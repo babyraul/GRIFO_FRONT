@@ -6,7 +6,7 @@ function Menu() {
 	const [menu, setMenu] = useState([]);
 
 	const addMenuItem = (menuItemList, newMenuItem) => {
-		menuItemList.some( (menuItem) => {
+		return menuItemList.some( (menuItem) => {
 			if (menuItem.IdMenu === newMenuItem.IdMenuPadre) {
 				menuItem.children.push(newMenuItem);
 				return true;
