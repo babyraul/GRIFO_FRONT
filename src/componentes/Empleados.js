@@ -22,10 +22,10 @@ class Empleados extends React.Component{
     }
 
     componentDidMount(){
-        this.obtenerEmpleados()
+        this.getEmpleados()
     }
 
-    obtenerEmpleados(){
+    getEmpleados(){
         fetch('/api/empleados').then(res=>res.json())
         .then(data=>{
             
@@ -76,10 +76,7 @@ class Empleados extends React.Component{
                                                 <td>{empleados.FechaIngreso}</td>
                                                 <td>{empleados.Estado}</td>
                                                 <td>
-                                                    <button onClick={()=>this.getEmpleadoId(empleados.IdEmpleado)}>
-                                                        Editar
-                                                    </button>
-                                                    <a href={"/api/empleados/edit/"+empleados.IdEmpleado}> 
+                                                    <a href={"/empleados/edit/"+empleados.IdEmpleado}> 
                                                        edit
                                                     </a>
                                                 </td>
