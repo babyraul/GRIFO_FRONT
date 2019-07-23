@@ -1,17 +1,18 @@
 import React from 'react';
-import logo from './logo.svg';
 import './App.css';
 import { BrowserRouter, Switch, Route } from 'react-router-dom';
 import Empleados from './componentes/Empleados';
+import Layout from './Layout';
 
 function App() {
   return (
-    <BrowserRouter>
-        <Switch>
-          <Route exact path="/api/empleados" component={Empleados} />
-          
-        </Switch>
-    </BrowserRouter>
+    <Layout>
+      <BrowserRouter>
+          <Switch>
+            <Route exact path="/api/empleados" component={Empleados} />
+          </Switch>
+      </BrowserRouter>
+    </Layout>
     );
 }
 
