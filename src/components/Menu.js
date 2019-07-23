@@ -5,53 +5,60 @@ function Menu() {
 
 	const [menu, setMenu] = useState([]);
 
-	const addMenuItem = (menuItemList, newMenuItem) => {
-		return menuItemList.some( (menuItem) => {
-			if (menuItem.IdMenu === newMenuItem.IdMenuPadre) {
-				menuItem.children.push(newMenuItem);
-				return true;
-			}
-			return addMenuItem(menuItem.children, newMenuItem);
-		})
-	}
-	
-	// Obtener menú de la api al montarse
+	// Al montarse el componente, obtener menú de la api y convertirlo en un objecto jerárquico
 	useEffect( () => {
+
+    const insertMenuItemToMenuTree = (menuTree, newMenuItem) => {
+      return menuTree.some( menuItem => {
+        if (menuItem.IdMenu === newMenuItem.IdMenuPadre) {
+          menuItem.children.push(newMenuItem);
+          return true;
+        }
+        return insertMenuItemToMenuTree(menuItem.children, newMenuItem);
+      })
+    }
+
+    const convertMenuListToMenuTree = menuList => {
+      // Aqui estoy creando la estructura básica para que parezca un MenuItem con IdMenu nulo
+      // que va a servir como contenedor para todos los MenuItems que tengan el IdMenuPadre nulo
+      // dentro de la función insertMenuItemToMenuTree
+      let menuTreeHelper = [ { IdMenu: null, children: [] } ];
+
+      menuList.forEach( menuItem => {
+        menuItem.children = [];
+        const wasAdded = insertMenuItemToMenuTree(menuTreeHelper, menuItem)
+        if (!wasAdded) {
+          console.log("No se encontró el padre del Menú");
+          console.log(menuItem);
+        }
+      });
+      return menuTreeHelper[0].children;
+    }
+
     const getMenu = async () => {
       const response = await fetch("/api/menus") //api.getMenuList();
       const menuList = await response.json();
-      let menuObject = menuList.reduce( (nestedMenu, menuItem) => {
-        menuItem.children = [];
-        if (menuItem.IdMenuPadre === null) {
-          nestedMenu.push(menuItem)
-          return nestedMenu;
-        }
-        const wasAdded = addMenuItem(nestedMenu, menuItem);
-        if (!wasAdded) {
-          console.log("Hubo un problema al intentar agregar Item al Menú");
-          console.log(menuItem);
-        }
-        return nestedMenu;
-      }, [])
-      setMenu(menuObject);
+      let menuTree = convertMenuListToMenuTree(menuList);
+      setMenu(menuTree);
     }
 
     getMenu();
+    
 	}, [])
 
-	let renderMenuItem = (menuItem) => {
+	let renderMenuItem = menuItem => {
 		return (
-      <li key={menuItem.IdMenu}>
-        <MenuItem data={menuItem}>
-          { menuItem.children.map( (item) => renderMenuItem(item) ) }
-        </MenuItem>
-      </li>
+      <MenuItem key={menuItem.IdMenu} name={menuItem.Nombre}>
+        { menuItem.children.map( item => renderMenuItem(item) ) }
+      </MenuItem>
     )
-	}
+  }
+
+  const menuListToRender = menu.map( menuItem => renderMenuItem(menuItem) );
 
 	return (
     <ul>
-      { menu.map( (menuItem) => renderMenuItem(menuItem) ) }
+      { menuListToRender }
     </ul>
 	);
 }
