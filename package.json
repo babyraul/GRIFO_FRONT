@@ -34,6 +34,7 @@
     "babel-cli": "^6.26.0",
     "babel-preset-flow": "^6.23.0",
     "eslint": "^5.16.0",
+    "eslint-plugin-jest": "^22.13.3",
     "flow-bin": "^0.102.0"
   }
 }
