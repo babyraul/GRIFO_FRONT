@@ -20,6 +20,8 @@ class EditarEmpleado extends React.Component{
             empleado:{}
 
         }
+        this.handleChange=this.handleChange.bind(this)
+        this.getEmpleadoById=this.getEmpleadoById.bind(this)
     }
 
     componentDidMount(){

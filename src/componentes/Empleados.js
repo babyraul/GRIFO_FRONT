@@ -4,21 +4,13 @@ class Empleados extends React.Component{
 
     constructor(){
         super()
-        this.state={
-            IdEmpleado:'',
-            IdEmpresa:'',
-            Nombres:'',
-            Apellidos:'',
-            DNI:'',
-            Telefono:'',
-            Celular:'',
-            FechaIngreso:'',
-            Estado:'',
-            Correo:'',
-            Direccion:'',
+        this.state={          
+            buscar:'',
             empleados:[]
 
         }
+        this.BuscarEmpleados=this.BuscarEmpleados.bind(this)
+        this.handleChange=this.handleChange.bind(this)
     }
 
     componentDidMount(){
@@ -66,9 +58,37 @@ class Empleados extends React.Component{
         
     }
 
+    BuscarEmpleados(e){
+        console.log(this.state)
+        e.preventDefault()
+
+    }
+
+    handleChange(e){
+        //console.log(e.target.value)
+        const {name,value}=e.target
+        this.setState({
+            [name]:value
+        })
+        fetch(`/api/empleados/${value}`).then(res=>res.json())
+        .then(data=>{
+            
+            this.setState({empleados: data})
+            console.log(this.state.empleados)
+        })
+    }
+
     render(){
         return(
+            
             <div className="container">
+
+                <form onSubmit={this.BuscarEmpleados}>
+                    <label>Buscar: </label>
+                    <input type="text" onChange={this.handleChange} name="buscar"/>
+                    
+                </form>
+
                 <div className="row">
                     <div className="col s8">
                         <table>
@@ -106,6 +126,7 @@ class Empleados extends React.Component{
                                                         this.DarBajaEmpleado(empleados.IdEmpleado,
                                                         empleados.Nombres,empleados.Apellidos)}>Dar de Baja
                                                     </button>
+                                                              
                                                     <button onClick={()=>
                                                         this.DarAltaEmpleado(empleados.IdEmpleado,
                                                             empleados.Nombres,empleados.Apellidos)}>Dar de Alta
