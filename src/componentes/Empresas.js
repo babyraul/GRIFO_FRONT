@@ -12,13 +12,13 @@ class Empresas extends React.Component{
         }
     }
 
+    componentDidMount(){
+        this.obtenerEmpresas()
+    }
+
     onInputChange(query){
         this.setState({Query: query});
         this.getEmpresaPorQuery(query);
-    }
-
-    componentDidMount(){
-        this.obtenerEmpresas()
     }
 
     obtenerEmpresas(){
