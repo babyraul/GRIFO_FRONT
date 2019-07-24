@@ -34,12 +34,35 @@ class Empleados extends React.Component{
         })
     }
 
-    getEmpleadoId(IdEmpleado){
+    /*getEmpleadoId(IdEmpleado){
         console.log(IdEmpleado)
         fetch(`/api/empleados/edit/${IdEmpleado}`).then(res=>res.json())
         .then(data=>{
             console.log(data)
         })
+        
+    }*/
+
+    DarBajaEmpleado(IdEmpleado,Nombres,Apellidos){
+        if (window.confirm(`¿Dar de Baja a: ${Nombres} ${Apellidos}?`)) {
+            fetch(`/api/empleados/BajaEmpleado/${IdEmpleado}`)
+            window.location.href="/empleados"
+        }
+        
+    }
+
+    DarAltaEmpleado(IdEmpleado,Nombres,Apellidos){
+        if (window.confirm(`¿Dar de Alta a: ${Nombres} ${Apellidos}?`)){
+            fetch(`/api/empleados/AltaEmpleado/${IdEmpleado}`)
+            window.location.href="/empleados"
+        }
+    }
+
+    SuspenderEmpleado(IdEmpleado,Nombres,Apellidos){
+        if (window.confirm(`¿Suspender a: ${Nombres} ${Apellidos}?`)){
+            fetch(`/api/empleados/SuspenderEmpleado/${IdEmpleado}`)
+            window.location.href="/empleados"
+        }
         
     }
 
@@ -77,8 +100,21 @@ class Empleados extends React.Component{
                                                 <td>{empleados.Estado}</td>
                                                 <td>
                                                     <a href={"/empleados/edit/"+empleados.IdEmpleado}> 
-                                                       edit
+                                                       editar
                                                     </a>
+                                                    <button onClick={()=>
+                                                        this.DarBajaEmpleado(empleados.IdEmpleado,
+                                                        empleados.Nombres,empleados.Apellidos)}>Dar de Baja
+                                                    </button>
+                                                    <button onClick={()=>
+                                                        this.DarAltaEmpleado(empleados.IdEmpleado,
+                                                            empleados.Nombres,empleados.Apellidos)}>Dar de Alta
+                                                    </button>
+                                                    <button onClick={()=>
+                                                        this.SuspenderEmpleado(empleados.IdEmpleado,
+                                                            empleados.Nombres,empleados.Apellidos)}>Suspender
+                                                    </button>
+                                                    
                                                 </td>
                                             </tr>
                                         )
