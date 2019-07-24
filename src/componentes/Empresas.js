@@ -46,7 +46,6 @@ class Empresas extends React.Component{
                             <h3>Buscar </h3>
                             <input value={this.state.Query}
                                     onChange={event => this.onInputChange(event.target.value)}/>
-                            
                         </form>
                         <table>
                             <thead>
