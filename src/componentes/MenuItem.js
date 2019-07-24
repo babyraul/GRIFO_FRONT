@@ -4,7 +4,7 @@ function MenuItem(props) {
   
   return (
     <>
-      <h1>{props.name}</h1>
+      <a>{props.name}</a>
       <ul>
         {props.children}
       </ul>

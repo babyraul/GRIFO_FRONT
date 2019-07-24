@@ -1,0 +1,49 @@
+.nav {
+    width:100%;
+    height: 80px;
+    background-image: linear-gradient(178deg, #eeeeee, #777777);
+    padding-bottom: 0.5%;
+    padding-top: 0.5%;
+  }
+
+.logo {  
+    padding-bottom: 5%;
+    padding-bottom: 5%;
+    margin-left: 10%;
+  }
+
+.menu_hamburguesa {    
+    width:45%;
+    height: 50%;
+    margin-left: 50%;
+    margin-top: 12%; 
+    color:#707070;
+
+  }
+  
+.circulo {
+    width: 60px;
+    height: 60px;
+    -moz-border-radius: 50%;
+    -webkit-border-radius: 50%;
+    border-radius: 50%;
+    background: #777777;
+    margin-bottom: 10px;
+    margin-right: 5px;
+    margin-left: 5px;
+}
+.opciones{
+  margin-right: 25px;
+  margin-top: 4.5px;
+  opacity: 100%;
+}
+.avatar{
+  margin-top: 10px;
+  margin-right:4px;
+  font-size: 90%;
+}
+  
+a:hover {
+  opacity: 0.20;
+  color: #000000;
+}
