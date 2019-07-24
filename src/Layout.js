@@ -6,15 +6,17 @@ import "./componentes/styles/Menu.css";
 function Layout(props) {
   return (
     <>
-      <div className="container-fluid">
+      <div className="vh-100">
         <div className="row">
           <Navbar />
         </div>
-        <div className="row">
-          <div className="col-3 Menu">
+        <div className="d-flex justify-content-start h-100">
+          <div className="Menu p-3 align-self-stretch">
             <Menu />
           </div>
-          <div className="col-9">{props.children}</div>
+          <div className="p-5">
+            {props.children}
+          </div>
         </div>
       </div>
     </>
