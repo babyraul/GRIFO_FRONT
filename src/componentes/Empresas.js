@@ -17,7 +17,7 @@ class Empresas extends React.Component{
     }
 
     onInputChange(query){
-        this.setState({Query: query});
+        this.setState({Query: query}); //Hacer filtro del profe richard
         this.getEmpresaPorQuery(query);
     }
 

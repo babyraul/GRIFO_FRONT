@@ -17,7 +17,6 @@ class Empleados extends React.Component{
             Correo:'',
             Direccion:'',
             empleados:[]
-
         }
     }
 
