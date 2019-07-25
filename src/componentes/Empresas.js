@@ -87,7 +87,7 @@ class Empresas extends React.Component{
                             <a href="/empresas/add" className="btn btn-primary" >Nuevo</a>
                         </form>
                         <br></br>
-                        <table class="table table-hover">
+                        <table className="table table-hover">
                             <thead>
                                 <tr>
                                     <th scope="col">Ruc</th>

@@ -16,12 +16,17 @@ constructor(){
             CorreoElectronico:'',
             Sector:'',
             FechaDeConstitucion:'',
-            RepresentanteLegal:''
-
+            RepresentanteLegal:'',
+            ubigeos:[]
         }
         this.newEmpresa=this.newEmpresa.bind(this)
         this.handleChange=this.handleChange.bind(this)
-        window.location.href="/empresas"
+        this.traerUbigeoPorRegion=this.traerUbigeoPorRegion.bind(this)
+        
+}
+
+componentDidMount(){
+    this.traerUbigeoPorRegion()
 }
 
 newEmpresa(e){
@@ -37,6 +42,15 @@ newEmpresa(e){
     .then(data=>console.log(data))
     .catch(err=>console.log(err))
     e.preventDefault()
+    window.location.href="/empresas"
+}
+
+traerUbigeoPorRegion(){
+    fetch('/api/ubigeos/ubigRegion').then(res=>res.json())
+        .then(data=>{
+            this.setState({ubigeos: data})
+            console.log(data)
+    })
 }
 
 handleChange(e){
@@ -45,6 +59,7 @@ handleChange(e){
         [name]:value
     })
 }
+
 
 render(){
     return(
@@ -75,6 +90,15 @@ render(){
                             </div>
                             <div className="row">
                                 <div className="col s6">
+        
+                                <select>{
+                                    this.state.ubigeos.map((obj) => {
+                                        return <option value={obj.IdUbigeo}>{obj.NombreUbigeo}</option>
+                                    })
+                                }</select>
+
+
+
                                     <input name="IdUbigeo" onChange={this.handleChange} type="text" placeholder="Ubigeo"/>
                                 </div>
                             </div>
