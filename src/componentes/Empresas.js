@@ -38,18 +38,43 @@ class Empresas extends React.Component{
     }
 
     DarBajaEmpresa(IdEmpresa,RazonSocial){
+        console.log(IdEmpresa);
         if (window.confirm(`¿Dar de Baja a: ${RazonSocial}?`)) {
-            fetch(`/api/empresa/BajaEmpresa/${IdEmpresa}`)
+            fetch(`/api/empresas/BajaEmpresa/${IdEmpresa}`)
             window.location.href="/empresas"
         } 
     }
 
     DarAltaEmpresa(IdEmpresa,RazonSocial){
         if (window.confirm(`¿Activar a: ${RazonSocial}?`)) {
-            fetch(`/api/empresa/AltaEmpresa/${IdEmpresa}`)
+            fetch(`/api/empresas/AltaEmpresa/${IdEmpresa}`)
             window.location.href="/empresas"
         }
     }
+
+    EstadoEmpresa(Estado,IdEmpresa,RazonSocial){
+        if (Estado === 'Activo'){
+            return(
+                <React.Fragment>
+                <button onClick={()=>
+                    this.DarBajaEmpresa(IdEmpresa,
+                    RazonSocial)}>Baja
+                </button>
+                </React.Fragment>
+            )
+        }else{
+            return(
+                <React.Fragment>
+                    <button onClick={()=>
+                        this.DarAltaEmpresa(IdEmpresa,
+                            RazonSocial)}>Activar
+                    </button>
+                </React.Fragment>
+            )
+        }
+
+    }
+
 
     render(){
         return(
@@ -57,27 +82,28 @@ class Empresas extends React.Component{
                 <div className="row">
                     <div className="col s8">
                         <form>
-                            <h3>Buscar </h3>
-                            <input value={this.state.Query}
+                            <input type="text" placeholder="Buscar" value={this.state.Query}
                                     onChange={event => this.onInputChange(event.target.value)}/>
+                            <a href="/empresas/add" className="btn btn-primary" >Nuevo</a>
                         </form>
-                        <table>
+                        <br></br>
+                        <table class="table table-hover">
                             <thead>
                                 <tr>
-                                    <th>Ruc</th>
-                                    <th>Razón Social</th>
-                                    <th>Dirección</th>
-                                    <th>Teléfono</th>
-                                    <th>Ubigeo</th>
-                                    <th>Nombre Comercial</th>
-                                    <th>Logo</th>
-                                    <th>Página Web</th>
-                                    <th>Correo Electrónico</th>
-                                    <th>Sector</th>
-                                    <th>Fecha de Constitución</th>
-                                    <th>RepresentanteLegal</th>
-                                    <th>Estado</th>
-                                    <th>Acción</th>
+                                    <th scope="col">Ruc</th>
+                                    <th scope="col">Razón Social</th>
+                                    <th scope="col">Dirección</th>
+                                    <th scope="col">Teléfono</th>
+                                    <th scope="col">Ubigeo</th>
+                                    <th scope="col">Nombre Comercial</th>
+                                    <th scope="col">Logo</th>
+                                    <th scope="col">Página Web</th>
+                                    <th scope="col">Correo Electrónico</th>
+                                    <th scope="col">Sector</th>
+                                    <th scope="col">Fecha de Constitución</th>
+                                    <th scope="col">Representante Legal</th>
+                                    <th scope="col">Estado</th>
+                                    <th scope="col">Acción</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -100,8 +126,11 @@ class Empresas extends React.Component{
                                                 <td>{empresas.Estado}</td>
                                                 <td>
                                                     <a href={"/empresas/edit/"+empresas.ID}> 
-                                                       edit
+                                                       editar
                                                     </a>
+                                                    <br></br>
+                                                    {this.EstadoEmpresa(empresas.Estado,
+                                                        empresas.ID, empresas.RazonSocial)}
                                                 </td>
                                             </tr>
                                         )

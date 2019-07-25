@@ -14,7 +14,6 @@ constructor(){
             FechaIngreso:'',
             Correo:'',
             Direccion:''
-
         }
         this.newEmpleado=this.newEmpleado.bind(this)
         this.handleChange=this.handleChange.bind(this)

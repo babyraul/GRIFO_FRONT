@@ -4,6 +4,7 @@ import { BrowserRouter, Switch, Route } from 'react-router-dom';
 import Empleados from './componentes/Empleados';
 import Empresas from './componentes/Empresas';
 import EmpresasEdit from './componentes/EmpresasEdit';
+import EmpresasAdd from './componentes/AddEmpresa';
 import Layout from './Layout';
 
 function App() {
@@ -14,6 +15,7 @@ function App() {
             <Route exact path="/api/empleados" component={Empleados} />
             <Route exact path="/empresas" component={Empresas} />
             <Route exact path="/empresas/edit/:id" component={EmpresasEdit} />
+            <Route exact path="/empresas/add" component={EmpresasAdd} />
           </Switch>
       </BrowserRouter>
     </Layout>
