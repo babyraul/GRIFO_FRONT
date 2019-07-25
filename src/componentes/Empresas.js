@@ -29,12 +29,26 @@ class Empresas extends React.Component{
         })
     }
 
-    getEmpresaPorQuery(id){
-        fetch(`/api/empresas/${id}`).then(res=>res.json())
+    getEmpresaPorQuery(query){
+        fetch(`/api/empresas/${query}`).then(res=>res.json())
         .then(data=>{
             this.setState({empresas: data})
             console.log(this.state.Query)
         })
+    }
+
+    DarBajaEmpresa(IdEmpresa,RazonSocial){
+        if (window.confirm(`¿Dar de Baja a: ${RazonSocial}?`)) {
+            fetch(`/api/empresa/BajaEmpresa/${IdEmpresa}`)
+            window.location.href="/empresas"
+        } 
+    }
+
+    DarAltaEmpresa(IdEmpresa,RazonSocial){
+        if (window.confirm(`¿Activar a: ${RazonSocial}?`)) {
+            fetch(`/api/empresa/AltaEmpresa/${IdEmpresa}`)
+            window.location.href="/empresas"
+        }
     }
 
     render(){

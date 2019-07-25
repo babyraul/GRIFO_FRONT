@@ -4,27 +4,20 @@ class Empleados extends React.Component{
 
     constructor(){
         super()
-        this.state={
-            IdEmpleado:'',
-            IdEmpresa:'',
-            Nombres:'',
-            Apellidos:'',
-            DNI:'',
-            Telefono:'',
-            Celular:'',
-            FechaIngreso:'',
-            Estado:'',
-            Correo:'',
-            Direccion:'',
+        this.state={          
+            buscar:'',
             empleados:[]
+
         }
+        this.BuscarEmpleados=this.BuscarEmpleados.bind(this)
+        this.handleChange=this.handleChange.bind(this)
     }
 
     componentDidMount(){
-        this.obtenerEmpleados()
+        this.getEmpleados()
     }
 
-    obtenerEmpleados(){
+    getEmpleados(){
         fetch('/api/empleados').then(res=>res.json())
         .then(data=>{
             
@@ -33,18 +26,69 @@ class Empleados extends React.Component{
         })
     }
 
-    getEmpleadoId(IdEmpleado){
+    /*getEmpleadoId(IdEmpleado){
         console.log(IdEmpleado)
         fetch(`/api/empleados/edit/${IdEmpleado}`).then(res=>res.json())
         .then(data=>{
             console.log(data)
         })
         
+    }*/
+
+    DarBajaEmpleado(IdEmpleado,Nombres,Apellidos){
+        if (window.confirm(`¿Dar de Baja a: ${Nombres} ${Apellidos}?`)) {
+            fetch(`/api/empleados/BajaEmpleado/${IdEmpleado}`)
+            window.location.href="/empleados"
+        }
+        
+    }
+
+    DarAltaEmpleado(IdEmpleado,Nombres,Apellidos){
+        if (window.confirm(`¿Dar de Alta a: ${Nombres} ${Apellidos}?`)){
+            fetch(`/api/empleados/AltaEmpleado/${IdEmpleado}`)
+            window.location.href="/empleados"
+        }
+    }
+
+    SuspenderEmpleado(IdEmpleado,Nombres,Apellidos){
+        if (window.confirm(`¿Suspender a: ${Nombres} ${Apellidos}?`)){
+            fetch(`/api/empleados/SuspenderEmpleado/${IdEmpleado}`)
+            window.location.href="/empleados"
+        }
+        
+    }
+
+    BuscarEmpleados(e){
+        console.log(this.state)
+        e.preventDefault()
+
+    }
+
+    handleChange(e){
+        //console.log(e.target.value)
+        const {name,value}=e.target
+        this.setState({
+            [name]:value
+        })
+        fetch(`/api/empleados/${value}`).then(res=>res.json())
+        .then(data=>{
+            
+            this.setState({empleados: data})
+            console.log(this.state.empleados)
+        })
     }
 
     render(){
         return(
+            
             <div className="container">
+
+                <form onSubmit={this.BuscarEmpleados}>
+                    <label>Buscar: </label>
+                    <input type="text" onChange={this.handleChange} name="buscar"/>
+                    
+                </form>
+
                 <div className="row">
                     <div className="col s8">
                         <table>
@@ -75,12 +119,23 @@ class Empleados extends React.Component{
                                                 <td>{empleados.FechaIngreso}</td>
                                                 <td>{empleados.Estado}</td>
                                                 <td>
-                                                    <button onClick={()=>this.getEmpleadoId(empleados.IdEmpleado)}>
-                                                        Editar
-                                                    </button>
-                                                    <a href={"/api/empleados/edit/"+empleados.IdEmpleado}> 
-                                                       edit
+                                                    <a href={"/empleados/edit/"+empleados.IdEmpleado}> 
+                                                       editar
                                                     </a>
+                                                    <button onClick={()=>
+                                                        this.DarBajaEmpleado(empleados.IdEmpleado,
+                                                        empleados.Nombres,empleados.Apellidos)}>Dar de Baja
+                                                    </button>
+                                                              
+                                                    <button onClick={()=>
+                                                        this.DarAltaEmpleado(empleados.IdEmpleado,
+                                                            empleados.Nombres,empleados.Apellidos)}>Dar de Alta
+                                                    </button>
+                                                    <button onClick={()=>
+                                                        this.SuspenderEmpleado(empleados.IdEmpleado,
+                                                            empleados.Nombres,empleados.Apellidos)}>Suspender
+                                                    </button>
+                                                    
                                                 </td>
                                             </tr>
                                         )
