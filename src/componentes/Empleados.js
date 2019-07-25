@@ -64,6 +64,45 @@ class Empleados extends React.Component{
 
     }
 
+    EstadoEmpleado(Estado,IdEmpleado,Nombres,Apellidos){
+        switch(Estado){
+            case 'activo':return(
+                <React.Fragment>
+                <button onClick={()=>
+                    this.SuspenderEmpleado(IdEmpleado,
+                        Nombres,Apellidos)}>Suspender
+                </button>
+
+                <button onClick={()=>
+                    this.DarBajaEmpleado(IdEmpleado,
+                    Nombres,Apellidos)}>Dar de Baja
+                </button>
+                </React.Fragment>
+            )
+            case 'suspendido': return(
+                <React.Fragment>
+                    <button onClick={()=>
+                        this.DarAltaEmpleado(IdEmpleado,
+                            Nombres,Apellidos)}>Dar de Alta
+                    </button>
+
+                    <button onClick={()=>
+                        this.DarBajaEmpleado(IdEmpleado,
+                            Nombres,Apellidos)}>Dar de Baja
+                    </button>
+                </React.Fragment>
+            )
+            case 'inactivo':return(
+                <React.Fragment>
+                    <button onClick={()=>
+                        this.DarAltaEmpleado(IdEmpleado,
+                            Nombres,Apellidos)}>Dar de Alta
+                    </button>
+                </React.Fragment>
+            )
+        }
+    }
+
     handleChange(e){
         //console.log(e.target.value)
         const {name,value}=e.target
@@ -122,20 +161,10 @@ class Empleados extends React.Component{
                                                     <a href={"/empleados/edit/"+empleados.IdEmpleado}> 
                                                        editar
                                                     </a>
-                                                    <button onClick={()=>
-                                                        this.DarBajaEmpleado(empleados.IdEmpleado,
-                                                        empleados.Nombres,empleados.Apellidos)}>Dar de Baja
-                                                    </button>
-                                                              
-                                                    <button onClick={()=>
-                                                        this.DarAltaEmpleado(empleados.IdEmpleado,
-                                                            empleados.Nombres,empleados.Apellidos)}>Dar de Alta
-                                                    </button>
-                                                    <button onClick={()=>
-                                                        this.SuspenderEmpleado(empleados.IdEmpleado,
-                                                            empleados.Nombres,empleados.Apellidos)}>Suspender
-                                                    </button>
                                                     
+                                                    {this.EstadoEmpleado(empleados.Estado,
+                                                        empleados.IdEmpleado,
+                                                        empleados.Nombres,empleados.Apellidos)}
                                                 </td>
                                             </tr>
                                         )
