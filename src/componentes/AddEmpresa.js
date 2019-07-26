@@ -17,16 +17,20 @@ constructor(){
             Sector:'',
             FechaDeConstitucion:'',
             RepresentanteLegal:'',
-            ubigeos:[]
+            ubigeoReg:[],
+            ubigeoProv:[],
+            ubigeoDis:[],
         }
         this.newEmpresa=this.newEmpresa.bind(this)
         this.handleChange=this.handleChange.bind(this)
         this.traerUbigeoPorRegion=this.traerUbigeoPorRegion.bind(this)
-        
+        this.traerUbigeoPorProvincia=this.traerUbigeoPorProvincia.bind(this)
+        this.traerUbigeoPorDistrito=this.traerUbigeoPorDistrito.bind(this)
+        this.handleSubmit = this.handleSubmit.bind(this);
 }
 
 componentDidMount(){
-    this.traerUbigeoPorRegion()
+    this.traerUbigeoPorDistrito(6,1)
 }
 
 newEmpresa(e){
@@ -42,23 +46,48 @@ newEmpresa(e){
     .then(data=>console.log(data))
     .catch(err=>console.log(err))
     e.preventDefault()
-    window.location.href="/empresas"
+
+    console.log(this.state)
+    //window.location.href="/empresas"
 }
 
 traerUbigeoPorRegion(){
     fetch('/api/ubigeos/ubigRegion').then(res=>res.json())
         .then(data=>{
-            this.setState({ubigeos: data})
+            this.setState({ubigeoReg: data})
             console.log(data)
     })
 }
 
-handleChange(e){
-    const {name,value}= e.target
+traerUbigeoPorProvincia(idRegion){
+    fetch('/api/ubigeos/ubigProvincia/'+idRegion).then(res=>res.json())
+    .then(data=>{
+        this.setState({ubigeoProv: data})
+        console.log(data)
+})
+}
+
+traerUbigeoPorDistrito(idRegion,idProvincia){
+    fetch('/api/ubigeos/ubigDistrito/'+idRegion+'-'+idProvincia).then(res=>res.json())
+    .then(data=>{
+        this.setState({ubigeoDis: data})
+        console.log(data)
+})
+}
+
+handleChange(event){
+    console.log(`Seleccionaste ${event.target.value}`);
+    const {name,value}= event.target
     this.setState({
         [name]:value
     })
 }
+
+handleSubmit(e) {
+    alert('Tu país es: ' + this.state.value);
+    
+    e.preventDefault();
+  }
 
 
 render(){
@@ -67,6 +96,7 @@ render(){
             <div className="row">
                 <div className="card">
                     <div className="card-content">
+                    
                         <form onSubmit={this.newEmpresa}>
                             <div className="row">
                                 <div className="col s12">
@@ -90,16 +120,25 @@ render(){
                             </div>
                             <div className="row">
                                 <div className="col s6">
-        
-                                <select>{
-                                    this.state.ubigeos.map((obj) => {
-                                        return <option value={obj.IdUbigeo}>{obj.NombreUbigeo}</option>
+
+
+                                <select name="region" onChange={this.handleChange} >{
+                                    this.state.ubigeoReg.map((obj) => {
+                                        return <option key={obj.IdUbigeo} value={obj.CodRegion}>{obj.NombreUbigeo}</option>
                                     })
                                 }</select>
 
+                                <select name="provincia" onChange={this.handleChange}>{
+                                    this.state.ubigeoProv.map((obj) => {
+                                        return <option key={obj.IdUbigeo} value={obj.CodProvincia}>{obj.NombreUbigeo}</option>
+                                    })
+                                }</select>
 
-
-                                    <input name="IdUbigeo" onChange={this.handleChange} type="text" placeholder="Ubigeo"/>
+                                <select name="IdUbigeo" onChange={this.handleChange}>{
+                                    this.state.ubigeoDis.map((obj) => {
+                                        return <option key={obj.IdUbigeo} value={obj.IdUbigeo}>{obj.NombreUbigeo}</option>
+                                    })
+                                }</select>
                                 </div>
                             </div>
                             <div className="row">
@@ -129,7 +168,7 @@ render(){
                             </div>
                             <div className="row">
                                 <div className="col s12">
-                                    <input name="FechaDeConstitucion" onChange={this.handleChange} type="date" placeholder="Fecha De Constitución"/>
+                                    <input name="FechaDeConstitucion" onChange={this.handleChange} type="date" placeholder="Fecha De Constitución" />
                                 </div>
                             </div>
                             <div className="row">
