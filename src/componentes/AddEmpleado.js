@@ -1,4 +1,6 @@
 import React from "react";
+import "react-moment";
+
 
 class AddEmpleados extends React.Component {
   constructor() {
@@ -17,7 +19,7 @@ class AddEmpleados extends React.Component {
     this.newEmpleado = this.newEmpleado.bind(this);
     this.handleChange = this.handleChange.bind(this);
   }
-
+  
   newEmpleado(e) {
     //console.log(this.state)
     fetch("/api/empleados/add", {
@@ -31,6 +33,8 @@ class AddEmpleados extends React.Component {
       .then(res => res.json())
       .then(data => console.log(data))
       .catch(err => console.log(err));
+
+    
     e.preventDefault();
     window.location.href = "/empleados";
   }
@@ -51,86 +55,105 @@ class AddEmpleados extends React.Component {
               <form onSubmit={this.newEmpleado}>
                 <div className="row">
                   <div className="col s12">
-                    <input
-                      name="Nombres"
-                      onChange={this.handleChange}
-                      type="text"
-                      placeholder="Nombres"
-                    />
-                  </div>
-                </div>
-                <div className="row">
-                  <div className="col s12">
-                    <input
-                      name="Apellidos"
-                      onChange={this.handleChange}
-                      type="text"
-                      placeholder="Apellidos"
-                    />
-                  </div>
-                </div>
-                <div className="row">
-                  <div className="col s6">
+                    <label>DNI</label>
                     <input
                       name="DNI"
                       onChange={this.handleChange}
                       type="text"
-                      placeholder="DNI"
+                      placeholder="DNI..."
+                      required
+                      autoFocus
+                    />
+                  </div>
+                </div>
+                <div className="row">
+                  <div className="col s12">
+                    <label>Nombres</label>
+                    <input
+                      name="Nombres"
+                      onChange={this.handleChange}
+                      type="text"
+                      required
+                      placeholder="Nombres..."
                     />
                   </div>
                 </div>
                 <div className="row">
                   <div className="col s6">
+                    <label>Apellidos</label>
+                    <input
+                      name="Apellidos"
+                      onChange={this.handleChange}
+                      type="text"
+                      required
+                      placeholder="Apellidos..."
+                    />
+                  </div>
+                </div>
+                <div className="row">
+                  <div className="col s6">
+                    <label>Telefono</label>
                     <input
                       name="Telefono"
                       onChange={this.handleChange}
                       type="text"
-                      placeholder="Teléfono"
+                      placeholder="Teléfono..."
                     />
                   </div>
                 </div>
                 <div className="row">
                   <div className="col s6">
+                    <label>Celular</label>
                     <input
                       name="Celular"
                       onChange={this.handleChange}
                       type="text"
-                      placeholder="Celular"
+                      required
+                      placeholder="Celular..."
                     />
                   </div>
                 </div>
                 <div className="row">
                   <div className="col s12">
+                    <label>Correo</label>
                     <input
                       name="Correo"
                       onChange={this.handleChange}
                       type="email"
-                      placeholder="Correo"
+                      required
+                      placeholder="Correo..."
                     />
                   </div>
                 </div>
                 <div className="row">
                   <div className="col s12">
+                    <label>Direccion</label>
                     <input
                       name="Direccion"
                       onChange={this.handleChange}
                       type="text"
-                      placeholder="Dirección"
+                      required
+                      placeholder="Dirección..."
                     />
                   </div>
                 </div>
                 <div className="row">
                   <div className="col s12">
+                    <label>Fecha de Ingreso</label>
                     <input
                       name="FechaIngreso"
                       onChange={this.handleChange}
-                      type="date"
-                      placeholder="Fecha de ingreso"
+                      type="date"                     
+                      required
                     />
                   </div>
                 </div>
-                <button className="btn btn-success" type="submit">Agregar</button>
-                <a className="btn btn-secondary" href="/empleados">Cancelar</a>
+                <button className="btn btn-primary" type="submit">
+                  Agregar
+                </button>
+                <a className="btn btn-secondary" href="/empleados">
+                  Cancelar
+                </a>
               </form>
             </div>
           </div>

@@ -1,4 +1,6 @@
 import React from "react";
+import "react-moment";
+import moment from "moment";
 
 class EditarEmpleado extends React.Component {
   constructor() {
@@ -43,8 +45,8 @@ class EditarEmpleado extends React.Component {
           Celular: data[0].Celular,
           Correo: data[0].Correo,
           Direccion: data[0].Direccion,
-          FechaIngreso: data[0].FechaIngreso,
-          Estado:data[0].Estado
+          FechaIngreso: this.fecha(data[0].FechaIngreso),
+          Estado: data[0].Estado
         });
       });
   }
@@ -56,144 +58,147 @@ class EditarEmpleado extends React.Component {
     });
   }
 
-  fecha(FechaIngreso) {
-    console.log(FechaIngreso);
-  }
-
-  editEmpleado(e){
-      
-      //console.log(this.state.IdEmpleado)
-      fetch(`/api/empleados/edit/${this.state.IdEmpleado}`,{
-          method:'PUT',
-          body: JSON.stringify({
-            Nombres: this.state.Nombres,
-            Apellidos: this.state.Apellidos,
-            DNI: this.state.DNI,
-            Telefono: this.state.Telefono,
-            Celular: this.state.Celular,
-            FechaIngreso: this.state.FechaIngreso,
-            Correo: this.state.Correo,
-            Direccion: this.state.Direccion,
-          }),
-          headers: {
-            'Accept': 'application/json',
-            'Content-Type': 'application/json'
-          }
-      })
+  editEmpleado(e) {
+    console.log(this.state.IdEmpleado)
+    fetch(`/api/empleados/edit/${this.state.IdEmpleado}`, {
+      method: "PUT",
+      body: JSON.stringify({
+        Nombres: this.state.Nombres,
+        Apellidos: this.state.Apellidos,
+        DNI: this.state.DNI,
+        Telefono: this.state.Telefono,
+        Celular: this.state.Celular,
+        FechaIngreso: this.state.FechaIngreso,
+        Correo: this.state.Correo,
+        Direccion: this.state.Direccion
+      }),
+      headers: {
+        Accept: "application/json",
+        "Content-Type": "application/json"
+      }
+    })
       .then(res => res.json())
       .then(data => console.log(data))
-      .catch(err => console.log(err))
-      
-      e.preventDefault()
-      window.location.href = "/empleados";
+      .catch(err => console.log(err));
+
+    e.preventDefault();
+    window.location.href = "/empleados";
+  }
+
+  fecha(FechaIngreso){
+    return moment(FechaIngreso).format('YYYY-MM-DD')
   }
 
   render() {
     return (
-      <div>
-        <div className="container">
-          <div className="row">
-            <div className="col s12">
-              <div className="card">
-                <div className="card-content">
-                  <form onSubmit={this.editEmpleado}>
-                    <div className="row">
-                      <div className="col s10">
-                        <input
-                          name="Nombres"
-                          type="text"
-                          value={this.state.Nombres}
-                          onChange={this.handleChange}
-                          placeholder="Nombres"
-                          autoFocus
-                        />
-                      </div>
-                    </div>
-                    <div className="row">
-                      <div className="col s10">
-                        <input
-                          name="Apellidos"
-                          onChange={this.handleChange}
-                          type="text"
-                          value={this.state.Apellidos}
-                          placeholder="Apellidos"
-                        />
-                      </div>
-                    </div>
-                    <div className="row">
-                      <div className="col s10">
-                        <input
-                          name="DNI"
-                          onChange={this.handleChange}
-                          type="text"
-                          value={this.state.DNI}
-                          placeholder="DNI"
-                        />
-                      </div>
-                    </div>
-                    <div className="row">
-                      <div className="col s10">
-                        <input
-                          name="Telefono"
-                          onChange={this.handleChange}
-                          type="text"
-                          value={this.state.Telefono}
-                          placeholder="Teléfono"
-                        />
-                      </div>
-                    </div>
-                    <div className="row">
-                      <div className="col s10">
-                        <input
-                          name="Celular"
-                          onChange={this.handleChange}
-                          type="text"
-                          value={this.state.Celular}
-                          placeholder="Celular"
-                        />
-                      </div>
-                    </div>
-                    <div className="row">
-                      <div className="col s10">
-                        <input
-                          name="Correo"
-                          onChange={this.handleChange}
-                          type="email"
-                          value={this.state.Correo}
-                          placeholder="Correo"
-                        />
-                      </div>
-                    </div>
-                    <div className="row">
-                      <div className="col s10">
-                        <input
-                          name="Direccion"
-                          onChange={this.handleChange}
-                          type="text"
-                          value={this.state.Direccion}
-                          placeholder="Dirección"
-                        />
-                      </div>
-                    </div>
-                    <div className="row">
-                      <div className="col s12">
-                        <input
-                          name="FechaIngreso"
-                          onChange={this.handleChange}
-                          type="date"
-                          value={this.state.FechaIngreso}
-                        />
-                      </div>
-                    </div>
-                    <button className="btn btn-success" type="submit">
-                      Guardar
-                    </button>
-                    <a className="btn btn-secondary" href="/empleados">
-                      Cancelar
-                    </a>
-                  </form>
+      <div className="container">
+        <div className="row">
+          <div className="card">
+            <div className="card-content">
+              <form onSubmit={this.editEmpleado}>
+                <div className="row">
+                  <div className="col s10">
+                    <label>DNI</label>
+                    <input
+                      name="DNI"
+                      onChange={this.handleChange}
+                      type="text"
+                      value={this.state.DNI}
+                      placeholder="DNI"
+                    />
+                  </div>
                 </div>
-              </div>
+                <div className="row">
+                  <div className="col s10">
+                    <label>Nombres</label>
+                    <input
+                      name="Nombres"
+                      type="text"
+                      value={this.state.Nombres}
+                      onChange={this.handleChange}
+                      placeholder="Nombres"
+                      autoFocus
+                    />
+                  </div>
+                </div>
+                <div className="row">
+                  <div className="col s10">
+                    <label>Apellidos</label>
+                    <input
+                      name="Apellidos"
+                      onChange={this.handleChange}
+                      type="text"
+                      value={this.state.Apellidos}
+                      placeholder="Apellidos"
+                    />
+                  </div>
+                </div>
+                <div className="row">
+                  <div className="col s10">
+                    <label>Telefono</label>
+                    <input
+                      name="Telefono"
+                      onChange={this.handleChange}
+                      type="text"
+                      value={this.state.Telefono}
+                      placeholder="Teléfono"
+                    />
+                  </div>
+                </div>
+                <div className="row">
+                  <div className="col s10">
+                    <label>Celular</label>
+                    <input
+                      name="Celular"
+                      onChange={this.handleChange}
+                      type="text"
+                      value={this.state.Celular}
+                      placeholder="Celular"
+                    />
+                  </div>
+                </div>
+                <div className="row">
+                  <div className="col s10">
+                    <label>Correo</label>
+                    <input
+                      name="Correo"
+                      onChange={this.handleChange}
+                      type="email"
+                      value={this.state.Correo}
+                      placeholder="Correo"
+                    />
+                  </div>
+                </div>
+                <div className="row">
+                  <div className="col s10">
+                    <label>Direccion</label>
+                    <input
+                      name="Direccion"
+                      onChange={this.handleChange}
+                      type="text"
+                      value={this.state.Direccion}
+                      placeholder="Dirección"
+                    />
+                  </div>
+                </div>
+                <div className="row">
+                  <div className="col s12">
+                    <label>Fecha de Ingreso</label>
+                    <input
+                      name="FechaIngreso"
+                      onChange={this.handleChange}
+                      type="date"
+                      value={this.state.FechaIngreso}
+                    />
+                  </div>
+                </div>
+                <button className="btn btn-primary" type="submit">
+                  Guardar
+                </button>
+                <a className="btn btn-secondary" href="/empleados">
+                  Cancelar
+                </a>
+              </form>
             </div>
           </div>
         </div>

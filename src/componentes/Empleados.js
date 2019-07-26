@@ -27,15 +27,6 @@ class Empleados extends React.Component{
         })
     }
 
-    /*getEmpleadoId(IdEmpleado){
-        console.log(IdEmpleado)
-        fetch(`/api/empleados/edit/${IdEmpleado}`).then(res=>res.json())
-        .then(data=>{
-            console.log(data)
-        })
-        
-    }*/
-
     DarBajaEmpleado(IdEmpleado,Nombres,Apellidos){
         if (window.confirm(`¿Dar de Baja a: ${Nombres} ${Apellidos}?`)) {
             fetch(`/api/empleados/BajaEmpleado/${IdEmpleado}`)
@@ -69,12 +60,12 @@ class Empleados extends React.Component{
         switch(Estado){
             case 'suspendido': return(
                 <React.Fragment>
-                    <button className="btn btn-success" onClick={()=>
+                    <button className="btn btn-primary" onClick={()=>
                         this.DarAltaEmpleado(IdEmpleado,
                             Nombres,Apellidos)}>Dar de Alta
                     </button>
 
-                    <button className="btn btn-danger" onClick={()=>
+                    <button className="btn btn-primary" onClick={()=>
                         this.DarBajaEmpleado(IdEmpleado,
                             Nombres,Apellidos)}>Dar de Baja
                     </button>
@@ -82,7 +73,7 @@ class Empleados extends React.Component{
             )
             case 'inactivo':return(
                 <React.Fragment>
-                    <button className="btn btn-success" onClick={()=>
+                    <button className="btn btn-primary" onClick={()=>
                         this.DarAltaEmpleado(IdEmpleado,
                             Nombres,Apellidos)}>Dar de Alta
                     </button>
@@ -90,12 +81,12 @@ class Empleados extends React.Component{
             )
             default:return(
                 <React.Fragment>
-                <button className="btn btn-warning" onClick={()=>
+                <button className="btn btn-primary" onClick={()=>
                     this.SuspenderEmpleado(IdEmpleado,
                         Nombres,Apellidos)}>Suspender
                 </button>
 
-                <button className="btn btn-danger" onClick={()=>
+                <button className="btn btn-primary" onClick={()=>
                     this.DarBajaEmpleado(IdEmpleado,
                     Nombres,Apellidos)}>Dar de Baja
                 </button>
@@ -124,14 +115,15 @@ class Empleados extends React.Component{
             <div className="container">
 
                 <form onSubmit={this.BuscarEmpleados}>
-                    <label>Buscar: </label>
-                    <input type="text" onChange={this.handleChange} name="buscar"/>
-                    <a href="/empleados/add/" className="btn btn-primary" >Agregar</a>
+                    
+                    <input type="text" onChange={this.handleChange} name="buscar" placeholder="Buscar..."/>
+                    <a href="/empleados/add/" className="btn btn-primary" >
+                    <span className="glyphicon glyphicon-plus"></span>Agregar</a>
                 </form>
 
                 <div className="row">
                     <div className="col s12">
-                        <table>
+                        <table className="table table-hover">
                             <thead>
                                 <tr>
                                     <th>Nombres y Apellidos</th>
@@ -155,10 +147,12 @@ class Empleados extends React.Component{
                                                 <td>{empleados.Celular}</td>
                                                 <td>{empleados.Correo}</td>
                                                 <td>{empleados.Direccion}</td>
+                                                <td>
                                                 <Moment format="DD/MM/YYYY">{empleados.FechaIngreso}</Moment>
+                                                </td>
                                                 <td>
                                                     <a href={"/empleados/edit/"+empleados.IdEmpleado}
-                                                    className="btn btn-secondary"> 
+                                                    className="btn btn-primary"> 
                                                        editar
                                                     </a>
                                                     
