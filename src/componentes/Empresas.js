@@ -1,4 +1,6 @@
 import React from 'react';
+import Moment from 'react-moment';
+
 
 class Empresas extends React.Component{
 
@@ -8,8 +10,10 @@ class Empresas extends React.Component{
             Query:'',
             ID:'',
             empresas:[]
-
         }
+        this.obtenerEmpresas=this.obtenerEmpresas.bind(this)
+        this.handleChange=this.handleChange.bind(this)
+
     }
 
     componentDidMount(){
@@ -75,6 +79,20 @@ class Empresas extends React.Component{
 
     }
 
+    handleChange(e){
+        const {name,value}=e.target
+        this.setState({
+            [name]:value
+        })
+        fetch(`/api/empresas/${value}`).then(res=>res.json())
+        .then(data=>{
+            
+            this.setState({empresas: data})
+            console.log(this.state.empresas)
+        })
+    }
+
+
     render(){
         return(
             <div className="container">
@@ -120,7 +138,7 @@ class Empresas extends React.Component{
                                                 <td>{empresas.PaginaWeb}</td>
                                                 <td>{empresas.CorreoElectronico}</td>
                                                 <td>{empresas.Sector}</td>
-                                                <td>{empresas.FechaDeConstitucion}</td>
+                                                <td><Moment format="DD/MM/YYYY">{empresas.FechaDeConstitucion}</Moment></td>
                                                 <td>{empresas.RepresentanteLegal}</td>
                                                 <td>{empresas.Estado}</td>
                                                 <td>

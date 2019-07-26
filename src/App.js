@@ -15,6 +15,7 @@ function App() {
             <Route exact path="/api/empleados" component={Empleados} />
             <Route exact path="/empresas" component={Empresas} />
             <Route exact path="/empresas/edit/:id" component={EmpresasEdit} />
+            <Route exact path="/empresas/:id" component={EmpresasEdit} />
             <Route exact path="/empresas/add" component={EmpresasAdd} />
           </Switch>
       </BrowserRouter>
