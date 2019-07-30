@@ -1,4 +1,6 @@
 import React from 'react';
+import "react-moment";
+import moment from "moment";
 
 class AddEmpresa extends React.Component{
 
@@ -48,7 +50,7 @@ newEmpresa(e){
     e.preventDefault()
 
     console.log(this.state)
-    window.location.href="/empresas"
+    //window.location.href="/empresas"
 }
 
 traerUbigeoPorRegion(){

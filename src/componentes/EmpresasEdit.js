@@ -87,7 +87,7 @@ class EmpresasEdit extends React.Component {
         
         e.preventDefault()
         console.log(this.state)
-        //window.location.href = "/empresas";
+        window.location.href = "/empresas";
     }
 handleChange(e) {
       const { name, value } = e.target;
