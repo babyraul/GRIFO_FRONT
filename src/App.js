@@ -1,15 +1,17 @@
 import React from 'react';
 import './App.css';
 import { BrowserRouter, Switch, Route } from 'react-router-dom';
-import Empleados from './componentes/Empleados';
+//import Empleados from './componentes/Empleados';
+import Clientes from './componentes/Clientes';
 import Layout from './Layout';
 
 function App() {
+  //const filtro='7';
   return (
     <Layout>
       <BrowserRouter>
           <Switch>
-            <Route exact path="/api/empleados" component={Empleados} />
+            <Route exact path="/clientes" component={Clientes} />
           </Switch>
       </BrowserRouter>
     </Layout>
