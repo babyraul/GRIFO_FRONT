@@ -1,6 +1,6 @@
 import React from 'react';
 import "react-moment";
-import moment from "moment";
+import FileUploader from "./FileUploader.jsx";
 
 class AddEmpresa extends React.Component{
 
@@ -33,12 +33,28 @@ constructor(){
         this.traerUbigeoPorProvincia=this.traerUbigeoPorProvincia.bind(this)
         this.traerUbigeoPorDistrito=this.traerUbigeoPorDistrito.bind(this)
         this.handleSubmit = this.handleSubmit.bind(this);
+        this.fileSelectedHandler = this.fileSelectedHandler.bind(this)
+        this.onClick = this.onClick.bind(this);
 }
 
 componentDidMount(){
     this.traerUbigeoPorRegion()
-    //this.traerUbigeoPorProvincia(1)
-    //this.traerUbigeoPorDistrito(1,1)
+}
+
+onClick(e) {
+    e.preventDefault();
+     
+    var url = 'http://nowhere.com',
+        fileObject = this.refs.uploader.getFileObject(),
+        formData = new FormData(document.getElementById('form'));
+         
+    if (undefined === fileObject) return;
+     
+    formData.append('file', fileObject);
+    fetch(url, {
+        method: 'POST',
+        body: formData
+    });
 }
 
 newEmpresa(e){
@@ -84,7 +100,9 @@ traerUbigeoPorDistrito(idRegion,idProvincia){
 }
 
 fileSelectedHandler = event =>{
+    console.log(event.target.files[0]);
     this.setState({
+        
         selectedFile: event.target.files[0]
     })
 }
@@ -174,7 +192,7 @@ render(){
                             </div>
                             <div className="row">
                                 <div className="col s12">
-                                    <input name="Logo" onChange={this.handleChange} type="file" placeholder="Logo"/>
+                                    <FileUploader ref="uploader" name="Logo"/>
                                 </div>
                             </div>
                             <div className="row">
