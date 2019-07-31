@@ -22,9 +22,13 @@ constructor(){
             ubigeoReg:[],
             ubigeoProv:[],
             ubigeoDis:[],
+            valueRegion:null,
+            selectedFile: null
         }
         this.newEmpresa=this.newEmpresa.bind(this)
         this.handleChange=this.handleChange.bind(this)
+        this.RegionChange=this.RegionChange.bind(this)
+        this.ProvinciaChange=this.ProvinciaChange.bind(this)
         this.traerUbigeoPorRegion=this.traerUbigeoPorRegion.bind(this)
         this.traerUbigeoPorProvincia=this.traerUbigeoPorProvincia.bind(this)
         this.traerUbigeoPorDistrito=this.traerUbigeoPorDistrito.bind(this)
@@ -32,7 +36,9 @@ constructor(){
 }
 
 componentDidMount(){
-    this.traerUbigeoPorDistrito(6,1)
+    this.traerUbigeoPorRegion()
+    //this.traerUbigeoPorProvincia(1)
+    //this.traerUbigeoPorDistrito(1,1)
 }
 
 newEmpresa(e){
@@ -77,17 +83,34 @@ traerUbigeoPorDistrito(idRegion,idProvincia){
 })
 }
 
+fileSelectedHandler = event =>{
+    this.setState({
+        selectedFile: event.target.files[0]
+    })
+}
+
 handleChange(event){
-    console.log(`Seleccionaste ${event.target.value}`);
     const {name,value}= event.target
     this.setState({
         [name]:value
     })
+
+}
+
+RegionChange(event){
+    console.log(`Region ${event.target.value}`);
+    this.setState({
+        valueRegion: event.target.value
+    })
+    this.traerUbigeoPorProvincia(event.target.value);
+}
+ProvinciaChange(event){
+    console.log(`Provincia ${event.target.value}`);
+    this.traerUbigeoPorDistrito(this.state.valueRegion, event.target.value);
 }
 
 handleSubmit(e) {
     alert('Tu país es: ' + this.state.value);
-    
     e.preventDefault();
   }
 
@@ -124,19 +147,20 @@ render(){
                                 <div className="col s6">
 
 
-                                <select name="region" onChange={this.handleChange} >{
+                                <select name="region" onChange={this.RegionChange} >{
                                     this.state.ubigeoReg.map((obj) => {
-                                        return <option key={obj.IdUbigeo} value={obj.CodRegion}>{obj.NombreUbigeo}</option>
+                                        return <option key={obj.IdUbigeo} value={obj.CodRegion}>{obj.NombreUbigeo}</option> 
                                     })
+                                    
                                 }</select>
 
-                                <select name="provincia" onChange={this.handleChange}>{
+                                <select name="provincia" onClick={this.ProvinciaChange}>{
                                     this.state.ubigeoProv.map((obj) => {
                                         return <option key={obj.IdUbigeo} value={obj.CodProvincia}>{obj.NombreUbigeo}</option>
                                     })
                                 }</select>
 
-                                <select name="IdUbigeo" onChange={this.handleChange}>{
+                                <select name="IdUbigeo" onClick={this.handleChange}>{
                                     this.state.ubigeoDis.map((obj) => {
                                         return <option key={obj.IdUbigeo} value={obj.IdUbigeo}>{obj.NombreUbigeo}</option>
                                     })
@@ -150,7 +174,7 @@ render(){
                             </div>
                             <div className="row">
                                 <div className="col s12">
-                                    <input name="Logo" onChange={this.handleChange} type="text" placeholder="Logo"/>
+                                    <input name="Logo" onChange={this.handleChange} type="file" placeholder="Logo"/>
                                 </div>
                             </div>
                             <div className="row">
