@@ -6,15 +6,13 @@ import "./componentes/styles/Menu.css";
 function Layout(props) {
   return (
     <>
-      <div className="vh-100">
-        <div className="row">
-          <Navbar />
-        </div>
+      <div>
+        <Navbar />
         <div className="d-flex justify-content-start h-100">
           <div className="Menu p-3 align-self-stretch">
             <Menu />
           </div>
-          <div className="p-5">
+          <div className="w-100">
             {props.children}
           </div>
         </div>
