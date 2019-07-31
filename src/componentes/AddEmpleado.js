@@ -1,8 +1,15 @@
 import React from "react";
 import "react-moment";
 
+const NombresRegex = RegExp(/^[A-ZÑ][a-záéíóú'ñ]+(\s[A-ZÑ][a-záéíóú'ñ]+)?$/)
+const DNIRegex = RegExp(/^[0-9]{8}$/)
+const ApellidosRegex = RegExp(/^[A-ZÁÉÍÓÚÑ][a-záéíóú'ñ]+(\s[A-ZÁÉÍÓÚÑ][a-záéíóú'ñ]+)?$/)
+const TelefonoRegex = RegExp(/^[0-9]{0,9}$/)
+const CelularRegex = RegExp(/^(\+[0-9]{2}\s)?[0-9]{3}[\s\-]?[0-9]{3}\s?[0-9]{3,4}$/)
+const CorreoRegex = RegExp(/^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$/)
 
 class AddEmpleados extends React.Component {
+
   constructor() {
     super();
     this.state = {
@@ -14,10 +21,20 @@ class AddEmpleados extends React.Component {
       Celular: "",
       FechaIngreso: "",
       Correo: "",
-      Direccion: ""
+      Direccion: "",
+      Errores:{
+        DNI:"",
+        Nombres:"",
+        Apellidos:"",
+        Telefono: "",
+        Celular: "",
+        FechaIngreso: "",
+        Correo: ""
+      }
     };
     this.newEmpleado = this.newEmpleado.bind(this);
     this.handleChange = this.handleChange.bind(this);
+    this.validar=this.validar.bind(this)
   }
   
   newEmpleado(e) {
@@ -36,7 +53,22 @@ class AddEmpleados extends React.Component {
 
     
     e.preventDefault();
+
+    if (this.validar(this.state.Errores)) {
+      console.log(this.state.DNI)
+    }else {
+      console.error('invalido')
+    }
+    
     window.location.href = "/empleados";
+  }
+
+  validar(Errores){
+    let valido=true
+  Object.values(Errores).forEach(val=>{
+    val.lenght>0 && (valido=false)
+  })
+  return valido
   }
 
   handleChange(e) {
@@ -44,10 +76,50 @@ class AddEmpleados extends React.Component {
     this.setState({
       [name]: value
     });
+
+    let Errores=this.state.Errores
+
+    switch (name) {
+      case 'DNI':
+        Errores.DNI=DNIRegex.test(value)
+        ? ''
+        : 'El Dni debe tener 8 números'
+        break;
+      case 'Nombres':
+        Errores.Nombres=NombresRegex.test(value)
+        ? ''
+        : 'Los nombres deben empezar con Mayúscula'
+        break;
+      case 'Apellidos':
+        Errores.Apellidos=ApellidosRegex.test(value)
+        ? ''
+        : 'Los Apellidos deben empezar con Mayúscula'
+        break;
+      case 'Telefono':
+        Errores.Telefono=TelefonoRegex.test(value)
+        ? ''
+        : 'El numero de Teléfono no debe contener caracteres no numéricos'
+        break;
+      case 'Celular':
+        Errores.Celular=CelularRegex.test(value)
+        ? ''
+        : 'Formato inválido'
+        break;
+      case 'Correo':
+        Errores.Correo=CorreoRegex.test(value)
+        ? ''
+        : 'Formato de correo inválido'
+        break;
+      default:
+        break;
+    }
+
+    this.setState({Errores,[name]:value})
   }
 
   render() {
     return (
+      <React.Fragment>
       <div className="container">
         <div className="row">
           <div className="card">
@@ -64,6 +136,9 @@ class AddEmpleados extends React.Component {
                       required
                       autoFocus
                     />
+                    {this.state.Errores.DNI.length > 0 && (
+                      <span>{this.state.Errores.DNI}</span>
+                    )}
                   </div>
                 </div>
                 <div className="row">
@@ -76,6 +151,9 @@ class AddEmpleados extends React.Component {
                       required
                       placeholder="Nombres..."
                     />
+                    {this.state.Errores.Nombres.length > 0 && (
+                      <span>{this.state.Errores.Nombres}</span>
+                    )}
                   </div>
                 </div>
                 <div className="row">
@@ -88,6 +166,9 @@ class AddEmpleados extends React.Component {
                       required
                       placeholder="Apellidos..."
                     />
+                    {this.state.Errores.Apellidos.length > 0 && (
+                      <span>{this.state.Errores.Apellidos}</span>
+                    )}
                   </div>
                 </div>
                 <div className="row">
@@ -99,6 +180,9 @@ class AddEmpleados extends React.Component {
                       type="text"
                       placeholder="Teléfono..."
                     />
+                    {this.state.Errores.Telefono.length > 0 && (
+                      <span>{this.state.Errores.Telefono}</span>
+                    )}
                   </div>
                 </div>
                 <div className="row">
@@ -111,6 +195,9 @@ class AddEmpleados extends React.Component {
                       required
                       placeholder="Celular..."
                     />
+                    {this.state.Errores.Celular.length > 0 && (
+                      <span>{this.state.Errores.Celular}</span>
+                    )}
                   </div>
                 </div>
                 <div className="row">
@@ -123,6 +210,9 @@ class AddEmpleados extends React.Component {
                       required
                       placeholder="Correo..."
                     />
+                    {this.state.Errores.Correo.length > 0 && (
+                      <span>{this.state.Errores.Correo}</span>
+                    )}
                   </div>
                 </div>
                 <div className="row">
@@ -159,6 +249,8 @@ class AddEmpleados extends React.Component {
           </div>
         </div>
       </div>
+
+      </React.Fragment>
     );
   }
 }
