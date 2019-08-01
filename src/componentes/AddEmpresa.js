@@ -1,6 +1,6 @@
 import React from 'react';
 import "react-moment";
-import FileUploader from "./FileUploader.jsx";
+//import FileUploader from "./FileUploader.jsx";
 
 class AddEmpresa extends React.Component{
 
@@ -23,7 +23,6 @@ constructor(){
             ubigeoProv:[],
             ubigeoDis:[],
             valueRegion:null,
-            selectedFile: null
         }
         this.newEmpresa=this.newEmpresa.bind(this)
         this.handleChange=this.handleChange.bind(this)
@@ -33,20 +32,20 @@ constructor(){
         this.traerUbigeoPorProvincia=this.traerUbigeoPorProvincia.bind(this)
         this.traerUbigeoPorDistrito=this.traerUbigeoPorDistrito.bind(this)
         this.handleSubmit = this.handleSubmit.bind(this);
-        this.fileSelectedHandler = this.fileSelectedHandler.bind(this)
-        this.onClick = this.onClick.bind(this);
+        this.validarExt = this.validarExt.bind(this);
+        //this.onClick = this.onClick.bind(this);
 }
 
 componentDidMount(){
     this.traerUbigeoPorRegion()
 }
 
-onClick(e) {
+/*onClick(e) { //Accedemos al objeto de archivos almacenados en el componente de captura de imagen a través del método 'getFileObject'
     e.preventDefault();
      
     var url = 'http://nowhere.com',
         fileObject = this.refs.uploader.getFileObject(),
-        formData = new FormData(document.getElementById('form'));
+        formData = new FormData(document.getElementById('form')); //
          
     if (undefined === fileObject) return;
      
@@ -55,6 +54,29 @@ onClick(e) {
         method: 'POST',
         body: formData
     });
+}
+*/
+validarExt(){
+    var logoInput = document.getElementById('logoInput');
+    var archivoRuta = logoInput.value;
+    var extPermitidas = /(.png|.jpg|.jpeg|.PNG|.JPG|.JPEG)$/i;
+
+    if (!extPermitidas.exec(archivoRuta)){
+        alert('No seas menso, sube una imagen');
+        logoInput.value='';
+        document.getElementById('visorLogo').innerHTML = '';
+        return false;
+    }
+    else{
+        if(logoInput.files && logoInput.files[0]){
+            var visor = new FileReader();
+            visor.onload = (e) => {
+                document.getElementById('visorLogo').innerHTML = '<embed src="' + e.target.result+'" >';
+            }
+            visor.readAsDataURL(logoInput.files[0]);
+            console.log(logoInput.files[0].name);
+        }
+    }
 }
 
 newEmpresa(e){
@@ -99,14 +121,6 @@ traerUbigeoPorDistrito(idRegion,idProvincia){
 })
 }
 
-fileSelectedHandler = event =>{
-    console.log(event.target.files[0]);
-    this.setState({
-        
-        selectedFile: event.target.files[0]
-    })
-}
-
 handleChange(event){
     const {name,value}= event.target
     this.setState({
@@ -143,29 +157,29 @@ render(){
                         <form onSubmit={this.newEmpresa}>
                             <div className="row">
                                 <div className="col s12">
-                                    <input name="Ruc" onChange={this.handleChange} type="text" placeholder="Ruc"/>
+                                    Ruc <input name="Ruc" onChange={this.handleChange} type="text"/>
                                 </div>
                             </div>
                             <div className="row">
                                 <div className="col s12">
-                                    <input name="RazonSocial" onChange={this.handleChange} type="text" placeholder="Razón Social"/>
+                                    Razón Social <input name="RazonSocial" onChange={this.handleChange} type="text"/>
                                 </div>
                             </div>
                             <div className="row">
                                 <div className="col s12">
-                                    <input name="Direccion" onChange={this.handleChange} type="text" placeholder="Dirección"/>
+                                    Dirección <input name="Direccion" onChange={this.handleChange} type="text"/>
                                 </div>
                             </div>
                             <div className="row">
                                 <div className="col s6">
-                                    <input name="Telefono" onChange={this.handleChange} type="text" placeholder="Teléfono"/>
+                                    Teléfono <input name="Telefono" onChange={this.handleChange} type="text"/>
                                 </div>
                             </div>
                             <div className="row">
                                 <div className="col s6">
+                                Ubigeo 
 
-
-                                <select name="region" onChange={this.RegionChange} >{
+                                <select name="region" onClick={this.RegionChange} >{
                                     this.state.ubigeoReg.map((obj) => {
                                         return <option key={obj.IdUbigeo} value={obj.CodRegion}>{obj.NombreUbigeo}</option> 
                                     })
@@ -187,37 +201,41 @@ render(){
                             </div>
                             <div className="row">
                                 <div className="col s12">
-                                    <input name="NombreComercial" onChange={this.handleChange} type="text" placeholder="Nombre Comercial"/>
+                                    Nombre Comercial <input name="NombreComercial" onChange={this.handleChange} type="text"/>
                                 </div>
                             </div>
                             <div className="row">
                                 <div className="col s12">
-                                    <FileUploader ref="uploader" name="Logo"/>
+                                    {/*Logo <FileUploader ref="uploader" name="Logo"/>*/}
+                                    <input type="file" id="logoInput" name="Logo" onChange={this.validarExt}></input>
+                                    <div id="visorLogo">
+
+                                    </div>
                                 </div>
                             </div>
                             <div className="row">
                                 <div className="col s12">
-                                    <input name="PaginaWeb" onChange={this.handleChange} type="text" placeholder="Página Web"/>
+                                Página Web <input name="PaginaWeb" onChange={this.handleChange} type="text"/>
                                 </div>
                             </div>
                             <div className="row">
                                 <div className="col s12">
-                                    <input name="CorreoElectronico" onChange={this.handleChange} type="text" placeholder="Correo Electrónico"/>
+                                Correo Electrónico <input name="CorreoElectronico" onChange={this.handleChange} type="text" />
                                 </div>
                             </div>
                             <div className="row">
                                 <div className="col s12">
-                                    <input name="Sector" onChange={this.handleChange} type="text" placeholder="Sector"/>
+                                Sector <input name="Sector" onChange={this.handleChange} type="text" />
                                 </div>
                             </div>
                             <div className="row">
                                 <div className="col s12">
-                                    <input name="FechaDeConstitucion" onChange={this.handleChange} type="date" placeholder="Fecha De Constitución" />
+                                Fecha De Constitución <input name="FechaDeConstitucion" onChange={this.handleChange} type="date"  />
                                 </div>
                             </div>
                             <div className="row">
                                 <div className="col s12">
-                                    <input name="RepresentanteLegal" onChange={this.handleChange} type="text" placeholder="Representante Legal"/>
+                                Representante Legal <input name="RepresentanteLegal" onChange={this.handleChange} type="text" />
                                 </div>
                             </div>
                             <button type="submit">Guardar</button>
