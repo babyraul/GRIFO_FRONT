@@ -1,27 +1,44 @@
 import React from "react";
 import ProductosUI from "./ProductosUI";
+import Header from "../componentes/Header";
 
 class Productos extends React.Component {
-  state = {
-    productos: [
-      {
-        numero: "1",
-        codigo: "P000001",
-        id: "1",
-        codigo_de_barras: "7755684512129",
-        unidad_de_medida: "Unidad",
-        nombre: "Head and Shoulders",
-        descripcion: "Shampoo anticaspa, 400 ml",
-        tipo_de_afectacion_IGV: "Gravado",
-        tipo_de_existencia: "Mercadería"
-      }
-    ]
-  };
+  constructor(props) {
+    super(props);
+    this.state = {
+      data: [],
+      isLoading: false,
+      error: null
+    };
+  }
+
+  componentDidMount() {
+    this.getProductos();
+  }
+
+  getProductos() {
+    fetch("/api/productos/1")
+      .then(response => response.json())
+      .then(data => {
+        this.setState({ data: data.productos });
+        console.log(this.state.data);
+      });
+  }
 
   render() {
-    return (
+    const { isLoading, error } = this.setState;
+    if (isLoading) {
+      return <p>Loading...</p>;
+    }
+    if (error) {
+      return <p>{error.message}</p>;
+    }
+    return (    
       <div>
-        <ProductosUI productos = {this.state.productos} />
+        <Header 
+        parent='Productos'
+        child='Lista'/>
+        <ProductosUI data={this.state.data} />
       </div>
     );
   }
