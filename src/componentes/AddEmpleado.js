@@ -1,12 +1,6 @@
 import React from "react";
 import "react-moment";
-
-const NombresRegex = RegExp(/^[A-ZÑ][a-záéíóú'ñ]+(\s[A-ZÑ][a-záéíóú'ñ]+)?$/)
-const DNIRegex = RegExp(/^[0-9]{8}$/)
-const ApellidosRegex = RegExp(/^[A-ZÁÉÍÓÚÑ][a-záéíóú'ñ]+(\s[A-ZÁÉÍÓÚÑ][a-záéíóú'ñ]+)?$/)
-const TelefonoRegex = RegExp(/^[0-9]{0,9}$/)
-const CelularRegex = RegExp(/^(\+[0-9]{2}\s)?[0-9]{3}[\s\-]?[0-9]{3}\s?[0-9]{3,4}$/)
-const CorreoRegex = RegExp(/^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$/)
+import {validarInputsEmpleado} from "./EmpleadoValidator"
 
 class AddEmpleados extends React.Component {
 
@@ -28,7 +22,6 @@ class AddEmpleados extends React.Component {
         Apellidos:"",
         Telefono: "",
         Celular: "",
-        FechaIngreso: "",
         Correo: ""
       }
     };
@@ -36,7 +29,15 @@ class AddEmpleados extends React.Component {
     this.handleChange = this.handleChange.bind(this);
     this.validar=this.validar.bind(this)
   }
-  
+
+  validar(...empleado){
+    let valido=true
+    Object.values(empleado).forEach(val => {
+      val === null && (valido = false);
+    });
+    return valido
+  }
+
   newEmpleado(e) {
     //console.log(this.state)
     fetch("/api/empleados/add", {
@@ -54,67 +55,28 @@ class AddEmpleados extends React.Component {
     
     e.preventDefault();
 
-    if (this.validar(this.state.Errores)) {
-      console.log(this.state.DNI)
+    if (this.validar(this.state)) {
+      console.log(`${this.state.Nombres} ${this.state.Apellidos} ${this.state.DNI} `)
     }else {
-      console.error('invalido')
+      console.error("invalido...")
     }
-    
-    window.location.href = "/empleados";
-  }
 
-  validar(Errores){
-    let valido=true
-  Object.values(Errores).forEach(val=>{
-    val.lenght>0 && (valido=false)
-  })
-  return valido
+    //window.location.href = "/empleados";
   }
 
   handleChange(e) {
+    e.preventDefault();
     const { name, value } = e.target;
     this.setState({
       [name]: value
     });
 
     let Errores=this.state.Errores
-
-    switch (name) {
-      case 'DNI':
-        Errores.DNI=DNIRegex.test(value)
-        ? ''
-        : 'El Dni debe tener 8 números'
-        break;
-      case 'Nombres':
-        Errores.Nombres=NombresRegex.test(value)
-        ? ''
-        : 'Los nombres deben empezar con Mayúscula'
-        break;
-      case 'Apellidos':
-        Errores.Apellidos=ApellidosRegex.test(value)
-        ? ''
-        : 'Los Apellidos deben empezar con Mayúscula'
-        break;
-      case 'Telefono':
-        Errores.Telefono=TelefonoRegex.test(value)
-        ? ''
-        : 'El numero de Teléfono no debe contener caracteres no numéricos'
-        break;
-      case 'Celular':
-        Errores.Celular=CelularRegex.test(value)
-        ? ''
-        : 'Formato inválido'
-        break;
-      case 'Correo':
-        Errores.Correo=CorreoRegex.test(value)
-        ? ''
-        : 'Formato de correo inválido'
-        break;
-      default:
-        break;
-    }
-
+    
+    validarInputsEmpleado(Errores,name,value)
+    
     this.setState({Errores,[name]:value})
+    
   }
 
   render() {
@@ -128,13 +90,13 @@ class AddEmpleados extends React.Component {
                 <div className="row">
                   <div className="col s12">
                     <label>DNI</label>
-                    <input
+                    <input                    
                       name="DNI"
                       onChange={this.handleChange}
                       type="text"
                       placeholder="DNI..."
                       required
-                      autoFocus
+                      autoFocus           
                     />
                     {this.state.Errores.DNI.length > 0 && (
                       <span>{this.state.Errores.DNI}</span>
