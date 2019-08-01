@@ -27,19 +27,9 @@ class AddEmpleados extends React.Component {
     };
     this.newEmpleado = this.newEmpleado.bind(this);
     this.handleChange = this.handleChange.bind(this);
-    this.validar=this.validar.bind(this)
-  }
-
-  validar(...empleado){
-    let valido=true
-    Object.values(empleado).forEach(val => {
-      val === null && (valido = false);
-    });
-    return valido
   }
 
   newEmpleado(e) {
-    //console.log(this.state)
     fetch("/api/empleados/add", {
       method: "POST",
       body: JSON.stringify(this.state),
@@ -52,16 +42,9 @@ class AddEmpleados extends React.Component {
       .then(data => console.log(data))
       .catch(err => console.log(err));
 
-    
     e.preventDefault();
 
-    if (this.validar(this.state)) {
-      console.log(`${this.state.Nombres} ${this.state.Apellidos} ${this.state.DNI} `)
-    }else {
-      console.error("invalido...")
-    }
-
-    //window.location.href = "/empleados";
+    window.location.href = "/empleados";
   }
 
   handleChange(e) {
@@ -76,7 +59,6 @@ class AddEmpleados extends React.Component {
     validarInputsEmpleado(Errores,name,value)
     
     this.setState({Errores,[name]:value})
-    
   }
 
   render() {
