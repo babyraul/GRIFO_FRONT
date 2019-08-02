@@ -1,7 +1,7 @@
 import React from 'react';
 import "react-moment";
 import moment from "moment";
-
+//Falta que se muestre el ubigeo guardado anteriormente ni bien se carga la pestaña editar empresa
 class EmpresasEdit extends React.Component {
     constructor() {
       super();
@@ -19,12 +19,25 @@ class EmpresasEdit extends React.Component {
         Sector:'',
         FechaDeConstitucion:'',
         RepresentanteLegal:'',
-        Estado: '',
-        Empresa:{}
+        ubigeoReg:[],
+        ubigeoProv:[],
+        ubigeoDis:[],
+        valueRegion:null/*,
+        valueProvincia:null,
+        valueDistrito:null*/
     };
       this.handleChange = this.handleChange.bind(this);
       this.getEmpresaById = this.getEmpresaById.bind(this);
       this.editEmpresa = this.editEmpresa.bind(this);
+      this.getUbigeoById = this.getUbigeoById.bind(this);
+      this.handleChange=this.handleChange.bind(this)
+      this.RegionChange=this.RegionChange.bind(this)
+      this.ProvinciaChange=this.ProvinciaChange.bind(this)
+      this.traerUbigeoPorRegion=this.traerUbigeoPorRegion.bind(this)
+      this.traerUbigeoPorProvincia=this.traerUbigeoPorProvincia.bind(this)
+      this.traerUbigeoPorDistrito=this.traerUbigeoPorDistrito.bind(this)
+       
+      this.handleSubmit = this.handleSubmit.bind(this);
     }
   
     componentDidMount() {
@@ -32,18 +45,68 @@ class EmpresasEdit extends React.Component {
       this.getEmpresaById(IdEmpresa);
     }
   
+    getUbigeoById(IdUbigeo){
+      fetch('/api/ubigeos/ubigId/'+IdUbigeo).then(res=>res.json())
+      .then(data=>{
+        console.log(data[0]) //Obtngo el ubigeo con los codigos de region provincia y distrito - LLamar a la funcion unica de traer por codigos
+        /*this.setState({valueRegion: data[0].CodRegion, valueProvincia: data[0].CodProvincia, valueDistrito: data[0].CodDistrito })
+        console.log(this.state.valueRegion);
+        console.log(this.state.valueProvincia);
+        console.log(this.state.valueDistrito);*/
+        this.traerUbigeoPorRegion();//Buscar ppor codigo
+        this.traerUbigeoPorProvincia(data[0].CodRegion); //Bien
+        this.traerUbigeoPorDistrito(data[0].CodRegion,data[0].CodProvincia);//Buscar ppor codigo
+      })
+    }
+
+    traerUbigeoPorRegion(){
+      fetch('/api/ubigeos/ubigRegion').then(res=>res.json())
+          .then(data=>{
+              this.setState({ubigeoReg: data})
+              console.log(this.state.ubigeoReg)
+      })
+    }
+  
+  traerUbigeoPorProvincia(idRegion){
+      fetch('/api/ubigeos/ubigProvincia/'+idRegion).then(res=>res.json())
+      .then(data=>{
+          this.setState({ubigeoProv: data})
+          console.log(data)
+    })
+  }
+  
+  traerUbigeoPorDistrito(idRegion,idProvincia){
+      fetch('/api/ubigeos/ubigDistrito/'+idRegion+'-'+idProvincia).then(res=>res.json())
+      .then(data=>{
+          this.setState({ubigeoDis: data})
+          console.log(data)
+    })
+  }
+
+  RegionChange(event){
+    //console.log(`Region ${event.target.value}`);
+    this.setState({valueRegion: event.target.value})
+    this.traerUbigeoPorProvincia(event.target.value);
+    this.traerUbigeoPorDistrito(event.target.value,'01');
+}
+ProvinciaChange(event){
+    //console.log(`Provincia ${event.target.value}`);
+    this.traerUbigeoPorDistrito(this.state.valueRegion, event.target.value);
+}
+
     getEmpresaById(id) {
+      
       fetch(`/api/empresas/edit/${id}`)
         .then(res => res.json())
         .then(data => {
           console.log(data[0]);
+          this.getUbigeoById(data[0].IdUbigeo);
           this.setState({
             IdEmpresa:id,
             Ruc:data[0].Ruc,
             RazonSocial: data[0].RazonSocial,
             Direccion: data[0].Direccion,
             Telefono:data[0].Telefono,
-            IdUbigeo:data[0].IdUbigeo,
             NombreComercial:data[0].NombreComercial,
             Logo:data[0].Logo,
             PaginaWeb:data[0].PaginaWeb,
@@ -65,7 +128,7 @@ class EmpresasEdit extends React.Component {
               RazonSocial: this.state.RazonSocial,
               Direccion: this.state.Direccion,
               Telefono:this.state.Telefono,
-              IdUbigeo:this.state.IdUbigeo,
+              IdUbigeo:this.state.IdUbigeo, //Debo enviar el idDistrito
               NombreComercial:this.state.NombreComercial,
               Logo:this.state.Logo,
               PaginaWeb:this.state.PaginaWeb,
@@ -87,14 +150,19 @@ class EmpresasEdit extends React.Component {
         
         e.preventDefault()
         console.log(this.state)
-        window.location.href = "/empresas";
+        //window.location.href = "/empresas";
     }
-handleChange(e) {
-      const { name, value } = e.target;
-      this.setState({
-        [name]: value
-      });
-    }
+handleChange(event){
+    const {name,value}= event.target
+    this.setState({
+        [name]:value
+    })
+
+}
+handleSubmit(e) {
+  alert('Tu país es: ' + this.state.value);
+  e.preventDefault();
+}
     fecha(FechaDeConstitucion){
         return moment(FechaDeConstitucion).format('YYYY-MM-DD')
       }
@@ -153,6 +221,28 @@ handleChange(e) {
                           />
                         </div>
                       </div>
+                      <div className="row">
+                                <div className="col s6">
+                                <select name="region" onClick={this.RegionChange} selected={this.state.CodRegion}>{
+                                    this.state.ubigeoReg.map((obj) => {
+                                        return <option key={obj.IdUbigeo} value={obj.CodRegion} selected={this.state.CodRegion}>{obj.NombreUbigeo}</option> 
+                                    })
+                                    
+                                }</select>
+
+                                <select name="provincia" onClick={this.ProvinciaChange}>{
+                                    this.state.ubigeoProv.map((obj) => {
+                                        return <option key={obj.IdUbigeo} value={obj.CodProvincia}> {obj.NombreUbigeo} </option>
+                                    })
+                                }</select>
+
+                                <select name="IdUbigeo" onClick={this.handleChange}>{
+                                    this.state.ubigeoDis.map((obj) => {
+                                        return <option key={obj.IdUbigeo} value={obj.IdUbigeo}>{obj.NombreUbigeo}</option>
+                                    })
+                                }</select>
+                                </div>
+                            </div>
                       <div className="row">
                         <div className="col s10">
                           <input

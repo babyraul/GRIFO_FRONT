@@ -94,7 +94,7 @@ newEmpresa(e){
     e.preventDefault()
 
     console.log(this.state)
-    //window.location.href="/empresas"
+    window.location.href="/empresas"
 }
 
 traerUbigeoPorRegion(){

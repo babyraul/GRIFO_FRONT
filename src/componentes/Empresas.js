@@ -1,5 +1,6 @@
 import React from 'react';
 import Moment from 'react-moment';
+import './styles/tabla.css';
 
 
 class Empresas extends React.Component{
@@ -96,7 +97,7 @@ class Empresas extends React.Component{
     render(){
         return(
             <div className="container">
-                <div className="row">
+                <div  className="row">
                     <div className="col s8">
                         <form>
                             <input type="text" placeholder="Buscar" value={this.state.Query}
@@ -104,6 +105,7 @@ class Empresas extends React.Component{
                             <a href="/empresas/add" className="btn btn-primary" >Nuevo</a>
                         </form>
                         <br></br>
+                        <div id="table">
                         <table className="table table-hover">
                             <thead>
                                 <tr>
@@ -155,6 +157,7 @@ class Empresas extends React.Component{
                                 }
                             </tbody>
                         </table>
+                        </div>
                     </div>
                 </div>
             </div>
