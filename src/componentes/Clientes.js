@@ -7,6 +7,8 @@ class Clientes extends React.Component{
     constructor(){
         super()
         this.state={
+            buscar:"",
+
             loading: true,
             error:null,
             data:{
@@ -36,34 +38,13 @@ class Clientes extends React.Component{
         }
     }
 
-
-    // listaClientesByFiltro(filtro){
-    //     fetch(`/api/clientes/${filtro}`).then(res=>res.json())
-    //     .then(data=>{
-    //         this.setState({
-    //             loading: true,
-    //             error: null,
-    //             clientes: data
-    //         })
-    //         console.log(this.state.clientes)
-    //     })
-    // }
-    // listaClientes(){
-    //     fetch(`/api/clientes/`).then(res=>res.json())
-    //     .then(data=>{
-    //         this.setState({clientes: data})
-    //         console.log(this.state.clientes)
-    //     })
-    // }
-
-    // getEmpleadoId(IdEmpleado){
-    //     console.log(IdEmpleado)
-    //     fetch(`/api/empleados/edit/${IdEmpleado}`).then(res=>res.json())
-    //     .then(data=>{
-    //         console.log(data)
-    //     })
+    handleChange=(e)=>{      
+        this.setState({
+            [e.target.name]: e.target.value,
+        });
         
-    // }
+    }
+
 
     render(){
         if(this.state.loading === true){
@@ -83,13 +64,19 @@ class Clientes extends React.Component{
         }
         return(
             <div className="container">
+                    <div className="mb-2" align="right">
+                        <Link className="btn btn-primary" to= "/nuevocliente">Nuevo Cliente</Link>
+                    </div>
                     <div className="input-group mb-3">
-                        <input type="text" className="form-control" placeholder="ruc o razón social"/>
+                        <input type="text" className="form-control" placeholder="ruc o razón social"
+                        name="Buscar"
+                        onChange={this.handleChange}
+                        />
                         <div className="input-group-append">
                             <button className="btn btn-outline-secondary" type="button" id="button-addon2">Buscar</button>
                         </div>
                     </div>
-                    
+
                 <div className="row">
                     <div className="col s8">
                         <table className="table">
