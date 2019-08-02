@@ -12,32 +12,32 @@ export function validarInputsEmpleado(Errores,name,value) {
     case 'DNI':
       Errores.DNI=DNIRegex.test(value)
       ? ''
-      : 'El Dni debe tener 8 números'
+      : '*El Dni debe tener 8 números'
       break;
     case 'Nombres':
       Errores.Nombres=NombresRegex.test(value)
       ? ''
-      : 'Los Nombres deben empezar con Mayúscula'
+      : '*Los Nombres deben empezar con Mayúscula'
       break;
     case 'Apellidos':
       Errores.Apellidos=ApellidosRegex.test(value)
       ? ''
-      : 'Los Apellidos deben empezar con Mayúscula'
+      : '*Los Apellidos deben empezar con Mayúscula'
       break;
     case 'Telefono':
       Errores.Telefono=TelefonoRegex.test(value)
       ? ''
-      : 'El número de Teléfono sólo debe contener números'
+      : '*El número de Teléfono sólo debe contener números'
       break;
     case 'Celular':
       Errores.Celular=CelularRegex.test(value)
       ? ''
-      : 'Formato inválido'
+      : '*Formato inválido'
       break;
     case 'Correo':
       Errores.Correo=CorreoRegex.test(value)
       ? ''
-      : 'Formato de correo inválido'
+      : '*Formato de correo inválido'
       break;
     default:
       break;

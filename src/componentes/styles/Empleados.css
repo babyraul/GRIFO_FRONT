@@ -39,6 +39,11 @@ input {
     padding: 4px 4px 4px 12px;
 }
 
+.labelValidEmpleado{
+    padding: 4px 4px 4px 12px;
+    color: red;
+}
+
 .centerEmpleado{
     display: grid;
     justify-content: end;

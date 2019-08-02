@@ -120,9 +120,11 @@ class EditarEmpleado extends React.Component {
                       value={this.state.DNI}
                       placeholder="DNI"
                     />
-                    {this.state.Errores.DNI.length > 0 && (
-                      <span>{this.state.Errores.DNI}</span>
-                    )}
+                    <div className="labelValidEmpleado">
+                        {this.state.Errores.DNI.length > 0 && (
+                          <span>{this.state.Errores.DNI}</span>
+                        )}
+                      </div>
                   </div>
                 </div>
                 <div className="row centerEmpleado">
@@ -136,9 +138,11 @@ class EditarEmpleado extends React.Component {
                       placeholder="Nombres"
                       autoFocus
                     />
-                    {this.state.Errores.Nombres.length > 0 && (
-                      <span>{this.state.Errores.Nombres}</span>
-                    )}
+                    <div className="labelValidEmpleado">
+                        {this.state.Errores.Nombres.length > 0 && (
+                          <span>{this.state.Errores.Nombres}</span>
+                        )}
+                      </div>
                   </div>
                 </div>
                 <div className="row centerEmpleado">
@@ -151,9 +155,11 @@ class EditarEmpleado extends React.Component {
                       value={this.state.Apellidos}
                       placeholder="Apellidos"
                     />
-                    {this.state.Errores.Apellidos.length > 0 && (
-                      <span>{this.state.Errores.Apellidos}</span>
-                    )}
+                    <div className="labelValidEmpleado">
+                        {this.state.Errores.Apellidos.length > 0 && (
+                          <span>{this.state.Errores.Apellidos}</span>
+                        )}
+                      </div>
                   </div>
                 </div>
                 <div className="row centerEmpleado">
@@ -166,9 +172,11 @@ class EditarEmpleado extends React.Component {
                       value={this.state.Telefono}
                       placeholder="Teléfono"
                     />
-                    {this.state.Errores.Telefono.length > 0 && (
-                      <span>{this.state.Errores.Telefono}</span>
-                    )}
+                    <div className="labelValidEmpleado">
+                        {this.state.Errores.Telefono.length > 0 && (
+                          <span>{this.state.Errores.Telefono}</span>
+                        )}
+                      </div>
                   </div>
                 </div>
                 <div className="row centerEmpleado">
@@ -181,9 +189,11 @@ class EditarEmpleado extends React.Component {
                       value={this.state.Celular}
                       placeholder="Celular"
                     />
-                    {this.state.Errores.Celular.length > 0 && (
-                      <span>{this.state.Errores.Celular}</span>
-                    )}
+                    <div className="labelValidEmpleado">
+                        {this.state.Errores.Celular.length > 0 && (
+                          <span>{this.state.Errores.Celular}</span>
+                        )}
+                      </div>
                   </div>
                 </div>
                 <div className="row centerEmpleado">
@@ -196,9 +206,11 @@ class EditarEmpleado extends React.Component {
                       value={this.state.Correo}
                       placeholder="Correo"
                     />
-                    {this.state.Errores.Correo.length > 0 && (
-                      <span>{this.state.Errores.Correo}</span>
-                    )}
+                    <div className="labelValidEmpleado">
+                        {this.state.Errores.Correo.length > 0 && (
+                          <span>{this.state.Errores.Correo}</span>
+                        )}
+                      </div>
                   </div>
                 </div>
                 <div className="row centerEmpleado">
