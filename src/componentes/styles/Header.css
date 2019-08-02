@@ -11,15 +11,33 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  padding-right: 5%;
-  padding-left: 5%;
+  padding-right: 3%;
+  padding-left: 3%;
 }
 .child {
   height: 50px;
   width: 100%;
   box-shadow: 5px 7px 10px 0 rgba(0, 0, 0, 0.16);
   background-color: #0e66bb;
+  display: flex;
+  justify-content: left;
+  align-items: left;
 }
 .child_font{
-  padding-left:20%;
+  padding-top: 7px;
+  opacity: 0.4;
 }
+.parent_icon{
+  height: 25px;
+  width: 25px;
+  margin-right: 10px;
+}
+
+.child_icon{
+  height: 30px;
+  width: 30px;
+  opacity: 0.3;
+  margin-left: 50px;
+  margin-top: 8px;
+  margin-right: 8px;
+  }
