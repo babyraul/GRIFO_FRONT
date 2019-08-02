@@ -48,39 +48,41 @@ class EmpresasEdit extends React.Component {
   
     getUbigeoById(IdUbigeo){
       fetch('/api/ubigeos/ubigId/'+IdUbigeo).then(res=>res.json())
-      .then(data=>{
+      .then(async data=>{
         console.log(data[0]) //Obtngo el ubigeo con los codigos de region provincia y distrito - LLamar a la funcion unica de traer por codigos
-        this.setState({valueRegion: data[0].CodRegion, valueProvincia: data[0].CodProvincia, valueDistrito: data[0].CodDistrito })
-        console.log(this.state.valueRegion);
-        this.RegionChange({target: {value: this.state.valueRegion}});
+        
+        /*console.log(this.state.valueRegion);
         console.log(this.state.valueProvincia);
-        console.log(this.state.valueDistrito);
-        this.traerUbigeoPorRegion();//Buscar ppor codigo
-        this.traerUbigeoPorProvincia(data[0].CodRegion); //Bien
-        this.traerUbigeoPorDistrito(data[0].CodRegion,data[0].CodProvincia);//Buscar ppor codigo
+        console.log(this.state.valueDistrito);*/
+        await Promise.all([
+          this.traerUbigeoPorRegion(), //Buscar ppor codigo
+          this.traerUbigeoPorProvincia(data[0].CodRegion), //Bien
+          this.traerUbigeoPorDistrito(data[0].CodRegion,data[0].CodProvincia)//Buscar ppor codigo
+        ])
+        this.setState({valueRegion: data[0].CodRegion, valueProvincia: data[0].CodProvincia, IdUbigeo: data[0].IdUbigeo , valueDistrito: data[0].IdUbigeo })
       })
     }
 
-    traerUbigeoPorRegion(){
-      fetch('/api/ubigeos/ubigRegion').then(res=>res.json())
+    async traerUbigeoPorRegion(){
+      await fetch('/api/ubigeos/ubigRegion').then(res=>res.json())
           .then(data=>{
               this.setState({ubigeoReg: data})
               console.log(this.state.ubigeoReg)
       })
     }
   
-  traerUbigeoPorProvincia(idRegion){
-      fetch('/api/ubigeos/ubigProvincia/'+idRegion).then(res=>res.json())
+    async traerUbigeoPorProvincia(idRegion){
+      await fetch('/api/ubigeos/ubigProvincia/'+idRegion).then(res=>res.json())
       .then(data=>{
-          this.setState({ubigeoProv: data})
+          this.setState({ubigeoProv: data, valueProvincia: data[0].CodProvincia})
           console.log(data)
     })
   }
   
-  traerUbigeoPorDistrito(idRegion,idProvincia){
-      fetch('/api/ubigeos/ubigDistrito/'+idRegion+'-'+idProvincia).then(res=>res.json())
+  async traerUbigeoPorDistrito(idRegion,idProvincia){
+    await fetch('/api/ubigeos/ubigDistrito/'+idRegion+'-'+idProvincia).then(res=>res.json())
       .then(data=>{
-          this.setState({ubigeoDis: data})
+          this.setState({ubigeoDis: data, valueDistrito: data[0].IdUbigeo, IdUbigeo: data[0].IdUbigeo})
           console.log(data)
     })
   }
@@ -89,16 +91,16 @@ class EmpresasEdit extends React.Component {
     //console.log(`Region ${event.target.value}`);
     this.setState({valueRegion: event.target.value })
     this.traerUbigeoPorProvincia(event.target.value);
-    this.traerUbigeoPorDistrito(event.target.value,'01');
+    this.traerUbigeoPorDistrito(event.target.value,this.state.ubigeoProv[0].CodProvincia);
 }
 ProvinciaChange(event){
     //console.log(`Provincia ${event.target.value}`);
     this.setState({valueProvincia: event.target.value })
-    this.traerUbigeoPorDistrito(this.state.valueRegion, event.target.value);
+    this.traerUbigeoPorDistrito(this.state.valueRegion, event.target.value );
 }
 DistritoChange(event){
   //console.log(`Provincia ${event.target.value}`);
-  this.setState({valueDistrito: event.target.value })
+  this.setState({IdUbigeo: event.target.value,valueDistrito: event.target.value })
 }
     getEmpresaById(id) {
       
@@ -233,7 +235,7 @@ handleSubmit(e) {
                                 <select name="region" onChange={this.RegionChange} value={this.state.valueRegion }>{
                                     this.state.ubigeoReg.map((obj) => {
                                       
-                                        return <option key={obj.IdUbigeo} value={obj.CodRegion} selected={this.state.CodRegion}>{obj.NombreUbigeo}</option> 
+                                        return <option key={obj.IdUbigeo} value={obj.CodRegion}>{obj.NombreUbigeo}</option> 
                                     })
                                     
                                 }</select>
