@@ -96,11 +96,11 @@ class Empresas extends React.Component{
 
     render(){
         return(
-            <div className="container">
+            <div className="container" >
                 <div  className="row">
-                    <div className="col s8">
+                    <div className="col s8" >
                         <form>
-                            <input type="text" placeholder="Buscar" value={this.state.Query}
+                            <input id="buscar" type="text" placeholder="Buscar" value={this.state.Query}
                                     onChange={event => this.onInputChange(event.target.value)}/>
                             <a href="/empresas/add" className="btn btn-primary" >Nuevo</a>
                         </form>

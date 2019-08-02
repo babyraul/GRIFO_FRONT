@@ -149,13 +149,13 @@ handleSubmit(e) {
 
 render(){
     return(
-        <div className="container">
-            <div className="row">
-                <div className="card">
-                    <div className="card-content">
+        <div className="container" >
+            <div className="row" >
+                <div className="card" >
+                    <div className="card-content" >
                     
                         <form onSubmit={this.newEmpresa}>
-                            <div className="row">
+                            <div className="row" >
                                 <div className="col s12">
                                     Ruc <input name="Ruc" onChange={this.handleChange} type="text"/>
                                 </div>

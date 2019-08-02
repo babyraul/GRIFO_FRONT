@@ -150,7 +150,7 @@ ProvinciaChange(event){
         
         e.preventDefault()
         console.log(this.state)
-        //window.location.href = "/empresas";
+        window.location.href = "/empresas";
     }
 handleChange(event){
     const {name,value}= event.target
@@ -225,6 +225,7 @@ handleSubmit(e) {
                                 <div className="col s6">
                                 <select name="region" onClick={this.RegionChange} selected={this.state.CodRegion}>{
                                     this.state.ubigeoReg.map((obj) => {
+                                      
                                         return <option key={obj.IdUbigeo} value={obj.CodRegion} selected={this.state.CodRegion}>{obj.NombreUbigeo}</option> 
                                     })
                                     

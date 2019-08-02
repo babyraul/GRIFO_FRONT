@@ -1,7 +1,27 @@
 #table{
     overflow: scroll;
-    height:810px;/*alto*/
-    width:139%;/*ancho*/
+    height:750px;/*alto*/
+    width:130%;/*ancho*/
  }
 
- 
+ #buscar {
+    width: 130px;
+    box-sizing: border-box;
+    border: 2px solid #ccc;
+    border-radius: 30px;
+    font-size: 16px;
+    background-color: white;
+    background-repeat: no-repeat;
+    padding: 4px 4px 4px 12px;
+    -webkit-transition: width 0.8s ease-in-out;
+    transition: width 0.4s ease-in-out;
+  }
+  
+  #buscar:focus {
+    width: 30%;
+  }
+
+  input[type=text]{
+    border: 2px solid #ccc;
+    border-radius: 30px;
+  }
