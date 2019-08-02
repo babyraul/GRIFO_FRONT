@@ -62,7 +62,7 @@ validarExt(){
     var extPermitidas = /(.png|.jpg|.jpeg|.PNG|.JPG|.JPEG)$/i;
 
     if (!extPermitidas.exec(archivoRuta)){
-        alert('No seas menso, sube una imagen');
+        alert('Sube una imagen');
         logoInput.value='';
         document.getElementById('visorLogo').innerHTML = '';
         return false;
@@ -149,10 +149,8 @@ handleSubmit(e) {
 
 render(){
     return(
-        <div className="container" >
+        <div className="container"  >
             <div className="row" >
-                <div className="card" >
-                    <div className="card-content" >
                     
                         <form onSubmit={this.newEmpresa}>
                             <div className="row" >
@@ -176,23 +174,23 @@ render(){
                                 </div>
                             </div>
                             <div className="row">
-                                <div className="col s6">
+                                <div class="btn-group dropright">
                                 Ubigeo 
 
-                                <select name="region" onClick={this.RegionChange} >{
+                                <select class="btn btn-outline-dark dropdown-toggle" aria-haspopup="true" aria-expanded="false" name="region" onClick={this.RegionChange} >{
                                     this.state.ubigeoReg.map((obj) => {
                                         return <option key={obj.IdUbigeo} value={obj.CodRegion}>{obj.NombreUbigeo}</option> 
                                     })
                                     
                                 }</select>
 
-                                <select name="provincia" onClick={this.ProvinciaChange}>{
+                                <select class="btn btn-outline-secondary dropdown-toggle" aria-haspopup="true" aria-expanded="false" name="provincia" onClick={this.ProvinciaChange}>{
                                     this.state.ubigeoProv.map((obj) => {
                                         return <option key={obj.IdUbigeo} value={obj.CodProvincia}>{obj.NombreUbigeo}</option>
                                     })
                                 }</select>
 
-                                <select name="IdUbigeo" onClick={this.handleChange}>{
+                                <select class="btn btn-outline-dark dropdown-toggle" aria-haspopup="true" aria-expanded="false" name="IdUbigeo" onClick={this.handleChange}>{
                                     this.state.ubigeoDis.map((obj) => {
                                         return <option key={obj.IdUbigeo} value={obj.IdUbigeo}>{obj.NombreUbigeo}</option>
                                     })
@@ -204,15 +202,21 @@ render(){
                                     Nombre Comercial <input name="NombreComercial" onChange={this.handleChange} type="text"/>
                                 </div>
                             </div>
-                            <div className="row">
-                                <div className="col s12">
-                                    {/*Logo <FileUploader ref="uploader" name="Logo"/>*/}
-                                    <input type="file" id="logoInput" name="Logo" onChange={this.validarExt}></input>
-                                    <div id="visorLogo">
-
-                                    </div>
-                                </div>
+                            
+                            <div class="input-group mb-3">
+                            <div class="input-group-prepend">
+                                <span class="input-group-text" id="inputGroupFileAddon01">Logo</span>
                             </div>
+                                <div class="custom-file">
+                                    {/*Logo <FileUploader ref="uploader" name="Logo"/>*/}
+                                    <input type="file" class="custom-file-input" aria-describedby="inputGroupFileAddon01" id="logoInput" name="Logo" onChange={this.validarExt}></input>
+                                    <label class="custom-file-label" for="inputGroupFile01">Selecciona una imagen</label>
+                                    
+                                </div>
+                                
+                            </div>
+                            <div id="visorLogo">
+                                    </div>
                             <div className="row">
                                 <div className="col s12">
                                 Página Web <input name="PaginaWeb" onChange={this.handleChange} type="text"/>
@@ -240,8 +244,6 @@ render(){
                             </div>
                             <button type="submit">Guardar</button>
                         </form>
-                    </div>
-                </div>
             </div>
         </div>
     )
