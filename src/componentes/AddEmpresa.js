@@ -135,6 +135,7 @@ RegionChange(event){
         valueRegion: event.target.value
     })
     this.traerUbigeoPorProvincia(event.target.value);
+    this.traerUbigeoPorDistrito(event.target.value,'01');
 }
 ProvinciaChange(event){
     console.log(`Provincia ${event.target.value}`);

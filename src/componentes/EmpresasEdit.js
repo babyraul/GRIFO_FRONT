@@ -22,9 +22,9 @@ class EmpresasEdit extends React.Component {
         ubigeoReg:[],
         ubigeoProv:[],
         ubigeoDis:[],
-        valueRegion:null/*,
+        valueRegion:null,
         valueProvincia:null,
-        valueDistrito:null*/
+        valueDistrito:null
     };
       this.handleChange = this.handleChange.bind(this);
       this.getEmpresaById = this.getEmpresaById.bind(this);
@@ -33,6 +33,7 @@ class EmpresasEdit extends React.Component {
       this.handleChange=this.handleChange.bind(this)
       this.RegionChange=this.RegionChange.bind(this)
       this.ProvinciaChange=this.ProvinciaChange.bind(this)
+      this.DistritoChange=this.DistritoChange.bind(this)
       this.traerUbigeoPorRegion=this.traerUbigeoPorRegion.bind(this)
       this.traerUbigeoPorProvincia=this.traerUbigeoPorProvincia.bind(this)
       this.traerUbigeoPorDistrito=this.traerUbigeoPorDistrito.bind(this)
@@ -49,10 +50,11 @@ class EmpresasEdit extends React.Component {
       fetch('/api/ubigeos/ubigId/'+IdUbigeo).then(res=>res.json())
       .then(data=>{
         console.log(data[0]) //Obtngo el ubigeo con los codigos de region provincia y distrito - LLamar a la funcion unica de traer por codigos
-        /*this.setState({valueRegion: data[0].CodRegion, valueProvincia: data[0].CodProvincia, valueDistrito: data[0].CodDistrito })
+        this.setState({valueRegion: data[0].CodRegion, valueProvincia: data[0].CodProvincia, valueDistrito: data[0].CodDistrito })
         console.log(this.state.valueRegion);
+        this.RegionChange({target: {value: this.state.valueRegion}});
         console.log(this.state.valueProvincia);
-        console.log(this.state.valueDistrito);*/
+        console.log(this.state.valueDistrito);
         this.traerUbigeoPorRegion();//Buscar ppor codigo
         this.traerUbigeoPorProvincia(data[0].CodRegion); //Bien
         this.traerUbigeoPorDistrito(data[0].CodRegion,data[0].CodProvincia);//Buscar ppor codigo
@@ -85,15 +87,19 @@ class EmpresasEdit extends React.Component {
 
   RegionChange(event){
     //console.log(`Region ${event.target.value}`);
-    this.setState({valueRegion: event.target.value})
+    this.setState({valueRegion: event.target.value })
     this.traerUbigeoPorProvincia(event.target.value);
     this.traerUbigeoPorDistrito(event.target.value,'01');
 }
 ProvinciaChange(event){
     //console.log(`Provincia ${event.target.value}`);
+    this.setState({valueProvincia: event.target.value })
     this.traerUbigeoPorDistrito(this.state.valueRegion, event.target.value);
 }
-
+DistritoChange(event){
+  //console.log(`Provincia ${event.target.value}`);
+  this.setState({valueDistrito: event.target.value })
+}
     getEmpresaById(id) {
       
       fetch(`/api/empresas/edit/${id}`)
@@ -101,6 +107,7 @@ ProvinciaChange(event){
         .then(data => {
           console.log(data[0]);
           this.getUbigeoById(data[0].IdUbigeo);
+          
           this.setState({
             IdEmpresa:id,
             Ruc:data[0].Ruc,
@@ -223,7 +230,7 @@ handleSubmit(e) {
                       </div>
                       <div className="row">
                                 <div className="col s6">
-                                <select name="region" onClick={this.RegionChange} selected={this.state.CodRegion}>{
+                                <select name="region" onChange={this.RegionChange} value={this.state.valueRegion }>{
                                     this.state.ubigeoReg.map((obj) => {
                                       
                                         return <option key={obj.IdUbigeo} value={obj.CodRegion} selected={this.state.CodRegion}>{obj.NombreUbigeo}</option> 
@@ -231,13 +238,13 @@ handleSubmit(e) {
                                     
                                 }</select>
 
-                                <select name="provincia" onClick={this.ProvinciaChange}>{
+                                <select name="provincia" value={this.state.valueProvincia} onChange={this.ProvinciaChange } >{
                                     this.state.ubigeoProv.map((obj) => {
                                         return <option key={obj.IdUbigeo} value={obj.CodProvincia}> {obj.NombreUbigeo} </option>
                                     })
                                 }</select>
 
-                                <select name="IdUbigeo" onClick={this.handleChange}>{
+                                <select name="IdUbigeo" value={this.state.valueDistrito} onChange={this.DistritoChange}>{
                                     this.state.ubigeoDis.map((obj) => {
                                         return <option key={obj.IdUbigeo} value={obj.IdUbigeo}>{obj.NombreUbigeo}</option>
                                     })
