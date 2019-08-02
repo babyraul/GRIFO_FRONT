@@ -17,7 +17,7 @@ export function validarInputsEmpleado(Errores,name,value) {
     case 'Nombres':
       Errores.Nombres=NombresRegex.test(value)
       ? ''
-      : 'Los nombres deben empezar con Mayúscula'
+      : 'Los Nombres deben empezar con Mayúscula'
       break;
     case 'Apellidos':
       Errores.Apellidos=ApellidosRegex.test(value)
@@ -27,7 +27,7 @@ export function validarInputsEmpleado(Errores,name,value) {
     case 'Telefono':
       Errores.Telefono=TelefonoRegex.test(value)
       ? ''
-      : 'El numero de Teléfono no debe contener caracteres no numéricos'
+      : 'El número de Teléfono sólo debe contener números'
       break;
     case 'Celular':
       Errores.Celular=CelularRegex.test(value)

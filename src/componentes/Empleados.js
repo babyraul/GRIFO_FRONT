@@ -1,5 +1,7 @@
 import React from 'react';
 import Moment from 'react-moment';
+import './styles/Empleados.css';
+import {CambiarEstadoEmpleado} from './EstadoEmpleados'
 
 class Empleados extends React.Component{
 
@@ -23,76 +25,14 @@ class Empleados extends React.Component{
         .then(data=>{
             
             this.setState({empleados: data})
-            console.log(this.state.empleados)
+            
         })
-    }
-
-    DarBajaEmpleado(IdEmpleado,Nombres,Apellidos){
-        if (window.confirm(`¿Dar de Baja a: ${Nombres} ${Apellidos}?`)) {
-            fetch(`/api/empleados/BajaEmpleado/${IdEmpleado}`)
-            window.location.href="/empleados"
-        }
-        
-    }
-
-    DarAltaEmpleado(IdEmpleado,Nombres,Apellidos){
-        if (window.confirm(`¿Dar de Alta a: ${Nombres} ${Apellidos}?`)){
-            fetch(`/api/empleados/AltaEmpleado/${IdEmpleado}`)
-            window.location.href="/empleados"
-        }
-    }
-
-    SuspenderEmpleado(IdEmpleado,Nombres,Apellidos){
-        if (window.confirm(`¿Suspender a: ${Nombres} ${Apellidos}?`)){
-            fetch(`/api/empleados/SuspenderEmpleado/${IdEmpleado}`)
-            window.location.href="/empleados"
-        }
-        
     }
 
     BuscarEmpleados(e){
         console.log(this.state)
         e.preventDefault()
 
-    }
-
-    EstadoEmpleado(Estado,IdEmpleado,Nombres,Apellidos){
-        switch(Estado){
-            case 'suspendido': return(
-                <React.Fragment>
-                    <button className="btn btn-primary" onClick={()=>
-                        this.DarAltaEmpleado(IdEmpleado,
-                            Nombres,Apellidos)}>Dar de Alta
-                    </button>
-
-                    <button className="btn btn-primary" onClick={()=>
-                        this.DarBajaEmpleado(IdEmpleado,
-                            Nombres,Apellidos)}>Dar de Baja
-                    </button>
-                </React.Fragment>
-            )
-            case 'inactivo':return(
-                <React.Fragment>
-                    <button className="btn btn-primary" onClick={()=>
-                        this.DarAltaEmpleado(IdEmpleado,
-                            Nombres,Apellidos)}>Dar de Alta
-                    </button>
-                </React.Fragment>
-            )
-            default:return(
-                <React.Fragment>
-                <button className="btn btn-primary" onClick={()=>
-                    this.SuspenderEmpleado(IdEmpleado,
-                        Nombres,Apellidos)}>Suspender
-                </button>
-
-                <button className="btn btn-primary" onClick={()=>
-                    this.DarBajaEmpleado(IdEmpleado,
-                    Nombres,Apellidos)}>Dar de Baja
-                </button>
-                </React.Fragment>
-            )
-        }
     }
 
     handleChange(e){
@@ -105,7 +45,7 @@ class Empleados extends React.Component{
         .then(data=>{
             
             this.setState({empleados: data})
-            console.log(this.state.empleados)
+            //console.log(this.state.empleados)
         })
     }
 
@@ -113,16 +53,14 @@ class Empleados extends React.Component{
         return(
             
             <div className="container">
-
                 <form onSubmit={this.BuscarEmpleados}>
-                    
                     <input type="text" onChange={this.handleChange} name="buscar" placeholder="Buscar..."/>
                     <a href="/empleados/add/" className="btn btn-primary" >
                     <span className="glyphicon glyphicon-plus"></span>Agregar</a>
                 </form>
 
                 <div className="row">
-                    <div className="col s12">
+                    <div id="table">
                         <table className="table table-hover">
                             <thead>
                                 <tr>
@@ -156,7 +94,7 @@ class Empleados extends React.Component{
                                                        editar
                                                     </a>
                                                     
-                                                    {this.EstadoEmpleado(empleados.Estado,
+                                                    {CambiarEstadoEmpleado(empleados.Estado,
                                                         empleados.IdEmpleado,
                                                         empleados.Nombres,empleados.Apellidos)}
                                                 </td>
@@ -166,6 +104,7 @@ class Empleados extends React.Component{
                                 }
                             </tbody>
                         </table>
+
                     </div>
                 </div>
             </div>
