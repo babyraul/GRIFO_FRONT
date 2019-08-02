@@ -1,6 +1,8 @@
 import React from "react";
 import ProductosUI from "./ProductosUI";
 import Header from "../componentes/Header";
+import parent_icon_header from "../componentes/images/icons8-barcode-52.png";
+import child_icon_header from "../componentes/images/icons8-clipboard-52.png";
 
 class Productos extends React.Component {
   constructor(props) {
@@ -33,11 +35,13 @@ class Productos extends React.Component {
     if (error) {
       return <p>{error.message}</p>;
     }
-    return (    
+    return (
       <div>
         <Header 
-        parent='Productos'
-        child='Lista'/>
+        parent_icon={parent_icon_header} 
+        child_icon={child_icon_header} 
+        parent="Productos" 
+        child="Lista" />
         <ProductosUI data={this.state.data} />
       </div>
     );
