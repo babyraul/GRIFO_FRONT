@@ -53,10 +53,10 @@ class Empleados extends React.Component{
         return(
             
             <div className="container">
-                <form onSubmit={this.BuscarEmpleados}>
-                    <input type="text" onChange={this.handleChange} name="buscar" placeholder="Buscar..."/>
-                    <a href="/empleados/add/" className="btn btn-primary" >
-                    <span className="glyphicon glyphicon-plus"></span>Agregar</a>
+                <form onSubmit={this.BuscarEmpleados} className="mb-3">
+                    <input className="buscar mr-3" type="text" onChange={this.handleChange} name="buscar" placeholder="Buscar..."/>
+                    <a href="/empleados/add/" className="btnsEmpleado btn btn-primary" >
+                    <span className="glyphicon glyphicon-plus"></span>Nuevo</a>
                 </form>
 
                 <div className="row">
@@ -90,7 +90,7 @@ class Empleados extends React.Component{
                                                 </td>
                                                 <td>
                                                     <a href={"/empleados/edit/"+empleados.IdEmpleado}
-                                                    className="btn btn-primary"> 
+                                                    className="btnsEmpleado btn btn-primary"> 
                                                        editar
                                                     </a>
                                                     

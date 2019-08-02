@@ -1,5 +1,46 @@
-#table{
-    overflow: scroll;
-    height:500px;/*alto*/
-    width:100%;/*ancho*/
+input {
+  border-radius: 20px;
+}
+
+.buscar {
+  width: 130px;
+  box-sizing: border-box;
+  border: 2px solid #ccc;
+  border-radius: 30px;
+  font-size: 16px;
+  background-color: white;
+  background-repeat: no-repeat;
+  padding: 4px 4px 4px 12px;
+  -webkit-transition: width 0.8s ease-in-out;
+  transition: width 0.4s ease-in-out;
+}
+
+.buscar:focus {
+  width: 30%;
+}
+
+.btnsEmpleado {
+  border-radius: 20px;
+  width: 100px;
+}
+
+#table {
+  overflow: scroll;
+  height: 500px; /*alto*/
+  width: 100%; /*ancho*/
+}
+
+.inputEmpleado {
+    width: 400px;
+    padding: 4px 4px 4px 12px;
+}
+
+.labelEmpleado{
+    padding: 4px 4px 4px 12px;
+}
+
+.centerEmpleado{
+    display: grid;
+    justify-content: end;
+
 }

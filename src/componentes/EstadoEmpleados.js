@@ -1,4 +1,5 @@
 import React from 'react';
+import './styles/Empleados.css';
 
 function SuspenderEmpleado(IdEmpleado,Nombres,Apellidos){
     if (window.confirm(`¿Suspender a: ${Nombres} ${Apellidos}?`)){
@@ -27,12 +28,12 @@ export function CambiarEstadoEmpleado(Estado,IdEmpleado,Nombres,Apellidos) {
     switch(Estado){
         case 'suspendido': return(
             <React.Fragment>
-                <button className="btn btn-primary" onClick={()=>
+                <button className="btn btn-primary btnsEmpleado" onClick={()=>
                     DarAltaEmpleado(IdEmpleado,
                         Nombres,Apellidos)}>Dar de Alta
                 </button>
 
-                <button className="btn btn-primary" onClick={()=>
+                <button className="btn btn-primary btnsEmpleado" onClick={()=>
                     DarBajaEmpleado(IdEmpleado,
                         Nombres,Apellidos)}>Dar de Baja
                 </button>
@@ -40,7 +41,7 @@ export function CambiarEstadoEmpleado(Estado,IdEmpleado,Nombres,Apellidos) {
         )
         case 'inactivo':return(
             <React.Fragment>
-                <button className="btn btn-primary" onClick={()=>
+                <button className="btn btn-primary btnsEmpleado" onClick={()=>
                     DarAltaEmpleado(IdEmpleado,
                         Nombres,Apellidos)}>Dar de Alta
                 </button>
@@ -48,12 +49,12 @@ export function CambiarEstadoEmpleado(Estado,IdEmpleado,Nombres,Apellidos) {
         )
         default:return(
             <React.Fragment>
-            <button className="btn btn-primary" onClick={()=>
+            <button className="btn btn-primary btnsEmpleado" onClick={()=>
                 SuspenderEmpleado(IdEmpleado,
                     Nombres,Apellidos)}>Suspender
             </button>
 
-            <button className="btn btn-primary" onClick={()=>
+            <button className="btn btn-primary btnsEmpleado" onClick={()=>
                 DarBajaEmpleado(IdEmpleado,
                 Nombres,Apellidos)}>Dar de Baja
             </button>

@@ -1,6 +1,7 @@
 import React from "react";
 import "react-moment";
 import {validarInputsEmpleado} from "./EmpleadoValidator"
+import './styles/Empleados.css';
 
 class AddEmpleados extends React.Component {
 
@@ -69,10 +70,10 @@ class AddEmpleados extends React.Component {
           <div className="card">
             <div className="card-content">
               <form onSubmit={this.newEmpleado}>
-                <div className="row">
-                  <div className="col s12">
-                    <label>DNI</label>
-                    <input                    
+                <div className="row centerEmpleado">
+                  <div className="col mb-2 mt-4">
+                    <label className="labelEmpleado mr-3">DNI</label>
+                    <input className="inputEmpleado"
                       name="DNI"
                       onChange={this.handleChange}
                       type="text"
@@ -85,10 +86,10 @@ class AddEmpleados extends React.Component {
                     )}
                   </div>
                 </div>
-                <div className="row">
-                  <div className="col s12">
-                    <label>Nombres</label>
-                    <input
+                <div className="row centerEmpleado">
+                  <div className="col mb-2">
+                    <label className="labelEmpleado mr-3">Nombres</label>
+                    <input className="inputEmpleado"
                       name="Nombres"
                       onChange={this.handleChange}
                       type="text"
@@ -100,10 +101,10 @@ class AddEmpleados extends React.Component {
                     )}
                   </div>
                 </div>
-                <div className="row">
-                  <div className="col s6">
-                    <label>Apellidos</label>
-                    <input
+                <div className="row centerEmpleado">
+                  <div className="col mb-2">
+                    <label className="labelEmpleado mr-3">Apellidos</label>
+                    <input className="inputEmpleado"
                       name="Apellidos"
                       onChange={this.handleChange}
                       type="text"
@@ -115,10 +116,10 @@ class AddEmpleados extends React.Component {
                     )}
                   </div>
                 </div>
-                <div className="row">
-                  <div className="col s6">
-                    <label>Telefono</label>
-                    <input
+                <div className="row centerEmpleado">
+                  <div className="col mb-2">
+                    <label className="labelEmpleado mr-3">Telefono</label>
+                    <input className="inputEmpleado"
                       name="Telefono"
                       onChange={this.handleChange}
                       type="text"
@@ -129,10 +130,10 @@ class AddEmpleados extends React.Component {
                     )}
                   </div>
                 </div>
-                <div className="row">
-                  <div className="col s6">
-                    <label>Celular</label>
-                    <input
+                <div className="row centerEmpleado">
+                  <div className="col mb-2">
+                    <label className="labelEmpleado mr-3">Celular</label>
+                    <input className="inputEmpleado"
                       name="Celular"
                       onChange={this.handleChange}
                       type="text"
@@ -144,10 +145,10 @@ class AddEmpleados extends React.Component {
                     )}
                   </div>
                 </div>
-                <div className="row">
-                  <div className="col s12">
-                    <label>Correo</label>
-                    <input
+                <div className="row centerEmpleado">
+                  <div className="col mb-2">
+                    <label className="labelEmpleado mr-3">Correo</label>
+                    <input className="inputEmpleado"
                       name="Correo"
                       onChange={this.handleChange}
                       type="email"
@@ -159,10 +160,10 @@ class AddEmpleados extends React.Component {
                     )}
                   </div>
                 </div>
-                <div className="row">
-                  <div className="col s12">
-                    <label>Direccion</label>
-                    <input
+                <div className="row centerEmpleado">
+                  <div className="col mb-2">
+                    <label className="labelEmpleado mr-3">Direccion</label>
+                    <input className="inputEmpleado"
                       name="Direccion"
                       onChange={this.handleChange}
                       type="text"
@@ -172,9 +173,9 @@ class AddEmpleados extends React.Component {
                   </div>
                 </div>
                 <div className="row">
-                  <div className="col s12">
-                    <label>Fecha de Ingreso</label>
-                    <input
+                  <div className="col s12 mb-2">
+                    <label className="labelEmpleado mr-3">Fecha de Ingreso</label>
+                    <input className="input"
                       name="FechaIngreso"
                       onChange={this.handleChange}
                       type="date"                     
@@ -182,10 +183,10 @@ class AddEmpleados extends React.Component {
                     />
                   </div>
                 </div>
-                <button className="btn btn-primary" type="submit">
+                <button className="btn btn-primary btnsEmpleado mr-4 ml-4" type="submit">
                   Agregar
                 </button>
-                <a className="btn btn-secondary" href="/empleados">
+                <a className="btn btn-secondary btnsEmpleado" href="/empleados">
                   Cancelar
                 </a>
               </form>

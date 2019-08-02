@@ -110,10 +110,10 @@ class EditarEmpleado extends React.Component {
           <div className="card">
             <div className="card-content">
               <form onSubmit={this.editEmpleado}>
-                <div className="row">
-                  <div className="col s10">
-                    <label>DNI</label>
-                    <input
+                <div className="row centerEmpleado">
+                  <div className="col mb-2 mt-4">
+                    <label className="labelEmpleado mr-3">DNI</label>
+                    <input className="inputEmpleado"
                       name="DNI"
                       onChange={this.handleChange}
                       type="text"
@@ -125,10 +125,10 @@ class EditarEmpleado extends React.Component {
                     )}
                   </div>
                 </div>
-                <div className="row">
-                  <div className="col s10">
-                    <label>Nombres</label>
-                    <input
+                <div className="row centerEmpleado">
+                  <div className="col mb-2">
+                    <label className="labelEmpleado mr-3">Nombres</label>
+                    <input className="inputEmpleado"
                       name="Nombres"
                       type="text"
                       value={this.state.Nombres}
@@ -141,10 +141,10 @@ class EditarEmpleado extends React.Component {
                     )}
                   </div>
                 </div>
-                <div className="row">
-                  <div className="col s10">
-                    <label>Apellidos</label>
-                    <input
+                <div className="row centerEmpleado">
+                  <div className="col mb-2">
+                    <label className="labelEmpleado mr-3">Apellidos</label>
+                    <input className="inputEmpleado"
                       name="Apellidos"
                       onChange={this.handleChange}
                       type="text"
@@ -156,10 +156,10 @@ class EditarEmpleado extends React.Component {
                     )}
                   </div>
                 </div>
-                <div className="row">
-                  <div className="col s10">
-                    <label>Telefono</label>
-                    <input
+                <div className="row centerEmpleado">
+                  <div className="col mb-2">
+                    <label className="labelEmpleado mr-3">Telefono</label>
+                    <input className="inputEmpleado"
                       name="Telefono"
                       onChange={this.handleChange}
                       type="text"
@@ -171,10 +171,10 @@ class EditarEmpleado extends React.Component {
                     )}
                   </div>
                 </div>
-                <div className="row">
-                  <div className="col s10">
-                    <label>Celular</label>
-                    <input
+                <div className="row centerEmpleado">
+                  <div className="col mb-2">
+                    <label className="labelEmpleado mr-3">Celular</label>
+                    <input className="inputEmpleado"
                       name="Celular"
                       onChange={this.handleChange}
                       type="text"
@@ -186,10 +186,10 @@ class EditarEmpleado extends React.Component {
                     )}
                   </div>
                 </div>
-                <div className="row">
-                  <div className="col s10">
-                    <label>Correo</label>
-                    <input
+                <div className="row centerEmpleado">
+                  <div className="col mb-2">
+                    <label className="labelEmpleado mr-3">Correo</label>
+                    <input className="inputEmpleado"
                       name="Correo"
                       onChange={this.handleChange}
                       type="email"
@@ -201,10 +201,10 @@ class EditarEmpleado extends React.Component {
                     )}
                   </div>
                 </div>
-                <div className="row">
-                  <div className="col s10">
-                    <label>Direccion</label>
-                    <input
+                <div className="row centerEmpleado">
+                  <div className="col mb-2">
+                    <label className="labelEmpleado mr-3">Direccion</label>
+                    <input className="inputEmpleado"
                       name="Direccion"
                       onChange={this.handleChange}
                       type="text"
@@ -214,8 +214,8 @@ class EditarEmpleado extends React.Component {
                   </div>
                 </div>
                 <div className="row">
-                  <div className="col s12">
-                    <label>Fecha de Ingreso</label>
+                  <div className="col mb-2">
+                    <label className="labelEmpleado mr-3">Fecha de Ingreso</label>
                     <input
                       name="FechaIngreso"
                       onChange={this.handleChange}
@@ -224,10 +224,10 @@ class EditarEmpleado extends React.Component {
                     />
                   </div>
                 </div>
-                <button className="btn btn-primary" type="submit">
+                <button className="btn btn-primary btnsEmpleado mr-4 ml-4" type="submit">
                   Guardar
                 </button>
-                <a className="btn btn-secondary" href="/empleados">
+                <a className="btn btn-secondary btnsEmpleado" href="/empleados">
                   Cancelar
                 </a>
               </form>
