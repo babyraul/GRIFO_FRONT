@@ -76,7 +76,7 @@ validarExt(){
                 document.getElementById('visorLogo').innerHTML = '<embed src="' + e.target.result+'" >';
             }
             visor.readAsDataURL(logoInput.files[0]);
-            console.log(logoInput.files[0].name);
+            //console.log(logoInput.files[0].name);
         }
     }
 }
@@ -99,31 +99,49 @@ newEmpresa(e){
     window.location.href="/empresas"
 }
 
-traerUbigeoPorRegion(){
-    fetch('/api/ubigeos/ubigRegion').then(res=>res.json())
-        .then(data=>{
-            this.setState({ubigeoReg: data})
-            console.log(data)
+traerUbigeoPorRegion = async () => {
+    this.setState({loading:true, error:null})
+    try {
+        const response = await fetch('/api/ubigeos/ubigRegion');
+        const data = await response.json();
+        this.setState({
+        loading: false,
+            ubigeoReg: data
     })
+    }catch(error){
+        this.setState({loading: false, error: error})
+    }
 }
 
-traerUbigeoPorProvincia(idRegion){
-    fetch('/api/ubigeos/ubigProvincia/'+idRegion).then(res=>res.json())
-    .then(data=>{
-        this.setState({ubigeoProv: data})
-        console.log(data)
-})
+traerUbigeoPorProvincia = async(idRegion) => {
+    this.setState({loading:true, error:null})
+    try {
+        const response = await fetch('/api/ubigeos/ubigProvincia/'+idRegion);
+        const data = await response.json();
+        this.setState({
+            loading: false,
+            ubigeoProv: data
+    })
+    }catch(error){
+        this.setState({loading: false, error: error})
+    }
 }
 
-traerUbigeoPorDistrito(idRegion,idProvincia){
-    fetch('/api/ubigeos/ubigDistrito/'+idRegion+'-'+idProvincia).then(res=>res.json())
-    .then(data=>{
-        this.setState({ubigeoDis: data})
-        console.log(data)
-})
+traerUbigeoPorDistrito = async(idRegion,idProvincia) => {
+    this.setState({loading:true, error:null})
+    try {
+        const response = await fetch('/api/ubigeos/ubigDistrito/'+idRegion+'-'+idProvincia);
+        const data = await response.json();
+        this.setState({
+            loading: false,
+            ubigeoDis: data
+    })
+    }catch(error){
+        this.setState({loading: false, error: error})
+    }
 }
 
-handleChange(event){
+handleChange = (event) =>{
     const {name,value}= event.target
     this.setState({
         [name]:value
@@ -131,20 +149,21 @@ handleChange(event){
 
 }
 
-RegionChange(event){
-    console.log(`Region ${event.target.value}`);
+RegionChange = (event) => {
+    //console.log(`Region ${event.target.value}`);
     this.setState({
         valueRegion: event.target.value
     })
     this.traerUbigeoPorProvincia(event.target.value);
     this.traerUbigeoPorDistrito(event.target.value,'01');
 }
-ProvinciaChange(event){
-    console.log(`Provincia ${event.target.value}`);
+
+ProvinciaChange = (event) => {
+    //console.log(`Provincia ${event.target.value}`);
     this.traerUbigeoPorDistrito(this.state.valueRegion, event.target.value);
 }
 
-handleSubmit(e) {
+handleSubmit = (e) => {
     e.preventDefault();
   }
 
