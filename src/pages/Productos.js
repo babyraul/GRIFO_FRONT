@@ -3,6 +3,8 @@ import ProductosUI from "./ProductosUI";
 import Header from "../componentes/Header";
 import parent_icon_header from "../componentes/images/icons8-barcode-52.png";
 import child_icon_header from "../componentes/images/icons8-clipboard-52.png";
+import PageError from "../componentes/PageError";
+import PageLoading from "../componentes/PageLoading";
 
 class Productos extends React.Component {
   constructor(props) {
@@ -15,25 +17,24 @@ class Productos extends React.Component {
   }
 
   componentDidMount() {
-    this.getProductos();
+    this.getProductos()
+    this.setState({ isLoading: true });
   }
 
   getProductos() {
     fetch("/api/productos/1")
       .then(response => response.json())
-      .then(data => {
-        this.setState({ data: data.productos });
-        console.log(this.state.data);
-      });
+      .then(data => this.setState({ data: data.productos, isLoading: false }))
+      .catch(error => this.setState({ error, isLoading: false }));
   }
 
   render() {
     const { isLoading, error } = this.setState;
     if (isLoading) {
-      return <p>Loading...</p>;
+      return <PageLoading />;
     }
     if (error) {
-      return <p>{error.message}</p>;
+      return <PageError error={this.statement.error} />;
     }
     return (
       <div>
