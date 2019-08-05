@@ -16,6 +16,8 @@ constructor(){
             Logo:'',
             PaginaWeb:'',
             CorreoElectronico:'',
+            CorreoElectronicoDos:'',
+            CorreoElectronicoTres:'',
             Sector:'',
             FechaDeConstitucion:'',
             RepresentanteLegal:'',
@@ -143,7 +145,6 @@ ProvinciaChange(event){
 }
 
 handleSubmit(e) {
-    alert('Tu país es: ' + this.state.value);
     e.preventDefault();
   }
 
@@ -230,6 +231,16 @@ render(){
                             </div>
                             <div className="row">
                                 <div className="col s12">
+                                Correo Electrónico Dos <input name="CorreoElectronicoDos" onChange={this.handleChange} type="text" placeholder="Opcional"/>
+                                </div>
+                            </div>
+                            <div className="row">
+                                <div className="col s12">
+                                Correo Electrónico Tres<input name="CorreoElectronicoTres" onChange={this.handleChange} type="text" placeholder="Opcional" />
+                                </div>
+                            </div>
+                            <div className="row">
+                                <div className="col s12">
                                 Sector <input name="Sector" onChange={this.handleChange} type="text" />
                                 </div>
                             </div>
@@ -244,6 +255,9 @@ render(){
                                 </div>
                             </div>
                             <button type="submit">Guardar</button>
+                            <a className="btn btn-secondary" href="/empresas">
+                        Cancelar
+                      </a>
                         </form>
             </div>
         </div>

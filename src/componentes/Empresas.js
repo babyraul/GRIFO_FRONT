@@ -118,6 +118,8 @@ class Empresas extends React.Component{
                                     <th scope="col">Logo</th>
                                     <th scope="col">Página Web</th>
                                     <th scope="col">Correo Electrónico</th>
+                                    <th scope="col">Correo Electrónico Dos</th>
+                                    <th scope="col">Correo Electrónico Tres</th>
                                     <th scope="col">Sector</th>
                                     <th scope="col">Fecha de Constitución</th>
                                     <th scope="col">Representante Legal</th>
@@ -139,6 +141,8 @@ class Empresas extends React.Component{
                                                 <td>{empresas.Logo}</td>
                                                 <td>{empresas.PaginaWeb}</td>
                                                 <td>{empresas.CorreoElectronico}</td>
+                                                <td>{empresas.CorreoElectronicoDos}</td>
+                                                <td>{empresas.CorreoElectronicoTres}</td>
                                                 <td>{empresas.Sector}</td>
                                                 <td><Moment format="DD/MM/YYYY">{empresas.FechaDeConstitucion}</Moment></td>
                                                 <td>{empresas.RepresentanteLegal}</td>

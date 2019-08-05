@@ -16,6 +16,8 @@ class EmpresasEdit extends React.Component {
         Logo:'',
         PaginaWeb:'',
         CorreoElectronico:'',
+        CorreoElectronicoDos:'',
+        CorreoElectronicoTres:'',
         Sector:'',
         FechaDeConstitucion:'',
         RepresentanteLegal:'',
@@ -120,6 +122,8 @@ DistritoChange(event){
             Logo:data[0].Logo,
             PaginaWeb:data[0].PaginaWeb,
             CorreoElectronico:data[0].CorreoElectronico,
+            CorreoElectronicoDos:data[0].CorreoElectronicoDos,
+            CorreoElectronicoTres:data[0].CorreoElectronicoTres,
             Sector:data[0].Sector,
             FechaDeConstitucion:this.fecha(data[0].FechaDeConstitucion),
             RepresentanteLegal:data[0].RepresentanteLegal,
@@ -142,6 +146,8 @@ DistritoChange(event){
               Logo:this.state.Logo,
               PaginaWeb:this.state.PaginaWeb,
               CorreoElectronico:this.state.CorreoElectronico,
+              CorreoElectronicoDos:this.state.CorreoElectronicoDos,
+              CorreoElectronicoTres:this.state.CorreoElectronicoTres,
               Sector:this.state.Sector,
               FechaDeConstitucion:this.state.FechaDeConstitucion,
               RepresentanteLegal:this.state.RepresentanteLegal,
@@ -294,6 +300,28 @@ handleSubmit(e) {
                             type="email"
                             value={this.state.CorreoElectronico}
                             placeholder="Correo Electrónico"
+                          />
+                        </div>
+                      </div>
+                      <div className="row">
+                        <div className="col s10">
+                          <input
+                            name="CorreoElectronicoDos"
+                            onChange={this.handleChange}
+                            type="email"
+                            value={this.state.CorreoElectronicoDos}
+                            placeholder="Correo Electrónico Dos"
+                          />
+                        </div>
+                      </div>
+                      <div className="row">
+                        <div className="col s10">
+                          <input
+                            name="CorreoElectronicoTres"
+                            onChange={this.handleChange}
+                            type="email"
+                            value={this.state.CorreoElectronicoTres}
+                            placeholder="Correo Electrónico Tres"
                           />
                         </div>
                       </div>
