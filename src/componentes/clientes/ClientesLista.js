@@ -1,0 +1,34 @@
+import React from 'react'
+import Cliente from './Cliente'
+
+function ClientesLista (props){
+    const filterClientes = props.filterClientes.map(cliente=>{
+        return <Cliente 
+            key ={cliente.NroTipoDocumento}
+            NroTipoDocumento={cliente.NroTipoDocumento}
+            RazonSocial={cliente.RazonSocial}
+         />
+    })
+    ;
+    
+
+    return (       
+                <div className="row">
+                    <div className="col s8">
+                        <table className="table">
+                            <thead className="thead-dark">
+                                <tr>
+                                    <th scope="col">RUC</th>
+                                    <th scope="col">Razon Social</th>
+                                    <th  align="center">Acción</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                { filterClientes }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            );
+}
+export default ClientesLista

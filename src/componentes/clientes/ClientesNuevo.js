@@ -1,6 +1,6 @@
 import React from 'react';
 import {Link} from 'react-router-dom';
-import PageLoading from './PageLoading';
+import PageLoading from '../PageLoading';
 import ClienteForm from "./ClientesForm";
 
 class ClientesNuevo extends React.Component{
