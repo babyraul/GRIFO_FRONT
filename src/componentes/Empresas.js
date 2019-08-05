@@ -2,6 +2,10 @@ import React from 'react';
 import Moment from 'react-moment';
 import './styles/tabla.css';
 
+import {Link} from 'react-router-dom';
+import PageLoading from './PageLoading.js';
+
+
 
 class Empresas extends React.Component{
 
@@ -10,7 +14,12 @@ class Empresas extends React.Component{
         this.state={
             Query:'',
             ID:'',
-            empresas:[]
+
+            data: {
+                empresas:[]
+            },
+            loading: true,
+            error:null
         }
         this.obtenerEmpresas=this.obtenerEmpresas.bind(this)
         this.handleChange=this.handleChange.bind(this)
@@ -26,13 +35,27 @@ class Empresas extends React.Component{
         this.getEmpresaPorQuery(query);
     }
 
-    obtenerEmpresas(){
+    obtenerEmpresas = async () =>{
+        this.setState({loading:true, error:null})
+        try {
+            const response = await fetch('/api/empresas');
+            const data = await response.json();
+            this.setState({
+                loading: false,
+                data: data
+            })
+        }catch(error){
+            this.setState({loading: false, error: error})
+        }
+    }
+
+    /*obtenerEmpresas(){
         fetch('/api/empresas').then(res=>res.json())
         .then(data=>{
             this.setState({empresas: data})
             console.log(this.state.empresas)
         })
-    }
+    }*/
 
     getEmpresaPorQuery(query){
         fetch(`/api/empresas/${query}`).then(res=>res.json())
@@ -95,6 +118,22 @@ class Empresas extends React.Component{
 
 
     render(){
+        if(this.state.loading === true){
+            return <PageLoading/>;
+        }
+
+        if(this.state.data.empresas === 0){
+            return (
+                <div>
+                    <h4>No se encontraron registros...</h4>
+                    <Link className="btn btn-primary" to= "/empresas/add">Crear Nueva Empresa</Link>
+                </div>
+            );
+        }
+        if(this.state.data.error){
+            return `Error: ${this.state.error.message}`;
+        }
+
         return(
             <div className="container" >
                 <div  className="row">
@@ -102,7 +141,7 @@ class Empresas extends React.Component{
                         <form>
                             <input id="buscar" type="text" placeholder="Buscar" value={this.state.Query}
                                     onChange={event => this.onInputChange(event.target.value)}/>
-                            <a href="/empresas/add" className="btn btn-primary" >Nuevo</a>
+                            <Link className="btn btn-primary" to= "/empresas/add">Nuevo</Link>
                         </form>
                         <br></br>
                         <div id="table">
@@ -129,31 +168,29 @@ class Empresas extends React.Component{
                             </thead>
                             <tbody>
                                 {
-                                    this.state.empresas.map(empresas=>{
+                                    this.state.data.empresas.map(obtenerEmpresas=>{
                                         return(
-                                            <tr key={empresas.ID}>
-                                                <td>{empresas.Ruc}</td>
-                                                <td>{empresas.RazonSocial}</td>
-                                                <td>{empresas.Direccion}</td>
-                                                <td>{empresas.Telefono}</td>
-                                                <td>{empresas.Ubigeo}</td>
-                                                <td>{empresas.NombreComercial}</td>
-                                                <td>{empresas.Logo}</td>
-                                                <td>{empresas.PaginaWeb}</td>
-                                                <td>{empresas.CorreoElectronico}</td>
-                                                <td>{empresas.CorreoElectronicoDos}</td>
-                                                <td>{empresas.CorreoElectronicoTres}</td>
-                                                <td>{empresas.Sector}</td>
-                                                <td><Moment format="DD/MM/YYYY">{empresas.FechaDeConstitucion}</Moment></td>
-                                                <td>{empresas.RepresentanteLegal}</td>
-                                                <td>{empresas.Estado}</td>
+                                            <tr key={obtenerEmpresas.ID}>
+                                                <td>{obtenerEmpresas.Ruc}</td>
+                                                <td>{obtenerEmpresas.RazonSocial}</td>
+                                                <td>{obtenerEmpresas.Direccion}</td>
+                                                <td>{obtenerEmpresas.Telefono}</td>
+                                                <td>{obtenerEmpresas.Ubigeo}</td>
+                                                <td>{obtenerEmpresas.NombreComercial}</td>
+                                                <td>{obtenerEmpresas.Logo}</td>
+                                                <td>{obtenerEmpresas.PaginaWeb}</td>
+                                                <td>{obtenerEmpresas.CorreoElectronico}</td>
+                                                <td>{obtenerEmpresas.CorreoElectronicoDos}</td>
+                                                <td>{obtenerEmpresas.CorreoElectronicoTres}</td>
+                                                <td>{obtenerEmpresas.Sector}</td>
+                                                <td><Moment format="DD/MM/YYYY">{obtenerEmpresas.FechaDeConstitucion}</Moment></td>
+                                                <td>{obtenerEmpresas.RepresentanteLegal}</td>
+                                                <td>{obtenerEmpresas.Estado}</td>
                                                 <td>
-                                                    <a href={"/empresas/edit/"+empresas.ID}> 
-                                                       editar
-                                                    </a>
+                                                    <Link className="btn btn-primary" to= {"/empresas/edit/"+obtenerEmpresas.ID}>Editar</Link>
                                                     <br></br>
-                                                    {this.EstadoEmpresa(empresas.Estado,
-                                                        empresas.ID, empresas.RazonSocial)}
+                                                    {this.EstadoEmpresa(obtenerEmpresas.Estado,
+                                                        obtenerEmpresas.ID, obtenerEmpresas.RazonSocial)}
                                                 </td>
                                             </tr>
                                         )
