@@ -196,7 +196,7 @@ class AddEmpleados extends React.Component {
                         Fecha de Ingreso
                       </label>
                       <input
-                        className="input"
+                        className="inputfecha"
                         name="FechaIngreso"
                         onChange={this.handleChange}
                         type="date"

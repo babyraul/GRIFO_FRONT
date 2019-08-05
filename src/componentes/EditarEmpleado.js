@@ -1,7 +1,8 @@
 import React from "react";
 import "react-moment";
 import moment from "moment";
-import {validarInputsEmpleado} from "./EmpleadoValidator"
+import { validarInputsEmpleado } from "./EmpleadoValidator";
+import {CambiarEstadoEmpleado} from './EstadoEmpleados'
 
 class EditarEmpleado extends React.Component {
   constructor() {
@@ -18,10 +19,10 @@ class EditarEmpleado extends React.Component {
       Estado: "",
       Correo: "",
       Direccion: "",
-      Errores:{
-        DNI:"",
-        Nombres:"",
-        Apellidos:"",
+      Errores: {
+        DNI: "",
+        Nombres: "",
+        Apellidos: "",
         Telefono: "",
         Celular: "",
         Correo: ""
@@ -64,16 +65,16 @@ class EditarEmpleado extends React.Component {
     this.setState({
       [name]: value
     });
-    
-    let Errores=this.state.Errores
-    
-    validarInputsEmpleado(Errores,name,value)
 
-    this.setState({Errores,[name]:value})
+    let Errores = this.state.Errores;
+
+    validarInputsEmpleado(Errores, name, value);
+
+    this.setState({ Errores, [name]: value });
   }
 
   editEmpleado(e) {
-    console.log(this.state.IdEmpleado)
+    console.log(this.state.IdEmpleado);
     fetch(`/api/empleados/edit/${this.state.IdEmpleado}`, {
       method: "PUT",
       body: JSON.stringify({
@@ -99,8 +100,8 @@ class EditarEmpleado extends React.Component {
     window.location.href = "/empleados";
   }
 
-  fecha(FechaIngreso){
-    return moment(FechaIngreso).format('YYYY-MM-DD')
+  fecha(FechaIngreso) {
+    return moment(FechaIngreso).format("YYYY-MM-DD");
   }
 
   render() {
@@ -113,7 +114,8 @@ class EditarEmpleado extends React.Component {
                 <div className="row centerEmpleado">
                   <div className="col mb-2 mt-4">
                     <label className="labelEmpleado mr-3">DNI</label>
-                    <input className="inputEmpleado"
+                    <input
+                      className="inputEmpleado"
                       name="DNI"
                       onChange={this.handleChange}
                       type="text"
@@ -121,16 +123,17 @@ class EditarEmpleado extends React.Component {
                       placeholder="DNI"
                     />
                     <div className="labelValidEmpleado">
-                        {this.state.Errores.DNI.length > 0 && (
-                          <span>{this.state.Errores.DNI}</span>
-                        )}
-                      </div>
+                      {this.state.Errores.DNI.length > 0 && (
+                        <span>{this.state.Errores.DNI}</span>
+                      )}
+                    </div>
                   </div>
                 </div>
                 <div className="row centerEmpleado">
                   <div className="col mb-2">
                     <label className="labelEmpleado mr-3">Nombres</label>
-                    <input className="inputEmpleado"
+                    <input
+                      className="inputEmpleado"
                       name="Nombres"
                       type="text"
                       value={this.state.Nombres}
@@ -139,16 +142,17 @@ class EditarEmpleado extends React.Component {
                       autoFocus
                     />
                     <div className="labelValidEmpleado">
-                        {this.state.Errores.Nombres.length > 0 && (
-                          <span>{this.state.Errores.Nombres}</span>
-                        )}
-                      </div>
+                      {this.state.Errores.Nombres.length > 0 && (
+                        <span>{this.state.Errores.Nombres}</span>
+                      )}
+                    </div>
                   </div>
                 </div>
                 <div className="row centerEmpleado">
                   <div className="col mb-2">
                     <label className="labelEmpleado mr-3">Apellidos</label>
-                    <input className="inputEmpleado"
+                    <input
+                      className="inputEmpleado"
                       name="Apellidos"
                       onChange={this.handleChange}
                       type="text"
@@ -156,16 +160,17 @@ class EditarEmpleado extends React.Component {
                       placeholder="Apellidos"
                     />
                     <div className="labelValidEmpleado">
-                        {this.state.Errores.Apellidos.length > 0 && (
-                          <span>{this.state.Errores.Apellidos}</span>
-                        )}
-                      </div>
+                      {this.state.Errores.Apellidos.length > 0 && (
+                        <span>{this.state.Errores.Apellidos}</span>
+                      )}
+                    </div>
                   </div>
                 </div>
                 <div className="row centerEmpleado">
                   <div className="col mb-2">
                     <label className="labelEmpleado mr-3">Telefono</label>
-                    <input className="inputEmpleado"
+                    <input
+                      className="inputEmpleado"
                       name="Telefono"
                       onChange={this.handleChange}
                       type="text"
@@ -173,16 +178,17 @@ class EditarEmpleado extends React.Component {
                       placeholder="Teléfono"
                     />
                     <div className="labelValidEmpleado">
-                        {this.state.Errores.Telefono.length > 0 && (
-                          <span>{this.state.Errores.Telefono}</span>
-                        )}
-                      </div>
+                      {this.state.Errores.Telefono.length > 0 && (
+                        <span>{this.state.Errores.Telefono}</span>
+                      )}
+                    </div>
                   </div>
                 </div>
                 <div className="row centerEmpleado">
                   <div className="col mb-2">
                     <label className="labelEmpleado mr-3">Celular</label>
-                    <input className="inputEmpleado"
+                    <input
+                      className="inputEmpleado"
                       name="Celular"
                       onChange={this.handleChange}
                       type="text"
@@ -190,16 +196,17 @@ class EditarEmpleado extends React.Component {
                       placeholder="Celular"
                     />
                     <div className="labelValidEmpleado">
-                        {this.state.Errores.Celular.length > 0 && (
-                          <span>{this.state.Errores.Celular}</span>
-                        )}
-                      </div>
+                      {this.state.Errores.Celular.length > 0 && (
+                        <span>{this.state.Errores.Celular}</span>
+                      )}
+                    </div>
                   </div>
                 </div>
                 <div className="row centerEmpleado">
                   <div className="col mb-2">
                     <label className="labelEmpleado mr-3">Correo</label>
-                    <input className="inputEmpleado"
+                    <input
+                      className="inputEmpleado"
                       name="Correo"
                       onChange={this.handleChange}
                       type="email"
@@ -207,16 +214,17 @@ class EditarEmpleado extends React.Component {
                       placeholder="Correo"
                     />
                     <div className="labelValidEmpleado">
-                        {this.state.Errores.Correo.length > 0 && (
-                          <span>{this.state.Errores.Correo}</span>
-                        )}
-                      </div>
+                      {this.state.Errores.Correo.length > 0 && (
+                        <span>{this.state.Errores.Correo}</span>
+                      )}
+                    </div>
                   </div>
                 </div>
                 <div className="row centerEmpleado">
                   <div className="col mb-2">
                     <label className="labelEmpleado mr-3">Direccion</label>
-                    <input className="inputEmpleado"
+                    <input
+                      className="inputEmpleado"
                       name="Direccion"
                       onChange={this.handleChange}
                       type="text"
@@ -227,8 +235,11 @@ class EditarEmpleado extends React.Component {
                 </div>
                 <div className="row">
                   <div className="col mb-2">
-                    <label className="labelEmpleado mr-3">Fecha de Ingreso</label>
+                    <label className="labelEmpleado mr-3">
+                      Fecha de Ingreso
+                    </label>
                     <input
+                      className="inputfecha"
                       name="FechaIngreso"
                       onChange={this.handleChange}
                       type="date"
@@ -236,10 +247,19 @@ class EditarEmpleado extends React.Component {
                     />
                   </div>
                 </div>
-                <button className="btn btn-primary btnsEmpleado mr-4 ml-4" type="submit">
+                <button
+                  className="btn btn-primary btnsEmpleado mr-4 ml-4 mb-2"
+                  type="submit"
+                >
                   Guardar
                 </button>
-                <a className="btn btn-secondary btnsEmpleado" href="/empleados">
+                {CambiarEstadoEmpleado(
+                  this.state.Estado,
+                  this.state.IdEmpleado,
+                  this.state.Nombres,
+                  this.state.Apellidos
+                )}
+                <a className="btn btn-secondary btnsEmpleado mr-2 mb-2 " href="/empleados">
                   Cancelar
                 </a>
               </form>

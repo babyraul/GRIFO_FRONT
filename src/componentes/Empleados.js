@@ -1,7 +1,7 @@
 import React from 'react';
 import Moment from 'react-moment';
 import './styles/Empleados.css';
-import {CambiarEstadoEmpleado} from './EstadoEmpleados'
+
 
 class Empleados extends React.Component{
 
@@ -93,10 +93,7 @@ class Empleados extends React.Component{
                                                     className="btnsEmpleado btn btn-primary"> 
                                                        editar
                                                     </a>
-                                                    
-                                                    {CambiarEstadoEmpleado(empleados.Estado,
-                                                        empleados.IdEmpleado,
-                                                        empleados.Nombres,empleados.Apellidos)}
+
                                                 </td>
                                             </tr>
                                         )

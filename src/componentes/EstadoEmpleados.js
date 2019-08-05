@@ -28,12 +28,12 @@ export function CambiarEstadoEmpleado(Estado,IdEmpleado,Nombres,Apellidos) {
     switch(Estado){
         case 'suspendido': return(
             <React.Fragment>
-                <button className="btn btn-primary btnsEmpleado" onClick={()=>
+                <button className="btn btn-primary btnsEmpleado mr-4 mb-2" onClick={()=>
                     DarAltaEmpleado(IdEmpleado,
                         Nombres,Apellidos)}>Dar de Alta
                 </button>
 
-                <button className="btn btn-primary btnsEmpleado" onClick={()=>
+                <button className="btn btn-primary btnsEmpleado mr-4 mb-2" onClick={()=>
                     DarBajaEmpleado(IdEmpleado,
                         Nombres,Apellidos)}>Dar de Baja
                 </button>
@@ -41,7 +41,7 @@ export function CambiarEstadoEmpleado(Estado,IdEmpleado,Nombres,Apellidos) {
         )
         case 'inactivo':return(
             <React.Fragment>
-                <button className="btn btn-primary btnsEmpleado" onClick={()=>
+                <button className="btn btn-primary btnsEmpleado mr-4 mb-2" onClick={()=>
                     DarAltaEmpleado(IdEmpleado,
                         Nombres,Apellidos)}>Dar de Alta
                 </button>
@@ -49,12 +49,12 @@ export function CambiarEstadoEmpleado(Estado,IdEmpleado,Nombres,Apellidos) {
         )
         default:return(
             <React.Fragment>
-            <button className="btn btn-primary btnsEmpleado" onClick={()=>
+            <button className="btn btn-primary btnsEmpleado mr-4 mb-2" onClick={()=>
                 SuspenderEmpleado(IdEmpleado,
                     Nombres,Apellidos)}>Suspender
             </button>
 
-            <button className="btn btn-primary btnsEmpleado" onClick={()=>
+            <button className="btn btn-primary btnsEmpleado mr-4 mb-2" onClick={()=>
                 DarBajaEmpleado(IdEmpleado,
                 Nombres,Apellidos)}>Dar de Baja
             </button>

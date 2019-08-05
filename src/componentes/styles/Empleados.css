@@ -21,7 +21,7 @@ input {
 
 .btnsEmpleado {
   border-radius: 20px;
-  width: 100px;
+  width: 110px;
 }
 
 #table {
@@ -35,7 +35,7 @@ input {
     padding: 4px 4px 4px 12px;
 }
 
-.labelEmpleado{
+.labelEmpleado,.inputfecha{
     padding: 4px 4px 4px 12px;
 }
 
