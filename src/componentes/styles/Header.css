@@ -25,7 +25,7 @@
 }
 .child_font{
   padding-top: 7px;
-  opacity: 0.4;
+  color:white;
 }
 .parent_icon{
   height: 25px;
@@ -36,7 +36,6 @@
 .child_icon{
   height: 30px;
   width: 30px;
-  opacity: 0.3;
   margin-left: 50px;
   margin-top: 8px;
   margin-right: 8px;
