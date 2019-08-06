@@ -2,7 +2,7 @@ import React, { Component } from 'react';
 
 import './styles/Loader.css';
 
- class Loader extends Component {
+export default class Loader extends Component {
   render() {
     return (
       <div className="lds-grid">
@@ -19,4 +19,3 @@ import './styles/Loader.css';
     );
   }
 }
-export default Loader;
