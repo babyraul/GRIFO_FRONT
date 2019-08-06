@@ -39,6 +39,10 @@ input {
     padding: 4px 4px 4px 12px;
 }
 
+.buscarEstado{
+  padding: 4px 4px 4px 12px;
+  border-radius: 20px;
+}
 .labelValidEmpleado{
     padding: 4px 4px 4px 12px;
     color: red;

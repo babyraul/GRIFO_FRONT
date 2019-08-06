@@ -2,18 +2,19 @@ import React from 'react';
 import Moment from 'react-moment';
 import './styles/Empleados.css';
 
-
 class Empleados extends React.Component{
 
     constructor(){
         super()
         this.state={          
             buscar:'',
+            buscarEstado:'activo',
             empleados:[]
 
         }
         this.BuscarEmpleados=this.BuscarEmpleados.bind(this)
         this.handleChange=this.handleChange.bind(this)
+        this.handleChangeEstado=this.handleChangeEstado.bind(this)
     }
 
     componentDidMount(){
@@ -36,16 +37,48 @@ class Empleados extends React.Component{
     }
 
     handleChange(e){
-        //console.log(e.target.value)
+        //console.log(e.target.name,e.target.value)
+        //console.log({value:e.target.value,name:e.target.name})
         const {name,value}=e.target
+        
         this.setState({
             [name]:value
+            //buscar:e.target.value
+            
         })
-        fetch(`/api/empleados/${value}`).then(res=>res.json())
+
+        console.log(this.state)
+        fetch(`/api/empleados/buscar=${value}&buscarEstado=${this.state.buscarEstado}`).then(res=>res.json())
         .then(data=>{
             
-            this.setState({empleados: data})
-            //console.log(this.state.empleados)
+            this.setState({
+                empleados: data
+
+            })
+            
+        })
+    }
+
+    handleChangeEstado(e){
+        //console.log(e.target.name,e.target.value)
+        //console.log({value:e.target.value,name:e.target.name})
+        const {name,value}=e.target
+        
+        this.setState({
+            [name]:value
+            //buscar:e.target.value
+            
+        })
+
+        console.log(this.state)
+        fetch(`/api/empleados/buscar=${this.state.buscar}&buscarEstado=${value}`).then(res=>res.json())
+        .then(data=>{
+            
+            this.setState({
+                empleados: data
+
+            })
+            
         })
     }
 
@@ -54,7 +87,12 @@ class Empleados extends React.Component{
             
             <div className="container">
                 <form onSubmit={this.BuscarEmpleados} className="mb-3">
-                    <input className="buscar mr-3" type="text" onChange={this.handleChange} name="buscar" placeholder="Buscar..."/>
+                    <input value={this.state.buscar} className="buscar mr-3" type="text" onChange={this.handleChange} name="buscar" placeholder="Buscar..."/>
+                    <select className="buscarEstado mr-3" value={this.state.buscarEstado} onChange={this.handleChangeEstado} name="buscarEstado">
+                        <option value="activo">Activos</option>
+                        <option value="inactivo">Inactivos</option>
+                        <option value="suspendido">Suspendidos</option>
+                    </select>
                     <a href="/empleados/add/" className="btnsEmpleado btn btn-primary" >
                     <span className="glyphicon glyphicon-plus"></span>Nuevo</a>
                 </form>
@@ -69,6 +107,7 @@ class Empleados extends React.Component{
                                     <th>Teléfono</th>
                                     <th>Celular</th>
                                     <th>Correo</th>
+                                    <th>Estado</th>
                                     <th>Dirección</th>
                                     <th>Fecha de Ingreso</th>
                                     <th>Acción</th>
@@ -84,6 +123,7 @@ class Empleados extends React.Component{
                                                 <td>{empleados.Telefono}</td>
                                                 <td>{empleados.Celular}</td>
                                                 <td>{empleados.Correo}</td>
+                                                <td>{empleados.Estado}</td>
                                                 <td>{empleados.Direccion}</td>
                                                 <td>
                                                 <Moment format="DD/MM/YYYY">{empleados.FechaIngreso}</Moment>
