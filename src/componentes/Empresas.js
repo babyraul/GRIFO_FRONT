@@ -12,7 +12,7 @@ class Empresas extends React.Component{
     constructor(){
         super()
         this.state={
-            Query:'',
+            Activo:'Activo',
             ID:'',
             buscar:"",
             data: {
@@ -131,7 +131,19 @@ class Empresas extends React.Component{
         //     console.log(this.state.empresas)
         // })
     }
-
+    EstadoChange = (e) => {
+        //const {value}=e.target
+        this.setState({
+            //[name]:value,
+            Activo: e.target.value
+        });
+        // fetch(`/api/empresas/${value}`).then(res=>res.json())
+        // .then(data=>{
+            
+        //     this.setState({empresas: data})
+        //     console.log(this.state.empresas)
+        // })
+    }
 
     render(){
 
@@ -147,10 +159,11 @@ class Empresas extends React.Component{
                 </div>
             );
         }else{
+            
             const empresasFiltradas = this.state.data.empresas.filter((empresa) => {
-                return empresa.Ruc.concat(empresa.RazonSocial).concat(empresa.NombreComercial).toLowerCase().includes(this.state.buscar.toLowerCase())
+                return empresa.Ruc.concat(empresa.RazonSocial).concat(empresa.NombreComercial).concat(empresa.Estado).toLowerCase().includes(this.state.buscar.toLowerCase()) && empresa.Estado === this.state.Activo
             })
-
+            
             if(this.state.data.error){
                 return `Error: ${this.state.error.message}`;
             }
@@ -162,6 +175,10 @@ class Empresas extends React.Component{
                             <form>
                                 <input id="buscar" type="text" placeholder="Buscar" value={this.state.buscar}
                                         onChange={this.handleChange}/>
+                                <select onChange={this.EstadoChange}>
+                                    <option value="Activo">Activo</option>
+                                    <option value="Inactivo">Inactivo</option>
+                                </select>
                                 <Link className="btn btn-primary" to= "/empresas/add">Nuevo</Link>
                             </form>
                             <br></br>
@@ -201,6 +218,8 @@ class Empresas extends React.Component{
                                                     <td>{obj.Logo}</td>
                                                     <td>{obj.PaginaWeb}</td>
                                                     <td>{obj.CorreoElectronico}</td>
+                                                    <td>{obj.CorreoElectronicoDos}</td>
+                                                    <td>{obj.CorreoElectronicoTres}</td>
                                                     <td>{obj.Sector}</td>
                                                     <td><Moment format="DD/MM/YYYY">{obj.FechaDeConstitucion}</Moment></td>
                                                     <td>{obj.RepresentanteLegal}</td>

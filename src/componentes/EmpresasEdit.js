@@ -178,9 +178,9 @@ handleSubmit(e) {
   alert('Tu país es: ' + this.state.value);
   e.preventDefault();
 }
-    fecha(FechaDeConstitucion){
-        return moment(FechaDeConstitucion).format('YYYY-MM-DD')
-      }
+fecha(FechaDeConstitucion){
+  return moment(FechaDeConstitucion).format('YYYY-MM-DD')
+}
   
     render() {
       return (

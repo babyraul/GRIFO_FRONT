@@ -26,3 +26,10 @@
     border: 2px solid #ccc;
     border-radius: 30px;
   }
+  
+  input[type=date]{
+    padding: 4px 4px 4px 12px;
+    border: 2px solid #ccc;
+    border-radius: 30px;
+  }
+
