@@ -6,8 +6,10 @@ class ClientesForm extends React.Component{
         this.state={
             TipoCliente: "1",
             TipoDocumento: "1",
-            TipoPersoneria: "1",
-            RUC: "",
+            NroDocumento: "26724414",
+            RazonSocial: "",
+            NombreComercial: "", 
+
             loading: true,
             error:null,
             data:{
@@ -29,7 +31,7 @@ class ClientesForm extends React.Component{
 
 
     handleClick=()=>{
-        console.log("Click Boton");
+        console.log(this.state);
     }
 
     render(){
@@ -37,23 +39,23 @@ class ClientesForm extends React.Component{
             // <div className="container" b>
                 <form>                        
                     <h1>Nuevo Cliente</h1>
-                    <ul class="nav nav-pills mb-3" id="pills-tab" role="tablist">
-                        <li class="nav-item">
-                            <a class="nav-link active" id="pills-home-tab" data-toggle="pill" href="#pills-home" role="tab" aria-controls="pills-home" aria-selected="true">Perfil</a>
+                    <ul className="nav nav-pills mb-3" id="pills-tab" role="tablist">
+                        <li className="nav-item">
+                            <a className="nav-link active" id="pills-home-tab" data-toggle="pill" href="#pills-home" role="tab" aria-controls="pills-home" aria-selected="true">Perfil</a>
                         </li>
-                        <li class="nav-item">
-                            <a class="nav-link" id="pills-profile-tab" data-toggle="pill" href="#pills-profile" role="tab" aria-controls="pills-profile" aria-selected="false">Otros Datos</a>
+                        <li className="nav-item">
+                            <a className="nav-link" id="pills-profile-tab" data-toggle="pill" href="#pills-profile" role="tab" aria-controls="pills-profile" aria-selected="false">Otros Datos</a>
                         </li>
-                        <li class="nav-item">
-                            <a class="nav-link" id="pills-contact-tab" data-toggle="pill" href="#pills-contact" role="tab" aria-controls="pills-contact" aria-selected="false">Estados</a>
+                        <li className="nav-item">
+                            <a className="nav-link" id="pills-contact-tab" data-toggle="pill" href="#pills-contact" role="tab" aria-controls="pills-contact" aria-selected="false">Estados</a>
                         </li>
                     </ul>
-                    <div class="tab-content" id="pills-tabContent">
-                        <div class="tab-pane fade show active" id="pills-home" role="tabpanel" aria-labelledby="pills-home-tab">
+                    <div className="tab-content" id="pills-tabContent">
+                        <div className="tab-pane fade show active" id="pills-home" role="tabpanel" aria-labelledby="pills-home-tab">
 
                             <div className="form-group ">
                                 <label>Tipo de Cliente</label>
-                                <select onChange={this.handleChange} className="form-control col-3" name="TipoCliente">
+                                <select onChange={this.handleChange} className="form-control col-3" name="TipoCliente" value={this.state.TipoCliente}>
                                     <option value="1">Genérico</option>
                                     <option value="2">Natural</option>
                                     <option value="3">Jurídico</option>
@@ -62,7 +64,7 @@ class ClientesForm extends React.Component{
 
                             <div className="form-group">
                                 <label>Tipo Documento</label>
-                                <select onChange={this.handleChange} className="form-control col-3" name="TipoDocumento">
+                                <select onChange={this.handleChange} className="form-control col-3" name="TipoDocumento" value={this.state.TipoDocumento}>
                                     <option value="1">Genérico</option>
                                     <option value="2">DNI</option>
                                     <option value="3">RUC</option>
@@ -72,22 +74,22 @@ class ClientesForm extends React.Component{
 
                             <div className="form-group">
                                 <label> Nro Documento</label>
-                                <input onChange={this.handleChange} className="form-control col-4" type="text" name ="RUC"/>
+                                <input onChange={this.handleChange} className="form-control col-4" type="text" name ="NroDocumento" value={this.state.NroDocumento}/>
                             </div>                        
 
                             <div className="form-group">
                                 <label>Razon Social / Nombre</label>
-                                <input onChange={this.handleChange} className="form-control" type="text" name ="RazonSocial"/>
+                                <input onChange={this.handleChange} className="form-control" type="text" name ="RazonSocial" value={this.state.RazonSocial}/>
                             </div>                        
 
                             <div className="form-group">
                                 <label>Nombre Comercial</label>
-                                <input onChange={this.handleChange} className="form-control" type="text" name ="NombreComercial"/>
+                                <input onChange={this.handleChange} className="form-control" type="text" name ="NombreComercial" value={this.state.NombreComercial}/>
                             </div>                        
 
                         </div>
-                        <div class="tab-pane fade" id="pills-profile" role="tabpanel" aria-labelledby="pills-profile-tab">...</div>
-                        <div class="tab-pane fade" id="pills-contact" role="tabpanel" aria-labelledby="pills-contact-tab">...</div>
+                        <div className="tab-pane fade" id="pills-profile" role="tabpanel" aria-labelledby="pills-profile-tab">...</div>
+                        <div className="tab-pane fade" id="pills-contact" role="tabpanel" aria-labelledby="pills-contact-tab">...</div>
                     </div>
                     <div className="mb-2" align="center">
                         <button type="button" onClick={this.handleClick} className="btn btn-primary">Grabar</button>

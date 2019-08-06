@@ -1,5 +1,5 @@
 import React from 'react'
-import Cliente from './Cliente'
+import Cliente from './ClienteItem'
 
 function ClientesLista (props){
     const filterClientes = props.filterClientes.map(cliente=>{

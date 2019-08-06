@@ -17,25 +17,31 @@ class ClientesNuevo extends React.Component{
     }
 
     componentDidMount(){
-        this.listaClientes()
+        // this.listaClientes()
     }
     
-    listaClientes = async () =>{
-        this.setState({loading:true, error:null});
-        try {
-            const response = await fetch(`/api/clientes/`);
-            const data = await response.json();
-            this.setState({
-                loading: false,
-                data: data,
-            });
-        }catch(error){
-            this.setState({
-                loading: false,
-                error: error,
-            });
-        }
+    handleSubmit = e =>{
+        e.preventSubmit()
+        
     }
+
+
+    // listaClientes = async () =>{
+    //     this.setState({loading:true, error:null});
+    //     try {
+    //         const response = await fetch(`/api/clientes/`);
+    //         const data = await response.json();
+    //         this.setState({
+    //             loading: false,
+    //             data: data,
+    //         });
+    //     }catch(error){
+    //         this.setState({
+    //             loading: false,
+    //             error: error,
+    //         });
+    //     }
+    // }
 
 
 
