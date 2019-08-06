@@ -37,14 +37,10 @@ class Empleados extends React.Component{
     }
 
     handleChange(e){
-        //console.log(e.target.name,e.target.value)
-        //console.log({value:e.target.value,name:e.target.name})
         const {name,value}=e.target
         
         this.setState({
             [name]:value
-            //buscar:e.target.value
-            
         })
 
         console.log(this.state)
@@ -53,32 +49,22 @@ class Empleados extends React.Component{
             
             this.setState({
                 empleados: data
-
-            })
-            
+            })    
         })
     }
 
     handleChangeEstado(e){
-        //console.log(e.target.name,e.target.value)
-        //console.log({value:e.target.value,name:e.target.name})
         const {name,value}=e.target
-        
         this.setState({
-            [name]:value
-            //buscar:e.target.value
-            
+            [name]:value       
         })
 
         console.log(this.state)
         fetch(`/api/empleados/buscar=${this.state.buscar}&buscarEstado=${value}`).then(res=>res.json())
         .then(data=>{
-            
             this.setState({
                 empleados: data
-
             })
-            
         })
     }
 

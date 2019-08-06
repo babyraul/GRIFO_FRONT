@@ -1,6 +1,7 @@
 import React from 'react';
 import './styles/Empleados.css';
 
+//cambios de estado
 function SuspenderEmpleado(IdEmpleado,Nombres,Apellidos){
     if (window.confirm(`¿Suspender a: ${Nombres} ${Apellidos}?`)){
         fetch(`/api/empleados/SuspenderEmpleado/${IdEmpleado}`)
@@ -24,6 +25,7 @@ function DarAltaEmpleado(IdEmpleado,Nombres,Apellidos){
     }
 }
 
+//botones de cambio de estado
 export function CambiarEstadoEmpleado(Estado,IdEmpleado,Nombres,Apellidos) {
     switch(Estado){
         case 'suspendido': return(

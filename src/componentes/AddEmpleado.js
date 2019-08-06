@@ -16,6 +16,7 @@ class AddEmpleados extends React.Component {
       FechaIngreso: "",
       Correo: "",
       Direccion: "",
+      
       Errores: {
         DNI: "",
         Nombres: "",
@@ -30,7 +31,14 @@ class AddEmpleados extends React.Component {
   }
 
   newEmpleado(e) {
-    fetch("/api/empleados/add", {
+
+    let valido = true
+    Object.values(this.state.Errores).forEach(val=>{
+      val.length>1 && (valido=false)
+    })
+
+    if (valido) {
+      fetch("/api/empleados/add", {
       method: "POST",
       body: JSON.stringify(this.state),
       headers: {
@@ -42,9 +50,15 @@ class AddEmpleados extends React.Component {
       .then(data => console.log(data))
       .catch(err => console.log(err));
 
+      window.location.href = "/empleados";
+
+    } else {
+      alert("asd")
+    }
+
     e.preventDefault();
 
-    window.location.href = "/empleados";
+    
   }
 
   handleChange(e) {
@@ -56,6 +70,7 @@ class AddEmpleados extends React.Component {
 
     let Errores = this.state.Errores;
 
+    //mensajes de validacion
     validarInputsEmpleado(Errores, name, value);
 
     this.setState({ Errores, [name]: value });

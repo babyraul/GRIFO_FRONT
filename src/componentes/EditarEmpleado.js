@@ -68,36 +68,53 @@ class EditarEmpleado extends React.Component {
 
     let Errores = this.state.Errores;
 
+    //mensajes de validacion
     validarInputsEmpleado(Errores, name, value);
 
     this.setState({ Errores, [name]: value });
+    console.log({ Errores, [name]: value })
   }
 
+
+
   editEmpleado(e) {
-    console.log(this.state.IdEmpleado);
-    fetch(`/api/empleados/edit/${this.state.IdEmpleado}`, {
-      method: "PUT",
-      body: JSON.stringify({
-        Nombres: this.state.Nombres,
-        Apellidos: this.state.Apellidos,
-        DNI: this.state.DNI,
-        Telefono: this.state.Telefono,
-        Celular: this.state.Celular,
-        FechaIngreso: this.state.FechaIngreso,
-        Correo: this.state.Correo,
-        Direccion: this.state.Direccion
-      }),
-      headers: {
-        Accept: "application/json",
-        "Content-Type": "application/json"
-      }
+    //console.log(this.state.IdEmpleado);
+    let valido = true
+    Object.values(this.state.Errores).forEach(val=>{
+      val.length>1 && (valido=false)
+      //console.log(val,"is ",valido)
     })
-      .then(res => res.json())
-      .then(data => console.log(data))
-      .catch(err => console.log(err));
+
+    if (valido) {
+      fetch(`/api/empleados/edit/${this.state.IdEmpleado}`, {
+        method: "PUT",
+        body: JSON.stringify({
+          Nombres: this.state.Nombres,
+          Apellidos: this.state.Apellidos,
+          DNI: this.state.DNI,
+          Telefono: this.state.Telefono,
+          Celular: this.state.Celular,
+          FechaIngreso: this.state.FechaIngreso,
+          Correo: this.state.Correo,
+          Direccion: this.state.Direccion
+        }),
+        headers: {
+          Accept: "application/json",
+          "Content-Type": "application/json"
+        }
+      })
+        .then(res => res.json())
+        .then(data => console.log(data))
+        .catch(err => console.log(err));
+
+        window.location.href = "/empleados";
+    } else {
+      console.log("nel")
+      alert("asd")
+    }
 
     e.preventDefault();
-    window.location.href = "/empleados";
+    
   }
 
   fecha(FechaIngreso) {
