@@ -1,43 +1,34 @@
 import React from 'react'
 
 class ClientesForm extends React.Component{
-    constructor(){
-        super()
-        this.state={
-            TipoCliente: "1",
-            TipoDocumento: "1",
-            NroDocumento: "26724414",
-            RazonSocial: "",
-            NombreComercial: "", 
-
-            loading: true,
-            error:null,
-            data:{
-                results:[]
-            }
-        }
-        const contenido = "ugiat id quis dolor culpa eiusmod anim velit excepteur proident dolor aute qui magna. Ad proident laboris ullamco esse anim Lorem Lorem veniam quis Lorem irure occaecat velit nostrud magna nulla. Velit et et proident Lorem do ea tempor officia dolor. Reprehenderit Lorem aliquip labore est magna commodo est ea veniam consectetur.";
-    }
-
-    componentDidMount(){
-        //this.listaClientes();
-    }
+    
     
     handleChange=(e)=>{      
         this.setState({
             [e.target.name]: e.target.value,
+            ubiprovincias: this.props.data.filter((item)=>{
+                return item.CodRegion==="06" && item.CodDistrito==="00" && item.CodProvincia!="00"
+            }),
         });
-    }
+        
+    };
 
+    handleClick=(e)=>{
 
-    handleClick=()=>{
+    };
+    
+    handleSubmit=(e)=>{
+        e.preventDefault();
         console.log(this.state);
-    }
+    };
 
     render(){
+        const listaregiones= this.props.data.filter((item)=>{
+            return item.CodProvincia==="00"
+        });
         return(
             // <div className="container" b>
-                <form>                        
+                <form onSubmit={this.handleSubmit}>                        
                     <h1>Nuevo Cliente</h1>
                     <ul className="nav nav-pills mb-3" id="pills-tab" role="tablist">
                         <li className="nav-item">
@@ -55,7 +46,8 @@ class ClientesForm extends React.Component{
 
                             <div className="form-group ">
                                 <label>Tipo de Cliente</label>
-                                <select onChange={this.handleChange} className="form-control col-3" name="TipoCliente" value={this.state.TipoCliente}>
+                                <select onChange={this.props.onChange} className="form-control col-3" name="TipoCliente" 
+                                value={this.props.formValues.TipoCliente}>
                                     <option value="1">Genérico</option>
                                     <option value="2">Natural</option>
                                     <option value="3">Jurídico</option>
@@ -64,7 +56,8 @@ class ClientesForm extends React.Component{
 
                             <div className="form-group">
                                 <label>Tipo Documento</label>
-                                <select onChange={this.handleChange} className="form-control col-3" name="TipoDocumento" value={this.state.TipoDocumento}>
+                                <select onChange={this.props.onChange} className="form-control col-3" name="TipoDocumento" 
+                                value={this.props.formValues.TipoDocumento}>
                                     <option value="1">Genérico</option>
                                     <option value="2">DNI</option>
                                     <option value="3">RUC</option>
@@ -74,25 +67,57 @@ class ClientesForm extends React.Component{
 
                             <div className="form-group">
                                 <label> Nro Documento</label>
-                                <input onChange={this.handleChange} className="form-control col-4" type="text" name ="NroDocumento" value={this.state.NroDocumento}/>
+                                <input onChange={this.props.onChange} className="form-control col-4" type="text" name ="NroDocumento" 
+                                value={this.props.formValues.NroDocumento}/>
                             </div>                        
 
                             <div className="form-group">
                                 <label>Razon Social / Nombre</label>
-                                <input onChange={this.handleChange} className="form-control" type="text" name ="RazonSocial" value={this.state.RazonSocial}/>
+                                <input onChange={this.props.onChange} className="form-control" type="text" name ="RazonSocial" 
+                                value={this.props.formValues.RazonSocial}/>
                             </div>                        
 
                             <div className="form-group">
                                 <label>Nombre Comercial</label>
-                                <input onChange={this.handleChange} className="form-control" type="text" name ="NombreComercial" value={this.state.NombreComercial}/>
-                            </div>                        
+                                <input onChange={this.props.onChange} className="form-control" type="text" name ="NombreComercial" 
+                                value={this.props.formValues.NombreComercial}/>
+                            </div>      
+                            <div className="form-group">
+                                    <label>Región</label>
+                                    <select onChange ={this.props.onChange} className="form-control col-3" name="Region"
+                                    value={this.props.formValues.Region}>
+                                        {
+                                            listaregiones.map((item)=>{
+                                                return <option key={item.IdUbigeo} value={item.CodRegion}> {item.NombreUbigeo} </option>
+                                            })
+                                        }
+                                    </select>
+                                    <label>Provincia</label>
+                                    <select onChange={this.props.onChange} className="form-control col-3" name="Provincia"
+                                    value={this.props.formValues.Provincia}>
+                                        {/* {
+                                            this.state.ubiprovincia.map((item)=>{
+                                                return <option key={item.IdUbigeo} value={item.CodProvincia}> {item.NombreUbigeo} </option>
+                                            })
+                                        } */}
+                                    </select>
+                                    <label>Distrito</label>
+                                    <select onChange={this.props.onChange} className="form-control col-3" name="Distrito" 
+                                    value={this.props.formValues.Distrito}>
+                                        {/* {
+                                            this.state.ubidistrito.map((item)=>{
+                                                return <option key={item.IdUbigeo} value={item.CodRegion}> {item.NombreUbigeo} </option>
+                                            })
+                                        } */}
+                                    </select>
+                            </div>                  
 
                         </div>
                         <div className="tab-pane fade" id="pills-profile" role="tabpanel" aria-labelledby="pills-profile-tab">...</div>
                         <div className="tab-pane fade" id="pills-contact" role="tabpanel" aria-labelledby="pills-contact-tab">...</div>
                     </div>
                     <div className="mb-2" align="center">
-                        <button type="button" onClick={this.handleClick} className="btn btn-primary">Grabar</button>
+                        <button type="submit" onClick={this.handleClick} className="btn btn-primary">Grabar</button>
                     </div>
                 </form>
             // </div>

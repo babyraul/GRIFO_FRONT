@@ -1,5 +1,5 @@
 import React from 'react';
-import PageLoading from '../PageLoading';
+import PageLoading from './PageLoading';
 import ClientesLista from './ClientesLista';
 import {Link} from 'react-router-dom';
 
@@ -50,10 +50,9 @@ class ClientesListaContainer extends React.Component{
 
     render(){
 
-
         /* SI HUBO ERROR AL CARGAR LA DATA MOSTRAMOS EL ERROR */
         /* ================================================== */
-        if(this.state.data.error){
+        if(this.state.error){
             return `Error: ${this.state.error.message}`;
         }
 
