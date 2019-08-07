@@ -2,30 +2,10 @@ import React from 'react'
 
 class ClientesForm extends React.Component{
     
-    
-    handleChange=(e)=>{      
-        this.setState({
-            [e.target.name]: e.target.value,
-            ubiprovincias: this.props.data.filter((item)=>{
-                return item.CodRegion==="06" && item.CodDistrito==="00" && item.CodProvincia!="00"
-            }),
-        });
-        
-    };
-
-    handleClick=(e)=>{
-
-    };
-    
-    handleSubmit=(e)=>{
-        e.preventDefault();
-        console.log(this.state);
-    };
-
     render(){
-        const listaregiones= this.props.data.filter((item)=>{
-            return item.CodProvincia==="00"
-        });
+        // const listaregiones= this.props.data.filter((item)=>{
+        //     return item.CodProvincia==="00"
+        // });
         return(
             // <div className="container" b>
                 <form onSubmit={this.handleSubmit}>                        
@@ -87,7 +67,7 @@ class ClientesForm extends React.Component{
                                     <select onChange ={this.props.onChange} className="form-control col-3" name="Region"
                                     value={this.props.formValues.Region}>
                                         {
-                                            listaregiones.map((item)=>{
+                                            this.props.datareg.map((item)=>{
                                                 return <option key={item.IdUbigeo} value={item.CodRegion}> {item.NombreUbigeo} </option>
                                             })
                                         }
@@ -95,20 +75,20 @@ class ClientesForm extends React.Component{
                                     <label>Provincia</label>
                                     <select onChange={this.props.onChange} className="form-control col-3" name="Provincia"
                                     value={this.props.formValues.Provincia}>
-                                        {/* {
-                                            this.state.ubiprovincia.map((item)=>{
+                                        {
+                                            this.props.dataprov.map((item)=>{
                                                 return <option key={item.IdUbigeo} value={item.CodProvincia}> {item.NombreUbigeo} </option>
                                             })
-                                        } */}
+                                        }
                                     </select>
                                     <label>Distrito</label>
                                     <select onChange={this.props.onChange} className="form-control col-3" name="Distrito" 
                                     value={this.props.formValues.Distrito}>
-                                        {/* {
-                                            this.state.ubidistrito.map((item)=>{
+                                        {
+                                            this.props.datadist.map((item)=>{
                                                 return <option key={item.IdUbigeo} value={item.CodRegion}> {item.NombreUbigeo} </option>
                                             })
-                                        } */}
+                                        }
                                     </select>
                             </div>                  
 
@@ -117,7 +97,7 @@ class ClientesForm extends React.Component{
                         <div className="tab-pane fade" id="pills-contact" role="tabpanel" aria-labelledby="pills-contact-tab">...</div>
                     </div>
                     <div className="mb-2" align="center">
-                        <button type="submit" onClick={this.handleClick} className="btn btn-primary">Grabar</button>
+                        <button type="submit" onClick={this.props.handleSubmit} className="btn btn-primary">Grabar</button>
                     </div>
                 </form>
             // </div>

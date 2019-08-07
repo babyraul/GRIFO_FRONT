@@ -19,9 +19,13 @@ class ClientesNuevo extends React.Component{
         },
         loading: false,
         error: null,
+        ejm:"",
         data:{
             results:[]
         },
+        datareg:[],
+        dataprov:[],
+        datadist:[],
     };
 
     componentDidMount(){
@@ -38,6 +42,14 @@ class ClientesNuevo extends React.Component{
                 loading: false,
                 data: data,
             });
+
+            const dataR = await this.state.data.results.filter((item)=>{
+                return item.CodProvincia==="00"
+            });
+            this.setState({
+                datareg: dataR,
+           });
+
         }catch(error){
             this.setState({
                 loading: false,
@@ -51,27 +63,40 @@ class ClientesNuevo extends React.Component{
             form:{
                 ... this.state.form,
                 [e.target.name]: e.target.value,
+
             },
         });
+
+        if(e.target.name==="Region"){
+
+            const dataP = this.state.data.results.filter((item)=>{
+                return item.CodRegion===e.target.value && item.CodDistrito==="00" && item.CodProvincia!="00"
+            });
+            this.setState({
+                dataprov: dataP,
+                
+            });
+        }
+        if(e.target.name==="Provincia"){
+
+            const dataD = this.state.data.results.filter((item)=>{
+                return item.CodRegion===this.state.form.Region && item.CodProvincia===e.target.value && item.CodDistrito!="00"
+            });
+            this.setState({
+                datadist: dataD,
+               
+            });
+
+            // this.setState({
+            //     ejm: e.target.value,
+            // });
+        }
     };
 
+    
 
     handleSubmit= async (e) => {
         e.preventDefault();
-        this.setState({loading:true, error:null});
-        try {
-            const response = await fetch(`/api/ubigeos`);
-            const data = await response.json();
-            this.setState({
-                loading: true,
-                data: data,
-            });
-        }catch(error){
-            this.setState({
-                loading: false,
-                error: error,
-            });
-        }
     };
 
     render(){
@@ -98,7 +123,9 @@ class ClientesNuevo extends React.Component{
                         onSubmit={this.handleSubmit}
                         formValues={this.state.form}
                         error={this.state.error}
-                        data={this.state.data.results}
+                        datareg={this.state.datareg}
+                        dataprov={this.state.dataprov}
+                        datadist={this.state.datadist}
                      />
             </div>
         )
