@@ -2,8 +2,6 @@ import React from 'react';
 import "react-moment";
 //import FileUploader from "./FileUploader.jsx";
 import PageLoading from './PageLoading.js';
-
-
 class AddEmpresa extends React.Component{
 
 constructor(){
@@ -48,7 +46,7 @@ constructor(){
         //this.onClick = this.onClick.bind(this);
 }
 
-componentDidMount(){
+componentDidMount = () =>{
     this.getUbigeo()
 }
 
@@ -68,7 +66,7 @@ componentDidMount(){
     });
 }
 */
-getUbigeo= async () => {
+getUbigeo = async () => {
     this.setState({loading:true, error:null})
     try {
         const response = await fetch('/api/ubigeos/ubigRegion');
@@ -155,7 +153,7 @@ newEmpresa = (e) =>{
 //     }
 // }
 
-traerUbigeoPorRegion(){
+traerUbigeoPorRegion = () =>{
 
     this.state.ubigeoReg = this.state.data.ubigeos.filter((ubigeoR) => {
         return ubigeoR.NombreUbigeo && ubigeoR.CodProvincia === '00' && ubigeoR.CodDistrito === '00'
@@ -163,16 +161,17 @@ traerUbigeoPorRegion(){
 
   }
 
-traerUbigeoPorProvincia(idRegion){
+traerUbigeoPorProvincia = (idRegion) =>{
 
     this.state.ubigeoProv = this.state.data.ubigeos.filter((ubigeoP) => {
-        return ubigeoP.NombreUbigeo && ubigeoP.CodRegion === idRegion && ubigeoP.CodDistrito === '01'
+        return ubigeoP.CodRegion === idRegion && ubigeoP.CodProvincia != '00' && ubigeoP.CodDistrito === '00'
     })
+    console.log(this.state.ubigeoProv)
     this.setState({valueProvincia: this.state.ubigeoProv[0].CodProvincia})
 
 }
 
-traerUbigeoPorDistrito(idRegion,idProvincia){
+traerUbigeoPorDistrito = (idRegion,idProvincia) => {
 
     this.state.ubigeoDis = this.state.data.ubigeos.filter((ubigeoD) => {
         return ubigeoD.NombreUbigeo && ubigeoD.CodRegion ===  idRegion && ubigeoD.CodProvincia === idProvincia && (ubigeoD.Ubigeo != null)
@@ -206,8 +205,7 @@ RegionChange = (event) => {
 }
 
 ProvinciaChange = (event) => {
-    this.setState({IdUbigeo: event.target.value,valueDistrito: event.target.value })
-    this.setState({valueProvincia: event.target.value })
+    this.setState({valueProvincia: event.target.value,IdUbigeo: event.target.value,valueDistrito: event.target.value  })
     this.traerUbigeoPorDistrito(this.state.valueRegion, event.target.value );
 }
 
@@ -227,7 +225,7 @@ handleSubmit = (e) => {
 
 }
 
-validarExt(){
+validarExt = () =>{
     var logoInput = document.getElementById('logoInput');
     var archivoRuta = logoInput.value;
     var extPermitidas = /(.png|.jpg|.jpeg|.PNG|.JPG|.JPEG)$/i;
@@ -250,7 +248,7 @@ validarExt(){
     }
 }
 
-render(){
+render = () =>{
     
     if(this.state.loading === true){
         return <PageLoading/>;

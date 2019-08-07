@@ -1,6 +1,7 @@
 import React from 'react';
 import "react-moment";
 import moment from "moment";
+import PageLoading from './PageLoading.js';
 //Falta que se muestre el ubigeo guardado anteriormente ni bien se carga la pestaña editar empresa
 class EmpresasEdit extends React.Component {
     constructor() {
@@ -21,6 +22,9 @@ class EmpresasEdit extends React.Component {
         Sector:'',
         FechaDeConstitucion:'',
         RepresentanteLegal:'',
+        data: {
+          ubigeos:[]
+        },
         ubigeoReg:[],
         ubigeoProv:[],
         ubigeoDis:[],
@@ -36,81 +40,24 @@ class EmpresasEdit extends React.Component {
       this.RegionChange=this.RegionChange.bind(this)
       this.ProvinciaChange=this.ProvinciaChange.bind(this)
       this.DistritoChange=this.DistritoChange.bind(this)
-      this.traerUbigeoPorRegion=this.traerUbigeoPorRegion.bind(this)
+      // this.traerUbigeoPorRegion=this.traerUbigeoPorRegion.bind(this)
       this.traerUbigeoPorProvincia=this.traerUbigeoPorProvincia.bind(this)
       this.traerUbigeoPorDistrito=this.traerUbigeoPorDistrito.bind(this)
        
       this.handleSubmit = this.handleSubmit.bind(this);
     }
   
-    componentDidMount() {
+    componentDidMount = () => {
       const IdEmpresa = this.props.match.params.id;
       this.getEmpresaById(IdEmpresa);
     }
-  
-    getUbigeoById(IdUbigeo){
-      fetch('/api/ubigeos/ubigId/'+IdUbigeo).then(res=>res.json())
-      .then(async data=>{
-        console.log(data[0]) //Obtngo el ubigeo con los codigos de region provincia y distrito - LLamar a la funcion unica de traer por codigos
-        
-        /*console.log(this.state.valueRegion);
-        console.log(this.state.valueProvincia);
-        console.log(this.state.valueDistrito);*/
-        await Promise.all([
-          this.traerUbigeoPorRegion(), //Buscar ppor codigo
-          this.traerUbigeoPorProvincia(data[0].CodRegion), //Bien
-          this.traerUbigeoPorDistrito(data[0].CodRegion,data[0].CodProvincia)//Buscar ppor codigo
-        ])
-        this.setState({valueRegion: data[0].CodRegion, valueProvincia: data[0].CodProvincia, IdUbigeo: data[0].IdUbigeo , valueDistrito: data[0].IdUbigeo })
-      })
-    }
 
-    async traerUbigeoPorRegion(){
-      await fetch('/api/ubigeos/ubigRegion').then(res=>res.json())
-          .then(data=>{
-              this.setState({ubigeoReg: data})
-              console.log(this.state.ubigeoReg)
-      })
-    }
-  
-    async traerUbigeoPorProvincia(idRegion){
-      await fetch('/api/ubigeos/ubigProvincia/'+idRegion).then(res=>res.json())
-      .then(data=>{
-          this.setState({ubigeoProv: data, valueProvincia: data[0].CodProvincia})
-          console.log(data)
-    })
-  }
-  
-  async traerUbigeoPorDistrito(idRegion,idProvincia){
-    await fetch('/api/ubigeos/ubigDistrito/'+idRegion+'-'+idProvincia).then(res=>res.json())
-      .then(data=>{
-          this.setState({ubigeoDis: data, valueDistrito: data[0].IdUbigeo, IdUbigeo: data[0].IdUbigeo})
-          console.log(data)
-    })
-  }
-
-  RegionChange(event){
-    //console.log(`Region ${event.target.value}`);
-    this.setState({valueRegion: event.target.value })
-    this.traerUbigeoPorProvincia(event.target.value);
-    this.traerUbigeoPorDistrito(event.target.value,this.state.ubigeoProv[0].CodProvincia);
-}
-ProvinciaChange(event){
-    //console.log(`Provincia ${event.target.value}`);
-    this.setState({valueProvincia: event.target.value })
-    this.traerUbigeoPorDistrito(this.state.valueRegion, event.target.value );
-}
-DistritoChange(event){
-  //console.log(`Provincia ${event.target.value}`);
-  this.setState({IdUbigeo: event.target.value,valueDistrito: event.target.value })
-}
-    getEmpresaById(id) {
-      
+  getEmpresaById = (id) => {
       fetch(`/api/empresas/edit/${id}`)
         .then(res => res.json())
         .then(data => {
           console.log(data[0]);
-          this.getUbigeoById(data[0].IdUbigeo);
+          this.getUbigeo(data[0].IdUbigeo);
           
           this.setState({
             IdEmpresa:id,
@@ -130,10 +77,95 @@ DistritoChange(event){
             Estado: data[0].Estado
           });
         });
-
     }
+
+    getUbigeo = async (IdUbigeo) => {
+      this.setState({loading:true, error:null})
+      try {
+          const response = await fetch('/api/ubigeos/ubigRegion');
+          const data = await response.json();
+          console.log(data.ubigeos[(IdUbigeo-1)].CodRegion)
+          console.log(data.ubigeos[(IdUbigeo-1)].CodProvincia)
+          console.log(data.ubigeos[(IdUbigeo-1)].CodDistrito)
+
+          this.setState({
+              loading: false,
+              data: data,
+              valueRegion: data.ubigeos[IdUbigeo - 1].CodRegion, 
+              valueProvincia: data.ubigeos[IdUbigeo - 1].CodProvincia, 
+              valueDistrito: data.ubigeos[IdUbigeo - 1].IdUbigeo,
+              IdUbigeo: data.ubigeos[IdUbigeo - 1].IdUbigeo
+              
+          })
+          
+          await Promise.all([
+              this.getUbigeoById(),
+              //this.traerUbigeoPorRegion(), 
+              //this.traerUbigeoPorProvincia(data[0].CodRegion), 
+              //this.traerUbigeoPorDistrito(data[0].CodRegion,data[0].CodProvincia)
+         ])
+      }catch(error){
+          this.setState({loading: false, error: error})
+      }
+  }
+
+    getUbigeoById = async () => { //Filtros
+      
+      this.state.ubigeoReg = this.state.data.ubigeos.filter((ubigeoR) => {
+        return ubigeoR.NombreUbigeo && ubigeoR.CodProvincia === '00' && ubigeoR.CodDistrito === '00'
+    })
+    console.log(this.state.ubigeoReg);
+
+    this.state.ubigeoProv = this.state.data.ubigeos.filter((ubigeoP) => {
+      return ubigeoP.CodRegion === this.state.valueRegion && ubigeoP.CodProvincia != '00' && ubigeoP.CodDistrito === '00'
+    })
+    console.log(this.state.ubigeoProv);
+
+    this.state.ubigeoDis = this.state.data.ubigeos.filter((ubigeoD) => {
+      return ubigeoD.NombreUbigeo && ubigeoD.CodRegion ===  this.state.valueRegion && ubigeoD.CodProvincia === this.state.valueProvincia && (ubigeoD.Ubigeo != null)
+  })
+  this.setState({valueProvincia: this.state.valueProvincia, valueDistrito: this.state.valueDistrito, IdUbigeo: this.state.IdUbigeo})
+
+
+    //  traerUbigeoPorRegion =async() => {
+    //   this.state.ubigeoReg = this.state.data.ubigeos.filter((ubigeoR) => {
+    //     return ubigeoR.NombreUbigeo && ubigeoR.CodProvincia === '00' && ubigeoR.CodDistrito === '00'
+    // })
+    // }
+    }
+     traerUbigeoPorProvincia = async(idRegion) =>{
+      this.state.ubigeoProv = this.state.data.ubigeos.filter((ubigeoP) => {
+        return ubigeoP.CodRegion === idRegion && ubigeoP.CodProvincia != '00' && ubigeoP.CodDistrito === '00'
+    })
+    this.setState({valueProvincia: this.state.ubigeoProv[0].CodProvincia})
+  }
   
-    editEmpresa(e){
+   traerUbigeoPorDistrito = async(idRegion,idProvincia) =>{
+    this.state.ubigeoDis = this.state.data.ubigeos.filter((ubigeoD) => {
+      return ubigeoD.NombreUbigeo && ubigeoD.CodRegion ===  idRegion && ubigeoD.CodProvincia === idProvincia && (ubigeoD.Ubigeo != null)
+  })
+  this.setState({valueDistrito: this.state.ubigeoDis[0].CodDistrito, IdUbigeo: this.state.ubigeoDis[0].IdUbigeo})
+
+  }
+
+  RegionChange = (event)=>{
+    console.log(`Region ${event.target.value}`);
+    this.setState({valueRegion: event.target.value })
+    this.traerUbigeoPorProvincia(event.target.value);
+    this.traerUbigeoPorDistrito(event.target.value,this.state.ubigeoProv[0].CodProvincia);
+}
+ProvinciaChange = (event) =>{
+    console.log(`Provincia ${event.target.value}`);
+    this.setState({valueProvincia: event.target.value })
+    this.traerUbigeoPorDistrito(this.state.valueRegion, event.target.value );
+}
+DistritoChange = (event)=>{
+  console.log(`Distrito ${event.target.value}`);
+  this.setState({IdUbigeo: event.target.value,valueDistrito: event.target.value })
+}
+    
+  
+    editEmpresa = (e)=>{
         fetch(`/api/empresas/${this.state.IdEmpresa}`,{
             method:'PUT',
             body: JSON.stringify({
@@ -167,22 +199,22 @@ DistritoChange(event){
         console.log(this.state)
         window.location.href = "/empresas";
     }
-handleChange(event){
+handleChange = (event)=>{
     const {name,value}= event.target
     this.setState({
         [name]:value
     })
 
 }
-handleSubmit(e) {
+handleSubmit = (e) => {
   alert('Tu país es: ' + this.state.value);
   e.preventDefault();
 }
-fecha(FechaDeConstitucion){
+fecha = (FechaDeConstitucion) =>{
   return moment(FechaDeConstitucion).format('YYYY-MM-DD')
 }
   
-    render() {
+    render =() => {
       return (
         <div>
           <div className="container">
