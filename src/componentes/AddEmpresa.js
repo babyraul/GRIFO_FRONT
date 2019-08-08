@@ -2,6 +2,7 @@ import React from 'react';
 import "react-moment";
 //import FileUploader from "./FileUploader.jsx";
 import PageLoading from './PageLoading.js';
+
 class AddEmpresa extends React.Component{
 
 constructor(){
@@ -160,7 +161,7 @@ newEmpresa = (e) =>{
 traerUbigeoPorRegion = () =>{
 
     this.state.ubigeoReg = this.state.data.ubigeos.filter((ubigeoR) => {
-        return ubigeoR.NombreUbigeo && ubigeoR.CodProvincia === '00' && ubigeoR.CodDistrito === '00'
+        return ubigeoR.CodProvincia === '00' && ubigeoR.CodDistrito === '00'
     })
 
   }
@@ -178,7 +179,7 @@ traerUbigeoPorProvincia = (idRegion) =>{
 traerUbigeoPorDistrito = (idRegion,idProvincia) => {
 
     this.state.ubigeoDis = this.state.data.ubigeos.filter((ubigeoD) => {
-        return ubigeoD.NombreUbigeo && ubigeoD.CodRegion ===  idRegion && ubigeoD.CodProvincia === idProvincia && (ubigeoD.Ubigeo != null)
+        return ubigeoD.CodRegion ===  idRegion && ubigeoD.CodProvincia === idProvincia && (ubigeoD.Ubigeo != null)
     })
     this.setState({valueDistrito: this.state.ubigeoDis[0].IdUbigeo, IdUbigeo: this.state.ubigeoDis[0].IdUbigeo})
 
@@ -264,13 +265,14 @@ render = () =>{
     }
 
     return(
-        <div className="container-fluid"  >
-            <div className="row" >
+        
+        <div className="container"  >
+               <div className="row" >
                     
                         <form onSubmit={this.newEmpresa}>
                             <div className="row" >
                                 <div className="col s12">
-                                    Ruc <input 
+                                    Ruc <input required
                                           name="Ruc" 
                                           onChange={this.handleChange} 
                                           type="text"
@@ -279,7 +281,7 @@ render = () =>{
                             </div>
                             <div className="row">
                                 <div className="col s12">
-                                    Razón Social  <input 
+                                    Razón Social  <input required
                                                     name="RazonSocial" 
                                                     onChange={this.handleChange} 
                                                     type="text"/>
@@ -287,7 +289,8 @@ render = () =>{
                             </div>
                             <div className="row">
                                 <div className="col s12">
-                                    Dirección <input 
+                                    Dirección <input
+                                                required 
                                                 name="Direccion" 
                                                 onChange={this.handleChange} 
                                                 type="text"/>
@@ -296,6 +299,7 @@ render = () =>{
                             <div className="row">
                                 <div className="col s6">
                                     Teléfono  <input 
+                                                required
                                                 name="Telefono" 
                                                 onChange={this.handleChange} 
                                                 type="text"/>
@@ -345,7 +349,11 @@ render = () =>{
                             </div>
                             <div className="row">
                                 <div className="col s12">
-                                    Nombre Comercial <input name="NombreComercial" onChange={this.handleChange} type="text"/>
+                                    Nombre Comercial <input 
+                                                        required
+                                                        name="NombreComercial" 
+                                                        onChange={this.handleChange} 
+                                                        type="text"/>
                                 </div>
                             </div>
                             
@@ -355,7 +363,14 @@ render = () =>{
                             </div>
                                 <div className="custom-file">
                                     {/*Logo <FileUploader ref="uploader" name="Logo"/>*/}
-                                    <input type="file" className="custom-file-input" aria-describedby="inputGroupFileAddon01" id="logoInput" name="Logo" onChange={this.validarExt}></input>
+                                    <input 
+                                        required 
+                                        type="file" 
+                                        className="custom-file-input" 
+                                        aria-describedby="inputGroupFileAddon01" 
+                                        id="logoInput" name="Logo" 
+                                        onChange={this.validarExt}>
+                                    </input>
                                     <label className="custom-file-label">Selecciona una imagen</label>
                                     
                                 </div>
@@ -365,7 +380,7 @@ render = () =>{
                                     </div>
                             <div className="row">
                                 <div className="col s12">
-                                Página Web <input name="PaginaWeb" onChange={this.handleChange} type="text"/>
+                                Página Web <input name="PaginaWeb" onChange={this.handleChange} type="url"/>
                                 </div>
                             </div>
                             <div className="row">
@@ -398,7 +413,7 @@ render = () =>{
                                 Representante Legal <input name="RepresentanteLegal" onChange={this.handleChange} type="text" />
                                 </div>
                             </div>
-                            <button type="submit">Guardar</button>
+                            <button className="btn btn-primary" type="button">Guardar</button>
                             <a className="btn btn-secondary" href="/empresas">
                         Cancelar
                       </a>

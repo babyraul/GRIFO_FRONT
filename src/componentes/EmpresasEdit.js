@@ -116,7 +116,7 @@ class EmpresasEdit extends React.Component {
     getUbigeoById = async () => { //Filtros
       
       this.state.ubigeoReg = this.state.data.ubigeos.filter((ubigeoR) => {
-        return ubigeoR.NombreUbigeo && ubigeoR.CodProvincia === '00' && ubigeoR.CodDistrito === '00'
+        return ubigeoR.CodProvincia === '00' && ubigeoR.CodDistrito === '00'
     })
     console.log(this.state.ubigeoReg);
 
@@ -126,7 +126,7 @@ class EmpresasEdit extends React.Component {
     console.log(this.state.ubigeoProv);
 
     this.state.ubigeoDis = this.state.data.ubigeos.filter((ubigeoD) => {
-      return ubigeoD.NombreUbigeo && ubigeoD.CodRegion ===  this.state.valueRegion && ubigeoD.CodProvincia === this.state.valueProvincia && (ubigeoD.Ubigeo != null)
+      return ubigeoD.CodRegion ===  this.state.valueRegion && ubigeoD.CodProvincia === this.state.valueProvincia && (ubigeoD.Ubigeo != null)
   })
   this.setState({valueProvincia: this.state.valueProvincia, valueDistrito: this.state.valueDistrito, IdUbigeo: this.state.IdUbigeo})
 
@@ -146,7 +146,7 @@ class EmpresasEdit extends React.Component {
   
    traerUbigeoPorDistrito = async(idRegion,idProvincia) =>{
     this.state.ubigeoDis = this.state.data.ubigeos.filter((ubigeoD) => {
-      return ubigeoD.NombreUbigeo && ubigeoD.CodRegion ===  idRegion && ubigeoD.CodProvincia === idProvincia && (ubigeoD.Ubigeo != null)
+      return ubigeoD.CodRegion ===  idRegion && ubigeoD.CodProvincia === idProvincia && (ubigeoD.Ubigeo != null)
   })
   this.setState({valueDistrito: this.state.ubigeoDis[0].CodDistrito, IdUbigeo: this.state.ubigeoDis[0].IdUbigeo})
 
