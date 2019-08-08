@@ -5,28 +5,30 @@ import ClienteForm from "./ClientesForm";
 import { async } from 'q';
 
 class ClientesNuevo extends React.Component{
-    
-    state={
-        form:{
-            TipoCliente:"1",
-            TipoDocumento:"1",
-            NroDocumento:"",
-            RazonSocial:"",
-            NombreComercial:"",
-            Region:"",
-            Provincia:"",
-            Distrito:"",
-        },
-        loading: false,
-        error: null,
-        ejm:"",
-        data:{
-            results:[]
-        },
-        datareg:[],
-        dataprov:[],
-        datadist:[],
-    };
+    constructor(){
+        super();
+        this.state={
+            form:{
+                TipoCliente:"1",
+                TipoDocumento:"1",
+                NroDocumento:"",
+                RazonSocial:"",
+                NombreComercial:"",
+                Region:"",
+                Provincia:"",
+                Distrito:"",
+            },
+            loading: false,
+            error: null,
+            ejm:"",
+            data:{
+                results:[]
+            },
+            datareg:[],
+            dataprov:[],
+            datadist:[],
+        };
+    }
 
     componentDidMount(){
         this.listaUbigeos();
@@ -48,6 +50,11 @@ class ClientesNuevo extends React.Component{
             });
             this.setState({
                 datareg: dataR,
+                // form:{
+                //     ... this.state.form,
+                //     Region: dataR[0].CodRegion,
+    
+                // },     
            });
 
         }catch(error){
@@ -66,37 +73,52 @@ class ClientesNuevo extends React.Component{
 
             },
         });
-
-        if(e.target.name==="Region"){
-
-            const dataP = this.state.data.results.filter((item)=>{
-                return item.CodRegion===e.target.value && item.CodDistrito==="00" && item.CodProvincia!="00"
-            });
-            this.setState({
-                dataprov: dataP,
-                
-            });
-        }
-        if(e.target.name==="Provincia"){
-
-            const dataD = this.state.data.results.filter((item)=>{
-                return item.CodRegion===this.state.form.Region && item.CodProvincia===e.target.value && item.CodDistrito!="00"
-            });
-            this.setState({
-                datadist: dataD,
-               
-            });
-
-            // this.setState({
-            //     ejm: e.target.value,
-            // });
-        }
+    }
+    handleChangeRegion = (e)=>{
+        const dataP = this.state.data.results.filter((item)=>{
+            return item.CodRegion===e.target.value && item.CodDistrito==="00" && item.CodProvincia!="00"
+        });
+        console.log(dataP);
+        this.setState({
+            dataprov: dataP,
+            form:{
+                ... this.state.form,
+                Region: e.target.value,
+            },
+            datadist:[],
+        });
+        console.log(this.state);
     };
 
+    handleChangeProvincia = (e)=>{
+        const dataD = this.state.data.results.filter((item)=>{
+            return item.CodRegion===this.state.form.Region && item.CodProvincia===e.target.value && item.CodDistrito!="00"
+        });
+        this.setState({
+            datadist: dataD,
+            form:{
+                ... this.state.form,
+                Provincia: e.target.value,
+            },                    
+            
+        });
+    
+    };
+    handleChangeDistrito = (e)=>{
+        this.setState({
+            form:{
+                ... this.state.form,
+                [e.target.name]: e.target.value,
+
+            },
+        });
+    
+    };
     
 
     handleSubmit= async (e) => {
         e.preventDefault();
+        console.log(this.state.form);
     };
 
     render(){
@@ -118,15 +140,23 @@ class ClientesNuevo extends React.Component{
 
         return(
             <div className="container">
-                    <ClienteForm 
-                        onChange={this.handleChange}
-                        onSubmit={this.handleSubmit}
-                        formValues={this.state.form}
-                        error={this.state.error}
-                        datareg={this.state.datareg}
-                        dataprov={this.state.dataprov}
-                        datadist={this.state.datadist}
-                     />
+                <div className="card bg-light">
+                    <div className="card-header">Nuevo Cliente</div>
+                    <div class="card-body">
+                        <ClienteForm 
+                            onChange={this.handleChange}
+                            onChangeRegion={this.handleChangeRegion}
+                            onChangeProvincia={this.handleChangeProvincia}
+                            onChangeDistrito={this.handleChangeDistrito}
+                            onSubmit={this.handleSubmit}
+                            formValues={this.state.form}
+                            error={this.state.error}
+                            datareg={this.state.datareg}
+                            dataprov={this.state.dataprov}
+                            datadist={this.state.datadist}
+                        />
+                    </div>
+                </div>
             </div>
         )
     }
