@@ -12,6 +12,8 @@ class EmpresasEdit extends React.Component {
         RazonSocial: '',
         Direccion: '',
         Telefono:'',
+        TelefonoDos:'',
+        TelefonoTres:'',
         IdUbigeo:'',
         NombreComercial:'',
         Logo:'',
@@ -65,6 +67,8 @@ class EmpresasEdit extends React.Component {
             RazonSocial: data[0].RazonSocial,
             Direccion: data[0].Direccion,
             Telefono:data[0].Telefono,
+            TelefonoDos:data[0].TelefonoDos,
+            TelefonoTres:data[0].TelefonoTres,
             NombreComercial:data[0].NombreComercial,
             Logo:data[0].Logo,
             PaginaWeb:data[0].PaginaWeb,
@@ -173,6 +177,8 @@ DistritoChange = (event)=>{
               RazonSocial: this.state.RazonSocial,
               Direccion: this.state.Direccion,
               Telefono:this.state.Telefono,
+              TelefonoDos:this.state.TelefonoDos,
+              TelefonoTres:this.state.TelefonoTres,
               IdUbigeo:this.state.IdUbigeo, //Debo enviar el idDistrito
               NombreComercial:this.state.NombreComercial,
               Logo:this.state.Logo,
@@ -265,6 +271,28 @@ fecha = (FechaDeConstitucion) =>{
                             type="text"
                             value={this.state.Telefono}
                             placeholder="Teléfono"
+                          />
+                        </div>
+                      </div>
+                      <div className="row">
+                        <div className="col s10">
+                          <input
+                            name="TelefonoDos"
+                            onChange={this.handleChange}
+                            type="text"
+                            value={this.state.TelefonoDos}
+                            placeholder="Teléfono Dos"
+                          />
+                        </div>
+                      </div>
+                      <div className="row">
+                        <div className="col s10">
+                          <input
+                            name="TelefonoTres"
+                            onChange={this.handleChange}
+                            type="text"
+                            value={this.state.TelefonoTres}
+                            placeholder="Teléfono Tres"
                           />
                         </div>
                       </div>

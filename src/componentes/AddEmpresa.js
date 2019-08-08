@@ -12,6 +12,8 @@ constructor(){
             RazonSocial: '',
             Direccion: '',
             Telefono:'',
+            TelefonoDos:'',
+            TelefonoTres:'',
             IdUbigeo:'',
             NombreComercial:'',
             Logo:'',
@@ -100,6 +102,8 @@ newEmpresa = (e) =>{
             RazonSocial: this.state.RazonSocial,
             Direccion: this.state.Direccion,
             Telefono:this.state.Telefono,
+            TelefonoDos:this.state.TelefonoDos,
+            TelefonoTres:this.state.TelefonoTres,
             IdUbigeo:this.state.IdUbigeo,
             NombreComercial:this.state.NombreComercial,
             Logo:this.state.Logo,
@@ -260,28 +264,59 @@ render = () =>{
     }
 
     return(
-        <div className="container"  >
+        <div className="container-fluid"  >
             <div className="row" >
                     
                         <form onSubmit={this.newEmpresa}>
                             <div className="row" >
                                 <div className="col s12">
-                                    Ruc <input name="Ruc" onChange={this.handleChange} type="text"/>
+                                    Ruc <input 
+                                          name="Ruc" 
+                                          onChange={this.handleChange} 
+                                          type="text"
+                                          autoFocus/>
                                 </div>
                             </div>
                             <div className="row">
                                 <div className="col s12">
-                                    Razón Social <input name="RazonSocial" onChange={this.handleChange} type="text"/>
+                                    Razón Social  <input 
+                                                    name="RazonSocial" 
+                                                    onChange={this.handleChange} 
+                                                    type="text"/>
                                 </div>
                             </div>
                             <div className="row">
                                 <div className="col s12">
-                                    Dirección <input name="Direccion" onChange={this.handleChange} type="text"/>
+                                    Dirección <input 
+                                                name="Direccion" 
+                                                onChange={this.handleChange} 
+                                                type="text"/>
                                 </div>
                             </div>
                             <div className="row">
                                 <div className="col s6">
-                                    Teléfono <input name="Telefono" onChange={this.handleChange} type="text"/>
+                                    Teléfono  <input 
+                                                name="Telefono" 
+                                                onChange={this.handleChange} 
+                                                type="text"/>
+                                </div>
+                            </div>
+                            <div className="row">
+                                <div className="col s6">
+                                    Teléfono Dos  <input 
+                                                name="TelefonoDos" 
+                                                onChange={this.handleChange} 
+                                                type="text"
+                                                placeholder="Opcional"/>
+                                </div>
+                            </div>
+                            <div className="row">
+                                <div className="col s6">
+                                    Teléfono Tres  <input 
+                                                name="TelefonoTres" 
+                                                onChange={this.handleChange} 
+                                                type="text"
+                                                placeholder="Opcional"/>
                                 </div>
                             </div>
                             <div className="row">

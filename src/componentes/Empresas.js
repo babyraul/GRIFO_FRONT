@@ -190,6 +190,8 @@ class Empresas extends React.Component{
                                         <th scope="col">Razón Social</th>
                                         <th scope="col">Dirección</th>
                                         <th scope="col">Teléfono</th>
+                                        <th scope="col">Teléfono Dos</th>
+                                        <th scope="col">Teléfono Tres</th>
                                         <th scope="col">Ubigeo</th>
                                         <th scope="col">Nombre Comercial</th>
                                         <th scope="col">Logo</th>
@@ -213,6 +215,8 @@ class Empresas extends React.Component{
                                                     <td>{obj.RazonSocial}</td>
                                                     <td>{obj.Direccion}</td>
                                                     <td>{obj.Telefono}</td>
+                                                    <td>{obj.TelefonoDos}</td>
+                                                    <td>{obj.TelefonoTres}</td>
                                                     <td>{obj.Ubigeo}</td>
                                                     <td>{obj.NombreComercial}</td>
                                                     <td>{obj.Logo}</td>
