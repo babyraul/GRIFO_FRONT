@@ -2,9 +2,6 @@ import React from 'react';
 import Moment from 'react-moment';
 import './styles/Empleados.css';
 import {Link} from 'react-router-dom'
-import Noty from 'noty'
-import '../../node_modules/noty/lib/noty.css'
-import '../../node_modules/noty/lib/themes/bootstrap-v4.css'
 
 class Empleados extends React.Component{
 
@@ -19,7 +16,6 @@ class Empleados extends React.Component{
         this.BuscarEmpleados=this.BuscarEmpleados.bind(this)
         this.handleChange=this.handleChange.bind(this)
         this.handleChangeEstado=this.handleChangeEstado.bind(this)
-        this.notification=this.notification.bind(this)
     }
 
     componentDidMount(){
@@ -73,17 +69,6 @@ class Empleados extends React.Component{
             })
         })
     }
-
-    notification(){
-        new Noty({
-          type:"info",
-          theme:"bootstrap-v4",
-          layout:"topCenter",
-          text:"asdasdasd",
-          timeout:3000
-        }).show()
-      }
-
     render(){
         return(
             <React.Fragment>

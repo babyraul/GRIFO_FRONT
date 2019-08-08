@@ -6,7 +6,6 @@ import {notificationSuccess,notificationError} from './EmpleadosNotify'
 import { validarInputsEmpleado } from "./EmpleadoValidator";
 import {CambiarEstadoEmpleado} from './EstadoEmpleados';
 
-
 class EditarEmpleado extends React.Component {
   constructor() {
     super();
@@ -115,7 +114,7 @@ class EditarEmpleado extends React.Component {
         setTimeout(()=>window.location.href = "/empleados",2000)
         
     } else {
-      
+
       notificationError()
     }
 
@@ -277,8 +276,7 @@ class EditarEmpleado extends React.Component {
                 >
                   Guardar
                 </button>
-                
-                <Link className="btn btn-secondary btnsEmpleado mr-2 mb-2 " to="/empleados">
+                <Link className="btn btn-secondary btnsEmpleado mr-2 mb-2" to="/empleados">
                   Cancelar
                 </Link>
                 

@@ -1,32 +1,65 @@
 import React from 'react';
 import './styles/Empleados.css';
 import {notificationDarDeAlta,notificationDarDeBaja,notificationSuspender} from './EmpleadosNotify'
+import { confirmAlert } from 'react-confirm-alert'; 
 
 //cambios de estado
 function SuspenderEmpleado(IdEmpleado,Nombres,Apellidos){
-    if (window.confirm(`¿Suspender a: ${Nombres} ${Apellidos}?`)){
-        notificationSuspender()
-        fetch(`/api/empleados/SuspenderEmpleado/${IdEmpleado}`)
-        setTimeout(()=>window.location.href = "/empleados",2000)
-    }
-    
+    confirmAlert({
+        title: `¿Suspender a: ${Nombres} ${Apellidos}?`,
+        message: '(Luego se podrá darle de alta nuevamente o dar de baja definitivamente)',
+        buttons: [
+          {
+            label: 'Sí',
+            onClick:()=>{
+                notificationSuspender()
+                fetch(`/api/empleados/SuspenderEmpleado/${IdEmpleado}`)
+                setTimeout(()=>window.location.href = "/empleados",2000)
+            }
+          },
+          {
+            label: 'No'
+          }
+        ]
+      })
 }
 
 function DarBajaEmpleado(IdEmpleado,Nombres,Apellidos){
-    if (window.confirm(`¿Dar de Baja a: ${Nombres} ${Apellidos}?`)) {
-        notificationDarDeBaja()
-        fetch(`/api/empleados/BajaEmpleado/${IdEmpleado}`)
-        setTimeout(()=>window.location.href = "/empleados",2000)
-    }
-    
+    confirmAlert({
+        title: `¿Dar de baja definitivamente a: ${Nombres} ${Apellidos}?`,
+        buttons: [
+          {
+            label: 'Sí',
+            onClick:()=>{
+                notificationDarDeBaja()
+                fetch(`/api/empleados/BajaEmpleado/${IdEmpleado}`)
+                setTimeout(()=>window.location.href = "/empleados",2000)
+            }
+          },
+          {
+            label: 'No'
+          }
+        ]
+      })
 }
 
 function DarAltaEmpleado(IdEmpleado,Nombres,Apellidos){
-    if (window.confirm(`¿Dar de Alta a: ${Nombres} ${Apellidos}?`)){
-        notificationDarDeAlta()
-        fetch(`/api/empleados/AltaEmpleado/${IdEmpleado}`)
-        setTimeout(()=>window.location.href = "/empleados",2000)
-    }
+    confirmAlert({
+        title: `¿Dar de Alta a: ${Nombres} ${Apellidos}?`,
+        buttons: [
+          {
+            label: 'Sí',
+            onClick:()=>{
+                notificationDarDeAlta()
+                fetch(`/api/empleados/AltaEmpleado/${IdEmpleado}`)
+                setTimeout(()=>window.location.href = "/empleados",2000)
+            }
+          },
+          {
+            label: 'No'
+          }
+        ]
+      })
 }
 
 //botones de cambio de estado
