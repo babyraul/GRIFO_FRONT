@@ -105,6 +105,7 @@ class ClientesForm extends React.Component{
                             </div>
                             <div className="mb-2" align="center">
                                 <button type="submit" onClick={this.props.onSubmit} className="btn btn-primary">Registrar Cliente</button>
+                                {this.props.error && <p className="text-danger">{this.props.error.message}</p>}
                             </div>
                         </form>
             // </div>

@@ -33,6 +33,7 @@ class ClientesNuevo extends React.Component{
     componentDidMount(){
         this.listaUbigeos();
         //setInterval(this.listaClientes,5000);
+
     };
 
     listaUbigeos = async () =>{
@@ -50,14 +51,42 @@ class ClientesNuevo extends React.Component{
             });
             this.setState({
                 datareg: dataR,
-                // form:{
-                //     ... this.state.form,
-                //     Region: dataR[0].CodRegion,
-    
-                // },     
            });
 
         }catch(error){
+            this.setState({
+                loading: false,
+                error: error,
+            });
+        }
+    };
+
+    crearCliente = async ()=>{ 
+        this.setState({loading:true, error:null});
+        try{
+            const config = {
+                method: 'POST',
+                headers: {
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    IdCliente: "1",
+                    IdTipoCliente: this.state.form.TipoCliente, 
+                    IdTipoDocumento: this.state.form.TipoDocumento, 
+                    NroTipoDocumento: this.state.form.NroDocumento, 
+                    RazonSocial: this.state.form.RazonSocial, 
+                    NombreComercial: this.state.form.NombreComercial
+                })
+            };
+            const response = await fetch(`/api/clientes`, config) ;
+            this.setState({loading:false});
+
+            /* LUEGO DE REALIZAR EL REGISTRO REGRESAMOS A LA PAGINA DONDE LISTA LOS CLIENTES */
+            /* ============================================================================= */
+            this.props.history.push('/listaclientes');
+            
+        }catch (error){
             this.setState({
                 loading: false,
                 error: error,
@@ -120,14 +149,9 @@ class ClientesNuevo extends React.Component{
 
     handleSubmit= async (e) => {
         e.preventDefault();
-        console.log(this.state.form);
+        this.crearCliente();
     };
 
-    crearCliente=()=>{
-        let data ={
-
-        };
-    };
 
     render(){
         /* SI HUBO ERROR AL CARGAR LA DATA MOSTRAMOS EL ERROR */
@@ -162,6 +186,7 @@ class ClientesNuevo extends React.Component{
                             datareg={this.state.datareg}
                             dataprov={this.state.dataprov}
                             datadist={this.state.datadist}
+                            error={this.state.error}
                         />
                     </div>
                 </div>
