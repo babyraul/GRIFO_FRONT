@@ -1,6 +1,10 @@
 import React from 'react';
 import Moment from 'react-moment';
 import './styles/Empleados.css';
+import {Link} from 'react-router-dom'
+import Noty from 'noty'
+import '../../node_modules/noty/lib/noty.css'
+import '../../node_modules/noty/lib/themes/bootstrap-v4.css'
 
 class Empleados extends React.Component{
 
@@ -15,10 +19,12 @@ class Empleados extends React.Component{
         this.BuscarEmpleados=this.BuscarEmpleados.bind(this)
         this.handleChange=this.handleChange.bind(this)
         this.handleChangeEstado=this.handleChangeEstado.bind(this)
+        this.notification=this.notification.bind(this)
     }
 
     componentDidMount(){
         this.getEmpleados()
+        
     }
 
     getEmpleados(){
@@ -68,69 +74,81 @@ class Empleados extends React.Component{
         })
     }
 
+    notification(){
+        new Noty({
+          type:"info",
+          theme:"bootstrap-v4",
+          layout:"topCenter",
+          text:"asdasdasd",
+          timeout:3000
+        }).show()
+      }
+
     render(){
         return(
-            
-            <div className="container">
-                <form onSubmit={this.BuscarEmpleados} className="mb-3">
-                    <input value={this.state.buscar} className="buscar mr-3" type="text" onChange={this.handleChange} name="buscar" placeholder="Buscar..."/>
-                    <select className="buscarEstado mr-3" value={this.state.buscarEstado} onChange={this.handleChangeEstado} name="buscarEstado">
-                        <option value="activo">Activos</option>
-                        <option value="inactivo">Inactivos</option>
-                        <option value="suspendido">Suspendidos</option>
-                    </select>
-                    <a href="/empleados/add/" className="btnsEmpleado btn btn-primary" >
-                    <span className="glyphicon glyphicon-plus"></span>Nuevo</a>
-                </form>
+            <React.Fragment>
+                <div className="container">
+                    <form onSubmit={this.BuscarEmpleados} className="mb-3">
+                        <input value={this.state.buscar} className="buscar mr-3" type="text" onChange={this.handleChange} name="buscar" placeholder="Buscar..."/>
+                        <select className="buscarEstado mr-3" value={this.state.buscarEstado} onChange={this.handleChangeEstado} name="buscarEstado">
+                            <option value="activo">Activos</option>
+                            <option value="inactivo">Inactivos</option>
+                            <option value="suspendido">Suspendidos</option>
+                        </select>
+                        <Link to="/empleados/add/" className="btnsEmpleado btn btn-primary" >
+                        <span className="glyphicon glyphicon-plus"></span>Nuevo</Link>
+                    </form>
 
-                <div className="row">
-                    <div id="table">
-                        <table className="table table-hover">
-                            <thead>
-                                <tr>
-                                    <th>Nombres y Apellidos</th>
-                                    <th>DNI</th>
-                                    <th>Teléfono</th>
-                                    <th>Celular</th>
-                                    <th>Correo</th>
-                                    <th>Estado</th>
-                                    <th>Dirección</th>
-                                    <th>Fecha de Ingreso</th>
-                                    <th>Acción</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {
-                                    this.state.empleados.map(empleados=>{
-                                        return(
-                                            <tr key={empleados.IdEmpleado}>
-                                                <td>{empleados.Nombres} {empleados.Apellidos}</td>
-                                                <td>{empleados.DNI}</td>
-                                                <td>{empleados.Telefono}</td>
-                                                <td>{empleados.Celular}</td>
-                                                <td>{empleados.Correo}</td>
-                                                <td>{empleados.Estado}</td>
-                                                <td>{empleados.Direccion}</td>
-                                                <td>
-                                                <Moment format="DD/MM/YYYY">{empleados.FechaIngreso}</Moment>
-                                                </td>
-                                                <td>
-                                                    <a href={"/empleados/edit/"+empleados.IdEmpleado}
-                                                    className="btnsEmpleado btn btn-primary"> 
-                                                       editar
-                                                    </a>
+                    <div className="row">
+                        <div id="table">
+                            <table className="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Nombres y Apellidos</th>
+                                        <th>DNI</th>
+                                        <th>Teléfono</th>
+                                        <th>Celular</th>
+                                        <th>Correo</th>
+                                        <th>Estado</th>
+                                        <th>Dirección</th>
+                                        <th>Fecha de Ingreso</th>
+                                        <th>Acción</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {
+                                        this.state.empleados.map(empleados=>{
+                                            return(
+                                                <tr key={empleados.IdEmpleado}>
+                                                    <td>{empleados.Nombres} {empleados.Apellidos}</td>
+                                                    <td>{empleados.DNI}</td>
+                                                    <td>{empleados.Telefono}</td>
+                                                    <td>{empleados.Celular}</td>
+                                                    <td>{empleados.Correo}</td>
+                                                    <td>{empleados.Estado}</td>
+                                                    <td>{empleados.Direccion}</td>
+                                                    <td>
+                                                    <Moment format="DD/MM/YYYY">{empleados.FechaIngreso}</Moment>
+                                                    </td>
+                                                    <td>
+                                                        <Link to={"/empleados/edit/"+empleados.IdEmpleado}
+                                                        className="btnsEmpleado btn btn-primary"
+                                                        > 
+                                                        editar
+                                                        </Link>
 
-                                                </td>
-                                            </tr>
-                                        )
-                                    })
-                                }
-                            </tbody>
-                        </table>
+                                                    </td>
+                                                </tr>
+                                            )
+                                        })
+                                    }
+                                </tbody>
+                            </table>
 
+                        </div>
                     </div>
                 </div>
-            </div>
+            </React.Fragment>
         )
     }
 }

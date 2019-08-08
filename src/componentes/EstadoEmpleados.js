@@ -1,27 +1,31 @@
 import React from 'react';
 import './styles/Empleados.css';
+import {notificationDarDeAlta,notificationDarDeBaja,notificationSuspender} from './EmpleadosNotify'
 
 //cambios de estado
 function SuspenderEmpleado(IdEmpleado,Nombres,Apellidos){
     if (window.confirm(`¿Suspender a: ${Nombres} ${Apellidos}?`)){
+        notificationSuspender()
         fetch(`/api/empleados/SuspenderEmpleado/${IdEmpleado}`)
-        window.location.href="/empleados"
+        setTimeout(()=>window.location.href = "/empleados",2000)
     }
     
 }
 
 function DarBajaEmpleado(IdEmpleado,Nombres,Apellidos){
     if (window.confirm(`¿Dar de Baja a: ${Nombres} ${Apellidos}?`)) {
+        notificationDarDeBaja()
         fetch(`/api/empleados/BajaEmpleado/${IdEmpleado}`)
-        window.location.href="/empleados"
+        setTimeout(()=>window.location.href = "/empleados",2000)
     }
     
 }
 
 function DarAltaEmpleado(IdEmpleado,Nombres,Apellidos){
     if (window.confirm(`¿Dar de Alta a: ${Nombres} ${Apellidos}?`)){
+        notificationDarDeAlta()
         fetch(`/api/empleados/AltaEmpleado/${IdEmpleado}`)
-        window.location.href="/empleados"
+        setTimeout(()=>window.location.href = "/empleados",2000)
     }
 }
 

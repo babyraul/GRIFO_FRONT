@@ -1,6 +1,8 @@
 import React from "react";
 import "react-moment";
+import {Link} from 'react-router-dom'
 import { validarInputsEmpleado } from "./EmpleadoValidator";
+import {notificationAdd,notificationError} from './EmpleadosNotify'
 import "./styles/Empleados.css";
 
 class AddEmpleados extends React.Component {
@@ -36,8 +38,9 @@ class AddEmpleados extends React.Component {
     Object.values(this.state.Errores).forEach(val=>{
       val.length>1 && (valido=false)
     })
-
+    
     if (valido) {
+      notificationAdd()
       fetch("/api/empleados/add", {
       method: "POST",
       body: JSON.stringify(this.state),
@@ -49,16 +52,15 @@ class AddEmpleados extends React.Component {
       .then(res => res.json())
       .then(data => console.log(data))
       .catch(err => console.log(err));
-
-      window.location.href = "/empleados";
+      
+      setTimeout(()=>window.location.href = "/empleados",2000)
+      
 
     } else {
-      alert("asd")
+      notificationError()
     }
 
     e.preventDefault();
-
-    
   }
 
   handleChange(e) {
@@ -79,6 +81,7 @@ class AddEmpleados extends React.Component {
   render() {
     return (
       <React.Fragment>
+        
         <div className="container">
           <div className="row">
             <div className="card">
@@ -88,7 +91,7 @@ class AddEmpleados extends React.Component {
                     <div className="col mb-2 mt-4">
                       <label className="labelEmpleado mr-3">DNI</label>
                       <input
-                        className="inputEmpleado"
+                        className="inputEmpleado mr-4"
                         name="DNI"
                         onChange={this.handleChange}
                         type="text"
@@ -107,7 +110,7 @@ class AddEmpleados extends React.Component {
                     <div className="col mb-2">
                       <label className="labelEmpleado mr-3">Nombres</label>
                       <input
-                        className="inputEmpleado"
+                        className="inputEmpleado mr-4"
                         name="Nombres"
                         onChange={this.handleChange}
                         type="text"
@@ -125,7 +128,7 @@ class AddEmpleados extends React.Component {
                     <div className="col mb-2">
                       <label className="labelEmpleado mr-3">Apellidos</label>
                       <input
-                        className="inputEmpleado"
+                        className="inputEmpleado mr-4"
                         name="Apellidos"
                         onChange={this.handleChange}
                         type="text"
@@ -143,7 +146,7 @@ class AddEmpleados extends React.Component {
                     <div className="col mb-2">
                       <label className="labelEmpleado mr-3">Telefono</label>
                       <input
-                        className="inputEmpleado"
+                        className="inputEmpleado mr-4"
                         name="Telefono"
                         onChange={this.handleChange}
                         type="text"
@@ -160,7 +163,7 @@ class AddEmpleados extends React.Component {
                     <div className="col mb-2">
                       <label className="labelEmpleado mr-3">Celular</label>
                       <input
-                        className="inputEmpleado"
+                        className="inputEmpleado mr-4"
                         name="Celular"
                         onChange={this.handleChange}
                         type="text"
@@ -178,7 +181,7 @@ class AddEmpleados extends React.Component {
                     <div className="col mb-2">
                       <label className="labelEmpleado mr-3">Correo</label>
                       <input
-                        className="inputEmpleado"
+                        className="inputEmpleado mr-4"
                         name="Correo"
                         onChange={this.handleChange}
                         type="email"
@@ -196,7 +199,7 @@ class AddEmpleados extends React.Component {
                     <div className="col mb-2">
                       <label className="labelEmpleado mr-3">Direccion</label>
                       <input
-                        className="inputEmpleado"
+                        className="inputEmpleado mr-4"
                         name="Direccion"
                         onChange={this.handleChange}
                         type="text"
@@ -220,17 +223,17 @@ class AddEmpleados extends React.Component {
                     </div>
                   </div>
                   <button
-                    className="btn btn-primary btnsEmpleado mr-4 ml-4"
+                    className="btn btn-primary btnsEmpleado mr-4 ml-4 mb-2"
                     type="submit"
                   >
                     Agregar
                   </button>
-                  <a
-                    className="btn btn-secondary btnsEmpleado"
-                    href="/empleados"
+                  <Link
+                    className="btn btn-secondary btnsEmpleado mb-2"
+                    to="/empleados"
                   >
                     Cancelar
-                  </a>
+                  </Link>
                 </form>
               </div>
             </div>
