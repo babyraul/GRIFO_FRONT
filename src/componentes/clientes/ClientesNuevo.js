@@ -38,7 +38,7 @@ class ClientesNuevo extends React.Component{
     listaUbigeos = async () =>{
         this.setState({loading:true, error:null});
         try {
-            const response = await fetch(`/api/ubigeos`);
+            const response = await fetch(`/api/clientes/ubigeos/`);
             const data = await response.json();
             this.setState({
                 loading: false,
@@ -78,16 +78,17 @@ class ClientesNuevo extends React.Component{
         const dataP = this.state.data.results.filter((item)=>{
             return item.CodRegion===e.target.value && item.CodDistrito==="00" && item.CodProvincia!="00"
         });
-        console.log(dataP);
+        // console.log(dataP);
         this.setState({
             dataprov: dataP,
             form:{
                 ... this.state.form,
                 Region: e.target.value,
+                Provincia: null
             },
             datadist:[],
         });
-        console.log(this.state);
+        //console.log(this.state);
     };
 
     handleChangeProvincia = (e)=>{
@@ -99,6 +100,7 @@ class ClientesNuevo extends React.Component{
             form:{
                 ... this.state.form,
                 Provincia: e.target.value,
+                Distrito: null
             },                    
             
         });
@@ -119,6 +121,12 @@ class ClientesNuevo extends React.Component{
     handleSubmit= async (e) => {
         e.preventDefault();
         console.log(this.state.form);
+    };
+
+    crearCliente=()=>{
+        let data ={
+
+        };
     };
 
     render(){
@@ -142,7 +150,7 @@ class ClientesNuevo extends React.Component{
             <div className="container">
                 <div className="card bg-light">
                     <div className="card-header">Nuevo Cliente</div>
-                    <div class="card-body">
+                    <div className="card-body">
                         <ClienteForm 
                             onChange={this.handleChange}
                             onChangeRegion={this.handleChangeRegion}
