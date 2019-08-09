@@ -110,8 +110,7 @@ class EditarEmpleado extends React.Component {
         .then(res => res.json())
         .then(data => console.log(data))
         .catch(err => console.log(err));
-        
-        setTimeout(()=>window.location.href = "/empleados",2000)
+        this.props.history.push('/empleados')
         
     } else {
 
@@ -131,7 +130,7 @@ class EditarEmpleado extends React.Component {
       <React.Fragment>
       <div className="container">
         <div className="row">
-          <div className="card">
+          <div className="card cardEmpleados">
             <div className="card-content">
               <form onSubmit={this.editEmpleado}>
                 <div className="row centerEmpleado">
@@ -144,6 +143,7 @@ class EditarEmpleado extends React.Component {
                       type="text"
                       value={this.state.DNI}
                       placeholder="DNI"
+                      autoFocus
                     />
                     <div className="labelValidEmpleado">
                       {this.state.Errores.DNI.length > 0 && (
@@ -162,7 +162,7 @@ class EditarEmpleado extends React.Component {
                       value={this.state.Nombres}
                       onChange={this.handleChange}
                       placeholder="Nombres"
-                      autoFocus
+                      
                     />
                     <div className="labelValidEmpleado">
                       {this.state.Errores.Nombres.length > 0 && (
@@ -274,6 +274,7 @@ class EditarEmpleado extends React.Component {
                   className="btn btn-primary btnsEmpleado mr-4 ml-4 mb-2"
                   type="submit"
                 >
+                  
                   Guardar
                 </button>
                 <Link className="btn btn-secondary btnsEmpleado mr-2 mb-2" to="/empleados">
@@ -285,7 +286,8 @@ class EditarEmpleado extends React.Component {
                   this.state.Estado,
                   this.state.IdEmpleado,
                   this.state.Nombres,
-                  this.state.Apellidos
+                  this.state.Apellidos,
+                  this.props.history
                 )}
             </div>
           </div>

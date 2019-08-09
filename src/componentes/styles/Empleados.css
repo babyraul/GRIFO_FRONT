@@ -54,6 +54,10 @@ input {
 
 }
 
+.cardEmpleados{
+  border-radius: 20px;
+}
+
 
 /*confirm alert*/
 body.react-confirm-alert-body-element {

@@ -52,9 +52,7 @@ class AddEmpleados extends React.Component {
       .then(res => res.json())
       .then(data => console.log(data))
       .catch(err => console.log(err));
-      
-      setTimeout(()=>window.location.href = "/empleados",2000)
-      
+      this.props.history.push('/empleados')
 
     } else {
       notificationError()
@@ -84,7 +82,7 @@ class AddEmpleados extends React.Component {
         
         <div className="container">
           <div className="row">
-            <div className="card">
+            <div className="card cardEmpleados">
               <div className="card-content">
                 <form onSubmit={this.newEmpleado}>
                   <div className="row centerEmpleado">

@@ -7,7 +7,7 @@ export function notificationSuccess() {
     type: "success",
     theme: "bootstrap-v4",
     layout: "topCenter",
-    text: "Cambios realizados con éxito!! (Redireccionando...)",
+    text: "Cambios realizados con éxito!!",
     timeout: 3000
   }).show();
 }

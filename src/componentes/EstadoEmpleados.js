@@ -4,7 +4,7 @@ import {notificationDarDeAlta,notificationDarDeBaja,notificationSuspender} from 
 import { confirmAlert } from 'react-confirm-alert'; 
 
 //cambios de estado
-function SuspenderEmpleado(IdEmpleado,Nombres,Apellidos){
+function SuspenderEmpleado(IdEmpleado,Nombres,Apellidos,history){
     confirmAlert({
         title: `¿Suspender a: ${Nombres} ${Apellidos}?`,
         message: '(Luego se podrá darle de alta nuevamente o dar de baja definitivamente)',
@@ -14,7 +14,7 @@ function SuspenderEmpleado(IdEmpleado,Nombres,Apellidos){
             onClick:()=>{
                 notificationSuspender()
                 fetch(`/api/empleados/SuspenderEmpleado/${IdEmpleado}`)
-                setTimeout(()=>window.location.href = "/empleados",2000)
+                history.push('/empleados')
             }
           },
           {
@@ -24,7 +24,7 @@ function SuspenderEmpleado(IdEmpleado,Nombres,Apellidos){
       })
 }
 
-function DarBajaEmpleado(IdEmpleado,Nombres,Apellidos){
+function DarBajaEmpleado(IdEmpleado,Nombres,Apellidos,history){
     confirmAlert({
         title: `¿Dar de baja definitivamente a: ${Nombres} ${Apellidos}?`,
         buttons: [
@@ -33,7 +33,7 @@ function DarBajaEmpleado(IdEmpleado,Nombres,Apellidos){
             onClick:()=>{
                 notificationDarDeBaja()
                 fetch(`/api/empleados/BajaEmpleado/${IdEmpleado}`)
-                setTimeout(()=>window.location.href = "/empleados",2000)
+                history.push('/empleados')
             }
           },
           {
@@ -43,7 +43,7 @@ function DarBajaEmpleado(IdEmpleado,Nombres,Apellidos){
       })
 }
 
-function DarAltaEmpleado(IdEmpleado,Nombres,Apellidos){
+function DarAltaEmpleado(IdEmpleado,Nombres,Apellidos,history){
     confirmAlert({
         title: `¿Dar de Alta a: ${Nombres} ${Apellidos}?`,
         buttons: [
@@ -52,7 +52,7 @@ function DarAltaEmpleado(IdEmpleado,Nombres,Apellidos){
             onClick:()=>{
                 notificationDarDeAlta()
                 fetch(`/api/empleados/AltaEmpleado/${IdEmpleado}`)
-                setTimeout(()=>window.location.href = "/empleados",2000)
+                history.push('/empleados')
             }
           },
           {
@@ -63,18 +63,18 @@ function DarAltaEmpleado(IdEmpleado,Nombres,Apellidos){
 }
 
 //botones de cambio de estado
-export function CambiarEstadoEmpleado(Estado,IdEmpleado,Nombres,Apellidos) {
+export function CambiarEstadoEmpleado(Estado,IdEmpleado,Nombres,Apellidos,history) {
     switch(Estado){
         case 'suspendido': return(
             <React.Fragment>
                 <button className="btn btn-primary btnsEmpleado ml-4 mr-4 mb-2" onClick={()=>
                     DarAltaEmpleado(IdEmpleado,
-                        Nombres,Apellidos)}>Dar de Alta
+                        Nombres,Apellidos,history)}>Dar de Alta
                 </button>
 
                 <button className="btn btn-primary btnsEmpleado mr-4 mb-2" onClick={()=>
                     DarBajaEmpleado(IdEmpleado,
-                        Nombres,Apellidos)}>Dar de Baja
+                        Nombres,Apellidos,history)}>Dar de Baja
                 </button>
             </React.Fragment>
         )
@@ -82,7 +82,7 @@ export function CambiarEstadoEmpleado(Estado,IdEmpleado,Nombres,Apellidos) {
             <React.Fragment>
                 <button className="btn btn-primary btnsEmpleado ml-4 mr-4 mb-2" onClick={()=>
                     DarAltaEmpleado(IdEmpleado,
-                        Nombres,Apellidos)}>Dar de Alta
+                        Nombres,Apellidos,history)}>Dar de Alta
                 </button>
             </React.Fragment>
         )
@@ -90,12 +90,12 @@ export function CambiarEstadoEmpleado(Estado,IdEmpleado,Nombres,Apellidos) {
             <React.Fragment>
             <button className="btn btn-primary btnsEmpleado ml-4 mr-4 mb-2" onClick={()=>
                 SuspenderEmpleado(IdEmpleado,
-                    Nombres,Apellidos)}>Suspender
+                    Nombres,Apellidos,history)}>Suspender
             </button>
 
             <button className="btn btn-primary btnsEmpleado mr-4 mb-2" onClick={()=>
                 DarBajaEmpleado(IdEmpleado,
-                Nombres,Apellidos)}>Dar de Baja
+                Nombres,Apellidos,history)}>Dar de Baja
             </button>
             </React.Fragment>
         )

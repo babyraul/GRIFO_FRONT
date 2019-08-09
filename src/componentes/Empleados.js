@@ -10,8 +10,8 @@ class Empleados extends React.Component{
         this.state={          
             buscar:'',
             buscarEstado:'activo',
-            empleados:[]
-
+            empleados:[],
+            loading:true
         }
         this.BuscarEmpleados=this.BuscarEmpleados.bind(this)
         this.handleChange=this.handleChange.bind(this)
@@ -20,17 +20,27 @@ class Empleados extends React.Component{
 
     componentDidMount(){
         this.getEmpleados()
-        
+        //setInterval(this.getEmpleados,2000)
     }
+    
+    /*
+    componentDidUpdate(prevProps) {
+        //if (this.props !== prevProps) {
+          this.getEmpleados()
+        //}
+    }*/
 
     getEmpleados(){
+        this.setState({loading:true})
+
         fetch('/api/empleados').then(res=>res.json())
         .then(data=>{
             
-            this.setState({empleados: data})
+            this.setState({empleados: data,loading:false})
             
         })
     }
+
 
     BuscarEmpleados(e){
         console.log(this.state)
@@ -70,8 +80,24 @@ class Empleados extends React.Component{
         })
     }
     render(){
+
+        if (this.state.loading===true) {
+            return 'Cargando...'
+        }
+
+        if (this.state.empleados.length===0) {
+            return(
+                <div>
+                    <h3>No hay empleados registrados</h3>
+                    <Link to="/empleados/add/" className="btnsEmpleado btn btn-primary" >
+                        <span className="glyphicon glyphicon-plus"></span>Agregar empleados</Link>
+                </div>
+            )
+        }
+
         return(
             <React.Fragment>
+                
                 <div className="container">
                     <form onSubmit={this.BuscarEmpleados} className="mb-3">
                         <input value={this.state.buscar} className="buscar mr-3" type="text" onChange={this.handleChange} name="buscar" placeholder="Buscar..."/>
