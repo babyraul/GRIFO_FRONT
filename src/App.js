@@ -7,6 +7,8 @@ import Layout from './Layout';
 import NewProduct from './pages/NewProduct';
 import Presentaciones from './pages/Presentaciones';
 import NewPresentacion from './pages/NewPresentacion';
+import Precios from './pages/Precios';
+import NewPrecio from './pages/NewPrecio';
 
 function App() {
   return (
@@ -18,6 +20,8 @@ function App() {
             <Route exact path="/productos/new" component={NewProduct} />
             <Route exact path="/presentaciones" component={Presentaciones} />
             <Route exact path="/presentaciones/new" component={NewPresentacion} />
+            <Route exact path="/precios" component={Precios} />
+            <Route exact path="/precios/new" component={NewPrecio} />
           </Switch>
       </BrowserRouter>
     </Layout>
