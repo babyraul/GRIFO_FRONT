@@ -25,10 +25,12 @@ class Empleados extends React.Component{
     
     /*
     componentDidUpdate(prevProps) {
-        //if (this.props !== prevProps) {
+        if (this.props !== prevProps) {
           this.getEmpleados()
-        //}
+        }
     }*/
+
+    
 
     getEmpleados(){
         this.setState({loading:true})
@@ -87,11 +89,23 @@ class Empleados extends React.Component{
 
         if (this.state.empleados.length===0) {
             return(
-                <div>
-                    <h3>No hay empleados registrados</h3>
-                    <Link to="/empleados/add/" className="btnsEmpleado btn btn-primary" >
-                        <span className="glyphicon glyphicon-plus"></span>Agregar empleados</Link>
-                </div>
+                <React.Fragment>
+                    <div className="container">
+                    <form onSubmit={this.BuscarEmpleados} className="mb-3">
+                        <input value={this.state.buscar} className="buscar mr-3" type="text" onChange={this.handleChange} name="buscar" placeholder="Buscar..."/>
+                        <select className="buscarEstado mr-3" value={this.state.buscarEstado} onChange={this.handleChangeEstado} name="buscarEstado">
+                            <option value="activo">Activos</option>
+                            <option value="inactivo">Inactivos</option>
+                            <option value="suspendido">Suspendidos</option>
+                        </select>
+                        <Link to="/empleados/add/" className="btnsEmpleado btn btn-primary" >
+                        <span className="glyphicon glyphicon-plus "></span>Nuevo</Link>
+                    </form>
+                    <div>
+                        <h3>No se encontraron empleados</h3>
+                    </div>
+                    </div>
+                </React.Fragment>
             )
         }
 
