@@ -3,7 +3,31 @@ import SelectSearch from "react-select-search";
 import "../pages/styles/SelectSearch.css";
 import { Link } from "react-router-dom";
 
-const NewProductUI = () => {
+
+function listSegmentos(segmentos) {
+  return segmentos.map(segmento => {
+    return { name: segmento.Descripcion , value: segmento.IdSegmento }
+  });
+}
+function listUnidades(unidades) {
+  return unidades.map(unidad => {
+    return { name: unidad.Descripcion , value: unidad.IdUnidad }
+  });
+}
+
+function listTipoExistencias(tipoexistencias) {
+  return tipoexistencias.map(tipoexistencia => {
+    return { name: tipoexistencia.Descripcion , value: tipoexistencia.IdTipoExistencia }
+  });
+}
+
+function listTipoAfectaciones(afectaciones) {
+  return afectaciones.map(afectacion => {
+    return { name: afectacion.Codigo.concat('-',afectacion.Descripcion) , value: afectacion.IdAfectacionIgv }
+  });
+}
+
+const NewProductUI = (props) => {
   const options = [
     {
       name:
@@ -13,6 +37,7 @@ const NewProductUI = () => {
     { name: "Opcion dos", value: "en" },
     { name: "Opcion tres", value: "fr" }
   ];
+  
   return (
     <form>
       <div className="form-group">
@@ -32,7 +57,7 @@ const NewProductUI = () => {
             </div>
             <div className="col-10">
               <SelectSearch
-                options={options}
+                options={listUnidades(props.unidades)}
                 name="language"
                 className="select-search-box"
                 placeholder="Selecciona"
@@ -45,7 +70,7 @@ const NewProductUI = () => {
             </div>
             <div className="col-10">
               <SelectSearch
-                options={options}
+                options={listTipoExistencias(props.tipoexistencia)}
                 name="language"
                 className="select-search-box"
                 placeholder="Selecciona"
@@ -58,7 +83,7 @@ const NewProductUI = () => {
             </div>
             <div className="col-10">
               <SelectSearch
-                options={options}
+                options={listTipoAfectaciones(props.tipoafectacion)}
                 name="language"
                 className="select-search-box"
                 placeholder="Selecciona"
@@ -79,7 +104,7 @@ const NewProductUI = () => {
           </div>
           <div className="col-10">
             <SelectSearch
-              options={options}
+              options={listSegmentos(props.segmentos)}
               name="language"
               className="select-search-box"
               placeholder="Selecciona"
