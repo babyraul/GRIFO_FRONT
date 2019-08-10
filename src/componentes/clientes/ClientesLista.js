@@ -2,11 +2,12 @@ import React from 'react'
 import Cliente from './ClienteItem'
 
 function ClientesLista (props){
-    const filterClientes = props.filterClientes.map(cliente=>{
+    const filterClientes = props.filterClientes.map(item=>{
         return <Cliente 
-            key ={cliente.NroTipoDocumento}
-            NroTipoDocumento={cliente.NroTipoDocumento}
-            RazonSocial={cliente.RazonSocial}
+            IdCliente ={item.IdCliente}
+            NroTipoDocumento={item.NroTipoDocumento}
+            RazonSocial={item.RazonSocial}
+            NombreComercial={item.NombreComercial}
          />
     })
     ;

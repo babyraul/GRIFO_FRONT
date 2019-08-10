@@ -4,6 +4,7 @@ import { BrowserRouter, Switch, Route } from 'react-router-dom';
 //import Empleados from './componentes/Empleados';
 import ClientesListaContainer from './componentes/clientes/ClientesListaContainer';
 import ClientesNuevo from './componentes/clientes/ClientesNuevo';
+import ClientesEditar from './componentes/clientes/ClientesEditar';
 import Layout from './Layout';
 
 function App() {
@@ -14,6 +15,7 @@ function App() {
           <Switch>
             <Route exact path="/listaclientes" component={ClientesListaContainer} />
             <Route exact path="/nuevocliente" component={ClientesNuevo} />
+            <Route exact path="/cliente/:idcliente/editar" component={ClientesEditar} />
           </Switch>
       </BrowserRouter>
     </Layout>
