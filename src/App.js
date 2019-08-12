@@ -1,9 +1,9 @@
 import React from 'react';
 import './App.css';
 import { BrowserRouter, Switch, Route } from 'react-router-dom';
-import Empleados from './componentes/Empleados';
-import EditarEmpleado from './componentes/EditarEmpleado';
-import AddEmpleado from './componentes/AddEmpleado';
+import Empleados from './componentes/Empleados/Empleados';
+import EditarEmpleado from './componentes/Empleados/EditarEmpleado';
+import AddEmpleado from './componentes/Empleados/AddEmpleado';
 import Layout from './Layout';
 
 function App() {
