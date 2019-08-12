@@ -19,30 +19,37 @@ class Empleados extends React.Component{
     }
 
     componentDidMount(){
-        this.getEmpleados()
+        this.getEmpleados();
         //setInterval(this.getEmpleados,2000)
     }
-    
-    /*
-    componentDidUpdate(prevProps) {
-        if (this.props !== prevProps) {
-          this.getEmpleados()
-        }
+
+    /*componentDidUpdate(prevProps){
+        console.log(this.props.empleados,"--",prevProps.empleados)
     }*/
-
     
-
-    getEmpleados(){
+    /*async getEmpleados(){
         this.setState({loading:true})
 
-        fetch('/api/empleados').then(res=>res.json())
+        await fetch('/api/empleados').then(res=>res.json())
         .then(data=>{
             
             this.setState({empleados: data,loading:false})
             
         })
+    }*/
+    getEmpleados = async () =>{
+        this.setState({loading:true, error:null})
+        try {
+            const response = await fetch('/api/empleados');
+            const data = await response.json();
+            this.setState({
+                loading: false,
+                empleados: data
+            })
+        }catch(error){
+            this.setState({loading: false, error: error})
+        }
     }
-
 
     BuscarEmpleados(e){
         console.log(this.state)
@@ -82,9 +89,20 @@ class Empleados extends React.Component{
         })
     }
     render(){
-
+        /*let filtrarEmpleados=this.state.empleados.filter(empleados=>{
+            return empleados.Nombres.concat(empleados.Apellidos).concat(empleados.Estado) && empleados.Estado===this.state.buscarEstado
+        })*/
         if (this.state.loading===true) {
-            return 'Cargando...'
+            return (
+                <React.Fragment>
+                <div className="d-flex justify-content-center">
+                    <label>Cargando...</label> 
+                    <div className="spinner-border text-primary ml-3" role="status">
+                        <span className="sr-only">Loading...</span>
+                    </div>
+                </div>
+                </React.Fragment>
+            )
         }
 
         if (this.state.empleados.length===0) {
@@ -110,6 +128,7 @@ class Empleados extends React.Component{
         }
 
         return(
+            
             <React.Fragment>
                 
                 <div className="container">

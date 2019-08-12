@@ -17,7 +17,7 @@ export function notificationAdd() {
     type: "success",
     theme: "bootstrap-v4",
     layout: "topCenter",
-    text: "Empleado agregado con éxito!! (Redireccionando...)",
+    text: "Empleado agregado con éxito!!",
     timeout: 3000
   }).show();
 }
@@ -37,7 +37,7 @@ export function notificationSuspender() {
     type: "info",
     theme: "bootstrap-v4",
     layout: "topCenter",
-    text: "Empleado suspendido satisfactoriamente!! (Redireccionando...)",
+    text: "Empleado suspendido satisfactoriamente!!",
     timeout: 3000
   }).show();
 }
@@ -47,7 +47,7 @@ export function notificationDarDeBaja() {
     type: "error",
     theme: "bootstrap-v4",
     layout: "topCenter",
-    text: "Empleado deshabilitado!! (Redireccionando...)",
+    text: "Empleado deshabilitado!!",
     timeout: 3000
   }).show();
 }
@@ -57,7 +57,7 @@ export function notificationDarDeAlta() {
     type: "success",
     theme: "bootstrap-v4",
     layout: "topCenter",
-    text: "Empleado reactivado con éxito!! (Redireccionando...)",
+    text: "Empleado reactivado con éxito!!",
     timeout: 3000
   }).show();
 }
