@@ -23,7 +23,11 @@ class Empleados extends React.Component{
 
     componentDidMount(){
         this.getEmpleados();
-        setInterval(this.getEmpleados,2000)
+        this.intervalo=setInterval(this.getEmpleados,5000)
+    }
+
+    componentWillUnmount(){
+        clearInterval(this.intervalo)
     }
 
     getEmpleados = async () =>{
