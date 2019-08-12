@@ -8,7 +8,7 @@ class Empleados extends React.Component{
     constructor(){
         super()
         this.state={ 
-            Activo:'activo',         
+            buscarEstado:'activo',         
             buscar:"",
             data:{
                 empleados:[]
@@ -49,7 +49,7 @@ class Empleados extends React.Component{
     EstadoChange(e){
         
         this.setState({
-            Activo: e.target.value      
+            buscarEstado: e.target.value      
         });
     }
     render(){
@@ -89,7 +89,7 @@ class Empleados extends React.Component{
             )
         }else{
             const filtrarEmpleados = this.state.data.empleados.filter((empleados) => {
-                return empleados.Nombres.concat(empleados.Apellidos).concat(empleados.Estado).toLowerCase().includes(this.state.buscar.toLowerCase()) && empleados.Estado===this.state.Activo
+                return empleados.Nombres.concat(empleados.Apellidos).concat(empleados.Estado).toLowerCase().includes(this.state.buscar.toLowerCase()) && empleados.Estado===this.state.buscarEstado
             })
             
             if(this.state.data.error){
@@ -101,7 +101,7 @@ class Empleados extends React.Component{
                 <div className="container">
                     <form className="mb-3">
                         <input value={this.state.buscar} className="buscar mr-3" type="text" onChange={this.handleChange} name="buscar" placeholder="Buscar..."/>
-                        <select className="buscarEstado mr-3" value={this.state.Activo} onChange={this.EstadoChange}>
+                        <select className="buscarEstado mr-3" value={this.state.buscarEstado} onChange={this.EstadoChange}>
                             <option value="activo">Activos</option>
                             <option value="inactivo">Inactivos</option>
                             <option value="suspendido">Suspendidos</option>
