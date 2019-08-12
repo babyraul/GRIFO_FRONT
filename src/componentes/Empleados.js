@@ -7,36 +7,25 @@ class Empleados extends React.Component{
 
     constructor(){
         super()
-        this.state={          
-            buscar:'',
-            buscarEstado:'activo',
-            empleados:[],
-            loading:true
+        this.state={ 
+            Activo:'activo',         
+            buscar:"",
+            data:{
+                empleados:[]
+            },
+            loading:true,
+            error:null
         }
-        this.BuscarEmpleados=this.BuscarEmpleados.bind(this)
+        this.getEmpleados=this.getEmpleados.bind(this)
         this.handleChange=this.handleChange.bind(this)
-        this.handleChangeEstado=this.handleChangeEstado.bind(this)
+        this.EstadoChange=this.EstadoChange.bind(this)
     }
 
     componentDidMount(){
         this.getEmpleados();
-        //setInterval(this.getEmpleados,2000)
+        setInterval(this.getEmpleados,2000)
     }
 
-    /*componentDidUpdate(prevProps){
-        console.log(this.props.empleados,"--",prevProps.empleados)
-    }*/
-    
-    /*async getEmpleados(){
-        this.setState({loading:true})
-
-        await fetch('/api/empleados').then(res=>res.json())
-        .then(data=>{
-            
-            this.setState({empleados: data,loading:false})
-            
-        })
-    }*/
     getEmpleados = async () =>{
         this.setState({loading:true, error:null})
         try {
@@ -44,74 +33,47 @@ class Empleados extends React.Component{
             const data = await response.json();
             this.setState({
                 loading: false,
-                empleados: data
+                data: data
             })
         }catch(error){
             this.setState({loading: false, error: error})
         }
     }
 
-    BuscarEmpleados(e){
-        console.log(this.state)
-        e.preventDefault()
-
+    handleChange(e){        
+        this.setState({
+            buscar: e.target.value
+        });
     }
 
-    handleChange(e){
-        const {name,value}=e.target
+    EstadoChange(e){
         
         this.setState({
-            [name]:value
-        })
-
-        console.log(this.state)
-        fetch(`/api/empleados/buscar=${value}&buscarEstado=${this.state.buscarEstado}`).then(res=>res.json())
-        .then(data=>{
-            
-            this.setState({
-                empleados: data
-            })    
-        })
-    }
-
-    handleChangeEstado(e){
-        const {name,value}=e.target
-        this.setState({
-            [name]:value       
-        })
-
-        console.log(this.state)
-        fetch(`/api/empleados/buscar=${this.state.buscar}&buscarEstado=${value}`).then(res=>res.json())
-        .then(data=>{
-            this.setState({
-                empleados: data
-            })
-        })
+            Activo: e.target.value      
+        });
     }
     render(){
-        /*let filtrarEmpleados=this.state.empleados.filter(empleados=>{
-            return empleados.Nombres.concat(empleados.Apellidos).concat(empleados.Estado) && empleados.Estado===this.state.buscarEstado
-        })*/
-        if (this.state.loading===true) {
+
+        if (this.state.loading === true && this.state.data=== undefined) {
             return (
                 <React.Fragment>
                 <div className="d-flex justify-content-center">
                     <label>Cargando...</label> 
-                    <div className="spinner-border text-primary ml-3" role="status">
+                    { <div className="spinner-border text-primary ml-3" role="status">
                         <span className="sr-only">Loading...</span>
-                    </div>
+                    </div> }
                 </div>
                 </React.Fragment>
             )
         }
 
-        if (this.state.empleados.length===0) {
+        if (this.state.data.empleados.length===0) {
             return(
                 <React.Fragment>
                     <div className="container">
-                    <form onSubmit={this.BuscarEmpleados} className="mb-3">
+                    <form className="mb-3">
                         <input value={this.state.buscar} className="buscar mr-3" type="text" onChange={this.handleChange} name="buscar" placeholder="Buscar..."/>
-                        <select className="buscarEstado mr-3" value={this.state.buscarEstado} onChange={this.handleChangeEstado} name="buscarEstado">
+                        <select className="buscarEstado mr-3" onChange={this.EstadoChange}>
                             <option value="activo">Activos</option>
                             <option value="inactivo">Inactivos</option>
                             <option value="suspendido">Suspendidos</option>
@@ -125,16 +87,21 @@ class Empleados extends React.Component{
                     </div>
                 </React.Fragment>
             )
-        }
-
-        return(
+        }else{
+            const filtrarEmpleados = this.state.data.empleados.filter((empleados) => {
+                return empleados.Nombres.concat(empleados.Apellidos).concat(empleados.Estado).toLowerCase().includes(this.state.buscar.toLowerCase()) && empleados.Estado===this.state.Activo
+            })
             
+            if(this.state.data.error){
+                return `Error: ${this.state.error.message}`;
+            }
+            return(
             <React.Fragment>
                 
                 <div className="container">
-                    <form onSubmit={this.BuscarEmpleados} className="mb-3">
+                    <form className="mb-3">
                         <input value={this.state.buscar} className="buscar mr-3" type="text" onChange={this.handleChange} name="buscar" placeholder="Buscar..."/>
-                        <select className="buscarEstado mr-3" value={this.state.buscarEstado} onChange={this.handleChangeEstado} name="buscarEstado">
+                        <select className="buscarEstado mr-3" value={this.state.Activo} onChange={this.EstadoChange}>
                             <option value="activo">Activos</option>
                             <option value="inactivo">Inactivos</option>
                             <option value="suspendido">Suspendidos</option>
@@ -161,21 +128,21 @@ class Empleados extends React.Component{
                                 </thead>
                                 <tbody>
                                     {
-                                        this.state.empleados.map(empleados=>{
+                                        filtrarEmpleados.map(emp=>{
                                             return(
-                                                <tr key={empleados.IdEmpleado}>
-                                                    <td>{empleados.Nombres} {empleados.Apellidos}</td>
-                                                    <td>{empleados.DNI}</td>
-                                                    <td>{empleados.Telefono}</td>
-                                                    <td>{empleados.Celular}</td>
-                                                    <td>{empleados.Correo}</td>
-                                                    <td>{empleados.Estado}</td>
-                                                    <td>{empleados.Direccion}</td>
+                                                <tr key={emp.IdEmpleado}>
+                                                    <td>{emp.Nombres} {emp.Apellidos}</td>
+                                                    <td>{emp.DNI}</td>
+                                                    <td>{emp.Telefono}</td>
+                                                    <td>{emp.Celular}</td>
+                                                    <td>{emp.Correo}</td>
+                                                    <td>{emp.Estado}</td>
+                                                    <td>{emp.Direccion}</td>
                                                     <td>
-                                                    <Moment format="DD/MM/YYYY">{empleados.FechaIngreso}</Moment>
+                                                    <Moment format="DD/MM/YYYY">{emp.FechaIngreso}</Moment>
                                                     </td>
                                                     <td>
-                                                        <Link to={"/empleados/edit/"+empleados.IdEmpleado}
+                                                        <Link to={"/empleados/edit/"+emp.IdEmpleado}
                                                         className="btnsEmpleado btn btn-primary"
                                                         > 
                                                         editar
@@ -193,7 +160,8 @@ class Empleados extends React.Component{
                     </div>
                 </div>
             </React.Fragment>
-        )
+            )
+        }
     }
 }
 
