@@ -21,6 +21,7 @@ function ClientesLista (props){
                                 <tr>
                                     <th scope="col">RUC</th>
                                     <th scope="col">Razon Social</th>
+                                    <th scope="col">Nombre Comercial</th>
                                     <th  align="center">Acción</th>
                                 </tr>
                             </thead>

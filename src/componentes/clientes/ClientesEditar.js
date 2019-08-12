@@ -181,6 +181,11 @@ class ClientesEditar extends React.Component{
         this.actualizarCliente();
     };
 
+    handleSubmitVolver= async (e) => {
+        e.preventDefault();
+        this.props.history.push('/listaclientes');
+    };
+
 
     render(){
         /* SI HUBO ERROR AL CARGAR LA DATA MOSTRAMOS EL ERROR */
@@ -202,7 +207,7 @@ class ClientesEditar extends React.Component{
         return(
             <div className="container">
                 <div className="card bg-light">
-                    <div className="card-header">Modificar Cliente</div>
+                    <div className="card-header bg-dark text-white text-center p-100">Modificar Cliente</div>
                     <div className="card-body">
                         <ClienteForm 
                             onChange={this.handleChange}
@@ -210,12 +215,14 @@ class ClientesEditar extends React.Component{
                             onChangeProvincia={this.handleChangeProvincia}
                             onChangeDistrito={this.handleChangeDistrito}
                             onSubmit={this.handleSubmit}
+                            onSubmitVolver={this.handleSubmitVolver}
                             formValues={this.state.form}
                             error={this.state.error}
                             datareg={this.state.datareg}
                             dataprov={this.state.dataprov}
                             datadist={this.state.datadist}
                             error={this.state.error}
+                            accion="Actualizar Cliente"
                         />
                     </div>
                 </div>
