@@ -11,6 +11,7 @@ class Productos extends React.Component {
     super(props);
     this.state = {
       data: [],
+      idempresa:1,    // Pendiente pasar parámetro de empresa
       isLoading: false,
       error: null
     };
@@ -22,7 +23,8 @@ class Productos extends React.Component {
   }
 
   getProductos() {
-    fetch("/api/productos/1")
+ 
+    fetch(`/api/productos/${this.state.idempresa}`)
       .then(response => response.json())
       .then(data => this.setState({ data: data.productos, isLoading: false }))
       .catch(error => this.setState({ error, isLoading: false }));
