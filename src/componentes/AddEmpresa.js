@@ -274,7 +274,7 @@ render = () =>{
                                     <a className="nav-link" id="pills-profile-tab" data-toggle="pill" href="#pills-profile" role="tab" aria-controls="pills-profile" aria-selected="false">Logo y Firmas</a>
                                 </li>
                                 <li className="nav-item">
-                                    <a className="nav-link" id="pills-contact-tab" data-toggle="pill" href="#pills-contact" role="tab" aria-controls="pills-contact" aria-selected="false">Créditos y Formas de Pago</a>
+                                    <a className="nav-link" id="pills-contact-tab" data-toggle="pill" href="#pills-contact" role="tab" aria-controls="pills-contact" aria-selected="false">Configuraciones</a>
                                 </li>
                                 <li className="nav-item">
                                     <a className="nav-link" id="pills-estado-tab" data-toggle="pill" href="#pills-estado" role="tab" aria-controls="pills-estado" aria-selected="false">Estados</a>
@@ -298,29 +298,29 @@ render = () =>{
                                             <div className="row form-group col-12">
                                                 <label className="col-3" >Razón Social  </label>
                                                 <input required
-                                                                    name="RazonSocial" 
-                                                                    className="form-control col-9" 
-                                                                    onChange={this.handleChange} 
-                                                                    type="text"/>
-                                                                    <div className="labelValidEmpresa">
-                                                                        {this.state.Errores.RazonSocial.length > 0 && (
-                                                                            <span>{this.state.Errores.RazonSocial}</span>
-                                                                        )}
-                                                                    </div>
+                                                    name="RazonSocial" 
+                                                    className="form-control col-9" 
+                                                    onChange={this.handleChange} 
+                                                    type="text"/>
+                                                <div className="labelValidEmpresa">
+                                                    {this.state.Errores.RazonSocial.length > 0 && (
+                                                    <span>{this.state.Errores.RazonSocial}</span>
+                                                    )}
+                                                </div>
                                             </div>
                                                 
                                             <div className="row form-group col-12 ">
                                                 <label className="col-3" >Dirección</label>
                                                 <input  required 
-                                                                name="Direccion" 
-                                                                className="form-control col-9" 
-                                                                onChange={this.handleChange} 
-                                                                type="text"/>
-                                                                <div className="labelValidEmpresa">
-                                                                    {this.state.Errores.Direccion.length > 0 && (
-                                                                        <span>{this.state.Errores.Direccion}</span>
-                                                                    )}
-                                                                </div>
+                                                    name="Direccion" 
+                                                    className="form-control col-9" 
+                                                    onChange={this.handleChange} 
+                                                    type="text"/>
+                                                <div className="labelValidEmpresa">
+                                                    {this.state.Errores.Direccion.length > 0 && (
+                                                        <span>{this.state.Errores.Direccion}</span>
+                                                    )}
+                                                </div>
                                             </div>
                                                 
                                                 <div className="row form-group col-12 ">
@@ -348,7 +348,7 @@ render = () =>{
                                                 <div className="row form-group col-12 ">
                                                     <div className="col-3">
                                                     </div>
-                                                    <div id="labelValidTel" className="labelValidEmpresa col-3">
+                                                    <div className="labelValidEmpresa col-3">
                                                         {this.state.Errores.Telefono.length > 0 && (<span>{this.state.Errores.Telefono}</span>)}
                                                     </div>
                                                     <div className="labelValidEmpresa col-3">
@@ -422,8 +422,8 @@ render = () =>{
                                                 </div>
                                                 
                                             <div className="row form-group col-12 ">
-                                            <label className="col-3">Sector </label>
-                                            <select required id="Sector" className="btn btn-outline-dark dropdown-toggle col-3" name="Sector" onChange={this.handleChange}  aria-haspopup="true" aria-expanded="false" >
+                                                <label className="col-3">Sector </label>
+                                                <select required id="Sector" className="btn btn-outline-dark dropdown-toggle col-3" name="Sector" onChange={this.handleChange}  aria-haspopup="true" aria-expanded="false" >
                                                             <option value="Comercial" defaultValue>Comercial</option>
                                                             <option value="Servicios" >Servicios</option>
                                                             <option value="Industrial">Industrial</option>
@@ -494,8 +494,8 @@ render = () =>{
 
                             </div>
                         </div>
-                                <div className="tab-pane fade" id="pills-contact" role="tabpanel" aria-labelledby="pills-contact-tab">Aqui va informacion de los créditos y formas de apgo del cliente</div>
-                                <div className="tab-pane fade" id="pills-estado" role="tabpanel" aria-labelledby="pills-estado-tab">Aqui van los datos de Estados del Cliente</div>
+                                <div className="tab-pane fade" id="pills-contact" role="tabpanel" aria-labelledby="pills-contact-tab">Aqui van los permisos que va a tener la empresa (relacionado a las operaciones que van a poder realizar) + Centro de costo (60 y/o 90) + Modulos que puede ver (Menu) + Agentes (Retenedor/Percepcion) + Cantidad Digitos + Impresiones </div>
+                                <div className="tab-pane fade" id="pills-estado" role="tabpanel" aria-labelledby="pills-estado-tab">Aqui van los permisos para dar check (tipo sicovi</div>
                             </div>
                             <div align="center">
                                 <a className="btn btn-info m-3" href="/empresas">

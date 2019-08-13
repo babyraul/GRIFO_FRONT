@@ -33,10 +33,6 @@ class Empresas extends React.Component{
     componentWillUnmount(){
         clearInterval(this.intervalo);
     }
-    /*onInputChange(query){
-        this.setState({Query: query}); //Hacer filtro del profe richard
-        //this.getEmpresaPorQuery(query);
-    }*/
 
     obtenerEmpresas = async () =>{
         this.setState({loading:true, error:null})
@@ -207,6 +203,9 @@ class Empresas extends React.Component{
                                         <th scope="col">Fecha de Constitución</th>
                                         <th scope="col">Representante Legal</th>
                                         <th scope="col">Firma</th>
+                                        <th scope="col">Agente Retenedor</th>
+                                        <th scope="col">Agente Perceptor</th>
+                                        <th scope="col">Tipo Plan Sunat</th>
                                         <th scope="col">Estado</th>
                                         <th scope="col">Acción</th>
                                     </tr>
@@ -233,6 +232,9 @@ class Empresas extends React.Component{
                                                     <td><Moment format="DD/MM/YYYY">{obj.FechaDeConstitucion}</Moment></td>
                                                     <td>{obj.RepresentanteLegal}</td>
                                                     <td>{obj.Firma}</td>
+                                                    <td>{obj.Retenedor}</td>
+                                                    <td>{obj.Percepcion}</td>
+                                                    <td>{obj.Plan}</td>
                                                     <td>{obj.Estado}</td>
                                                     <td>
                                                         <a href={"/empresas/edit/"+obj.ID}> 
