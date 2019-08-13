@@ -188,7 +188,7 @@ class Empresas extends React.Component{
                             <br></br>
                             <div id="table" >
                             <table className="table table-hover">
-                                <thead>
+                                <thead className="text-center bg-dark text-white">
                                     <tr>
                                         <th scope="col">Ruc</th>
                                         <th scope="col">Razón Social</th>

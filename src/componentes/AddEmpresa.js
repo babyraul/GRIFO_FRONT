@@ -2,7 +2,7 @@ import React from 'react';
 import "react-moment";
 import "../../node_modules/bootstrap/dist/css/bootstrap.min.css" ;
 import { validarInputsEmpresa } from "./empresasComponentes/EmpresasValidator.js";
-import {notificationAdd,notificationError} from './empresasComponentes/EmpresasNotify.js'
+import { notificationAdd,notificationError } from './empresasComponentes/EmpresasNotify.js'
 import PageLoading from './PageLoading.js';
 import './styles/tabla.css';
 
@@ -34,6 +34,8 @@ constructor(){
                 RazonSocial: "",
                 Direccion: "",
                 Telefono: "",
+                TelefonoDos: "",
+                TelefonoTres: "",
                 NombreComercial: "",
                 PaginaWeb: "",
                 Correo: "",
@@ -193,7 +195,10 @@ handleSubmit = (e) => {
     })
     let Errores = this.state.Errores;
     validarInputsEmpresa(Errores, name, value);
-    this.setState({ Errores, [name]: value });
+    this.setState({ 
+        Errores, 
+        [name]: value 
+    });
 }
 
 validarExt = () =>{
@@ -256,7 +261,7 @@ render = () =>{
         <div className="container text-right">
             <div className="row justify-content-md-center">
                 <div className="col col-lg-12"  >
-                    <div className="card bg-light">
+                    <div className="card cardEmpresas bg-light ">
                     <div className=" bg-dark text-white text-center card-header">Nueva Empresa</div>
                     <div className="card-body">
 
@@ -318,11 +323,12 @@ render = () =>{
                                                                 </div>
                                             </div>
                                                 
-                                            <div className="row form-group col-12 ">
-                                            <label className="col-3" >Teléfonos </label>
+                                                <div className="row form-group col-12 ">
+                                                    <label className="col-3" >Teléfonos </label>
                                                     <input 
                                                         required
                                                         className="form-control col-3" 
+                                                        id="Telefono"
                                                         name="Telefono" 
                                                         onChange={this.handleChange} 
                                                         type="text"/>
@@ -338,11 +344,22 @@ render = () =>{
                                                         onChange={this.handleChange} 
                                                         type="text"
                                                         placeholder="Opcional"/>
-                                                    <div className="labelValidEmpresa">
+                                                </div>
+                                                <div className="row form-group col-12 ">
+                                                    <div className="col-3">
+                                                    </div>
+                                                    <div id="labelValidTel" className="labelValidEmpresa col-3">
                                                         {this.state.Errores.Telefono.length > 0 && (<span>{this.state.Errores.Telefono}</span>)}
                                                     </div>
+                                                    <div className="labelValidEmpresa col-3">
+                                                        {this.state.Errores.TelefonoDos.length > 0 && (<span>{this.state.Errores.TelefonoDos}</span>)}
+                                                    </div>
+                                                    <div className="labelValidEmpresa col-3">
+                                                        {this.state.Errores.TelefonoTres.length > 0 && (<span>{this.state.Errores.TelefonoTres}</span>)}
+                                                    </div>
                                                 </div>
-                                            
+                                                
+
                                                 <div className="row form-group col-12 ">
                                                     <label className="col-3">Ubigeo</label>
                                                 
@@ -374,7 +391,7 @@ render = () =>{
                                                         name="NombreComercial" 
                                                         onChange={this.handleChange} 
                                                         type="text"/>
-                                                        <div className="labelValidEmpresa">
+                                                    <div className="labelValidEmpresa">
                                                         {this.state.Errores.NombreComercial.length > 0 && (<span>{this.state.Errores.NombreComercial}</span>)}
                                                     </div>
                                                 </div>

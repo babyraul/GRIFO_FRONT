@@ -17,10 +17,10 @@ import {validacionesRegexr} from "./EmpresasRegexValidator"
         Errores.Telefono = validacionesRegexr.TelefonoRegex.test(value) ? '' : '*Teléfono no válido'
       break;
       case 'TelefonoDos':
-        Errores.TelefonoDos = validacionesRegexr.TelefonoRegex.test(value) ? '' : '*Teléfono no válido'
+        Errores.TelefonoDos = validacionesRegexr.TelefonoOpcionalRegex.test(value) ? '' : '*Teléfono opcional no válido'
       break;
       case 'TelefonoTres':
-        Errores.TelefonoTres = validacionesRegexr.TelefonoRegex.test(value) ? '' : '*Teléfono no válido'
+        Errores.TelefonoTres = validacionesRegexr.TelefonoOpcionalRegex.test(value) ? '' : '*Teléfono opcional no válido'
       break;
       case 'NombreComercial':
         Errores.NombreComercial = validacionesRegexr.NombreComercialRegex.test(value) ? '' : '*Nombre Comercial no válido'
