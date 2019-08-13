@@ -21,6 +21,9 @@ class NewProduct extends Component {
       idcommodity: null,
       osces: [],
       idosce: null,
+      idunidad: null,
+      idtipoexistencia: null,
+      idafectacion:null,
       isLoading: false,
       error: null
     };
@@ -28,6 +31,9 @@ class NewProduct extends Component {
     this.handleClaseChange = this.handleClaseChange.bind(this);
     this.handleCommodityChange = this.handleCommodityChange.bind(this);
     this.handleOsceChange = this.handleOsceChange.bind(this);
+    this.handleUnidadChange = this.handleUnidadChange.bind(this);
+    this.handleTipoExistenciaChange = this.handleTipoExistenciaChange.bind(this);
+    this.handleAfectacionChange = this.handleAfectacionChange.bind(this);
   }
 
   componentDidMount() {
@@ -57,6 +63,17 @@ class NewProduct extends Component {
   }
   handleOsceChange(e) {
     this.setState({ idosce: e.value });
+  }
+
+
+  handleUnidadChange(e) {
+    this.setState({ idunidad: e.value });
+  }
+  handleTipoExistenciaChange(e) {
+    this.setState({ idtipoexistencia: e.value });
+  }
+  handleAfectacionChange(e) {
+    this.setState({ idafectacion: e.value });
   }
 
   getSegmentos() {
@@ -156,6 +173,12 @@ class NewProduct extends Component {
             osces={this.state.osces}
             idosce={this.state.idosce}
             seleccionarosce={this.handleOsceChange}
+            idunidad={this.state.idunidad}
+            idtipoexistencia={this.state.idtipoexistencia}
+            idafectacion={this.state.idafectacion}
+            seleccionarunidad={this.handleUnidadChange}
+            seleccionartipoexistencia={this.handleTipoExistenciaChange}
+            seleccionarafectacion={this.handleAfectacionChange}
           />
         </div>
       </div>

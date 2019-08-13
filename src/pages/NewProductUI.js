@@ -22,7 +22,10 @@ function listCommodities(commodities) {
 }
 function listProductosOsce(osces) {
   return osces.map(osce => {
-    return { name: osce.Codigo.concat("-", osce.Descripcion), value: osce.IdProductoOsce };
+    return {
+      name: osce.Codigo.concat("-", osce.Descripcion),
+      value: osce.IdProductoOsce
+    };
   });
 }
 
@@ -70,6 +73,8 @@ const NewProductUI = props => {
             </div>
             <div className="col-10">
               <SelectSearch
+                value={props.idunidad}
+                onChange={props.seleccionarunidad}
                 options={listUnidades(props.unidades)}
                 name="unidades"
                 className="select-search-box"
@@ -83,6 +88,8 @@ const NewProductUI = props => {
             </div>
             <div className="col-10">
               <SelectSearch
+                value={props.idtipoexistencia}
+                onChange={props.seleccionartipoexistencia}
                 options={listTipoExistencias(props.tipoexistencia)}
                 name="tipoexistencias"
                 className="select-search-box"
@@ -96,6 +103,8 @@ const NewProductUI = props => {
             </div>
             <div className="col-10">
               <SelectSearch
+                value={props.idafectacion}
+              onChange={props.seleccionarafectacion}
                 options={listTipoAfectaciones(props.tipoafectacion)}
                 name="afectaciones"
                 className="select-search-box"
