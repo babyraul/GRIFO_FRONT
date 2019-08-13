@@ -17,6 +17,12 @@ class ClientesNuevo extends React.Component{
                 Region:"",
                 Provincia:"",
                 Distrito:"",
+                Ubigeo:"",
+                Direccion:"",
+                Telefono:"",
+                Celular:"",
+                CorreoElectronico:"",
+                PersonaContacto:""
             },
             loading: false,
             error: null,
@@ -77,7 +83,12 @@ class ClientesNuevo extends React.Component{
                     NroTipoDocumento: this.state.form.NroDocumento, 
                     RazonSocial: this.state.form.RazonSocial, 
                     NombreComercial: this.state.form.NombreComercial,
-                    Ubigeo:this.state.form.Region.includes(this.state.form.Provincia.includes(this.state.form.Distrito))
+                    Ubigeo:this.state.form.Ubigeo,
+                    Direccion: this.state.form.Direccion,
+                    Telefono:this.state.form.Telefono,
+                    Celular: this.state.form.Celular,
+                    Correo:this.state.form.CorreoElectronico,
+                    Contacto:this.state.form.PersonaContacto
                 })
             };
             const response = await fetch(`/api/clientes`, config) ;
@@ -114,7 +125,8 @@ class ClientesNuevo extends React.Component{
             form:{
                 ... this.state.form,
                 Region: e.target.value,
-                Provincia: null
+                Provincia: null,
+                Ubigeo: e.target.value,
             },
             datadist:[],
         });
@@ -130,7 +142,8 @@ class ClientesNuevo extends React.Component{
             form:{
                 ... this.state.form,
                 Provincia: e.target.value,
-                Distrito: null
+                Distrito: null,
+                Ubigeo: `${this.state.form.Region}${e.target.value}`,
             },                    
             
         });
@@ -141,6 +154,7 @@ class ClientesNuevo extends React.Component{
             form:{
                 ... this.state.form,
                 [e.target.name]: e.target.value,
+                Ubigeo: `${this.state.form.Region}${this.state.form.Provincia}${e.target.value}`,
 
             },
         });

@@ -17,6 +17,12 @@ class ClientesEditar extends React.Component{
                 Region:"",
                 Provincia:"",
                 Distrito:"",
+                Ubigeo:"",
+                Direccion:"",
+                Telefono:"",
+                Celular:"",
+                CorreoElectronico:"",
+                PersonaContacto:""
             },
             loading: true,
             error: null,
@@ -31,9 +37,37 @@ class ClientesEditar extends React.Component{
 
     componentDidMount(){
         this.TraerClientePorId();
-        this.listaUbigeos();
-        //setInterval(this.listaClientes,5000);
-
+    };
+    CargarProvincias = async (codreg)=>{
+        const dataP = await this.state.data.results.filter((item)=>{
+            return item.CodRegion===codreg && item.CodDistrito==="00" && item.CodProvincia!="00"
+        });
+        // console.log(dataP);
+        this.setState({
+            dataprov: dataP,
+            form:{
+                ... this.state.form,
+                Region: codreg,
+                Provincia: null
+            },
+            datadist:[],
+        });
+        //console.log(this.state);
+    };
+    
+    CargarDistritos = async (codprov)=>{
+        const dataD = await this.state.data.results.filter((item)=>{
+            return item.CodRegion===this.state.form.Region && item.CodProvincia===codprov && item.CodDistrito!="00"
+        });
+        this.setState({
+            datadist: dataD,
+            form:{
+                ... this.state.form,
+                Provincia: codprov,
+                Distrito: null
+            },                    
+            
+        });
     };
 
     TraerClientePorId = async () =>{
@@ -41,7 +75,6 @@ class ClientesEditar extends React.Component{
         try {
             const response = await fetch(`/api/clientes/item/${this.props.match.params.idcliente}`);
             const regcli = await response.json();
-            console.log(regcli);
             this.setState({
                 loading: false,
                 form:{
@@ -50,11 +83,31 @@ class ClientesEditar extends React.Component{
                     NroDocumento:regcli.results[0].NroTipoDocumento,
                     RazonSocial:regcli.results[0].RazonSocial,
                     NombreComercial:regcli.results[0].NombreComercial,
-                    Region:"",
-                    Provincia:"",
-                    Distrito:"",
+                    
+                    Region:regcli.results[0].Ubigeo.substr(0,2),
+                    Provincia:regcli.results[0].Ubigeo.substr(2,2),
+                    Distrito:regcli.results[0].Ubigeo.substr(4,2),
+
+                    Ubigeo:regcli.results[0].Ubigeo,
+                    Direccion:regcli.results[0].Direccion,
+                    Telefono:regcli.results[0].Telefono,
+                    Celular:regcli.results[0].Celular,
+                    CorreoElectronico:regcli.results[0].CorreoElectronico,
+                    PersonaContacto:regcli.results[0].PersonaContacto
+    
                 }
             });
+            await this.listaUbigeos();
+            await this.CargarProvincias(regcli.results[0].Ubigeo.substr(0,2)); 
+            await this.CargarDistritos(regcli.results[0].Ubigeo.substr(2,2)); 
+            this.setState({
+                form:{
+                    ... this.state.form,
+                    Distrito: regcli.results[0].Ubigeo.substr(4,2)
+                },                    
+                
+            });
+            //console.log(regcli.results[0]);
 
         }catch(error){
             this.setState({
@@ -104,15 +157,21 @@ class ClientesEditar extends React.Component{
                     IdTipoDocumento: this.state.form.TipoDocumento, 
                     NroTipoDocumento: this.state.form.NroDocumento, 
                     RazonSocial: this.state.form.RazonSocial, 
-                    NombreComercial: this.state.form.NombreComercial
+                    NombreComercial: this.state.form.NombreComercial,
+                    Ubigeo:this.state.form.Ubigeo,
+                    Direccion: this.state.form.Direccion,
+                    Telefono: this.state.form.Telefono,
+                    Celular: this.state.form.Celular,
+                    Correo: this.state.form.CorreoElectronico,
+                    Contacto: this.state.form.PersonaContacto
                 })
             };
             const response = await fetch(`/api/clientes/actualizar/${this.props.match.params.idcliente}`, config) ;
             this.setState({loading:false});
-            console.log(config);
+            //console.log(config);
 
-            /* LUEGO DE REALIZAR EL REGISTRO REGRESAMOS A LA PAGINA DONDE LISTA LOS CLIENTES */
-            /* ============================================================================= */
+            /* LUEGO DE REALIZAR LA ACTULIZACION REGRESAMOS A LA PAGINA DONDE LISTA LOS CLIENTES */
+            /* ================================================================================= */
             this.props.history.push('/listaclientes');
             
         }catch (error){
@@ -142,7 +201,8 @@ class ClientesEditar extends React.Component{
             form:{
                 ... this.state.form,
                 Region: e.target.value,
-                Provincia: null
+                Provincia: null,
+                Ubigeo: e.target.value,
             },
             datadist:[],
         });
@@ -158,17 +218,19 @@ class ClientesEditar extends React.Component{
             form:{
                 ... this.state.form,
                 Provincia: e.target.value,
-                Distrito: null
+                Distrito: null,
+                Ubigeo: `${this.state.form.Region}${e.target.value}`,
             },                    
             
         });
-    
     };
+
     handleChangeDistrito = (e)=>{
         this.setState({
             form:{
                 ... this.state.form,
                 [e.target.name]: e.target.value,
+                Ubigeo:`${this.state.form.Region}${this.state.form.Provincia}${e.target.value}`,
 
             },
         });

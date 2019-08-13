@@ -104,17 +104,17 @@ class ClientesForm extends React.Component{
                                         <div className="col-6">
                                             <label>Dirección</label>
                                             <input onChange={this.props.onChange} className="form-control" type="text" name ="Direccion" 
-                                            value={this.props.formValues.Direcccion}/>
+                                            value={this.props.formValues.Direccion}/>
                                         </div>
                                         <div className="col-3">
                                             <label>Telefono</label>
                                             <input onChange={this.props.onChange} className="form-control" type="text" name ="Telefono" 
-                                            value={this.props.formValues.Direcccion}/>
+                                            value={this.props.formValues.Telefono}/>
                                         </div>
                                         <div className="col-3">
                                             <label>Celular</label>
                                             <input onChange={this.props.onChange} className="form-control" type="text" name ="Celular" 
-                                            value={this.props.formValues.Direcccion}/>
+                                            value={this.props.formValues.Celular}/>
                                         </div>
                                     </div>      
 
@@ -122,12 +122,12 @@ class ClientesForm extends React.Component{
                                         <div className="col-6">
                                             <label>Correo Electrónico</label>
                                             <input onChange={this.props.onChange} className="form-control" type="text" name ="CorreoElectronico" placeholder="nombre@ejemplo.com"
-                                            value={this.props.formValues.Direcccion}/>
+                                            value={this.props.formValues.CorreoElectronico}/>
                                         </div>
                                         <div className="col-6">
                                             <label>Persona Contacto</label>
                                             <input onChange={this.props.onChange} className="form-control" type="text" name ="PersonaContacto" 
-                                            value={this.props.formValues.Direcccion}/>
+                                            value={this.props.formValues.PersonaContacto}/>
                                         </div>
                                     </div>      
 
