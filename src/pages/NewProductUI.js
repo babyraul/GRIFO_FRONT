@@ -58,11 +58,21 @@ const NewProductUI = props => {
     <form>
       <div className="form-group">
         <label>Nombre</label>
-        <input className="form-control" required />
+        <input
+          value={props.nombreproducto}
+          onChange={props.escribirnombre}
+          className="form-control"
+          required
+        />
       </div>
       <div className="form-group">
         <label>Descripción</label>
-        <textarea className="form-control" rows="3" />
+        <textarea
+          value={props.descripcionproducto}
+          onChange={props.escribirdescripcion}
+          className="form-control"
+          rows="3"
+        />
       </div>
 
       <div className="form-group">

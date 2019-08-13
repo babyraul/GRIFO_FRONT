@@ -24,6 +24,8 @@ class NewProduct extends Component {
       idunidad: null,
       idtipoexistencia: null,
       idafectacion:null,
+      nombreproducto: "",
+      descripcionproducto:"",
       isLoading: false,
       error: null
     };
@@ -34,6 +36,8 @@ class NewProduct extends Component {
     this.handleUnidadChange = this.handleUnidadChange.bind(this);
     this.handleTipoExistenciaChange = this.handleTipoExistenciaChange.bind(this);
     this.handleAfectacionChange = this.handleAfectacionChange.bind(this);
+    this.handleNombreChange = this.handleNombreChange.bind(this);
+    this.handleDescripcionChange = this.handleDescripcionChange.bind(this);
   }
 
   componentDidMount() {
@@ -74,6 +78,15 @@ class NewProduct extends Component {
   }
   handleAfectacionChange(e) {
     this.setState({ idafectacion: e.value });
+  }
+
+  handleNombreChange(e) {
+    this.setState({ nombreproducto: e.target.value.toUpperCase() });
+    console.log(this.state.nombreproducto)
+  }
+  handleDescripcionChange(e) {
+    this.setState({ descripcionproducto: e.target.value.toUpperCase() });
+    console.log(this.state.descripcionproducto)
   }
 
   getSegmentos() {
@@ -179,6 +192,10 @@ class NewProduct extends Component {
             seleccionarunidad={this.handleUnidadChange}
             seleccionartipoexistencia={this.handleTipoExistenciaChange}
             seleccionarafectacion={this.handleAfectacionChange}
+            nombreproducto={this.state.nombreproducto}
+            escribirnombre={this.handleNombreChange}
+            descripcionproducto={this.state.descripcionproducto}
+            escribirdescripcion={this.handleDescripcionChange}
           />
         </div>
       </div>
