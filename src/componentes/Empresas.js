@@ -28,8 +28,11 @@ class Empresas extends React.Component{
 
     componentDidMount(){
         this.obtenerEmpresas()
+        this.intervalo = setInterval(this.obtenerEmpresas,5000);
+    } 
+    componentWillUnmount(){
+        clearInterval(this.intervalo);
     }
-
     /*onInputChange(query){
         this.setState({Query: query}); //Hacer filtro del profe richard
         //this.getEmpresaPorQuery(query);
@@ -84,14 +87,14 @@ class Empresas extends React.Component{
         console.log(IdEmpresa);
         if (window.confirm(`¿Dar de Baja a: ${RazonSocial}?`)) {
             fetch(`/api/empresas/BajaEmpresa/${IdEmpresa}`)
-            window.location.href="/empresas"
+            this.props.history.push('/empresas');
         } 
     }
 
     DarAltaEmpresa(IdEmpresa,RazonSocial){
         if (window.confirm(`¿Activar a: ${RazonSocial}?`)) {
             fetch(`/api/empresas/AltaEmpresa/${IdEmpresa}`)
-            window.location.href="/empresas"
+            this.props.history.push('/empresas');
         }
     }
 
@@ -147,9 +150,10 @@ class Empresas extends React.Component{
 
     render(){
 
-        if(this.state.loading === true){
+        if(this.state.loading === true && this.state.data=== undefined){
             return <PageLoading/>;
         }
+
 
         if(this.state.data.empresas.length === 0){
             return (
@@ -169,20 +173,20 @@ class Empresas extends React.Component{
             }
 
             return(
-                <div className="container" >
-                    <div  className="row">
+                <div className="container " >
+                    <div  className="row justify-content-md-center">
                         <div className="col s8" >
                             <form>
                                 <input id="buscar" type="text" placeholder="Buscar" value={this.state.buscar}
                                         onChange={this.handleChange}/>
-                                <select onChange={this.EstadoChange}>
+                                <select onChange={this.EstadoChange} className="btn btn-outline-dark dropdown-toggle m-3" aria-haspopup="true" aria-expanded="false">
                                     <option value="Activo">Activo</option>
                                     <option value="Inactivo">Inactivo</option>
                                 </select>
                                 <Link className="btn btn-primary" to= "/empresas/add">Nuevo</Link>
                             </form>
                             <br></br>
-                            <div id="table">
+                            <div id="table" >
                             <table className="table table-hover">
                                 <thead>
                                     <tr>
@@ -202,6 +206,7 @@ class Empresas extends React.Component{
                                         <th scope="col">Sector</th>
                                         <th scope="col">Fecha de Constitución</th>
                                         <th scope="col">Representante Legal</th>
+                                        <th scope="col">Firma</th>
                                         <th scope="col">Estado</th>
                                         <th scope="col">Acción</th>
                                     </tr>
@@ -227,6 +232,7 @@ class Empresas extends React.Component{
                                                     <td>{obj.Sector}</td>
                                                     <td><Moment format="DD/MM/YYYY">{obj.FechaDeConstitucion}</Moment></td>
                                                     <td>{obj.RepresentanteLegal}</td>
+                                                    <td>{obj.Firma}</td>
                                                     <td>{obj.Estado}</td>
                                                     <td>
                                                         <a href={"/empresas/edit/"+obj.ID}> 

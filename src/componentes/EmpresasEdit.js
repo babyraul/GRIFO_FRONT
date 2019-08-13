@@ -13,17 +13,18 @@ class EmpresasEdit extends React.Component {
         Direccion: '',
         Telefono:'',
         TelefonoDos:'',
-        TelefonoTres:'',
+        TelefonoTres:"",
         IdUbigeo:'',
         NombreComercial:'',
         Logo:'',
         PaginaWeb:'',
         CorreoElectronico:'',
         CorreoElectronicoDos:'',
-        CorreoElectronicoTres:'',
+        CorreoElectronicoTres:"",
         Sector:'',
         FechaDeConstitucion:'',
         RepresentanteLegal:'',
+        Firma:'',
         data: {
           ubigeos:[]
         },
@@ -42,7 +43,6 @@ class EmpresasEdit extends React.Component {
       this.RegionChange=this.RegionChange.bind(this)
       this.ProvinciaChange=this.ProvinciaChange.bind(this)
       this.DistritoChange=this.DistritoChange.bind(this)
-      // this.traerUbigeoPorRegion=this.traerUbigeoPorRegion.bind(this)
       this.traerUbigeoPorProvincia=this.traerUbigeoPorProvincia.bind(this)
       this.traerUbigeoPorDistrito=this.traerUbigeoPorDistrito.bind(this)
        
@@ -58,7 +58,7 @@ class EmpresasEdit extends React.Component {
       fetch(`/api/empresas/edit/${id}`)
         .then(res => res.json())
         .then(data => {
-          console.log(data[0]);
+          //console.log(data[0]);
           this.getUbigeo(data[0].IdUbigeo);
           
           this.setState({
@@ -78,7 +78,8 @@ class EmpresasEdit extends React.Component {
             Sector:data[0].Sector,
             FechaDeConstitucion:this.fecha(data[0].FechaDeConstitucion),
             RepresentanteLegal:data[0].RepresentanteLegal,
-            Estado: data[0].Estado
+            Estado: data[0].Estado,
+            Firma: data[0].Firma
           });
         });
     }
@@ -104,9 +105,6 @@ class EmpresasEdit extends React.Component {
           
           await Promise.all([
               this.getUbigeoById(),
-              //this.traerUbigeoPorRegion(), 
-              //this.traerUbigeoPorProvincia(data[0].CodRegion), 
-              //this.traerUbigeoPorDistrito(data[0].CodRegion,data[0].CodProvincia)
          ])
       }catch(error){
           this.setState({loading: false, error: error})
@@ -121,32 +119,26 @@ class EmpresasEdit extends React.Component {
     console.log(this.state.ubigeoReg);
 
     this.state.ubigeoProv = this.state.data.ubigeos.filter((ubigeoP) => {
-      return ubigeoP.CodRegion === this.state.valueRegion && ubigeoP.CodProvincia != '00' && ubigeoP.CodDistrito === '00'
+      return ubigeoP.CodRegion === this.state.valueRegion && ubigeoP.CodProvincia !== '00' && ubigeoP.CodDistrito === '00'
     })
     console.log(this.state.ubigeoProv);
 
     this.state.ubigeoDis = this.state.data.ubigeos.filter((ubigeoD) => {
-      return ubigeoD.CodRegion ===  this.state.valueRegion && ubigeoD.CodProvincia === this.state.valueProvincia && (ubigeoD.Ubigeo != null)
+      return ubigeoD.CodRegion ===  this.state.valueRegion && ubigeoD.CodProvincia === this.state.valueProvincia && (ubigeoD.Ubigeo !== null)
   })
   this.setState({valueProvincia: this.state.valueProvincia, valueDistrito: this.state.valueDistrito, IdUbigeo: this.state.IdUbigeo})
 
-
-    //  traerUbigeoPorRegion =async() => {
-    //   this.state.ubigeoReg = this.state.data.ubigeos.filter((ubigeoR) => {
-    //     return ubigeoR.NombreUbigeo && ubigeoR.CodProvincia === '00' && ubigeoR.CodDistrito === '00'
-    // })
-    // }
     }
      traerUbigeoPorProvincia = async(idRegion) =>{
       this.state.ubigeoProv = this.state.data.ubigeos.filter((ubigeoP) => {
-        return ubigeoP.CodRegion === idRegion && ubigeoP.CodProvincia != '00' && ubigeoP.CodDistrito === '00'
+        return ubigeoP.CodRegion === idRegion && ubigeoP.CodProvincia !== '00' && ubigeoP.CodDistrito === '00'
     })
     this.setState({valueProvincia: this.state.ubigeoProv[0].CodProvincia})
   }
   
    traerUbigeoPorDistrito = async(idRegion,idProvincia) =>{
     this.state.ubigeoDis = this.state.data.ubigeos.filter((ubigeoD) => {
-      return ubigeoD.CodRegion ===  idRegion && ubigeoD.CodProvincia === idProvincia && (ubigeoD.Ubigeo != null)
+      return ubigeoD.CodRegion ===  idRegion && ubigeoD.CodProvincia === idProvincia && (ubigeoD.Ubigeo !== null)
   })
   this.setState({valueDistrito: this.state.ubigeoDis[0].CodDistrito, IdUbigeo: this.state.ubigeoDis[0].IdUbigeo})
 
@@ -179,7 +171,7 @@ DistritoChange = (event)=>{
               Telefono:this.state.Telefono,
               TelefonoDos:this.state.TelefonoDos,
               TelefonoTres:this.state.TelefonoTres,
-              IdUbigeo:this.state.IdUbigeo, //Debo enviar el idDistrito
+              IdUbigeo:this.state.IdUbigeo,
               NombreComercial:this.state.NombreComercial,
               Logo:this.state.Logo,
               PaginaWeb:this.state.PaginaWeb,
@@ -189,7 +181,7 @@ DistritoChange = (event)=>{
               Sector:this.state.Sector,
               FechaDeConstitucion:this.state.FechaDeConstitucion,
               RepresentanteLegal:this.state.RepresentanteLegal,
-
+              Firma:this.state.Firma
 
             }),
             headers: {
@@ -203,7 +195,7 @@ DistritoChange = (event)=>{
         
         e.preventDefault()
         console.log(this.state)
-        window.location.href = "/empresas";
+        this.props.history.push('/empresas');
     }
 handleChange = (event)=>{
     const {name,value}= event.target
@@ -221,6 +213,14 @@ fecha = (FechaDeConstitucion) =>{
 }
   
     render =() => {
+      if(this.state.loading === true){
+        return <PageLoading/>;
+    }
+
+    
+    if(this.state.data.error){
+        return `Error: ${this.state.error.message}`;
+    }
       return (
         <div>
           <div className="container">
@@ -413,6 +413,17 @@ fecha = (FechaDeConstitucion) =>{
                             type="text"
                             value={this.state.RepresentanteLegal}
                             placeholder="Representante Legal"
+                          />
+                        </div>
+                      </div>
+                      <div className="row">
+                        <div className="col s10">
+                          <input
+                            name="Firma"
+                            onChange={this.handleChange}
+                            type="text"
+                            value={this.state.Firma}
+                            placeholder="Firma"
                           />
                         </div>
                       </div>

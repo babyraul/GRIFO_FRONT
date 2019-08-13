@@ -33,3 +33,23 @@
     border-radius: 30px;
   }
 
+  input[type=email]{
+    padding: 4px 4px 4px 12px;
+    border: 2px solid #ccc;
+    border-radius: 30px;
+  }
+
+  input[type=url]{
+    padding: 4px 4px 4px 12px;
+    border: 2px solid #ccc;
+    border-radius: 30px;
+  }
+
+  .labelValidEmpresa{
+    padding: 4px 4px 4px 12px;
+    color: red;
+}
+
+.slow .toggle-group { transition: left 0.7s; -webkit-transition: left 0.7s; }
+  .fast .toggle-group { transition: left 0.1s; -webkit-transition: left 0.1s; }
+  .quick .toggle-group { transition: none; -webkit-transition: none; }

@@ -14,7 +14,7 @@ function Layout(props) {
           <div className="Menu p-3 align-self-stretch">
             <Menu />
           </div>
-          <div className="p-5" >
+          <div className="p-3" >
             {props.children}
           </div>
         </div>
