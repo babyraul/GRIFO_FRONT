@@ -1,10 +1,10 @@
 import React from "react";
 import "react-moment";
 import moment from "moment";
-import {Link} from 'react-router-dom'
 import {notificationSuccess,notificationError} from './EmpleadosNotify'
 import { validarInputsEmpleado } from "./EmpleadoValidator";
 import {CambiarEstadoEmpleado} from './EstadoEmpleados';
+import EmpleadoForm from './EmpleadoForm'
 
 class EditarEmpleado extends React.Component {
   constructor() {
@@ -75,17 +75,15 @@ class EditarEmpleado extends React.Component {
     validarInputsEmpleado(Errores, name, value);
 
     this.setState({ Errores, [name]: value });
-    console.log({ Errores, [name]: value })
+    //console.log({ Errores, [name]: value })
   }
 
 
 
   editEmpleado(e) {
-    //console.log(this.state.IdEmpleado);
     let valido = true
     Object.values(this.state.Errores).forEach(val=>{
       val.length>1 && (valido=false)
-      //console.log(val,"is ",valido)
     })
     //si esta ok, muestra mensaje y edita
     if (valido) {
@@ -113,7 +111,7 @@ class EditarEmpleado extends React.Component {
         this.props.history.push('/empleados')
         
     } else {
-
+      //notificacion de error
       notificationError()
     }
 
@@ -132,156 +130,13 @@ class EditarEmpleado extends React.Component {
         <div className="row">
           <div className="card cardEmpleados">
             <div className="card-content">
-              <form onSubmit={this.editEmpleado}>
-                <div className="row centerEmpleado">
-                  <div className="col mb-2 mt-4">
-                    <label className="labelEmpleado mr-3">DNI</label>
-                    <input
-                      className="inputEmpleado mr-4"
-                      name="DNI"
-                      onChange={this.handleChange}
-                      type="text"
-                      value={this.state.DNI}
-                      placeholder="DNI"
-                      autoFocus
-                    />
-                    <div className="labelValidEmpleado">
-                      {this.state.Errores.DNI.length > 0 && (
-                        <span>{this.state.Errores.DNI}</span>
-                      )}
-                    </div>
-                  </div>
-                </div>
-                <div className="row centerEmpleado">
-                  <div className="col mb-2">
-                    <label className="labelEmpleado mr-3">Nombres</label>
-                    <input
-                      className="inputEmpleado mr-4"
-                      name="Nombres"
-                      type="text"
-                      value={this.state.Nombres}
-                      onChange={this.handleChange}
-                      placeholder="Nombres"
-                      
-                    />
-                    <div className="labelValidEmpleado">
-                      {this.state.Errores.Nombres.length > 0 && (
-                        <span>{this.state.Errores.Nombres}</span>
-                      )}
-                    </div>
-                  </div>
-                </div>
-                <div className="row centerEmpleado">
-                  <div className="col mb-2">
-                    <label className="labelEmpleado mr-3">Apellidos</label>
-                    <input
-                      className="inputEmpleado mr-4"
-                      name="Apellidos"
-                      onChange={this.handleChange}
-                      type="text"
-                      value={this.state.Apellidos}
-                      placeholder="Apellidos"
-                    />
-                    <div className="labelValidEmpleado">
-                      {this.state.Errores.Apellidos.length > 0 && (
-                        <span>{this.state.Errores.Apellidos}</span>
-                      )}
-                    </div>
-                  </div>
-                </div>
-                <div className="row centerEmpleado">
-                  <div className="col mb-2">
-                    <label className="labelEmpleado mr-3">Telefono</label>
-                    <input
-                      className="inputEmpleado mr-4"
-                      name="Telefono"
-                      onChange={this.handleChange}
-                      type="text"
-                      value={this.state.Telefono}
-                      placeholder="Teléfono"
-                    />
-                    <div className="labelValidEmpleado">
-                      {this.state.Errores.Telefono.length > 0 && (
-                        <span>{this.state.Errores.Telefono}</span>
-                      )}
-                    </div>
-                  </div>
-                </div>
-                <div className="row centerEmpleado">
-                  <div className="col mb-2">
-                    <label className="labelEmpleado mr-3">Celular</label>
-                    <input
-                      className="inputEmpleado mr-4"
-                      name="Celular"
-                      onChange={this.handleChange}
-                      type="text"
-                      value={this.state.Celular}
-                      placeholder="Celular"
-                    />
-                    <div className="labelValidEmpleado">
-                      {this.state.Errores.Celular.length > 0 && (
-                        <span>{this.state.Errores.Celular}</span>
-                      )}
-                    </div>
-                  </div>
-                </div>
-                <div className="row centerEmpleado">
-                  <div className="col mb-2">
-                    <label className="labelEmpleado mr-3">Correo</label>
-                    <input
-                      className="inputEmpleado mr-4"
-                      name="Correo"
-                      onChange={this.handleChange}
-                      type="email"
-                      value={this.state.Correo}
-                      placeholder="Correo"
-                    />
-                    <div className="labelValidEmpleado">
-                      {this.state.Errores.Correo.length > 0 && (
-                        <span>{this.state.Errores.Correo}</span>
-                      )}
-                    </div>
-                  </div>
-                </div>
-                <div className="row centerEmpleado">
-                  <div className="col mb-2">
-                    <label className="labelEmpleado mr-3">Direccion</label>
-                    <input
-                      className="inputEmpleado mr-4"
-                      name="Direccion"
-                      onChange={this.handleChange}
-                      type="text"
-                      value={this.state.Direccion}
-                      placeholder="Dirección"
-                    />
-                  </div>
-                </div>
-                <div className="row">
-                  <div className="col mb-2">
-                    <label className="labelEmpleado mr-3">
-                      Fecha de Ingreso
-                    </label>
-                    <input
-                      className="inputfecha"
-                      name="FechaIngreso"
-                      onChange={this.handleChange}
-                      type="date"
-                      value={this.state.FechaIngreso}
-                    />
-                  </div>
-                </div>
-                <button
-                  className="btn btn-primary btnsEmpleado mr-4 ml-4 mb-2"
-                  type="submit"
-                >
-                  
-                  Guardar
-                </button>
-                <Link className="btn btn-secondary btnsEmpleado mr-2 mb-2" to="/empleados">
-                  Cancelar
-                </Link>
-                
-              </form>
+              {/*formulario de empleado*/}
+              <EmpleadoForm 
+                onChange={this.handleChange}
+                onSubmit={this.editEmpleado}
+                state={this.state}
+              />
+              {/*botones de cambio de estado*/}
               {CambiarEstadoEmpleado(
                   this.state.Estado,
                   this.state.IdEmpleado,
