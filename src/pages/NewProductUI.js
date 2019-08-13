@@ -3,41 +3,54 @@ import SelectSearch from "react-select-search";
 import "../pages/styles/SelectSearch.css";
 import { Link } from "react-router-dom";
 
-
 function listSegmentos(segmentos) {
   return segmentos.map(segmento => {
-    return { name: segmento.Descripcion , value: segmento.IdSegmento }
+    return { name: segmento.Descripcion, value: segmento.IdSegmento };
   });
 }
+
+function listClases(clases) {
+  return clases.map(clase => {
+    return { name: clase.Descripcion, value: clase.IdClase };
+  });
+}
+
+function listCommodities(commodities) {
+  return commodities.map(commodity => {
+    return { name: commodity.Descripcion, value: commodity.IdCommodity };
+  });
+}
+function listProductosOsce(osces) {
+  return osces.map(osce => {
+    return { name: osce.Codigo.concat("-", osce.Descripcion), value: osce.IdProductoOsce };
+  });
+}
+
 function listUnidades(unidades) {
   return unidades.map(unidad => {
-    return { name: unidad.Descripcion , value: unidad.IdUnidad }
+    return { name: unidad.Descripcion, value: unidad.IdUnidad };
   });
 }
 
 function listTipoExistencias(tipoexistencias) {
   return tipoexistencias.map(tipoexistencia => {
-    return { name: tipoexistencia.Descripcion , value: tipoexistencia.IdTipoExistencia }
+    return {
+      name: tipoexistencia.Descripcion,
+      value: tipoexistencia.IdTipoExistencia
+    };
   });
 }
 
 function listTipoAfectaciones(afectaciones) {
   return afectaciones.map(afectacion => {
-    return { name: afectacion.Codigo.concat('-',afectacion.Descripcion) , value: afectacion.IdAfectacionIgv }
+    return {
+      name: afectacion.Codigo.concat("-", afectacion.Descripcion),
+      value: afectacion.IdAfectacionIgv
+    };
   });
 }
 
-const NewProductUI = (props) => {
-  const options = [
-    {
-      name:
-        "Opcion unohhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh",
-      value: "sv"
-    },
-    { name: "Opcion dos", value: "en" },
-    { name: "Opcion tres", value: "fr" }
-  ];
-  
+const NewProductUI = props => {
   return (
     <form>
       <div className="form-group">
@@ -53,12 +66,12 @@ const NewProductUI = (props) => {
         <div>
           <div className="row">
             <div className="col-2">
-              <label for="">Unidad de Medida</label>
+              <label>Unidad de Medida</label>
             </div>
             <div className="col-10">
               <SelectSearch
                 options={listUnidades(props.unidades)}
-                name="language"
+                name="unidades"
                 className="select-search-box"
                 placeholder="Selecciona"
               />
@@ -66,12 +79,12 @@ const NewProductUI = (props) => {
           </div>
           <div className="row">
             <div className="col-2">
-              <label for="">Tipo de Existencia</label>
+              <label>Tipo de Existencia</label>
             </div>
             <div className="col-10">
               <SelectSearch
                 options={listTipoExistencias(props.tipoexistencia)}
-                name="language"
+                name="tipoexistencias"
                 className="select-search-box"
                 placeholder="Selecciona"
               />
@@ -79,12 +92,12 @@ const NewProductUI = (props) => {
           </div>
           <div className="row">
             <div className="col-2">
-              <label for="">Tipo de Afectación</label>
+              <label>Tipo de Afectación</label>
             </div>
             <div className="col-10">
               <SelectSearch
                 options={listTipoAfectaciones(props.tipoafectacion)}
-                name="language"
+                name="afectaciones"
                 className="select-search-box"
                 placeholder="Selecciona"
               />
@@ -94,18 +107,18 @@ const NewProductUI = (props) => {
       </div>
       <div className="form-group">
         <hr />
-        <label htmlFor="">
-          Selecciona la clasificación del producto ante la SUNAT
-        </label>
+        <label>Selecciona la clasificación del producto ante la SUNAT</label>
         <hr />
         <div className="row">
           <div className="col-2">
-            <label for="">Segmento</label>
+            <label>Segmento</label>
           </div>
           <div className="col-10">
             <SelectSearch
+              value={props.idsegmento}
+              onChange={props.seleccionarsegmento}
               options={listSegmentos(props.segmentos)}
-              name="language"
+              name="segmentos"
               className="select-search-box"
               placeholder="Selecciona"
             />
@@ -113,12 +126,14 @@ const NewProductUI = (props) => {
         </div>
         <div className="row">
           <div className="col-2">
-            <label for="">Clase</label>
+            <label>Clase</label>
           </div>
           <div className="col-10">
             <SelectSearch
-              options={options}
-              name="language"
+              value={props.idclase}
+              onChange={props.seleccionarclase}
+              options={listClases(props.clases)}
+              name="clases"
               className="select-search-box"
               placeholder="Selecciona"
             />
@@ -126,12 +141,14 @@ const NewProductUI = (props) => {
         </div>
         <div className="row">
           <div className="col-2">
-            <label for="">Commodity</label>
+            <label>Commodity</label>
           </div>
           <div className="col-10">
             <SelectSearch
-              options={options}
-              name="language"
+              value={props.idcommodity}
+              onChange={props.seleccionarcommodity}
+              options={listCommodities(props.commodities)}
+              name="commodities"
               className="select-search-box"
               placeholder="Selecciona"
             />
@@ -139,24 +156,23 @@ const NewProductUI = (props) => {
         </div>
         <div className="row">
           <div className="col-2">
-            <label for="">Osce</label>
+            <label>Osce</label>
           </div>
           <div className="col-10">
             <SelectSearch
-              options={options}
-              name="language"
+              value={props.idosce}
+              onChange={props.seleccionarosce}
+              options={listProductosOsce(props.osces)}
+              name="osces"
               className="select-search-box"
               placeholder="Selecciona"
             />
           </div>
         </div>
       </div>
-      <div class="card">
+      <div className="card">
         <div className="card-body" align="right">
-          <button
-            type="button"
-            class="btn btn-secondary mr-3"
-          >
+          <button type="button" className="btn btn-secondary mr-3">
             Cancelar
           </button>
           <Link to="/presentaciones" className="btn btn-primary">
