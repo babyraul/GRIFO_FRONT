@@ -29,6 +29,10 @@ constructor(){
             FechaDeConstitucion:'',
             RepresentanteLegal:'',
             Firma:"",
+            Retenedor:"Inactivo",
+            Percepcion:"Inactivo",
+            IdPlanSunat:1,
+
             Errores: {
                 Ruc: "",
                 RazonSocial: "",
@@ -46,6 +50,10 @@ constructor(){
             data: {
                 ubigeos:[]
             },
+            dataP:{
+                planesSunat:[]
+            },
+            
             ubigeoReg:[],
             ubigeoProv:[],
             ubigeoDis:[],
@@ -57,6 +65,7 @@ constructor(){
         this.handleChange=this.handleChange.bind(this)
         this.RegionChange=this.RegionChange.bind(this)
         this.getUbigeo= this.getUbigeo.bind(this)
+        this.getPlanesSunat= this.getPlanesSunat.bind(this)
         this.ProvinciaChange=this.ProvinciaChange.bind(this)
         this.DistritoChange=this.DistritoChange.bind(this)
         this.traerUbigeoPorRegion=this.traerUbigeoPorRegion.bind(this)
@@ -68,16 +77,30 @@ constructor(){
 }
 
 componentDidMount = () =>{
-    this.getUbigeo()
+    this.getUbigeo();
+    this.getPlanesSunat();
 }
 
+getPlanesSunat = async() => {
+    this.setState({loading:true, error:null})
+    try {
+        const response = await fetch('/api/planesSunat/planes');
+        const data = await response.json();
+        //console.log(data.planesSunat)
+        this.setState({
+            loading: false,
+            dataP: data
+        })
+    }catch(error){
+        this.setState({loading: false, error: error})
+    }
+}
 
 getUbigeo = async () => {
     this.setState({loading:true, error:null})
     try {
         const response = await fetch('/api/ubigeos/ubigRegion');
         const data = await response.json();
-        console.log(data.ubigeos[0].CodRegion)
         this.setState({
             loading: false,
             data: data,
@@ -126,6 +149,9 @@ newEmpresa = (e) =>{
                 FechaDeConstitucion:this.state.FechaDeConstitucion,
                 RepresentanteLegal:this.state.RepresentanteLegal,
                 Firma:this.state.Firma,
+                Retenedor:this.state.Retenedor,
+                Percepcion:this.state.Percepcion,
+                IdPlanSunat:this.state.IdPlanSunat
             }),
             headers:{
                 'Accept':'application/json',
@@ -169,6 +195,11 @@ traerUbigeoPorDistrito = (idRegion,idProvincia) => {
 
   }
 
+  PlanChange = (event) => {
+    this.setState({IdPlanSunat: event.target.value })
+    console.log(event.target.value);
+}
+
 RegionChange = (event) => {
     this.setState({valueRegion: event.target.value })
     this.traerUbigeoPorProvincia(event.target.value);
@@ -184,15 +215,34 @@ DistritoChange = (event) =>{
     this.setState({IdUbigeo: event.target.value,valueDistrito: event.target.value })
 }
 
+RetenedorChange = () =>{
+    if(this.state.Retenedor === "Activo"){
+        this.state.Retenedor = "Inactivo";
+    }else{
+        this.state.Retenedor = "Activo";
+    }
+    console.log(this.state.Retenedor);
+}
+
+PercepcionChange = () =>{
+    if(this.state.Percepcion === "Activo"){
+        this.state.Percepcion = "Inactivo";
+    }else{
+        this.state.Percepcion = "Activo";
+    }
+    console.log(this.state.Percepcion);
+}
+
 handleSubmit = (e) => {
     e.preventDefault();
   }
 
-  handleChange = (event) =>{
+handleChange = (event) =>{
     const {name,value}= event.target
     this.setState({
         [name]:value
     })
+    
     let Errores = this.state.Errores;
     validarInputsEmpresa(Errores, name, value);
     this.setState({ 
@@ -382,7 +432,7 @@ render = () =>{
                                                     })
                                                 }</select>
                                                 </div>
-                                                
+
                                                 <div className="row form-group col-12 ">
                                                     <label className="col-3">Nombre Comercial</label>
                                                     <input 
@@ -494,7 +544,33 @@ render = () =>{
 
                             </div>
                         </div>
-                                <div className="tab-pane fade" id="pills-contact" role="tabpanel" aria-labelledby="pills-contact-tab">Aqui van los permisos que va a tener la empresa (relacionado a las operaciones que van a poder realizar) + Centro de costo (60 y/o 90) + Modulos que puede ver (Menu) + Agentes (Retenedor/Percepcion) + Cantidad Digitos + Impresiones </div>
+                        {/* ################################################ CONFIGURACIONES #######################################################*/}
+                                <div className="tab-pane fade" id="pills-contact" role="tabpanel" aria-labelledby="pills-contact-tab">
+                                <div className="tab-pane fade show active" id="pills-home" role="tabpanel" aria-labelledby="pills-home-tab">
+                                    {/* Aqui van los permisos que va a tener la empresa (relacionado a las operaciones que van a poder realizar) + Centro de costo (60 y/o 90) + Modulos que puede ver (Menu) + Agentes (Retenedor/Percepcion) + Cantidad Digitos + Impresiones  */}
+                                    <div className="row form-group col-12 ">
+                                        <label className="col-3 text-right">Agente Retenedor</label>
+                                        <div className="text-left">
+                                            <input type="checkbox" name="Retenedor" onClick={this.RetenedorChange}></input>
+                                        </div>
+                                        <label className="col-3 text-right">Agente Percepcion</label>
+                                        <div className="text-left">
+                                            <input type="checkbox" name="Percepcion" onChange={this.PercepcionChange}></input>
+                                        </div>
+                                    </div>
+                                        
+
+                                   
+                                    <div className="row form-group ">
+                                        <label className="col-2 text-right">Tipo Plan Sunat</label>
+                                        <select required className="btn btn-outline-dark dropdown-toggle col-5" aria-haspopup="true" name="planSunat" value={this.state.planesSunat} onChange={this.PlanChange} >{
+                                            this.state.dataP.planesSunat.map((obj) => {
+                                            return <option key={obj.IdPlanSunat} value={obj.IdPlanSunat}>{obj.IdPlanSunat + " - "}{obj.Plan}</option> 
+                                        })}</select>
+                                    </div>
+                                
+                                </div>
+                                </div>
                                 <div className="tab-pane fade" id="pills-estado" role="tabpanel" aria-labelledby="pills-estado-tab">Aqui van los permisos para dar check (tipo sicovi</div>
                             </div>
                             <div align="center">

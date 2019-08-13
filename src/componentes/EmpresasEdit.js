@@ -418,7 +418,7 @@ fecha = (FechaDeConstitucion) =>{
                                                 <div className="row form-group col-12 ">
                                                 <label className="col-3">Sector </label>
                                                 <select required id="Sector" className="btn btn-outline-dark dropdown-toggle col-3" name="Sector" onChange={this.handleChange} value={this.state.Sector} aria-haspopup="true" aria-expanded="false" >
-                                                            <option value="Comercial" defaultValue>Comercial</option>
+                                                            <option value="Comercial" >Comercial</option>
                                                             <option value="Servicios" >Servicios</option>
                                                             <option value="Industrial">Industrial</option>
                                                             <option value="Otros">Otros</option>
