@@ -93,7 +93,7 @@ class Empleados extends React.Component{
             )
         }else{
             const filtrarEmpleados = this.state.data.empleados.filter((empleados) => {
-                return empleados.Nombres.concat(empleados.Apellidos).concat(empleados.Estado).toLowerCase().includes(this.state.buscar.toLowerCase()) && empleados.Estado===this.state.buscarEstado
+                return empleados.Nombres.concat(empleados.Apellidos).toLowerCase().includes(this.state.buscar.toLowerCase()) && empleados.Estado===this.state.buscarEstado
             })
             
             if(this.state.data.error){
@@ -124,9 +124,9 @@ class Empleados extends React.Component{
                                         <th>Teléfono</th>
                                         <th>Celular</th>
                                         <th>Correo</th>
-                                        <th>Estado</th>
                                         <th>Dirección</th>
                                         <th>Fecha de Ingreso</th>
+                                        <th>Estado</th>
                                         <th>Acción</th>
                                     </tr>
                                 </thead>
@@ -140,11 +140,11 @@ class Empleados extends React.Component{
                                                     <td>{emp.Telefono}</td>
                                                     <td>{emp.Celular}</td>
                                                     <td>{emp.Correo}</td>
-                                                    <td>{emp.Estado}</td>
                                                     <td>{emp.Direccion}</td>
                                                     <td>
                                                     <Moment format="DD/MM/YYYY">{emp.FechaIngreso}</Moment>
                                                     </td>
+                                                    <td>{emp.Estado}</td>
                                                     <td>
                                                         <Link to={"/empleados/edit/"+emp.IdEmpleado}
                                                         className="btnsEmpleado btn btn-primary"

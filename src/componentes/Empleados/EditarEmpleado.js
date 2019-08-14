@@ -128,7 +128,8 @@ class EditarEmpleado extends React.Component {
       <React.Fragment>
       <div className="container">
         <div className="row">
-          <div className="card cardEmpleados">
+          <div className="card cardEmpleados bg-light">
+            <div className=" bg-dark text-white text-center card-header">Editar Empleado</div>
             <div className="card-content">
               {/*formulario de empleado*/}
               <EmpleadoForm 

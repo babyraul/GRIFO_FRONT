@@ -67,6 +67,7 @@ export function CambiarEstadoEmpleado(Estado,IdEmpleado,Nombres,Apellidos,histor
     switch(Estado){
         case 'suspendido': return(
             <React.Fragment>
+              <div align="center">
                 <button className="btn btn-primary btnsEmpleado ml-4 mr-4 mb-2" onClick={()=>
                     DarAltaEmpleado(IdEmpleado,
                         Nombres,Apellidos,history)}>Dar de Alta
@@ -76,27 +77,32 @@ export function CambiarEstadoEmpleado(Estado,IdEmpleado,Nombres,Apellidos,histor
                     DarBajaEmpleado(IdEmpleado,
                         Nombres,Apellidos,history)}>Dar de Baja
                 </button>
+              </div>  
             </React.Fragment>
         )
         case 'inactivo':return(
             <React.Fragment>
+              <div align="center">
                 <button className="btn btn-primary btnsEmpleado ml-4 mr-4 mb-2" onClick={()=>
                     DarAltaEmpleado(IdEmpleado,
                         Nombres,Apellidos,history)}>Dar de Alta
                 </button>
+              </div>  
             </React.Fragment>
         )
         default:return(
             <React.Fragment>
-            <button className="btn btn-primary btnsEmpleado ml-4 mr-4 mb-2" onClick={()=>
-                SuspenderEmpleado(IdEmpleado,
-                    Nombres,Apellidos,history)}>Suspender
-            </button>
+              <div align="center">
+                <button className="btn btn-primary btnsEmpleado ml-4 mr-4 mb-2" onClick={()=>
+                    SuspenderEmpleado(IdEmpleado,
+                        Nombres,Apellidos,history)}>Suspender
+                </button>
 
-            <button className="btn btn-primary btnsEmpleado mr-4 mb-2" onClick={()=>
-                DarBajaEmpleado(IdEmpleado,
-                Nombres,Apellidos,history)}>Dar de Baja
-            </button>
+                <button className="btn btn-primary btnsEmpleado mr-4 mb-2" onClick={()=>
+                    DarBajaEmpleado(IdEmpleado,
+                    Nombres,Apellidos,history)}>Dar de Baja
+                </button>
+              </div>
             </React.Fragment>
         )
     }

@@ -150,16 +150,17 @@ class EmpleadoForm extends React.Component{
                     />
                   </div>
                 </div>
-                <button
-                  className="btn btn-primary btnsEmpleado mr-4 ml-4 mb-2"
-                  type="submit"
-                >
-                  Guardar
-                </button>
-                <Link className="btn btn-secondary btnsEmpleado mr-2 mb-2" to="/empleados">
-                  Cancelar
-                </Link>
-                
+                <div align="center">
+                  <button
+                    className="btn btn-primary btnsEmpleado mr-4 mb-2"
+                    type="submit"
+                  >
+                    Guardar
+                  </button>
+                  <Link className="btn btn-secondary btnsEmpleado mb-2" to="/empleados">
+                    Cancelar
+                  </Link>
+                </div>
               </form>
             </React.Fragment>
         )
