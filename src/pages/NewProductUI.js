@@ -55,12 +55,24 @@ function listTipoAfectaciones(afectaciones) {
 
 const NewProductUI = props => {
   return (
-    <form>
+    <form onSubmit={props.envionewproducto}>
+      <input name="IdEmpresa" value={props.IdEmpresa} type="hidden" />
       <div className="form-group">
         <label>Nombre</label>
         <input
-          value={props.nombreproducto}
+          name="Nombre"
+          value={props.Nombre}
           onChange={props.escribirnombre}
+          className="form-control"
+          required
+        />
+      </div>
+      <div className="form-group">
+        <label>Código de Barras</label>
+        <input
+          name="CodigoBarra"
+          value={props.CodigoBarra}
+          onChange={props.escribircodigobarras}
           className="form-control"
           required
         />
@@ -68,7 +80,8 @@ const NewProductUI = props => {
       <div className="form-group">
         <label>Descripción</label>
         <textarea
-          value={props.descripcionproducto}
+          name="Descripcion"
+          value={props.Descripcion}
           onChange={props.escribirdescripcion}
           className="form-control"
           rows="3"
@@ -83,12 +96,13 @@ const NewProductUI = props => {
             </div>
             <div className="col-10">
               <SelectSearch
-                value={props.idunidad}
+                name="IdUnidad"
+                value={props.IdUnidad}
                 onChange={props.seleccionarunidad}
                 options={listUnidades(props.unidades)}
-                name="unidades"
                 className="select-search-box"
                 placeholder="Selecciona"
+                required
               />
             </div>
           </div>
@@ -98,12 +112,13 @@ const NewProductUI = props => {
             </div>
             <div className="col-10">
               <SelectSearch
-                value={props.idtipoexistencia}
+                name="IdTipoExistencia"
+                value={props.IdTipoExistencia}
                 onChange={props.seleccionartipoexistencia}
                 options={listTipoExistencias(props.tipoexistencia)}
-                name="tipoexistencias"
                 className="select-search-box"
                 placeholder="Selecciona"
+                required
               />
             </div>
           </div>
@@ -113,12 +128,13 @@ const NewProductUI = props => {
             </div>
             <div className="col-10">
               <SelectSearch
-                value={props.idafectacion}
-              onChange={props.seleccionarafectacion}
+                name="IdAfectacionIgv"
+                value={props.IdAfectacionIgv}
+                onChange={props.seleccionarafectacion}
                 options={listTipoAfectaciones(props.tipoafectacion)}
-                name="afectaciones"
                 className="select-search-box"
                 placeholder="Selecciona"
+                required
               />
             </div>
           </div>
@@ -134,12 +150,12 @@ const NewProductUI = props => {
           </div>
           <div className="col-10">
             <SelectSearch
-              value={props.idsegmento}
+              value={props.IdSegmento}
               onChange={props.seleccionarsegmento}
               options={listSegmentos(props.segmentos)}
-              name="segmentos"
               className="select-search-box"
               placeholder="Selecciona"
+              required
             />
           </div>
         </div>
@@ -149,12 +165,12 @@ const NewProductUI = props => {
           </div>
           <div className="col-10">
             <SelectSearch
-              value={props.idclase}
+              value={props.IdClase}
               onChange={props.seleccionarclase}
               options={listClases(props.clases)}
-              name="clases"
               className="select-search-box"
               placeholder="Selecciona"
+              required
             />
           </div>
         </div>
@@ -164,12 +180,13 @@ const NewProductUI = props => {
           </div>
           <div className="col-10">
             <SelectSearch
-              value={props.idcommodity}
+              name="IdCommodity"
+              value={props.IdCommodity}
               onChange={props.seleccionarcommodity}
               options={listCommodities(props.commodities)}
-              name="commodities"
               className="select-search-box"
               placeholder="Selecciona"
+              required
             />
           </div>
         </div>
@@ -179,10 +196,10 @@ const NewProductUI = props => {
           </div>
           <div className="col-10">
             <SelectSearch
-              value={props.idosce}
+              name="IdProductoOsce"
+              value={props.IdProductoOsce}
               onChange={props.seleccionarosce}
               options={listProductosOsce(props.osces)}
-              name="osces"
               className="select-search-box"
               placeholder="Selecciona"
             />
@@ -191,12 +208,12 @@ const NewProductUI = props => {
       </div>
       <div className="card">
         <div className="card-body" align="right">
-          <button type="button" className="btn btn-secondary mr-3">
+          <Link className="btn btn-secondary mr-3" to="/productos">
             Cancelar
-          </button>
-          <Link to="/presentaciones" className="btn btn-primary">
-            Guardar y continuar
           </Link>
+          <button type="submit" className="btn btn-primary mr-3">
+            Guardar y continuar
+          </button>
         </div>
       </div>
       <hr />

@@ -23,12 +23,16 @@ class NewProduct extends Component {
       idosce: null,
       idunidad: null,
       idtipoexistencia: null,
-      idafectacion:null,
+      idafectacion: null,
       nombreproducto: "",
-      descripcionproducto:"",
+      descripcionproducto: "",
+      codigobarra: "",
       isLoading: false,
-      error: null
+      error: null,
+      idempresa: 1,
+      newproduct: []
     };
+
     this.handleSegmentoChange = this.handleSegmentoChange.bind(this);
     this.handleClaseChange = this.handleClaseChange.bind(this);
     this.handleCommodityChange = this.handleCommodityChange.bind(this);
@@ -38,6 +42,7 @@ class NewProduct extends Component {
     this.handleAfectacionChange = this.handleAfectacionChange.bind(this);
     this.handleNombreChange = this.handleNombreChange.bind(this);
     this.handleDescripcionChange = this.handleDescripcionChange.bind(this);
+    this.handleCodigoBarrasChange = this.handleCodigoBarrasChange.bind(this);
   }
 
   componentDidMount() {
@@ -69,7 +74,6 @@ class NewProduct extends Component {
     this.setState({ idosce: e.value });
   }
 
-
   handleUnidadChange(e) {
     this.setState({ idunidad: e.value });
   }
@@ -82,11 +86,12 @@ class NewProduct extends Component {
 
   handleNombreChange(e) {
     this.setState({ nombreproducto: e.target.value.toUpperCase() });
-    console.log(this.state.nombreproducto)
   }
   handleDescripcionChange(e) {
     this.setState({ descripcionproducto: e.target.value.toUpperCase() });
-    console.log(this.state.descripcionproducto)
+  }
+  handleCodigoBarrasChange(e) {
+    this.setState({ codigobarra: e.target.value.toUpperCase() });
   }
 
   getSegmentos() {
@@ -153,13 +158,58 @@ class NewProduct extends Component {
       .catch(error => this.setState({ error, isLoading: false }));
   }
 
+  //New Product
+
+  addNewProduct() {
+    fetch("/api/productos/new", {
+      method: "POST",
+      body: JSON.stringify({
+        IdEmpresa: this.state.idempresa,
+        IdCommodity: this.state.idcommodity,
+        IdProductoOsce: this.state.idosce,
+        CodigoBarra: this.state.codigobarra,
+        IdUnidad: this.state.idunidad,
+        Nombre: this.state.nombreproducto,
+        Descripcion: this.state.descripcionproducto,
+        IdAfectacionIgv: this.state.idafectacion,
+        IdTipoExistencia: this.state.idtipoexistencia
+      }),
+      headers: {
+        Accept: "application/json",
+        "Content-Type": "application/json"
+      }
+    })
+      .then(response => response.json())
+      .then(this.setState({ isLoading: false }))
+      .catch(error => this.setState({ error, isLoading: false }));
+  }
+
+  handleSubmit = async e => {
+    e.preventDefault();
+    this.setState({
+      loading: true,
+      error: null
+    });
+    try {
+      await this.addNewProduct();
+      this.setState({
+        loading: false
+      });
+      this.props.history.push("/presentaciones");
+    } catch (error) {
+      this.setState({
+        loading: false,
+        error: error
+      });
+    }
+  };
+
   render() {
-    const { isLoading, error } = this.setState;
-    if (isLoading) {
+    if (this.state.isloading) {
       return <PageLoading />;
     }
-    if (error) {
-      return <PageError error={this.statement.error} />;
+    if (this.state.error) {
+      return <PageError />;
     }
     return (
       <div>
@@ -177,25 +227,29 @@ class NewProduct extends Component {
             tipoafectacion={this.state.afectacion}
             seleccionarsegmento={this.handleSegmentoChange}
             clases={this.state.clases}
-            idsegmento={this.state.idsegmento}
-            idclase={this.state.idclase}
+            IdSegmento={this.state.idsegmento}
+            IdClase={this.state.idclase}
             seleccionarclase={this.handleClaseChange}
             commodities={this.state.commodities}
-            idcommodity={this.state.idcommodity}
+            IdCommodity={this.state.idcommodity}
             seleccionarcommodity={this.handleCommodityChange}
             osces={this.state.osces}
-            idosce={this.state.idosce}
+            IdProductoOsce={this.state.idosce}
             seleccionarosce={this.handleOsceChange}
-            idunidad={this.state.idunidad}
-            idtipoexistencia={this.state.idtipoexistencia}
-            idafectacion={this.state.idafectacion}
+            IdUnidad={this.state.idunidad}
+            IdTipoExistencia={this.state.idtipoexistencia}
+            IdAfectacionIgv={this.state.idafectacion}
             seleccionarunidad={this.handleUnidadChange}
             seleccionartipoexistencia={this.handleTipoExistenciaChange}
             seleccionarafectacion={this.handleAfectacionChange}
-            nombreproducto={this.state.nombreproducto}
+            Nombre={this.state.nombreproducto}
             escribirnombre={this.handleNombreChange}
-            descripcionproducto={this.state.descripcionproducto}
+            Descripcion={this.state.descripcionproducto}
             escribirdescripcion={this.handleDescripcionChange}
+            envionewproducto={this.handleSubmit}
+            CodigoBarra={this.state.codigobarra}
+            escribircodigobarras={this.handleCodigoBarrasChange}
+            IdEmpresa={this.state.idempresa}
           />
         </div>
       </div>
