@@ -29,6 +29,10 @@ class EmpresasEdit extends React.Component {
         FechaDeConstitucion:'',
         RepresentanteLegal:'',
         Firma:'',
+        Retenedor:"",
+        Percepcion:"",
+        IdPlanSunat:"",
+
         Errores: {
           Ruc: "",
           RazonSocial: "",
@@ -42,10 +46,17 @@ class EmpresasEdit extends React.Component {
           Sector: "",
           RepresentanteLegal: ""
         },
-
+        dataP:{
+            planesSunat:[]
+        },
         data: {
           ubigeos:[]
         },
+
+        checkRetenedor:true,
+        checkPercepcion:true,
+
+        planSun:[],
         ubigeoReg:[],
         ubigeoProv:[],
         ubigeoDis:[],
@@ -55,6 +66,8 @@ class EmpresasEdit extends React.Component {
     };
       this.handleChange = this.handleChange.bind(this);
       this.getEmpresaById = this.getEmpresaById.bind(this);
+      this.getPlanesSunat= this.getPlanesSunat.bind(this);
+      this.retenedorPercepcion = this.retenedorPercepcion.bind(this);
       this.editEmpresa = this.editEmpresa.bind(this);
       this.getUbigeoById = this.getUbigeoById.bind(this);
       this.handleChange=this.handleChange.bind(this)
@@ -66,19 +79,18 @@ class EmpresasEdit extends React.Component {
        
       this.handleSubmit = this.handleSubmit.bind(this);
     }
-  
     componentDidMount = () => {
       const IdEmpresa = this.props.match.params.id;
       this.getEmpresaById(IdEmpresa);
+      
     }
-
   getEmpresaById = (id) => {
       fetch(`/api/empresas/edit/${id}`)
         .then(res => res.json())
-        .then(data => {
-          //console.log(data[0]);
-          this.getUbigeo(data[0].IdUbigeo);
-          
+        .then(async data => {
+            this.getUbigeo(data[0].IdUbigeo)
+            this.getPlanesSunat(data[0].IdPlanSunat)
+            this.retenedorPercepcion(data[0].Retenedor,data[0].Percepcion);
           this.setState({
             IdEmpresa:id,
             Ruc:data[0].Ruc,
@@ -97,9 +109,39 @@ class EmpresasEdit extends React.Component {
             FechaDeConstitucion:this.fecha(data[0].FechaDeConstitucion),
             RepresentanteLegal:data[0].RepresentanteLegal,
             Estado: data[0].Estado,
-            Firma: data[0].Firma
+            Firma: data[0].Firma,
+            Retenedor: data[0].Retenedor,
+            Percepcion:data[0].Percepcion,
+            IdPlanSunat:data[0].IdPlanSunat
+            
           });
         });
+    }
+
+    retenedorPercepcion = (Retenedor,Percepcion) => {
+         if(Retenedor === "Activo" && Percepcion === "Activo"){
+             this.setState({
+                checkRetenedor: true,
+                checkPercepcion: true
+
+            })
+        }else if(Retenedor === "Activo" && Percepcion === "Inactivo"){
+            this.setState({
+                checkRetenedor: true,
+                checkPercepcion: false
+            })
+        }else if(Retenedor === "Inactivo" && Percepcion === "Activo"){
+            this.setState({
+                checkRetenedor: false,
+                checkPercepcion: true
+            })
+        }else if(Retenedor === "Inactivo" && Percepcion === "Inactivo"){
+            this.setState({
+                checkRetenedor: false,
+                checkPercepcion: false
+            })
+        }
+
     }
 
     getUbigeo = async (IdUbigeo) => {
@@ -107,9 +149,6 @@ class EmpresasEdit extends React.Component {
       try {
           const response = await fetch('/api/ubigeos/ubigRegion');
           const data = await response.json();
-          console.log(data.ubigeos[(IdUbigeo-1)].CodRegion)
-          console.log(data.ubigeos[(IdUbigeo-1)].CodProvincia)
-          console.log(data.ubigeos[(IdUbigeo-1)].CodDistrito)
 
           this.setState({
               loading: false,
@@ -128,18 +167,31 @@ class EmpresasEdit extends React.Component {
           this.setState({loading: false, error: error})
       }
   }
+  getPlanesSunat = async(IdPlanSunat) => {
+        this.setState({loading:true, error:null})
+        try {
+            const response = await fetch('/api/planesSunat/planes');
+            const data = await response.json();
+            this.setState({
+                loading: false,
+                dataP: data,
+                planSun: data.planesSunat[IdPlanSunat-1]
+
+            })
+        }catch(error){
+            this.setState({loading: false, error: error})
+        }
+    }
 
     getUbigeoById = async () => { //Filtros
       
       this.state.ubigeoReg = this.state.data.ubigeos.filter((ubigeoR) => {
         return ubigeoR.CodProvincia === '00' && ubigeoR.CodDistrito === '00'
     })
-    console.log(this.state.ubigeoReg);
 
     this.state.ubigeoProv = this.state.data.ubigeos.filter((ubigeoP) => {
       return ubigeoP.CodRegion === this.state.valueRegion && ubigeoP.CodProvincia !== '00' && ubigeoP.CodDistrito === '00'
     })
-    console.log(this.state.ubigeoProv);
 
     this.state.ubigeoDis = this.state.data.ubigeos.filter((ubigeoD) => {
       return ubigeoD.CodRegion ===  this.state.valueRegion && ubigeoD.CodProvincia === this.state.valueProvincia && (ubigeoD.Ubigeo !== null)
@@ -162,23 +214,83 @@ class EmpresasEdit extends React.Component {
 
   }
 
+  RetenedorChange = () =>{
+    if(this.state.Retenedor === "Activo"){
+        this.setState({Retenedor: "Inactivo", checkRetenedor: false })
+    }else{
+        this.setState({Retenedor: "Activo", checkRetenedor: true})
+    }
+}
+
+PercepcionChange = () =>{
+    if(this.state.Percepcion === "Activo"){
+        this.setState({Percepcion: "Inactivo", checkPercepcion: false })
+    }else{
+        this.setState({Percepcion: "Activo", checkPercepcion: true})
+    }
+}
+
+  PlanChange = (event) => {
+    this.setState({IdPlanSunat: event.target.value })
+}
+
   RegionChange = (event)=>{
-    console.log(`Region ${event.target.value}`);
     this.setState({valueRegion: event.target.value })
     this.traerUbigeoPorProvincia(event.target.value);
     this.traerUbigeoPorDistrito(event.target.value,this.state.ubigeoProv[0].CodProvincia);
 }
 ProvinciaChange = (event) =>{
-    console.log(`Provincia ${event.target.value}`);
     this.setState({valueProvincia: event.target.value })
     this.traerUbigeoPorDistrito(this.state.valueRegion, event.target.value );
 }
 DistritoChange = (event)=>{
-  console.log(`Distrito ${event.target.value}`);
   this.setState({IdUbigeo: event.target.value,valueDistrito: event.target.value })
 }
     
   
+validarExt = () =>{
+    var logoInput = document.getElementById('logoInput');
+    var archivoRuta = logoInput.value;
+    var extPermitidas = /(.png|.jpg|.jpeg|.PNG|.JPG|.JPEG)$/i;
+
+    if (!extPermitidas.exec(archivoRuta)){
+        alert('Sube una imagen');
+        logoInput.value='';
+        document.getElementById('visorLogo').innerHTML = '';
+        return false;
+    }
+    else{
+        if(logoInput.files && logoInput.files[0]){
+            var visor = new FileReader();
+            visor.onload = (e) => {
+                document.getElementById('visorLogo').innerHTML = '<embed src="' + e.target.result+'" >';
+            }
+            visor.readAsDataURL(logoInput.files[0]);
+        }
+    }
+}
+
+validarExtFirma = () =>{
+    var FirmaInput = document.getElementById('FirmaInput');
+    var archivoRuta = FirmaInput.value;
+    var extPermitidas = /(.png|.jpg|.jpeg|.PNG|.JPG|.JPEG)$/i;
+
+    if (!extPermitidas.exec(archivoRuta)){
+        alert('Sube una imagen');
+        FirmaInput.value='';
+        document.getElementById('visorFirma').innerHTML = '';
+        return false;
+    }
+    else{
+        if(FirmaInput.files && FirmaInput.files[0]){
+            var visor = new FileReader();
+            visor.onload = (e) => {
+                document.getElementById('visorFirma').innerHTML = '<embed src="' + e.target.result+'" >';
+            }
+            visor.readAsDataURL(FirmaInput.files[0]);
+        }
+    }
+}
     editEmpresa = (e)=>{
         fetch(`/api/empresas/${this.state.IdEmpresa}`,{
             method:'PUT',
@@ -199,8 +311,10 @@ DistritoChange = (event)=>{
               Sector:this.state.Sector,
               FechaDeConstitucion:this.state.FechaDeConstitucion,
               RepresentanteLegal:this.state.RepresentanteLegal,
-              Firma:this.state.Firma
-
+              Firma:this.state.Firma,
+              Retenedor:this.state.Retenedor,
+              Percepcion:this.state.Percepcion,
+              IdPlanSunat:this.state.IdPlanSunat
             }),
             headers: {
               'Accept': 'application/json',
@@ -210,9 +324,7 @@ DistritoChange = (event)=>{
         .then(res => res.json())
         .then(data => console.log(data))
         .catch(err => console.log(err))
-        
         e.preventDefault()
-        console.log(this.state)
         this.props.history.push('/empresas');
     }
 handleChange = (event)=>{
@@ -436,7 +548,6 @@ fecha = (FechaDeConstitucion) =>{
                                                 </div>              
                                   </div>  
                                   
-                                  {/* ######################## */}  
                                   <div className="tab-pane fade" id="pills-profile" role="tabpanel" aria-labelledby="pills-profile-tab">
                                         <div className="tab-pane fade show active" id="pills-home" role="tabpanel" aria-labelledby="pills-home-tab">
                                         <div className="row form-group col-12 ml-1">
@@ -486,6 +597,26 @@ fecha = (FechaDeConstitucion) =>{
 
                                     </div>
                                   </div>
+                            {/* ################################################ CONFIGURACIONES #######################################################*/}
+                                  <div className="tab-pane fade" id="pills-contact" role="tabpanel" aria-labelledby="pills-contact-tab">
+                                <div className="tab-pane fade show active" id="pills-home" role="tabpanel" aria-labelledby="pills-home-tab">
+                                    {/* Aqui van los permisos que va a tener la empresa (relacionado a las operaciones que van a poder realizar) + Centro de costo (60 y/o 90) + Modulos que puede ver (Menu) + Agentes (Retenedor/Percepcion) + Cantidad Digitos + Impresiones  */}
+                                    <div className="row form-group">
+                                        <label className="col-3 checkbox-inline"><input type="checkbox" value={this.state.Retenedor} checked={this.state.checkRetenedor} onClick={this.RetenedorChange}/> Agente Retenedor</label>
+                                        <label className="col-3 checkbox-inline"><input type="checkbox" value={this.state.Percepcion} checked={this.state.checkPercepcion} onClick={this.PercepcionChange}/> Agente Percepcion</label>
+
+                                    </div>
+                                   
+                                    <div className="row form-group">
+                                        <label className="col-xs-2 text-right m-2 ml-3">Tipo Plan Sunat</label>
+                                        <select required className="btn btn-outline-dark dropdown-toggle col-xs-2 planSunat" aria-haspopup="true" name="planSunat" value={this.state.IdPlanSunat} onChange={this.PlanChange} >{
+                                            this.state.dataP.planesSunat.map((obj) => {
+                                            return <option key={obj.IdPlanSunat} value={obj.IdPlanSunat}>{obj.IdPlanSunat + " - "}{obj.Plan}</option> 
+                                        })}</select>
+                                    </div>
+                                
+                                </div>
+                                </div>
 
 
 

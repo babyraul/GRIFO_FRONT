@@ -29,8 +29,8 @@ constructor(){
             FechaDeConstitucion:'',
             RepresentanteLegal:'',
             Firma:"",
-            Retenedor:"Inactivo",
-            Percepcion:"Inactivo",
+            Retenedor:false,
+            Percepcion:false,
             IdPlanSunat:1,
 
             Errores: {
@@ -217,20 +217,18 @@ DistritoChange = (event) =>{
 
 RetenedorChange = () =>{
     if(this.state.Retenedor === "Activo"){
-        this.state.Retenedor = "Inactivo";
+        this.setState({Retenedor: "Inactivo" })
     }else{
-        this.state.Retenedor = "Activo";
+        this.setState({Retenedor: "Activo"})
     }
-    console.log(this.state.Retenedor);
 }
 
 PercepcionChange = () =>{
     if(this.state.Percepcion === "Activo"){
-        this.state.Percepcion = "Inactivo";
+        this.setState({Percepcion: "Inactivo" })
     }else{
-        this.state.Percepcion = "Activo";
+        this.setState({Percepcion: "Activo"})
     }
-    console.log(this.state.Percepcion);
 }
 
 handleSubmit = (e) => {
@@ -548,22 +546,15 @@ render = () =>{
                                 <div className="tab-pane fade" id="pills-contact" role="tabpanel" aria-labelledby="pills-contact-tab">
                                 <div className="tab-pane fade show active" id="pills-home" role="tabpanel" aria-labelledby="pills-home-tab">
                                     {/* Aqui van los permisos que va a tener la empresa (relacionado a las operaciones que van a poder realizar) + Centro de costo (60 y/o 90) + Modulos que puede ver (Menu) + Agentes (Retenedor/Percepcion) + Cantidad Digitos + Impresiones  */}
-                                    <div className="row form-group col-12 ">
-                                        <label className="col-3 text-right">Agente Retenedor</label>
-                                        <div className="text-left">
-                                            <input type="checkbox" name="Retenedor" onClick={this.RetenedorChange}></input>
-                                        </div>
-                                        <label className="col-3 text-right">Agente Percepcion</label>
-                                        <div className="text-left">
-                                            <input type="checkbox" name="Percepcion" onChange={this.PercepcionChange}></input>
-                                        </div>
-                                    </div>
-                                        
+                                    <div className="row form-group">
+                                        <label className="col-3 checkbox-inline"><input type="checkbox" value="" onClick={this.RetenedorChange}/> Agente Retenedor</label>
+                                        <label className="col-3 checkbox-inline"><input type="checkbox" value="" onChange={this.PercepcionChange}/> Agente Percepcion</label>
 
+                                    </div>
                                    
-                                    <div className="row form-group ">
-                                        <label className="col-2 text-right">Tipo Plan Sunat</label>
-                                        <select required className="btn btn-outline-dark dropdown-toggle col-5" aria-haspopup="true" name="planSunat" value={this.state.planesSunat} onChange={this.PlanChange} >{
+                                    <div className="row form-group">
+                                        <label className="col-xs-2 text-right m-2 ml-3">Tipo Plan Sunat</label>
+                                        <select required className="btn btn-outline-dark dropdown-toggle col-xs-2 planSunat" aria-haspopup="true" name="planSunat" value={this.state.planesSunat} onChange={this.PlanChange} >{
                                             this.state.dataP.planesSunat.map((obj) => {
                                             return <option key={obj.IdPlanSunat} value={obj.IdPlanSunat}>{obj.IdPlanSunat + " - "}{obj.Plan}</option> 
                                         })}</select>
@@ -571,10 +562,15 @@ render = () =>{
                                 
                                 </div>
                                 </div>
-                                <div className="tab-pane fade" id="pills-estado" role="tabpanel" aria-labelledby="pills-estado-tab">Aqui van los permisos para dar check (tipo sicovi</div>
+                                <div className="tab-pane fade" id="pills-estado" role="tabpanel" aria-labelledby="pills-estado-tab">Aqui van los permisos para dar check (tipo sicovi)
+                                <div className="tab-pane fade show active" id="pills-home" role="tabpanel" aria-labelledby="pills-home-tab">
+                                    
+                                </div>
+                                </div>
+
                             </div>
                             <div align="center">
-                                <a className="btn btn-info m-3" href="/empresas">
+                                <a className="btn btn-secondary m-3" href="/empresas">
                                     Volver
                                 </a>
                                 <button className="btn btn-primary" type="submit">Guardar</button>

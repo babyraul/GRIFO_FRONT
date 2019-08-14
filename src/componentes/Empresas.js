@@ -161,7 +161,7 @@ class Empresas extends React.Component{
         }else{
             
             const empresasFiltradas = this.state.data.empresas.filter((empresa) => {
-                return empresa.Ruc.concat(empresa.RazonSocial).concat(empresa.NombreComercial).concat(empresa.Estado).toLowerCase().includes(this.state.buscar.toLowerCase()) && empresa.Estado === this.state.Activo
+                return empresa.Ruc.concat(empresa.RazonSocial).concat(empresa.NombreComercial).includes(this.state.buscar.toLowerCase()) && empresa.Estado === this.state.Activo
             })
             
             if(this.state.data.error){
@@ -190,23 +190,12 @@ class Empresas extends React.Component{
                                         <th scope="col">Razón Social</th>
                                         <th scope="col">Dirección</th>
                                         <th scope="col">Teléfono</th>
-                                        <th scope="col">Teléfono Dos</th>
-                                        <th scope="col">Teléfono Tres</th>
                                         <th scope="col">Ubigeo</th>
                                         <th scope="col">Nombre Comercial</th>
-                                        <th scope="col">Logo</th>
-                                        <th scope="col">Página Web</th>
-                                        <th scope="col">Correo Electrónico</th>
-                                        <th scope="col">Correo Electrónico Dos</th>
-                                        <th scope="col">Correo Electrónico Tres</th>
                                         <th scope="col">Sector</th>
-                                        <th scope="col">Fecha de Constitución</th>
-                                        <th scope="col">Representante Legal</th>
-                                        <th scope="col">Firma</th>
                                         <th scope="col">Agente Retenedor</th>
                                         <th scope="col">Agente Perceptor</th>
                                         <th scope="col">Tipo Plan Sunat</th>
-                                        <th scope="col">Estado</th>
                                         <th scope="col">Acción</th>
                                     </tr>
                                 </thead>
@@ -219,23 +208,12 @@ class Empresas extends React.Component{
                                                     <td>{obj.RazonSocial}</td>
                                                     <td>{obj.Direccion}</td>
                                                     <td>{obj.Telefono}</td>
-                                                    <td>{obj.TelefonoDos}</td>
-                                                    <td>{obj.TelefonoTres}</td>
                                                     <td>{obj.Ubigeo}</td>
                                                     <td>{obj.NombreComercial}</td>
-                                                    <td>{obj.Logo}</td>
-                                                    <td>{obj.PaginaWeb}</td>
-                                                    <td>{obj.CorreoElectronico}</td>
-                                                    <td>{obj.CorreoElectronicoDos}</td>
-                                                    <td>{obj.CorreoElectronicoTres}</td>
                                                     <td>{obj.Sector}</td>
-                                                    <td><Moment format="DD/MM/YYYY">{obj.FechaDeConstitucion}</Moment></td>
-                                                    <td>{obj.RepresentanteLegal}</td>
-                                                    <td>{obj.Firma}</td>
                                                     <td>{obj.Retenedor}</td>
                                                     <td>{obj.Percepcion}</td>
                                                     <td>{obj.Plan}</td>
-                                                    <td>{obj.Estado}</td>
                                                     <td>
                                                         <a href={"/empresas/edit/"+obj.ID}> 
                                                         editar
