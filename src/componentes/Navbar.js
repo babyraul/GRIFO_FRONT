@@ -7,7 +7,7 @@ import menu_hamburguesa from "./images/icons8-menu-100.png";
 class Navbar extends React.Component {
   render() {
     return (
-      <div className="nav d-flex justify-content-between">
+      <div className="navbar d-flex justify-content-between">
         <div className="d-flex justify-content-between">
           <a href="">
             <img
@@ -21,7 +21,7 @@ class Navbar extends React.Component {
           </div>
         </div>
         <div className="d-flex justify-content-end">
-          <p className="avatar">
+          <p className="avatar" src="">
             <strong>Usuario</strong>
             <br />
             <i>Administrador</i>
