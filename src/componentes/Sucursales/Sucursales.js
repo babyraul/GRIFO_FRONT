@@ -2,12 +2,180 @@ import React from 'react';
 import {Link} from 'react-router-dom'
 
 class Sucursales extends React.Component{
+
+    constructor(){
+        super()
+        this.state={ 
+            buscarEstado:'Activo',         
+            buscar:"",
+            data:{
+                sucursales:[]
+            },
+            loading:true,
+            error:null
+        }
+        this.getSucursales=this.getSucursales.bind(this)
+        this.handleChange=this.handleChange.bind(this)
+        this.EstadoChange=this.EstadoChange.bind(this)
+        this.showPrincipal=this.showPrincipal.bind(this)
+    }
+
+    componentDidMount(){
+        this.getSucursales();
+        this.intervalo=setInterval(this.getSucursales,3000)
+    }
+
+    componentWillUnmount(){
+        clearInterval(this.intervalo)
+    }
+
+    getSucursales = async () =>{
+        this.setState({loading:true, error:null})
+        try {
+            const response = await fetch('/api/sucursales');
+            const data = await response.json();
+            this.setState({
+                loading: false,
+                data: data
+            })
+        }catch(error){
+            this.setState({loading: false, error: error})
+        }
+        console.log(this.state.data)
+    }
+
+    handleChange(e){        
+        this.setState({
+            buscar: e.target.value
+        });
+    }
+
+    EstadoChange(e){
+        
+        this.setState({
+            buscarEstado: e.target.value      
+        });
+    }
+
+    //para mostrar si es principal 1 = Si , 0 = No
+    showPrincipal(principal){
+        if (principal==1) {
+            return <td>Si</td>
+        }else{
+            return <td>No</td>
+        }
+    }
+
     render(){
-        return (
-            <React.Fragment>
-                <p>asdasdasd</p>
-            </React.Fragment>
-        )
+
+        if (this.state.loading === true && this.state.data=== undefined) {
+            return (
+                <React.Fragment>
+                <div className="d-flex justify-content-center">
+                    <label>Cargando...</label> 
+                    { <div className="spinner-border text-primary ml-3" role="status">
+                        <span className="sr-only">Loading...</span>
+                    </div> }
+                </div>
+                </React.Fragment>
+            )
+        }
+
+        if (this.state.data.sucursales.length===0) {
+            return(
+                <React.Fragment>
+                    <div className="container">
+                    <form className="mb-3">
+                        <input value={this.state.buscar} className="buscar mr-3" type="text" onChange={this.handleChange} name="buscar" placeholder="Buscar..."/>
+                        <select className="buscarEstado mr-3" onChange={this.EstadoChange}>
+                            <option value="Activo">Activos</option>
+                            <option value="Inactivo">Inactivos</option>
+                        </select>
+                        <Link to="/empleados/add/" className="btnsEmpleado btn btn-primary" >
+                        <span className="glyphicon glyphicon-plus "></span>Nuevo</Link>
+                    </form>
+                    <div>
+                        <h3>No se encontraron empleados</h3>
+                    </div>
+                    </div>
+                </React.Fragment>
+            )
+        }else{
+            const filtrarSucursales = this.state.data.sucursales.filter((sucursales) => {
+                return sucursales.Nombre.concat(sucursales.Codigo).toLowerCase().includes(this.state.buscar.toLowerCase()) && sucursales.Estado===this.state.buscarEstado
+            })
+
+            if(this.state.data.error){
+                return `Error: ${this.state.error.message}`;
+            }
+
+            return(
+                <React.Fragment>
+                    <div className="container">
+                    <form className="mb-3">
+                        <input value={this.state.buscar} className="buscar mr-3" type="text" onChange={this.handleChange} name="buscar" placeholder="Buscar..."/>
+                        <select className="buscarEstado mr-3" value={this.state.buscarEstado} onChange={this.EstadoChange}>
+                            <option value="Activo">Activos</option>
+                            <option value="Inactivo">Inactivos</option>
+                        </select>
+                        <Link to="/sucursales/add/" className="btnsEmpleado btn btn-primary" >
+                        <span className="glyphicon glyphicon-plus"></span>Nuevo</Link>
+                    </form>
+
+                    <div className="row">
+                        <div id="table">
+                            <table className="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Empleado</th>
+                                        <th>Nombre</th>
+                                        <th>Ubigeo</th>
+                                        <th>Dirección</th>
+                                        <th>Principal</th>
+                                        <th>Teléfono</th>
+                                        <th>Celular</th>
+                                        <th>Correo Electrónico</th>
+                                        <th>Código</th>
+                                        <th>Estado</th>
+                                        <th>Acción</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {
+                                        filtrarSucursales.map(suc=>{
+                                            return(
+                                                <tr key={suc.IdSucursal}>
+                                                    <td>{suc.NombresEmpleado}</td>
+                                                    <td>{suc.Nombre}</td>
+                                                    <td>{suc.NombreUbigeo}</td>
+                                                    <td>{suc.Direccion}</td>
+                                                    {this.showPrincipal(suc.EsPrincipal)}
+                                                    <td>{suc.Telefono}</td>
+                                                    <td>{suc.Celular}</td>
+                                                    <td>{suc.CorreoElectronico}</td>
+                                                    <td>{suc.Codigo}</td>
+                                                    <td>{suc.Estado}</td>
+                                                    <td>
+                                                        <Link to={"/sucursales/edit/"+suc.IdSucursal}
+                                                        className="btnsEmpleado btn btn-primary"
+                                                        > 
+                                                        editar
+                                                        </Link>
+
+                                                    </td>
+                                                </tr>
+                                            )
+                                        })
+                                    }
+                                </tbody>
+                            </table>
+
+                        </div>
+                    </div>
+                </div>
+                </React.Fragment>
+            )
+        }
     }
 }
 

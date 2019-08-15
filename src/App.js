@@ -5,6 +5,7 @@ import Empleados from './componentes/Empleados/Empleados';
 import Sucursales from './componentes/Sucursales/Sucursales';
 import EditarEmpleado from './componentes/Empleados/EditarEmpleado';
 import AddEmpleado from './componentes/Empleados/AddEmpleado';
+import AddSucursales from './componentes/Sucursales/AddSucursal';
 import Layout from './Layout';
 
 function App() {
@@ -16,6 +17,7 @@ function App() {
             <Route exact path="/empleados/edit/:IdEmpleado" component={EditarEmpleado} />
             <Route exact path="/empleados/add" component={AddEmpleado} />
             <Route exact path="/sucursales" component={Sucursales} />
+            <Route exact path="/sucursales/add" component={AddSucursales} />
           </Switch>
       </BrowserRouter>
     </Layout>
