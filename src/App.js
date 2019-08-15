@@ -11,13 +11,15 @@ import ClientesListaContainer from './componentes/clientes/ClientesListaContaine
 import ClientesNuevo from './componentes/clientes/ClientesNuevo';
 import ClientesEditar from './componentes/clientes/ClientesEditar';
 import Layout from './Layout';
+import Landing from './Landing';
 
 function App() {
   //const filtro='7';
   return (
-    <Layout>
-      <BrowserRouter>
+    <BrowserRouter>
+      <Layout>
           <Switch>
+            <Route exact path="/" component={Landing} />
             <Route exact path="/empleados" component={Empleados} />
             <Route exact path="/empleados/edit/:IdEmpleado" component={EditarEmpleado} />
             <Route exact path="/empleados/add" component={AddEmpleado} />
@@ -29,8 +31,8 @@ function App() {
             <Route exact path="/nuevocliente" component={ClientesNuevo} />
             <Route exact path="/cliente/:idcliente/editar" component={ClientesEditar} />
           </Switch>
-      </BrowserRouter>
-    </Layout>
+      </Layout>
+    </BrowserRouter>
     );
 }
 
