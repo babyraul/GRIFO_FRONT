@@ -42,7 +42,9 @@ constructor(){
                 TelefonoTres: "",
                 NombreComercial: "",
                 PaginaWeb: "",
-                Correo: "",
+                CorreoElectronico: "",
+                CorreoElectronicoDos:"",
+                CorreoElectronicoTres:"",
                 Sector: "",
                 RepresentanteLegal: ""
             },
@@ -478,7 +480,7 @@ render = () =>{
                                                 
                                             
                                             <div className="row form-group col-12 ">
-                                            <label className="col-3">  Página Web </label>
+                                            <label className="col-3"> Página Web </label>
                                                 <input 
                                                     required 
                                                     className="form-control col-9" 
@@ -496,11 +498,23 @@ render = () =>{
                                                 <input name="CorreoElectronico" className="form-control col-3" onChange={this.handleChange} type="email" required/>
                                                 <input name="CorreoElectronicoDos" className="form-control col-3" onChange={this.handleChange} type="email" placeholder="Opcional"/>
                                                 <input name="CorreoElectronicoTres" className="form-control col-3" onChange={this.handleChange} type="email" placeholder="Opcional" />
-                                                <div className="labelValidEmpresa">
-                                                        {this.state.Errores.Correo.length > 0 && (<span>{this.state.Errores.Correo}</span>)}
-                                                    </div>
+                                                
                                                 </div>
                                                 
+                                                <div className="row form-group col-12 ">
+                                                    <div className="col-3">
+                                                    </div>
+                                                    <div className="labelValidEmpresa col-3">
+                                                        {this.state.Errores.CorreoElectronico.length > 0 && (<span>{this.state.Errores.CorreoElectronico}</span>)}
+                                                    </div>
+                                                    <div className="labelValidEmpresa col-3">
+                                                        {this.state.Errores.CorreoElectronicoDos.length > 0 && (<span>{this.state.Errores.CorreoElectronicoDos}</span>)}
+                                                    </div>
+                                                    <div className="labelValidEmpresa col-3">
+                                                        {this.state.Errores.CorreoElectronicoTres.length > 0 && (<span>{this.state.Errores.CorreoElectronicoTres}</span>)}
+                                                    </div>
+                                                </div>
+
                                             <div className="row form-group col-12 ">
                                                 <label className="col-3">Sector </label>
                                                 <select required id="Sector" className="btn btn-outline-dark dropdown-toggle col-3" name="Sector" onChange={this.handleChange}  aria-haspopup="true" aria-expanded="false" >

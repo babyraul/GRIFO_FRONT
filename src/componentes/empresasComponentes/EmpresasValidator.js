@@ -29,13 +29,13 @@ import {validacionesRegexr} from "./EmpresasRegexValidator"
         Errores.PaginaWeb = validacionesRegexr.PaginaWebRegex.test(value) ? '' : '*Pagina Web no válido'
       break;
       case 'CorreoElectronico':
-        Errores.CorreoElectronico = validacionesRegexr.CorreoRegex.test(value) ? '' : '*Correo Electrónico no válido'
+        Errores.CorreoElectronico = validacionesRegexr.CorreoElectronicoRegex.test(value) ? '' : '*Correo Electrónico no válido'
       break;
       case 'CorreoElectronicoDos':
-        Errores.CorreoElectronicoDos = validacionesRegexr.CorreoRegex.test(value) ? '' : '*Correo Electrónico no válido'
+        Errores.CorreoElectronicoDos = validacionesRegexr.CorreoElectronicoOpcionalRegex.test(value) ? '' : '*Correo Electrónico Dos no válido'
       break;
       case 'CorreoElectronicoTres':
-        Errores.CorreoElectronicoTres = validacionesRegexr.CorreoRegex.test(value) ? '' : '*Correo Electrónico no válido'
+        Errores.CorreoElectronicoTres = validacionesRegexr.CorreoElectronicoOpcionalRegex.test(value) ? '' : '*Correo Electrónico Tres no válido'
       break;
       case 'RepresentanteLegal':
         Errores.RepresentanteLegal = validacionesRegexr.RepresentanteLegalRegex.test(value) ? '' : '*Representante Legal no válido'
