@@ -29,8 +29,8 @@ constructor(){
             FechaDeConstitucion:'',
             RepresentanteLegal:'',
             Firma:"",
-            Retenedor:false,
-            Percepcion:false,
+            Retenedor:"Inactivo",
+            Percepcion:"Inactivo",
             IdPlanSunat:1,
 
             Errores: {
@@ -53,6 +53,9 @@ constructor(){
             dataP:{
                 planesSunat:[]
             },
+
+            checkRetenedor:false,
+            checkPercepcion:false,
             
             ubigeoReg:[],
             ubigeoProv:[],
@@ -64,6 +67,7 @@ constructor(){
         this.newEmpresa=this.newEmpresa.bind(this)
         this.handleChange=this.handleChange.bind(this)
         this.RegionChange=this.RegionChange.bind(this)
+        // this.retenedorPercepcion = this.retenedorPercepcion.bind(this);
         this.getUbigeo= this.getUbigeo.bind(this)
         this.getPlanesSunat= this.getPlanesSunat.bind(this)
         this.ProvinciaChange=this.ProvinciaChange.bind(this)
@@ -79,6 +83,7 @@ constructor(){
 componentDidMount = () =>{
     this.getUbigeo();
     this.getPlanesSunat();
+    // this.retenedorPercepcion(this.state.Retenedor,this.state.Percepcion);
 }
 
 getPlanesSunat = async() => {
@@ -118,6 +123,47 @@ getUbigeo = async () => {
         this.setState({loading: false, error: error})
     }
 }
+RetenedorChange = () =>{
+    if(this.state.Retenedor === "Activo"){
+        this.setState({Retenedor: "Inactivo",checkRetenedor: false })
+    }else{
+        this.setState({Retenedor: "Activo",checkRetenedor: true})
+    }
+    console.log("retenedorChange: ",this.state.Retenedor)
+}
+
+PercepcionChange = () =>{
+    if(this.state.Percepcion === "Activo"){
+        this.setState({Percepcion: "Inactivo",checkPercepcion: false })
+    }else{
+        this.setState({Percepcion: "Activo",checkPercepcion: true})
+    }
+}
+
+// retenedorPercepcion = (Retenedor,Percepcion) => {
+//     if(Retenedor === "Activo" && Percepcion === "Activo"){
+//         this.setState({
+//            checkRetenedor: true,
+//            checkPercepcion: true
+
+//        })
+//    }else if(Retenedor === "Activo" && Percepcion === "Inactivo"){
+//        this.setState({
+//            checkRetenedor: true,
+//            checkPercepcion: false
+//        })
+//    }else if(Retenedor === "Inactivo" && Percepcion === "Activo"){
+//        this.setState({
+//            checkRetenedor: false,
+//            checkPercepcion: true
+//        })
+//    }else if(Retenedor === "Inactivo" && Percepcion === "Inactivo"){
+//        this.setState({
+//            checkRetenedor: false,
+//            checkPercepcion: false
+//        })
+//    }
+// }
 
 
 newEmpresa = (e) =>{
@@ -126,7 +172,7 @@ newEmpresa = (e) =>{
     Object.values(this.state.Errores).forEach(val=>{
       val.length>1 && (valido=false)
     })
-
+    console.log(this.state.Percepcion);
     if(valido){
         notificationAdd()
         fetch('/api/empresas',{
@@ -215,21 +261,7 @@ DistritoChange = (event) =>{
     this.setState({IdUbigeo: event.target.value,valueDistrito: event.target.value })
 }
 
-RetenedorChange = () =>{
-    if(this.state.Retenedor === "Activo"){
-        this.setState({Retenedor: "Inactivo" })
-    }else{
-        this.setState({Retenedor: "Activo"})
-    }
-}
 
-PercepcionChange = () =>{
-    if(this.state.Percepcion === "Activo"){
-        this.setState({Percepcion: "Inactivo" })
-    }else{
-        this.setState({Percepcion: "Activo"})
-    }
-}
 
 handleSubmit = (e) => {
     e.preventDefault();
@@ -465,7 +497,7 @@ render = () =>{
                                                 <input name="CorreoElectronicoDos" className="form-control col-3" onChange={this.handleChange} type="email" placeholder="Opcional"/>
                                                 <input name="CorreoElectronicoTres" className="form-control col-3" onChange={this.handleChange} type="email" placeholder="Opcional" />
                                                 <div className="labelValidEmpresa">
-                                                        {this.state.Errores.PaginaWeb.length > 0 && (<span>{this.state.Errores.PaginaWeb}</span>)}
+                                                        {this.state.Errores.Correo.length > 0 && (<span>{this.state.Errores.Correo}</span>)}
                                                     </div>
                                                 </div>
                                                 
@@ -547,14 +579,14 @@ render = () =>{
                                 <div className="tab-pane fade show active" id="pills-home" role="tabpanel" aria-labelledby="pills-home-tab">
                                     {/* Aqui van los permisos que va a tener la empresa (relacionado a las operaciones que van a poder realizar) + Centro de costo (60 y/o 90) + Modulos que puede ver (Menu) + Agentes (Retenedor/Percepcion) + Cantidad Digitos + Impresiones  */}
                                     <div className="row form-group">
-                                        <label className="col-3 checkbox-inline"><input type="checkbox" value="" onClick={this.RetenedorChange}/> Agente Retenedor</label>
-                                        <label className="col-3 checkbox-inline"><input type="checkbox" value="" onChange={this.PercepcionChange}/> Agente Percepcion</label>
+                                        <label className="col-3 checkbox-inline"><input type="checkbox"  name="Retenedor" value={this.state.Retenedor} checked={this.state.checkRetenedor} onClick={this.RetenedorChange}/> Agente Retenedor</label>
+                                        <label className="col-3 checkbox-inline"><input type="checkbox" name="Percepcion" value={this.state.Percepcion} checked={this.state.checkPercepcion} onClick={this.PercepcionChange}/> Agente Percepcion</label>
 
                                     </div>
                                    
                                     <div className="row form-group">
                                         <label className="col-xs-2 text-right m-2 ml-3">Tipo Plan Sunat</label>
-                                        <select required className="btn btn-outline-dark dropdown-toggle col-xs-2 planSunat" aria-haspopup="true" name="planSunat" value={this.state.planesSunat} onChange={this.PlanChange} >{
+                                        <select required className="btn btn-outline-dark dropdown-toggle col-xs-2 planSunat" aria-haspopup="true" name="planSunat" value={this.state.IdPlanSunat} onChange={this.PlanChange} >{
                                             this.state.dataP.planesSunat.map((obj) => {
                                             return <option key={obj.IdPlanSunat} value={obj.IdPlanSunat}>{obj.IdPlanSunat + " - "}{obj.Plan}</option> 
                                         })}</select>

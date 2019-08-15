@@ -141,7 +141,7 @@ class EmpresasEdit extends React.Component {
                 checkPercepcion: false
             })
         }
-
+        console.log("retenedorCheck: ",this.state.checkRetenedor)
     }
 
     getUbigeo = async (IdUbigeo) => {
@@ -220,6 +220,7 @@ class EmpresasEdit extends React.Component {
     }else{
         this.setState({Retenedor: "Activo", checkRetenedor: true})
     }
+    console.log("retenedorChange: ",this.state.Retenedor)
 }
 
 PercepcionChange = () =>{
