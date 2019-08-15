@@ -1,6 +1,5 @@
 import React from 'react';
 import "react-moment";
-import "../../node_modules/bootstrap/dist/css/bootstrap.min.css" ;
 import { validarInputsEmpresa } from "./empresasComponentes/EmpresasValidator.js";
 import { notificationAdd,notificationError } from './empresasComponentes/EmpresasNotify.js'
 import PageLoading from './PageLoading.js';
