@@ -189,12 +189,12 @@ class AddSucursal extends React.Component {
     }
 
     traerEmpleadoPorEmpresa(IdEmpresa){
-      console.log(IdEmpresa)
+      //console.log(IdEmpresa)
       this.state.empleadosPorEmpresa = this.state.dataEmpleados.empleados.filter((empleadosP) => {
         return empleadosP.IdEmpresa == IdEmpresa
         
       })
-      console.log(this.state.empleadosPorEmpresa)
+      //console.log(this.state.empleadosPorEmpresa)
     }
     
     handleChange(e) {

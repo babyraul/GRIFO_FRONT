@@ -117,7 +117,7 @@ class Empleados extends React.Component{
                     <div className="row">
                         <div id="table">
                             <table className="table table-hover">
-                                <thead>
+                                <thead className="text-center bg-dark text-white">
                                     <tr>
                                         <th>Nombres y Apellidos</th>
                                         <th>DNI</th>

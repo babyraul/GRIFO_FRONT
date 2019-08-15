@@ -125,7 +125,7 @@ class Sucursales extends React.Component{
                     <div className="row">
                         <div id="table">
                             <table className="table table-hover">
-                                <thead>
+                                <thead className="text-center bg-dark text-white">
                                     <tr>
                                         <th>Empleado</th>
                                         <th>Nombre</th>
