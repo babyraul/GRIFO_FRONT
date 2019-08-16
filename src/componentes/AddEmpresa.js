@@ -68,7 +68,6 @@ constructor(){
         this.newEmpresa=this.newEmpresa.bind(this)
         this.handleChange=this.handleChange.bind(this)
         this.RegionChange=this.RegionChange.bind(this)
-        // this.retenedorPercepcion = this.retenedorPercepcion.bind(this);
         this.getUbigeo= this.getUbigeo.bind(this)
         this.getPlanesSunat= this.getPlanesSunat.bind(this)
         this.ProvinciaChange=this.ProvinciaChange.bind(this)
@@ -86,6 +85,7 @@ componentDidMount = () =>{
     this.getPlanesSunat();
     // this.retenedorPercepcion(this.state.Retenedor,this.state.Percepcion);
 }
+
 
 getPlanesSunat = async() => {
     this.setState({loading:true, error:null})
@@ -173,7 +173,6 @@ newEmpresa = (e) =>{
     Object.values(this.state.Errores).forEach(val=>{
       val.length>1 && (valido=false)
     })
-    console.log(this.state.Percepcion);
     if(valido){
         notificationAdd()
         fetch('/api/empresas',{
@@ -270,9 +269,6 @@ handleSubmit = (e) => {
 
 handleChange = (event) =>{
     const {name,value}= event.target
-    this.setState({
-        [name]:value
-    })
     
     let Errores = this.state.Errores;
     validarInputsEmpresa(Errores, name, value);
@@ -353,12 +349,6 @@ render = () =>{
                                 </li>
                                 <li className="nav-item">
                                     <a className="nav-link" id="pills-profile-tab" data-toggle="pill" href="#pills-profile" role="tab" aria-controls="pills-profile" aria-selected="false">Logo y Firmas</a>
-                                </li>
-                                <li className="nav-item">
-                                    <a className="nav-link" id="pills-contact-tab" data-toggle="pill" href="#pills-contact" role="tab" aria-controls="pills-contact" aria-selected="false">Configuraciones</a>
-                                </li>
-                                <li className="nav-item">
-                                    <a className="nav-link" id="pills-estado-tab" data-toggle="pill" href="#pills-estado" role="tab" aria-controls="pills-estado" aria-selected="false">Estados</a>
                                 </li>
                             </ul>
                             <div className="tab-content" id="pills-tabContent">
@@ -533,6 +523,20 @@ render = () =>{
                                                         {this.state.Errores.RepresentanteLegal.length > 0 && (<span>{this.state.Errores.RepresentanteLegal}</span>)}
                                                     </div>
                                                 </div>
+
+                                                <div className="row form-group col-12">
+                                                    <label className="col-5 checkbox-inline"><input type="checkbox"  name="Retenedor" value={this.state.Retenedor} defaultChecked={this.state.checkRetenedor} onClick={this.RetenedorChange}/> Agente Retenedor</label>
+                                                    <label className="col-5 checkbox-inline"><input type="checkbox" name="Percepcion" value={this.state.Percepcion} defaultChecked={this.state.checkPercepcion} onClick={this.PercepcionChange}/> Agente Percepcion</label>
+
+                                                </div>
+                                            
+                                                <div className="row form-group col-12">
+                                                    <label className="col-3">Tipo Plan Sunat</label>
+                                                    <select required className="btn btn-outline-dark dropdown-toggle col-9 planSunat" aria-haspopup="true" name="planSunat" value={this.state.IdPlanSunat} onChange={this.PlanChange} >{
+                                                        this.state.dataP.planesSunat.map((obj) => {
+                                                        return <option key={obj.IdPlanSunat} value={obj.IdPlanSunat}>{obj.IdPlanSunat + " - "}{obj.Plan}</option> 
+                                                    })}</select>
+                                                </div>
                                                 
                                             
                       </div>
@@ -584,42 +588,18 @@ render = () =>{
                                             <div className="row form-group col-12 ">
                                                 <div id="visorFirma"></div>
                                             </div>
-
-                            </div>
-                        </div>
-                        {/* ################################################ CONFIGURACIONES #######################################################*/}
-                                <div className="tab-pane fade" id="pills-contact" role="tabpanel" aria-labelledby="pills-contact-tab">
-                                <div className="tab-pane fade show active" id="pills-home" role="tabpanel" aria-labelledby="pills-home-tab">
-                                    {/* Aqui van los permisos que va a tener la empresa (relacionado a las operaciones que van a poder realizar) + Centro de costo (60 y/o 90) + Modulos que puede ver (Menu) + Agentes (Retenedor/Percepcion) + Cantidad Digitos + Impresiones  */}
-                                    <div className="row form-group">
-                                        <label className="col-3 checkbox-inline"><input type="checkbox"  name="Retenedor" value={this.state.Retenedor} checked={this.state.checkRetenedor} onClick={this.RetenedorChange}/> Agente Retenedor</label>
-                                        <label className="col-3 checkbox-inline"><input type="checkbox" name="Percepcion" value={this.state.Percepcion} checked={this.state.checkPercepcion} onClick={this.PercepcionChange}/> Agente Percepcion</label>
-
-                                    </div>
-                                   
-                                    <div className="row form-group">
-                                        <label className="col-xs-2 text-right m-2 ml-3">Tipo Plan Sunat</label>
-                                        <select required className="btn btn-outline-dark dropdown-toggle col-xs-2 planSunat" aria-haspopup="true" name="planSunat" value={this.state.IdPlanSunat} onChange={this.PlanChange} >{
-                                            this.state.dataP.planesSunat.map((obj) => {
-                                            return <option key={obj.IdPlanSunat} value={obj.IdPlanSunat}>{obj.IdPlanSunat + " - "}{obj.Plan}</option> 
-                                        })}</select>
-                                    </div>
-                                
-                                </div>
-                                </div>
-                                <div className="tab-pane fade" id="pills-estado" role="tabpanel" aria-labelledby="pills-estado-tab">Aqui van los permisos para dar check (tipo sicovi)
-                                <div className="tab-pane fade show active" id="pills-home" role="tabpanel" aria-labelledby="pills-home-tab">
-                                    
-                                </div>
-                                </div>
-
-                            </div>
-                            <div align="center">
+                                            <div align="center">
                                 <a className="btn btn-secondary m-3" href="/empresas">
                                     Volver
                                 </a>
                                 <button className="btn btn-primary" type="submit">Guardar</button>
                             </div>
+
+                            </div>
+                        </div>
+
+                            </div>
+                            
                         </form>
                         </div>
                 </div>
