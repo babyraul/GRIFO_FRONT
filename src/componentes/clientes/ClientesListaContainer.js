@@ -64,12 +64,18 @@ class ClientesListaContainer extends React.Component{
 
         /* SI LA DATA AUN ESTA VACIA */
         /* ================================================== */
-        if(this.state.data.results.length === 0 && this.state.data=== undefined){
+        if(this.state.data.results.length === 0 || this.state.data=== undefined){
             return (
-                <div>
-                    <h4>No se encontraron registros...</h4>
-                    <Link className="btn btn-primary" to= "">Crear Nuevo Cliente</Link>
-                </div>
+                    <div className="card text-center">
+                        <div className="card-header bg-dark text-white">Lista de Clientes</div>
+                        <div className="body p-4">
+                            <p className="card-text">No se encontraron registros...</p>
+                            <Link className="btn btn-primary" to= "/nuevocliente">Crear Nuevo Cliente</Link>
+                        </div>
+                        <div className="card-footer text-muted">
+                            <p className="card-text">Notas de Ayuda...</p>
+                        </div>
+                    </div>
             );
         }else{
             /* RENDERIZAMOS LA DATA FILTRADA */
@@ -84,17 +90,20 @@ class ClientesListaContainer extends React.Component{
 
             return (
                 <div className="container">
-                    <div className="input-group mb-3">
-                        <input type="text" className="form-control" placeholder="buscar por ruc o razón social" 
-                        name="Buscar" onChange={this.handleInput} />
-                        {/* <div className="input-group-append">
-                            <button className="btn btn-outline-secondary" type="button" id="button-addon2">Buscar</button>
-                        </div> */}
+                    <div className="card text-center">
+                        <div className="card-header bg-dark text-white text-center">Lista de Clientes</div>
+                        <div className="card-body m-2">
+                            <input type="text" className="form-control" placeholder="buscar por ruc o razón social" 
+                                name="Buscar" onChange={this.handleInput} />
+                                <div align ="right">
+                                    <Link className="btn btn-primary btn-sm" to= "/nuevocliente">Nuevo Cliente</Link>
+                                </div>
+                            <ClientesLista filterClientes={filterClientes} />
+                        </div>
+                        <div className="card-footer text-muted">
+                            <p className="card-text">Consultas...</p>
+                        </div>
                     </div>
-                    <div className="mb-2" align="right">
-                        <Link className="btn btn-primary" to= "/nuevocliente">Nuevo Cliente</Link>
-                    </div>         
-                    <ClientesLista filterClientes={filterClientes} />
                 </div>
                 );
         }

@@ -18,16 +18,31 @@ class ClientesNuevo extends React.Component{
                 Provincia:"",
                 Distrito:"",
                 Ubigeo:"",
-                Direccion:"",
-                Telefono:"",
-                Celular:"",
-                CorreoElectronico:"",
-                PersonaContacto:""
+                Direccion:null,
+                Telefono:null,
+                Celular:null,
+                CorreoElectronico:null,
+                PersonaContacto:null,
+                BuenContribuyente:false,
+                AgentePercepcion:false,
+                AgenteRetencion:false,
+                Prico:false,
+                DAOT:false,
+                CIIU:null,
+                IdMoneda:null,
+                LineaCredito:"0",
+                FormaPago:null,
+                EstadoSunat:null,
+                Situacion:null,
+                Estado:"Activo",
             },
             loading: false,
             error: null,
             ejm:"",
             data:{
+                results:[]
+            },
+            dataMoneda:{
                 results:[]
             },
             datareg:[],
@@ -38,10 +53,14 @@ class ClientesNuevo extends React.Component{
 
     componentDidMount(){
         this.listaUbigeos();
+        this.listaMonedas();
         //setInterval(this.listaClientes,5000);
 
     };
 
+/* ******************************************************************
+        FUNCION: OBTIENE LA LISTA DE UBIGEOS
+* ******************************************************************/
     listaUbigeos = async () =>{
         this.setState({loading:true, error:null});
         try {
@@ -67,6 +86,32 @@ class ClientesNuevo extends React.Component{
         }
     };
 
+/* ******************************************************************
+        FUNCION: OBTIENE LA LISTA DE MONEDAS
+* ******************************************************************/
+    listaMonedas = async () =>{
+        this.setState({loading:true, error:null});
+        try {
+            const response = await fetch(`/api/clientes/monedas/`);
+            const dataMoneda = await response.json();
+            this.setState({
+                loading: false,
+                dataMoneda: dataMoneda,
+
+            });
+
+        }catch(error){
+            this.setState({
+                loading: false,
+                error: error,
+            });
+        }
+    };
+
+
+/* ******************************************************************
+        FUNCION: CREA UN NUEVO CLIENTE
+* ******************************************************************/
     crearCliente = async ()=>{ 
         this.setState({loading:true, error:null});
         try{
@@ -88,7 +133,19 @@ class ClientesNuevo extends React.Component{
                     Telefono:this.state.form.Telefono,
                     Celular: this.state.form.Celular,
                     Correo:this.state.form.CorreoElectronico,
-                    Contacto:this.state.form.PersonaContacto
+                    Contacto:this.state.form.PersonaContacto,
+                    BuenContribuyente: this.state.form.BuenContribuyente? 'Si' : 'No',
+                    AgentePercepcion: this.state.form.AgentePercepcion? 'Si' : 'No',
+                    AgenteRetencion: this.state.form.AgenteRetencion? 'Si' : 'No',
+                    Prico: this.state.form.Prico? 'Si' : 'No',
+                    DAOT: this.state.form.DAOT? 'Si' : 'No',
+                    CIIU: this.state.form.CIIU,
+                    IdMoneda: this.state.form.IdMoneda? this.state.form.IdMoneda:null,
+                    LineaCredito: this.state.form.LineaCredito,
+                    FormaPago: this.state.form.FormaPago,
+                    EstadoSunat: this.state.form.EstadoSunat,
+                    Situacion: this.state.form.Situacion,
+                    Estado: this.state.form.Estado,
                 })
             };
             const response = await fetch(`/api/clientes`, config) ;
@@ -115,6 +172,17 @@ class ClientesNuevo extends React.Component{
             },
         });
     }
+
+    handleChangeCheckBox = (e)=>{
+        this.setState({
+            form:{
+                ... this.state.form,
+                [e.target.name]: e.target.checked
+
+            },
+        });
+    }
+
     handleChangeRegion = (e)=>{
         const dataP = this.state.data.results.filter((item)=>{
             return item.CodRegion===e.target.value && item.CodDistrito==="00" && item.CodProvincia!="00"
@@ -191,11 +259,12 @@ class ClientesNuevo extends React.Component{
 
         return(
             <div className="container">
-                <div className="card bg-light">
+                <div className="card">
                     <div className="card-header bg-dark text-white text-center">Nuevo Cliente</div>
                     <div className="card-body">
                         <ClienteForm 
                             onChange={this.handleChange}
+                            onChangeCheckBox={this.handleChangeCheckBox}
                             onChangeRegion={this.handleChangeRegion}
                             onChangeProvincia={this.handleChangeProvincia}
                             onChangeDistrito={this.handleChangeDistrito}
@@ -207,8 +276,12 @@ class ClientesNuevo extends React.Component{
                             dataprov={this.state.dataprov}
                             datadist={this.state.datadist}
                             error={this.state.error}
+                            dataMoneda={this.state.dataMoneda}
                             accion="Registrar Cliente"
                         />
+                    </div>
+                    <div className="card-footer text-muted text-center">
+                            <p className="card-text">Notas de Ayuda...</p>
                     </div>
                 </div>
             </div>

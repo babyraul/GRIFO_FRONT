@@ -8,13 +8,17 @@ function ClientesLista (props){
             NroTipoDocumento={item.NroTipoDocumento}
             RazonSocial={item.RazonSocial}
             NombreComercial={item.NombreComercial}
+            Direccion={item.Direccion}
+            Telefono={item.Telefono}
+            Celular={item.Celular}
+
          />
     })
     ;
     
 
     return (       
-                <div className="row">
+                <div className="row p-2">
                     <div className="col s8">
                         <table className="table">
                             <thead className="thead-dark">
@@ -22,7 +26,10 @@ function ClientesLista (props){
                                     <th scope="col">RUC</th>
                                     <th scope="col">Razon Social</th>
                                     <th scope="col">Nombre Comercial</th>
-                                    <th  align="center">Acción</th>
+                                    <th scope="col">Dirección</th>
+                                    <th scope="col">Telefono</th>
+                                    <th scope="col">Celular</th>
+                                    <th  className="text-center">Acción</th>
                                 </tr>
                             </thead>
                             <tbody>

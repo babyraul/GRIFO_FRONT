@@ -3,3 +3,10 @@
     background-color: #c8c8c8;
     color: #707070; 
   }
+
+.visible{
+    display:block;
+}
+.no-visible{
+    display:none;
+}

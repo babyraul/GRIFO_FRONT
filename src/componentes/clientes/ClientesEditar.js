@@ -22,11 +22,26 @@ class ClientesEditar extends React.Component{
                 Telefono:"",
                 Celular:"",
                 CorreoElectronico:"",
-                PersonaContacto:""
+                PersonaContacto:"",
+                BuenContribuyente:false,
+                AgentePercepcion:false,
+                AgenteRetencion:false,
+                Prico:false,
+                DAOT:false,
+                CIIU:"",
+                IdMoneda:"",
+                LineaCredito:"0",
+                FormaPago:"Contado",
+                EstadoSunat:"",
+                Situacion:"",
+                Estado:"Activo",
             },
             loading: true,
             error: null,
             data:{
+                results:[]
+            },
+            dataMoneda:{
                 results:[]
             },
             datareg:[],
@@ -37,7 +52,12 @@ class ClientesEditar extends React.Component{
 
     componentDidMount(){
         this.TraerClientePorId();
+        this.listaMonedas();
     };
+
+
+
+
     CargarProvincias = async (codreg)=>{
         const dataP = await this.state.data.results.filter((item)=>{
             return item.CodRegion===codreg && item.CodDistrito==="00" && item.CodProvincia!="00"
@@ -70,6 +90,9 @@ class ClientesEditar extends React.Component{
         });
     };
 
+/* ******************************************************************
+        FUNCION: TRAE UN CLIENTE POR ID
+* ******************************************************************/
     TraerClientePorId = async () =>{
         this.setState({loading:true, error:null});
         try {
@@ -93,10 +116,24 @@ class ClientesEditar extends React.Component{
                     Telefono:regcli.results[0].Telefono,
                     Celular:regcli.results[0].Celular,
                     CorreoElectronico:regcli.results[0].CorreoElectronico,
-                    PersonaContacto:regcli.results[0].PersonaContacto
+                    PersonaContacto:regcli.results[0].PersonaContacto,
+                    IdMoneda:regcli.results[0].PersonaContacto,
+                    BuenContribuyente:regcli.results[0].BuenContribuyente==="Si"? true:false,
+                    AgentePercepcion:regcli.results[0].AgentePercepcion==="Si"? true:false,
+                    AgenteRetencion:regcli.results[0].AgenteRetencion==="Si"? true:false,
+                    Prico:regcli.results[0].Prico==="Si"? true:false,
+                    DAOT:regcli.results[0].DAOT==="Si"? true:false,
+                    CIIU:regcli.results[0].CIIU,
+                    IdMoneda: regcli.results[0].IdTipoMoneda ,
+                    LineaCredito: regcli.results[0].LineaCredito,
+                    FormaPago: regcli.results[0].FormaPago,
+                    EstadoSunat: regcli.results[0].EstadoSunat,
+                    Situacion: regcli.results[0].Situacion,
+                    Estado: regcli.results[0].Estado,
     
                 }
             });
+            console.log(regcli.results[0].IdTipoMoneda);
             await this.listaUbigeos();
             await this.CargarProvincias(regcli.results[0].Ubigeo.substr(0,2)); 
             await this.CargarDistritos(regcli.results[0].Ubigeo.substr(2,2)); 
@@ -117,7 +154,31 @@ class ClientesEditar extends React.Component{
         }
     };
 
+/* ******************************************************************
+        FUNCION: OBTIENE LA LISTA DE MONEDAS
+* ******************************************************************/
+        listaMonedas = async () =>{
+        this.setState({loading:true, error:null});
+        try {
+            const response = await fetch(`/api/clientes/monedas/`);
+            const dataMoneda = await response.json();
+            this.setState({
+                loading: false,
+                dataMoneda: dataMoneda,
+                
+            });
 
+        }catch(error){
+            this.setState({
+                loading: false,
+                error: error,
+            });
+        }
+    };
+
+/* ******************************************************************
+        FUNCION: TRAE LA LISTA DE UBIGEOS
+* ******************************************************************/
     listaUbigeos = async () =>{
         this.setState({loading:true, error:null});
         try {
@@ -143,6 +204,9 @@ class ClientesEditar extends React.Component{
         }
     };
 
+/* ******************************************************************
+        FUNCION: ACTUALIZA DATOS DE CLIENTE
+* ******************************************************************/
     actualizarCliente = async ()=>{ 
         this.setState({loading:true, error:null});
         try{
@@ -163,7 +227,19 @@ class ClientesEditar extends React.Component{
                     Telefono: this.state.form.Telefono,
                     Celular: this.state.form.Celular,
                     Correo: this.state.form.CorreoElectronico,
-                    Contacto: this.state.form.PersonaContacto
+                    Contacto: this.state.form.PersonaContacto,
+                    BuenContribuyente: this.state.form.BuenContribuyente? 'Si' : 'No',
+                    AgentePercepcion: this.state.form.AgentePercepcion? 'Si' : 'No',
+                    AgenteRetencion: this.state.form.AgenteRetencion? 'Si' : 'No',
+                    Prico: this.state.form.Prico? 'Si' : 'No',
+                    DAOT: this.state.form.DAOT? 'Si' : 'No',
+                    CIIU: this.state.form.CIIU,
+                    IdMoneda: this.state.form.IdMoneda,
+                    LineaCredito: this.state.form.LineaCredito,
+                    FormaPago: this.state.form.FormaPago,
+                    EstadoSunat: this.state.form.EstadoSunat,
+                    Situacion:this.state.form.Situacion,
+                    Estado:this.state.form.Estado,
                 })
             };
             const response = await fetch(`/api/clientes/actualizar/${this.props.match.params.idcliente}`, config) ;
@@ -191,6 +267,17 @@ class ClientesEditar extends React.Component{
             },
         });
     }
+
+    handleChangeCheckBox = (e)=>{
+        this.setState({
+            form:{
+                ... this.state.form,
+                [e.target.name]: e.target.checked
+
+            },
+        });
+    }
+
     handleChangeRegion = (e)=>{
         const dataP = this.state.data.results.filter((item)=>{
             return item.CodRegion===e.target.value && item.CodDistrito==="00" && item.CodProvincia!="00"
@@ -273,6 +360,7 @@ class ClientesEditar extends React.Component{
                     <div className="card-body">
                         <ClienteForm 
                             onChange={this.handleChange}
+                            onChangeCheckBox={this.handleChangeCheckBox}
                             onChangeRegion={this.handleChangeRegion}
                             onChangeProvincia={this.handleChangeProvincia}
                             onChangeDistrito={this.handleChangeDistrito}
@@ -284,6 +372,7 @@ class ClientesEditar extends React.Component{
                             dataprov={this.state.dataprov}
                             datadist={this.state.datadist}
                             error={this.state.error}
+                            dataMoneda={this.state.dataMoneda}
                             accion="Actualizar Cliente"
                         />
                     </div>
