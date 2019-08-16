@@ -18,8 +18,8 @@ function App() {
             <Route exact path="/api/empleados" component={Empleados} />
             <Route exact path="/productos" component={Productos} />
             <Route exact path="/productos/new" component={NewProduct} />
-            <Route exact path="/presentaciones" component={Presentaciones} />
             <Route exact path="/presentaciones/new" component={NewPresentacion} />
+            <Route exact path="/presentaciones/:IdProducto" component={Presentaciones} />
             <Route exact path="/precios" component={Precios} />
             <Route exact path="/precios/new" component={NewPrecio} />
           </Switch>

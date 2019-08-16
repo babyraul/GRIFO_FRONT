@@ -30,7 +30,8 @@ class NewProduct extends Component {
       isLoading: false,
       error: null,
       idempresa: 1,
-      newproduct: []
+      newproduct: [],
+      respuesta:[]
     };
 
     this.handleSegmentoChange = this.handleSegmentoChange.bind(this);
@@ -179,11 +180,24 @@ class NewProduct extends Component {
         "Content-Type": "application/json"
       }
     })
-      .then(response => response.json())
-      .then(this.setState({ isLoading: false }))
-      .catch(error => this.setState({ error, isLoading: false }));
-  }
+    .then(this.setState({ isLoading: false }))
+    .then(response => response.json())
+    .then((responseData) => {
+      console.log(responseData);
+      this.setState({respuesta : responseData.respuesta[0].IdProducto})
 
+      this.props.history.push(`/presentaciones/${this.state.respuesta}`)
+    })
+    .catch(error => this.setState({ error, isLoading: false }));
+  }
+  
+  getIdProducto(data) {
+    return data.map(respuesta1 => {
+      return ([
+        respuesta1.IdProducto
+       ] );
+    });
+  }
   handleSubmit = async e => {
     e.preventDefault();
     this.setState({
@@ -195,7 +209,6 @@ class NewProduct extends Component {
       this.setState({
         loading: false
       });
-      this.props.history.push("/presentaciones");
     } catch (error) {
       this.setState({
         loading: false,

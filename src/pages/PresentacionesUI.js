@@ -2,33 +2,35 @@ import React from "react";
 import "./styles/SelectSearch.css";
 import { Link } from "react-router-dom";
 
-const PresentacionesUI = () => {
+function listPresentaciones(data) {
+  return data.map(presentacion => {
+    return (
+      <tr key={presentacion.IdPresentacion}>
+        <td>{presentacion.Codigo}</td>
+        <td>{presentacion.NombreProd}</td>
+        <td>{presentacion.NombrePres}</td>
+        <td>{presentacion.Descripcion}</td>
+        <td>{presentacion.TipoCambio}</td>
+      </tr>
+    );
+  });
+}
+
+const PresentacionesUI = (props) => {
+  const data = props.data;
   return (
     <div className="container">
       <table className="table table-hover">
         <thead>
           <tr>
-            <th scope="col">#</th>
-            <th scope="col">Nombre</th>
-            <th scope="col">Unidad de Medida</th>
+            <th scope="col">Código del Producto</th>
+            <th scope="col">Producto</th>
+            <th scope="col">Presentación</th>
+            <th scope="col">Descripción</th>
+            <th scope="col">Tipo Cambio</th>
           </tr>
         </thead>
-        <tbody>
-          <tr>
-            <th scope="row">1</th>
-            <td>Mark</td>
-            <td>Otto</td>
-          </tr>
-          <tr>
-            <th scope="row">2</th>
-            <td>Jacob</td>
-            <td>Thornton</td>
-          </tr>
-          <tr>
-            <th scope="row">3</th>
-            <td colSpan="2">Larry the Bird</td>
-          </tr>
-        </tbody>
+        <tbody>{listPresentaciones(data)}</tbody>
       </table>
 
       <div className="card mb-3">
