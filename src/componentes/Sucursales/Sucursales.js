@@ -127,8 +127,8 @@ class Sucursales extends React.Component{
                             <table className="table table-hover">
                                 <thead className="text-center bg-dark text-white">
                                     <tr>
-                                        <th>Empleado</th>
-                                        <th>Nombre</th>
+                                        <th>Nombre Localidad</th>
+                                        <th>Responsable</th>
                                         <th>Ubigeo</th>
                                         <th>Dirección</th>
                                         <th>Principal</th>
@@ -145,8 +145,8 @@ class Sucursales extends React.Component{
                                         filtrarSucursales.map(suc=>{
                                             return(
                                                 <tr key={suc.IdSucursal}>
-                                                    <td>{suc.NombresEmpleado}</td>
                                                     <td>{suc.Nombre}</td>
+                                                    <td>{suc.NombresEmpleado}</td>
                                                     <td>{suc.NombreUbigeo}</td>
                                                     <td>{suc.Direccion}</td>
                                                     {this.showPrincipal(suc.EsPrincipal)}

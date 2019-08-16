@@ -1,12 +1,14 @@
 import React from "react";
 import "react-moment";
+import {Link} from 'react-router-dom'
+import SucursalForm from './SucursalForm'
 
 class AddSucursal extends React.Component {
   constructor() {
     super();
     this.state = {
-      IdEmpresa: "",
-      IdEmpleado: "",
+      IdEmpresa: "1",
+      IdEmpleado: "1",
       Nombre: "",
       IdUbigeo: "",
       Direccion: "",
@@ -35,7 +37,8 @@ class AddSucursal extends React.Component {
       ubigeoDis: [],
       valueRegion: "01",
       valueProvincia: "01",
-      valueDistrito: "01"
+      valueDistrito: "01",
+      ubigeo: "------"
     };
     this.getUbigeo = this.getUbigeo.bind(this);
     this.getEmpleados=this.getEmpleados.bind(this)
@@ -49,7 +52,6 @@ class AddSucursal extends React.Component {
     this.traerUbigeoPorRegion=this.traerUbigeoPorRegion.bind(this)
     this.traerUbigeoPorProvincia=this.traerUbigeoPorProvincia.bind(this)
     this.traerUbigeoPorDistrito=this.traerUbigeoPorDistrito.bind(this)
-
   }
 
     componentDidMount = () =>{
@@ -119,18 +121,46 @@ class AddSucursal extends React.Component {
   }
 
     ProvinciaChange = (event) => {
-      this.setState({valueProvincia: event.target.value,IdUbigeo: event.target.value,valueDistrito: event.target.value  })
+      this.setState({valueProvincia: event.target.value,
+        IdUbigeo: event.target.value,
+        valueDistrito: event.target.value  })
       this.traerUbigeoPorDistrito(this.state.valueRegion, event.target.value );
+      //this.getUbigeoById(event.target.value)
     }
 
     DistritoChange = (event) =>{
-      this.setState({IdUbigeo: event.target.value,valueDistrito: event.target.value })
+      this.setState({IdUbigeo: event.target.value,
+        valueDistrito: event.target.value
+      })
+      this.getUbigeoById(event.target.value)
     }
 
+    getUbigeoById(idUbigeo){
+      fetch(`/api/ubigeos/ubigId/${idUbigeo}`)
+      .then(res => res.json())
+      .then(data => {
+        //console.log(data[0].Ubigeo);
+        this.setState({
+          ubigeo:data[0].Ubigeo
+        });
+      })
+    }
+   
+
     newSucursal(e){
-        fetch("/api/empleados/add", {
+        fetch("/api/sucursales/add", {
             method: "POST",
-            body: JSON.stringify(this.state),
+            body: JSON.stringify({
+              IdEmpresa:this.state.IdEmpresa,
+              IdEmpleado:this.state.IdEmpleado,
+              Nombre:this.state.Nombre,
+              IdUbigeo:this.state.IdUbigeo,
+              Direccion:this.state.Direccion,
+              Telefono:this.state.Telefono,
+              Celular:this.state.Celular,
+              CorreoElectronico:this.state.CorreoElectronico,
+              Codigo:this.state.Codigo
+            }),
             headers: {
               Accept: "application/json",
               "Content-Type": "application/json"
@@ -140,7 +170,7 @@ class AddSucursal extends React.Component {
             .then(data => console.log(data))
             .catch(err => console.log(err));
             this.props.history.push('/sucursales')
-
+          console.log(this.state)
         e.preventDefault();
     }
     
@@ -183,18 +213,24 @@ class AddSucursal extends React.Component {
             return ubigeoD.CodRegion ===  idRegion && ubigeoD.CodProvincia === idProvincia && (ubigeoD.Ubigeo != null)
           })
         })*/
-
-        this.setState({valueDistrito: this.state.ubigeoDis[0].IdUbigeo, IdUbigeo: this.state.ubigeoDis[0].IdUbigeo})
-    
+        
+        this.setState({
+          valueDistrito: this.state.ubigeoDis[0].IdUbigeo, 
+          IdUbigeo: this.state.ubigeoDis[0].IdUbigeo
+        })
     }
 
     traerEmpleadoPorEmpresa(IdEmpresa){
       //console.log(IdEmpresa)
       this.state.empleadosPorEmpresa = this.state.dataEmpleados.empleados.filter((empleadosP) => {
         return empleadosP.IdEmpresa == IdEmpresa
-        
       })
-      //console.log(this.state.empleadosPorEmpresa)
+      //si hay empleados hace el setstate
+      if (this.state.empleadosPorEmpresa[0]) {
+        this.setState({IdEmpleado: this.state.empleadosPorEmpresa[0].IdEmpleado})
+      }
+      
+      //console.log(this.state.IdEmpleado)
     }
     
     handleChange(e) {
@@ -225,100 +261,15 @@ class AddSucursal extends React.Component {
             <div className="card bg-light">
               <div className=" bg-dark text-white text-center card-header">Nueva Sede</div>
                 <div className="card-content">
-                  <form onSubmit={this.newSucursal}>
-                    <div className="row">
-                      <div className="col">
-                        <label>Empresa</label>
-                        <select required className="btn btn-outline-dark dropdown-toggle col-xs-2" aria-haspopup="true" name="empresa" value={this.state.IdEmpresa} onChange={this.EmpresaChange} >
-                          {this.state.dataEmpresas.empresas.map((empresa) => {
-                          return <option key={empresa.ID} value={empresa.ID}>{empresa.NombreComercial}</option> 
-                          })}
-                        </select>
-                      </div>
-                    </div>
-                    <div className="row">
-                      <div className="col">
-                        <label>Responsable</label>
-                        <select required className="btn btn-outline-dark dropdown-toggle col-xs-2" aria-haspopup="true" name="empleado" value={this.state.IdEmpleado} onChange={this.EmpleadoChange} >
-                          {this.state.empleadosPorEmpresa.map((empleado) => {
-                          return <option key={empleado.IdEmpleado} value={empleado.IdEmpleado}>{empleado.Nombres} {empleado.Apellidos}</option> 
-                          })}
-                        </select>
-                      </div>
-                    </div>
-                    <div className="row">
-                      <div className="col">
-                        <label>Departamento</label>
-                        <select required className="btn btn-outline-dark dropdown-toggle col-3" aria-haspopup="true" aria-expanded="false" name="region" value={this.state.valueRegion} onChange={this.RegionChange} >
-                          {this.state.ubigeoReg.map((obj) => {
-                              return <option key={obj.IdUbigeo} value={obj.CodRegion}>{obj.NombreUbigeo}</option> 
-                          })}
-                        </select>
-                      </div>
-                    </div>
-                    <div className="row">
-                      <div className="col">
-                        <label>Ciudad</label>
-                        <select required className="btn btn-outline-secondary dropdown-toggle col-3" aria-haspopup="true" aria-expanded="false" name="provincia" value={this.state.valueProvincia} onChange={this.ProvinciaChange}>
-                          {this.state.ubigeoProv.map((obj) => {
-                            return <option key={obj.IdUbigeo} value={obj.CodProvincia}>{obj.NombreUbigeo}</option>
-                          })}
-                        </select>
-                      </div>
-                    </div>
-                    <div className="row">
-                      <div className="col">
-                        <label>Distrito</label>
-                        <select required className="btn btn-outline-dark dropdown-toggle col-3" aria-haspopup="true" aria-expanded="false"  id="distrito" value={this.state.valueDistrito} name="IdUbigeo" onChange={this.DistritoChange}>
-                          {this.state.ubigeoDis.map((obj) => {
-                            return <option key={obj.IdUbigeo} value={obj.IdUbigeo}>{obj.NombreUbigeo}</option>
-                          })}
-                        </select>
-                      </div>
-                    </div>
-                    <div className="row">
-                      <div className="col">
-                        <label>Nombre Localidad</label>
-                        <input
-                          className="inputEmpleado mr-4"
-                          name="Nombre"
-                          onChange={this.handleChange}
-                          type="text"
-                          value={this.state.Nombre}
-                          placeholder="Nombre..."
-                          required
-                        />
-                      </div>
-                    </div>
-                    <div className="row">
-                      <div className="col">
-                        <label>Dirección</label>
-                        <input
-                          className="inputEmpleado mr-4"
-                          name="Direccion"
-                          onChange={this.handleChange}
-                          type="text"
-                          value={this.state.Direccion}
-                          placeholder="Dirección..."
-                          required
-                        />
-                      </div>
-                    </div>
-                    <div className="row">
-                      <div className="col">
-                        <label>Código Establecimiento</label>
-                        <input
-                          className="inputEmpleado mr-4"
-                          name="Codigo"
-                          onChange={this.handleChange}
-                          type="text"
-                          value={this.state.Codigo}
-                          placeholder="Codigo..."
-                          required
-                        />
-                      </div>
-                    </div>
-                  </form>
+                  <SucursalForm 
+                    onChange={this.handleChange}
+                    onSubmit={this.newSucursal}
+                    RegionChange={this.RegionChange}
+                    ProvinciaChange={this.ProvinciaChange}
+                    DistritoChange={this.DistritoChange}
+                    EmpleadoChange={this.EmpleadoChange}
+                    EmpresaChange={this.EmpresaChange}
+                    state={this.state}/>
                 </div>
             </div>
           </div>
