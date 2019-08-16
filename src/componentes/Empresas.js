@@ -169,7 +169,7 @@ class Empresas extends React.Component{
             }
 
             return(
-                <div className="container " >
+                <div className="p-5" >
                     <div  className="row justify-content-md-center">
                         <div className="col s8" >
                             <form>
@@ -222,7 +222,6 @@ class Empresas extends React.Component{
                                                         {this.EstadoEmpresa(obj.Estado,
                                                             obj.ID, obj.RazonSocial)}
                                                     </td>
-
                                                 </tr>
                                             )
                                         })
