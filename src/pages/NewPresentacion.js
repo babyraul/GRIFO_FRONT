@@ -34,6 +34,7 @@ class NewPresentacion extends Component {
         <NewPresentacionUI 
         unidades={this.state.unidades}
         IdUnidad={this.state.idunidad}        
+        seleccionarunidad={this.handleUnidadChange}        
         />
       </div>
     );
