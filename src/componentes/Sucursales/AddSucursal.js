@@ -1,6 +1,5 @@
 import React from "react";
 import "react-moment";
-import {Link} from 'react-router-dom'
 import SucursalForm from './SucursalForm'
 
 class AddSucursal extends React.Component {
@@ -170,7 +169,7 @@ class AddSucursal extends React.Component {
             .then(data => console.log(data))
             .catch(err => console.log(err));
             this.props.history.push('/sucursales')
-          console.log(this.state)
+          //console.log(this.state)
         e.preventDefault();
     }
     
