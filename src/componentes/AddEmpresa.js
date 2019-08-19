@@ -19,7 +19,7 @@ constructor(){
             TelefonoTres:'',
             IdUbigeo:'',
             NombreComercial:'',
-            Logo:'',
+            Logo:Image,
             PaginaWeb:'',
             CorreoElectronico:'',
             CorreoElectronicoDos:'',
@@ -293,11 +293,15 @@ validarExt = () =>{
         if(logoInput.files && logoInput.files[0]){
             var visor = new FileReader();
             visor.onload = (e) => {
-                document.getElementById('visorLogo').innerHTML = '<embed src="' + e.target.result+'" >';
+                document.getElementById('visorLogo').innerHTML = '<img name="Logo" src="' + e.target.result+'" >';
             }
             visor.readAsDataURL(logoInput.files[0]);
+            console.log(visor.result);
         }
     }
+    this.setState({ 
+        Logo: logoInput.value
+    });
 }
 
 validarExtFirma = () =>{
@@ -315,9 +319,10 @@ validarExtFirma = () =>{
         if(FirmaInput.files && FirmaInput.files[0]){
             var visor = new FileReader();
             visor.onload = (e) => {
-                document.getElementById('visorFirma').innerHTML = '<embed src="' + e.target.result+'" >';
+                document.getElementById('visorFirma').innerHTML = '<img src="' + e.target.result+'" >';
             }
             visor.readAsDataURL(FirmaInput.files[0]);
+            
         }
     }
 }
@@ -555,7 +560,7 @@ render = () =>{
                                             type="file" 
                                             className="custom-file-input" 
                                             aria-describedby="inputGroupFileAddon01" 
-                                            id="logoInput" name="Logo" 
+                                            id="logoInput"  
                                             onChange={this.validarExt}>
                                         </input>
                                         <label className="custom-file-label" align="left">Buscar Logo...</label>

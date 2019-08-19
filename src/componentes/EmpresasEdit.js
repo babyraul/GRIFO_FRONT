@@ -6,7 +6,6 @@ import { validarInputsEmpresa } from "./empresasComponentes/EmpresasValidator.js
 import { notificationAdd,notificationError } from './empresasComponentes/EmpresasNotify.js'
 import PageLoading from './PageLoading.js';
 import './styles/tabla.css';
-//Falta que se muestre el ubigeo guardado anteriormente ni bien se carga la pestaña editar empresa
 class EmpresasEdit extends React.Component {
     constructor() {
       super();
@@ -80,6 +79,7 @@ class EmpresasEdit extends React.Component {
     }
     componentDidMount = () => {
       const IdEmpresa = this.props.match.params.id;
+      
       this.getEmpresaById(IdEmpresa);
       
     }
@@ -88,6 +88,7 @@ class EmpresasEdit extends React.Component {
         .then(res => res.json())
         .then(async data => {
             this.getUbigeo(data[0].IdUbigeo)
+            
             this.getPlanesSunat(data[0].IdPlanSunat)
             this.retenedorPercepcion(data[0].Retenedor,data[0].Percepcion);
           this.setState({
@@ -115,6 +116,9 @@ class EmpresasEdit extends React.Component {
             
           });
         });
+                document.getElementById('visorLogo').innerHTML = '<img src="' + logo+'" >';
+        
+        
     }
 
     retenedorPercepcion = (Retenedor,Percepcion) => {
@@ -252,7 +256,7 @@ validarExt = () =>{
     var logoInput = document.getElementById('logoInput');
     var archivoRuta = logoInput.value;
     var extPermitidas = /(.png|.jpg|.jpeg|.PNG|.JPG|.JPEG)$/i;
-
+    
     if (!extPermitidas.exec(archivoRuta)){
         alert('Sube una imagen');
         logoInput.value='';
@@ -263,8 +267,10 @@ validarExt = () =>{
         if(logoInput.files && logoInput.files[0]){
             var visor = new FileReader();
             visor.onload = (e) => {
-                document.getElementById('visorLogo').innerHTML = '<embed src="' + e.target.result+'" >';
+                console.log(e.target.result);
+                document.getElementById('visorLogo').innerHTML = '<img src="' + logo+'" >';
             }
+            
             visor.readAsDataURL(logoInput.files[0]);
         }
     }
@@ -577,8 +583,8 @@ fecha = (FechaDeConstitucion) =>{
                                             </div>
                                           </div>
                                           <div className="row form-group col-12 ">
-                                          <img className="logo" src={logo} alt="LogoEM" />
-                                              <div id="visorLogo" ></div>
+                                          {/* <img className="xd" src={logo} alt="LogoEM" /> */}
+                                              <div id="visorLogo" embed src={logo}></div>
                                           </div>
 
                                           <div className="input-group col-12">
