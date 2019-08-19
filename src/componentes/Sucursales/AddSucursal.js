@@ -137,6 +137,7 @@ class AddSucursal extends React.Component {
       this.getUbigeoById(event.target.value)
     }
 
+    //para el label de ubigeo
     getUbigeoById(idUbigeo){
       fetch(`/api/ubigeos/ubigId/${idUbigeo}`)
       .then(res => res.json())
@@ -218,7 +219,9 @@ class AddSucursal extends React.Component {
         
         this.setState({
           valueDistrito: this.state.ubigeoDis[0].IdUbigeo, 
-          IdUbigeo: this.state.ubigeoDis[0].IdUbigeo
+          IdUbigeo: this.state.ubigeoDis[0].IdUbigeo,
+          //para el label de ubigeo
+          ubigeo:this.state.ubigeoDis[0].Ubigeo
         })
     }
 

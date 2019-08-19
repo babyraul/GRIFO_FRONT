@@ -98,12 +98,12 @@ class EditSucursal extends React.Component {
         this.setState({
             loading: false,
             dataEmpresas: data,
-            //IdEmpresa:data.empresas[].ID
+
         })
     }catch(error){
         this.setState({loading: false, error: error})
     }
-    //console.log(this.state.dataEmpresas)
+
   }
 
   getEmpleados = async (IdEmpresa) =>{
@@ -123,13 +123,20 @@ class EditSucursal extends React.Component {
     }catch(error){
         this.setState({loading: false, error: error})
     }
-    //console.log(this.state.dataEmpleados)
+
   }
 
   getEmpleadoById=async(IdEmpresa)=>{
-    this.state.empleadosPorEmpresa = this.state.dataEmpleados.empleados.filter((empleadosP) => {
+
+    /*this.state.empleadosPorEmpresa = this.state.dataEmpleados.empleados.filter((empleadosP) => {
       return empleadosP.IdEmpresa == IdEmpresa
+    })*/
+    this.setState({
+      empleadosPorEmpresa:this.state.dataEmpleados.empleados.filter((empleadosP) => {
+        return empleadosP.IdEmpresa ===  IdEmpresa 
+      })
     })
+
   }
 
   getUbigeo = async IdUbigeo => {
@@ -144,7 +151,8 @@ class EditSucursal extends React.Component {
         valueRegion: data.ubigeos[IdUbigeo - 1].CodRegion,
         valueProvincia: data.ubigeos[IdUbigeo - 1].CodProvincia,
         valueDistrito: data.ubigeos[IdUbigeo - 1].IdUbigeo,
-        IdUbigeo: data.ubigeos[IdUbigeo - 1].IdUbigeo
+        IdUbigeo: data.ubigeos[IdUbigeo - 1].IdUbigeo,
+        ubigeo:data.ubigeos[IdUbigeo - 1].Ubigeo
       });
 
       await Promise.all([this.getUbigeoById()]);
@@ -203,7 +211,9 @@ class EditSucursal extends React.Component {
     });
     this.setState({
       valueDistrito: this.state.ubigeoDis[0].CodDistrito,
-      IdUbigeo: this.state.ubigeoDis[0].IdUbigeo
+      IdUbigeo: this.state.ubigeoDis[0].IdUbigeo,
+      //para el label de ubigeo
+      ubigeo:this.state.ubigeoDis[0].Ubigeo
     });
   };
 
@@ -238,7 +248,20 @@ class EditSucursal extends React.Component {
       IdUbigeo: event.target.value,
       valueDistrito: event.target.value
     });
+    this.getCodigoUbigeoById(event.target.value)
   };
+
+  //para el label de ubigeo
+  getCodigoUbigeoById(idUbigeo){
+    fetch(`/api/ubigeos/ubigId/${idUbigeo}`)
+    .then(res => res.json())
+    .then(data => {
+      //console.log(data[0].Ubigeo);
+      this.setState({
+        ubigeo:data[0].Ubigeo
+      });
+    })
+  }
 
   editSucursal(e) {
     fetch(`/api/sucursales/edit/${this.state.IdSucursal}`, {
