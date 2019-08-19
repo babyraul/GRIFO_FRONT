@@ -13,6 +13,8 @@ class Empresas extends React.Component{
         super()
         this.state={
             Activo:'Activo',
+            EstRetenedor:"",
+            EstPercepcion:"",
             ID:'',
             buscar:"",
             data: {
@@ -131,17 +133,19 @@ class Empresas extends React.Component{
         // })
     }
     EstadoChange = (e) => {
-        //const {value}=e.target
         this.setState({
-            //[name]:value,
             Activo: e.target.value
         });
-        // fetch(`/api/empresas/${value}`).then(res=>res.json())
-        // .then(data=>{
-            
-        //     this.setState({empresas: data})
-        //     console.log(this.state.empresas)
-        // })
+    }
+    RetenedorChange = (e) => {
+        this.setState({
+            EstRetenedor: e.target.value
+        });
+    }
+    PercepcionChange = (e) => {
+        this.setState({
+            EstPercepcion: e.target.value
+        });
     }
 
     render(){
@@ -161,7 +165,9 @@ class Empresas extends React.Component{
         }else{
             
             const empresasFiltradas = this.state.data.empresas.filter((empresa) => {
-                return empresa.Ruc.concat(empresa.RazonSocial).concat(empresa.NombreComercial).includes(this.state.buscar.toLowerCase()) && empresa.Estado === this.state.Activo
+                return empresa.Ruc.concat(empresa.RazonSocial).concat(empresa.NombreComercial).includes(this.state.buscar.toLowerCase()) && empresa.Estado === this.state.Activo 
+                && empresa.Percepcion.includes(this.state.EstPercepcion)
+                && empresa.Retenedor.includes(this.state.EstRetenedor)
             })
             
             if(this.state.data.error){
@@ -175,11 +181,24 @@ class Empresas extends React.Component{
                             <form>
                                 <input id="buscar" type="text" placeholder="Buscar" value={this.state.buscar}
                                         onChange={this.handleChange}/>
-                                <select onChange={this.EstadoChange} className="btn btn-outline-dark dropdown-toggle m-3" aria-haspopup="true" aria-expanded="false">
+                                <Link className="btn btn-primary m-3" to= "/empresas/add">Nuevo</Link>
+
+                                <label className="m-3"> Retenedor: </label>
+                                <select onChange={this.RetenedorChange} className="btn btn-outline-dark dropdown-toggle m-3" aria-haspopup="true" aria-expanded="false">
+                                    <option value="" selected>Seleccionar</option>
                                     <option value="Activo">Activo</option>
                                     <option value="Inactivo">Inactivo</option>
                                 </select>
-                                <Link className="btn btn-primary" to= "/empresas/add">Nuevo</Link>
+
+                                <label className="m-3"> Percepcion: </label>
+                                <select onChange={this.PercepcionChange} className="btn btn-outline-dark dropdown-toggle m-3" aria-haspopup="true" aria-expanded="false">
+                                    <option value="" selected>Seleccionar</option>
+                                    <option value="Activo">Activo</option>
+                                    <option value="Inactivo">Inactivo</option>
+                                </select>
+                                
+                                
+                                
                             </form>
                             <br></br>
                             <div id="table" >
@@ -229,6 +248,13 @@ class Empresas extends React.Component{
                                 </tbody>
                             </table>
                             </div>
+                            <div align ="right" >
+                                <label>Estado de Empresa</label>
+                                    <select onChange={this.PercepcionChange} className="btn btn-outline-dark dropdown-toggle m-5" aria-haspopup="true" aria-expanded="false">
+                                        <option value="Activo">Activo</option>
+                                        <option value="Inactivo">Inactivo</option>
+                                    </select>
+                                </div>
                         </div>
                     </div>
                 </div>

@@ -575,7 +575,7 @@ fecha = (FechaDeConstitucion) =>{
                                                     type="file" 
                                                     className="custom-file-input" 
                                                     aria-describedby="inputGroupFileAddon01" 
-                                                    id="logoInput" name="Logo" 
+                                                    id="logoInput"
                                                     onChange={this.validarExt}>
                                                 </input>
                                                 <label className="custom-file-label" align="left">Buscar Logo...</label>
@@ -584,7 +584,8 @@ fecha = (FechaDeConstitucion) =>{
                                           </div>
                                           <div className="row form-group col-12 ">
                                           {/* <img className="xd" src={logo} alt="LogoEM" /> */}
-                                              <div id="visorLogo" embed src={logo}></div>
+                                              <div id="visorLogo"></div>
+                                                <img className="Logo" src={logo} value={logo} ></img>
                                           </div>
 
                                           <div className="input-group col-12">
@@ -611,7 +612,7 @@ fecha = (FechaDeConstitucion) =>{
                                             </div>
 
                                 <div align="center">
-                                <a className="btn btn-info m-3" href="/empresas">
+                                <a className="btn btn-secondary m-3" href="/empresas">
                                     Volver
                                 </a>
                                 <button className="btn btn-primary" type="submit">Guardar</button>
