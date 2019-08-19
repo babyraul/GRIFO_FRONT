@@ -165,7 +165,8 @@ class Empresas extends React.Component{
         }else{
             
             const empresasFiltradas = this.state.data.empresas.filter((empresa) => {
-                return empresa.Ruc.concat(empresa.RazonSocial).concat(empresa.NombreComercial).includes(this.state.buscar.toLowerCase()) && empresa.Estado === this.state.Activo 
+                return empresa.Ruc.concat(empresa.RazonSocial).concat(empresa.NombreComercial).includes(this.state.buscar.toLowerCase()) 
+                && empresa.Estado.includes(this.state.Activo)
                 && empresa.Percepcion.includes(this.state.EstPercepcion)
                 && empresa.Retenedor.includes(this.state.EstRetenedor)
             })
@@ -254,9 +255,9 @@ class Empresas extends React.Component{
                             </div>
                             <div align ="right" >
                                 <label>Estado de Empresa</label>
-                                    <select onChange={this.PercepcionChange} className="btn btn-outline-dark dropdown-toggle m-5" aria-haspopup="true" aria-expanded="false">
-                                        <option value="Activo">Activo</option>
-                                        <option value="Inactivo">Inactivo</option>
+                                    <select onChange={this.EstadoChange} className="btn btn-outline-dark dropdown-toggle m-5" aria-haspopup="true" aria-expanded="false">
+                                        <option value="Activo">Activos</option>
+                                        <option value="Inactivo">Inactivos</option>
                                     </select>
                             </div>
                         </div>
