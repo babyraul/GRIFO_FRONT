@@ -1,5 +1,6 @@
 import React from "react";
 import "react-moment";
+import { validarInputsSucursal } from "./SucursalValidator";
 import SucursalForm from './SucursalForm'
 
 class AddSucursal extends React.Component {
@@ -242,6 +243,13 @@ class AddSucursal extends React.Component {
       this.setState({
         [name]: value
       })
+
+      let Errores = this.state.Errores;
+
+      //mensajes de validacion
+      validarInputsSucursal(Errores, name, value);
+
+      this.setState({ Errores, [name]: value });
     }
 
     EmpleadoChange = (e) => {

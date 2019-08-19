@@ -2,7 +2,6 @@ import React from "react";
 import { Link } from "react-router-dom";
 
 class SucursalForm extends React.Component {
-  
   render() {
     return (
       <React.Fragment>
@@ -159,6 +158,11 @@ class SucursalForm extends React.Component {
                 placeholder="Teléfono..."
                 required
               />
+              <div className="labelValidEmpleado">
+                {this.props.state.Errores.Telefono.length > 0 && (
+                  <span>{this.props.state.Errores.Telefono}</span>
+                )}
+              </div>
             </div>
           </div>
           <div className="row">
@@ -173,6 +177,11 @@ class SucursalForm extends React.Component {
                 placeholder="Celular..."
                 required
               />
+              <div className="labelValidEmpleado">
+                {this.props.state.Errores.Celular.length > 0 && (
+                  <span>{this.props.state.Errores.Celular}</span>
+                )}
+              </div>
             </div>
           </div>
           <div className="row">
@@ -187,6 +196,11 @@ class SucursalForm extends React.Component {
                 placeholder="Correo Electronico..."
                 required
               />
+              <div className="labelValidEmpleado">
+                {this.props.state.Errores.CorreoElectronico.length > 0 && (
+                  <span>{this.props.state.Errores.CorreoElectronico}</span>
+                )}
+              </div>
             </div>
           </div>
           <div className="row">
