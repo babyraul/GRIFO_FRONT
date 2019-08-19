@@ -26,7 +26,7 @@ const PresentacionesUI = (props) => {
             <th scope="col">Código del Producto</th>
             <th scope="col">Producto</th>
             <th scope="col">Presentación</th>
-            <th scope="col">Descripción</th>
+            <th scope="col">Unidad de Medida</th>
             <th scope="col">Tipo Cambio</th>
           </tr>
         </thead>
