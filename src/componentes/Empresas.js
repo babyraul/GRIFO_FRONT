@@ -185,14 +185,14 @@ class Empresas extends React.Component{
 
                                 <label className="m-3"> Retenedor: </label>
                                 <select onChange={this.RetenedorChange} className="btn btn-outline-dark dropdown-toggle m-3" aria-haspopup="true" aria-expanded="false">
-                                    <option value="" selected>Seleccionar</option>
+                                    <option value="" defaultValue>Seleccionar</option>
                                     <option value="Activo">Activo</option>
                                     <option value="Inactivo">Inactivo</option>
                                 </select>
 
                                 <label className="m-3"> Percepcion: </label>
                                 <select onChange={this.PercepcionChange} className="btn btn-outline-dark dropdown-toggle m-3" aria-haspopup="true" aria-expanded="false">
-                                    <option value="" selected>Seleccionar</option>
+                                    <option value="" defaultValue>Seleccionar</option>
                                     <option value="Activo">Activo</option>
                                     <option value="Inactivo">Inactivo</option>
                                 </select>
@@ -215,6 +215,7 @@ class Empresas extends React.Component{
                                         <th scope="col">Agente Retenedor</th>
                                         <th scope="col">Agente Perceptor</th>
                                         <th scope="col">Tipo Plan Sunat</th>
+                                        <th scope="col">Editar</th>
                                         <th scope="col">Acción</th>
                                     </tr>
                                 </thead>
@@ -235,12 +236,15 @@ class Empresas extends React.Component{
                                                     <td>{obj.Plan}</td>
                                                     <td>
                                                         <a href={"/empresas/edit/"+obj.ID}> 
-                                                        editar
+                                                        Informacion
+                                                        </a><br></br>
+                                                        <a href={"/empresas/config/"+obj.ID}> 
+                                                        Configuracion
                                                         </a>
                                                         <br></br>
-                                                        {this.EstadoEmpresa(obj.Estado,
-                                                            obj.ID, obj.RazonSocial)}
                                                     </td>
+                                                    <td>{this.EstadoEmpresa(obj.Estado,
+                                                            obj.ID, obj.RazonSocial)}</td>
                                                 </tr>
                                             )
                                         })
@@ -254,7 +258,7 @@ class Empresas extends React.Component{
                                         <option value="Activo">Activo</option>
                                         <option value="Inactivo">Inactivo</option>
                                     </select>
-                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>

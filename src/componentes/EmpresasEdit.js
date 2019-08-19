@@ -144,7 +144,6 @@ class EmpresasEdit extends React.Component {
                 checkPercepcion: false
             })
         }
-        console.log("retenedorCheck: ",this.state.checkRetenedor)
     }
 
     getUbigeo = async (IdUbigeo) => {

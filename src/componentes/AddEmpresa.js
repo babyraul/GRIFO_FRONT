@@ -32,6 +32,8 @@ constructor(){
             Percepcion:"Inactivo",
             IdPlanSunat:1,
 
+            IdEmpresaNew:'',
+
             Errores: {
                 Ruc: "",
                 RazonSocial: "",
@@ -205,14 +207,21 @@ newEmpresa = (e) =>{
             }
         })
         .then(res=>res.json())
-        .then(data=>console.log(data))
+        .then(data=>{
+            this.setState({
+                IdEmpresaNew: data[0].IdEmpresa
+            })
+            this.props.history.push(`/empresas/config/${this.state.IdEmpresaNew}`);
+        }
+        )
         .catch(err=>console.log(err))
         
     } else {
         notificationError()
     }
     e.preventDefault()
-    this.props.history.push('/empresas');
+    
+    
 }
 
 traerUbigeoPorRegion = () =>{
@@ -597,7 +606,7 @@ render = () =>{
                                 <a className="btn btn-secondary m-3" href="/empresas">
                                     Volver
                                 </a>
-                                <button className="btn btn-primary" type="submit">Guardar</button>
+                                <button className="btn btn-primary" type="submit">Guardar y configurar</button>
                             </div>
 
                             </div>
