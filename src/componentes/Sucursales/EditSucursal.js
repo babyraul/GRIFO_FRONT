@@ -45,6 +45,7 @@ class EditSucursal extends React.Component {
     this.getSucursalById = this.getSucursalById.bind(this);
     this.getUbigeoById = this.getUbigeoById.bind(this);
     this.getEmpleados=this.getEmpleados.bind(this)
+    this.getEmpleadoById=this.getEmpleadoById.bind(this)
     this.getEmpresas = this.getEmpresas.bind(this);
     this.RegionChange = this.RegionChange.bind(this);
     this.ProvinciaChange = this.ProvinciaChange.bind(this);
@@ -57,8 +58,6 @@ class EditSucursal extends React.Component {
   }
 
   componentDidMount() {
-    //this.getEmpresas();
-    //this.getEmpleados();
     const IdSucursal = this.props.match.params.IdSucursal;
     this.getSucursalById(IdSucursal);
   }
@@ -68,10 +67,10 @@ class EditSucursal extends React.Component {
     fetch(`/api/sucursales/edit/${IdSucursal}`)
       .then(res => res.json())
       .then(data => {
-        console.log(data)
+        console.log(data[0])
         this.getEmpresas()
-        this.getEmpleados()
-        this.traerEmpleadoPorEmpresa(data[0].IdEmpresa)
+        this.getEmpleados(data[0].IdEmpresa)
+        //this.traerEmpleadoPorEmpresa(data[0].IdEmpresa)
         this.getUbigeo(data[0].IdUbigeo);
         this.setState({
           IdSucursal: data[0].IdSucursal,
@@ -95,7 +94,7 @@ class EditSucursal extends React.Component {
     try {
         const response = await fetch('/api/empresas');
         const data = await response.json();
-        console.log(data)
+        //console.log(data)
         this.setState({
             loading: false,
             dataEmpresas: data,
@@ -107,7 +106,7 @@ class EditSucursal extends React.Component {
     //console.log(this.state.dataEmpresas)
   }
 
-  getEmpleados = async () =>{
+  getEmpleados = async (IdEmpresa) =>{
     this.setState({loading:true, error:null})
     try {
         const response = await fetch('/api/empleados');
@@ -116,10 +115,21 @@ class EditSucursal extends React.Component {
             loading: false,
             dataEmpleados: data
         })
+        console.log(data)
+        await Promise.all([
+          this.getEmpleadoById(IdEmpresa),
+        ])
+
     }catch(error){
         this.setState({loading: false, error: error})
     }
     //console.log(this.state.dataEmpleados)
+  }
+
+  getEmpleadoById=async(IdEmpresa)=>{
+    this.state.empleadosPorEmpresa = this.state.dataEmpleados.empleados.filter((empleadosP) => {
+      return empleadosP.IdEmpresa == IdEmpresa
+    })
   }
 
   getUbigeo = async IdUbigeo => {
@@ -197,19 +207,16 @@ class EditSucursal extends React.Component {
     });
   };
 
-  traerEmpleadoPorEmpresa(IdEmpresa){
+  traerEmpleadoPorEmpresa=async(IdEmpresa)=>{
   
     this.state.empleadosPorEmpresa = this.state.dataEmpleados.empleados.filter((empleadosP) => {
       return empleadosP.IdEmpresa == IdEmpresa
     })
-    
-    //console.log(this.state.empleadosPorEmpresa)
+
     //si hay empleados hace el setstate
     if (this.state.empleadosPorEmpresa[0]) {
       this.setState({IdEmpleado: this.state.empleadosPorEmpresa[0].IdEmpleado})
     }
-    
-    //console.log(this.state.IdEmpleado)
   }
 
   RegionChange = event => {
@@ -280,7 +287,7 @@ class EditSucursal extends React.Component {
   EmpleadoChange = (e) => {
 
     this.setState({IdEmpleado: e.target.value })
-    //console.log(e.target.value);
+    //console.log(e.target.value,"--");
   }
 
   render() {

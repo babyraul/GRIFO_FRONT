@@ -7,7 +7,7 @@ class AddSucursal extends React.Component {
     super();
     this.state = {
       IdEmpresa: "1",
-      IdEmpleado: "1",
+      IdEmpleado: "",
       Nombre: "",
       IdUbigeo: "",
       Direccion: "",
@@ -83,6 +83,9 @@ class AddSucursal extends React.Component {
               loading: false,
               dataEmpleados: data
           })
+          await Promise.all([
+            this.traerEmpleadoPorEmpresa(this.state.IdEmpresa)
+          ])
       }catch(error){
           this.setState({loading: false, error: error})
       }
@@ -220,7 +223,7 @@ class AddSucursal extends React.Component {
     }
 
     traerEmpleadoPorEmpresa(IdEmpresa){
-      //console.log(IdEmpresa)
+
       this.state.empleadosPorEmpresa = this.state.dataEmpleados.empleados.filter((empleadosP) => {
         return empleadosP.IdEmpresa == IdEmpresa
       })
@@ -228,8 +231,6 @@ class AddSucursal extends React.Component {
       if (this.state.empleadosPorEmpresa[0]) {
         this.setState({IdEmpleado: this.state.empleadosPorEmpresa[0].IdEmpleado})
       }
-      
-      //console.log(this.state.IdEmpleado)
     }
     
     handleChange(e) {
