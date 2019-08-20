@@ -13,18 +13,73 @@ class Presentaciones extends Component {
     this.state = {
       presentaciones: [],
       idempresa: 1, // Pendiente pasar parámetro de empresa
+      nombre: "",
+      descripcion: "",
+      tipodecambio: "",
+      unidades: [],
+      lotes: [],
+      respuesta: [],
       isLoading: false,
       error: null
     };
+
+    this.handleNombreChange = this.handleNombreChange.bind(this);
+    this.handleDescripcionChange = this.handleDescripcionChange.bind(this);
+    this.handleTipoCambioChange = this.handleTipoCambioChange.bind(this);
+    this.handleUnidadChange = this.handleUnidadChange.bind(this);
+    this.handleLoteChange = this.handleLoteChange.bind(this);
   }
 
   componentDidMount() {
     const IdProducto = this.props.match.params.IdProducto;
     this.getPresentaciones(IdProducto);
+    this.getUnidades();
+    this.getLotes();
     this.setState({ isLoading: true });
   }
+  componentDidUpdate(prevState) {
+    const IdProducto = this.props.match.params.IdProducto;
+    this.getPresentaciones(IdProducto);
+  }
+
+  handleNombreChange(e) {
+    this.setState({ nombre: e.target.value.toUpperCase() });
+  }
+  handleDescripcionChange(e) {
+    this.setState({ descripcion: e.target.value.toUpperCase() });
+  }
+
+  handleTipoCambioChange(e) {
+    this.setState({ tipodecambio: e.target.value });
+  }
+
+  handleUnidadChange(e) {
+    this.setState({ idunidad: e.value });
+  }
+  getUnidades() {
+    fetch("/api/productos/unidades")
+      .then(response => response.json())
+      .then(unidades =>
+        this.setState({ unidades: unidades.respuesta, isLoading: false })
+      )
+      .catch(error => this.setState({ error, isLoading: false }));
+  }
+
+  handleLoteChange(e) {
+    this.setState({ idlote: e.value });
+  }
+
+  getLotes() {
+    fetch(`/api/productos/lotes/${this.props.match.params.IdProducto}`)
+      .then(response => response.json())
+      .then(lotes =>
+        this.setState({ lotes: lotes.respuesta, isLoading: false })
+      )
+      .catch(error => this.setState({ error, isLoading: false }));
+  }
+
   getPresentaciones(IdProducto) {
-    fetch(`/api/productos/presentaciones/${IdProducto}`)
+    fetch(`/api/presentaciones/${IdProducto}`)
       .then(response => response.json())
       .then(presentaciones =>
         this.setState({
@@ -34,6 +89,57 @@ class Presentaciones extends Component {
       )
       .catch(error => this.setState({ error, isLoading: false }));
   }
+
+  addNewPresentacion() {
+    fetch("/api/presentaciones/new", {
+      method: "POST",
+      body: JSON.stringify({
+        IdProducto: this.props.match.params.IdProducto,
+        IdLote: this.state.idlote,
+        IdUnidad: this.state.idunidad,
+        Nombre: this.state.nombre,
+        Descripcion: this.state.descripcion,
+        TipoCambio: this.state.tipodecambio
+      }),
+      headers: {
+        Accept: "application/json",
+        "Content-Type": "application/json"
+      }
+    })
+      .then(this.setState({ isLoading: false }))
+      .then(response => response.json())
+      .then(responseData => {
+        this.setState({ respuesta: responseData.respuesta[0].IdPresentacion });
+        this.setState(
+          (this.state.idlote = ""),
+          (this.state.idunidad = ""),
+          (this.state.nombre = ""),
+          (this.state.descripcion = ""),
+          (this.state.tipodecambio = "")
+        );
+        // this.props.history.push(`/precios/${this.state.respuesta}`);
+      })
+      .catch(error => this.setState({ error, isLoading: false }));
+  }
+
+  handleSubmit = async e => {
+    e.preventDefault();
+    this.setState({
+      loading: true,
+      error: null
+    });
+    try {
+      await this.addNewPresentacion();
+      this.setState({
+        loading: false
+      });
+    } catch (error) {
+      this.setState({
+        loading: false,
+        error: error
+      });
+    }
+  };
 
   render() {
     const { isLoading, error } = this.setState;
@@ -49,9 +155,24 @@ class Presentaciones extends Component {
           parent_icon={parent_icon_header}
           child_icon={child_icon_header}
           parent="Presentaciones"
-          child="Lista"
+          child="Gestión"
         />
-        <PresentacionesUI data={this.state.presentaciones}/>
+        <PresentacionesUI
+          data={this.state.presentaciones}
+          unidades={this.state.unidades}
+          IdUnidad={this.state.idunidad}
+          lotes={this.state.lotes}
+          IdLote={this.state.idlote}
+          seleccionarunidad={this.handleUnidadChange}
+          TipoCambio={this.state.tipodecambio}
+          Nombre={this.state.nombre}
+          Descripcion={this.state.descripcion}
+          escribirtipodecambio={this.handleTipoCambioChange}
+          escribirnombre={this.handleNombreChange}
+          escribirdescripcion={this.handleDescripcionChange}
+          seleccionarlote={this.handleLoteChange}
+          envionewpresentacion={this.handleSubmit}
+        />
       </div>
     );
   }
