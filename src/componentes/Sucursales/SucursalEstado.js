@@ -1,5 +1,5 @@
 import React from 'react';
-import '../styles/Empleados.css';
+import '../styles/Sucursal.css';
 import {notificationDarDeAlta,notificationDarDeBaja} from './SucursalNotify'
 import { confirmAlert } from 'react-confirm-alert'; 
 

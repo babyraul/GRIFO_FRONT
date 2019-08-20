@@ -6,12 +6,12 @@ class SucursalForm extends React.Component {
     return (
       <React.Fragment>
         <form onSubmit={this.props.onSubmit}>
-          <div className="row">
-            <div className="col">
-              <label>Empresa</label>
+          <div className="row form-group col-12">
+            <div className="mb-2 mt-4 col-12">
+              <label className="labelSucursal mr-3 col-5">Empresa</label>
               <select
                 required
-                className="btn btn-outline-dark dropdown-toggle col-xs-2"
+                className="btn btn-outline-dark dropdown-toggle col-xs-2 mr-4"
                 aria-haspopup="true"
                 name="empresa"
                 value={this.props.state.IdEmpresa}
@@ -27,12 +27,12 @@ class SucursalForm extends React.Component {
               </select>
             </div>
           </div>
-          <div className="row">
-            <div className="col">
-              <label>Responsable</label>
+          <div className="row form-group col-12">
+            <div className="col mb-2 col-12">
+              <label className="labelSucursal mr-3 col-5">Responsable</label>
               <select
                 required
-                className="btn btn-outline-dark dropdown-toggle col-xs-2"
+                className="btn btn-outline-dark dropdown-toggle col-xs-2 mr-4"
                 aria-haspopup="true"
                 name="empleado"
                 value={this.props.state.IdEmpleado}
@@ -51,12 +51,12 @@ class SucursalForm extends React.Component {
               </select>
             </div>
           </div>
-          <div className="row">
-            <div className="col">
-              <label>Departamento</label>
+          <div className="row form-group col-12">
+            <div className="col mb-2 col-12">
+              <label className="labelSucursal mr-3 col-5">Departamento</label>
               <select
                 required
-                className="btn btn-outline-dark dropdown-toggle col-3"
+                className="btn btn-outline-dark dropdown-toggle mr-4"
                 aria-haspopup="true"
                 aria-expanded="false"
                 name="region"
@@ -73,12 +73,12 @@ class SucursalForm extends React.Component {
               </select>
             </div>
           </div>
-          <div className="row">
-            <div className="col">
-              <label>Ciudad</label>
+          <div className="row form-group col-12">
+            <div className="col mb-2 col-12">
+              <label  className="labelSucursal mr-3 col-5">Ciudad</label>
               <select
                 required
-                className="btn btn-outline-secondary dropdown-toggle col-3"
+                className="btn btn-outline-secondary dropdown-toggle mr-4"
                 aria-haspopup="true"
                 aria-expanded="false"
                 name="provincia"
@@ -95,12 +95,12 @@ class SucursalForm extends React.Component {
               </select>
             </div>
           </div>
-          <div className="row">
-            <div className="col">
-              <label>Distrito</label>
+          <div className="row form-group col-12">
+            <div className="col mb-2 col-12">
+              <label  className="labelSucursal mr-3 col-5">Distrito</label>
               <select
                 required
-                className="btn btn-outline-dark dropdown-toggle col-3"
+                className="btn btn-outline-dark dropdown-toggle mr-4"
                 aria-haspopup="true"
                 aria-expanded="false"
                 id="distrito"
@@ -118,11 +118,11 @@ class SucursalForm extends React.Component {
               </select>
             </div>
           </div>
-          <div className="row">
-            <div className="col">
-              <label>Nombre Localidad</label>
+          <div className="row centerSucursal">
+            <div className="col mb-2">
+              <label className="labelSucursal mr-3">Nombre Localidad</label>
               <input
-                className="inputEmpleado mr-4"
+                className="inputSucursal mr-4"
                 name="Nombre"
                 onChange={this.props.onChange}
                 type="text"
@@ -132,11 +132,11 @@ class SucursalForm extends React.Component {
               />
             </div>
           </div>
-          <div className="row">
-            <div className="col">
-              <label>Dirección</label>
+          <div className="row centerSucursal">
+            <div className="col mb-2">
+              <label className="labelSucursal mr-3">Dirección</label>
               <input
-                className="inputEmpleado mr-4"
+                className="inputSucursal mr-4"
                 name="Direccion"
                 onChange={this.props.onChange}
                 type="text"
@@ -146,11 +146,11 @@ class SucursalForm extends React.Component {
               />
             </div>
           </div>
-          <div className="row">
-            <div className="col">
-              <label>Teléfono</label>
+          <div className="row centerSucursal">
+            <div className="col mb-2">
+              <label className="labelSucursal mr-3">Teléfono</label>
               <input
-                className="inputEmpleado mr-4"
+                className="inputSucursal mr-4"
                 name="Telefono"
                 onChange={this.props.onChange}
                 type="text"
@@ -165,11 +165,11 @@ class SucursalForm extends React.Component {
               </div>
             </div>
           </div>
-          <div className="row">
-            <div className="col">
-              <label>Celular</label>
+          <div className="row centerSucursal">
+            <div className="col mb-2">
+              <label className="labelSucursal mr-3">Celular</label>
               <input
-                className="inputEmpleado mr-4"
+                className="inputSucursal mr-4"
                 name="Celular"
                 onChange={this.props.onChange}
                 type="text"
@@ -184,11 +184,11 @@ class SucursalForm extends React.Component {
               </div>
             </div>
           </div>
-          <div className="row">
-            <div className="col">
-              <label>Correo Electrónico</label>
+          <div className="row centerSucursal">
+            <div className="col mb-2">
+              <label className="labelSucursal mr-3">Correo Electrónico</label>
               <input
-                className="inputEmpleado mr-4"
+                className="inputSucursal mr-4"
                 name="CorreoElectronico"
                 onChange={this.props.onChange}
                 type="email"
@@ -203,12 +203,13 @@ class SucursalForm extends React.Component {
               </div>
             </div>
           </div>
-          <div className="row">
-            <div className="col">
-              <label>Ubigeo: {this.props.state.ubigeo}</label>
-              <label className="ml-3">Código Establecimiento</label>
+          <div className="row centerSucursal">
+            <div className="col mb-2">
+              <label className="labelSucursal">Ubigeo:</label>
+              <label className="labelSucursal ubigeo">{this.props.state.ubigeo}</label>
+              <label className="labelSucursal">Código Establecimiento</label>
               <input
-                className="inputEmpleado mr-4"
+                className="inputSucursal mr-4"
                 name="Codigo"
                 onChange={this.props.onChange}
                 type="text"

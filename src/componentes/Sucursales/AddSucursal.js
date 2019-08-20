@@ -1,5 +1,6 @@
 import React from "react";
 import "react-moment";
+import "../styles/Sucursal.css";
 import { validarInputsSucursal } from "./SucursalValidator";
 import {notificationAdd,notificationError} from './SucursalNotify'
 import SucursalForm from './SucursalForm'
@@ -194,12 +195,6 @@ class AddSucursal extends React.Component {
         this.state.ubigeoReg = this.state.data.ubigeos.filter((ubigeoR) => {
             return ubigeoR.CodProvincia === '00' && ubigeoR.CodDistrito === '00'
         })
-        /*this.setState({
-          ubigeoReg:this.state.data.ubigeos.filter((ubigeoR) => {
-            return ubigeoR.CodProvincia === '00' && ubigeoR.CodDistrito === '00'
-          })
-        })*/
-        //console.log(this.state.ubigeoReg)
     
     }
 
@@ -208,11 +203,6 @@ class AddSucursal extends React.Component {
         this.state.ubigeoProv = this.state.data.ubigeos.filter((ubigeoP) => {
             return ubigeoP.CodRegion === idRegion && ubigeoP.CodProvincia != '00' && ubigeoP.CodDistrito === '00'
         })
-        /*this.setState({
-          ubigeoProv:this.state.data.ubigeos.filter((ubigeoP) => {
-            return ubigeoP.CodRegion === idRegion && ubigeoP.CodProvincia != '00' && ubigeoP.CodDistrito === '00'
-          })
-        })*/
 
         this.setState({valueProvincia: this.state.ubigeoProv[0].CodProvincia})
         //console.log(this.state.ubigeoProv)
@@ -223,11 +213,6 @@ class AddSucursal extends React.Component {
         this.state.ubigeoDis = this.state.data.ubigeos.filter((ubigeoD) => {
             return ubigeoD.CodRegion ===  idRegion && ubigeoD.CodProvincia === idProvincia && (ubigeoD.Ubigeo != null)
         })
-        /*this.setState({
-          ubigeoDis:this.state.data.ubigeos.filter((ubigeoD) => {
-            return ubigeoD.CodRegion ===  idRegion && ubigeoD.CodProvincia === idProvincia && (ubigeoD.Ubigeo != null)
-          })
-        })*/
         
         this.setState({
           valueDistrito: this.state.ubigeoDis[0].IdUbigeo, 
@@ -280,7 +265,7 @@ class AddSucursal extends React.Component {
       <React.Fragment>
         <div className="container">
           <div className="row">
-            <div className="card bg-light">
+            <div className="card cardSucursal bg-light">
               <div className=" bg-dark text-white text-center card-header">Nueva Sede</div>
                 <div className="card-content">
                   <SucursalForm 

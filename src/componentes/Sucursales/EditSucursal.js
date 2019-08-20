@@ -337,7 +337,7 @@ class EditSucursal extends React.Component {
         <React.Fragment>
             <div className="container">
                 <div className="row">
-                    <div className="card bg-light">
+                    <div className="card cardSucursal bg-light">
                         <div className=" bg-dark text-white text-center card-header">Editar Sede</div>
                         <div className="card-content">
                         <SucursalForm 

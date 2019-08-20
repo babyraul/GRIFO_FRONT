@@ -1,6 +1,6 @@
 import React from 'react';
 import {Link} from 'react-router-dom'
-
+import '../styles/Sucursal.css';
 class Sucursales extends React.Component{
 
     constructor(){
@@ -91,11 +91,11 @@ class Sucursales extends React.Component{
                             <option value="Activo">Activos</option>
                             <option value="Inactivo">Inactivos</option>
                         </select>
-                        <Link to="/empleados/add/" className="btnsEmpleado btn btn-primary" >
+                        <Link to="/sucursales/add/" className="btnsSucursal btn btn-primary" >
                         <span className="glyphicon glyphicon-plus "></span>Nuevo</Link>
                     </form>
                     <div>
-                        <h3>No se encontraron empleados</h3>
+                        <h3>No se encontraron sedes</h3>
                     </div>
                     </div>
                 </React.Fragment>
@@ -118,7 +118,7 @@ class Sucursales extends React.Component{
                             <option value="Activo">Activos</option>
                             <option value="Inactivo">Inactivos</option>
                         </select>
-                        <Link to="/sucursales/add/" className="btnsEmpleado btn btn-primary" >
+                        <Link to="/sucursales/add/" className="btnsSucursal btn btn-primary" >
                         <span className="glyphicon glyphicon-plus"></span>Nuevo</Link>
                     </form>
 
@@ -157,7 +157,7 @@ class Sucursales extends React.Component{
                                                     <td>{suc.Estado}</td>
                                                     <td>
                                                         <Link to={"/sucursales/edit/"+suc.IdSucursal}
-                                                        className="btnsEmpleado btn btn-primary"
+                                                        className="btnsSucursal btn btn-primary"
                                                         > 
                                                         editar
                                                         </Link>
