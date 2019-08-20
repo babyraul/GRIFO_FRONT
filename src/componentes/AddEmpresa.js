@@ -448,24 +448,24 @@ render = () =>{
                                                 <div className="row form-group col-12 ">
                                                     <label className="col-3">Ubigeo</label>
                                                 
-                                                <select required className="btn btn-outline-dark dropdown-toggle col-3" aria-haspopup="true" aria-expanded="false" name="region" value={this.state.valueRegion} onChange={this.RegionChange} >{
-                                                    this.state.ubigeoReg.map((obj) => {
-                                                        return <option key={obj.IdUbigeo} value={obj.CodRegion}>{obj.NombreUbigeo}</option> 
-                                                    })
-                                                    
-                                                }</select>
+                                                    <select required className="btn btn-outline-dark dropdown-toggle col-3" aria-haspopup="true" aria-expanded="false" name="region" value={this.state.valueRegion} onChange={this.RegionChange} >{
+                                                        this.state.ubigeoReg.map((obj) => {
+                                                            return <option key={obj.IdUbigeo} value={obj.CodRegion}>{obj.NombreUbigeo}</option> 
+                                                        })
+                                                        
+                                                    }</select>
 
-                                                <select required className="btn btn-outline-secondary dropdown-toggle col-3" aria-haspopup="true" aria-expanded="false" name="provincia" value={this.state.valueProvincia} onChange={this.ProvinciaChange}>{
-                                                    this.state.ubigeoProv.map((obj) => {
-                                                        return <option key={obj.IdUbigeo} value={obj.CodProvincia}>{obj.NombreUbigeo}</option>
-                                                    })
-                                                }</select>
+                                                    <select required className="btn btn-outline-secondary dropdown-toggle col-3" aria-haspopup="true" aria-expanded="false" name="provincia" value={this.state.valueProvincia} onChange={this.ProvinciaChange}>{
+                                                        this.state.ubigeoProv.map((obj) => {
+                                                            return <option key={obj.IdUbigeo} value={obj.CodProvincia}>{obj.NombreUbigeo}</option>
+                                                        })
+                                                    }</select>
 
-                                                <select required className="btn btn-outline-dark dropdown-toggle col-3" aria-haspopup="true" aria-expanded="false"  id="distrito" value={this.state.valueDistrito} name="IdUbigeo" onChange={this.DistritoChange}>{
-                                                    this.state.ubigeoDis.map((obj) => {
-                                                        return <option key={obj.IdUbigeo} value={obj.IdUbigeo}>{obj.NombreUbigeo}</option>
-                                                    })
-                                                }</select>
+                                                    <select required className="btn btn-outline-dark dropdown-toggle col-3" aria-haspopup="true" aria-expanded="false"  id="distrito" value={this.state.valueDistrito} name="IdUbigeo" onChange={this.DistritoChange}>{
+                                                        this.state.ubigeoDis.map((obj) => {
+                                                            return <option key={obj.IdUbigeo} value={obj.IdUbigeo}>{obj.NombreUbigeo}</option>
+                                                        })
+                                                    }</select>
                                                 </div>
 
                                                 <div className="row form-group col-12 ">
@@ -526,9 +526,9 @@ render = () =>{
                                                             <option value="Industrial">Industrial</option>
                                                             <option value="Otros">Otros</option>
                                                         </select>
-                                                        <label className="col-3">Fecha Constitución </label>
-                                                    <input required name="FechaDeConstitucion" className="form-control col-3" onChange={this.handleChange} type="date"  />
-                                                </div>
+                                                <label className="col-3">Fecha Constitución </label>
+                                                <input required name="FechaDeConstitucion" className="form-control col-3" onChange={this.handleChange} type="date"  />
+                                            </div>
                                                 
                                                 <div className="row form-group col-12 ">
                                                     <label className="col-3">Representante Legal </label>
