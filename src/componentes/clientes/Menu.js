@@ -18,7 +18,7 @@ class Menu extends React.Component{
 
     TraerPersonaPorDNI = async () =>{
         try {
-            const response = await fetch(`http://aplicaciones007.jne.gob.pe/srop_publico/Consulta/Afiliado/GetNombresCiudadano?DNI=26724415`);
+            const response = await fetch(`http://aplicaciones007.jne.gob.pe/srop_publico/Consulta/Afiliado/GetNombresCiudadano?DNI=26724415`,{mode: 'no-cors'});
             const persona = await response.text();
             console.log(persona);
             this.setState({
@@ -35,7 +35,12 @@ class Menu extends React.Component{
     render(){
 
         return(
-          <div>nombre: {this.state.nombre}</div>
+          <div>nombre: {this.state.nombre}
+          {/* <a href="http://aplicaciones007.jne.gob.pe/srop_publico/Consulta/Afiliado/GetNombresCiudadano?DNI=26724415">
+            pagina inei
+          </a> */}
+
+          </div>
         )
     }
 }

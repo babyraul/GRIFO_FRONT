@@ -1,9 +1,7 @@
 import React from 'react'
 
 class ClientesForm extends React.Component{
-    checkedBuenContribuyente=()=>{
-
-    }
+    
     render(){
         // const listaregiones= this.props.data.filter((item)=>{
         //     return item.CodProvincia==="00"
@@ -32,56 +30,41 @@ class ClientesForm extends React.Component{
                                     <div className="form-group row">
                                         <div className="col-3">
                                             <label>Tipo de Cliente</label>
-                                            <select onChange={this.props.onChange} className="form-control" name="TipoCliente" 
-                                            value={this.props.formValues.TipoCliente}>
-                                                <option value="1">Genérico</option>
-                                                <option value="2">Natural</option>
-                                                <option value="3">Jurídico</option>
+                                            <select onChange={this.props.onChange} className="form-control" name="IdTipoCliente" 
+                                            value={this.props.formValues.IdTipoCliente}>
+                                                <option value="1">Nacional</option>
+                                                <option value="2">Extranjero</option>
+                                            </select>
+                                        </div>
+                                        <div className="col-3">
+                                            <label>Tipo Persona</label>
+                                            <select onChange={this.props.onChange} className="form-control" name="IdTipoPersona" 
+                                            value={this.props.formValues.IdTipoPersona}>
+                                                <option value="1">Natural</option>
+                                                <option value="2">Jurídico</option>
+                                                <option value="3">No Domiciliado</option>
                                             </select>
                                         </div>
                                         <div className="col-3">
                                             <label>Tipo Documento</label>
-                                            <select onChange={this.props.onChange} className="form-control" name="TipoDocumento" 
-                                            value={this.props.formValues.TipoDocumento}>
-                                                <option value="1">Genérico</option>
-                                                <option value="2">DNI</option>
-                                                <option value="3">RUC</option>
-                                                <option value="4">Extranjeria</option>
+                                            <select onChange={this.props.onChange} className="form-control" name="IdTipoDocumento" 
+                                            value={this.props.formValues.IdTipoDocumento}>
+                                                <option value="1">DNI</option>
+                                                <option value="2">RUC</option>
+                                                <option value="3">Pasaporte</option>
+                                                <option value="4">Carnet de Extranjería</option>
                                             </select>
                                         </div>
                                         
-                                        <div className="col-6">
+                                        <div className="col-3">
                                             <label> Nro Documento</label>
-                                            <input onChange={this.props.onChange} className="form-control" type="text" name ="NroDocumento" 
-                                            value={this.props.formValues.NroDocumento}/>
+                                            <input onChange={this.props.onChange} className="form-control" type="text" name ="NroTipoDocumento" 
+                                            value={this.props.formValues.NroTipoDocumento}/>
                                         </div>
                                     </div>
 
                                     {
-                                        this.props.formValues.TipoDocumento==="2"? 
-                                        <div className="row m-1">   
-                                            <div className="form-group">
-                                                <label>Primer Nombre</label>
-                                                <input onChange={this.props.onChange} className="form-control" type="text" name ="RazonSocial" 
-                                                value={this.props.formValues.RazonSocial}/>
-                                            </div>                        
-                                            <div className="form-group">
-                                                <label>Segundo Nombre</label>
-                                                <input onChange={this.props.onChange} className="form-control" type="text" name ="NombreComercial" 
-                                                value={this.props.formValues.NombreComercial}/>
-                                            </div>
-                                            <div className="form-group">
-                                                <label>Apellido Paterno</label>
-                                                <input onChange={this.props.onChange} className="form-control" type="text" name ="NombreComercial" 
-                                                value={this.props.formValues.NombreComercial}/>
-                                            </div>
-                                            <div className="form-group">
-                                                <label>Apellido Materno</label>
-                                                <input onChange={this.props.onChange} className="form-control" type="text" name ="NombreComercial" 
-                                                value={this.props.formValues.NombreComercial}/>
-                                            </div>
-                                        </div>   
-                                        :   
+                                        this.props.formValues.IdTipoPersona=="2"? 
                                         <div>   
                                             <div className="form-group">
                                                 <label>Razon Social / Nombre</label>
@@ -95,6 +78,29 @@ class ClientesForm extends React.Component{
                                                 value={this.props.formValues.NombreComercial}/>
                                             </div>
                                         </div>      
+                                        :   
+                                        <div className="row m-1">   
+                                            <div className="form-group">
+                                                <label>Primer Nombre</label>
+                                                <input onChange={this.props.onChange} className="form-control" type="text" name ="PrimerNombre" 
+                                                value={this.props.formValues.PrimerNombre}/>
+                                            </div>                        
+                                            <div className="form-group">
+                                                <label>Segundo Nombre</label>
+                                                <input onChange={this.props.onChange} className="form-control" type="text" name ="SegundoNombre" 
+                                                value={this.props.formValues.SegundoNombre}/>
+                                            </div>
+                                            <div className="form-group">
+                                                <label>Apellido Paterno</label>
+                                                <input onChange={this.props.onChange} className="form-control" type="text" name ="ApellidoPaterno" 
+                                                value={this.props.formValues.ApellidoPaterno}/>
+                                            </div>
+                                            <div className="form-group">
+                                                <label>Apellido Materno</label>
+                                                <input onChange={this.props.onChange} className="form-control" type="text" name ="ApellidoMaterno" 
+                                                value={this.props.formValues.ApellidoMaterno}/>
+                                            </div>
+                                        </div>   
                                     }
 
 
@@ -171,27 +177,27 @@ class ClientesForm extends React.Component{
                                         <div className="form-check m-3">
                                             <input onChange={this.props.onChangeCheckBox} className="form-check-input" type="checkbox" name ="BuenContribuyente" 
                                                checked={this.props.formValues.BuenContribuyente} id="BuenContribuyente"/>
-                                            <label class="form-check-label" for="BuenContribuyente">Buen Contribuyente</label>
+                                            <label className="form-check-label" for="BuenContribuyente">Buen Contribuyente</label>
                                         </div>
                                         <div className="form-check m-3">
                                             <input onChange={this.props.onChangeCheckBox} className="form-check-input" type="checkbox" name ="AgentePercepcion" 
                                                 checked={this.props.formValues.AgentePercepcion} id="AgentePercepcion"/>
-                                            <label class="form-check-label" for="AgentePercepcion">Agente Percepción</label>
+                                            <label className="form-check-label" for="AgentePercepcion">Agente Percepción</label>
                                         </div>
                                         <div className="form-check m-3">
                                             <input onChange={this.props.onChangeCheckBox} className="form-check-input" type="checkbox" name ="AgenteRetencion" 
                                                 checked={this.props.formValues.AgenteRetencion} id="AgenteRetencion"/>
-                                            <label class="form-check-label" for="AgenteRetencion">Agente Retención</label>
+                                            <label className="form-check-label" for="AgenteRetencion">Agente Retención</label>
                                         </div>
                                         <div className="form-check m-3">
                                             <input onChange={this.props.onChangeCheckBox} className="form-check-input" type="checkbox" name ="Prico" 
                                                 checked={this.props.formValues.Prico} id="Prico"/>
-                                            <label class="form-check-label" for="Prico">Prico</label>
+                                            <label className="form-check-label" for="Prico">Prico</label>
                                         </div>
                                         <div className="form-check m-3">
                                             <input onChange={this.props.onChangeCheckBox} className="form-check-input" type="checkbox" name ="DAOT" 
                                                 checked={this.props.formValues.DAOT} id="DAOT"/>
-                                            <label class="form-check-label" for="DAOT">DAOT</label>
+                                            <label className="form-check-label" for="DAOT">DAOT</label>
                                         </div>
                                     </div>
                                     <div className="form-group row">
@@ -208,8 +214,8 @@ class ClientesForm extends React.Component{
                                     <div className="form-group row">
                                         <div className="col-3">
                                                 <label>Tipo Moneda</label>
-                                                <select onChange={this.props.onChange} className="form-control custom-select " name="IdMoneda" 
-                                                value={this.props.formValues.IdMoneda}>
+                                                <select onChange={this.props.onChange} className="form-control custom-select " name="IdTipoMoneda" 
+                                                value={this.props.formValues.IdTipoMoneda}>
                                                     <option>seleccionar</option>
                                                     {
                                                         this.props.dataMoneda.results.map((item)=>{

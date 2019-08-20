@@ -8,37 +8,43 @@ class ClientesNuevo extends React.Component{
     constructor(){
         super();
         this.state={
+            loading: false,
+            error: null,
             form:{
-                TipoCliente:"1",
-                TipoDocumento:"1",
-                NroDocumento:"",
+                IdCliente:"1",
+                IdTipoCliente:"1",
+                IdTipoPersona:"2",
+                IdTipoDocumento:"2",
+                NroTipoDocumento:"",
                 RazonSocial:"",
                 NombreComercial:"",
-                Region:"",
-                Provincia:"",
-                Distrito:"",
-                Ubigeo:"",
-                Direccion:null,
-                Telefono:null,
-                Celular:null,
-                CorreoElectronico:null,
-                PersonaContacto:null,
+                ApellidoPaterno:"",
+                ApellidoMaterno:"",
+                PrimerNombre:"",
+                SegundoNombre:"",
+                Direccion:"",
+                Telefono:"",
+                Celular:"",
+                CorreoElectronico:"",
+                PersonaContacto:"",
                 BuenContribuyente:false,
                 AgentePercepcion:false,
                 AgenteRetencion:false,
                 Prico:false,
                 DAOT:false,
                 CIIU:null,
-                IdMoneda:null,
-                LineaCredito:"0",
+                IdTipoMoneda:null,
+                LineaCredito:null,
                 FormaPago:null,
                 EstadoSunat:null,
                 Situacion:null,
+                Ubigeo:"",
+                Region:"",
+                Provincia:"",
+                Distrito:"",
+                IdEmpresa:"1",
                 Estado:"Activo",
             },
-            loading: false,
-            error: null,
-            ejm:"",
             data:{
                 results:[]
             },
@@ -123,28 +129,29 @@ class ClientesNuevo extends React.Component{
                 },
                 body: JSON.stringify({
                     IdCliente: "1",
-                    IdTipoCliente: this.state.form.TipoCliente, 
-                    IdTipoDocumento: this.state.form.TipoDocumento, 
-                    NroTipoDocumento: this.state.form.NroDocumento, 
+                    IdTipoCliente: this.state.form.IdTipoCliente, 
+                    IdTipoPersona: this.state.form.IdTipoPersona, 
+                    IdTipoDocumento: this.state.form.IdTipoDocumento, 
+                    NroTipoDocumento: this.state.form.NroTipoDocumento, 
                     RazonSocial: this.state.form.RazonSocial, 
                     NombreComercial: this.state.form.NombreComercial,
                     Ubigeo:this.state.form.Ubigeo,
                     Direccion: this.state.form.Direccion,
                     Telefono:this.state.form.Telefono,
                     Celular: this.state.form.Celular,
-                    Correo:this.state.form.CorreoElectronico,
-                    Contacto:this.state.form.PersonaContacto,
+                    CorreoElectronico:this.state.form.CorreoElectronico,
+                    PersonaContacto:this.state.form.PersonaContacto,
                     BuenContribuyente: this.state.form.BuenContribuyente? 'Si' : 'No',
                     AgentePercepcion: this.state.form.AgentePercepcion? 'Si' : 'No',
                     AgenteRetencion: this.state.form.AgenteRetencion? 'Si' : 'No',
                     Prico: this.state.form.Prico? 'Si' : 'No',
                     DAOT: this.state.form.DAOT? 'Si' : 'No',
                     CIIU: this.state.form.CIIU,
-                    IdMoneda: this.state.form.IdMoneda? this.state.form.IdMoneda:null,
+                    IdTipoMoneda: this.state.form.IdTipoMoneda? this.state.form.IdTipoMoneda:null,
                     LineaCredito: this.state.form.LineaCredito,
-                    FormaPago: this.state.form.FormaPago,
-                    EstadoSunat: this.state.form.EstadoSunat,
-                    Situacion: this.state.form.Situacion,
+                    FormaPago: this.state.form.FormaPago? this.state.form.FormaPago:null,
+                    EstadoSunat: this.state.form.EstadoSunat? this.state.form.EstadoSunat:null,
+                    Situacion: this.state.form.Situacion? this.state.form.Situacion:null,
                     Estado: this.state.form.Estado,
                 })
             };
@@ -163,6 +170,9 @@ class ClientesNuevo extends React.Component{
         }
     };
 
+/* ******************************************************************
+        FUNCION: CONTROLA EVENTOS CHANGE
+* ******************************************************************/
     handleChange = (e)=>{
         this.setState({
             form:{
@@ -173,6 +183,9 @@ class ClientesNuevo extends React.Component{
         });
     }
 
+/* ******************************************************************
+        FUNCION: CONTROLA EVENTOS CHECKED
+* ******************************************************************/
     handleChangeCheckBox = (e)=>{
         this.setState({
             form:{
@@ -183,6 +196,9 @@ class ClientesNuevo extends React.Component{
         });
     }
 
+/* ******************************************************************
+        FUNCION: CONTROLA EVENTO CHANGE DE REGIONES
+* ******************************************************************/
     handleChangeRegion = (e)=>{
         const dataP = this.state.data.results.filter((item)=>{
             return item.CodRegion===e.target.value && item.CodDistrito==="00" && item.CodProvincia!="00"
@@ -192,15 +208,18 @@ class ClientesNuevo extends React.Component{
             dataprov: dataP,
             form:{
                 ... this.state.form,
+                Ubigeo: e.target.value,
                 Region: e.target.value,
                 Provincia: null,
-                Ubigeo: e.target.value,
             },
             datadist:[],
         });
         //console.log(this.state);
     };
 
+/* ******************************************************************
+        FUNCION: CONTROLA EVENTO CHANGE DE PROVINCIAS
+* ******************************************************************/
     handleChangeProvincia = (e)=>{
         const dataD = this.state.data.results.filter((item)=>{
             return item.CodRegion===this.state.form.Region && item.CodProvincia===e.target.value && item.CodDistrito!="00"
@@ -209,14 +228,18 @@ class ClientesNuevo extends React.Component{
             datadist: dataD,
             form:{
                 ... this.state.form,
+                Ubigeo: `${this.state.form.Region}${e.target.value}`,
                 Provincia: e.target.value,
                 Distrito: null,
-                Ubigeo: `${this.state.form.Region}${e.target.value}`,
             },                    
             
         });
     
     };
+
+/* ******************************************************************
+        FUNCION: CONTROLA EVENTO CHANGE DE DISTRITOS
+* ******************************************************************/
     handleChangeDistrito = (e)=>{
         this.setState({
             form:{
