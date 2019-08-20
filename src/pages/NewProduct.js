@@ -15,6 +15,8 @@ class NewProduct extends Component {
       afectacion: [],
       segmentos: [],
       idsegmento: null,
+      familias: [],
+      idfamilia: null,
       clases: [],
       idclase: null,
       commodities: [],
@@ -35,6 +37,7 @@ class NewProduct extends Component {
     };
 
     this.handleSegmentoChange = this.handleSegmentoChange.bind(this);
+    this.handleFamiliaChange = this.handleFamiliaChange.bind(this);
     this.handleClaseChange = this.handleClaseChange.bind(this);
     this.handleCommodityChange = this.handleCommodityChange.bind(this);
     this.handleOsceChange = this.handleOsceChange.bind(this);
@@ -53,11 +56,16 @@ class NewProduct extends Component {
     this.getTipoAfectacion();
     this.setState({ isLoading: true });
   }
+  handleFamiliaChange(e) {
+    this.setState({ idfamilia: e.value });
+    this.getClases();
+    this.setState({ idclase: null, idosce: null, idcommodity: null });
+  }
 
   handleSegmentoChange(e) {
     this.setState({ idsegmento: e.value });
-    this.getClases();
-    this.setState({ idclase: null, idosce: null, idcommodity: null });
+    this.getFamilias();
+    this.setState({ idfamilia: null, idclase: null, idosce: null, idcommodity: null });
   }
 
   handleClaseChange(e) {
@@ -134,8 +142,16 @@ class NewProduct extends Component {
       .catch(error => this.setState({ error, isLoading: false }));
   }
 
+  getFamilias() {
+    fetch(`/api/productos/familias/${this.state.idsegmento}`)
+      .then(response => response.json())
+      .then(familias =>
+        this.setState({ familias: familias.respuesta, isLoading: false })
+      )
+      .catch(error => this.setState({ error, isLoading: false }));
+  }
   getClases() {
-    fetch(`/api/productos/clases/${this.state.idsegmento}`)
+    fetch(`/api/productos/clases/${this.state.idfamilia}`)
       .then(response => response.json())
       .then(clases =>
         this.setState({ clases: clases.respuesta, isLoading: false })
@@ -241,6 +257,9 @@ class NewProduct extends Component {
             seleccionarsegmento={this.handleSegmentoChange}
             clases={this.state.clases}
             IdSegmento={this.state.idsegmento}
+            seleccionarfamilia={this.handleFamiliaChange}
+            familias={this.state.familias}
+            IdFamilia={this.state.idfamilia}
             IdClase={this.state.idclase}
             seleccionarclase={this.handleClaseChange}
             commodities={this.state.commodities}

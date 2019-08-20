@@ -9,6 +9,11 @@ function listSegmentos(segmentos) {
   });
 }
 
+function listFamilias(familias) {
+  return familias.map(familia => {
+    return { name: familia.Descripcion, value: familia.IdFamilia };
+  });
+}
 function listClases(clases) {
   return clases.map(clase => {
     return { name: clase.Descripcion, value: clase.IdClase };
@@ -153,6 +158,22 @@ const NewProductUI = props => {
               value={props.IdSegmento}
               onChange={props.seleccionarsegmento}
               options={listSegmentos(props.segmentos)}
+              className="select-search-box"
+              placeholder="Selecciona"
+              required
+            />
+          </div>
+        </div>
+
+        <div className="row">
+          <div className="col-2">
+            <label>Familias</label>
+          </div>
+          <div className="col-10">
+            <SelectSearch
+              value={props.IdFamilia}
+              onChange={props.seleccionarfamilia}
+              options={listFamilias(props.familias)}
               className="select-search-box"
               placeholder="Selecciona"
               required
