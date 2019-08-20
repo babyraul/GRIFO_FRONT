@@ -1,6 +1,7 @@
 import React from "react";
 import "react-moment";
 import { validarInputsSucursal } from "./SucursalValidator";
+import {notificationAdd,notificationError} from './SucursalNotify'
 import SucursalForm from './SucursalForm'
 
 class AddSucursal extends React.Component {
@@ -152,6 +153,12 @@ class AddSucursal extends React.Component {
    
 
     newSucursal(e){
+      let valido = true
+      Object.values(this.state.Errores).forEach(val=>{
+        val.length>1 && (valido=false)
+      })
+      if (valido) {
+        notificationAdd()
         fetch("/api/sucursales/add", {
             method: "POST",
             body: JSON.stringify({
@@ -174,8 +181,12 @@ class AddSucursal extends React.Component {
             .then(data => console.log(data))
             .catch(err => console.log(err));
             this.props.history.push('/sucursales')
-          //console.log(this.state)
-        e.preventDefault();
+      }else {
+        //notificacion de error
+        notificationError()
+      }
+
+      e.preventDefault();
     }
     
     traerUbigeoPorRegion = () =>{

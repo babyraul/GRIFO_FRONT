@@ -1,6 +1,8 @@
 import React from "react";
 import "react-moment";
 import { validarInputsSucursal } from "./SucursalValidator";
+import {notificationSuccess,notificationError} from './SucursalNotify'
+import {CambiarEstadoSede} from './SucursalEstado';
 import SucursalForm from "./SucursalForm";
 
 class EditSucursal extends React.Component {
@@ -265,7 +267,14 @@ class EditSucursal extends React.Component {
   }
 
   editSucursal(e) {
-    fetch(`/api/sucursales/edit/${this.state.IdSucursal}`, {
+    let valido = true
+    Object.values(this.state.Errores).forEach(val=>{
+      val.length>1 && (valido=false)
+    })
+    //si esta ok, muestra mensaje y edita
+    if (valido) {
+      notificationSuccess()
+      fetch(`/api/sucursales/edit/${this.state.IdSucursal}`, {
       method: "PUT",
       body: JSON.stringify({
         IdSucursal:this.state.IdSucursal,
@@ -281,16 +290,20 @@ class EditSucursal extends React.Component {
         Codigo: this.state.Codigo,
         Estado: this.state.Estado
       }),
-      headers: {
+        headers: {
         Accept: "application/json",
         "Content-Type": "application/json"
-      }
-    })
+        }
+      })
       .then(res => res.json())
       .then(data => console.log(data))
       .catch(err => console.log(err));
-    this.props.history.push("/sucursales");
-    console.log(this.state)
+      this.props.history.push("/sucursales");
+    }else {
+      //notificacion de error
+      notificationError()
+    }
+
     e.preventDefault();
   }
 
@@ -335,7 +348,14 @@ class EditSucursal extends React.Component {
                             DistritoChange={this.DistritoChange}
                             EmpleadoChange={this.EmpleadoChange}
                             EmpresaChange={this.EmpresaChange}
-                            state={this.state}/>
+                            state={this.state}
+                        />
+                        {CambiarEstadoSede(
+                          this.state.Estado,
+                          this.state.IdSucursal,
+                          this.state.Nombre,
+                          this.props.history
+                        )}
                         </div>
                     </div>
                 </div>
