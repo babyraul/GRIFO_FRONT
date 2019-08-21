@@ -24,9 +24,15 @@ input {
   width: 110px;
 }
 
-#table {
+.btnBuscarSucursal {
+  border-radius: 20px;
+  width: 110px;
+  /*margin-left: auto;*/
+}
+
+#tableSucursal {
   overflow: scroll;
-  height: 500px; /*alto*/
+  height: 600px; /*alto*/
   width: 100%; /*ancho*/
 }
 
@@ -46,6 +52,7 @@ input {
 .buscarEstado {
   padding: 4px 4px 4px 12px;
   border-radius: 20px;
+  
 }
 .labelValidSucursal {
   padding: 4px 4px 4px 12px;
@@ -61,6 +68,16 @@ input {
   border-radius: 20px;
 }
 
+/*confirm alert*/
+body.react-confirm-alert-body-element {
+  overflow: hidden;
+}
+
+.react-confirm-alert-blur {
+  filter: url(#gaussian-blur);
+  filter: blur(2px);
+  -webkit-filter: blur(2px);
+}
 .react-confirm-alert-overlay {
   /*fondo*/
   position: fixed;

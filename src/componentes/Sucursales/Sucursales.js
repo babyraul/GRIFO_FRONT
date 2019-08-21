@@ -112,18 +112,20 @@ class Sucursales extends React.Component{
             return(
                 <React.Fragment>
                     <div className="container">
-                    <form className="mb-3">
+                    <form className="mb-3 mt-3">
+                        <div className="row form-group col-12">
                         <input value={this.state.buscar} className="buscar mr-3" type="text" onChange={this.handleChange} name="buscar" placeholder="Buscar..."/>
                         <select className="buscarEstado mr-3" value={this.state.buscarEstado} onChange={this.EstadoChange}>
                             <option value="Activo">Activos</option>
                             <option value="Inactivo">Inactivos</option>
                         </select>
-                        <Link to="/sucursales/add/" className="btnsSucursal btn btn-primary" >
+                        <Link to="/sucursales/add/" className="btnBuscarSucursal btn btn-primary" >
                         <span className="glyphicon glyphicon-plus"></span>Nuevo</Link>
+                        </div>
                     </form>
 
                     <div className="row">
-                        <div id="table">
+                        <div id="tableSucursal">
                             <table className="table table-hover">
                                 <thead className="text-center bg-dark text-white">
                                     <tr>
