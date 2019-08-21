@@ -32,6 +32,7 @@ class ClientesForm extends React.Component{
                                             <label>Tipo de Cliente</label>
                                             <select onChange={this.props.onChange} className="form-control" name="IdTipoCliente" 
                                             value={this.props.formValues.IdTipoCliente}>
+                                                <option>seleccionar</option>
                                                 <option value="1">Nacional</option>
                                                 <option value="2">Extranjero</option>
                                             </select>
@@ -40,38 +41,43 @@ class ClientesForm extends React.Component{
                                             <label>Tipo Persona</label>
                                             <select onChange={this.props.onChange} className="form-control" name="IdTipoPersona" 
                                             value={this.props.formValues.IdTipoPersona}>
-                                                <option value="1">Natural</option>
-                                                <option value="2">Jurídico</option>
-                                                <option value="3">No Domiciliado</option>
+                                                <option>seleccionar</option>
+                                                {this.props.formValues.IdTipoCliente=="1" && <option value="1">Natural</option>}
+                                                {this.props.formValues.IdTipoCliente=="1" && <option value="2">Jurídico</option>}
+                                                {this.props.formValues.IdTipoCliente=="2" && <option value="3">No Domiciliado</option>}
                                             </select>
                                         </div>
                                         <div className="col-3">
                                             <label>Tipo Documento</label>
                                             <select onChange={this.props.onChange} className="form-control" name="IdTipoDocumento" 
                                             value={this.props.formValues.IdTipoDocumento}>
-                                                <option value="1">DNI</option>
-                                                <option value="2">RUC</option>
-                                                <option value="3">Pasaporte</option>
-                                                <option value="4">Carnet de Extranjería</option>
+                                                <option>seleccionar</option>
+                                                {this.props.formValues.IdTipoPersona=="1" && <option value="1">DNI</option>}
+                                                {this.props.formValues.IdTipoPersona=="1" && <option value="2">RUC</option> || this.props.formValues.IdTipoPersona=="2" && <option value="2">RUC</option>}
+                                                {this.props.formValues.IdTipoPersona=="3" && <option value="3">Pasaporte</option>}
+                                                {this.props.formValues.IdTipoPersona=="3" && <option value="4">Carnet de Extranjería</option>}
                                             </select>
                                         </div>
                                         
                                         <div className="col-3">
                                             <label> Nro Documento</label>
-                                            <input onChange={this.props.onChange} className="form-control" type="text" name ="NroTipoDocumento" 
-                                            value={this.props.formValues.NroTipoDocumento}/>
-                                            {
-                                                this.props.formValues.IdTipoDocumento=="1" && <button type="submit" onClick={this.props.onSubmitDNI} >DNI</button>
-                                            }
-                                            {
-                                                this.props.formValues.IdTipoDocumento=="2" && <button type="submit" onClick={this.props.onSubmitRUC} >RUC</button>
-                                            }
-                                            
+                                            <div className="input-group mb-3">
+                                                <input onChange={this.props.onChange} className="form-control" type="text" name ="NroTipoDocumento" 
+                                                value={this.props.formValues.NroTipoDocumento}/>
+                                                <div className="input-group-append">
+                                                    {
+                                                        this.props.formValues.IdTipoDocumento=="1" && <button type="submit" className="btn btn-outline-secondary" onClick={this.props.onSubmitDNI} >DNI</button>
+                                                    }
+                                                    {
+                                                        this.props.formValues.IdTipoDocumento=="2" && <button type="submit" className="btn btn-outline-secondary" onClick={this.props.onSubmitRUC} >RUC</button>
+                                                    }
+                                                </div>
+                                            </div>
                                         </div>
                                     </div>
 
                                     {
-                                        this.props.formValues.IdTipoPersona=="2"? 
+                                        this.props.formValues.IdTipoDocumento=="2"? 
                                         <div>   
                                             <div className="form-group">
                                                 <label>Razon Social / Nombre</label>
