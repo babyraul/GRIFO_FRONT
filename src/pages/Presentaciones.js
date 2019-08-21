@@ -37,11 +37,7 @@ class Presentaciones extends Component {
     this.getLotes();
     this.setState({ isLoading: true });
   }
-  componentDidUpdate(prevState) {
-    const IdProducto = this.props.match.params.IdProducto;
-    this.getPresentaciones(IdProducto);
-  }
-
+  
   handleNombreChange(e) {
     this.setState({ nombre: e.target.value.toUpperCase() });
   }
@@ -130,9 +126,7 @@ class Presentaciones extends Component {
     });
     try {
       await this.addNewPresentacion();
-      this.setState({
-        loading: false
-      });
+      this.getPresentaciones(this.props.match.params.IdProducto);
     } catch (error) {
       this.setState({
         loading: false,
