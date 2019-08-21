@@ -39,32 +39,28 @@ const PresentacionesUI = props => {
   return (
     <form onSubmit={props.envionewpresentacion}>
       <div className="container">
-        <label>{GetNombreProducto(data)}</label>
-        <table className="table table-hover">
-          <thead>
-            <tr>
-              <th scope="col">Presentación</th>
-              <th scope="col">Unidad de Medida</th>
-              <th scope="col">Tipo Cambio</th>
-            </tr>
-          </thead>
-          <tbody>{listPresentaciones(data)}</tbody>
-        </table>
-
         <div>
           <div className="card-body">
-            <p>
-              <a
-                className="btn btn-primary"
-                data-toggle="collapse"
-                href="#multiCollapseExample1"
-                role="button"
-                aria-expanded="false"
-                aria-controls="multiCollapseExample1"
-              >
-                Nueva Presentación
-              </a>
-            </p>
+            <div className="row">
+              <div className="col-6">
+                <label>{GetNombreProducto(data)}</label>
+              </div>
+              <div className="col-6" align="right">
+                <p>
+                  <a
+                    className="btn btn-primary"
+                    data-toggle="collapse"
+                    href="#multiCollapseExample1"
+                    role="button"
+                    aria-expanded="false"
+                    aria-controls="multiCollapseExample1"
+                  >
+                    Nueva Presentación
+                  </a>
+                </p>
+              </div>
+            </div>
+
             <div className="row">
               <div className="col">
                 <div
@@ -159,6 +155,16 @@ const PresentacionesUI = props => {
             </div>
           </div>
         </div>
+        <table className="table table-hover">
+          <thead>
+            <tr>
+              <th scope="col">Presentación</th>
+              <th scope="col">Unidad de Medida</th>
+              <th scope="col">Tipo Cambio</th>
+            </tr>
+          </thead>
+          <tbody>{listPresentaciones(data)}</tbody>
+        </table>
       </div>
     </form>
   );
