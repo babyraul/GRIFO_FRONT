@@ -3,7 +3,8 @@ import './styles/tabla.css';
 
 import {Link} from 'react-router-dom';
 import PageLoading from './PageLoading.js';
-import { thisExpression } from '@babel/types';
+import ReactTable from "react-table";
+import "react-table/react-table.css";
 
 class EmpresasConfig extends React.Component{
 
@@ -86,13 +87,14 @@ class EmpresasConfig extends React.Component{
         this.setState({
             [e.target.name]: e.target.checked
         });
-        console.log(e.target.checked)
-        console.log(e.target.name)
+        console.log("checkbox Change",e.target.name)
+        console.log("checkbox Change",e.target.checked)
         this.updateDetalleConfigEmpresa(e.target.value, e.target.checked)
     }
 
     updateDetalleConfigEmpresa = (IdDetalleConfigEmpresa, Estado) => {
-        console.log(IdDetalleConfigEmpresa) //Actualizar con el fetch
+        console.log("updateEmpresa Change",IdDetalleConfigEmpresa) //Actualizar con el fetch
+        console.log("updateEmpresa Change",Estado)
         fetch(`/api/detalleConfiguraciones/detConfig/edit/${IdDetalleConfigEmpresa}`,{
             method:'PUT',
             body: JSON.stringify({
@@ -136,7 +138,29 @@ render = () => {
             if(this.state.detalleConfiguraciones.error){
                 return `Error: ${this.state.error.message}`;
             }
-
+            const columns = [
+                                        {
+                                            id: "checkbox",
+                                            accessor: "",
+                                            Cell: ({original}) => {
+                                                return (
+                                                    <input
+                                                        type="checkbox"
+                                                        name={original.Configuracion}
+                                                        value={original.IdDetalleConfiguracionEmpresa}
+                                                        className="checkbox"
+                                                        defaultChecked={original.Estado}
+                                                        onChange={this.handleChangeCheckBox}
+                                                    />
+                                                );
+                                            },
+                                            width: 45
+                                        },
+                                        {
+                                            Header: "Configuracion",
+                                            accessor: "Configuracion"
+                                        }
+                            ]
             return(
                 <div className="p-5" >
                     <div  className="row justify-content-md-center">
@@ -146,12 +170,23 @@ render = () => {
                                 <select onChange={this.ClasificacionChange} className="btn btn-outline-dark dropdown-toggle m-3" aria-haspopup="true" aria-expanded="false">
                                     {
                                         this.state.clasificaciones.clasificaciones.map((obj) => {
-                                            return <option key={obj.IdClasificacionConfiguracion} value={obj.IdClasificacionConfiguracion} onChange={this.ConfigChange} >{obj.Nombre}</option> 
+                                            return <option key={obj.IdClasificacionConfiguracion} value={obj.IdClasificacionConfiguracion} onChange={this.ClasificacionChange} >{obj.Nombre}</option> 
                                         })      
                                     }
                                 </select>
                                 
                             <div >
+                            {/* ReactTable */}
+
+                            
+                            <ReactTable
+                                columns={columns}
+                                data={this.state.configFiltrada}
+                                defaultPageSize={10}
+                            >
+
+                            </ReactTable>
+                            {/* Fin ReactTable */}
                                 <table className="">
                                     <thead className="text-center bg-dark text-white">
                                         <tr>
