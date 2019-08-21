@@ -79,6 +79,7 @@ class AddEmpleados extends React.Component {
   handleSubmitDNI= async (e) => {
     e.preventDefault();
     this.TraerPersonaPorDNI(this.state.DNI);
+    
   };
 
   TraerPersonaPorDNI = async (dni) =>{
