@@ -19,6 +19,10 @@ class EmpleadoForm extends React.Component{
                       required
                       autoFocus
                     />
+                    <button type="submit" 
+                      onClick={this.props.onSubmitDNI} 
+                      className="btn btn-success btnTraerEmpleado mr-4">Cargar Datos
+                    </button>
                     <div className="labelValidEmpleado">
                       {this.props.state.Errores.DNI.length > 0 && (
                         <span>{this.props.state.Errores.DNI}</span>
