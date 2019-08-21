@@ -235,7 +235,7 @@ class ClientesEditar extends React.Component{
                     RazonSocial: this.state.form.RazonSocial, 
                     NombreComercial: this.state.form.NombreComercial,
                     ApellidoPaterno:this.state.form.ApellidoPaterno,
-                    ApellidoMaterno:this.state.form.ApellidoPaterno,
+                    ApellidoMaterno:this.state.form.ApellidoMaterno,
                     PrimerNombre:this.state.form.PrimerNombre,
                     SegundoNombre:this.state.form.SegundoNombre,
                     Ubigeo:this.state.form.Ubigeo,

@@ -135,6 +135,10 @@ class ClientesNuevo extends React.Component{
                     NroTipoDocumento: this.state.form.NroTipoDocumento, 
                     RazonSocial: this.state.form.RazonSocial, 
                     NombreComercial: this.state.form.NombreComercial,
+                    ApellidoPaterno:this.state.form.ApellidoPaterno,
+                    ApellidoMaterno:this.state.form.ApellidoPaterno,
+                    PrimerNombre:this.state.form.PrimerNombre,
+                    SegundoNombre:this.state.form.SegundoNombre,
                     Ubigeo:this.state.form.Ubigeo,
                     Direccion: this.state.form.Direccion,
                     Telefono:this.state.form.Telefono,
@@ -251,7 +255,53 @@ class ClientesNuevo extends React.Component{
         });
     
     };
-    
+ 
+/* ******************************************************************
+        FUNCION: API TRAE LOS DATOS DE UNA PERSONA POR DNI
+* ******************************************************************/
+    TraerPersonaPorDNI = async (dni) =>{
+        try {
+            const prefijo=`https://cors-anywhere.herokuapp.com/`
+            const response = await fetch(`${prefijo}http://aplicaciones007.jne.gob.pe/srop_publico/Consulta/Afiliado/GetNombresCiudadano?DNI=${dni}`,{mode: 'cors'});
+            const persona = await response.text();
+            const partes = persona.split("|");
+            const nombres = partes[2].split(" ");
+            this.setState({
+                form:{
+                    ... this.state.form,
+                    ApellidoPaterno: partes[0],
+                    ApellidoMaterno: partes[1],
+                    PrimerNombre: nombres[0],
+                    SegundoNombre: nombres[1],
+                },
+            });
+
+        }catch(error){
+          console.log(`Error --- >${error}`);
+        }
+    };
+
+/* ******************************************************************
+        FUNCION: API TRAE LOS DATOS DE UNA PERSONA POR DNI
+* ******************************************************************/
+    TraerClientePorRUC = async (ruc) =>{
+    try {
+        const prefijo=`https://cors-anywhere.herokuapp.com/`
+        const response = await fetch(`${prefijo}https://api.sunat.cloud/ruc/${ruc}`,{mode: 'cors'});
+        const cliente = await response.json();
+        
+        this.setState({
+            form:{
+                ... this.state.form,
+                RazonSocial: cliente.razon_social,
+                NombreComercial: cliente.nombre_comercial,
+            },
+        });
+
+    }catch(error){
+      console.log(`Error --- >${error}`);
+    }
+};
 
     handleSubmit= async (e) => {
         e.preventDefault();
@@ -261,6 +311,16 @@ class ClientesNuevo extends React.Component{
     handleSubmitVolver= async (e) => {
         e.preventDefault();
         this.props.history.push('/listaclientes');
+    };
+
+    handleSubmitDNI= async (e) => {
+        e.preventDefault();
+        this.TraerPersonaPorDNI(this.state.form.NroTipoDocumento);
+    };
+
+    handleSubmitRUC= async (e) => {
+        e.preventDefault();
+        this.TraerClientePorRUC(this.state.form.NroTipoDocumento);
     };
 
     render(){
@@ -293,6 +353,8 @@ class ClientesNuevo extends React.Component{
                             onChangeDistrito={this.handleChangeDistrito}
                             onSubmit={this.handleSubmit}
                             onSubmitVolver={this.handleSubmitVolver}
+                            onSubmitDNI={this.handleSubmitDNI}
+                            onSubmitRUC={this.handleSubmitRUC}
                             formValues={this.state.form}
                             error={this.state.error}
                             datareg={this.state.datareg}

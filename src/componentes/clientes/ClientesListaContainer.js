@@ -23,6 +23,10 @@ class ClientesListaContainer extends React.Component{
         this.listaClientes();
         setInterval(this.listaClientes,5000);
     }
+
+    componentWillUnmount(){
+        //clearInterval(this.interval);
+    }
     
     listaClientes = async () =>{
         this.setState({loading:true, error:null});
@@ -82,7 +86,7 @@ class ClientesListaContainer extends React.Component{
             /* ================================================== */
             let filterClientes=this.state.data.results.filter ((cliente)=>{
                 const ntd = cliente.NroTipoDocumento.toLowerCase().trim().replace(" ","");
-                const rz = cliente.RazonSocial.toLowerCase().trim().replace(" ","");
+                const rz = cliente.NombreCliente? cliente.NombreCliente.toLowerCase().trim().replace(" ",""):"";
                 const cadena=ntd.concat(rz).replace(" ","");
                 // console.log(cadena);
                 return cadena.includes(this.state.buscar.toLocaleLowerCase().replace(" ",""))
@@ -93,10 +97,10 @@ class ClientesListaContainer extends React.Component{
                     <div className="card text-center">
                         <div className="card-header bg-dark text-white text-center">Lista de Clientes</div>
                         <div className="card-body m-2">
-                            <input type="text" className="form-control" placeholder="buscar por ruc o razón social" 
+                            <input type="text" className="form-control" placeholder="buscar por código o nombre del cliente" 
                                 name="Buscar" onChange={this.handleInput} />
                                 <div align ="right">
-                                    <Link className="btn btn-primary btn-sm" to= "/nuevocliente">Nuevo Cliente</Link>
+                                    <Link className="btn btn-primary " to= "/nuevocliente">Nuevo Cliente</Link>
                                 </div>
                             <ClientesLista filterClientes={filterClientes} />
                         </div>

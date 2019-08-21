@@ -8,26 +8,28 @@ class Menu extends React.Component{
     constructor(){
         super();
         this.state={
+          contribuyente:{},
           nombre:"",
         };
     }
 
     componentDidMount(){
-        this.TraerPersonaPorDNI();
+      console.log("ingresa");
+        this.TraerPersonaPorDNI('20514178951');
     };
 
-    TraerPersonaPorDNI = async () =>{
-        try {
-            const response = await fetch(`http://aplicaciones007.jne.gob.pe/srop_publico/Consulta/Afiliado/GetNombresCiudadano?DNI=26724415`,{mode: 'no-cors'});
-            const persona = await response.text();
-            console.log(persona);
+    TraerPersonaPorDNI = async (ruc) =>{
+        // try {
+            const prefijo=`https://cors-anywhere.herokuapp.com/`
+            const response = await fetch(`${prefijo}https://api.sunat.cloud/ruc/${ruc}`,{mode: 'cors'});
+            const persona = await response.json();
             this.setState({
-                nombre: persona,
+                contribuyente: persona, 
             });
 
-        }catch(error){
-          console.log(`Error --- >${error}`);
-        }
+        // }catch(error){
+          // console.log(`Error --- >${error}`);
+        // }
     };
 
 
@@ -35,11 +37,12 @@ class Menu extends React.Component{
     render(){
 
         return(
-          <div>nombre: {this.state.nombre}
-          {/* <a href="http://aplicaciones007.jne.gob.pe/srop_publico/Consulta/Afiliado/GetNombresCiudadano?DNI=26724415">
-            pagina inei
-          </a> */}
-
+          <div>
+            <p>RUC: {this.state.contribuyente.ruc}</p>
+            <p>RAZON SOCIAL: {this.state.contribuyente.razon_social}</p>
+            <p>NOMBRE COMERCIAL: {this.state.contribuyente.nombre_comercial}</p>
+            <p>CONDICION: {this.state.contribuyente.contribuyente_condicion}</p>
+            <p>ESTADO: {this.state.contribuyente.contribuyente_estado}</p>
           </div>
         )
     }

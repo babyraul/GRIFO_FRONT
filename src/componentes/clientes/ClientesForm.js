@@ -60,6 +60,13 @@ class ClientesForm extends React.Component{
                                             <label> Nro Documento</label>
                                             <input onChange={this.props.onChange} className="form-control" type="text" name ="NroTipoDocumento" 
                                             value={this.props.formValues.NroTipoDocumento}/>
+                                            {
+                                                this.props.formValues.IdTipoDocumento=="1" && <button type="submit" onClick={this.props.onSubmitDNI} >DNI</button>
+                                            }
+                                            {
+                                                this.props.formValues.IdTipoDocumento=="2" && <button type="submit" onClick={this.props.onSubmitRUC} >RUC</button>
+                                            }
+                                            
                                         </div>
                                     </div>
 
@@ -80,25 +87,25 @@ class ClientesForm extends React.Component{
                                         </div>      
                                         :   
                                         <div className="row m-1">   
-                                            <div className="form-group">
-                                                <label>Primer Nombre</label>
-                                                <input onChange={this.props.onChange} className="form-control" type="text" name ="PrimerNombre" 
-                                                value={this.props.formValues.PrimerNombre}/>
-                                            </div>                        
-                                            <div className="form-group">
-                                                <label>Segundo Nombre</label>
-                                                <input onChange={this.props.onChange} className="form-control" type="text" name ="SegundoNombre" 
-                                                value={this.props.formValues.SegundoNombre}/>
-                                            </div>
-                                            <div className="form-group">
+                                            <div className="form-group mr-2">
                                                 <label>Apellido Paterno</label>
                                                 <input onChange={this.props.onChange} className="form-control" type="text" name ="ApellidoPaterno" 
                                                 value={this.props.formValues.ApellidoPaterno}/>
                                             </div>
-                                            <div className="form-group">
+                                            <div className="form-group mr-2">
                                                 <label>Apellido Materno</label>
                                                 <input onChange={this.props.onChange} className="form-control" type="text" name ="ApellidoMaterno" 
                                                 value={this.props.formValues.ApellidoMaterno}/>
+                                            </div>
+                                            <div className="form-group mr-2">
+                                                <label>Primer Nombre</label>
+                                                <input onChange={this.props.onChange} className="form-control" type="text" name ="PrimerNombre" 
+                                                value={this.props.formValues.PrimerNombre}/>
+                                            </div>                        
+                                            <div className="form-group mr-2">
+                                                <label>Segundo Nombre</label>
+                                                <input onChange={this.props.onChange} className="form-control" type="text" name ="SegundoNombre" 
+                                                value={this.props.formValues.SegundoNombre}/>
                                             </div>
                                         </div>   
                                     }
@@ -226,8 +233,9 @@ class ClientesForm extends React.Component{
                                         </div>
                                         <div className="col-6">
                                             <label>Línea de Crédito</label>
-                                            <input onChange={this.props.onChange} className="form-control" type="text" name ="LineaCredito" 
-                                            value={this.props.formValues.LineaCredito}/>
+                                            <input type="number" min="0" max="100000000" step="0.03" 
+                                                onChange={this.props.onChange} className="form-control" name ="LineaCredito" 
+                                                value={this.props.formValues.LineaCredito}/>
                                         </div>
                                         <div className="col-3">
                                             <label>Forma de Pago</label>
