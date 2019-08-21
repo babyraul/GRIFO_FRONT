@@ -29,18 +29,19 @@ class EmpresasConfig extends React.Component{
         this.ClasificacionChange=this.ClasificacionChange.bind(this)
         this.filtroConfiguracionPorClasificacion = this.filtroConfiguracionPorClasificacion.bind(this)
         this.handleChangeCheckBox = this.handleChangeCheckBox.bind(this)
+        this.updateDetalleConfigEmpresa = this.updateDetalleConfigEmpresa.bind(this)
+        
     }
 
     componentDidMount(){
-        const IdEmpresa = this.props.match.params.id;
-        this.obtenerDetalleConfiguraciones(IdEmpresa)
+        this.setState({
+            IdEmpresa: this.props.match.params.id
+        })
+        this.obtenerDetalleConfiguraciones(this.props.match.params.id)
         this.obtenerClasificaciones()
-        
-        //this.intervalo = setInterval(this.obtenerConfiguraciones,5000);
     } 
-
     componentWillUnmount(){
-        //clearInterval(this.intervalo);
+        clearInterval(this.intervalo);
     }
 
     obtenerClasificaciones = async () =>{
@@ -51,7 +52,6 @@ class EmpresasConfig extends React.Component{
             this.setState({
                 loading: false,
                 clasificaciones: data
-                
             })
         }catch(error){
             this.setState({loading: false, error: error})
@@ -64,12 +64,12 @@ class EmpresasConfig extends React.Component{
         try {
             const response = await fetch(`/api/detalleConfiguraciones/detConfig/${IdEmpresa}`);
             const data = await response.json();
+            console.log(data)
             this.setState({
                 loading: false,
-                detalleConfiguraciones: data,
-                clasificacion: 1
+                detalleConfiguraciones: data
             })
-            this.filtroConfiguracionPorClasificacion(1)
+            this.filtroConfiguracionPorClasificacion(this.state.clasificacion)
         }catch(error){
             this.setState({loading: false, error: error})
         }
@@ -88,6 +88,27 @@ class EmpresasConfig extends React.Component{
         });
         console.log(e.target.checked)
         console.log(e.target.name)
+        this.updateDetalleConfigEmpresa(e.target.value, e.target.checked)
+    }
+
+    updateDetalleConfigEmpresa = (IdDetalleConfigEmpresa, Estado) => {
+        console.log(IdDetalleConfigEmpresa) //Actualizar con el fetch
+        fetch(`/api/detalleConfiguraciones/detConfig/edit/${IdDetalleConfigEmpresa}`,{
+            method:'PUT',
+            body: JSON.stringify({
+              Estado:Estado
+            }),
+            headers: {
+              'Accept': 'application/json',
+              'Content-Type': 'application/json'
+            }
+            
+        })
+        .then(res => res.json())
+        .then(data => this.obtenerDetalleConfiguraciones(this.state.IdEmpresa))
+        .catch(err => console.log(err))
+        //volver a mostrar la informacion
+        //this.obtenerDetalleConfiguraciones(this.state.IdEmpresa)
     }
 
 
@@ -97,8 +118,8 @@ class EmpresasConfig extends React.Component{
         })
     }
 
-    render = () => {
-        if(this.state.loading === true && this.state.detalleConfiguraciones=== undefined){
+render = () => {
+        if(this.state.loading === true && this.state.detalleConfiguraciones === undefined){
             return <PageLoading/>;
         }
 
@@ -121,13 +142,6 @@ class EmpresasConfig extends React.Component{
                     <div  className="row justify-content-md-center">
                         <div className="col s8" >
                             <form>
-                                {/* <ul className="nav nav-pills mb-3" id="pills-tab" role="tablist">
-                                    {
-                                        this.state.clasificaciones.clasificaciones.map((obj) => {
-                                            return <a className="nav-link" id={"pills-"+obj.Nombre+"-tab"} data-toggle="pill" href={"#pills-"+obj.Nombre} role="tab" aria-controls={"pills-"+obj.Nombre} >{obj.Nombre}</a> 
-                                        })      
-                                    }
-                                </ul> */}
                                 <label>Clasificación</label>
                                 <select onChange={this.ClasificacionChange} className="btn btn-outline-dark dropdown-toggle m-3" aria-haspopup="true" aria-expanded="false">
                                     {
@@ -136,22 +150,6 @@ class EmpresasConfig extends React.Component{
                                         })      
                                     }
                                 </select>
-
-
-                                {/* {
-                                    this.state.clasificaciones.clasificaciones.map((obj) => {
-                                            return <div className="tab-content" id="pills-tabContent">
-                                                        <div className="tab-pane fade" id={"pills-"+obj.Nombre} role="tabpanel" aria-labelledby={"pills-"+obj.Nombre+"-tab"}>
-                                                        (
-                                                            <tr key={obj.IdConfiguracion}>
-                                                                <td>{obj.Configuracion}</td>
-                                                                <td align="center"><input type="checkbox" name={obj.Configuracion}></input></td>
-                                                            </tr>
-                                                        )
-                                                        </div>
-                                                    </div>
-                                        
-                                        })}  */}
                                 
                             <div >
                                 <table className="">
@@ -165,9 +163,9 @@ class EmpresasConfig extends React.Component{
                                         {
                                             this.state.configFiltrada.map((obj)=>{
                                                 return(
-                                                    <tr key={obj.IdConfiguracion}>
-                                                        <td>{obj.Configuracion}</td>
-                                                        <td align="center"><input type="checkbox" cheked={obj.Estado} onChange={this.handleChangeCheckBox} name={obj.Configuracion}/></td>
+                                                    <tr key={obj.IdDetalleConfiguracionEmpresa}>
+                                                         <td>{obj.Configuracion}</td>
+                                                        <td align="center"><input type="checkbox" defaultChecked={obj.Estado} onChange={this.handleChangeCheckBox} name={obj.Configuracion} value={obj.IdDetalleConfiguracionEmpresa}/></td>
                                                     </tr>
                                                 )
                                             })
