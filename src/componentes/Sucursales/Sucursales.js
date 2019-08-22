@@ -41,7 +41,7 @@ class Sucursales extends React.Component{
         }catch(error){
             this.setState({loading: false, error: error})
         }
-        console.log(this.state.data)
+        //console.log(this.state.data)
     }
 
     handleChange(e){        
@@ -73,9 +73,9 @@ class Sucursales extends React.Component{
                 <React.Fragment>
                 <div className="d-flex justify-content-center">
                     <label>Cargando...</label> 
-                    { <div className="spinner-border text-primary ml-3" role="status">
+                    <div className="spinner-border text-primary ml-3" role="status">
                         <span className="sr-only">Loading...</span>
-                    </div> }
+                    </div>
                 </div>
                 </React.Fragment>
             )
@@ -105,7 +105,7 @@ class Sucursales extends React.Component{
                 return sucursales.Nombre.concat(sucursales.Codigo).toLowerCase().includes(this.state.buscar.toLowerCase()) && sucursales.Estado===this.state.buscarEstado
             })
 
-            if(this.state.data.error){
+            if(this.state.error){
                 return `Error: ${this.state.error.message}`;
             }
 
