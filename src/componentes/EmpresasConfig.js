@@ -12,6 +12,9 @@ class EmpresasConfig extends React.Component{
         super()
         this.state={
             IdEmpresa: '',
+            
+            selected: {},
+            
             detalleConfiguraciones: {
                 detalleConfiguraciones:[]
             },
@@ -25,6 +28,8 @@ class EmpresasConfig extends React.Component{
             loading: true,
             error:null
         }
+        this.toggleRow = this.toggleRow.bind(this);
+
         this.obtenerDetalleConfiguraciones=this.obtenerDetalleConfiguraciones.bind(this)
         this.obtenerClasificaciones=this.obtenerClasificaciones.bind(this)
         this.ClasificacionChange=this.ClasificacionChange.bind(this)
@@ -44,6 +49,16 @@ class EmpresasConfig extends React.Component{
     componentWillUnmount(){
         clearInterval(this.intervalo);
     }
+
+
+toggleRow(firstName) {
+		const newSelected = Object.assign({}, this.state.selected);
+		newSelected[firstName] = !this.state.selected[firstName];
+		this.setState({
+			selected: newSelected
+		});
+    }
+    
 
     obtenerClasificaciones = async () =>{
         this.setState({loading:true, error:null})
@@ -89,6 +104,15 @@ class EmpresasConfig extends React.Component{
         });
         console.log("checkbox Change",e.target.name)
         console.log("checkbox Change",e.target.checked)
+        this.updateDetalleConfigEmpresa(e.target.value, e.target.checked)
+    }
+
+    handleChangeCheckBoxDos = (e)=>{
+        this.setState({
+            [e.target.name]: e.target.checked
+        });
+        console.log("Dos",e.target.name)
+        console.log("Dos",e.target.checked)
         this.updateDetalleConfigEmpresa(e.target.value, e.target.checked)
     }
 
@@ -141,16 +165,16 @@ render = () => {
             const columns = [
                                         {
                                             id: "checkbox",
-                                            accessor: "",
+                                            accessor: "Estado",
                                             Cell: ({original}) => {
                                                 return (
                                                     <input
                                                         type="checkbox"
                                                         name={original.Configuracion}
                                                         value={original.IdDetalleConfiguracionEmpresa}
-                                                        className="checkbox"
+                                                        checked={this.state.selected[original.Estado] === true}
                                                         defaultChecked={original.Estado}
-                                                        onClick={this.handleChangeCheckBox}
+                                                        onChange={() => this.toggleRow(original.Estado)}
                                                     />
                                                 );
                                             },

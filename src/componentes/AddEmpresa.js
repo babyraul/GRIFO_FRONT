@@ -67,6 +67,7 @@ constructor(){
             valueProvincia:'01',
             valueDistrito:'01'
         }
+        this.TraerEmpresaPorRUC = this.TraerEmpresaPorRUC.bind(this)
         this.newEmpresa=this.newEmpresa.bind(this)
         this.handleChange=this.handleChange.bind(this)
         this.RegionChange=this.RegionChange.bind(this)
@@ -270,11 +271,35 @@ DistritoChange = (event) =>{
     this.setState({IdUbigeo: event.target.value,valueDistrito: event.target.value })
 }
 
+TraerEmpresaPorRUC = async (ruc) =>{
+    try {
+        const prefijo=`https://cors-anywhere.herokuapp.com/`
+        const response = await fetch(`${prefijo}https://api.sunat.cloud/ruc/${ruc}`,{mode: 'cors'});
+        const empresa = await response.json();
+        console.log(empresa);
+        this.setState({
+            RazonSocial: empresa.razon_social,
+            Direccion: empresa.domicilio_fiscal,
+            //RepresentanteLegal: empresa.representante_legal[0].nombre,
+            NombreComercial: empresa.nombre_comercial
+        });
+        console.log(this.state.RazonSocial)
+
+    }catch(error){
+      console.log(`Error --- >${error}`);
+    }
+};
 
 
 handleSubmit = (e) => {
     e.preventDefault();
   }
+
+  handleSubmitRUC= async (e) => {
+    e.preventDefault();
+    this.TraerEmpresaPorRUC(this.state.Ruc);
+};
+
 
 handleChange = (event) =>{
     const {name,value}= event.target
@@ -371,10 +396,13 @@ render = () =>{
                                                 <label className="col-3" >Ruc</label> 
                                                 <input required
                                                     name="Ruc" 
-                                                    className="form-control col-9" 
+                                                    className="form-control col-6" 
                                                     onChange={this.handleChange} 
                                                     type="text" 
                                                     autoFocus/>
+                                                <button type="submit" className="col-2 ml-5" onClick={this.handleSubmitRUC}>
+                                                    SUNAT
+                                                </button>
                                                 <div className="labelValidEmpresa">
                                                     {this.state.Errores.Ruc.length > 0 && (<span>{this.state.Errores.Ruc}</span>)}
                                                 </div>
@@ -386,6 +414,7 @@ render = () =>{
                                                     name="RazonSocial" 
                                                     className="form-control col-9" 
                                                     onChange={this.handleChange} 
+                                                    value={this.state.RazonSocial}
                                                     type="text"/>
                                                 <div className="labelValidEmpresa">
                                                     {this.state.Errores.RazonSocial.length > 0 && (
@@ -400,6 +429,7 @@ render = () =>{
                                                     name="Direccion" 
                                                     className="form-control col-9" 
                                                     onChange={this.handleChange} 
+                                                    value={this.state.Direccion}
                                                     type="text"/>
                                                 <div className="labelValidEmpresa">
                                                     {this.state.Errores.Direccion.length > 0 && (
@@ -474,6 +504,7 @@ render = () =>{
                                                         required
                                                         className="form-control col-9" 
                                                         name="NombreComercial" 
+                                                        value={this.state.NombreComercial}
                                                         onChange={this.handleChange} 
                                                         type="text"/>
                                                     <div className="labelValidEmpresa">
