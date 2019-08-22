@@ -56,6 +56,7 @@ class NewProduct extends Component {
     this.getTipoAfectacion();
     this.setState({ isLoading: true });
   }
+  
   handleFamiliaChange(e) {
     this.setState({ idfamilia: e.value });
     this.getClases();
@@ -207,14 +208,7 @@ class NewProduct extends Component {
     .catch(error => this.setState({ error, isLoading: false }));
   }
   
-  getIdProducto(data) {
-    return data.map(respuesta1 => {
-      return ([
-        respuesta1.IdProducto
-       ] );
-    });
-  }
-  handleSubmit = async e => {
+   handleSubmit = async e => {
     e.preventDefault();
     this.setState({
       loading: true,
