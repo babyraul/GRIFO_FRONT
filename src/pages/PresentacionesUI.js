@@ -43,7 +43,7 @@ const PresentacionesUI = props => {
           <div className="card-body">
             <div className="row">
               <div className="col-6">
-                <label>{GetNombreProducto(data)}</label>
+                <h4>{GetNombreProducto(data)}</h4>
               </div>
               <div className="col-6" align="right">
                 <p>
