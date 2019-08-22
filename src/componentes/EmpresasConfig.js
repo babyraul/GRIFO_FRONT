@@ -92,10 +92,10 @@ class EmpresasConfig extends React.Component{
         this.updateDetalleConfigEmpresa(e.target.value, e.target.checked)
     }
 
-    updateDetalleConfigEmpresa = (IdDetalleConfigEmpresa, Estado) => {
+    updateDetalleConfigEmpresa = async(IdDetalleConfigEmpresa, Estado) => {
         console.log("updateEmpresa Change",IdDetalleConfigEmpresa) //Actualizar con el fetch
         console.log("updateEmpresa Change",Estado)
-        fetch(`/api/detalleConfiguraciones/detConfig/edit/${IdDetalleConfigEmpresa}`,{
+        await fetch(`/api/detalleConfiguraciones/detConfig/edit/${IdDetalleConfigEmpresa}`,{
             method:'PUT',
             body: JSON.stringify({
               Estado:Estado
@@ -150,7 +150,7 @@ render = () => {
                                                         value={original.IdDetalleConfiguracionEmpresa}
                                                         className="checkbox"
                                                         defaultChecked={original.Estado}
-                                                        onChange={this.handleChangeCheckBox}
+                                                        onClick={this.handleChangeCheckBox}
                                                     />
                                                 );
                                             },
@@ -158,7 +158,10 @@ render = () => {
                                         },
                                         {
                                             Header: "Configuracion",
-                                            accessor: "Configuracion"
+                                            accessor: "Configuracion",
+                                            width: 350,
+                                            maxWidth: 350,
+                                            minwidht:350
                                         }
                             ]
             return(
@@ -183,6 +186,7 @@ render = () => {
                                 columns={columns}
                                 data={this.state.configFiltrada}
                                 defaultPageSize={10}
+                                
                             >
 
                             </ReactTable>
