@@ -8,7 +8,7 @@ class SucursalForm extends React.Component {
         <form onSubmit={this.props.onSubmit}>
           <div className="row form-group col-12">
             <div className="mt-4 col-12">
-              <label className="labelSucursal mr-3 col-3">Empresa</label>
+              <label className="labelSucursal mr-3 col-2">Empresa</label>
               <select
                 required
                 className="btn btn-outline-dark dropdown-toggle col-xs-2 mr-4"
@@ -20,7 +20,7 @@ class SucursalForm extends React.Component {
                 {this.props.state.dataEmpresas.empresas.map(empresa => {
                   return (
                     <option key={empresa.ID} value={empresa.ID}>
-                      {empresa.NombreComercial}
+                      {empresa.RazonSocial}
                     </option>
                   );
                 })}
