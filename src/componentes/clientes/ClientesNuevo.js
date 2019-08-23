@@ -294,10 +294,10 @@ class ClientesNuevo extends React.Component{
             this.setState({
                 form:{
                     ... this.state.form,
-                    ApellidoPaterno: partes[0],
+                    ApellidoPaterno: partes[0]? partes[0]:'---',
                     ApellidoMaterno: partes[1],
-                    PrimerNombre: nombres[0],
-                    SegundoNombre: nombres[1],
+                    PrimerNombre: nombres[0] ? nombres[0] : '',
+                    SegundoNombre: nombres[1] ? nombres[1] : '',
                 },
             });
 

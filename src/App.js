@@ -2,7 +2,7 @@ import React from 'react';
 import './App.css';
 import { BrowserRouter, Switch, Route } from 'react-router-dom';
 //import Empleados from './componentes/Empleados';
-import ClientesListaContainer from './componentes/clientes/ClientesListaContainer';
+import ClientesListaContainer from './componentes/clientes/ClientesListaContainerN';
 import ClientesNuevo from './componentes/clientes/ClientesNuevo';
 import ClientesEditar from './componentes/clientes/ClientesEditar';
 import Menu from './componentes/clientes/Menu.js';

@@ -73,8 +73,8 @@ class ClientesListaContainer extends React.Component{
                     <div className="card text-center">
                         <div className="card-header bg-dark text-white">Lista de Clientes</div>
                         <div className="body p-4">
-                            <p className="card-text">No se encontraron registros...</p>
-                            <Link className="btn btn-primary" to= "/nuevocliente">Crear Nuevo Cliente</Link>
+                            <p className="card-text">¡Aún no has creado tu primer cliente...!</p>
+                            <Link className="btn btn-primary" to= "/nuevocliente">+ Nuevo Cliente</Link>
                         </div>
                         <div className="card-footer text-muted">
                             <p className="card-text">Notas de Ayuda...</p>
@@ -100,7 +100,7 @@ class ClientesListaContainer extends React.Component{
                             <input type="text" className="form-control" placeholder="buscar por código o nombre del cliente" 
                                 name="Buscar" onChange={this.handleInput} />
                                 <div align ="right">
-                                    <Link className="btn btn-primary " to= "/nuevocliente">Nuevo Cliente</Link>
+                                    <Link className="btn btn-primary " to= "/nuevocliente">+ Nuevo Cliente</Link>
                                 </div>
                             <ClientesLista filterClientes={filterClientes} />
                         </div>

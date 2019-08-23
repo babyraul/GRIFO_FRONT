@@ -12,8 +12,8 @@ function ClienteItem(props){
                 <td align="center">
                     <a href={`/cliente/${props.item.IdCliente}/editar`} className="badge badge-light">Ver Detalle</a>
                     <a href="#" className="badge badge-light">Eliminar</a>
-                   <Modal isOpen={true} />
                 </td>
+                <Modal isOpen={true} />
             </tr>
     )
 }
