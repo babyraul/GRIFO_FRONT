@@ -1,4 +1,4 @@
-export const NombresRegex = RegExp(/^[A-ZÑ][a-záéíóú'ñ]+(\s[A-ZÑ][a-záéíóú'ñ]+)?$/)
+export const NombresRegex = RegExp(/^[A-ZÑ][A-ZÑa-záéíóú'ñ]+(\s[A-ZÑ][A-ZÑa-záéíóú'ñ]+)?$/)
 export const DNIRegex = RegExp(/^[0-9]{8}$/)
 export const ApellidosRegex = RegExp(/^[A-ZÁÉÍÓÚÑ][a-záéíóú'ñ]+(\s[A-ZÁÉÍÓÚÑ][a-záéíóú'ñ]+)?$/)
 export const TelefonoRegex = RegExp(/^[0-9]{0,9}$/)

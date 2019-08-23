@@ -6,11 +6,11 @@ class EmpleadoForm extends React.Component{
         return (
             <React.Fragment>
             <form onSubmit={this.props.onSubmit}>
-                <div className="row centerEmpleado">
-                  <div className="col mb-2 mt-4">
-                    <label className="labelEmpleado mr-3">DNI</label>
+                <div className="row form-group col-12">
+                  <div className="col mt-4 col-12">
+                    <label className="labelEmpleado col-2">DNI</label>
                     <input
-                      className="inputEmpleado mr-4"
+                      className="inputEmpleado col-5 mr-4"
                       name="DNI"
                       onChange={this.props.onChange}
                       type="text"
@@ -19,6 +19,10 @@ class EmpleadoForm extends React.Component{
                       required
                       autoFocus
                     />
+                    <button type="submit" 
+                      onClick={this.props.onSubmitDNI} 
+                      className="btn btn-success btnTraerEmpleado mr-4">Cargar Datos
+                    </button>
                     <div className="labelValidEmpleado">
                       {this.props.state.Errores.DNI.length > 0 && (
                         <span>{this.props.state.Errores.DNI}</span>
@@ -26,11 +30,11 @@ class EmpleadoForm extends React.Component{
                     </div>
                   </div>
                 </div>
-                <div className="row centerEmpleado">
-                  <div className="col mb-2">
-                    <label className="labelEmpleado mr-3">Nombres</label>
+                <div className="row form-group col-12">
+                  <div className="col-12">
+                    <label className="labelEmpleado col-2">Nombres</label>
                     <input
-                      className="inputEmpleado mr-4"
+                      className="inputEmpleado"
                       name="Nombres"
                       type="text"
                       value={this.props.state.Nombres}
@@ -46,9 +50,9 @@ class EmpleadoForm extends React.Component{
                     </div>
                   </div>
                 </div>
-                <div className="row centerEmpleado">
-                  <div className="col mb-2">
-                    <label className="labelEmpleado mr-3">Apellidos</label>
+                <div className="row form-group col-12">
+                  <div className="col-12">
+                    <label className="labelEmpleado col-2">Apellidos</label>
                     <input
                       className="inputEmpleado mr-4"
                       name="Apellidos"
@@ -65,9 +69,9 @@ class EmpleadoForm extends React.Component{
                     </div>
                   </div>
                 </div>
-                <div className="row centerEmpleado">
-                  <div className="col mb-2">
-                    <label className="labelEmpleado mr-3">Telefono</label>
+                <div className="row form-group col-12">
+                  <div className="col-12">
+                    <label className="labelEmpleado col-2">Telefono</label>
                     <input
                       className="inputEmpleado mr-4"
                       name="Telefono"
@@ -83,9 +87,9 @@ class EmpleadoForm extends React.Component{
                     </div>
                   </div>
                 </div>
-                <div className="row centerEmpleado">
-                  <div className="col mb-2">
-                    <label className="labelEmpleado mr-3">Celular</label>
+                <div className="row form-group col-12">
+                  <div className="col-12">
+                    <label className="labelEmpleado col-2">Celular</label>
                     <input
                       className="inputEmpleado mr-4"
                       name="Celular"
@@ -102,9 +106,9 @@ class EmpleadoForm extends React.Component{
                     </div>
                   </div>
                 </div>
-                <div className="row centerEmpleado">
-                  <div className="col mb-2">
-                    <label className="labelEmpleado mr-3">Correo</label>
+                <div className="row form-group col-12">
+                  <div className="col-12">
+                    <label className="labelEmpleado col-2">Correo</label>
                     <input
                       className="inputEmpleado mr-4"
                       name="Correo"
@@ -121,9 +125,9 @@ class EmpleadoForm extends React.Component{
                     </div>
                   </div>
                 </div>
-                <div className="row centerEmpleado">
-                  <div className="col mb-2">
-                    <label className="labelEmpleado mr-3">Direccion</label>
+                <div className="row form-group col-12">
+                  <div className="col-12">
+                    <label className="labelEmpleado col-2">Direccion</label>
                     <input
                       className="inputEmpleado mr-4"
                       name="Direccion"
