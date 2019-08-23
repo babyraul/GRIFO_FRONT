@@ -43,8 +43,9 @@ class EmpresasConfig extends React.Component{
         this.setState({
             IdEmpresa: this.props.match.params.id
         })
-        this.obtenerDetalleConfiguraciones(this.props.match.params.id)
         this.obtenerClasificaciones()
+        this.obtenerDetalleConfiguraciones(this.props.match.params.id)
+        
     } 
     componentWillUnmount(){
         clearInterval(this.intervalo);
@@ -162,32 +163,31 @@ render = () => {
             if(this.state.detalleConfiguraciones.error){
                 return `Error: ${this.state.error.message}`;
             }
-            const columns = [
-                                        {
-                                            id: "checkbox",
-                                            accessor: "Estado",
-                                            Cell: ({original}) => {
-                                                return (
-                                                    <input
-                                                        type="checkbox"
-                                                        name={original.Configuracion}
-                                                        value={original.IdDetalleConfiguracionEmpresa}
-                                                        checked={this.state.selected[original.Estado] === true}
-                                                        defaultChecked={original.Estado}
-                                                        onChange={() => this.toggleRow(original.Estado)}
-                                                    />
-                                                );
-                                            },
-                                            width: 45
-                                        },
-                                        {
-                                            Header: "Configuracion",
-                                            accessor: "Configuracion",
-                                            width: 350,
-                                            maxWidth: 350,
-                                            minwidht:350
-                                        }
-                            ]
+            // const columns = [
+            //                             {
+            //                                 id: "checkbox",
+            //                                 accessor: "Estado",
+            //                                 Cell: ({original}) => {
+            //                                     return (
+            //                                         <input
+            //                                             type="checkbox"
+            //                                             name={original.Configuracion}
+            //                                             value={original.IdDetalleConfiguracionEmpresa}
+            //                                             defaultChecked={original.Estado}
+            //                                             onChange={this.handleChangeCheckBox}
+            //                                         />
+            //                                     );
+            //                                 },
+            //                                 width: 45
+            //                             },
+            //                             {
+            //                                 Header: "Configuracion",
+            //                                 accessor: "Configuracion",
+            //                                 width: 350,
+            //                                 maxWidth: 350,
+            //                                 minwidht:350
+            //                             }
+            //                 ]
             return(
                 <div className="p-5" >
                     <div  className="row justify-content-md-center">
@@ -206,14 +206,14 @@ render = () => {
                             {/* ReactTable */}
 
                             
-                            <ReactTable
+                            {/* <ReactTable
                                 columns={columns}
                                 data={this.state.configFiltrada}
                                 defaultPageSize={10}
                                 
                             >
 
-                            </ReactTable>
+                            </ReactTable> */}
                             {/* Fin ReactTable */}
                                 <table className="">
                                     <thead className="text-center bg-dark text-white">
