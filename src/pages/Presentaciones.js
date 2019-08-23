@@ -19,6 +19,7 @@ class Presentaciones extends Component {
       unidades: [],
       lotes: [],
       respuesta: [],
+      statusModal: false,
       isLoading: false,
       error: null
     };
@@ -28,6 +29,7 @@ class Presentaciones extends Component {
     this.handleTipoCambioChange = this.handleTipoCambioChange.bind(this);
     this.handleUnidadChange = this.handleUnidadChange.bind(this);
     this.handleLoteChange = this.handleLoteChange.bind(this);
+    this.handleOnCloseModal = this.handleOnCloseModal.bind(this);
   }
 
   componentDidMount() {
@@ -135,6 +137,11 @@ class Presentaciones extends Component {
     }
   };
 
+  handleOnCloseModal() {
+    this.setState({
+      statusModal:false
+    })
+  }
   render() {
     const { isLoading, error } = this.setState;
     if (isLoading) {
@@ -166,6 +173,8 @@ class Presentaciones extends Component {
           escribirdescripcion={this.handleDescripcionChange}
           seleccionarlote={this.handleLoteChange}
           envionewpresentacion={this.handleSubmit}
+          onCloseModal={this.handleOnCloseModal}
+          statusModal={this.state.statusModal}
         />
       </div>
     );

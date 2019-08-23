@@ -1,6 +1,7 @@
 import React from "react";
 import SelectSearch from "react-select-search";
 import "./styles/SelectSearch.css";
+import Modal from "../componentes/Modal";
 
 function listPresentaciones(data) {
   return data.map(presentacion => {
@@ -163,6 +164,8 @@ const PresentacionesUI = props => {
             </tr>
           </thead>
           <tbody>{listPresentaciones(data)}</tbody>
+          <Modal isOpen={props.statusModal} onClose={props.onCloseModal}>
+          </Modal>
         </table>
       </div>
     </form>
