@@ -228,11 +228,12 @@ class NewProduct extends Component {
   };
 
   render() {
-    if (this.state.isloading) {
+    const { isLoading, error } = this.state;
+    if (isLoading) {
       return <PageLoading />;
     }
-    if (this.state.error) {
-      return <PageError />;
+    if (error) {
+      return <PageError error={this.state.error} />;
     }
     return (
       <div>
