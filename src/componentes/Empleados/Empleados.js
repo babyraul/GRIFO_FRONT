@@ -75,7 +75,7 @@ class Empleados extends React.Component{
             return(
                 <React.Fragment>
                     <div className="container">
-                    <form className="mb-3">
+                    <form className="mb-3 mt-3">
                         <input value={this.state.buscar} className="buscar mr-3" type="text" onChange={this.handleChange} name="buscar" placeholder="Buscar..."/>
                         <select className="buscarEstado mr-3" onChange={this.EstadoChange}>
                             <option value="activo">Activos</option>
@@ -103,7 +103,7 @@ class Empleados extends React.Component{
             <React.Fragment>
                 
                 <div className="container">
-                    <form className="mb-3">
+                    <form className="mb-3 mt-3">
                         <input value={this.state.buscar} className="buscar mr-3" type="text" onChange={this.handleChange} name="buscar" placeholder="Buscar..."/>
                         <select className="buscarEstado mr-3" value={this.state.buscarEstado} onChange={this.EstadoChange}>
                             <option value="activo">Activos</option>
