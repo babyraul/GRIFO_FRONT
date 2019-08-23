@@ -89,7 +89,6 @@ const PresentacionesUI = props => {
                           onChange={props.escribirdescripcion}
                           className="form-control"
                           required
-                          className="form-control"
                           rows="3"
                         />
                       </div>
