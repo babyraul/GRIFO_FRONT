@@ -20,6 +20,7 @@ class Presentaciones extends Component {
       lotes: [],
       respuesta: [],
       statusModal: false,
+      IdPresentacion: null,
       isLoading: false,
       error: null
     };
@@ -30,6 +31,7 @@ class Presentaciones extends Component {
     this.handleUnidadChange = this.handleUnidadChange.bind(this);
     this.handleLoteChange = this.handleLoteChange.bind(this);
     this.handleOnCloseModal = this.handleOnCloseModal.bind(this);
+    this.handleOnClick = this.handleOnClick.bind(this);
   }
 
   componentDidMount() {
@@ -142,6 +144,14 @@ class Presentaciones extends Component {
       statusModal:false
     })
   }
+  handleOnClick(IdPresentacion){
+    return ()=>{
+      this.setState({
+        statusModal:true,
+        IdPresentacion: IdPresentacion
+      })
+    }
+  }
   render() {
     const { isLoading, error } = this.setState;
     if (isLoading) {
@@ -175,6 +185,8 @@ class Presentaciones extends Component {
           envionewpresentacion={this.handleSubmit}
           onCloseModal={this.handleOnCloseModal}
           statusModal={this.state.statusModal}
+          handleOnClick={this.handleOnClick}
+          IdPresentacion={this.state.IdPresentacion}
         />
       </div>
     );

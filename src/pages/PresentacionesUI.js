@@ -1,15 +1,24 @@
 import React from "react";
 import SelectSearch from "react-select-search";
 import "./styles/SelectSearch.css";
+import VerDetallesPresentacion from "../componentes/VerDetallesPresentacion";
 import Modal from "../componentes/Modal";
 
-function listPresentaciones(data) {
+function listPresentaciones(data, onClick) {
   return data.map(presentacion => {
     return (
       <tr key={presentacion.IdPresentacion}>
         <td>{presentacion.NombrePres}</td>
         <td>{presentacion.Descripcion}</td>
-        <td>{presentacion.TipoCambio}</td>
+        <td>
+          <button
+            type="button"
+            className="btn btn-outline-primary  mr-1"
+            onClick={onClick(presentacion.IdPresentacion)}
+          >
+            Detalles
+          </button>
+        </td>
       </tr>
     );
   });
@@ -17,7 +26,11 @@ function listPresentaciones(data) {
 
 function GetNombreProducto(data) {
   return data.slice(0, 1).map(presentacion => {
-    return <label>{presentacion.Codigo + " " + presentacion.NombreProd}</label>;
+    return (
+      <label key={presentacion.IdPresentacion}>
+        {presentacion.Codigo + " - " + presentacion.NombreProd}
+      </label>
+    );
   });
 }
 
@@ -163,8 +176,9 @@ const PresentacionesUI = props => {
               <th scope="col">Tipo Cambio</th>
             </tr>
           </thead>
-          <tbody>{listPresentaciones(data)}</tbody>
+          <tbody>{listPresentaciones(data, props.handleOnClick)}</tbody>
           <Modal isOpen={props.statusModal} onClose={props.onCloseModal}>
+            <VerDetallesPresentacion IdPresentacion={props.IdPresentacion} />
           </Modal>
         </table>
       </div>
