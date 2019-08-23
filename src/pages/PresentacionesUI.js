@@ -173,7 +173,7 @@ const PresentacionesUI = props => {
             <tr>
               <th scope="col">Presentación</th>
               <th scope="col">Unidad de Medida</th>
-              <th scope="col">Tipo Cambio</th>
+              <th scope="col">Opciones</th>
             </tr>
           </thead>
           <tbody>{listPresentaciones(data, props.handleOnClick)}</tbody>
