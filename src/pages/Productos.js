@@ -31,12 +31,12 @@ class Productos extends React.Component {
   }
 
   render() {
-    const { isLoading, error } = this.setState;
+    const { isLoading, error } = this.state;
     if (isLoading) {
       return <PageLoading />;
     }
     if (error) {
-      return <PageError error={this.statement.error} />;
+      return <PageError error={this.state.error} />;
     }
     return (
       <div>
