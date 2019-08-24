@@ -22,6 +22,7 @@ class ClientesListaContainer extends React.Component{
     componentDidMount(){
         this.listaClientes();
         setInterval(this.listaClientes,5000);
+        console.log("cambio");
     }
 
     componentWillUnmount(){

@@ -22,6 +22,7 @@ class ClientesListaContainer extends React.Component{
     }
 
     componentDidMount(){
+        console.log("cambio");
         this.listaClientes();
         setInterval(this.listaClientes,5000);
     }
@@ -95,73 +96,101 @@ class ClientesListaContainer extends React.Component{
             });
 
             return (
-                    <div>
-                        <div align ="right">
-                            <Link className="btn btn-primary " to= "/nuevocliente">+ Nuevo Cliente</Link>
+                    <div className="card text">
+                        <div className="card-header bg-dark text-white text-center">Lista de Clientes</div>
+                        <div className="card-body m-1">
+                            <div align ="right">
+                                <Link className="btn btn-primary " to= "/nuevocliente">+ Nuevo Cliente</Link>
+                            </div>
+                            <div>
+                                <ReactTable
+                                data={this.state.data.results}
+                                filterable
+                                defaultFilterMethod={(filter, row) =>
+                                    String(row[filter.id]) === filter.value}
+                                columns={[
+                                    {
+                                    columns: [
+                                            {
+                                                Header: "Código",
+                                                id:"NroTipoDocumento",
+                                                accessor: "NroTipoDocumento",
+                                                width:150,
+                                                headerClassName:'card-header bg-dark text-white',
+                                                accessor: d => d.NroTipoDocumento,
+                                                filterMethod: (filter, rows) =>
+                                                    matchSorter(rows, filter.value, { keys: ["NroTipoDocumento"] }),
+                                                filterAll: true
+                                            },
+                                            
+                                            {
+                                                Header: "Cliente",
+                                                id:"NombreCliente",
+                                                accessor: "NombreCliente",
+                                                headerClassName:'card-header bg-dark text-white',
+                                                width:500,
+                                                accessor: d => d.NombreCliente,
+                                                filterMethod: (filter, rows) =>
+                                                    matchSorter(rows, filter.value, { keys: ["NombreCliente"] }),
+                                                filterAll: true
+                                            },
+
+                                            {
+                                                Header: "Dirección",
+                                                id:"Direccion",
+                                                accessor: "Direccion",
+                                                headerClassName:'card-header bg-dark text-white',
+                                                accessor: d => d.Direccion,
+                                                filterMethod: (filter, rows) =>
+                                                    matchSorter(rows, filter.value, { keys: ["Direccion"] }),
+                                                filterAll: true
+                                            },
+                                            {
+                                                Header: "Acciones",
+                                                accessor: "IdCliente",
+                                                headerClassName:'card-header bg-dark text-white',
+                                                width:150,
+                                                Cell: (f) => {
+                                                    return (
+                                                        <div align="center">
+                                                            <a href={`/cliente/${f.value}/editar`} className="badge badge-light">Ver Detalle</a>
+                                                            <a href="#" className="badge badge-light">Eliminar</a>
+                                                        </div>
+                                                    );
+                                                },
+                                            },
+                                            // {
+                                            //     Header: "Check",
+                                            //     accessor: "IdCliente",
+                                            //     headerClassName:'card-header bg-dark text-white',
+                                            //     width:150,
+                                            //     Cell: () => {
+                                            //         return (
+                                            //             <div align="center">
+                                            //                 <input type="checkbox" />
+                                            //             </div>
+                                            //         );
+                                            //     },
+                                            // },
+                                        ]
+                                    },
+                                ]}
+                                 defaultPageSize={10}
+                                //pageSize={10}
+                                className="-striped -highlight"
+                                // Text de paginación
+                                previousText= 'Anterior'
+                                nextText= 'Siguiente'
+                                loadingText= 'Cargando...'
+                                noDataText= 'No se encontraron registros'
+                                pageText= 'Página'
+                                ofText= 'de'
+                                rowsText= 'filas'                        
+                                pageSizeOptions= {[5, 10, 20, 25, 50, 100]}
+                                
+                                />
+                            </div>
                         </div>
-                        <ReactTable
-                        data={this.state.data.results}
-                        filterable
-                        defaultFilterMethod={(filter, row) =>
-                            String(row[filter.id]) === filter.value}
-                        columns={[
-                            {
-                            columns: [
-                                    {
-                                        Header: "Código",
-                                        id:"NroTipoDocumento",
-                                        accessor: "NroTipoDocumento",
-                                        width:150,
-                                        headerClassName:'card-header bg-dark text-white',
-                                        accessor: d => d.NroTipoDocumento,
-                                        filterMethod: (filter, rows) =>
-                                            matchSorter(rows, filter.value, { keys: ["NroTipoDocumento"] }),
-                                        filterAll: true
-                                    },
-                                    
-                                    {
-                                        Header: "Cliente",
-                                        id:"NombreCliente",
-                                        accessor: "NombreCliente",
-                                        headerClassName:'card-header bg-dark text-white',
-                                        width:500,
-                                        accessor: d => d.NombreCliente,
-                                        filterMethod: (filter, rows) =>
-                                            matchSorter(rows, filter.value, { keys: ["NombreCliente"] }),
-                                        filterAll: true
-                                    },
-
-                                    {
-                                        Header: "Dirección",
-                                        accessor: "Direccion",
-                                        headerClassName:'card-header bg-dark text-white',
-                                        filterMethod: (filter, row) =>
-                                            row[filter.id].startsWith(filter.value) &&
-                                            row[filter.id].endsWith(filter.value)
-                                    },
-                                    {
-                                        Header: "Acciones",
-                                        accessor: "IdCliente",
-                                        headerClassName:'card-header bg-dark text-white',
-                                        width:150,
-                                        Cell: (f) => {
-                                            return (
-                                                <div align="center">
-                                                    <a href={`/cliente/${f.value}/editar`} className="badge badge-light">Ver Detalle</a>
-                                                    <a href="#" className="badge badge-light">Eliminar</a>
-                                                </div>
-                                            );
-                                        },
-
-                                    },
-                                ]
-                            },
-                        ]}
-                        defaultPageSize={10}
-                        className="-striped -highlight"
-                        />
-                        <br />
-
                     </div>
                 );
         }

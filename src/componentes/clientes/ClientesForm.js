@@ -290,8 +290,10 @@ class ClientesForm extends React.Component{
                             <div className="m-2" align="center">
                                 <button type="submit" onClick={this.props.onSubmitVolver} className="btn btn-info m-3">Volver</button>
                                 <button type="submit" onClick={this.props.onSubmit} className="btn btn-primary m-3">{this.props.accion}</button>
+                                {this.props.respuestaInsert=='Duplicado' && <p className="text-danger">Cliente Duplicado !!!</p>}
                             </div>
                             {this.props.error && <p className="text-danger">{this.props.error.message}</p>}
+       
                         </form>
             // </div>
         );

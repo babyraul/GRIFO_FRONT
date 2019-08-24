@@ -51,6 +51,13 @@ class ClientesNuevo extends React.Component{
             dataMoneda:{
                 results:[]
             },
+            respuestaInsert:{
+                results:[
+                    {
+                        respuesta:''
+                    }
+                ]
+            },
             datareg:[],
             dataprov:[],
             datadist:[],
@@ -160,11 +167,15 @@ class ClientesNuevo extends React.Component{
                 })
             };
             const response = await fetch(`/api/clientes`, config) ;
-            this.setState({loading:false});
-
+            const rpta = await response.json();
+            this.setState({
+                loading: false,
+                respuestaInsert: rpta,
+            });
             /* LUEGO DE REALIZAR EL REGISTRO REGRESAMOS A LA PAGINA DONDE LISTA LOS CLIENTES */
             /* ============================================================================= */
-            this.props.history.push('/listaclientes');
+            //console.log(this.state.respuesta);
+            this.state.respuestaInsert.results[0].respuesta=='Insertado' && this.props.history.push('/listaclientes');
             
         }catch (error){
             this.setState({
@@ -392,6 +403,7 @@ class ClientesNuevo extends React.Component{
                             datadist={this.state.datadist}
                             error={this.state.error}
                             dataMoneda={this.state.dataMoneda}
+                            respuestaInsert={this.state.respuestaInsert.results[0].respuesta}
                             accion="Registrar Cliente"
                         />
                     </div>
