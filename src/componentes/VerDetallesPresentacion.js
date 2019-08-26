@@ -1,5 +1,7 @@
 import React, { Component } from "react";
 import VerDetallesPresentacionUI from "./VerDetallesPresentacionUI";
+import PageError from "../componentes/PageError";
+import PageLoading from "../componentes/PageLoading";
 
 class VerDetallesPresentacion extends Component {
   constructor(props) {
@@ -12,7 +14,13 @@ class VerDetallesPresentacion extends Component {
   }
 
   render() {
-    return <VerDetallesPresentacionUI IdPresentacion={this.props.IdPresentacion}/>;
+    const { isLoading, error } = this.state;
+    if (isLoading) {
+      return <PageLoading />;
+    }
+    if (error) {
+      return <PageError error={this.state.error} />;
+    }
   }
 }
 
