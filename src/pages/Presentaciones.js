@@ -188,6 +188,7 @@ class Presentaciones extends Component {
           statusModal={this.state.statusModal}
           handleOnClick={this.handleOnClick}
           IdPresentacion={this.state.IdPresentacion}
+          IdProducto={this.props.match.params.IdProducto}
         />
       </div>
     );
