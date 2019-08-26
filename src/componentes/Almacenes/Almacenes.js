@@ -180,7 +180,6 @@ class Almacenes extends React.Component{
                                         <th>Nombre/Descripcion</th>
                                         <th>Sucursal</th>
                                         <th>Responsable</th>
-                                        <th>Ubigeo</th>
                                         <th>Dirección</th>
                                         <th>Principal</th>
                                         <th>Clase</th>
@@ -196,8 +195,7 @@ class Almacenes extends React.Component{
                                                     <td>{alm.Nombre}</td>
                                                     <td>{alm.NombreSucursal}</td>
                                                     <td>{alm.NombresEmpleado}</td>
-                                                    <td>{alm.NombreUbigeo}</td>
-                                                    <td>{alm.Direccion}</td>
+                                                    <td>{alm.NombreUbigeo} - {alm.Direccion}</td>
                                                     {this.showPrincipal(alm.EsPrincipal)}
                                                     <td>{alm.Clase}</td>
                                                     <td>{alm.Estado}</td>
