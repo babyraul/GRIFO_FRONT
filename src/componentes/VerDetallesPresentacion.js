@@ -7,10 +7,102 @@ class VerDetallesPresentacion extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      
+      presentacion: {
+        Nombre:"",
+        Descripcion:"",
+        IdLote:null,
+        IdUnidad:null,
+        Medida:null,
+        IdPresentacion: null
+      },
+      precios: [],
+      lotes:[],
+      unidades:[],
       isLoading: false,
       error: null
     };
+
+    this.handleNombreChange = this.handleNombreChange.bind(this);
+    this.handleDescripcionChange = this.handleDescripcionChange.bind(this);
+    this.handleTipoCambioChange = this.handleTipoCambioChange.bind(this);
+    this.handleUnidadChange = this.handleUnidadChange.bind(this);
+    this.handleLoteChange = this.handleLoteChange.bind(this);
+  }
+  componentDidMount() {
+    const IdPresentacion = this.props.IdPresentacion;
+    this.getPresentacion(IdPresentacion);
+    this.getPrecios(IdPresentacion);
+    this.getUnidades();
+    this.getLotes();
+    this.setState({ isLoading: true });
+  }
+
+  handleNombreChange(e) {
+    let presentacion = {...this.state.presentacion}
+    presentacion.Nombre = e.target.value.toUpperCase()
+    this.setState({ presentacion: presentacion });
+  }
+  handleDescripcionChange(e) {
+    let presentacion = {...this.state.presentacion}
+    presentacion.Descripcion = e.target.value.toUpperCase()
+    this.setState({ presentacion: presentacion });
+  }
+  handleLoteChange(e) {
+    let presentacion = {...this.state.presentacion}
+    presentacion.IdLote = e.target.value.toUpperCase()
+    this.setState({ presentacion: presentacion });
+  }
+  handleUnidadChange(e) {
+    let presentacion = {...this.state.presentacion}
+    presentacion.IdUnidad = e.target.value.toUpperCase()
+    this.setState({ presentacion: presentacion });
+  }
+  handleTipoCambioChange(e) {
+    let presentacion = {...this.state.presentacion}
+    presentacion.Medida = e.target.value.toUpperCase()
+    this.setState({ presentacion: presentacion });
+  }
+
+  getPresentacion(IdPresentacion) {
+    fetch(`/api/presentaciones/get/${IdPresentacion}`)
+      .then(response => response.json())
+      .then(presentacion =>
+        this.setState({
+          presentacion: presentacion.respuesta[0],
+          isLoading: false
+        })
+      )
+      .catch(error => this.setState({ error, isLoading: false }));
+  }
+
+  getPrecios(IdPresentacion) {
+    fetch(`/api/productos/precios/${IdPresentacion}`)
+      .then(response => response.json())
+      .then(precios =>
+        this.setState({
+          precios: precios.respuesta,
+          isLoading: false
+        })
+      )
+      .catch(error => this.setState({ error, isLoading: false }));
+  }
+
+  getLotes() {
+    fetch(`/api/productos/lotes/${this.props.IdProducto}`)
+      .then(response => response.json())
+      .then(lotes =>
+        this.setState({ lotes: lotes.respuesta, isLoading: false })
+      )
+      .catch(error => this.setState({ error, isLoading: false }));
+  }
+
+  getUnidades() {
+    fetch("/api/productos/unidades")
+      .then(response => response.json())
+      .then(unidades =>
+        this.setState({ unidades: unidades.respuesta, isLoading: false })
+      )
+      .catch(error => this.setState({ error, isLoading: false }));
   }
 
   render() {
@@ -21,6 +113,19 @@ class VerDetallesPresentacion extends Component {
     if (error) {
       return <PageError error={this.state.error} />;
     }
+    return (
+      <VerDetallesPresentacionUI
+        presentacion={this.state.presentacion}
+        precios={this.state.precios}
+        unidades={this.state.unidades}
+        lotes={this.state.lotes}
+        handleNombre={this.handleNombreChange}
+        handleDescripcion={this.handleDescripcionChange}
+        handleMedida={this.handleTipoCambioChange}
+        handleLote={this.handleLoteChange}
+        handleUnidad={this.handleUnidadChange}
+      />
+    );
   }
 }
 
