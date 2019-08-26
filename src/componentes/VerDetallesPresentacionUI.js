@@ -1,5 +1,5 @@
-import React from 'react';
-import Modal from './Modal'
+import React from "react";
+
 
 function VerDetallesPresentacionUI (props) {
     return props.IdPresentacion;
