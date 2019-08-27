@@ -116,21 +116,51 @@ function getPresentacionData(
     </>
   );
 }
+function listPrecios(data, onClick) {
+  return data.map(precio => {
+    return (
+      <tr key={precio.IdPrecio}>
+        <td>{precio.Nombre}</td>
+        <td>{precio.Precio}</td>
+        {/* <td>
+          <button
+            type="button"
+            className="btn btn-outline-primary  mr-1"
+            // onClick={onClick(precio.IdPrecio)}
+          >
+            Detalles
+          </button>
+        </td> */}
+      </tr>
+    );
+  });
+}
 
 function VerDetallesPresentacionUI(props) {
   return (
-    <form onSubmit={props.actualizarPresentacion}>
-      {getPresentacionData(
-        props.presentacion,
-        props.lotes,
-        props.unidades,
-        props.handleNombre,
-        props.handleDescripcion,
-        props.handleLote,
-        props.handleUnidad,
-        props.handleMedida
-      )}
-    </form>
+    <div className="container">
+      <form onSubmit={props.actualizarPresentacion}>
+        {getPresentacionData(
+          props.presentacion,
+          props.lotes,
+          props.unidades,
+          props.handleNombre,
+          props.handleDescripcion,
+          props.handleLote,
+          props.handleUnidad,
+          props.handleMedida
+        )}
+      </form>
+      <table className="table table-hover">
+        <thead>
+          <tr>
+            <th scope="col">Nombre</th>
+            <th scope="col">Precio</th>
+          </tr>
+        </thead>
+        <tbody>{listPrecios(props.precios)}</tbody>
+      </table>
+    </div>
   );
 }
 

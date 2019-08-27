@@ -124,6 +124,7 @@ class VerDetallesPresentacion extends Component {
         handleMedida={this.handleTipoCambioChange}
         handleLote={this.handleLoteChange}
         handleUnidad={this.handleUnidadChange}
+        precios={this.state.precios}
       />
     );
   }
