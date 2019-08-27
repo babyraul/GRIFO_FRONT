@@ -111,14 +111,7 @@ class Presentaciones extends Component {
       .then(response => response.json())
       .then(responseData => {
         this.setState({ respuesta: responseData.respuesta[0].IdPresentacion });
-        this.setState(
-          (this.state.idlote = ""),
-          (this.state.idunidad = ""),
-          (this.state.nombre = ""),
-          (this.state.descripcion = ""),
-          (this.state.tipodecambio = "")
-        );
-        // this.props.history.push(`/precios/${this.state.respuesta}`);
+     
       })
       .catch(error => this.setState({ error, isLoading: false }));
   }
