@@ -8,16 +8,16 @@ class VerDetallesPresentacion extends Component {
     super(props);
     this.state = {
       presentacion: {
-        Nombre:"",
-        Descripcion:"",
-        IdLote:null,
-        IdUnidad:null,
-        Medida:null,
+        Nombre: "",
+        Descripcion: "",
+        IdLote: null,
+        IdUnidad: null,
+        Medida: null,
         IdPresentacion: null
       },
       precios: [],
-      lotes:[],
-      unidades:[],
+      lotes: [],
+      unidades: [],
       isLoading: false,
       error: null
     };
@@ -38,28 +38,28 @@ class VerDetallesPresentacion extends Component {
   }
 
   handleNombreChange(e) {
-    let presentacion = {...this.state.presentacion}
-    presentacion.Nombre = e.target.value.toUpperCase()
+    let presentacion = { ...this.state.presentacion };
+    presentacion.Nombre = e.target.value.toUpperCase();
     this.setState({ presentacion: presentacion });
   }
   handleDescripcionChange(e) {
-    let presentacion = {...this.state.presentacion}
-    presentacion.Descripcion = e.target.value.toUpperCase()
+    let presentacion = { ...this.state.presentacion };
+    presentacion.Descripcion = e.target.value.toUpperCase();
     this.setState({ presentacion: presentacion });
   }
   handleLoteChange(e) {
-    let presentacion = {...this.state.presentacion}
-    presentacion.IdLote = e.target.value.toUpperCase()
+    let presentacion = { ...this.state.presentacion };
+    presentacion.IdLote = e.target.value.toUpperCase();
     this.setState({ presentacion: presentacion });
   }
   handleUnidadChange(e) {
-    let presentacion = {...this.state.presentacion}
-    presentacion.IdUnidad = e.target.value.toUpperCase()
+    let presentacion = { ...this.state.presentacion };
+    presentacion.IdUnidad = e.target.value.toUpperCase();
     this.setState({ presentacion: presentacion });
   }
   handleTipoCambioChange(e) {
-    let presentacion = {...this.state.presentacion}
-    presentacion.Medida = e.target.value.toUpperCase()
+    let presentacion = { ...this.state.presentacion };
+    presentacion.Medida = e.target.value.toUpperCase();
     this.setState({ presentacion: presentacion });
   }
 
