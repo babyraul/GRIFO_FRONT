@@ -41,7 +41,7 @@ class Presentaciones extends Component {
     this.getLotes();
     this.setState({ isLoading: true });
   }
-  
+
   handleNombreChange(e) {
     this.setState({ nombre: e.target.value.toUpperCase() });
   }
