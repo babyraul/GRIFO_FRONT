@@ -16,15 +16,32 @@ class ConfigFacElectronica extends React.Component{
             ServidorSaliente:'',
             Puerto:'',
 
-            ConfigFactElectronica: {
-                ConfigFactElectronica:[]
+            dataTD:{
+                tipoDocumento:[] //Todos los documentos que estan en la tabla TipoDocumentoSunat
             },
+            IdTipoDocumento:1,
+            Proveedor:'',
+            UsuarioProveedor: '',
+            ClaveProveedor: '',
+            Ruta:'',
+
+            dataDet:{
+                Detalles:[] //Todos los documentos registrados en una empresa (relleno de la tabla)
+            },
+
+            
 
             loading: true,
             error:null,
             type: 'password',
         }
         this.obtenerEmpresaCtaFact=this.obtenerEmpresaCtaFact.bind(this)
+        this.getTipoDocumento=this.getTipoDocumento.bind(this)
+
+        this.listTipoDocumentoSunat = this.listTipoDocumentoSunat.bind(this)
+        this.addTipoDocumentoSunat = this.addTipoDocumentoSunat.bind(this)
+        this.LimpiarPantalla = this.LimpiarPantalla.bind(this)
+
         this.editEmpresa=this.editEmpresa.bind(this)
         this.showHide = this.showHide.bind(this);
     }
@@ -34,6 +51,8 @@ class ConfigFacElectronica extends React.Component{
             IdEmpresa: this.props.match.params.id
         })
         this.obtenerEmpresaCtaFact(this.props.match.params.id)
+        this.getTipoDocumento()
+        this.listTipoDocumentoSunat(this.props.match.params.id)
         //this.intervalo = setInterval(this.obtenerEmpresaCtaFact,5000);
     }
 
@@ -57,8 +76,9 @@ class ConfigFacElectronica extends React.Component{
             this.setState({loading: false, error: error})
         }
     }
+
     editEmpresa = (e)=>{
-        fetch(`/api/configFactElectronica/configFacElEmpresa/editEmpresa/${this.state.IdEmpresa}`,{
+        fetch(`/api/configFactElectronica/configFacElEmpresa/edit/${this.state.IdEmpresa}`,{
             method:'PUT',
             body: JSON.stringify({
                 NombreCtaCorreoFacturacion:this.state.NombreCtaCorreoFacturacion,
@@ -78,11 +98,88 @@ class ConfigFacElectronica extends React.Component{
         //this.props.history.push('/empresas');
     }
 
+    getTipoDocumento = async() => {
+            this.setState({loading:true, error:null})
+            try {
+                const response = await fetch('/api/configFactElectronica/configFacElEmpresa/documentoSunat/tipoDoc');
+                const data = await response.json();
+                console.log(data)
+                this.setState({
+                    loading: false,
+                    dataTD: data
+                })
+            }catch(error){
+                this.setState({loading: false, error: error})
+            }
+        }
+
+        tipoDocumentoChange = (event) => {
+            this.setState({
+                IdTipoDocumento: event.target.value 
+            })
+        }
+
+    listTipoDocumentoSunat = async(IdEmpresa) =>{
+        //Va la ruta que lista elemento a la tabla DetallesEmpresaProveedorTipoDocSunat
+        
+        this.setState({loading:true, error:null})
+        try {
+            const response = await fetch(`/api/configFactElectronica/configFacElDetalles/Detalles/${IdEmpresa}`);
+            const data = await response.json();
+            console.log(data)
+            this.setState({
+                loading: false,
+                dataDet: data
+            })
+        }catch(error){
+            this.setState({loading: false, error: error})
+        }
+    }
+
+    addTipoDocumentoSunat = (e) => {
+        //Va la ruta que agrega elementos de tabla DetallesEmpresaProveedorTipoDocSunat
+        
+        fetch(`/api/configFactElectronica/configFacElEmpresa/DetallesAdd/add`,{
+            method:'POST',
+            body: JSON.stringify({
+                IdEmpresa: this.state.IdEmpresa,
+                Proveedor: this.state.Proveedor,
+                IdTipoDocumentoSunat: this.state.IdTipoDocumento,
+                UsuarioProveedor: this.state.UsuarioProveedor,
+                ClaveProveedor: this.state.ClaveProveedor,
+                Ruta: this.state.Ruta,              
+            }),
+            headers: {
+              'Accept': 'application/json',
+              'Content-Type': 'application/json'
+            }
+        })
+        .then(res => res.json())
+        .then(data => console.log(data))
+        .catch(err => console.log(err))
+        e.preventDefault()
+        //Llamar a funcion Limpiar pantalla y actualizar tabla
+        this.LimpiarPantalla();
+        this.listTipoDocumentoSunat(this.state.IdEmpresa);
+
+    }
+
+    LimpiarPantalla = () =>{
+        this.setState({
+            IdTipoDocumento:1,
+            Proveedor:'',
+            UsuarioProveedor: '',
+            ClaveProveedor: '',
+            Ruta:''
+        });
+    }
+
     handleChange = (event)=>{
         const {name,value}= event.target
         this.setState({
             [name]:value
         })
+        
     }
 
     showHide(e){
@@ -117,7 +214,6 @@ class ConfigFacElectronica extends React.Component{
                             <div className="card cardEmpresas bg-light ">
                                 <div className=" bg-dark text-white text-center card-header">Configuración Facturación Electrónica </div>
                                 <div className="card-body">
-                                    <form>
                                         <ul className="nav nav-pills mb-3" id="pills-tab" role="tablist">
                                             <li className="nav-item">
                                                 <a className="nav-link active" id="pills-home-tab" data-toggle="pill" href="#pills-home" role="tab" aria-controls="pills-home" aria-selected="false">Cuenta y Servidor</a>
@@ -149,7 +245,7 @@ class ConfigFacElectronica extends React.Component{
                                                                 placeholder="Clave" 
                                                                 type={this.state.type}
                                                                 required/>
-                                                        <button className="col-1 bg-dark text-white text-center" onClick={this.showHide}>{this.state.type === 'text' ? 'Ocultar' : 'Ver'}</button>
+                                                        <button className="col-1 bg-dark text-white text-center" onClick={this.showHide}>{this.state.type === 'text' ? 'Oculto' : 'Ver'}</button>
                                                     </div>
 
                                                     <div className="row form-group col-12 ">
@@ -167,7 +263,10 @@ class ConfigFacElectronica extends React.Component{
                                                                 onChange={this.handleChange} 
                                                                 defaultValue={this.state.Puerto} 
                                                                 placeholder="Puerto" 
-                                                                type="text" 
+                                                                type="number" 
+                                                                min="900"
+                                                                max="999"
+                                                                step="1"
                                                                 required/>
                                                     </div>
 
@@ -178,67 +277,85 @@ class ConfigFacElectronica extends React.Component{
                                             </div>  
                                             {/* ################################   Datos Adicionales ####################################### */}
                                             <div className="tab-pane fade" id="pills-profile" role="tabpanel" aria-labelledby="pills-profile-tab">
-                                                {/* <div className="row form-group col-12 ">
-                                                    <label className="col-3">Usuario Sol </label>
-                                                    <input  name="UsuarioSol" 
-                                                            className="form-control col-3" 
-                                                            onChange={this.handleChange} 
-                                                            value={this.state.UsuarioSol} 
-                                                            placeholder="Usuario Sol" 
-                                                            type="text" 
-                                                            required/>
-                                                    <label className="col-2">Clave Sol </label>
-                                                    <input  name="ClaveSol" 
-                                                            className="form-control col-3" 
-                                                            onChange={this.handleChange} 
-                                                            value={this.state.ContraseñaSol} 
-                                                            placeholder="Clave Sol " 
-                                                            type={this.state.type}
-                                                            required/>
-                                                    <button className="col-1 bg-dark text-white text-center" onClick={this.showHide}>{this.state.type === 'text' ? 'Ocultar' : 'Ver'}</button>
-                                                </div>
 
-                                                <div className="row form-group col-12 ">
-                                                    <label className="col-3">Usuario Ose </label>
-                                                    <input  name="UsuarioOse" 
-                                                            className="form-control col-3" 
-                                                            onChange={this.handleChange} 
-                                                            value={this.state.UsuarioOse} 
-                                                            placeholder="Usuario Ose" 
-                                                            type="text" 
-                                                            required/>
-                                                    <label className="col-2">Clave Ose </label>
-                                                    <input  name="ClaveOse" 
-                                                            className="form-control col-3" 
-                                                            onChange={this.handleChange} 
-                                                            value={this.state.ContraseñaOse} 
-                                                            placeholder="Clave Ose " 
-                                                            type={this.state.type}
-                                                            required/>
-                                                    <button className="col-1 bg-dark text-white text-center" onClick={this.showHide}>{this.state.type === 'text' ? 'Ocultar' : 'Ver'}</button>
-                                                </div>
+                                                <form onSubmit={this.addTipoDocumentoSunat}>
+                                                    <div className="row form-group col-12 ">
+                                                        <label className="col-2">Tipo documento</label>
+                                                        <select required className="btn btn-outline-dark dropdown-toggle col-10" aria-haspopup="true" name="tipoDocumento" value={this.state.IdTipoDocumento} onChange={this.tipoDocumentoChange} >{
+                                                            this.state.dataTD.tipoDocumento.map((obj) => {
+                                                            return <option key={obj.IdTipoDocumentoSunat} value={obj.IdTipoDocumentoSunat}>{obj.Codigo + " - "}{obj.Descripcion}</option> 
+                                                        })}</select>
+                                                    </div>
 
-                                                <div className="row form-group col-12 ">
-                                                    <label className="col-3">Path A</label>
-                                                    <input  name="PathA" 
-                                                            className="form-control col-3" 
-                                                            onChange={this.handleChange} 
-                                                            value={this.state.PathA} 
-                                                            placeholder="Path A" 
-                                                            type="text" 
-                                                            required/>
-                                                    <label className="col-2">Path B</label>
-                                                    <input  name="PathB" 
-                                                            className="form-control col-4" 
-                                                            onChange={this.handleChange} 
-                                                            value={this.state.PathB} 
-                                                            placeholder="Path B"
-                                                            type="text" 
-                                                            required/>
-                                                </div> */}
+                                                    <div className="row form-group col-12 ">
+                                                        <label className="col-2">Proveedor </label>
+                                                        <select required id="Proveedor" className="btn btn-outline-dark dropdown-toggle col-3" name="Proveedor" onChange={this.handleChange} value={this.state.Proveedor} aria-haspopup="true" aria-expanded="false" >
+                                                            <option value="Sunat" >Sunat</option>
+                                                            <option value="OSE" >OSE</option>
+                                                        </select>
+                                                        <label className="col-1">User</label>
+                                                        <input  name="UsuarioProveedor" 
+                                                                className="form-control col-2" 
+                                                                onChange={this.handleChange} 
+                                                                value={this.state.UsuarioProveedor} 
+                                                                placeholder="Usuario" 
+                                                                type="text" 
+                                                                required/>
+                                                        <label className="col-1">Clave</label>
+                                                        <input  name="ClaveProveedor" 
+                                                                className="form-control col-2" 
+                                                                onChange={this.handleChange} 
+                                                                value={this.state.ContraseñaProveedor} 
+                                                                placeholder="Clave " 
+                                                                type={this.state.type}
+                                                                required/>
+                                                        <button className="col-1 bg-dark text-white text-center" onClick={this.showHide}>{this.state.type === 'text' ? 'Oculto' : 'Ver'}</button>
+                                                    </div>
+                                                    
+                                                    <div className="row form-group col-12 ">
+                                                        <label className="col-2">Ruta</label>
+                                                        <input  name="Ruta" 
+                                                                className="form-control col-3" 
+                                                                onChange={this.handleChange} 
+                                                                value={this.state.Ruta} 
+                                                                placeholder="Ruta" 
+                                                                type="text" 
+                                                                required/>
+                                                        <button className="btn btn-primary m-2" type="submit">Añadir</button>
+                                                    </div>
+                                                    
+                                                </form>
+                                                <table className="table table-hover text-center">
+                                                    <thead className="text-center bg-dark text-white">
+                                                        <tr>
+                                                            <th scope="col">Tipo de Documento</th>
+                                                            <th scope="col">Proveedor</th>
+                                                            <th scope="col">Usuario</th>
+                                                            <th scope="col">Clave</th>
+                                                            <th scope="col">Ruta</th>
+
+                                                            <th scope="col">Acción</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        {
+                                                            this.state.dataDet.Detalles.map((obj)=>{
+                                                                return(
+                                                                    <tr key={obj.IdTabla}>
+                                                                        <td>{obj.Descripcion}</td>
+                                                                        <td>{obj.Proveedor}</td>
+                                                                        <td>{obj.Usuario}</td>
+                                                                        <td>{obj.Clave}</td>
+                                                                        <td>{obj.Ruta}</td>
+                                                                        <td>Editar</td>
+                                                                    </tr>
+                                                                )
+                                                            })
+                                                        }
+                                                    </tbody>
+                                                </table>
                                             </div>
                                         </div>
-                                    </form>
                                 </div>
                             </div>
                         </div>
