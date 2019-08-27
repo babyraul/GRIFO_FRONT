@@ -19,7 +19,9 @@ class VerDetallesPresentacion extends Component {
       lotes: [],
       unidades: [],
       isLoading: false,
-      error: null
+      error: null,
+      respuestaUpdatePresentacion: null,
+      mensajedeactualizacion: null
     };
 
     this.handleNombreChange = this.handleNombreChange.bind(this);
@@ -105,6 +107,52 @@ class VerDetallesPresentacion extends Component {
       .catch(error => this.setState({ error, isLoading: false }));
   }
 
+  updatePresentacion(IdPresentacion) {
+    fetch(`/api/presentaciones/update/${this.props.IdPresentacion}`, {
+      method: "POST",
+      body: JSON.stringify({
+        IdUnidad: this.state.presentacion.IdUnidad,
+        Nombre: this.state.presentacion.Nombre,
+        Descripcion: this.state.presentacion.Descripcion,
+        IdLote: this.state.presentacion.IdLote,
+        TipoCambio: this.state.presentacion.Medida
+      }),
+      headers: {
+        Accept: "application/json",
+        "Content-Type": "application/json"
+      }
+    })
+      .then(this.setState({ isLoading: false }))
+      .then(response => response.json())
+      .then(responseData => {
+        this.setState({ respuestaUpdatePresentacion: responseData.respuesta });
+        if(this.state.respuestaUpdatePresentacion == true){
+          this.setState({mensajedeactualizacion: "Se ha actualizado correctamente"})
+        }
+      })
+      .catch(error => this.setState({ error, isLoading: false }));
+  }
+
+  handleSubmit = async e => {
+    e.preventDefault();
+    this.setState({
+      loading: true,
+      error: null
+    });
+    try {
+      await this.updatePresentacion();
+
+      this.setState({
+        loading: false
+      });
+    } catch (error) {
+      this.setState({
+        loading: false,
+        error: error
+      });
+    }
+  };
+
   render() {
     const { isLoading, error } = this.state;
     if (isLoading) {
@@ -125,6 +173,8 @@ class VerDetallesPresentacion extends Component {
         handleLote={this.handleLoteChange}
         handleUnidad={this.handleUnidadChange}
         precios={this.state.precios}
+        actualizarPresentacion={this.handleSubmit}
+        mensajedeactualizacion={this.state.mensajedeactualizacion}
       />
     );
   }
