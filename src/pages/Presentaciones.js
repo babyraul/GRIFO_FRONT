@@ -142,15 +142,17 @@ class Presentaciones extends Component {
 
   handleOnCloseModal() {
     this.setState({
-      statusModal:false
-    })
+      statusModal: false
+    });
   }
-  handleOnClick(IdPresentacion){
-    return ()=>{
+  handleOnClick(IdPresentacion) {
+    return () => {
       this.setState({
-        statusModal:true,
+        statusModal: true,
         IdPresentacion: IdPresentacion
-      })
+      });
+    };
+  }
   handleKeyUp(event) {
     if (event.key === "Escape") {
       this.setState({
@@ -158,7 +160,6 @@ class Presentaciones extends Component {
       });
     }
   }
-
   render() {
     const { isLoading, error } = this.state;
     if (isLoading) {
