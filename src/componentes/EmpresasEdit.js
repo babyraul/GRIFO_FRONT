@@ -31,6 +31,11 @@ class EmpresasEdit extends React.Component {
         Retenedor:"",
         Percepcion:"",
         IdPlanSunat:"",
+        ContribuyenteCondicion:'', 
+        ContribuyenteEstado:'', 
+        FechaDeInscripcion:'', 
+        SistemaContabilidad:'', 
+        SistemaEmision:'',
 
         Errores: {
           Ruc: "",
@@ -112,7 +117,12 @@ class EmpresasEdit extends React.Component {
             Firma: data[0].Firma,
             Retenedor: data[0].Retenedor,
             Percepcion:data[0].Percepcion,
-            IdPlanSunat:data[0].IdPlanSunat
+            IdPlanSunat:data[0].IdPlanSunat,
+            ContribuyenteCondicion:data[0].ContribuyenteCondicion, 
+            ContribuyenteEstado:data[0].ContribuyenteEstado, 
+            FechaDeInscripcion:data[0].FechaDeInscripcion, 
+            SistemaContabilidad:data[0].SistemaContabilidad, 
+            SistemaEmision:data[0].SistemaEmision
             
           });
         });
@@ -319,7 +329,12 @@ validarExtFirma = () =>{
               Firma:this.state.Firma,
               Retenedor:this.state.Retenedor,
               Percepcion:this.state.Percepcion,
-              IdPlanSunat:this.state.IdPlanSunat
+              IdPlanSunat:this.state.IdPlanSunat,
+              ContribuyenteCondicion:this.state.ContribuyenteCondicion, 
+              ContribuyenteEstado:this.state.ContribuyenteEstado, 
+              FechaDeInscripcion:this.state.FechaDeInscripcion, 
+              SistemaContabilidad:this.state.SistemaContabilidad, 
+              SistemaEmision:this.state.SistemaEmision
             }),
             headers: {
               'Accept': 'application/json',
@@ -337,7 +352,6 @@ handleChange = (event)=>{
     this.setState({
         [name]:value
     })
-
 }
 handleSubmit = (e) => {
   alert('Tu país es: ' + this.state.value);
@@ -367,7 +381,7 @@ fecha = (FechaDeConstitucion) =>{
                     <form onSubmit={this.editEmpresa}>
                             <ul className="nav nav-pills mb-3" id="pills-tab" role="tablist">
                                 <li className="nav-item">
-                                    <a className="nav-link active" id="pills-home-tab" data-toggle="pill" href="#pills-home" role="tab" aria-controls="pills-home" aria-selected="true">Datos Generales</a>
+                                    <a className="nav-link active" id="pills-home-tab" data-toggle="pill" href="#pills-home" role="tab" aria-controls="pills-home" aria-selected="false">Datos Generales</a>
                                 </li>
                                 <li className="nav-item">
                                     <a className="nav-link" id="pills-profile-tab" data-toggle="pill" href="#pills-profile" role="tab" aria-controls="pills-profile" aria-selected="false">Logo y Firmas</a>
@@ -375,6 +389,9 @@ fecha = (FechaDeConstitucion) =>{
                             </ul>
 
                             <div className="tab-content" id="pills-tabContent">
+
+                                {/* ################################  Datos Generales ################################### */}
+
                                 <div className="tab-pane fade show active" id="pills-home" role="tabpanel" aria-labelledby="pills-home-tab">
 
                                             <div className="row form-group col-12">
@@ -384,7 +401,7 @@ fecha = (FechaDeConstitucion) =>{
                                                     type="text"
                                                     className="form-control col-9" 
                                                     value={this.state.Ruc}
-                                                    onChange={this.handleChange}
+                                                    disabled
                                                     placeholder="Ruc"
                                                     autoFocus
                                                     />
@@ -396,7 +413,7 @@ fecha = (FechaDeConstitucion) =>{
                                                 <label className="col-3" >Razón Social</label> 
                                                 <input
                                                       name="RazonSocial"
-                                                      onChange={this.handleChange}
+                                                      disabled
                                                       className="form-control col-9" 
                                                       type="text"
                                                       value={this.state.RazonSocial}
@@ -408,20 +425,12 @@ fecha = (FechaDeConstitucion) =>{
                                             </div>
 
                                             <div className="row form-group col-12 ">
-                                                <label className="col-3" >Dirección</label>
-                                                <input  required 
-                                                    name="Direccion"
-                                                    className="form-control col-9"
-                                                    onChange={this.handleChange}
-                                                    type="text"
-                                                    value={this.state.Direccion}
-                                                    placeholder="Dirección"/>
-                                                <div className="labelValidEmpresa">
-                                                    {this.state.Errores.Direccion.length > 0 && (
-                                                        <span>{this.state.Errores.Direccion}</span>
-                                                    )}
-                                                </div>
-                                            </div>
+                                                    <label className="col-3">Representante Legal </label>
+                                                    <input required name="RepresentanteLegal" className="form-control col-9" value={this.state.RepresentanteLegal} onChange={this.handleChange} type="text" />
+                                                    <div className="labelValidEmpresa">
+                                                        {this.state.Errores.RepresentanteLegal.length > 0 && (<span>{this.state.Errores.RepresentanteLegal}</span>)}
+                                                    </div>
+                                                </div> 
 
                                             <div className="row form-group col-12 ">
                                                     <label className="col-3" >Teléfonos </label>
@@ -487,21 +496,6 @@ fecha = (FechaDeConstitucion) =>{
                                                 </div>
 
                                                 <div className="row form-group col-12 ">
-                                                    <label className="col-3">Nombre Comercial</label>
-                                                    <input 
-                                                        required
-                                                        className="form-control col-9" 
-                                                        name="NombreComercial" 
-                                                        onChange={this.handleChange} 
-                                                        value={this.state.NombreComercial}
-                                                        placeholder="Nombre Comercial"
-                                                        type="text"/>
-                                                    <div className="labelValidEmpresa">
-                                                        {this.state.Errores.NombreComercial.length > 0 && (<span>{this.state.Errores.NombreComercial}</span>)}
-                                                    </div>
-                                                </div>
-
-                                                <div className="row form-group col-12 ">
                                                 <label className="col-3">  Página Web </label>
                                                 <input 
                                                     required 
@@ -520,7 +514,7 @@ fecha = (FechaDeConstitucion) =>{
                                                 <label className="col-3">Correo Electrónico </label>
                                                 <input name="CorreoElectronico" className="form-control col-3" onChange={this.handleChange} value={this.state.CorreoElectronico} placeholder="Correo Electrónico" type="email" required/>
                                                 <input name="CorreoElectronicoDos" className="form-control col-3" onChange={this.handleChange} type="email" value={this.state.CorreoElectronicoDos} value={this.state.CorreoElectronicoTres} placeholder="Opcional"/>
-                                                <input name="CorreoElectronicoTres" className="form-control col-3" onChange={this.handleChange} type="email" placeholder="Opcional" />
+                                                <input name="CorreoElectronicoTres" className="form-control col-3" onChange={this.handleChange} type="email" value={this.state.CorreoElectronicoTres} value={this.state.CorreoElectronicoTres}placeholder="Opcional" />
                                                 <div className="labelValidEmpresa">
                                                         {this.state.Errores.PaginaWeb.length > 0 && (<span>{this.state.Errores.PaginaWeb}</span>)}
                                                     </div>
@@ -538,13 +532,7 @@ fecha = (FechaDeConstitucion) =>{
                                                     <input required name="FechaDeConstitucion" className="form-control col-3" value={this.state.FechaDeConstitucion} onChange={this.handleChange} type="date"  />
                                                 </div>
 
-                                                <div className="row form-group col-12 ">
-                                                    <label className="col-3">Representante Legal </label>
-                                                    <input required name="RepresentanteLegal" className="form-control col-9" value={this.state.RepresentanteLegal} onChange={this.handleChange} type="text" />
-                                                    <div className="labelValidEmpresa">
-                                                        {this.state.Errores.RepresentanteLegal.length > 0 && (<span>{this.state.Errores.RepresentanteLegal}</span>)}
-                                                    </div>
-                                                </div>   
+                                                  
                                                 
                                                 <div className="row form-group col-12">
                                                     <label className="col-5 checkbox-inline"><input type="checkbox" value={this.state.Retenedor} checked={this.state.checkRetenedor} onClick={this.RetenedorChange}/> Agente Retenedor</label>

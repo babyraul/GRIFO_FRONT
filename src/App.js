@@ -7,6 +7,7 @@ import AddEmpleado from './componentes/Empleados/AddEmpleado';
 import Empresas from './componentes/Empresas';
 import EmpresasEdit from './componentes/EmpresasEdit';
 import EmpresasConfig from './componentes/EmpresasConfig.js';
+import EmpresasConfigFacEl from './componentes/EmpresasConfigFacEl.js';
 import EmpresasAdd from './componentes/AddEmpresa';
 import ClientesListaContainer from './componentes/clientes/ClientesListaContainer';
 import ClientesNuevo from './componentes/clientes/ClientesNuevo';
@@ -29,6 +30,7 @@ function App() {
             <Route exact path="/empresas/ed/:id" component={EmpresasEdit} />
             <Route exact path="/empresas/add" component={EmpresasAdd} />
             <Route exact path="/empresas/config/:id" component={EmpresasConfig} />
+            <Route exact path="/empresas/configFacEl/:id" component={EmpresasConfigFacEl} />
             <Route exact path="/listaclientes" component={ClientesListaContainer} />
             <Route exact path="/nuevocliente" component={ClientesNuevo} />
             <Route exact path="/cliente/:idcliente/editar" component={ClientesEditar} />

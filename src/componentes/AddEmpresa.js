@@ -26,11 +26,17 @@ constructor(){
             CorreoElectronicoTres:'',
             Sector:'Comercial',
             FechaDeConstitucion:'',
-            RepresentanteLegal:'',
+            RepresentanteLegal:[],
             Firma:"",
             Retenedor:"Inactivo",
             Percepcion:"Inactivo",
             IdPlanSunat:1,
+            ContribuyenteCondicion:'', 
+            ContribuyenteEstado:'', 
+            FechaDeInscripcion:'', 
+            SistemaContabilidad:'', 
+            SistemaEmision:'',
+            
 
             IdEmpresaNew:'',
 
@@ -133,7 +139,6 @@ RetenedorChange = () =>{
     }else{
         this.setState({Retenedor: "Activo",checkRetenedor: true})
     }
-    console.log("retenedorChange: ",this.state.Retenedor)
 }
 
 PercepcionChange = () =>{
@@ -144,38 +149,13 @@ PercepcionChange = () =>{
     }
 }
 
-// retenedorPercepcion = (Retenedor,Percepcion) => {
-//     if(Retenedor === "Activo" && Percepcion === "Activo"){
-//         this.setState({
-//            checkRetenedor: true,
-//            checkPercepcion: true
-
-//        })
-//    }else if(Retenedor === "Activo" && Percepcion === "Inactivo"){
-//        this.setState({
-//            checkRetenedor: true,
-//            checkPercepcion: false
-//        })
-//    }else if(Retenedor === "Inactivo" && Percepcion === "Activo"){
-//        this.setState({
-//            checkRetenedor: false,
-//            checkPercepcion: true
-//        })
-//    }else if(Retenedor === "Inactivo" && Percepcion === "Inactivo"){
-//        this.setState({
-//            checkRetenedor: false,
-//            checkPercepcion: false
-//        })
-//    }
-// }
-
-
 newEmpresa = (e) =>{
     
     let valido = true
     Object.values(this.state.Errores).forEach(val=>{
       val.length>1 && (valido=false)
     })
+    //console.log(this.state)
     if(valido){
         notificationAdd()
         fetch('/api/empresas',{
@@ -200,7 +180,12 @@ newEmpresa = (e) =>{
                 Firma:this.state.Firma,
                 Retenedor:this.state.Retenedor,
                 Percepcion:this.state.Percepcion,
-                IdPlanSunat:this.state.IdPlanSunat
+                IdPlanSunat:this.state.IdPlanSunat,
+                ContribuyenteCondicion:this.state.ContribuyenteCondicion, 
+                ContribuyenteEstado:this.state.ContribuyenteEstado, 
+                FechaDeInscripcion:this.state.FechaDeInscripcion, 
+                SistemaContabilidad:this.state.SistemaContabilidad, 
+                SistemaEmision:this.state.SistemaEmision
             }),
             headers:{
                 'Accept':'application/json',
@@ -276,15 +261,20 @@ TraerEmpresaPorRUC = async (ruc) =>{
         const prefijo=`https://cors-anywhere.herokuapp.com/`
         const response = await fetch(`${prefijo}https://api.sunat.cloud/ruc/${ruc}`,{mode: 'cors'});
         const empresa = await response.json();
-        console.log(empresa);
         this.setState({
             RazonSocial: empresa.razon_social,
             Direccion: empresa.domicilio_fiscal,
-            //RepresentanteLegal: empresa.representante_legal[0].nombre,
-            NombreComercial: empresa.nombre_comercial
-        });
-        console.log(this.state.RazonSocial)
+            NombreComercial: empresa.nombre_comercial,
 
+            //RepresentanteLegal:empresa.representante_legal,
+
+            ContribuyenteCondicion: empresa.contribuyente_condicion, 
+            ContribuyenteEstado: empresa.contribuyente_estado, 
+            FechaDeInscripcion: empresa.fecha_inscripcion, 
+            SistemaContabilidad: empresa.sistema_contabilidad, 
+            SistemaEmision: empresa.sistema_emision,
+        });
+        console.log(this.state.RepresentanteLegal)
     }catch(error){
       console.log(`Error --- >${error}`);
     }
@@ -384,14 +374,18 @@ render = () =>{
                         <form onSubmit={this.newEmpresa}>
                             <ul className="nav nav-pills mb-3" id="pills-tab" role="tablist">
                                 <li className="nav-item">
-                                    <a className="nav-link active" id="pills-home-tab" data-toggle="pill" href="#pills-home" role="tab" aria-controls="pills-home" aria-selected="true">Datos Generales</a>
+                                    <a className="nav-link active" id="pills-sunat-tab" data-toggle="pill" href="#pills-sunat" role="tab" aria-controls="pills-sunat" aria-selected="true">Datos Sunat</a>
+                                </li>
+                                <li className="nav-item">
+                                    <a className="nav-link" id="pills-home-tab" data-toggle="pill" href="#pills-home" role="tab" aria-controls="pills-home" aria-selected="false">Datos Generales</a>
                                 </li>
                                 <li className="nav-item">
                                     <a className="nav-link" id="pills-profile-tab" data-toggle="pill" href="#pills-profile" role="tab" aria-controls="pills-profile" aria-selected="false">Logo y Firmas</a>
                                 </li>
                             </ul>
                             <div className="tab-content" id="pills-tabContent">
-                                <div className="tab-pane fade show active" id="pills-home" role="tabpanel" aria-labelledby="pills-home-tab">
+                                {/* ################################ Datos Sunat ############# */}
+                                <div className="tab-pane fade show active" id="pills-sunat" role="tabpanel" aria-labelledby="pills-sunat-tab">
                                             <div className="row form-group col-12">
                                                 <label className="col-3" >Ruc</label> 
                                                 <input required
@@ -415,6 +409,7 @@ render = () =>{
                                                     className="form-control col-9" 
                                                     onChange={this.handleChange} 
                                                     value={this.state.RazonSocial}
+                                                    disabled
                                                     type="text"/>
                                                 <div className="labelValidEmpresa">
                                                     {this.state.Errores.RazonSocial.length > 0 && (
@@ -424,12 +419,13 @@ render = () =>{
                                             </div>
                                                 
                                             <div className="row form-group col-12 ">
-                                                <label className="col-3" >Dirección</label>
+                                                <label className="col-3" >Domicilio Fiscal</label>
                                                 <input  required 
                                                     name="Direccion" 
                                                     className="form-control col-9" 
                                                     onChange={this.handleChange} 
                                                     value={this.state.Direccion}
+                                                    disabled
                                                     type="text"/>
                                                 <div className="labelValidEmpresa">
                                                     {this.state.Errores.Direccion.length > 0 && (
@@ -437,7 +433,68 @@ render = () =>{
                                                     )}
                                                 </div>
                                             </div>
+
+                                                <div className="row form-group col-12 ">
+                                                    <label className="col-3">Nombre Comercial</label>
+                                                    <input 
+                                                        required
+                                                        className="form-control col-3" 
+                                                        name="NombreComercial" 
+                                                        value={this.state.NombreComercial}
+                                                        onChange={this.handleChange} 
+                                                        disabled
+                                                        type="text"/>
+                                                    <label className="col-3">Fecha de Inscripción </label>
+                                                    <input required name="FechaDeInscripcion" disabled className="form-control col-3" value={this.state.FechaDeInscripcion} type="date"  />
+                                                </div>
                                                 
+                                                <div className="row form-group col-12 ">
+                                                    <label className="col-3">Condición del Contribuyente </label>
+                                                    <input required name="ContribuyenteCondicion" disabled className="form-control col-3" value={this.state.ContribuyenteCondicion} type="text" />
+                                                    <label className="col-3">Estado del Contribuyente </label>
+                                                    <input required name="ContribuyenteCondicion" disabled className="form-control col-3" value={this.state.ContribuyenteEstado} type="text" />
+                                                </div>      
+                                                <div className="row form-group col-12 ">
+                                                    <label className="col-3">Sistema de Contabilidad </label>
+                                                    <input required name="SistemaContabilidad" disabled className="form-control col-3" value={this.state.SistemaContabilidad} type="text" />
+                                                    <label className="col-3">Sistema de Emisión </label>
+                                                    <input required name="SistemaEmision" disabled className="form-control col-3" value={this.state.SistemaEmision} type="text" />
+                                                </div> 
+                      </div>
+                                {/* ################################  Datos Generales ################################### */}
+                                <div className="tab-pane fade" id="pills-home" role="tabpanel" aria-labelledby="pills-home-tab">
+                                            <div className="row form-group col-12">
+                                                <label className="col-3" >Ruc</label> 
+                                                <input required
+                                                    name="Ruc" 
+                                                    className="form-control col-6" 
+                                                    value={this.state.Ruc} 
+                                                    type="text" 
+                                                    disabled/>
+                                            </div>
+
+                                            <div className="row form-group col-12">
+                                                <label className="col-3" >Razón Social  </label>
+                                                <input required
+                                                    name="RazonSocial" 
+                                                    className="form-control col-9" 
+                                                    onChange={this.handleChange} 
+                                                    value={this.state.RazonSocial}
+                                                    disabled
+                                                    type="text"/>
+                                                <div className="labelValidEmpresa">
+                                                    {this.state.Errores.RazonSocial.length > 0 && (
+                                                    <span>{this.state.Errores.RazonSocial}</span>
+                                                    )}
+                                                </div>
+                                            </div>
+                                            <div className="row form-group col-12 ">
+                                                    <label className="col-3">Representante Legal </label>
+                                                    <input required name="RepresentanteLegal" className="form-control col-9" onChange={this.handleChange} type="text" />
+                                                    <div className="labelValidEmpresa">
+                                                        {this.state.Errores.RepresentanteLegal.length > 0 && (<span>{this.state.Errores.RepresentanteLegal}</span>)}
+                                                    </div>
+                                                </div>
                                                 <div className="row form-group col-12 ">
                                                     <label className="col-3" >Teléfonos </label>
                                                     <input 
@@ -497,21 +554,6 @@ render = () =>{
                                                         })
                                                     }</select>
                                                 </div>
-
-                                                <div className="row form-group col-12 ">
-                                                    <label className="col-3">Nombre Comercial</label>
-                                                    <input 
-                                                        required
-                                                        className="form-control col-9" 
-                                                        name="NombreComercial" 
-                                                        value={this.state.NombreComercial}
-                                                        onChange={this.handleChange} 
-                                                        type="text"/>
-                                                    <div className="labelValidEmpresa">
-                                                        {this.state.Errores.NombreComercial.length > 0 && (<span>{this.state.Errores.NombreComercial}</span>)}
-                                                    </div>
-                                                </div>
-                                                
                                             
                                             <div className="row form-group col-12 ">
                                             <label className="col-3"> Página Web </label>
@@ -561,13 +603,7 @@ render = () =>{
                                                 <input required name="FechaDeConstitucion" className="form-control col-3" onChange={this.handleChange} type="date"  />
                                             </div>
                                                 
-                                                <div className="row form-group col-12 ">
-                                                    <label className="col-3">Representante Legal </label>
-                                                    <input required name="RepresentanteLegal" className="form-control col-9" onChange={this.handleChange} type="text" />
-                                                    <div className="labelValidEmpresa">
-                                                        {this.state.Errores.RepresentanteLegal.length > 0 && (<span>{this.state.Errores.RepresentanteLegal}</span>)}
-                                                    </div>
-                                                </div>
+                                                
 
                                                 <div className="row form-group col-12">
                                                     <label className="col-5 checkbox-inline"><input type="checkbox"  name="Retenedor" value={this.state.Retenedor} defaultChecked={this.state.checkRetenedor} onClick={this.RetenedorChange}/> Agente Retenedor</label>

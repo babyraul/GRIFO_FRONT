@@ -184,7 +184,7 @@ class Empresas extends React.Component{
                                         onChange={this.handleChange}/>
                                 <Link className="btn btn-primary m-3" to= "/empresas/add">Nuevo</Link>
 
-                                <label className="m-3"> Retenedor: </label>
+                                {/* <label className="m-3"> Retenedor: </label>
                                 <select onChange={this.RetenedorChange} className="btn btn-outline-dark dropdown-toggle m-3" aria-haspopup="true" aria-expanded="false">
                                     <option value="" defaultValue>Seleccionar</option>
                                     <option value="Activo">Activo</option>
@@ -196,7 +196,7 @@ class Empresas extends React.Component{
                                     <option value="" defaultValue>Seleccionar</option>
                                     <option value="Activo">Activo</option>
                                     <option value="Inactivo">Inactivo</option>
-                                </select>
+                                </select> */}
                                 
                                 
                                 
@@ -240,7 +240,10 @@ class Empresas extends React.Component{
                                                         Informacion
                                                         </a><br></br>
                                                         <a href={"/empresas/config/"+obj.ID}> 
-                                                        Configuracion
+                                                        Funcionalidad
+                                                        </a><br></br>
+                                                        <a href={"/empresas/configFacEl/"+obj.ID}> 
+                                                        F. Electronica
                                                         </a>
                                                         <br></br>
                                                     </td>

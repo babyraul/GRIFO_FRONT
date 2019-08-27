@@ -43,8 +43,9 @@ class EmpresasConfig extends React.Component{
         this.setState({
             IdEmpresa: this.props.match.params.id
         })
-        this.obtenerClasificaciones()
+        
         this.obtenerDetalleConfiguraciones(this.props.match.params.id)
+        this.obtenerClasificaciones()
         
     } 
     componentWillUnmount(){
@@ -186,7 +187,20 @@ render = () => {
             //                                 width: 350,
             //                                 maxWidth: 350,
             //                                 minwidht:350
-            //                             }
+            //                             },
+            //                             {
+            //                                 Header: "Check",
+            //                                 accessor: "IdCliente",
+            //                                 headerClassName:'card-header bg-dark text-white',
+            //                                 width:150,
+            //                                 Cell: (f) => {
+            //                                     return (
+            //                                         <div align="center">
+            //                                             <input type="checkbox" />
+            //                                         </div>
+            //                                     );
+            //                                 },
+            //                             },
             //                 ]
             return(
                 <div className="p-5" >
