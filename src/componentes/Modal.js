@@ -7,7 +7,7 @@ function Modal(props) {
     return null;
   }
   return ReactDOM.createPortal(
-    <div className="Modal">
+    <div className="Modal" onKeyUp={props.handleKeyUp}>
       <div className="Modal__container">
         <button 
         className="Modal__close-button"

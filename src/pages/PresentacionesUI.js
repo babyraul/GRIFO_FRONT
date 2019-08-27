@@ -177,7 +177,7 @@ const PresentacionesUI = props => {
             </tr>
           </thead>
           <tbody>{listPresentaciones(data, props.handleOnClick)}</tbody>
-          <Modal isOpen={props.statusModal} onClose={props.onCloseModal}>
+          <Modal isOpen={props.statusModal} onClose={props.onCloseModal} handleKeyUp={props.handleKeyUp}>
             <VerDetallesPresentacion 
             IdPresentacion={props.IdPresentacion}
             IdProducto={props.IdProducto} />

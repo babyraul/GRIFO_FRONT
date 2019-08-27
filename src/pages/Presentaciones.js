@@ -32,6 +32,7 @@ class Presentaciones extends Component {
     this.handleLoteChange = this.handleLoteChange.bind(this);
     this.handleOnCloseModal = this.handleOnCloseModal.bind(this);
     this.handleOnClick = this.handleOnClick.bind(this);
+    this.handleKeyUp = this.handleKeyUp.bind(this);
   }
 
   componentDidMount() {
@@ -150,6 +151,11 @@ class Presentaciones extends Component {
         statusModal:true,
         IdPresentacion: IdPresentacion
       })
+  handleKeyUp(event) {
+    if (event.key === "Escape") {
+      this.setState({
+        statusModal: false
+      });
     }
   }
 
@@ -187,6 +193,7 @@ class Presentaciones extends Component {
           onCloseModal={this.handleOnCloseModal}
           statusModal={this.state.statusModal}
           handleOnClick={this.handleOnClick}
+          handleKeyUp={this.handleKeyUp}
           IdPresentacion={this.state.IdPresentacion}
           IdProducto={this.props.match.params.IdProducto}
         />
