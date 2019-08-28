@@ -32,7 +32,7 @@ function listUnidades(IdUnidad, unidades, handleUnidad) {
       {unidades.map(unidad => {
         return (
           <option key={unidad.IdUnidad} value={unidad.IdUnidad}>
-            {unidad.Codigo.concat("-", unidad.Descripcion)}
+            {unidad.Descripcion}
           </option>
         );
       })}
