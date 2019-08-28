@@ -9,6 +9,7 @@ import AddSucursales from './componentes/Sucursales/AddSucursal';
 import EditSucursales from './componentes/Sucursales/EditSucursal';
 import Almacenes from './componentes/Almacenes/Almacenes';
 import AlmacenEdit from './componentes/Almacenes/AlmacenEdit';
+import AlmacenAdd from './componentes/Almacenes/AlmacenAdd';
 import Empresas from './componentes/Empresas';
 import EmpresasEdit from './componentes/EmpresasEdit';
 import EmpresasAdd from './componentes/AddEmpresa';
@@ -33,6 +34,7 @@ function App() {
             <Route exact path="/sucursales/edit/:IdSucursal" component={EditSucursales} />
             <Route exact path="/almacenes" component={Almacenes} />
             <Route exact path="/almacenes/edit/:IdAlmacen" component={AlmacenEdit} />
+            <Route exact path="/almacenes/add" component={AlmacenAdd} />
             <Route exact path="/empresas" component={Empresas} />
             <Route exact path="/empresas/edit/:id" component={EmpresasEdit} />
             <Route exact path="/empresas/ed/:id" component={EmpresasEdit} />
