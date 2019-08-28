@@ -78,7 +78,7 @@ class VerDetallesPresentacion extends Component {
   }
 
   getPrecios(IdPresentacion) {
-    fetch(`/api/productos/precios/${IdPresentacion}`)
+    fetch(`/api/presentaciones/precios/${IdPresentacion}`)
       .then(response => response.json())
       .then(precios =>
         this.setState({
