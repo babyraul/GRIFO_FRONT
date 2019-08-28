@@ -151,19 +151,21 @@ function getPresentacionData(
 function listPrecios(data, onClick) {
   return data.map(precio => {
     return (
-      <tr key={precio.IdPrecio}>
-        <td>{precio.Nombre}</td>
-        <td>{precio.Precio}</td>
-        {/* <td>
-          <button
-            type="button"
-            className="btn btn-outline-primary  mr-1"
-            // onClick={onClick(precio.IdPrecio)}
-          >
-            Detalles
-          </button>
-        </td> */}
-      </tr>
+      <>
+        <tr key={precio.IdPrecio}>
+          <td>{precio.Nombre}</td>
+          <td>{precio.Precio}</td>
+          <td>
+            <button
+              type="button"
+              className="btn btn-outline-primary  mr-1"
+              onClick={onClick(precio.IdPrecio)}
+            >
+              Editar
+            </button>
+          </td>
+        </tr>
+      </>
     );
   });
 }
@@ -214,44 +216,62 @@ function VerDetallesPresentacionUI(props) {
               <tr>
                 <th scope="col">Nombre</th>
                 <th scope="col">Precio</th>
+                <th scope="col">Opciones</th>
               </tr>
             </thead>
-            <tbody>{listPrecios(props.precios)}</tbody>
+            <tbody>{listPrecios(props.precios, props.onClick)}</tbody>
           </table>
-        </div>
-      </div>
-      <div className="card">
-        <div className="card-header" id="headingThree">
-          <h2 className="mb-0">
+          <div className="form-group row">
+            <div className="col-2">
+              <label>Nombre</label>
+            </div>
+            <div className="col-10">
+              <input
+                name="NombrePrecio"
+                // onChange={handleNombrePrecio}
+                value={props.precio.NombrePrecio}
+                className="form-control"
+                required
+              />
+            </div>
+          </div>
+          <div className="form-group row mt-3">
+            <div className="col-2">
+              <label>Precio</label>
+            </div>
+            <div className="col-10">
+              <input
+                name="Precio"
+                // onChange={handlePrecio}
+                value={props.precio.Precio}
+                className="form-control"
+                required
+              />
+            </div>
+          </div>
+          <div className="form-group row">
+            <div className="col-2">
+              <label>Observaciones</label>
+            </div>
+            <div className="col-10">
+              <textarea
+                name="Observaciones"
+                value={props.precio.Observaciones}
+                // onChange={props.escribirObservacionesPrecio}
+                className="form-control"
+                required
+                rows="3"
+              />
+            </div>
+          </div>
+          <div align="right">
             <button
-              className="btn btn-link collapsed"
               type="button"
-              data-toggle="collapse"
-              data-target="#collapseThree"
-              aria-expanded="false"
-              aria-controls="collapseThree"
+              className="btn btn-primary  mt-3"
+              // onClick={onClick(precio.IdPrecio)}
             >
-              CREAR O ACTUALIZAR PRECIO
+              Guardar
             </button>
-          </h2>
-        </div>
-        <div
-          id="collapseThree"
-          className="collapse"
-          aria-labelledby="headingThree"
-          data-parent="#accordionExample"
-        >
-          <div className="card-body">
-            Anim pariatur cliche reprehenderit, enim eiusmod high life accusamus
-            terry richardson ad squid. 3 wolf moon officia aute, non cupidatat
-            skateboard dolor brunch. Food truck quinoa nesciunt laborum eiusmod.
-            Brunch 3 wolf moon tempor, sunt aliqua put a bird on it squid
-            single-origin coffee nulla assumenda shoreditch et. Nihil anim
-            keffiyeh helvetica, craft beer labore wes anderson cred nesciunt
-            sapiente ea proident. Ad vegan excepteur butcher vice lomo. Leggings
-            occaecat craft beer farm-to-table, raw denim aesthetic synth
-            nesciunt you probably haven't heard of them accusamus labore
-            sustainable VHS.
           </div>
         </div>
       </div>

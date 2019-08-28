@@ -21,7 +21,14 @@ class VerDetallesPresentacion extends Component {
       isLoading: false,
       error: null,
       respuestaUpdatePresentacion: null,
-      mensajedeactualizacion: null
+      mensajedeactualizacion: null,
+      IdPrecio: null,
+      precio: {
+        IdPrecio: null,
+        NombrePrecio: null,
+        Precio: null,
+        Observaciones: null
+      }
     };
 
     this.handleNombreChange = this.handleNombreChange.bind(this);
@@ -29,6 +36,7 @@ class VerDetallesPresentacion extends Component {
     this.handleTipoCambioChange = this.handleTipoCambioChange.bind(this);
     this.handleUnidadChange = this.handleUnidadChange.bind(this);
     this.handleLoteChange = this.handleLoteChange.bind(this);
+    this.handleOnClick = this.handleOnClick.bind(this);    
   }
   componentDidMount() {
     const IdPresentacion = this.props.IdPresentacion;
@@ -71,6 +79,26 @@ class VerDetallesPresentacion extends Component {
       .then(presentacion =>
         this.setState({
           presentacion: presentacion.respuesta[0],
+          isLoading: false
+        })
+      )
+      .catch(error => this.setState({ error, isLoading: false }));
+  }
+  handleOnClick(IdPrecio) {
+    return () => {
+      this.setState({
+        IdPrecio: IdPrecio
+      });
+      this.getPrecio(IdPrecio);
+    };
+  }
+
+  getPrecio(IdPrecio) {
+    fetch(`/api/presentaciones/precios/update/${IdPrecio}`)
+      .then(response => response.json())
+      .then(precio =>
+        this.setState({
+          precio: precio.respuesta[0],
           isLoading: false
         })
       )
@@ -176,6 +204,9 @@ class VerDetallesPresentacion extends Component {
         handleUnidad={this.handleUnidadChange}
         actualizarPresentacion={this.handleSubmit}
         mensajedeactualizacion={this.state.mensajedeactualizacion}
+        IdPrecio={this.state.IdPrecio}
+        precio={this.state.precio}
+        onClick={this.handleOnClick}
       />
     );
   }
