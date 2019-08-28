@@ -43,6 +43,9 @@ class VerDetallesPresentacion extends Component {
     this.handleNuevoNombrePrecioChange = this.handleNuevoNombrePrecioChange.bind(this);
     this.handleNuevoPrecioChange = this.handleNuevoPrecioChange.bind(this);
     this.handleNuevasObservacionesChange = this.handleNuevasObservacionesChange.bind(this);
+    this.handleNombrePrecioChange = this.handleNombrePrecioChange.bind(this);
+    this.handlePrecioChange = this.handlePrecioChange.bind(this);
+    this.handleObservacionesChange = this.handleObservacionesChange.bind(this);
   }
   componentDidMount() {
     const IdPresentacion = this.props.IdPresentacion;
@@ -61,6 +64,21 @@ class VerDetallesPresentacion extends Component {
   }
   handleNuevasObservacionesChange(e) {
     this.setState({ NuevasObservaciones: e.target.value.toUpperCase()});
+  }
+  handleNombrePrecioChange(e) {
+    let precio = { ...this.state.precio };
+    precio.NombrePrecio = e.target.value.toUpperCase();
+    this.setState({ precio: precio });
+  }
+  handlePrecioChange(e) {
+    let precio = { ...this.state.precio };
+    precio.Precio = e.target.value;
+    this.setState({ precio: precio });
+  }
+  handleObservacionesChange(e) {
+    let precio = { ...this.state.precio };
+    precio.Observaciones = e.target.value.toUpperCase();
+    this.setState({ precio: precio });
   }
 
   handleNombreChange(e) {
@@ -229,6 +247,9 @@ class VerDetallesPresentacion extends Component {
         handleNuevasObservaciones={this.handleNuevasObservacionesChange}
         handleNuevoPrecio={this.handleNuevoPrecioChange}
         handleNuevoNombrePrecio={this.handleNuevoNombrePrecioChange}
+        handleObservacionesPrecio={this.handleObservacionesChange}
+        handlePrecio={this.handlePrecioChange}
+        handleNombrePrecio={this.handleNombrePrecioChange}
       />
     );
   }

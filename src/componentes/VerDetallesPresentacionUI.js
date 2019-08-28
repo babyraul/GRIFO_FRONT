@@ -235,7 +235,7 @@ function VerDetallesPresentacionUI(props) {
               <div className="col-10">
                 <input
                   name="NombrePrecio"
-                  // onChange={handleNombrePrecio}
+                  onChange={props.handleNombrePrecio}
                   value={props.precio.NombrePrecio}
                   className="form-control"
                   required
@@ -249,7 +249,7 @@ function VerDetallesPresentacionUI(props) {
               <div className="col-10">
                 <input
                   name="Precio"
-                  // onChange={handlePrecio}
+                  onChange={props.handlePrecio}
                   value={props.precio.Precio}
                   className="form-control"
                   required
@@ -264,7 +264,7 @@ function VerDetallesPresentacionUI(props) {
                 <textarea
                   name="Observaciones"
                   value={props.precio.Observaciones}
-                  // onChange={props.escribirObservacionesPrecio}
+                  onChange={props.handleObservacionesPrecio}
                   className="form-control"
                   required
                   rows="3"
