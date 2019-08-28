@@ -131,10 +131,12 @@ function getPresentacionData(
           </div>
           <div className="card mb-3">
             {mensajedeactualizacion ? (
-             <div class="alert alert-success" role="alert">
+              <div class="alert alert-success" role="alert">
                 {mensajedeactualizacion}
               </div>
-             ) : (<div></div>) }
+            ) : (
+              <div></div>
+            )}
             <div className="card-body" align="right">
               <button type="submit" className="btn btn-primary">
                 Actualizar

@@ -126,8 +126,10 @@ class VerDetallesPresentacion extends Component {
       .then(response => response.json())
       .then(responseData => {
         this.setState({ respuestaUpdatePresentacion: responseData.respuesta });
-        if(this.state.respuestaUpdatePresentacion === true){
-          this.setState({mensajedeactualizacion: "Se ha actualizado correctamente"})
+        if (this.state.respuestaUpdatePresentacion === true) {
+          this.setState({
+            mensajedeactualizacion: "Se ha actualizado correctamente"
+          });
         }
       })
       .catch(error => this.setState({ error, isLoading: false }));
