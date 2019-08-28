@@ -126,7 +126,7 @@ class VerDetallesPresentacion extends Component {
       .then(response => response.json())
       .then(responseData => {
         this.setState({ respuestaUpdatePresentacion: responseData.respuesta });
-        if(this.state.respuestaUpdatePresentacion == true){
+        if(this.state.respuestaUpdatePresentacion === true){
           this.setState({mensajedeactualizacion: "Se ha actualizado correctamente"})
         }
       })
@@ -172,7 +172,6 @@ class VerDetallesPresentacion extends Component {
         handleMedida={this.handleTipoCambioChange}
         handleLote={this.handleLoteChange}
         handleUnidad={this.handleUnidadChange}
-        precios={this.state.precios}
         actualizarPresentacion={this.handleSubmit}
         mensajedeactualizacion={this.state.mensajedeactualizacion}
       />

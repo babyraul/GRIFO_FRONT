@@ -34,7 +34,7 @@ function ProductosUI(props) {
   const data = props.data;
   const { query, setQuery, filteredData } = useSearchProducts(data);
 
-  if (filteredData.length == 0) {
+  if (filteredData.length === 0) {
     return (
       <div className="container">
         <div className="row mb-3">
