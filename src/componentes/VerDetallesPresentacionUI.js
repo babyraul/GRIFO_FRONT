@@ -160,6 +160,11 @@ function listPrecios(data, onClick) {
               type="button"
               className="btn btn-outline-primary  mr-1"
               onClick={onClick(precio.IdPrecio)}
+              data-toggle="collapse"
+              href="#multiCollapseExample2"
+              role="button"
+              aria-expanded="false"
+              aria-controls="multiCollapseExample2"
             >
               Editar
             </button>
@@ -221,6 +226,87 @@ function VerDetallesPresentacionUI(props) {
             </thead>
             <tbody>{listPrecios(props.precios, props.onClick)}</tbody>
           </table>
+          <form onSubmit={props.actualizarPrecio}>
+          <div className="collapse multi-collapse" id="multiCollapseExample2">
+            <div className="form-group row">
+              <div className="col-2">
+                <label>Nombre</label>
+              </div>
+              <div className="col-10">
+                <input
+                  name="NombrePrecio"
+                  // onChange={handleNombrePrecio}
+                  value={props.precio.NombrePrecio}
+                  className="form-control"
+                  required
+                />
+              </div>
+            </div>
+            <div className="form-group row mt-3">
+              <div className="col-2">
+                <label>Precio</label>
+              </div>
+              <div className="col-10">
+                <input
+                  name="Precio"
+                  // onChange={handlePrecio}
+                  value={props.precio.Precio}
+                  className="form-control"
+                  required
+                />
+              </div>
+            </div>
+            <div className="form-group row">
+              <div className="col-2">
+                <label>Observaciones</label>
+              </div>
+              <div className="col-10">
+                <textarea
+                  name="Observaciones"
+                  value={props.precio.Observaciones}
+                  // onChange={props.escribirObservacionesPrecio}
+                  className="form-control"
+                  required
+                  rows="3"
+                />
+              </div>
+            </div>
+            <div align="right">
+              <button
+                type="submit"
+                className="btn btn-primary  mt-3"
+                // onClick={onClick(precio.IdPrecio)}
+              >
+                Actualizar
+              </button>
+            </div>
+          </div>
+          </form>
+        </div>
+      </div>
+      <div className="card">
+        <div className="card-header" id="headingThree">
+          <h3 className="mb-0">
+            <button
+              className="btn btn-link collapsed"
+              type="submit"
+              data-toggle="collapse"
+              data-target="#collapseThree"
+              aria-expanded="false"
+              aria-controls="collapseThree"
+            >
+              NUEVO PRECIO
+            </button>
+          </h3>
+        </div>
+      </div>
+      <div
+        id="collapseThree"
+        className="collapse"
+        aria-labelledby="headingThree"
+        data-parent="#accordionExample"
+      >
+        <div className="card-body">
           <div className="form-group row">
             <div className="col-2">
               <label>Nombre</label>
@@ -228,13 +314,14 @@ function VerDetallesPresentacionUI(props) {
             <div className="col-10">
               <input
                 name="NombrePrecio"
-                // onChange={handleNombrePrecio}
-                value={props.precio.NombrePrecio}
+                onChange={props.handleNuevoNombrePrecio}
+                value={props.NuevoNombrePrecio}
                 className="form-control"
                 required
               />
             </div>
           </div>
+          <form onSubmit={props.NuevoPrecio}>
           <div className="form-group row mt-3">
             <div className="col-2">
               <label>Precio</label>
@@ -242,8 +329,8 @@ function VerDetallesPresentacionUI(props) {
             <div className="col-10">
               <input
                 name="Precio"
-                // onChange={handlePrecio}
-                value={props.precio.Precio}
+                onChange={props.handleNuevoPrecio}
+                value={props.NuevoPrecio}
                 className="form-control"
                 required
               />
@@ -256,8 +343,8 @@ function VerDetallesPresentacionUI(props) {
             <div className="col-10">
               <textarea
                 name="Observaciones"
-                value={props.precio.Observaciones}
-                // onChange={props.escribirObservacionesPrecio}
+                value={props.NuevasObservaciones}
+                onChange={props.handleNuevasObservaciones}
                 className="form-control"
                 required
                 rows="3"
@@ -266,13 +353,14 @@ function VerDetallesPresentacionUI(props) {
           </div>
           <div align="right">
             <button
-              type="button"
+              type="submit"
               className="btn btn-primary  mt-3"
               // onClick={onClick(precio.IdPrecio)}
             >
               Guardar
             </button>
           </div>
+          </form>
         </div>
       </div>
     </div>

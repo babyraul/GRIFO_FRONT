@@ -28,7 +28,10 @@ class VerDetallesPresentacion extends Component {
         NombrePrecio: null,
         Precio: null,
         Observaciones: null
-      }
+      },
+      NuevoNombrePrecio: null,
+      NuevoPrecio: null,
+      NuevasObservaciones: null
     };
 
     this.handleNombreChange = this.handleNombreChange.bind(this);
@@ -36,7 +39,10 @@ class VerDetallesPresentacion extends Component {
     this.handleTipoCambioChange = this.handleTipoCambioChange.bind(this);
     this.handleUnidadChange = this.handleUnidadChange.bind(this);
     this.handleLoteChange = this.handleLoteChange.bind(this);
-    this.handleOnClick = this.handleOnClick.bind(this);    
+    this.handleOnClick = this.handleOnClick.bind(this);
+    this.handleNuevoNombrePrecioChange = this.handleNuevoNombrePrecioChange.bind(this);
+    this.handleNuevoPrecioChange = this.handleNuevoPrecioChange.bind(this);
+    this.handleNuevasObservacionesChange = this.handleNuevasObservacionesChange.bind(this);
   }
   componentDidMount() {
     const IdPresentacion = this.props.IdPresentacion;
@@ -45,6 +51,16 @@ class VerDetallesPresentacion extends Component {
     this.getUnidades();
     this.getLotes();
     this.setState({ isLoading: true });
+  }
+
+  handleNuevoNombrePrecioChange(e) {    
+    this.setState({ NuevoNombrePrecio: e.target.value.toUpperCase()});
+  }
+  handleNuevoPrecioChange(e) {
+    this.setState({ NuevoPrecio: e.target.value.toUpperCase()});
+  }
+  handleNuevasObservacionesChange(e) {
+    this.setState({ NuevasObservaciones: e.target.value.toUpperCase()});
   }
 
   handleNombreChange(e) {
@@ -207,6 +223,12 @@ class VerDetallesPresentacion extends Component {
         IdPrecio={this.state.IdPrecio}
         precio={this.state.precio}
         onClick={this.handleOnClick}
+        NuevoNombrePrecio={this.state.NuevoNombrePrecio}
+        NuevoPrecio={this.state.NuevoPrecio}
+        NuevasObservaciones={this.state.NuevasObservaciones}
+        handleNuevasObservaciones={this.handleNuevasObservacionesChange}
+        handleNuevoPrecio={this.handleNuevoPrecioChange}
+        handleNuevoNombrePrecio={this.handleNuevoNombrePrecioChange}
       />
     );
   }
