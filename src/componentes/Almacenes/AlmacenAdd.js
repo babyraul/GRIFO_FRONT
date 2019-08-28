@@ -217,7 +217,7 @@ class AlmacenAdd extends React.Component {
     });
   };
 
-  traerEmpleadoPorEmpresa(IdEmpresa){
+  traerEmpleadoPorEmpresa= async IdEmpresa =>{
 
     this.state.empleadosPorEmpresa = this.state.dataEmpleados.empleados.filter((empleadosP) => {
       return empleadosP.IdEmpresa == IdEmpresa
