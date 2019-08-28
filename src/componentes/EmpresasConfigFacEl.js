@@ -19,7 +19,7 @@ class ConfigFacElectronica extends React.Component{
             dataTD:{
                 tipoDocumento:[] //Todos los documentos que estan en la tabla TipoDocumentoSunat
             },
-            IdTipoDocumento:1,
+            IdTipoDocumento:2,
             Proveedor:'',
             UsuarioProveedor: '',
             ClaveProveedor: '',
@@ -41,6 +41,7 @@ class ConfigFacElectronica extends React.Component{
         this.listTipoDocumentoSunat = this.listTipoDocumentoSunat.bind(this)
         this.addTipoDocumentoSunat = this.addTipoDocumentoSunat.bind(this)
         this.LimpiarPantalla = this.LimpiarPantalla.bind(this)
+        this.cargarInfoEnPantalla = this.cargarInfoEnPantalla.bind(this)
 
         this.editEmpresa=this.editEmpresa.bind(this)
         this.showHide = this.showHide.bind(this);
@@ -95,6 +96,7 @@ class ConfigFacElectronica extends React.Component{
         .then(data => console.log(data))
         .catch(err => console.log(err))
         e.preventDefault()
+        this.LimpiarPantalla();
         //this.props.history.push('/empresas');
     }
 
@@ -121,7 +123,8 @@ class ConfigFacElectronica extends React.Component{
 
     listTipoDocumentoSunat = async(IdEmpresa) =>{
         //Va la ruta que lista elemento a la tabla DetallesEmpresaProveedorTipoDocSunat
-        
+        this.LimpiarPantalla();
+
         this.setState({loading:true, error:null})
         try {
             const response = await fetch(`/api/configFactElectronica/configFacElDetalles/Detalles/${IdEmpresa}`);
@@ -134,44 +137,54 @@ class ConfigFacElectronica extends React.Component{
         }catch(error){
             this.setState({loading: false, error: error})
         }
+        
     }
 
-    addTipoDocumentoSunat = (e) => {
+    addTipoDocumentoSunat = async (e) => {
         //Va la ruta que agrega elementos de tabla DetallesEmpresaProveedorTipoDocSunat
-        
-        fetch(`/api/configFactElectronica/configFacElEmpresa/DetallesAdd/add`,{
-            method:'POST',
-            body: JSON.stringify({
-                IdEmpresa: this.state.IdEmpresa,
-                Proveedor: this.state.Proveedor,
-                IdTipoDocumentoSunat: this.state.IdTipoDocumento,
-                UsuarioProveedor: this.state.UsuarioProveedor,
-                ClaveProveedor: this.state.ClaveProveedor,
-                Ruta: this.state.Ruta,              
-            }),
-            headers: {
-              'Accept': 'application/json',
-              'Content-Type': 'application/json'
-            }
-        })
-        .then(res => res.json())
-        .then(data => console.log(data))
-        .catch(err => console.log(err))
         e.preventDefault()
+        try{
+            const res = await fetch(`/api/configFactElectronica/configFacElEmpresa/DetallesAdd/add`,{
+                method:'POST',
+                body: JSON.stringify({
+                    IdEmpresa: this.state.IdEmpresa,
+                    Proveedor: this.state.Proveedor,
+                    IdTipoDocumentoSunat: this.state.IdTipoDocumento,
+                    UsuarioProveedor: this.state.UsuarioProveedor,
+                    ClaveProveedor: this.state.ClaveProveedor,
+                    Ruta: this.state.Ruta,              
+                }),
+                headers: {
+                'Accept': 'application/json',
+                'Content-Type': 'application/json'
+                }
+            })
+            console.log(res.json())
+            
+        }
+        catch (err) {console.log(err)}
+        
+        this.listTipoDocumentoSunat(this.state.IdEmpresa)
+       
         //Llamar a funcion Limpiar pantalla y actualizar tabla
-        this.LimpiarPantalla();
-        this.listTipoDocumentoSunat(this.state.IdEmpresa);
-
+        
+        
+    }
+    
+    cargarInfoEnPantalla = (e) => {
+        //Vamos a traer la info del tipo de documento que se ha registrado, para posteriormente cargarlo en los imputs de la pantalla
+        console.log(e.target.value)
     }
 
     LimpiarPantalla = () =>{
         this.setState({
-            IdTipoDocumento:1,
+            IdTipoDocumento:2,
             Proveedor:'',
             UsuarioProveedor: '',
             ClaveProveedor: '',
             Ruta:''
         });
+        
     }
 
     handleChange = (event)=>{
@@ -347,7 +360,9 @@ class ConfigFacElectronica extends React.Component{
                                                                         <td>{obj.Usuario}</td>
                                                                         <td>{obj.Clave}</td>
                                                                         <td>{obj.Ruta}</td>
-                                                                        <td>Editar</td>
+                                                                        <td>
+                                                                            <label onClick={this.cargarInfoEnPantalla} className="badge badge-light">Editar</label>
+                                                                        </td>
                                                                     </tr>
                                                                 )
                                                             })

@@ -236,13 +236,13 @@ class Empresas extends React.Component{
                                                     <td>{obj.Percepcion}</td>
                                                     <td>{obj.Plan}</td>
                                                     <td>
-                                                        <a href={"/empresas/edit/"+obj.ID}> 
+                                                        <a className="badge badge-light" href={"/empresas/edit/"+obj.ID}> 
                                                         Informacion
                                                         </a><br></br>
-                                                        <a href={"/empresas/config/"+obj.ID}> 
+                                                        <a className="badge badge-light" href={"/empresas/config/"+obj.ID}> 
                                                         Funcionalidad
                                                         </a><br></br>
-                                                        <a href={"/empresas/configFacEl/"+obj.ID}> 
+                                                        <a className="badge badge-light" href={"/empresas/configFacEl/"+obj.ID}> 
                                                         F. Electronica
                                                         </a>
                                                         <br></br>
