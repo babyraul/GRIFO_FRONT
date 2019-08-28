@@ -172,6 +172,8 @@ class Almacenes extends React.Component {
           ) &&
           almacenes.Estado === this.state.buscarEstado &&
           almacenes.RazonSocial === this.state.buscarEmpresa
+          //traer todos
+          //almacenes.RazonSocial.includes(this.state.buscarEmpresa)  
         );
       });
 
@@ -194,7 +196,7 @@ class Almacenes extends React.Component {
                     value={this.state.buscarEmpresa}
                     onChange={this.EmpresaChange}
                   >
-                    <option>Seleccionar Empresa</option>
+                    <option value="">Seleccionar Empresa</option>
                     {this.state.dataEmpresas.empresas.map(empresa => {
                       return (
                         <option

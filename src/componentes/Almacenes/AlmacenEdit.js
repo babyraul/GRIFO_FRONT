@@ -1,5 +1,6 @@
 import React from "react";
 import "react-moment";
+import { validarInputsAlmacen } from "./AlmacenValidator";
 import AlmacenForm from "./AlmacenForm";
 
 class AlmacenEdit extends React.Component {
@@ -26,7 +27,11 @@ class AlmacenEdit extends React.Component {
       Errores: {
         Nombre: "",
         Telefono: "",
-        Celular: ""
+        Celular: "",
+        UltimaEntrada: "",
+        UltimaSalida: "",
+        UltimaTransferencia: "",
+        UltimoAjuste: ""
       },
       data: {
         ubigeos: []
@@ -299,6 +304,7 @@ class AlmacenEdit extends React.Component {
 
   ProvinciaChange = event => {
     this.setState({ valueProvincia: event.target.value });
+    
     this.traerUbigeoPorDistrito(this.state.valueRegion, event.target.value);
   };
 
@@ -317,7 +323,7 @@ class AlmacenEdit extends React.Component {
     let Errores = this.state.Errores;
 
     //mensajes de validacion
-    //validarInputsSucursal(Errores, name, value);
+    validarInputsAlmacen(Errores, name, value);
 
     this.setState({ Errores, [name]: value });
   };

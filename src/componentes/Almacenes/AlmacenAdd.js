@@ -1,12 +1,13 @@
 import React from "react";
 import "react-moment";
+import { validarInputsAlmacen } from "./AlmacenValidator";
 import AlmacenForm from "./AlmacenForm";
 
 class AlmacenAdd extends React.Component {
   constructor() {
     super();
     this.state = {
-      IdEmpresa: "1",  
+      IdEmpresa: "",  
       IdSucursal: "",
       IdEmpleado: "",
       Nombre: "",
@@ -16,15 +17,19 @@ class AlmacenAdd extends React.Component {
       Celular: "",
       Valorizacion: false,
       ContMon: false,
-      UltimaEntrada: "",
-      UltimaSalida: "",
-      UltimaTransferencia: "",
-      UltimoAjuste: "",
+      UltimaEntrada: 0,
+      UltimaSalida: 0,
+      UltimaTransferencia: 0,
+      UltimoAjuste: 0,
       Clase: "PT",
       Errores: {
         Nombre: "",
         Telefono: "",
-        Celular: ""
+        Celular: "",
+        UltimaEntrada: "",
+        UltimaSalida: "",
+        UltimaTransferencia: "",
+        UltimoAjuste: ""
       },
       data: {
         ubigeos: []
@@ -251,7 +256,7 @@ class AlmacenAdd extends React.Component {
     let Errores = this.state.Errores;
 
     //mensajes de validacion
-    //validarInputsSucursal(Errores, name, value);
+    validarInputsAlmacen(Errores, name, value);
 
     this.setState({ Errores, [name]: value });
     //console.log(this.state)

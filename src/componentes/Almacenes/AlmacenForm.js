@@ -2,309 +2,322 @@ import React from "react";
 import { Link } from "react-router-dom";
 
 class AlmacenForm extends React.Component {
-    render() {
-        return (
-            <React.Fragment>
-                <form onSubmit={this.props.onSubmit}>
-                  <div className="row form-group">
-                    <div className="mt-4 col-12">
-                      <label className="labelAlmacen mr-3">Empresa</label>
-                      <select
-                        required
-                        className="btn btn-outline-dark dropdown-toggle col-xs-2 mr-4"
-                        aria-haspopup="true"
-                        name="empresa"
-                        value={this.props.state.IdEmpresa}
-                        onChange={this.props.EmpresaChange}
-                      >
-                        {this.props.state.dataEmpresas.empresas.map(empresa => {
-                          return (
-                            <option key={empresa.ID} value={empresa.ID}>
-                              {empresa.RazonSocial}
-                            </option>
-                          );
-                        })}
-                      </select>
-                    </div>
-                  </div>
-                  <div className="row form-group">
-                    <div className="col mb-2 col-12">
-                      <label className="labelAlmacen mr-3">
-                        Localidad/Sede
-                      </label>
-                      <select
-                        required
-                        className="btn btn-outline-dark dropdown-toggle col-xs-2 mr-4"
-                        aria-haspopup="true"
-                        name="sucursal"
-                        value={this.props.state.IdSucursal}
-                        onChange={this.props.SucursalChange}
-                      >
-                        {this.props.state.sucursalesPorEmpresa.map(sucursal => {
-                          return (
-                            <option
-                              key={sucursal.IdSucursal}
-                              value={sucursal.IdSucursal}
-                            >
-                              {sucursal.Nombre}
-                            </option>
-                          );
-                        })}
-                      </select>
-                    </div>
-                  </div>
-                  <div className="row form-group">
-                    <div className="col mb-2 col-12">
-                      <label className="labelAlmacen mr-3">Responsable</label>
-                      <select
-                        required
-                        className="btn btn-outline-dark dropdown-toggle col-xs-2 mr-4"
-                        aria-haspopup="true"
-                        name="empleado"
-                        value={this.props.state.IdEmpleado}
-                        onChange={this.props.EmpleadoChange}
-                      >
-                        {this.props.state.empleadosPorEmpresa.map(empleado => {
-                          return (
-                            <option
-                              key={empleado.IdEmpleado}
-                              value={empleado.IdEmpleado}
-                            >
-                              {empleado.Nombres} {empleado.Apellidos}
-                            </option>
-                          );
-                        })}
-                      </select>
-                    </div>
-                  </div>
-                  <div className="row form-group">
-                    <div className="col mb-2 col-12">
-                      <label className="labelAlmacen mr-3">Teléfono</label>
-                      <input
-                        className="inputAlmacen mr-4"
-                        name="Telefono"
-                        onChange={this.props.handleChange}
-                        type="text"
-                        value={this.props.state.Telefono}
-                        placeholder="Teléfono..."
-                        required
-                      />
+  render() {
+    return (
+      <React.Fragment>
+        <form onSubmit={this.props.onSubmit}>
+          <div className="row form-group">
+            <div className="mt-4 col-12">
+              <label className="labelAlmacen mr-3">Empresa</label>
+              <select
+                required
+                className="btn btn-outline-dark dropdown-toggle col-xs-2 mr-4"
+                aria-haspopup="true"
+                name="empresa"
+                value={this.props.state.IdEmpresa}
+                onChange={this.props.EmpresaChange}
+              >
+                <option value="">--Seleccionar Empresa--</option>
+                {this.props.state.dataEmpresas.empresas.map(empresa => {
+                  return (
+                    <option key={empresa.ID} value={empresa.ID}>
+                      {empresa.RazonSocial}
+                    </option>
+                  );
+                })}
+              </select>
+            </div>
+          </div>
+          <div className="row form-group">
+            <div className="col mb-2 col-12">
+              <label className="labelAlmacen mr-3">Localidad/Sede</label>
+              <select
+                required
+                className="btn btn-outline-dark dropdown-toggle col-xs-2 mr-4"
+                aria-haspopup="true"
+                name="sucursal"
+                value={this.props.state.IdSucursal}
+                onChange={this.props.SucursalChange}
+              >
+                {this.props.state.sucursalesPorEmpresa.map(sucursal => {
+                  return (
+                    <option
+                      key={sucursal.IdSucursal}
+                      value={sucursal.IdSucursal}
+                    >
+                      {sucursal.Nombre}
+                    </option>
+                  );
+                })}
+              </select>
+            </div>
+          </div>
+          <div className="row form-group">
+            <div className="col mb-2 col-12">
+              <label className="labelAlmacen mr-3">Responsable</label>
+              <select
+                required
+                className="btn btn-outline-dark dropdown-toggle col-xs-2 mr-4"
+                aria-haspopup="true"
+                name="empleado"
+                value={this.props.state.IdEmpleado}
+                onChange={this.props.EmpleadoChange}
+              >
+                {this.props.state.empleadosPorEmpresa.map(empleado => {
+                  return (
+                    <option
+                      key={empleado.IdEmpleado}
+                      value={empleado.IdEmpleado}
+                    >
+                      {empleado.Nombres} {empleado.Apellidos}
+                    </option>
+                  );
+                })}
+              </select>
+            </div>
+          </div>
+          <div className="row form-group">
+            <div className="col mb-2 col-12">
+              <label className="labelAlmacen mr-3">Teléfono</label>
+              <input
+                className="inputAlmacen mr-4"
+                name="Telefono"
+                onChange={this.props.handleChange}
+                type="text"
+                value={this.props.state.Telefono}
+                placeholder="Teléfono..."
+                required
+              />
 
-                      <label className="labelAlmacen mr-3">Celular</label>
-                      <input
-                        className="inputAlmacen mr-4"
-                        name="Celular"
-                        onChange={this.props.handleChange}
-                        type="text"
-                        value={this.props.state.Celular}
-                        placeholder="Celular..."
-                        required
-                      />
-                      <div className="labelValidEmpleado">
-                        {this.props.state.Errores.Telefono.length > 0 && (
-                          <span>{this.props.state.Errores.Telefono}</span>
-                        )}
-                      </div>
-                      <div className="labelValidEmpleado">
-                        {this.props.state.Errores.Celular.length > 0 && (
-                          <span>{this.props.state.Errores.Celular}</span>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                  <div className="row form-group">
-                    <div className="col mb-2 col-12">
-                      <label className="labelAlmacen mr-3">Clase</label>
-                      <select
-                        required
-                        className="btn btn-outline-dark dropdown-toggle col-xs-2 mr-4"
-                        aria-haspopup="true"
-                        name="clase"
-                        value={this.props.state.Clase}
-                        onChange={this.props.ClaseChange}
-                      >
-                        <option value="PT">
-                          (PT) Mercadería y Productos Terminados
-                        </option>
-                        <option value="IS">
-                          (IS) MP, Insumos, Suministros y Otros
-                        </option>
-                        <option value="PP">(PP) Productos en Proceso</option>
-                        <option value="GE">(GE) General</option>
-                        <option value="OT">(OT) Otros</option>
-                      </select>
-                    </div>
-                  </div>
-                  <div className="row form-group">
-                    <div className="col mb-2 col-12">
-                      <label>Valorización</label>
-                      <input
-                        type="checkbox"
-                        name="Valorizacion"
-                        onChange={this.props.onChangeCheckBox}
-                        checked={this.props.state.Valorizacion}
-                      />
-                      <label>Conteo de Monto</label>
-                      <input
-                        type="checkbox"
-                        name="ContMon"
-                        onChange={this.props.onChangeCheckBox}
-                        checked={this.props.state.ContMon}
-                      />
-                    </div>
-                  </div>
-                  <div className="row form-group">
-                    <div className="col mb-2 col-12">
-                      <label className="labelAlmacen mr-3">
-                        Nombre/Descripción
-                      </label>
-                      <input
-                        className="inputAlmacen mr-4"
-                        name="Nombre"
-                        onChange={this.props.handleChange}
-                        type="text"
-                        value={this.props.state.Nombre}
-                        placeholder="Nombre..."
-                        required
-                      />
-                    </div>
-                  </div>
-                  <div className="row form-group">
-                    <div className="col mb-2 col-12">
-                      <label className="labelAlmacen mr-3">Ubicación</label>
-                      <select
-                        required
-                        className="btn btn-outline-dark dropdown-toggle mr-4"
-                        aria-haspopup="true"
-                        aria-expanded="false"
-                        name="region"
-                        value={this.props.state.valueRegion}
-                        onChange={this.props.RegionChange}
-                      >
-                        {this.props.state.ubigeoReg.map(obj => {
-                          return (
-                            <option key={obj.IdUbigeo} value={obj.CodRegion}>
-                              {obj.NombreUbigeo}
-                            </option>
-                          );
-                        })}
-                      </select>
-                      <select
-                        required
-                        className="btn btn-outline-secondary dropdown-toggle mr-4"
-                        aria-haspopup="true"
-                        aria-expanded="false"
-                        name="provincia"
-                        value={this.props.state.valueProvincia}
-                        onChange={this.props.ProvinciaChange}
-                      >
-                        {this.props.state.ubigeoProv.map(obj => {
-                          return (
-                            <option key={obj.IdUbigeo} value={obj.CodProvincia}>
-                              {obj.NombreUbigeo}
-                            </option>
-                          );
-                        })}
-                      </select>
-                      <select
-                        required
-                        className="btn btn-outline-dark dropdown-toggle mr-4"
-                        aria-haspopup="true"
-                        aria-expanded="false"
-                        id="distrito"
-                        value={this.props.state.valueDistrito}
-                        name="IdUbigeo"
-                        onChange={this.props.DistritoChange}
-                      >
-                        {this.props.state.ubigeoDis.map(obj => {
-                          return (
-                            <option key={obj.IdUbigeo} value={obj.IdUbigeo}>
-                              {obj.NombreUbigeo}
-                            </option>
-                          );
-                        })}
-                      </select>
-                    </div>
-                  </div>
-                  <div className="row form-group">
-                    <div className="col mb-2 col-12">
-                      <label className="labelAlmacen mr-3">Dirección</label>
-                      <input
-                        className="inputAlmacen mr-4"
-                        name="Direccion"
-                        onChange={this.props.handleChange}
-                        type="text"
-                        value={this.props.state.Direccion}
-                        placeholder="Dirección..."
-                        required
-                      />
-                    </div>
-                  </div>
-                  <div className="row form-group">
-                    <div className="col mb-2 col-12">
-                      <label className="labelAlmacen mr-3">
-                        Última Entrada
-                      </label>
-                      <input
-                        className="inputAlmacen mr-4"
-                        name="UltimaEntrada"
-                        onChange={this.props.handleChange}
-                        type="text"
-                        value={this.props.state.UltimaEntrada}
-                        required
-                      />
-                      <label className="labelAlmacen mr-3">Última Salida</label>
-                      <input
-                        className="inputAlmacen mr-4"
-                        name="UltimaSalida"
-                        onChange={this.props.handleChange}
-                        type="text"
-                        value={this.props.state.UltimaSalida}
-                        required
-                      />
-                    </div>
-                  </div>
-                  <div className="row form-group">
-                    <div className="col mb-2 col-12">
-                      <label className="labelAlmacen mr-3">
-                        Última Transferencia
-                      </label>
-                      <input
-                        className="inputAlmacen mr-4"
-                        name="UltimaTransferencia"
-                        onChange={this.props.handleChange}
-                        type="text"
-                        value={this.props.state.UltimaTransferencia}
-                        required
-                      />
-                      <label className="labelAlmacen mr-3">Último Ajuste</label>
-                      <input
-                        className="inputAlmacen mr-4"
-                        name="UltimoAjuste"
-                        onChange={this.props.handleChange}
-                        type="text"
-                        value={this.props.state.UltimoAjuste}
-                        required
-                      />
-                    </div>
-                  </div>
-                  <div align="center">
-                    <button
-                      className="btn btn-primary btnsEmpleado mr-4 mb-2"
-                      type="submit"
-                    >
-                      Guardar
-                    </button>
-                    <Link
-                      className="btn btn-secondary btnsEmpleado mb-2"
-                      to="/almacenes"
-                    >
-                      Cancelar
-                    </Link>
-                  </div>
-                </form>
-            </React.Fragment>
-        )
-    }
+              <label className="labelAlmacen mr-3">Celular</label>
+              <input
+                className="inputAlmacen mr-4"
+                name="Celular"
+                onChange={this.props.handleChange}
+                type="text"
+                value={this.props.state.Celular}
+                placeholder="Celular..."
+                required
+              />
+              <div className="labelValidEmpleado">
+                {this.props.state.Errores.Telefono.length > 0 && (
+                  <span className="mr-2">{this.props.state.Errores.Telefono}</span>
+                )}
+              
+                {this.props.state.Errores.Celular.length > 0 && (
+                  <span>{this.props.state.Errores.Celular}</span>
+                )}
+              </div>
+            </div>
+          </div>
+          <div className="row form-group">
+            <div className="col mb-2 col-12">
+              <label className="labelAlmacen mr-3">Clase</label>
+              <select
+                required
+                className="btn btn-outline-dark dropdown-toggle col-xs-2 mr-4"
+                aria-haspopup="true"
+                name="clase"
+                value={this.props.state.Clase}
+                onChange={this.props.ClaseChange}
+              >
+                <option value="PT">
+                  (PT) Mercadería y Productos Terminados
+                </option>
+                <option value="IS">
+                  (IS) MP, Insumos, Suministros y Otros
+                </option>
+                <option value="PP">(PP) Productos en Proceso</option>
+                <option value="GE">(GE) General</option>
+                <option value="OT">(OT) Otros</option>
+              </select>
+            </div>
+          </div>
+          <div className="row form-group">
+            <div className="col mb-2 col-12">
+              <label>Valorización</label>
+              <input
+                type="checkbox"
+                name="Valorizacion"
+                onChange={this.props.onChangeCheckBox}
+                checked={this.props.state.Valorizacion}
+              />
+              <label>Conteo de Monto</label>
+              <input
+                type="checkbox"
+                name="ContMon"
+                onChange={this.props.onChangeCheckBox}
+                checked={this.props.state.ContMon}
+              />
+            </div>
+          </div>
+          <div className="row form-group">
+            <div className="col mb-2 col-12">
+              <label className="labelAlmacen mr-3">Nombre/Descripción</label>
+              <input
+                className="inputAlmacen mr-4"
+                name="Nombre"
+                onChange={this.props.handleChange}
+                type="text"
+                value={this.props.state.Nombre}
+                placeholder="Nombre..."
+                required
+              />
+            </div>
+          </div>
+          <div className="row form-group">
+            <div className="col mb-2 col-12">
+              <label className="labelAlmacen mr-3">Ubicación</label>
+              <select
+                required
+                className="btn btn-outline-dark dropdown-toggle mr-4"
+                aria-haspopup="true"
+                aria-expanded="false"
+                name="region"
+                value={this.props.state.valueRegion}
+                onChange={this.props.RegionChange}
+              >
+                {this.props.state.ubigeoReg.map(obj => {
+                  return (
+                    <option key={obj.IdUbigeo} value={obj.CodRegion}>
+                      {obj.NombreUbigeo}
+                    </option>
+                  );
+                })}
+              </select>
+              <select
+                required
+                className="btn btn-outline-secondary dropdown-toggle mr-4"
+                aria-haspopup="true"
+                aria-expanded="false"
+                name="provincia"
+                value={this.props.state.valueProvincia}
+                onChange={this.props.ProvinciaChange}
+              >
+                {this.props.state.ubigeoProv.map(obj => {
+                  return (
+                    <option key={obj.IdUbigeo} value={obj.CodProvincia}>
+                      {obj.NombreUbigeo}
+                    </option>
+                  );
+                })}
+              </select>
+              <select
+                required
+                className="btn btn-outline-dark dropdown-toggle mr-4"
+                aria-haspopup="true"
+                aria-expanded="false"
+                id="distrito"
+                value={this.props.state.valueDistrito}
+                name="IdUbigeo"
+                onChange={this.props.DistritoChange}
+              >
+                {this.props.state.ubigeoDis.map(obj => {
+                  return (
+                    <option key={obj.IdUbigeo} value={obj.IdUbigeo}>
+                      {obj.NombreUbigeo}
+                    </option>
+                  );
+                })}
+              </select>
+            </div>
+          </div>
+          <div className="row form-group">
+            <div className="col mb-2 col-12">
+              <label className="labelAlmacen mr-3">Dirección</label>
+              <input
+                className="inputAlmacen mr-4"
+                name="Direccion"
+                onChange={this.props.handleChange}
+                type="text"
+                value={this.props.state.Direccion}
+                placeholder="Dirección..."
+                required
+              />
+            </div>
+          </div>
+          <div className="row form-group">
+            <div className="col mb-2 col-12">
+              <label className="labelAlmacen mr-3">Última Entrada</label>
+              <input
+                className="inputAlmacen mr-4"
+                name="UltimaEntrada"
+                onChange={this.props.handleChange}
+                type="number"
+                step="any"
+                min="0"
+                max="999999.999999"
+                value={this.props.state.UltimaEntrada}
+                required
+              />
+              <label className="labelAlmacen mr-3">Última Salida</label>
+              <input
+                className="inputAlmacen mr-4"
+                name="UltimaSalida"
+                onChange={this.props.handleChange}
+                type="number"
+                step="any"
+                min="0"
+                max="999999.999999"
+                value={this.props.state.UltimaSalida}
+                required
+              />
+            </div>
+            <div className="labelValidEmpleado">
+                {this.props.state.Errores.UltimaEntrada.length > 0 && (
+                  <span className="mr-2">{this.props.state.Errores.UltimaEntrada}</span>
+                )}
+              
+                {this.props.state.Errores.UltimaSalida.length > 0 && (
+                  <span>{this.props.state.Errores.UltimaSalida}</span>
+                )}
+              </div>
+          </div>
+          <div className="row form-group">
+            <div className="col mb-2 col-12">
+              <label className="labelAlmacen mr-3">Última Transferencia</label>
+              <input
+                className="inputAlmacen mr-4"
+                name="UltimaTransferencia"
+                onChange={this.props.handleChange}
+                type="number"
+                step="any"
+                min="0"
+                max="999999.999999"
+                value={this.props.state.UltimaTransferencia}
+                required
+              />
+              <label className="labelAlmacen mr-3">Último Ajuste</label>
+              <input
+                className="inputAlmacen mr-4"
+                name="UltimoAjuste"
+                onChange={this.props.handleChange}
+                type="number"
+                step="any"//acepta n cantidad de decimales
+                min="0"
+                max="999999.999999"
+                value={this.props.state.UltimoAjuste}
+                required
+              />
+            </div>
+          </div>
+          <div align="center">
+            <button
+              className="btn btn-primary btnsEmpleado mr-4 mb-2"
+              type="submit"
+            >
+              Guardar
+            </button>
+            <Link
+              className="btn btn-secondary btnsEmpleado mb-2"
+              to="/almacenes"
+            >
+              Cancelar
+            </Link>
+          </div>
+        </form>
+      </React.Fragment>
+    );
+  }
 }
-export default AlmacenForm
+export default AlmacenForm;
