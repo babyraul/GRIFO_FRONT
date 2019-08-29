@@ -226,60 +226,60 @@ function VerDetallesPresentacionUI(props) {
             <tbody>{listPrecios(props.precios, props.onClick)}</tbody>
           </table>
           <form onSubmit={props.actualizarPrecio}>
-          <div className="collapse multi-collapse" id="multiCollapseExample2">
-            <div className="form-group row">
-              <div className="col-2">
-                <label>Nombre</label>
+            <div className="collapse multi-collapse" id="multiCollapseExample2">
+              <div className="form-group row">
+                <div className="col-2">
+                  <label>Nombre</label>
+                </div>
+                <div className="col-10">
+                  <input
+                    name="NombrePrecio"
+                    onChange={props.handleNombrePrecio}
+                    value={props.precio.NombrePrecio}
+                    className="form-control"
+                    required
+                  />
+                </div>
               </div>
-              <div className="col-10">
-                <input
-                  name="NombrePrecio"
-                  onChange={props.handleNombrePrecio}
-                  value={props.precio.NombrePrecio}
-                  className="form-control"
-                  required
-                />
+              <div className="form-group row mt-3">
+                <div className="col-2">
+                  <label>Precio</label>
+                </div>
+                <div className="col-10">
+                  <input
+                    name="Precio"
+                    onChange={props.handlePrecio}
+                    value={props.precio.Precio}
+                    className="form-control"
+                    required
+                  />
+                </div>
+              </div>
+              <div className="form-group row">
+                <div className="col-2">
+                  <label>Observaciones</label>
+                </div>
+                <div className="col-10">
+                  <textarea
+                    name="Observaciones"
+                    value={props.precio.Observaciones}
+                    onChange={props.handleObservacionesPrecio}
+                    className="form-control"
+                    rows="3"
+                  />
+                </div>
+              </div>
+              {props.mensajedeactualizacionprecio ? (
+                <div class="alert alert-success" role="alert">
+                  {props.mensajedeactualizacionprecio}
+                </div>
+              ) : (
+                <div></div>
+              )}
+              <div align="right">
+                <input type="submit" className="btn btn-primary  mt-3" value=" Actualizar"/>
               </div>
             </div>
-            <div className="form-group row mt-3">
-              <div className="col-2">
-                <label>Precio</label>
-              </div>
-              <div className="col-10">
-                <input
-                  name="Precio"
-                  onChange={props.handlePrecio}
-                  value={props.precio.Precio}
-                  className="form-control"
-                  required
-                />
-              </div>
-            </div>
-            <div className="form-group row">
-              <div className="col-2">
-                <label>Observaciones</label>
-              </div>
-              <div className="col-10">
-                <textarea
-                  name="Observaciones"
-                  value={props.precio.Observaciones}
-                  onChange={props.handleObservacionesPrecio}
-                  className="form-control"
-                  required
-                  rows="3"
-                />
-              </div>
-            </div>
-            <div align="right">
-              <button
-                type="submit"
-                className="btn btn-primary  mt-3"
-                // onClick={onClick(precio.IdPrecio)}
-              >
-                Actualizar
-              </button>
-            </div>
-          </div>
           </form>
         </div>
       </div>
@@ -321,44 +321,44 @@ function VerDetallesPresentacionUI(props) {
             </div>
           </div>
           <form onSubmit={props.NuevoPrecio}>
-          <div className="form-group row mt-3">
-            <div className="col-2">
-              <label>Precio</label>
+            <div className="form-group row mt-3">
+              <div className="col-2">
+                <label>Precio</label>
+              </div>
+              <div className="col-10">
+                <input
+                  name="Precio"
+                  onChange={props.handleNuevoPrecio}
+                  value={props.NuevoPrecio}
+                  className="form-control"
+                  required
+                />
+              </div>
             </div>
-            <div className="col-10">
-              <input
-                name="Precio"
-                onChange={props.handleNuevoPrecio}
-                value={props.NuevoPrecio}
-                className="form-control"
-                required
-              />
+            <div className="form-group row">
+              <div className="col-2">
+                <label>Observaciones</label>
+              </div>
+              <div className="col-10">
+                <textarea
+                  name="Observaciones"
+                  value={props.NuevasObservaciones}
+                  onChange={props.handleNuevasObservaciones}
+                  className="form-control"
+                  required
+                  rows="3"
+                />
+              </div>
             </div>
-          </div>
-          <div className="form-group row">
-            <div className="col-2">
-              <label>Observaciones</label>
+            <div align="right">
+              <button
+                type="submit"
+                className="btn btn-primary  mt-3"
+                // onClick={onClick(precio.IdPrecio)}
+              >
+                Guardar
+              </button>
             </div>
-            <div className="col-10">
-              <textarea
-                name="Observaciones"
-                value={props.NuevasObservaciones}
-                onChange={props.handleNuevasObservaciones}
-                className="form-control"
-                required
-                rows="3"
-              />
-            </div>
-          </div>
-          <div align="right">
-            <button
-              type="submit"
-              className="btn btn-primary  mt-3"
-              // onClick={onClick(precio.IdPrecio)}
-            >
-              Guardar
-            </button>
-          </div>
           </form>
         </div>
       </div>
