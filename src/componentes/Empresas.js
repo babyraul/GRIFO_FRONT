@@ -1,11 +1,8 @@
 import React from 'react';
-import Moment from 'react-moment';
 import './styles/tabla.css';
 
 import {Link} from 'react-router-dom';
 import PageLoading from './PageLoading.js';
-
-
 
 class Empresas extends React.Component{
 
@@ -50,37 +47,6 @@ class Empresas extends React.Component{
         }
     }
 
-    /*obtenerEmpresas(){
-        fetch('/api/empresas').then(res=>res.json())
-        .then(data=>{
-            this.setState({empresas: data})
-            console.log(this.state.empresas)
-        })
-    }
-
-    getEmpresaPorQuery = async (query) =>{
-        //filtar data con el filter
-        this.setState({loading:true, error:null})
-        try {
-            const response = await fetch(`/api/empresas/${query}`);
-            const data = await response.json();
-            this.setState({
-                loading: false,
-                data: data
-            })
-        }catch(error){
-            this.setState({loading: false, error: error})
-        }
-    }*/
-
-    /*getEmpresaPorQuery(query){
-        fetch(`/api/empresas/${query}`).then(res=>res.json())
-        .then(data=>{
-            this.setState({empresas: data})
-            console.log(this.state.Query)
-        })
-    }*/
-
     DarBajaEmpresa(IdEmpresa,RazonSocial){
         console.log(IdEmpresa);
         if (window.confirm(`¿Dar de Baja a: ${RazonSocial}?`)) {
@@ -120,17 +86,9 @@ class Empresas extends React.Component{
     }
 
     handleChange = (e) => {
-        //const {value}=e.target
         this.setState({
-            //[name]:value,
             buscar: e.target.value
         });
-        // fetch(`/api/empresas/${value}`).then(res=>res.json())
-        // .then(data=>{
-            
-        //     this.setState({empresas: data})
-        //     console.log(this.state.empresas)
-        // })
     }
     EstadoChange = (e) => {
         this.setState({
@@ -197,8 +155,6 @@ class Empresas extends React.Component{
                                     <option value="Activo">Activo</option>
                                     <option value="Inactivo">Inactivo</option>
                                 </select> */}
-                                
-                                
                                 
                             </form>
                             <br></br>
