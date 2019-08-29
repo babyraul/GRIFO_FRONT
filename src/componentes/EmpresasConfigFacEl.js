@@ -19,8 +19,9 @@ class ConfigFacElectronica extends React.Component{
             dataTD:{
                 tipoDocumento:[] //Todos los documentos que estan en la tabla TipoDocumentoSunat
             },
+            IdTipoDocTabla:'',
             IdTipoDocumento:2,
-            Proveedor:'',
+            Proveedor:'Sunat',
             UsuarioProveedor: '',
             ClaveProveedor: '',
             Ruta:'',
@@ -29,7 +30,9 @@ class ConfigFacElectronica extends React.Component{
                 Detalles:[] //Todos los documentos registrados en una empresa (relleno de la tabla)
             },
 
-            
+            DetallesTemp:[],
+
+            AddOrEdit:1,
 
             loading: true,
             error:null,
@@ -41,7 +44,9 @@ class ConfigFacElectronica extends React.Component{
         this.listTipoDocumentoSunat = this.listTipoDocumentoSunat.bind(this)
         this.addTipoDocumentoSunat = this.addTipoDocumentoSunat.bind(this)
         this.LimpiarPantalla = this.LimpiarPantalla.bind(this)
-        this.cargarInfoEnPantalla = this.cargarInfoEnPantalla.bind(this)
+        this.filtrarInfoParaEditar = this.filtrarInfoParaEditar.bind(this)
+        this.editTipoDocumentoSunat = this.editTipoDocumentoSunat.bind(this)
+        this.addOrEditTipoDocumentoSunat = this.addOrEditTipoDocumentoSunat.bind(this)
 
         this.editEmpresa=this.editEmpresa.bind(this)
         this.showHide = this.showHide.bind(this);
@@ -55,6 +60,7 @@ class ConfigFacElectronica extends React.Component{
         this.getTipoDocumento()
         this.listTipoDocumentoSunat(this.props.match.params.id)
         //this.intervalo = setInterval(this.obtenerEmpresaCtaFact,5000);
+        //console.log(this.state)
     }
 
     // componentWillUnmount = () => {
@@ -140,9 +146,19 @@ class ConfigFacElectronica extends React.Component{
         
     }
 
+    addOrEditTipoDocumentoSunat = (e) => {
+        //Evaluar si se añadirà uno nuevo o se editará uno ya existente
+        e.preventDefault()
+        if (this.state.AddOrEdit === 1) {
+            this.addTipoDocumentoSunat();
+        }else{
+            this.editTipoDocumentoSunat();
+        }
+    }
+
     addTipoDocumentoSunat = async (e) => {
         //Va la ruta que agrega elementos de tabla DetallesEmpresaProveedorTipoDocSunat
-        e.preventDefault()
+        //e.preventDefault()
         try{
             const res = await fetch(`/api/configFactElectronica/configFacElEmpresa/DetallesAdd/add`,{
                 method:'POST',
@@ -158,28 +174,70 @@ class ConfigFacElectronica extends React.Component{
                 'Accept': 'application/json',
                 'Content-Type': 'application/json'
                 }
+            })        
+            console.log(res.json())    
+        }
+        catch (err) {console.log(err)}
+        
+        this.listTipoDocumentoSunat(this.state.IdEmpresa)
+    }
+
+    editTipoDocumentoSunat = async (e) => {
+        //e.preventDefault()
+        console.log(this.state)
+        try{
+            const res = await fetch(`/api/configFactElectronica/configFacElDetalles/DetallesEdit/${this.state.IdTipoDocTabla}`,{
+                method:'PUT',
+                body: JSON.stringify({
+                    Proveedor: this.state.Proveedor,
+                    IdTipoDocumentoSunat: this.state.IdTipoDocumento,
+                    UsuarioProveedor: this.state.UsuarioProveedor,
+                    ClaveProveedor: this.state.ClaveProveedor,
+                    Ruta: this.state.Ruta,              
+                }),
+                headers: {
+                'Accept': 'application/json',
+                'Content-Type': 'application/json'
+                }
             })
             console.log(res.json())
             
         }
         catch (err) {console.log(err)}
-        
+        this.setState({
+            AddOrEdit: 1
+        })        
         this.listTipoDocumentoSunat(this.state.IdEmpresa)
-       
-        //Llamar a funcion Limpiar pantalla y actualizar tabla
-        
-        
     }
     
-    cargarInfoEnPantalla = (e) => {
-        //Vamos a traer la info del tipo de documento que se ha registrado, para posteriormente cargarlo en los imputs de la pantalla
-        console.log(e.target.value)
+    filtrarInfoParaEditar = (e) => {
+        //Vamos a traer la info del tipo de documento que se ha registrado, para posteriormente filtrarlo y para editar
+        this.state.DetallesTemp = this.state.dataDet.Detalles.filter((obj) => {
+            return obj.IdTabla ==  e.target.value 
+        })
+       
+        this.setState({
+            IdTipoDocTabla:e.target.value,
+            AddOrEdit: 2
+        }) 
+        this.llenarInfo()
+    }
+
+    llenarInfo = () => {
+        this.setState({
+            IdTipoDocumento:this.state.DetallesTemp[0].IdTipoDocumentoSunat,
+            Proveedor:this.state.DetallesTemp[0].Proveedor,
+            UsuarioProveedor: this.state.DetallesTemp[0].Usuario,
+            ClaveProveedor: this.state.DetallesTemp[0].Clave,
+            Ruta:this.state.DetallesTemp[0].Ruta,
+
+        });
     }
 
     LimpiarPantalla = () =>{
         this.setState({
             IdTipoDocumento:2,
-            Proveedor:'',
+            Proveedor:'Sunat',
             UsuarioProveedor: '',
             ClaveProveedor: '',
             Ruta:''
@@ -193,6 +251,13 @@ class ConfigFacElectronica extends React.Component{
             [name]:value
         })
         
+    }
+
+    handleChangeProveedor = (event)=>{
+        const {name,value}= event.target
+        this.setState({
+            [name]:value
+        })
     }
 
     showHide(e){
@@ -291,7 +356,7 @@ class ConfigFacElectronica extends React.Component{
                                             {/* ################################   Datos Adicionales ####################################### */}
                                             <div className="tab-pane fade" id="pills-profile" role="tabpanel" aria-labelledby="pills-profile-tab">
 
-                                                <form onSubmit={this.addTipoDocumentoSunat}>
+                                                <form onSubmit={this.addOrEditTipoDocumentoSunat}>
                                                     <div className="row form-group col-12 ">
                                                         <label className="col-2">Tipo documento</label>
                                                         <select required className="btn btn-outline-dark dropdown-toggle col-10" aria-haspopup="true" name="tipoDocumento" value={this.state.IdTipoDocumento} onChange={this.tipoDocumentoChange} >{
@@ -302,10 +367,11 @@ class ConfigFacElectronica extends React.Component{
 
                                                     <div className="row form-group col-12 ">
                                                         <label className="col-2">Proveedor </label>
-                                                        <select required id="Proveedor" className="btn btn-outline-dark dropdown-toggle col-3" name="Proveedor" onChange={this.handleChange} value={this.state.Proveedor} aria-haspopup="true" aria-expanded="false" >
+                                                        <select required id="Proveedor" className="btn btn-outline-dark dropdown-toggle col-3" name="Proveedor" onChange={this.handleChangeProveedor} value={this.state.Proveedor} aria-haspopup="true" aria-expanded="false" >
                                                             <option value="Sunat" >Sunat</option>
                                                             <option value="OSE" >OSE</option>
                                                         </select>
+
                                                         <label className="col-1">User</label>
                                                         <input  name="UsuarioProveedor" 
                                                                 className="form-control col-2" 
@@ -314,11 +380,12 @@ class ConfigFacElectronica extends React.Component{
                                                                 placeholder="Usuario" 
                                                                 type="text" 
                                                                 required/>
+
                                                         <label className="col-1">Clave</label>
                                                         <input  name="ClaveProveedor" 
                                                                 className="form-control col-2" 
                                                                 onChange={this.handleChange} 
-                                                                value={this.state.ContraseñaProveedor} 
+                                                                value={this.state.ClaveProveedor} 
                                                                 placeholder="Clave " 
                                                                 type={this.state.type}
                                                                 required/>
@@ -361,7 +428,7 @@ class ConfigFacElectronica extends React.Component{
                                                                         <td>{obj.Clave}</td>
                                                                         <td>{obj.Ruta}</td>
                                                                         <td>
-                                                                            <label onClick={this.cargarInfoEnPantalla} className="badge badge-light">Editar</label>
+                                                                            <button name={obj.Descripcion} value={obj.IdTabla} onClick={this.filtrarInfoParaEditar} className="badge badge-light">Editar</button>
                                                                         </td>
                                                                     </tr>
                                                                 )
