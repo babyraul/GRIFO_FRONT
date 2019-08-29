@@ -33,6 +33,7 @@ class Presentaciones extends Component {
     this.handleOnCloseModal = this.handleOnCloseModal.bind(this);
     this.handleOnClick = this.handleOnClick.bind(this);
     this.handleKeyUp = this.handleKeyUp.bind(this);
+    this.handleSubmitNewPresentacion = this.handleSubmitNewPresentacion.bind(this);
   }
 
   componentDidMount() {
@@ -116,7 +117,7 @@ class Presentaciones extends Component {
       .catch(error => this.setState({ error, isLoading: false }));
   }
 
-  handleSubmit = async e => {
+  handleSubmitNewPresentacion = async e => {
     e.preventDefault();
     this.setState({
       loading: true,
@@ -183,7 +184,7 @@ class Presentaciones extends Component {
           escribirnombre={this.handleNombreChange}
           escribirdescripcion={this.handleDescripcionChange}
           seleccionarlote={this.handleLoteChange}
-          envionewpresentacion={this.handleSubmit}
+          envionewpresentacion={this.handleSubmitNewPresentacion}
           onCloseModal={this.handleOnCloseModal}
           statusModal={this.state.statusModal}
           handleOnClick={this.handleOnClick}
