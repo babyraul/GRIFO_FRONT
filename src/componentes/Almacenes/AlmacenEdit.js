@@ -1,7 +1,8 @@
 import React from "react";
 import "react-moment";
 import { validarInputsAlmacen } from "./AlmacenValidator";
-import {notificationSuccess,notificationError} from './AlmacenNotify'
+import { notificationSuccess, notificationError } from "./AlmacenNotify";
+import { CambiarEstadoAlmacen } from "./AlmacenEstado";
 import AlmacenForm from "./AlmacenForm";
 
 class AlmacenEdit extends React.Component {
@@ -305,7 +306,7 @@ class AlmacenEdit extends React.Component {
 
   ProvinciaChange = event => {
     this.setState({ valueProvincia: event.target.value });
-    
+
     this.traerUbigeoPorDistrito(this.state.valueRegion, event.target.value);
   };
 
@@ -366,7 +367,7 @@ class AlmacenEdit extends React.Component {
     });
     //si esta ok, muestra mensaje y edita
     if (valido) {
-      notificationSuccess()
+      notificationSuccess();
       fetch(`/api/almacenes/edit/${this.state.IdAlmacen}`, {
         method: "PUT",
         body: JSON.stringify({
@@ -397,7 +398,7 @@ class AlmacenEdit extends React.Component {
       this.props.history.push("/almacenes");
     } else {
       //notificacion de error
-      notificationError()
+      notificationError();
     }
 
     e.preventDefault();
@@ -426,6 +427,12 @@ class AlmacenEdit extends React.Component {
                   ClaseChange={this.ClaseChange}
                   state={this.state}
                 />
+                {CambiarEstadoAlmacen(
+                  this.state.Estado,
+                  this.state.IdAlmacen,
+                  this.state.Nombre,
+                  this.props.history
+                )}
               </div>
             </div>
           </div>
