@@ -1,6 +1,7 @@
 import React from "react";
 import "react-moment";
 import { validarInputsAlmacen } from "./AlmacenValidator";
+import {notificationAdd,notificationError} from './AlmacenNotify'
 import AlmacenForm from "./AlmacenForm";
 
 class AlmacenAdd extends React.Component {
@@ -299,7 +300,7 @@ class AlmacenAdd extends React.Component {
       val.length > 1 && (valido = false);
     });
     if (valido) {
-      //notificationAdd()
+      notificationAdd()
       fetch("/api/almacenes/add", {
         method: "POST",
         body: JSON.stringify({
@@ -329,7 +330,7 @@ class AlmacenAdd extends React.Component {
       this.props.history.push("/almacenes");
     } else {
       //notificacion de error
-      //notificationError()
+      notificationError()
     }
     e.preventDefault();
     //console.log(this.state)

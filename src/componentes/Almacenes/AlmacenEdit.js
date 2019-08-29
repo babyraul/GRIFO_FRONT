@@ -1,6 +1,7 @@
 import React from "react";
 import "react-moment";
 import { validarInputsAlmacen } from "./AlmacenValidator";
+import {notificationSuccess,notificationError} from './AlmacenNotify'
 import AlmacenForm from "./AlmacenForm";
 
 class AlmacenEdit extends React.Component {
@@ -365,7 +366,7 @@ class AlmacenEdit extends React.Component {
     });
     //si esta ok, muestra mensaje y edita
     if (valido) {
-      //notificationSuccess()
+      notificationSuccess()
       fetch(`/api/almacenes/edit/${this.state.IdAlmacen}`, {
         method: "PUT",
         body: JSON.stringify({
@@ -396,7 +397,7 @@ class AlmacenEdit extends React.Component {
       this.props.history.push("/almacenes");
     } else {
       //notificacion de error
-      //notificationError()
+      notificationError()
     }
 
     e.preventDefault();
