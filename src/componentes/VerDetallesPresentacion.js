@@ -21,6 +21,8 @@ class VerDetallesPresentacion extends Component {
       isLoading: false,
       error: null,
       respuestaUpdatePresentacion: null,
+      respuestaUpdatePrecio: null,
+      mensajedeactualizacionprecio: null,
       mensajedeactualizacion: null,
       IdPrecio: null,
       precio: {
@@ -40,12 +42,20 @@ class VerDetallesPresentacion extends Component {
     this.handleUnidadChange = this.handleUnidadChange.bind(this);
     this.handleLoteChange = this.handleLoteChange.bind(this);
     this.handleOnClick = this.handleOnClick.bind(this);
-    this.handleNuevoNombrePrecioChange = this.handleNuevoNombrePrecioChange.bind(this);
+    this.handleNuevoNombrePrecioChange = this.handleNuevoNombrePrecioChange.bind(
+      this
+    );
     this.handleNuevoPrecioChange = this.handleNuevoPrecioChange.bind(this);
-    this.handleNuevasObservacionesChange = this.handleNuevasObservacionesChange.bind(this);
+    this.handleNuevasObservacionesChange = this.handleNuevasObservacionesChange.bind(
+      this
+    );
     this.handleNombrePrecioChange = this.handleNombrePrecioChange.bind(this);
     this.handlePrecioChange = this.handlePrecioChange.bind(this);
     this.handleObservacionesChange = this.handleObservacionesChange.bind(this);
+    this.handleSubmitPrecio = this.handleSubmitPrecio.bind(this);
+    this.handleSubmitActualizarPresentacion = this.handleSubmitActualizarPresentacion.bind(
+      this
+    );
   }
   componentDidMount() {
     const IdPresentacion = this.props.IdPresentacion;
@@ -56,14 +66,14 @@ class VerDetallesPresentacion extends Component {
     this.setState({ isLoading: true });
   }
 
-  handleNuevoNombrePrecioChange(e) {    
-    this.setState({ NuevoNombrePrecio: e.target.value.toUpperCase()});
+  handleNuevoNombrePrecioChange(e) {
+    this.setState({ NuevoNombrePrecio: e.target.value.toUpperCase() });
   }
   handleNuevoPrecioChange(e) {
-    this.setState({ NuevoPrecio: e.target.value.toUpperCase()});
+    this.setState({ NuevoPrecio: e.target.value.toUpperCase() });
   }
   handleNuevasObservacionesChange(e) {
-    this.setState({ NuevasObservaciones: e.target.value.toUpperCase()});
+    this.setState({ NuevasObservaciones: e.target.value.toUpperCase() });
   }
   handleNombrePrecioChange(e) {
     let precio = { ...this.state.precio };
@@ -170,7 +180,7 @@ class VerDetallesPresentacion extends Component {
   }
 
   updatePresentacion(IdPresentacion) {
-    fetch(`/api/presentaciones/update/${this.props.IdPresentacion}`, {
+    fetch(`/api/presentaciones/update/${IdPresentacion}`, {
       method: "POST",
       body: JSON.stringify({
         IdUnidad: this.state.presentacion.IdUnidad,
@@ -184,7 +194,7 @@ class VerDetallesPresentacion extends Component {
         "Content-Type": "application/json"
       }
     })
-      .then(this.setState({ isLoading: false }))
+      .then(data => { this.setState({ isLoading: false }); return data })
       .then(response => response.json())
       .then(responseData => {
         this.setState({ respuestaUpdatePresentacion: responseData.respuesta });
@@ -197,15 +207,65 @@ class VerDetallesPresentacion extends Component {
       .catch(error => this.setState({ error, isLoading: false }));
   }
 
-  handleSubmit = async e => {
+  handleSubmitActualizarPresentacion = async e => {
     e.preventDefault();
     this.setState({
       loading: true,
       error: null
     });
     try {
-      await this.updatePresentacion();
+      const IdPresentacion = this.props.IdPresentacion
+      await this.updatePresentacion(IdPresentacion);
 
+      this.setState({
+        loading: false
+      });
+    } catch (error) {
+      this.setState({
+        loading: false,
+        error: error
+      });
+    }
+  };
+
+  //Precios Update/Insert
+  updatePrecio() {
+    fetch("/api/presentaciones/precios/new", {
+      method: "POST",
+      body: JSON.stringify({
+        IdPrecio: this.state.IdPrecio,
+        IdPresentacion: this.props.IdPresentacion,
+        Nombre: this.state.precio.NombrePrecio,
+        Precio: this.state.precio.Precio,
+        Observaciones: this.state.precio.Observaciones
+      }),
+      headers: {
+        Accept: "application/json",
+        "Content-Type": "application/json"
+      }
+    })
+      .then(this.setState({ isLoading: false }))
+      .then(response => response.json())
+      .then(responseData => {
+        this.setState({ respuestaUpdateprecio: responseData.respuesta });
+        if (responseData.respuesta === true) {
+          this.setState({
+            mensajedeactualizacionprecio: "Se ha actualizado correctamente"
+          });
+        }
+      })
+      .catch(error => this.setState({ error, isLoading: false }));
+  }
+
+  handleSubmitPrecio = async e => {
+    e.preventDefault();
+    this.setState({
+      loading: true,
+      error: null
+    });
+    try {
+      await this.updatePrecio();
+      this.getPrecios(this.props.IdPresentacion);
       this.setState({
         loading: false
       });
@@ -236,7 +296,7 @@ class VerDetallesPresentacion extends Component {
         handleMedida={this.handleTipoCambioChange}
         handleLote={this.handleLoteChange}
         handleUnidad={this.handleUnidadChange}
-        actualizarPresentacion={this.handleSubmit}
+        actualizarPresentacion={this.handleSubmitActualizarPresentacion}
         mensajedeactualizacion={this.state.mensajedeactualizacion}
         IdPrecio={this.state.IdPrecio}
         precio={this.state.precio}
@@ -250,6 +310,8 @@ class VerDetallesPresentacion extends Component {
         handleObservacionesPrecio={this.handleObservacionesChange}
         handlePrecio={this.handlePrecioChange}
         handleNombrePrecio={this.handleNombrePrecioChange}
+        mensajedeactualizacionprecio={this.state.mensajedeactualizacionprecio}
+        actualizarPrecio={this.handleSubmitPrecio}
       />
     );
   }
