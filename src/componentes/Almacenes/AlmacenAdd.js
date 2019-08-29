@@ -1,5 +1,6 @@
 import React from "react";
 import "react-moment";
+import "../styles/Almacen.css";
 import { validarInputsAlmacen } from "./AlmacenValidator";
 import {notificationAdd,notificationError} from './AlmacenNotify'
 import AlmacenForm from "./AlmacenForm";

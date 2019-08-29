@@ -1,4 +1,5 @@
 import React from "react";
+import "../styles/Almacen.css";
 import { notificationDarDeAlta, notificationDarDeBaja } from "./AlmacenNotify";
 import { confirmAlert } from "react-confirm-alert";
 

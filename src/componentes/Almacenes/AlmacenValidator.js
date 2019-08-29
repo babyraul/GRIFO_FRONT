@@ -15,7 +15,7 @@ export function validarInputsAlmacen(Errores, name, value) {
         : "*El número de Teléfono sólo debe contener números";
       break;
     case "Celular":
-      Errores.Celular = CelularRegex.test(value) ? "" : "*Formato inválido";
+      Errores.Celular = CelularRegex.test(value) ? "" : "*Formato de celular inválido";
       break;
     case "UltimaEntrada":
       Errores.UltimaEntrada = UltimaEntradaRegex.test(value)
