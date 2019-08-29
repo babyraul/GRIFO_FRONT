@@ -99,18 +99,24 @@ class AlmacenForm extends React.Component {
                 placeholder="Celular..."
                 required
               />
-              <div className="labelValidEmpleado">
-                {this.props.state.Errores.Telefono.length > 0 && (
-                  <span className="mr-2">
-                    {this.props.state.Errores.Telefono}
-                  </span>
-                )}
-
-                {this.props.state.Errores.Celular.length > 0 && (
-                  <span>{this.props.state.Errores.Celular}</span>
-                )}
-              </div>
             </div>
+          </div>
+          <div className="row form-group labelValidAlmacen col-12">
+            <div className="col-2"></div>
+              <div className="col-5">
+                {this.props.state.Errores.Telefono.length > 0 && (
+                <span>
+                  {this.props.state.Errores.Telefono}
+                </span>
+              )}
+              </div>
+              <div className="col-5">
+              {this.props.state.Errores.Celular.length > 0 && (
+                <span>
+                  {this.props.state.Errores.Celular}
+                </span>
+              )}
+              </div>
           </div>
           <div className="row form-group col-12">
             <div className="col-12">
@@ -168,59 +174,59 @@ class AlmacenForm extends React.Component {
             </div>
           </div>
           <div className="row form-group col-12">
-              <label className="labelAlmacen col-3">Ubicación</label>
-              <select
-                required
-                className="btn btn-outline-dark dropdown-toggle col-3"
-                aria-haspopup="true"
-                aria-expanded="false"
-                name="region"
-                value={this.props.state.valueRegion}
-                onChange={this.props.RegionChange}
-              >
-                {this.props.state.ubigeoReg.map(obj => {
-                  return (
-                    <option key={obj.IdUbigeo} value={obj.CodRegion}>
-                      {obj.NombreUbigeo}
-                    </option>
-                  );
-                })}
-              </select>
-              <select
-                required
-                className="btn btn-outline-secondary dropdown-toggle col-3"
-                aria-haspopup="true"
-                aria-expanded="false"
-                name="provincia"
-                value={this.props.state.valueProvincia}
-                onChange={this.props.ProvinciaChange}
-              >
-                {this.props.state.ubigeoProv.map(obj => {
-                  return (
-                    <option key={obj.IdUbigeo} value={obj.CodProvincia}>
-                      {obj.NombreUbigeo}
-                    </option>
-                  );
-                })}
-              </select>
-              <select
-                required
-                className="btn btn-outline-dark dropdown-toggle col-3"
-                aria-haspopup="true"
-                aria-expanded="false"
-                id="distrito"
-                value={this.props.state.valueDistrito}
-                name="IdUbigeo"
-                onChange={this.props.DistritoChange}
-              >
-                {this.props.state.ubigeoDis.map(obj => {
-                  return (
-                    <option key={obj.IdUbigeo} value={obj.IdUbigeo}>
-                      {obj.NombreUbigeo}
-                    </option>
-                  );
-                })}
-              </select>
+            <label className="labelAlmacen col-3">Ubicación</label>
+            <select
+              required
+              className="btn btn-outline-dark dropdown-toggle col-3"
+              aria-haspopup="true"
+              aria-expanded="false"
+              name="region"
+              value={this.props.state.valueRegion}
+              onChange={this.props.RegionChange}
+            >
+              {this.props.state.ubigeoReg.map(obj => {
+                return (
+                  <option key={obj.IdUbigeo} value={obj.CodRegion}>
+                    {obj.NombreUbigeo}
+                  </option>
+                );
+              })}
+            </select>
+            <select
+              required
+              className="btn btn-outline-secondary dropdown-toggle col-3"
+              aria-haspopup="true"
+              aria-expanded="false"
+              name="provincia"
+              value={this.props.state.valueProvincia}
+              onChange={this.props.ProvinciaChange}
+            >
+              {this.props.state.ubigeoProv.map(obj => {
+                return (
+                  <option key={obj.IdUbigeo} value={obj.CodProvincia}>
+                    {obj.NombreUbigeo}
+                  </option>
+                );
+              })}
+            </select>
+            <select
+              required
+              className="btn btn-outline-dark dropdown-toggle col-3"
+              aria-haspopup="true"
+              aria-expanded="false"
+              id="distrito"
+              value={this.props.state.valueDistrito}
+              name="IdUbigeo"
+              onChange={this.props.DistritoChange}
+            >
+              {this.props.state.ubigeoDis.map(obj => {
+                return (
+                  <option key={obj.IdUbigeo} value={obj.IdUbigeo}>
+                    {obj.NombreUbigeo}
+                  </option>
+                );
+              })}
+            </select>
           </div>
           <div className="row form-group col-12">
             <div className="col-12">
