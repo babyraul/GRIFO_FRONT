@@ -94,7 +94,6 @@ function getPresentacionData(
                 onChange={handleDescripcion}
                 value={presentacion.Descripcion}
                 className="form-control"
-                required
                 rows="3"
               />
             </div>
