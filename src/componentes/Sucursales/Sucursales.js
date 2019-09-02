@@ -8,12 +8,15 @@ class Sucursales extends React.Component{
         this.state={ 
             buscarEstado:'Activo',         
             buscar:"",
+            buscarEmpresa: "",
             data:{
                 sucursales:[]
             },
             loading:true,
-            error:null
+            error:null,
+            dataEmpresas:{empresas:[]},
         }
+        this.getEmpresas = this.getEmpresas.bind(this)
         this.getSucursales=this.getSucursales.bind(this)
         this.handleChange=this.handleChange.bind(this)
         this.EstadoChange=this.EstadoChange.bind(this)
@@ -21,6 +24,7 @@ class Sucursales extends React.Component{
     }
 
     componentDidMount(){
+        this.getEmpresas();
         this.getSucursales();
         this.intervalo=setInterval(this.getSucursales,3000)
     }
@@ -29,6 +33,24 @@ class Sucursales extends React.Component{
         clearInterval(this.intervalo)
     }
 
+    getEmpresas = async () => {
+        this.setState({ loading: true, error: null });
+        try {
+          const response = await fetch("/api/empresas");
+          const data = await response.json();
+        //   const empresas=data.empresas.filter(act=>{
+        //     return act.Estado=='Activo'
+        //   });
+          this.setState({
+            loading: false,
+            dataEmpresas: data
+          });
+        } catch (error) {
+          this.setState({ loading: false, error: error });
+        }
+        //console.log(this.state.dataEmpresas)
+      };
+    
     getSucursales = async () =>{
         this.setState({loading:true, error:null})
         try {
@@ -57,6 +79,13 @@ class Sucursales extends React.Component{
         });
     }
 
+    EmpresaChange = e => {
+        this.setState({
+          buscarEmpresa: e.target.value
+        });
+        
+    };
+    
     //para mostrar si es principal 1 = Si , 0 = No
     showPrincipal(principal){
         if (principal==1) {
@@ -85,7 +114,31 @@ class Sucursales extends React.Component{
             return(
                 <React.Fragment>
                     <div className="container">
-                    <form className="mb-3">
+                    <form className="mb-3 mt-3">
+                        <div className="row form-group col-12">
+                            <label className="labelAlmacen mr-3">Empresa</label>
+                            <select
+                            required
+                            className="btn btn-outline-dark dropdown-toggle col-xs-2 mr-4"
+                            aria-haspopup="true"
+                            name="empresa"
+                            value={this.state.buscarEmpresa}
+                            onChange={this.EmpresaChange}
+                            >
+                            <option>Seleccionar Empresa</option>
+                            {this.state.dataEmpresas.empresas.map(empresa => {
+                                return (
+                                <option
+                                    key={empresa.RazonSocial}
+                                    value={empresa.RazonSocial}
+                                >
+                                    {empresa.RazonSocial}
+                                </option>
+                                );
+                            })}
+                            </select>
+                        </div>
+
                         <input value={this.state.buscar} className="buscar mr-3" type="text" onChange={this.handleChange} name="buscar" placeholder="Buscar..."/>
                         <select className="buscarEstado mr-3" onChange={this.EstadoChange}>
                             <option value="Activo">Activos</option>
@@ -102,17 +155,88 @@ class Sucursales extends React.Component{
             )
         }else{
             const filtrarSucursales = this.state.data.sucursales.filter((sucursales) => {
-                return sucursales.Nombre.concat(sucursales.Codigo).toLowerCase().includes(this.state.buscar.toLowerCase()) && sucursales.Estado===this.state.buscarEstado
+                return sucursales.Nombre.concat(sucursales.Codigo).toLowerCase().includes(this.state.buscar.toLowerCase()) 
+                && sucursales.Estado===this.state.buscarEstado &&
+                sucursales.RazonSocial === this.state.buscarEmpresa
+      
             })
 
             if(this.state.error){
                 return `Error: ${this.state.error.message}`;
             }
 
+            if (filtrarSucursales.length===0) {
+                return(
+                    <React.Fragment>
+                        <div className="container">
+                        <form className="mb-3 mt-3">
+                            <div className="row form-group col-12">
+                                <label className="labelAlmacen mr-3">Empresa</label>
+                                <select
+                                required
+                                className="btn btn-outline-dark dropdown-toggle col-xs-2 mr-4"
+                                aria-haspopup="true"
+                                name="empresa"
+                                value={this.state.buscarEmpresa}
+                                onChange={this.EmpresaChange}
+                                >
+                                <option>Seleccionar Empresa</option>
+                                {this.state.dataEmpresas.empresas.map(empresa => {
+                                    return (
+                                    <option
+                                        key={empresa.RazonSocial}
+                                        value={empresa.RazonSocial}
+                                    >
+                                        {empresa.RazonSocial}
+                                    </option>
+                                    );
+                                })}
+                                </select>
+                            </div>
+    
+                            <input value={this.state.buscar} className="buscar mr-3" type="text" onChange={this.handleChange} name="buscar" placeholder="Buscar..."/>
+                            <select className="buscarEstado mr-3" value={this.state.buscarEstado} onChange={this.EstadoChange}>
+                            <option value="Activo">Activos</option>
+                            <option value="Inactivo">Inactivos</option>
+                        </select>
+                            <Link to="/sucursales/add/" className="btnsSucursal btn btn-primary" >
+                            <span className="glyphicon glyphicon-plus "></span>Nuevo</Link>
+                        </form>
+                        <div>
+                            <h3>No se encontraron sedes</h3>
+                        </div>
+                        </div>
+                    </React.Fragment>
+                )
+            }
+
             return(
                 <React.Fragment>
                     <div className="container">
                     <form className="mb-3 mt-3">
+                    <div className="row form-group col-12">
+                        <label className="labelAlmacen mr-3">Empresa</label>
+                        <select
+                        required
+                        className="btn btn-outline-dark dropdown-toggle col-xs-2 mr-4"
+                        aria-haspopup="true"
+                        name="empresa"
+                        value={this.state.buscarEmpresa}
+                        onChange={this.EmpresaChange}
+                        >
+                        <option>Seleccionar Empresa</option>
+                        {this.state.dataEmpresas.empresas.map(empresa => {
+                            return (
+                            <option
+                                key={empresa.RazonSocial}
+                                value={empresa.RazonSocial}
+                            >
+                                {empresa.RazonSocial}
+                            </option>
+                            );
+                        })}
+                        </select>
+                        </div>
                         <div className="row form-group col-12">
                         <input value={this.state.buscar} className="buscar mr-3" type="text" onChange={this.handleChange} name="buscar" placeholder="Buscar..."/>
                         <select className="buscarEstado mr-3" value={this.state.buscarEstado} onChange={this.EstadoChange}>
