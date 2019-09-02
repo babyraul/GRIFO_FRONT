@@ -255,6 +255,7 @@ class VerDetallesPresentacion extends Component {
           this.setState({
             mensajedeactualizacionprecio: "Se ha actualizado correctamente"
           });
+          this.getPrecios(this.props.IdPresentacion);
         }
       })
       .catch(error => this.setState({ error, isLoading: false }));
@@ -268,7 +269,6 @@ class VerDetallesPresentacion extends Component {
     });
     try {
       await this.updatePrecio();
-      this.getPrecios(this.props.IdPresentacion);
       this.setState({
         loading: false
       });
@@ -304,6 +304,7 @@ class VerDetallesPresentacion extends Component {
           this.setState({
             mensajedenewprecio: "Se ha guardadó correctamente"
           });
+          this.getPrecios(this.props.IdPresentacion);
         }
       })
       .catch(error => this.setState({ error, isLoading: false }));
@@ -317,7 +318,6 @@ class VerDetallesPresentacion extends Component {
     });
     try {
       await this.newPrecio();
-      this.getPrecios(this.props.IdPresentacion);
       this.setState({
         loading: false
       });
