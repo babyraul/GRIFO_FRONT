@@ -22,7 +22,9 @@ class VerDetallesPresentacion extends Component {
       error: null,
       respuestaUpdatePresentacion: null,
       respuestaUpdatePrecio: null,
+      respuestaNewPrecio: null,
       mensajedeactualizacionprecio: null,
+      mensajedenewprecio: null,
       mensajedeactualizacion: null,
       IdPrecio: null,
       precio: {
@@ -53,6 +55,7 @@ class VerDetallesPresentacion extends Component {
     this.handlePrecioChange = this.handlePrecioChange.bind(this);
     this.handleObservacionesChange = this.handleObservacionesChange.bind(this);
     this.handleSubmitPrecio = this.handleSubmitPrecio.bind(this);
+    this.handleSubmitNewPrecio = this.handleSubmitNewPrecio.bind(this);
     this.handleSubmitActualizarPresentacion = this.handleSubmitActualizarPresentacion.bind(
       this
     );
@@ -228,7 +231,7 @@ class VerDetallesPresentacion extends Component {
     }
   };
 
-  //Precios Update/Insert
+  //Precios Update
   updatePrecio() {
     fetch("/api/presentaciones/precios/new", {
       method: "POST",
@@ -277,6 +280,55 @@ class VerDetallesPresentacion extends Component {
     }
   };
 
+  //Precios Insert
+  newPrecio() {
+    fetch("/api/presentaciones/precios/new", {
+      method: "POST",
+      body: JSON.stringify({
+        IdPrecio: null,
+        IdPresentacion: this.props.IdPresentacion,
+        Nombre: this.state.NuevoNombrePrecio,
+        Precio: this.state.NuevoPrecio,
+        Observaciones: this.state.NuevasObservaciones
+      }),
+      headers: {
+        Accept: "application/json",
+        "Content-Type": "application/json"
+      }
+    })
+      .then(this.setState({ isLoading: false }))
+      .then(response => response.json())
+      .then(responseData => {
+        this.setState({ respuestaNewPrecio: responseData.respuesta });
+        if (responseData.respuesta === true) {
+          this.setState({
+            mensajedenewprecio: "Se ha guardadó correctamente"
+          });
+        }
+      })
+      .catch(error => this.setState({ error, isLoading: false }));
+  }
+
+  handleSubmitNewPrecio = async e => {
+    e.preventDefault();
+    this.setState({
+      loading: true,
+      error: null
+    });
+    try {
+      await this.newPrecio();
+      this.getPrecios(this.props.IdPresentacion);
+      this.setState({
+        loading: false
+      });
+    } catch (error) {
+      this.setState({
+        loading: false,
+        error: error
+      });
+    }
+  };
+
   render() {
     const { isLoading, error } = this.state;
     if (isLoading) {
@@ -312,6 +364,8 @@ class VerDetallesPresentacion extends Component {
         handleNombrePrecio={this.handleNombrePrecioChange}
         mensajedeactualizacionprecio={this.state.mensajedeactualizacionprecio}
         actualizarPrecio={this.handleSubmitPrecio}
+        handleSubmitNewPrecio={this.handleSubmitNewPrecio}
+        mensajenewprecio={this.state.mensajedenewprecio}
       />
     );
   }

@@ -320,7 +320,7 @@ function VerDetallesPresentacionUI(props) {
               />
             </div>
           </div>
-          <form onSubmit={props.NuevoPrecio}>
+          <form onSubmit={props.handleSubmitNewPrecio}>
             <div className="form-group row mt-3">
               <div className="col-2">
                 <label>Precio</label>
@@ -350,11 +350,18 @@ function VerDetallesPresentacionUI(props) {
                 />
               </div>
             </div>
+            
             <div align="right">
+              {props.mensajenewprecio ? (
+              <div class="alert alert-success" role="alert">
+                {props.mensajenewprecio}
+              </div>
+            ) : (
+              <div></div>
+            )}
               <button
                 type="submit"
-                className="btn btn-primary  mt-3"
-                // onClick={onClick(precio.IdPrecio)}
+                className="btn btn-primary  mt-3"                
               >
                 Guardar
               </button>
