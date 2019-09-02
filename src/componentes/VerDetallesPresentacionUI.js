@@ -277,7 +277,11 @@ function VerDetallesPresentacionUI(props) {
                 <div></div>
               )}
               <div align="right">
-                <input type="submit" className="btn btn-primary  mt-3" value=" Actualizar"/>
+                <input
+                  type="submit"
+                  className="btn btn-primary  mt-3"
+                  value=" Actualizar"
+                />
               </div>
             </div>
           </form>
@@ -345,24 +349,19 @@ function VerDetallesPresentacionUI(props) {
                   value={props.NuevasObservaciones}
                   onChange={props.handleNuevasObservaciones}
                   className="form-control"
-                  required
                   rows="3"
                 />
               </div>
             </div>
-            
-            <div align="right">
-              {props.mensajenewprecio ? (
+            {props.mensajenewprecio ? (
               <div class="alert alert-success" role="alert">
                 {props.mensajenewprecio}
               </div>
             ) : (
               <div></div>
             )}
-              <button
-                type="submit"
-                className="btn btn-primary  mt-3"                
-              >
+            <div align="right">
+              <button type="submit" className="btn btn-primary  mt-3">
                 Guardar
               </button>
             </div>
