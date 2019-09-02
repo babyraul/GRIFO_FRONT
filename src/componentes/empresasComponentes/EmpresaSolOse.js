@@ -1,7 +1,8 @@
 import React from "react";
 import '../styles/tabla.css';
+import EmpresaSolOseTabla from './EmpresaSolOseTabla.js';
 
-class EmpresaCuentaServidor extends React.Component {
+class EmpresaSolOse extends React.Component {
     
     render(){
         return (
@@ -55,7 +56,11 @@ class EmpresaCuentaServidor extends React.Component {
                 </div>
                 
             </form>
-            <table className="table table-hover text-center">
+            <EmpresaSolOseTabla
+            state = {this.props.state}
+            filtrarInfoParaEditar = {this.props.filtrarInfoParaEditar}
+            />
+            {/* <table className="table table-hover text-center">
                 <thead className="text-center bg-dark text-white">
                     <tr>
                         <th scope="col">Tipo de Documento</th>
@@ -85,9 +90,9 @@ class EmpresaCuentaServidor extends React.Component {
                     })
                 }
             </tbody>
-        </table>
+        </table> */}
         </React.Fragment>
         );
     }
 }
-export default EmpresaCuentaServidor;
+export default EmpresaSolOse;
