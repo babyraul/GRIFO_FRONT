@@ -4,6 +4,8 @@ import {Link} from 'react-router-dom';
 import { notificationAdd,notificationError } from './empresasComponentes/EmpresasNotify.js'
 import PageLoading from './PageLoading.js';
 import './styles/tabla.css';
+import EmpresaCuentaServidor from './empresasComponentes/EmpresaCuentaServidor.js';
+import EmpresaSolOse from './empresasComponentes/EmpresaSolOse.js';
 
 
 class ConfigFacElectronica extends React.Component{
@@ -303,60 +305,29 @@ class ConfigFacElectronica extends React.Component{
 
                                         <div className="tab-content" id="pills-tabContent">
 
-                                            {/* ################################  Datos Generales ################################### */}
+                                            {/* ################################  Cuenta y Servidor ################################### */}
                                             <div className="tab-pane fade show active" id="pills-home" role="tabpanel" aria-labelledby="pills-home-tab">
-                                                <form onSubmit={this.editEmpresa}>
-                                                    <div className="row form-group col-12 ">
-                                                        <label className="col-3">Nombre Cta Correo </label>
-                                                        <input  name="NombreCtaCorreoFacturacion" 
-                                                                className="form-control col-4" 
-                                                                onChange={this.handleChange} 
-                                                                defaultValue={this.state.NombreCtaCorreoFacturacion} 
-                                                                placeholder="Nombre Cta Correo" 
-                                                                type="email" 
-                                                                required/>
-                                                        <label className="col-1">Clave</label>
-                                                        <input  name="ClaveCtaCorreoFacturacion" 
-                                                                className="form-control col-3" 
-                                                                onChange={this.handleChange} 
-                                                                defaultValue={this.state.ClaveCtaCorreoFacturacion} 
-                                                                placeholder="Clave" 
-                                                                type={this.state.type}
-                                                                required/>
-                                                        <button className="col-1 bg-dark text-white text-center" onClick={this.showHide}>{this.state.type === 'text' ? 'Oculto' : 'Ver'}</button>
-                                                    </div>
 
-                                                    <div className="row form-group col-12 ">
-                                                        <label className="col-3">Servidor Saliente</label>
-                                                        <input  name="ServidorSaliente" 
-                                                                className="form-control col-4" 
-                                                                onChange={this.handleChange} 
-                                                                defaultValue={this.state.ServidorSaliente} 
-                                                                placeholder="Servidor Saliente" 
-                                                                type="text" 
-                                                                required/>
-                                                        <label className="col-1">Puerto</label>
-                                                        <input  name="Puerto" 
-                                                                className="form-control col-2" 
-                                                                onChange={this.handleChange} 
-                                                                defaultValue={this.state.Puerto} 
-                                                                placeholder="Puerto" 
-                                                                type="number" 
-                                                                min="900"
-                                                                max="999"
-                                                                step="1"
-                                                                required/>
-                                                    </div>
-
-                                                    <button className="btn btn-primary" type="submit">Guardar</button>
-                                                </form>
-                                                
+                                                <EmpresaCuentaServidor
+                                                state = {this.state}
+                                                editEmpresa = {this.editEmpresa}
+                                                handleChange = {this.handleChange}
+                                                showHide = {this.showHide}
+                                                />
 
                                             </div>  
-                                            {/* ################################   Datos Adicionales ####################################### */}
+                                            {/* ################################ SOL - OSE ####################################### */}
                                             <div className="tab-pane fade" id="pills-profile" role="tabpanel" aria-labelledby="pills-profile-tab">
-
-                                                <form onSubmit={this.addOrEditTipoDocumentoSunat}>
+                                                <EmpresaSolOse
+                                                state = {this.state}
+                                                addOrEditTipoDocumentoSunat = {this.addOrEditTipoDocumentoSunat}
+                                                handleChange = {this.handleChange}
+                                                tipoDocumentoChange = {this.tipoDocumentoChange}
+                                                handleChangeProveedor = {this.handleChangeProveedor}
+                                                showHide = {this.showHide}
+                                                filtrarInfoParaEditar = {this.filtrarInfoParaEditar}
+                                                />
+                                                {/* <form onSubmit={this.addOrEditTipoDocumentoSunat}>
                                                     <div className="row form-group col-12 ">
                                                         <label className="col-2">Tipo documento</label>
                                                         <select required className="btn btn-outline-dark dropdown-toggle col-10" aria-haspopup="true" name="tipoDocumento" value={this.state.IdTipoDocumento} onChange={this.tipoDocumentoChange} >{
@@ -435,7 +406,7 @@ class ConfigFacElectronica extends React.Component{
                                                             })
                                                         }
                                                     </tbody>
-                                                </table>
+                                                </table> */}
                                             </div>
                                         </div>
                                 </div>

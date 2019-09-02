@@ -70,7 +70,7 @@ class Empresas extends React.Component{
         if (Estado === 'Activo'){
             return(
                 <React.Fragment>
-                <button onClick={()=>
+                <button className="badge badge-light" onClick={()=>
                     this.DarBajaEmpresa(IdEmpresa,
                     RazonSocial)}>Baja
                 </button>
@@ -79,7 +79,7 @@ class Empresas extends React.Component{
         }else{
             return(
                 <React.Fragment>
-                    <button onClick={()=>
+                    <button className="badge badge-light" onClick={()=>
                         this.DarAltaEmpresa(IdEmpresa,
                             RazonSocial)}>Activar
                     </button>
