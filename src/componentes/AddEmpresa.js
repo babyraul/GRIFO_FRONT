@@ -396,6 +396,7 @@ render = () =>{
                                     handleSubmitRUC = {this.handleSubmitRUC}
                                 />
                             {/* ################################  Datos Generales ################################### */}
+                            <div className="tab-pane fade" id="pills-home" role="tabpanel" aria-labelledby="pills-home-tab">
                                 <EmpresasAddFormDatosGenerales
                                     state = {this.state}
                                     handleChange = {this.handleChange}
@@ -409,7 +410,7 @@ render = () =>{
                                     RetenedorChange = {this.RetenedorChange}
                                     PercepcionChange = {this.PercepcionChange}
                                 />
-
+                            </div>
                       {/* ################################################ LOGO Y FIRMAS #######################################################*/}
                                 <EmpresasAddFormDatosLogoFirmas
                                     state = {this.state}

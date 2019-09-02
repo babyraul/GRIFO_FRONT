@@ -1,6 +1,5 @@
 import React from 'react';
 import './styles/tabla.css';
-
 import {Link} from 'react-router-dom';
 import PageLoading from './PageLoading.js';
 import ReactTable from "react-table";
@@ -39,13 +38,13 @@ class EmpresasConfig extends React.Component{
         
     }
 
-    componentDidMount(){
+    componentDidMount = async() =>{
         this.setState({
-            IdEmpresa: this.props.match.params.id
+            IdEmpresa: this.props.match.params.id,
+            clasificacion:1
         })
-        
-        this.obtenerDetalleConfiguraciones(this.props.match.params.id)
         this.obtenerClasificaciones()
+        this.obtenerDetalleConfiguraciones(this.props.match.params.id)
         
     } 
     componentWillUnmount(){
@@ -63,12 +62,13 @@ toggleRow(firstName) {
     
 
     obtenerClasificaciones = async () =>{
-        this.setState({loading:true, error:null})
+        this.setState({loading:true, error:null, clasificacion: 1})
         try {
             const response = await fetch('/api/clasificaciones/clasif');
             const data = await response.json();
             this.setState({
                 loading: false,
+                clasificacion: 1,
                 clasificaciones: data
             })
         }catch(error){
@@ -78,7 +78,7 @@ toggleRow(firstName) {
     }
 
     obtenerDetalleConfiguraciones = async (IdEmpresa) =>{
-        this.setState({loading:true, error:null})
+        this.setState({loading:true, error:null, clasificacion: 1})
         try {
             const response = await fetch(`/api/detalleConfiguraciones/detConfig/${IdEmpresa}`);
             const data = await response.json();
@@ -87,10 +87,11 @@ toggleRow(firstName) {
                 loading: false,
                 detalleConfiguraciones: data
             })
-            this.filtroConfiguracionPorClasificacion(this.state.clasificacion)
+            
         }catch(error){
             this.setState({loading: false, error: error})
         }
+        
     }
 
     ClasificacionChange = (e) => {
@@ -104,8 +105,6 @@ toggleRow(firstName) {
         this.setState({
             [e.target.name]: e.target.checked
         });
-        console.log("checkbox Change",e.target.name)
-        console.log("checkbox Change",e.target.checked)
         this.updateDetalleConfigEmpresa(e.target.value, e.target.checked)
     }
 
@@ -113,14 +112,10 @@ toggleRow(firstName) {
         this.setState({
             [e.target.name]: e.target.checked
         });
-        console.log("Dos",e.target.name)
-        console.log("Dos",e.target.checked)
         this.updateDetalleConfigEmpresa(e.target.value, e.target.checked)
     }
 
     updateDetalleConfigEmpresa = async(IdDetalleConfigEmpresa, Estado) => {
-        console.log("updateEmpresa Change",IdDetalleConfigEmpresa) //Actualizar con el fetch
-        console.log("updateEmpresa Change",Estado)
         await fetch(`/api/detalleConfiguraciones/detConfig/edit/${IdDetalleConfigEmpresa}`,{
             method:'PUT',
             body: JSON.stringify({
@@ -166,7 +161,15 @@ render = () => {
             }
             // const columns = [
             //                             {
-            //                                 id: "checkbox",
+            //                                 Header: "Configuracion",
+            //                                 accessor: "Configuracion",
+            //                                 width: 1000,
+            //                                 maxWidth: 1000,
+            //                                 minwidht:1000
+            //                             },
+            //                             {
+            //                                 Header: "Activar",
+            //                                 headerClassName:'card-header bg-dark text-white',
             //                                 accessor: "Estado",
             //                                 Cell: ({original}) => {
             //                                     return (
@@ -179,36 +182,23 @@ render = () => {
             //                                         />
             //                                     );
             //                                 },
-            //                                 width: 45
-            //                             },
-            //                             {
-            //                                 Header: "Configuracion",
-            //                                 accessor: "Configuracion",
-            //                                 width: 350,
-            //                                 maxWidth: 350,
-            //                                 minwidht:350
-            //                             },
-            //                             {
-            //                                 Header: "Check",
-            //                                 accessor: "IdCliente",
-            //                                 headerClassName:'card-header bg-dark text-white',
-            //                                 width:150,
-            //                                 Cell: (f) => {
-            //                                     return (
-            //                                         <div align="center">
-            //                                             <input type="checkbox" />
-            //                                         </div>
-            //                                     );
-            //                                 },
+            //                                 width: 100
             //                             },
             //                 ]
             return(
-                <div className="p-5" >
-                    <div  className="row justify-content-md-center">
-                        <div className="col s8" >
+                <div className="container text-center">
+                <div className="row justify-content-md-center">
+                <div className="col col-lg-12"  >
+                    <div className="card cardEmpresas bg-light ">
+                    <div className=" bg-dark text-white text-center card-header">Funcionalidad</div>
+                    <div className="card-body">
+
+                    <div  className="row ">
+                        <div className="" >
                             <form>
                                 <label>Clasificación</label>
                                 <select onChange={this.ClasificacionChange} className="btn btn-outline-dark dropdown-toggle m-3" aria-haspopup="true" aria-expanded="false">
+                                    <option value="" defaultValue>- Seleccionar una clasificación -</option>
                                     {
                                         this.state.clasificaciones.clasificaciones.map((obj) => {
                                             return <option key={obj.IdClasificacionConfiguracion} value={obj.IdClasificacionConfiguracion} onChange={this.ClasificacionChange} >{obj.Nombre}</option> 
@@ -228,8 +218,10 @@ render = () => {
                             >
 
                             </ReactTable> */}
-                            {/* Fin ReactTable */}
-                                <table className="">
+
+                            {/* Fin ReactTable */} 
+                            <div id="table" >
+                                <table className="table table-hover">
                                     <thead className="text-center bg-dark text-white">
                                         <tr>
                                             <th scope="col">Configuracion</th>
@@ -250,9 +242,14 @@ render = () => {
                                     </tbody>
                                 </table>
                             </div>
+                            </div>
                         </form>
                         </div>
                     </div>
+                </div>
+                </div>
+                </div>
+                </div>
                 </div>
             )
         }

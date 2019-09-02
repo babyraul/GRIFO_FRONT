@@ -102,7 +102,7 @@ class ConfigFacElectronica extends React.Component{
         .then(data => console.log(data))
         .catch(err => console.log(err))
         e.preventDefault()
-        this.LimpiarPantalla();
+        //this.LimpiarPantalla();
         //this.props.history.push('/empresas');
     }
 

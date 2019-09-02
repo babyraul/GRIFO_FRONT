@@ -1,9 +1,11 @@
 import React from "react";
+import '../styles/tabla.css';
 
 class EmpresasAddFormDatosGenerales extends React.Component {
+    
     render(){
         return (
-            <div className="tab-pane fade" id="pills-home" role="tabpanel" aria-labelledby="pills-home-tab">
+            <React.Fragment>
                 <div className="row form-group col-12">
                     <label className="col-3" >Ruc</label> 
                     <input required
@@ -31,7 +33,7 @@ class EmpresasAddFormDatosGenerales extends React.Component {
                 </div>
                 <div className="row form-group col-12 ">
                         <label className="col-3">Representante Legal </label>
-                        <input required name="RepresentanteLegal" className="form-control col-9" onChange={this.props.handleChange} type="text" />
+                        <input required name="RepresentanteLegal" className="form-control col-9" value={this.props.state.RepresentanteLegal} onChange={this.props.handleChange} type="text" />
                         <div className="labelValidEmpresa">
                             {this.props.state.Errores.RepresentanteLegal.length > 0 && (<span>{this.props.state.Errores.RepresentanteLegal}</span>)}
                         </div>
@@ -44,17 +46,20 @@ class EmpresasAddFormDatosGenerales extends React.Component {
                             id="Telefono"
                             name="Telefono" 
                             onChange={this.props.handleChange} 
+                            value={this.props.state.Telefono} 
                             type="text"/>
                         <input 
                             name="TelefonoDos" 
                             className="form-control col-3" 
                             onChange={this.props.handleChange} 
+                            value={this.props.state.TelefonoDos}
                             type="text"
                             placeholder="Opcional"/>
                         <input 
                             name="TelefonoTres" 
                             className="form-control col-3" 
                             onChange={this.props.handleChange} 
+                            value={this.props.state.TelefonoTres}
                             type="text"
                             placeholder="Opcional"/>
                     </div>
@@ -101,8 +106,10 @@ class EmpresasAddFormDatosGenerales extends React.Component {
                             className="form-control col-9" 
                             name="PaginaWeb" 
                             onChange={this.props.handleChange} 
+                            value={this.props.state.PaginaWeb}
+                            placeholder="Página Web"
                             type="url"/>
-                            <div className="labelValidEmpresa">
+                        <div className="labelValidEmpresa">
                             {this.props.state.Errores.PaginaWeb.length > 0 && (<span>{this.props.state.Errores.PaginaWeb}</span>)}
                         </div>
                     </div>
@@ -110,9 +117,9 @@ class EmpresasAddFormDatosGenerales extends React.Component {
 
                     <div className="row form-group col-12 ">
                     <label className="col-3">Correo Electrónico </label>
-                       <input name="CorreoElectronico" className="form-control col-3" onChange={this.props.handleChange} type="email" required/>
-                       <input name="CorreoElectronicoDos" className="form-control col-3" onChange={this.props.handleChange} type="email" placeholder="Opcional"/>
-                       <input name="CorreoElectronicoTres" className="form-control col-3" onChange={this.props.handleChange} type="email" placeholder="Opcional" />
+                       <input name="CorreoElectronico" className="form-control col-3" onChange={this.props.handleChange} value={this.props.state.CorreoElectronico} type="email" required/>
+                       <input name="CorreoElectronicoDos" className="form-control col-3" onChange={this.props.handleChange} value={this.props.state.CorreoElectronicoDos} type="email" placeholder="Opcional"/>
+                       <input name="CorreoElectronicoTres" className="form-control col-3" onChange={this.props.handleChange} value={this.props.state.CorreoElectronicoTres} type="email" placeholder="Opcional" />
                        
                     </div>
                        
@@ -132,14 +139,14 @@ class EmpresasAddFormDatosGenerales extends React.Component {
 
                     <div className="row form-group col-12 ">
                         <label className="col-3">Sector </label>
-                        <select required id="Sector" className="btn btn-outline-dark dropdown-toggle col-3" name="Sector" onChange={this.props.handleChange}  aria-haspopup="true" aria-expanded="false" >
+                        <select required id="Sector" className="btn btn-outline-dark dropdown-toggle col-3" name="Sector" onChange={this.props.handleChange} value={this.props.state.Sector} aria-haspopup="true" aria-expanded="false" >
                             <option value="Comercial" defaultValue>Comercial</option>
                             <option value="Servicios" >Servicios</option>
                             <option value="Industrial">Industrial</option>
                             <option value="Otros">Otros</option>
                         </select>
                         <label className="col-3">Fecha Constitución </label>
-                        <input required name="FechaDeConstitucion" className="form-control col-3" onChange={this.props.handleChange} type="date"  />
+                        <input required name="FechaDeConstitucion" className="form-control col-3" onChange={this.props.handleChange} value={this.props.state.FechaDeConstitucion} type="date"  />
                     </div>
                                                 
                                                 
@@ -156,7 +163,7 @@ class EmpresasAddFormDatosGenerales extends React.Component {
                                 return <option key={obj.IdPlanSunat} value={obj.IdPlanSunat}>{obj.IdPlanSunat + " - "}{obj.Plan}</option> 
                             })}</select>
                         </div>
-            </div>
+            </React.Fragment>
         );
     }
 }
