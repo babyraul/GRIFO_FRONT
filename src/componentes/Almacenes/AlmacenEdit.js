@@ -9,6 +9,8 @@ class AlmacenEdit extends React.Component {
   constructor() {
     super();
     this.state = {
+      loading: true,
+      error: null,
       IdAlmacen: "",
       IdSucursal: "",
       IdEmpleado: "",
@@ -39,9 +41,7 @@ class AlmacenEdit extends React.Component {
         ubigeos: []
       },
 
-      dataEmpresas: {
-        empresas: []
-      },
+      dataEmpresas:[],
 
       dataEmpleados: {
         empleados: []
@@ -82,36 +82,44 @@ class AlmacenEdit extends React.Component {
     this.getAlmacenById(IdAlmacen);
   }
 
-  getAlmacenById(IdAlmacen) {
+  async getAlmacenById(IdAlmacen) {
     //console.log(IdAlmacen);
-    fetch(`/api/almacenes/edit/${IdAlmacen}`)
+    try {
+      await fetch(`/api/almacenes/edit/${IdAlmacen}`)
       .then(res => res.json())
       .then(data => {
-        console.log(data[0]);
+        console.log(data.results[0]);
         this.getEmpresas();
-        this.getEmpleados(data[0].IdEmpresa);
-        this.getSucursales(data[0].IdEmpresa);
-        this.getUbigeo(data[0].IdUbigeo);
+        this.getEmpleados(data.results[0].IdEmpresa);
+        this.getSucursales(data.results[0].IdEmpresa);
+        this.getUbigeo(data.results[0].IdUbigeo);
         this.setState({
-          IdAlmacen: data[0].IdAlmacen,
-          IdSucursal: data[0].IdSucursal,
-          IdEmpleado: data[0].IdEmpleado,
-          Nombre: data[0].Nombre,
-          IdUbigeo: data[0].IdUbigeo,
-          Direccion: data[0].Direccion,
-          Telefono: data[0].Telefono,
-          Celular: data[0].Celular,
-          Valorizacion: data[0].Valorizacion,
-          ContMon: data[0].ContMon,
-          UltimaEntrada: data[0].UltimaEntrada,
-          Estado: data[0].Estado,
-          UltimaSalida: data[0].UltimaSalida,
-          UltimaTransferencia: data[0].UltimaTransferencia,
-          UltimoAjuste: data[0].UltimoAjuste,
-          Clase: data[0].Clase,
-          IdEmpresa: data[0].IdEmpresa
+          IdAlmacen: data.results[0].IdAlmacen,
+          IdSucursal: data.results[0].IdSucursal,
+          IdEmpleado: data.results[0].IdEmpleado,
+          Nombre: data.results[0].Nombre,
+          IdUbigeo: data.results[0].IdUbigeo,
+          Direccion: data.results[0].Direccion,
+          Telefono: data.results[0].Telefono,
+          Celular: data.results[0].Celular,
+          Valorizacion: data.results[0].Valorizacion,
+          ContMon: data.results[0].ContMon,
+          UltimaEntrada: data.results[0].UltimaEntrada,
+          Estado: data.results[0].Estado,
+          UltimaSalida: data.results[0].UltimaSalida,
+          UltimaTransferencia: data.results[0].UltimaTransferencia,
+          UltimoAjuste: data.results[0].UltimoAjuste,
+          Clase: data.results[0].Clase,
+          IdEmpresa: data.results[0].IdEmpresa
         });
       });
+    } catch (error) {
+      this.setState({
+        loading: false,
+        error: error,
+      });
+    }
+    
   }
 
   getEmpresas = async () => {
@@ -120,10 +128,14 @@ class AlmacenEdit extends React.Component {
       const response = await fetch("/api/empresas");
       const data = await response.json();
       //console.log(data)
+      const empresas=data.empresas.filter(act=>{
+        return act.Estado=='Activo'
+      });
+      //console.log(empresas)
       this.setState({
         loading: false,
-        dataEmpresas: data
-      });
+        dataEmpresas: empresas
+      });//console.log(this.state.dataEmpresas.empresas)
     } catch (error) {
       this.setState({ loading: false, error: error });
     }
@@ -367,8 +379,9 @@ class AlmacenEdit extends React.Component {
     });
     //si esta ok, muestra mensaje y edita
     if (valido) {
-      notificationSuccess();
-      fetch(`/api/almacenes/edit/${this.state.IdAlmacen}`, {
+      try {
+        notificationSuccess();
+        fetch(`/api/almacenes/edit/${this.state.IdAlmacen}`, {
         method: "PUT",
         body: JSON.stringify({
           IdAlmacen: this.state.IdAlmacen,
@@ -396,6 +409,13 @@ class AlmacenEdit extends React.Component {
         .then(data => console.log(data))
         .catch(err => console.log(err));
       this.props.history.push("/almacenes");
+      } catch (error) {
+        this.setState({
+          loading: false,
+          error: error,
+        });
+      }
+      
     } else {
       //notificacion de error
       notificationError();

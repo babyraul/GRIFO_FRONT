@@ -18,7 +18,7 @@ class AlmacenForm extends React.Component {
                 onChange={this.props.EmpresaChange}
               >
                 <option value="">--Seleccionar Empresa--</option>
-                {this.props.state.dataEmpresas.empresas.map(empresa => {
+                {this.props.state.dataEmpresas.map(empresa => {
                   return (
                     <option key={empresa.ID} value={empresa.ID}>
                       {empresa.RazonSocial}

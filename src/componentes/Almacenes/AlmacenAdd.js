@@ -9,6 +9,8 @@ class AlmacenAdd extends React.Component {
   constructor() {
     super();
     this.state = {
+      loading: true,
+      error: null,
       IdEmpresa: "",  
       IdSucursal: "",
       IdEmpleado: "",
@@ -37,9 +39,7 @@ class AlmacenAdd extends React.Component {
         ubigeos: []
       },
 
-      dataEmpresas: {
-        empresas: []
-      },
+      dataEmpresas: [],
 
       dataEmpleados: {
         empleados: []
@@ -84,9 +84,12 @@ class AlmacenAdd extends React.Component {
       const response = await fetch("/api/empresas");
       const data = await response.json();
       //console.log(data)
+      const empresas=data.empresas.filter(act=>{
+        return act.Estado=='Activo'
+      });
       this.setState({
         loading: false,
-        dataEmpresas: data
+        dataEmpresas: empresas
       });
     } catch (error) {
       this.setState({ loading: false, error: error });
@@ -296,12 +299,14 @@ class AlmacenAdd extends React.Component {
   };
 
   newAlmacen(e) {
+    this.setState({loading:true, error:null});
     let valido = true;
     Object.values(this.state.Errores).forEach(val => {
       val.length > 1 && (valido = false);
     });
     if (valido) {
-      notificationAdd()
+      try {
+        notificationAdd()
       fetch("/api/almacenes/add", {
         method: "POST",
         body: JSON.stringify({
@@ -329,6 +334,13 @@ class AlmacenAdd extends React.Component {
         .then(data => console.log(data))
         .catch(err => console.log(err));
       this.props.history.push("/almacenes");
+      } catch (error) {
+        this.setState({
+          loading: false,
+          error: error,
+        });
+      }
+      
     } else {
       //notificacion de error
       notificationError()

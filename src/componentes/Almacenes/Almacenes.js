@@ -9,8 +9,8 @@ class Almacenes extends React.Component {
       buscarEstado: "Activo",
       buscar: "",
       buscarEmpresa: "",
-      data: {
-        almacenes: []
+      data: {//lista de almacenes
+        results: []
       },
       dataEmpresas: {
         empresas: []
@@ -106,7 +106,7 @@ class Almacenes extends React.Component {
       );
     }
     //mientras carga
-    if (this.state.data.almacenes.length === 0) {
+    if (this.state.data.results.length === 0) {
       return (
         <React.Fragment>
           <div className="container">
@@ -166,7 +166,7 @@ class Almacenes extends React.Component {
         </React.Fragment>
       );
     } else {
-      const filtrarAlmacenes = this.state.data.almacenes.filter(almacenes => {
+      const filtrarAlmacenes = this.state.data.results.filter(almacenes => {
         return (
           almacenes.Nombre.toLowerCase().includes(
             this.state.buscar.toLowerCase()
