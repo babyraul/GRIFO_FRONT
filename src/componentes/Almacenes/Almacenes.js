@@ -12,9 +12,7 @@ class Almacenes extends React.Component {
       data: {//lista de almacenes
         results: []
       },
-      dataEmpresas: {
-        empresas: []
-      },
+      dataEmpresas:[],
       loading: true,
       error: null
     };
@@ -54,9 +52,12 @@ class Almacenes extends React.Component {
     try {
       const response = await fetch("/api/empresas");
       const data = await response.json();
+      const empresas=data.empresas.filter(act=>{
+        return act.Estado=='Activo'
+      });
       this.setState({
         loading: false,
-        dataEmpresas: data
+        dataEmpresas: empresas
       });
     } catch (error) {
       this.setState({ loading: false, error: error });
@@ -122,7 +123,7 @@ class Almacenes extends React.Component {
                   onChange={this.EmpresaChange}
                 >
                   <option>Seleccionar Empresa</option>
-                  {this.state.dataEmpresas.empresas.map(empresa => {
+                  {this.state.dataEmpresas.map(empresa => {
                     return (
                       <option
                         key={empresa.RazonSocial}
@@ -198,7 +199,7 @@ class Almacenes extends React.Component {
                     onChange={this.EmpresaChange}
                   >
                     <option value="">Seleccionar Empresa</option>
-                    {this.state.dataEmpresas.empresas.map(empresa => {
+                    {this.state.dataEmpresas.map(empresa => {
                       return (
                         <option
                           key={empresa.RazonSocial}
@@ -258,7 +259,7 @@ class Almacenes extends React.Component {
                   onChange={this.EmpresaChange}
                 >
                   <option>Seleccionar Empresa</option>
-                  {this.state.dataEmpresas.empresas.map(empresa => {
+                  {this.state.dataEmpresas.map(empresa => {
                     return (
                       <option
                         key={empresa.RazonSocial}
