@@ -1,6 +1,7 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import "../styles/Almacen.css";
+import PageLoading from '../PageLoading.js';
 
 class Almacenes extends React.Component {
   constructor() {
@@ -161,7 +162,7 @@ class Almacenes extends React.Component {
               </div>
             </form>
             <div>
-              <h3>No se encontraron almacenes</h3>
+             <PageLoading/>
             </div>
           </div>
         </React.Fragment>

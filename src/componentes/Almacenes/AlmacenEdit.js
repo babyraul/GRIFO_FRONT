@@ -3,6 +3,7 @@ import "react-moment";
 import { validarInputsAlmacen } from "./AlmacenValidator";
 import { notificationSuccess, notificationError } from "./AlmacenNotify";
 import { CambiarEstadoAlmacen } from "./AlmacenEstado";
+import PageLoading from '../PageLoading.js';
 import AlmacenForm from "./AlmacenForm";
 
 class AlmacenEdit extends React.Component {
@@ -81,6 +82,7 @@ class AlmacenEdit extends React.Component {
   }
 
   async getAlmacenById(IdAlmacen) {
+    this.setState({ loading: true, error: null });
     //console.log(IdAlmacen);
     try {
       await fetch(`/api/almacenes/edit/${IdAlmacen}`)
@@ -92,6 +94,7 @@ class AlmacenEdit extends React.Component {
         this.getSucursales(data.results[0].IdEmpresa);
         this.getUbigeo(data.results[0].IdUbigeo);
         this.setState({
+          loading:false,
           IdAlmacen: data.results[0].IdAlmacen,
           IdSucursal: data.results[0].IdSucursal,
           IdEmpleado: data.results[0].IdEmpleado,
@@ -426,6 +429,10 @@ class AlmacenEdit extends React.Component {
   }
 
   render() {
+    if(this.state.loading === true){
+      return <PageLoading/>;
+    }
+
     return (
       <React.Fragment>
         <div className="container">

@@ -4,6 +4,7 @@ import "../styles/Almacen.css";
 import { validarInputsAlmacen } from "./AlmacenValidator";
 import {notificationAdd,notificationError} from './AlmacenNotify'
 import AlmacenForm from "./AlmacenForm";
+import PageLoading from '../PageLoading.js';
 
 class AlmacenAdd extends React.Component {
   constructor() {
@@ -351,6 +352,9 @@ class AlmacenAdd extends React.Component {
   }
 
   render() {
+    if(this.state.loading === true){
+      return <PageLoading/>;
+    }
     return (
       <React.Fragment>
         <div className="container">
