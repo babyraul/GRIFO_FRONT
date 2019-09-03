@@ -41,9 +41,7 @@ class AlmacenAdd extends React.Component {
 
       dataEmpresas: [],
 
-      dataEmpleados: {
-        empleados: []
-      },
+      dataEmpleados:[],
       dataSucursales: {
         sucursales: []
       },
@@ -101,10 +99,13 @@ class AlmacenAdd extends React.Component {
     try {
         const response = await fetch('/api/empleados');
         const data = await response.json();
+        const empleados=data.empleados.filter(act=>{
+          return act.Estado=='activo'
+        });
         this.setState({
-            loading: false,
-            dataEmpleados: data
-        });//console.log(data)
+          loading: false,
+          dataEmpleados: empleados
+        });
         await Promise.all([
           this.traerEmpleadoPorEmpresa(this.state.IdEmpresa)
         ])
@@ -229,7 +230,7 @@ class AlmacenAdd extends React.Component {
 
   traerEmpleadoPorEmpresa= async IdEmpresa =>{
 
-    this.state.empleadosPorEmpresa = this.state.dataEmpleados.empleados.filter((empleadosP) => {
+    this.state.empleadosPorEmpresa = this.state.dataEmpleados.filter((empleadosP) => {
       return empleadosP.IdEmpresa == IdEmpresa
     })
     //si hay empleados hace el setstate
