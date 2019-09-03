@@ -22,7 +22,8 @@ class Presentaciones extends Component {
       statusModal: false,
       IdPresentacion: null,
       isLoading: false,
-      error: null
+      error: null,
+      mensajedeanewpresentacion: null
     };
 
     this.handleNombreChange = this.handleNombreChange.bind(this);
@@ -112,8 +113,15 @@ class Presentaciones extends Component {
       .then(response => response.json())
       .then(responseData => {
         this.setState({ respuesta: responseData.respuesta[0].IdPresentacion });
-     
+        if (this.state.respuesta != []) {
+          this.setState({
+            mensajedeanewpresentacion: "Se ha guardado correctamente"
+          });
+        }
+        this.clearInputsPresentaciones();
+        this.getPresentaciones(this.props.match.params.IdProducto);
       })
+
       .catch(error => this.setState({ error, isLoading: false }));
   }
 
@@ -125,7 +133,6 @@ class Presentaciones extends Component {
     });
     try {
       await this.addNewPresentacion();
-      this.getPresentaciones(this.props.match.params.IdProducto);
     } catch (error) {
       this.setState({
         loading: false,
@@ -154,6 +161,18 @@ class Presentaciones extends Component {
       });
     }
   }
+
+  clearInputsPresentaciones() {
+    this.setState({
+      idlote: "",
+      idunidad: "",
+      nombre: "",
+      descripcion: "",
+      tipodecambio: "",
+      mensajedeanewpresentacion: ""
+    });
+  }
+
   render() {
     const { isLoading, error } = this.state;
     if (isLoading) {
@@ -191,6 +210,7 @@ class Presentaciones extends Component {
           handleKeyUp={this.handleKeyUp}
           IdPresentacion={this.state.IdPresentacion}
           IdProducto={this.props.match.params.IdProducto}
+          mensajedenewpresentacion={this.state.mensajedeanewpresentacion}
         />
       </div>
     );
