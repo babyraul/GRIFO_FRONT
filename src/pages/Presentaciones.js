@@ -35,6 +35,8 @@ class Presentaciones extends Component {
     this.handleOnClick = this.handleOnClick.bind(this);
     this.handleKeyUp = this.handleKeyUp.bind(this);
     this.handleSubmitNewPresentacion = this.handleSubmitNewPresentacion.bind(this);
+    this.handleGetPresentaciones = this.handleGetPresentaciones.bind(this);
+  
   }
 
   componentDidMount() {
@@ -166,6 +168,11 @@ class Presentaciones extends Component {
       });
     }
   }
+  handleGetPresentaciones(){
+    return()=>{
+      this.getPresentaciones(this.props.match.params.IdProducto)
+    }
+  }
 
   clearInputsPresentaciones() {
     this.setState({
@@ -215,6 +222,7 @@ class Presentaciones extends Component {
           IdPresentacion={this.state.IdPresentacion}
           IdProducto={this.props.match.params.IdProducto}
           mensajedenewpresentacion={this.state.mensajedeanewpresentacion}
+          getPresentaciones={this.handleGetPresentaciones}
         />
       </div>
     );
