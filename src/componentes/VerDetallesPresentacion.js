@@ -213,7 +213,13 @@ class VerDetallesPresentacion extends Component {
           this.setState({
             mensajedeactualizacion: "Se ha actualizado correctamente"
           });
+          setTimeout(() => {
+            this.setState({
+              mensajedeactualizacion: ""
+            });
+          }, 5000);
         }
+        this.props.getPresentaciones();
       })
       .catch(error => this.setState({ error, isLoading: false }));
   }
