@@ -1,5 +1,6 @@
 import React from "react";
 
+//Modales
 import ReactDOM from 'react-dom'
 class EmpresasTablaList extends React.Component {
     render() {
@@ -42,6 +43,15 @@ class EmpresasTablaList extends React.Component {
                                     <a className="badge badge-light" href={"/empresas/edit/"+obj.ID}> 
                                         Informacion
                                     </a><br></br>
+                                    {/* Modales */}
+                                    <button className="badge badge-light">Funcionalidad </button>
+                                    
+                                    {ReactDOM.createPortal(
+                                        <h1>Holis</h1>,
+                                        document.getElementById('modal'))
+                                    }
+
+                                    {/* Fin Modales */}
                                     <a className="badge badge-light" href={"/empresas/config/"+obj.ID}> 
                                         Funcionalidad
                                     </a><br></br>

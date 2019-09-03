@@ -3,8 +3,11 @@ import './styles/tabla.css';
 import {Link} from 'react-router-dom';
 import PageLoading from './PageLoading.js';
 import EmpresasFuncionalidadTabla from './empresasComponentes/EmpresasFuncionalidadTabla.js';
-import ReactTable from "react-table";
-import "react-table/react-table.css";
+//Modales
+import ReactDOM from 'react-dom'
+
+// import ReactTable from "react-table";
+// import "react-table/react-table.css";
 
 class EmpresasConfig extends React.Component{
 
