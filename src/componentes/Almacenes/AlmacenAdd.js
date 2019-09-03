@@ -112,7 +112,7 @@ class AlmacenAdd extends React.Component {
     }catch(error){
         this.setState({loading: false, error: error})
     }
-    //console.log(this.state.dataEmpleados)
+  
   }
 
   getSucursales = async () => {
