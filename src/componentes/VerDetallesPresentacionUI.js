@@ -1,4 +1,5 @@
 import React from "react";
+import './styles/VerDetallesPresentaciones.css'
 
 function listLotes(IdLote, lotes, handleLote) {
   return (
@@ -177,7 +178,7 @@ function listPrecios(data, onClick) {
 
 function VerDetallesPresentacionUI(props) {
   return (
-    <div className="container">
+    <div className="modal-contenedor">
       <div>
         <form onSubmit={props.actualizarPresentacion}>
           {getPresentacionData(
