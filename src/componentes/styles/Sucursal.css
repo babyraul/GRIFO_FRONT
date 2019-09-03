@@ -41,6 +41,11 @@ input {
   padding: 4px 4px 4px 12px;
 }
 
+.inputSmallSucursal {
+  width: 200px;
+  padding: 4px 4px 4px 12px;
+}
+
 .labelSucursal {
   padding: 4px 4px 4px 12px;
   text-align: end;

@@ -139,13 +139,15 @@ class Sucursales extends React.Component{
                             </select>
                         </div>
 
+                        <div className="row form-group col-12">
                         <input value={this.state.buscar} className="buscar mr-3" type="text" onChange={this.handleChange} name="buscar" placeholder="Buscar..."/>
-                        <select className="buscarEstado mr-3" onChange={this.EstadoChange}>
+                        <select className="buscarEstado mr-3" value={this.state.buscarEstado} onChange={this.EstadoChange}>
                             <option value="Activo">Activos</option>
                             <option value="Inactivo">Inactivos</option>
                         </select>
-                        <Link to="/sucursales/add/" className="btnsSucursal btn btn-primary" >
-                        <span className="glyphicon glyphicon-plus "></span>Nuevo</Link>
+                        <Link to="/sucursales/add/" className="btnBuscarSucursal btn btn-primary" >
+                        <span className="glyphicon glyphicon-plus"></span>Nuevo</Link>
+                        </div>
                     </form>
                     <div>
                         <h3>No se encontraron sedes</h3>
@@ -194,13 +196,15 @@ class Sucursales extends React.Component{
                                 </select>
                             </div>
     
+                            <div className="row form-group col-12">
                             <input value={this.state.buscar} className="buscar mr-3" type="text" onChange={this.handleChange} name="buscar" placeholder="Buscar..."/>
                             <select className="buscarEstado mr-3" value={this.state.buscarEstado} onChange={this.EstadoChange}>
-                            <option value="Activo">Activos</option>
-                            <option value="Inactivo">Inactivos</option>
-                        </select>
-                            <Link to="/sucursales/add/" className="btnsSucursal btn btn-primary" >
-                            <span className="glyphicon glyphicon-plus "></span>Nuevo</Link>
+                                <option value="Activo">Activos</option>
+                                <option value="Inactivo">Inactivos</option>
+                            </select>
+                            <Link to="/sucursales/add/" className="btnBuscarSucursal btn btn-primary" >
+                            <span className="glyphicon glyphicon-plus"></span>Nuevo</Link>
+                            </div>
                         </form>
                         <div>
                             <h3>No se encontraron sedes</h3>
