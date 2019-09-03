@@ -306,23 +306,23 @@ class ConfigFacElectronica extends React.Component{
                                             <div className="tab-pane fade show active" id="pills-home" role="tabpanel" aria-labelledby="pills-home-tab">
 
                                                 <EmpresaCuentaServidor
-                                                state = {this.state}
-                                                editEmpresa = {this.editEmpresa}
-                                                handleChange = {this.handleChange}
-                                                showHide = {this.showHide}
+                                                    state = {this.state}
+                                                    editEmpresa = {this.editEmpresa}
+                                                    handleChange = {this.handleChange}
+                                                    showHide = {this.showHide}
                                                 />
 
                                             </div>  
                                             {/* ################################ SOL - OSE ####################################### */}
                                             <div className="tab-pane fade" id="pills-profile" role="tabpanel" aria-labelledby="pills-profile-tab">
                                                 <EmpresaSolOse
-                                                state = {this.state}
-                                                addOrEditTipoDocumentoSunat = {this.addOrEditTipoDocumentoSunat}
-                                                handleChange = {this.handleChange}
-                                                tipoDocumentoChange = {this.tipoDocumentoChange}
-                                                handleChangeProveedor = {this.handleChangeProveedor}
-                                                showHide = {this.showHide}
-                                                filtrarInfoParaEditar = {this.filtrarInfoParaEditar}
+                                                    state = {this.state}
+                                                    addOrEditTipoDocumentoSunat = {this.addOrEditTipoDocumentoSunat}
+                                                    handleChange = {this.handleChange}
+                                                    tipoDocumentoChange = {this.tipoDocumentoChange}
+                                                    handleChangeProveedor = {this.handleChangeProveedor}
+                                                    showHide = {this.showHide}
+                                                    filtrarInfoParaEditar = {this.filtrarInfoParaEditar}
                                                 />
                                                 
                                             </div>

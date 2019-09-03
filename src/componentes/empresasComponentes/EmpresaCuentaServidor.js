@@ -50,7 +50,7 @@ class EmpresaCuentaServidor extends React.Component {
 
                 <button className="btn btn-primary" type="submit">Guardar</button>
             </form>
-            );
+        );
     }
 }
 export default EmpresaCuentaServidor;

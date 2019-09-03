@@ -2,6 +2,7 @@ import React from 'react';
 import './styles/tabla.css';
 import {Link} from 'react-router-dom';
 import PageLoading from './PageLoading.js';
+import EmpresasFuncionalidadTabla from './empresasComponentes/EmpresasFuncionalidadTabla.js';
 import ReactTable from "react-table";
 import "react-table/react-table.css";
 
@@ -131,7 +132,7 @@ toggleRow(firstName) {
         .then(data => this.obtenerDetalleConfiguraciones(this.state.IdEmpresa))
         .catch(err => console.log(err))
         //volver a mostrar la informacion
-        //this.obtenerDetalleConfiguraciones(this.state.IdEmpresa)
+        this.obtenerDetalleConfiguraciones(this.state.IdEmpresa)
     }
 
 
@@ -193,7 +194,7 @@ render = () => {
                     <div className=" bg-dark text-white text-center card-header">Funcionalidad</div>
                     <div className="card-body">
 
-                    <div  className="row ">
+                    <div  className="row col-12">
                         <div className="" >
                             <form>
                                 <label>Clasificación</label>
@@ -206,44 +207,28 @@ render = () => {
                                     }
                                 </select>
                                 
-                            <div >
-                            {/* ReactTable */}
+                                <div >
+                                {/* ReactTable */}
 
-                            
-                            {/* <ReactTable
-                                columns={columns}
-                                data={this.state.configFiltrada}
-                                defaultPageSize={10}
                                 
-                            >
+                                {/* <ReactTable
+                                    columns={columns}
+                                    data={this.state.configFiltrada}
+                                    defaultPageSize={10}
+                                    
+                                >
 
-                            </ReactTable> */}
+                                </ReactTable> */}
 
-                            {/* Fin ReactTable */} 
-                            <div id="table" >
-                                <table className="table table-hover">
-                                    <thead className="text-center bg-dark text-white">
-                                        <tr>
-                                            <th scope="col">Configuracion</th>
-                                            <th scope="col" align="center">Estado</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        {
-                                            this.state.configFiltrada.map((obj)=>{
-                                                return(
-                                                    <tr key={obj.IdDetalleConfiguracionEmpresa}>
-                                                         <td>{obj.Configuracion}</td>
-                                                        <td align="center"><input type="checkbox" defaultChecked={obj.Estado} onChange={this.handleChangeCheckBox} name={obj.Configuracion} value={obj.IdDetalleConfiguracionEmpresa}/></td>
-                                                    </tr>
-                                                )
-                                            })
-                                        }
-                                    </tbody>
-                                </table>
-                            </div>
-                            </div>
-                        </form>
+                                {/* Fin ReactTable */} 
+                                    <div id="table" >
+                                        <EmpresasFuncionalidadTabla
+                                            state = {this.state}
+                                            handleChangeCheckBox = {this.handleChangeCheckBox}
+                                        />
+                                    </div>
+                                </div>
+                            </form>
                         </div>
                     </div>
                 </div>
