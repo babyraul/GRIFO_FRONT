@@ -182,6 +182,14 @@ class VerDetallesPresentacion extends Component {
       .catch(error => this.setState({ error, isLoading: false }));
   }
 
+  clearInputsNewPrecio() {
+    this.setState({      
+     NuevoPrecio:"",
+     NuevasObservaciones:"",
+     NuevoNombrePrecio:""
+    });
+  }
+
   updatePresentacion(IdPresentacion) {
     fetch(`/api/presentaciones/update/${IdPresentacion}`, {
       method: "POST",
@@ -304,6 +312,12 @@ class VerDetallesPresentacion extends Component {
           this.setState({
             mensajedenewprecio: "Se ha guardadó correctamente"
           });
+          setTimeout(() => {
+            this.setState({
+              mensajedenewprecio: ""
+            });
+          }, 5000);
+          this.clearInputsNewPrecio()
           this.getPrecios(this.props.IdPresentacion);
         }
       })
