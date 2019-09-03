@@ -269,6 +269,13 @@ class VerDetallesPresentacion extends Component {
           this.setState({
             mensajedeactualizacionprecio: "Se ha actualizado correctamente"
           });
+
+          setTimeout(() => {
+            this.setState({
+              mensajedeactualizacionprecio: ""
+            });
+          }, 5000);
+
           this.getPrecios(this.props.IdPresentacion);
         }
       })
