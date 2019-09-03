@@ -44,11 +44,11 @@ class EmpresasConfig extends React.Component{
 
     componentDidMount = async() =>{
         this.setState({
-            IdEmpresa: this.props.match.params.id,
+            IdEmpresa: this.props.ID,
             clasificacion:1
         })
         this.obtenerClasificaciones()
-        this.obtenerDetalleConfiguraciones(this.props.match.params.id)
+        this.obtenerDetalleConfiguraciones(this.props.ID)
         
     } 
     componentWillUnmount(){
@@ -164,31 +164,31 @@ render = () => {
                 return `Error: ${this.state.error.message}`;
             }
             // const columns = [
-            //                             {
-            //                                 Header: "Configuracion",
-            //                                 accessor: "Configuracion",
-            //                                 width: 1000,
-            //                                 maxWidth: 1000,
-            //                                 minwidht:1000
-            //                             },
-            //                             {
-            //                                 Header: "Activar",
-            //                                 headerClassName:'card-header bg-dark text-white',
-            //                                 accessor: "Estado",
-            //                                 Cell: ({original}) => {
-            //                                     return (
-            //                                         <input
-            //                                             type="checkbox"
-            //                                             name={original.Configuracion}
-            //                                             value={original.IdDetalleConfiguracionEmpresa}
-            //                                             defaultChecked={original.Estado}
-            //                                             onChange={this.handleChangeCheckBox}
-            //                                         />
-            //                                     );
-            //                                 },
-            //                                 width: 100
-            //                             },
-            //                 ]
+            //       {
+            //           Header: "Configuracion",
+            //           accessor: "Configuracion",
+            //           width: 1000,
+            //           maxWidth: 1000,
+            //           minwidht:1000
+            //       },
+            //       {
+            //           Header: "Activar",
+            //           headerClassName:'card-header bg-dark text-white',
+            //           accessor: "Estado",
+            //           Cell: ({original}) => {
+            //               return (
+            //                   <input
+            //                    type="checkbox"
+            //                    name={original.Configuracion}
+            //                    value={original.IdDetalleConfiguracionEmpresa}
+            //                    defaultChecked={original.Estado}
+            //                    onChange={this.handleChangeCheckBox}
+            //                />
+            //            );
+            //        },
+            //        width: 100
+            //    },
+            //]
             return(
                 <div className="container text-center">
                 <div className="row justify-content-md-center">
@@ -198,7 +198,7 @@ render = () => {
                     <div className="card-body">
 
                     <div  className="row col-12">
-                        <div className="" >
+                        <div className="col-12" >
                             <form>
                                 <label>Clasificación</label>
                                 <select onChange={this.ClasificacionChange} className="btn btn-outline-dark dropdown-toggle m-3" aria-haspopup="true" aria-expanded="false">

@@ -1,0 +1,198 @@
+import React from "react";
+import SelectSearch from "react-select-search";
+import "./styles/SelectSearch.css";
+import VerDetallesPresentacion from "../componentes/VerDetallesPresentacion";
+import Modal from "../componentes/Modal";
+
+function listPresentaciones(data, onClick) {
+  return data.map(presentacion => {
+    return (
+      <tr key={presentacion.IdPresentacion}>
+        <td>{presentacion.NombrePres}</td>
+        <td>{presentacion.Descripcion}</td>
+        <td>
+          <button
+            type="button"
+            className="btn btn-outline-primary  mr-1"
+            onClick={onClick(presentacion.IdPresentacion)}
+          >
+            Detalles
+          </button>
+        </td>
+      </tr>
+    );
+  });
+}
+
+function GetNombreProducto(data) {
+  return data.slice(0, 1).map(presentacion => {
+    return (
+      <label key={presentacion.IdPresentacion}>
+        {presentacion.Codigo + " - " + presentacion.NombreProd}
+      </label>
+    );
+  });
+}
+
+function listUnidades(unidades) {
+  return unidades.map(unidad => {
+    return { name: unidad.Descripcion, value: unidad.IdUnidad };
+  });
+}
+function listLotes(lotes) {
+  return lotes.map(lote => {
+    return {
+      name: lote.Codigo.concat("-", lote.Descripcion),
+      value: lote.IdLote
+    };
+  });
+}
+
+const PresentacionesUI = props => {
+  const data = props.data;
+  return (
+    <>
+      <form onSubmit={props.envionewpresentacion}>
+        <div className="container">
+          <div>
+            <div className="card-body">
+              <div className="row">
+                <div className="col-6">
+                  <h4>{GetNombreProducto(data)}</h4>
+                </div>
+                <div className="col-6" align="right">
+                  <p>
+                    <a
+                      className="btn btn-primary"
+                      data-toggle="collapse"
+                      href="#multiCollapseExample1"
+                      role="button"
+                      aria-expanded="false"
+                      aria-controls="multiCollapseExample1"
+                    >
+                      Nueva Presentación
+                    </a>
+                  </p>
+                </div>
+              </div>
+
+              <div className="row">
+                <div className="col">
+                  <div
+                    className="collapse multi-collapse"
+                    id="multiCollapseExample1"
+                  >
+                    <div className="card card-body">
+                      <div className="container">
+                        <label>Nueva Presentación</label>
+                        <div className="form-group">
+                          <input
+                            name="Nombre"
+                            value={props.Nombre}
+                            onChange={props.escribirnombre}
+                            className="form-control"
+                            required
+                            placeholder="Escribe el nombre de la Presentación"
+                            aria-describedby="basic-addon3"
+                          />
+                        </div>
+                        <div className="form-group">
+                          <label>Descripción</label>
+                          <textarea
+                            name="Descripcion"
+                            value={props.Descripcion}
+                            onChange={props.escribirdescripcion}
+                            className="form-control"
+                            required
+                            rows="3"
+                          />
+                        </div>
+
+                        <div className="row">
+                          <div className="col-2">
+                            <label>Lote de Ingreso</label>
+                          </div>
+                          <div className="col-10">
+                            <SelectSearch
+                              name="IdLote"
+                              value={props.IdLote}
+                              onChange={props.seleccionarlote}
+                              options={listLotes(props.lotes)}
+                              className="select-search-box"
+                              placeholder="Selecciona"
+                              required
+                            />
+                          </div>
+                        </div>
+
+                        <div className="row">
+                          <div className="col-2">
+                            <label>Unidad de Medida</label>
+                          </div>
+                          <div className="col-10">
+                            <SelectSearch
+                              name="IdUnidad"
+                              value={props.IdUnidad}
+                              onChange={props.seleccionarunidad}
+                              options={listUnidades(props.unidades)}
+                              className="select-search-box"
+                              placeholder="Selecciona"
+                              required
+                            />
+                          </div>
+                        </div>
+
+                        <div className="form-group">
+                          <label>Tipo de Cambio</label>
+                          <input
+                            name="TipoCambio"
+                            value={props.TipoCambio}
+                            onChange={props.escribirtipodecambio}
+                            className="form-control"
+                            placeholder="Escribela conversión según la unidad de medida"
+                            aria-describedby="basic-addon3"
+                            required
+                          />
+                        </div>
+
+                        <div className="card mb-3">
+                          <div className="card-body" align="right">
+                            <button type="submit" className="btn btn-primary">
+                              Guardar
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <table className="table table-hover">
+            <thead>
+              <tr>
+                <th scope="col">Presentación</th>
+                <th scope="col">Unidad de Medida</th>
+                <th scope="col">Opciones</th>
+              </tr>
+            </thead>
+            <tbody>{listPresentaciones(data, props.handleOnClick)}</tbody>
+          </table>
+        </div>
+      </form>
+      <Modal
+        isOpen={props.statusModal}
+        onClose={props.onCloseModal}
+        handleKeyUp={props.handleKeyUp}
+      >
+        <VerDetallesPresentacion
+          IdPresentacion={props.IdPresentacion}
+          IdProducto={props.IdProducto}
+        />
+      </Modal>
+    </>
+  );
+};
+
+export default PresentacionesUI;

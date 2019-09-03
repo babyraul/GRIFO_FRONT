@@ -21,11 +21,16 @@ class Empresas extends React.Component{
                 empresas:[]
             },
             loading: true,
-            error:null
+            error:null,
+
+            statusModal: false,
         }
         this.obtenerEmpresas=this.obtenerEmpresas.bind(this)
         this.handleChange=this.handleChange.bind(this)
         this.EstadoEmpresa = this.EstadoEmpresa.bind(this)
+        this.handleOnCloseModal = this.handleOnCloseModal.bind(this);
+        this.handleOnClick = this.handleOnClick.bind(this);
+        this.handleKeyUp = this.handleKeyUp.bind(this);
 
     }
 
@@ -52,7 +57,6 @@ class Empresas extends React.Component{
     }
 
     DarBajaEmpresa(IdEmpresa,RazonSocial){
-        console.log(IdEmpresa);
         if (window.confirm(`¿Dar de Baja a: ${RazonSocial}?`)) {
             fetch(`/api/empresas/BajaEmpresa/${IdEmpresa}`)
             this.props.history.push('/empresas');
@@ -86,8 +90,31 @@ class Empresas extends React.Component{
                 </React.Fragment>
             )
         }
+        //console.log(Estado,IdEmpresa,RazonSocial)
 
     }
+
+    handleOnCloseModal() {
+        this.setState({
+          statusModal: false
+        });
+      }
+      handleOnClick(IdEmpresa) {
+        return () => {
+          this.setState({
+            statusModal: true,
+            ID: IdEmpresa
+          })
+          console.log(IdEmpresa)
+        };
+      }
+      handleKeyUp(event) {
+        if (event.key === "Escape") {
+          this.setState({
+            statusModal: false
+          });
+        }
+      }
 
     handleChange = (e) => {
         this.setState({
@@ -163,8 +190,13 @@ class Empresas extends React.Component{
                             </form>
                             <br></br>
                             <EmpresasTablaList 
+                                ID = {this.state.ID}
                                 empresasFiltradas = {empresasFiltradas}
                                 EstadoEmpresa = {this.EstadoEmpresa}
+                                statusModal={this.state.statusModal}
+                                handleOnCloseModal = {this.handleOnCloseModal}
+                                handleOnClick = {this.handleOnClick}
+                                handleKeyUp = {this.handleKeyUp}
                             />
                             
                             <div align ="right" >

@@ -6,7 +6,7 @@ class EmpresasFuncionalidadTabla extends React.Component {
     render(){
         return (
             <table className="table table-hover">
-                <thead className="text-center bg-dark text-white">
+                <thead className="text-center bg-dark text-white col-12">
                     <tr>
                         <th scope="col"> Configuracion</th>
                         <th scope="col" align="center"> Estado</th>

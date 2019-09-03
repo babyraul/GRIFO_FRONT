@@ -1,0 +1,200 @@
+import React, { Component } from "react";
+import PresentacionesUI from "./PresentacionesUI";
+import parent_icon_header from "../componentes/images/icons8-barcode-52.png";
+import child_icon_header from "../componentes/images/icons8-clipboard-52.png";
+import PageError from "../componentes/PageError";
+import PageLoading from "../componentes/PageLoading";
+
+import Header from "../componentes/Header";
+
+class Presentaciones extends Component {
+  constructor(props) {
+    super(props);
+    this.state = {
+      presentaciones: [],
+      idempresa: 1, // Pendiente pasar parámetro de empresa
+      nombre: "",
+      descripcion: "",
+      tipodecambio: "",
+      unidades: [],
+      lotes: [],
+      respuesta: [],
+      statusModal: false,
+      IdPresentacion: null,
+      isLoading: false,
+      error: null
+    };
+
+    this.handleNombreChange = this.handleNombreChange.bind(this);
+    this.handleDescripcionChange = this.handleDescripcionChange.bind(this);
+    this.handleTipoCambioChange = this.handleTipoCambioChange.bind(this);
+    this.handleUnidadChange = this.handleUnidadChange.bind(this);
+    this.handleLoteChange = this.handleLoteChange.bind(this);
+    this.handleOnCloseModal = this.handleOnCloseModal.bind(this);
+    this.handleOnClick = this.handleOnClick.bind(this);
+    this.handleKeyUp = this.handleKeyUp.bind(this);
+    this.handleSubmitNewPresentacion = this.handleSubmitNewPresentacion.bind(this);
+  }
+
+  componentDidMount() {
+    const IdProducto = this.props.match.params.IdProducto;
+    this.getPresentaciones(IdProducto);
+    this.getUnidades();
+    this.getLotes();
+    this.setState({ isLoading: true });
+  }
+
+  handleNombreChange(e) {
+    this.setState({ nombre: e.target.value.toUpperCase() });
+  }
+  handleDescripcionChange(e) {
+    this.setState({ descripcion: e.target.value.toUpperCase() });
+  }
+
+  handleTipoCambioChange(e) {
+    this.setState({ tipodecambio: e.target.value });
+  }
+
+  handleUnidadChange(e) {
+    this.setState({ idunidad: e.value });
+  }
+  getUnidades() {
+    fetch("/api/productos/unidades")
+      .then(response => response.json())
+      .then(unidades =>
+        this.setState({ unidades: unidades.respuesta, isLoading: false })
+      )
+      .catch(error => this.setState({ error, isLoading: false }));
+  }
+
+  handleLoteChange(e) {
+    this.setState({ idlote: e.value });
+  }
+
+  getLotes() {
+    fetch(`/api/productos/lotes/${this.props.match.params.IdProducto}`)
+      .then(response => response.json())
+      .then(lotes =>
+        this.setState({ lotes: lotes.respuesta, isLoading: false })
+      )
+      .catch(error => this.setState({ error, isLoading: false }));
+  }
+
+  getPresentaciones(IdProducto) {
+    fetch(`/api/presentaciones/${IdProducto}`)
+      .then(response => response.json())
+      .then(presentaciones =>
+        this.setState({
+          presentaciones: presentaciones.respuesta,
+          isLoading: false
+        })
+      )
+      .catch(error => this.setState({ error, isLoading: false }));
+  }
+
+  addNewPresentacion() {
+    fetch("/api/presentaciones/new", {
+      method: "POST",
+      body: JSON.stringify({
+        IdProducto: this.props.match.params.IdProducto,
+        IdLote: this.state.idlote,
+        IdUnidad: this.state.idunidad,
+        Nombre: this.state.nombre,
+        Descripcion: this.state.descripcion,
+        TipoCambio: this.state.tipodecambio
+      }),
+      headers: {
+        Accept: "application/json",
+        "Content-Type": "application/json"
+      }
+    })
+      .then(this.setState({ isLoading: false }))
+      .then(response => response.json())
+      .then(responseData => {
+        this.setState({ respuesta: responseData.respuesta[0].IdPresentacion });
+     
+      })
+      .catch(error => this.setState({ error, isLoading: false }));
+  }
+
+  handleSubmitNewPresentacion = async e => {
+    e.preventDefault();
+    this.setState({
+      loading: true,
+      error: null
+    });
+    try {
+      await this.addNewPresentacion();
+      this.getPresentaciones(this.props.match.params.IdProducto);
+    } catch (error) {
+      this.setState({
+        loading: false,
+        error: error
+      });
+    }
+  };
+
+  handleOnCloseModal() {
+    this.setState({
+      statusModal: false
+    });
+  }
+  handleOnClick(IdPresentacion) {
+    return () => {
+      this.setState({
+        statusModal: true,
+        IdPresentacion: IdPresentacion
+      });
+    };
+  }
+  handleKeyUp(event) {
+    if (event.key === "Escape") {
+      this.setState({
+        statusModal: false
+      });
+    }
+  }
+  render() {
+    const { isLoading, error } = this.state;
+    if (isLoading) {
+      return <PageLoading />;
+    }
+    if (error) {
+      return <PageError error={this.state.error} />;
+    }
+    return (
+      <div>
+        <Header
+          parent_icon={parent_icon_header}
+          child_icon={child_icon_header}
+          parent="Presentaciones"
+          child="Gestión"
+        />
+        <PresentacionesUI
+          data={this.state.presentaciones}
+          unidades={this.state.unidades}
+          IdUnidad={this.state.idunidad}
+          lotes={this.state.lotes}
+          IdLote={this.state.idlote}
+          seleccionarunidad={this.handleUnidadChange}
+          TipoCambio={this.state.tipodecambio}
+          Nombre={this.state.nombre}
+          Descripcion={this.state.descripcion}
+          escribirtipodecambio={this.handleTipoCambioChange}
+          escribirnombre={this.handleNombreChange}
+          escribirdescripcion={this.handleDescripcionChange}
+          seleccionarlote={this.handleLoteChange}
+          envionewpresentacion={this.handleSubmitNewPresentacion}
+          onCloseModal={this.handleOnCloseModal}
+          statusModal={this.state.statusModal}
+          handleOnClick={this.handleOnClick}
+          handleKeyUp={this.handleKeyUp}
+          IdPresentacion={this.state.IdPresentacion}
+          IdProducto={this.props.match.params.IdProducto}
+        />
+      </div>
+    );
+  }
+}
+
+export default Presentaciones;

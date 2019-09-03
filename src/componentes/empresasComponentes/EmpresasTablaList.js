@@ -1,11 +1,63 @@
 import React from "react";
+//React-Table
+import ReactTable from "react-table";
+import "react-table/react-table.css"
 
 //Modales
-import ReactDOM from 'react-dom'
+import Modal from "../../componentes/Modal.js";
+import EmpresasConfig from "../../componentes/EmpresasConfig.js"
+
+
+function listEmpresas (data, onClick){
+    return data.map(empresa=>{
+        return(
+            <tr key={empresa.ID}>
+                <td>{empresa.Ruc}</td>
+                <td>{empresa.RazonSocial}</td>
+                <td>{empresa.Direccion}</td>
+                <td>{empresa.Telefono}</td>
+                <td>{empresa.Ubigeo}</td>
+                <td>{empresa.NombreComercial}</td>
+                <td>{empresa.Sector}</td>
+                <td>{empresa.Retenedor}</td>
+                <td>{empresa.Percepcion}</td>
+                <td>{empresa.Plan}</td>
+                <td>
+                    <a className="badge badge-light" href={"/empresas/edit/"+empresa.ID}> 
+                        Informacion
+                    </a><br></br>
+                    {/* Modales */}
+                         
+                        <button type="button" className="badge badge-light" onClick={onClick(empresa.ID)}>
+                            Funcionalidad
+                        </button>
+                         <br></br>
+                    {/* Fin Modales */}
+
+                    {/* <a className="badge badge-light" href={"/empresas/config/"+empresa.ID}> 
+                        Funcionalidad
+                    </a> */}
+
+                    
+                    <a className="badge badge-light" href={"/empresas/configFacEl/"+empresa.ID}> 
+                        F. Electronica
+                    </a><br></br>
+                </td>
+                {/* <td>{this.props.EstadoEmpresa(empresa.Estado, empresa.ID, empresa.RazonSocial)}</td> */}
+                </tr>
+            )
+        });
+}
+
 class EmpresasTablaList extends React.Component {
     render() {
       return (
         <React.Fragment>
+            {/* Inicio react table */}
+            
+                
+
+            {/* Fin react table */}
           <div id="table" >
             <table className="table table-hover">
                 <thead className="text-center bg-dark text-white">
@@ -21,53 +73,25 @@ class EmpresasTablaList extends React.Component {
                         <th scope="col">Agente Perceptor</th>
                         <th scope="col">Tipo Plan Sunat</th>
                         <th scope="col">Editar</th>
-                        <th scope="col">Acción</th>
+                        {/* <th scope="col">Acción</th> */}
                     </tr>
                 </thead>
                 <tbody>
-                    {
-                    this.props.empresasFiltradas.map((obj)=>{
-                        return(
-                            <tr key={obj.ID}>
-                                <td>{obj.Ruc}</td>
-                                <td>{obj.RazonSocial}</td>
-                                <td>{obj.Direccion}</td>
-                                <td>{obj.Telefono}</td>
-                                <td>{obj.Ubigeo}</td>
-                                <td>{obj.NombreComercial}</td>
-                                <td>{obj.Sector}</td>
-                                <td>{obj.Retenedor}</td>
-                                <td>{obj.Percepcion}</td>
-                                <td>{obj.Plan}</td>
-                                <td>
-                                    <a className="badge badge-light" href={"/empresas/edit/"+obj.ID}> 
-                                        Informacion
-                                    </a><br></br>
-                                    {/* Modales */}
-                                    <button className="badge badge-light">Funcionalidad </button>
-                                    
-                                    {ReactDOM.createPortal(
-                                        <h1>Holis</h1>,
-                                        document.getElementById('modal'))
-                                    }
-
-                                    {/* Fin Modales */}
-                                    <a className="badge badge-light" href={"/empresas/config/"+obj.ID}> 
-                                        Funcionalidad
-                                    </a><br></br>
-                                    <a className="badge badge-light" href={"/empresas/configFacEl/"+obj.ID}> 
-                                        F. Electronica
-                                    </a><br></br>
-                                </td>
-                                <td>{this.props.EstadoEmpresa(obj.Estado,
-                                      obj.ID, obj.RazonSocial)}</td>
-                                </tr>
-                            )
-                        })
-                    }
+                    {listEmpresas(this.props.empresasFiltradas, this.props.handleOnClick)}
                 </tbody>
             </table>
           </div>
+          <Modal
+            isOpen={this.props.statusModal}
+            onClose={this.props.handleOnCloseModal}
+            handleKeyUp={this.props.handleKeyUp}
+            >
+            <EmpresasConfig
+            ID = {this.props.ID}
+            
+            />
+
+        </Modal>
         </React.Fragment>
       );
     }
