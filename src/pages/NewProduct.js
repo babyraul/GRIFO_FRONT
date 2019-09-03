@@ -182,6 +182,7 @@ class NewProduct extends Component {
     fetch("/api/productos/new", {
       method: "POST",
       body: JSON.stringify({
+        IdProducto: this.props.IdProducto,
         IdEmpresa: this.state.idempresa,
         IdCommodity: this.state.idcommodity,
         IdProductoOsce: this.state.idosce,

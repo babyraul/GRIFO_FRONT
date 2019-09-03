@@ -13,8 +13,13 @@ class Productos extends React.Component {
       data: [],
       idempresa:1,    // Pendiente pasar parámetro de empresa
       isLoading: false,
-      error: null
+      error: null,
+      IdProducto: null,
+      statusModal: false,
     };
+    this.handleOnClickProducto = this.handleOnClickProducto.bind(this);
+    this.handleOnCloseModal = this.handleOnCloseModal.bind(this);
+    this.handleKeyUp = this.handleKeyUp.bind(this);
   }
 
   componentDidMount() {
@@ -22,6 +27,28 @@ class Productos extends React.Component {
     this.setState({ isLoading: true });
   }
 
+  handleOnCloseModal() {
+    this.setState({
+      statusModal: false
+    });
+  }
+
+  handleKeyUp(event) {
+    if (event.key === "Escape") {
+      this.setState({
+        statusModal: false
+      });
+    }
+  }
+
+  handleOnClickProducto(IdProducto) {
+    return () => {
+      this.setState({
+        statusModal: true,
+        IdProducto: IdProducto
+      });
+    };
+  }
   getProductos() {
  
     fetch(`/api/productos/${this.state.idempresa}`)
@@ -45,7 +72,14 @@ class Productos extends React.Component {
         child_icon={child_icon_header} 
         parent="Productos" 
         child="Lista" />
-        <ProductosUI data={this.state.data} />
+        <ProductosUI 
+        data={this.state.data} 
+        handleOnClickProducto={this.handleOnClickProducto}
+        IdProducto={this.state.IdProducto}
+        handleKeyUp={this.handleKeyUp}
+        onCloseModal={this.handleOnCloseModal}
+        statusModal={this.state.statusModal}
+        />
       </div>
     );
   }

@@ -1,8 +1,10 @@
 import React from "react";
 import "./styles/Productos.css";
 import { Link } from "react-router-dom";
+import NewProduct from './NewProduct';
+import Modal from "../componentes/Modal";
 
-function listProducts(data) {
+function listProducts(data, onClick) {
   return data.map(producto => {
     return (
       <tr key={producto.id}>
@@ -11,6 +13,15 @@ function listProducts(data) {
         <td>{producto.unidad_de_medida}</td>
         <td>{producto.tipo_de_afectacion_IGV}</td>
         <td>{producto.tipo_de_existencia}</td>
+        <td>
+          <button
+            type="button"
+            className="btn btn-outline-primary  mr-1"
+            onClick={onClick(producto.id)}
+          >
+            Detalles
+          </button>
+          </td>
       </tr>
     );
   });
@@ -104,8 +115,17 @@ function ProductosUI(props) {
             <th scope="col">Tipo de Existencia</th>
           </tr>
         </thead>
-        <tbody>{listProducts(filteredData)}</tbody>
+        <tbody>{listProducts(filteredData, props.handleOnClickProducto)}</tbody>
       </table>
+      <Modal
+        isOpen={props.statusModal}
+        onClose={props.onCloseModal}
+        handleKeyUp={props.handleKeyUp}
+      >
+        <NewProduct
+          IdProducto={props.IdProducto}
+        />
+      </Modal>
     </div>
   );
 }

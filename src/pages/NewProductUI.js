@@ -66,6 +66,7 @@ const NewProductUI = props => {
         <label>Nombre</label>
         <input
           name="Nombre"
+          autoFocus
           value={props.Nombre}
           onChange={props.escribirnombre}
           className="form-control"
