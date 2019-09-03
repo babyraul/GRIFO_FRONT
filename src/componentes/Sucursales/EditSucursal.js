@@ -30,9 +30,7 @@ class EditSucursal extends React.Component {
       data: {
         ubigeos: []
       },
-      dataEmpleados: {
-        empleados: []
-      },
+      dataEmpleados:[],
       dataEmpresas: [],
       empleadosPorEmpresa: [],
       ubigeoReg: [],
@@ -114,9 +112,12 @@ class EditSucursal extends React.Component {
     try {
         const response = await fetch('/api/empleados');
         const data = await response.json();
+        const empleados=data.empleados.filter(act=>{
+          return act.Estado=='activo'
+        });
         this.setState({
             loading: false,
-            dataEmpleados: data
+            dataEmpleados: empleados
         })
         console.log(data)
         await Promise.all([
@@ -135,7 +136,7 @@ class EditSucursal extends React.Component {
       return empleadosP.IdEmpresa == IdEmpresa
     })*/
     this.setState({
-      empleadosPorEmpresa:this.state.dataEmpleados.empleados.filter((empleadosP) => {
+      empleadosPorEmpresa:this.state.dataEmpleados.filter((empleadosP) => {
         return empleadosP.IdEmpresa ===  IdEmpresa 
       })
     })
@@ -222,7 +223,7 @@ class EditSucursal extends React.Component {
 
   traerEmpleadoPorEmpresa=async(IdEmpresa)=>{
   
-    this.state.empleadosPorEmpresa = this.state.dataEmpleados.empleados.filter((empleadosP) => {
+    this.state.empleadosPorEmpresa = this.state.dataEmpleados.filter((empleadosP) => {
       return empleadosP.IdEmpresa == IdEmpresa
     })
 
