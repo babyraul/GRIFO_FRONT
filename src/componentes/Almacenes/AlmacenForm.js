@@ -11,7 +11,7 @@ class AlmacenForm extends React.Component {
               <label className="labelAlmacen mr-3 col-3">Empresa</label>
               <select
                 required
-                className="btn btn-outline-dark dropdown-toggle col-xs-2 mr-4"
+                className="btn btn-outline-dark dropdown-toggle col-8"
                 aria-haspopup="true"
                 name="empresa"
                 value={this.props.state.IdEmpresa}
@@ -33,7 +33,7 @@ class AlmacenForm extends React.Component {
               <label className="labelAlmacen mr-3 col-3">Localidad/Sede</label>
               <select
                 required
-                className="btn btn-outline-dark dropdown-toggle col-xs-2 mr-4"
+                className="btn btn-outline-dark dropdown-toggle col-8"
                 aria-haspopup="true"
                 name="sucursal"
                 value={this.props.state.IdSucursal}
@@ -57,7 +57,7 @@ class AlmacenForm extends React.Component {
               <label className="labelAlmacen mr-3 col-3">Responsable</label>
               <select
                 required
-                className="btn btn-outline-dark dropdown-toggle col-xs-2 mr-4"
+                className="btn btn-outline-dark dropdown-toggle col-8"
                 aria-haspopup="true"
                 name="empleado"
                 value={this.props.state.IdEmpleado}
@@ -80,7 +80,7 @@ class AlmacenForm extends React.Component {
             <div className="col-12">
               <label className="labelAlmacen mr-3 col-3">Teléfono</label>
               <input
-                className="inputSmallAlmacen mr-2"
+                className="inputAlmacen col-3"
                 name="Telefono"
                 onChange={this.props.handleChange}
                 type="text"
@@ -91,7 +91,7 @@ class AlmacenForm extends React.Component {
 
               <label className="labelAlmacen mr-3">Celular</label>
               <input
-                className="inputSmallAlmacen"
+                className="inputAlmacen col-3"
                 name="Celular"
                 onChange={this.props.handleChange}
                 type="text"
@@ -123,7 +123,7 @@ class AlmacenForm extends React.Component {
               <label className="labelAlmacen mr-3 col-3">Clase</label>
               <select
                 required
-                className="btn btn-outline-dark dropdown-toggle col-xs-2 mr-4"
+                className="btn btn-outline-dark dropdown-toggle col-8"
                 aria-haspopup="true"
                 name="clase"
                 value={this.props.state.Clase}
@@ -161,9 +161,9 @@ class AlmacenForm extends React.Component {
           </div>
           <div className="row form-group col-12">
             <div className="col-12">
-              <label className="labelAlmacen mr-3 col-3">Descripción</label>
+              <label className="labelAlmacen mr-3 col-3">Nombre / Descripción</label>
               <input
-                className="inputLargeAlmacen mr-4"
+                className="inputLargeAlmacen col-8"
                 name="Nombre"
                 onChange={this.props.handleChange}
                 type="text"
@@ -232,7 +232,7 @@ class AlmacenForm extends React.Component {
             <div className="col-12">
               <label className="labelAlmacen mr-3 col-3">Dirección</label>
               <input
-                className="inputLargeAlmacen mr-4"
+                className="inputLargeAlmacen col-8"
                 name="Direccion"
                 onChange={this.props.handleChange}
                 type="text"
@@ -242,11 +242,11 @@ class AlmacenForm extends React.Component {
               />
             </div>
           </div>
-          <div className="row form-group centerAlmacen">
+          <div className="row form-group col-12">
             <div className="col-12">
-              <label className="labelAlmacen mr-3">Última Entrada</label>
+              <label className="labelAlmacen mr-3 col-3">Última Entrada</label>
               <input
-                className="inputAlmacen mr-4"
+                className="inputAlmacen col-3"
                 name="UltimaEntrada"
                 onChange={this.props.handleChange}
                 type="number"
@@ -258,7 +258,7 @@ class AlmacenForm extends React.Component {
               />
               <label className="labelAlmacen mr-3">Última Salida</label>
               <input
-                className="inputAlmacen mr-4"
+                className="inputAlmacen col-3"
                 name="UltimaSalida"
                 onChange={this.props.handleChange}
                 type="number"
@@ -269,23 +269,29 @@ class AlmacenForm extends React.Component {
                 required
               />
             </div>
-            <div className="labelValidEmpleado">
-              {this.props.state.Errores.UltimaEntrada.length > 0 && (
-                <span className="mr-2">
-                  {this.props.state.Errores.UltimaEntrada}
-                </span>
-              )}
-
-              {this.props.state.Errores.UltimaSalida.length > 0 && (
-                <span>{this.props.state.Errores.UltimaSalida}</span>
-              )}
+            <div className="row form-group labelValidAlmacen col-12">
+              <div className="col-2"></div>
+                <div className="col-5">
+                  {this.props.state.Errores.UltimaEntrada.length > 0 && (
+                  <span>
+                    {this.props.state.Errores.UltimaEntrada}
+                  </span>
+                )}
+                </div>
+                <div className="col-5">
+                {this.props.state.Errores.UltimaSalida.length > 0 && (
+                  <span>
+                    {this.props.state.Errores.UltimaSalida}
+                  </span>
+                )}
+              </div>
             </div>
           </div>
-          <div className="row form-group centerAlmacen">
+          <div className="row form-group col-12">
             <div className="col-12">
-              <label className="labelAlmacen mr-3">Última Transferencia</label>
+              <label className="labelAlmacen mr-3 col-3">Última Transferencia</label>
               <input
-                className="inputAlmacen mr-4"
+                className="inputAlmacen col-3"
                 name="UltimaTransferencia"
                 onChange={this.props.handleChange}
                 type="number"
@@ -297,7 +303,7 @@ class AlmacenForm extends React.Component {
               />
               <label className="labelAlmacen mr-3">Último Ajuste</label>
               <input
-                className="inputAlmacen mr-4"
+                className="inputAlmacen col-3"
                 name="UltimoAjuste"
                 onChange={this.props.handleChange}
                 type="number"
@@ -307,6 +313,23 @@ class AlmacenForm extends React.Component {
                 value={this.props.state.UltimoAjuste}
                 required
               />
+            </div>
+            <div className="row form-group labelValidAlmacen col-12">
+              <div className="col-2"></div>
+                <div className="col-5">
+                  {this.props.state.Errores.UltimaTransferencia.length > 0 && (
+                  <span>
+                    {this.props.state.Errores.UltimaTransferencia}
+                  </span>
+                )}
+                </div>
+                <div className="col-5">
+                  {this.props.state.Errores.UltimoAjuste.length > 0 && (
+                    <span>
+                      {this.props.state.Errores.UltimoAjuste}
+                    </span>
+                  )}
+                </div>
             </div>
           </div>
           <div align="center">
