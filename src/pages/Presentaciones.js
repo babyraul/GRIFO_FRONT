@@ -117,6 +117,11 @@ class Presentaciones extends Component {
           this.setState({
             mensajedeanewpresentacion: "Se ha guardado correctamente"
           });
+          setTimeout(() => {
+            this.setState({
+              mensajedeanewpresentacion: ""
+            });
+          }, 5000);
         }
         this.clearInputsPresentaciones();
         this.getPresentaciones(this.props.match.params.IdProducto);
@@ -168,8 +173,7 @@ class Presentaciones extends Component {
       idunidad: "",
       nombre: "",
       descripcion: "",
-      tipodecambio: "",
-      mensajedeanewpresentacion: ""
+      tipodecambio: ""
     });
   }
 
