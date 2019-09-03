@@ -18,7 +18,7 @@ class SucursalForm extends React.Component {
                 value={this.props.state.IdEmpresa}
                 onChange={this.props.EmpresaChange}
               >
-                {this.props.state.dataEmpresas.empresas.map(empresa => {
+                {this.props.state.dataEmpresas.map(empresa => {
                   return (
                     <option key={empresa.ID} value={empresa.ID}>
                       {empresa.RazonSocial}

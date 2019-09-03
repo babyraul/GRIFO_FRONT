@@ -33,9 +33,7 @@ class EditSucursal extends React.Component {
       dataEmpleados: {
         empleados: []
       },
-      dataEmpresas: {
-        empresas: []
-      },
+      dataEmpresas: [],
       empleadosPorEmpresa: [],
       ubigeoReg: [],
       ubigeoProv: [],
@@ -97,10 +95,12 @@ class EditSucursal extends React.Component {
     try {
         const response = await fetch('/api/empresas');
         const data = await response.json();
-        //console.log(data)
+        const empresas=data.empresas.filter(act=>{
+          return act.Estado=='Activo'
+        });
         this.setState({
             loading: false,
-            dataEmpresas: data,
+            dataEmpresas: empresas,
 
         })
     }catch(error){
