@@ -96,9 +96,9 @@ class Almacenes extends React.Component {
   showPrincipal(principal) {
     console.log(principal);
     if (principal === 1) {
-      return "Si";
+      return "Principal";
     } else {
-      return "No";
+      return "Secundario";
     }
   }
 
@@ -131,8 +131,8 @@ class Almacenes extends React.Component {
             parent="Almacenes"
             child="Lista"
           />
-          <div className="container">
-            <form className="mb-3 mt-3">
+          <div className="p-5">
+          <form className="mb-3">
               <div className="row form-group col-12">
                 <label className="labelAlmacen mr-3">Empresa</label>
                 <select
@@ -155,8 +155,15 @@ class Almacenes extends React.Component {
                     );
                   })}
                 </select>
+                <Link
+                  to="/almacenes/add/"
+                  className="btnBuscarAlmacen btn btn-primary"
+                >
+                  <span className="glyphicon glyphicon-plus"></span>Nuevo
+                </Link>
               </div>
               <div className="row form-group col-12">
+                <label className="labelAlmacen mr-3">Estado</label>
                 <select
                   className="buscarEstado mr-3"
                   value={this.state.buscarEstado}
@@ -165,12 +172,7 @@ class Almacenes extends React.Component {
                   <option value="Activo">Activos</option>
                   <option value="Inactivo">Inactivos</option>
                 </select>
-                <Link
-                  to="/almacenes/add/"
-                  className="btnBuscarAlmacen btn btn-primary"
-                >
-                  <span className="glyphicon glyphicon-plus"></span>Nuevo
-                </Link>
+                
               </div>
             </form>
             <div>
@@ -205,8 +207,8 @@ class Almacenes extends React.Component {
               parent="Almacenes"
               child="Lista"
             />
-            <div className="container">
-              <form className="mb-3 mt-3">
+            <div className="p-5">
+              <form className="mb-3">
                 <div className="row form-group col-12">
                   <label className="labelAlmacen mr-3">Empresa</label>
                   <select
@@ -217,7 +219,7 @@ class Almacenes extends React.Component {
                     value={this.state.buscarEmpresa}
                     onChange={this.EmpresaChange}
                   >
-                    <option value="">Seleccionar Empresa</option>
+                    <option>Seleccionar Empresa</option>
                     {this.state.dataEmpresas.map(empresa => {
                       return (
                         <option
@@ -229,8 +231,15 @@ class Almacenes extends React.Component {
                       );
                     })}
                   </select>
+                  <Link
+                    to="/almacenes/add/"
+                    className="btnBuscarAlmacen btn btn-primary"
+                  >
+                    <span className="glyphicon glyphicon-plus"></span>Nuevo
+                  </Link>
                 </div>
                 <div className="row form-group col-12">
+                  <label className="labelAlmacen mr-3">Estado</label>
                   <select
                     className="buscarEstado mr-3"
                     value={this.state.buscarEstado}
@@ -239,12 +248,7 @@ class Almacenes extends React.Component {
                     <option value="Activo">Activos</option>
                     <option value="Inactivo">Inactivos</option>
                   </select>
-                  <Link
-                    to="/almacenes/add/"
-                    className="btnBuscarAlmacen btn btn-primary"
-                  >
-                    <span className="glyphicon glyphicon-plus"></span>Nuevo
-                  </Link>
+                  
                 </div>
               </form>
               <div>
@@ -263,8 +267,8 @@ class Almacenes extends React.Component {
             parent="Almacenes"
             child="Lista"
           />
-          <div className="container">
-            <form className="mb-3 mt-3">
+          <div className="p-5">
+            <form className="mb-3">
               <div className="row form-group col-12">
                 <label className="labelAlmacen mr-3">Empresa</label>
                 <select
@@ -287,8 +291,15 @@ class Almacenes extends React.Component {
                     );
                   })}
                 </select>
+                <Link
+                  to="/almacenes/add/"
+                  className="btnBuscarAlmacen btn btn-primary"
+                >
+                  <span className="glyphicon glyphicon-plus"></span>Nuevo
+                </Link>
               </div>
               <div className="row form-group col-12">
+                <label className="labelAlmacen mr-3">Estado</label>
                 <select
                   className="buscarEstado mr-3"
                   value={this.state.buscarEstado}
@@ -297,12 +308,7 @@ class Almacenes extends React.Component {
                   <option value="Activo">Activos</option>
                   <option value="Inactivo">Inactivos</option>
                 </select>
-                <Link
-                  to="/almacenes/add/"
-                  className="btnBuscarAlmacen btn btn-primary"
-                >
-                  <span className="glyphicon glyphicon-plus"></span>Nuevo
-                </Link>
+                
               </div>
             </form>
 
@@ -319,8 +325,9 @@ class Almacenes extends React.Component {
                       {
                         Header: "Nombre/Descripcion",
                         id: "Nombre",
-                        accessor: "Nombre",
+                        // accessor: "Nombre",
                         headerClassName: "card-header bg-dark text-white",
+                        width:300,
                         accessor: d => d.Nombre,
                         filterMethod: (filter, rows) =>
                           matchSorter(rows, filter.value, { keys: ["Nombre"] }),
@@ -329,8 +336,9 @@ class Almacenes extends React.Component {
                       {
                         Header: "Sucursal",
                         id: "NombreSucursal",
-                        accessor: "NombreSucursal",
+                        // accessor: "NombreSucursal",
                         headerClassName: "card-header bg-dark text-white",
+                        width:300,
                         accessor: d => d.NombreSucursal,
                         filterMethod: (filter, rows) =>
                           matchSorter(rows, filter.value, {
@@ -338,24 +346,36 @@ class Almacenes extends React.Component {
                           }),
                         filterAll: true
                       },
+                      // {
+                      //   Header: "Responsable",
+                      //   id: "NombresEmpleado",
+                      //   // accessor: "NombresEmpleado",
+                      //   headerClassName: "card-header bg-dark text-white",
+                      //   accessor: d => d.NombresEmpleado,
+                      //   filterMethod: (filter, rows) =>
+                      //     matchSorter(rows, filter.value, {
+                      //       keys: ["NombresEmpleado"]
+                      //     }),
+                      //   filterAll: true
+                      // },
                       {
-                        Header: "Responsable",
-                        id: "NombresEmpleado",
-                        accessor: "NombresEmpleado",
+                        Header: "Clase",
+                        id: "Clase",
+                        // accessor: "Clase",
                         headerClassName: "card-header bg-dark text-white",
-                        accessor: d => d.NombresEmpleado,
+                        width:60,
+                        accessor: d => d.Clase,
                         filterMethod: (filter, rows) =>
-                          matchSorter(rows, filter.value, {
-                            keys: ["NombresEmpleado"]
-                          }),
+                          matchSorter(rows, filter.value, { keys: ["Clase"] }),
                         filterAll: true
                       },
                       {
                         Header: "Dirección",
                         id: "Direccion",
-                        accessor: "Direccion",
+                        // accessor: "Direccion",
                         headerClassName: "card-header bg-dark text-white",
-                        accessor: d => d.Direccion,
+                        width:300,
+                        accessor: d => d.NombreUbigeo.concat(" - ",d.Direccion),
                         filterMethod: (filter, rows) =>
                           matchSorter(rows, filter.value, {
                             keys: ["Direccion"]
@@ -363,9 +383,9 @@ class Almacenes extends React.Component {
                         filterAll: true
                       },
                       {
-                        Header: "Es Principal",
+                        Header: "Principal",
                         id: "EsPrincipal",
-                        accessor: "EsPrincipal",
+                        // accessor: "EsPrincipal",
                         headerClassName: "card-header bg-dark text-white",
                         Cell: original => {
                           return this.showPrincipal(
@@ -379,20 +399,12 @@ class Almacenes extends React.Component {
                           }),
                         filterAll: true
                       },
-                      {
-                        Header: "Clase",
-                        id: "Clase",
-                        accessor: "Clase",
-                        headerClassName: "card-header bg-dark text-white",
-                        accessor: d => d.Clase,
-                        filterMethod: (filter, rows) =>
-                          matchSorter(rows, filter.value, { keys: ["Clase"] }),
-                        filterAll: true
-                      },
+                      
                       {
                         Header: "Acción",
-                        accessor: "Editar",
+                        // accessor: "Editar",
                         headerClassName: "card-header bg-dark text-white",
+                        width:80,
                         Cell: original => {
                           return (
                             <Link
