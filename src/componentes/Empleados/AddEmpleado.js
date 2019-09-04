@@ -48,14 +48,14 @@ class AddEmpleados extends React.Component {
     if (valido) {
       try {
         notificationAdd()
-      fetch("/api/empleados/add", {
-      method: "POST",
-      body: JSON.stringify(this.state),
-      headers: {
-        Accept: "application/json",
-        "Content-Type": "application/json"
-      }
-    })
+        fetch("/api/empleados/add", {
+        method: "POST",
+        body: JSON.stringify(this.state),
+        headers: {
+          Accept: "application/json",
+          "Content-Type": "application/json"
+        }
+        })
       .then(res => res.json())
       .then(data => console.log(data))
       .catch(err => console.log(err));
@@ -113,9 +113,7 @@ class AddEmpleados extends React.Component {
 
 
   render() {
-    if (this.state.loading === true) {
-      return <PageLoading />;
-    }
+    
     return (
       <React.Fragment>
         <Header
