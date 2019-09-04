@@ -154,8 +154,7 @@ render = () => {
         if(this.state.detalleConfiguraciones.detalleConfiguraciones.length === 0){
             return (
                 <div>
-                    <h4>No se encontraron registros...</h4>
-                    <Link className="btn btn-primary" to= "/empresas/add">Crear Nuevo Empresa</Link>
+                    <h4>Cargando...</h4>
                 </div>
             );
         }else{
@@ -201,7 +200,7 @@ render = () => {
                         <div className="col-12" >
                             <form>
                                 <label>Clasificación</label>
-                                <select onChange={this.ClasificacionChange} className="btn btn-outline-dark dropdown-toggle m-3" aria-haspopup="true" aria-expanded="false">
+                                <select onChange={this.ClasificacionChange} autoFocus className="btn btn-outline-dark dropdown-toggle m-3" aria-haspopup="true" aria-expanded="false">
                                     <option value="" defaultValue>- Seleccionar una clasificación -</option>
                                     {
                                         this.state.clasificaciones.clasificaciones.map((obj) => {

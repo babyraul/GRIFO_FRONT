@@ -2,6 +2,7 @@ import React from "react";
 //React-Table
 import ReactTable from "react-table";
 import "react-table/react-table.css"
+import {Link} from 'react-router-dom';
 
 //Modales
 import Modal from "../../componentes/Modal.js";
@@ -23,9 +24,9 @@ function listEmpresas (data, onClick){
                 <td>{empresa.Percepcion}</td>
                 <td>{empresa.Plan}</td>
                 <td>
-                    <a className="badge badge-light" href={"/empresas/edit/"+empresa.ID}> 
+                    <Link className="badge badge-light" to={"/empresas/edit/"+empresa.ID}> 
                         Informacion
-                    </a><br></br>
+                    </Link><br></br>
                     {/* Modales */}
                          
                         <button type="button" className="badge badge-light" onClick={onClick(empresa.ID)}>

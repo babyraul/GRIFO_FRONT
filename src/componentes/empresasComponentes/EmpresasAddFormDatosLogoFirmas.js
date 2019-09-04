@@ -1,4 +1,5 @@
 import React from "react";
+import {Link} from 'react-router-dom';
 
 class EmpresasAddFormDatosLogoFirmas extends React.Component {
     render(){
@@ -50,9 +51,9 @@ class EmpresasAddFormDatosLogoFirmas extends React.Component {
                                                 <div id="visorFirma"></div>
                                             </div>
                                             <div align="center">
-                                <a className="btn btn-secondary m-3" href="/empresas">
+                                <Link className="btn btn-secondary m-3" to="/empresas">
                                     Volver
-                                </a>
+                                </Link>
                                 <button className="btn btn-primary" type="submit">Guardar y configurar</button>
                             </div>
 
