@@ -5,11 +5,17 @@ import {notificationSuccess,notificationError} from './EmpleadosNotify'
 import { validarInputsEmpleado } from "./EmpleadoValidator";
 import {CambiarEstadoEmpleado} from './EstadoEmpleados';
 import EmpleadoForm from './EmpleadoForm'
+import PageLoading from '../PageLoading.js';
+import Header from "../../componentes/Header";
+import parent_icon_header from "../../componentes/images/icons8-barcode-52.png";
+import child_icon_header from "../../componentes/images/icons8-add-property-501white.png";
 
 class EditarEmpleado extends React.Component {
   constructor() {
     super();
     this.state = {
+      loading: true,
+      error: null,
       IdEmpleado: "",
       IdEmpresa: "",
       Nombres: "",
@@ -42,12 +48,15 @@ class EditarEmpleado extends React.Component {
   }
 
   getEmpleadoById(IdEmpleado) {
-    console.log(IdEmpleado);
-    fetch(`/api/empleados/edit/${IdEmpleado}`)
+    this.setState({ loading: true, error: null });
+    //console.log(IdEmpleado);
+    try {
+      fetch(`/api/empleados/edit/${IdEmpleado}`)
       .then(res => res.json())
       .then(data => {
         console.log(data[0]);
         this.setState({
+          loading:false,
           IdEmpleado: data[0].IdEmpleado,
           IdEmpresa: data[0].IdEmpresa,
           Nombres: data[0].Nombres,
@@ -61,6 +70,13 @@ class EditarEmpleado extends React.Component {
           Estado: data[0].Estado
         });
       });
+    } catch (error) {
+      this.setState({
+        loading: false,
+        error: error,
+      });
+    }
+    
   }
 
   handleChange(e) {
@@ -87,7 +103,8 @@ class EditarEmpleado extends React.Component {
     })
     //si esta ok, muestra mensaje y edita
     if (valido) {
-      notificationSuccess()
+      try {
+        notificationSuccess()
       fetch(`/api/empleados/edit/${this.state.IdEmpleado}`, {
         method: "PUT",
         body: JSON.stringify({
@@ -109,6 +126,12 @@ class EditarEmpleado extends React.Component {
         .then(data => console.log(data))
         .catch(err => console.log(err));
         this.props.history.push('/empleados')
+      } catch (error) {
+        this.setState({
+          loading: false,
+          error: error,
+        });
+      }
         
     } else {
       //notificacion de error
@@ -146,8 +169,17 @@ class EditarEmpleado extends React.Component {
   };
 
   render() {
+    if(this.state.loading === true){
+      return <PageLoading/>;
+    }
     return (
       <React.Fragment>
+        <Header
+          parent_icon={parent_icon_header}
+          child_icon={child_icon_header}
+          parent="Empleados"
+          child="Editar"
+        />
       <div className="container">
         <div className="row">
           <div className="card cardEmpleados bg-light">
