@@ -80,6 +80,7 @@ function getPresentacionData(
             <div className="form-group">
               <input
                 name="Nombre"
+                autoFocus
                 id="nombreVerPresentacion"
                 onChange={handleNombre}
                 value={presentacion.Nombre}
