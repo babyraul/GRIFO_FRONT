@@ -6,7 +6,12 @@ class PageError extends React.Component {
     super(props);
   }
   render() {
-    return( <div className="alert alert-danger PageError">{this.props.error.message}</div>);
+    return( 
+      <>
+      
+    <div className="alert alert-danger PageError"><h6>Error:</h6>{this.props.error.message}</div>
+    </>
+    );
   }
 }
 export default PageError;
