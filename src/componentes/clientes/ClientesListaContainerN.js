@@ -5,6 +5,9 @@ import {Link} from 'react-router-dom';
 import ReactTable from "react-table";
 import "react-table/react-table.css";
 import matchSorter from 'match-sorter';
+import Modal from './ClienteModal';
+import ClienteEditar from './ClientesEditar';
+import ClienteNuevo from './ClientesNuevo';
 
 class ClientesListaContainer extends React.Component{
 
@@ -12,11 +15,14 @@ class ClientesListaContainer extends React.Component{
         super()
         this.state={
             buscar:"",
+            modalIsOpen:false,
 
             loading: true,
             error:null,
-            data:{
-                results:[]
+            data:[],
+            itemcliente:{
+                idcliente:null,
+                nomcliente:'',
             },
         }
     }
@@ -55,6 +61,31 @@ class ClientesListaContainer extends React.Component{
         });
     }
 
+    handleOpenModal = (e) => {
+        this.setState({
+            modalIsOpen:true,
+            itemcliente:{
+                ... this.state.itemcliente,
+                idcliente: e.target.id,
+            }
+        })
+    }
+  
+    handleCloseModal = (e) => {
+        this.setState({modalIsOpen:false})
+    }
+
+    handleClickNuevo = (e)=>{
+        this.setState({
+            modalIsOpen:true,
+            itemcliente:{
+                ... this.state.itemcliente,
+                idcliente: null,
+            }
+        })
+
+    }
+
     render(){
 
         /* SI HUBO ERROR AL CARGAR LA DATA MOSTRAMOS EL ERROR */
@@ -65,46 +96,42 @@ class ClientesListaContainer extends React.Component{
 
         /* MOSTRAMOS UN PRE-LOAD AL CARGAAR LA DATA */
         /* ================================================== */
-        if(this.state.loading === true && this.state.data=== undefined){
+        if(this.state.loading === true && this.state.data[1]=== undefined){
             return <PageLoading/>;
         }
 
         /* SI LA DATA AUN ESTA VACIA */
         /* ================================================== */
-        if(this.state.data.results.length === 0 || this.state.data=== undefined){
+        if(this.state.data[1].length === 0 || this.state.data[1]=== undefined){
             return (
                     <div className="card text-center">
                         <div className="card-header bg-dark text-white">Lista de Clientes</div>
                         <div className="body p-4">
                             <p className="card-text">¡Aún no has creado tu primer cliente...!</p>
-                            <Link className="btn btn-primary" to= "/nuevocliente">+ Nuevo Cliente</Link>
+                            <button className="btn btn-primary" onClick={this.handleClickNuevo}>+ Nuevo Cliente</button>
                         </div>
                         <div className="card-footer text-muted">
                             <p className="card-text">Notas de Ayuda...</p>
                         </div>
+                        <Modal  isOpen={this.state.modalIsOpen} onClose={this.handleCloseModal}
+                                        title="NUEVO CLIENTE" >
+                                        <ClienteNuevo onClose={this.handleCloseModal} listaClientes={this.listaClientes}/>
+                        </Modal>
                     </div>
             );
         }else{
-            /* RENDERIZAMOS LA DATA FILTRADA */
-            /* ================================================== */
-            let filterClientes=this.state.data.results.filter ((cliente)=>{
-                const ntd = cliente.NroTipoDocumento.toLowerCase().trim().replace(" ","");
-                const rz = cliente.NombreCliente? cliente.NombreCliente.toLowerCase().trim().replace(" ",""):"";
-                const cadena=ntd.concat(rz).replace(" ","");
-                // console.log(cadena);
-                return cadena.includes(this.state.buscar.toLocaleLowerCase().replace(" ",""))
-            });
 
             return (
                     <div className="card text">
                         <div className="card-header bg-dark text-white text-center">Lista de Clientes</div>
                         <div className="card-body m-1">
                             <div align ="right">
-                                <Link className="btn btn-primary " to= "/nuevocliente">+ Nuevo Cliente</Link>
+                                {/* <Link className="btn btn-primary " to= "/nuevocliente">+ Nuevo Cliente</Link> */}
+                                <button className="btn btn-primary" onClick={this.handleClickNuevo}>+ Nuevo Cliente</button>
                             </div>
                             <div>
                                 <ReactTable
-                                data={this.state.data.results}
+                                data={this.state.data[1]}
                                 filterable
                                 defaultFilterMethod={(filter, row) =>
                                     String(row[filter.id]) === filter.value}
@@ -151,27 +178,21 @@ class ClientesListaContainer extends React.Component{
                                                 headerClassName:'card-header bg-dark text-white',
                                                 width:150,
                                                 Cell: (f) => {
+                                                    
                                                     return (
                                                         <div align="center">
-                                                            <a href={`/cliente/${f.value}/editar`} className="badge badge-light">Ver Detalle</a>
-                                                            <a href="#" className="badge badge-light">Eliminar</a>
+                                                            {/* <a href={`/cliente/${f.value}/editar`} className="badge badge-light">Ver Detalle</a> */}
+                                                            <button id={f.value} onClick={this.handleOpenModal} className="badge badge-blue"
+                                                            data-toggle="modal" data-target="#exampleModalCenter">Detalle</button>
+
+                                                            <button id={f.value} onClick="#" className="badge badge-danger"
+                                                            data-toggle="modal" data-target="#exampleModalCenter">Eliminar</button>
+                                                            
                                                         </div>
                                                     );
                                                 },
                                             },
-                                            // {
-                                            //     Header: "Check",
-                                            //     accessor: "IdCliente",
-                                            //     headerClassName:'card-header bg-dark text-white',
-                                            //     width:150,
-                                            //     Cell: () => {
-                                            //         return (
-                                            //             <div align="center">
-                                            //                 <input type="checkbox" />
-                                            //             </div>
-                                            //         );
-                                            //     },
-                                            // },
+                                            
                                         ]
                                     },
                                 ]}
@@ -189,8 +210,23 @@ class ClientesListaContainer extends React.Component{
                                 pageSizeOptions= {[5, 10, 20, 25, 50, 100]}
                                 
                                 />
+                                {
+                                    this.state.modalIsOpen && this.state.itemcliente.idcliente ?
+                                    <Modal   isOpen={this.state.modalIsOpen} onClose={this.handleCloseModal}
+                                        title="MODIFICAR CLIENTE"  >
+                                        <ClienteEditar idcliente={this.state.itemcliente.idcliente} onClose={this.handleCloseModal}
+                                        listaClientes={this.listaClientes}/>
+                                    </Modal>
+                                    :
+                                    <Modal  isOpen={this.state.modalIsOpen} onClose={this.handleCloseModal}
+                                        title="NUEVO CLIENTE" >
+                                        <ClienteNuevo onClose={this.handleCloseModal} listaClientes={this.listaClientes}/>
+                                    </Modal>
+
+                                }
                             </div>
                         </div>
+                               
                     </div>
                 );
         }

@@ -51,13 +51,7 @@ class ClientesNuevo extends React.Component{
             dataMoneda:{
                 results:[]
             },
-            respuestaInsert:{
-                results:[
-                    {
-                        respuesta:''
-                    }
-                ]
-            },
+            respuestaInsert:undefined,
             datareg:[],
             dataprov:[],
             datadist:[],
@@ -170,12 +164,18 @@ class ClientesNuevo extends React.Component{
             const rpta = await response.json();
             this.setState({
                 loading: false,
-                respuestaInsert: rpta,
+                respuestaInsert: rpta[0][0].estado,
             });
             /* LUEGO DE REALIZAR EL REGISTRO REGRESAMOS A LA PAGINA DONDE LISTA LOS CLIENTES */
             /* ============================================================================= */
-            //console.log(this.state.respuesta);
-            this.state.respuestaInsert.results[0].respuesta=='Insertado' && this.props.history.push('/listaclientes');
+            console.log("Hola");
+            console.log(rpta);
+            console.log(this.state.respuestaInsert);
+            if(this.state.respuestaInsert=='Insertado') {
+                this.props.listaClientes();
+                this.props.onClose();
+            }
+            
             
         }catch (error){
             this.setState({
@@ -267,30 +267,6 @@ class ClientesNuevo extends React.Component{
     
     };
  
-/* ******************************************************************
-        FUNCION: API TRAE LOS DATOS DE UNA PERSONA POR DNI
-* ******************************************************************/
-// TraerClientePorDNI = async (dni) =>{
-//     try {
-//         const prefijo=`https://cors-anywhere.herokuapp.com/`
-//         const response = await fetch(`${prefijo}http://aplicaciones007.jne.gob.pe/srop_publico/Consulta/Afiliado/GetNombresCiudadano?DNI=${dni}`,{mode: 'cors'});
-//         const persona = await response.text();
-//         const partes = persona.split("|");
-//         const nombres = partes[2].split(" ");
-//         this.setState({
-//             form:{
-//                 ... this.state.form,
-//                 ApellidoPaterno: partes[0],
-//                 ApellidoMaterno: partes[1],
-//                 PrimerNombre: nombres[0],
-//                 SegundoNombre: nombres[1],
-//             },
-//         });
-
-//     }catch(error){
-//       console.log(`Error --- >${error}`);
-//     }
-// };
 
 /* ******************************************************************
         FUNCION: API TRAE LOS DATOS DE UNA PERSONA POR DNI
@@ -387,6 +363,7 @@ class ClientesNuevo extends React.Component{
                     <div className="card-header bg-dark text-white text-center">Nuevo Cliente</div>
                     <div className="card-body">
                         <ClienteForm 
+                            onClose={this.props.onClose}
                             onChange={this.handleChange}
                             onChangeCheckBox={this.handleChangeCheckBox}
                             onChangeRegion={this.handleChangeRegion}
@@ -403,7 +380,7 @@ class ClientesNuevo extends React.Component{
                             datadist={this.state.datadist}
                             error={this.state.error}
                             dataMoneda={this.state.dataMoneda}
-                            respuestaInsert={this.state.respuestaInsert.results[0].respuesta}
+                            respuestaInsert={this.state.respuestaInsert}
                             accion="Registrar Cliente"
                         />
                     </div>

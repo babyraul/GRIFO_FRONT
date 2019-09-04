@@ -12,7 +12,10 @@ class ClientesForm extends React.Component{
                             
                             <ul className="nav nav-tabs" id="pills-tab" role="tablist">
                                 <li className="nav-item">
-                                    <a className="nav-link active" id="pills-home-tab" data-toggle="pill" href="#pills-home" role="tab" aria-controls="pills-home" aria-selected="true">Datos Generales</a>
+                                    <a className="nav-link active" id="pills-home-tab" data-toggle="phill" href="#pills-home" role="tab" aria-controls="pills-home" aria-selected="true">Datos Generales</a>
+                                </li>
+                                <li className="nav-item">
+                                    <a className="nav-link" id="pills-ubigeo-tab" data-toggle="pill" href="#pills-ubigeo" role="tab" aria-controls="pills-profile" aria-selected="false">Ubicación y Contacto</a>
                                 </li>
                                 <li className="nav-item">
                                     <a className="nav-link" id="pills-profile-tab" data-toggle="pill" href="#pills-profile" role="tab" aria-controls="pills-profile" aria-selected="false">Condiciones de Contribuyente</a>
@@ -25,8 +28,7 @@ class ClientesForm extends React.Component{
                                 </li>
                             </ul>
                             <div className="tab-content" id="pills-tabContent">
-                                <div className="tab-pane fade show active p-4" id="pills-home" role="tabpanel" aria-labelledby="pills-home-tab">
-
+                                <div className="tab-pane fade show active p-3" id="pills-home" role="tabpanel" aria-labelledby="pills-home-tab">
                                     <div className="form-group row">
                                         <div className="col-3">
                                             <label>Tipo de Cliente</label>
@@ -87,7 +89,7 @@ class ClientesForm extends React.Component{
 
                                             <div className="form-group">
                                                 <label>Nombre Comercial</label>
-                                                <input onChange={this.props.onChange} className="form-control" type="text" name ="NombreComercial" 
+                                                <input onChange={this.props.onChange} className="form-control text-uppercase" type="text" name ="NombreComercial" 
                                                 value={this.props.formValues.NombreComercial}/>
                                             </div>
                                         </div>      
@@ -95,22 +97,22 @@ class ClientesForm extends React.Component{
                                         <div className="row m-1">   
                                             <div className="form-group mr-2">
                                                 <label>Apellido Paterno</label>
-                                                <input onChange={this.props.onChange} className="form-control" type="text" name ="ApellidoPaterno" 
+                                                <input onChange={this.props.onChange} className="form-control text-uppercase" type="text" name ="ApellidoPaterno" 
                                                 value={this.props.formValues.ApellidoPaterno}/>
                                             </div>
                                             <div className="form-group mr-2">
                                                 <label>Apellido Materno</label>
-                                                <input onChange={this.props.onChange} className="form-control" type="text" name ="ApellidoMaterno" 
+                                                <input onChange={this.props.onChange} className="form-control text-uppercase" type="text" name ="ApellidoMaterno" 
                                                 value={this.props.formValues.ApellidoMaterno}/>
                                             </div>
                                             <div className="form-group mr-2">
                                                 <label>Primer Nombre</label>
-                                                <input onChange={this.props.onChange} className="form-control" type="text" name ="PrimerNombre" 
+                                                <input onChange={this.props.onChange} className="form-control text-uppercase" type="text" name ="PrimerNombre" 
                                                 value={this.props.formValues.PrimerNombre}/>
                                             </div>                        
                                             <div className="form-group mr-2">
                                                 <label>Segundo Nombre</label>
-                                                <input onChange={this.props.onChange} className="form-control" type="text" name ="SegundoNombre" 
+                                                <input onChange={this.props.onChange} className="form-control text-uppercase" type="text" name ="SegundoNombre" 
                                                 value={this.props.formValues.SegundoNombre}/>
                                             </div>
                                         </div>   
@@ -118,6 +120,9 @@ class ClientesForm extends React.Component{
 
 
 
+
+                                </div>
+                                <div className="tab-pane fade p-3" id="pills-ubigeo" role="tabpanel" aria-labelledby="pills-ubigeo-tab">
                                     <div className="form-group">
                                             <label>Región</label>
                                             <select onChange ={this.props.onChangeRegion} className="form-control custom-select col-3 m-2" name="Region"
@@ -150,19 +155,18 @@ class ClientesForm extends React.Component{
                                                 }
                                             </select>
                                     </div>                  
-
                                     <div className="form-group row">
-                                        <div className="col-6">
+                                        <div className="col-8">
                                             <label>Dirección</label>
-                                            <input onChange={this.props.onChange} className="form-control" type="text" name ="Direccion" 
+                                            <input onChange={this.props.onChange} className="form-control text-uppercase" type="text" name ="Direccion" 
                                             value={this.props.formValues.Direccion}/>
                                         </div>
-                                        <div className="col-3">
+                                        <div className="col-2">
                                             <label>Telefono</label>
                                             <input onChange={this.props.onChange} className="form-control" type="text" name ="Telefono" 
                                             value={this.props.formValues.Telefono}/>
                                         </div>
-                                        <div className="col-3">
+                                        <div className="col-2">
                                             <label>Celular</label>
                                             <input onChange={this.props.onChange} className="form-control" type="text" name ="Celular" 
                                             value={this.props.formValues.Celular}/>
@@ -170,21 +174,20 @@ class ClientesForm extends React.Component{
                                     </div>      
 
                                     <div className="form-group row">
-                                        <div className="col-6">
+                                        <div className="col-5">
                                             <label>Correo Electrónico</label>
                                             <input onChange={this.props.onChange} className="form-control" type="text" name ="CorreoElectronico" placeholder="nombre@ejemplo.com"
                                             value={this.props.formValues.CorreoElectronico}/>
                                         </div>
-                                        <div className="col-6">
+                                        <div className="col-7">
                                             <label>Persona Contacto</label>
-                                            <input onChange={this.props.onChange} className="form-control" type="text" name ="PersonaContacto" 
+                                            <input onChange={this.props.onChange} className="form-control text-uppercase" type="text" name ="PersonaContacto" 
                                             value={this.props.formValues.PersonaContacto}/>
                                         </div>
                                     </div>      
 
+
                                 </div>
-                                
-                                
                                 <div className="tab-pane fade p-3" id="pills-profile" role="tabpanel" aria-labelledby="pills-profile-tab">
                                     <div className="form-group col-center">
                                         <div className="form-check m-3">
@@ -245,7 +248,7 @@ class ClientesForm extends React.Component{
                                         </div>
                                         <div className="col-3">
                                             <label>Forma de Pago</label>
-                                            <select onChange={this.props.onChange} className="form-control custom-select " name="FormaPago" 
+                                            <select onChange={this.props.onChange} className="form-control custom-select" name="FormaPago" 
                                             value={this.props.formValues.FormaPago}>
                                                 <option value={null}>seleccionar</option>
                                                 <option value="Contado">Contado</option>
@@ -267,7 +270,7 @@ class ClientesForm extends React.Component{
                                             </select>
                                         </div>
                                         <div className="col-3">
-                                            <label>Situación</label>
+                                            <label>Situación SUNAT</label>
                                             <select onChange={this.props.onChange} className="form-control custom-select " name="Situacion" 
                                             value={this.props.formValues.Situacion}>
                                                 <option value={null}>seleccionar</option>
@@ -288,8 +291,10 @@ class ClientesForm extends React.Component{
                                 </div>
                             </div>
                             <div className="m-2" align="center">
-                                <button type="submit" onClick={this.props.onSubmitVolver} className="btn btn-info m-3">Volver</button>
-                                <button type="submit" onClick={this.props.onSubmit} className="btn btn-primary m-3">{this.props.accion}</button>
+                                {/* <button type="submit" onClick={this.props.onSubmitVolver} className="btn btn-info m-3">Volver</button> */}
+                                {/* <button type="submit" onClick={this.props.onSubmit} className="btn btn-primary m-3">{this.props.accion}</button> */}
+                                <button type="submit" onClick={this.props.onClose} className="btn btn-secondary mr-2">Cancelar</button>
+                                <button type="submit" onClick={this.props.onSubmit} className="btn btn-primary">{this.props.accion}</button>
                                 {this.props.respuestaInsert=='Duplicado' && <p className="text-danger">Cliente Duplicado !!!</p>}
                             </div>
                             {this.props.error && <p className="text-danger">{this.props.error.message}</p>}

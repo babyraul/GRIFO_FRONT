@@ -5,25 +5,48 @@
     bottom: 0;
     right: 0;
     background-color: rgba(0, 0, 0, 0.5);
+    
   
     display: flex;
     flex-direction: column;
     align-items: center;
+
   }
   
   .Modal__container {
     position: relative;
-    top: 10rem;
+    top: 1rem;
     background-color: #ffffff;
     padding: 1rem;
-    width: 400px;
+    width: 70%;
+    height: 90%;
+    overflow-y: scroll;
+
+    -webkit-animation-name: modal_animation; /* Safari 4.0 - 8.0 */
+    -webkit-animation-duration: 0.2s; /* Safari 4.0 - 8.0 */
+    animation-name: modal_animation;
+    animation-duration: 0.2s;
   }
   
   .Modal__close-button {
-    position: absolute;
+    position: static;
     top: 0;
     right: 0;
     border: 0;
     background-color: #F5F5F5;
     padding: 0.5rem 1rem;
+  }
+
+  .Modal__footer {
+    position: static;
+    top: 0;
+    right: 0;
+    border: 0;
+    background-color: #F5F5F5;
+    padding: 0.5rem 1rem;
+  }
+
+  @keyframes modal_animation {
+    from {top:0rem; opacity: 0;}
+    to  {top:1rem;}
   }

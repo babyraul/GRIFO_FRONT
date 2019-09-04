@@ -103,7 +103,8 @@ class ClientesEditar extends React.Component{
     TraerClientePorId = async () =>{
         this.setState({loading:true, error:null});
         try {
-            const response = await fetch(`/api/clientes/item/${this.props.match.params.idcliente}`);
+            // const response = await fetch(`/api/clientes/item/${this.props.match.params.idcliente}`);
+            const response = await fetch(`/api/clientes/item/${this.props.idcliente}`);
             const regcli = await response.json();
             this.setState({
                 loading: false,
@@ -258,13 +259,16 @@ class ClientesEditar extends React.Component{
                     Estado:this.state.form.Estado,
                 })
             };
-            const response = await fetch(`/api/clientes/actualizar/${this.props.match.params.idcliente}`, config) ;
+            // const response = await fetch(`/api/clientes/actualizar/${this.props.match.params.idcliente}`, config) ;
+            const response = await fetch(`/api/clientes/actualizar/${this.props.idcliente}`, config) ;
             this.setState({loading:false});
             //console.log(config);
 
             /* LUEGO DE REALIZAR LA ACTULIZACION REGRESAMOS A LA PAGINA DONDE LISTA LOS CLIENTES */
             /* ================================================================================= */
-            this.props.history.push('/listaclientes');
+            // this.props.history.push('/listaclientes');
+            this.props.listaClientes();
+            this.props.onClose();
             
         }catch (error){
             this.setState({
@@ -375,6 +379,8 @@ class ClientesEditar extends React.Component{
                     <div className="card-header bg-dark text-white text-center p-100">Modificar Cliente</div>
                     <div className="card-body">
                         <ClienteForm 
+                            
+                            onClose={this.props.onClose}
                             onChange={this.handleChange}
                             onChangeCheckBox={this.handleChangeCheckBox}
                             onChangeRegion={this.handleChangeRegion}

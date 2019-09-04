@@ -1,0 +1,31 @@
+import React from 'react'
+import ReactDOM from 'react-dom'
+import '../styles/Modal.css'
+
+function ClienteModal (props) {
+    if(!props.isOpen){
+        return null
+    }
+    return ReactDOM.createPortal(
+        <div className="Modal">
+                <div className="Modal__container">
+                    <div className="modal-header">
+                        <h5 className="modal-title">{props.title}</h5>
+                        <button className="close" onClick={props.onClose}>X</button>
+                    </div>
+                    <div className="modal-body">
+                        {props.children}
+                    </div>
+                    <div className="modal-footer">
+                        {/* <button className="btn btn-secondary" onClick={props.onClose}>Cancelar</button>
+                        <button className="btn btn-primary" onClick={props.onSubmit} >Aceptar</button> */}
+                    </div>
+                </div>
+        </div>
+        ,
+        
+        document.getElementById('modal')
+    );
+}
+
+export default ClienteModal
