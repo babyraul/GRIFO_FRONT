@@ -3,9 +3,8 @@ import './styles/tabla.css';
 import {Link} from 'react-router-dom';
 import PageLoading from './PageLoading.js';
 import EmpresasFuncionalidadTabla from './empresasComponentes/EmpresasFuncionalidadTabla.js';
-//Modales
-import ReactDOM from 'react-dom'
 
+//React Table
 // import ReactTable from "react-table";
 // import "react-table/react-table.css";
 
