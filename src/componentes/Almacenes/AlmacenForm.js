@@ -1,5 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
+import SelectSearch from "react-select-search";
 
 class AlmacenForm extends React.Component {
   render() {
@@ -59,7 +60,7 @@ class AlmacenForm extends React.Component {
                 required
                 className="btn btn-outline-dark dropdown-toggle col-8"
                 aria-haspopup="true"
-                name="empleado"
+                name=""
                 value={this.props.state.IdEmpleado}
                 onChange={this.props.EmpleadoChange}
               >
@@ -76,6 +77,26 @@ class AlmacenForm extends React.Component {
               </select>
             </div>
           </div>
+
+          {/* <div className="row form-group col-12">
+            <div className="col-12">
+              <label className="labelAlmacen mr-3 col-3">Responsable</label>
+              <SelectSearch
+                name="empleado"
+                value={this.props.state.IdEmpleado}
+                onChange={this.props.EmpleadoChange}
+                options={this.props.state.empleadosPorEmpresa.map(empleado => {
+                  return { key:empleado.IdEmpleado,
+                    name: empleado.Nombres.concat(" ",empleado.Apellidos), 
+                    value: empleado.IdEmpleado};
+                })}
+                className="select-search-box"
+                placeholder="Selecciona"
+                required
+              />
+            </div>
+          </div> */}
+
           <div className="row form-group col-12">
             <div className="col-12">
               <label className="labelAlmacen mr-3 col-3">Teléfono</label>

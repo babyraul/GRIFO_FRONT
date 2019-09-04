@@ -2,6 +2,9 @@ import React from "react";
 import { Link } from "react-router-dom";
 import "../styles/Almacen.css";
 import PageLoading from '../PageLoading.js';
+import Header from "../../componentes/Header";
+import parent_icon_header from "../../componentes/images/icons8-barcode-52.png";
+import child_icon_header from "../../componentes/images/icons8-clipboard-52.png";
 
 class Almacenes extends React.Component {
   constructor() {
@@ -98,6 +101,12 @@ class Almacenes extends React.Component {
     if (this.state.loading === true && this.state.data === undefined) {
       return (
         <React.Fragment>
+          <Header
+          parent_icon={parent_icon_header}
+          child_icon={child_icon_header}
+          parent="Almacenes"
+          child="Lista"
+        />
           <div className="d-flex justify-content-center">
             <label>Cargando...</label>
             <div className="spinner-border text-primary ml-3" role="status">
@@ -111,6 +120,12 @@ class Almacenes extends React.Component {
     if (this.state.data.results.length === 0) {
       return (
         <React.Fragment>
+          <Header
+          parent_icon={parent_icon_header}
+          child_icon={child_icon_header}
+          parent="Almacenes"
+          child="Lista"
+        />
           <div className="container">
             <form className="mb-3 mt-3">
               <div className="row form-group col-12">
@@ -186,7 +201,13 @@ class Almacenes extends React.Component {
       //no hay coincidencias con la busqueda
       if (filtrarAlmacenes.length === 0) {
         return (
-          <React.Fragment>
+            <React.Fragment>
+              <Header
+              parent_icon={parent_icon_header}
+              child_icon={child_icon_header}
+              parent="Almacenes"
+              child="Lista"
+              />
             <div className="container">
               <form className="mb-3 mt-3">
                 <div className="row form-group col-12">
@@ -247,6 +268,12 @@ class Almacenes extends React.Component {
 
       return (
         <React.Fragment>
+          <Header
+          parent_icon={parent_icon_header}
+          child_icon={child_icon_header}
+          parent="Almacenes"
+          child="Lista"
+          />
           <div className="container">
             <form className="mb-3 mt-3">
               <div className="row form-group col-12">
