@@ -1,8 +1,4 @@
-#table{
-    overflow: scroll;
-    height:700px;/*alto*/
-    width:130%;/*ancho*/
- }
+
 
  #buscar {
     width: 130px;
@@ -25,6 +21,20 @@
     padding: 4px 4px 4px 12px;
     border: 2px solid #ccc;
     border-radius: 30px;
+  }
+
+  input[type=password]{
+    padding: 4px 4px 4px 12px;
+    border: 2px solid #ccc;
+    border-radius: 30px;
+  }
+
+  .password{
+    display: block;
+    position: relative;
+    text-transform: uppercase;
+    font-weight: 700;
+    width: 100%;
   }
   
   input[type=date]{
