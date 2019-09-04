@@ -67,7 +67,7 @@ const NewProductUI = props => {
         <input
           name="Nombre"
           autoFocus
-          value={props.Nombre}
+          value={props.producto.Nombre}
           onChange={props.escribirnombre}
           className="form-control"
           required
@@ -77,7 +77,7 @@ const NewProductUI = props => {
         <label>Código de Barras</label>
         <input
           name="CodigoBarra"
-          value={props.CodigoBarra}
+          value={props.producto.CodigoBarra}
           onChange={props.escribircodigobarras}
           className="form-control"
           required
@@ -87,7 +87,7 @@ const NewProductUI = props => {
         <label>Descripción</label>
         <textarea
           name="Descripcion"
-          value={props.Descripcion}
+          value={props.producto.Descripcion}
           onChange={props.escribirdescripcion}
           className="form-control"
           rows="3"
@@ -103,7 +103,7 @@ const NewProductUI = props => {
             <div className="col-10">
               <SelectSearch
                 name="IdUnidad"
-                value={props.IdUnidad}
+                value={props.producto.IdUnidad}
                 onChange={props.seleccionarunidad}
                 options={listUnidades(props.unidades)}
                 className="select-search-box"
@@ -119,7 +119,7 @@ const NewProductUI = props => {
             <div className="col-10">
               <SelectSearch
                 name="IdTipoExistencia"
-                value={props.IdTipoExistencia}
+                value={props.producto.IdTipoExistencia}
                 onChange={props.seleccionartipoexistencia}
                 options={listTipoExistencias(props.tipoexistencia)}
                 className="select-search-box"
@@ -135,7 +135,7 @@ const NewProductUI = props => {
             <div className="col-10">
               <SelectSearch
                 name="IdAfectacionIgv"
-                value={props.IdAfectacionIgv}
+                value={props.producto.IdAfectacionIgv}
                 onChange={props.seleccionarafectacion}
                 options={listTipoAfectaciones(props.tipoafectacion)}
                 className="select-search-box"
@@ -156,7 +156,7 @@ const NewProductUI = props => {
           </div>
           <div className="col-10">
             <SelectSearch
-              value={props.IdSegmento}
+              value={props.producto.IdSegmento}
               onChange={props.seleccionarsegmento}
               options={listSegmentos(props.segmentos)}
               className="select-search-box"
@@ -172,7 +172,7 @@ const NewProductUI = props => {
           </div>
           <div className="col-10">
             <SelectSearch
-              value={props.IdFamilia}
+              value={props.producto.IdFamilia}
               onChange={props.seleccionarfamilia}
               options={listFamilias(props.familias)}
               className="select-search-box"
@@ -187,7 +187,7 @@ const NewProductUI = props => {
           </div>
           <div className="col-10">
             <SelectSearch
-              value={props.IdClase}
+              value={props.producto.IdClase}
               onChange={props.seleccionarclase}
               options={listClases(props.clases)}
               className="select-search-box"
@@ -203,7 +203,7 @@ const NewProductUI = props => {
           <div className="col-10">
             <SelectSearch
               name="IdCommodity"
-              value={props.IdCommodity}
+              value={props.producto.IdCommodity}
               onChange={props.seleccionarcommodity}
               options={listCommodities(props.commodities)}
               className="select-search-box"
@@ -219,7 +219,7 @@ const NewProductUI = props => {
           <div className="col-10">
             <SelectSearch
               name="IdProductoOsce"
-              value={props.IdProductoOsce}
+              value={props.producto.IdProductoOsce}
               onChange={props.seleccionarosce}
               options={listProductosOsce(props.osces)}
               className="select-search-box"
