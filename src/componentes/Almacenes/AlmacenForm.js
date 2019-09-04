@@ -1,6 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import SelectSearch from "react-select-search";
+//import SelectSearch from "react-select-search";
 
 class AlmacenForm extends React.Component {
   render() {
