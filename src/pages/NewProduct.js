@@ -65,17 +65,20 @@ class NewProduct extends Component {
   }
 
   async componentDidMount() {
+    
+    this.setState({ isLoading: true });
+
     await Promise.all([
       this.getSegmentos(),
       this.getUnidades(),
       this.getTipoExistencia(),
       this.getTipoAfectacion(),
     ])
-      
+    
     if (this.props.IdProducto) {
-      this.getProducto();
+      await this.getProducto();
     }
-    this.setState({ isLoading: true });
+    
   }
 
   handleFamiliaChange(e) {
