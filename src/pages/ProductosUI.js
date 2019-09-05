@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 import NewProduct from './NewProduct';
 import Modal from "../componentes/Modal";
 
-function listProducts(data, onClick) {
+function listProducts(data, onClick, onDelete) {
   return data.map(producto => {
     return (
       <tr key={producto.id}>
@@ -16,10 +16,19 @@ function listProducts(data, onClick) {
         <td>
           <button
             type="button"
-            className="btn btn-outline-primary  mr-1"
+            className="btn btn-outline-primary"
             onClick={onClick(producto.id)}
           >
-            Detalles
+           <i className="fa fa-edit"></i>
+          </button>
+          </td>
+          <td>
+          <button
+            type="button"
+            className="btn btn-outline-danger"
+            onClick={onDelete(producto.id)}
+          >
+            <i className="fa fa-trash"></i>
           </button>
           </td>
       </tr>
@@ -113,9 +122,11 @@ function ProductosUI(props) {
             <th scope="col">Unidad de Medida</th>
             <th scope="col">Tipo de Afectación IGV</th>
             <th scope="col">Tipo de Existencia</th>
+            <th scope="col"></th>
+            <th scope="col"></th>
           </tr>
         </thead>
-        <tbody>{listProducts(filteredData, props.handleOnClickProducto)}</tbody>
+        <tbody>{listProducts(filteredData, props.handleOnClickProducto, props.handleOnDeleteProducto)}</tbody>
       </table>
       <Modal
         isOpen={props.statusModal}
@@ -125,6 +136,7 @@ function ProductosUI(props) {
         <NewProduct
           IdProducto={props.IdProducto}
           history={props.history}
+          handleOnCloseModal={props.handleOnCloseModal}
         />
       </Modal>
     </div>
