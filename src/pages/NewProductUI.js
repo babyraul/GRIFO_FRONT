@@ -2,6 +2,7 @@ import React from "react";
 import SelectSearch from "react-select-search";
 import "../pages/styles/SelectSearch.css";
 import { Link } from "react-router-dom";
+import './styles/NewProduct.css'
 
 function listSegmentos(segmentos) {
   return segmentos.map(segmento => {
