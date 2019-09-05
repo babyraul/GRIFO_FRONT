@@ -14,18 +14,18 @@ class NewProduct extends Component {
       tipoexistencia: [],
       afectacion: [],
       segmentos: [],
-      idsegmento: null,
+      // idsegmento: null,
       familias: [],
-      idfamilia: null,
+      // idfamilia: null,
       clases: [],
-      idclase: null,
+      // idclase: null,
       commodities: [],
-      idcommodity: null,
+      // idcommodity: null,
       osces: [],
-      idosce: null,
-      idunidad: null,
-      idtipoexistencia: null,
-      idafectacion: null,
+      // idosce: null,
+      // idunidad: null,
+      // idtipoexistencia: null,
+      // idafectacion: null,
       nombreproducto: "",
       descripcionproducto: "",
       codigobarra: "",
@@ -33,7 +33,22 @@ class NewProduct extends Component {
       error: null,
       idempresa: 1,
       newproduct: [],
-      respuesta:[]
+      respuesta: [],
+      producto: {
+        IdProducto: null,
+        Codigo: null,
+        CodigoBarra: null,
+        Descripcion: null,
+        IdAfectacionIgv: null,
+        IdClase: null,
+        IdCommodity: null,
+        IdFamilia: null,
+        IdProductoOsce: null,
+        IdSegmento: null,
+        IdTipoExistencia: null,
+        IdUnidad: null,
+        Nombre: null
+      }
     };
 
     this.handleSegmentoChange = this.handleSegmentoChange.bind(this);
@@ -49,63 +64,92 @@ class NewProduct extends Component {
     this.handleCodigoBarrasChange = this.handleCodigoBarrasChange.bind(this);
   }
 
-  componentDidMount() {
-    this.getSegmentos();
-    this.getUnidades();
-    this.getTipoExistencia();
-    this.getTipoAfectacion();
+  async componentDidMount() {
+    await Promise.all([
+      this.getSegmentos(),
+      this.getUnidades(),
+      this.getTipoExistencia(),
+      this.getTipoAfectacion(),
+    ])
+      
+    if (this.props.IdProducto) {
+      this.getProducto();
+    }
     this.setState({ isLoading: true });
   }
-  
+
   handleFamiliaChange(e) {
-    this.setState({ idfamilia: e.value });
-    this.getClases();
+    let producto = { ...this.state.producto };
+    producto.IdFamilia = e.value;
+    this.setState({ producto: producto });
+    this.getClases(this.state.producto.IdFamilia);
     this.setState({ idclase: null, idosce: null, idcommodity: null });
   }
 
   handleSegmentoChange(e) {
-    this.setState({ idsegmento: e.value });
-    this.getFamilias();
+    let producto = { ...this.state.producto };
+    producto.IdSegmento = e.value;
+    this.setState({ producto: producto });
+    this.getFamilias(this.state.producto.IdSegmento);
     this.setState({ idfamilia: null, idclase: null, idosce: null, idcommodity: null });
   }
 
   handleClaseChange(e) {
-    this.setState({ idclase: e.value });
-    this.getCommodities();
+    let producto = { ...this.state.producto };
+    producto.IdClase = e.value;
+    this.setState({ producto: producto });
+    this.getCommodities(this.state.producto.IdClase);
     this.setState({ idosce: null, idcommodity: null });
   }
 
   handleCommodityChange(e) {
-    this.setState({ idcommodity: e.value });
-    this.getOsces();
+    let producto = { ...this.state.producto };
+    producto.IdCommodity = e.value;
+    this.setState({ producto: producto });
+    this.getOsces(this.state.producto.IdCommodity);
     this.setState({ idosce: null });
   }
   handleOsceChange(e) {
-    this.setState({ idosce: e.value });
+    let producto = { ...this.state.producto };
+    producto.IdProductoOsce = e.value;
+    this.setState({ producto: producto });
   }
 
   handleUnidadChange(e) {
-    this.setState({ idunidad: e.value });
+    let producto = { ...this.state.producto };
+    producto.IdUnidad = e.value;
+    this.setState({ producto: producto });
   }
   handleTipoExistenciaChange(e) {
-    this.setState({ idtipoexistencia: e.value });
+    let producto = { ...this.state.producto };
+    producto.IdTipoExistencia = e.value;
+    this.setState({ producto: producto });
   }
   handleAfectacionChange(e) {
-    this.setState({ idafectacion: e.value });
+    let producto = { ...this.state.producto };
+    producto.IdAfectacionIgv = e.value;
+    this.setState({ producto: producto });
   }
 
   handleNombreChange(e) {
-    this.setState({ nombreproducto: e.target.value.toUpperCase() });
-  }
-  handleDescripcionChange(e) {
-    this.setState({ descripcionproducto: e.target.value.toUpperCase() });
-  }
-  handleCodigoBarrasChange(e) {
-    this.setState({ codigobarra: e.target.value.toUpperCase() });
+    let producto = { ...this.state.producto };
+    producto.Nombre = e.target.value.toUpperCase();
+    this.setState({ producto: producto });
   }
 
-  getSegmentos() {
-    fetch("/api/productos/segmentos")
+  handleDescripcionChange(e) {
+    let producto = { ...this.state.producto };
+    producto.Descripcion = e.target.value.toUpperCase();
+    this.setState({ producto: producto });
+  }
+  handleCodigoBarrasChange(e) {
+    let producto = { ...this.state.producto };
+    producto.CodigoBarra = e.target.value;
+    this.setState({ producto: producto });
+  }
+
+  async getSegmentos() {
+    await fetch("/api/productos/segmentos")
       .then(response => response.json())
       .then(segmentos =>
         this.setState({ segmentos: segmentos.respuesta, isLoading: false })
@@ -113,8 +157,8 @@ class NewProduct extends Component {
       .catch(error => this.setState({ error, isLoading: false }));
   }
 
-  getUnidades() {
-    fetch("/api/productos/unidades")
+ async getUnidades() {
+    await fetch("/api/productos/unidades")
       .then(response => response.json())
       .then(unidades =>
         this.setState({ unidades: unidades.respuesta, isLoading: false })
@@ -122,8 +166,8 @@ class NewProduct extends Component {
       .catch(error => this.setState({ error, isLoading: false }));
   }
 
-  getTipoExistencia() {
-    fetch("/api/productos/tipoexistencias")
+  async getTipoExistencia() {
+    await fetch("/api/productos/tipoexistencias")
       .then(response => response.json())
       .then(tipoexistencia =>
         this.setState({
@@ -134,8 +178,8 @@ class NewProduct extends Component {
       .catch(error => this.setState({ error, isLoading: false }));
   }
 
-  getTipoAfectacion() {
-    fetch("/api/productos/afectacion")
+  async getTipoAfectacion() {
+    await fetch("/api/productos/afectacion")
       .then(response => response.json())
       .then(afectacion =>
         this.setState({ afectacion: afectacion.respuesta, isLoading: false })
@@ -143,36 +187,56 @@ class NewProduct extends Component {
       .catch(error => this.setState({ error, isLoading: false }));
   }
 
-  getFamilias() {
-    fetch(`/api/productos/familias/${this.state.idsegmento}`)
+  async getFamilias(IdSegmento) {
+    await fetch(`/api/productos/familias/${IdSegmento}`)
       .then(response => response.json())
       .then(familias =>
         this.setState({ familias: familias.respuesta, isLoading: false })
       )
       .catch(error => this.setState({ error, isLoading: false }));
   }
-  getClases() {
-    fetch(`/api/productos/clases/${this.state.idfamilia}`)
+  async getClases(IdFamilia) {
+    await fetch(`/api/productos/clases/${IdFamilia}`)
       .then(response => response.json())
       .then(clases =>
         this.setState({ clases: clases.respuesta, isLoading: false })
       )
       .catch(error => this.setState({ error, isLoading: false }));
   }
-  getCommodities() {
-    fetch(`/api/productos/commodities/${this.state.idclase}`)
+  async getCommodities(IdClase) {
+    await fetch(`/api/productos/commodities/${IdClase}`)
       .then(response => response.json())
       .then(commodities =>
         this.setState({ commodities: commodities.respuesta, isLoading: false })
       )
       .catch(error => this.setState({ error, isLoading: false }));
   }
-  getOsces() {
-    fetch(`/api/productos/productososce/${this.state.idcommodity}`)
+  async getOsces(IdCommodity) {
+    await fetch(`/api/productos/productososce/${IdCommodity}`)
       .then(response => response.json())
       .then(osces =>
         this.setState({ osces: osces.respuesta, isLoading: false })
       )
+      .catch(error => this.setState({ error, isLoading: false }));
+  }
+
+  async getProducto() {
+    await fetch(`/api/productos/get/${this.props.IdProducto}`)
+      .then(response => response.json())
+      .then(async producto => {
+        await Promise.all([
+          this.getFamilias(producto.respuesta[0].IdSegmento),
+          this.getClases(producto.respuesta[0].IdFamilia),
+          this.getCommodities(producto.respuesta[0].IdClase),
+          this.getOsces(producto.respuesta[0].IdCommodity),
+        ])        
+        this.setState({
+          producto: producto.respuesta[0],
+          isLoading: false
+        });
+        console.log(producto.respuesta[0])        
+      })
+
       .catch(error => this.setState({ error, isLoading: false }));
   }
 
@@ -184,32 +248,37 @@ class NewProduct extends Component {
       body: JSON.stringify({
         IdProducto: this.props.IdProducto,
         IdEmpresa: this.state.idempresa,
-        IdCommodity: this.state.idcommodity,
-        IdProductoOsce: this.state.idosce,
-        CodigoBarra: this.state.codigobarra,
-        IdUnidad: this.state.idunidad,
-        Nombre: this.state.nombreproducto,
-        Descripcion: this.state.descripcionproducto,
-        IdAfectacionIgv: this.state.idafectacion,
-        IdTipoExistencia: this.state.idtipoexistencia
+        IdCommodity: this.state.producto.IdCommodity,
+        IdProductoOsce: this.state.producto.IdProductoOsce,
+        CodigoBarra: this.state.producto.CodigoBarra,
+        IdUnidad: this.state.producto.IdUnidad,
+        Nombre: this.state.producto.Nombre,
+        Descripcion: this.state.producto.Descripcion,
+        IdAfectacionIgv: this.state.producto.IdAfectacionIgv,
+        IdTipoExistencia: this.state.producto.IdTipoExistencia
       }),
       headers: {
-        Accept: "application/json",
+        "Accept": "application/json",
         "Content-Type": "application/json"
       }
-    })
-    .then(this.setState({ isLoading: false }))
-    .then(response => response.json())
-    .then((responseData) => {
-      console.log(responseData);
-      this.setState({respuesta : responseData.respuesta[0].IdProducto})
+    }) 
+      .then(this.setState({ isLoading: false }))
+      .then(response => response.json())
+      .then(responseData => {
+        
+        this.setState({ respuesta: responseData.respuesta[0].IdProducto });
+        
+        this.props.history.push(`/presentaciones/${responseData.respuesta[0].IdProducto}`);
+       
+      })
+      .catch(error => {
+        console.log(error)
+        this.setState({ error, isLoading: false })
 
-      this.props.history.push(`/presentaciones/${this.state.respuesta}`)
-    })
-    .catch(error => this.setState({ error, isLoading: false }));
+      });            
   }
-  
-   handleSubmit = async e => {
+
+  handleSubmit = async e => {
     e.preventDefault();
     this.setState({
       loading: true,
@@ -234,7 +303,7 @@ class NewProduct extends Component {
       return <PageLoading />;
     }
     if (error) {
-      return <PageError error={this.state.error} />;
+      return <PageError error={error} />;
     }
     return (
       <div>
@@ -278,6 +347,7 @@ class NewProduct extends Component {
             CodigoBarra={this.state.codigobarra}
             escribircodigobarras={this.handleCodigoBarrasChange}
             IdEmpresa={this.state.idempresa}
+            producto={this.state.producto}
           />
         </div>
       </div>

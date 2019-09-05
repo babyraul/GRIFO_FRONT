@@ -124,6 +124,7 @@ function ProductosUI(props) {
       >
         <NewProduct
           IdProducto={props.IdProducto}
+          history={props.history}
         />
       </Modal>
     </div>

@@ -79,6 +79,7 @@ class Productos extends React.Component {
         handleKeyUp={this.handleKeyUp}
         onCloseModal={this.handleOnCloseModal}
         statusModal={this.state.statusModal}
+        history={this.props.history}
         />
       </div>
     );
