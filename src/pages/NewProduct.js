@@ -65,9 +65,9 @@ class NewProduct extends Component {
   }
 
   async componentDidMount() {
-    
-    this.setState({ isLoading: true });
 
+    this.setState({ isLoading: true });
+    
     await Promise.all([
       this.getSegmentos(),
       this.getUnidades(),
@@ -77,8 +77,8 @@ class NewProduct extends Component {
     
     if (this.props.IdProducto) {
       await this.getProducto();
-    }
-    
+    }   
+
   }
 
   handleFamiliaChange(e) {
@@ -314,7 +314,7 @@ class NewProduct extends Component {
           parent_icon={parent_icon_header}
           child_icon={child_icon_header}
           parent="Productos"
-          child="Nuevo"
+          child="Detalles"
         />
         <div className="container">
           <NewProductUI
@@ -351,6 +351,7 @@ class NewProduct extends Component {
             escribircodigobarras={this.handleCodigoBarrasChange}
             IdEmpresa={this.state.idempresa}
             producto={this.state.producto}
+            closeModal={this.props.handleOnCloseModal}
           />
         </div>
       </div>
