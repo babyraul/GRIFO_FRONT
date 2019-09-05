@@ -7,13 +7,31 @@ function listLotes(IdLote, lotes, handleLote) {
       name="IdLote"
       onChange={handleLote}
       className="custom-select"
-      required
       value={IdLote}
     >
       {lotes.map(lote => {
         return (
           <option key={lote.IdLote} value={lote.IdLote}>
             {lote.Codigo.concat("-", lote.Descripcion)}
+          </option>
+        );
+      })}
+    </select>
+  );
+}
+
+function listSucursales(IdSucursal, sucursales, handleSucursal) {
+  return (
+    <select
+      name="IdSucursal"
+      onChange={handleSucursal}
+      className="custom-select"
+      value={IdSucursal}
+    >
+      {sucursales.map(sucursal => {
+        return (
+          <option key={sucursal.IdSucursal} value={sucursal.IdSucursal}>
+            {sucursal.Nombre}
           </option>
         );
       })}
@@ -50,7 +68,10 @@ function getPresentacionData(
   handleLote,
   handleUnidad,
   handleMedida,
-  mensajedeactualizacion
+  mensajedeactualizacion,
+  sucursales, 
+  handleSucursal
+  
 ) {
   return (
     <>
@@ -98,6 +119,15 @@ function getPresentacionData(
                 className="form-control"
                 rows="3"
               />
+            </div>
+
+            <div className="row mb-3">
+              <div className="col-2">
+                <label>Sucursales</label>
+              </div>
+              <div className="col-10">
+                {listSucursales(presentacion.IdSucursal, sucursales, handleSucursal)}
+              </div>
             </div>
 
             <div className="row">
@@ -190,7 +220,9 @@ function VerDetallesPresentacionUI(props) {
             props.handleLote,
             props.handleUnidad,
             props.handleMedida,
-            props.mensajedeactualizacion
+            props.mensajedeactualizacion,
+            props.sucursales,
+            props.handleSucursal
           )}
         </form>
       </div>

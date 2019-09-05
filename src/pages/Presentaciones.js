@@ -223,6 +223,7 @@ class Presentaciones extends Component {
           IdProducto={this.props.match.params.IdProducto}
           mensajedenewpresentacion={this.state.mensajedeanewpresentacion}
           getPresentaciones={this.handleGetPresentaciones}
+          IdEmpresa={this.state.idempresa}
         />
       </div>
     );

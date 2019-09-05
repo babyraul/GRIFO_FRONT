@@ -196,6 +196,7 @@ const PresentacionesUI = props => {
           IdPresentacion={props.IdPresentacion}
           IdProducto={props.IdProducto}
           getPresentaciones={props.getPresentaciones()}
+          IdEmpresa={props.IdEmpresa}
         />
       </Modal>
     </>

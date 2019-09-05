@@ -13,11 +13,13 @@ class VerDetallesPresentacion extends Component {
         IdLote: null,
         IdUnidad: null,
         Medida: null,
-        IdPresentacion: null
+        IdPresentacion: null,
+        IdSucursal: null
       },
       precios: [],
       lotes: [],
       unidades: [],
+      sucursales: [],
       isLoading: false,
       error: null,
       respuestaUpdatePresentacion: null,
@@ -43,6 +45,7 @@ class VerDetallesPresentacion extends Component {
     this.handleTipoCambioChange = this.handleTipoCambioChange.bind(this);
     this.handleUnidadChange = this.handleUnidadChange.bind(this);
     this.handleLoteChange = this.handleLoteChange.bind(this);
+    this.handleSucursalChange = this.handleSucursalChange.bind(this);
     this.handleOnClick = this.handleOnClick.bind(this);
     this.handleNuevoNombrePrecioChange = this.handleNuevoNombrePrecioChange.bind(
       this
@@ -66,6 +69,7 @@ class VerDetallesPresentacion extends Component {
     this.getPrecios(IdPresentacion);
     this.getUnidades();
     this.getLotes();
+    this.getSucursales();
     this.setState({ isLoading: true });
   }
 
@@ -106,7 +110,12 @@ class VerDetallesPresentacion extends Component {
   }
   handleLoteChange(e) {
     let presentacion = { ...this.state.presentacion };
-    presentacion.IdLote = e.target.value.toUpperCase();
+    presentacion.IdLote = e.target.value === '' ? null : e.target.value.toUpperCase();
+    this.setState({ presentacion: presentacion });
+  }
+  handleSucursalChange(e) {
+    let presentacion = { ...this.state.presentacion };
+    presentacion.IdSucursal = e.target.value === '' ? null : e.target.value.toUpperCase();
     this.setState({ presentacion: presentacion });
   }
   handleUnidadChange(e) {
@@ -167,8 +176,32 @@ class VerDetallesPresentacion extends Component {
   getLotes() {
     fetch(`/api/productos/lotes/${this.props.IdProducto}`)
       .then(response => response.json())
+      .then(json=> [
+        {
+            IdLote: "",
+            Codigo: "",
+            Descripcion: "NO APLICA"           
+        },
+        ...json.respuesta
+      ])
       .then(lotes =>
-        this.setState({ lotes: lotes.respuesta, isLoading: false })
+        this.setState({ lotes: lotes, isLoading: false })
+      )
+      .catch(error => this.setState({ error, isLoading: false }));
+  }
+
+    getSucursales() {
+    fetch(`/api/presentaciones/sucursales/${this.props.IdEmpresa}`)
+      .then(response => response.json())
+      .then(json=> [
+        {
+            IdSucursal: "",            
+            Nombre: "NO APLICA"           
+        },
+        ...json.respuesta
+      ])
+      .then(sucursales =>
+        this.setState({ sucursales: sucursales, isLoading: false })
       )
       .catch(error => this.setState({ error, isLoading: false }));
   }
@@ -198,7 +231,8 @@ class VerDetallesPresentacion extends Component {
         Nombre: this.state.presentacion.Nombre,
         Descripcion: this.state.presentacion.Descripcion,
         IdLote: this.state.presentacion.IdLote,
-        TipoCambio: this.state.presentacion.Medida
+        TipoCambio: this.state.presentacion.Medida,
+        IdSucursal: this.state.presentacion.IdSucursal
       }),
       headers: {
         Accept: "application/json",
@@ -393,6 +427,8 @@ class VerDetallesPresentacion extends Component {
         actualizarPrecio={this.handleSubmitPrecio}
         handleSubmitNewPrecio={this.handleSubmitNewPrecio}
         mensajenewprecio={this.state.mensajedenewprecio}
+        sucursales={this.state.sucursales}
+        handleSucursal={this.handleSucursalChange}
       />
     );
   }
