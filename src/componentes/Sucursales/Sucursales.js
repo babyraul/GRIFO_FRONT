@@ -1,6 +1,14 @@
 import React from 'react';
 import {Link} from 'react-router-dom'
 import '../styles/Sucursal.css';
+import PageLoading from "../PageLoading.js";
+import Header from "../../componentes/Header";
+import parent_icon_header from "../../componentes/images/icons8-barcode-52.png";
+import child_icon_header from "../../componentes/images/icons8-clipboard-52.png";
+import ReactTable from "react-table";
+import "react-table/react-table.css";
+import matchSorter from "match-sorter";
+
 class Sucursales extends React.Component{
 
     constructor(){
@@ -89,11 +97,12 @@ class Sucursales extends React.Component{
     
     //para mostrar si es principal 1 = Si , 0 = No
     showPrincipal(principal){
-        if (principal==1) {
-            return <td>Si</td>
-        }else{
-            return <td>No</td>
+        if (principal === 1) {
+            return "Principal";
+        } else {
+            return "Secundario";
         }
+      
     }
 
     render(){
@@ -101,6 +110,12 @@ class Sucursales extends React.Component{
         if (this.state.loading === true && this.state.data=== undefined) {
             return (
                 <React.Fragment>
+                <Header
+                    parent_icon={parent_icon_header}
+                    child_icon={child_icon_header}
+                    parent="Sucursales"
+                    child="Lista"
+                />
                 <div className="d-flex justify-content-center">
                     <label>Cargando...</label> 
                     <div className="spinner-border text-primary ml-3" role="status">
@@ -114,8 +129,14 @@ class Sucursales extends React.Component{
         if (this.state.data.sucursales.length===0) {
             return(
                 <React.Fragment>
-                    <div className="container">
-                    <form className="mb-3 mt-3">
+                    <Header
+                        parent_icon={parent_icon_header}
+                        child_icon={child_icon_header}
+                        parent="Sucursales"
+                        child="Lista"
+                    />
+                    <div className="p-5">
+                    <form className="mb-3">
                         <div className="row form-group col-12">
                             <label className="labelAlmacen mr-3">Empresa</label>
                             <select
@@ -138,20 +159,23 @@ class Sucursales extends React.Component{
                                 );
                             })}
                             </select>
+                            <Link to="/sucursales/add/" className="btnBuscarSucursal btn btn-primary" >
+                            <span className="glyphicon glyphicon-plus"></span>Nuevo
+                            </Link>
                         </div>
 
                         <div className="row form-group col-12">
-                        <input value={this.state.buscar} className="buscar mr-3" type="text" onChange={this.handleChange} name="buscar" placeholder="Buscar..."/>
+                        {/* <input value={this.state.buscar} className="buscar mr-3" type="text" onChange={this.handleChange} name="buscar" placeholder="Buscar..."/> */}
+                        <label className="labelAlmacen mr-3">Estado</label>
                         <select className="buscarEstado mr-3" value={this.state.buscarEstado} onChange={this.EstadoChange}>
                             <option value="Activo">Activos</option>
                             <option value="Inactivo">Inactivos</option>
                         </select>
-                        <Link to="/sucursales/add/" className="btnBuscarSucursal btn btn-primary" >
-                        <span className="glyphicon glyphicon-plus"></span>Nuevo</Link>
+                        
                         </div>
                     </form>
                     <div>
-                        <h3>No se encontraron sedes</h3>
+                        <PageLoading />
                     </div>
                     </div>
                 </React.Fragment>
@@ -171,8 +195,14 @@ class Sucursales extends React.Component{
             if (filtrarSucursales.length===0) {
                 return(
                     <React.Fragment>
-                        <div className="container">
-                        <form className="mb-3 mt-3">
+                        <Header
+                            parent_icon={parent_icon_header}
+                            child_icon={child_icon_header}
+                            parent="Sucursales"
+                            child="Lista"
+                        />
+                        <div className="p-5">
+                        <form className="mb-3">
                             <div className="row form-group col-12">
                                 <label className="labelAlmacen mr-3">Empresa</label>
                                 <select
@@ -195,20 +225,23 @@ class Sucursales extends React.Component{
                                     );
                                 })}
                                 </select>
+                                <Link to="/sucursales/add/" className="btnBuscarSucursal btn btn-primary" >
+                                <span className="glyphicon glyphicon-plus"></span>Nuevo
+                                </Link>
                             </div>
     
                             <div className="row form-group col-12">
-                            <input value={this.state.buscar} className="buscar mr-3" type="text" onChange={this.handleChange} name="buscar" placeholder="Buscar..."/>
+                            {/* <input value={this.state.buscar} className="buscar mr-3" type="text" onChange={this.handleChange} name="buscar" placeholder="Buscar..."/> */}
+                            <label className="labelAlmacen mr-3">Estado</label>
                             <select className="buscarEstado mr-3" value={this.state.buscarEstado} onChange={this.EstadoChange}>
                                 <option value="Activo">Activos</option>
                                 <option value="Inactivo">Inactivos</option>
                             </select>
-                            <Link to="/sucursales/add/" className="btnBuscarSucursal btn btn-primary" >
-                            <span className="glyphicon glyphicon-plus"></span>Nuevo</Link>
+                            
                             </div>
                         </form>
                         <div>
-                            <h3>No se encontraron sedes</h3>
+                            <h3>No se encontraron almacenes</h3>
                         </div>
                         </div>
                     </React.Fragment>
@@ -217,8 +250,14 @@ class Sucursales extends React.Component{
 
             return(
                 <React.Fragment>
-                    <div className="container">
-                    <form className="mb-3 mt-3">
+                    <Header
+                        parent_icon={parent_icon_header}
+                        child_icon={child_icon_header}
+                        parent="Sucursales"
+                        child="Lista"
+                    />
+                    <div className="p-5">
+                    <form className="mb-3">
                     <div className="row form-group col-12">
                         <label className="labelAlmacen mr-3">Empresa</label>
                         <select
@@ -241,67 +280,117 @@ class Sucursales extends React.Component{
                             );
                         })}
                         </select>
+                        <Link to="/sucursales/add/" className="btnBuscarSucursal btn btn-primary" >
+                        <span className="glyphicon glyphicon-plus"></span>Nuevo
+                        </Link>
                         </div>
                         <div className="row form-group col-12">
-                        <input value={this.state.buscar} className="buscar mr-3" type="text" onChange={this.handleChange} name="buscar" placeholder="Buscar..."/>
+                        <label className="labelAlmacen mr-3">Estado</label>
+                        {/* <input value={this.state.buscar} className="buscar mr-3" type="text" onChange={this.handleChange} name="buscar" placeholder="Buscar..."/> */}
                         <select className="buscarEstado mr-3" value={this.state.buscarEstado} onChange={this.EstadoChange}>
                             <option value="Activo">Activos</option>
                             <option value="Inactivo">Inactivos</option>
                         </select>
-                        <Link to="/sucursales/add/" className="btnBuscarSucursal btn btn-primary" >
-                        <span className="glyphicon glyphicon-plus"></span>Nuevo</Link>
+                        
                         </div>
                     </form>
 
                     <div className="row">
-                        <div id="tableSucursal">
-                            <table className="table table-hover">
-                                <thead className="text-center bg-dark text-white">
-                                    <tr>
-                                        <th>Nombre Localidad</th>
-                                        <th>Responsable</th>
-                                        <th>Ubigeo</th>
-                                        <th>Dirección</th>
-                                        <th>Principal</th>
-                                        <th>Teléfono</th>
-                                        <th>Celular</th>
-                                        <th>Correo Electrónico</th>
-                                        <th>Código</th>
-                                        <th>Estado</th>
-                                        <th>Acción</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {
-                                        filtrarSucursales.map(suc=>{
-                                            return(
-                                                <tr key={suc.IdSucursal}>
-                                                    <td>{suc.Nombre}</td>
-                                                    <td>{suc.NombresEmpleado}</td>
-                                                    <td>{suc.NombreUbigeo}</td>
-                                                    <td>{suc.Direccion}</td>
-                                                    {this.showPrincipal(suc.EsPrincipal)}
-                                                    <td>{suc.Telefono}</td>
-                                                    <td>{suc.Celular}</td>
-                                                    <td>{suc.CorreoElectronico}</td>
-                                                    <td>{suc.Codigo}</td>
-                                                    <td>{suc.Estado}</td>
-                                                    <td>
-                                                        <Link to={"/sucursales/edit/"+suc.IdSucursal}
-                                                        className="btnsSucursal btn btn-primary"
-                                                        > 
-                                                        editar
-                                                        </Link>
-
-                                                    </td>
-                                                </tr>
-                                            )
-                                        })
-                                    }
-                                </tbody>
-                            </table>
-
-                        </div>
+                        <ReactTable
+                            data={filtrarSucursales}
+                            filterable
+                            defaultFilterMethod={(filter, row) =>
+                              String(row[filter.id]) === filter.value
+                            }
+                            columns={[
+                                {
+                                    columns:[
+                                        {
+                                            Header: "Nombre Localidad",
+                                            id: "Nombre",
+                                            // accessor: "Nombre",
+                                            headerClassName: "card-header bg-dark text-white",
+                                            width:300,
+                                            accessor: d => d.Nombre,
+                                            filterMethod: (filter, rows) =>
+                                              matchSorter(rows, filter.value, { keys: ["Nombre"] }),
+                                            filterAll: true                    
+                                        },
+                                        {
+                                            Header: "Ubigeo - Dirección",
+                                            id: "Direccion",
+                                            // accessor: "Direccion",
+                                            headerClassName: "card-header bg-dark text-white",
+                                            width:300,
+                                            accessor: d => d.NombreUbigeo.concat(" - ",d.Direccion),
+                                            filterMethod: (filter, rows) =>
+                                              matchSorter(rows, filter.value, {
+                                                keys: ["Direccion"]
+                                              }),
+                                            filterAll: true
+                                        },
+                                        {
+                                            Header: "Principal",
+                                            id: "EsPrincipal",
+                                            //accessor: "EsPrincipal",
+                                            headerClassName: "card-header bg-dark text-white",
+                                            Cell: original => {
+                                              return this.showPrincipal(
+                                                original.original.EsPrincipal
+                                              );
+                                            },
+                                            accessor:d=>d.EsPrincipal,
+                                            filterMethod: (filter, rows) =>
+                                              matchSorter(rows, filter.value, {
+                                                keys: ["EsPrincipal"]
+                                              }),
+                                            filterAll: true
+                                        },
+                                        {
+                                            Header: "Codigo",
+                                            id: "Codigo",
+                                            // accessor: "Codigo",
+                                            headerClassName: "card-header bg-dark text-white",
+                                            width:70,
+                                            accessor: d => d.Codigo,
+                                            filterMethod: (filter, rows) =>
+                                              matchSorter(rows, filter.value, { keys: ["Codigo"] }),
+                                            filterAll: true                    
+                                        },
+                                        {
+                                            Header: "Acción",
+                                            // accessor: "Editar",
+                                            headerClassName: "card-header bg-dark text-white",
+                                            width:80,
+                                            Cell: original => {
+                                              return (
+                                                <Link
+                                                  to={
+                                                    "/sucursales/edit/" + original.original.IdSucursal
+                                                  }
+                                                  className="btnsAlmcen btn btn-primary"
+                                                >
+                                                  editar
+                                                </Link>
+                                              );
+                                            }
+                                        }                    
+                                    ]
+                                }
+                            ]}
+                            defaultPageSize={5}
+                            //pageSize={10}
+                            className="-striped -highlight"
+                            // Text de paginación
+                            previousText="Anterior"
+                            nextText="Siguiente"
+                            loadingText="Cargando..."
+                            noDataText="No se encontraron registros"
+                            pageText="Página"
+                            ofText="de"
+                            rowsText="filas"
+                            pageSizeOptions={[5, 10, 20, 25, 50, 100]}
+                        />
                     </div>
                 </div>
                 </React.Fragment>

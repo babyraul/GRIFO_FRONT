@@ -4,11 +4,17 @@ import "../styles/Sucursal.css";
 import { validarInputsSucursal } from "./SucursalValidator";
 import {notificationAdd,notificationError} from './SucursalNotify'
 import SucursalForm from './SucursalForm'
+import PageLoading from "../PageLoading.js";
+import Header from "../../componentes/Header";
+import parent_icon_header from "../../componentes/images/icons8-barcode-52.png";
+import child_icon_header from "../../componentes/images/icons8-add-property-501white.png";
 
 class AddSucursal extends React.Component {
   constructor() {
     super();
     this.state = {
+      loading: true,
+      error: null,
       IdEmpresa: "1",
       IdEmpleado: "",
       Nombre: "",
@@ -156,13 +162,15 @@ class AddSucursal extends React.Component {
    
 
     newSucursal(e){
+      this.setState({ loading: true, error: null });
       let valido = true
       Object.values(this.state.Errores).forEach(val=>{
         val.length>1 && (valido=false)
       })
       if (valido) {
-        notificationAdd()
-        fetch("/api/sucursales/add", {
+        try {
+          notificationAdd()
+          fetch("/api/sucursales/add", {
             method: "POST",
             body: JSON.stringify({
               IdEmpresa:this.state.IdEmpresa,
@@ -184,6 +192,13 @@ class AddSucursal extends React.Component {
             .then(data => console.log(data))
             .catch(err => console.log(err));
             this.props.history.push('/sucursales')
+        } catch (error) {
+          this.setState({
+            loading: false,
+            error: error
+          });  
+        }
+        
       }else {
         //notificacion de error
         notificationError()
@@ -263,8 +278,19 @@ class AddSucursal extends React.Component {
     }
 
   render() {
+    if (this.state.loading === true) {
+      return <PageLoading />;
+    }
+
     return (
       <React.Fragment>
+        <Header
+          parent_icon={parent_icon_header}
+          child_icon={child_icon_header}
+          parent="Sucursales"
+          child="Nuevo"
+        />
+
         <div className="container">
           <div className="row">
             <div className="card cardSucursal bg-light">
