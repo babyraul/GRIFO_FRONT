@@ -222,16 +222,16 @@ class SucursalForm extends React.Component {
           </div>
           <div align="center">
             <button
-              className="btn btn-primary btnsEmpleado mr-4 mb-2"
+              className="btn btn-primary mr-4"
               type="submit"
             >
-              Guardar
+              Guardar<i className="ml-1 fa fa-save"></i>
             </button>
             <Link
-              className="btn btn-secondary btnsEmpleado mb-2"
+              className="btn btn-secondary"
               to="/sucursales"
             >
-              Cancelar
+              Volver<i className="ml-1 fa fa-backward"></i>
             </Link>
           </div>
         </form>

@@ -40,8 +40,14 @@ input {
     padding: 4px 4px 4px 12px;
 }
 
-.labelEmpleado,.inputfecha{
-    padding: 4px 4px 4px 12px;
+.inputSmallEmpleado {
+  width: 180px;
+  padding: 4px 4px 4px 12px;
+}
+
+.labelEmpleado{
+  padding: 4px 4px 4px 12px;
+  text-align: end;
 }
 
 .buscarEstado{
