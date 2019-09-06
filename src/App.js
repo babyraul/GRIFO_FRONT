@@ -1,6 +1,8 @@
 import React from 'react';
 import './App.css';
 import { BrowserRouter, Switch, Route } from 'react-router-dom';
+//import Empleados from './componentes/Empleados';
+import ClientesListaContainer from './componentes/clientes/ClientesListaContainerN';
 import Empleados from './componentes/Empleados/Empleados';
 import Sucursales from './componentes/Sucursales/Sucursales';
 import EditarEmpleado from './componentes/Empleados/EditarEmpleado';
@@ -15,9 +17,9 @@ import EmpresasEdit from './componentes/EmpresasEdit';
 import EmpresasConfig from './componentes/EmpresasConfig.js';
 import EmpresasConfigFacEl from './componentes/EmpresasConfigFacEl.js';
 import EmpresasAdd from './componentes/AddEmpresa';
-import ClientesListaContainer from './componentes/clientes/ClientesListaContainer';
 import ClientesNuevo from './componentes/clientes/ClientesNuevo';
 import ClientesEditar from './componentes/clientes/ClientesEditar';
+import Menu from './componentes/clientes/Menu.js';
 import Layout from './Layout';
 import Landing from './Landing';
 import Productos from './pages/Productos';
@@ -51,6 +53,7 @@ function App() {
             <Route exact path="/listaclientes" component={ClientesListaContainer} />
             <Route exact path="/nuevocliente" component={ClientesNuevo} />
             <Route exact path="/cliente/:idcliente/editar" component={ClientesEditar} />
+            <Route exact path="/listamenus" component={Menu} />
             <Route exact path="/productos" component={Productos} />
             <Route exact path="/productos/new" component={NewProduct} />
             <Route exact path="/presentaciones/:IdProducto" component={Presentaciones} />

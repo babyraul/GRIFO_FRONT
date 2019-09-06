@@ -8,28 +8,50 @@ class ClientesNuevo extends React.Component{
     constructor(){
         super();
         this.state={
+            loading: false,
+            error: null,
             form:{
-                TipoCliente:"1",
-                TipoDocumento:"1",
-                NroDocumento:"",
+                IdCliente:"1",
+                IdTipoCliente:"1",
+                IdTipoPersona:"2",
+                IdTipoDocumento:"2",
+                NroTipoDocumento:"",
                 RazonSocial:"",
                 NombreComercial:"",
-                Region:"",
-                Provincia:"",
-                Distrito:"",
-                Ubigeo:"",
+                ApellidoPaterno:"",
+                ApellidoMaterno:"",
+                PrimerNombre:"",
+                SegundoNombre:"",
                 Direccion:"",
                 Telefono:"",
                 Celular:"",
                 CorreoElectronico:"",
-                PersonaContacto:""
+                PersonaContacto:"",
+                BuenContribuyente:false,
+                AgentePercepcion:false,
+                AgenteRetencion:false,
+                Prico:false,
+                DAOT:false,
+                CIIU:null,
+                IdTipoMoneda:null,
+                LineaCredito:null,
+                FormaPago:null,
+                EstadoSunat:null,
+                Situacion:null,
+                Ubigeo:"",
+                Region:"",
+                Provincia:"",
+                Distrito:"",
+                IdEmpresa:"1",
+                Estado:"Activo",
             },
-            loading: false,
-            error: null,
-            ejm:"",
             data:{
                 results:[]
             },
+            dataMoneda:{
+                results:[]
+            },
+            respuestaInsert:undefined,
             datareg:[],
             dataprov:[],
             datadist:[],
@@ -38,10 +60,14 @@ class ClientesNuevo extends React.Component{
 
     componentDidMount(){
         this.listaUbigeos();
+        this.listaMonedas();
         //setInterval(this.listaClientes,5000);
 
     };
 
+/* ******************************************************************
+        FUNCION: OBTIENE LA LISTA DE UBIGEOS
+* ******************************************************************/
     listaUbigeos = async () =>{
         this.setState({loading:true, error:null});
         try {
@@ -67,6 +93,32 @@ class ClientesNuevo extends React.Component{
         }
     };
 
+/* ******************************************************************
+        FUNCION: OBTIENE LA LISTA DE MONEDAS
+* ******************************************************************/
+    listaMonedas = async () =>{
+        this.setState({loading:true, error:null});
+        try {
+            const response = await fetch(`/api/clientes/monedas/`);
+            const dataMoneda = await response.json();
+            this.setState({
+                loading: false,
+                dataMoneda: dataMoneda,
+
+            });
+
+        }catch(error){
+            this.setState({
+                loading: false,
+                error: error,
+            });
+        }
+    };
+
+
+/* ******************************************************************
+        FUNCION: CREA UN NUEVO CLIENTE
+* ******************************************************************/
     crearCliente = async ()=>{ 
         this.setState({loading:true, error:null});
         try{
@@ -78,25 +130,52 @@ class ClientesNuevo extends React.Component{
                 },
                 body: JSON.stringify({
                     IdCliente: "1",
-                    IdTipoCliente: this.state.form.TipoCliente, 
-                    IdTipoDocumento: this.state.form.TipoDocumento, 
-                    NroTipoDocumento: this.state.form.NroDocumento, 
+                    IdTipoCliente: this.state.form.IdTipoCliente, 
+                    IdTipoPersona: this.state.form.IdTipoPersona, 
+                    IdTipoDocumento: this.state.form.IdTipoDocumento, 
+                    NroTipoDocumento: this.state.form.NroTipoDocumento, 
                     RazonSocial: this.state.form.RazonSocial, 
                     NombreComercial: this.state.form.NombreComercial,
+                    ApellidoPaterno:this.state.form.ApellidoPaterno,
+                    ApellidoMaterno:this.state.form.ApellidoMaterno,
+                    PrimerNombre:this.state.form.PrimerNombre,
+                    SegundoNombre:this.state.form.SegundoNombre,
                     Ubigeo:this.state.form.Ubigeo,
                     Direccion: this.state.form.Direccion,
                     Telefono:this.state.form.Telefono,
                     Celular: this.state.form.Celular,
-                    Correo:this.state.form.CorreoElectronico,
-                    Contacto:this.state.form.PersonaContacto
+                    CorreoElectronico:this.state.form.CorreoElectronico,
+                    PersonaContacto:this.state.form.PersonaContacto,
+                    BuenContribuyente: this.state.form.BuenContribuyente? 'Si' : 'No',
+                    AgentePercepcion: this.state.form.AgentePercepcion? 'Si' : 'No',
+                    AgenteRetencion: this.state.form.AgenteRetencion? 'Si' : 'No',
+                    Prico: this.state.form.Prico? 'Si' : 'No',
+                    DAOT: this.state.form.DAOT? 'Si' : 'No',
+                    CIIU: this.state.form.CIIU,
+                    IdTipoMoneda: this.state.form.IdTipoMoneda? this.state.form.IdTipoMoneda:null,
+                    LineaCredito: this.state.form.LineaCredito,
+                    FormaPago: this.state.form.FormaPago? this.state.form.FormaPago:null,
+                    EstadoSunat: this.state.form.EstadoSunat? this.state.form.EstadoSunat:null,
+                    Situacion: this.state.form.Situacion? this.state.form.Situacion:null,
+                    Estado: this.state.form.Estado,
                 })
             };
             const response = await fetch(`/api/clientes`, config) ;
-            this.setState({loading:false});
-
+            const rpta = await response.json();
+            this.setState({
+                loading: false,
+                respuestaInsert: rpta[0][0].estado,
+            });
             /* LUEGO DE REALIZAR EL REGISTRO REGRESAMOS A LA PAGINA DONDE LISTA LOS CLIENTES */
             /* ============================================================================= */
-            this.props.history.push('/listaclientes');
+            console.log("Hola");
+            console.log(rpta);
+            console.log(this.state.respuestaInsert);
+            if(this.state.respuestaInsert=='Insertado') {
+                this.props.listaClientes();
+                this.props.onClose();
+            }
+            
             
         }catch (error){
             this.setState({
@@ -106,6 +185,9 @@ class ClientesNuevo extends React.Component{
         }
     };
 
+/* ******************************************************************
+        FUNCION: CONTROLA EVENTOS CHANGE
+* ******************************************************************/
     handleChange = (e)=>{
         this.setState({
             form:{
@@ -115,6 +197,23 @@ class ClientesNuevo extends React.Component{
             },
         });
     }
+
+/* ******************************************************************
+        FUNCION: CONTROLA EVENTOS CHECKED
+* ******************************************************************/
+    handleChangeCheckBox = (e)=>{
+        this.setState({
+            form:{
+                ... this.state.form,
+                [e.target.name]: e.target.checked
+
+            },
+        });
+    }
+
+/* ******************************************************************
+        FUNCION: CONTROLA EVENTO CHANGE DE REGIONES
+* ******************************************************************/
     handleChangeRegion = (e)=>{
         const dataP = this.state.data.results.filter((item)=>{
             return item.CodRegion===e.target.value && item.CodDistrito==="00" && item.CodProvincia!="00"
@@ -124,15 +223,18 @@ class ClientesNuevo extends React.Component{
             dataprov: dataP,
             form:{
                 ... this.state.form,
+                Ubigeo: e.target.value,
                 Region: e.target.value,
                 Provincia: null,
-                Ubigeo: e.target.value,
             },
             datadist:[],
         });
         //console.log(this.state);
     };
 
+/* ******************************************************************
+        FUNCION: CONTROLA EVENTO CHANGE DE PROVINCIAS
+* ******************************************************************/
     handleChangeProvincia = (e)=>{
         const dataD = this.state.data.results.filter((item)=>{
             return item.CodRegion===this.state.form.Region && item.CodProvincia===e.target.value && item.CodDistrito!="00"
@@ -141,14 +243,18 @@ class ClientesNuevo extends React.Component{
             datadist: dataD,
             form:{
                 ... this.state.form,
+                Ubigeo: `${this.state.form.Region}${e.target.value}`,
                 Provincia: e.target.value,
                 Distrito: null,
-                Ubigeo: `${this.state.form.Region}${e.target.value}`,
             },                    
             
         });
     
     };
+
+/* ******************************************************************
+        FUNCION: CONTROLA EVENTO CHANGE DE DISTRITOS
+* ******************************************************************/
     handleChangeDistrito = (e)=>{
         this.setState({
             form:{
@@ -160,7 +266,59 @@ class ClientesNuevo extends React.Component{
         });
     
     };
-    
+ 
+
+/* ******************************************************************
+        FUNCION: API TRAE LOS DATOS DE UNA PERSONA POR DNI
+* ******************************************************************/
+    TraerClientePorDNI = async (dni) =>{
+        try {
+            const prefijo=`https://cors-anywhere.herokuapp.com/`
+            const response = await fetch(`${prefijo}http://aplicaciones007.jne.gob.pe/srop_publico/Consulta/Afiliado/GetNombresCiudadano?DNI=${dni}`);
+            const persona = await response.text();
+            const partes = persona.split("|");
+            const nombres = partes[2].split(" ");
+            this.setState({
+                form:{
+                    ... this.state.form,
+                    ApellidoPaterno: partes[0]? partes[0]:'---',
+                    ApellidoMaterno: partes[1],
+                    PrimerNombre: nombres[0] ? nombres[0] : '',
+                    SegundoNombre: nombres[1] ? nombres[1] : '',
+                },
+            });
+
+        }catch(error){
+          console.log(`Error --- >${error}`);
+        }
+    };
+
+/* ******************************************************************
+        FUNCION: API TRAE LOS DATOS DE UNA PERSONA POR DNI
+* ******************************************************************/
+    TraerClientePorRUC = async (ruc) =>{
+    try {
+        const prefijo=`https://cors-anywhere.herokuapp.com/`
+        const response = await fetch(`${prefijo}https://api.sunat.cloud/ruc/${ruc}`,{mode: 'cors'});
+        const cliente = await response.json();
+        
+        this.setState({
+            form:{
+                ... this.state.form,
+                NroTipoDocumento: cliente.ruc,
+                RazonSocial: cliente.razon_social,
+                NombreComercial: cliente.nombre_comercial,
+                EstadoSunat: cliente.contribuyente_estado=='ACTIVO'? 'Activo':'',
+                Situacion: cliente.contribuyente_condicion=='HABIDO'? 'Habido':'',
+                Direccion: cliente.domicilio_fiscal,
+
+            },
+        });
+
+    }catch(error){
+      console.log(`Error --- >${error}`);
+    }
+};
 
     handleSubmit= async (e) => {
         e.preventDefault();
@@ -170,6 +328,16 @@ class ClientesNuevo extends React.Component{
     handleSubmitVolver= async (e) => {
         e.preventDefault();
         this.props.history.push('/listaclientes');
+    };
+
+    handleSubmitDNI= async (e) => {
+        e.preventDefault();
+        this.TraerClientePorDNI(this.state.form.NroTipoDocumento);
+    };
+
+    handleSubmitRUC= async (e) => {
+        e.preventDefault();
+        this.TraerClientePorRUC(this.state.form.NroTipoDocumento);
     };
 
     render(){
@@ -191,24 +359,33 @@ class ClientesNuevo extends React.Component{
 
         return(
             <div className="container">
-                <div className="card bg-light">
+                <div className="card">
                     <div className="card-header bg-dark text-white text-center">Nuevo Cliente</div>
                     <div className="card-body">
                         <ClienteForm 
+                            onClose={this.props.onClose}
                             onChange={this.handleChange}
+                            onChangeCheckBox={this.handleChangeCheckBox}
                             onChangeRegion={this.handleChangeRegion}
                             onChangeProvincia={this.handleChangeProvincia}
                             onChangeDistrito={this.handleChangeDistrito}
                             onSubmit={this.handleSubmit}
                             onSubmitVolver={this.handleSubmitVolver}
+                            onSubmitDNI={this.handleSubmitDNI}
+                            onSubmitRUC={this.handleSubmitRUC}
                             formValues={this.state.form}
                             error={this.state.error}
                             datareg={this.state.datareg}
                             dataprov={this.state.dataprov}
                             datadist={this.state.datadist}
                             error={this.state.error}
+                            dataMoneda={this.state.dataMoneda}
+                            respuestaInsert={this.state.respuestaInsert}
                             accion="Registrar Cliente"
                         />
+                    </div>
+                    <div className="card-footer text-muted text-center">
+                            <p className="card-text">Notas de Ayuda...</p>
                     </div>
                 </div>
             </div>

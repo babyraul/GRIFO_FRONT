@@ -22,6 +22,11 @@ class ClientesListaContainer extends React.Component{
     componentDidMount(){
         this.listaClientes();
         setInterval(this.listaClientes,5000);
+        console.log("cambio");
+    }
+
+    componentWillUnmount(){
+        //clearInterval(this.interval);
     }
     
     listaClientes = async () =>{
@@ -64,19 +69,25 @@ class ClientesListaContainer extends React.Component{
 
         /* SI LA DATA AUN ESTA VACIA */
         /* ================================================== */
-        if(this.state.data.results.length === 0 && this.state.data=== undefined){
+        if(this.state.data.results.length === 0 || this.state.data=== undefined){
             return (
-                <div>
-                    <h4>No se encontraron registros...</h4>
-                    <Link className="btn btn-primary" to= "">Crear Nuevo Cliente</Link>
-                </div>
+                    <div className="card text-center">
+                        <div className="card-header bg-dark text-white">Lista de Clientes</div>
+                        <div className="body p-4">
+                            <p className="card-text">¡Aún no has creado tu primer cliente...!</p>
+                            <Link className="btn btn-primary" to= "/nuevocliente">+ Nuevo Cliente</Link>
+                        </div>
+                        <div className="card-footer text-muted">
+                            <p className="card-text">Notas de Ayuda...</p>
+                        </div>
+                    </div>
             );
         }else{
             /* RENDERIZAMOS LA DATA FILTRADA */
             /* ================================================== */
             let filterClientes=this.state.data.results.filter ((cliente)=>{
                 const ntd = cliente.NroTipoDocumento.toLowerCase().trim().replace(" ","");
-                const rz = cliente.RazonSocial.toLowerCase().trim().replace(" ","");
+                const rz = cliente.NombreCliente? cliente.NombreCliente.toLowerCase().trim().replace(" ",""):"";
                 const cadena=ntd.concat(rz).replace(" ","");
                 // console.log(cadena);
                 return cadena.includes(this.state.buscar.toLocaleLowerCase().replace(" ",""))
@@ -84,17 +95,20 @@ class ClientesListaContainer extends React.Component{
 
             return (
                 <div className="container">
-                    <div className="input-group mb-3">
-                        <input type="text" className="form-control" placeholder="buscar por ruc o razón social" 
-                        name="Buscar" onChange={this.handleInput} />
-                        {/* <div className="input-group-append">
-                            <button className="btn btn-outline-secondary" type="button" id="button-addon2">Buscar</button>
-                        </div> */}
+                    <div className="card text-center">
+                        <div className="card-header bg-dark text-white text-center">Lista de Clientes</div>
+                        <div className="card-body m-2">
+                            <input type="text" className="form-control" placeholder="buscar por código o nombre del cliente" 
+                                name="Buscar" onChange={this.handleInput} />
+                                <div align ="right">
+                                    <Link className="btn btn-primary " to= "/nuevocliente">+ Nuevo Cliente</Link>
+                                </div>
+                            <ClientesLista filterClientes={filterClientes} />
+                        </div>
+                        <div className="card-footer text-muted">
+                            <p className="card-text">Consultas...</p>
+                        </div>
                     </div>
-                    <div className="mb-2" align="right">
-                        <Link className="btn btn-primary" to= "/nuevocliente">Nuevo Cliente</Link>
-                    </div>         
-                    <ClientesLista filterClientes={filterClientes} />
                 </div>
                 );
         }
