@@ -103,7 +103,6 @@ const PresentacionesUI = props => {
                             value={props.Descripcion}
                             onChange={props.escribirdescripcion}
                             className="form-control"
-                            required
                             rows="3"
                           />
                         </div>
@@ -157,6 +156,13 @@ const PresentacionesUI = props => {
 
                         <div className="card mb-3">
                           <div className="card-body" align="right">
+                            {props.mensajedenewpresentacion ? (
+                              <div class="alert alert-success" role="alert">
+                                {props.mensajedenewpresentacion}
+                              </div>
+                            ) : (
+                              <div></div>
+                            )}
                             <button type="submit" className="btn btn-primary">
                               Guardar
                             </button>
@@ -189,6 +195,8 @@ const PresentacionesUI = props => {
         <VerDetallesPresentacion
           IdPresentacion={props.IdPresentacion}
           IdProducto={props.IdProducto}
+          getPresentaciones={props.getPresentaciones()}
+          IdEmpresa={props.IdEmpresa}
         />
       </Modal>
     </>
