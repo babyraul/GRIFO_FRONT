@@ -1,5 +1,5 @@
 import React from 'react';
-import PageLoading from './PageLoading';
+import PageLoading from '../Loader.js';
 import ClientesLista from './ClientesLista';
 import {Link} from 'react-router-dom';
 import ReactTable from "react-table";

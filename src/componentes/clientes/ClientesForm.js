@@ -12,7 +12,7 @@ class ClientesForm extends React.Component{
                             
                             <ul className="nav nav-tabs" id="pills-tab" role="tablist">
                                 <li className="nav-item">
-                                    <a className="nav-link active" id="pills-home-tab" data-toggle="phill" href="#pills-home" role="tab" aria-controls="pills-home" aria-selected="true">Datos Generales</a>
+                                    <a className="nav-link active" id="pills-home-tab" data-toggle="pill" href="#pills-home" role="tab" aria-controls="pills-home" aria-selected="true">Datos Generales</a>
                                 </li>
                                 <li className="nav-item">
                                     <a className="nav-link" id="pills-ubigeo-tab" data-toggle="pill" href="#pills-ubigeo" role="tab" aria-controls="pills-profile" aria-selected="false">Ubicación y Contacto</a>
