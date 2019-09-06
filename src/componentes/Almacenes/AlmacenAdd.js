@@ -2,9 +2,12 @@ import React from "react";
 import "react-moment";
 import "../styles/Almacen.css";
 import { validarInputsAlmacen } from "./AlmacenValidator";
-import {notificationAdd,notificationError} from './AlmacenNotify'
+import { notificationAdd, notificationError } from "./AlmacenNotify";
 import AlmacenForm from "./AlmacenForm";
-import PageLoading from '../PageLoading.js';
+import PageLoading from "../PageLoading.js";
+import Header from "../../componentes/Header";
+import parent_icon_header from "../../componentes/images/icons8-barcode-52.png";
+import child_icon_header from "../../componentes/images/icons8-add-property-501white.png";
 
 class AlmacenAdd extends React.Component {
   constructor() {
@@ -12,7 +15,7 @@ class AlmacenAdd extends React.Component {
     this.state = {
       loading: true,
       error: null,
-      IdEmpresa: "",  
+      IdEmpresa: "",
       IdSucursal: "",
       IdEmpleado: "",
       Nombre: "",
@@ -42,7 +45,7 @@ class AlmacenAdd extends React.Component {
 
       dataEmpresas: [],
 
-      dataEmpleados:[],
+      dataEmpleados: [],
       dataSucursales: {
         sucursales: []
       },
@@ -83,8 +86,8 @@ class AlmacenAdd extends React.Component {
       const response = await fetch("/api/empresas");
       const data = await response.json();
       //console.log(data)
-      const empresas=data.empresas.filter(act=>{
-        return act.Estado=='Activo'
+      const empresas = data.empresas.filter(act => {
+        return act.Estado == "Activo";
       });
       this.setState({
         loading: false,
@@ -95,26 +98,23 @@ class AlmacenAdd extends React.Component {
     }
   };
 
-  getEmpleados = async () =>{
-    this.setState({loading:true, error:null})
+  getEmpleados = async () => {
+    this.setState({ loading: true, error: null });
     try {
-        const response = await fetch('/api/empleados');
-        const data = await response.json();
-        const empleados=data.empleados.filter(act=>{
-          return act.Estado=='activo'
-        });
-        this.setState({
-          loading: false,
-          dataEmpleados: empleados
-        });
-        await Promise.all([
-          this.traerEmpleadoPorEmpresa(this.state.IdEmpresa)
-        ])
-    }catch(error){
-        this.setState({loading: false, error: error})
+      const response = await fetch("/api/empleados");
+      const data = await response.json();
+      const empleados = data.empleados.filter(act => {
+        return act.Estado == "activo";
+      });
+      this.setState({
+        loading: false,
+        dataEmpleados: empleados
+      });
+      await Promise.all([this.traerEmpleadoPorEmpresa(this.state.IdEmpresa)]);
+    } catch (error) {
+      this.setState({ loading: false, error: error });
     }
-  
-  }
+  };
 
   getSucursales = async () => {
     this.setState({ loading: true, error: null });
@@ -182,15 +182,15 @@ class AlmacenAdd extends React.Component {
     this.getUbigeoById(event.target.value);
   };
 
-  getUbigeoById(idUbigeo){
+  getUbigeoById(idUbigeo) {
     fetch(`/api/ubigeos/ubigId/${idUbigeo}`)
-    .then(res => res.json())
-    .then(data => {
-      //console.log(data[0].Ubigeo);
-      this.setState({
-        ubigeo:data[0].Ubigeo
+      .then(res => res.json())
+      .then(data => {
+        //console.log(data[0].Ubigeo);
+        this.setState({
+          ubigeo: data[0].Ubigeo
+        });
       });
-    })
   }
 
   traerUbigeoPorRegion = () => {
@@ -229,16 +229,19 @@ class AlmacenAdd extends React.Component {
     });
   };
 
-  traerEmpleadoPorEmpresa= async IdEmpresa =>{
-
-    this.state.empleadosPorEmpresa = this.state.dataEmpleados.filter((empleadosP) => {
-      return empleadosP.IdEmpresa == IdEmpresa
-    })
+  traerEmpleadoPorEmpresa = async IdEmpresa => {
+    this.state.empleadosPorEmpresa = this.state.dataEmpleados.filter(
+      empleadosP => {
+        return empleadosP.IdEmpresa == IdEmpresa;
+      }
+    );
     //si hay empleados hace el setstate
     if (this.state.empleadosPorEmpresa[0]) {
-      this.setState({IdEmpleado: this.state.empleadosPorEmpresa[0].IdEmpleado})
+      this.setState({
+        IdEmpleado: this.state.empleadosPorEmpresa[0].IdEmpleado
+      });
     }
-  }
+  };
 
   traerSucursalesPorEmpresa = async IdEmpresa => {
     this.state.sucursalesPorEmpresa = this.state.dataSucursales.sucursales.filter(
@@ -278,6 +281,7 @@ class AlmacenAdd extends React.Component {
 
   EmpleadoChange = e => {
     this.setState({ IdEmpleado: e.target.value });
+    //this.setState({ IdEmpleado: e.value });
     //console.log(e.target.value,"--");
   };
 
@@ -301,62 +305,67 @@ class AlmacenAdd extends React.Component {
   };
 
   newAlmacen(e) {
-    this.setState({loading:true, error:null});
+    this.setState({ loading: true, error: null });
     let valido = true;
     Object.values(this.state.Errores).forEach(val => {
       val.length > 1 && (valido = false);
     });
     if (valido) {
       try {
-        notificationAdd()
-      fetch("/api/almacenes/add", {
-        method: "POST",
-        body: JSON.stringify({
-          IdSucursal: this.state.IdSucursal,
-          IdEmpleado: this.state.IdEmpleado,
-          Nombre: this.state.Nombre,
-          IdUbigeo: this.state.IdUbigeo,
-          Direccion: this.state.Direccion,
-          Telefono: this.state.Telefono,
-          Celular: this.state.Celular,
-          Valorizacion: this.state.Valorizacion,
-          ContMon: this.state.ContMon,
-          UltimaEntrada: this.state.UltimaEntrada,
-          UltimaSalida: this.state.UltimaSalida,
-          UltimaTransferencia: this.state.UltimaTransferencia,
-          UltimoAjuste: this.state.UltimoAjuste,
-          Clase: this.state.Clase
-        }),
-        headers: {
-          Accept: "application/json",
-          "Content-Type": "application/json"
-        }
-      })
-        .then(res => res.json())
-        .then(data => console.log(data))
-        .catch(err => console.log(err));
-      this.props.history.push("/almacenes");
+        notificationAdd();
+        fetch("/api/almacenes/add", {
+          method: "POST",
+          body: JSON.stringify({
+            IdSucursal: this.state.IdSucursal,
+            IdEmpleado: this.state.IdEmpleado,
+            Nombre: this.state.Nombre,
+            IdUbigeo: this.state.IdUbigeo,
+            Direccion: this.state.Direccion,
+            Telefono: this.state.Telefono,
+            Celular: this.state.Celular,
+            Valorizacion: this.state.Valorizacion,
+            ContMon: this.state.ContMon,
+            UltimaEntrada: this.state.UltimaEntrada,
+            UltimaSalida: this.state.UltimaSalida,
+            UltimaTransferencia: this.state.UltimaTransferencia,
+            UltimoAjuste: this.state.UltimoAjuste,
+            Clase: this.state.Clase
+          }),
+          headers: {
+            Accept: "application/json",
+            "Content-Type": "application/json"
+          }
+        })
+          .then(res => res.json())
+          .then(data => console.log(data))
+          .catch(err => console.log(err));
+        this.props.history.push("/almacenes");
       } catch (error) {
         this.setState({
           loading: false,
-          error: error,
+          error: error
         });
       }
-      
     } else {
       //notificacion de error
-      notificationError()
+      notificationError();
     }
     e.preventDefault();
     //console.log(this.state)
   }
 
   render() {
-    if(this.state.loading === true){
-      return <PageLoading/>;
+    if (this.state.loading === true) {
+      return <PageLoading />;
     }
     return (
       <React.Fragment>
+        <Header
+          parent_icon={parent_icon_header}
+          child_icon={child_icon_header}
+          parent="Almacenes"
+          child="Nuevo"
+        />
         <div className="container">
           <div className="row">
             <div className="card cardAlmacen bg-light">

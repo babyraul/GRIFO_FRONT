@@ -5,6 +5,9 @@ import { notificationSuccess, notificationError } from "./AlmacenNotify";
 import { CambiarEstadoAlmacen } from "./AlmacenEstado";
 import PageLoading from '../PageLoading.js';
 import AlmacenForm from "./AlmacenForm";
+import Header from "../../componentes/Header";
+import parent_icon_header from "../../componentes/images/icons8-barcode-52.png";
+import child_icon_header from "../../componentes/images/icons8-add-property-501white.png";
 
 class AlmacenEdit extends React.Component {
   constructor() {
@@ -355,6 +358,7 @@ class AlmacenEdit extends React.Component {
 
   EmpleadoChange = e => {
     this.setState({ IdEmpleado: e.target.value });
+    //this.setState({ IdEmpleado: e.value });
     //console.log(e.target.value,"--");
   };
 
@@ -435,6 +439,12 @@ class AlmacenEdit extends React.Component {
 
     return (
       <React.Fragment>
+        <Header
+          parent_icon={parent_icon_header}
+          child_icon={child_icon_header}
+          parent="Almacenes"
+          child="Editar"
+        />
         <div className="container">
           <div className="row">
             <div className="card cardAlmacen bg-light">
