@@ -27,12 +27,8 @@ class AddSucursal extends React.Component {
       data: {
         ubigeos: []
       },
-      dataEmpleados:{
-        empleados:[]
-      },
-      dataEmpresas:{
-        empresas:[]
-      },
+      dataEmpleados:[],
+      dataEmpresas: [],
       empleadosPorEmpresa:[],
       ubigeoReg: [],
       ubigeoProv: [],
@@ -67,9 +63,12 @@ class AddSucursal extends React.Component {
       try {
           const response = await fetch('/api/empresas');
           const data = await response.json();
+          const empresas=data.empresas.filter(act=>{
+            return act.Estado=='Activo'
+          });
           this.setState({
               loading: false,
-              dataEmpresas: data
+              dataEmpresas: empresas
           })
       }catch(error){
           this.setState({loading: false, error: error})
@@ -82,9 +81,12 @@ class AddSucursal extends React.Component {
       try {
           const response = await fetch('/api/empleados');
           const data = await response.json();
+          const empleados=data.empleados.filter(act=>{
+            return act.Estado=='activo'
+          });
           this.setState({
               loading: false,
-              dataEmpleados: data
+              dataEmpleados: empleados
           })
           await Promise.all([
             this.traerEmpleadoPorEmpresa(this.state.IdEmpresa)
@@ -224,7 +226,7 @@ class AddSucursal extends React.Component {
 
     traerEmpleadoPorEmpresa(IdEmpresa){
 
-      this.state.empleadosPorEmpresa = this.state.dataEmpleados.empleados.filter((empleadosP) => {
+      this.state.empleadosPorEmpresa = this.state.dataEmpleados.filter((empleadosP) => {
         return empleadosP.IdEmpresa == IdEmpresa
       })
       //si hay empleados hace el setstate
