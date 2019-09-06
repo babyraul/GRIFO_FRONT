@@ -1,11 +1,13 @@
 import React from 'react';
-//import './Menu.css';
+import { Link } from 'react-router-dom';
 
 function MenuItem(props) {
   
   return (
     <>
-      <a>{props.name}</a>
+      <Link to={props.ruta}>
+        {props.name}
+      </Link>
       <ul>
         {props.children}
       </ul>
