@@ -67,42 +67,47 @@ export function CambiarEstadoEmpleado(Estado,IdEmpleado,Nombres,Apellidos,histor
     switch(Estado){
         case 'suspendido': return(
             <React.Fragment>
-              <div align="center">
-                <button className="btn btn-primary btnsEmpleado ml-4 mr-4 mb-2" onClick={()=>
+
+                <button className="btn btn-success ml-2 mr-2" onClick={()=>
                     DarAltaEmpleado(IdEmpleado,
                         Nombres,Apellidos,history)}>Dar de Alta
+                        <i className="ml-1 fa fa-user-plus"></i>
                 </button>
 
-                <button className="btn btn-primary btnsEmpleado mr-4 mb-2" onClick={()=>
+                <button className="btn btn-danger" onClick={()=>
                     DarBajaEmpleado(IdEmpleado,
                         Nombres,Apellidos,history)}>Dar de Baja
+                        <i className="ml-1 fa fa-user-times"></i>
                 </button>
-              </div>  
+ 
             </React.Fragment>
         )
         case 'inactivo':return(
             <React.Fragment>
-              <div align="center">
-                <button className="btn btn-primary btnsEmpleado ml-4 mr-4 mb-2" onClick={()=>
+
+                <button className="btn btn-success ml-2 mr-2" onClick={()=>
                     DarAltaEmpleado(IdEmpleado,
                         Nombres,Apellidos,history)}>Dar de Alta
+                        <i className="ml-1 fa fa-user-plus"></i>
                 </button>
-              </div>  
+
             </React.Fragment>
         )
         default:return(
             <React.Fragment>
-              <div align="center">
-                <button className="btn btn-primary btnsEmpleado ml-4 mr-4 mb-2" onClick={()=>
+
+                <button className="btn btn-warning ml-2 mr-2" onClick={()=>
                     SuspenderEmpleado(IdEmpleado,
                         Nombres,Apellidos,history)}>Suspender
+                        <i className="ml-1 fa fa-lock"></i>
                 </button>
 
-                <button className="btn btn-primary btnsEmpleado mr-4 mb-2" onClick={()=>
+                <button className="btn btn-danger" onClick={()=>
                     DarBajaEmpleado(IdEmpleado,
                     Nombres,Apellidos,history)}>Dar de Baja
+                    <i className="ml-1 fa fa-user-times"></i>
                 </button>
-              </div>
+
             </React.Fragment>
         )
     }

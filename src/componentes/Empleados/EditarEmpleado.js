@@ -183,7 +183,15 @@ class EditarEmpleado extends React.Component {
       <div className="container">
         <div className="row">
           <div className="card cardEmpleados bg-light">
-            <div className=" bg-dark text-white text-center card-header">Editar Empleado</div>
+            <div className=" bg-dark text-white text-center card-header">Editar Empleado
+            {CambiarEstadoEmpleado(
+                  this.state.Estado,
+                  this.state.IdEmpleado,
+                  this.state.Nombres,
+                  this.state.Apellidos,
+                  this.props.history
+                )}
+            </div>
             <div className="card-content">
               {/*formulario de empleado*/}
               <EmpleadoForm 
@@ -193,13 +201,7 @@ class EditarEmpleado extends React.Component {
                 state={this.state}
               />
               {/*botones de cambio de estado*/}
-              {CambiarEstadoEmpleado(
-                  this.state.Estado,
-                  this.state.IdEmpleado,
-                  this.state.Nombres,
-                  this.state.Apellidos,
-                  this.props.history
-                )}
+              
             </div>
           </div>
         </div>

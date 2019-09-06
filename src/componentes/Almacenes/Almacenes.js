@@ -392,7 +392,7 @@ class Almacenes extends React.Component {
                             original.original.EsPrincipal
                           );
                         },
-                        //accessor:d=>d.EsPrincipal,
+                        accessor:d=>this.showPrincipal(d.EsPrincipal),
                         filterMethod: (filter, rows) =>
                           matchSorter(rows, filter.value, {
                             keys: ["EsPrincipal"]
@@ -411,9 +411,9 @@ class Almacenes extends React.Component {
                               to={
                                 "/almacenes/edit/" + original.original.IdAlmacen
                               }
-                              className="btnsAlmcen btn btn-primary"
+                              className="btnsAlmcen btn btn-primary" title="Editar"
                             >
-                              editar
+                              <i className="fa fa-edit" title="Editar"></i>
                             </Link>
                           );
                         }

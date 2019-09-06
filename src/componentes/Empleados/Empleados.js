@@ -64,6 +64,7 @@ class Empleados extends React.Component{
             buscarEstado: e.target.value      
         });
     }
+
     render(){
 
         if (this.state.loading === true && this.state.data === undefined) {
@@ -96,11 +97,7 @@ class Empleados extends React.Component{
                         child="Lista"
                     />
                     <div className="p-5">
-                        <form className="mb-3">
-                            <div className="row form-group col-12">
-                                <Link to="/empleados/add/" className="btnsEmpleado btn btn-primary" >
-                                <span className="glyphicon glyphicon-plus "></span>Nuevo</Link>
-                            </div>
+                        <form>
                             <div className="row form-group col-12">
                                 <label className=" mr-3">Estado</label>
                                 <select className="buscarEstado mr-3" onChange={this.EstadoChange}>
@@ -108,6 +105,9 @@ class Empleados extends React.Component{
                                 <option value="inactivo">Inactivos</option>
                                 <option value="suspendido">Suspendidos</option>
                             </select>
+                            <Link to="/empleados/add/" className=" btn btn-primary" title="Nuevo Empleado">
+                                Nuevo<i className="ml-1 fa fa-user-plus" title="Nuevo Empleado"></i>
+                            </Link>
                             </div>
                             
                         </form>
@@ -137,11 +137,7 @@ class Empleados extends React.Component{
                             child="Lista"
                         />
                         <div className="p-5">
-                            <form className="mb-3">
-                                <div className="row form-group col-12">
-                                    <Link to="/empleados/add/" className="btnsEmpleado btn btn-primary" >
-                                    <span className="glyphicon glyphicon-plus "></span>Nuevo</Link>
-                                </div>
+                            <form>
                                 <div className="row form-group col-12">
                                     <label className=" mr-3">Estado</label>
                                     <select className="buscarEstado mr-3" onChange={this.EstadoChange}>
@@ -149,6 +145,9 @@ class Empleados extends React.Component{
                                     <option value="inactivo">Inactivos</option>
                                     <option value="suspendido">Suspendidos</option>
                                 </select>
+                                <Link to="/empleados/add/" className=" btn btn-primary" title="Nuevo Empleado">
+                                    Nuevo<i className="ml-1 fa fa-user-plus" title="Nuevo Empleado"></i>
+                                </Link>
                                 </div>
                                 
                             </form>
@@ -168,11 +167,7 @@ class Empleados extends React.Component{
                     child="Lista"
                 />
                 <div className="p-5">
-                    <form className="mb-3">
-                        <div className="row form-group col-12">
-                            <Link to="/empleados/add/" className="btnsEmpleado btn btn-primary" >
-                            <span className="glyphicon glyphicon-plus "></span>Nuevo</Link>
-                        </div>
+                    <form>
                         <div className="row form-group col-12">
                             <label className=" mr-3">Estado</label>
                             <select className="buscarEstado mr-3" onChange={this.EstadoChange}>
@@ -180,8 +175,10 @@ class Empleados extends React.Component{
                                 <option value="inactivo">Inactivos</option>
                                 <option value="suspendido">Suspendidos</option>
                             </select>
-                        </div>
-                                
+                            <Link to="/empleados/add/" className=" btn btn-primary" title="Nuevo Empleado">
+                                Nuevo<i className="ml-1 fa fa-user-plus" title="Nuevo Empleado"></i>
+                            </Link>
+                        </div>         
                     </form>
 
                     <div className="row">
@@ -217,7 +214,7 @@ class Empleados extends React.Component{
                                                     <td>{emp.Estado}</td>
                                                     <td>
                                                         <Link to={"/empleados/edit/"+emp.IdEmpleado}
-                                                        className="btnsEmpleado btn btn-primary"
+                                                        className="btnsAlmacen btn btn-primary"
                                                         > 
                                                         editar
                                                         </Link>
@@ -288,7 +285,7 @@ class Empleados extends React.Component{
                                             width:100,
                                             Cell: original => {
                                                 return (
-                                                    <Moment format="DD/MM/YYYY">{original.original.FechaIngreso}</Moment>
+                                                    <Moment format="YYYY-MM-DD">{original.original.FechaIngreso}</Moment>
                                                 )
                                             },
                                             accessor: d => d.FechaIngreso,
@@ -297,7 +294,7 @@ class Empleados extends React.Component{
                                             filterAll: true
                                         },
                                         {
-                                            Header: "Acción",
+                                            Header: "Editar",
                                             // accessor: "Editar",
                                             headerClassName: "card-header bg-dark text-white",
                                             width:80,
@@ -307,9 +304,9 @@ class Empleados extends React.Component{
                                                   to={
                                                     "/empleados/edit/" + original.original.IdEmpleado
                                                   }
-                                                  className="btnsAlmcen btn btn-primary"
+                                                  className="btn btn-primary" title="Editar"
                                                 >
-                                                  editar
+                                                    <i className="fa fa-edit" title="Editar"></i>
                                                 </Link>
                                               );
                                             }
