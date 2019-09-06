@@ -9,7 +9,7 @@ class Navbar extends React.Component {
     return (
       <div className="navbar d-flex justify-content-between">
         <div className="d-flex justify-content-between">
-          <a href="">
+          <a>
             <img
               className="menu_hamburguesa"
               src={menu_hamburguesa}
@@ -30,7 +30,7 @@ class Navbar extends React.Component {
             <div className="circulo" />
           </div>
           <div className="">
-            <a href="">
+            <a>
               <img className="opciones" src={opciones} alt="Opciones" />
             </a>
           </div>
