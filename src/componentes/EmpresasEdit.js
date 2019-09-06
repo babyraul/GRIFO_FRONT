@@ -2,6 +2,10 @@ import React from 'react';
 import "react-moment";
 import moment from "moment";
 import logo from "./images/logo_ecobedo_medina1.png";
+//Header
+import Header from "../componentes/Header";
+import parent_icon_header from "../componentes/images/icons8-barcode-52.png";
+import child_icon_header from "../componentes/images/icons8-clipboard-52.png";
 
 import { validarInputsEmpresa } from "./empresasComponentes/EmpresasValidator.js";
 import EmpresasAddFormDatosGenerales from "./empresasComponentes/EmpresasAddFormDatosGenerales.js"
@@ -380,6 +384,13 @@ render =() => {
         return `Error: ${this.state.error.message}`;
     }
       return (
+        <React.Fragment>
+                    <Header
+                        parent_icon={parent_icon_header}
+                        child_icon={child_icon_header}
+                        parent="Empresas"
+                        child="Editar Empresa"
+                    />
         <div className="container text-right">
             <div className="row justify-content-md-center">
                 <div className="col col-lg-12"  >
@@ -434,6 +445,7 @@ render =() => {
               </div>
             </div>
           </div>
+          </React.Fragment>
       );
     }
   }

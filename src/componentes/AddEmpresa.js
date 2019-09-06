@@ -4,6 +4,10 @@ import "react-moment";
 import EmpresasAddFormDatosSunat from "./empresasComponentes/EmpresasAddFormDatosSunat.js"
 import EmpresasAddFormDatosGenerales from "./empresasComponentes/EmpresasAddFormDatosGenerales.js"
 import EmpresasAddFormDatosLogoFirmas from "./empresasComponentes/EmpresasAddFormDatosLogoFirmas.js"
+//Header
+import Header from "../componentes/Header";
+import parent_icon_header from "../componentes/images/icons8-barcode-52.png";
+import child_icon_header from "../componentes/images/icons8-clipboard-52.png";
 
 import { validarInputsEmpresa } from "./empresasComponentes/EmpresasValidator.js";
 import { notificationAdd,notificationError } from './empresasComponentes/EmpresasNotify.js'
@@ -202,7 +206,7 @@ newEmpresa = (e) =>{
             this.setState({
                 IdEmpresaNew: data[0].IdEmpresa
             })
-            this.props.history.push(`/empresas/config/${this.state.IdEmpresaNew}`);
+            this.props.history.push(`/empresas/`);
         }
         )
         .catch(err=>console.log(err))
@@ -368,7 +372,13 @@ render = () =>{
     }
 
     return(
-        
+        <React.Fragment>
+                    <Header
+                        parent_icon={parent_icon_header}
+                        child_icon={child_icon_header}
+                        parent="Empresas"
+                        child="Agregar Empresa"
+                    />
         <div className="container text-right">
             <div className="row justify-content-md-center">
                 <div className="col col-lg-12"  >
@@ -426,6 +436,7 @@ render = () =>{
         </div>
         </div>
         </div>
+        </React.Fragment>
     )
 }
 
