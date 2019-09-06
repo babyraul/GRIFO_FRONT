@@ -4,11 +4,17 @@ import { validarInputsEmpleado } from "./EmpleadoValidator";
 import {notificationAdd,notificationError} from './EmpleadosNotify'
 import "../styles/Empleados.css";
 import EmpleadoForm from './EmpleadoForm'
+import PageLoading from "../PageLoading.js";
+import Header from "../../componentes/Header";
+import parent_icon_header from "../../componentes/images/icons8-barcode-52.png";
+import child_icon_header from "../../componentes/images/icons8-add-property-501white.png";
 
 class AddEmpleados extends React.Component {
   constructor() {
     super();
     this.state = {
+      loading: true,
+      error: null,
       IdEmpresa: 1,
       Nombres: "",
       Apellidos: "",
@@ -33,27 +39,33 @@ class AddEmpleados extends React.Component {
   }
 
   newEmpleado(e) {
-
+    this.setState({ loading: true, error: null });
     let valido = true
     Object.values(this.state.Errores).forEach(val=>{
       val.length>1 && (valido=false)
     })
     
     if (valido) {
-      notificationAdd()
-      fetch("/api/empleados/add", {
-      method: "POST",
-      body: JSON.stringify(this.state),
-      headers: {
-        Accept: "application/json",
-        "Content-Type": "application/json"
-      }
-    })
+      try {
+        notificationAdd()
+        fetch("/api/empleados/add", {
+        method: "POST",
+        body: JSON.stringify(this.state),
+        headers: {
+          Accept: "application/json",
+          "Content-Type": "application/json"
+        }
+        })
       .then(res => res.json())
       .then(data => console.log(data))
       .catch(err => console.log(err));
       this.props.history.push('/empleados')
-
+      } catch (error) {
+        this.setState({
+          loading: false,
+          error: error
+        });
+      }
     } else {
       notificationError()
     }
@@ -101,8 +113,15 @@ class AddEmpleados extends React.Component {
 
 
   render() {
+    
     return (
       <React.Fragment>
+        <Header
+          parent_icon={parent_icon_header}
+          child_icon={child_icon_header}
+          parent="Empleados"
+          child="Nuevo"
+        />
         <div className="container">
           <div className="row">
             <div className="card cardEmpleados bg-light">
