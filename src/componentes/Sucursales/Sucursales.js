@@ -159,8 +159,8 @@ class Sucursales extends React.Component{
                                 );
                             })}
                             </select>
-                            <Link to="/sucursales/add/" className="btnBuscarSucursal btn btn-primary" >
-                            <span className="glyphicon glyphicon-plus"></span>Nuevo
+                            <Link to="/sucursales/add/" className="btn btn-primary" title="Nueva Sede" >
+                                Nuevo<i className="ml-1 fa fa-plus-squarere" title="Nueva Sede"></i>
                             </Link>
                         </div>
 
@@ -225,8 +225,8 @@ class Sucursales extends React.Component{
                                     );
                                 })}
                                 </select>
-                                <Link to="/sucursales/add/" className="btnBuscarSucursal btn btn-primary" >
-                                <span className="glyphicon glyphicon-plus"></span>Nuevo
+                                <Link to="/sucursales/add/" className="btn btn-primary" title="Nueva Sede" >
+                                    Nuevo<i className="ml-1 fa fa-plus-square" title="Nueva Sede"></i>
                                 </Link>
                             </div>
     
@@ -241,7 +241,7 @@ class Sucursales extends React.Component{
                             </div>
                         </form>
                         <div>
-                            <h3>No se encontraron almacenes</h3>
+                            <h3>No se encontraron Sedes</h3>
                         </div>
                         </div>
                     </React.Fragment>
@@ -280,8 +280,8 @@ class Sucursales extends React.Component{
                             );
                         })}
                         </select>
-                        <Link to="/sucursales/add/" className="btnBuscarSucursal btn btn-primary" >
-                        <span className="glyphicon glyphicon-plus"></span>Nuevo
+                        <Link to="/sucursales/add/" className="btn btn-primary" title="Nueva Sede" >
+                            Nuevo<i className="ml-1 fa fa-plus-square" title="Nueva Sede"></i>
                         </Link>
                         </div>
                         <div className="row form-group col-12">
@@ -339,7 +339,7 @@ class Sucursales extends React.Component{
                                                 original.original.EsPrincipal
                                               );
                                             },
-                                            accessor:d=>d.EsPrincipal,
+                                            accessor:d=>this.showPrincipal(d.EsPrincipal),
                                             filterMethod: (filter, rows) =>
                                               matchSorter(rows, filter.value, {
                                                 keys: ["EsPrincipal"]
@@ -368,9 +368,9 @@ class Sucursales extends React.Component{
                                                   to={
                                                     "/sucursales/edit/" + original.original.IdSucursal
                                                   }
-                                                  className="btnsAlmcen btn btn-primary"
+                                                  className="btn btn-primary" title="Editar"
                                                 >
-                                                  editar
+                                                  <i className="fa fa-edit" title="Editar"></i>
                                                 </Link>
                                               );
                                             }

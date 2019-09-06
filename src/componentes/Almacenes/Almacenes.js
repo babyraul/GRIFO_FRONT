@@ -157,9 +157,9 @@ class Almacenes extends React.Component {
                 </select>
                 <Link
                   to="/almacenes/add/"
-                  className="btnBuscarAlmacen btn btn-primary"
+                  className="btn btn-primary" title="Nuevo Almacén"
                 >
-                  <span className="glyphicon glyphicon-plus"></span>Nuevo
+                  Nuevo<i className="ml-1 fa fa-plus-square" title="Nuevo Almacén"></i>
                 </Link>
               </div>
               <div className="row form-group col-12">
@@ -233,9 +233,9 @@ class Almacenes extends React.Component {
                   </select>
                   <Link
                     to="/almacenes/add/"
-                    className="btnBuscarAlmacen btn btn-primary"
+                    className="btn btn-primary" title="Nuevo Almacén"
                   >
-                    <span className="glyphicon glyphicon-plus"></span>Nuevo
+                    Nuevo<i className="ml-1 fa fa-plus-square" title="Nuevo Almacén"></i>
                   </Link>
                 </div>
                 <div className="row form-group col-12">
@@ -293,9 +293,9 @@ class Almacenes extends React.Component {
                 </select>
                 <Link
                   to="/almacenes/add/"
-                  className="btnBuscarAlmacen btn btn-primary"
+                  className="btn btn-primary" title="Nuevo Almacén"
                 >
-                  <span className="glyphicon glyphicon-plus"></span>Nuevo
+                  Nuevo<i className="ml-1 fa fa-plus-square" title="Nuevo Almacén"></i>
                 </Link>
               </div>
               <div className="row form-group col-12">

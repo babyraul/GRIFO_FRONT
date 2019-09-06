@@ -46,27 +46,23 @@ export function CambiarEstadoAlmacen(Estado, IdAlmacen, Nombre, history) {
     case "Inactivo":
       return (
         <React.Fragment>
-          <div align="center">
             <button
-              className="btn btn-primary btnsEmpleado ml-4 mr-4 mb-2"
+              className="ml-2 btn btn-success ml-2 mr-2"
               onClick={() => DarAltaAlmacen(IdAlmacen, Nombre, history)}
             >
-              Dar de Alta
+              Dar de Alta<i className="ml-1 fa fa-check-square"></i>
             </button>
-          </div>
         </React.Fragment>
       );
     default:
       return (
         <React.Fragment>
-          <div align="center">
             <button
-              className="btn btn-primary btnsEmpleado mr-4 mb-2"
+              className="ml-2 btn btn-danger"
               onClick={() => DarBajaAlmacen(IdAlmacen, Nombre, history)}
             >
-              Dar de Baja
+              Dar de Baja<i className="ml-1 fa fa-trash"></i>
             </button>
-          </div>
         </React.Fragment>
       );
   }

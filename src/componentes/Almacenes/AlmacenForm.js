@@ -355,16 +355,16 @@ class AlmacenForm extends React.Component {
           </div>
           <div align="center">
             <button
-              className="btn btn-primary btnsEmpleado mr-4 mb-2"
+              className="btn btn-primary mr-4 mb-2"
               type="submit"
             >
-              Guardar
+              Guardar<i className="ml-1 fa fa-save"></i>
             </button>
             <Link
-              className="btn btn-secondary btnsEmpleado mb-2"
+              className="btn btn-secondary mb-2"
               to="/almacenes"
             >
-              Cancelar
+              Volver<i className="ml-1 fa fa-backward"></i>
             </Link>
           </div>
         </form>
