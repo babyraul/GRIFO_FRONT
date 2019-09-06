@@ -7,8 +7,13 @@ import EditarEmpleado from './componentes/Empleados/EditarEmpleado';
 import AddEmpleado from './componentes/Empleados/AddEmpleado';
 import AddSucursales from './componentes/Sucursales/AddSucursal';
 import EditSucursales from './componentes/Sucursales/EditSucursal';
+import Almacenes from './componentes/Almacenes/Almacenes';
+import AlmacenEdit from './componentes/Almacenes/AlmacenEdit';
+import AlmacenAdd from './componentes/Almacenes/AlmacenAdd';
 import Empresas from './componentes/Empresas';
 import EmpresasEdit from './componentes/EmpresasEdit';
+import EmpresasConfig from './componentes/EmpresasConfig.js';
+import EmpresasConfigFacEl from './componentes/EmpresasConfigFacEl.js';
 import EmpresasAdd from './componentes/AddEmpresa';
 import ClientesListaContainer from './componentes/clientes/ClientesListaContainer';
 import ClientesNuevo from './componentes/clientes/ClientesNuevo';
@@ -34,10 +39,15 @@ function App() {
             <Route exact path="/sucursales" component={Sucursales} />
             <Route exact path="/sucursales/add" component={AddSucursales} />
             <Route exact path="/sucursales/edit/:IdSucursal" component={EditSucursales} />
+            <Route exact path="/almacenes" component={Almacenes} />
+            <Route exact path="/almacenes/edit/:IdAlmacen" component={AlmacenEdit} />
+            <Route exact path="/almacenes/add" component={AlmacenAdd} />
             <Route exact path="/empresas" component={Empresas} />
             <Route exact path="/empresas/edit/:id" component={EmpresasEdit} />
             <Route exact path="/empresas/ed/:id" component={EmpresasEdit} />
             <Route exact path="/empresas/add" component={EmpresasAdd} />
+            <Route exact path="/empresas/config/:id" component={EmpresasConfig} />
+            <Route exact path="/empresas/configFacEl/:id" component={EmpresasConfigFacEl} />
             <Route exact path="/listaclientes" component={ClientesListaContainer} />
             <Route exact path="/nuevocliente" component={ClientesNuevo} />
             <Route exact path="/cliente/:idcliente/editar" component={ClientesEditar} />
