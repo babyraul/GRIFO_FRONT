@@ -370,7 +370,14 @@ class EditSucursal extends React.Component {
             <div className="container">
                 <div className="row">
                     <div className="card cardSucursal bg-light">
-                        <div className=" bg-dark text-white text-center card-header">Editar Sede</div>
+                        <div className=" bg-dark text-white text-center card-header">Editar Sede
+                        {CambiarEstadoSede(
+                          this.state.Estado,
+                          this.state.IdSucursal,
+                          this.state.Nombre,
+                          this.props.history
+                        )}
+                        </div>
                         <div className="card-content">
                         <SucursalForm 
                             onChange={this.handleChange}
@@ -382,12 +389,7 @@ class EditSucursal extends React.Component {
                             EmpresaChange={this.EmpresaChange}
                             state={this.state}
                         />
-                        {CambiarEstadoSede(
-                          this.state.Estado,
-                          this.state.IdSucursal,
-                          this.state.Nombre,
-                          this.props.history
-                        )}
+                        
                         </div>
                     </div>
                 </div>

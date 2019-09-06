@@ -450,6 +450,12 @@ class AlmacenEdit extends React.Component {
             <div className="card cardAlmacen bg-light">
               <div className=" bg-dark text-white text-center card-header">
                 Editar Almacén
+                {CambiarEstadoAlmacen(
+                  this.state.Estado,
+                  this.state.IdAlmacen,
+                  this.state.Nombre,
+                  this.props.history
+                )}
               </div>
               <div className="card-content">
                 <AlmacenForm
@@ -465,12 +471,7 @@ class AlmacenEdit extends React.Component {
                   ClaseChange={this.ClaseChange}
                   state={this.state}
                 />
-                {CambiarEstadoAlmacen(
-                  this.state.Estado,
-                  this.state.IdAlmacen,
-                  this.state.Nombre,
-                  this.props.history
-                )}
+                
               </div>
             </div>
           </div>
