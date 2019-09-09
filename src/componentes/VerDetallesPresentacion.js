@@ -2,6 +2,7 @@ import React, { Component } from "react";
 import VerDetallesPresentacionUI from "./VerDetallesPresentacionUI";
 import PageError from "../componentes/PageError";
 import PageLoading from "../componentes/PageLoading";
+import swal from "sweetalert";
 
 class VerDetallesPresentacion extends Component {
   constructor(props) {
@@ -25,6 +26,7 @@ class VerDetallesPresentacion extends Component {
       respuestaUpdatePresentacion: null,
       respuestaUpdatePrecio: null,
       respuestaNewPrecio: null,
+      respuestaDeletePrecio:null,
       mensajedeactualizacionprecio: null,
       mensajedenewprecio: null,
       mensajedeactualizacion: null,
@@ -62,6 +64,8 @@ class VerDetallesPresentacion extends Component {
     this.handleSubmitActualizarPresentacion = this.handleSubmitActualizarPresentacion.bind(
       this
     );
+
+    this.handleOnDeletePrecio = this.handleOnDeletePrecio.bind(this);
   }
   componentDidMount() {
     const IdPresentacion = this.props.IdPresentacion;
@@ -389,6 +393,57 @@ class VerDetallesPresentacion extends Component {
       });
     }
   };
+  async deletePrecio(IdPrecio) {
+    await fetch(`/api/presentaciones/precios/delete/${IdPrecio}`, {
+      method: "POST",
+      body: JSON.stringify({
+        IdPrecio: IdPrecio
+      }),
+      headers: {
+        Accept: "application/json",
+        "Content-Type": "application/json"
+      }
+    })
+      .then(data => {
+        this.setState({ isLoading: false });
+        return data;
+      })
+      .then(response => response.json())
+      .then(responseData => {
+        this.setState({ respuestaDeletePrecio: responseData.respuesta });
+        if (this.state.respuestaDeletePrecio === true) {
+          swal(
+            "¡Borrado!",
+            "¡El Precio ha sido borrado satisfactoriamente!",
+            "success"
+          );
+        }  
+              
+      })      
+      .catch(error => this.setState({ error, isLoading: false }));
+      await this.getPrecios(this.props.IdPresentacion)
+  }
+
+  handleOnDeletePrecio(IdPrecio) {
+    return async () => {
+      const willDelete = await swal({
+        title: "¿Está seguro?",
+        text: "¿Desea borrar éste Precio?",
+        icon: "warning",
+        buttons: true,
+        dangerMode: true,
+        closeOnClickOutside: false
+      });
+
+      if (willDelete) {
+        await this.deletePrecio(IdPrecio);
+      }
+
+      this.setState({
+        IdPrecio: IdPrecio
+      });
+    };
+  }
 
   render() {
     const { isLoading, error } = this.state;
@@ -429,6 +484,7 @@ class VerDetallesPresentacion extends Component {
         mensajenewprecio={this.state.mensajedenewprecio}
         sucursales={this.state.sucursales}
         handleSucursal={this.handleSucursalChange}
+        handleOnDeletePrecio={this.handleOnDeletePrecio}
       />
     );
   }

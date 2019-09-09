@@ -160,7 +160,7 @@ function getPresentacionData(
     </>
   );
 }
-function listPrecios(data, onClick) {
+function listPrecios(data, onClick, onDelete) {
   return data.map(precio => {
     return (
       <>
@@ -183,7 +183,7 @@ function listPrecios(data, onClick) {
             <button
             type="button"
             className="btn btn-outline-danger"
-            // onClick={onClick(presentacion.IdPresentacion)}
+            onClick={onDelete(precio.IdPrecio)}
           >
            <i className="fa fa-trash"></i>
           </button>
@@ -277,7 +277,7 @@ function VerDetallesPresentacionUI(props) {
                     <th scope="col"></th>
                   </tr>
                 </thead>
-                <tbody>{listPrecios(props.precios, props.onClick)}</tbody>
+                <tbody>{listPrecios(props.precios, props.onClick, props.handleOnDeletePrecio)}</tbody>
               </table>
               <form onSubmit={props.actualizarPrecio}>
                 <div
