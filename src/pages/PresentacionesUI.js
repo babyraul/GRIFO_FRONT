@@ -13,10 +13,17 @@ function listPresentaciones(data, onClick) {
         <td>
           <button
             type="button"
-            className="btn btn-outline-primary  mr-1"
+            className="btn btn-outline-primary  mr-3"
             onClick={onClick(presentacion.IdPresentacion)}
           >
-            Detalles
+           <i className="fa fa-edit"></i>
+          </button>
+          <button
+            type="button"
+            className="btn btn-outline-danger"
+            // onClick={onClick(presentacion.IdPresentacion)}
+          >
+           <i className="fa fa-trash"></i>
           </button>
         </td>
       </tr>
@@ -180,7 +187,7 @@ const PresentacionesUI = props => {
               <tr>
                 <th scope="col">Presentación</th>
                 <th scope="col">Unidad de Medida</th>
-                <th scope="col">Opciones</th>
+                <th scope="col"></th>
               </tr>
             </thead>
             <tbody>{listPresentaciones(data, props.handleOnClick)}</tbody>
