@@ -4,7 +4,7 @@ import "./styles/SelectSearch.css";
 import VerDetallesPresentacion from "../componentes/VerDetallesPresentacion";
 import Modal from "../componentes/Modal";
 
-function listPresentaciones(data, onClick) {
+function listPresentaciones(data, onClick, onDelete) {
   return data.map(presentacion => {
     return (
       <tr key={presentacion.IdPresentacion}>
@@ -21,7 +21,7 @@ function listPresentaciones(data, onClick) {
           <button
             type="button"
             className="btn btn-outline-danger"
-            // onClick={onClick(presentacion.IdPresentacion)}
+            onClick={onDelete(presentacion.IdPresentacion)}
           >
            <i className="fa fa-trash"></i>
           </button>
@@ -190,7 +190,7 @@ const PresentacionesUI = props => {
                 <th scope="col"></th>
               </tr>
             </thead>
-            <tbody>{listPresentaciones(data, props.handleOnClick)}</tbody>
+            <tbody>{listPresentaciones(data, props.handleOnClick, props.handleOnDeletePresentacion)}</tbody>
           </table>
         </div>
       </form>
