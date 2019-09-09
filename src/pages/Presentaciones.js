@@ -215,7 +215,7 @@ class Presentaciones extends Component {
         if (this.state.respuestaDeletePresentacion === true) {
           swal(
             "¡Borrado!",
-            "¡El Producto ha sido borrado satisfactoriamente!",
+            "¡La Presentación ha sido borrado satisfactoriamente!",
             "success"
           );
         }  
