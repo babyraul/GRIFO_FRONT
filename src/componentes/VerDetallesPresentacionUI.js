@@ -170,7 +170,7 @@ function listPrecios(data, onClick) {
           <td>
             <button
               type="button"
-              className="btn btn-outline-primary  mr-1"
+              className="btn btn-outline-primary  mr-3"
               onClick={onClick(precio.IdPrecio)}
               data-toggle="collapse"
               href="#multiCollapseExample2"
@@ -178,8 +178,15 @@ function listPrecios(data, onClick) {
               aria-expanded="false"
               aria-controls="multiCollapseExample2"
             >
-              Editar
+             <i className="fa fa-edit"></i>
             </button>
+            <button
+            type="button"
+            className="btn btn-outline-danger"
+            // onClick={onClick(presentacion.IdPresentacion)}
+          >
+           <i className="fa fa-trash"></i>
+          </button>
           </td>
         </tr>
       </>
@@ -267,7 +274,7 @@ function VerDetallesPresentacionUI(props) {
                   <tr>
                     <th scope="col">Nombre</th>
                     <th scope="col">Precio</th>
-                    <th scope="col">Opciones</th>
+                    <th scope="col"></th>
                   </tr>
                 </thead>
                 <tbody>{listPrecios(props.precios, props.onClick)}</tbody>
