@@ -82,7 +82,7 @@ const PresentacionesUI = props => {
                     className="collapse multi-collapse"
                     id="multiCollapseExample1"
                   >
-                    <div className="card card-body">
+                    <div className="card-body">
                       <div className="container">
                         <label>Nueva Presentación</label>
                         <div className="form-group">
