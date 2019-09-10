@@ -1,5 +1,6 @@
 import React from "react";
 import "./styles/VerDetallesPresentaciones.css";
+import ReactHTMLTableToExcel from "react-html-table-to-excel";
 
 function listLotes(IdLote, lotes, handleLote) {
   return (
@@ -178,15 +179,15 @@ function listPrecios(data, onClick, onDelete) {
               aria-expanded="false"
               aria-controls="multiCollapseExample2"
             >
-             <i className="fa fa-edit"></i>
+              <i className="fa fa-edit"></i>
             </button>
             <button
-            type="button"
-            className="btn btn-outline-danger"
-            onClick={onDelete(precio.IdPrecio)}
-          >
-           <i className="fa fa-trash"></i>
-          </button>
+              type="button"
+              className="btn btn-outline-danger"
+              onClick={onDelete(precio.IdPrecio)}
+            >
+              <i className="fa fa-trash"></i>
+            </button>
           </td>
         </tr>
       </>
@@ -269,7 +270,7 @@ function VerDetallesPresentacionUI(props) {
             aria-labelledby="pills-profile-tab"
           >
             <div className="card-body">
-              <table className="table table-hover">
+              <table id="precios-to-xls" className="table table-hover">
                 <thead>
                   <tr>
                     <th scope="col">Nombre</th>
@@ -277,8 +278,29 @@ function VerDetallesPresentacionUI(props) {
                     <th scope="col"></th>
                   </tr>
                 </thead>
-                <tbody>{listPrecios(props.precios, props.onClick, props.handleOnDeletePrecio)}</tbody>
+                <tbody>
+                  {listPrecios(
+                    props.precios,
+                    props.onClick,
+                    props.handleOnDeletePrecio
+                  )}
+                </tbody>
               </table>
+
+              <div align="right" className="mb-1 mr-3">
+                <ReactHTMLTableToExcel
+                  id="precios-xls-button"
+                  className="btn btn-primary ml-5"
+                  table="precios-to-xls"
+                  filename={
+                    props.nombreProducto +
+                    " - PRECIOS DE PRESENTACION - " +
+                    props.presentacion.Nombre
+                  }
+                  sheet={props.presentacion.Nombre}
+                  buttonText={<i className="fa fa-download"></i>}
+                />
+              </div>
               <form onSubmit={props.actualizarPrecio}>
                 <div
                   className="collapse multi-collapse"
@@ -345,71 +367,73 @@ function VerDetallesPresentacionUI(props) {
             </div>
           </div>
           <div
-           className="tab-pane fade card-body"
-           id="pills-contact"
-           role="tabpanel"
-           aria-labelledby="pills-contact-tab"
+            className="tab-pane fade card-body"
+            id="pills-contact"
+            role="tabpanel"
+            aria-labelledby="pills-contact-tab"
           >
-            
-              <div className="form-group row">
+            <div className="form-group row">
+              <div className="col-2">
+                <label>Nombre</label>
+              </div>
+              <div className="col-10">
+                <input
+                  name="NombrePrecio"
+                  onChange={props.handleNuevoNombrePrecio}
+                  value={props.NuevoNombrePrecio}
+                  className="form-control"
+                  required
+                />
+              </div>
+            </div>
+            <form onSubmit={props.handleSubmitNewPrecio}>
+              <div className="form-group row mt-3">
                 <div className="col-2">
-                  <label>Nombre</label>
+                  <label>Precio</label>
                 </div>
                 <div className="col-10">
                   <input
-                    name="NombrePrecio"
-                    onChange={props.handleNuevoNombrePrecio}
-                    value={props.NuevoNombrePrecio}
+                    name="Precio"
+                    onChange={props.handleNuevoPrecio}
+                    value={props.NuevoPrecio}
                     className="form-control"
                     required
                   />
                 </div>
               </div>
-              <form onSubmit={props.handleSubmitNewPrecio}>
-                <div className="form-group row mt-3">
-                  <div className="col-2">
-                    <label>Precio</label>
-                  </div>
-                  <div className="col-10">
-                    <input
-                      name="Precio"
-                      onChange={props.handleNuevoPrecio}
-                      value={props.NuevoPrecio}
-                      className="form-control"
-                      required
-                    />
-                  </div>
+              <div className="form-group row">
+                <div className="col-2">
+                  <label>Observaciones</label>
                 </div>
-                <div className="form-group row">
-                  <div className="col-2">
-                    <label>Observaciones</label>
-                  </div>
-                  <div className="col-10">
-                    <textarea
-                      name="Observaciones"
-                      value={props.NuevasObservaciones}
-                      onChange={props.handleNuevasObservaciones}
-                      className="form-control"
-                      rows="3"
-                    />
-                  </div>
+                <div className="col-10">
+                  <textarea
+                    name="Observaciones"
+                    value={props.NuevasObservaciones}
+                    onChange={props.handleNuevasObservaciones}
+                    className="form-control"
+                    rows="3"
+                  />
                 </div>
-                {props.mensajenewprecio ? (
-                  <div class="alert alert-success" role="alert">
-                    {props.mensajenewprecio}
-                  </div>
-                ) : (
-                  <div></div>
-                )}
-                <div align="right">
-                  <button type="submit" className="btn btn-primary  mt-3 mb-3 mr-3">
-                    Guardar
-                  </button>
+              </div>
+              {props.mensajenewprecio ? (
+                <div class="alert alert-success" role="alert">
+                  {props.mensajenewprecio}
                 </div>
-              </form>
-            </div>
+              ) : (
+                <div></div>
+              )}
+              <div align="right">
+                <button
+                  type="submit"
+                  className="btn btn-primary  mt-3 mb-3 mr-3"
+                >
+                  Guardar
+                </button>
+              </div>
+            </form>
           </div>
         </div>
+      </div>
     </>
   );
 }

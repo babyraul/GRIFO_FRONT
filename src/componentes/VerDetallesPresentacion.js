@@ -485,6 +485,7 @@ class VerDetallesPresentacion extends Component {
         sucursales={this.state.sucursales}
         handleSucursal={this.handleSucursalChange}
         handleOnDeletePrecio={this.handleOnDeletePrecio}
+        nombreProducto={this.props.nombreProducto}
       />
     );
   }
