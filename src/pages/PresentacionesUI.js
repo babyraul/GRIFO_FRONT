@@ -83,7 +83,7 @@ const PresentacionesUI = props => {
                     id="presentaciones-xls-button"
                     className="btn btn-primary ml-5"
                     table="presentaciones-to-xls"
-                    filename={GetNombreProducto(data)}
+                    filename={"PRESENTACIONES DE " + GetNombreProducto(data)}
                     sheet={GetNombreProducto(data)}
                     buttonText={<i className="fa fa-download"></i>}
                   />
