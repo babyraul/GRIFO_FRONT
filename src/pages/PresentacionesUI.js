@@ -3,6 +3,7 @@ import SelectSearch from "react-select-search";
 import "./styles/SelectSearch.css";
 import VerDetallesPresentacion from "../componentes/VerDetallesPresentacion";
 import Modal from "../componentes/Modal";
+import ReactHTMLTableToExcel from "react-html-table-to-excel";
 
 function listPresentaciones(data, onClick, onDelete) {
   return data.map(presentacion => {
@@ -16,14 +17,14 @@ function listPresentaciones(data, onClick, onDelete) {
             className="btn btn-outline-primary  mr-3"
             onClick={onClick(presentacion.IdPresentacion)}
           >
-           <i className="fa fa-edit"></i>
+            <i className="fa fa-edit"></i>
           </button>
           <button
             type="button"
             className="btn btn-outline-danger"
             onClick={onDelete(presentacion.IdPresentacion)}
           >
-           <i className="fa fa-trash"></i>
+            <i className="fa fa-trash"></i>
           </button>
         </td>
       </tr>
@@ -33,11 +34,7 @@ function listPresentaciones(data, onClick, onDelete) {
 
 function GetNombreProducto(data) {
   return data.slice(0, 1).map(presentacion => {
-    return (
-      <label key={presentacion.IdPresentacion}>
-        {presentacion.Codigo + " - " + presentacion.NombreProd}
-      </label>
-    );
+    return presentacion.Codigo + " - " + presentacion.NombreProd;
   });
 }
 
@@ -67,7 +64,7 @@ const PresentacionesUI = props => {
                 <div className="col-6">
                   <h4>{GetNombreProducto(data)}</h4>
                 </div>
-                <div className="col-6" align="right">
+                <div className="col-4" align="right">
                   <p>
                     <a
                       className="btn btn-primary"
@@ -80,6 +77,16 @@ const PresentacionesUI = props => {
                       Nueva Presentación
                     </a>
                   </p>
+                </div>
+                <div className="col-2">
+                  <ReactHTMLTableToExcel
+                    id="presentaciones-xls-button"
+                    className="btn btn-primary ml-5"
+                    table="presentaciones-to-xls"
+                    filename={GetNombreProducto(data)}
+                    sheet={GetNombreProducto(data)}
+                    buttonText={<i className="fa fa-download"></i>}
+                  />
                 </div>
               </div>
 
@@ -182,7 +189,7 @@ const PresentacionesUI = props => {
               </div>
             </div>
           </div>
-          <table className="table table-hover">
+          <table id="presentaciones-to-xls" className="table table-hover">
             <thead>
               <tr>
                 <th scope="col">Presentación</th>
@@ -190,7 +197,13 @@ const PresentacionesUI = props => {
                 <th scope="col"></th>
               </tr>
             </thead>
-            <tbody>{listPresentaciones(data, props.handleOnClick, props.handleOnDeletePresentacion)}</tbody>
+            <tbody>
+              {listPresentaciones(
+                data,
+                props.handleOnClick,
+                props.handleOnDeletePresentacion
+              )}
+            </tbody>
           </table>
         </div>
       </form>
