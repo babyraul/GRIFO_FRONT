@@ -1,8 +1,9 @@
 import React from "react";
 import "./styles/Productos.css";
 import { Link } from "react-router-dom";
-import NewProduct from './NewProduct';
+import NewProduct from "./NewProduct";
 import Modal from "../componentes/Modal";
+import ReactHTMLTableToExcel from "react-html-table-to-excel";
 
 function listProducts(data, onClick, onDelete) {
   return data.map(producto => {
@@ -19,10 +20,10 @@ function listProducts(data, onClick, onDelete) {
             className="btn btn-outline-primary"
             onClick={onClick(producto.id)}
           >
-           <i className="fa fa-edit"></i>
+            <i className="fa fa-edit"></i>
           </button>
-          </td>
-          <td>
+        </td>
+        <td>
           <button
             type="button"
             className="btn btn-outline-danger"
@@ -30,7 +31,7 @@ function listProducts(data, onClick, onDelete) {
           >
             <i className="fa fa-trash"></i>
           </button>
-          </td>
+        </td>
       </tr>
     );
   });
@@ -76,6 +77,7 @@ function ProductosUI(props) {
             </Link>
           </div>
         </div>
+
         <table className="table table-hover">
           <thead>
             <tr>
@@ -108,13 +110,27 @@ function ProductosUI(props) {
             }}
           />
         </div>
-        <div className="col-6">
+        <div className="col-4">
           <Link to="/productos/new" className="btn btn-primary">
-            Nuevo Producto
+            <i className="fa fa-plus-square"></i>
           </Link>
         </div>
+        <div className="col-2" align="right">
+          <ReactHTMLTableToExcel
+            id="test-table-xls-button"
+            className="btn btn-primary ml-5"
+            table="table-to-xls"
+            filename="ReporteProductos"
+            sheet="Reporte de Productos"
+            buttonText={<i className="fa fa-download"></i>}
+          />
+          <button className="btn btn-primary ml-1">
+            <i className="fa fa-upload"></i>
+          </button>
+        </div>
       </div>
-      <table className="table table-hover">
+
+      <table id="table-to-xls" className="table table-hover">
         <thead>
           <tr>
             <th scope="col">Código</th>
@@ -126,7 +142,13 @@ function ProductosUI(props) {
             <th scope="col"></th>
           </tr>
         </thead>
-        <tbody>{listProducts(filteredData, props.handleOnClickProducto, props.handleOnDeleteProducto)}</tbody>
+        <tbody>
+          {listProducts(
+            filteredData,
+            props.handleOnClickProducto,
+            props.handleOnDeleteProducto
+          )}
+        </tbody>
       </table>
       <Modal
         isOpen={props.statusModal}
