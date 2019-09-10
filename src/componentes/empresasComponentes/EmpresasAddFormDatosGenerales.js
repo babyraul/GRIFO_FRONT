@@ -103,12 +103,19 @@ class EmpresasAddFormDatosGenerales extends React.Component {
                     <label className="col-3"> Página Web </label>
                         <input 
                             required 
-                            className="form-control col-9" 
+                            className="form-control col-4" 
                             name="PaginaWeb" 
                             onChange={this.props.handleChange} 
                             value={this.props.state.PaginaWeb}
                             placeholder="Página Web"
                             type="url"/>
+                        <label className="col-2">Moneda</label>
+                        <select required className="btn btn-outline-dark dropdown-toggle col-3 Moneda" aria-haspopup="true" name="Moneda" value={this.props.state.IdMoneda} onChange={this.props.MonedaChange} >{
+                            this.props.state.dataM.results.map((obj) => {
+                                return <option key={obj.IdMoneda} value={obj.IdMoneda}>{obj.Nombre}</option> 
+                            })}</select>
+                        
+                        <div className="col-3"></div>
                         <div className="labelValidEmpresa">
                             {this.props.state.Errores.PaginaWeb.length > 0 && (<span>{this.props.state.Errores.PaginaWeb}</span>)}
                         </div>

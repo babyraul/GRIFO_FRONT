@@ -180,10 +180,10 @@ class EmpresasTablaList extends React.Component {
                             accessor: "Editar",
                             width:150,
                             headerClassName:'card-header bg-dark text-white',
-                            Cell: (original) => {
+                            Cell: (f) => {
                                 return (
                                     <div align="center">
-                                        {listEmpresas(original.original.ID, this.props.handleOnClick)}
+                                        {listEmpresas(f.original.ID, this.props.handleOnClick)}
                                     </div>
                                 );
                             },

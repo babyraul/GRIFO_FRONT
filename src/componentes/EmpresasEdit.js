@@ -27,6 +27,7 @@ class EmpresasEdit extends React.Component {
         NombreComercial:'',
         Logo:'',
         PaginaWeb:'',
+        IdMoneda:'',
         CorreoElectronico:'',
         CorreoElectronicoDos:'',
         CorreoElectronicoTres:"",
@@ -61,13 +62,16 @@ class EmpresasEdit extends React.Component {
         dataP:{
             planesSunat:[]
         },
+        dataM:{
+          results:[]
+        },
         data: {
           ubigeos:[]
         },
 
         checkRetenedor:true,
         checkPercepcion:true,
-
+        Moneda:[],
         planSun:[],
         ubigeoReg:[],
         ubigeoProv:[],
@@ -96,12 +100,28 @@ class EmpresasEdit extends React.Component {
       this.getEmpresaById(IdEmpresa);
       
     }
+
+    getMoneda = async() => {
+      this.setState({loading:true, error:null})
+      try {
+          const response = await fetch('/api/empresas/monedas/');
+          const data = await response.json();
+          console.log(data)
+          this.setState({
+              loading: false,
+              dataM: data
+          })
+      }catch(error){
+          this.setState({loading: false, error: error})
+      }
+  }
+
   getEmpresaById = (id) => {
       fetch(`/api/empresas/edit/${id}`)
         .then(res => res.json())
         .then(async data => {
             this.getUbigeo(data[0].IdUbigeo)
-            
+            this.getMoneda()
             this.getPlanesSunat(data[0].IdPlanSunat)
             this.retenedorPercepcion(data[0].Retenedor,data[0].Percepcion);
           this.setState({
@@ -115,6 +135,7 @@ class EmpresasEdit extends React.Component {
             NombreComercial:data[0].NombreComercial,
             Logo:data[0].Logo,
             PaginaWeb:data[0].PaginaWeb,
+            IdMoneda:data[0].IdMoneda,
             CorreoElectronico:data[0].CorreoElectronico,
             CorreoElectronicoDos:data[0].CorreoElectronicoDos,
             CorreoElectronicoTres:data[0].CorreoElectronicoTres,
@@ -250,6 +271,10 @@ PercepcionChange = () =>{
         this.setState({Percepcion: "Activo", checkPercepcion: true})
     }
 }
+MonedaChange = (event) => {
+  this.setState({IdMoneda: event.target.value })
+  console.log(event.target.value);
+}
 
   PlanChange = (event) => {
     this.setState({IdPlanSunat: event.target.value })
@@ -328,6 +353,7 @@ validarExtFirma = () =>{
               NombreComercial:this.state.NombreComercial,
               Logo:this.state.Logo,
               PaginaWeb:this.state.PaginaWeb,
+              IdMoneda:this.state.IdMoneda,
               CorreoElectronico:this.state.CorreoElectronico,
               CorreoElectronicoDos:this.state.CorreoElectronicoDos,
               CorreoElectronicoTres:this.state.CorreoElectronicoTres,
@@ -389,7 +415,7 @@ render =() => {
                         parent_icon={parent_icon_header}
                         child_icon={child_icon_header}
                         parent="Empresas"
-                        child="Editar Empresa"
+                        child="Editar"
                     />
         <div className="container text-right">
             <div className="row justify-content-md-center">
@@ -424,6 +450,8 @@ render =() => {
                                     getUbigeo = {this.getUbigeo}
                                     RetenedorChange = {this.RetenedorChange}
                                     PercepcionChange = {this.PercepcionChange}
+                                    MonedaChange = {this.MonedaChange}
+                                    getMoneda = {this.getMoneda}
                                 />
                                 </div>
                                   {/* ################################   Logos */}

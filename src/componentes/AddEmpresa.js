@@ -9,6 +9,7 @@ import Header from "../componentes/Header";
 import parent_icon_header from "../componentes/images/icons8-barcode-52.png";
 import child_icon_header from "../componentes/images/icons8-clipboard-52.png";
 
+
 import { validarInputsEmpresa } from "./empresasComponentes/EmpresasValidator.js";
 import { notificationAdd,notificationError } from './empresasComponentes/EmpresasNotify.js'
 import PageLoading from './PageLoading.js';
@@ -40,6 +41,7 @@ constructor(){
             Retenedor:"Inactivo",
             Percepcion:"Inactivo",
             IdPlanSunat:1,
+            IdMoneda:1,
             ContribuyenteCondicion:'', 
             ContribuyenteEstado:'', 
             FechaDeInscripcion:'', 
@@ -71,6 +73,9 @@ constructor(){
             dataP:{
                 planesSunat:[]
             },
+            dataM:{
+                results:[]
+            },
 
             checkRetenedor:false,
             checkPercepcion:false,
@@ -95,15 +100,31 @@ constructor(){
         this.traerUbigeoPorDistrito=this.traerUbigeoPorDistrito.bind(this)
         this.handleSubmit = this.handleSubmit.bind(this);
         this.validarExt = this.validarExt.bind(this);
+        this.getMoneda = this.getMoneda.bind(this);
         //this.onClick = this.onClick.bind(this);
 }
 
 componentDidMount = () =>{
     this.getUbigeo();
     this.getPlanesSunat();
+    this.getMoneda();
     // this.retenedorPercepcion(this.state.Retenedor,this.state.Percepcion);
 }
 
+getMoneda = async() => {
+    this.setState({loading:true, error:null})
+    try {
+        const response = await fetch('/api/empresas/monedas/');
+        const data = await response.json();
+        console.log(data)
+        this.setState({
+            loading: false,
+            dataM: data
+        })
+    }catch(error){
+        this.setState({loading: false, error: error})
+    }
+}
 
 getPlanesSunat = async() => {
     this.setState({loading:true, error:null})
@@ -180,6 +201,7 @@ newEmpresa = (e) =>{
                 NombreComercial:this.state.NombreComercial,
                 Logo:this.state.Logo,
                 PaginaWeb:this.state.PaginaWeb,
+                IdMoneda:this.state.IdMoneda,
                 CorreoElectronico:this.state.CorreoElectronico,
                 CorreoElectronicoDos:this.state.CorreoElectronicoDos,
                 CorreoElectronicoTres:this.state.CorreoElectronicoTres,
@@ -247,6 +269,11 @@ traerUbigeoPorDistrito = (idRegion,idProvincia) => {
 
   PlanChange = (event) => {
     this.setState({IdPlanSunat: event.target.value })
+    console.log(event.target.value);
+}
+
+MonedaChange = (event) => {
+    this.setState({IdMoneda: event.target.value })
     console.log(event.target.value);
 }
 
@@ -377,13 +404,13 @@ render = () =>{
                         parent_icon={parent_icon_header}
                         child_icon={child_icon_header}
                         parent="Empresas"
-                        child="Agregar Empresa"
+                        child="Agregar"
                     />
         <div className="container text-right">
             <div className="row justify-content-md-center">
                 <div className="col col-lg-12"  >
                     <div className="card cardEmpresas bg-light ">
-                    <div className=" bg-dark text-white text-center card-header">Nueva Empresa</div>
+                    <div className=" bg-dark text-white text-center card-header">Nueva Empresa </div>
                     <div className="card-body">
 
                         <form onSubmit={this.newEmpresa}>
@@ -419,6 +446,8 @@ render = () =>{
                                     getUbigeo = {this.getUbigeo}
                                     RetenedorChange = {this.RetenedorChange}
                                     PercepcionChange = {this.PercepcionChange}
+                                    MonedaChange = {this.MonedaChange}
+                                    getMoneda = {this.getMoneda}
                                 />
                             </div>
                       {/* ################################################ LOGO Y FIRMAS #######################################################*/}

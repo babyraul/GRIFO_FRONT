@@ -180,9 +180,9 @@ class Empresas extends React.Component{
                     <div  className="row justify-content-md-center">
                         <div className="col s8" >
                             <form>
-                                <input id="buscar" type="text" placeholder="Buscar" value={this.state.buscar}
-                                        onChange={this.handleChange}/>
-                                <Link className="btn btn-primary m-3" to= "/empresas/add">Nuevo</Link>
+                                {/* <input id="buscar" type="text" placeholder="Buscar" value={this.state.buscar}
+                                        onChange={this.handleChange}/> */}
+                                <Link className="btn btn-primary m-3" to= "/empresas/add">Nueva Empresa <i className="ml-1 fa fa-plus" title="Nueva Empresa"></i></Link>
 
                                 {/* <label className="m-3"> Retenedor: </label>
                                 <select onChange={this.RetenedorChange} className="btn btn-outline-dark dropdown-toggle m-3" aria-haspopup="true" aria-expanded="false">

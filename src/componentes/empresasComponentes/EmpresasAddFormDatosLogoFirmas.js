@@ -54,7 +54,7 @@ class EmpresasAddFormDatosLogoFirmas extends React.Component {
                                 <Link className="btn btn-secondary m-3" to="/empresas">
                                     Volver
                                 </Link>
-                                <button className="btn btn-primary" type="submit">Guardar y configurar</button>
+                                <button className="btn btn-primary" type="submit">Guardar <i className="ml-1 fa fa-save"></i></button>
                             </div>
 
                             </div>
