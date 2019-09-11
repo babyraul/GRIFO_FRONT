@@ -6,7 +6,7 @@ import NewProduct from "./NewProduct";
 import Modal from "../componentes/Modal";
 import ReactHTMLTableToExcel from "react-html-table-to-excel";
 import "jspdf-autotable";
-import "../componentes/styles/@fortawesome/fontawesome-free/css/all.css"
+
 
 function listProducts(data, onClick, onDelete) {
   return data.map(producto => {
