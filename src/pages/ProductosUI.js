@@ -121,7 +121,7 @@ function ProductosUI(props) {
           <ReactHTMLTableToExcel
             id="test-table-xls-button"
             className="btn btn-outline-success"
-            table="table-to-xls"
+            table="table-productos-to-xls"
             filename="ReporteProductos"
             sheet="Reporte de Productos"
             buttonText={<img src={excel_icon} />}
@@ -136,7 +136,7 @@ function ProductosUI(props) {
         </div>
       </div>
 
-      <table id="table-to-xls" className="table table-hover">
+      <table id="table-productos-to-xls" className="table table-hover">
         <thead>
           <tr>
             <th scope="col">Código</th>
