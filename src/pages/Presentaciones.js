@@ -5,6 +5,7 @@ import child_icon_header from "../componentes/images/icons8-clipboard-52.png";
 import PageError from "../componentes/PageError";
 import PageLoading from "../componentes/PageLoading";
 import swal from "sweetalert";
+import jsPDF from "jspdf";
 
 import Header from "../componentes/Header";
 
@@ -39,6 +40,7 @@ class Presentaciones extends Component {
     this.handleSubmitNewPresentacion = this.handleSubmitNewPresentacion.bind(this);
     this.handleGetPresentaciones = this.handleGetPresentaciones.bind(this);
     this.handleOnDeletePresentacion = this.handleOnDeletePresentacion.bind(this);
+    this.handleSavePDF = this.handleSavePDF.bind(this);
   
   }
 
@@ -245,6 +247,26 @@ class Presentaciones extends Component {
       });
     };
   }
+  handleSavePDF(nombreProducto) {
+    return () => {
+    let doc = new jsPDF();
+    var pageHeight =
+      doc.internal.pageSize.height || doc.internal.pageSize.getHeight();
+    var pageWidth =
+      doc.internal.pageSize.width || doc.internal.pageSize.getWidth();
+    doc.setFontSize(14);
+    doc.text("PRESENTACIONES - " + nombreProducto, 14, 10);
+    doc.autoTable({
+      html: "#presentaciones-to-xls",
+      theme: "striped"
+    });
+    doc.setFontSize(10);
+    doc.setFontType("italic");
+    doc.text("Contatrib ERP", pageWidth - 7, pageHeight - 7, "right");
+
+    doc.save(`reporte_presentaciones_${nombreProducto}.pdf`);
+  }}
+
   render() {
     const { isLoading, error } = this.state;
     if (isLoading) {
@@ -286,6 +308,7 @@ class Presentaciones extends Component {
           getPresentaciones={this.handleGetPresentaciones}
           IdEmpresa={this.state.idempresa}
           handleOnDeletePresentacion={this.handleOnDeletePresentacion}
+          pdfViewer={this.handleSavePDF}
         />
       </div>
     );

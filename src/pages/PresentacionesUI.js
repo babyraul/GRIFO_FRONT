@@ -24,7 +24,7 @@ function listPresentaciones(data, onClick, onDelete) {
             className="btn btn-outline-danger"
             onClick={onDelete(presentacion.IdPresentacion)}
           >
-            <i className="fa fa-trash"></i>
+            <i class="fas fa-trash-alt"></i>
           </button>
         </td>
       </tr>
@@ -74,19 +74,25 @@ const PresentacionesUI = props => {
                       aria-expanded="false"
                       aria-controls="multiCollapseExample1"
                     >
-                      Nueva Presentación
+                      <i class="fa fa-plus-square"></i>
                     </a>
                   </p>
                 </div>
                 <div className="col-2">
                   <ReactHTMLTableToExcel
                     id="presentaciones-xls-button"
-                    className="btn btn-primary ml-5"
+                    className="btn btn-outline-success ml-5"
                     table="presentaciones-to-xls"
                     filename={"PRESENTACIONES DE " + GetNombreProducto(data)}
                     sheet={GetNombreProducto(data)}
-                    buttonText={<i className="fa fa-download"></i>}
+                    buttonText={<i class="fas fa-file-excel"></i>}
                   />
+                  <button
+                    className="btn btn-outline-danger ml-1"
+                    onClick={props.pdfViewer(GetNombreProducto(data))}
+                  >
+                    {<i class="fas fa-file-pdf"></i>}
+                  </button>
                 </div>
               </div>
 
