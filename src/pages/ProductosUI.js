@@ -145,7 +145,6 @@ function ProductosUI(props) {
             <th scope="col">Tipo de Afectación IGV</th>
             <th scope="col">Tipo de Existencia</th>
             <th scope="col"></th>
-            <th scope="col"></th>
           </tr>
         </thead>
         <tbody>
