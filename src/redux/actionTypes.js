@@ -1,0 +1,2 @@
+export const GUARDAR_SESION = "GUARDAR_SESION";
+export const BORRAR_SESION = "BORRAR_SESION";

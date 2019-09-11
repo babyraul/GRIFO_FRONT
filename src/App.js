@@ -28,11 +28,15 @@ import Presentaciones from './pages/Presentaciones';
 import Precios from './pages/Precios';
 import NewPrecio from './pages/NewPrecio';
 
+import { Provider } from 'react-redux';
+import store from './redux/store';
+
 function App() {
   //const filtro='7';
   return (
-    <BrowserRouter>
-      <Layout>
+    <Provider store={store}>
+      <BrowserRouter>
+        <Layout>
           <Switch>
             <Route exact path="/" component={Landing} />
             <Route exact path="/empleados" component={Empleados} />
@@ -60,9 +64,10 @@ function App() {
             <Route exact path="/precios" component={Precios} />
             <Route exact path="/precios/new" component={NewPrecio} />
           </Switch>
-      </Layout>
-    </BrowserRouter>
-    );
+        </Layout>
+      </BrowserRouter>
+    </Provider>
+  );
 }
 
 export default App;
