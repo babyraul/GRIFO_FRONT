@@ -4,6 +4,8 @@
   "private": true,
   "proxy": "http://localhost:3001/",
   "dependencies": {
+    "jspdf": "^1.5.3",
+    "jspdf-autotable": "^3.2.4",
     "match-sorter": "^4.0.1",
     "moment": "^2.24.0",
     "noty": "^3.2.0-beta",
