@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import NewProduct from "./NewProduct";
 import Modal from "../componentes/Modal";
 import ReactHTMLTableToExcel from "react-html-table-to-excel";
+import "jspdf-autotable";
 import excel_icon from "../componentes/images/excel.png";
 import pdf_icon from "../componentes/images/pdf.png";
 import ver_icon from "../componentes/images/ver.png";
