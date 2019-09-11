@@ -273,6 +273,29 @@ function VerDetallesPresentacionUI(props) {
             aria-labelledby="pills-profile-tab"
           >
             <div className="card-body">
+              <div align="right" className="mb-1 mr-3">
+                <ReactHTMLTableToExcel
+                  id="precios-xls-button"
+                  className="btn btn-outline-success ml-5 mb-1"
+                  table="precios-to-xls"
+                  filename={
+                    props.nombreProducto +
+                    " - PRECIOS DE PRESENTACION - " +
+                    props.presentacion.Nombre
+                  }
+                  sheet={props.presentacion.Nombre}
+                  buttonText={<i class="fas fa-file-excel"></i>}
+                />
+                <button
+                  className="btn btn-outline-danger ml-1 mb-1"
+                  onClick={props.pdfViewer(
+                    props.nombreProducto,
+                    props.presentacion.Nombre
+                  )}
+                >
+                  {<i class="fas fa-file-pdf"></i>}
+                </button>
+              </div>
               <table id="precios-to-xls" className="table table-hover">
                 <thead>
                   <tr>
@@ -290,20 +313,6 @@ function VerDetallesPresentacionUI(props) {
                 </tbody>
               </table>
 
-              <div align="right" className="mb-1 mr-3">
-                <ReactHTMLTableToExcel
-                  id="precios-xls-button"
-                  className="btn btn-outline-success ml-5 mb-1"
-                  table="precios-to-xls"
-                  filename={
-                    props.nombreProducto +
-                    " - PRECIOS DE PRESENTACION - " +
-                    props.presentacion.Nombre
-                  }
-                  sheet={props.presentacion.Nombre}
-                  buttonText={<i class="fas fa-file-excel"></i>}
-                />
-              </div>
               <form onSubmit={props.actualizarPrecio}>
                 <div
                   className="collapse multi-collapse"

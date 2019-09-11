@@ -3,6 +3,7 @@ import VerDetallesPresentacionUI from "./VerDetallesPresentacionUI";
 import PageError from "../componentes/PageError";
 import PageLoading from "../componentes/PageLoading";
 import swal from "sweetalert";
+import jsPDF from "jspdf";
 
 class VerDetallesPresentacion extends Component {
   constructor(props) {
@@ -64,8 +65,8 @@ class VerDetallesPresentacion extends Component {
     this.handleSubmitActualizarPresentacion = this.handleSubmitActualizarPresentacion.bind(
       this
     );
-
     this.handleOnDeletePrecio = this.handleOnDeletePrecio.bind(this);
+    this.handleSavePDF = this.handleSavePDF.bind(this);
   }
   componentDidMount() {
     const IdPresentacion = this.props.IdPresentacion;
@@ -445,6 +446,26 @@ class VerDetallesPresentacion extends Component {
     };
   }
 
+  handleSavePDF(nombreProducto, nombrePresentacion) {
+    return () => {
+    let doc = new jsPDF();
+    var pageHeight =
+      doc.internal.pageSize.height || doc.internal.pageSize.getHeight();
+    var pageWidth =
+      doc.internal.pageSize.width || doc.internal.pageSize.getWidth();
+    doc.setFontSize(14);
+    doc.text(nombrePresentacion +" - "+ nombreProducto, 14, 10);
+    doc.autoTable({
+      html: "#precios-to-xls",
+      theme: "striped"
+    });
+    doc.setFontSize(10);
+    doc.setFontType("italic");
+    doc.text("Contatrib ERP", pageWidth - 7, pageHeight - 7, "right");
+
+    doc.save(`reporte_precios_${nombrePresentacion}_${nombreProducto}.pdf`);
+  }}
+
   render() {
     const { isLoading, error } = this.state;
     if (isLoading) {
@@ -486,6 +507,7 @@ class VerDetallesPresentacion extends Component {
         handleSucursal={this.handleSucursalChange}
         handleOnDeletePrecio={this.handleOnDeletePrecio}
         nombreProducto={this.props.nombreProducto}
+        pdfViewer={this.handleSavePDF}
       />
     );
   }
