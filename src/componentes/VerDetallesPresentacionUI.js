@@ -87,6 +87,7 @@ function getPresentacionData(
               value={presentacion.Nombre}
               className="form-control"
               required
+              type="text"
             />
           </div>
           <div className="form-group">
@@ -97,6 +98,7 @@ function getPresentacionData(
               value={presentacion.Descripcion}
               className="form-control"
               rows="3"
+              type="text"
             />
           </div>
 
@@ -140,6 +142,7 @@ function getPresentacionData(
               className="form-control"
               aria-describedby="basic-addon3"
               required
+              type="text"
             />
           </div>
         </div>
@@ -290,7 +293,7 @@ function VerDetallesPresentacionUI(props) {
               <div align="right" className="mb-1 mr-3">
                 <ReactHTMLTableToExcel
                   id="precios-xls-button"
-                  className="btn btn-primary ml-5"
+                  className="btn btn-outline-success ml-5 mb-1"
                   table="precios-to-xls"
                   filename={
                     props.nombreProducto +
@@ -298,7 +301,7 @@ function VerDetallesPresentacionUI(props) {
                     props.presentacion.Nombre
                   }
                   sheet={props.presentacion.Nombre}
-                  buttonText={<i className="fa fa-download"></i>}
+                  buttonText={<i class="fas fa-file-excel"></i>}
                 />
               </div>
               <form onSubmit={props.actualizarPrecio}>
@@ -317,6 +320,7 @@ function VerDetallesPresentacionUI(props) {
                         value={props.precio.NombrePrecio}
                         className="form-control"
                         required
+                        type="text"
                       />
                     </div>
                   </div>
@@ -331,6 +335,7 @@ function VerDetallesPresentacionUI(props) {
                         value={props.precio.Precio}
                         className="form-control"
                         required
+                        type="text"
                       />
                     </div>
                   </div>
@@ -345,6 +350,7 @@ function VerDetallesPresentacionUI(props) {
                         onChange={props.handleObservacionesPrecio}
                         className="form-control"
                         rows="3"
+                        type="text"
                       />
                     </div>
                   </div>
@@ -383,6 +389,7 @@ function VerDetallesPresentacionUI(props) {
                   value={props.NuevoNombrePrecio}
                   className="form-control"
                   required
+                  type="text"
                 />
               </div>
             </div>
@@ -398,6 +405,7 @@ function VerDetallesPresentacionUI(props) {
                     value={props.NuevoPrecio}
                     className="form-control"
                     required
+                    type="text"
                   />
                 </div>
               </div>
@@ -412,6 +420,7 @@ function VerDetallesPresentacionUI(props) {
                     onChange={props.handleNuevasObservaciones}
                     className="form-control"
                     rows="3"
+                    type="text"
                   />
                 </div>
               </div>

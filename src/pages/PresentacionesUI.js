@@ -111,6 +111,7 @@ const PresentacionesUI = props => {
                             value={props.Nombre}
                             onChange={props.escribirnombre}
                             className="form-control"
+                            type="text"
                             required
                             placeholder="Escribe el nombre de la Presentación"
                             aria-describedby="basic-addon3"
@@ -124,6 +125,7 @@ const PresentacionesUI = props => {
                             onChange={props.escribirdescripcion}
                             className="form-control"
                             rows="3"
+                            type="text"
                           />
                         </div>
 
@@ -168,9 +170,10 @@ const PresentacionesUI = props => {
                             value={props.TipoCambio}
                             onChange={props.escribirtipodecambio}
                             className="form-control"
-                            placeholder="Escribela conversión según la unidad de medida"
+                            placeholder="Escribe la conversión según la unidad de medida"
                             aria-describedby="basic-addon3"
                             required
+                            type="text"
                           />
                         </div>
 
