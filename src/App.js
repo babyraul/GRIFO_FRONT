@@ -27,6 +27,7 @@ import NewProduct from './pages/NewProduct';
 import Presentaciones from './pages/Presentaciones';
 import Precios from './pages/Precios';
 import NewPrecio from './pages/NewPrecio';
+import "./componentes/styles/@fortawesome/fontawesome-free/css/all.css"
 
 function App() {
   //const filtro='7';

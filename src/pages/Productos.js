@@ -6,6 +6,7 @@ import child_icon_header from "../componentes/images/icons8-clipboard-52.png";
 import PageError from "../componentes/PageError";
 import PageLoading from "../componentes/PageLoading";
 import swal from "sweetalert";
+import jsPDF from "jspdf";
 
 class Productos extends React.Component {
   constructor(props) {
@@ -23,6 +24,7 @@ class Productos extends React.Component {
     this.handleOnCloseModal = this.handleOnCloseModal.bind(this);
     this.handleKeyUp = this.handleKeyUp.bind(this);
     this.handleOnDeleteProducto = this.handleOnDeleteProducto.bind(this);
+    this.handleSavePDF = this.handleSavePDF.bind(this);
   }
 
   componentDidMount() {
@@ -82,11 +84,10 @@ class Productos extends React.Component {
             "¡El Producto ha sido borrado satisfactoriamente!",
             "success"
           );
-        }  
-              
-      })      
+        }
+      })
       .catch(error => this.setState({ error, isLoading: false }));
-      await this.getProductos()
+    await this.getProductos();
   }
 
   handleOnDeleteProducto(IdProducto) {
@@ -109,6 +110,28 @@ class Productos extends React.Component {
       });
     };
   }
+
+  handleSavePDF() {
+    let doc = new jsPDF({
+      orientation: "landscape"
+    });
+    var pageHeight =
+      doc.internal.pageSize.height || doc.internal.pageSize.getHeight();
+    var pageWidth =
+      doc.internal.pageSize.width || doc.internal.pageSize.getWidth();
+    doc.setFontSize(14);
+    doc.text("REPORTE DE PRODUCTOS", 115, 10);
+    doc.autoTable({
+      html: "#table-productos-to-xls",
+      theme: "striped"
+    });
+    doc.setFontSize(10);
+    doc.setFontType("italic");
+    doc.text("Contatrib ERP", pageWidth - 7, pageHeight - 7, "right");
+
+    doc.save("reporte_productos.pdf");
+  }
+
   render() {
     const { isLoading, error } = this.state;
     if (isLoading) {
@@ -135,6 +158,7 @@ class Productos extends React.Component {
           history={this.props.history}
           handleOnDeleteProducto={this.handleOnDeleteProducto}
           handleOnCloseModal={this.handleOnCloseModal}
+          pdfViewer={this.handleSavePDF}
         />
       </div>
     );
