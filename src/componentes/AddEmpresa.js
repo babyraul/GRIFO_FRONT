@@ -42,7 +42,7 @@ constructor(){
             Sector:'Comercial',
             FechaDeConstitucion:'',
             RepresentanteLegal:[],
-            Firma:"",
+            Firma:'',
             Retenedor:"Inactivo",
             Percepcion:"Inactivo",
             IdPlanSunat:1,
@@ -53,6 +53,7 @@ constructor(){
             SistemaContabilidad:'', 
             SistemaEmision:'',
             
+            LogoNombretemp:'',
 
             IdEmpresaNew:'',
 
@@ -364,8 +365,9 @@ handleAuth = () => { //Funcion para usar el auth de firebase
 }
 
 handleUpload = (event) => {
-    const file = event.target.files[0]
-    const storageRef = firebase.storage().ref(`/Logos/${file.name}`);
+    let file = event.target.files[0]
+    console.log(this.state.RazonSocial)
+    const storageRef = firebase.storage().ref(`/Logos/${this.state.RazonSocial.concat(file.name)}`);
     const task = storageRef.put(file);
 
     task.on('state_changed', snapshot => {
