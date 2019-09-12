@@ -6,6 +6,8 @@ import logo from "./images/logo_ecobedo_medina1.png";
 import Header from "../componentes/Header";
 import parent_icon_header from "../componentes/images/icons8-barcode-52.png";
 import child_icon_header from "../componentes/images/icons8-clipboard-52.png";
+//Firebase
+import firebase from "firebase";
 
 import { validarInputsEmpresa } from "./empresasComponentes/EmpresasValidator.js";
 import EmpresasAddFormDatosGenerales from "./empresasComponentes/EmpresasAddFormDatosGenerales.js"
@@ -16,6 +18,10 @@ class EmpresasEdit extends React.Component {
     constructor() {
       super();
       this.state={
+        user: null, //User de firebase para el logo
+        uploadValue: 0,
+        uploadValueFirma: 0,
+
         IdEmpresa:'',
         Ruc:'',
         RazonSocial: '',
@@ -91,15 +97,93 @@ class EmpresasEdit extends React.Component {
       this.DistritoChange=this.DistritoChange.bind(this)
       this.traerUbigeoPorProvincia=this.traerUbigeoPorProvincia.bind(this)
       this.traerUbigeoPorDistrito=this.traerUbigeoPorDistrito.bind(this)
-       
       this.handleSubmit = this.handleSubmit.bind(this);
+      this.getMoneda = this.getMoneda.bind(this);
+      this.handleAuth = this.handleAuth.bind(this);
+        this.handleLogout = this.handleLogout.bind(this);
+        this.handleUpload = this.handleUpload.bind(this);
+        this.handleUploadFirma = this.handleUploadFirma.bind(this);
     }
     componentDidMount = () => {
       const IdEmpresa = this.props.match.params.id;
-      
       this.getEmpresaById(IdEmpresa);
       
     }
+    componentWillMount = () => {
+      firebase.auth().onAuthStateChanged(user => {
+          this.setState({  user  })
+      });
+  }
+
+  handleLogout = () => {
+    firebase.auth().signOut()
+    .then(result => console.log(`${result.user.email} ha salido`))
+    .catch(error => console.log(`Error ${error.code}: ${error.message}`));
+}
+
+handleAuth = () => { //Funcion para usar el auth de firebase
+    const provider = new firebase.auth.GoogleAuthProvider();
+    firebase.auth().signInWithPopup(provider) 
+        .then(result => console.log(`${result.user.email} ha iniciado sesión`))
+        .catch(error => console.log(`Error ${error.code}: ${error.message}`));
+}
+
+handleUpload = (event) => {
+  let file = event.target.files[0]
+  console.log(this.state.RazonSocial)
+  const storageRef = firebase.storage().ref(`/Logos/${this.state.Ruc.concat(".Logo")}`);
+  const task = storageRef.put(file);
+
+  task.on('state_changed', snapshot => {
+      let percentage = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
+      this.setState({
+          uploadValue: percentage
+      })
+  }, error => { 
+      console.log(error.message)
+  }, () => {
+      // this.setState({
+      //     uploadValue: 100,
+      //     picture: task.snapshot.downloadURL
+      // });
+      storageRef.getDownloadURL().then(url => {
+          this.setState({
+              Logo: url //La url de la imagen subida
+          });
+          console.log("Logo "+this.state.Logo)
+      })
+      
+  }); 
+  
+}
+
+handleUploadFirma = (event) => {
+  let file = event.target.files[0]
+  const storageRef = firebase.storage().ref(`/Firmas/${this.state.Ruc.concat(".Firma")}`);
+  const task = storageRef.put(file);
+
+  task.on('state_changed', snapshot => {
+      let percentage = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
+      this.setState({
+          uploadValueFirma: percentage
+      })
+  }, error => { 
+      console.log(error.message)
+  }, () => {
+      // this.setState({
+      //     uploadValue: 100,
+      //     picture: task.snapshot.downloadURL
+      // });
+      storageRef.getDownloadURL().then(url => {
+          this.setState({
+              Firma: url //La url de la imagen subida
+          });
+          console.log("Firma "+this.state.Firma)
+      })
+      
+  }); 
+  
+}
 
     getMoneda = async() => {
       this.setState({loading:true, error:null})
@@ -155,9 +239,6 @@ class EmpresasEdit extends React.Component {
             
           });
         });
-                document.getElementById('visorLogo').innerHTML = '<img src="' + logo+'" >';
-        
-        
     }
 
     retenedorPercepcion = (Retenedor,Percepcion) => {
@@ -294,51 +375,51 @@ DistritoChange = (event)=>{
 }
     
   
-validarExt = () =>{
-    var logoInput = document.getElementById('logoInput');
-    var archivoRuta = logoInput.value;
-    var extPermitidas = /(.png|.jpg|.jpeg|.PNG|.JPG|.JPEG)$/i;
+// validarExt = () =>{
+//     var logoInput = document.getElementById('logoInput');
+//     var archivoRuta = logoInput.value;
+//     var extPermitidas = /(.png|.jpg|.jpeg|.PNG|.JPG|.JPEG)$/i;
     
-    if (!extPermitidas.exec(archivoRuta)){
-        alert('Sube una imagen');
-        logoInput.value='';
-        document.getElementById('visorLogo').innerHTML = '';
-        return false;
-    }
-    else{
-        if(logoInput.files && logoInput.files[0]){
-            var visor = new FileReader();
-            visor.onload = (e) => {
-                console.log(e.target.result);
-                document.getElementById('visorLogo').innerHTML = '<img src="' + logo+'" >';
-            }
+//     if (!extPermitidas.exec(archivoRuta)){
+//         alert('Sube una imagen');
+//         logoInput.value='';
+//         document.getElementById('visorLogo').innerHTML = '';
+//         return false;
+//     }
+//     else{
+//         if(logoInput.files && logoInput.files[0]){
+//             var visor = new FileReader();
+//             visor.onload = (e) => {
+//                 console.log(e.target.result);
+//                 document.getElementById('visorLogo').innerHTML = '<img src="' + logo+'" >';
+//             }
             
-            visor.readAsDataURL(logoInput.files[0]);
-        }
-    }
-}
+//             visor.readAsDataURL(logoInput.files[0]);
+//         }
+//     }
+// }
 
-validarExtFirma = () =>{
-    var FirmaInput = document.getElementById('FirmaInput');
-    var archivoRuta = FirmaInput.value;
-    var extPermitidas = /(.png|.jpg|.jpeg|.PNG|.JPG|.JPEG)$/i;
+// validarExtFirma = () =>{
+//     var FirmaInput = document.getElementById('FirmaInput');
+//     var archivoRuta = FirmaInput.value;
+//     var extPermitidas = /(.png|.jpg|.jpeg|.PNG|.JPG|.JPEG)$/i;
 
-    if (!extPermitidas.exec(archivoRuta)){
-        alert('Sube una imagen');
-        FirmaInput.value='';
-        document.getElementById('visorFirma').innerHTML = '';
-        return false;
-    }
-    else{
-        if(FirmaInput.files && FirmaInput.files[0]){
-            var visor = new FileReader();
-            visor.onload = (e) => {
-                document.getElementById('visorFirma').innerHTML = '<embed src="' + e.target.result+'" >';
-            }
-            visor.readAsDataURL(FirmaInput.files[0]);
-        }
-    }
-}
+//     if (!extPermitidas.exec(archivoRuta)){
+//         alert('Sube una imagen');
+//         FirmaInput.value='';
+//         document.getElementById('visorFirma').innerHTML = '';
+//         return false;
+//     }
+//     else{
+//         if(FirmaInput.files && FirmaInput.files[0]){
+//             var visor = new FileReader();
+//             visor.onload = (e) => {
+//                 document.getElementById('visorFirma').innerHTML = '<embed src="' + e.target.result+'" >';
+//             }
+//             visor.readAsDataURL(FirmaInput.files[0]);
+//         }
+//     }
+// }
     editEmpresa = (e)=>{
         fetch(`/api/empresas/${this.state.IdEmpresa}`,{
             method:'PUT',
@@ -458,7 +539,11 @@ render =() => {
 
                                   <EmpresasAddFormDatosLogoFirmas
                                     state = {this.state}
+                                    handleLogout = {this.handleLogout}
+                                    handleAuth = {this.handleAuth}
                                     validarExt = {this.validarExt}
+                                    handleUpload = {this.handleUpload}
+                                    handleUploadFirma = {this.handleUploadFirma}
                                     validarExtFirma = {this.validarExtFirma}
                                     />
                                   

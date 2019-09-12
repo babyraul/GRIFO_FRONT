@@ -18,7 +18,6 @@ class EmpresasAddFormDatosLogoFirmas extends React.Component {
                         </div>
                         <div className="custom-file col-10">
                             <input 
-                            required 
                             type="file" 
                             className="custom-file-input" 
                             aria-describedby="inputGroupFileAddon01" 
@@ -41,7 +40,6 @@ class EmpresasAddFormDatosLogoFirmas extends React.Component {
                             <div className="custom-file col-10">
                                 {/*Logo <FileUploader ref="uploader" name="Logo"/>*/}
                                 <input 
-                                    required 
                                     type="file" 
                                     className="custom-file-input" 
                                     aria-describedby="inputGroupFileAddon02" 
