@@ -1,0 +1,6 @@
+#tableProdPreventa {
+  overflow: scroll;
+  height: 300px; /*alto*/
+  width: 50%; /*ancho*/
+  margin-left: auto;
+}
