@@ -8,12 +8,14 @@ import EmpresasAddFormDatosLogoFirmas from "./empresasComponentes/EmpresasAddFor
 import Header from "../componentes/Header";
 import parent_icon_header from "../componentes/images/icons8-barcode-52.png";
 import child_icon_header from "../componentes/images/icons8-clipboard-52.png";
-
+//Firebase
+import firebase from "firebase";
 
 import { validarInputsEmpresa } from "./empresasComponentes/EmpresasValidator.js";
 import { notificationAdd,notificationError } from './empresasComponentes/EmpresasNotify.js'
 import PageLoading from './PageLoading.js';
 import './styles/tabla.css';
+
 
 class AddEmpresa extends React.Component{
 
@@ -21,6 +23,9 @@ constructor(){
     
     super()
         this.state={
+            user: null, //User de firebase para el logo
+            uploadValue: 0,
+
             Ruc:'',
             RazonSocial: '',
             Direccion: '',
@@ -29,7 +34,7 @@ constructor(){
             TelefonoTres:'',
             IdUbigeo:'',
             NombreComercial:'',
-            Logo:Image,
+            Logo:'',
             PaginaWeb:'',
             CorreoElectronico:'',
             CorreoElectronicoDos:'',
@@ -101,6 +106,9 @@ constructor(){
         this.handleSubmit = this.handleSubmit.bind(this);
         this.validarExt = this.validarExt.bind(this);
         this.getMoneda = this.getMoneda.bind(this);
+        this.handleAuth = this.handleAuth.bind(this);
+        this.handleLogout = this.handleLogout.bind(this);
+        this.handleUpload = this.handleUpload.bind(this);
         //this.onClick = this.onClick.bind(this);
 }
 
@@ -110,7 +118,11 @@ componentDidMount = () =>{
     this.getMoneda();
     // this.retenedorPercepcion(this.state.Retenedor,this.state.Percepcion);
 }
-
+componentWillMount = () => {
+    firebase.auth().onAuthStateChanged(user => {
+        this.setState({  user  })
+    });
+}
 getMoneda = async() => {
     this.setState({loading:true, error:null})
     try {
@@ -338,6 +350,47 @@ handleChange = (event) =>{
     });
 }
 
+handleLogout = () => {
+    firebase.auth().signOut()
+    .then(result => console.log(`${result.user.email} ha salido`))
+    .catch(error => console.log(`Error ${error.code}: ${error.message}`));
+}
+
+handleAuth = () => { //Funcion para usar el auth de firebase
+    const provider = new firebase.auth.GoogleAuthProvider();
+    firebase.auth().signInWithPopup(provider) 
+        .then(result => console.log(`${result.user.email} ha iniciado sesión`))
+        .catch(error => console.log(`Error ${error.code}: ${error.message}`));
+}
+
+handleUpload = (event) => {
+    const file = event.target.files[0]
+    const storageRef = firebase.storage().ref(`/Logos/${file.name}`);
+    const task = storageRef.put(file);
+
+    task.on('state_changed', snapshot => {
+        let percentage = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
+        this.setState({
+            uploadValue: percentage
+        })
+    }, error => { 
+        console.log(error.message)
+    }, () => {
+        // this.setState({
+        //     uploadValue: 100,
+        //     picture: task.snapshot.downloadURL
+        // });
+        storageRef.getDownloadURL().then(url => {
+            this.setState({
+                Logo: url //La url de la imagen subida
+            });
+            console.log(this.state.Logo)
+        })
+        
+    }); 
+    
+}
+
 validarExt = () =>{
     var logoInput = document.getElementById('logoInput');
     var archivoRuta = logoInput.value;
@@ -451,9 +504,13 @@ render = () =>{
                                 />
                             </div>
                       {/* ################################################ LOGO Y FIRMAS #######################################################*/}
+                                
                                 <EmpresasAddFormDatosLogoFirmas
                                     state = {this.state}
+                                    handleLogout = {this.handleLogout}
+                                    handleAuth = {this.handleAuth}
                                     validarExt = {this.validarExt}
+                                    handleUpload = {this.handleUpload}
                                     validarExtFirma = {this.validarExtFirma}
                                 />
 
