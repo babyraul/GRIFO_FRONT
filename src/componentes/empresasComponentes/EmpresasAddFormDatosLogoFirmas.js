@@ -46,7 +46,7 @@ class EmpresasAddFormDatosLogoFirmas extends React.Component {
                                     className="custom-file-input" 
                                     aria-describedby="inputGroupFileAddon02" 
                                     id="FirmaInput" name="Firma" 
-                                    onChange={this.props.validarExtFirma}>
+                                    onChange={this.props.handleUploadFirma}>
                                 </input>
                                 <label className="custom-file-label" align="left">Buscar Firma...</label>
                                 <div className="invalid-feedback">Subir una imagen por favor</div>
@@ -54,7 +54,9 @@ class EmpresasAddFormDatosLogoFirmas extends React.Component {
                             </div>
                         </div>
                         <div className="row form-group col-12 ">
-                            <div id="visorFirma"></div>
+                            <progress value={this.props.state.uploadValueFirma} max="100"></progress>
+                            <br/>
+                            <img src={this.props.state.Firma}/>
                         </div>
                     </div>
                 </div>

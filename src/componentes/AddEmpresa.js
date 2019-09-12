@@ -25,6 +25,7 @@ constructor(){
         this.state={
             user: null, //User de firebase para el logo
             uploadValue: 0,
+            uploadValueFirma: 0,
 
             Ruc:'',
             RazonSocial: '',
@@ -52,8 +53,6 @@ constructor(){
             FechaDeInscripcion:'', 
             SistemaContabilidad:'', 
             SistemaEmision:'',
-            
-            LogoNombretemp:'',
 
             IdEmpresaNew:'',
 
@@ -110,6 +109,7 @@ constructor(){
         this.handleAuth = this.handleAuth.bind(this);
         this.handleLogout = this.handleLogout.bind(this);
         this.handleUpload = this.handleUpload.bind(this);
+        this.handleUploadFirma = this.handleUploadFirma.bind(this);
         //this.onClick = this.onClick.bind(this);
 }
 
@@ -386,7 +386,35 @@ handleUpload = (event) => {
             this.setState({
                 Logo: url //La url de la imagen subida
             });
-            console.log(this.state.Logo)
+            console.log("Logo "+this.state.Logo)
+        })
+        
+    }); 
+    
+}
+
+handleUploadFirma = (event) => {
+    let file = event.target.files[0]
+    const storageRef = firebase.storage().ref(`/Firmas/${this.state.Ruc.concat(file.name)}`);
+    const task = storageRef.put(file);
+
+    task.on('state_changed', snapshot => {
+        let percentage = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
+        this.setState({
+            uploadValueFirma: percentage
+        })
+    }, error => { 
+        console.log(error.message)
+    }, () => {
+        // this.setState({
+        //     uploadValue: 100,
+        //     picture: task.snapshot.downloadURL
+        // });
+        storageRef.getDownloadURL().then(url => {
+            this.setState({
+                Firma: url //La url de la imagen subida
+            });
+            console.log("Firma "+this.state.Firma)
         })
         
     }); 
@@ -513,6 +541,7 @@ render = () =>{
                                     handleAuth = {this.handleAuth}
                                     validarExt = {this.validarExt}
                                     handleUpload = {this.handleUpload}
+                                    handleUploadFirma = {this.handleUploadFirma}
                                     validarExtFirma = {this.validarExtFirma}
                                 />
 
