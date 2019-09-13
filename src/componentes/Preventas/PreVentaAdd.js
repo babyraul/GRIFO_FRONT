@@ -17,7 +17,8 @@ class PreVentaAdd extends React.Component{
             IdEmpresa:1,//...
             dataProductos: {
                 productos:[]
-            }
+            },
+            filtroTipoStock:1
         }
         this.getProductos = this.getProductos.bind(this);
         this.handleChange = this.handleChange.bind(this);
@@ -40,13 +41,23 @@ class PreVentaAdd extends React.Component{
         } catch (error) {
             this.setState({ loading: false, error: error });
         }
-        //console.log(this.state.dataProductos)
+        console.log(this.state.dataProductos)
     }
 
     handleChange = (e) => {
         this.setState({
             buscar: e.target.value
         });
+    }
+
+    TipoStockChange = e => {
+        this.setState({ filtroTipoStock: e.target.value });
+        //console.log(this.state.filtroTipoStock);
+    };
+
+    GetProductoInList(e){
+        
+        console.log(e.target.value)
     }
 
     render(){
@@ -67,7 +78,9 @@ class PreVentaAdd extends React.Component{
             )
         }else{
             const filtrarProductos = this.state.dataProductos.productos.filter((productos) => {
-                return productos.NombreProdYPresent.concat(productos.Codigo).toLowerCase().includes(this.state.buscar.toLowerCase())
+                return productos.NombreProducto.concat(" - ",productos.NombrePresentacion)
+                    .toLowerCase().includes(this.state.buscar.toLowerCase()) &&
+                    productos.IdTipoStock==this.state.filtroTipoStock
             })
             
             if(this.state.error){
@@ -79,7 +92,8 @@ class PreVentaAdd extends React.Component{
                     <React.Fragment>
                         <div className="p-5">
                             <div className="row form-group">
-                                <input type="text" placeholder="Buscar" value={this.state.buscar}
+                                <input type="text" placeholder="Buscar" 
+                                    className="PreVBuscarProducto col-6" value={this.state.buscar}
                                     onChange={this.handleChange}/>
                             </div>
                             <div className="row">
@@ -95,9 +109,16 @@ class PreVentaAdd extends React.Component{
                 <React.Fragment>
                     <div className="p-5">
                         <div className="row form-group">
-                        <input type="text" placeholder="Buscar" value={this.state.buscar}
+                        <input type="text" placeholder="Buscar" className="PreVBuscarProducto col-3" value={this.state.buscar}
                             onChange={this.handleChange}/>
+                        <select className="btn btn-outline-dark dropdown-toggle col-3 ml-2" aria-haspopup="true"
+                            name="filtroTipoStock" value={this.state.filtroTipoStock} onChange={this.TipoStockChange}>
+                            <option value="1">Con Comprobante</option>
+                            <option value="2">Sin Comprobante</option>
+                        </select>
                         </div>
+                        
+                        <div className=""></div>
                         <div className="row">
                             <div id="tableProdPreventa">
                                 <table className="table table-hover">
@@ -105,10 +126,19 @@ class PreVentaAdd extends React.Component{
                                         {
                                             filtrarProductos.map(producto=>{
                                                 return(
-                                                    <tr key={producto.IdPresentacion}>
+                                                    <tr key={producto.IdStock}>
                                                         <td>{producto.Codigo}</td>
-                                                        <td>{producto.NombreProdYPresent}</td>
-                                                        <td>{producto.precio}</td>
+                                                        <td>{producto.NombreProducto} - {producto.NombrePresentacion}</td>
+                                                        <td>
+                                                            <div>{producto.Precio}</div>
+                                                            <div>Stock: {producto.Stock}</div>
+                                                        </td>
+                                                        <td>
+                                                            <button type="button" className="btn btn-primary" title="Agregar"
+                                                                onClick={this.GetProductoInList} value={producto.IdStock}>+
+                                                                {/* <i className="fa fa-shopping-cart" title="Agregar"></i> */}
+                                                            </button>
+                                                        </td>
                                                     </tr>
                                                 )
                                             })
