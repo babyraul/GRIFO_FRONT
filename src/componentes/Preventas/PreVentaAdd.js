@@ -55,9 +55,9 @@ class PreVentaAdd extends React.Component{
         //console.log(this.state.filtroTipoStock);
     };
 
-    GetProductoInList(e){
-        
-        console.log(e.target.value)
+    GetProductoInList(/*e*/item){
+        console.log(item)
+        //console.log(e.target.value)
     }
 
     render(){
@@ -135,8 +135,8 @@ class PreVentaAdd extends React.Component{
                                                         </td>
                                                         <td>
                                                             <button type="button" className="btn btn-primary" title="Agregar"
-                                                                onClick={this.GetProductoInList} value={producto.IdStock}>+
-                                                                {/* <i className="fa fa-shopping-cart" title="Agregar"></i> */}
+                                                                onClick={()=>this.GetProductoInList(producto)}>
+                                                                <i className="fa fa-shopping-cart" title="Agregar"></i>
                                                             </button>
                                                         </td>
                                                     </tr>
