@@ -6,6 +6,7 @@ import ReactTable from "react-table";
 import "react-table/react-table.css";
 import matchSorter from 'match-sorter';
 import Modal from './ClienteModal';
+// import Modal from '../Modal';
 import ClienteEditar from './ClientesEditar';
 import ClienteNuevo from './ClientesNuevo';
 
@@ -62,10 +63,12 @@ class ClientesListaContainer extends React.Component{
     }
 
     handleOpenModal = (e) => {
+        console.log("Nombre Cliente: ",e.target.value);
         this.setState({
             modalIsOpen:true,
             itemcliente:{
                 ... this.state.itemcliente,
+                nomcliente: e.target.value,
                 idcliente: e.target.id,
             }
         })
@@ -131,6 +134,7 @@ class ClientesListaContainer extends React.Component{
                             </div>
                             <div>
                                 <ReactTable
+                                    
                                 data={this.state.data[1]}
                                 filterable
                                 defaultFilterMethod={(filter, row) =>
@@ -138,7 +142,19 @@ class ClientesListaContainer extends React.Component{
                                 columns={[
                                     {
                                     columns: [
-                                            {
+                                        {
+                                            Header: "Código",
+                                            id:"NroTipoDocumento",
+                                            accessor: "NroTipoDocumento",
+                                            width:150,
+                                            headerClassName:'card-header bg-dark text-white',
+                                            accessor: d => d.NroTipoDocumento,
+                                            filterMethod: (filter, rows) =>
+                                                matchSorter(rows, filter.value, { keys: ["NroTipoDocumento"] }),
+                                            filterAll: true
+                                        },
+
+                                        {
                                                 Header: "Código",
                                                 id:"NroTipoDocumento",
                                                 accessor: "NroTipoDocumento",
@@ -176,17 +192,18 @@ class ClientesListaContainer extends React.Component{
                                                 Header: "Acciones",
                                                 accessor: "IdCliente",
                                                 headerClassName:'card-header bg-dark text-white',
-                                                width:150,
+                                                width:90,
                                                 Cell: (f) => {
                                                     
                                                     return (
                                                         <div align="center">
                                                             {/* <a href={`/cliente/${f.value}/editar`} className="badge badge-light">Ver Detalle</a> */}
-                                                            <button id={f.value} onClick={this.handleOpenModal} className="badge badge-blue"
+                                                            
+                                                            <button id={f.value} value={f.original.NombreCliente} onClick={this.handleOpenModal} className="badge badge-blue"
                                                             data-toggle="modal" data-target="#exampleModalCenter">Detalle</button>
 
-                                                            <button id={f.value} onClick="#" className="badge badge-danger"
-                                                            data-toggle="modal" data-target="#exampleModalCenter">Eliminar</button>
+                                                            {/* <button id={f.value} onClick="#" className="badge badge-danger"
+                                                            data-toggle="modal" data-target="#exampleModalCenter">Eliminar</button> */}
                                                             
                                                         </div>
                                                     );
@@ -213,7 +230,7 @@ class ClientesListaContainer extends React.Component{
                                 {
                                     this.state.modalIsOpen && this.state.itemcliente.idcliente ?
                                     <Modal   isOpen={this.state.modalIsOpen} onClose={this.handleCloseModal}
-                                        title="MODIFICAR CLIENTE"  >
+                                        title={"MODIFICAR CLIENTE: " + this.state.itemcliente.nomcliente}  >
                                         <ClienteEditar idcliente={this.state.itemcliente.idcliente} onClose={this.handleCloseModal}
                                         listaClientes={this.listaClientes}/>
                                     </Modal>

@@ -374,10 +374,10 @@ class ClientesEditar extends React.Component{
         // });
 
         return(
-            <div className="container">
-                <div className="card bg-light">
-                    <div className="card-header bg-dark text-white text-center p-100">Modificar Cliente</div>
-                    <div className="card-body">
+            // <div className="container">
+                // <div className="card">
+                //     <div className="card-header bg-dark text-white text-center p-100">Modificar Cliente</div>
+                //     <div className="card-body">
                         <ClienteForm 
                             
                             onClose={this.props.onClose}
@@ -397,9 +397,9 @@ class ClientesEditar extends React.Component{
                             dataMoneda={this.state.dataMoneda}
                             accion="Actualizar Cliente"
                         />
-                    </div>
-                </div>
-            </div>
+                //     </div>
+                // </div>
+            // </div>
         )
     }
 }

@@ -5,7 +5,7 @@ function MenuItem(props) {
   
   return (
     <>
-      <Link to={props.ruta}>
+      <Link to={props.ruta} > 
         {props.name}
       </Link>
       <ul>

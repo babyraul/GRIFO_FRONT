@@ -12,10 +12,10 @@
   
   .Modal__container {
     position: relative;
-    top: 10rem;
+    top: 2rem;
     background-color: #ffffff;
     padding: 1rem;
-    width: 800px;
+    /* width: 800px; */
   }
   
   .Modal__close-button {
