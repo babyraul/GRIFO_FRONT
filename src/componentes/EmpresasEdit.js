@@ -49,6 +49,8 @@ class EmpresasEdit extends React.Component {
         FechaDeInscripcion:'', 
         SistemaContabilidad:'', 
         SistemaEmision:'',
+        UsuarioSolPrincipal:'',
+        ClaveSolPrincipal:'',
 
         Errores: {
           Ruc: "",
@@ -235,7 +237,9 @@ handleUploadFirma = (event) => {
             ContribuyenteEstado:data[0].ContribuyenteEstado, 
             FechaDeInscripcion:data[0].FechaDeInscripcion, 
             SistemaContabilidad:data[0].SistemaContabilidad, 
-            SistemaEmision:data[0].SistemaEmision
+            SistemaEmision:data[0].SistemaEmision,
+            UsuarioSolPrincipal: data[0].UsuarioSolPrincipal,
+            ClaveSolPrincipal: data[0].ClaveSolPrincipal
             
           });
         });
@@ -448,7 +452,9 @@ DistritoChange = (event)=>{
               ContribuyenteCondicion:this.state.ContribuyenteCondicion, 
               ContribuyenteEstado:this.state.ContribuyenteEstado, 
               SistemaContabilidad:this.state.SistemaContabilidad, 
-              SistemaEmision:this.state.SistemaEmision
+              SistemaEmision:this.state.SistemaEmision,
+              UsuarioSolPrincipal: this.state.UsuarioSolPrincipal,
+              ClaveSolPrincipal:this.state.ClaveSolPrincipal
             }),
             headers: {
               'Accept': 'application/json',
@@ -470,8 +476,6 @@ handleChange = (event)=>{
     this.setState({
         [name]:value
     })
-    console.log(event.target)
-
 }
 handleSubmit = (e) => {
   alert('Tu país es: ' + this.state.value);
@@ -549,9 +553,7 @@ render =() => {
                                   
                             {/* ################################################ CONFIGURACIONES #######################################################*/}
                                   
-                                </div>
-                              
-                                
+                        </div> 
                     </form>
                   </div>
                 </div>

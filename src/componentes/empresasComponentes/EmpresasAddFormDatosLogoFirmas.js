@@ -66,20 +66,18 @@ class EmpresasAddFormDatosLogoFirmas extends React.Component {
 
     render(){
         return (
-                    <div className="tab-pane fade" id="pills-profile" role="tabpanel" aria-labelledby="pills-profile-tab">
-                            <div className="tab-pane fade show active" id="pills-home" role="tabpanel" aria-labelledby="pills-home-tab">
-                                {/* #### LOGO #### */}
-                            
-                                {this.renderLoginButton()}
-                            <div align="center">
-                                <Link className="btn btn-secondary m-3" to="/empresas">
-                                    Volver
-                                </Link>
-                                <button className="btn btn-primary" type="submit">Guardar <i className="ml-1 fa fa-save"></i></button>
-                            </div>
-
-                            </div>
+                <div className="tab-pane fade" id="pills-profile" role="tabpanel" aria-labelledby="pills-profile-tab">
+                    <div className="tab-pane fade show active" id="pills-home" role="tabpanel" aria-labelledby="pills-home-tab">
+                            {/* #### LOGO #### */}
+                        {this.renderLoginButton()}
+                        <div align="center">
+                            <Link className="btn btn-secondary m-3" to="/empresas">
+                                Volver
+                            </Link>
+                            <button className="btn btn-primary" type="submit">Guardar <i className="ml-1 fa fa-save"></i></button>
                         </div>
+                    </div>
+                </div>
         );
     }
 }

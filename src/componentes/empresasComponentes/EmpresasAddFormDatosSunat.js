@@ -77,7 +77,7 @@ class EmpresasAddFormDatosSunat extends React.Component {
                     <input required name="SistemaContabilidad" disabled className="form-control col-3" value={this.props.state.SistemaContabilidad} type="text" />
                     <label className="col-3">Sistema de Emisión </label>
                     <input required name="SistemaEmision" disabled className="form-control col-3" value={this.props.state.SistemaEmision} type="text" />
-                </div> 
+                </div>
             </div>
         );
     }

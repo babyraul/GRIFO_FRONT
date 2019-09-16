@@ -53,6 +53,8 @@ constructor(){
             FechaDeInscripcion:'', 
             SistemaContabilidad:'', 
             SistemaEmision:'',
+            UsuarioSolPrincipal:'',
+            ClaveSolPrincipal:'',
 
             IdEmpresaNew:'',
 
@@ -229,7 +231,9 @@ newEmpresa = (e) =>{
                 ContribuyenteEstado:this.state.ContribuyenteEstado, 
                 FechaDeInscripcion:this.state.FechaDeInscripcion, 
                 SistemaContabilidad:this.state.SistemaContabilidad, 
-                SistemaEmision:this.state.SistemaEmision
+                SistemaEmision:this.state.SistemaEmision,
+                UsuarioSolPrincipal: this.state.UsuarioSolPrincipal,
+                ClaveSolPrincipal:this.state.ClaveSolPrincipal
             }),
             headers:{
                 'Accept':'application/json',

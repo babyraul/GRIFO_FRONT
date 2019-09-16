@@ -153,7 +153,7 @@ class EmpresasAddFormDatosGenerales extends React.Component {
                             <option value="Otros">Otros</option>
                         </select>
                         <label className="col-3">Fecha Constitución </label>
-                        <input required name="FechaDeConstitucion" className="form-control col-3" onChange={this.props.handleChange} value={this.props.state.FechaDeConstitucion} type="date"  />
+                        <input required name="FechaDeConstitucion" className="form-control col-3" onChange={this.props.handleChange} value={this.props.state.FechaDeConstitucion} type="date"/>
                     </div>
                                                 
                                                 
@@ -169,7 +169,13 @@ class EmpresasAddFormDatosGenerales extends React.Component {
                             this.props.state.dataP.planesSunat.map((obj) => {
                                 return <option key={obj.IdPlanSunat} value={obj.IdPlanSunat}>{obj.IdPlanSunat + " - "}{obj.Plan}</option> 
                             })}</select>
-                        </div>
+                    </div>
+                    <div className="row form-group col-12 ">
+                        <label className="col-3">Usuario Sol Principal</label>
+                        <input required name="UsuarioSolPrincipal" className="form-control col-3" value={this.props.state.UsuarioSolPrincipal} onChange={this.props.handleChange} type="text" />
+                        <label className="col-3">Clave Sol Principal</label>
+                        <input required name="ClaveSolPrincipal" className="form-control col-3" value={this.props.state.ClaveSolPrincipal} onChange={this.props.handleChange} type="text" />
+                    </div> 
             </React.Fragment>
         );
     }

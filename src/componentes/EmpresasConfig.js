@@ -1,12 +1,7 @@
 import React from 'react';
 import './styles/tabla.css';
-import {Link} from 'react-router-dom';
 import PageLoading from './PageLoading.js';
 import EmpresasFuncionalidadTabla from './empresasComponentes/EmpresasFuncionalidadTabla.js';
-
-//React Table
-// import ReactTable from "react-table";
-// import "react-table/react-table.css";
 
 class EmpresasConfig extends React.Component{
 
@@ -110,12 +105,11 @@ toggleRow(firstName) {
         });
         this.updateDetalleConfigEmpresa(e.target.value, e.target.checked)
     }
-
-    handleChangeCheckBoxDos = (e)=>{
+    handleChangeList = (e)=>{
         this.setState({
-            [e.target.name]: e.target.checked
+            [e.target.name]: e.target.value
         });
-        this.updateDetalleConfigEmpresa(e.target.value, e.target.checked)
+        this.updateDetalleConfigEmpresa(e.target.id, e.target.value)
     }
 
     updateDetalleConfigEmpresa = async(IdDetalleConfigEmpresa, Estado) => {
@@ -161,32 +155,7 @@ render = () => {
             if(this.state.detalleConfiguraciones.error){
                 return `Error: ${this.state.error.message}`;
             }
-            // const columns = [
-            //       {
-            //           Header: "Configuracion",
-            //           accessor: "Configuracion",
-            //           width: 1000,
-            //           maxWidth: 1000,
-            //           minwidht:1000
-            //       },
-            //       {
-            //           Header: "Activar",
-            //           headerClassName:'card-header bg-dark text-white',
-            //           accessor: "Estado",
-            //           Cell: ({original}) => {
-            //               return (
-            //                   <input
-            //                    type="checkbox"
-            //                    name={original.Configuracion}
-            //                    value={original.IdDetalleConfiguracionEmpresa}
-            //                    defaultChecked={original.Estado}
-            //                    onChange={this.handleChangeCheckBox}
-            //                />
-            //            );
-            //        },
-            //        width: 100
-            //    },
-            //]
+            
             return(
                 <div className="container text-center">
                 <div className="col">
@@ -197,35 +166,30 @@ render = () => {
 
                     <div  className="row col-12">
                         <div className="col-12" >
-                            <form>
-                                <label>Clasificación</label>
-                                <select onChange={this.ClasificacionChange} autoFocus className="btn btn-outline-dark dropdown-toggle m-3" aria-haspopup="true" aria-expanded="false">
-                                    <option value="" defaultValue>- Seleccionar una clasificación -</option>
+                            <form className="col-12">
+                                <label className="col-6">Clasificación</label>
+                                <select onChange={this.ClasificacionChange} autoFocus className="btn btn-outline-dark dropdown-toggle col-6" aria-haspopup="true" aria-expanded="false">
+                                    
+                                    <option defaultValue>- Seleccionar una clasificación -</option>
                                     {
                                         this.state.clasificaciones.clasificaciones.map((obj) => {
-                                            return <option key={obj.IdClasificacionConfiguracion} value={obj.IdClasificacionConfiguracion} onChange={this.ClasificacionChange} >{obj.Nombre}</option> 
+                                            
+                                            return <option  key={obj.IdClasificacionConfiguracion} 
+                                                            value={obj.IdClasificacionConfiguracion} 
+                                                            onChange={this.ClasificacionChange} 
+                                                    > {obj.Nombre} </option> 
+
                                         })      
                                     }
                                 </select>
                                 
                                 <div >
-                                {/* ReactTable */}
-
-                                
-                                {/* <ReactTable
-                                    columns={columns}
-                                    data={this.state.configFiltrada}
-                                    defaultPageSize={10}
-                                    
-                                >
-
-                                </ReactTable> */}
-
-                                {/* Fin ReactTable */} 
+                                    <br/>
                                     <div id="table" >
                                         <EmpresasFuncionalidadTabla
                                             state = {this.state}
                                             handleChangeCheckBox = {this.handleChangeCheckBox}
+                                            handleChangeList = {this.handleChangeList}
                                         />
                                     </div>
                                 </div>
