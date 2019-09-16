@@ -18,7 +18,10 @@ class PreVentaAdd extends React.Component{
             dataProductos: {
                 productos:[]
             },
-            filtroTipoStock:1
+            filtroTipoStock:1,
+            dataDetalle:{
+                item:[]
+            }
         }
         this.getProductos = this.getProductos.bind(this);
         this.handleChange = this.handleChange.bind(this);
@@ -57,7 +60,9 @@ class PreVentaAdd extends React.Component{
 
     GetProductoInList(/*e*/item){
         console.log(item)
+        this.state.dataDetalle.item.push(item)
         //console.log(e.target.value)
+        console.log(this.state.dataDetalle)
     }
 
     render(){
@@ -108,45 +113,77 @@ class PreVentaAdd extends React.Component{
             return(
                 <React.Fragment>
                     <div className="p-5">
-                        <div className="row form-group">
-                        <input type="text" placeholder="Buscar" className="PreVBuscarProducto col-3" value={this.state.buscar}
-                            onChange={this.handleChange}/>
-                        <select className="btn btn-outline-dark dropdown-toggle col-3 ml-2" aria-haspopup="true"
-                            name="filtroTipoStock" value={this.state.filtroTipoStock} onChange={this.TipoStockChange}>
-                            <option value="1">Con Comprobante</option>
-                            <option value="2">Sin Comprobante</option>
-                        </select>
+                        <div className="col-12">
+                            <div className="row">
+                                <div id="tableProdPreventa">
+                                    <table className="table table-hover">
+
+                                    </table>
+                                </div>
+                            </div>
+                            <div className="row form-group">
+                                <input type="button" value='1' onClick={()=>console.log(1)}></input>
+                                <input type="button" value='2' onClick={()=>console.log(2)}></input>
+                                <input type="button" value='3' onClick={()=>console.log(3)}></input>
+                            </div>
+                            <div className="row form-group">
+                                <input type="button" value='4' onClick={()=>console.log(4)}></input>
+                                <input type="button" value='5' onClick={()=>console.log(5)}></input>
+                                <input type="button" value='6' onClick={()=>console.log(6)}></input>
+                            </div>
+                            <div className="row form-group">
+                                <input type="button" value='7' onClick={()=>console.log(7)}></input>
+                                <input type="button" value='8' onClick={()=>console.log(8)}></input>
+                                <input type="button" value='9' onClick={()=>console.log(9)}></input>
+                            </div>
+                            <div className="row form-group">
+                                <input type="button" value='C' onClick={()=>console.log('C')}></input>
+                                <input type="button" value='0' onClick={()=>console.log(0)}></input>
+                                <input type="button" value='.' onClick={()=>console.log(`.`)}></input>
+                            </div>
+                            <div className="row form-group">
+                                <input type="text" placeholder="Buscar" className="PreVBuscarProducto col-3" value={this.state.buscar}
+                                    onChange={this.handleChange}/>
+                                <select className="btn btn-outline-dark dropdown-toggle col-3 ml-2" aria-haspopup="true"
+                                    name="filtroTipoStock" value={this.state.filtroTipoStock} onChange={this.TipoStockChange}>
+                                    <option value="1">Con Comprobante</option>
+                                    <option value="2">Sin Comprobante</option>
+                                </select>
+                            </div>
+                            <div className="row">
+                                <div id="tableProdPreventa">
+                                    <table className="table">
+                                        <tbody>
+                                            {
+                                                filtrarProductos.map(producto=>{
+                                                    return(
+                                                        <tr key={producto.IdStock}>
+                                                            <td bgcolor="#BBBBBB">{producto.Codigo}</td>
+                                                            <td>{producto.NombreProducto} - {producto.NombrePresentacion}</td>
+                                                            <td bgcolor="#2E60FA">
+                                                                <div style={{ color: 'white'}}/*style={{backgroundColor: "#2E60FA"}}*/>
+                                                                    <h2 >{producto.Precio}</h2>
+                                                                </div>
+                                                                <div style={{ color: 'white'}}>
+                                                                    Stock: {producto.Stock}
+                                                                </div>
+                                                            </td>
+                                                            <td>
+                                                                <button type="button" className="btn btn-primary" title="Agregar"
+                                                                    onClick={()=>this.GetProductoInList(producto)}>
+                                                                    <i className="fa fa-shopping-cart" title="Agregar"></i>
+                                                                </button>
+                                                            </td>
+                                                        </tr>
+                                                    )
+                                                })
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>    
                         </div>
                         
-                        <div className=""></div>
-                        <div className="row">
-                            <div id="tableProdPreventa">
-                                <table className="table table-hover">
-                                    <tbody>
-                                        {
-                                            filtrarProductos.map(producto=>{
-                                                return(
-                                                    <tr key={producto.IdStock}>
-                                                        <td>{producto.Codigo}</td>
-                                                        <td>{producto.NombreProducto} - {producto.NombrePresentacion}</td>
-                                                        <td>
-                                                            <div>{producto.Precio}</div>
-                                                            <div>Stock: {producto.Stock}</div>
-                                                        </td>
-                                                        <td>
-                                                            <button type="button" className="btn btn-primary" title="Agregar"
-                                                                onClick={()=>this.GetProductoInList(producto)}>
-                                                                <i className="fa fa-shopping-cart" title="Agregar"></i>
-                                                            </button>
-                                                        </td>
-                                                    </tr>
-                                                )
-                                            })
-                                        }
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
                     </div>
                 </React.Fragment>
             )

@@ -1,10 +1,10 @@
 #tableProdPreventa {
   overflow: scroll;
   height: 350px; /*alto*/
-  width: 50%; /*ancho*/
-  margin-left: auto;
+  /*width: 50%; ancho*/
+  /* margin-left: auto; */
 }
 
 .PreVBuscarProducto{
-  margin-left: auto;
+  /* margin-left: auto; */
 }
