@@ -82,16 +82,8 @@ class Presentaciones extends Component {
   getLotes() {
     fetch(`/api/productos/lotes/${this.props.match.params.IdProducto}`)
       .then(response => response.json())
-      .then(json=> [
-        {
-            IdLote: "",
-            Codigo: "",
-            Descripcion: "NO APLICA"           
-        },
-        ...json.respuesta
-      ])
       .then(lotes =>
-        this.setState({ lotes: lotes, isLoading: false })
+        this.setState({ lotes: lotes.respuesta, isLoading: false })
       )
       .catch(error => this.setState({ error, isLoading: false }));
   }
