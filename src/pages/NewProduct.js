@@ -46,6 +46,7 @@ class NewProduct extends Component {
         IdProductoOsce: null,
         IdSegmento: null,
         IdTipoExistencia: null,
+        StockMinimo: null,
         IdUnidad: null,
         Nombre: null
       }
@@ -62,6 +63,7 @@ class NewProduct extends Component {
     this.handleNombreChange = this.handleNombreChange.bind(this);
     this.handleDescripcionChange = this.handleDescripcionChange.bind(this);
     this.handleCodigoBarrasChange = this.handleCodigoBarrasChange.bind(this);
+    this.handleStockMinimo = this.handleStockMinimo.bind(this);
   }
 
   async componentDidMount() {
@@ -148,6 +150,11 @@ class NewProduct extends Component {
   handleCodigoBarrasChange(e) {
     let producto = { ...this.state.producto };
     producto.CodigoBarra = e.target.value;
+    this.setState({ producto: producto });
+  }
+  handleStockMinimo(e) {
+    let producto = { ...this.state.producto };
+    producto.StockMinimo = e.target.value;
     this.setState({ producto: producto });
   }
 
@@ -258,7 +265,8 @@ class NewProduct extends Component {
         Nombre: this.state.producto.Nombre,
         Descripcion: this.state.producto.Descripcion,
         IdAfectacionIgv: this.state.producto.IdAfectacionIgv,
-        IdTipoExistencia: this.state.producto.IdTipoExistencia
+        IdTipoExistencia: this.state.producto.IdTipoExistencia,
+        StockMinimo: this.state.producto.StockMinimo
       }),
       headers: {
         "Accept": "application/json",
@@ -352,6 +360,7 @@ class NewProduct extends Component {
             IdEmpresa={this.state.idempresa}
             producto={this.state.producto}
             closeModal={this.props.handleOnCloseModal}
+            handleStockMinimo={this.handleStockMinimo}
           />
         </div>
       </div>

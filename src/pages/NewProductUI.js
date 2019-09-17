@@ -111,11 +111,17 @@ const NewProductUI = props => {
             role="tabpanel"
             aria-labelledby="pills-home-tab"
           >
-            <div >
-              <input name="IdEmpresa" value={props.IdEmpresa} type="hidden" />
+            <div>
+              <input
+                type="text"
+                name="IdEmpresa"
+                value={props.IdEmpresa}
+                type="hidden"
+              />
               <div className="form-group">
                 <label>Nombre</label>
                 <input
+                  type="text"
                   name="Nombre"
                   autoFocus
                   value={props.producto.Nombre}
@@ -127,6 +133,7 @@ const NewProductUI = props => {
               <div className="form-group">
                 <label>Código de Barras</label>
                 <input
+                  type="text"
                   name="CodigoBarra"
                   value={props.producto.CodigoBarra}
                   onChange={props.escribircodigobarras}
@@ -144,6 +151,17 @@ const NewProductUI = props => {
                   rows="3"
                 />
               </div>
+              <div className="form-group">
+                <label>Stock Mínimo</label>
+                <input
+                  type="text"
+                  name="StockMinimo"
+                  value={props.producto.StockMinimo}
+                  onChange={props.handleStockMinimo}
+                  className="form-control"
+                  required
+                />
+              </div>
             </div>
           </div>
           <div
@@ -152,7 +170,7 @@ const NewProductUI = props => {
             role="tabpanel"
             aria-labelledby="pills-profile-tab"
           >
-            <div >
+            <div>
               <div className="form-group">
                 <div>
                   <div className="row">
@@ -213,7 +231,7 @@ const NewProductUI = props => {
             role="tabpanel"
             aria-labelledby="pills-contact-tab"
           >
-            <div >
+            <div>
               <div className="form-group mr-5">
                 <div className="row">
                   <div className="col-2">
@@ -294,9 +312,7 @@ const NewProductUI = props => {
                 </div>
               </div>
             </div>
-          </div>
-          
-          <div className="contenedor_modal">
+            
               <div align="right">
                 <Link
                   className="btn btn-secondary mr-3"
@@ -309,8 +325,9 @@ const NewProductUI = props => {
                   Guardar, ver Presentaciones y Precios
                 </button>
               </div>
-            </div>
+          </div>
         </div>
+        <div className="contenedor_modal"></div>
       </form>
     </>
   );
