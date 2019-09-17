@@ -347,7 +347,7 @@ function VerDetallesPresentacionUI(props) {
                       />
                     </div>
                   </div>
-                  <div className="row">
+                  <div className="form-group row">
                     <div className="col-2">
                       <label>Moneda</label>
                     </div>
@@ -441,7 +441,7 @@ function VerDetallesPresentacionUI(props) {
                   />
                 </div>
               </div>
-              <div className="row">
+              <div className="form-group row">
                 <div className="col-2">
                   <label>Moneda</label>
                 </div>
