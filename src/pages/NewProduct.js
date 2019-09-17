@@ -5,6 +5,7 @@ import child_icon_header from "../componentes/images/icons8-add-property-501whit
 import NewProductUI from "./NewProductUI";
 import PageError from "../componentes/PageError";
 import PageLoading from "../componentes/PageLoading";
+import swal from "sweetalert";
 
 class NewProduct extends Component {
   constructor(props) {
@@ -276,11 +277,18 @@ class NewProduct extends Component {
       .then(this.setState({ isLoading: false }))
       .then(response => response.json())
       .then(responseData => {
-        
-        this.setState({ respuesta: responseData.respuesta[0].IdProducto });
-        
-        this.props.history.push(`/presentaciones/${responseData.respuesta[0].IdProducto}`);
-       
+
+        const [[table_data],[headers]] = responseData
+        let error = false
+        if (headers._estado) error = headers._estado
+        else if (headers._estadoInsertarProducto !== true) error = headers._estadoInsertarProducto
+        if (error) {
+          swal("ERROR", error, "error");
+        }else{
+          const [{IdProducto}] = table_data
+          this.setState({ respuesta: IdProducto });        
+          this.props.history.push(`/presentaciones/${IdProducto}`);
+        }
       })
       .catch(error => {
         console.log(error)
@@ -307,7 +315,9 @@ class NewProduct extends Component {
       });
     }
   };
+validarNombreProducto(){
 
+}
   render() {
     const { isLoading, error } = this.state;
     if (isLoading) {
