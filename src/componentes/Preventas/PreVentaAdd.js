@@ -21,6 +21,12 @@ class PreVentaAdd extends React.Component{
             filtroTipoStock:1,
             dataDetalle:{
                 item:[]
+            },
+            detallePreventa:{
+                detalleItem:[
+                    {Cantidad:1,
+                    Monto:0}
+                ]
             }
         }
         this.getProductos = this.getProductos.bind(this);
@@ -59,10 +65,11 @@ class PreVentaAdd extends React.Component{
     };
 
     GetProductoInList(/*e*/item){
-        console.log(item)
+        
         this.state.dataDetalle.item.push(item)
+        this.setState(this.state.dataDetalle.item)
         //console.log(e.target.value)
-        console.log(this.state.dataDetalle)
+        console.log(this.state.dataDetalle.item)
     }
 
     render(){
@@ -117,7 +124,33 @@ class PreVentaAdd extends React.Component{
                             <div className="row">
                                 <div id="tableProdPreventa">
                                     <table className="table table-hover">
+                                        <tbody>
+                                            {
+                                                this.state.dataDetalle.item.map(item=>{
+                                                    return(
+                                                        <tr key={item.IdStock}>
+                                                            <td>
+                                                                <div>{item.NombreProducto}</div>
+                                                                <div>
+                                                                    <input type="number" 
+                                                                        style={{ backgroundColor: '#BBBBBB'}}
+                                                                        step="any"
+                                                                        min="0"
+                                                                        max="999999.999999"
 
+                                                                        />
+                                                                    <input type="number" 
+                                                                        style={{ backgroundColor: '#2E60FA', color:'white'}}
+                                                                        step="any"
+                                                                        min="0"
+                                                                        max="999999.999999"/>
+                                                                </div>
+                                                            </td>
+                                                        </tr>
+                                                    )
+                                                })
+                                            }
+                                        </tbody>
                                     </table>
                                 </div>
                             </div>
@@ -152,7 +185,7 @@ class PreVentaAdd extends React.Component{
                             </div>
                             <div className="row">
                                 <div id="tableProdPreventa">
-                                    <table className="table">
+                                    <table className="table table-hover">
                                         <tbody>
                                             {
                                                 filtrarProductos.map(producto=>{
@@ -161,6 +194,9 @@ class PreVentaAdd extends React.Component{
                                                             <td bgcolor="#BBBBBB">{producto.Codigo}</td>
                                                             <td>{producto.NombreProducto} - {producto.NombrePresentacion}</td>
                                                             <td bgcolor="#2E60FA">
+                                                                <div style={{ color: 'white'}}>
+                                                                    Precio:
+                                                                </div>
                                                                 <div style={{ color: 'white'}}/*style={{backgroundColor: "#2E60FA"}}*/>
                                                                     <h2 >{producto.Precio}</h2>
                                                                 </div>
