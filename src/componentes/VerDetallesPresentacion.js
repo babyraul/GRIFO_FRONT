@@ -15,13 +15,12 @@ class VerDetallesPresentacion extends Component {
         IdLote: null,
         IdUnidad: null,
         Medida: null,
-        IdPresentacion: null,
-        IdSucursal: null
+        IdPresentacion: null
       },
       precios: [],
       lotes: [],
       unidades: [],
-      sucursales: [],
+      monedas:[],
       isLoading: false,
       error: null,
       respuestaUpdatePresentacion: null,
@@ -35,12 +34,16 @@ class VerDetallesPresentacion extends Component {
       precio: {
         IdPrecio: null,
         NombrePrecio: null,
+        IdMoneda: null,
         Precio: null,
+        Porcentaje: null,
         Observaciones: null
       },
       NuevoNombrePrecio: null,
       NuevoPrecio: null,
-      NuevasObservaciones: null
+      NuevasObservaciones: null,
+      NuevoPorcentaje: null,
+      NuevaIdMoneda: 1
     };
 
     this.handleNombreChange = this.handleNombreChange.bind(this);
@@ -48,7 +51,6 @@ class VerDetallesPresentacion extends Component {
     this.handleTipoCambioChange = this.handleTipoCambioChange.bind(this);
     this.handleUnidadChange = this.handleUnidadChange.bind(this);
     this.handleLoteChange = this.handleLoteChange.bind(this);
-    this.handleSucursalChange = this.handleSucursalChange.bind(this);
     this.handleOnClick = this.handleOnClick.bind(this);
     this.handleNuevoNombrePrecioChange = this.handleNuevoNombrePrecioChange.bind(
       this
@@ -67,6 +69,10 @@ class VerDetallesPresentacion extends Component {
     );
     this.handleOnDeletePrecio = this.handleOnDeletePrecio.bind(this);
     this.handleSavePDF = this.handleSavePDF.bind(this);
+    this.handleMonedaChange = this.handleMonedaChange.bind(this);
+    this.handleNuevaMonedaChange = this.handleNuevaMonedaChange.bind(this);
+    this.handlePorcentajeChange = this.handlePorcentajeChange.bind(this);
+    this.handleNuevoPorcentajeChange = this.handleNuevoPorcentajeChange.bind(this);
   }
   componentDidMount() {
     const IdPresentacion = this.props.IdPresentacion;
@@ -74,7 +80,7 @@ class VerDetallesPresentacion extends Component {
     this.getPrecios(IdPresentacion);
     this.getUnidades();
     this.getLotes();
-    this.getSucursales();
+    this.getMonedas();
     this.setState({ isLoading: true });
   }
 
@@ -83,6 +89,12 @@ class VerDetallesPresentacion extends Component {
   }
   handleNuevoPrecioChange(e) {
     this.setState({ NuevoPrecio: e.target.value.toUpperCase() });
+  }
+  handleNuevoPorcentajeChange(e) {
+    this.setState({ NuevoPorcentaje: e.target.value });
+  }
+  handleNuevaMonedaChange(e) {
+    this.setState({ NuevaIdMoneda: e.target.value });
   }
   handleNuevasObservacionesChange(e) {
     this.setState({ NuevasObservaciones: e.target.value.toUpperCase() });
@@ -115,18 +127,24 @@ class VerDetallesPresentacion extends Component {
   }
   handleLoteChange(e) {
     let presentacion = { ...this.state.presentacion };
-    presentacion.IdLote = e.target.value === '' ? null : e.target.value.toUpperCase();
+    presentacion.IdLote =  e.target.value;
     this.setState({ presentacion: presentacion });
   }
-  handleSucursalChange(e) {
-    let presentacion = { ...this.state.presentacion };
-    presentacion.IdSucursal = e.target.value === '' ? null : e.target.value.toUpperCase();
-    this.setState({ presentacion: presentacion });
-  }
+
   handleUnidadChange(e) {
     let presentacion = { ...this.state.presentacion };
     presentacion.IdUnidad = e.target.value.toUpperCase();
     this.setState({ presentacion: presentacion });
+  }
+  handleMonedaChange(e) {
+    let precio = { ...this.state.precio };
+    precio.IdMoneda = e.target.value.toUpperCase();
+    this.setState({ precio: precio });
+  }
+  handlePorcentajeChange(e) {
+    let precio = { ...this.state.precio };
+    precio.Porcentaje = e.target.value.toUpperCase();
+    this.setState({ precio: precio });
   }
   handleTipoCambioChange(e) {
     let presentacion = { ...this.state.presentacion };
@@ -181,32 +199,8 @@ class VerDetallesPresentacion extends Component {
   getLotes() {
     fetch(`/api/productos/lotes/${this.props.IdProducto}`)
       .then(response => response.json())
-      .then(json=> [
-        {
-            IdLote: "",
-            Codigo: "",
-            Descripcion: "NO APLICA"           
-        },
-        ...json.respuesta
-      ])
       .then(lotes =>
-        this.setState({ lotes: lotes, isLoading: false })
-      )
-      .catch(error => this.setState({ error, isLoading: false }));
-  }
-
-    getSucursales() {
-    fetch(`/api/presentaciones/sucursales/${this.props.IdEmpresa}`)
-      .then(response => response.json())
-      .then(json=> [
-        {
-            IdSucursal: "",            
-            Nombre: "NO APLICA"           
-        },
-        ...json.respuesta
-      ])
-      .then(sucursales =>
-        this.setState({ sucursales: sucursales, isLoading: false })
+        this.setState({ lotes: lotes.respuesta, isLoading: false })
       )
       .catch(error => this.setState({ error, isLoading: false }));
   }
@@ -219,12 +213,22 @@ class VerDetallesPresentacion extends Component {
       )
       .catch(error => this.setState({ error, isLoading: false }));
   }
+  getMonedas() {
+    fetch("/api/presentaciones/monedas")
+      .then(response => response.json())
+      .then(monedas =>
+        this.setState({ monedas: monedas.respuesta, isLoading: false })
+      )
+      .catch(error => this.setState({ error, isLoading: false }));
+  }
 
   clearInputsNewPrecio() {
     this.setState({      
      NuevoPrecio:"",
      NuevasObservaciones:"",
-     NuevoNombrePrecio:""
+     NuevoNombrePrecio:"",
+     NuevaIdMoneda:1,
+     NuevoPorcentaje: ""
     });
   }
 
@@ -236,8 +240,7 @@ class VerDetallesPresentacion extends Component {
         Nombre: this.state.presentacion.Nombre,
         Descripcion: this.state.presentacion.Descripcion,
         IdLote: this.state.presentacion.IdLote,
-        TipoCambio: this.state.presentacion.Medida,
-        IdSucursal: this.state.presentacion.IdSucursal
+        TipoCambio: this.state.presentacion.Medida
       }),
       headers: {
         Accept: "application/json",
@@ -291,8 +294,10 @@ class VerDetallesPresentacion extends Component {
       body: JSON.stringify({
         IdPrecio: this.state.IdPrecio,
         IdPresentacion: this.props.IdPresentacion,
+        IdMoneda: this.state.precio.IdMoneda,
         Nombre: this.state.precio.NombrePrecio,
         Precio: this.state.precio.Precio,
+        Porcentaje: this.state.precio.Porcentaje,
         Observaciones: this.state.precio.Observaciones
       }),
       headers: {
@@ -347,8 +352,10 @@ class VerDetallesPresentacion extends Component {
       body: JSON.stringify({
         IdPrecio: null,
         IdPresentacion: this.props.IdPresentacion,
+        IdMoneda: this.state.NuevaIdMoneda,
         Nombre: this.state.NuevoNombrePrecio,
         Precio: this.state.NuevoPrecio,
+        Porcentaje: this.state.NuevoPorcentaje,
         Observaciones: this.state.NuevasObservaciones
       }),
       headers: {
@@ -503,11 +510,16 @@ class VerDetallesPresentacion extends Component {
         actualizarPrecio={this.handleSubmitPrecio}
         handleSubmitNewPrecio={this.handleSubmitNewPrecio}
         mensajenewprecio={this.state.mensajedenewprecio}
-        sucursales={this.state.sucursales}
-        handleSucursal={this.handleSucursalChange}
         handleOnDeletePrecio={this.handleOnDeletePrecio}
         nombreProducto={this.props.nombreProducto}
-        pdfViewer={this.handleSavePDF}
+        pdfViewer={this.handleSavePDF}     
+        monedas={this.state.monedas}   
+        handleMoneda={this.handleMonedaChange}
+        handlePorcentaje={this.handlePorcentajeChange}
+        handleNuevaMoneda = {this.handleNuevaMonedaChange}
+        handleNuevoPorcentaje = {this.handleNuevoPorcentajeChange}
+        Porcentaje = {this.state.NuevoPorcentaje}
+        NuevaIdMoneda = {this.state.NuevaIdMoneda}
       />
     );
   }
