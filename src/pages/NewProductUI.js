@@ -312,22 +312,22 @@ const NewProductUI = props => {
                 </div>
               </div>
             </div>
-            
-              <div align="right">
-                <Link
-                  className="btn btn-secondary mr-3"
-                  to="/productos"
-                  onClick={props.closeModal}
-                >
-                  Cancelar
-                </Link>
-                <button type="submit" className="btn btn-primary mr-3">
-                  Guardar, ver Presentaciones y Precios
-                </button>
-              </div>
           </div>
         </div>
-        <div className="contenedor_modal"></div>
+        <div className="contenedor_modal">
+          <div align="right">
+            <Link
+              className="btn btn-secondary mr-3"
+              to="/productos"
+              onClick={props.closeModal}
+            >
+              Cancelar
+            </Link>
+            <button type="submit" className="btn btn-primary mr-3">
+              Guardar, ver Presentaciones y Precios
+            </button>
+          </div>
+        </div>
       </form>
     </>
   );
