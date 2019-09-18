@@ -28,7 +28,8 @@ class PreVentaAdd extends React.Component{
                     {Cantidad:1,
                     Monto:0}
                 ]
-            }
+            },
+            dataCliente:[]
         }
         this.getProductos = this.getProductos.bind(this);
         this.handleChange = this.handleChange.bind(this);
@@ -76,13 +77,16 @@ class PreVentaAdd extends React.Component{
     AddProductoInList(/*e*/item){
         
         this.state.dataDetalle.item.push(item)
-        this.setState(this.state.dataDetalle.item)
+        this.setState(this.state.dataDetalle)
         //console.log(e.target.value)
-        console.log(this.state.dataDetalle.item)
+        //console.log(this.state.dataDetalle)
     }
 
     RemoveProductoInList(item){
-        console.log(item)
+        //console.log(item)
+        this.state.dataDetalle.item.splice(this.state.dataDetalle.item.indexOf(item),1)
+        this.setState(this.state.dataDetalle)
+        console.log(this.state.dataDetalle)
     }
 
     TraerClientePorDNI = async (DNI) => {
@@ -91,12 +95,17 @@ class PreVentaAdd extends React.Component{
             fetch(`/api/preVentas/traerCliente/${DNI}`)
             .then(res => res.json())
             .then(data => {
-                console.log(data[0]);
+                //console.log(data[0].IdCliente);
                 this.setState({
-                loading:false
+                loading:false,
+                //si existe el cliente es = a data[0] y si no, 'no exite'
+                dataCliente:data[0]? data[0] : 'No existe en la Base de Datos',
+                IdCliente:data[0]? data[0].IdCliente : 'No existe en la Base de Datos'
                 
                 });
+                console.log(this.state.dataCliente)
             });
+            
         } catch (error) {
             this.setState({
                 loading: false,
@@ -252,7 +261,7 @@ class PreVentaAdd extends React.Component{
                                     className="btn btn-success"
                                     title="Traer Datos por DNI (Puede demorar)"
                                 >
-                                    Cargar DNI
+                                    Cargar DNI/RUC
                                     <i
                                     className="ml-1 fa fa-undo"
                                     title="Traer Datos por DNI (Puede demorar)"
@@ -260,6 +269,7 @@ class PreVentaAdd extends React.Component{
                                 </button>
                                     
                             </div>
+                            <label>{this.state.dataCliente.RazonSocial}</label>
                             <div className="row">
                                 <div id="tableProdPreventa">
                                     <table className="table table-hover">
