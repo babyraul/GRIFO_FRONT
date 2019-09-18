@@ -1,18 +1,21 @@
 import React from 'react';
 import PageLoading from '../PageLoading.js';
 //Header
-import Header from "../../componentes/Header";
+import Header from "../Header";
 import parent_icon_header from "../../componentes/images/icons8-barcode-52.png";
 import child_icon_header from "../../componentes/images/icons8-clipboard-52.png";
 //FormatoFecha
 import Moment from 'react-moment';
 
-class MovimientosCaja extends React.Component{
+class TurnosCaja extends React.Component{
     constructor(){
         super()
         this.state={
-            IdTurno: 6,
-            IdSupervisor:3,
+
+            show:false, //Es el que me permite activar o desactivar un componente del render
+
+            IdTurno: 6, //Tiene que se de la apertura recién creada
+            IdSupervisor:3, //Tiene que ver un tema de permisos, roles y usuarios para poder obtener el superviso que le dará el permiso para el movimiento
             TipoMovimiento:'Entrada',
             Monto:'0',
             Saldo:'200',
@@ -27,10 +30,15 @@ class MovimientosCaja extends React.Component{
         this.obtenerMovimientos=this.obtenerMovimientos.bind(this)
         this.addMovimientoCaja = this.addMovimientoCaja.bind(this)
         this.LimpiarPantalla = this.LimpiarPantalla.bind(this)
+        this.AperturarCerrarTurno = this.AperturarCerrarTurno.bind(this)
+        this.ActivarMovimientos = this.ActivarMovimientos.bind(this)
+        
     }
+
     componentDidMount(){
         this.obtenerMovimientos()
     }
+
     addMovimientoCaja = async(e) => {
         e.preventDefault()
         //Aqui se va agregar el movimiento en base al turno 
@@ -54,8 +62,8 @@ class MovimientosCaja extends React.Component{
         }
         catch (err) {console.log(err)}
         this.obtenerMovimientos();
-        
     }
+
     obtenerMovimientos = async () =>{
         this.LimpiarPantalla();
 
@@ -72,6 +80,7 @@ class MovimientosCaja extends React.Component{
             this.setState({loading: false, error: error})
         }
     }
+
     LimpiarPantalla = () => {
         this.setState({
             IdSupervisor: 3, //Cambiar por el ID del supervisor que seleccione en el movimiento
@@ -81,6 +90,19 @@ class MovimientosCaja extends React.Component{
             Observacion:""
         });
     }
+
+    AperturarCerrarTurno = () =>{ 
+        //Aqui va todo el modal con la información para aperturar una caja
+        
+    }
+
+    ActivarMovimientos = () => {
+        const show = this.state.show;
+        this.setState({
+            show: !show
+        })
+    }
+
     handleChange = (event)=>{
         const {name,value}= event.target
         this.setState({
@@ -88,6 +110,7 @@ class MovimientosCaja extends React.Component{
         })
         console.log(event.target.value);
     }
+
     render(){
         if(this.state.loading === true && this.state.data=== undefined){
             return <PageLoading/>;
@@ -119,13 +142,39 @@ class MovimientosCaja extends React.Component{
                                 <div className="card cardEmpresas bg-light ">
                                 <div className=" bg-dark text-white text-center card-header">Caja </div>
                                 <div className="card-body">
-                                {/* <div className="row form-group col-12"> div para dar el espaciado
+                                <div className="row form-group col-12"> 
+                                {/* div para el espaciado entre "Caja" y la seccion de "Lista de movimientos"  */}
                                     <div className="col-3"></div>
                                     <div className="col-3">
-                                        <button>Cerrar</button> Se supone que si esta aperturado, el boton que se debe mostrar debe ser cerrar y visceversa
+                                        <button onClick={this.ActivarMovimientos }>Aperturar</button> 
+                                        {/* cambiar el onclick del boton de la linea anterior por "AperturarCerrarTurno" Se supone que si esta aperturado, el boton que se debe mostrar debe ser cerrar y visceversa */}
                                     </div>
-                                </div> */}
-                                <div className="row form-group col-12">  {/* div para dar el espaciado */}
+                                </div>
+                                {/* "Lista de Movimientos" con "Movimientos de Caja" */}
+                                { this.state.show && 
+                                <MovimientosCaja 
+                                    state = {this.state} 
+                                    addMovimientoCaja = {this.addMovimientoCaja}
+                                    handleChange = {this.handleChange}
+
+                                />}
+                                
+                                </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </React.Fragment>
+            )
+        }
+    }
+}
+
+class MovimientosCaja extends React.Component{
+    render(){
+        return(
+            <div className="row form-group col-12">  
                                     <br/>
                                     <div className="col-4">
                                         Lista de Movimientos:
@@ -140,7 +189,7 @@ class MovimientosCaja extends React.Component{
                                             </thead>
                                             <tbody>
                                             {
-                                                    this.state.data.movCajas.map((obj)=>{
+                                                    this.props.state.data.movCajas.map((obj)=>{
                                                         return(
                                                             <tr key={obj.IdMovimientoCaja}>
                                                             <td><Moment format="MMM Do YY - h:mm:ss a">{obj.FechaHora}</Moment></td>
@@ -155,23 +204,23 @@ class MovimientosCaja extends React.Component{
                                         </table>
                                     </div>
                                     {/* formulario para registrar un movimiento */}
-                                    <form onSubmit={this.addMovimientoCaja} className="col col-8">
+                                    <form onSubmit={this.props.addMovimientoCaja} className="col col-8">
                                         <div className="card cardEmpresas bg-light col-12">
                                             <div className=" bg-dark text-white text-center card-header">Movimientos de Caja</div>
                                                 <div className="card-body col-12">
                                                     <div className="col-12">
                                                         <label className="col-4">Tipo de Movimiento:</label>
-                                                        <select required className="btn btn-outline-dark dropdown-toggle col-3" name="TipoMovimiento" onChange={this.handleChange} value={this.state.TipoMovimiento} aria-haspopup="true" aria-expanded="false" >
+                                                        <select required className="btn btn-outline-dark dropdown-toggle col-3" name="TipoMovimiento" onChange={this.props.handleChange} value={this.props.state.TipoMovimiento} aria-haspopup="true" aria-expanded="false" >
                                                             <option value="Entrada" defaultValue>Entrada</option>
                                                             <option value="Salida" >Salida</option>
                                                         </select>
                                                         <label className="col-2">Monto:</label>
-                                                        <input className="col-3" name="Monto" onChange={this.handleChange} type="number" step="any" min="0" value={this.state.Monto}></input>
+                                                        <input className="col-3" name="Monto" onChange={this.props.handleChange} type="number" step="any" min="0" value={this.props.state.Monto}></input>
                                                         <br/>
                                                         <div className="row form-group col-12">
                                                             
                                                             <label className="col-4">Observación:</label>
-                                                            <textarea className="form-control col-8" rows="4" onChange={this.handleChange} name="Observacion" value={this.state.Observacion}></textarea>
+                                                            <textarea className="form-control col-8" rows="4" onChange={this.props.handleChange} name="Observacion" value={this.props.state.Observacion}></textarea>
                                                         </div>
                                                         <div className="col-10"></div>
                                                         <button className="col-2">Guardar</button>
@@ -180,16 +229,8 @@ class MovimientosCaja extends React.Component{
                                         </div>
                                     </form>
                                 </div>
-                                </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                </React.Fragment>
-            )
-        }
+        )
     }
 }
 
-export default MovimientosCaja;
+export default TurnosCaja;
