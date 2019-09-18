@@ -24,10 +24,7 @@ class PreVentaAdd extends React.Component{
                 item:[]
             },
             detallePreventa:{
-                detalleItem:[
-                    {Cantidad:1,
-                    Monto:0}
-                ]
+                detalleItem:[]
             },
             dataCliente:[]
         }
@@ -76,20 +73,35 @@ class PreVentaAdd extends React.Component{
 
     AddProductoInList(/*e*/item){
         
+        
         this.state.dataDetalle.item.push(item)
         this.setState(this.state.dataDetalle)
-        //console.log(e.target.value)
-        //console.log(this.state.dataDetalle)
+
+        //nuevo array con cantidad y monto agregado al alemento
+        let detProd=this.state.dataDetalle.item.map(dp=>({...dp,Cantidad:1,Monto:dp.Precio}))
+        
+        //se agrega al state solo el ultimo elemento de detprod q es e ultimo agregado
+        this.state.detallePreventa.detalleItem.push(detProd[detProd.length-1])
+        this.setState(this.state.detallePreventa)
+
+        console.log(this.state.detallePreventa.detalleItem)
+        console.log(detProd)
+        
     }
 
     RemoveProductoInList(item){
         //console.log(item)
         this.state.dataDetalle.item.splice(this.state.dataDetalle.item.indexOf(item),1)
         this.setState(this.state.dataDetalle)
+
+        this.state.detallePreventa.detalleItem.splice(this.state.detallePreventa.detalleItem.indexOf(item),1)
+        this.setState(this.state.dataDetalle)
+
+        console.log(this.state.detallePreventa)
         console.log(this.state.dataDetalle)
     }
 
-    TraerClientePorDNI = async (DNI) => {
+    TraerClientePorDoc = async (DNI) => {
         //console.log(DNI)
         try {
             fetch(`/api/preVentas/traerCliente/${DNI}`)
@@ -113,6 +125,11 @@ class PreVentaAdd extends React.Component{
               });
         }
     }
+
+    InputDetalleChange = item => {
+        
+        console.log(item)
+    };
 
     render(){
 
@@ -257,7 +274,7 @@ class PreVentaAdd extends React.Component{
                                 />
                                 <button
                                     type="submit"
-                                    onClick={()=>this.TraerClientePorDNI(this.state.Documento)}
+                                    onClick={()=>this.TraerClientePorDoc(this.state.Documento)}
                                     className="btn btn-success"
                                     title="Traer Datos por DNI (Puede demorar)"
                                 >
@@ -292,10 +309,17 @@ class PreVentaAdd extends React.Component{
                                                                         style={{ backgroundColor: '#2E60FA', color:'white'}}
                                                                         step="any"
                                                                         min="0"
-                                                                        max="999999.999999"/>
-                                                                    <button type="button" className="btn btn-primary" title="Remover"
+                                                                        max="999999.999999"
+                                                                        defaultValue={item.Precio}
+                                                                        onChange={()=>this.InputDetalleChange(item)}
+                                                                        />
+                                                                    <button type="button" className="btn btn-secondary" title="Remover"
                                                                         onClick={()=>this.RemoveProductoInList(item)}>
                                                                         <i className="fa fa-trash-alt" title="Remover"></i>
+                                                                    </button>
+                                                                    <button type="button" className="btn btn-primary" title="sumar"
+                                                                        onClick={()=>console.log(item)}>
+                                                                        <i className="fa fa-plus" title="sumar"></i>
                                                                     </button>
                                                                 </div>
                                                             </td>
