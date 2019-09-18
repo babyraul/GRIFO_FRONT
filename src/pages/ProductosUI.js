@@ -46,8 +46,8 @@ function useSearchProducts(data) {
 function ProductosUI(props) {
   return (
     <div className="container">
-      <div className="row mb-3">
-        <div className="col-4">
+      <div className="row mb-3" align="right">
+        <div className="col-12">
           <LinkButton to="/productos/new" className="btn btn-outline-primary">
             <i className="fa fa-plus-square"></i>
           </LinkButton>
@@ -57,7 +57,6 @@ function ProductosUI(props) {
           >
             {<i class="fas fa-file-pdf"></i>}
           </button>
-
           <ExcelFile
             element={
               <button className="btn btn-outline-success">
