@@ -14,14 +14,33 @@ class TurnosCaja extends React.Component{
     constructor(){
         super()
         this.state={
-            show:false, //Es el que me permite activar o desactivar un componente del render
+            show:false, //Es el que me permite activar o desactivar los movimientos
+            showGuardarTurno:false, //Es el que me permite activar o desactivar el boton guardar en la apertura del turno
             statusModal: false,
-
+//Datos del usuario
+            IdUsuario:'',
+            IdSucursal:1,
+            dataU: {
+                Usuarios:[]
+            },
+//Datos del supervisor
+            SupervisorTurno:'',
+            Usuario:'',
+            Password:'',
+            Confirmacion:{
+                resultado:[]
+            },//Para saber si los datos ingresados del supervisor son correctos
+//Cajas
+            IdPuntoVenta:1, //Se debe poder obtener de algún lado (sesion - usuario, o de la misma pc)
+            IdCaja:'',
+            dataC:{
+                Cajas:[]
+            },
 //Datos del turno
             IdTurno: '', //Tiene que se de la apertura recién creada
-            IdCaja:1,
-            IdUsuario:1,
-            IdSupervisorTurno:3,
+            //IdCaja 
+            //IdUsuario
+            //IdSupervisorTurno
             MontoInicial:'',
             ObservacionApertura:'',
 //Datos del movimiento
@@ -46,13 +65,79 @@ class TurnosCaja extends React.Component{
         this.handleOpenModal = this.handleOpenModal.bind(this);
         this.handleCloseModal = this.handleCloseModal.bind(this);
         this.handleClickNuevo = this.handleClickNuevo.bind(this);
+        //Usuarios
+        this.obtenerUsuarios = this.obtenerUsuarios.bind(this);
+        this.confirmaSupervisor = this.confirmaSupervisor.bind(this);
+        //Cajas
+        this.obtenerCajas = this.obtenerCajas.bind(this);
         
     }
 
     componentDidMount(){
+        
         this.obtenerMovimientos()
     }
+    confirmaSupervisor = async(e) => { //Debe mandar el Id del supervisor y la contraseña y en la base confirmar que está bien retornando un estado "coinciden" o "no coinciden"
+        e.preventDefault()
+    //Enviar Usuario y password para confirmar que es el supervisor
+    //Retorna una confirmacion y se cambia el state "Confirmacion"
+        try
+            {
+                fetch('/api/cajas/user/validar',{
+                    method:'POST',
+                    body:JSON.stringify({
+                        Usuario: this.state.SupervisorTurno,
+                        Password: this.state.Password  
+                    }),
+                    headers:{
+                        'Accept':'application/json',
+                        'Content-Type':'application/json'
+                    }
+                })
+                .then(res=>res.json())
+                .then(data=>{
+                    console.log(data)
+                    this.setState({
+                        Confirmacion: data
+                    })
+                }
+                )
+                .catch(err=>console.log(err))  
+            }
+        catch (err) {console.log(err)}
+    
+    //Se habilita el boton guardar cambiando el state ""
 
+    }
+    obtenerCajas = async() => {
+        this.setState({loading:true, error:null})
+        try {
+            const response = await fetch(`/api/cajas/cajas/${this.state.IdPuntoVenta}`);//El idSucursal debe ser dinámico, se debe capturar de algun lado ni bien se crea una apertura (sesión) - Puede ser enviado por props
+            const data = await response.json();
+            this.setState({
+                loading: false,
+                dataC: data
+            })
+            console.log(data)
+        }catch(error){
+            this.setState({loading: false, error: error})
+        }
+    }
+
+    obtenerUsuarios = async() => {
+        this.setState({loading:true, error:null})
+        try {
+            const response = await fetch(`/api/cajas/users/${this.state.IdSucursal}`);//El idSucursal debe ser dinámico, se debe capturar de algun lado ni bien se crea una apertura (sesión) - Puede ser enviado por props
+            const data = await response.json();
+            this.setState({
+                loading: false,
+                dataU: data
+            })
+            console.log(data)
+        }catch(error){
+            this.setState({loading: false, error: error})
+        }
+    }
     addMovimientoCaja = async(e) => {
         e.preventDefault()
         //Aqui se va agregar el movimiento en base al turno 
@@ -132,7 +217,8 @@ class TurnosCaja extends React.Component{
         this.setState({
             modalIsOpen:true
         })
-
+        this.obtenerUsuarios() //Cuando le das click al boton recien te trae los usuarios
+        this.obtenerCajas()
     }
 
     handleChange = (event)=>{
@@ -140,6 +226,7 @@ class TurnosCaja extends React.Component{
         this.setState({
             [name]:value
         })
+        //console.log(event.target.name," - ",event.target.value)
     }
 
     render(){
@@ -187,6 +274,8 @@ class TurnosCaja extends React.Component{
                                                 state={this.state}
                                                 handleChange = {this.handleChange}
                                                 AperturarTurno = {this.AperturarTurno}
+                                                obtenerUsuarios = {this.obtenerUsuarios}
+                                                confirmaSupervisor = {this.confirmaSupervisor}
                                             />
                                         </Modal>
                                         {/* cambiar el onclick del boton de la linea anterior por "AperturarCerrarTurno" Se supone que si esta aperturado, el boton que se debe mostrar debe ser cerrar y visceversa */}
@@ -278,38 +367,43 @@ class TurnoApertura extends React.Component{ //Va todo el formulario de apertura
     render(){
         return(
             <React.Fragment>
-                <form onSubmit={this.props.AperturarTurno}>
+                <form>
                     <div className="row form-group col-12">
-                        <label className="col-6">Caja: </label>
-                        <select required className="btn btn-outline-dark dropdown-toggle col-6" name="IdCaja" onChange={this.props.handleChange} value={this.props.state.IdCaja} aria-haspopup="true" aria-expanded="false" >
-                            <option value="1" defaultValue>Caja 1</option>
-                            <option value="2" >Caja 2</option>
-                            <option value="3">Caja 3</option>
+                        <label className="col-5">Caja: </label>
+                        <select required className="btn btn-outline-dark dropdown-toggle col-7" name="IdCaja" onChange={this.props.handleChange} value={this.props.state.IdCaja} aria-haspopup="true" aria-expanded="false" >{
+                            this.props.state.dataC.Cajas.map((obj) => {
+                                return <option key={obj.IdCaja} value={obj.IdCaja}>{obj.MAC}</option> 
+                            })}
                         </select>
                     </div>
 
                     <div className="row form-group col-12">
-                        <label className="col-6">Usuario: </label>
-                        <select required className="btn btn-outline-dark dropdown-toggle col-6" name="IdUsuario" onChange={this.props.handleChange} value={this.props.state.IdUsuario} aria-haspopup="true" aria-expanded="false" >
-                            <option value="1" defaultValue>Usuario 1</option>
-                            <option value="2" >Usuario 2</option>
+                        {/* Debe seleccionar los usuarios con rol vendedor */}
+                        <label className="col-5">Usuario: </label>
+                        <select required className="btn btn-outline-dark dropdown-toggle col-7" name="IdUsuario" onChange={this.props.handleChange} value={this.props.state.IdUsuario} aria-haspopup="true" aria-expanded="false" >{
+                            this.props.state.dataU.Usuarios.map((obj) => {
+                                return <option key={obj.IdUsuario} value={obj.IdUsuario}>{obj.Usuario}</option> 
+                            })}
                         </select>
                     </div>
 
                     <div className="row form-group col-12">
-                        <label className="col-6">Supervisor: </label>
-                        <select required className="btn btn-outline-dark dropdown-toggle col-6" name="IdSupervisorTurno" onChange={this.props.handleChange} value={this.props.state.IdSupervisorTurno} aria-haspopup="true" aria-expanded="false" >
-                            <option value="3" defaultValue>Usuario 3</option>
-                            <option value="4" >Usuario 4</option>
-                        </select>
+                        <label className="col-5">Supervisor: </label>
+                        <input type="text" className="form-control col-4" name="SupervisorTurno" placeholder="Usuario" onChange={this.props.handleChange}></input>
+                        
                     </div>
 
+                    <div className="row form-group col-12">
+                        <label className="col-5">Contraseña: </label>
+                        <input type="password" className="form-control col-4" name="Password" placeholder="Contraseña" onChange={this.props.handleChange}></input>
+                        <button className="col-3" onClick={this.props.confirmaSupervisor}>Confirmar</button> {/* Si la contraseña del supervisor esta correcta, va a cambiar un estado para que se muestre el boton guardar */}
+                    </div>
 
                     <div className="row form-group col-12">
-                        <label className="col-6" >Monto Apertura: </label> 
+                        <label className="col-5" >Monto Apertura: </label> 
                         <input 
                             name="MontoInicial" 
-                            className="form-control col-6" 
+                            className="form-control col-7" 
                             type="number" step="any" min="0" 
                             value={this.props.state.MontoInicial}
                             onChange={this.props.handleChange} 
@@ -317,18 +411,17 @@ class TurnoApertura extends React.Component{ //Va todo el formulario de apertura
                     </div>
 
                     <div className="row form-group col-12">
-                        <label className="col-6" >Observación: </label> 
+                        <label className="col-5" >Observación: </label> 
                         <textarea 
                             rows="4"
                             name="ObservacionApertura" 
-                            className="form-control col-6" 
+                            className="form-control col-7" 
                             value={this.props.state.ObservacionApertura}
                             onChange={this.props.handleChange}
                             />
                     </div>
-
-                    <button>Guardar</button>
                 </form>
+                <button onClick={this.props.AperturarTurno}>Guardar</button>
             </React.Fragment>
         )
     }
