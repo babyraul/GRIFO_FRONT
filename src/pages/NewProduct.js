@@ -50,7 +50,8 @@ class NewProduct extends Component {
         StockMinimo: null,
         IdUnidad: null,
         Nombre: null
-      }
+      },
+      busquedaPorCommodity:null
     };
 
     this.handleSegmentoChange = this.handleSegmentoChange.bind(this);
@@ -65,6 +66,8 @@ class NewProduct extends Component {
     this.handleDescripcionChange = this.handleDescripcionChange.bind(this);
     this.handleCodigoBarrasChange = this.handleCodigoBarrasChange.bind(this);
     this.handleStockMinimo = this.handleStockMinimo.bind(this);
+    this.buscarPorCommodity= this.buscarPorCommodity.bind(this);
+    this.handleOnChangeBusquedaCommodity = this.handleOnChangeBusquedaCommodity.bind(this);
   }
 
   async componentDidMount() {
@@ -167,7 +170,7 @@ class NewProduct extends Component {
   async getSegmentos() {
     await fetch("/api/productos/segmentos")
       .then(response => response.json())
-      .then(segmentos =>
+      .then(segmentos =>        
         this.setState({ segmentos: segmentos.respuesta, isLoading: false })
       )
       .catch(error => this.setState({ error, isLoading: false }));
@@ -199,6 +202,41 @@ class NewProduct extends Component {
       .then(response => response.json())
       .then(afectacion =>
         this.setState({ afectacion: afectacion.respuesta, isLoading: false })
+      )
+      .catch(error => this.setState({ error, isLoading: false }));
+  }
+  handleOnChangeBusquedaCommodity(e){    
+      this.setState({ busquedaPorCommodity: e.target.value });    
+  }
+
+  async buscarPorCommodity(){  
+    
+    this.setState({
+      loading: true,
+      error: null
+    });
+    try {
+      await this.getClasificacionSunatByCommodity(this.state.busquedaPorCommodity);
+      this.setState({
+        loading: false
+      });
+    } catch (error) {
+      this.setState({
+        loading: false,
+        error: error
+      });
+    }  
+    
+
+  }
+
+  async getClasificacionSunatByCommodity(busquedaPorCommodity) {
+    await fetch(`/api/productos/clasificacionsunat/commodity/${busquedaPorCommodity}`)
+      .then(response => response.json())
+      .then(clasificacion =>
+        this.setState({ 
+          commodities: clasificacion.respuesta,
+          isLoading: false })
       )
       .catch(error => this.setState({ error, isLoading: false }));
   }
@@ -320,9 +358,7 @@ class NewProduct extends Component {
       });
     }
   };
-validarNombreProducto(){
 
-}
   render() {
     const { isLoading, error } = this.state;
     if (isLoading) {
@@ -376,6 +412,9 @@ validarNombreProducto(){
             producto={this.state.producto}
             closeModal={this.props.handleOnCloseModal}
             handleStockMinimo={this.handleStockMinimo}
+            busquedaPorCommodity={this.state.busquedaPorCommodity}
+            buscarPorCommodity={this.buscarPorCommodity}
+            handleOnChangeBusquedaCommodity={this.handleOnChangeBusquedaCommodity}
           />
         </div>
       </div>
