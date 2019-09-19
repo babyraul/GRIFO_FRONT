@@ -76,6 +76,11 @@ class NewProduct extends Component {
       this.getUnidades(),
       this.getTipoExistencia(),
       this.getTipoAfectacion(),
+      // this.getSegmentos(),
+      // this.getFamilias(),
+      // this.getClases(),
+      // this.getCommodities(),
+      // this.getOsces()
     ])
     
     if (this.props.IdProducto) {
@@ -198,32 +203,32 @@ class NewProduct extends Component {
       .catch(error => this.setState({ error, isLoading: false }));
   }
 
-  async getFamilias(IdSegmento) {
-    await fetch(`/api/productos/familias/${IdSegmento}`)
+  async getFamilias() {
+    await fetch(`/api/productos/familias`)
       .then(response => response.json())
       .then(familias =>
         this.setState({ familias: familias.respuesta, isLoading: false })
       )
       .catch(error => this.setState({ error, isLoading: false }));
   }
-  async getClases(IdFamilia) {
-    await fetch(`/api/productos/clases/${IdFamilia}`)
+  async getClases() {
+    await fetch(`/api/productos/clases`)
       .then(response => response.json())
       .then(clases =>
         this.setState({ clases: clases.respuesta, isLoading: false })
       )
       .catch(error => this.setState({ error, isLoading: false }));
   }
-  async getCommodities(IdClase) {
-    await fetch(`/api/productos/commodities/${IdClase}`)
+  async getCommodities() {
+    await fetch(`/api/productos/commodities`)
       .then(response => response.json())
       .then(commodities =>
         this.setState({ commodities: commodities.respuesta, isLoading: false })
       )
       .catch(error => this.setState({ error, isLoading: false }));
   }
-  async getOsces(IdCommodity) {
-    await fetch(`/api/productos/productososce/${IdCommodity}`)
+  async getOsces() {
+    await fetch(`/api/productos/productososce`)
       .then(response => response.json())
       .then(osces =>
         this.setState({ osces: osces.respuesta, isLoading: false })
