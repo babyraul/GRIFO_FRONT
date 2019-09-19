@@ -113,7 +113,8 @@ class EmpresasAddFormDatosGenerales extends React.Component {
                         <select required className="btn btn-outline-dark dropdown-toggle col-3 Moneda" aria-haspopup="true" name="Moneda" value={this.props.state.IdMoneda} onChange={this.props.MonedaChange} >{
                             this.props.state.dataM.results.map((obj) => {
                                 return <option key={obj.IdMoneda} value={obj.IdMoneda}>{obj.Nombre}</option> 
-                            })}</select>
+                            })}
+                        </select>
                         
                         <div className="col-3"></div>
                         <div className="labelValidEmpresa">
