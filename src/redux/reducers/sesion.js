@@ -1,6 +1,7 @@
 import { GUARDAR_SESION, BORRAR_SESION } from "../actionTypes";
 
 const sinSesion = {
+  isLoggedIn: false,
   Nombres: "",
   Apellidos: "",
   Usuario: "Iniciar Sesión",
@@ -15,13 +16,10 @@ const sinSesion = {
 /**
  * Guardar los datos de sesion del usuario
  */
-export default (state = sinSesion, action) => {
+export default (sesionState = sinSesion, action) => {
   switch (action.type) {
-    case GUARDAR_SESION:
-      return action.payload
-    case BORRAR_SESION:
-      return sinSesion
-    default:
-      return state
+    case GUARDAR_SESION:    return action.payload
+    case BORRAR_SESION:     return sinSesion
+    default:                return sesionState
   }
 }

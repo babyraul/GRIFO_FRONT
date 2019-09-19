@@ -1,27 +1,21 @@
 import React from 'react';
-import { connect } from "react-redux";
-import { guardar_sesion } from "../redux/actions"
+import useLogin from '../helpers/useLogin'
 
-const Login = ( { guardar_sesion } ) => {
+const Login = () => {
 
-	//const [username, setUsername] = useState("");
-    //const [password, setPassword] = useState("");
-    let username = React.createRef();
-    let password = React.createRef();
+    const login = useLogin();
 
-    const login = async e => {
+    let usernameInput = React.createRef();
+    let passwordInput = React.createRef();
+
+    const handleLoginClick = async e => {
         e.preventDefault();
-        const login_data = {
-            username: username.current.value,
-            password: password.current.value
-        }
-        const respuesta = await fetch("/api/auth/login", {
-            method: "POST",
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(login_data)
-        })
-        const sesion = await respuesta.json();
-        guardar_sesion(sesion);
+
+        const username = usernameInput.current.value;
+        const password = passwordInput.current.value;
+
+        const status = await login(username, password);
+        if (status !== true) alert(status);
     }
 
     return (
@@ -29,19 +23,17 @@ const Login = ( { guardar_sesion } ) => {
             <div className="p-4 card">
                 <form className="card-body" action="/api/auth/login" method="POST">
                     <div className="form-group">
-                        <input ref={username} placeholder="Usuario" name="username" type="text"/>
+                        <input ref={usernameInput} placeholder="Usuario" name="username" type="text"/>
                     </div>
                     <div className="form-group">
-                        <input ref={password} placeholder="Contraseña" name="password" type="password"/>
+                        <input ref={passwordInput} placeholder="Contraseña" name="password" type="password"/>
                     </div>
-                    <input onClick={login} className="mt-3 w-100 btn btn-primary" type="submit" value="Iniciar Sesion"/>
+                    <input onClick={handleLoginClick} className="mt-3 w-100 btn btn-primary" type="submit" value="Iniciar Sesion"/>
                 </form>
             </div>
         </div>
     );
 }
 
-export default connect(
-    null,
-    { guardar_sesion }
-)(Login);
+
+export default Login;
