@@ -4,21 +4,19 @@ import Navbar from './componentes/Navbar';
 import useGetSesion from "./helpers/useGetSesion";
 import "./componentes/styles/Menu.css";
 
-function Layout(props) {
+function Layout({ children }) {
 
   useGetSesion(); // Obtener la sesion y la guardarla en la store de Redux
 
   return (
     <>
-      <div>
-        <Navbar />
-        <div className="d-flex justify-content-start h-100">
-          <div className="Menu p-3 align-self-stretch">
-            <Menu />
-          </div>
-          <div className="w-100">
-            {props.children}
-          </div>
+      <Navbar />
+      <div className="d-flex justify-content-start h-100">
+        <div className="Menu p-3 align-self-stretch">
+          <Menu />
+        </div>
+        <div className="w-100">
+          {children}
         </div>
       </div>
     </>
