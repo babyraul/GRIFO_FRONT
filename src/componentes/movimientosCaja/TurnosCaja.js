@@ -15,24 +15,22 @@ class TurnosCaja extends React.Component{
         super()
         this.state={
             show:false, //Es el que me permite activar o desactivar los movimientos
-            showGuardarTurno:false, //Es el que me permite activar o desactivar el boton guardar en la apertura del turno
             statusModal: false,
 //Datos del usuario
-            IdUsuario:'',
+            IdUsuario:1,
             IdSucursal:1,
             dataU: {
                 Usuarios:[]
             },
 //Datos del supervisor
+            IdSupervisorTurno:'',       
             SupervisorTurno:'',
             Usuario:'',
             Password:'',
-            Confirmacion:{
-                resultado:[]
-            },//Para saber si los datos ingresados del supervisor son correctos
+            Confirmacion:false,//Para saber si los datos ingresados del supervisor son correctos
 //Cajas
             IdPuntoVenta:1, //Se debe poder obtener de algún lado (sesion - usuario, o de la misma pc)
-            IdCaja:'',
+            IdCaja:1,//Se debe poder obtener de algún lado (sesion - usuario, o de la misma pc)
             dataC:{
                 Cajas:[]
             },
@@ -80,7 +78,8 @@ class TurnosCaja extends React.Component{
     confirmaSupervisor = async(e) => { //Debe mandar el Id del supervisor y la contraseña y en la base confirmar que está bien retornando un estado "coinciden" o "no coinciden"
         e.preventDefault()
     //Enviar Usuario y password para confirmar que es el supervisor
-    //Retorna una confirmacion y se cambia el state "Confirmacion"
+    //Retorna una confirmacion y se cambia el state "Confirmacion" 
+    //Se habilita el boton guardar cambiando el state "showGuardarTurnoButton"
         try
             {
                 fetch('/api/cajas/user/validar',{
@@ -96,18 +95,16 @@ class TurnosCaja extends React.Component{
                 })
                 .then(res=>res.json())
                 .then(data=>{
-                    console.log(data)
+                    console.log(data.IdUsuario)
                     this.setState({
-                        Confirmacion: data
+                        IdSupervisorTurno: data.IdUsuario,
+                        Confirmacion: data.respuesta
                     })
                 }
                 )
                 .catch(err=>console.log(err))  
             }
         catch (err) {console.log(err)}
-    
-    //Se habilita el boton guardar cambiando el state ""
-
     }
     obtenerCajas = async() => {
         this.setState({loading:true, error:null})
@@ -193,7 +190,31 @@ class TurnosCaja extends React.Component{
     AperturarTurno = async(e) =>{ 
         //Aqui va todo el modal con la información para aperturar una caja
         e.preventDefault()
-        console.log("eeee")
+        try{
+            const res = await fetch(`/api/cajas/aperturar/turno`,{
+                method:'POST',
+                body: JSON.stringify({
+                    IdCaja: this.state.IdCaja, 
+                    IdUsuario: this.state.IdUsuario, 
+                    IdSupervisor: this.state.IdSupervisorTurno, 
+                    MontoInicial: this.state.MontoInicial,  
+                    Observacion: this.state.ObservacionApertura         
+                }),
+                headers: {
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json'
+                }
+            })
+            const rpta = await res.json() //Es una promesa, se usa await para recibir el resultado de la funcion JSON
+            this.setState({
+                IdTurno: rpta[0].IdTurnoCaja
+            })
+
+              
+        }
+        catch (err) {console.log(err)}
+        this.ActivarMovimientos()
+        this.handleCloseModal()
     }
 
     ActivarMovimientos = () => {
@@ -210,7 +231,8 @@ class TurnosCaja extends React.Component{
     }
   
     handleCloseModal = (e) => {
-        this.setState({modalIsOpen:false})
+        this.setState({modalIsOpen:false, Confirmacion:false})
+
     }
 
     handleClickNuevo = (e)=>{
@@ -389,16 +411,20 @@ class TurnoApertura extends React.Component{ //Va todo el formulario de apertura
 
                     <div className="row form-group col-12">
                         <label className="col-5">Supervisor: </label>
-                        <input type="text" className="form-control col-4" name="SupervisorTurno" placeholder="Usuario" onChange={this.props.handleChange}></input>
+                        <input type="text" className="form-control col-7" name="SupervisorTurno" placeholder="Usuario" onChange={this.props.handleChange}></input>
                         
                     </div>
 
                     <div className="row form-group col-12">
                         <label className="col-5">Contraseña: </label>
                         <input type="password" className="form-control col-4" name="Password" placeholder="Contraseña" onChange={this.props.handleChange}></input>
-                        <button className="col-3" onClick={this.props.confirmaSupervisor}>Confirmar</button> {/* Si la contraseña del supervisor esta correcta, va a cambiar un estado para que se muestre el boton guardar */}
+                        <div className="col-1"></div>
+                        <button className="badge badge-light col-2" onClick={this.props.confirmaSupervisor}>Confirmar</button> {/* Si la contraseña del supervisor esta correcta, va a cambiar un estado para que se muestre el boton guardar */}
                     </div>
-
+                </form>
+                    
+                    { this.props.state.Confirmacion && 
+                    <div>
                     <div className="row form-group col-12">
                         <label className="col-5" >Monto Apertura: </label> 
                         <input 
@@ -420,11 +446,15 @@ class TurnoApertura extends React.Component{ //Va todo el formulario de apertura
                             onChange={this.props.handleChange}
                             />
                     </div>
-                </form>
-                <button onClick={this.props.AperturarTurno}>Guardar</button>
+                    <button onClick={this.props.AperturarTurno}>Guardar</button>
+                    </div>
+                    
+                    }
             </React.Fragment>
         )
     }
 }
+
+
 
 export default TurnosCaja;
