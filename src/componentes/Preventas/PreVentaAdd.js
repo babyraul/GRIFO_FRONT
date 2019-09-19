@@ -1,7 +1,7 @@
 import React from "react";
 import "react-moment";
 import PageLoading from "../PageLoading.js";
-import {Link} from 'react-router-dom'
+// import {Link} from 'react-router-dom'
 import '../styles/PreVenta.css';
 
 class PreVentaAdd extends React.Component{
@@ -31,13 +31,14 @@ class PreVentaAdd extends React.Component{
         this.getProductos = this.getProductos.bind(this);
         this.handleChange = this.handleChange.bind(this);
         this.DocChange = this.DocChange.bind(this)
+        this.TipoStockChange = this.TipoStockChange.bind(this)
     }
 
     componentDidMount = () => {
         
         this.getProductos();
-      };
-
+    };
+    
     getProductos = async () =>{
         this.setState({ loading: true, error: null });
         try {
@@ -60,16 +61,17 @@ class PreVentaAdd extends React.Component{
         
     }
 
+    TipoStockChange = e => {
+        this.setState({ filtroTipoStock: parseInt(e.target.value) });
+        //console.log(this.state.filtroTipoStock);
+    };
+
     DocChange = (e) => {
         this.setState({
             Documento: e.target.value
         });
     }
 
-    TipoStockChange = e => {
-        this.setState({ filtroTipoStock: e.target.value });
-        //console.log(this.state.filtroTipoStock);
-    };
 
     AddProductoInList(/*e*/item){
         
@@ -140,7 +142,7 @@ class PreVentaAdd extends React.Component{
                         <div className="row form-group">
                         <input type="text" placeholder="Buscar" value={this.state.buscar}
                             onChange={this.handleChange}/>
-                        </div>         
+                        </div>
                     </div>
                     <div>
                         <PageLoading />
@@ -148,12 +150,12 @@ class PreVentaAdd extends React.Component{
                 </React.Fragment>
             )
         }else{
-            const filtrarProductos = this.state.dataProductos.productos.filter((productos) => {
-                return (productos.NombreProducto.concat(productos.NombrePresentacion)
-                    .toLowerCase().includes(this.state.buscar.toLowerCase()) &&
-                    productos.IdTipoStock==this.state.filtroTipoStock)
+            const filtrarProductos = this.state.dataProductos.productos.filter((Listproductos) => {
+                return (Listproductos.NombreProducto.concat(Listproductos.NombrePresentacion)
+                    .toLowerCase().includes(this.state.buscar) &&
+                    Listproductos.IdTipoStock==this.state.filtroTipoStock)
             })
-            //console.log(filtrarProductos)
+            console.log(filtrarProductos)
             
             if(this.state.error){
                 return `Error: ${this.state.error.message}`;
@@ -162,119 +164,7 @@ class PreVentaAdd extends React.Component{
             if (filtrarProductos.length===0) {
                 return(
                     <React.Fragment>
-                        <div className="p-5">
-                            <div className="col-12">
-                                <div className="row">
-                                    <input
-                                        className="inputEmpleado col-5 mr-2"
-                                        name="Documento"
-                                        onChange={this.DocChange}
-                                        type="text"
-                                        value={this.state.Documento}
-                                        placeholder="DNI/RUC"
-                                        required
-                                        
-                                    />
-                                    <button
-                                        type="submit"
-                                        onClick={()=>this.TraerClientePorDoc(this.state.Documento)}
-                                        className="btn btn-success"
-                                        title="Traer Datos por DNI (Puede demorar)"
-                                    >
-                                        Cargar DNI/RUC
-                                        <i
-                                        className="ml-1 fa fa-undo"
-                                        title="Traer Datos por DNI (Puede demorar)"
-                                        ></i>  
-                                    </button>
-                                        
-                                </div>
-                                <label>{this.state.dataCliente.RazonSocial}</label>
-                                    <div className="row">
-                                        <div id="tableProdPreventa">
-                                            <table className="table table-hover">
-                                                <tbody>
-                                                    {
-                                                        this.state.dataDetalle.item.map(item=>{
-                                                            return(
-                                                                <tr key={item.IdStock}>
-                                                                    <td>
-                                                                        <div>{item.NombreProducto}</div>
-                                                                        <div>
-                                                                            <input type="number" 
-                                                                                style={{ backgroundColor: '#BBBBBB'}}
-                                                                                step="any"
-                                                                                min="0"
-                                                                                max="999999.999999"
-
-                                                                                />
-                                                                            <input type="number" 
-                                                                                style={{ backgroundColor: '#2E60FA', color:'white'}}
-                                                                                step="any"
-                                                                                min="0"
-                                                                                max="999999.999999"/>
-                                                                            <button type="button" className="btn btn-primary" title="Remover"
-                                                                                onClick={()=>this.RemoveProductoInList(item)}>
-                                                                                <i className="fa fa-trash-alt" title="Remover"></i>
-                                                                            </button>
-                                                                        </div>
-                                                                    </td>
-                                                                </tr>
-                                                            )
-                                                        })
-                                                    }
-                                                </tbody>
-                                            </table>
-                                        </div>
-                                    </div>
-                                <div className="row form-group">
-                                    <input type="button" value='1' onClick={()=>console.log(1)}></input>
-                                    <input type="button" value='2' onClick={()=>console.log(2)}></input>
-                                    <input type="button" value='3' onClick={()=>console.log(3)}></input>
-                                </div>
-                                <div className="row form-group">
-                                    <input type="button" value='4' onClick={()=>console.log(4)}></input>
-                                    <input type="button" value='5' onClick={()=>console.log(5)}></input>
-                                    <input type="button" value='6' onClick={()=>console.log(6)}></input>
-                                </div>
-                                <div className="row form-group">
-                                    <input type="button" value='7' onClick={()=>console.log(7)}></input>
-                                    <input type="button" value='8' onClick={()=>console.log(8)}></input>
-                                    <input type="button" value='9' onClick={()=>console.log(9)}></input>
-                                </div>
-                                <div className="row form-group">
-                                    <input type="button" value='C' onClick={()=>console.log('C')}></input>
-                                    <input type="button" value='0' onClick={()=>console.log(0)}></input>
-                                    <input type="button" value='.' onClick={()=>console.log(`.`)}></input>
-                                </div>
-                                <div className="row form-group">
-                                    <input type="text" placeholder="Buscar" className="PreVBuscarProducto col-3" value={this.state.buscar}
-                                        onChange={this.handleChange}/>
-                                    <select className="filtroTipoStock col-3 ml-2"
-                                        value={this.state.filtroTipoStock} onChange={this.TipoStockChange}>
-                                        <option value="1">Con Comprobante</option>
-                                        <option value="2">Sin Comprobante</option>
-                                    </select>
-                                </div>
-                            </div>
-                            <div className="row">
-                            <div id="tableProdPreventa">
-                                    <table className="table table-hover">
-                                        <tbody>
-                                            <tr><td>No hay coincidencias</td></tr>
-                                        </tbody>
-                                    </table>
-                                </div>
-                            </div>
-                        </div>
-                        
-                    </React.Fragment>
-                )
-            }
-
-            return(
-                <React.Fragment>
-                    <div className="p-5">
+                        <div className="p-4">
                     <div className="row justify-content-md-center">
                         <div className="col col-lg-12">
                             <div className="row form-group col-12">
@@ -378,10 +268,133 @@ class PreVentaAdd extends React.Component{
                                         <div id="tableProdPreventa">
                                             <table className="table table-hover">
                                                 <tbody>
+                                                    <tr>
+                                                        <td>No se encontraron coincidencias</td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div> 
+                                </div>
+                            </div>
+                        </div>
+                    </div>   
+                    </div>
+                        
+                    </React.Fragment>
+                )
+            }
+
+            return(
+                <React.Fragment>
+                    <div className="p-4">
+                    <div className="row justify-content-md-center">
+                        <div className="col col-lg-12">
+                            <div className="row form-group col-12">
+                                <div className="col-4">
+                                    <input
+                                        className=""
+                                        name="Documento"
+                                        onChange={this.DocChange}
+                                        type="text"
+                                        value={this.state.Documento}
+                                        placeholder="DNI/RUC"
+                                    />
+                                    <button
+                                        onClick={()=>this.TraerClientePorDoc(this.state.Documento)}
+                                        className="btn btn-success"
+                                        title="Traer Datos por DNI (Puede demorar)"
+                                    >
+                                        Cargar DNI/RUC
+                                        <i
+                                        className="ml-1 fa fa-undo"
+                                        title="Traer Datos por DNI (Puede demorar)"
+                                        ></i>  
+                                    </button>
+                                    <div><h4>{this.state.dataCliente.RazonSocial}</h4></div>
+                                    <div id="tableDetProdPreventa">
+                                        <table className="table table-hover">
+                                            <tbody>
+                                                {
+                                                    this.state.dataDetalle.item.map(DetItem=>{
+                                                        return(
+                                                            <tr key="{DetItem.IdStock}">
+                                                                <td>
+                                                                    <div>{DetItem.NombreProducto}</div>
+                                                                    <div>
+                                                                        <input type="number" 
+                                                                            style={{ backgroundColor: '#BBBBBB'}}
+                                                                            step="any"
+                                                                            min="0"
+                                                                            max="999999.999999"
+
+                                                                            />
+                                                                        <input type="number" 
+                                                                            style={{ backgroundColor: '#2E60FA', color:'white'}}
+                                                                            step="any"
+                                                                            min="0"
+                                                                            max="999999.999999"
+                                                                            defaultValue={DetItem.Precio}
+                                                                            onChange={()=>this.InputDetalleChange(DetItem)}
+                                                                            />
+                                                                        <button type="button" className="btn btn-secondary" title="Remover"
+                                                                            onClick={()=>this.RemoveProductoInList(DetItem)}>
+                                                                            <i className="fa fa-trash-alt" title="Remover"></i>
+                                                                        </button>
+                                                                        <button type="button" className="btn btn-primary" title="sumar"
+                                                                            onClick={()=>console.log(DetItem)}>
+                                                                            <i className="fa fa-plus" title="sumar"></i>
+                                                                        </button>
+                                                                    </div>
+                                                                </td>
+                                                            </tr>
+                                                        )
+                                                    })
+                                                }
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                                <div className="col-3">
+                                    <div className="row form-group">
+                                        <input type="button" value='1' onClick={()=>console.log(1)}></input>
+                                        <input type="button" value='2' onClick={()=>console.log(2)}></input>
+                                        <input type="button" value='3' onClick={()=>console.log(3)}></input>
+                                    </div>
+                                    <div className="row form-group">
+                                        <input type="button" value='4' onClick={()=>console.log(4)}></input>
+                                        <input type="button" value='5' onClick={()=>console.log(5)}></input>
+                                        <input type="button" value='6' onClick={()=>console.log(6)}></input>
+                                    </div>
+                                    <div className="row form-group">
+                                        <input type="button" value='7' onClick={()=>console.log(7)}></input>
+                                        <input type="button" value='8' onClick={()=>console.log(8)}></input>
+                                        <input type="button" value='9' onClick={()=>console.log(9)}></input>
+                                    </div>
+                                    <div className="row form-group">
+                                        <input type="button" value='C' onClick={()=>console.log('C')}></input>
+                                        <input type="button" value='0' onClick={()=>console.log(0)}></input>
+                                        <input type="button" value='.' onClick={()=>console.log(`.`)}></input>
+                                    </div>
+                                </div>
+                                <div className="col-5">
+                                    <div className="row form-group">
+                                        <input type="text" placeholder="Buscar" className="PreVBuscarProducto" value={this.state.buscar}
+                                            onChange={this.handleChange}/>
+                                        <select className="filtroTipoStock"
+                                            value={this.state.filtroTipoStock} onChange={this.TipoStockChange}>
+                                            <option value="1">Con Comprobante</option>
+                                            <option value="2">Sin Comprobante</option>
+                                        </select>
+                                    </div>
+                                    <div className="row form-group">
+                                        <div id="tableProdPreventa">
+                                            <table className="table table-hover">
+                                                <tbody>
                                                     {
                                                         filtrarProductos.map(producto=>{
                                                             return(
-                                                                <tr key={producto.IdStock}>
+                                                                <tr key="{producto.IdStock}">
                                                                     <td bgcolor="#BBBBBB">{producto.Codigo}</td>
                                                                     <td>{producto.NombreProducto} - {producto.NombrePresentacion}</td>
                                                                     <td bgcolor="#2E60FA">
@@ -411,7 +424,6 @@ class PreVentaAdd extends React.Component{
                                     </div> 
                                 </div>
                             </div>
-
                             
                         </div>
                     </div>   

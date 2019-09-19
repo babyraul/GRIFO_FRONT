@@ -1,5 +1,12 @@
 #tableProdPreventa {
   overflow: scroll;
+  height: 450px; /*alto*/
+  /*width: 50%; ancho*/
+  /* margin-left: auto; */
+}
+
+#tableDetProdPreventa {
+  overflow: scroll;
   height: 350px; /*alto*/
   /*width: 50%; ancho*/
   /* margin-left: auto; */
