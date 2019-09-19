@@ -1,11 +1,15 @@
 import React from 'react';
+import { useSelector } from "react-redux";
+
 import './styles/Navbar.css';
 import logo from "./images/logo_ecobedo_medina1.png";
 import opciones from "./images/icons8-menú-en-círculos-1002.png";
 import menu_hamburguesa from "./images/icons8-menu-100.png";
-import { connect } from "react-redux";
 
-const Navbar = ({usuario, nombres, apellidos}) => {
+const Navbar = () => {
+
+  const {Usuario, Nombres, Apellidos} = useSelector(state => state.sesion);
+
   return (
     <div className="navbar d-flex justify-content-between">
       <div className="d-flex justify-content-between">
@@ -22,9 +26,9 @@ const Navbar = ({usuario, nombres, apellidos}) => {
       </div>
       <div className="d-flex justify-content-end">
         <p className="avatar" src="">
-          <strong>{usuario}</strong>
+          <strong>{Usuario}</strong>
           <br />
-          <i>{`${nombres} ${apellidos}`}</i>
+          <i>{`${Nombres} ${Apellidos}`}</i>
         </p>
         <div className="">
           <div className="circulo" />
@@ -39,12 +43,4 @@ const Navbar = ({usuario, nombres, apellidos}) => {
   );
 }
 
-const mapStateToProps = state => {
-  return {
-    nombres: state.sesion.Nombres,
-    apellidos: state.sesion.Apellidos,
-    usuario: state.sesion.Usuario
-  };
-};
-
-export default connect(mapStateToProps)(Navbar);
+export default Navbar;

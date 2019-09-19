@@ -1,9 +1,13 @@
 import React from 'react';
 import Menu from './componentes/Menu';
 import Navbar from './componentes/Navbar';
+import useGetSesion from "./helpers/useGetSesion";
 import "./componentes/styles/Menu.css";
 
 function Layout(props) {
+
+  useGetSesion(); // Obtener la sesion y la guardarla en la store de Redux
+
   return (
     <>
       <div>
