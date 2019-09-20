@@ -217,13 +217,13 @@ class NewProduct extends Component {
 
   handleNombreChange(e) {
     let producto = { ...this.state.producto };
-    producto.Nombre = e.target.value.toUpperCase();
+    producto.Nombre = e.target.value;
     this.setState({ producto: producto });
   }
 
   handleDescripcionChange(e) {
     let producto = { ...this.state.producto };
-    producto.Descripcion = e.target.value.toUpperCase();
+    producto.Descripcion = e.target.value;
     this.setState({ producto: producto });
   }
   handleCodigoBarrasChange(e) {
