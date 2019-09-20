@@ -20,6 +20,7 @@ import EmpresasAdd from './componentes/AddEmpresa';
 import ClientesNuevo from './componentes/clientes/ClientesNuevo';
 import ClientesEditar from './componentes/clientes/ClientesEditar';
 import Menu from './componentes/clientes/Menu.js';
+import Login from './pages/Login';
 import Layout from './Layout';
 import Landing from './Landing';
 import Productos from './pages/Productos';
@@ -27,15 +28,21 @@ import NewProduct from './pages/NewProduct';
 import Presentaciones from './pages/Presentaciones';
 import Precios from './pages/Precios';
 import NewPrecio from './pages/NewPrecio';
+import PreVentaAdd from './componentes/Preventas/PreVentaAdd';
 import "./componentes/styles/@fortawesome/fontawesome-free/css/all.css"
+
+import { Provider } from 'react-redux';
+import store from './redux/store';
 
 function App() {
   //const filtro='7';
   return (
-    <BrowserRouter>
-      <Layout>
+    <Provider store={store}>
+      <BrowserRouter>
+        <Layout>
           <Switch>
             <Route exact path="/" component={Landing} />
+            <Route exact path="/login" component={Login} />
             <Route exact path="/empleados" component={Empleados} />
             <Route exact path="/empleados/edit/:IdEmpleado" component={EditarEmpleado} />
             <Route exact path="/empleados/add" component={AddEmpleado} />
@@ -60,10 +67,12 @@ function App() {
             <Route exact path="/presentaciones/:IdProducto" component={Presentaciones} />
             <Route exact path="/precios" component={Precios} />
             <Route exact path="/precios/new" component={NewPrecio} />
+            <Route exact path="/preVentas/add" component={PreVentaAdd} />
           </Switch>
-      </Layout>
-    </BrowserRouter>
-    );
+        </Layout>
+      </BrowserRouter>
+    </Provider>
+  );
 }
 
 export default App;

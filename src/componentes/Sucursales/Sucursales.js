@@ -160,7 +160,7 @@ class Sucursales extends React.Component{
                             })}
                             </select>
                             <Link to="/sucursales/add/" className="btn btn-primary" title="Nueva Sede" >
-                                Nuevo<i className="ml-1 fa fa-plus-squarere" title="Nueva Sede"></i>
+                                Nuevo<i className="ml-1 fa fa-plus-square" title="Nueva Sede"></i>
                             </Link>
                         </div>
 
