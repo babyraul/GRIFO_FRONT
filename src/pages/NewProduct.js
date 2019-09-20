@@ -168,7 +168,7 @@ class NewProduct extends Component {
       this.state.producto.IdProductoOsce
     );
     producto.IdCommodity = IdCommodity;
-    this.setState({ 
+    this.setState({
       producto: producto
     });
   }
@@ -281,17 +281,27 @@ class NewProduct extends Component {
   }
 
   async buscarPorCommodity() {
+    let validarbusqueda = new RegExp(/^[a-zA-Z0-9]{3,}$/);
+
     this.setState({
       loading: true,
       error: null
     });
     try {
-      await this.getClasificacionSunatByCommodity(
-        this.state.busquedaPorCommodity
-      );
-      this.setState({
-        loading: false
-      });
+      if (!this.state.busquedaPorCommodity.match(validarbusqueda)) {
+        swal(
+          "ERROR",
+          "La búsqueda es incorrecta y/o debe tener por lo menos 3 carácteres",
+          "error"
+        );
+      } else {
+        await this.getClasificacionSunatByCommodity(
+          this.state.busquedaPorCommodity
+        );
+        this.setState({
+          loading: false
+        });
+      }
     } catch (error) {
       this.setState({
         loading: false,
@@ -299,19 +309,29 @@ class NewProduct extends Component {
       });
     }
   }
-  handleOnChangeBusquedaOsce(e) {
+  handleOnChangeBusquedaOsce(e) {    
     this.setState({ busquedaPorOsce: e.target.value });
   }
+
   async buscarPorOsce() {
+    let validarbusqueda = new RegExp(/^[a-zA-Z0-9]{3,}$/);
     this.setState({
       loading: true,
       error: null
     });
     try {
-      await this.getClasificacionSunatByOsce(this.state.busquedaPorOsce);
-      this.setState({
-        loading: false
-      });
+      if (!this.state.busquedaPorOsce.match(validarbusqueda)) {
+        swal(
+          "ERROR",
+          "La búsqueda es incorrecta y/o debe tener por lo menos 3 carácteres",
+          "error"
+        );
+      } else {
+        await this.getClasificacionSunatByOsce(this.state.busquedaPorOsce);
+        this.setState({
+          loading: false
+        });
+      }
     } catch (error) {
       this.setState({
         loading: false,
