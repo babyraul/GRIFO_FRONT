@@ -51,7 +51,17 @@ class NewProduct extends Component {
         IdUnidad: null,
         Nombre: null
       },
-      busquedaPorCommodity:null
+      clasificacionSunat: {
+        Segmento: null,
+        Familia: null,
+        Clase: null,
+        IdCommodity: null,
+        Commodity: null,
+        IdProductoOsce: null,
+        ProductoOsce: null
+      },
+      busquedaPorCommodity: null,
+      busquedaPorOsce: null
     };
 
     this.handleSegmentoChange = this.handleSegmentoChange.bind(this);
@@ -60,36 +70,47 @@ class NewProduct extends Component {
     this.handleCommodityChange = this.handleCommodityChange.bind(this);
     this.handleOsceChange = this.handleOsceChange.bind(this);
     this.handleUnidadChange = this.handleUnidadChange.bind(this);
-    this.handleTipoExistenciaChange = this.handleTipoExistenciaChange.bind(this);
+    this.handleTipoExistenciaChange = this.handleTipoExistenciaChange.bind(
+      this
+    );
     this.handleAfectacionChange = this.handleAfectacionChange.bind(this);
     this.handleNombreChange = this.handleNombreChange.bind(this);
     this.handleDescripcionChange = this.handleDescripcionChange.bind(this);
     this.handleCodigoBarrasChange = this.handleCodigoBarrasChange.bind(this);
     this.handleStockMinimo = this.handleStockMinimo.bind(this);
-    this.buscarPorCommodity= this.buscarPorCommodity.bind(this);
-    this.handleOnChangeBusquedaCommodity = this.handleOnChangeBusquedaCommodity.bind(this);
+    this.buscarPorCommodity = this.buscarPorCommodity.bind(this);
+    this.buscarPorOsce = this.buscarPorOsce.bind(this);
+    this.handleOnChangeBusquedaCommodity = this.handleOnChangeBusquedaCommodity.bind(
+      this
+    );
+    this.handleOnChangeBusquedaOsce = this.handleOnChangeBusquedaOsce.bind(
+      this
+    );
   }
 
   async componentDidMount() {
-
     this.setState({ isLoading: true });
-    
+
     await Promise.all([
       this.getSegmentos(),
       this.getUnidades(),
       this.getTipoExistencia(),
-      this.getTipoAfectacion(),
-      // this.getSegmentos(),
-      // this.getFamilias(),
-      // this.getClases(),
-      // this.getCommodities(),
-      // this.getOsces()
-    ])
-    
+      this.getTipoAfectacion()
+    ]);
+
     if (this.props.IdProducto) {
       await this.getProducto();
-    }   
-
+    }
+    if (this.state.producto.IdCommodity) {
+      await this.getClasificacionSunatByIdCommodity(
+        this.state.producto.IdCommodity
+      );
+    }
+    if (this.state.producto.IdProductoOsce) {
+      await this.getClasificacionSunatByIdOsce(
+        this.state.producto.IdProductoOsce
+      );
+    }
   }
 
   handleFamiliaChange(e) {
@@ -105,7 +126,12 @@ class NewProduct extends Component {
     producto.IdSegmento = e.value;
     this.setState({ producto: producto });
     this.getFamilias(this.state.producto.IdSegmento);
-    this.setState({ idfamilia: null, idclase: null, idosce: null, idcommodity: null });
+    this.setState({
+      idfamilia: null,
+      idclase: null,
+      idosce: null,
+      idcommodity: null
+    });
   }
 
   handleClaseChange(e) {
@@ -120,13 +146,57 @@ class NewProduct extends Component {
     let producto = { ...this.state.producto };
     producto.IdCommodity = e.value;
     this.setState({ producto: producto });
-    this.getOsces(this.state.producto.IdCommodity);
-    this.setState({ idosce: null });
+    this.getClasificacionSunatByIdCommodity(this.state.producto.IdCommodity);
   }
-  handleOsceChange(e) {
+  async getClasificacionSunatByIdCommodity(IdCommodity) {
+    await fetch(`/api/productos/clasificacionsunat/idcommodity/${IdCommodity}`)
+      .then(response => response.json())
+      .then(clasificacion =>
+        this.setState({
+          clasificacionSunat: clasificacion.respuesta[0],
+          isLoading: false
+        })
+      )
+      .catch(error => this.setState({ error, isLoading: false }));
+  }
+
+  async handleOsceChange(e) {
     let producto = { ...this.state.producto };
     producto.IdProductoOsce = e.value;
     this.setState({ producto: producto });
+    const IdCommodity = await this.getClasificacionSunatByIdOsce(
+      this.state.producto.IdProductoOsce
+    );
+    producto.IdCommodity = IdCommodity;
+    this.setState({ 
+      producto: producto
+    });
+  }
+
+  async getClasificacionSunatByIdOsce(IdProductoOsce) {
+    try {
+      const response = await fetch(
+        `/api/productos/clasificacionsunat/idproductoosce/${IdProductoOsce}`
+      );
+      const clasificacion = await response.json();
+      this.setState({
+        clasificacionSunat: clasificacion.respuesta[0],
+        isLoading: false
+      });
+
+      await this.getClasificacionSunatByCommodity(
+        this.state.busquedaPorCommodity
+      );
+      this.setState({
+        loading: false
+      });
+      return clasificacion.respuesta[0].IdCommodity;
+    } catch (error) {
+      this.setState({
+        loading: false,
+        error: error
+      });
+    }
   }
 
   handleUnidadChange(e) {
@@ -170,13 +240,13 @@ class NewProduct extends Component {
   async getSegmentos() {
     await fetch("/api/productos/segmentos")
       .then(response => response.json())
-      .then(segmentos =>        
+      .then(segmentos =>
         this.setState({ segmentos: segmentos.respuesta, isLoading: false })
       )
       .catch(error => this.setState({ error, isLoading: false }));
   }
 
- async getUnidades() {
+  async getUnidades() {
     await fetch("/api/productos/unidades")
       .then(response => response.json())
       .then(unidades =>
@@ -205,18 +275,20 @@ class NewProduct extends Component {
       )
       .catch(error => this.setState({ error, isLoading: false }));
   }
-  handleOnChangeBusquedaCommodity(e){    
-      this.setState({ busquedaPorCommodity: e.target.value });    
+
+  handleOnChangeBusquedaCommodity(e) {
+    this.setState({ busquedaPorCommodity: e.target.value });
   }
 
-  async buscarPorCommodity(){  
-    
+  async buscarPorCommodity() {
     this.setState({
       loading: true,
       error: null
     });
     try {
-      await this.getClasificacionSunatByCommodity(this.state.busquedaPorCommodity);
+      await this.getClasificacionSunatByCommodity(
+        this.state.busquedaPorCommodity
+      );
       this.setState({
         loading: false
       });
@@ -225,18 +297,50 @@ class NewProduct extends Component {
         loading: false,
         error: error
       });
-    }  
-    
-
+    }
+  }
+  handleOnChangeBusquedaOsce(e) {
+    this.setState({ busquedaPorOsce: e.target.value });
+  }
+  async buscarPorOsce() {
+    this.setState({
+      loading: true,
+      error: null
+    });
+    try {
+      await this.getClasificacionSunatByOsce(this.state.busquedaPorOsce);
+      this.setState({
+        loading: false
+      });
+    } catch (error) {
+      this.setState({
+        loading: false,
+        error: error
+      });
+    }
   }
 
   async getClasificacionSunatByCommodity(busquedaPorCommodity) {
-    await fetch(`/api/productos/clasificacionsunat/commodity/${busquedaPorCommodity}`)
+    await fetch(
+      `/api/productos/clasificacionsunat/commodity/${busquedaPorCommodity}`
+    )
       .then(response => response.json())
       .then(clasificacion =>
-        this.setState({ 
+        this.setState({
           commodities: clasificacion.respuesta,
-          isLoading: false })
+          isLoading: false
+        })
+      )
+      .catch(error => this.setState({ error, isLoading: false }));
+  }
+  async getClasificacionSunatByOsce(busquedaPorOsce) {
+    await fetch(`/api/productos/clasificacionsunat/osce/${busquedaPorOsce}`)
+      .then(response => response.json())
+      .then(clasificacion =>
+        this.setState({
+          osces: clasificacion.respuesta,
+          isLoading: false
+        })
       )
       .catch(error => this.setState({ error, isLoading: false }));
   }
@@ -278,17 +382,17 @@ class NewProduct extends Component {
     await fetch(`/api/productos/get/${this.props.IdProducto}`)
       .then(response => response.json())
       .then(async producto => {
-        await Promise.all([
-          this.getFamilias(producto.respuesta[0].IdSegmento),
-          this.getClases(producto.respuesta[0].IdFamilia),
-          this.getCommodities(producto.respuesta[0].IdClase),
-          this.getOsces(producto.respuesta[0].IdCommodity),
-        ])        
+        // await Promise.all([
+        //   this.getFamilias(producto.respuesta[0].IdSegmento),
+        //   this.getClases(producto.respuesta[0].IdFamilia),
+        //   this.getCommodities(producto.respuesta[0].IdClase),
+        //   this.getOsces(producto.respuesta[0].IdCommodity),
+        // ])
         this.setState({
           producto: producto.respuesta[0],
           isLoading: false
         });
-        console.log(producto.respuesta[0])        
+        console.log(producto.respuesta[0]);
       })
 
       .catch(error => this.setState({ error, isLoading: false }));
@@ -313,31 +417,30 @@ class NewProduct extends Component {
         StockMinimo: this.state.producto.StockMinimo
       }),
       headers: {
-        "Accept": "application/json",
+        Accept: "application/json",
         "Content-Type": "application/json"
       }
-    }) 
+    })
       .then(this.setState({ isLoading: false }))
       .then(response => response.json())
       .then(responseData => {
-
-        const [[table_data],[headers]] = responseData
-        let error = false
-        if (headers._estado) error = headers._estado
-        else if (headers._estadoInsertarProducto !== true) error = headers._estadoInsertarProducto
+        const [[table_data], [headers]] = responseData;
+        let error = false;
+        if (headers._estado) error = headers._estado;
+        else if (headers._estadoInsertarProducto !== true)
+          error = headers._estadoInsertarProducto;
         if (error) {
           swal("ERROR", error, "error");
-        }else{
-          const [{IdProducto}] = table_data
-          this.setState({ respuesta: IdProducto });        
+        } else {
+          const [{ IdProducto }] = table_data;
+          this.setState({ respuesta: IdProducto });
           this.props.history.push(`/presentaciones/${IdProducto}`);
         }
       })
       .catch(error => {
-        console.log(error)
-        this.setState({ error, isLoading: false })
-
-      });            
+        console.log(error);
+        this.setState({ error, isLoading: false });
+      });
   }
 
   handleSubmit = async e => {
@@ -414,7 +517,13 @@ class NewProduct extends Component {
             handleStockMinimo={this.handleStockMinimo}
             busquedaPorCommodity={this.state.busquedaPorCommodity}
             buscarPorCommodity={this.buscarPorCommodity}
-            handleOnChangeBusquedaCommodity={this.handleOnChangeBusquedaCommodity}
+            handleOnChangeBusquedaCommodity={
+              this.handleOnChangeBusquedaCommodity
+            }
+            busquedaPorOsce={this.state.busquedaPorOsce}
+            buscarPorOsce={this.buscarPorOsce}
+            handleOnChangeBusquedaOsce={this.handleOnChangeBusquedaOsce}
+            clasificacionSunat={this.state.clasificacionSunat}
           />
         </div>
       </div>
