@@ -319,7 +319,7 @@ class PreVentaAdd extends React.Component{
                                         onChange={this.DocChange}
                                         type="text"
                                         value={this.state.Documento}
-                                        placeholder="DNI/RUC"
+                                        placeholder="DNI/RUC Cliente"
                                     />
                                     <button
                                         onClick={()=>this.TraerClientePorDoc(this.state.Documento)}
@@ -342,33 +342,38 @@ class PreVentaAdd extends React.Component{
                                                             <tr key="{DetItem.IdStock}">
                                                                 <td>
                                                                     <div>{DetItem.NombreProducto}</div>
-                                                                    <div>
-                                                                        <input type="number" 
-                                                                            style={{ backgroundColor: '#BBBBBB'}}
-                                                                            step="any"
-                                                                            min="1"
-                                                                            max="999999.999999"
-                                                                            name="Cantidad"
-                                                                            value={DetItem.Cantidad}
-                                                                            onChange={(e)=>this.InputCantidadDetalleChange(e,DetItem)}
+                                                                    <div className="row form-group col-12">
+                                                                        <div className="col-12">
+                                                                            <input type="number" 
+                                                                                style={{ backgroundColor: '#BBBBBB'}}
+                                                                                step="any"
+                                                                                min="1"
+                                                                                max="999999.999999"
+                                                                                name="Cantidad"
+                                                                                className="inputCantidadDet col-3"
+                                                                                value={DetItem.Cantidad}
+                                                                                onChange={(e)=>this.InputCantidadDetalleChange(e,DetItem)}
                                                                             />
-                                                                        <input type="number" 
-                                                                            style={{ backgroundColor: '#2E60FA', color:'white'}}
-                                                                            step="any"
-                                                                            min="0"
-                                                                            max="999999.999999"
-                                                                            value={DetItem.Monto}
-                                                                            onChange={(e)=>this.InputMontoChange(e,DetItem)}
-                                                                            name="Precio"
+                                                                            <input type="number" 
+                                                                                style={{ backgroundColor: '#2E60FA', color:'white'}}
+                                                                                step="any"
+                                                                                min="0"
+                                                                                max="999999.999999"
+                                                                                value={DetItem.Monto}
+                                                                                onChange={(e)=>this.InputMontoChange(e,DetItem)}
+                                                                                name="Precio"
+                                                                                className="inputMontoDet col-7"
                                                                             />
-                                                                        <button type="button" className="btn btn-secondary" title="Remover"
-                                                                            onClick={()=>this.RemoveProductoInList(DetItem)}>
-                                                                            <i className="fa fa-trash-alt" title="Remover"></i>
-                                                                        </button>
-                                                                        <button type="button" className="btn btn-primary" title="sumar"
+                                                                            <button type="button" className="btn btn-secondary" title="Remover"
+                                                                                onClick={()=>this.RemoveProductoInList(DetItem)}>
+                                                                                <i className="fa fa-trash-alt" title="Remover"></i>
+                                                                            </button>
+                                                                        </div>
+                                                                        
+                                                                        {/* <button type="button" className="btn btn-primary" title="sumar"
                                                                             onClick={()=>console.log(DetItem)}>
                                                                             <i className="fa fa-plus" title="sumar"></i>
-                                                                        </button>
+                                                                        </button> */}
                                                                     </div>
                                                                 </td>
                                                             </tr>
