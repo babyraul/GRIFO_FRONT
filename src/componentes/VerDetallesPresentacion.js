@@ -117,12 +117,12 @@ class VerDetallesPresentacion extends Component {
 
   handleNombreChange(e) {
     let presentacion = { ...this.state.presentacion };
-    presentacion.Nombre = e.target.value.toUpperCase();
+    presentacion.Nombre = e.target.value;
     this.setState({ presentacion: presentacion });
   }
   handleDescripcionChange(e) {
     let presentacion = { ...this.state.presentacion };
-    presentacion.Descripcion = e.target.value.toUpperCase();
+    presentacion.Descripcion = e.target.value;
     this.setState({ presentacion: presentacion });
   }
   handleLoteChange(e) {
@@ -233,6 +233,21 @@ class VerDetallesPresentacion extends Component {
   }
 
   updatePresentacion(IdPresentacion) {
+    let validartipocambio = new RegExp(/^\d{1,10}(\.\d{1,3})?$/);
+    let validarnombre = new RegExp(/^(?!\s*$).{1,250}$/);
+    if (!this.state.presentacion.Medida.toString().match(validartipocambio)) {
+      swal(
+        "ERROR",
+        "Tipo de cambio incorrecto",
+        "error"
+      );
+    }else if(!this.state.presentacion.Nombre.match(validarnombre)){
+      swal(
+        "ERROR",
+        "Nombre incorrecto",
+        "error"
+      );
+  }else{
     fetch(`/api/presentaciones/update/${IdPresentacion}`, {
       method: "POST",
       body: JSON.stringify({
@@ -248,23 +263,30 @@ class VerDetallesPresentacion extends Component {
       }
     })
       .then(data => { this.setState({ isLoading: false }); return data })
-      .then(response => response.json())
-      .then(responseData => {
-        this.setState({ respuestaUpdatePresentacion: responseData.respuesta });
-        if (this.state.respuestaUpdatePresentacion === true) {
+      .then(response => response.json())      
+      .then(responseData => {   
+       
+        const [[table_data], header] = responseData;
+        let error = false;
+        if (header._estado) error = header._estado;
+        else if (header._estadoInsertarPresentacion !== true)
+          error = header._estadoInsertarPresentacion;
+        if (error) {
+          swal("ERROR", error, "error");
+        } else {          
           this.setState({
-            mensajedeactualizacion: "Se ha actualizado correctamente"
+            mensajedeactualizacion: "Se ha actualizó correctamente"
           });
           setTimeout(() => {
             this.setState({
               mensajedeactualizacion: ""
             });
           }, 5000);
-        }
-        this.props.getPresentaciones();
-      })
+          this.props.getPresentaciones();;
+        }       
+    })   
       .catch(error => this.setState({ error, isLoading: false }));
-  }
+  }}
 
   handleSubmitActualizarPresentacion = async e => {
     e.preventDefault();
