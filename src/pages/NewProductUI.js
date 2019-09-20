@@ -292,14 +292,6 @@ const NewProductUI = props => {
                     >
                       {props.clasificacionSunat.Clase}
                     </label>
-                    {/* <SelectSearch
-                      value={props.producto.IdClase}
-                      onChange={props.seleccionarclase}
-                      options={listClases(props.clases)}
-                      className="select-search-box"
-                      placeholder="Selecciona"
-                      readOnly
-                    /> */}
                   </div>
                 </div>{" "}
                 <div className="row">
@@ -346,6 +338,7 @@ const NewProductUI = props => {
                   </div>
                   <div className="col-1" align="left">
                     <button
+                      type="button"
                       onClick={props.buscarPorCommodity}
                       className="btn btn-outline-primary"
                     >
@@ -379,6 +372,7 @@ const NewProductUI = props => {
                   </div>
                   <div className="col-1" align="left">
                     <button
+                      type="button"
                       className="btn btn-outline-primary"
                       onClick={props.buscarPorOsce}
                     >
