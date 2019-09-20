@@ -1,7 +1,7 @@
 import React from 'react';
 import useLogin from '../helpers/useLogin'
 
-const Login = () => {
+const Login = ({history}) => {
 
     const login = useLogin();
 
@@ -15,7 +15,8 @@ const Login = () => {
         const password = passwordInput.current.value;
 
         const status = await login(username, password);
-        if (status !== true) alert(status);
+        if (status !== true) return alert(status);
+        history.push("/")
     }
 
     return (
