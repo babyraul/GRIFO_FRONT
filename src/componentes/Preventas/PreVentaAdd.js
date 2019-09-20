@@ -128,7 +128,7 @@ class PreVentaAdd extends React.Component{
         }
     }
 
-    InputDetalleChange = (event,item) => {
+    InputCantidadDetalleChange = (event,item) => {
         const listaItems= this.state.detallePreventa.detalleItem
         const key=listaItems.indexOf(item)
         
@@ -138,10 +138,21 @@ class PreVentaAdd extends React.Component{
         
         listaItems[key].Monto=value*listaItems[key].Precio
 
-        console.log(listaItems[key].Monto)
+        //console.log(listaItems[key].Monto)
         this.setState(this.state.detallePreventa)
-        console.log(listaItems[key])
+        //console.log(listaItems[key])
     };
+
+    InputMontoChange = (event,item)=>{
+        const listaItems= this.state.detallePreventa.detalleItem
+        const key=listaItems.indexOf(item)
+        
+        const {value } = event.target;
+        listaItems[key].Monto=value
+
+        this.setState(this.state.detallePreventa)
+        //console.log(listaItems[key])
+    }
 
     render(){
 
@@ -222,7 +233,7 @@ class PreVentaAdd extends React.Component{
                                                                             min="0"
                                                                             max="999999.999999"
                                                                             defaultValue={item.Precio}
-                                                                            onChange={()=>this.InputDetalleChange(item)}
+                                                                            onChange={()=>this.InputCantidadDetalleChange(item)}
                                                                             />
                                                                         <button type="button" className="btn btn-secondary" title="Remover"
                                                                             onClick={()=>this.RemoveProductoInList(item)}>
@@ -339,7 +350,7 @@ class PreVentaAdd extends React.Component{
                                                                             max="999999.999999"
                                                                             name="Cantidad"
                                                                             value={DetItem.Cantidad}
-                                                                            onChange={(e)=>this.InputDetalleChange(e,DetItem)}
+                                                                            onChange={(e)=>this.InputCantidadDetalleChange(e,DetItem)}
                                                                             />
                                                                         <input type="number" 
                                                                             style={{ backgroundColor: '#2E60FA', color:'white'}}
@@ -347,7 +358,7 @@ class PreVentaAdd extends React.Component{
                                                                             min="0"
                                                                             max="999999.999999"
                                                                             value={DetItem.Monto}
-                                                                            
+                                                                            onChange={(e)=>this.InputMontoChange(e,DetItem)}
                                                                             name="Precio"
                                                                             />
                                                                         <button type="button" className="btn btn-secondary" title="Remover"
@@ -407,7 +418,7 @@ class PreVentaAdd extends React.Component{
                                                     {
                                                         filtrarProductos.map(producto=>{
                                                             return(
-                                                                <tr key="{producto.IdStock}">
+                                                                <tr key="{filtrarProductos.indexOf(producto)}">
                                                                     <td onClick={()=>this.AddProductoInList(producto)} bgcolor="#BBBBBB">{producto.Codigo}</td>
                                                                     <td onClick={()=>this.AddProductoInList(producto)}>{producto.NombreProducto} - {producto.NombrePresentacion}</td>
                                                                     <td onClick={()=>this.AddProductoInList(producto)} bgcolor="#2E60FA">
