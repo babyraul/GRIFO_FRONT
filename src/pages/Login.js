@@ -1,4 +1,5 @@
 import React from 'react';
+import Notify from '../componentes/Notify'
 import useLogin from '../helpers/useLogin'
 
 const Login = ({history}) => {
@@ -15,7 +16,7 @@ const Login = ({history}) => {
         const password = passwordInput.current.value;
 
         const status = await login(username, password);
-        if (status !== true) return alert(status);
+        if (status !== true) return Notify(status.message, status.alertType);
         history.push("/")
     }
 

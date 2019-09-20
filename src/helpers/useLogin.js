@@ -1,6 +1,10 @@
 import { useDispatch } from "react-redux";
 import { guardar_sesion } from "../redux/actions"
 
+/**
+ * Devuelve una funcion con las siguientes carácteristicas:
+ * @return true si es exitoso, de lo contrario un objeto con los atributos: **alertType**, **header**, **message**
+ */
 const useLogin = () => {
 
     const dispatch = useDispatch();
@@ -15,9 +19,9 @@ const useLogin = () => {
         })
 
         switch (respuesta.status) {
-            case 401:   return ["No autorizado!"    , "Usuario o contraseña incorrecto"];
-            case 400:   return ["Incompleto!"       , "Usuario o contraseña está vacío"];
-            default:    return ["Error inesperado"  , `status: ${respuesta.status}`];
+            case 401:   return {alertType: "error", header:"Denegado", message: "Usuario o contraseña incorrecto"};
+            case 400:   return {alertType: "warning", header:"Verificar", message: "Usuario o contraseña está vacío"};
+            default:    return {alertType: "error", header:"Error inesperado", message: `status: ${respuesta.status}`};
             case 200:   break;  // continuar, login exitoso
         }
 
