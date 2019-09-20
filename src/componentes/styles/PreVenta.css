@@ -1,0 +1,28 @@
+#tableProdPreventa {
+  overflow: scroll;
+  height: 450px; /*alto*/
+  /*width: 50%; ancho*/
+  /* margin-left: auto; */
+}
+
+.inputCantidadDet{
+  padding: 4px 4px 4px 12px;
+  border-radius: 0px;
+}
+
+.inputMontoDet{
+  padding: 4px 4px 4px 12px;
+  border-radius: 0px;
+  text-align: end;
+}
+
+#tableDetProdPreventa {
+  overflow: scroll;
+  height: 350px; /*alto*/
+  /*width: 50%; ancho*/
+  /* margin-left: auto; */
+}
+
+.PreVBuscarProducto{
+   /* margin-left: auto;  */
+}
