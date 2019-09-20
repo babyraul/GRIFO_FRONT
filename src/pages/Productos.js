@@ -122,8 +122,14 @@ class Productos extends React.Component {
     doc.setFontSize(14);
     doc.text("REPORTE DE PRODUCTOS", 115, 10);
     doc.autoTable({
-      html: "#table-productos-to-xls",
-      theme: "striped"
+      body: this.state.data,
+      columns:[
+        {header: 'CÓDIGO', dataKey: 'codigo'},
+        {header: 'NOMBRE', dataKey: 'nombre'},
+        {header: 'MEDIDA', dataKey: 'unidad_de_medida'},
+        {header: 'AFECTACIÓN', dataKey: 'tipo_de_afectacion_IGV'},
+        {header: 'EXISTENCIA', dataKey: 'tipo_de_existencia'}
+      ]
     });
     doc.setFontSize(10);
     doc.setFontType("italic");
