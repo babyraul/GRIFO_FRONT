@@ -116,24 +116,31 @@ class Presentaciones extends Component {
         "Content-Type": "application/json"
       }
     })
-      .then(this.setState({ isLoading: false }))
+      // .then(this.setState({ isLoading: false }))
       .then(response => response.json())
-      .then(responseData => {
-        this.setState({ respuesta: responseData.respuesta[0].IdPresentacion });
-        if (this.state.respuesta != []) {
-          this.setState({
-            mensajedeanewpresentacion: "Se ha guardado correctamente"
-          });
-          setTimeout(() => {
+      .then(responseData => {   
+       
+          const [[table_data], header] = responseData;
+          let error = false;
+          if (header._estado) error = header._estado;
+          else if (header._estadoInsertarPresentacion !== true)
+            error = header._estadoInsertarPresentacion;
+          if (error) {
+            swal("ERROR", error, "error");
+          } else {
+            this.setState({ respuesta: table_data.IdPresentacion });
             this.setState({
-              mensajedeanewpresentacion: ""
+              mensajedeanewpresentacion: "Se ha guardado correctamente"
             });
-          }, 5000);
-        }
-        this.clearInputsPresentaciones();
-        this.getPresentaciones(this.props.match.params.IdProducto);
+            setTimeout(() => {
+              this.setState({
+                mensajedeanewpresentacion: ""
+              });
+            }, 5000);
+            this.clearInputsPresentaciones();
+            this.getPresentaciones(this.props.match.params.IdProducto);
+          }       
       })
-
       .catch(error => this.setState({ error, isLoading: false }));
   }
 
