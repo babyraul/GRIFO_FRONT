@@ -3,8 +3,13 @@ import SelectSearch from "react-select-search";
 import "./styles/SelectSearch.css";
 import VerDetallesPresentacion from "../componentes/VerDetallesPresentacion";
 import Modal from "../componentes/Modal";
+import ReactExport from "react-export-excel";
 
-function listPresentaciones(data, onClick) {
+const ExcelFile = ReactExport.ExcelFile;
+const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
+const ExcelColumn = ReactExport.ExcelFile.ExcelColumn;
+
+function listPresentaciones(data, onClick, onDelete) {
   return data.map(presentacion => {
     return (
       <tr key={presentacion.IdPresentacion}>
@@ -13,10 +18,17 @@ function listPresentaciones(data, onClick) {
         <td>
           <button
             type="button"
-            className="btn btn-outline-primary  mr-1"
+            className="btn btn-outline-primary  mr-3"
             onClick={onClick(presentacion.IdPresentacion)}
           >
-            Detalles
+            <i className="fa fa-edit"></i>
+          </button>
+          <button
+            type="button"
+            className="btn btn-outline-danger"
+            onClick={onDelete(presentacion.IdPresentacion)}
+          >
+            <i class="fas fa-trash-alt"></i>
           </button>
         </td>
       </tr>
@@ -26,11 +38,7 @@ function listPresentaciones(data, onClick) {
 
 function GetNombreProducto(data) {
   return data.slice(0, 1).map(presentacion => {
-    return (
-      <label key={presentacion.IdPresentacion}>
-        {presentacion.Codigo + " - " + presentacion.NombreProd}
-      </label>
-    );
+    return presentacion.Codigo + " - " + presentacion.NombreProd;
   });
 }
 
@@ -60,7 +68,7 @@ const PresentacionesUI = props => {
                 <div className="col-6">
                   <h4>{GetNombreProducto(data)}</h4>
                 </div>
-                <div className="col-6" align="right">
+                <div className="col-4" align="right">
                   <p>
                     <a
                       className="btn btn-primary"
@@ -70,9 +78,39 @@ const PresentacionesUI = props => {
                       aria-expanded="false"
                       aria-controls="multiCollapseExample1"
                     >
-                      Nueva Presentación
+                      <i class="fa fa-plus-square"></i>
                     </a>
                   </p>
+                </div>
+                <div className="col-2">
+                  <ExcelFile
+                    element={
+                    <button 
+                    type="button"
+                    className="btn btn-outline-success">
+                        <i class="fas fa-file-excel"></i>
+                      </button>
+                    }
+                    filename="ReportePresentaciones"
+                  >
+                    <ExcelSheet
+                      data={props.data}
+                      name="Presentaciones"
+                    >
+                      <ExcelColumn label="Presentación" value="NombrePres" />
+                      <ExcelColumn
+                        label="UNIDAD DE MEDIDAS"
+                        value="Descripcion"
+                      />
+                    </ExcelSheet>
+                  </ExcelFile>
+                  <button
+                  type="button"
+                    className="btn btn-outline-danger ml-1"
+                    onClick={props.pdfViewer(GetNombreProducto(data))}
+                  >
+                    {<i class="fas fa-file-pdf"></i>}
+                  </button>
                 </div>
               </div>
 
@@ -82,15 +120,17 @@ const PresentacionesUI = props => {
                     className="collapse multi-collapse"
                     id="multiCollapseExample1"
                   >
-                    <div className="card card-body">
+                    <div className="card-body">
                       <div className="container">
                         <label>Nueva Presentación</label>
                         <div className="form-group">
                           <input
                             name="Nombre"
+                            autoFocus
                             value={props.Nombre}
                             onChange={props.escribirnombre}
                             className="form-control"
+                            type="text"
                             required
                             placeholder="Escribe el nombre de la Presentación"
                             aria-describedby="basic-addon3"
@@ -104,6 +144,7 @@ const PresentacionesUI = props => {
                             onChange={props.escribirdescripcion}
                             className="form-control"
                             rows="3"
+                            type="text"
                           />
                         </div>
 
@@ -148,9 +189,10 @@ const PresentacionesUI = props => {
                             value={props.TipoCambio}
                             onChange={props.escribirtipodecambio}
                             className="form-control"
-                            placeholder="Escribela conversión según la unidad de medida"
+                            placeholder="Escribe la conversión según la unidad de medida"
                             aria-describedby="basic-addon3"
                             required
+                            type="text"
                           />
                         </div>
 
@@ -175,15 +217,21 @@ const PresentacionesUI = props => {
               </div>
             </div>
           </div>
-          <table className="table table-hover">
+          <table id="presentaciones-to-xls" className="table table-hover">
             <thead>
               <tr>
                 <th scope="col">Presentación</th>
                 <th scope="col">Unidad de Medida</th>
-                <th scope="col">Opciones</th>
+                <th scope="col"></th>
               </tr>
             </thead>
-            <tbody>{listPresentaciones(data, props.handleOnClick)}</tbody>
+            <tbody>
+              {listPresentaciones(
+                data,
+                props.handleOnClick,
+                props.handleOnDeletePresentacion
+              )}
+            </tbody>
           </table>
         </div>
       </form>
@@ -197,6 +245,7 @@ const PresentacionesUI = props => {
           IdProducto={props.IdProducto}
           getPresentaciones={props.getPresentaciones()}
           IdEmpresa={props.IdEmpresa}
+          nombreProducto={GetNombreProducto(data)}
         />
       </Modal>
     </>
