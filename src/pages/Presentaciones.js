@@ -249,8 +249,11 @@ class Presentaciones extends Component {
     doc.setFontSize(14);
     doc.text("PRESENTACIONES - " + nombreProducto, 14, 10);
     doc.autoTable({
-      html: "#presentaciones-to-xls",
-      theme: "striped"
+      body: this.state.presentaciones,
+      columns:[
+        {header: 'PRESENTACIÓN', dataKey: 'NombrePres'},
+        {header: 'UNIDAD DE MEDIDAS', dataKey: 'Descripcion'}
+      ]
     });
     doc.setFontSize(10);
     doc.setFontType("italic");
