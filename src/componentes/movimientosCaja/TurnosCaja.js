@@ -8,6 +8,7 @@ import child_icon_header from "../../componentes/images/icons8-clipboard-52.png"
 import Moment from 'react-moment';
 //Modales
 import Modal from "../../componentes/Modal.js";
+import { isNull } from 'util';
 
 
 class TurnosCaja extends React.Component{
@@ -27,7 +28,7 @@ class TurnosCaja extends React.Component{
             SupervisorTurno:'',
             Usuario:'',
             Password:'',
-            Confirmacion:false,//Para saber si los datos ingresados del supervisor son correctos
+            Confirmacion:false,//Para saber si los datos ingresados del supervisor que apertura el turno son correctos
 //Cajas
             IdPuntoVenta:1, //Se debe poder obtener de algún lado (sesion - usuario, o de la misma pc)
             IdCaja:1,//Se debe poder obtener de algún lado (sesion - usuario, o de la misma pc)
@@ -40,12 +41,13 @@ class TurnosCaja extends React.Component{
             //IdUsuario
             //IdSupervisorTurno
             MontoInicial:'',
+            MontoFinalEfectivoSistema:'', //Debe coger el monto final del turno actual
+            MontoFinalEfectivoSistemaTemp:'',
             ObservacionApertura:'',
 //Datos del movimiento
             IdSupervisorMov:3, //Por ahora, se elige un usuario y se valida con su clave. Tiene que ver un tema de permisos, roles y usuarios para poder obtener el superviso que le dará el permiso para el movimiento
-            TipoMovimiento:'Entrada',
-            Monto:'0',
-            Saldo:'200',
+            TipoMovimiento:'Seleccionar',
+            Monto:0,
             Observacion:'',
 
             data: {
@@ -73,7 +75,7 @@ class TurnosCaja extends React.Component{
 
     componentDidMount(){
         
-        this.obtenerMovimientos()
+        //this.obtenerMovimientos()
     }
     confirmaSupervisor = async(e) => { //Debe mandar el Id del supervisor y la contraseña y en la base confirmar que está bien retornando un estado "coinciden" o "no coinciden"
         e.preventDefault()
@@ -137,7 +139,7 @@ class TurnosCaja extends React.Component{
     }
     addMovimientoCaja = async(e) => {
         e.preventDefault()
-        //Aqui se va agregar el movimiento en base al turno 
+        //Aqui se va agregar el movimiento en base al turno
         try{
             const res = await fetch(`/api/cajas`,{
                 method:'POST',
@@ -146,7 +148,7 @@ class TurnosCaja extends React.Component{
                     IdSupervisor: this.state.IdSupervisorMov,
                     TipoMovimiento:this.state.TipoMovimiento,
                     Monto:this.state.Monto,
-                    Saldo:this.state.Saldo,
+                    Saldo:this.state.MontoFinalEfectivoSistemaTemp,
                     Observacion:this.state.Observacion           
                 }),
                 headers: {
@@ -157,6 +159,10 @@ class TurnosCaja extends React.Component{
             console.log(res.json())    
         }
         catch (err) {console.log(err)}
+        this.setState({
+            MontoFinalEfectivoSistema: this.state.MontoFinalEfectivoSistemaTemp,
+            TipoMovimiento:'Seleccionar'
+        })
         this.obtenerMovimientos();
     }
 
@@ -180,8 +186,9 @@ class TurnosCaja extends React.Component{
     LimpiarPantalla = () => {
         this.setState({
             IdSupervisorMov: 3, //Cambiar por el ID del supervisor que seleccione en el movimiento
-            TipoMovimiento:"Entrada",
-            Monto:'',
+            TipoMovimiento:'Seleccionar',
+            Monto:0,
+            MontoFinalEfectivoSistemaTemp:this.state.MontoFinalEfectivoSistema,
             Saldo:200, //Tiene que traerse del momento
             Observacion:""
         });
@@ -220,7 +227,9 @@ class TurnosCaja extends React.Component{
     ActivarMovimientos = () => {
         const show = this.state.show;
         this.setState({
-            show: !show
+            show: !show,
+            MontoFinalEfectivoSistema:this.state.MontoInicial,
+            MontoFinalEfectivoSistemaTemp:this.state.MontoInicial
         })
     }
 
@@ -249,6 +258,34 @@ class TurnosCaja extends React.Component{
             [name]:value
         })
         //console.log(event.target.name," - ",event.target.value)
+    }
+
+    handleChangeTipoMovimiento = (e)=>{
+        
+        if(e.target.value === "Entrada"){
+            this.setState({
+                MontoFinalEfectivoSistemaTemp: parseFloat(this.state.MontoFinalEfectivoSistema) + parseFloat(this.state.Monto)
+            })
+        }else{
+            if(e.target.value === "Salida"){
+                this.setState({
+                    MontoFinalEfectivoSistemaTemp: parseFloat(this.state.MontoFinalEfectivoSistema) - parseFloat(this.state.Monto)
+                })
+            }else{
+                this.setState({
+                    MontoFinalEfectivoSistemaTemp: parseFloat(this.state.MontoFinalEfectivoSistema)
+                })
+            }
+        }
+        this.setState({
+            TipoMovimiento: e.target.value
+        })
+    }
+    handleChangeMonto = (event) => {
+        const {name,value}= event.target
+        this.setState({
+            [name]:value
+        })
     }
 
     render(){
@@ -285,9 +322,9 @@ class TurnosCaja extends React.Component{
                                 <div className="card-body">
                                 <div className="row form-group col-12"> 
                                 {/* div para el espaciado entre "Caja" y la seccion de "Lista de movimientos"  */}
-                                    <div className="col-3"></div>
-                                    <div className="col-3">
-                                        <button onClick={this.handleClickNuevo}>Aperturar</button> 
+                                    <div className="col-5"></div>
+                                    <div className="col-5">
+                                    { !this.state.show && <button className="col-5" onClick={this.handleClickNuevo}>Aperturar</button> }
                                         <Modal
                                             isOpen={this.state.modalIsOpen} onClose={this.handleCloseModal}
                                         >
@@ -309,6 +346,8 @@ class TurnosCaja extends React.Component{
                                     state = {this.state} 
                                     addMovimientoCaja = {this.addMovimientoCaja}
                                     handleChange = {this.handleChange}
+                                    handleChangeTipoMovimiento = {this.handleChangeTipoMovimiento}
+                                    handleChangeMonto = {this.handleChangeMonto}
                                 />}
                                 
                                 </div>
@@ -336,6 +375,7 @@ class MovimientosCaja extends React.Component{
                             <th scope="col">Día - Hora</th>
                             <th scope="col">Tipo</th>
                             <th scope="col">Monto</th>
+                            <th scope="col">Autorizó</th>
                             {/* <th scope="col">Saldo Actual</th> */}
                         </tr>
                     </thead>
@@ -347,7 +387,7 @@ class MovimientosCaja extends React.Component{
                             <td><Moment format="MMM Do YY - h:mm:ss a">{obj.FechaHora}</Moment></td>
                             <td>{obj.Tipo}</td>
                             <td>{obj.Monto}</td>
-                            {/* <td>{obj.Saldo}</td> */}
+                            <td>{obj.Supervisor}</td> 
                         </tr>
                     )
                 })
@@ -361,16 +401,17 @@ class MovimientosCaja extends React.Component{
                     <div className=" bg-dark text-white text-center card-header">Movimientos de Caja</div>
                         <div className="card-body col-12">
                             <div className="col-12">
-                                <label className="col-4">Tipo de Movimiento:</label>
-                                <select required className="btn btn-outline-dark dropdown-toggle col-3" name="TipoMovimiento" onChange={this.props.handleChange} value={this.props.state.TipoMovimiento} aria-haspopup="true" aria-expanded="false" >
-                                    <option value="Entrada" defaultValue>Entrada</option>
+                                <label className="col-2">Monto:</label>
+                                <input className="col-2" name="Monto" onChange={this.props.handleChangeMonto} type="number" step="any" min="0" max={this.props.state.MontoFinalEfectivoSistema} value={this.props.state.Monto}></input>
+                                <label className="col-3">Movimiento:</label>
+                                <select required className="btn btn-outline-dark dropdown-toggle col-3" name="TipoMovimiento" onChange={this.props.handleChangeTipoMovimiento} value={this.props.state.TipoMovimiento} aria-haspopup="true" aria-expanded="false" >
+                                    <option value="Seleccionar">Seleccionar</option>
+                                    <option value="Entrada" >Entrada</option>
                                     <option value="Salida" >Salida</option>
                                 </select>
-                                <label className="col-2">Monto:</label>
-                                <input className="col-3" name="Monto" onChange={this.props.handleChange} type="number" step="any" min="0" value={this.props.state.Monto}></input>
+                                <label className="col-2" defaultValue={this.props.state.MontoFinalEfectivoSistemaTemp}>Saldo: {this.props.state.MontoFinalEfectivoSistemaTemp}</label>
                                 <br/>
                                 <div className="row form-group col-12">
-                                    
                                     <label className="col-4">Observación:</label>
                                     <textarea className="form-control col-8" rows="4" onChange={this.props.handleChange} name="Observacion" value={this.props.state.Observacion}></textarea>
                                 </div>
@@ -380,6 +421,10 @@ class MovimientosCaja extends React.Component{
                         </div>
                 </div>
             </form>
+                <div className="col-12"><br/></div>
+                <div className="col-5"></div>
+                <button className="col-2">Cerrar</button> 
+                <div className="col-5"></div>
         </div>
         )
     }
@@ -454,7 +499,5 @@ class TurnoApertura extends React.Component{ //Va todo el formulario de apertura
         )
     }
 }
-
-
 
 export default TurnosCaja;
