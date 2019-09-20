@@ -53,10 +53,10 @@ class Presentaciones extends Component {
   }
 
   handleNombreChange(e) {
-    this.setState({ nombre: e.target.value.toUpperCase() });
+    this.setState({ nombre: e.target.value });
   }
   handleDescripcionChange(e) {
-    this.setState({ descripcion: e.target.value.toUpperCase() });
+    this.setState({ descripcion: e.target.value });
   }
 
   handleTipoCambioChange(e) {
