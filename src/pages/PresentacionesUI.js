@@ -85,7 +85,9 @@ const PresentacionesUI = props => {
                 <div className="col-2">
                   <ExcelFile
                     element={
-                      <button className="btn btn-outline-success">
+                    <button 
+                    type="button"
+                    className="btn btn-outline-success">
                         <i class="fas fa-file-excel"></i>
                       </button>
                     }
@@ -103,6 +105,7 @@ const PresentacionesUI = props => {
                     </ExcelSheet>
                   </ExcelFile>
                   <button
+                  type="button"
                     className="btn btn-outline-danger ml-1"
                     onClick={props.pdfViewer(GetNombreProducto(data))}
                   >
@@ -123,6 +126,7 @@ const PresentacionesUI = props => {
                         <div className="form-group">
                           <input
                             name="Nombre"
+                            autoFocus
                             value={props.Nombre}
                             onChange={props.escribirnombre}
                             className="form-control"

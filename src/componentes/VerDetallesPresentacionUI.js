@@ -81,7 +81,6 @@ function getPresentacionData(
               name="Nombre"
               autoFocus
               id="nombreVerPresentacion"
-              autoFocus
               onChange={handleNombre}
               value={presentacion.Nombre}
               className="form-control"
