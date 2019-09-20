@@ -444,11 +444,11 @@ class NewProduct extends Component {
       .then(this.setState({ isLoading: false }))
       .then(response => response.json())
       .then(responseData => {
-        const [[table_data], [headers]] = responseData;
+        const [[table_data], [header]] = responseData;
         let error = false;
-        if (headers._estado) error = headers._estado;
-        else if (headers._estadoInsertarProducto !== true)
-          error = headers._estadoInsertarProducto;
+        if (header._estado) error = header._estado;
+        else if (header._estadoInsertarProducto !== true)
+          error = header._estadoInsertarProducto;
         if (error) {
           swal("ERROR", error, "error");
         } else {
