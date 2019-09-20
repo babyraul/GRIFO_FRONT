@@ -3,7 +3,11 @@ import SelectSearch from "react-select-search";
 import "./styles/SelectSearch.css";
 import VerDetallesPresentacion from "../componentes/VerDetallesPresentacion";
 import Modal from "../componentes/Modal";
-import ReactHTMLTableToExcel from "react-html-table-to-excel";
+import ReactExport from "react-export-excel";
+
+const ExcelFile = ReactExport.ExcelFile;
+const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
+const ExcelColumn = ReactExport.ExcelFile.ExcelColumn;
 
 function listPresentaciones(data, onClick, onDelete) {
   return data.map(presentacion => {
@@ -79,14 +83,25 @@ const PresentacionesUI = props => {
                   </p>
                 </div>
                 <div className="col-2">
-                  <ReactHTMLTableToExcel
-                    id="presentaciones-xls-button"
-                    className="btn btn-outline-success ml-5"
-                    table="presentaciones-to-xls"
-                    filename={"PRESENTACIONES DE " + GetNombreProducto(data)}
-                    sheet={GetNombreProducto(data)}
-                    buttonText={<i class="fas fa-file-excel"></i>}
-                  />
+                  <ExcelFile
+                    element={
+                      <button className="btn btn-outline-success">
+                        <i class="fas fa-file-excel"></i>
+                      </button>
+                    }
+                    filename="ReportePresentaciones"
+                  >
+                    <ExcelSheet
+                      data={props.data}
+                      name="Presentaciones"
+                    >
+                      <ExcelColumn label="Presentación" value="NombrePres" />
+                      <ExcelColumn
+                        label="UNIDAD DE MEDIDAS"
+                        value="Descripcion"
+                      />
+                    </ExcelSheet>
+                  </ExcelFile>
                   <button
                     className="btn btn-outline-danger ml-1"
                     onClick={props.pdfViewer(GetNombreProducto(data))}
