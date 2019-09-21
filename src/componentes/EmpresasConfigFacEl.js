@@ -3,6 +3,10 @@ import "react-moment";
 import './styles/tabla.css';
 import EmpresaCuentaServidor from './empresasComponentes/EmpresaCuentaServidor.js';
 import EmpresaSolOse from './empresasComponentes/EmpresaSolOse.js';
+//Header
+import Header from "../componentes/Header";
+import parent_icon_header from "../componentes/images/icons8-barcode-52.png";
+import child_icon_header from "../componentes/images/icons8-clipboard-52.png";
 
 
 class ConfigFacElectronica extends React.Component{
@@ -285,6 +289,13 @@ class ConfigFacElectronica extends React.Component{
         //         return `Error: ${this.state.error.message}`;
         //     }
             return(
+                <React.Fragment>
+                    <Header
+                        parent_icon={parent_icon_header}
+                        child_icon={child_icon_header}
+                        parent="Empresas"
+                        child="Agregar"
+                    />
                 <div className="container text-right">
                     <div className="row justify-content-md-center">
                         <div className="col col-lg-12"  >
@@ -332,6 +343,7 @@ class ConfigFacElectronica extends React.Component{
                         </div>
                     </div>
                 </div>
+                </React.Fragment>
             )
         // }
 

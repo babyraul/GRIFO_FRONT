@@ -28,7 +28,7 @@ class EmpresaSolOseTabla extends React.Component {
                                 <td>{obj.Clave}</td>
                                 <td>{obj.Ruta}</td>
                                 <td>
-                                    <button name={obj.Descripcion} value={obj.IdTabla} onClick={this.props.filtrarInfoParaEditar} className="badge badge-light">Editar</button>
+                                    <button name={obj.Descripcion} value={obj.IdTabla} onClick={this.props.filtrarInfoParaEditar} className="badge badge-light">Editar <i className="fa fa-edit" title="Editar"></i></button>
                                 </td>
                             </tr>
                         )

@@ -28,6 +28,7 @@ import NewProduct from './pages/NewProduct';
 import Presentaciones from './pages/Presentaciones';
 import Precios from './pages/Precios';
 import NewPrecio from './pages/NewPrecio';
+import TurnosCajaList from './componentes/movimientosCaja/TurnosCaja.js';
 import PreVentaAdd from './componentes/Preventas/PreVentaAdd';
 import "./componentes/styles/@fortawesome/fontawesome-free/css/all.css"
 
@@ -67,6 +68,7 @@ function App() {
             <Route exact path="/presentaciones/:IdProducto" component={Presentaciones} />
             <Route exact path="/precios" component={Precios} />
             <Route exact path="/precios/new" component={NewPrecio} />
+            <Route exact path="/TurnosCaja" component={TurnosCajaList} />
             <Route exact path="/preVentas/add" component={PreVentaAdd} />
           </Switch>
         </Layout>

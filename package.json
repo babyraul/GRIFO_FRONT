@@ -4,6 +4,7 @@
   "private": true,
   "proxy": "http://localhost:3001/",
   "dependencies": {
+    "firebase": "^6.6.0",
     "@fortawesome/fontawesome-free": "^5.10.2",
     "jspdf": "^1.5.3",
     "jspdf-autotable": "^3.2.4",

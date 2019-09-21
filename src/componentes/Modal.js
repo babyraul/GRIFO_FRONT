@@ -13,7 +13,7 @@ function Modal(props) {
         className="Modal__close-button"
         onClick={props.onClose}
         >
-            X
+            <i className="fa fa-window-close"></i>
         </button>
         {props.children}
       </div>

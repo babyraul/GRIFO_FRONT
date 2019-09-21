@@ -48,7 +48,7 @@ class EmpresaCuentaServidor extends React.Component {
                             required/>
                 </div>
 
-                <button className="btn btn-primary" type="submit">Guardar</button>
+                <button className="btn btn-primary" type="submit">Guardar <i className="ml-1 fa fa-save"></i></button>
             </form>
         );
     }
