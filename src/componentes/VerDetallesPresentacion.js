@@ -93,7 +93,11 @@ class VerDetallesPresentacion extends Component {
 
   async handleNuevoPrecioChange(e) {
     await this.setState({ NuevoPrecio: e.target.value });
-    await this.setState({ NuevoPorcentaje: (((this.state.NuevoPrecio - this.state.precioCosto.Precio) /  this.state.precioCosto.Precio) * 100)      
+    await this.setState({
+      NuevoPorcentaje:
+        ((this.state.NuevoPrecio - this.state.precioCosto.Precio) /
+          this.state.precioCosto.Precio) *
+        100
     });
   }
 
@@ -370,41 +374,60 @@ class VerDetallesPresentacion extends Component {
 
   //Precios Update
   updatePrecio() {
-    fetch("/api/presentaciones/precios/new", {
-      method: "POST",
-      body: JSON.stringify({
-        IdPrecio: this.state.IdPrecio,
-        IdPresentacion: this.props.IdPresentacion,
-        IdMoneda: this.state.precio.IdMoneda,
-        Nombre: this.state.precio.NombrePrecio,
-        Precio: this.state.precio.Precio,
-        Porcentaje: this.state.precio.Porcentaje / 100,
-        Observaciones: this.state.precio.Observaciones
-      }),
-      headers: {
-        Accept: "application/json",
-        "Content-Type": "application/json"
-      }
-    })
-      .then(this.setState({ isLoading: false }))
-      .then(response => response.json())
-      .then(responseData => {
-        this.setState({ respuestaUpdateprecio: responseData.respuesta });
-        if (responseData.respuesta === true) {
-          this.setState({
-            mensajedeactualizacionprecio: "Se ha actualizado correctamente"
-          });
-
-          setTimeout(() => {
-            this.setState({
-              mensajedeactualizacionprecio: ""
-            });
-          }, 5000);
-
-          this.getPrecios(this.props.IdPresentacion);
+    let validarprecio = new RegExp(/^\d{1,16}(\.\d{1,6})?$/);
+    let validarporcentaje = new RegExp(/^\d{1,10}$/);
+    let validaridmoneda = new RegExp(/^\d$/)
+    let validarnombre = new RegExp(/^(?!\s*$).{1,250}$/);
+    if (!this.state.precio.NombrePrecio.match(validarnombre)) {
+      swal("ERROR", "Nombre de Precio incorrecto", "error");
+    } else if (!this.state.precio.Precio.toString().match(validarprecio)) {
+      swal("ERROR", "Precio incorrecto", "error");
+    } else if (!this.state.precio.Porcentaje.toString().match(validarporcentaje)) {
+      swal("ERROR", "Porcentaje incorrecto", "error");
+    } else if (!this.state.precio.IdMoneda.toString().match(validaridmoneda)) {
+      swal("ERROR", "Moneda incorrecta", "error");
+    }else {
+      fetch("/api/presentaciones/precios/new", {
+        method: "POST",
+        body: JSON.stringify({
+          IdPrecio: this.state.IdPrecio,
+          IdPresentacion: this.props.IdPresentacion,
+          IdMoneda: this.state.precio.IdMoneda,
+          Nombre: this.state.precio.NombrePrecio,
+          Precio: this.state.precio.Precio,
+          Porcentaje: this.state.precio.Porcentaje / 100,
+          Observaciones: this.state.precio.Observaciones
+        }),
+        headers: {
+          Accept: "application/json",
+          "Content-Type": "application/json"
         }
       })
-      .catch(error => this.setState({ error, isLoading: false }));
+        .then(this.setState({ isLoading: false }))
+        .then(response => response.json())
+
+        .then(responseData => {
+          const [[table_data], header] = responseData;
+          let error = false;
+          if (header._estado) error = header._estado;
+          else if (header._estadoInsertarPrecio !== true)
+            error = header._estadoInsertarPrecio;
+          if (error) {
+            swal("ERROR", error, "error");
+          } else {
+            this.setState({
+              mensajedeactualizacionprecio: "Se ha actualizó correctamente"
+            });
+            setTimeout(() => {
+              this.setState({
+                mensajedeactualizacionprecio: ""
+              });
+            }, 5000);
+            this.getPrecios(this.props.IdPresentacion);
+          }
+        })
+        .catch(error => this.setState({ error, isLoading: false }));
+    }
   }
 
   handleSubmitPrecio = async e => {
@@ -428,6 +451,19 @@ class VerDetallesPresentacion extends Component {
 
   //Precios Insert
   newPrecio() {
+    let validarprecio = new RegExp(/^\d{1,16}(\.\d{1,6})?$/);
+    let validarporcentaje = new RegExp(/^\d{1,10}$/);
+    let validaridmoneda = new RegExp(/^\d$/)
+    let validarnombre = new RegExp(/^(?!\s*$).{1,250}$/);
+    if (!this.state.NuevoNombrePrecio.match(validarnombre)) {
+      swal("ERROR", "Nombre de Precio incorrecto", "error");
+    } else if (!this.state.NuevoPrecio.toString().match(validarprecio)) {
+      swal("ERROR", "Precio incorrecto", "error");
+    } else if (!this.state.NuevoPorcentaje.toString().match(validarporcentaje)) {
+      swal("ERROR", "Porcentaje incorrecto", "error");
+    } else if (!this.state.NuevaIdMoneda.toString().match(validaridmoneda)) {
+      swal("ERROR", "Moneda incorrecta", "error");
+    }else {
     fetch("/api/presentaciones/precios/new", {
       method: "POST",
       body: JSON.stringify({
@@ -446,11 +482,18 @@ class VerDetallesPresentacion extends Component {
     })
       .then(this.setState({ isLoading: false }))
       .then(response => response.json())
+
       .then(responseData => {
-        this.setState({ respuestaNewPrecio: responseData.respuesta });
-        if (responseData.respuesta === true) {
+        const [[table_data], header] = responseData;
+        let error = false;
+        if (header._estado) error = header._estado;
+        else if (header._estadoInsertarPrecio !== true)
+          error = header._estadoInsertarPrecio;
+        if (error) {
+          swal("ERROR", error, "error");
+        } else {
           this.setState({
-            mensajedenewprecio: "Se ha guardadó correctamente"
+            mensajedenewprecio: "Se guardó correctamente"
           });
           setTimeout(() => {
             this.setState({
@@ -463,6 +506,7 @@ class VerDetallesPresentacion extends Component {
       })
       .catch(error => this.setState({ error, isLoading: false }));
   }
+}
 
   handleSubmitNewPrecio = async e => {
     e.preventDefault();
