@@ -32,11 +32,13 @@ class PreVentaAdd extends React.Component{
         this.handleChange = this.handleChange.bind(this);
         this.DocChange = this.DocChange.bind(this)
         this.TipoStockChange = this.TipoStockChange.bind(this)
-    }
 
+    }
+    
     componentDidMount = () => {
         
         this.getProductos();
+       
     };
     
     getProductos = async () =>{
@@ -51,7 +53,8 @@ class PreVentaAdd extends React.Component{
         } catch (error) {
             this.setState({ loading: false, error: error });
         }
-        console.log(this.state.dataProductos)
+        //console.log(this.state.dataProductos)
+        
     }
 
     handleChange = (e) => {
@@ -155,7 +158,7 @@ class PreVentaAdd extends React.Component{
     }
 
     render(){
-
+        
         if (this.state.dataProductos.productos===0){
             return(
                 <React.Fragment>
@@ -172,9 +175,11 @@ class PreVentaAdd extends React.Component{
             )
         }else{
             const filtrarProductos = this.state.dataProductos.productos.filter((Listproductos) => {
-                return (Listproductos.NombreProducto.concat(Listproductos.NombrePresentacion)
-                    .toLowerCase().includes(this.state.buscar) &&
-                    Listproductos.IdTipoStock==this.state.filtroTipoStock)
+                return (
+                    Listproductos.NombreProducto.concat(Listproductos.NombrePresentacion)
+                    .concat(Listproductos.Codigo).toLowerCase().includes(this.state.buscar.toLowerCase()) &&
+                    Listproductos.IdTipoStock==this.state.filtroTipoStock
+                )
             })
             //console.log(filtrarProductos)
             
@@ -312,7 +317,7 @@ class PreVentaAdd extends React.Component{
                     <div className="row justify-content-md-center">
                         <div className="col col-lg-12">
                             <div className="row form-group col-12">
-                                <div className="col-4">
+                                <div className="col-5">
                                     <input
                                         className=""
                                         name="Documento"
@@ -384,26 +389,26 @@ class PreVentaAdd extends React.Component{
                                         </table>
                                     </div>
                                 </div>
-                                <div className="col-3">
+                                <div className="col-2">
                                     <div className="row form-group">
-                                        <button onClick={()=>console.log(1)}>1</button>
-                                        <button onClick={()=>console.log(2)}>2</button>
-                                        <button onClick={()=>console.log(3)}>3</button>
+                                        <button className="btn btn-primary btn-lg mr-2" onClick={()=>console.log(1)}>1</button>
+                                        <button className="btn btn-primary btn-lg mr-2" onClick={()=>console.log(2)}>2</button>
+                                        <button className="btn btn-primary btn-lg" onClick={()=>console.log(3)}>3</button>
                                     </div>
                                     <div className="row form-group">
-                                        <button onClick={()=>console.log(4)}>4</button>
-                                        <button onClick={()=>console.log(5)}>5</button>
-                                        <button onClick={()=>console.log(6)}>6</button>
+                                        <button className="btn btn-primary btn-lg mr-2" onClick={()=>console.log(4)}>4</button>
+                                        <button className="btn btn-primary btn-lg mr-2" onClick={()=>console.log(5)}>5</button>
+                                        <button className="btn btn-primary btn-lg" onClick={()=>console.log(6)}>6</button>
                                     </div>
                                     <div className="row form-group">
-                                        <button onClick={()=>console.log(7)}>7</button>
-                                        <button onClick={()=>console.log(8)}>8</button>
-                                        <button onClick={()=>console.log(9)}>9</button>
+                                        <button className="btn btn-primary btn-lg mr-2" onClick={()=>console.log(7)}>7</button>
+                                        <button className="btn btn-primary btn-lg mr-2" onClick={()=>console.log(8)}>8</button>
+                                        <button className="btn btn-primary btn-lg" onClick={()=>console.log(9)}>9</button>
                                     </div>
                                     <div className="row form-group">
-                                        <button onClick={()=>console.log('C')}>C</button>
-                                        <button onClick={()=>console.log(0)}>0</button>
-                                        <button onClick={()=>console.log(`.`)}>.</button>
+                                        <button className="btn btn-primary btn-lg mr-2" onClick={()=>console.log('C')}>C</button>
+                                        <button className="btn btn-primary btn-lg mr-2" onClick={()=>console.log(0)}>0</button>
+                                        <button className="btn btn-primary btn-lg" onClick={()=>console.log(`.`)}>.</button>
                                     </div>
                                 </div>
                                 <div className="col-5">
