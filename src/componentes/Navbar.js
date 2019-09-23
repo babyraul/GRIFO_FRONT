@@ -19,6 +19,7 @@ const ProfileView = withRouter(({Usuario, Nombres, history}) => {
 
     switch (respuesta.status) {
       case 401:   console.log("No existe sesión"); break;
+      case 200:   break;
       default:    console.log("Hubo un error al cerrar sesión. Status:"+respuesta.status)
     }
     dispatch( borrar_sesion() );
