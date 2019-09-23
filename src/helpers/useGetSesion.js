@@ -6,15 +6,26 @@ const useGetSesion = async () => {
     const dispatch = useDispatch();
     const sesion = useSelector(state => state.sesion);
 
-    if (sesion.isLoggedIn) return sesion
+    // Salir si ya hay una sesion o aún se está cargando
+    if (sesion.isLoggedIn !== null || sesion.loading === true)
+        return sesion
 
-    const respuesta = await fetch("/api/auth/sesion");
-    const sesionReceived = await respuesta.json();
-    if (sesionReceived.error) return
+    const promiseGetSesion = fetch("/api/auth/sesion");
+    dispatch(
+        guardar_sesion(
+            {loading: true, promiseGetSesion: promiseGetSesion}
+        )
+    );
+    const respuesta = await promiseGetSesion;
+    let sesionReceived = await respuesta.json();
+    const isLoggedIn = (sesionReceived.error === undefined);
+
+    if (!isLoggedIn)
+        sesionReceived = {}
 
     dispatch(
         guardar_sesion(
-            {...sesionReceived, isLoggedIn: true}
+            {...sesionReceived, isLoggedIn: isLoggedIn, loading: false, promiseGetSesion: promiseGetSesion}
         )
     );
 
