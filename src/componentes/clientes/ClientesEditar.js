@@ -256,13 +256,14 @@ class ClientesEditar extends React.Component{
                     FormaPago: this.state.form.FormaPago,
                     EstadoSunat: this.state.form.EstadoSunat,
                     Situacion:this.state.form.Situacion,
+                    IdEmpresa:1,
                     Estado:this.state.form.Estado,
                 })
             };
             // const response = await fetch(`/api/clientes/actualizar/${this.props.match.params.idcliente}`, config) ;
             const response = await fetch(`/api/clientes/actualizar/${this.props.idcliente}`, config) ;
             this.setState({loading:false});
-            //console.log(config);
+            console.log(config);
 
             /* LUEGO DE REALIZAR LA ACTULIZACION REGRESAMOS A LA PAGINA DONDE LISTA LOS CLIENTES */
             /* ================================================================================= */

@@ -157,9 +157,11 @@ class ClientesNuevo extends React.Component{
                     FormaPago: this.state.form.FormaPago? this.state.form.FormaPago:null,
                     EstadoSunat: this.state.form.EstadoSunat? this.state.form.EstadoSunat:null,
                     Situacion: this.state.form.Situacion? this.state.form.Situacion:null,
+                    IdEmpresa: 1,
                     Estado: this.state.form.Estado,
                 })
             };
+            console.log(config);
             const response = await fetch(`/api/clientes`, config) ;
             const rpta = await response.json();
             this.setState({

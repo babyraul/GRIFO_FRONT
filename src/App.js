@@ -17,7 +17,7 @@ import EmpresasEdit from './componentes/EmpresasEdit';
 import EmpresasAdd from './componentes/AddEmpresa';
 import ClientesNuevo from './componentes/clientes/ClientesNuevo';
 import ClientesEditar from './componentes/clientes/ClientesEditar';
-import Menu from './componentes/clientes/Menu.js';
+// import Menu from './componentes/clientes/Menu.js';
 import Layout from './Layout';
 import Landing from './Landing';
 import Productos from './pages/Productos';
@@ -49,7 +49,7 @@ function App() {
             <Route exact path="/listaclientes" component={ClientesListaContainer} />
             <Route exact path="/nuevocliente" component={ClientesNuevo} />
             <Route exact path="/cliente/:idcliente/editar" component={ClientesEditar} />
-            <Route exact path="/listamenus" component={Menu} />
+            {/* <Route exact path="/listamenus" component={Menu} /> */}
             <Route exact path="/productos" component={Productos} />
             <Route exact path="/productos/new" component={NewProduct} />
             <Route exact path="/presentaciones/:IdProducto" component={Presentaciones} />
