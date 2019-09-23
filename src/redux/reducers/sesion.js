@@ -1,16 +1,7 @@
 import { GUARDAR_SESION, BORRAR_SESION } from "../actionTypes";
 
 const sinSesion = {
-  isLoggedIn: false,
-  Nombres: "",
-  Apellidos: "",
-  Usuario: "Iniciar Sesión",
-  IdSucursal: null,
-  IdCaja: null,
-  IdEmpresa: null,
-  IdEmpleado: null,
-  Correo: null,
-  Permisos: []
+  isLoggedIn: false
 };
 
 /**
