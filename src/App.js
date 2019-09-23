@@ -19,7 +19,6 @@ import EmpresasConfigFacEl from './componentes/EmpresasConfigFacEl.js';
 import EmpresasAdd from './componentes/AddEmpresa';
 import ClientesNuevo from './componentes/clientes/ClientesNuevo';
 import ClientesEditar from './componentes/clientes/ClientesEditar';
-import Menu from './componentes/clientes/Menu.js';
 import Login from './pages/Login';
 import Layout from './Layout';
 import Landing from './Landing';
@@ -62,7 +61,7 @@ function App() {
             <Route exact path="/listaclientes" component={ClientesListaContainer} />
             <Route exact path="/nuevocliente" component={ClientesNuevo} />
             <Route exact path="/cliente/:idcliente/editar" component={ClientesEditar} />
-            <Route exact path="/listamenus" component={Menu} />
+            {/* <Route exact path="/listamenus" component={Menu} /> */}
             <Route exact path="/productos" component={Productos} />
             <Route exact path="/productos/new" component={NewProduct} />
             <Route exact path="/presentaciones/:IdProducto" component={Presentaciones} />
