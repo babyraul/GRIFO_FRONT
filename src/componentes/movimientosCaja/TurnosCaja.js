@@ -18,6 +18,7 @@ class TurnosCaja extends React.Component{
             statusModal: false,
 //Datos del usuario
             IdUsuario:1,
+            Usuario:'',
             IdSucursal:1,
             dataU: {
                 Usuarios:[]
@@ -25,7 +26,6 @@ class TurnosCaja extends React.Component{
 //Datos del supervisor
             IdSupervisorTurno:'',       
             SupervisorTurno:'',
-            Usuario:'',
             Password:'',
             Confirmacion:false,//Para saber si los datos ingresados del supervisor que apertura el turno son correctos
 //Cajas
@@ -44,7 +44,10 @@ class TurnosCaja extends React.Component{
             MontoFinalEfectivoSistemaTemp:'',
             ObservacionApertura:'',
 //Datos del movimiento
-            IdSupervisorMov:3, //Por ahora, se elige un usuario y se valida con su clave. Tiene que ver un tema de permisos, roles y usuarios para poder obtener el superviso que le dará el permiso para el movimiento
+            IdSupervisorMov:'', //Por ahora, se elige un usuario y se valida con su clave. Tiene que ver un tema de permisos, roles y usuarios para poder obtener el superviso que le dará el permiso para el movimiento
+            SupervisorMov:'',
+            PasswordMov:'',
+            ConfirmacionMov:false,
             TipoMovimiento:'Seleccionar',
             Monto:0,
             Observacion:'',
@@ -67,6 +70,7 @@ class TurnosCaja extends React.Component{
         //Usuarios
         this.obtenerUsuarios = this.obtenerUsuarios.bind(this);
         this.confirmaSupervisor = this.confirmaSupervisor.bind(this);
+        this.confirmaSupervisorMov = this.confirmaSupervisorMov.bind(this);
         //Cajas
         this.obtenerCajas = this.obtenerCajas.bind(this);
         
@@ -107,6 +111,38 @@ class TurnosCaja extends React.Component{
             }
         catch (err) {console.log(err)}
     }
+
+    confirmaSupervisorMov = async(e) => { //Debe mandar el Id del supervisor y la contraseña y en la base confirmar que está bien retornando un estado "coinciden" o "no coinciden"
+    e.preventDefault()
+//Supervisor del movimiento de caja (E/S)
+    try
+        {
+            fetch('/api/cajas/user/validar',{
+                method:'POST',
+                body:JSON.stringify({
+                    Usuario: this.state.SupervisorMov,
+                    Password: this.state.PasswordMov  
+                }),
+                headers:{
+                    'Accept':'application/json',
+                    'Content-Type':'application/json'
+                }
+            })
+            .then(res=>res.json())
+            .then(data=>{ 
+                
+                this.setState({
+                    IdSupervisorMov: data.IdUsuario,
+                    ConfirmacionMov: data.respuesta
+                })
+            }
+            )
+            .catch(err=>console.log(err))  
+           
+        }
+    catch (err) {console.log(err)}
+}
+
     obtenerCajas = async() => {
         this.setState({loading:true, error:null})
         try {
@@ -184,12 +220,14 @@ class TurnosCaja extends React.Component{
 
     LimpiarPantalla = () => {
         this.setState({
-            IdSupervisorMov: 3, //Cambiar por el ID del supervisor que seleccione en el movimiento
+            IdSupervisorMov: '', //Cambiar por el ID del supervisor que seleccione en el movimiento
             TipoMovimiento:'Seleccionar',
             Monto:0,
             MontoFinalEfectivoSistemaTemp:this.state.MontoFinalEfectivoSistema,
-            Saldo:200, //Tiene que traerse del momento
-            Observacion:""
+            Observacion:"",
+            SupervisorMov:'',
+            PasswordMov:'',
+            ConfirmacionMov:false
         });
     }
 
@@ -344,6 +382,7 @@ class TurnosCaja extends React.Component{
                                 <MovimientosCaja 
                                     state = {this.state} 
                                     addMovimientoCaja = {this.addMovimientoCaja}
+                                    confirmaSupervisorMov = {this.confirmaSupervisorMov}
                                     handleChange = {this.handleChange}
                                     handleChangeTipoMovimiento = {this.handleChangeTipoMovimiento}
                                     handleChangeMonto = {this.handleChangeMonto}
@@ -409,13 +448,21 @@ class MovimientosCaja extends React.Component{
                                     <option value="Salida" >Salida</option>
                                 </select>
                                 <label className="col-2" defaultValue={this.props.state.MontoFinalEfectivoSistemaTemp}>_Saldo_ {this.props.state.MontoFinalEfectivoSistemaTemp}</label>
-                                <br/>
+                                <div className="row form-group col-12"></div> {/* Salto de linea antes de 'observacion' en el formulario 'Movimiento de Caja' */}
                                 <div className="row form-group col-12">
                                     <label className="col-4">Observación:</label>
                                     <textarea className="form-control col-8" rows="4" onChange={this.props.handleChange} name="Observacion" value={this.props.state.Observacion}></textarea>
                                 </div>
+                                <div className="row form-group col-12">
+                                    <label className="col-3">Supervisor: </label>
+                                    <input type="text" className="form-control col-3" name="SupervisorMov" value={this.props.state.SupervisorMov} placeholder="Usuario" onChange={this.props.handleChange}></input>
+                                    <label className="col-3">Contraseña: </label>
+                                    <input type="password" className="form-control col-3" name="PasswordMov" value={this.props.state.PasswordMov} placeholder="Contraseña" onChange={this.props.handleChange}></input>
+                                    <div className="col-10"></div>
+                                    <button className="badge badge-light col-2" onClick={this.props.confirmaSupervisorMov}>Confirmar</button> {/* Si la contraseña del supervisor esta correcta, va a cambiar un estado para que se muestre el boton guardar */}
+                                </div>
                                 <div className="col-10"></div>
-                                <button className="col-2">Guardar</button>
+                                { this.props.state.ConfirmacionMov && <button className="col-2">Guardar</button> }
                             </div>
                         </div>
                 </div>
