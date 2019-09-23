@@ -1,13 +1,28 @@
 import React from 'react';
 import LinkButton from '../componentes/LinkButton'
-import { useSelector } from "react-redux";
+import { useSelector, useDispatch } from "react-redux";
+import { borrar_sesion } from "../redux/actions"
 
 import './styles/Navbar.css';
 import logo from "./images/logo_ecobedo_medina1.png";
 import opciones from "./images/icons8-menú-en-círculos-1002.png";
 import menu_hamburguesa from "./images/icons8-menu-100.png";
 
+
 const ProfileView = ({Usuario, Nombres}) => {
+
+  const dispatch = useDispatch();
+
+  const handleLogOut = async () => {
+    const respuesta = await fetch("/api/auth/logout", {method: "POST"})
+
+    switch (respuesta.status) {
+      case 401:   console.log("No existe sesión"); break;
+      default:    console.log("Hubo un error al cerrar sesión. Status:"+respuesta.status)
+    }
+    dispatch( borrar_sesion() );
+  }
+
   return (
     <>
       <span className="mx-2 text-right" src="">
@@ -16,10 +31,14 @@ const ProfileView = ({Usuario, Nombres}) => {
         {`${Nombres}`}
       </span>
       <div className="circulo mx-2" />
-      <div className="">
-        <a>
-          <img className="opciones" src={opciones} alt="Opciones" />
+      <div className="dropdown">
+        <a className="" href="#" role="button" id="dropdownMenuLink" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+          <img className="opciones mx-2" src={opciones} alt="Opciones" />
         </a>
+
+        <div className="dropdown-menu dropdown-menu-right" aria-labelledby="dropdownMenuLink">
+          <a className="dropdown-item" onClick={handleLogOut}>Cerrar Sesión</a>
+        </div>
       </div>
     </>
   )
