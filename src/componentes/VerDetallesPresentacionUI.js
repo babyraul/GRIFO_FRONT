@@ -1,6 +1,10 @@
 import React from "react";
 import "./styles/VerDetallesPresentaciones.css";
-import ReactHTMLTableToExcel from "react-html-table-to-excel";
+import ReactExport from "react-export-excel";
+
+const ExcelFile = ReactExport.ExcelFile;
+const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
+const ExcelColumn = ReactExport.ExcelFile.ExcelColumn;
 
 function listLotes(IdLote, lotes, handleLote) {
   return (
@@ -257,20 +261,33 @@ function VerDetallesPresentacionUI(props) {
           >
             <div className="card-body">
               <div align="right" className="mb-1 mr-3">
-                <ReactHTMLTableToExcel
-                  id="precios-xls-button"
-                  className="btn btn-outline-success ml-5 mb-1"
-                  table="precios-to-xls"
-                  filename={
-                    props.nombreProducto +
-                    " - PRECIOS DE PRESENTACION - " +
-                    props.presentacion.Nombre
-                  }
-                  sheet={props.presentacion.Nombre}
-                  buttonText={<i class="fas fa-file-excel"></i>}
-                />
+              <ExcelFile
+                    element={
+                    <button 
+                    type="button"
+                    className="btn btn-outline-success">
+                        <i class="fas fa-file-excel"></i>
+                      </button>
+                    }
+                    filename={"Reporte_Precios_"+props.nombreProducto+"_"+props.presentacion.Nombre}
+                  >
+                    <ExcelSheet
+                      data={props.precios}
+                      name={"Precios de " + props.presentacion.Nombre}
+                    >
+                      <ExcelColumn label="Nombre del Precio" value="Nombre" />
+                      <ExcelColumn
+                        label="Precio"
+                        value="Precio"
+                      />
+                       <ExcelColumn
+                        label="Porcentaje"
+                        value="Porcentaje"
+                      />
+                    </ExcelSheet>
+                  </ExcelFile>
                 <button
-                  className="btn btn-outline-danger ml-1 mb-1"
+                  className="btn btn-outline-danger ml-1"
                   onClick={props.pdfViewer(
                     props.nombreProducto,
                     props.presentacion.Nombre

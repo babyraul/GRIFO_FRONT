@@ -485,8 +485,12 @@ class VerDetallesPresentacion extends Component {
     doc.setFontSize(14);
     doc.text(nombrePresentacion +" - "+ nombreProducto, 14, 10);
     doc.autoTable({
-      html: "#precios-to-xls",
-      theme: "striped"
+      body: this.state.precios,
+      columns:[
+        {header: 'Nombre del Precio', dataKey: 'Nombre'},
+        {header: 'Precio', dataKey: 'Precio'},
+        {header: 'Porcentaje', dataKey: 'Porcentaje'}
+      ]
     });
     doc.setFontSize(10);
     doc.setFontType("italic");
