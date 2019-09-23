@@ -14,7 +14,7 @@ class TurnosCaja extends React.Component{
     constructor(){
         super()
         this.state={
-            show:false, //Es el que me permite activar o desactivar los movimientos
+            show:true, //Es el que me permite activar o desactivar los movimientos
             statusModal: false,
 //Datos del usuario
             IdUsuario:1,
@@ -436,7 +436,7 @@ class MovimientosCaja extends React.Component{
             {/* formulario para registrar un movimiento */}
             <form onSubmit={this.props.addMovimientoCaja} className="col col-8">
                 <div className="card cardEmpresas bg-light col-12">
-                    <div className=" bg-dark text-white text-center card-header">Movimientos de Caja</div>
+                    <div className=" bg-dark text-white text-center card-header">Movimientos de Caja en Efectivo</div>
                         <div className="card-body col-12">
                             <div className="col-12">
                                 <label className="col-2">Monto:</label>
@@ -541,6 +541,31 @@ class TurnoApertura extends React.Component{ //Va todo el formulario de apertura
                     </div>
                     
                     }
+            </React.Fragment>
+        )
+    }
+}
+
+class TurnoCierre extends React.Component{ //Va todo el formulario de cierre de caja por turno
+    render(){
+        return(
+            <React.Fragment>
+                <form>
+                    {/* Se va a mostrar el MONTO INICIAL, LOS MONTOS FINALES DEL SISTEMA y se va a ingresa MONTOS FISICOS, para saber si cuadran */}
+                    <div className="row justify-content-md-center">
+                        <div className="col col-lg-12"  >
+                            <div className="card cardEmpresas bg-light ">
+                                <div className=" bg-dark text-white text-center card-header">Cierre de Caja</div>
+                                <div className="card-body">
+
+                                    <div className="row form-group col-12"> 
+                                    </div>
+
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </form>
             </React.Fragment>
         )
     }
