@@ -53,10 +53,10 @@ class Presentaciones extends Component {
   }
 
   handleNombreChange(e) {
-    this.setState({ nombre: e.target.value.toUpperCase() });
+    this.setState({ nombre: e.target.value });
   }
   handleDescripcionChange(e) {
-    this.setState({ descripcion: e.target.value.toUpperCase() });
+    this.setState({ descripcion: e.target.value });
   }
 
   handleTipoCambioChange(e) {
@@ -82,16 +82,8 @@ class Presentaciones extends Component {
   getLotes() {
     fetch(`/api/productos/lotes/${this.props.match.params.IdProducto}`)
       .then(response => response.json())
-      .then(json=> [
-        {
-            IdLote: "",
-            Codigo: "",
-            Descripcion: "NO APLICA"           
-        },
-        ...json.respuesta
-      ])
       .then(lotes =>
-        this.setState({ lotes: lotes, isLoading: false })
+        this.setState({ lotes: lotes.respuesta, isLoading: false })
       )
       .catch(error => this.setState({ error, isLoading: false }));
   }
@@ -124,24 +116,31 @@ class Presentaciones extends Component {
         "Content-Type": "application/json"
       }
     })
-      .then(this.setState({ isLoading: false }))
+      // .then(this.setState({ isLoading: false }))
       .then(response => response.json())
-      .then(responseData => {
-        this.setState({ respuesta: responseData.respuesta[0].IdPresentacion });
-        if (this.state.respuesta != []) {
-          this.setState({
-            mensajedeanewpresentacion: "Se ha guardado correctamente"
-          });
-          setTimeout(() => {
+      .then(responseData => {   
+       
+          const [[table_data], header] = responseData;
+          let error = false;
+          if (header._estado) error = header._estado;
+          else if (header._estadoInsertarPresentacion !== true)
+            error = header._estadoInsertarPresentacion;
+          if (error) {
+            swal("ERROR", error, "error");
+          } else {
+            this.setState({ respuesta: table_data.IdPresentacion });
             this.setState({
-              mensajedeanewpresentacion: ""
+              mensajedeanewpresentacion: "Se ha guardado correctamente"
             });
-          }, 5000);
-        }
-        this.clearInputsPresentaciones();
-        this.getPresentaciones(this.props.match.params.IdProducto);
+            setTimeout(() => {
+              this.setState({
+                mensajedeanewpresentacion: ""
+              });
+            }, 5000);
+            this.clearInputsPresentaciones();
+            this.getPresentaciones(this.props.match.params.IdProducto);
+          }       
       })
-
       .catch(error => this.setState({ error, isLoading: false }));
   }
 
@@ -257,8 +256,11 @@ class Presentaciones extends Component {
     doc.setFontSize(14);
     doc.text("PRESENTACIONES - " + nombreProducto, 14, 10);
     doc.autoTable({
-      html: "#presentaciones-to-xls",
-      theme: "striped"
+      body: this.state.presentaciones,
+      columns:[
+        {header: 'PRESENTACIÓN', dataKey: 'NombrePres'},
+        {header: 'UNIDAD DE MEDIDAS', dataKey: 'Descripcion'}
+      ]
     });
     doc.setFontSize(10);
     doc.setFontType("italic");

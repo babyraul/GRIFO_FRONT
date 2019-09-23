@@ -3,6 +3,10 @@ import './styles/tabla.css';
 
 //componentes
 import EmpresasTablaList from './empresasComponentes/EmpresasTablaList.js';
+//Header
+import Header from "../componentes/Header";
+import parent_icon_header from "../componentes/images/icons8-barcode-52.png";
+import child_icon_header from "../componentes/images/icons8-clipboard-52.png";
 
 import {Link} from 'react-router-dom';
 import PageLoading from './PageLoading.js';
@@ -165,13 +169,20 @@ class Empresas extends React.Component{
             }
 
             return(
+                <React.Fragment>
+                    <Header
+                        parent_icon={parent_icon_header}
+                        child_icon={child_icon_header}
+                        parent="Empresas"
+                        child="Lista"
+                    />
                 <div className="p-5" >
                     <div  className="row justify-content-md-center">
                         <div className="col s8" >
                             <form>
-                                <input id="buscar" type="text" placeholder="Buscar" value={this.state.buscar}
-                                        onChange={this.handleChange}/>
-                                <Link className="btn btn-primary m-3" to= "/empresas/add">Nuevo</Link>
+                                {/* <input id="buscar" type="text" placeholder="Buscar" value={this.state.buscar}
+                                        onChange={this.handleChange}/> */}
+                                <Link className="btn btn-primary m-3" to= "/empresas/add">Nueva Empresa <i className="ml-1 fa fa-plus" title="Nueva Empresa"></i></Link>
 
                                 {/* <label className="m-3"> Retenedor: </label>
                                 <select onChange={this.RetenedorChange} className="btn btn-outline-dark dropdown-toggle m-3" aria-haspopup="true" aria-expanded="false">
@@ -209,6 +220,7 @@ class Empresas extends React.Component{
                         </div>
                     </div>
                 </div>
+                </React.Fragment>
             )
         }
     }

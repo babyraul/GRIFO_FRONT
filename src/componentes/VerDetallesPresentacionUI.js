@@ -21,25 +21,6 @@ function listLotes(IdLote, lotes, handleLote) {
   );
 }
 
-function listSucursales(IdSucursal, sucursales, handleSucursal) {
-  return (
-    <select
-      name="IdSucursal"
-      onChange={handleSucursal}
-      className="custom-select"
-      value={IdSucursal}
-    >
-      {sucursales.map(sucursal => {
-        return (
-          <option key={sucursal.IdSucursal} value={sucursal.IdSucursal}>
-            {sucursal.Nombre}
-          </option>
-        );
-      })}
-    </select>
-  );
-}
-
 function listUnidades(IdUnidad, unidades, handleUnidad) {
   return (
     <select
@@ -59,6 +40,26 @@ function listUnidades(IdUnidad, unidades, handleUnidad) {
     </select>
   );
 }
+function listMonedas(IdMoneda, monedas, handleMoneda) {
+  return (
+    <select
+      name="IdMoneda"
+      onChange={handleMoneda}
+      onload={handleMoneda}
+      className="custom-select"
+      required
+      value={IdMoneda}
+    >
+      {monedas.map(moneda => {
+        return (
+          <option key={moneda.IdMoneda} value={moneda.IdMoneda}>
+            {moneda.Abreviatura}
+          </option>
+        );
+      })}
+    </select>
+  );
+}
 
 function getPresentacionData(
   presentacion,
@@ -69,9 +70,7 @@ function getPresentacionData(
   handleLote,
   handleUnidad,
   handleMedida,
-  mensajedeactualizacion,
-  sucursales,
-  handleSucursal
+  mensajedeactualizacion
 ) {
   return (
     <>
@@ -82,7 +81,6 @@ function getPresentacionData(
               name="Nombre"
               autoFocus
               id="nombreVerPresentacion"
-              autoFocus
               onChange={handleNombre}
               value={presentacion.Nombre}
               className="form-control"
@@ -100,19 +98,6 @@ function getPresentacionData(
               rows="3"
               type="text"
             />
-          </div>
-
-          <div className="row mb-3">
-            <div className="col-2">
-              <label>Sucursales</label>
-            </div>
-            <div className="col-10">
-              {listSucursales(
-                presentacion.IdSucursal,
-                sucursales,
-                handleSucursal
-              )}
-            </div>
           </div>
 
           <div className="row">
@@ -260,9 +245,7 @@ function VerDetallesPresentacionUI(props) {
                 props.handleLote,
                 props.handleUnidad,
                 props.handleMedida,
-                props.mensajedeactualizacion,
-                props.sucursales,
-                props.handleSucursal
+                props.mensajedeactualizacion
               )}
             </form>
           </div>
@@ -348,6 +331,29 @@ function VerDetallesPresentacionUI(props) {
                       />
                     </div>
                   </div>
+                  <div className="form-group row mt-3">
+                    <div className="col-2">
+                      <label>Porcentaje</label>
+                    </div>
+                    <div className="col-10">
+                      <input
+                        name="PorcentajePrecio"
+                        onChange={props.handlePorcentaje}
+                        value={props.precio.Porcentaje}
+                        className="form-control"
+                        required
+                        type="text"
+                      />
+                    </div>
+                  </div>
+                  <div className="form-group row">
+                    <div className="col-2">
+                      <label>Moneda</label>
+                    </div>
+                    <div className="col-10">
+                      {listMonedas(props.precio.IdMoneda, props.monedas, props.handleMoneda)}
+                    </div>
+                  </div>
                   <div className="form-group row">
                     <div className="col-2">
                       <label>Observaciones</label>
@@ -416,6 +422,30 @@ function VerDetallesPresentacionUI(props) {
                     required
                     type="text"
                   />
+                </div>
+              </div>
+
+              <div className="form-group row mt-3">
+                <div className="col-2">
+                  <label>Porcentaje</label>
+                </div>
+                <div className="col-10">
+                  <input
+                    name="NuevoPorcentajePrecio"
+                    onChange={props.handleNuevoPorcentaje}
+                    value={props.Porcentaje}
+                    className="form-control"
+                    required
+                    type="text"
+                  />
+                </div>
+              </div>
+              <div className="form-group row">
+                <div className="col-2">
+                  <label>Moneda</label>
+                </div>
+                <div className="col-10">
+                  {listMonedas(props.NuevaIdMoneda, props.monedas, props.handleNuevaMoneda)}
                 </div>
               </div>
               <div className="form-group row">

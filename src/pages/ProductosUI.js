@@ -1,40 +1,31 @@
 import React from "react";
 import "./styles/Productos.css";
-import { Link } from "react-router-dom";
 import LinkButton from "../componentes/LinkButton";
 import NewProduct from "./NewProduct";
 import Modal from "../componentes/Modal";
-import ReactHTMLTableToExcel from "react-html-table-to-excel";
 import "jspdf-autotable";
+import ReactTable from "react-table";
+import "react-table/react-table.css";
+import matchSorter from "match-sorter";
+import ReactExport from "react-export-excel";
 
+const ExcelFile = ReactExport.ExcelFile;
+const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
+const ExcelColumn = ReactExport.ExcelFile.ExcelColumn;
 
-function listProducts(data, onClick, onDelete) {
+function listProducts(data) {
   return data.map(producto => {
-    return (
-      <tr key={producto.id}>
-        <td>{producto.codigo}</td>
-        <td>{producto.nombre}</td>
-        <td>{producto.unidad_de_medida}</td>
-        <td>{producto.tipo_de_afectacion_IGV}</td>
-        <td>{producto.tipo_de_existencia}</td>
-        <td>
-          <button
-            type="button"
-            className="btn btn-outline-primary"
-            onClick={onClick(producto.id)}
-          >
-            {<i class="fas fa-edit"></i>}
-          </button>
-          <button
-            type="button"
-            className="btn btn-outline-danger ml-3"
-            onClick={onDelete(producto.id)}
-          >
-            {<i class="fas fa-trash-alt"></i>}
-          </button>
-        </td>
-      </tr>
-    );
+    return {
+      product: [
+        {
+          codigo: producto.codigo,
+          nombre: producto.nombre,
+          unidad_de_medida: producto.unidad_de_medida,
+          tipo_de_afectacion_IGV: producto.tipo_de_afectacion_IGV,
+          tipo_de_existencia: producto.tipo_de_existencia
+        }
+      ]
+    };
   });
 }
 
@@ -53,107 +44,145 @@ function useSearchProducts(data) {
 }
 
 function ProductosUI(props) {
-  const data = props.data;
-  const { query, setQuery, filteredData } = useSearchProducts(data);
-
-  if (filteredData.length === 0) {
-    return (
-      <div className="container">
-        <div className="row mb-3">
-          <div className="col-6 ">
-            <input
-              className="form-control"
-              type="text"
-              ref={input => input && input.focus()}
-              placeholder="Escribe el nombre o código del producto"
-              value={query}
-              onChange={e => {
-                setQuery(e.target.value.toUpperCase());
-              }}
-            />
-          </div>
-          <div className="col-6">
-            <LinkButton to="/productos/new" className="btn btn-outline-primary">
-            <i class="fa fa-plus-square"></i>
-            </LinkButton>
-          </div>
-        </div>
-
-        <table className="table table-hover">
-          <thead>
-            <tr>
-              <th scope="col">Código</th>
-              <th scope="col">Nombre</th>
-              <th scope="col">Unidad de Medida</th>
-              <th scope="col">Tipo de Afectación IGV</th>
-              <th scope="col">Tipo de Existencia</th>
-            </tr>
-          </thead>
-          <tbody>{listProducts(filteredData)}</tbody>
-        </table>
-        <div className="alert alert-danger">¡No se encontraron productos!</div>
-      </div>
-    );
-  }
-
   return (
     <div className="container">
-      <div className="row mb-3">
-        <div className="col-6 ">
-          <input
-            className="form-control"
-            type="text"
-            placeholder="Escribe el nombre o código del producto"
-            value={query}
-            ref={input => input && input.focus()}
-            onChange={e => {
-              setQuery(e.target.value.toUpperCase());
-            }}
-          />
-        </div>
-        <div className="col-4">
+      <div className="row mb-3" align="right">
+        <div className="col-12">
           <LinkButton to="/productos/new" className="btn btn-outline-primary">
             <i className="fa fa-plus-square"></i>
           </LinkButton>
-        </div>
-        <div className="col-2" align="right">
-          <ReactHTMLTableToExcel
-            id="test-table-xls-button"
-            className="btn btn-outline-success"
-            table="table-productos-to-xls"
-            filename="ReporteProductos"
-            sheet="Reporte de Productos"
-            buttonText={<i class="fas fa-file-excel"></i>}
-          />
-
           <button
-            className="btn btn-outline-danger ml-1"
+            className="btn btn-outline-danger ml-1 mr-1"
             onClick={props.pdfViewer}
           >
             {<i class="fas fa-file-pdf"></i>}
           </button>
+          <ExcelFile
+            element={
+              <button className="btn btn-outline-success">
+                <i class="fas fa-file-excel"></i>
+              </button>
+            }
+            filename="ReporteProductos"
+          >
+            <ExcelSheet data={props.data} name="Productos">
+              <ExcelColumn label="Código" value="codigo" />
+              <ExcelColumn label="Nombre" value="nombre" />
+              <ExcelColumn label="Unidad de Medida" value="unidad_de_medida" />
+              <ExcelColumn label="Afectación" value="tipo_de_afectacion_IGV" />
+              <ExcelColumn label="Existencia" value="tipo_de_existencia" />
+            </ExcelSheet>
+          </ExcelFile>
         </div>
       </div>
+      {
+        <ReactTable
+          id="table-productos-to-xls"
+          data={props.data}
+          filterable
+          defaultFilterMethod={(filter, row) =>
+            String(row[filter.id]) === filter.value
+          }
+          columns={[
+            {
+              columns: [
+                {
+                  Header: "Código",
+                  id: "codigo",
+                  accessor: d => d.codigo,
+                  filterMethod: (filter, rows) =>
+                    matchSorter(rows, filter.value, { keys: ["codigo"] }),
+                  filterAll: true
+                },
+                {
+                  Header: "Nombre",
+                  id: "nombre",
+                  accessor: d => d.nombre,
+                  filterMethod: (filter, rows) =>
+                    matchSorter(rows, filter.value, { keys: ["nombre"] }),
+                  filterAll: true
+                },
+                {
+                  Header: "Unidad de Medida",
+                  id: "unidad_de_medida",
+                  accessor: d => d.unidad_de_medida,
+                  filterMethod: (filter, rows) =>
+                    matchSorter(rows, filter.value, {
+                      keys: ["unidad_de_medida"]
+                    }),
+                  filterAll: true
+                },
+                {
+                  Header: "Tipo de Afectación IGV",
+                  id: "tipo_de_afectacion_IGV",
+                  accessor: d => d.tipo_de_afectacion_IGV,
+                  filterMethod: (filter, rows) =>
+                    matchSorter(rows, filter.value, {
+                      keys: ["tipo_de_afectacion_IGV"]
+                    }),
+                  filterAll: true
+                },
+                {
+                  Header: "Tipo de Existencia",
+                  id: "tipo_de_existencia",
+                  accessor: d => d.tipo_de_existencia,
+                  filterMethod: (filter, rows) =>
+                    matchSorter(rows, filter.value, {
+                      keys: ["tipo_de_existencia"]
+                    }),
+                  filterAll: true
+                },
+                {
+                  Header: "Opciones",
+                  id: "id",
+                  accessor: d => d.id,
+                  filterMethod: (filter, rows) =>
+                    matchSorter(rows, filter.value, {
+                      keys: ["id"]
+                    }),
+                  Cell: (f) => {
+                    return (
+                      <div align="center">
+                        <button
+                          id={f.value}
+                          value={f.original.id}
+                          type="button"
+                          className="btn btn-outline-primary"
+                          onClick={props.handleOnClickProducto(f.original.id)}
+                        >
+                          {<i class="fas fa-edit"></i>}
+                        </button>
 
-      <table id="table-productos-to-xls" className="table table-hover">
-        <thead>
-          <tr>
-            <th scope="col">Código</th>
-            <th scope="col">Nombre</th>
-            <th scope="col">Unidad de Medida</th>
-            <th scope="col">Tipo de Afectación IGV</th>
-            <th scope="col">Tipo de Existencia</th>
-            <th scope="col"></th>
-          </tr>
-        </thead>
-        <tbody>
-          {listProducts(
-            filteredData,
-            props.handleOnClickProducto,
-            props.handleOnDeleteProducto
-          )}
-        </tbody>
-      </table>
+                        <button
+                          id={f.value}
+                          value={f.original.id}
+                          type="button"
+                          className="btn btn-outline-danger ml-3"
+                          onClick={props.handleOnDeleteProducto(f.original.id)}
+                        >
+                          {<i class="fas fa-trash-alt"></i>}
+                        </button>
+                      </div>
+                    );
+                  },
+
+                  filterAll: true
+                }
+              ]
+            }
+          ]}
+          defaultPageSize={10}
+          className="-striped -highlight"
+          previousText="Anterior"
+          nextText="Siguiente"
+          noDataText="No se encontraron registros"
+          loadingText="Cargando..."
+          ofText="de"
+          rowsText="filas"
+          pageText="Página"
+          pageSizeOptions={[10, 20, 25, 50, 100]}
+        />
+      }
       <Modal
         isOpen={props.statusModal}
         onClose={props.onCloseModal}
