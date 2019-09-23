@@ -8,7 +8,7 @@ const useGetSesion = async () => {
 
     if (sesion.isLoggedIn) return sesion
 
-    const respuesta = await fetch("/api/usuarios/sesion");
+    const respuesta = await fetch("/api/auth/sesion");
     const sesionReceived = await respuesta.json();
     if (sesionReceived.error) return
 
