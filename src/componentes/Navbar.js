@@ -1,5 +1,6 @@
 import React from 'react';
 import LinkButton from '../componentes/LinkButton'
+import { withRouter } from 'react-router-dom'
 import { useSelector, useDispatch } from "react-redux";
 import { borrar_sesion } from "../redux/actions"
 
@@ -9,7 +10,7 @@ import opciones from "./images/icons8-menú-en-círculos-1002.png";
 import menu_hamburguesa from "./images/icons8-menu-100.png";
 
 
-const ProfileView = ({Usuario, Nombres}) => {
+const ProfileView = withRouter(({Usuario, Nombres, history}) => {
 
   const dispatch = useDispatch();
 
@@ -21,6 +22,7 @@ const ProfileView = ({Usuario, Nombres}) => {
       default:    console.log("Hubo un error al cerrar sesión. Status:"+respuesta.status)
     }
     dispatch( borrar_sesion() );
+    history.push("/login");
   }
 
   return (
@@ -42,7 +44,7 @@ const ProfileView = ({Usuario, Nombres}) => {
       </div>
     </>
   )
-}
+})
 
 const LoginButton = () => {
   return (
