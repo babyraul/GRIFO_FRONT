@@ -5,10 +5,11 @@ function MenuItem(props) {
   
   return (
     <>
-      <Link to={props.ruta} > 
+      ・
+      <Link to={props.ruta}>
         {props.name}
       </Link>
-      <ul>
+      <ul className="pl-4">
         {props.children}
       </ul>
     </>

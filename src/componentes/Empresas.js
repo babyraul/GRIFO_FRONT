@@ -1,11 +1,15 @@
 import React from 'react';
-import Moment from 'react-moment';
 import './styles/tabla.css';
+
+//componentes
+import EmpresasTablaList from './empresasComponentes/EmpresasTablaList.js';
+//Header
+import Header from "../componentes/Header";
+import parent_icon_header from "../componentes/images/icons8-barcode-52.png";
+import child_icon_header from "../componentes/images/icons8-clipboard-52.png";
 
 import {Link} from 'react-router-dom';
 import PageLoading from './PageLoading.js';
-
-
 
 class Empresas extends React.Component{
 
@@ -13,16 +17,24 @@ class Empresas extends React.Component{
         super()
         this.state={
             Activo:'Activo',
+            EstRetenedor:"",
+            EstPercepcion:"",
             ID:'',
             buscar:"",
             data: {
                 empresas:[]
             },
             loading: true,
-            error:null
+            error:null,
+
+            statusModal: false,
         }
         this.obtenerEmpresas=this.obtenerEmpresas.bind(this)
         this.handleChange=this.handleChange.bind(this)
+        this.EstadoEmpresa = this.EstadoEmpresa.bind(this)
+        this.handleOnCloseModal = this.handleOnCloseModal.bind(this);
+        this.handleOnClick = this.handleOnClick.bind(this);
+        this.handleKeyUp = this.handleKeyUp.bind(this);
 
     }
 
@@ -48,39 +60,7 @@ class Empresas extends React.Component{
         }
     }
 
-    /*obtenerEmpresas(){
-        fetch('/api/empresas').then(res=>res.json())
-        .then(data=>{
-            this.setState({empresas: data})
-            console.log(this.state.empresas)
-        })
-    }
-
-    getEmpresaPorQuery = async (query) =>{
-        //filtar data con el filter
-        this.setState({loading:true, error:null})
-        try {
-            const response = await fetch(`/api/empresas/${query}`);
-            const data = await response.json();
-            this.setState({
-                loading: false,
-                data: data
-            })
-        }catch(error){
-            this.setState({loading: false, error: error})
-        }
-    }*/
-
-    /*getEmpresaPorQuery(query){
-        fetch(`/api/empresas/${query}`).then(res=>res.json())
-        .then(data=>{
-            this.setState({empresas: data})
-            console.log(this.state.Query)
-        })
-    }*/
-
     DarBajaEmpresa(IdEmpresa,RazonSocial){
-        console.log(IdEmpresa);
         if (window.confirm(`¿Dar de Baja a: ${RazonSocial}?`)) {
             fetch(`/api/empresas/BajaEmpresa/${IdEmpresa}`)
             this.props.history.push('/empresas');
@@ -98,7 +78,7 @@ class Empresas extends React.Component{
         if (Estado === 'Activo'){
             return(
                 <React.Fragment>
-                <button onClick={()=>
+                <button className="badge badge-light" onClick={()=>
                     this.DarBajaEmpresa(IdEmpresa,
                     RazonSocial)}>Baja
                 </button>
@@ -107,41 +87,58 @@ class Empresas extends React.Component{
         }else{
             return(
                 <React.Fragment>
-                    <button onClick={()=>
+                    <button className="badge badge-light" onClick={()=>
                         this.DarAltaEmpresa(IdEmpresa,
                             RazonSocial)}>Activar
                     </button>
                 </React.Fragment>
             )
         }
+        //console.log(Estado,IdEmpresa,RazonSocial)
 
     }
+
+    handleOnCloseModal() {
+        this.setState({
+          statusModal: false
+        });
+      }
+      handleOnClick(IdEmpresa) {
+        return () => {
+          this.setState({
+            statusModal: true,
+            ID: IdEmpresa
+          })
+          console.log(IdEmpresa)
+        };
+      }
+      handleKeyUp(event) {
+        if (event.key === "Escape") {
+          this.setState({
+            statusModal: false
+          });
+        }
+      }
 
     handleChange = (e) => {
-        //const {value}=e.target
         this.setState({
-            //[name]:value,
             buscar: e.target.value
         });
-        // fetch(`/api/empresas/${value}`).then(res=>res.json())
-        // .then(data=>{
-            
-        //     this.setState({empresas: data})
-        //     console.log(this.state.empresas)
-        // })
     }
     EstadoChange = (e) => {
-        //const {value}=e.target
         this.setState({
-            //[name]:value,
             Activo: e.target.value
         });
-        // fetch(`/api/empresas/${value}`).then(res=>res.json())
-        // .then(data=>{
-            
-        //     this.setState({empresas: data})
-        //     console.log(this.state.empresas)
-        // })
+    }
+    RetenedorChange = (e) => {
+        this.setState({
+            EstRetenedor: e.target.value
+        });
+    }
+    PercepcionChange = (e) => {
+        this.setState({
+            EstPercepcion: e.target.value
+        });
     }
 
     render(){
@@ -161,7 +158,10 @@ class Empresas extends React.Component{
         }else{
             
             const empresasFiltradas = this.state.data.empresas.filter((empresa) => {
-                return empresa.Ruc.concat(empresa.RazonSocial).concat(empresa.NombreComercial).includes(this.state.buscar.toLowerCase()) && empresa.Estado === this.state.Activo
+                return empresa.Ruc.concat(empresa.RazonSocial).concat(empresa.NombreComercial).includes(this.state.buscar.toLowerCase()) 
+                && empresa.Estado.includes(this.state.Activo)
+                && empresa.Percepcion.includes(this.state.EstPercepcion)
+                && empresa.Retenedor.includes(this.state.EstRetenedor)
             })
             
             if(this.state.data.error){
@@ -169,70 +169,58 @@ class Empresas extends React.Component{
             }
 
             return(
-                <div className="container " >
+                <React.Fragment>
+                    <Header
+                        parent_icon={parent_icon_header}
+                        child_icon={child_icon_header}
+                        parent="Empresas"
+                        child="Lista"
+                    />
+                <div className="p-5" >
                     <div  className="row justify-content-md-center">
                         <div className="col s8" >
                             <form>
-                                <input id="buscar" type="text" placeholder="Buscar" value={this.state.buscar}
-                                        onChange={this.handleChange}/>
-                                <select onChange={this.EstadoChange} className="btn btn-outline-dark dropdown-toggle m-3" aria-haspopup="true" aria-expanded="false">
+                                {/* <input id="buscar" type="text" placeholder="Buscar" value={this.state.buscar}
+                                        onChange={this.handleChange}/> */}
+                                <Link className="btn btn-primary m-3" to= "/empresas/add">Nueva Empresa <i className="ml-1 fa fa-plus" title="Nueva Empresa"></i></Link>
+
+                                {/* <label className="m-3"> Retenedor: </label>
+                                <select onChange={this.RetenedorChange} className="btn btn-outline-dark dropdown-toggle m-3" aria-haspopup="true" aria-expanded="false">
+                                    <option value="" defaultValue>Seleccionar</option>
                                     <option value="Activo">Activo</option>
                                     <option value="Inactivo">Inactivo</option>
                                 </select>
-                                <Link className="btn btn-primary" to= "/empresas/add">Nuevo</Link>
+
+                                <label className="m-3"> Percepcion: </label>
+                                <select onChange={this.PercepcionChange} className="btn btn-outline-dark dropdown-toggle m-3" aria-haspopup="true" aria-expanded="false">
+                                    <option value="" defaultValue>Seleccionar</option>
+                                    <option value="Activo">Activo</option>
+                                    <option value="Inactivo">Inactivo</option>
+                                </select> */}
+                                
                             </form>
                             <br></br>
-                            <div id="table" >
-                            <table className="table table-hover">
-                                <thead className="text-center bg-dark text-white">
-                                    <tr>
-                                        <th scope="col">Ruc</th>
-                                        <th scope="col">Razón Social</th>
-                                        <th scope="col">Dirección</th>
-                                        <th scope="col">Teléfono</th>
-                                        <th scope="col">Ubigeo</th>
-                                        <th scope="col">Nombre Comercial</th>
-                                        <th scope="col">Sector</th>
-                                        <th scope="col">Agente Retenedor</th>
-                                        <th scope="col">Agente Perceptor</th>
-                                        <th scope="col">Tipo Plan Sunat</th>
-                                        <th scope="col">Acción</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {
-                                        empresasFiltradas.map((obj)=>{
-                                            return(
-                                                <tr key={obj.ID}>
-                                                    <td>{obj.Ruc}</td>
-                                                    <td>{obj.RazonSocial}</td>
-                                                    <td>{obj.Direccion}</td>
-                                                    <td>{obj.Telefono}</td>
-                                                    <td>{obj.Ubigeo}</td>
-                                                    <td>{obj.NombreComercial}</td>
-                                                    <td>{obj.Sector}</td>
-                                                    <td>{obj.Retenedor}</td>
-                                                    <td>{obj.Percepcion}</td>
-                                                    <td>{obj.Plan}</td>
-                                                    <td>
-                                                        <a href={"/empresas/edit/"+obj.ID}> 
-                                                        editar
-                                                        </a>
-                                                        <br></br>
-                                                        {this.EstadoEmpresa(obj.Estado,
-                                                            obj.ID, obj.RazonSocial)}
-                                                    </td>
-
-                                                </tr>
-                                            )
-                                        })
-                                    }
-                                </tbody>
-                            </table>
+                            <EmpresasTablaList 
+                                ID = {this.state.ID}
+                                empresasFiltradas = {empresasFiltradas}
+                                EstadoEmpresa = {this.EstadoEmpresa}
+                                statusModal={this.state.statusModal}
+                                handleOnCloseModal = {this.handleOnCloseModal}
+                                handleOnClick = {this.handleOnClick}
+                                handleKeyUp = {this.handleKeyUp}
+                            />
+                            
+                            <div align ="right" >
+                                <label>Estado de Empresa</label>
+                                    <select onChange={this.EstadoChange} className="btn btn-outline-dark dropdown-toggle m-5" aria-haspopup="true" aria-expanded="false">
+                                        <option value="Activo">Activos</option>
+                                        <option value="Inactivo">Inactivos</option>
+                                    </select>
                             </div>
                         </div>
                     </div>
                 </div>
+                </React.Fragment>
             )
         }
     }

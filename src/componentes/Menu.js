@@ -9,8 +9,8 @@ function Menu() {
 	// Al montarse el componente, obtener menú de la api y convertirlo en un objecto jerárquico
 	useEffect( () => {
 
-    const insertMenuItemToMenuTree = (menuTree, newMenuItem) => {
-      return menuTree.some( menuItem => {
+    const insertMenuItemToMenuTree = (partialMenuTree, newMenuItem) => {
+      return partialMenuTree.some( menuItem => {
         if (menuItem.IdMenu === newMenuItem.IdMenuPadre) {
           menuItem.children.push(newMenuItem);
           return true;
@@ -20,8 +20,8 @@ function Menu() {
     }
 
     const convertMenuListToMenuTree = menuList => {
-      // Aqui estoy creando la estructura básica para que parezca un MenuItem con IdMenu nulo
-      // que va a servir como contenedor para todos los MenuItems que tengan el IdMenuPadre nulo
+      // Aqui estoy creando la estructura básica del MenuTree que es un MenuItem con IdMenu nulo
+      // que va a servir como contenedor para todos los demás MenuItems que tengan el IdMenuPadre nulo
       // dentro de la función insertMenuItemToMenuTree
       let menuTreeHelper = [ { IdMenu: null, children: [] } ];
 
@@ -58,7 +58,7 @@ function Menu() {
   const menuListToRender = menu.map( menuItem => renderMenuItem(menuItem) );
 
 	return (
-    <ul >
+    <ul className="p-0">
       { menuListToRender }
     </ul>
 	);

@@ -4,6 +4,8 @@ import parent_icon_header from "../componentes/images/icons8-barcode-52.png";
 import child_icon_header from "../componentes/images/icons8-clipboard-52.png";
 import PageError from "../componentes/PageError";
 import PageLoading from "../componentes/PageLoading";
+import swal from "sweetalert";
+import jsPDF from "jspdf";
 
 import Header from "../componentes/Header";
 
@@ -22,7 +24,9 @@ class Presentaciones extends Component {
       statusModal: false,
       IdPresentacion: null,
       isLoading: false,
-      error: null
+      error: null,
+      respuestaDeletePresentacion: null,
+      mensajedeanewpresentacion: null
     };
 
     this.handleNombreChange = this.handleNombreChange.bind(this);
@@ -34,6 +38,10 @@ class Presentaciones extends Component {
     this.handleOnClick = this.handleOnClick.bind(this);
     this.handleKeyUp = this.handleKeyUp.bind(this);
     this.handleSubmitNewPresentacion = this.handleSubmitNewPresentacion.bind(this);
+    this.handleGetPresentaciones = this.handleGetPresentaciones.bind(this);
+    this.handleOnDeletePresentacion = this.handleOnDeletePresentacion.bind(this);
+    this.handleSavePDF = this.handleSavePDF.bind(this);
+  
   }
 
   componentDidMount() {
@@ -45,10 +53,10 @@ class Presentaciones extends Component {
   }
 
   handleNombreChange(e) {
-    this.setState({ nombre: e.target.value.toUpperCase() });
+    this.setState({ nombre: e.target.value });
   }
   handleDescripcionChange(e) {
-    this.setState({ descripcion: e.target.value.toUpperCase() });
+    this.setState({ descripcion: e.target.value });
   }
 
   handleTipoCambioChange(e) {
@@ -108,11 +116,30 @@ class Presentaciones extends Component {
         "Content-Type": "application/json"
       }
     })
-      .then(this.setState({ isLoading: false }))
+      // .then(this.setState({ isLoading: false }))
       .then(response => response.json())
-      .then(responseData => {
-        this.setState({ respuesta: responseData.respuesta[0].IdPresentacion });
-     
+      .then(responseData => {   
+       
+          const [[table_data], header] = responseData;
+          let error = false;
+          if (header._estado) error = header._estado;
+          else if (header._estadoInsertarPresentacion !== true)
+            error = header._estadoInsertarPresentacion;
+          if (error) {
+            swal("ERROR", error, "error");
+          } else {
+            this.setState({ respuesta: table_data.IdPresentacion });
+            this.setState({
+              mensajedeanewpresentacion: "Se ha guardado correctamente"
+            });
+            setTimeout(() => {
+              this.setState({
+                mensajedeanewpresentacion: ""
+              });
+            }, 5000);
+            this.clearInputsPresentaciones();
+            this.getPresentaciones(this.props.match.params.IdProducto);
+          }       
       })
       .catch(error => this.setState({ error, isLoading: false }));
   }
@@ -125,7 +152,6 @@ class Presentaciones extends Component {
     });
     try {
       await this.addNewPresentacion();
-      this.getPresentaciones(this.props.match.params.IdProducto);
     } catch (error) {
       this.setState({
         loading: false,
@@ -154,6 +180,95 @@ class Presentaciones extends Component {
       });
     }
   }
+  handleGetPresentaciones(){
+    return()=>{
+      this.getPresentaciones(this.props.match.params.IdProducto)
+    }
+  }
+
+  clearInputsPresentaciones() {
+    this.setState({
+      idlote: "",
+      idunidad: "",
+      nombre: "",
+      descripcion: "",
+      tipodecambio: ""
+    });
+  }
+  async deletePresentacion(IdPresentacion) {
+    await fetch(`/api/presentaciones/delete/${IdPresentacion}`, {
+      method: "POST",
+      body: JSON.stringify({
+        IdPresentacion: IdPresentacion
+      }),
+      headers: {
+        Accept: "application/json",
+        "Content-Type": "application/json"
+      }
+    })
+      .then(data => {
+        this.setState({ isLoading: false });
+        return data;
+      })
+      .then(response => response.json())
+      .then(responseData => {
+        this.setState({ respuestaDeletePresentacion: responseData.respuesta });
+        if (this.state.respuestaDeletePresentacion === true) {
+          swal(
+            "¡Borrado!",
+            "¡La Presentación ha sido borrado satisfactoriamente!",
+            "success"
+          );
+        }  
+              
+      })      
+      .catch(error => this.setState({ error, isLoading: false }));
+      await this.getPresentaciones(this.props.match.params.IdProducto)
+  }
+
+  handleOnDeletePresentacion(IdPresentacion) {
+    return async () => {
+      const willDelete = await swal({
+        title: "¿Está seguro?",
+        text: "¿Desea borrar ésta Presentación?",
+        icon: "warning",
+        buttons: true,
+        dangerMode: true,
+        closeOnClickOutside: false
+      });
+
+      if (willDelete) {
+        await this.deletePresentacion(IdPresentacion);
+      }
+
+      this.setState({
+        IdPresentacion: IdPresentacion
+      });
+    };
+  }
+  handleSavePDF(nombreProducto) {
+    return () => {
+    let doc = new jsPDF();
+    var pageHeight =
+      doc.internal.pageSize.height || doc.internal.pageSize.getHeight();
+    var pageWidth =
+      doc.internal.pageSize.width || doc.internal.pageSize.getWidth();
+    doc.setFontSize(14);
+    doc.text("PRESENTACIONES - " + nombreProducto, 14, 10);
+    doc.autoTable({
+      body: this.state.presentaciones,
+      columns:[
+        {header: 'PRESENTACIÓN', dataKey: 'NombrePres'},
+        {header: 'UNIDAD DE MEDIDAS', dataKey: 'Descripcion'}
+      ]
+    });
+    doc.setFontSize(10);
+    doc.setFontType("italic");
+    doc.text("Contatrib ERP", pageWidth - 7, pageHeight - 7, "right");
+
+    doc.save(`reporte_presentaciones_${nombreProducto}.pdf`);
+  }}
+
   render() {
     const { isLoading, error } = this.state;
     if (isLoading) {
@@ -191,6 +306,11 @@ class Presentaciones extends Component {
           handleKeyUp={this.handleKeyUp}
           IdPresentacion={this.state.IdPresentacion}
           IdProducto={this.props.match.params.IdProducto}
+          mensajedenewpresentacion={this.state.mensajedeanewpresentacion}
+          getPresentaciones={this.handleGetPresentaciones}
+          IdEmpresa={this.state.idempresa}
+          handleOnDeletePresentacion={this.handleOnDeletePresentacion}
+          pdfViewer={this.handleSavePDF}
         />
       </div>
     );

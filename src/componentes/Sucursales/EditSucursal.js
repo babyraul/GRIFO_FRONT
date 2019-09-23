@@ -4,11 +4,18 @@ import { validarInputsSucursal } from "./SucursalValidator";
 import {notificationSuccess,notificationError} from './SucursalNotify'
 import {CambiarEstadoSede} from './SucursalEstado';
 import SucursalForm from "./SucursalForm";
+import PageLoading from '../PageLoading.js';
+import Header from "../../componentes/Header";
+import parent_icon_header from "../../componentes/images/icons8-barcode-52.png";
+import child_icon_header from "../../componentes/images/icons8-add-property-501white.png";
+
 
 class EditSucursal extends React.Component {
   constructor() {
     super();
     this.state = {
+      loading: true,
+      error: null,
       IdSucursal: "",
       IdEmpresa: "",
       IdEmpleado: "",
@@ -61,9 +68,11 @@ class EditSucursal extends React.Component {
     this.getSucursalById(IdSucursal);
   }
 
-  getSucursalById(IdSucursal) {
+  async getSucursalById(IdSucursal) {
     //console.log(IdSucursal);
-    fetch(`/api/sucursales/edit/${IdSucursal}`)
+    this.setState({ loading: true, error: null });
+    try {
+      await fetch(`/api/sucursales/edit/${IdSucursal}`)
       .then(res => res.json())
       .then(data => {
         console.log(data[0])
@@ -86,6 +95,12 @@ class EditSucursal extends React.Component {
           Estado: data[0].Estado
         });
       });
+    } catch (error) {
+      this.setState({
+        loading: false,
+        error: error,
+      });
+    }
   }
 
   getEmpresas = async () =>{
@@ -104,7 +119,6 @@ class EditSucursal extends React.Component {
     }catch(error){
         this.setState({loading: false, error: error})
     }
-
   }
 
   getEmpleados = async (IdEmpresa) =>{
@@ -274,32 +288,40 @@ class EditSucursal extends React.Component {
     })
     //si esta ok, muestra mensaje y edita
     if (valido) {
-      notificationSuccess()
-      fetch(`/api/sucursales/edit/${this.state.IdSucursal}`, {
-      method: "PUT",
-      body: JSON.stringify({
-        IdSucursal:this.state.IdSucursal,
-        IdEmpresa: this.state.IdEmpresa,
-        IdEmpleado: this.state.IdEmpleado,
-        Nombre: this.state.Nombre,
-        IdUbigeo: this.state.IdUbigeo,
-        Direccion: this.state.Direccion,
-        Telefono: this.state.Telefono,
-        Celular: this.state.Celular,
-        CorreoElectronico: this.state.CorreoElectronico,
-        EsPrincipal: this.state.EsPrincipal,
-        Codigo: this.state.Codigo,
-        Estado: this.state.Estado
-      }),
-        headers: {
-        Accept: "application/json",
-        "Content-Type": "application/json"
-        }
-      })
-      .then(res => res.json())
-      .then(data => console.log(data))
-      .catch(err => console.log(err));
-      this.props.history.push("/sucursales");
+      try {
+        notificationSuccess()
+        fetch(`/api/sucursales/edit/${this.state.IdSucursal}`, {
+        method: "PUT",
+        body: JSON.stringify({
+          IdSucursal:this.state.IdSucursal,
+          IdEmpresa: this.state.IdEmpresa,
+          IdEmpleado: this.state.IdEmpleado,
+          Nombre: this.state.Nombre,
+          IdUbigeo: this.state.IdUbigeo,
+          Direccion: this.state.Direccion,
+          Telefono: this.state.Telefono,
+          Celular: this.state.Celular,
+          CorreoElectronico: this.state.CorreoElectronico,
+          EsPrincipal: this.state.EsPrincipal,
+          Codigo: this.state.Codigo,
+          Estado: this.state.Estado
+        }),
+          headers: {
+          Accept: "application/json",
+          "Content-Type": "application/json"
+          }
+        })
+        .then(res => res.json())
+        .then(data => console.log(data))
+        .catch(err => console.log(err));
+        this.props.history.push("/sucursales");
+      } catch (error) {
+        this.setState({
+          loading: false,
+          error: error,
+        });
+      }
+      
     }else {
       //notificacion de error
       notificationError()
@@ -334,12 +356,28 @@ class EditSucursal extends React.Component {
   }
 
   render() {
+    if(this.state.loading === true){
+      return <PageLoading/>;
+    }
     return (
         <React.Fragment>
+          <Header
+            parent_icon={parent_icon_header}
+            child_icon={child_icon_header}
+            parent="Sucursales"
+            child="Editar"
+          />
             <div className="container">
                 <div className="row">
                     <div className="card cardSucursal bg-light">
-                        <div className=" bg-dark text-white text-center card-header">Editar Sede</div>
+                        <div className=" bg-dark text-white text-center card-header">Editar Sede
+                        {CambiarEstadoSede(
+                          this.state.Estado,
+                          this.state.IdSucursal,
+                          this.state.Nombre,
+                          this.props.history
+                        )}
+                        </div>
                         <div className="card-content">
                         <SucursalForm 
                             onChange={this.handleChange}
@@ -351,12 +389,7 @@ class EditSucursal extends React.Component {
                             EmpresaChange={this.EmpresaChange}
                             state={this.state}
                         />
-                        {CambiarEstadoSede(
-                          this.state.Estado,
-                          this.state.IdSucursal,
-                          this.state.Nombre,
-                          this.props.history
-                        )}
+                        
                         </div>
                     </div>
                 </div>

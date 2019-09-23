@@ -1,6 +1,11 @@
 input {
   border-radius: 20px;
 }
+/* .ReactTable{
+  overflow: scroll;
+  height: 600px; 
+  width: 100%; 
+}  */
 
 .buscar {
   width: 130px;

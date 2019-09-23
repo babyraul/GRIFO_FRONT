@@ -1,4 +1,6 @@
 import React from "react";
+import "./styles/VerDetallesPresentaciones.css";
+import ReactHTMLTableToExcel from "react-html-table-to-excel";
 
 function listLotes(IdLote, lotes, handleLote) {
   return (
@@ -6,7 +8,6 @@ function listLotes(IdLote, lotes, handleLote) {
       name="IdLote"
       onChange={handleLote}
       className="custom-select"
-      required
       value={IdLote}
     >
       {lotes.map(lote => {
@@ -39,6 +40,26 @@ function listUnidades(IdUnidad, unidades, handleUnidad) {
     </select>
   );
 }
+function listMonedas(IdMoneda, monedas, handleMoneda) {
+  return (
+    <select
+      name="IdMoneda"
+      onChange={handleMoneda}
+      onload={handleMoneda}
+      className="custom-select"
+      required
+      value={IdMoneda}
+    >
+      {monedas.map(moneda => {
+        return (
+          <option key={moneda.IdMoneda} value={moneda.IdMoneda}>
+            {moneda.Abreviatura}
+          </option>
+        );
+      })}
+    </select>
+  );
+}
 
 function getPresentacionData(
   presentacion,
@@ -53,101 +74,82 @@ function getPresentacionData(
 ) {
   return (
     <>
-      <div className="accordion mt-5" id="accordionExample">
-        <div className="card">
-          <div className="card-header" id="headingOne">
-            <h3 className="mb-0">
-              <button
-                className="btn btn-link"
-                type="button"
-                data-toggle="collapse"
-                data-target="#collapseOne"
-                aria-expanded="true"
-                aria-controls="collapseOne"
-              >
-                PRESENTACIÓN {presentacion.Nombre}
-              </button>
-            </h3>
+      <div>
+        <div className="card-body">
+          <div className="form-group">
+            <input
+              name="Nombre"
+              autoFocus
+              id="nombreVerPresentacion"
+              onChange={handleNombre}
+              value={presentacion.Nombre}
+              className="form-control"
+              required
+              type="text"
+            />
+          </div>
+          <div className="form-group">
+            <label>Descripción</label>
+            <textarea
+              name="Descripcion"
+              onChange={handleDescripcion}
+              value={presentacion.Descripcion}
+              className="form-control"
+              rows="3"
+              type="text"
+            />
+          </div>
+
+          <div className="row">
+            <div className="col-2">
+              <label>Lote de Ingreso</label>
+            </div>
+            <div className="col-10">
+              {listLotes(presentacion.IdLote, lotes, handleLote)}
+            </div>
+          </div>
+
+          <div className="row">
+            <div className="col-2">
+              <label>Unidad de Medida</label>
+            </div>
+            <div className="col-10">
+              {listUnidades(presentacion.IdUnidad, unidades, handleUnidad)}
+            </div>
+          </div>
+
+          <div className="form-group">
+            <label>Tipo de Cambio</label>
+            <input
+              name="TipoCambio"
+              onChange={handleMedida}
+              value={presentacion.Medida}
+              className="form-control"
+              aria-describedby="basic-addon3"
+              required
+              type="text"
+            />
           </div>
         </div>
-        <div
-          id="collapseOne"
-          className="collapse show"
-          aria-labelledby="headingOne"
-          data-parent="#accordionExample"
-        >
-          <div className="card-body">
-            <div className="form-group">
-              <input
-                name="Nombre"
-                id="nombreVerPresentacion"
-                onChange={handleNombre}
-                value={presentacion.Nombre}
-                className="form-control"
-                required
-              />
+        <div className="card mb-3">
+          {mensajedeactualizacion ? (
+            <div class="alert alert-success" role="alert">
+              {mensajedeactualizacion}
             </div>
-            <div className="form-group">
-              <label>Descripción</label>
-              <textarea
-                name="Descripcion"
-                onChange={handleDescripcion}
-                value={presentacion.Descripcion}
-                className="form-control"
-                rows="3"
-              />
-            </div>
-
-            <div className="row">
-              <div className="col-2">
-                <label>Lote de Ingreso</label>
-              </div>
-              <div className="col-10">
-                {listLotes(presentacion.IdLote, lotes, handleLote)}
-              </div>
-            </div>
-
-            <div className="row">
-              <div className="col-2">
-                <label>Unidad de Medida</label>
-              </div>
-              <div className="col-10">
-                {listUnidades(presentacion.IdUnidad, unidades, handleUnidad)}
-              </div>
-            </div>
-
-            <div className="form-group">
-              <label>Tipo de Cambio</label>
-              <input
-                name="TipoCambio"
-                onChange={handleMedida}
-                value={presentacion.Medida}
-                className="form-control"
-                aria-describedby="basic-addon3"
-                required
-              />
-            </div>
-          </div>
-          <div className="card mb-3">
-            {mensajedeactualizacion ? (
-              <div class="alert alert-success" role="alert">
-                {mensajedeactualizacion}
-              </div>
-            ) : (
-              <div></div>
-            )}
-            <div className="card-body" align="right">
-              <button type="submit" className="btn btn-primary">
-                Actualizar
-              </button>
-            </div>
+          ) : (
+            <div></div>
+          )}
+          <div className="card-body" align="right">
+            <button type="submit" className="btn btn-primary">
+              Actualizar
+            </button>
           </div>
         </div>
       </div>
     </>
   );
 }
-function listPrecios(data, onClick) {
+function listPrecios(data, onClick, onDelete) {
   return data.map(precio => {
     return (
       <>
@@ -157,7 +159,7 @@ function listPrecios(data, onClick) {
           <td>
             <button
               type="button"
-              className="btn btn-outline-primary  mr-1"
+              className="btn btn-outline-primary  mr-3"
               onClick={onClick(precio.IdPrecio)}
               data-toggle="collapse"
               href="#multiCollapseExample2"
@@ -165,7 +167,14 @@ function listPrecios(data, onClick) {
               aria-expanded="false"
               aria-controls="multiCollapseExample2"
             >
-              Editar
+              <i className="fa fa-edit"></i>
+            </button>
+            <button
+              type="button"
+              className="btn btn-outline-danger"
+              onClick={onDelete(precio.IdPrecio)}
+            >
+              <i className="fa fa-trash"></i>
             </button>
           </td>
         </tr>
@@ -176,71 +185,230 @@ function listPrecios(data, onClick) {
 
 function VerDetallesPresentacionUI(props) {
   return (
-    <div className="container">
-      <div>
-        <form onSubmit={props.actualizarPresentacion}>
-          {getPresentacionData(
-            props.presentacion,
-            props.lotes,
-            props.unidades,
-            props.handleNombre,
-            props.handleDescripcion,
-            props.handleLote,
-            props.handleUnidad,
-            props.handleMedida,
-            props.mensajedeactualizacion
-          )}
-        </form>
-      </div>
-      <div className="card">
-        <div className="card-header" id="headingTwo">
-          <h3 className="mb-0">
-            <button
-              className="btn btn-link collapsed"
-              type="button"
-              data-toggle="collapse"
-              data-target="#collapseTwo"
-              aria-expanded="false"
-              aria-controls="collapseTwo"
-            >
-              LISTA DE PRECIOS
-            </button>
-          </h3>
-        </div>
-      </div>
-      <div
-        id="collapseTwo"
-        className="collapse"
-        aria-labelledby="headingTwo"
-        data-parent="#accordionExample"
-      >
-        <div className="card-body">
-          <table className="table table-hover">
-            <thead>
-              <tr>
-                <th scope="col">Nombre</th>
-                <th scope="col">Precio</th>
-                <th scope="col">Opciones</th>
-              </tr>
-            </thead>
-            <tbody>{listPrecios(props.precios, props.onClick)}</tbody>
-          </table>
-          <form onSubmit={props.actualizarPrecio}>
-            <div className="collapse multi-collapse" id="multiCollapseExample2">
-              <div className="form-group row">
-                <div className="col-2">
-                  <label>Nombre</label>
-                </div>
-                <div className="col-10">
-                  <input
-                    name="NombrePrecio"
-                    onChange={props.handleNombrePrecio}
-                    value={props.precio.NombrePrecio}
-                    className="form-control"
-                    required
-                  />
-                </div>
+    <>
+      <ul className="nav nav-pills mb-3" id="pills-tab" role="tablist">
+        <li className="nav-item">
+          <a
+            className="nav-link active"
+            id="pills-home-tab"
+            data-toggle="pill"
+            href="#pills-home"
+            role="tab"
+            aria-controls="pills-home"
+            aria-selected="true"
+          >
+            PRESENTACIÓN {props.presentacion.Nombre}
+          </a>
+        </li>
+        <li className="nav-item">
+          <a
+            className="nav-link"
+            id="pills-profile-tab"
+            data-toggle="pill"
+            href="#pills-profile"
+            role="tab"
+            aria-controls="pills-profile"
+            aria-selected="false"
+          >
+            LISTA DE PRECIOS
+          </a>
+        </li>
+        <li className="nav-item">
+          <a
+            className="nav-link"
+            id="pills-contact-tab"
+            data-toggle="pill"
+            href="#pills-contact"
+            role="tab"
+            aria-controls="pills-contact"
+            aria-selected="false"
+          >
+            NUEVO PRECIO
+          </a>
+        </li>
+      </ul>
+      <div className="modal-contenedor">
+        <div className="tab-content" id="pills-tabContent">
+          <div
+            className="tab-pane fade show active"
+            id="pills-home"
+            role="tabpanel"
+            aria-labelledby="pills-home-tab"
+          >
+            <form onSubmit={props.actualizarPresentacion}>
+              {getPresentacionData(
+                props.presentacion,
+                props.lotes,
+                props.unidades,
+                props.handleNombre,
+                props.handleDescripcion,
+                props.handleLote,
+                props.handleUnidad,
+                props.handleMedida,
+                props.mensajedeactualizacion
+              )}
+            </form>
+          </div>
+          <div
+            className="tab-pane fade"
+            id="pills-profile"
+            role="tabpanel"
+            aria-labelledby="pills-profile-tab"
+          >
+            <div className="card-body">
+              <div align="right" className="mb-1 mr-3">
+                <ReactHTMLTableToExcel
+                  id="precios-xls-button"
+                  className="btn btn-outline-success ml-5 mb-1"
+                  table="precios-to-xls"
+                  filename={
+                    props.nombreProducto +
+                    " - PRECIOS DE PRESENTACION - " +
+                    props.presentacion.Nombre
+                  }
+                  sheet={props.presentacion.Nombre}
+                  buttonText={<i class="fas fa-file-excel"></i>}
+                />
+                <button
+                  className="btn btn-outline-danger ml-1 mb-1"
+                  onClick={props.pdfViewer(
+                    props.nombreProducto,
+                    props.presentacion.Nombre
+                  )}
+                >
+                  {<i class="fas fa-file-pdf"></i>}
+                </button>
               </div>
+              <table id="precios-to-xls" className="table table-hover">
+                <thead>
+                  <tr>
+                    <th scope="col">Nombre</th>
+                    <th scope="col">Precio</th>
+                    <th scope="col"></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {listPrecios(
+                    props.precios,
+                    props.onClick,
+                    props.handleOnDeletePrecio
+                  )}
+                </tbody>
+              </table>
+
+              <form onSubmit={props.actualizarPrecio}>
+                <div
+                  className="collapse multi-collapse"
+                  id="multiCollapseExample2"
+                >
+                  <div className="form-group row">
+                    <div className="col-2">
+                      <label>Nombre</label>
+                    </div>
+                    <div className="col-10">
+                      <input
+                        name="NombrePrecio"
+                        onChange={props.handleNombrePrecio}
+                        value={props.precio.NombrePrecio}
+                        className="form-control"
+                        required
+                        type="text"
+                      />
+                    </div>
+                  </div>
+                  <div className="form-group row mt-3">
+                    <div className="col-2">
+                      <label>Precio</label>
+                    </div>
+                    <div className="col-10">
+                      <input
+                        name="Precio"
+                        onChange={props.handlePrecio}
+                        value={props.precio.Precio}
+                        className="form-control"
+                        required
+                        type="text"
+                      />
+                    </div>
+                  </div>
+                  <div className="form-group row mt-3">
+                    <div className="col-2">
+                      <label>Porcentaje</label>
+                    </div>
+                    <div className="col-10">
+                      <input
+                        name="PorcentajePrecio"
+                        onChange={props.handlePorcentaje}
+                        value={props.precio.Porcentaje}
+                        className="form-control"
+                        required
+                        type="text"
+                      />
+                    </div>
+                  </div>
+                  <div className="form-group row">
+                    <div className="col-2">
+                      <label>Moneda</label>
+                    </div>
+                    <div className="col-10">
+                      {listMonedas(props.precio.IdMoneda, props.monedas, props.handleMoneda)}
+                    </div>
+                  </div>
+                  <div className="form-group row">
+                    <div className="col-2">
+                      <label>Observaciones</label>
+                    </div>
+                    <div className="col-10">
+                      <textarea
+                        name="Observaciones"
+                        value={props.precio.Observaciones}
+                        onChange={props.handleObservacionesPrecio}
+                        className="form-control"
+                        rows="3"
+                        type="text"
+                      />
+                    </div>
+                  </div>
+                  {props.mensajedeactualizacionprecio ? (
+                    <div class="alert alert-success" role="alert">
+                      {props.mensajedeactualizacionprecio}
+                    </div>
+                  ) : (
+                    <div></div>
+                  )}
+                  <div align="right">
+                    <input
+                      type="submit"
+                      className="btn btn-primary  mt-3 mr-3 mb-3"
+                      value="Actualizar"
+                    />
+                  </div>
+                </div>
+              </form>
+            </div>
+          </div>
+          <div
+            className="tab-pane fade card-body"
+            id="pills-contact"
+            role="tabpanel"
+            aria-labelledby="pills-contact-tab"
+          >
+            <div className="form-group row">
+              <div className="col-2">
+                <label>Nombre</label>
+              </div>
+              <div className="col-10">
+                <input
+                  name="NombrePrecio"
+                  onChange={props.handleNuevoNombrePrecio}
+                  value={props.NuevoNombrePrecio}
+                  className="form-control"
+                  required
+                  type="text"
+                />
+              </div>
+            </div>
+            <form onSubmit={props.handleSubmitNewPrecio}>
               <div className="form-group row mt-3">
                 <div className="col-2">
                   <label>Precio</label>
@@ -248,11 +416,36 @@ function VerDetallesPresentacionUI(props) {
                 <div className="col-10">
                   <input
                     name="Precio"
-                    onChange={props.handlePrecio}
-                    value={props.precio.Precio}
+                    onChange={props.handleNuevoPrecio}
+                    value={props.NuevoPrecio}
                     className="form-control"
                     required
+                    type="text"
                   />
+                </div>
+              </div>
+
+              <div className="form-group row mt-3">
+                <div className="col-2">
+                  <label>Porcentaje</label>
+                </div>
+                <div className="col-10">
+                  <input
+                    name="NuevoPorcentajePrecio"
+                    onChange={props.handleNuevoPorcentaje}
+                    value={props.Porcentaje}
+                    className="form-control"
+                    required
+                    type="text"
+                  />
+                </div>
+              </div>
+              <div className="form-group row">
+                <div className="col-2">
+                  <label>Moneda</label>
+                </div>
+                <div className="col-10">
+                  {listMonedas(props.NuevaIdMoneda, props.monedas, props.handleNuevaMoneda)}
                 </div>
               </div>
               <div className="form-group row">
@@ -262,113 +455,34 @@ function VerDetallesPresentacionUI(props) {
                 <div className="col-10">
                   <textarea
                     name="Observaciones"
-                    value={props.precio.Observaciones}
-                    onChange={props.handleObservacionesPrecio}
+                    value={props.NuevasObservaciones}
+                    onChange={props.handleNuevasObservaciones}
                     className="form-control"
                     rows="3"
+                    type="text"
                   />
                 </div>
               </div>
-              {props.mensajedeactualizacionprecio ? (
+              {props.mensajenewprecio ? (
                 <div class="alert alert-success" role="alert">
-                  {props.mensajedeactualizacionprecio}
+                  {props.mensajenewprecio}
                 </div>
               ) : (
                 <div></div>
               )}
               <div align="right">
-                <input
+                <button
                   type="submit"
-                  className="btn btn-primary  mt-3"
-                  value=" Actualizar"
-                />
+                  className="btn btn-primary  mt-3 mb-3 mr-3"
+                >
+                  Guardar
+                </button>
               </div>
-            </div>
-          </form>
-        </div>
-      </div>
-      <div className="card">
-        <div className="card-header" id="headingThree">
-          <h3 className="mb-0">
-            <button
-              className="btn btn-link collapsed"
-              type="submit"
-              data-toggle="collapse"
-              data-target="#collapseThree"
-              aria-expanded="false"
-              aria-controls="collapseThree"
-            >
-              NUEVO PRECIO
-            </button>
-          </h3>
-        </div>
-      </div>
-      <div
-        id="collapseThree"
-        className="collapse"
-        aria-labelledby="headingThree"
-        data-parent="#accordionExample"
-      >
-        <div className="card-body">
-          <div className="form-group row">
-            <div className="col-2">
-              <label>Nombre</label>
-            </div>
-            <div className="col-10">
-              <input
-                name="NombrePrecio"
-                onChange={props.handleNuevoNombrePrecio}
-                value={props.NuevoNombrePrecio}
-                className="form-control"
-                required
-              />
-            </div>
+            </form>
           </div>
-          <form onSubmit={props.handleSubmitNewPrecio}>
-            <div className="form-group row mt-3">
-              <div className="col-2">
-                <label>Precio</label>
-              </div>
-              <div className="col-10">
-                <input
-                  name="Precio"
-                  onChange={props.handleNuevoPrecio}
-                  value={props.NuevoPrecio}
-                  className="form-control"
-                  required
-                />
-              </div>
-            </div>
-            <div className="form-group row">
-              <div className="col-2">
-                <label>Observaciones</label>
-              </div>
-              <div className="col-10">
-                <textarea
-                  name="Observaciones"
-                  value={props.NuevasObservaciones}
-                  onChange={props.handleNuevasObservaciones}
-                  className="form-control"
-                  rows="3"
-                />
-              </div>
-            </div>
-            {props.mensajenewprecio ? (
-              <div class="alert alert-success" role="alert">
-                {props.mensajenewprecio}
-              </div>
-            ) : (
-              <div></div>
-            )}
-            <div align="right">
-              <button type="submit" className="btn btn-primary  mt-3">
-                Guardar
-              </button>
-            </div>
-          </form>
         </div>
       </div>
-    </div>
+    </>
   );
 }
 

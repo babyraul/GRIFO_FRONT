@@ -1,15 +1,27 @@
 import React from 'react';
 import "react-moment";
 import moment from "moment";
+import logo from "./images/logo_ecobedo_medina1.png";
+//Header
+import Header from "../componentes/Header";
+import parent_icon_header from "../componentes/images/icons8-barcode-52.png";
+import child_icon_header from "../componentes/images/icons8-clipboard-52.png";
+//Firebase
+import firebase from "firebase";
+
 import { validarInputsEmpresa } from "./empresasComponentes/EmpresasValidator.js";
-import { notificationAdd,notificationError } from './empresasComponentes/EmpresasNotify.js'
+import EmpresasAddFormDatosGenerales from "./empresasComponentes/EmpresasAddFormDatosGenerales.js"
+import EmpresasAddFormDatosLogoFirmas from "./empresasComponentes/EmpresasAddFormDatosLogoFirmas.js"
 import PageLoading from './PageLoading.js';
 import './styles/tabla.css';
-//Falta que se muestre el ubigeo guardado anteriormente ni bien se carga la pestaña editar empresa
 class EmpresasEdit extends React.Component {
     constructor() {
       super();
       this.state={
+        user: null, //User de firebase para el logo
+        uploadValue: 0,
+        uploadValueFirma: 0,
+
         IdEmpresa:'',
         Ruc:'',
         RazonSocial: '',
@@ -21,6 +33,7 @@ class EmpresasEdit extends React.Component {
         NombreComercial:'',
         Logo:'',
         PaginaWeb:'',
+        IdMoneda:'',
         CorreoElectronico:'',
         CorreoElectronicoDos:'',
         CorreoElectronicoTres:"",
@@ -31,6 +44,13 @@ class EmpresasEdit extends React.Component {
         Retenedor:"",
         Percepcion:"",
         IdPlanSunat:"",
+        ContribuyenteCondicion:'', 
+        ContribuyenteEstado:'', 
+        FechaDeInscripcion:'', 
+        SistemaContabilidad:'', 
+        SistemaEmision:'',
+        UsuarioSolPrincipal:'',
+        ClaveSolPrincipal:'',
 
         Errores: {
           Ruc: "",
@@ -41,12 +61,17 @@ class EmpresasEdit extends React.Component {
           TelefonoTres: "",
           NombreComercial: "",
           PaginaWeb: "",
-          Correo: "",
+          CorreoElectronico: "",
+          CorreoElectronicoDos:"",
+          CorreoElectronicoTres:"",
           Sector: "",
           RepresentanteLegal: ""
         },
         dataP:{
             planesSunat:[]
+        },
+        dataM:{
+          results:[]
         },
         data: {
           ubigeos:[]
@@ -54,7 +79,7 @@ class EmpresasEdit extends React.Component {
 
         checkRetenedor:true,
         checkPercepcion:true,
-
+        Moneda:[],
         planSun:[],
         ubigeoReg:[],
         ubigeoProv:[],
@@ -69,25 +94,120 @@ class EmpresasEdit extends React.Component {
       this.retenedorPercepcion = this.retenedorPercepcion.bind(this);
       this.editEmpresa = this.editEmpresa.bind(this);
       this.getUbigeoById = this.getUbigeoById.bind(this);
-      this.handleChange=this.handleChange.bind(this)
       this.RegionChange=this.RegionChange.bind(this)
       this.ProvinciaChange=this.ProvinciaChange.bind(this)
       this.DistritoChange=this.DistritoChange.bind(this)
       this.traerUbigeoPorProvincia=this.traerUbigeoPorProvincia.bind(this)
       this.traerUbigeoPorDistrito=this.traerUbigeoPorDistrito.bind(this)
-       
       this.handleSubmit = this.handleSubmit.bind(this);
+      this.getMoneda = this.getMoneda.bind(this);
+      this.handleAuth = this.handleAuth.bind(this);
+        this.handleLogout = this.handleLogout.bind(this);
+        this.handleUpload = this.handleUpload.bind(this);
+        this.handleUploadFirma = this.handleUploadFirma.bind(this);
     }
     componentDidMount = () => {
       const IdEmpresa = this.props.match.params.id;
       this.getEmpresaById(IdEmpresa);
       
     }
+    componentWillMount = () => {
+      firebase.auth().onAuthStateChanged(user => {
+          this.setState({  user  })
+      });
+  }
+
+  handleLogout = () => {
+    firebase.auth().signOut()
+    .then(result => console.log(`${result.user.email} ha salido`))
+    .catch(error => console.log(`Error ${error.code}: ${error.message}`));
+}
+
+handleAuth = () => { //Funcion para usar el auth de firebase
+    const provider = new firebase.auth.GoogleAuthProvider();
+    firebase.auth().signInWithPopup(provider) 
+        .then(result => console.log(`${result.user.email} ha iniciado sesión`))
+        .catch(error => console.log(`Error ${error.code}: ${error.message}`));
+}
+
+handleUpload = (event) => {
+  let file = event.target.files[0]
+  console.log(this.state.RazonSocial)
+  const storageRef = firebase.storage().ref(`/Logos/${this.state.Ruc.concat(".Logo")}`);
+  const task = storageRef.put(file);
+
+  task.on('state_changed', snapshot => {
+      let percentage = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
+      this.setState({
+          uploadValue: percentage
+      })
+  }, error => { 
+      console.log(error.message)
+  }, () => {
+      // this.setState({
+      //     uploadValue: 100,
+      //     picture: task.snapshot.downloadURL
+      // });
+      storageRef.getDownloadURL().then(url => {
+          this.setState({
+              Logo: url //La url de la imagen subida
+          });
+          console.log("Logo "+this.state.Logo)
+      })
+      
+  }); 
+  
+}
+
+handleUploadFirma = (event) => {
+  let file = event.target.files[0]
+  const storageRef = firebase.storage().ref(`/Firmas/${this.state.Ruc.concat(".Firma")}`);
+  const task = storageRef.put(file);
+
+  task.on('state_changed', snapshot => {
+      let percentage = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
+      this.setState({
+          uploadValueFirma: percentage
+      })
+  }, error => { 
+      console.log(error.message)
+  }, () => {
+      // this.setState({
+      //     uploadValue: 100,
+      //     picture: task.snapshot.downloadURL
+      // });
+      storageRef.getDownloadURL().then(url => {
+          this.setState({
+              Firma: url //La url de la imagen subida
+          });
+          console.log("Firma "+this.state.Firma)
+      })
+      
+  }); 
+  
+}
+
+    getMoneda = async() => {
+      this.setState({loading:true, error:null})
+      try {
+          const response = await fetch('/api/empresas/monedas/');
+          const data = await response.json();
+          console.log(data)
+          this.setState({
+              loading: false,
+              dataM: data
+          })
+      }catch(error){
+          this.setState({loading: false, error: error})
+      }
+  }
+
   getEmpresaById = (id) => {
       fetch(`/api/empresas/edit/${id}`)
         .then(res => res.json())
         .then(async data => {
             this.getUbigeo(data[0].IdUbigeo)
+            this.getMoneda()
             this.getPlanesSunat(data[0].IdPlanSunat)
             this.retenedorPercepcion(data[0].Retenedor,data[0].Percepcion);
           this.setState({
@@ -101,6 +221,7 @@ class EmpresasEdit extends React.Component {
             NombreComercial:data[0].NombreComercial,
             Logo:data[0].Logo,
             PaginaWeb:data[0].PaginaWeb,
+            IdMoneda:data[0].IdMoneda,
             CorreoElectronico:data[0].CorreoElectronico,
             CorreoElectronicoDos:data[0].CorreoElectronicoDos,
             CorreoElectronicoTres:data[0].CorreoElectronicoTres,
@@ -111,7 +232,14 @@ class EmpresasEdit extends React.Component {
             Firma: data[0].Firma,
             Retenedor: data[0].Retenedor,
             Percepcion:data[0].Percepcion,
-            IdPlanSunat:data[0].IdPlanSunat
+            IdPlanSunat:data[0].IdPlanSunat,
+            ContribuyenteCondicion:data[0].ContribuyenteCondicion, 
+            ContribuyenteEstado:data[0].ContribuyenteEstado, 
+            FechaDeInscripcion:data[0].FechaDeInscripcion, 
+            SistemaContabilidad:data[0].SistemaContabilidad, 
+            SistemaEmision:data[0].SistemaEmision,
+            UsuarioSolPrincipal: data[0].UsuarioSolPrincipal,
+            ClaveSolPrincipal: data[0].ClaveSolPrincipal
             
           });
         });
@@ -140,7 +268,6 @@ class EmpresasEdit extends React.Component {
                 checkPercepcion: false
             })
         }
-        console.log("retenedorCheck: ",this.state.checkRetenedor)
     }
 
     getUbigeo = async (IdUbigeo) => {
@@ -229,6 +356,10 @@ PercepcionChange = () =>{
         this.setState({Percepcion: "Activo", checkPercepcion: true})
     }
 }
+MonedaChange = (event) => {
+  this.setState({IdMoneda: event.target.value })
+  console.log(event.target.value);
+}
 
   PlanChange = (event) => {
     this.setState({IdPlanSunat: event.target.value })
@@ -248,49 +379,51 @@ DistritoChange = (event)=>{
 }
     
   
-validarExt = () =>{
-    var logoInput = document.getElementById('logoInput');
-    var archivoRuta = logoInput.value;
-    var extPermitidas = /(.png|.jpg|.jpeg|.PNG|.JPG|.JPEG)$/i;
+// validarExt = () =>{
+//     var logoInput = document.getElementById('logoInput');
+//     var archivoRuta = logoInput.value;
+//     var extPermitidas = /(.png|.jpg|.jpeg|.PNG|.JPG|.JPEG)$/i;
+    
+//     if (!extPermitidas.exec(archivoRuta)){
+//         alert('Sube una imagen');
+//         logoInput.value='';
+//         document.getElementById('visorLogo').innerHTML = '';
+//         return false;
+//     }
+//     else{
+//         if(logoInput.files && logoInput.files[0]){
+//             var visor = new FileReader();
+//             visor.onload = (e) => {
+//                 console.log(e.target.result);
+//                 document.getElementById('visorLogo').innerHTML = '<img src="' + logo+'" >';
+//             }
+            
+//             visor.readAsDataURL(logoInput.files[0]);
+//         }
+//     }
+// }
 
-    if (!extPermitidas.exec(archivoRuta)){
-        alert('Sube una imagen');
-        logoInput.value='';
-        document.getElementById('visorLogo').innerHTML = '';
-        return false;
-    }
-    else{
-        if(logoInput.files && logoInput.files[0]){
-            var visor = new FileReader();
-            visor.onload = (e) => {
-                document.getElementById('visorLogo').innerHTML = '<embed src="' + e.target.result+'" >';
-            }
-            visor.readAsDataURL(logoInput.files[0]);
-        }
-    }
-}
+// validarExtFirma = () =>{
+//     var FirmaInput = document.getElementById('FirmaInput');
+//     var archivoRuta = FirmaInput.value;
+//     var extPermitidas = /(.png|.jpg|.jpeg|.PNG|.JPG|.JPEG)$/i;
 
-validarExtFirma = () =>{
-    var FirmaInput = document.getElementById('FirmaInput');
-    var archivoRuta = FirmaInput.value;
-    var extPermitidas = /(.png|.jpg|.jpeg|.PNG|.JPG|.JPEG)$/i;
-
-    if (!extPermitidas.exec(archivoRuta)){
-        alert('Sube una imagen');
-        FirmaInput.value='';
-        document.getElementById('visorFirma').innerHTML = '';
-        return false;
-    }
-    else{
-        if(FirmaInput.files && FirmaInput.files[0]){
-            var visor = new FileReader();
-            visor.onload = (e) => {
-                document.getElementById('visorFirma').innerHTML = '<embed src="' + e.target.result+'" >';
-            }
-            visor.readAsDataURL(FirmaInput.files[0]);
-        }
-    }
-}
+//     if (!extPermitidas.exec(archivoRuta)){
+//         alert('Sube una imagen');
+//         FirmaInput.value='';
+//         document.getElementById('visorFirma').innerHTML = '';
+//         return false;
+//     }
+//     else{
+//         if(FirmaInput.files && FirmaInput.files[0]){
+//             var visor = new FileReader();
+//             visor.onload = (e) => {
+//                 document.getElementById('visorFirma').innerHTML = '<embed src="' + e.target.result+'" >';
+//             }
+//             visor.readAsDataURL(FirmaInput.files[0]);
+//         }
+//     }
+// }
     editEmpresa = (e)=>{
         fetch(`/api/empresas/${this.state.IdEmpresa}`,{
             method:'PUT',
@@ -305,6 +438,7 @@ validarExtFirma = () =>{
               NombreComercial:this.state.NombreComercial,
               Logo:this.state.Logo,
               PaginaWeb:this.state.PaginaWeb,
+              IdMoneda:this.state.IdMoneda,
               CorreoElectronico:this.state.CorreoElectronico,
               CorreoElectronicoDos:this.state.CorreoElectronicoDos,
               CorreoElectronicoTres:this.state.CorreoElectronicoTres,
@@ -314,7 +448,13 @@ validarExtFirma = () =>{
               Firma:this.state.Firma,
               Retenedor:this.state.Retenedor,
               Percepcion:this.state.Percepcion,
-              IdPlanSunat:this.state.IdPlanSunat
+              IdPlanSunat:this.state.IdPlanSunat,
+              ContribuyenteCondicion:this.state.ContribuyenteCondicion, 
+              ContribuyenteEstado:this.state.ContribuyenteEstado, 
+              SistemaContabilidad:this.state.SistemaContabilidad, 
+              SistemaEmision:this.state.SistemaEmision,
+              UsuarioSolPrincipal: this.state.UsuarioSolPrincipal,
+              ClaveSolPrincipal:this.state.ClaveSolPrincipal
             }),
             headers: {
               'Accept': 'application/json',
@@ -325,14 +465,17 @@ validarExtFirma = () =>{
         .then(data => console.log(data))
         .catch(err => console.log(err))
         e.preventDefault()
+        //console.log(this.state)
         this.props.history.push('/empresas');
     }
 handleChange = (event)=>{
     const {name,value}= event.target
+    let Errores = this.state.Errores;
+    validarInputsEmpresa(Errores, name, value);
+
     this.setState({
         [name]:value
     })
-
 }
 handleSubmit = (e) => {
   alert('Tu país es: ' + this.state.value);
@@ -342,7 +485,7 @@ fecha = (FechaDeConstitucion) =>{
   return moment(FechaDeConstitucion).format('YYYY-MM-DD')
 }
   
-    render =() => {
+render =() => {
       if(this.state.loading === true){
         return <PageLoading/>;
     }
@@ -352,290 +495,72 @@ fecha = (FechaDeConstitucion) =>{
         return `Error: ${this.state.error.message}`;
     }
       return (
+        <React.Fragment>
+                    <Header
+                        parent_icon={parent_icon_header}
+                        child_icon={child_icon_header}
+                        parent="Empresas"
+                        child="Editar"
+                    />
         <div className="container text-right">
             <div className="row justify-content-md-center">
                 <div className="col col-lg-12"  >
                     <div className="card cardEmpresas bg-light ">
-                    <div className=" bg-dark text-white text-center card-header">Nueva Empresa</div>
+                    <div className=" bg-dark text-white text-center card-header">Editar Empresa </div>
                     <div className="card-body">
 
                     <form onSubmit={this.editEmpresa}>
                             <ul className="nav nav-pills mb-3" id="pills-tab" role="tablist">
                                 <li className="nav-item">
-                                    <a className="nav-link active" id="pills-home-tab" data-toggle="pill" href="#pills-home" role="tab" aria-controls="pills-home" aria-selected="true">Datos Generales</a>
+                                    <a className="nav-link active" id="pills-home-tab" data-toggle="pill" href="#pills-home" role="tab" aria-controls="pills-home" aria-selected="false">Datos Generales</a>
                                 </li>
                                 <li className="nav-item">
                                     <a className="nav-link" id="pills-profile-tab" data-toggle="pill" href="#pills-profile" role="tab" aria-controls="pills-profile" aria-selected="false">Logo y Firmas</a>
                                 </li>
-                                <li className="nav-item">
-                                    <a className="nav-link" id="pills-contact-tab" data-toggle="pill" href="#pills-contact" role="tab" aria-controls="pills-contact" aria-selected="false">Créditos y Formas de Pago</a>
-                                </li>
-                                <li className="nav-item">
-                                    <a className="nav-link" id="pills-estado-tab" data-toggle="pill" href="#pills-estado" role="tab" aria-controls="pills-estado" aria-selected="false">Estados</a>
-                                </li>
                             </ul>
 
                             <div className="tab-content" id="pills-tabContent">
+
+                                {/* ################################  Datos Generales ################################### */}
                                 <div className="tab-pane fade show active" id="pills-home" role="tabpanel" aria-labelledby="pills-home-tab">
+                                <EmpresasAddFormDatosGenerales
+                                    state = {this.state}
+                                    handleChange = {this.handleChange}
+                                    handleSubmitRUC = {this.handleSubmitRUC}
+                                    PlanChange = {this.PlanChange}
+                                    RegionChange = {this.RegionChange}
+                                    ProvinciaChange = {this.ProvinciaChange}
+                                    DistritoChange = {this.DistritoChange}
+                                    getPlanesSunat = {this.getPlanesSunat}
+                                    getUbigeo = {this.getUbigeo}
+                                    RetenedorChange = {this.RetenedorChange}
+                                    PercepcionChange = {this.PercepcionChange}
+                                    MonedaChange = {this.MonedaChange}
+                                    getMoneda = {this.getMoneda}
+                                />
+                                </div>
+                                  {/* ################################   Logos */}
 
-                                            <div className="row form-group col-12">
-                                                <label className="col-3" >Ruc</label> 
-                                                <input
-                                                    name="Ruc"
-                                                    type="text"
-                                                    className="form-control col-9" 
-                                                    value={this.state.Ruc}
-                                                    onChange={this.handleChange}
-                                                    placeholder="Ruc"
-                                                    autoFocus
-                                                    />
-                                                <div className="labelValidEmpresa">
-                                                    {this.state.Errores.Ruc.length > 0 && (<span>{this.state.Errores.Ruc}</span>)}
-                                                </div>
-                                            </div>
-                                            <div className="row form-group col-12">
-                                                <label className="col-3" >Razón Social</label> 
-                                                <input
-                                                      name="RazonSocial"
-                                                      onChange={this.handleChange}
-                                                      className="form-control col-9" 
-                                                      type="text"
-                                                      value={this.state.RazonSocial}
-                                                      placeholder="Razon Social"
-                                                    />
-                                                <div className="labelValidEmpresa">
-                                                    {this.state.Errores.RazonSocial.length > 0 && (<span>{this.state.Errores.RazonSocial}</span>)}
-                                                </div>
-                                            </div>
-
-                                            <div className="row form-group col-12 ">
-                                                <label className="col-3" >Dirección</label>
-                                                <input  required 
-                                                    name="Direccion"
-                                                    className="form-control col-9"
-                                                    onChange={this.handleChange}
-                                                    type="text"
-                                                    value={this.state.Direccion}
-                                                    placeholder="Dirección"/>
-                                                <div className="labelValidEmpresa">
-                                                    {this.state.Errores.Direccion.length > 0 && (
-                                                        <span>{this.state.Errores.Direccion}</span>
-                                                    )}
-                                                </div>
-                                            </div>
-
-                                            <div className="row form-group col-12 ">
-                                                    <label className="col-3" >Teléfonos </label>
-                                                    <input 
-                                                        required
-                                                        className="form-control col-3" 
-                                                        id="Telefono"
-                                                        name="Telefono" 
-                                                        onChange={this.handleChange}
-                                                        value={this.state.Telefono} 
-                                                        placeholder="Teléfono"
-                                                        type="text"/>
-                                                    <input 
-                                                        name="TelefonoDos" 
-                                                        className="form-control col-3" 
-                                                        onChange={this.handleChange} 
-                                                        value={this.state.TelefonoDos}
-                                                        placeholder="Teléfono Dos"
-                                                        type="text"/>
-                                                    <input 
-                                                        name="TelefonoTres" 
-                                                        className="form-control col-3" 
-                                                        onChange={this.handleChange} 
-                                                        value={this.state.TelefonoTres}
-                                                        placeholder="Teléfono Tres"
-                                                        type="text"/>
-                                                </div>
-                                                <div className="row form-group col-12 ">
-                                                    <div className="col-3">
-                                                    </div>
-                                                    <div className="labelValidEmpresa col-3">
-                                                        {this.state.Errores.Telefono.length > 0 && (<span>{this.state.Errores.Telefono}</span>)}
-                                                    </div>
-                                                    <div className="labelValidEmpresa col-3">
-                                                        {this.state.Errores.TelefonoDos.length > 0 && (<span>{this.state.Errores.TelefonoDos}</span>)}
-                                                    </div>
-                                                    <div className="labelValidEmpresa col-3">
-                                                        {this.state.Errores.TelefonoTres.length > 0 && (<span>{this.state.Errores.TelefonoTres}</span>)}
-                                                    </div>
-                                                </div>
-
-                                                <div className="row form-group col-12 ">
-                                                    <label className="col-3">Ubigeo</label>
-                                                
-                                                <select required className="btn btn-outline-dark dropdown-toggle col-3" aria-haspopup="true" aria-expanded="false" name="region" value={this.state.valueRegion} onChange={this.RegionChange} >{
-                                                    this.state.ubigeoReg.map((obj) => {
-                                                        return <option key={obj.IdUbigeo} value={obj.CodRegion}>{obj.NombreUbigeo}</option> 
-                                                    })
-                                                    
-                                                }</select>
-
-                                                <select required className="btn btn-outline-secondary dropdown-toggle col-3" aria-haspopup="true" aria-expanded="false" name="provincia" value={this.state.valueProvincia} onChange={this.ProvinciaChange}>{
-                                                    this.state.ubigeoProv.map((obj) => {
-                                                        return <option key={obj.IdUbigeo} value={obj.CodProvincia}>{obj.NombreUbigeo}</option>
-                                                    })
-                                                }</select>
-
-                                                <select required className="btn btn-outline-dark dropdown-toggle col-3" aria-haspopup="true" aria-expanded="false"  id="distrito" value={this.state.valueDistrito} name="IdUbigeo" onChange={this.DistritoChange}>{
-                                                    this.state.ubigeoDis.map((obj) => {
-                                                        return <option key={obj.IdUbigeo} value={obj.IdUbigeo}>{obj.NombreUbigeo}</option>
-                                                    })
-                                                }</select>
-                                                </div>
-
-                                                <div className="row form-group col-12 ">
-                                                    <label className="col-3">Nombre Comercial</label>
-                                                    <input 
-                                                        required
-                                                        className="form-control col-9" 
-                                                        name="NombreComercial" 
-                                                        onChange={this.handleChange} 
-                                                        value={this.state.NombreComercial}
-                                                        placeholder="Nombre Comercial"
-                                                        type="text"/>
-                                                    <div className="labelValidEmpresa">
-                                                        {this.state.Errores.NombreComercial.length > 0 && (<span>{this.state.Errores.NombreComercial}</span>)}
-                                                    </div>
-                                                </div>
-
-                                                <div className="row form-group col-12 ">
-                                                <label className="col-3">  Página Web </label>
-                                                <input 
-                                                    required 
-                                                    className="form-control col-9" 
-                                                    name="PaginaWeb" 
-                                                    onChange={this.handleChange} 
-                                                    value={this.state.PaginaWeb}
-                                                    placeholder="Página Web"
-                                                    type="url"/>
-                                                    <div className="labelValidEmpresa">
-                                                        {this.state.Errores.PaginaWeb.length > 0 && (<span>{this.state.Errores.PaginaWeb}</span>)}
-                                                    </div>
-                                                </div>
-
-                                                <div className="row form-group col-12 ">
-                                                <label className="col-3">Correo Electrónico </label>
-                                                <input name="CorreoElectronico" className="form-control col-3" onChange={this.handleChange} value={this.state.CorreoElectronico} placeholder="Correo Electrónico" type="email" required/>
-                                                <input name="CorreoElectronicoDos" className="form-control col-3" onChange={this.handleChange} type="email" value={this.state.CorreoElectronicoDos} value={this.state.CorreoElectronicoTres} placeholder="Opcional"/>
-                                                <input name="CorreoElectronicoTres" className="form-control col-3" onChange={this.handleChange} type="email" placeholder="Opcional" />
-                                                <div className="labelValidEmpresa">
-                                                        {this.state.Errores.PaginaWeb.length > 0 && (<span>{this.state.Errores.PaginaWeb}</span>)}
-                                                    </div>
-                                                </div>
-
-                                                <div className="row form-group col-12 ">
-                                                <label className="col-3">Sector </label>
-                                                <select required id="Sector" className="btn btn-outline-dark dropdown-toggle col-3" name="Sector" onChange={this.handleChange} value={this.state.Sector} aria-haspopup="true" aria-expanded="false" >
-                                                            <option value="Comercial" >Comercial</option>
-                                                            <option value="Servicios" >Servicios</option>
-                                                            <option value="Industrial">Industrial</option>
-                                                            <option value="Otros">Otros</option>
-                                                        </select>
-                                                        <label className="col-3">Fecha Constitución </label>
-                                                    <input required name="FechaDeConstitucion" className="form-control col-3" value={this.state.FechaDeConstitucion} onChange={this.handleChange} type="date"  />
-                                                </div>
-
-                                                <div className="row form-group col-12 ">
-                                                    <label className="col-3">Representante Legal </label>
-                                                    <input required name="RepresentanteLegal" className="form-control col-9" value={this.state.RepresentanteLegal} onChange={this.handleChange} type="text" />
-                                                    <div className="labelValidEmpresa">
-                                                        {this.state.Errores.RepresentanteLegal.length > 0 && (<span>{this.state.Errores.RepresentanteLegal}</span>)}
-                                                    </div>
-                                                </div>              
-                                  </div>  
+                                  <EmpresasAddFormDatosLogoFirmas
+                                    state = {this.state}
+                                    handleLogout = {this.handleLogout}
+                                    handleAuth = {this.handleAuth}
+                                    validarExt = {this.validarExt}
+                                    handleUpload = {this.handleUpload}
+                                    handleUploadFirma = {this.handleUploadFirma}
+                                    validarExtFirma = {this.validarExtFirma}
+                                    />
                                   
-                                  <div className="tab-pane fade" id="pills-profile" role="tabpanel" aria-labelledby="pills-profile-tab">
-                                        <div className="tab-pane fade show active" id="pills-home" role="tabpanel" aria-labelledby="pills-home-tab">
-                                        <div className="row form-group col-12 ml-1">
-                                            <div className="input-group-prepend">
-                                                <span className="input-group-text" id="inputGroupFileAddon01">Logo</span>
-                                            </div>
-                                            <div className="custom-file col-10">
-                                                <input 
-                                                    required 
-                                                    type="file" 
-                                                    className="custom-file-input" 
-                                                    aria-describedby="inputGroupFileAddon01" 
-                                                    id="logoInput" name="Logo" 
-                                                    onChange={this.validarExt}>
-                                                </input>
-                                                <label className="custom-file-label" align="left">Buscar Logo...</label>
-                                                <div className="invalid-feedback">Subir una imagen por favor</div>
-                                            </div>
-                                          </div>
-                                          <div className="row form-group col-12 ">
-                                              <div id="visorLogo"></div>
-                                          </div>
-
-                                          <div className="input-group col-12">
-                                            <div className="input-group-prepend">
-                                                <span className="input-group-text" id="inputGroupFileAddon02">Firma</span>
-                                            </div>
-                                                <div className="custom-file col-10">
-                                                    {/*Logo <FileUploader ref="uploader" name="Logo"/>*/}
-                                                    <input 
-                                                        required 
-                                                        type="file" 
-                                                        className="custom-file-input" 
-                                                        aria-describedby="inputGroupFileAddon02" 
-                                                        id="FirmaInput" name="Firma" 
-                                                        onChange={this.validarExtFirma}>
-                                                    </input>
-                                                    <label className="custom-file-label" align="left">Buscar Firma...</label>
-                                                    <div className="invalid-feedback">Subir una imagen por favor</div>
-                                                    
-                                                </div>
-                                            </div>
-                                            <div className="row form-group col-12 ">
-                                                <div id="visorFirma"></div>
-                                            </div>
-
-
-                                    </div>
-                                  </div>
                             {/* ################################################ CONFIGURACIONES #######################################################*/}
-                                  <div className="tab-pane fade" id="pills-contact" role="tabpanel" aria-labelledby="pills-contact-tab">
-                                <div className="tab-pane fade show active" id="pills-home" role="tabpanel" aria-labelledby="pills-home-tab">
-                                    {/* Aqui van los permisos que va a tener la empresa (relacionado a las operaciones que van a poder realizar) + Centro de costo (60 y/o 90) + Modulos que puede ver (Menu) + Agentes (Retenedor/Percepcion) + Cantidad Digitos + Impresiones  */}
-                                    <div className="row form-group">
-                                        <label className="col-3 checkbox-inline"><input type="checkbox" value={this.state.Retenedor} checked={this.state.checkRetenedor} onClick={this.RetenedorChange}/> Agente Retenedor</label>
-                                        <label className="col-3 checkbox-inline"><input type="checkbox" value={this.state.Percepcion} checked={this.state.checkPercepcion} onClick={this.PercepcionChange}/> Agente Percepcion</label>
-
-                                    </div>
-                                   
-                                    <div className="row form-group">
-                                        <label className="col-xs-2 text-right m-2 ml-3">Tipo Plan Sunat</label>
-                                        <select required className="btn btn-outline-dark dropdown-toggle col-xs-2 planSunat" aria-haspopup="true" name="planSunat" value={this.state.IdPlanSunat} onChange={this.PlanChange} >{
-                                            this.state.dataP.planesSunat.map((obj) => {
-                                            return <option key={obj.IdPlanSunat} value={obj.IdPlanSunat}>{obj.IdPlanSunat + " - "}{obj.Plan}</option> 
-                                        })}</select>
-                                    </div>
-                                
-                                </div>
-                                </div>
-
-
-
-                                </div>
-                                
-                                
-                              
-                                <div align="center">
-                                <a className="btn btn-info m-3" href="/empresas">
-                                    Volver
-                                </a>
-                                <button className="btn btn-primary" type="submit">Guardar</button>
-                            </div>
+                                  
+                        </div> 
                     </form>
                   </div>
                 </div>
               </div>
             </div>
           </div>
+          </React.Fragment>
       );
     }
   }
