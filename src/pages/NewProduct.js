@@ -15,18 +15,10 @@ class NewProduct extends Component {
       tipoexistencia: [],
       afectacion: [],
       segmentos: [],
-      // idsegmento: null,
       familias: [],
-      // idfamilia: null,
       clases: [],
-      // idclase: null,
       commodities: [],
-      // idcommodity: null,
       osces: [],
-      // idosce: null,
-      // idunidad: null,
-      // idtipoexistencia: null,
-      // idafectacion: null,
       nombreproducto: "",
       descripcionproducto: "",
       codigobarra: "",
@@ -183,10 +175,6 @@ class NewProduct extends Component {
         clasificacionSunat: clasificacion.respuesta[0],
         isLoading: false
       });
-
-      await this.getClasificacionSunatByCommodity(
-        this.state.busquedaPorCommodity
-      );
       this.setState({
         loading: false
       });
@@ -309,6 +297,19 @@ class NewProduct extends Component {
       });
     }
   }
+  async getClasificacionSunatByCommodity(busquedaPorCommodity) {
+    await fetch(
+      `/api/productos/clasificacionsunat/commodity/${busquedaPorCommodity}`
+    )
+      .then(response => response.json())
+      .then(clasificacion =>
+        this.setState({
+          commodities: clasificacion.respuesta,
+          isLoading: false
+        })
+      )
+      .catch(error => this.setState({ error, isLoading: false }));
+  }
   handleOnChangeBusquedaOsce(e) {    
     this.setState({ busquedaPorOsce: e.target.value });
   }
@@ -340,19 +341,7 @@ class NewProduct extends Component {
     }
   }
 
-  async getClasificacionSunatByCommodity(busquedaPorCommodity) {
-    await fetch(
-      `/api/productos/clasificacionsunat/commodity/${busquedaPorCommodity}`
-    )
-      .then(response => response.json())
-      .then(clasificacion =>
-        this.setState({
-          commodities: clasificacion.respuesta,
-          isLoading: false
-        })
-      )
-      .catch(error => this.setState({ error, isLoading: false }));
-  }
+ 
   async getClasificacionSunatByOsce(busquedaPorOsce) {
     await fetch(`/api/productos/clasificacionsunat/osce/${busquedaPorOsce}`)
       .then(response => response.json())
