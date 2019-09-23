@@ -153,7 +153,7 @@ function getPresentacionData(
     </>
   );
 }
-function listPrecios(data, onClick, onDelete) {
+function listPrecios(data, onClick, onDelete, IdPresentacion) {
   return data.map(precio => {
     return (
       <>
@@ -164,7 +164,7 @@ function listPrecios(data, onClick, onDelete) {
             <button
               type="button"
               className="btn btn-outline-primary  mr-3"
-              onClick={onClick(precio.IdPrecio)}
+              onClick={onClick(precio.IdPrecio,IdPresentacion )}
               data-toggle="collapse"
               href="#multiCollapseExample2"
               role="button"
@@ -308,7 +308,8 @@ function VerDetallesPresentacionUI(props) {
                   {listPrecios(
                     props.precios,
                     props.onClick,
-                    props.handleOnDeletePrecio
+                    props.handleOnDeletePrecio,
+                    props.presentacion.IdPresentacion
                   )}
                 </tbody>
               </table>

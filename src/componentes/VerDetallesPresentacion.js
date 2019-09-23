@@ -30,6 +30,7 @@ class VerDetallesPresentacion extends Component {
       mensajedeactualizacionprecio: null,
       mensajedenewprecio: null,
       mensajedeactualizacion: null,
+      precioCosto: [],
       IdPrecio: null,
       precio: {
         IdPrecio: null,
@@ -163,12 +164,13 @@ class VerDetallesPresentacion extends Component {
       )
       .catch(error => this.setState({ error, isLoading: false }));
   }
-  handleOnClick(IdPrecio) {
+  handleOnClick(IdPrecio, IdPresentacion) {
     return () => {
       this.setState({
         IdPrecio: IdPrecio
       });
       this.getPrecio(IdPrecio);
+      this.getPrecioCosto(IdPresentacion)
     };
   }
 
@@ -178,6 +180,18 @@ class VerDetallesPresentacion extends Component {
       .then(precio =>
         this.setState({
           precio: precio.respuesta[0],
+          isLoading: false
+        })
+      )
+      .catch(error => this.setState({ error, isLoading: false }));
+  }
+
+  getPrecioCosto(IdPresentacion) {
+    fetch(`/api/presentaciones/precios/getcosto/${IdPresentacion}`)
+      .then(response => response.json())
+      .then(precioCosto =>
+        this.setState({
+          precioCosto: precioCosto.respuesta[0],
           isLoading: false
         })
       )
@@ -522,6 +536,7 @@ class VerDetallesPresentacion extends Component {
         mensajedeactualizacion={this.state.mensajedeactualizacion}
         IdPrecio={this.state.IdPrecio}
         precio={this.state.precio}
+        precioCosto={this.state.precioCosto}
         onClick={this.handleOnClick}
         NuevoNombrePrecio={this.state.NuevoNombrePrecio}
         NuevoPrecio={this.state.NuevoPrecio}
