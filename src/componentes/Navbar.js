@@ -7,17 +7,15 @@ import logo from "./images/logo_ecobedo_medina1.png";
 import opciones from "./images/icons8-menú-en-círculos-1002.png";
 import menu_hamburguesa from "./images/icons8-menu-100.png";
 
-const profileView = (Usuario, Nombres, Apellidos) => {
+const profileView = (Usuario, Nombres) => {
   return (
     <>
-      <p className="avatar" src="">
+      <span className="mx-2 text-right" src="">
         <strong>{Usuario}</strong>
         <br />
-        <i>{`${Nombres} ${Apellidos}`}</i>
-      </p>
-      <div className="">
-        <div className="circulo" />
-      </div>
+        {`${Nombres}`}
+      </span>
+      <div className="circulo mx-2" />
       <div className="">
         <a>
           <img className="opciones" src={opciones} alt="Opciones" />
@@ -37,24 +35,24 @@ const loginButton = () => {
 
 const Navbar = () => {
 
-  const { isLoggedIn, Usuario, Nombres, Apellidos} = useSelector(state => state.sesion);
+  const {isLoggedIn, Usuario, Nombres} = useSelector(state => state.sesion);
 
   return (
-    <div className="navbar d-flex justify-content-between">
-      <div className="d-flex justify-content-between">
-        <a>
+    <div className="navbar py-2 px-4 d-flex justify-content-between align-items-center">
+      <div className="d-flex align-items-center">
+        <a className="ml-5" href="#" role="button">
           <img
             className="menu_hamburguesa"
             src={menu_hamburguesa}
             alt="MenuHamburguesa"
           />
         </a>
-        <div className="">
-          <img className="logo" src={logo} alt="LogoEM" />
+        <div className="mx-4">
+          <img className="" src={logo} alt="LogoEM" />
         </div>
       </div>
-      <div className="d-flex justify-content-end">
-        { isLoggedIn ? profileView(Usuario, Nombres, Apellidos) : loginButton() }
+      <div className="d-flex align-items-center">
+        { isLoggedIn ? profileView(Usuario, Nombres) : loginButton() }
       </div>
     </div>
   );
