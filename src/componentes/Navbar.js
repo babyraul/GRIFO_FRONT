@@ -7,7 +7,7 @@ import logo from "./images/logo_ecobedo_medina1.png";
 import opciones from "./images/icons8-menú-en-círculos-1002.png";
 import menu_hamburguesa from "./images/icons8-menu-100.png";
 
-const profileView = (Usuario, Nombres) => {
+const ProfileView = ({Usuario, Nombres}) => {
   return (
     <>
       <span className="mx-2 text-right" src="">
@@ -25,7 +25,7 @@ const profileView = (Usuario, Nombres) => {
   )
 }
 
-const loginButton = () => {
+const LoginButton = () => {
   return (
     <LinkButton to="/login" className="btn btn-primary mr-3" type="button">
       Iniciar Sesión
@@ -52,7 +52,7 @@ const Navbar = () => {
         </div>
       </div>
       <div className="d-flex align-items-center">
-        { isLoggedIn ? profileView(Usuario, Nombres) : loginButton() }
+        { isLoggedIn ? <ProfileView Usuario={Usuario} Nombres={Nombres}/> : <LoginButton/> }
       </div>
     </div>
   );
