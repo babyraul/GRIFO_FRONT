@@ -1,5 +1,6 @@
 import React, { useState , useEffect} from 'react';
 import MenuItem from './MenuItem';
+import "./styles/Menu.css";
 
 function Menu() {
 

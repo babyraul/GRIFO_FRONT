@@ -106,53 +106,53 @@ class ClientesEditar extends React.Component{
             // const response = await fetch(`/api/clientes/item/${this.props.match.params.idcliente}`);
             const response = await fetch(`/api/clientes/item/${this.props.idcliente}`);
             const regcli = await response.json();
+            console.log(regcli);
             this.setState({
                 loading: false,
                 form:{
-                    IdCliente:regcli.results[0].IdCliente,
-                    IdTipoCliente:regcli.results[0].IdTipoCliente,
-                    IdTipoPersona:regcli.results[0].IdTipoPersona,
-                    IdTipoDocumento:regcli.results[0].IdTipoDocumento,
-                    NroTipoDocumento:regcli.results[0].NroTipoDocumento,
-                    RazonSocial:regcli.results[0].RazonSocial? regcli.results[0].RazonSocial:"",
-                    NombreComercial:regcli.results[0].NombreComercial,
-                    ApellidoPaterno:regcli.results[0].ApellidoPaterno,
-                    ApellidoMaterno:regcli.results[0].ApellidoMaterno,
-                    PrimerNombre:regcli.results[0].PrimerNombre? regcli.results[0].PrimerNombre:"",
-                    SegundoNombre:regcli.results[0].SegundoNombre? regcli.results[0].SegundoNombre:"",
-                    Direccion:regcli.results[0].Direccion,
-                    Telefono:regcli.results[0].Telefono,
-                    Celular:regcli.results[0].Celular,
-                    CorreoElectronico:regcli.results[0].CorreoElectronico,
-                    PersonaContacto:regcli.results[0].PersonaContacto,
-                    BuenContribuyente:regcli.results[0].BuenContribuyente==="Si"? true:false,
-                    AgentePercepcion:regcli.results[0].AgentePercepcion==="Si"? true:false,
-                    AgenteRetencion:regcli.results[0].AgenteRetencion==="Si"? true:false,
-                    Prico:regcli.results[0].Prico==="Si"? true:false,
-                    DAOT:regcli.results[0].DAOT==="Si"? true:false,
-                    CIIU:regcli.results[0].CIIU,
-                    IdTipoMoneda: regcli.results[0].IdTipoMoneda ,
-                    LineaCredito: regcli.results[0].LineaCredito,
-                    FormaPago: regcli.results[0].FormaPago,
-                    EstadoSunat: regcli.results[0].EstadoSunat,
-                    Situacion: regcli.results[0].Situacion,
-                    Ubigeo:regcli.results[0].Ubigeo? regcli.results[0].Ubigeo:"",
-                    Region:regcli.results[0].Ubigeo? regcli.results[0].Ubigeo.substr(0,2):"",
-                    Provincia:regcli.results[0].Ubigeo? regcli.results[0].Ubigeo.substr(2,2):"",
-                    Distrito:regcli.results[0].Ubigeo? regcli.results[0].Ubigeo.substr(4,2):"",
-                    IdEmpresa:regcli.results[0].Idempresa,
-                    Estado: regcli.results[0].Estado,
+                    IdCliente:regcli[0][0].IdCliente,
+                    IdTipoCliente:regcli[0][0].IdTipoCliente,
+                    IdTipoPersona:regcli[0][0].IdTipoPersona,
+                    IdTipoDocumento:regcli[0][0].IdTipoDocumento,
+                    NroTipoDocumento:regcli[0][0].NroTipoDocumento,
+                    RazonSocial:regcli[0][0].RazonSocial? regcli[0][0].RazonSocial:"",
+                    NombreComercial:regcli[0][0].NombreComercial,
+                    ApellidoPaterno:regcli[0][0].ApellidoPaterno,
+                    ApellidoMaterno:regcli[0][0].ApellidoMaterno,
+                    PrimerNombre:regcli[0][0].PrimerNombre? regcli[0][0].PrimerNombre:"",
+                    SegundoNombre:regcli[0][0].SegundoNombre? regcli[0][0].SegundoNombre:"",
+                    Direccion:regcli[0][0].Direccion,
+                    Telefono:regcli[0][0].Telefono,
+                    Celular:regcli[0][0].Celular,
+                    CorreoElectronico:regcli[0][0].CorreoElectronico,
+                    PersonaContacto:regcli[0][0].PersonaContacto,
+                    BuenContribuyente:regcli[0][0].BuenContribuyente==="Si"? true:false,
+                    AgentePercepcion:regcli[0][0].AgentePercepcion==="Si"? true:false,
+                    AgenteRetencion:regcli[0][0].AgenteRetencion==="Si"? true:false,
+                    Prico:regcli[0][0].Prico==="Si"? true:false,
+                    DAOT:regcli[0][0].DAOT==="Si"? true:false,
+                    CIIU:regcli[0][0].CIIU,
+                    IdTipoMoneda: regcli[0][0].IdTipoMoneda ,
+                    LineaCredito: regcli[0][0].LineaCredito,
+                    FormaPago: regcli[0][0].FormaPago,
+                    EstadoSunat: regcli[0][0].EstadoSunat,
+                    Situacion: regcli[0][0].Situacion,
+                    Ubigeo:regcli[0][0].Ubigeo? regcli[0][0].Ubigeo:"",
+                    Region:regcli[0][0].Ubigeo? regcli[0][0].Ubigeo.substr(0,2):"",
+                    Provincia:regcli[0][0].Ubigeo? regcli[0][0].Ubigeo.substr(2,2):"",
+                    Distrito:regcli[0][0].Ubigeo? regcli[0][0].Ubigeo.substr(4,2):"",
+                    IdEmpresa:regcli[0][0].Idempresa,
+                    Estado: regcli[0][0].Estado,
     
                 }
             });
-            console.log(regcli.results[0].IdTipoMoneda);
             await this.listaUbigeos();
-            await this.CargarProvincias(regcli.results[0].Ubigeo.substr(0,2)); 
-            await this.CargarDistritos(regcli.results[0].Ubigeo.substr(2,2)); 
+            await this.CargarProvincias(regcli[0][0].Ubigeo.substr(0,2)); 
+            await this.CargarDistritos(regcli[0][0].Ubigeo.substr(2,2)); 
             this.setState({
                 form:{
                     ... this.state.form,
-                    Distrito: regcli.results[0].Ubigeo.substr(4,2)
+                    Distrito: regcli[0][0].Ubigeo.substr(4,2)
                 },                    
                 
             });
@@ -256,13 +256,14 @@ class ClientesEditar extends React.Component{
                     FormaPago: this.state.form.FormaPago,
                     EstadoSunat: this.state.form.EstadoSunat,
                     Situacion:this.state.form.Situacion,
+                    IdEmpresa:1,
                     Estado:this.state.form.Estado,
                 })
             };
             // const response = await fetch(`/api/clientes/actualizar/${this.props.match.params.idcliente}`, config) ;
             const response = await fetch(`/api/clientes/actualizar/${this.props.idcliente}`, config) ;
             this.setState({loading:false});
-            //console.log(config);
+            console.log(config);
 
             /* LUEGO DE REALIZAR LA ACTULIZACION REGRESAMOS A LA PAGINA DONDE LISTA LOS CLIENTES */
             /* ================================================================================= */
@@ -374,10 +375,10 @@ class ClientesEditar extends React.Component{
         // });
 
         return(
-            <div className="container">
-                <div className="card bg-light">
-                    <div className="card-header bg-dark text-white text-center p-100">Modificar Cliente</div>
-                    <div className="card-body">
+            // <div className="container">
+                // <div className="card">
+                //     <div className="card-header bg-dark text-white text-center p-100">Modificar Cliente</div>
+                //     <div className="card-body">
                         <ClienteForm 
                             
                             onClose={this.props.onClose}
@@ -397,9 +398,9 @@ class ClientesEditar extends React.Component{
                             dataMoneda={this.state.dataMoneda}
                             accion="Actualizar Cliente"
                         />
-                    </div>
-                </div>
-            </div>
+                //     </div>
+                // </div>
+            // </div>
         )
     }
 }
