@@ -3,6 +3,16 @@ import "react-moment";
 import PageLoading from "../PageLoading.js";
 // import {Link} from 'react-router-dom'
 import '../styles/PreVenta.css';
+import useGetSesion from "../../helpers/useGetSesion";
+import { useSelector } from "react-redux";
+import { connect } from "react-redux";
+
+const mapStateToProps = state => {
+    
+    return {
+        sesion: state.sesion
+    };
+};
 
 class PreVentaAdd extends React.Component{
     constructor(){
@@ -35,8 +45,9 @@ class PreVentaAdd extends React.Component{
 
     }
     
-    componentDidMount = () => {
-        
+    componentDidMount = async () => {
+        const asd =await this.props.sesion.promiseGetSesion
+        console.log(asd)
         this.getProductos();
        
     };
@@ -54,7 +65,7 @@ class PreVentaAdd extends React.Component{
             this.setState({ loading: false, error: error });
         }
         //console.log(this.state.dataProductos)
-        
+
     }
 
     handleChange = (e) => {
@@ -82,7 +93,7 @@ class PreVentaAdd extends React.Component{
         this.state.dataDetalle.item.push(item)
         this.setState(this.state.dataDetalle)
 
-        //nuevo array con cantidad y monto agregado al alemento
+        //nuevo array con cantidad y monto agregado al elemento
         let detProd=this.state.dataDetalle.item.map(dp=>({...dp,Cantidad:1,Monto:dp.Precio}))
         
         //se agrega al state solo el ultimo elemento de detprod q es e ultimo agregado
@@ -130,7 +141,7 @@ class PreVentaAdd extends React.Component{
               });
         }
     }
-
+    
     InputCantidadDetalleChange = (event,item) => {
         const listaItems= this.state.detallePreventa.detalleItem
         const key=listaItems.indexOf(item)
@@ -143,7 +154,7 @@ class PreVentaAdd extends React.Component{
 
         //console.log(listaItems[key].Monto)
         this.setState(this.state.detallePreventa)
-        //console.log(listaItems[key])
+        console.log(this.state.detallePreventa)
     };
 
     InputMontoChange = (event,item)=>{
@@ -313,6 +324,7 @@ class PreVentaAdd extends React.Component{
 
             return(
                 <React.Fragment>
+                    {/* {console.log(this.props.sesion)} */}
                     <div className="p-4">
                     <div className="row justify-content-md-center">
                         <div className="col col-lg-12">
@@ -468,4 +480,5 @@ class PreVentaAdd extends React.Component{
     }
 
 }
-export default PreVentaAdd
+//export default PreVentaAdd
+export default connect(mapStateToProps)(PreVentaAdd)
