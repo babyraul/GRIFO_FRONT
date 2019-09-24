@@ -2,8 +2,8 @@ import React from 'react';
 import './App.css';
 import { BrowserRouter, Switch, Route } from 'react-router-dom';
 
-import RouterConLogin from "./Middlewares/RequiereLogin"
-import RouterConSesion from "./Middlewares/AddSesionProp"
+import RouterConLogin from "./Middlewares/RouterConLogin"
+import RouterConSesion from "./Middlewares/RouterConSesion"
 import ClientesListaContainer from './componentes/clientes/ClientesListaContainerN';
 import Empleados from './componentes/Empleados/Empleados';
 import Sucursales from './componentes/Sucursales/Sucursales';
