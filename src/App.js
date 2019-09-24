@@ -1,7 +1,9 @@
 import React from 'react';
 import './App.css';
 import { BrowserRouter, Switch, Route } from 'react-router-dom';
-//import Empleados from './componentes/Empleados';
+
+import RouterConLogin from "./Middlewares/RouterConLogin"
+import RouterConSesion from "./Middlewares/RouterConSesion"
 import ClientesListaContainer from './componentes/clientes/ClientesListaContainerN';
 import Empleados from './componentes/Empleados/Empleados';
 import Sucursales from './componentes/Sucursales/Sucursales';
@@ -41,7 +43,7 @@ function App() {
       <BrowserRouter>
         <Layout>
           <Switch>
-            <Route exact path="/" component={Landing} />
+            <RouterConSesion exact path="/" component={Landing} />
             <Route exact path="/login" component={Login} />
             <Route exact path="/empleados" component={Empleados} />
             <Route exact path="/empleados/edit/:IdEmpleado" component={EditarEmpleado} />
