@@ -112,12 +112,12 @@ const NewProductUI = props => {
             aria-labelledby="pills-home-tab"
           >
             <div>
-              <input
+              {/* <input
                 type="text"
                 name="IdEmpresa"
                 value={props.IdEmpresa}
                 type="hidden"
-              />
+              /> */}
               <div className="form-group">
                 <label>Nombre</label>
                 <input

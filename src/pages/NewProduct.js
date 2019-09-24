@@ -24,7 +24,6 @@ class NewProduct extends Component {
       codigobarra: "",
       isLoading: false,
       error: null,
-      idempresa: 1,
       newproduct: [],
       respuesta: [],
       producto: {
@@ -414,7 +413,6 @@ class NewProduct extends Component {
       method: "POST",
       body: JSON.stringify({
         IdProducto: this.props.IdProducto,
-        IdEmpresa: this.state.idempresa,
         IdCommodity: this.state.producto.IdCommodity,
         IdProductoOsce: this.state.producto.IdProductoOsce,
         CodigoBarra: this.state.producto.CodigoBarra,
@@ -520,15 +518,12 @@ class NewProduct extends Component {
             envionewproducto={this.handleSubmit}
             CodigoBarra={this.state.codigobarra}
             escribircodigobarras={this.handleCodigoBarrasChange}
-            IdEmpresa={this.state.idempresa}
             producto={this.state.producto}
             closeModal={this.props.handleOnCloseModal}
             handleStockMinimo={this.handleStockMinimo}
             busquedaPorCommodity={this.state.busquedaPorCommodity}
             buscarPorCommodity={this.buscarPorCommodity}
-            handleOnChangeBusquedaCommodity={
-              this.handleOnChangeBusquedaCommodity
-            }
+            handleOnChangeBusquedaCommodity={this.handleOnChangeBusquedaCommodity}
             busquedaPorOsce={this.state.busquedaPorOsce}
             buscarPorOsce={this.buscarPorOsce}
             handleOnChangeBusquedaOsce={this.handleOnChangeBusquedaOsce}
