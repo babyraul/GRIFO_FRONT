@@ -1,13 +1,15 @@
-import React from 'react';
+import React, { useState } from 'react';
+import { Redirect } from 'react-router-dom';
 import Notify from '../componentes/Notify'
 import useLogin from '../helpers/useLogin'
 
-const Login = ({history}) => {
+const Login = ({ location }) => {
 
     const login = useLogin();
+    const [redirect, setRedirect] = useState(false);
 
-    let usernameInput = React.createRef();
-    let passwordInput = React.createRef();
+    const usernameInput = React.createRef();
+    const passwordInput = React.createRef();
 
     const handleLoginClick = async e => {
         e.preventDefault();
@@ -17,8 +19,14 @@ const Login = ({history}) => {
 
         const status = await login(username, password);
         if (status !== true) return Notify(status.message, status.alertType);
-        history.push("/")
+
+        setRedirect(true);
     }
+
+    const { from } = location.state || { from: { pathname: "/" } };
+
+    if (redirect)
+        return <Redirect to={from} />;
 
     return (
         <div className="p-5 d-flex justify-content-center">

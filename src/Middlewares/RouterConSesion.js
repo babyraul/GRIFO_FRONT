@@ -14,6 +14,6 @@ const AddSesionProp = ({component: Component, ...props}) => {
 
 }
 
-const RouterConSesion = ({component, ...props}) => <Route {...props} render={ () => <AddSesionProp component={component} />} />
+const RouterConSesion = ({component, ...props}) => <Route {...props} render={ routeProps => <AddSesionProp component={component} {...routeProps} />} />
 
 export default RouterConSesion;

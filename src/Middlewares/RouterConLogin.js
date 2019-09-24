@@ -20,6 +20,6 @@ const RequiereLogin = ({component: Component, ...props}) => {
     
 }
 
-const RouterConLogin = ({component, ...props}) => <Route {...props} render={ () => <RequiereLogin component={component} />} />
+const RouterConLogin = ({component, ...props}) => <Route {...props} render={ routeProps => <RequiereLogin component={component} {...routeProps} />} />
 
 export default RouterConLogin;
