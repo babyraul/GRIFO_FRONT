@@ -135,7 +135,7 @@ class ClientesListaContainer extends React.Component{
                             </div>
                             <div>
                                 <ReactTable
-                                    
+                                 width='100%'   
                                 data={this.state.data[1]}
                                 filterable
                                 defaultFilterMethod={(filter, row) =>
@@ -149,7 +149,7 @@ class ClientesListaContainer extends React.Component{
                                                 Header: "Código",
                                                 id:"NroTipoDocumento",
                                                 // accessor: "NroTipoDocumento",
-                                                width:150,
+                                                width:'5%',
                                                 headerClassName:'card-header bg-dark text-white',
                                                 accessor: d => d.NroTipoDocumento,
                                                 filterMethod: (filter, rows) =>
@@ -169,7 +169,7 @@ class ClientesListaContainer extends React.Component{
                                                 id:"NombreCliente",
                                                 // accessor: "NombreCliente",
                                                 headerClassName:'card-header bg-dark text-white',
-                                                width:500,
+                                                width:'55%',
                                                 accessor: d => d.NombreCliente,
                                                 filterMethod: (filter, rows) =>
                                                     matchSorter(rows, filter.value, { keys: ["NombreCliente"] }),
@@ -186,7 +186,7 @@ class ClientesListaContainer extends React.Component{
                                             {
                                                 Header: "Dirección",
                                                 id:"Direccion",
-                                                width:400,
+                                                width:'30%',
                                                 headerClassName:'card-header bg-dark text-white',
                                                 accessor: d => d.Direccion,
                                                 filterMethod: (filter, rows) =>
@@ -205,7 +205,7 @@ class ClientesListaContainer extends React.Component{
                                                 id:"Estado",
                                                 accessor: "Estado",
                                                 headerClassName:'card-header bg-dark text-white',
-                                                width:120,
+                                                width:'5%',
                                                 getProps: (state, rowInfo, column) => {
                                                     return {
                                                         style: {
@@ -241,7 +241,7 @@ class ClientesListaContainer extends React.Component{
                                                 Header: "Acciones",
                                                 accessor: "IdCliente",
                                                 headerClassName:'card-header bg-dark text-white',
-                                                width:90,
+                                                width:'5%',
                                                 Cell: (f) => {
                                                     
                                                     return (

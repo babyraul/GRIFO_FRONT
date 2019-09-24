@@ -14,8 +14,10 @@ class TurnosCaja extends React.Component{
     constructor(){
         super()
         this.state={
-            show:true, //Es el que me permite activar o desactivar los movimientos
-            statusModal: false,
+            show:false, //Es el que me permite activar o desactivar los movimientos
+//Modales
+            modalIsOpen: false,
+            modalIsOpenCierre:false,
 //Datos del usuario
             IdUsuario:1,
             Usuario:'',
@@ -42,6 +44,11 @@ class TurnosCaja extends React.Component{
             MontoInicial:'',
             MontoFinalEfectivoSistema:'', //Debe coger el monto final del turno actual
             MontoFinalEfectivoSistemaTemp:'',
+//Datos del turno - CIERRE
+            MontoFinalTarjetaCSistema:0,
+            MontoFinalTarjetaDSistema:0,
+            MontoFinalOtraTarjetaSistema:0,
+
             ObservacionApertura:'',
 //Datos del movimiento
             IdSupervisorMov:'', //Por ahora, se elige un usuario y se valida con su clave. Tiene que ver un tema de permisos, roles y usuarios para poder obtener el superviso que le dará el permiso para el movimiento
@@ -63,10 +70,14 @@ class TurnosCaja extends React.Component{
         this.LimpiarPantalla = this.LimpiarPantalla.bind(this)
         this.AperturarTurno = this.AperturarTurno.bind(this)
         this.ActivarMovimientos = this.ActivarMovimientos.bind(this)
-        //Modal
+        //Modal Apertura
         this.handleOpenModal = this.handleOpenModal.bind(this);
         this.handleCloseModal = this.handleCloseModal.bind(this);
         this.handleClickNuevo = this.handleClickNuevo.bind(this);
+        //Modal Cierre
+        this.handleOpenModalCierre = this.handleOpenModalCierre.bind(this);
+        this.handleCloseModalCierre = this.handleCloseModalCierre.bind(this);
+        this.handleClickNuevoCierre = this.handleClickNuevoCierre.bind(this);
         //Usuarios
         this.obtenerUsuarios = this.obtenerUsuarios.bind(this);
         this.confirmaSupervisor = this.confirmaSupervisor.bind(this);
@@ -270,23 +281,45 @@ class TurnosCaja extends React.Component{
         })
     }
 
-    handleOpenModal = (e) => {
+    handleOpenModal = () => {
         this.setState({
             modalIsOpen:true
         })
     }
   
-    handleCloseModal = (e) => {
-        this.setState({modalIsOpen:false, Confirmacion:false})
+    handleCloseModal = () => {
+        this.setState({
+            modalIsOpen:false, 
+            Confirmacion:false
+        })
 
     }
 
-    handleClickNuevo = (e)=>{
+    handleClickNuevo = ()=>{
         this.setState({
             modalIsOpen:true
         })
         this.obtenerUsuarios() //Cuando le das click al boton recien te trae los usuarios
         this.obtenerCajas()
+    }
+
+    handleOpenModalCierre = (e) => {
+        this.setState({
+            modalIsOpenCierre:true
+        })
+    }
+  
+    handleCloseModalCierre = (e) => {
+        this.setState({
+            modalIsOpenCierre:false
+        })
+
+    }
+
+    handleClickNuevoCierre = (e)=>{
+        this.setState({
+            modalIsOpenCierre:true
+        })
     }
 
     handleChange = (event)=>{
@@ -380,12 +413,17 @@ class TurnosCaja extends React.Component{
                                 {/* "Lista de Movimientos" con "Movimientos de Caja" */}
                                 { this.state.show && 
                                 <MovimientosCaja 
+                                    handleClickNuevo = {this.handleClickNuevo}
                                     state = {this.state} 
                                     addMovimientoCaja = {this.addMovimientoCaja}
                                     confirmaSupervisorMov = {this.confirmaSupervisorMov}
                                     handleChange = {this.handleChange}
                                     handleChangeTipoMovimiento = {this.handleChangeTipoMovimiento}
                                     handleChangeMonto = {this.handleChangeMonto}
+                                    modalIsOpenCierre = {this.modalIsOpenCierre}
+                                    handleClickNuevoCierre = {this.handleClickNuevoCierre}
+                                    handleCloseModalCierre = {this.handleCloseModalCierre}
+
                                 />}
                                 
                                 </div>
@@ -469,7 +507,17 @@ class MovimientosCaja extends React.Component{
             </form>
                 <div className="col-12"><br/></div>
                 <div className="col-5"></div>
-                <button className="col-2">Cerrar</button> 
+                <button className="col-2" onClick={this.props.handleClickNuevoCierre} >Cerrar</button> 
+                <Modal
+                    isOpen={this.props.state.modalIsOpenCierre} onClose={this.props.handleCloseModalCierre}
+                >
+                    {/* Aqui se manda el componente "TurnoCerrar" por turno */}
+                    <TurnoCierre 
+                        state={this.props.state}
+                        handleChange = {this.props.handleChange}
+
+                        />
+                    </Modal>
                 <div className="col-5"></div>
         </div>
         )
@@ -550,21 +598,54 @@ class TurnoCierre extends React.Component{ //Va todo el formulario de cierre de 
     render(){
         return(
             <React.Fragment>
-                <form>
-                    {/* Se va a mostrar el MONTO INICIAL, LOS MONTOS FINALES DEL SISTEMA y se va a ingresa MONTOS FISICOS, para saber si cuadran */}
-                    <div className="row justify-content-md-center">
-                        <div className="col col-lg-12"  >
-                            <div className="card cardEmpresas bg-light ">
-                                <div className=" bg-dark text-white text-center card-header">Cierre de Caja</div>
-                                <div className="card-body">
-
-                                    <div className="row form-group col-12"> 
-                                    </div>
-
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+                <form >
+                    {/* Se va a mostrar el MONTO INICIAL, LOS MONTOS FINALES DEL SISTEMA y se va a ingresa MONTOS FISICOS, En una TABLA, para saber si cuadran */}
+                    <div className="col-4"></div>
+                        <label>Monto Apertura: {this.props.state.MontoInicial} </label> 
+                    <table className="table table-hover">
+                        <thead className="text-center bg-dark text-white col-12">
+                            <tr>
+                                <th scope="col">Tipo de monto</th>
+                                <th scope="col" align="center">Monto Sistema</th>
+                                <th scope="col" > Monto Físico</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Efectivo</td>
+                                <td align="center">{this.props.state.MontoFinalEfectivoSistema}</td>
+                                <td>
+                                    <input type="number" placeholder="Monto Físico"></input>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Tarjeta Crédito  </td>
+                                <td align="center">{this.props.state.MontoFinalTarjetaCSistema}</td>
+                                <td>
+                                    <input type="number" placeholder="T. Crédito"></input>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Tarjeta Débito </td>
+                                <td align="center">{this.props.state.MontoFinalTarjetaDSistema}</td>
+                                <td>
+                                    <input type="number" placeholder="T. Débito"></input>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Otra Tarjeta </td>
+                                <td align="center">{this.props.state.MontoFinalOtraTarjetaSistema}</td>
+                                <td>
+                                    <input type="number" placeholder="Otra Tarjeta"></input>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>  
+                    <div className="col-4"></div>
+                        <label>Monto Final Total: {this.props.state.MontoFinalEfectivoSistema +
+                                                    this.props.state.MontoFinalTarjetaCSistema +
+                                                    this.props.state.MontoFinalTarjetaDSistema +
+                                                    this.props.state.MontoFinalOtraTarjetaSistema} </label> 
                 </form>
             </React.Fragment>
         )
