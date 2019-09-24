@@ -4,22 +4,6 @@ import "../pages/styles/SelectSearch.css";
 import { Link } from "react-router-dom";
 import "./styles/NewProduct.css";
 
-function listSegmentos(segmentos) {
-  return segmentos.map(segmento => {
-    return { name: segmento.Descripcion, value: segmento.IdSegmento };
-  });
-}
-
-function listFamilias(familias) {
-  return familias.map(familia => {
-    return { name: familia.Descripcion, value: familia.IdFamilia };
-  });
-}
-function listClases(clases) {
-  return clases.map(clase => {
-    return { name: clase.Descripcion, value: clase.IdClase };
-  });
-}
 
 function listCommodities(commodities) {
   return commodities.map(commodity => {
@@ -112,12 +96,6 @@ const NewProductUI = props => {
             aria-labelledby="pills-home-tab"
           >
             <div>
-              <input
-                type="text"
-                name="IdEmpresa"
-                value={props.IdEmpresa}
-                type="hidden"
-              />
               <div className="form-group">
                 <label>Nombre</label>
                 <input
@@ -246,14 +224,6 @@ const NewProductUI = props => {
                     >
                       {props.clasificacionSunat.Segmento}
                     </label>
-                    {/* <SelectSearch
-                      value={props.producto.IdSegmento}
-                      onChange={props.seleccionarsegmento}
-                      options={listSegmentos(props.segmentos)}
-                      className="select-search-box"
-                      placeholder="Selecciona"
-                      readOnly
-                    /> */}
                   </div>
                 </div>
                 <div className="row">
@@ -269,14 +239,6 @@ const NewProductUI = props => {
                     >
                       {props.clasificacionSunat.Familia}
                     </label>
-                    {/* <SelectSearch
-                      value={props.producto.IdFamilia}
-                      onChange={props.seleccionarfamilia}
-                      options={listFamilias(props.familias)}
-                      className="select-search-box"
-                      placeholder="Selecciona"
-                      readOnly
-                    /> */}
                   </div>
                 </div>
                 <div className="row">

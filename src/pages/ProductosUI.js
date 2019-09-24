@@ -68,6 +68,8 @@ function ProductosUI(props) {
             <ExcelSheet data={props.data} name="Productos">
               <ExcelColumn label="Código" value="codigo" />
               <ExcelColumn label="Nombre" value="nombre" />
+              <ExcelColumn label="Precio" value="Precio" />
+              <ExcelColumn label="Moneda" value="Abreviatura" />
               <ExcelColumn label="Unidad de Medida" value="unidad_de_medida" />
               <ExcelColumn label="Afectación" value="tipo_de_afectacion_IGV" />
               <ExcelColumn label="Existencia" value="tipo_de_existencia" />
@@ -103,6 +105,26 @@ function ProductosUI(props) {
                   filterAll: true
                 },
                 {
+                  Header: "Precio",
+                  id: "Precio",
+                  accessor: d => d.Precio,
+                  filterMethod: (filter, rows) =>
+                    matchSorter(rows, filter.value, {
+                      keys: ["Precio"]
+                    }),
+                  filterAll: true
+                },
+                {
+                  Header: "Moneda",
+                  id: "Abreviatura",
+                  accessor: d => d.Abreviatura,
+                  filterMethod: (filter, rows) =>
+                    matchSorter(rows, filter.value, {
+                      keys: ["Abreviatura"]
+                    }),
+                  filterAll: true
+                },
+                {
                   Header: "Unidad de Medida",
                   id: "unidad_de_medida",
                   accessor: d => d.unidad_de_medida,
@@ -119,16 +141,6 @@ function ProductosUI(props) {
                   filterMethod: (filter, rows) =>
                     matchSorter(rows, filter.value, {
                       keys: ["tipo_de_afectacion_IGV"]
-                    }),
-                  filterAll: true
-                },
-                {
-                  Header: "Tipo de Existencia",
-                  id: "tipo_de_existencia",
-                  accessor: d => d.tipo_de_existencia,
-                  filterMethod: (filter, rows) =>
-                    matchSorter(rows, filter.value, {
-                      keys: ["tipo_de_existencia"]
                     }),
                   filterAll: true
                 },
