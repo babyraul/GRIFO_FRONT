@@ -19,10 +19,10 @@ class TurnosCaja extends React.Component{
             modalIsOpen: false,
             modalIsOpenCierre:false,
 //Datos del usuario
-            IdUsuario:1,
-            Usuario:'',
-            IdSucursal:1,
-            dataU: {
+            IdUsuario:1,//Se borrará cuando se obtenga el ID del usuario registrado
+            Usuario:'',//Se borrará cuando se obtenga el ID del usuario registrado
+            IdSucursal:1,//Se borrará cuando se obtenga el ID del usuario registrado
+            dataU: { //Se borrará cuando se obtenga el ID del usuario registrado
                 Usuarios:[]
             },
 //Datos del supervisor
@@ -48,6 +48,9 @@ class TurnosCaja extends React.Component{
             MontoFinalTarjetaCSistema:0,
             MontoFinalTarjetaDSistema:0,
             MontoFinalOtraTarjetaSistema:0,
+            MontoFinalTarjetaCFisico:0,
+            MontoFinalTarjetaDFisico:0,
+            MontoFinalOtraTarjetaFisico:0,
 
             ObservacionApertura:'',
 //Datos del movimiento
@@ -68,16 +71,18 @@ class TurnosCaja extends React.Component{
         this.obtenerMovimientos=this.obtenerMovimientos.bind(this)
         this.addMovimientoCaja = this.addMovimientoCaja.bind(this)
         this.LimpiarPantalla = this.LimpiarPantalla.bind(this)
-        this.AperturarTurno = this.AperturarTurno.bind(this)
         this.ActivarMovimientos = this.ActivarMovimientos.bind(this)
         //Modal Apertura
+        this.AperturarTurno = this.AperturarTurno.bind(this)
         this.handleOpenModal = this.handleOpenModal.bind(this);
         this.handleCloseModal = this.handleCloseModal.bind(this);
         this.handleClickNuevo = this.handleClickNuevo.bind(this);
         //Modal Cierre
+        this.CerrarTurno = this.CerrarTurno.bind(this);
         this.handleOpenModalCierre = this.handleOpenModalCierre.bind(this);
         this.handleCloseModalCierre = this.handleCloseModalCierre.bind(this);
         this.handleClickNuevoCierre = this.handleClickNuevoCierre.bind(this);
+        this.reiniciarParaApertura = this.reiniciarParaApertura.bind(this);
         //Usuarios
         this.obtenerUsuarios = this.obtenerUsuarios.bind(this);
         this.confirmaSupervisor = this.confirmaSupervisor.bind(this);
@@ -272,6 +277,69 @@ class TurnosCaja extends React.Component{
         this.handleCloseModal()
     }
 
+    CerrarTurno = async(e) => {
+        e.preventDefault();
+        try{
+            const res = await fetch(`/api/cajas/cierre/turno/${this.state.IdTurno}`,{
+                method:'PUT',
+                body: JSON.stringify({
+                    MontoFinalEfectivoSistema: this.state.MontoFinalEfectivoSistema, 
+                    MontoFinalTarjetaCSistema: this.state.MontoFinalTarjetaCSistema, 
+                    MontoFinalTarjetaDSistema: this.state.MontoFinalTarjetaDSistema, 
+                    MontoFinalOtraTarjetaSistema: this.state.MontoFinalOtraTarjetaSistema, 
+                    MontoFinalEfectivoFisico: this.state.MontoFinalEfectivoFisico, 
+                    MontoFinalTarjetaCFisico: this.state.MontoFinalTarjetaCFisico, 
+                    MontoFinalTarjetaDFisico: this.state.MontoFinalTarjetaDFisico, 
+                    MontoFinalOtraTarjetaFisico: this.state.MontoFinalOtraTarjetaFisico,     
+                }),
+                headers: {
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json'
+                }
+            })          
+        }
+        catch (err) {console.log(err)}
+        this.reiniciarParaApertura()
+    }
+
+    reiniciarParaApertura = () => {
+        this.setState({
+            show:false, 
+            modalIsOpen: false,
+            modalIsOpenCierre:false,
+            IdUsuario:1,
+            Usuario:'',
+            IdSucursal:1,
+            IdSupervisorTurno:'',       
+            SupervisorTurno:'',
+            Password:'',
+            Confirmacion:false,
+            IdPuntoVenta:1, 
+            IdCaja:1,
+            IdTurno: '', 
+            MontoInicial:'',
+            MontoFinalEfectivoSistema:'', 
+            MontoFinalEfectivoSistemaTemp:'',
+            MontoFinalTarjetaCSistema:0,
+            MontoFinalTarjetaDSistema:0,
+            MontoFinalOtraTarjetaSistema:0,
+            MontoFinalTarjetaCFisico:0,
+            MontoFinalTarjetaDFisico:0,
+            MontoFinalOtraTarjetaFisico:0,
+
+            ObservacionApertura:'',
+            IdSupervisorMov:'', 
+            SupervisorMov:'',
+            PasswordMov:'',
+            ConfirmacionMov:false,
+            TipoMovimiento:'Seleccionar',
+            Monto:0,
+            Observacion:'',
+            loading: true,
+            error:null,
+        })
+    }
+
     ActivarMovimientos = () => {
         const show = this.state.show;
         this.setState({
@@ -322,12 +390,12 @@ class TurnosCaja extends React.Component{
         })
     }
 
-    handleChange = (event)=>{
-        const {name,value}= event.target
+    handleChange = (e)=>{
+        const {name,value}= e.target
         this.setState({
             [name]:value
         })
-        //console.log(event.target.name," - ",event.target.value)
+        console.log(e.target.name," - ",e.target.value)
     }
 
     handleChangeTipoMovimiento = (e)=>{
@@ -351,8 +419,8 @@ class TurnosCaja extends React.Component{
             TipoMovimiento: e.target.value
         })
     }
-    handleChangeMonto = (event) => {
-        const {name,value}= event.target
+    handleChangeMonto = (e) => {
+        const {name,value}= e.target
         this.setState({
             [name]:value
         })
@@ -423,7 +491,7 @@ class TurnosCaja extends React.Component{
                                     modalIsOpenCierre = {this.modalIsOpenCierre}
                                     handleClickNuevoCierre = {this.handleClickNuevoCierre}
                                     handleCloseModalCierre = {this.handleCloseModalCierre}
-
+                                    CerrarTurno = {this.CerrarTurno}
                                 />}
                                 
                                 </div>
@@ -507,7 +575,7 @@ class MovimientosCaja extends React.Component{
             </form>
                 <div className="col-12"><br/></div>
                 <div className="col-5"></div>
-                <button className="col-2" onClick={this.props.handleClickNuevoCierre} >Cerrar</button> 
+                <button className="col-5" onClick={this.props.handleClickNuevoCierre} >Cerrar</button> 
                 <Modal
                     isOpen={this.props.state.modalIsOpenCierre} onClose={this.props.handleCloseModalCierre}
                 >
@@ -515,7 +583,7 @@ class MovimientosCaja extends React.Component{
                     <TurnoCierre 
                         state={this.props.state}
                         handleChange = {this.props.handleChange}
-
+                        CerrarTurno = {this.props.CerrarTurno}
                         />
                     </Modal>
                 <div className="col-5"></div>
@@ -598,55 +666,154 @@ class TurnoCierre extends React.Component{ //Va todo el formulario de cierre de 
     render(){
         return(
             <React.Fragment>
-                <form >
+                <form onSubmit={this.props.CerrarTurno}>
+                    <ul className="nav nav-pills mb-3" id="pills-tab" role="tablist">
+                        <li className="nav-item">
+                            <a className="nav-link active" id="pills-Montos-tab" data-toggle="pill" href="#pills-montos" role="tab" aria-controls="pills-montos" aria-selected="true">Ingreso de montos</a>
+                        </li>
+                        <li className="nav-item">
+                            <a className="nav-link" id="pills-Arqueo-tab" data-toggle="pill" href="#pills-arqueo" role="tab" aria-controls="pills-arqueo" aria-selected="false">Arqueo de Caja</a>
+                        </li>
+                    </ul>
+                    <div className="tab-content" id="pills-tabContent">
                     {/* Se va a mostrar el MONTO INICIAL, LOS MONTOS FINALES DEL SISTEMA y se va a ingresa MONTOS FISICOS, En una TABLA, para saber si cuadran */}
-                    <div className="col-4"></div>
-                        <label>Monto Apertura: {this.props.state.MontoInicial} </label> 
-                    <table className="table table-hover">
-                        <thead className="text-center bg-dark text-white col-12">
-                            <tr>
-                                <th scope="col">Tipo de monto</th>
-                                <th scope="col" align="center">Monto Sistema</th>
-                                <th scope="col" > Monto Físico</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr>
-                                <td>Efectivo</td>
-                                <td align="center">{this.props.state.MontoFinalEfectivoSistema}</td>
-                                <td>
-                                    <input type="number" placeholder="Monto Físico"></input>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td>Tarjeta Crédito  </td>
-                                <td align="center">{this.props.state.MontoFinalTarjetaCSistema}</td>
-                                <td>
-                                    <input type="number" placeholder="T. Crédito"></input>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td>Tarjeta Débito </td>
-                                <td align="center">{this.props.state.MontoFinalTarjetaDSistema}</td>
-                                <td>
-                                    <input type="number" placeholder="T. Débito"></input>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td>Otra Tarjeta </td>
-                                <td align="center">{this.props.state.MontoFinalOtraTarjetaSistema}</td>
-                                <td>
-                                    <input type="number" placeholder="Otra Tarjeta"></input>
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>  
-                    <div className="col-4"></div>
-                        <label>Monto Final Total: {this.props.state.MontoFinalEfectivoSistema +
-                                                    this.props.state.MontoFinalTarjetaCSistema +
-                                                    this.props.state.MontoFinalTarjetaDSistema +
-                                                    this.props.state.MontoFinalOtraTarjetaSistema} </label> 
-                </form>
+                    <div className="tab-pane fade show active" id="pills-montos" role="tabpanel" aria-labelledby="pills-Montos-tab">
+                        <div className="row form-group col-12">
+                            <div className="col-5"></div>
+                                <label>Monto Apertura: {this.props.state.MontoInicial} </label> 
+                            <table className="table table-hover">
+                                <thead className="text-center bg-dark text-white col-12">
+                                    <tr>
+                                        <th width="75%" text="center" align="center" scope="col">Tipo de monto</th>
+                                        <th width="15%" scope="col" align="center">Monto Sistema</th>
+                                        <th width="10%" scope="col" > Monto Físico</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td align="center">Efectivo</td>
+                                        <td align="center">{this.props.state.MontoFinalEfectivoSistema}</td>
+                                        <td>
+                                            <input onChange={this.props.handleChange} type="number" placeholder="Monto Físico" name="MontoFinalEfectivoFisico" defaultValue={this.props.state.MontoFinalEfectivoFisico}></input>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td align="center">Tarjeta Crédito  </td>
+                                        <td align="center">{this.props.state.MontoFinalTarjetaCSistema}</td>
+                                        <td>
+                                            <input onChange={this.props.handleChange} type="number" placeholder="T. Crédito" name="MontoFinalTarjetaCFisico"  defaultValue={this.props.state.MontoFinalTarjetaCFisico}></input>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td align="center">Tarjeta Débito </td>
+                                        <td align="center">{this.props.state.MontoFinalTarjetaDSistema}</td>
+                                        <td>
+                                            <input onChange={this.props.handleChange} type="number" placeholder="T. Débito" name="MontoFinalTarjetaDFisico"  defaultValue={this.props.state.MontoFinalTarjetaDFisico}></input>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td align="center">Otra Tarjeta </td>
+                                        <td align="center">{this.props.state.MontoFinalOtraTarjetaSistema}</td>
+                                        <td>
+                                            <input onChange={this.props.handleChange} type="number" placeholder="Otra Tarjeta" name="MontoFinalOtraTarjetaFisico"  defaultValue={this.props.state.MontoFinalOtraTarjetaFisico}></input>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>  
+                            <div className="col-4"></div>
+                                <label>Monto Final Total: {this.props.state.MontoFinalEfectivoSistema +
+                                                            this.props.state.MontoFinalTarjetaCSistema +
+                                                            this.props.state.MontoFinalTarjetaDSistema +
+                                                            this.props.state.MontoFinalOtraTarjetaSistema} </label> 
+                        </div>
+                    </div>
+
+                    {/* Aqui va el arqueo de caja, donde se van a colocar la cantidad de cada moneda/billete */}
+                    <div className="tab-pane fade" id="pills-arqueo" role="tabpanel" aria-labelledby="pills-Arqueo-tab">
+                        <div className="row form-group col-12">
+                            <table className="table table-hover">
+                                <thead className="text-center bg-dark text-white col-12">
+                                    <tr>
+                                        <th width="40%" text="center" align="center" scope="col">Billete</th>
+                                        <th width="10%" scope="col" align="center">Cantidad</th>
+                                        <th width="40%" text="center" align="center" scope="col">Monedas</th>
+                                        <th width="10%" scope="col" align="center">Cantidad</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td align="center">S/ 200: </td>
+                                        <td align="center">
+                                            <input className="col-12" type="number" ></input>
+                                        </td>
+                                        <td align="center">S/ 5: </td>
+                                        <td align="center">
+                                            <input className="col-12"type="number" ></input>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td align="center">S/ 100: </td>
+                                        <td align="center">
+                                            <input className="col-12"type="number" ></input>
+                                        </td>
+                                        <td align="center">S/ 2: </td>
+                                        <td align="center">
+                                            <input className="col-12"type="number" ></input>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td align="center">S/ 50: </td>
+                                        <td align="center">
+                                            <input className="col-12"type="number" ></input>
+                                        </td>
+                                        <td align="center">S/ 1: </td>
+                                        <td align="center">
+                                            <input className="col-12"type="number" ></input>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td align="center">S/ 20:  </td>
+                                        <td align="center">
+                                            <input className="col-12"type="number" ></input>
+                                        </td>
+                                        <td align="center">S/ 0.50: </td>
+                                        <td align="center">
+                                            <input className="col-12"type="number" ></input>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td align="center">S/ 10:  </td>
+                                        <td align="center"> 
+                                            <input className="col-12"type="number" ></input>
+                                        </td>
+                                        <td align="center">S/ 0.20: </td>
+                                        <td align="center">
+                                            <input className="col-12"type="number" ></input>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td align="center"></td>
+                                        <td align="center"></td>
+                                        <td align="center">S/ 0.10: </td>
+                                        <td align="center">
+                                            <input className="col-12"type="number" ></input>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td align="center"></td>
+                                        <td align="center"></td>
+                                        <td align="center">S/ 0.05: </td>
+                                        <td align="center">
+                                            <input className="col-12"type="number" ></input>
+                                    </td>
+                                    </tr>
+                                </tbody>
+                            </table> 
+                        </div> 
+                    </div>  
+                </div>
+                <button type="submit">Cerrar Caja</button>    
+            </form>
             </React.Fragment>
         )
     }
