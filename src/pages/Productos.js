@@ -126,6 +126,8 @@ class Productos extends React.Component {
       columns:[
         {header: 'CÓDIGO', dataKey: 'codigo'},
         {header: 'NOMBRE', dataKey: 'nombre'},
+        {header: 'PRECIO', dataKey: 'Precio'},
+        {header: 'MONEDA', dataKey: 'Abreviatura'},
         {header: 'MEDIDA', dataKey: 'unidad_de_medida'},
         {header: 'AFECTACIÓN', dataKey: 'tipo_de_afectacion_IGV'},
         {header: 'EXISTENCIA', dataKey: 'tipo_de_existencia'}
