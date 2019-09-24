@@ -269,7 +269,7 @@ class NewProduct extends Component {
   }
 
   async buscarPorCommodity() {
-    let validarbusqueda = new RegExp(/^[a-zA-Z0-9]{3,}$/);
+    let validarbusqueda = new RegExp(/^([a-zA-Z0-9]{2,})([a-zA-Z0-9\s]+)$/);
 
     this.setState({
       loading: true,
@@ -315,7 +315,7 @@ class NewProduct extends Component {
   }
 
   async buscarPorOsce() {
-    let validarbusqueda = new RegExp(/^[a-zA-Z0-9]{3,}$/);
+    let validarbusqueda = new RegExp(/^([a-zA-Z0-9]{2,})([a-zA-Z0-9\s]+)$/);
     this.setState({
       loading: true,
       error: null
