@@ -1,7 +1,8 @@
 .Menu {
-    width: 300px;
+    width: auto;
     min-height: calc(100vh - 80px);
     background-color: #c8c8c8;
+    /* background: black; */
     color: #707070; 
   }
 
@@ -10,4 +11,26 @@
 }
 .no-visible{
     display:none;
+}
+
+.nivel_01{
+    text-decoration: none;
+    font-size: 12px;
+    line-height: 34px;
+    padding: 0 10px;
+    margin: 0px;
+    background-color: black;
+    color: beige;
+}
+
+.nivel_02{
+    color: black;
+    /* background-color:; */
+    text-decoration: none;
+    font-size: 11px;
+    line-height: 27px;
+    display: block;
+    padding: 0 15px;
+    color: aqua;
+
 }

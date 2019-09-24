@@ -157,9 +157,11 @@ class ClientesNuevo extends React.Component{
                     FormaPago: this.state.form.FormaPago? this.state.form.FormaPago:null,
                     EstadoSunat: this.state.form.EstadoSunat? this.state.form.EstadoSunat:null,
                     Situacion: this.state.form.Situacion? this.state.form.Situacion:null,
+                    IdEmpresa: 1,
                     Estado: this.state.form.Estado,
                 })
             };
+            console.log(config);
             const response = await fetch(`/api/clientes`, config) ;
             const rpta = await response.json();
             this.setState({
@@ -358,10 +360,10 @@ class ClientesNuevo extends React.Component{
         // });
 
         return(
-            <div className="container">
-                <div className="card">
-                    <div className="card-header bg-dark text-white text-center">Nuevo Cliente</div>
-                    <div className="card-body">
+            // <div className="container">
+            //     <div className="card">
+            //         <div className="card-header bg-dark text-white text-center">Nuevo Cliente</div>
+            //         <div className="card-body">
                         <ClienteForm 
                             onClose={this.props.onClose}
                             onChange={this.handleChange}
@@ -383,12 +385,12 @@ class ClientesNuevo extends React.Component{
                             respuestaInsert={this.state.respuestaInsert}
                             accion="Registrar Cliente"
                         />
-                    </div>
-                    <div className="card-footer text-muted text-center">
-                            <p className="card-text">Notas de Ayuda...</p>
-                    </div>
-                </div>
-            </div>
+            //         </div>
+            //         <div className="card-footer text-muted text-center">
+            //                 <p className="card-text">Notas de Ayuda...</p>
+            //         </div>
+            //     </div>
+            // </div>
         )
     }
 }

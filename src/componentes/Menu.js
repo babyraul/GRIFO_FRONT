@@ -1,5 +1,6 @@
 import React, { useState , useEffect} from 'react';
 import MenuItem from './MenuItem';
+import "./styles/Menu.css";
 
 function Menu() {
 
@@ -57,7 +58,7 @@ function Menu() {
   const menuListToRender = menu.map( menuItem => renderMenuItem(menuItem) );
 
 	return (
-    <ul>
+    <ul className="p-0">
       { menuListToRender }
     </ul>
 	);

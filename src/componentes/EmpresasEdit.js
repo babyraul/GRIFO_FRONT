@@ -2,6 +2,12 @@ import React from 'react';
 import "react-moment";
 import moment from "moment";
 import logo from "./images/logo_ecobedo_medina1.png";
+//Header
+import Header from "../componentes/Header";
+import parent_icon_header from "../componentes/images/icons8-barcode-52.png";
+import child_icon_header from "../componentes/images/icons8-clipboard-52.png";
+//Firebase
+import firebase from "firebase";
 
 import { validarInputsEmpresa } from "./empresasComponentes/EmpresasValidator.js";
 import EmpresasAddFormDatosGenerales from "./empresasComponentes/EmpresasAddFormDatosGenerales.js"
@@ -12,6 +18,10 @@ class EmpresasEdit extends React.Component {
     constructor() {
       super();
       this.state={
+        user: null, //User de firebase para el logo
+        uploadValue: 0,
+        uploadValueFirma: 0,
+
         IdEmpresa:'',
         Ruc:'',
         RazonSocial: '',
@@ -23,6 +33,7 @@ class EmpresasEdit extends React.Component {
         NombreComercial:'',
         Logo:'',
         PaginaWeb:'',
+        IdMoneda:'',
         CorreoElectronico:'',
         CorreoElectronicoDos:'',
         CorreoElectronicoTres:"",
@@ -38,6 +49,8 @@ class EmpresasEdit extends React.Component {
         FechaDeInscripcion:'', 
         SistemaContabilidad:'', 
         SistemaEmision:'',
+        UsuarioSolPrincipal:'',
+        ClaveSolPrincipal:'',
 
         Errores: {
           Ruc: "",
@@ -57,13 +70,16 @@ class EmpresasEdit extends React.Component {
         dataP:{
             planesSunat:[]
         },
+        dataM:{
+          results:[]
+        },
         data: {
           ubigeos:[]
         },
 
         checkRetenedor:true,
         checkPercepcion:true,
-
+        Moneda:[],
         planSun:[],
         ubigeoReg:[],
         ubigeoProv:[],
@@ -83,21 +99,115 @@ class EmpresasEdit extends React.Component {
       this.DistritoChange=this.DistritoChange.bind(this)
       this.traerUbigeoPorProvincia=this.traerUbigeoPorProvincia.bind(this)
       this.traerUbigeoPorDistrito=this.traerUbigeoPorDistrito.bind(this)
-       
       this.handleSubmit = this.handleSubmit.bind(this);
+      this.getMoneda = this.getMoneda.bind(this);
+      this.handleAuth = this.handleAuth.bind(this);
+        this.handleLogout = this.handleLogout.bind(this);
+        this.handleUpload = this.handleUpload.bind(this);
+        this.handleUploadFirma = this.handleUploadFirma.bind(this);
     }
     componentDidMount = () => {
       const IdEmpresa = this.props.match.params.id;
-      
       this.getEmpresaById(IdEmpresa);
       
     }
+    componentWillMount = () => {
+      firebase.auth().onAuthStateChanged(user => {
+          this.setState({  user  })
+      });
+  }
+
+  handleLogout = () => {
+    firebase.auth().signOut()
+    .then(result => console.log(`${result.user.email} ha salido`))
+    .catch(error => console.log(`Error ${error.code}: ${error.message}`));
+}
+
+handleAuth = () => { //Funcion para usar el auth de firebase
+    const provider = new firebase.auth.GoogleAuthProvider();
+    firebase.auth().signInWithPopup(provider) 
+        .then(result => console.log(`${result.user.email} ha iniciado sesión`))
+        .catch(error => console.log(`Error ${error.code}: ${error.message}`));
+}
+
+handleUpload = (event) => {
+  let file = event.target.files[0]
+  console.log(this.state.RazonSocial)
+  const storageRef = firebase.storage().ref(`/Logos/${this.state.Ruc.concat(".Logo")}`);
+  const task = storageRef.put(file);
+
+  task.on('state_changed', snapshot => {
+      let percentage = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
+      this.setState({
+          uploadValue: percentage
+      })
+  }, error => { 
+      console.log(error.message)
+  }, () => {
+      // this.setState({
+      //     uploadValue: 100,
+      //     picture: task.snapshot.downloadURL
+      // });
+      storageRef.getDownloadURL().then(url => {
+          this.setState({
+              Logo: url //La url de la imagen subida
+          });
+          console.log("Logo "+this.state.Logo)
+      })
+      
+  }); 
+  
+}
+
+handleUploadFirma = (event) => {
+  let file = event.target.files[0]
+  const storageRef = firebase.storage().ref(`/Firmas/${this.state.Ruc.concat(".Firma")}`);
+  const task = storageRef.put(file);
+
+  task.on('state_changed', snapshot => {
+      let percentage = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
+      this.setState({
+          uploadValueFirma: percentage
+      })
+  }, error => { 
+      console.log(error.message)
+  }, () => {
+      // this.setState({
+      //     uploadValue: 100,
+      //     picture: task.snapshot.downloadURL
+      // });
+      storageRef.getDownloadURL().then(url => {
+          this.setState({
+              Firma: url //La url de la imagen subida
+          });
+          console.log("Firma "+this.state.Firma)
+      })
+      
+  }); 
+  
+}
+
+    getMoneda = async() => {
+      this.setState({loading:true, error:null})
+      try {
+          const response = await fetch('/api/empresas/monedas/');
+          const data = await response.json();
+          console.log(data)
+          this.setState({
+              loading: false,
+              dataM: data
+          })
+      }catch(error){
+          this.setState({loading: false, error: error})
+      }
+  }
+
   getEmpresaById = (id) => {
       fetch(`/api/empresas/edit/${id}`)
         .then(res => res.json())
         .then(async data => {
             this.getUbigeo(data[0].IdUbigeo)
-            
+            this.getMoneda()
             this.getPlanesSunat(data[0].IdPlanSunat)
             this.retenedorPercepcion(data[0].Retenedor,data[0].Percepcion);
           this.setState({
@@ -111,6 +221,7 @@ class EmpresasEdit extends React.Component {
             NombreComercial:data[0].NombreComercial,
             Logo:data[0].Logo,
             PaginaWeb:data[0].PaginaWeb,
+            IdMoneda:data[0].IdMoneda,
             CorreoElectronico:data[0].CorreoElectronico,
             CorreoElectronicoDos:data[0].CorreoElectronicoDos,
             CorreoElectronicoTres:data[0].CorreoElectronicoTres,
@@ -126,13 +237,12 @@ class EmpresasEdit extends React.Component {
             ContribuyenteEstado:data[0].ContribuyenteEstado, 
             FechaDeInscripcion:data[0].FechaDeInscripcion, 
             SistemaContabilidad:data[0].SistemaContabilidad, 
-            SistemaEmision:data[0].SistemaEmision
+            SistemaEmision:data[0].SistemaEmision,
+            UsuarioSolPrincipal: data[0].UsuarioSolPrincipal,
+            ClaveSolPrincipal: data[0].ClaveSolPrincipal
             
           });
         });
-                document.getElementById('visorLogo').innerHTML = '<img src="' + logo+'" >';
-        
-        
     }
 
     retenedorPercepcion = (Retenedor,Percepcion) => {
@@ -246,6 +356,10 @@ PercepcionChange = () =>{
         this.setState({Percepcion: "Activo", checkPercepcion: true})
     }
 }
+MonedaChange = (event) => {
+  this.setState({IdMoneda: event.target.value })
+  console.log(event.target.value);
+}
 
   PlanChange = (event) => {
     this.setState({IdPlanSunat: event.target.value })
@@ -265,51 +379,51 @@ DistritoChange = (event)=>{
 }
     
   
-validarExt = () =>{
-    var logoInput = document.getElementById('logoInput');
-    var archivoRuta = logoInput.value;
-    var extPermitidas = /(.png|.jpg|.jpeg|.PNG|.JPG|.JPEG)$/i;
+// validarExt = () =>{
+//     var logoInput = document.getElementById('logoInput');
+//     var archivoRuta = logoInput.value;
+//     var extPermitidas = /(.png|.jpg|.jpeg|.PNG|.JPG|.JPEG)$/i;
     
-    if (!extPermitidas.exec(archivoRuta)){
-        alert('Sube una imagen');
-        logoInput.value='';
-        document.getElementById('visorLogo').innerHTML = '';
-        return false;
-    }
-    else{
-        if(logoInput.files && logoInput.files[0]){
-            var visor = new FileReader();
-            visor.onload = (e) => {
-                console.log(e.target.result);
-                document.getElementById('visorLogo').innerHTML = '<img src="' + logo+'" >';
-            }
+//     if (!extPermitidas.exec(archivoRuta)){
+//         alert('Sube una imagen');
+//         logoInput.value='';
+//         document.getElementById('visorLogo').innerHTML = '';
+//         return false;
+//     }
+//     else{
+//         if(logoInput.files && logoInput.files[0]){
+//             var visor = new FileReader();
+//             visor.onload = (e) => {
+//                 console.log(e.target.result);
+//                 document.getElementById('visorLogo').innerHTML = '<img src="' + logo+'" >';
+//             }
             
-            visor.readAsDataURL(logoInput.files[0]);
-        }
-    }
-}
+//             visor.readAsDataURL(logoInput.files[0]);
+//         }
+//     }
+// }
 
-validarExtFirma = () =>{
-    var FirmaInput = document.getElementById('FirmaInput');
-    var archivoRuta = FirmaInput.value;
-    var extPermitidas = /(.png|.jpg|.jpeg|.PNG|.JPG|.JPEG)$/i;
+// validarExtFirma = () =>{
+//     var FirmaInput = document.getElementById('FirmaInput');
+//     var archivoRuta = FirmaInput.value;
+//     var extPermitidas = /(.png|.jpg|.jpeg|.PNG|.JPG|.JPEG)$/i;
 
-    if (!extPermitidas.exec(archivoRuta)){
-        alert('Sube una imagen');
-        FirmaInput.value='';
-        document.getElementById('visorFirma').innerHTML = '';
-        return false;
-    }
-    else{
-        if(FirmaInput.files && FirmaInput.files[0]){
-            var visor = new FileReader();
-            visor.onload = (e) => {
-                document.getElementById('visorFirma').innerHTML = '<embed src="' + e.target.result+'" >';
-            }
-            visor.readAsDataURL(FirmaInput.files[0]);
-        }
-    }
-}
+//     if (!extPermitidas.exec(archivoRuta)){
+//         alert('Sube una imagen');
+//         FirmaInput.value='';
+//         document.getElementById('visorFirma').innerHTML = '';
+//         return false;
+//     }
+//     else{
+//         if(FirmaInput.files && FirmaInput.files[0]){
+//             var visor = new FileReader();
+//             visor.onload = (e) => {
+//                 document.getElementById('visorFirma').innerHTML = '<embed src="' + e.target.result+'" >';
+//             }
+//             visor.readAsDataURL(FirmaInput.files[0]);
+//         }
+//     }
+// }
     editEmpresa = (e)=>{
         fetch(`/api/empresas/${this.state.IdEmpresa}`,{
             method:'PUT',
@@ -324,6 +438,7 @@ validarExtFirma = () =>{
               NombreComercial:this.state.NombreComercial,
               Logo:this.state.Logo,
               PaginaWeb:this.state.PaginaWeb,
+              IdMoneda:this.state.IdMoneda,
               CorreoElectronico:this.state.CorreoElectronico,
               CorreoElectronicoDos:this.state.CorreoElectronicoDos,
               CorreoElectronicoTres:this.state.CorreoElectronicoTres,
@@ -337,7 +452,9 @@ validarExtFirma = () =>{
               ContribuyenteCondicion:this.state.ContribuyenteCondicion, 
               ContribuyenteEstado:this.state.ContribuyenteEstado, 
               SistemaContabilidad:this.state.SistemaContabilidad, 
-              SistemaEmision:this.state.SistemaEmision
+              SistemaEmision:this.state.SistemaEmision,
+              UsuarioSolPrincipal: this.state.UsuarioSolPrincipal,
+              ClaveSolPrincipal:this.state.ClaveSolPrincipal
             }),
             headers: {
               'Accept': 'application/json',
@@ -359,8 +476,6 @@ handleChange = (event)=>{
     this.setState({
         [name]:value
     })
-    console.log(event.target)
-
 }
 handleSubmit = (e) => {
   alert('Tu país es: ' + this.state.value);
@@ -380,6 +495,13 @@ render =() => {
         return `Error: ${this.state.error.message}`;
     }
       return (
+        <React.Fragment>
+                    <Header
+                        parent_icon={parent_icon_header}
+                        child_icon={child_icon_header}
+                        parent="Empresas"
+                        child="Editar"
+                    />
         <div className="container text-right">
             <div className="row justify-content-md-center">
                 <div className="col col-lg-12"  >
@@ -413,27 +535,32 @@ render =() => {
                                     getUbigeo = {this.getUbigeo}
                                     RetenedorChange = {this.RetenedorChange}
                                     PercepcionChange = {this.PercepcionChange}
+                                    MonedaChange = {this.MonedaChange}
+                                    getMoneda = {this.getMoneda}
                                 />
                                 </div>
                                   {/* ################################   Logos */}
 
                                   <EmpresasAddFormDatosLogoFirmas
                                     state = {this.state}
+                                    handleLogout = {this.handleLogout}
+                                    handleAuth = {this.handleAuth}
                                     validarExt = {this.validarExt}
+                                    handleUpload = {this.handleUpload}
+                                    handleUploadFirma = {this.handleUploadFirma}
                                     validarExtFirma = {this.validarExtFirma}
                                     />
                                   
                             {/* ################################################ CONFIGURACIONES #######################################################*/}
                                   
-                                </div>
-                              
-                                
+                        </div> 
                     </form>
                   </div>
                 </div>
               </div>
             </div>
           </div>
+          </React.Fragment>
       );
     }
   }

@@ -1,7 +1,9 @@
 import React from 'react';
 import './App.css';
 import { BrowserRouter, Switch, Route } from 'react-router-dom';
-//import Empleados from './componentes/Empleados';
+
+import RouterConLogin from "./Middlewares/RouterConLogin"
+import RouterConSesion from "./Middlewares/RouterConSesion"
 import ClientesListaContainer from './componentes/clientes/ClientesListaContainerN';
 import Empleados from './componentes/Empleados/Empleados';
 import Sucursales from './componentes/Sucursales/Sucursales';
@@ -19,7 +21,6 @@ import EmpresasConfigFacEl from './componentes/EmpresasConfigFacEl.js';
 import EmpresasAdd from './componentes/AddEmpresa';
 import ClientesNuevo from './componentes/clientes/ClientesNuevo';
 import ClientesEditar from './componentes/clientes/ClientesEditar';
-import Menu from './componentes/clientes/Menu.js';
 import Login from './pages/Login';
 import Layout from './Layout';
 import Landing from './Landing';
@@ -28,6 +29,7 @@ import NewProduct from './pages/NewProduct';
 import Presentaciones from './pages/Presentaciones';
 import Precios from './pages/Precios';
 import NewPrecio from './pages/NewPrecio';
+import TurnosCajaList from './componentes/movimientosCaja/TurnosCaja.js';
 import PreVentaAdd from './componentes/Preventas/PreVentaAdd';
 import "./componentes/styles/@fortawesome/fontawesome-free/css/all.css"
 
@@ -41,7 +43,7 @@ function App() {
       <BrowserRouter>
         <Layout>
           <Switch>
-            <Route exact path="/" component={Landing} />
+            <RouterConSesion exact path="/" component={Landing} />
             <Route exact path="/login" component={Login} />
             <Route exact path="/empleados" component={Empleados} />
             <Route exact path="/empleados/edit/:IdEmpleado" component={EditarEmpleado} />
@@ -61,12 +63,13 @@ function App() {
             <Route exact path="/listaclientes" component={ClientesListaContainer} />
             <Route exact path="/nuevocliente" component={ClientesNuevo} />
             <Route exact path="/cliente/:idcliente/editar" component={ClientesEditar} />
-            <Route exact path="/listamenus" component={Menu} />
+            {/* <Route exact path="/listamenus" component={Menu} /> */}
             <Route exact path="/productos" component={Productos} />
             <Route exact path="/productos/new" component={NewProduct} />
             <Route exact path="/presentaciones/:IdProducto" component={Presentaciones} />
             <Route exact path="/precios" component={Precios} />
             <Route exact path="/precios/new" component={NewPrecio} />
+            <Route exact path="/TurnosCaja" component={TurnosCajaList} />
             <Route exact path="/preVentas/add" component={PreVentaAdd} />
           </Switch>
         </Layout>
