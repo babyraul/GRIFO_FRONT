@@ -1,6 +1,5 @@
 import React from 'react';
-import { Route } from 'react-router-dom';
-import {Redirect} from "react-router-dom"
+import { Route, Redirect } from 'react-router-dom';
 import { useSelector } from "react-redux";
 import PageLoading from "../componentes/PageLoading";
 
