@@ -49,7 +49,7 @@ function listMonedas(IdMoneda, monedas, handleMoneda) {
     <select
       name="IdMoneda"
       onChange={handleMoneda}
-      onload={handleMoneda}
+      onLoad={handleMoneda}
       className="custom-select"
       required
       value={IdMoneda}
@@ -137,7 +137,7 @@ function getPresentacionData(
         </div>
         <div className="card mb-3">
           {mensajedeactualizacion ? (
-            <div class="alert alert-success" role="alert">
+            <div className="alert alert-success" role="alert">
               {mensajedeactualizacion}
             </div>
           ) : (
@@ -268,7 +268,7 @@ function VerDetallesPresentacionUI(props) {
                     <button 
                     type="button"
                     className="btn btn-outline-success">
-                        <i class="fas fa-file-excel"></i>
+                        <i className="fas fa-file-excel"></i>
                       </button>
                     }
                     filename={"Reporte_Precios_"+props.nombreProducto+"_"+props.presentacion.Nombre}
@@ -298,7 +298,7 @@ function VerDetallesPresentacionUI(props) {
                     props.presentacion.Nombre
                   )}
                 >
-                  {<i class="fas fa-file-pdf"></i>}
+                  {<i className="fas fa-file-pdf"></i>}
                 </button>
               </div>
               <table id="precios-to-xls" className="table table-hover">
@@ -394,7 +394,7 @@ function VerDetallesPresentacionUI(props) {
                     </div>
                   </div>
                   {props.mensajedeactualizacionprecio ? (
-                    <div class="alert alert-success" role="alert">
+                    <div className="alert alert-success" role="alert">
                       {props.mensajedeactualizacionprecio}
                     </div>
                   ) : (
@@ -487,7 +487,7 @@ function VerDetallesPresentacionUI(props) {
                 </div>
               </div>
               {props.mensajenewprecio ? (
-                <div class="alert alert-success" role="alert">
+                <div className="alert alert-success" role="alert">
                   {props.mensajenewprecio}
                 </div>
               ) : (
