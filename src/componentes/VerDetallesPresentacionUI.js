@@ -160,6 +160,7 @@ function listPrecios(data, onClick, onDelete, IdPresentacion) {
         <tr key={precio.IdPrecio}>
           <td>{precio.Nombre}</td>
           <td>{precio.Precio}</td>
+          <td>{precio.IGV}</td>
           <td>{precio.Abreviatura}</td>
           <td>
             <button
@@ -282,9 +283,12 @@ function VerDetallesPresentacionUI(props) {
                         value="Precio"
                       />
                        <ExcelColumn
-                        label="Porcentaje"
-                        value="Porcentaje"
-                      />
+                        label="IGV"
+                        value="IGV"
+                      /><ExcelColumn
+                      label="Moneda"
+                      value="Abreviatura"
+                    />
                     </ExcelSheet>
                   </ExcelFile>
                 <button
@@ -302,6 +306,7 @@ function VerDetallesPresentacionUI(props) {
                   <tr>
                     <th scope="col">Nombre</th>
                     <th scope="col">Precio</th>
+                    <th scope="col">IGV</th>
                     <th scope="col">Moneda</th>
                     <th scope="col"></th>
                   </tr>
@@ -361,7 +366,6 @@ function VerDetallesPresentacionUI(props) {
                         onChange={props.handlePorcentaje}
                         value={props.precio.Porcentaje}
                         className="form-control"
-                        required
                         type="text"
                       />
                     </div>
@@ -455,7 +459,6 @@ function VerDetallesPresentacionUI(props) {
                     onChange={props.handleNuevoPorcentaje}
                     value={props.Porcentaje}
                     className="form-control"
-                    required
                     type="text"
                   />
                 </div>
