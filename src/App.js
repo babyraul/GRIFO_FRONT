@@ -2,8 +2,8 @@ import React from 'react';
 import './App.css';
 import { BrowserRouter, Switch, Route } from 'react-router-dom';
 
-import RequiereLogin from "./Middlewares/RequiereLogin"
-import AddSesionProp from "./Middlewares/AddSesionProp"
+import RouterConLogin from "./Middlewares/RequiereLogin"
+import RouterConSesion from "./Middlewares/AddSesionProp"
 import ClientesListaContainer from './componentes/clientes/ClientesListaContainerN';
 import Empleados from './componentes/Empleados/Empleados';
 import Sucursales from './componentes/Sucursales/Sucursales';
@@ -44,7 +44,7 @@ function App() {
       <BrowserRouter>
         <Layout>
           <Switch>
-            <Route exact path="/" render={ () => <AddSesionProp component={Landing} />} />
+            <RouterConSesion exact path="/" component={Landing} />
             <Route exact path="/login" component={Login} />
             <Route exact path="/empleados" component={Empleados} />
             <Route exact path="/empleados/edit/:IdEmpleado" component={EditarEmpleado} />

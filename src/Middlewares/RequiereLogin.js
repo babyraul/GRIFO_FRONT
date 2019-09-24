@@ -1,4 +1,5 @@
 import React from 'react';
+import { Route } from 'react-router-dom';
 import {Redirect} from "react-router-dom"
 import { useSelector } from "react-redux";
 import PageLoading from "../componentes/PageLoading";
@@ -20,4 +21,6 @@ const RequiereLogin = ({component: Component, ...props}) => {
     
 }
 
-export default RequiereLogin;
+const RouterConLogin = ({component, ...props}) => <Route {...props} render={ () => <RequiereLogin component={component} />} />
+
+export default RouterConLogin;
