@@ -15,16 +15,19 @@ class TurnosCaja extends React.Component{
         super()
         this.state={
             show:false, //Es el que me permite activar o desactivar los movimientos
+            dataTur: {
+                Turno:[]
+            },
 //Modales
             modalIsOpen: false,
             modalIsOpenCierre:false,
 //Datos del usuario
-            IdUsuario:1,//Se borrará cuando se obtenga el ID del usuario registrado
-            Usuario:'',//Se borrará cuando se obtenga el ID del usuario registrado
-            IdSucursal:1,//Se borrará cuando se obtenga el ID del usuario registrado
-            dataU: { //Se borrará cuando se obtenga el ID del usuario registrado
-                Usuarios:[]
-            },
+            //IdUsuario:1,//Se borrará cuando se obtenga el ID del usuario registrado
+            //Usuario:'',//Se borrará cuando se obtenga el ID del usuario registrado
+            //IdSucursal:1,//Se borrará cuando se obtenga el ID del usuario registrado
+           // dataU: { //Se borrará cuando se obtenga el ID del usuario registrado
+            //    Usuarios:[]
+            //},
 //Datos del supervisor
             IdSupervisorTurno:'',       
             SupervisorTurno:'',
@@ -68,6 +71,7 @@ class TurnosCaja extends React.Component{
             loading: true,
             error:null,
         }
+        this.verificarTurno = this.verificarTurno.bind(this)
         this.obtenerMovimientos=this.obtenerMovimientos.bind(this)
         this.addMovimientoCaja = this.addMovimientoCaja.bind(this)
         this.LimpiarPantalla = this.LimpiarPantalla.bind(this)
@@ -93,9 +97,32 @@ class TurnosCaja extends React.Component{
     }
 
     componentDidMount(){
+        //si la sesión está iniciada traer su información. Enviar el IdTurnoCaja y verifico si la fecha fin esta null, si esta null quiere decir que no esta cerrado el turno y se debe montar todo el contenido
+        this.verificarTurno();
+        //Tengo que verificar si hay una sesión, si hay debo obtener el IdTurno y mandarlo para ver si la fecha es null o no, si es null
+        //Mando todo el turno y lo muestro para que se mantenga la informacion
         
+        //Si no es null me retorna una confirmacion para aperturar nueva caja.
+
         //this.obtenerMovimientos()
     }
+
+    verificarTurno = async() => {
+        this.setState({loading:true, error:null})
+        try {
+            const response = await fetch(`/api/cajas/verificar/Turno`);
+            const data = await response.json();
+            this.setState({
+                loading: false,
+                dataTur: data
+            })
+            console.log(data)
+        }catch(error){
+            this.setState({loading: false, error: error})
+        }
+        //Verificar con un if si lo que retorna es el turno entero o null para mostrar Aperturar o Cerrar
+    }
+
     confirmaSupervisor = async(e) => { //Debe mandar el Id del supervisor y la contraseña y en la base confirmar que está bien retornando un estado "coinciden" o "no coinciden"
         e.preventDefault()
     //Enviar Usuario y password para confirmar que es el supervisor
@@ -323,10 +350,17 @@ class TurnosCaja extends React.Component{
             MontoFinalTarjetaCSistema:0,
             MontoFinalTarjetaDSistema:0,
             MontoFinalOtraTarjetaSistema:0,
+            
+            MontoFinalEfectivoFisico:0,
             MontoFinalTarjetaCFisico:0,
             MontoFinalTarjetaDFisico:0,
             MontoFinalOtraTarjetaFisico:0,
-
+            dataC:{
+                Cajas:[]
+            },
+            data: {
+                movCajas:[]
+            },
             ObservacionApertura:'',
             IdSupervisorMov:'', 
             SupervisorMov:'',
@@ -606,15 +640,14 @@ class TurnoApertura extends React.Component{ //Va todo el formulario de apertura
                         </select>
                     </div>
 
-                    <div className="row form-group col-12">
-                        {/* Debe seleccionar los usuarios con rol vendedor */}
+                    {/* <div className="row form-group col-12">
                         <label className="col-5">Usuario: </label>
                         <select required className="btn btn-outline-dark dropdown-toggle col-7" name="IdUsuario" onChange={this.props.handleChange} value={this.props.state.IdUsuario} aria-haspopup="true" aria-expanded="false" >{
                             this.props.state.dataU.Usuarios.map((obj) => {
                                 return <option key={obj.IdUsuario} value={obj.IdUsuario}>{obj.Usuario}</option> 
                             })}
                         </select>
-                    </div>
+                    </div> */}
 
                     <div className="row form-group col-12">
                         <label className="col-5">Supervisor: </label>
