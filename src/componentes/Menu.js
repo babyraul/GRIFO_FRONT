@@ -49,7 +49,7 @@ function Menu() {
 
 	let renderMenuItem = menuItem => {
 		return (
-      <MenuItem key={menuItem.IdMenu} name={menuItem.Nombre} ruta={menuItem.Ruta}>
+      <MenuItem key={menuItem.IdMenu} Nombre={menuItem.Nombre} Ruta={menuItem.Ruta}>
         { menuItem.children.map( item => renderMenuItem(item) ) }
       </MenuItem>
     )

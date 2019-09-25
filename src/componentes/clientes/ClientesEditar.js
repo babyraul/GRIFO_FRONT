@@ -261,7 +261,7 @@ class ClientesEditar extends React.Component{
                 })
             };
             // const response = await fetch(`/api/clientes/actualizar/${this.props.match.params.idcliente}`, config) ;
-            const response = await fetch(`/api/clientes/actualizar/${this.props.idcliente}`, config) ;
+            await fetch(`/api/clientes/actualizar/${this.props.idcliente}`, config) ;
             this.setState({loading:false});
             console.log(config);
 
