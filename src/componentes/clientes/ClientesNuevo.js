@@ -10,6 +10,7 @@ class ClientesNuevo extends React.Component{
         this.state={
             loading: false,
             error: null,
+            msjerror:"",
             form:{
                 IdCliente:"1",
                 IdTipoCliente:"1",
@@ -364,6 +365,10 @@ TraerClientePorRUC_API = async (ruc) =>{
                         Distrito: this.state.form.Ubigeo.toString().substr(4,2),
                     },
                 });
+            }else{
+                this.setState({
+                    msjerror:"Usuario No Existe en BD SUNAT"
+                })
             }
 
         }catch(error){
@@ -421,6 +426,10 @@ TraerClientePorRUC_API = async (ruc) =>{
     handleSubmitRUC= async (e) => {
         e.preventDefault();
         // this.TraerClientePorRUC(this.state.form.NroTipoDocumento);
+        this.setState({
+            error:null,
+            msjerror:""
+        });
         this.TraerClientePorRUC_API(this.state.form.NroTipoDocumento);
     };
 
@@ -462,10 +471,10 @@ TraerClientePorRUC_API = async (ruc) =>{
                             datareg={this.state.datareg}
                             dataprov={this.state.dataprov}
                             datadist={this.state.datadist}
-                            error={this.state.error}
                             dataMoneda={this.state.dataMoneda}
                             respuestaInsert={this.state.respuestaInsert}
                             accion="Registrar Cliente"
+                            msjerror={this.state.msjerror}
                         />
             //         </div>
             //         <div className="card-footer text-muted text-center">

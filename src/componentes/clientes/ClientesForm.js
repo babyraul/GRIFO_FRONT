@@ -294,7 +294,7 @@ class ClientesForm extends React.Component{
                                             </select>
                                         </div>
                                         <div className="col-4">
-                                            <label>Situación SUNAT</label>
+                                            <label>Condición Domicilio SUNAT</label>
                                             <select onChange={this.props.onChange} className="form-control custom-select " name="Situacion" 
                                             value={this.props.formValues.Situacion}>
                                                 <option value={null}>seleccionar</option>
@@ -322,6 +322,8 @@ class ClientesForm extends React.Component{
                                 {this.props.respuestaInsert=='Duplicado' && <p className="text-danger">Cliente Duplicado !!!</p>}
                             </div>
                             {this.props.error && <p className="text-danger">{this.props.error.message}</p>}
+                            {this.props.msjerror!='' && <p className="text-danger">{this.props.msjerror}</p>}
+                            
        
                         </form>
             // </div>
