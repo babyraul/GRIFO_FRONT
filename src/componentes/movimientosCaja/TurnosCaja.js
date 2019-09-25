@@ -8,6 +8,7 @@ import child_icon_header from "../../componentes/images/icons8-clipboard-52.png"
 import Moment from 'react-moment';
 //Modales
 import Modal from "../../componentes/Modal.js";
+import { isNull } from 'util';
 
 
 class TurnosCaja extends React.Component{
@@ -40,10 +41,10 @@ class TurnosCaja extends React.Component{
                 Cajas:[]
             },
 //Datos del turno
-            IdTurno: '', //Tiene que se de la apertura recién creada
+            //IdTurno: '', //Tiene que se de la apertura recién creada
             //IdCaja 
             //IdUsuario
-            //IdSupervisorTurno
+            //IdSupervisorTurno,
             MontoInicial:'',
             MontoFinalEfectivoSistema:'', //Debe coger el monto final del turno actual
             MontoFinalEfectivoSistemaTemp:'',
@@ -88,7 +89,7 @@ class TurnosCaja extends React.Component{
         this.handleClickNuevoCierre = this.handleClickNuevoCierre.bind(this);
         this.reiniciarParaApertura = this.reiniciarParaApertura.bind(this);
         //Usuarios
-        this.obtenerUsuarios = this.obtenerUsuarios.bind(this);
+        //this.obtenerUsuarios = this.obtenerUsuarios.bind(this);
         this.confirmaSupervisor = this.confirmaSupervisor.bind(this);
         this.confirmaSupervisorMov = this.confirmaSupervisorMov.bind(this);
         //Cajas
@@ -117,10 +118,30 @@ class TurnosCaja extends React.Component{
                 dataTur: data
             })
             console.log(data)
+            if(data.Turno.length === 0){
+                console.log("Crear nuevo turno")
+            } else {
+                console.log(data.Turno[0].IdTurnoCaja) //Llenar la info en base al turno registrado, cambiar status a true y llenar todo en base al id del turno
+                //Setear la info traida de la base de datos
+                this.setState({
+                    show: true,
+                    IdCaja: data.Turno[0].IdCaja, 
+                    IdSupervisor: data.Turno[0].IdSupervisorTurno, 
+                    MontoInicial: data.Turno[0].MontoInicial,
+                    MontoFinalEfectivoSistema: data.Turno[0].MontoFinalEfectivoSistema, 
+                    MontoFinalEfectivoSistemaTemp:data.Turno[0].MontoFinalEfectivoSistema,
+                    MontoFinalTarjetaCSistema: data.Turno[0].MontoFinalTarjetaCSistema, 
+                    MontoFinalTarjetaDSistema: data.Turno[0].MontoFinalTarjetaDSistema, 
+                    MontoFinalOtraTarjetaSistema: data.Turno[0].MontoFinalOtraTarjetaSistema, 
+                    Saldo:data.Turno[0].MontoFinalEfectivoSistema
+                })
+                this.obtenerMovimientos()
+            }
         }catch(error){
             this.setState({loading: false, error: error})
         }
         //Verificar con un if si lo que retorna es el turno entero o null para mostrar Aperturar o Cerrar
+        
     }
 
     confirmaSupervisor = async(e) => { //Debe mandar el Id del supervisor y la contraseña y en la base confirmar que está bien retornando un estado "coinciden" o "no coinciden"
@@ -143,7 +164,7 @@ class TurnosCaja extends React.Component{
                 })
                 .then(res=>res.json())
                 .then(data=>{
-                    console.log(data.IdUsuario)
+                    //console.log(data.IdUsuario)
                     this.setState({
                         IdSupervisorTurno: data.IdUsuario,
                         Confirmacion: data.respuesta
@@ -195,38 +216,39 @@ class TurnosCaja extends React.Component{
                 loading: false,
                 dataC: data
             })
-            console.log(data)
+           // console.log(data)
         }catch(error){
             this.setState({loading: false, error: error})
         }
     }
 
-    obtenerUsuarios = async() => {
-        this.setState({loading:true, error:null})
-        try {
-            const response = await fetch(`/api/cajas/users/${this.state.IdSucursal}`);//El idSucursal debe ser dinámico, se debe capturar de algun lado ni bien se crea una apertura (sesión) - Puede ser enviado por props
-            const data = await response.json();
-            this.setState({
-                loading: false,
-                dataU: data
-            })
-            console.log(data)
-        }catch(error){
-            this.setState({loading: false, error: error})
-        }
-    }
+    // obtenerUsuarios = async() => {
+    //     this.setState({loading:true, error:null})
+    //     try {
+    //         const response = await fetch(`/api/cajas/users/${this.state.IdSucursal}`);//El idSucursal debe ser dinámico, se debe capturar de algun lado ni bien se crea una apertura (sesión) - Puede ser enviado por props
+    //         const data = await response.json();
+    //         this.setState({
+    //             loading: false,
+    //             dataU: data
+    //         })
+    //         console.log(data)
+    //     }catch(error){
+    //         this.setState({loading: false, error: error})
+    //     }
+    // }
     addMovimientoCaja = async(e) => {
         e.preventDefault()
         //Aqui se va agregar el movimiento en base al turno
         try{
-            const res = await fetch(`/api/cajas`,{
+            const res = await fetch(`/api/cajas/addMov`,{
                 method:'POST',
                 body: JSON.stringify({
-                    IdTurno: this.state.IdTurno,
+                    //IdTurno: this.state.IdTurno,
                     IdSupervisor: this.state.IdSupervisorMov,
                     TipoMovimiento:this.state.TipoMovimiento,
                     Monto:this.state.Monto,
                     Saldo:this.state.MontoFinalEfectivoSistemaTemp,
+                    MontoFinalEfectivoSistema: this.state.MontoFinalEfectivoSistemaTemp,
                     Observacion:this.state.Observacion           
                 }),
                 headers: {
@@ -234,7 +256,7 @@ class TurnosCaja extends React.Component{
                 'Content-Type': 'application/json'
                 }
             })        
-            console.log(res.json())    
+            //console.log(res.json())    
         }
         catch (err) {console.log(err)}
         this.setState({
@@ -249,13 +271,13 @@ class TurnosCaja extends React.Component{
 
         this.setState({loading:true, error:null})
         try {
-            const response = await fetch(`/api/cajas/${this.state.IdTurno}`);//El idTurno debe ser dinámico, se debe capturar el Idturno ni bien se crea una apertura - Puede ser enviado por props
+            const response = await fetch(`/api/cajas/`);// ${this.state.IdTurno}El idTurno debe ser dinámico, se debe capturar el Idturno ni bien se crea una apertura - Puede ser enviado por props
             const data = await response.json();
             this.setState({
                 loading: false,
                 data: data
             })
-            console.log(data)
+            //console.log(data)
         }catch(error){
             this.setState({loading: false, error: error})
         }
@@ -282,7 +304,7 @@ class TurnosCaja extends React.Component{
                 method:'POST',
                 body: JSON.stringify({
                     IdCaja: this.state.IdCaja, 
-                    IdUsuario: this.state.IdUsuario, 
+                    //IdUsuario: this.state.IdUsuario, 
                     IdSupervisor: this.state.IdSupervisorTurno, 
                     MontoInicial: this.state.MontoInicial,  
                     Observacion: this.state.ObservacionApertura         
@@ -293,9 +315,9 @@ class TurnosCaja extends React.Component{
                 }
             })
             const rpta = await res.json() //Es una promesa, se usa await para recibir el resultado de la funcion JSON
-            this.setState({
-                IdTurno: rpta[0].IdTurnoCaja
-            })
+            // this.setState({
+            //     IdTurno: rpta[0].IdTurnoCaja
+            // })
 
               
         }
@@ -307,7 +329,7 @@ class TurnosCaja extends React.Component{
     CerrarTurno = async(e) => {
         e.preventDefault();
         try{
-            const res = await fetch(`/api/cajas/cierre/turno/${this.state.IdTurno}`,{
+            const res = await fetch(`/api/cajas/cierre/turno`,{
                 method:'PUT',
                 body: JSON.stringify({
                     MontoFinalEfectivoSistema: this.state.MontoFinalEfectivoSistema, 
@@ -329,21 +351,21 @@ class TurnosCaja extends React.Component{
         this.reiniciarParaApertura()
     }
 
-    reiniciarParaApertura = () => {
+    reiniciarParaApertura = () => { //Eliminar cuando se reconozca el id de la session y se cargue en base a eso
         this.setState({
             show:false, 
             modalIsOpen: false,
             modalIsOpenCierre:false,
-            IdUsuario:1,
-            Usuario:'',
-            IdSucursal:1,
+            //IdUsuario:1,
+            //Usuario:'',
+            //IdSucursal:1,
             IdSupervisorTurno:'',       
             SupervisorTurno:'',
             Password:'',
             Confirmacion:false,
             IdPuntoVenta:1, 
             IdCaja:1,
-            IdTurno: '', 
+            //IdTurno: '', 
             MontoInicial:'',
             MontoFinalEfectivoSistema:'', 
             MontoFinalEfectivoSistemaTemp:'',
@@ -401,7 +423,7 @@ class TurnosCaja extends React.Component{
         this.setState({
             modalIsOpen:true
         })
-        this.obtenerUsuarios() //Cuando le das click al boton recien te trae los usuarios
+        //this.obtenerUsuarios() //Cuando le das click al boton recien te trae los usuarios
         this.obtenerCajas()
     }
 
@@ -429,7 +451,7 @@ class TurnosCaja extends React.Component{
         this.setState({
             [name]:value
         })
-        console.log(e.target.name," - ",e.target.value)
+        //console.log(e.target.name," - ",e.target.value)
     }
 
     handleChangeTipoMovimiento = (e)=>{
