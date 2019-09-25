@@ -3,6 +3,7 @@ import ReactDOM from 'react-dom';
 import firebase from 'firebase';
 import './index.css';
 import App from './App';
+// import Pos from './Pos'
 import * as serviceWorker from './serviceWorker';
 
 firebase.initializeApp({
@@ -16,6 +17,7 @@ firebase.initializeApp({
 });
 
 ReactDOM.render(<App />, document.getElementById('root'));
+// ReactDOM.render(<Pos />, document.getElementById('root'));
 
 // If you want your app to work offline and load faster, you can change
 // unregister() to register() below. Note this comes with some pitfalls.

@@ -63,7 +63,7 @@ class ClientesNuevo extends React.Component{
         this.listaMonedas();
         //setInterval(this.listaClientes,5000);
 
-    };
+    }
 
 /* ******************************************************************
         FUNCION: OBTIENE LA LISTA DE UBIGEOS
@@ -303,7 +303,7 @@ class ClientesNuevo extends React.Component{
         const prefijo=`https://cors-anywhere.herokuapp.com/`
         const response = await fetch(`${prefijo}https://api.sunat.cloud/ruc/${ruc}`,{mode: 'cors'});
         const cliente = await response.json();
-        
+        console.log(cliente);
         this.setState({
             form:{
                 ... this.state.form,
@@ -312,7 +312,7 @@ class ClientesNuevo extends React.Component{
                 NombreComercial: cliente.nombre_comercial,
                 EstadoSunat: cliente.contribuyente_estado=='ACTIVO'? 'Activo':'',
                 Situacion: cliente.contribuyente_condicion=='HABIDO'? 'Habido':'',
-                Direccion: cliente.domicilio_fiscal,
+                Direccion: cliente.domicilio_fiscal
 
             },
         });
@@ -321,6 +321,87 @@ class ClientesNuevo extends React.Component{
       console.log(`Error --- >${error}`);
     }
 };
+
+/* ******************************************************************
+        FUNCION: API TRAE LOS DATOS DE UN CONTRIBUYENTE POR RUC O DNI
+* ******************************************************************/
+TraerClientePorRUC_API = async (ruc) =>{
+    try {
+        // const prefijo=`https://cors-anywhere.herokuapp.com/`
+        // const response = await fetch(`${prefijo}http://190.117.160.67:3000/contribuyente/ruc/${ruc}`,{mode: 'cors'});
+        const response = await fetch(`http://190.117.160.67:3000/contribuyente/ruc/${ruc}`);
+        const cliente = await response.json();
+        //console.log(cliente.body[0]);
+        
+            if(cliente.body[0]){
+
+                this.setState({
+                    form:{
+                        ... this.state.form,
+                        NroTipoDocumento: cliente.body[0].RUC,
+                        RazonSocial: cliente.body[0].RAZON_SOCIAL,
+                        NombreComercial: cliente.body[0].RAZON_SOCIAL,
+                        EstadoSunat: cliente.body[0].ESTADO=='ACTIVO'? 'Activo':'',
+                        Situacion: cliente.body[0].CONDICION_DOMICILIO=='HABIDO'? 'Habido':'',
+                        Direccion: cliente.body[0].DIRECCION,
+                        Ubigeo: cliente.body[0].UBIGEO
+
+                        },
+                    });
+
+                // await this.listaUbigeos();
+                // console.log('Region',this.state.form.Ubigeo);
+                // console.log('Region',this.state.form.Ubigeo.toString().substr(0,2));
+                // console.log('Region',this.state.form.Ubigeo.toString().substr(2,2));
+                // console.log('Region',this.state.form.Ubigeo.toString().substr(4,2));
+                await this.CargarProvincias(cliente.body[0].UBIGEO.toString().substr(0,2)); 
+                await this.CargarDistritos(cliente.body[0].UBIGEO.toString().substr(2,2)); 
+                this.setState({
+                    form:{
+                        ... this.state.form,
+                        Region: this.state.form.Ubigeo.toString().substr(0,2),
+                        Provincia: this.state.form.Ubigeo.toString().substr(2,2),
+                        Distrito: this.state.form.Ubigeo.toString().substr(4,2),
+                    },
+                });
+            }
+
+        }catch(error){
+            console.log(`Error --- >${error}`);
+        }
+    };
+    
+    CargarProvincias = async (codreg)=>{
+        const dataP = await this.state.data.results.filter((item)=>{
+            return item.CodRegion===codreg && item.CodDistrito==="00" && item.CodProvincia!="00"
+        });
+        // console.log(dataP);
+        this.setState({
+            dataprov: dataP,
+            form:{
+                ... this.state.form,
+                Region: codreg,
+                Provincia: null
+            },
+            datadist:[],
+        });
+        //console.log(this.state);
+    };
+
+    CargarDistritos = async (codprov)=>{
+        const dataD = await this.state.data.results.filter((item)=>{
+            return item.CodRegion===this.state.form.Region && item.CodProvincia===codprov && item.CodDistrito!="00"
+        });
+        this.setState({
+            datadist: dataD,
+            form:{
+                ... this.state.form,
+                Provincia: codprov,
+                Distrito: null
+            },                    
+            
+        });
+    };
 
     handleSubmit= async (e) => {
         e.preventDefault();
@@ -339,7 +420,8 @@ class ClientesNuevo extends React.Component{
 
     handleSubmitRUC= async (e) => {
         e.preventDefault();
-        this.TraerClientePorRUC(this.state.form.NroTipoDocumento);
+        // this.TraerClientePorRUC(this.state.form.NroTipoDocumento);
+        this.TraerClientePorRUC_API(this.state.form.NroTipoDocumento);
     };
 
     render(){
