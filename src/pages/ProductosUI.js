@@ -13,36 +13,6 @@ const ExcelFile = ReactExport.ExcelFile;
 const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
 const ExcelColumn = ReactExport.ExcelFile.ExcelColumn;
 
-function listProducts(data) {
-  return data.map(producto => {
-    return {
-      product: [
-        {
-          codigo: producto.codigo,
-          nombre: producto.nombre,
-          unidad_de_medida: producto.unidad_de_medida,
-          tipo_de_afectacion_IGV: producto.tipo_de_afectacion_IGV,
-          tipo_de_existencia: producto.tipo_de_existencia
-        }
-      ]
-    };
-  });
-}
-
-function useSearchProducts(data) {
-  const [query, setQuery] = React.useState("");
-  const [filteredData, setFilteredData] = React.useState(data);
-
-  React.useMemo(() => {
-    const resultado = data.filter(producto => {
-      return `${producto.nombre} ${producto.codigo}`.includes(query);
-    });
-    setFilteredData(resultado);
-  }, [data, query]);
-
-  return { query, setQuery, filteredData };
-}
-
 function ProductosUI(props) {
   return (
     <div className="container">
@@ -55,12 +25,12 @@ function ProductosUI(props) {
             className="btn btn-outline-danger ml-1 mr-1"
             onClick={props.pdfViewer}
           >
-            {<i class="fas fa-file-pdf"></i>}
+            {<i className="fas fa-file-pdf"></i>}
           </button>
           <ExcelFile
             element={
               <button className="btn btn-outline-success">
-                <i class="fas fa-file-excel"></i>
+                <i className="fas fa-file-excel"></i>
               </button>
             }
             filename="ReporteProductos"
@@ -162,7 +132,7 @@ function ProductosUI(props) {
                           className="btn btn-outline-primary"
                           onClick={props.handleOnClickProducto(f.original.id)}
                         >
-                          {<i class="fas fa-edit"></i>}
+                          {<i className="fas fa-edit"></i>}
                         </button>
 
                         <button
@@ -172,7 +142,7 @@ function ProductosUI(props) {
                           className="btn btn-outline-danger ml-3"
                           onClick={props.handleOnDeleteProducto(f.original.id)}
                         >
-                          {<i class="fas fa-trash-alt"></i>}
+                          {<i className="fas fa-trash-alt"></i>}
                         </button>
                       </div>
                     );

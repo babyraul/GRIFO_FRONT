@@ -502,19 +502,30 @@ class VerDetallesPresentacion extends Component {
 
   //Precios Insert
   newPrecio() {
+
     let validarprecio = new RegExp(/^\d{1,16}(\.\d{1,6})?$/);
     let validarporcentaje = new RegExp(/^\d{1,16}(\.\d{1,6})?$/);
     let validaridmoneda = new RegExp(/^\d$/);
     let validarnombre = new RegExp(/^(?!\s*$).{1,250}$/);
+
     if (!this.state.NuevoNombrePrecio.match(validarnombre)) {
       swal("ERROR", "Nombre de Precio incorrecto", "error");
-    } else if (!this.state.NuevoPrecio.toString().match(validarprecio)) {
+    } 
+
+    else if (!this.state.NuevoPrecio.toString().match(validarprecio)) {
       swal("ERROR", "Precio incorrecto", "error");
-    } else if (this.state.NuevoPorcentaje.toString().match(validarporcentaje)) {
+    } 
+
+   
+    else if (!this.state.NuevoPorcentaje.toString().match(validarporcentaje)) {
       swal("ERROR", "Porcentaje incorrecto", "error");
-    } else if (!this.state.NuevaIdMoneda.toString().match(validaridmoneda)) {
+    } 
+
+    else if (!this.state.NuevaIdMoneda.toString().match(validaridmoneda)) {
       swal("ERROR", "Moneda incorrecta", "error");
-    } else {
+    }
+
+    else {
       fetch("/api/presentaciones/precios/new", {
         method: "POST",
         body: JSON.stringify({
