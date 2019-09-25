@@ -55,12 +55,12 @@ function ProductosUI(props) {
             className="btn btn-outline-danger ml-1 mr-1"
             onClick={props.pdfViewer}
           >
-            {<i class="fas fa-file-pdf"></i>}
+            {<i className="fas fa-file-pdf"></i>}
           </button>
           <ExcelFile
             element={
               <button className="btn btn-outline-success">
-                <i class="fas fa-file-excel"></i>
+                <i className="fas fa-file-excel"></i>
               </button>
             }
             filename="ReporteProductos"
@@ -162,7 +162,7 @@ function ProductosUI(props) {
                           className="btn btn-outline-primary"
                           onClick={props.handleOnClickProducto(f.original.id)}
                         >
-                          {<i class="fas fa-edit"></i>}
+                          {<i className="fas fa-edit"></i>}
                         </button>
 
                         <button
@@ -172,7 +172,7 @@ function ProductosUI(props) {
                           className="btn btn-outline-danger ml-3"
                           onClick={props.handleOnDeleteProducto(f.original.id)}
                         >
-                          {<i class="fas fa-trash-alt"></i>}
+                          {<i className="fas fa-trash-alt"></i>}
                         </button>
                       </div>
                     );
