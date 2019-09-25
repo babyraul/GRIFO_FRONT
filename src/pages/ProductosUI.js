@@ -13,36 +13,6 @@ const ExcelFile = ReactExport.ExcelFile;
 const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
 const ExcelColumn = ReactExport.ExcelFile.ExcelColumn;
 
-function listProducts(data) {
-  return data.map(producto => {
-    return {
-      product: [
-        {
-          codigo: producto.codigo,
-          nombre: producto.nombre,
-          unidad_de_medida: producto.unidad_de_medida,
-          tipo_de_afectacion_IGV: producto.tipo_de_afectacion_IGV,
-          tipo_de_existencia: producto.tipo_de_existencia
-        }
-      ]
-    };
-  });
-}
-
-function useSearchProducts(data) {
-  const [query, setQuery] = React.useState("");
-  const [filteredData, setFilteredData] = React.useState(data);
-
-  React.useMemo(() => {
-    const resultado = data.filter(producto => {
-      return `${producto.nombre} ${producto.codigo}`.includes(query);
-    });
-    setFilteredData(resultado);
-  }, [data, query]);
-
-  return { query, setQuery, filteredData };
-}
-
 function ProductosUI(props) {
   return (
     <div className="container">
