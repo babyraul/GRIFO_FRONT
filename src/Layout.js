@@ -6,7 +6,7 @@ import "./componentes/styles/Menu.css";
 
 function Layout({ children }) {
 
-  useGetSesion(); // Obtener la sesion y la guardarla en la store de Redux
+  useGetSesion(); // Obtener la sesion y guardarla en la store de Redux
 
   return (
     <>

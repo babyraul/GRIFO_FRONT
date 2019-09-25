@@ -1,9 +1,10 @@
 import React from 'react';
 
-function Landing(props) {
+function Landing({sesion}) {
+
   return (
     <>
-      Landing Page
+      {sesion.Usuario} {sesion.Nombres}
     </>
   );
 }
