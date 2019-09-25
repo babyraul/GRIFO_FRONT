@@ -151,14 +151,17 @@ class VerDetallesPresentacion extends Component {
     precio.Precio = e.target.value;
     await this.setState({ precio: precio });
 
-    if (this.state.precioCosto.Precio === 0) {
+    if (
+      (this.state.precioCosto.Precio === 0) &&
+      (this.state.precio.TipoPrecio != 1)
+    ) {
       swal("ERROR", "Precio de Costo está en 0", "error");
     } else {
-      if ((precio.TipoPrecio === 0) || (precio.TipoPrecio === null)) {
+      if (precio.TipoPrecio === 0 || precio.TipoPrecio === null) {
         precio.Porcentaje =
-          (((precio.Precio - this.state.precioCosto.Precio) /
+          ((precio.Precio - this.state.precioCosto.Precio) /
             this.state.precioCosto.Precio) *
-          100);
+          100;
         precio.Porcentaje = this.decimalAdjust(
           "round",
           this.state.precio.Porcentaje,
@@ -177,15 +180,15 @@ class VerDetallesPresentacion extends Component {
     if (this.state.precioCosto.Precio === 0) {
       swal("ERROR", "Precio de Costo está en 0", "error");
     } else {
-        if ((precio.TipoPrecio === 0) || (precio.TipoPrecio === null)) {
-          precio.Precio =
-            (precio.Porcentaje * this.state.precioCosto.Precio) / 100 +
-            this.state.precioCosto.Precio;
-            precio.Precio = this.decimalAdjust("round", precio.Precio, -2)
-          await this.setState({ precio: precio });
-        }
+      if (precio.TipoPrecio === 0 || precio.TipoPrecio === null) {
+        precio.Precio =
+          (precio.Porcentaje * this.state.precioCosto.Precio) / 100 +
+          this.state.precioCosto.Precio;
+        precio.Precio = this.decimalAdjust("round", precio.Precio, -2);
+        await this.setState({ precio: precio });
+      }
+    }
   }
-}
 
   decimalAdjust(type, value, exp) {
     // Si el exp no está definido o es cero...
@@ -417,15 +420,24 @@ class VerDetallesPresentacion extends Component {
     let validarporcentaje = new RegExp(/^\d{1,16}(\.\d{1,6})?$/);
     let validaridmoneda = new RegExp(/^\d$/);
     let validarnombre = new RegExp(/^(?!\s*$).{1,250}$/);
+    
     if (!this.state.precio.NombrePrecio.match(validarnombre)) {
       swal("ERROR", "Nombre de Precio incorrecto", "error");
-    } else if (!this.state.precio.Precio.toString().match(validarprecio)) {
+    } 
+    
+    else if (!this.state.precio.Precio.toString().match(validarprecio)) {
       swal("ERROR", "Precio incorrecto", "error");
-    }else if ((this.state.precio.TipoPrecio != 1) & (!this.state.precio.Porcentaje.toString().match(validarporcentaje))) {
-        swal("ERROR", "Porcentaje incorrecto", "error");      
-    } else if (!this.state.precio.IdMoneda.toString().match(validaridmoneda)) {
+    } 
+    
+    else if (this.state.precio.TipoPrecio !== 1 && !this.state.precio.Porcentaje.toString().match(validarporcentaje)) {
+        swal("ERROR", "Porcentaje incorrecto", "error");
+    }
+    
+    else if (!this.state.precio.IdMoneda.toString().match(validaridmoneda)) {
       swal("ERROR", "Moneda incorrecta", "error");
-    } else {
+    } 
+
+    else {
       fetch("/api/presentaciones/precios/new", {
         method: "POST",
         body: JSON.stringify({
