@@ -4,7 +4,6 @@ import { validarInputsEmpleado } from "./EmpleadoValidator";
 import {notificationAdd,notificationError} from './EmpleadosNotify'
 import "../styles/Empleados.css";
 import EmpleadoForm from './EmpleadoForm'
-import PageLoading from "../PageLoading.js";
 import Header from "../../componentes/Header";
 import parent_icon_header from "../../componentes/images/icons8-barcode-52.png";
 import child_icon_header from "../../componentes/images/icons8-add-property-501white.png";
@@ -15,7 +14,6 @@ class AddEmpleados extends React.Component {
     this.state = {
       loading: true,
       error: null,
-      IdEmpresa: 1,
       Nombres: "",
       Apellidos: "",
       DNI: "",
