@@ -13,36 +13,6 @@ const ExcelFile = ReactExport.ExcelFile;
 const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
 const ExcelColumn = ReactExport.ExcelFile.ExcelColumn;
 
-function listProducts(data) {
-  return data.map(producto => {
-    return {
-      product: [
-        {
-          codigo: producto.codigo,
-          nombre: producto.nombre,
-          unidad_de_medida: producto.unidad_de_medida,
-          tipo_de_afectacion_IGV: producto.tipo_de_afectacion_IGV,
-          tipo_de_existencia: producto.tipo_de_existencia
-        }
-      ]
-    };
-  });
-}
-
-function useSearchProducts(data) {
-  const [query, setQuery] = React.useState("");
-  const [filteredData, setFilteredData] = React.useState(data);
-
-  React.useMemo(() => {
-    const resultado = data.filter(producto => {
-      return `${producto.nombre} ${producto.codigo}`.includes(query);
-    });
-    setFilteredData(resultado);
-  }, [data, query]);
-
-  return { query, setQuery, filteredData };
-}
-
 function ProductosUI(props) {
   return (
     <div className="container">
@@ -55,12 +25,12 @@ function ProductosUI(props) {
             className="btn btn-outline-danger ml-1 mr-1"
             onClick={props.pdfViewer}
           >
-            {<i class="fas fa-file-pdf"></i>}
+            {<i className="fas fa-file-pdf"></i>}
           </button>
           <ExcelFile
             element={
               <button className="btn btn-outline-success">
-                <i class="fas fa-file-excel"></i>
+                <i className="fas fa-file-excel"></i>
               </button>
             }
             filename="ReporteProductos"
@@ -68,6 +38,8 @@ function ProductosUI(props) {
             <ExcelSheet data={props.data} name="Productos">
               <ExcelColumn label="Código" value="codigo" />
               <ExcelColumn label="Nombre" value="nombre" />
+              <ExcelColumn label="Precio" value="Precio" />
+              <ExcelColumn label="Moneda" value="Abreviatura" />
               <ExcelColumn label="Unidad de Medida" value="unidad_de_medida" />
               <ExcelColumn label="Afectación" value="tipo_de_afectacion_IGV" />
               <ExcelColumn label="Existencia" value="tipo_de_existencia" />
@@ -103,6 +75,26 @@ function ProductosUI(props) {
                   filterAll: true
                 },
                 {
+                  Header: "Precio",
+                  id: "Precio",
+                  accessor: d => d.Precio,
+                  filterMethod: (filter, rows) =>
+                    matchSorter(rows, filter.value, {
+                      keys: ["Precio"]
+                    }),
+                  filterAll: true
+                },
+                {
+                  Header: "Moneda",
+                  id: "Abreviatura",
+                  accessor: d => d.Abreviatura,
+                  filterMethod: (filter, rows) =>
+                    matchSorter(rows, filter.value, {
+                      keys: ["Abreviatura"]
+                    }),
+                  filterAll: true
+                },
+                {
                   Header: "Unidad de Medida",
                   id: "unidad_de_medida",
                   accessor: d => d.unidad_de_medida,
@@ -119,16 +111,6 @@ function ProductosUI(props) {
                   filterMethod: (filter, rows) =>
                     matchSorter(rows, filter.value, {
                       keys: ["tipo_de_afectacion_IGV"]
-                    }),
-                  filterAll: true
-                },
-                {
-                  Header: "Tipo de Existencia",
-                  id: "tipo_de_existencia",
-                  accessor: d => d.tipo_de_existencia,
-                  filterMethod: (filter, rows) =>
-                    matchSorter(rows, filter.value, {
-                      keys: ["tipo_de_existencia"]
                     }),
                   filterAll: true
                 },
@@ -150,7 +132,7 @@ function ProductosUI(props) {
                           className="btn btn-outline-primary"
                           onClick={props.handleOnClickProducto(f.original.id)}
                         >
-                          {<i class="fas fa-edit"></i>}
+                          {<i className="fas fa-edit"></i>}
                         </button>
 
                         <button
@@ -160,7 +142,7 @@ function ProductosUI(props) {
                           className="btn btn-outline-danger ml-3"
                           onClick={props.handleOnDeleteProducto(f.original.id)}
                         >
-                          {<i class="fas fa-trash-alt"></i>}
+                          {<i className="fas fa-trash-alt"></i>}
                         </button>
                       </div>
                     );

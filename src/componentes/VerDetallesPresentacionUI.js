@@ -1,6 +1,10 @@
 import React from "react";
 import "./styles/VerDetallesPresentaciones.css";
-import ReactHTMLTableToExcel from "react-html-table-to-excel";
+import ReactExport from "react-export-excel";
+
+const ExcelFile = ReactExport.ExcelFile;
+const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
+const ExcelColumn = ReactExport.ExcelFile.ExcelColumn;
 
 function listLotes(IdLote, lotes, handleLote) {
   return (
@@ -45,7 +49,7 @@ function listMonedas(IdMoneda, monedas, handleMoneda) {
     <select
       name="IdMoneda"
       onChange={handleMoneda}
-      onload={handleMoneda}
+      onLoad={handleMoneda}
       className="custom-select"
       required
       value={IdMoneda}
@@ -133,7 +137,7 @@ function getPresentacionData(
         </div>
         <div className="card mb-3">
           {mensajedeactualizacion ? (
-            <div class="alert alert-success" role="alert">
+            <div className="alert alert-success" role="alert">
               {mensajedeactualizacion}
             </div>
           ) : (
@@ -149,18 +153,20 @@ function getPresentacionData(
     </>
   );
 }
-function listPrecios(data, onClick, onDelete) {
+function listPrecios(data, onClick, onDelete, IdPresentacion) {
   return data.map(precio => {
     return (
       <>
         <tr key={precio.IdPrecio}>
           <td>{precio.Nombre}</td>
           <td>{precio.Precio}</td>
+          <td>{precio.IGV}</td>
+          <td>{precio.Abreviatura}</td>
           <td>
             <button
               type="button"
               className="btn btn-outline-primary  mr-3"
-              onClick={onClick(precio.IdPrecio)}
+              onClick={onClick(precio.IdPrecio,IdPresentacion )}
               data-toggle="collapse"
               href="#multiCollapseExample2"
               role="button"
@@ -257,26 +263,42 @@ function VerDetallesPresentacionUI(props) {
           >
             <div className="card-body">
               <div align="right" className="mb-1 mr-3">
-                <ReactHTMLTableToExcel
-                  id="precios-xls-button"
-                  className="btn btn-outline-success ml-5 mb-1"
-                  table="precios-to-xls"
-                  filename={
-                    props.nombreProducto +
-                    " - PRECIOS DE PRESENTACION - " +
-                    props.presentacion.Nombre
-                  }
-                  sheet={props.presentacion.Nombre}
-                  buttonText={<i class="fas fa-file-excel"></i>}
-                />
+              <ExcelFile
+                    element={
+                    <button 
+                    type="button"
+                    className="btn btn-outline-success">
+                        <i className="fas fa-file-excel"></i>
+                      </button>
+                    }
+                    filename={"Reporte_Precios_"+props.nombreProducto+"_"+props.presentacion.Nombre}
+                  >
+                    <ExcelSheet
+                      data={props.precios}
+                      name={"Precios de " + props.presentacion.Nombre}
+                    >
+                      <ExcelColumn label="Nombre del Precio" value="Nombre" />
+                      <ExcelColumn
+                        label="Precio"
+                        value="Precio"
+                      />
+                       <ExcelColumn
+                        label="IGV"
+                        value="IGV"
+                      /><ExcelColumn
+                      label="Moneda"
+                      value="Abreviatura"
+                    />
+                    </ExcelSheet>
+                  </ExcelFile>
                 <button
-                  className="btn btn-outline-danger ml-1 mb-1"
+                  className="btn btn-outline-danger ml-1"
                   onClick={props.pdfViewer(
                     props.nombreProducto,
                     props.presentacion.Nombre
                   )}
                 >
-                  {<i class="fas fa-file-pdf"></i>}
+                  {<i className="fas fa-file-pdf"></i>}
                 </button>
               </div>
               <table id="precios-to-xls" className="table table-hover">
@@ -284,6 +306,8 @@ function VerDetallesPresentacionUI(props) {
                   <tr>
                     <th scope="col">Nombre</th>
                     <th scope="col">Precio</th>
+                    <th scope="col">IGV</th>
+                    <th scope="col">Moneda</th>
                     <th scope="col"></th>
                   </tr>
                 </thead>
@@ -291,7 +315,8 @@ function VerDetallesPresentacionUI(props) {
                   {listPrecios(
                     props.precios,
                     props.onClick,
-                    props.handleOnDeletePrecio
+                    props.handleOnDeletePrecio,
+                    props.presentacion.IdPresentacion
                   )}
                 </tbody>
               </table>
@@ -341,7 +366,6 @@ function VerDetallesPresentacionUI(props) {
                         onChange={props.handlePorcentaje}
                         value={props.precio.Porcentaje}
                         className="form-control"
-                        required
                         type="text"
                       />
                     </div>
@@ -370,7 +394,7 @@ function VerDetallesPresentacionUI(props) {
                     </div>
                   </div>
                   {props.mensajedeactualizacionprecio ? (
-                    <div class="alert alert-success" role="alert">
+                    <div className="alert alert-success" role="alert">
                       {props.mensajedeactualizacionprecio}
                     </div>
                   ) : (
@@ -435,7 +459,6 @@ function VerDetallesPresentacionUI(props) {
                     onChange={props.handleNuevoPorcentaje}
                     value={props.Porcentaje}
                     className="form-control"
-                    required
                     type="text"
                   />
                 </div>
@@ -464,7 +487,7 @@ function VerDetallesPresentacionUI(props) {
                 </div>
               </div>
               {props.mensajenewprecio ? (
-                <div class="alert alert-success" role="alert">
+                <div className="alert alert-success" role="alert">
                   {props.mensajenewprecio}
                 </div>
               ) : (

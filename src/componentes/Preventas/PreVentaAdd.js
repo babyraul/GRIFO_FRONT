@@ -18,6 +18,12 @@ class PreVentaAdd extends React.Component{
     constructor(){
         super();
         this.state = {
+            /******************
+            **PARA EL TECLADO**
+            ***********/
+            inputName: "",
+            inputTeclado:"",
+            //*****************/
             loading: true,
             error: null,
             buscar:"",
@@ -87,6 +93,13 @@ class PreVentaAdd extends React.Component{
         });
     }
 
+    onChangeAll = inputObj => {
+        this.setState({
+          inputTeclado: inputObj
+        });
+    
+        console.log("Input changed", inputObj);
+    };
 
     AddProductoInList(/*e*/item){
         
@@ -285,33 +298,28 @@ class PreVentaAdd extends React.Component{
                                             </tbody>
                                         </table>
                                     </div>
+                                    <div className="mt-3"><h1>Total: {this.state.totalMonto}</h1></div>
                                 </div>
                                 <div className="col-3">
-                                <div className="row form-group">
-                                        <button onClick={()=>console.log(1)}>1</button>
-                                        <button onClick={()=>console.log(2)}>2</button>
-                                        <button onClick={()=>console.log(3)}>3</button>
-                                    </div>
-                                    <div className="row form-group">
-                                        <button onClick={()=>console.log(4)}>4</button>
-                                        <button onClick={()=>console.log(5)}>5</button>
-                                        <button onClick={()=>console.log(6)}>6</button>
-                                    </div>
-                                    <div className="row form-group">
-                                        <button onClick={()=>console.log(7)}>7</button>
-                                        <button onClick={()=>console.log(8)}>8</button>
-                                        <button onClick={()=>console.log(9)}>9</button>
-                                    </div>
-                                    <div className="row form-group">
-                                        <button onClick={()=>console.log('C')}>C</button>
-                                        <button onClick={()=>console.log(0)}>0</button>
-                                        <button onClick={()=>console.log(`.`)}>.</button>
-                                    </div>
+                                    <Keyboard
+                                        keyboardRef={r => (this.keyboard = r)}
+                                        layout={{
+                                            'default': [
+                                                "1 2 3", "4 5 6", "7 8 9", "{bksp} 0 ."
+                                            ]
+                                        }}
+                                        display={{
+                                            '{bksp}': `x`,
+                                        }}
+                                        inputName={this.state.inputName}
+                                        onChangeAll={inputObj => this.onChangeAll(inputObj)}
+                                        //onKeyPress={button => this.onKeyPress(button)}
+                                    />
                                 </div>
                                 <div className="col-5">
                                     <div className="row form-group">
                                         <input type="text" placeholder="Buscar" className="PreVBuscarProducto" value={this.state.buscar}
-                                            onChange={this.handleChange}/>
+                                            onChange={this.handleChange} autoFocus/>
                                         <select className="filtroTipoStock"
                                             value={this.state.filtroTipoStock} onChange={this.TipoStockChange}>
                                             <option value="1">Con Comprobante</option>
@@ -451,14 +459,15 @@ class PreVentaAdd extends React.Component{
                                         display={{
                                             '{bksp}': `x`,
                                         }}
-                                        /*onChange={input => this.onChange(input)}
-                                        onKeyPress={button => this.onKeyPress(button)}*/
+                                        inputName={this.state.inputName}
+                                        onChangeAll={inputObj => this.onChangeAll(inputObj)}
+                                        //onKeyPress={button => this.onKeyPress(button)}
                                     />
                                 </div>
                                 <div className="col-5">
                                     <div className="row form-group">
                                         <input type="text" placeholder="Buscar" className="PreVBuscarProducto mr-2" value={this.state.buscar}
-                                            onChange={this.handleChange}/>
+                                            onChange={this.handleChange} autoFocus/>
                                         <select className="filtroTipoStock"
                                             value={this.state.filtroTipoStock} onChange={this.TipoStockChange}>
                                             <option value="1">Con Comprobante</option>

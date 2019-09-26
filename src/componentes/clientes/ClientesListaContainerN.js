@@ -1,5 +1,5 @@
 import React from 'react';
-import PageLoading from '../Loader.js';
+import PageLoading from '../PageLoading';
 import ClientesLista from './ClientesLista';
 import {Link} from 'react-router-dom';
 import ReactTable from "react-table";
@@ -44,7 +44,7 @@ class ClientesListaContainer extends React.Component{
             // const response = await fetch(`/api/clientes/${this.state.buscar}`);
             const response = await fetch(`/api/clientes/emp/${1}`,[]);
             const data = await response.json();
-            console.log(response.headers);
+            //console.log(response.headers);
             this.setState({
                 loading: false,
                 data: data,
@@ -205,7 +205,7 @@ class ClientesListaContainer extends React.Component{
                                                 id:"Estado",
                                                 accessor: "Estado",
                                                 headerClassName:'card-header bg-dark text-white',
-                                                width:120,
+                                                width:'5%',
                                                 getProps: (state, rowInfo, column) => {
                                                     return {
                                                         style: {
@@ -228,7 +228,7 @@ class ClientesListaContainer extends React.Component{
                                                     <select
                                                     onChange={event => onChange(event.target.value)}
                                                     style={{ width: "100%" }}
-                                                    value={filter ? filter.value : "Activos"}
+                                                    value={filter ? filter.value : "Todos"}
                                                     >
                                                         <option value="Todos">Todos</option>
                                                         <option value="Activos">Activos</option>
@@ -242,6 +242,7 @@ class ClientesListaContainer extends React.Component{
                                                 accessor: "IdCliente",
                                                 headerClassName:'card-header bg-dark text-white',
                                                 width:90,
+                                                filterable: false,
                                                 Cell: (f) => {
                                                     
                                                     return (
@@ -272,7 +273,8 @@ class ClientesListaContainer extends React.Component{
                                 noDataText= 'No se encontraron registros'
                                 pageText= 'Página'
                                 ofText= 'de'
-                                rowsText= 'filas'                        
+                                rowsText= 'filas'    
+                                width='100%'                    
                                 pageSizeOptions= {[5, 10, 20, 25, 50, 100]}
                                 
                                 />
