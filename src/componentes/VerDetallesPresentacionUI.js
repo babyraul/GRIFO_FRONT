@@ -336,7 +336,7 @@ function VerDetallesPresentacionUI(props) {
                         onChange={props.handleNombrePrecio}
                         value={props.precio.NombrePrecio}
                         className="form-control"
-                        required
+                        readOnly
                         type="text"
                       />
                     </div>
