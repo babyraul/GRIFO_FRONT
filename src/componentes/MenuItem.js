@@ -3,7 +3,13 @@ import { Link } from 'react-router-dom';
 
 function MenuItem({ children, Ruta, Nombre }) {
 
-  const subMenuList =
+  const itemLink = (
+    Ruta === null
+    ? <a>{Nombre}</a>
+    : <Link to={Ruta}>{Nombre}</Link>
+  )
+
+  const subMenuList = (
     children.length === 0
     ? null
     : (
@@ -11,14 +17,13 @@ function MenuItem({ children, Ruta, Nombre }) {
           {children}
         </ul>
       )
+  )
   
   return (
     <>
       <div className="d-flex align-items-center">
         ・
-        <Link to={Ruta}>
-          {Nombre}
-        </Link>
+        {itemLink}
       </div>
       {subMenuList}
     </>
