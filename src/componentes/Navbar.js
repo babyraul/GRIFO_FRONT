@@ -76,7 +76,10 @@ const Navbar = () => {
         </div>
       </div>
       <div className="d-flex align-items-center">
-        { isLoggedIn ? <ProfileView Usuario={Usuario} Nombres={Nombres}/> : <LoginButton/> }
+        { isLoggedIn
+          ? <ProfileView Usuario={Usuario} Nombres={Nombres}/>
+          : <LoginButton/>
+        }
       </div>
     </div>
   );
