@@ -34,6 +34,7 @@ class VerDetallesPresentacion extends Component {
       IdPrecio: null,
       precio: {
         IdPrecio: null,
+        IdPrecioPlantilla: null,
         NombrePrecio: null,
         IdMoneda: null,
         Precio: null,
@@ -170,11 +171,11 @@ class VerDetallesPresentacion extends Component {
 
     if (
       (this.state.precioCosto.Precio === 0) &&
-      (this.state.precio.TipoPrecio != 1)
+      (this.state.precio.IdPrecioPlantilla != 1)
     ) {
       swal("ERROR", "Precio de Costo está en 0", "error");
     } else {
-      if (precio.TipoPrecio === 0 || precio.TipoPrecio === null) {
+      if (precio.IdPrecioPlantilla != 1 || precio.IdPrecioPlantilla === null) {
         precio.Porcentaje =
           ((precio.Precio - this.state.precioCosto.Precio) /
             this.state.precioCosto.Precio) *
@@ -197,7 +198,7 @@ class VerDetallesPresentacion extends Component {
     if (this.state.precioCosto.Precio === 0) {
       swal("ERROR", "Precio de Costo está en 0", "error");
     } else {
-      if (precio.TipoPrecio === 0 || precio.TipoPrecio === null) {
+      if (precio.IdPrecioPlantilla != 1 || precio.IdPrecioPlantilla === null) {
         precio.Precio =
           (precio.Porcentaje * this.state.precioCosto.Precio) / 100 +
           this.state.precioCosto.Precio;
@@ -451,7 +452,7 @@ class VerDetallesPresentacion extends Component {
       swal("ERROR", "Cantidad Incorrecta", "error");
     } 
 
-    else if (this.state.precio.TipoPrecio !== 1 && !this.state.precio.Porcentaje.toString().match(validarporcentaje)) {
+    else if (this.state.precio.IdPrecioPlantilla !== 1 && !this.state.precio.Porcentaje.toString().match(validarporcentaje)) {
         swal("ERROR", "Porcentaje incorrecto", "error");
     }
     
@@ -465,6 +466,7 @@ class VerDetallesPresentacion extends Component {
         body: JSON.stringify({
           IdPrecio: this.state.IdPrecio,
           IdPresentacion: this.props.IdPresentacion,
+          IdPrecioPlantilla: this.state.precio.IdPrecioPlantilla,
           IdMoneda: this.state.precio.IdMoneda,
           Nombre: this.state.precio.NombrePrecio,
           Precio: this.state.precio.Precio,
