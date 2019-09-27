@@ -162,6 +162,7 @@ function listPrecios(data, onClick, onDelete, IdPresentacion) {
           <td>{precio.Precio}</td>
           <td>{precio.IGV}</td>
           <td>{precio.Abreviatura}</td>
+          <td>{precio.Cantidad}</td>
           <td>
             <button
               type="button"
@@ -308,6 +309,7 @@ function VerDetallesPresentacionUI(props) {
                     <th scope="col">Precio</th>
                     <th scope="col">IGV</th>
                     <th scope="col">Moneda</th>
+                    <th scope="col">Cantidad</th>
                     <th scope="col"></th>
                   </tr>
                 </thead>
