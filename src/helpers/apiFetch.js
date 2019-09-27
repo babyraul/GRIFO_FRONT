@@ -1,8 +1,8 @@
 import Notify from '../componentes/Notify'
 
 /**
- * Fetch wrapper con catch de errores incluido para una fácil comunicacion
- * con el **db.query()** de la API. Usando Noty para mostrar los mensajes de _estado.
+ * Fetch wrapper con catch de errores incluido para una fácil comunicacion con el **db.query()** de la API.
+ * Usando Noty para mostrar los mensajes de _estado.
  * @param {String} url
  * @param {Object} fetchOptions Opciones para el fetch
  * @param {Array<String>} estadoNombreList default: []. Array de los *estados* a comprobar en orden si son true,
