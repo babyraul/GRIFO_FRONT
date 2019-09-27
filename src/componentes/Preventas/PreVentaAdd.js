@@ -22,7 +22,7 @@ class PreVentaAdd extends React.Component{
             **PARA EL TECLADO**
             ***********/
             inputName: "",
-            inputTeclado:"",
+            inputTeclado:{},
             //*****************/
             loading: true,
             error: null,
@@ -88,18 +88,48 @@ class PreVentaAdd extends React.Component{
     };
 
     DocChange = (e) => {
+
+        let inputVal=e.target.value
+
+        let updatedInputObj = {
+            ...this.state.inputTeclado,
+            [this.state.Documento]: inputVal
+        }
+        console.log(updatedInputObj)
         this.setState({
             Documento: e.target.value
         });
+        
     }
 
     onChangeAll = inputObj => {
         this.setState({
-          inputTeclado: inputObj
+          inputTeclado: inputObj,
+          Documento:inputObj.Documento
         });
     
-        console.log("Input changed", inputObj);
+        console.log("onchangeall", inputObj);
     };
+
+    setActiveInput = (item,inputName) => {
+
+        this.setState({
+          inputName: inputName
+        }, () => {
+          console.log("Active input", inputName);
+        });
+        
+    }
+
+    setActiveInputDoc = (inputName) => {
+
+        this.setState({
+          inputName: inputName
+        }, () => {
+          console.log("Active input", inputName);
+        });
+        //console.log(item)
+    }
 
     AddProductoInList(/*e*/item){
         
@@ -362,6 +392,7 @@ class PreVentaAdd extends React.Component{
                                         type="text"
                                         value={this.state.Documento}
                                         placeholder="DNI/RUC Cliente"
+                                        onFocus={()=>this.setActiveInputDoc("Documento")}
                                     />
                                     <button
                                         onClick={()=>this.TraerClientePorDoc(this.state.Documento)}
@@ -395,7 +426,7 @@ class PreVentaAdd extends React.Component{
                                                                                 className="inputCantidadDet col-3"
                                                                                 value={DetItem.Cantidad}
                                                                                 onChange={(e)=>this.InputCantidadDetalleChange(e,DetItem)}
-                                                                                onFocus={()=>console.log(DetItem.Cantidad)}//cuando esta focus
+                                                                                onFocus={()=>this.setActiveInput(DetItem,"Cantidad")}//cuando esta focus
                                                                             />
                                                                             <input type="number" 
                                                                                 style={{ backgroundColor: '#2E60FA', color:'white'}}
@@ -404,8 +435,9 @@ class PreVentaAdd extends React.Component{
                                                                                 max="999999.999999"
                                                                                 value={DetItem.Monto}
                                                                                 onChange={(e)=>this.InputMontoChange(e,DetItem)}
-                                                                                name="Precio"
+                                                                                name="Monto"
                                                                                 className="inputMontoDet col-7"
+                                                                                onFocus={()=>this.setActiveInput(DetItem,"Monto")}
                                                                             />
                                                                             <button type="button" className="btn btn-secondary" title="Remover"
                                                                                 onClick={()=>this.RemoveProductoInList(DetItem)}>
@@ -429,26 +461,6 @@ class PreVentaAdd extends React.Component{
                                     <div className="mt-3"><h1>Total: {this.state.totalMonto}</h1></div>
                                 </div>
                                 <div className="col-2">
-                                    {/* <div className="row form-group">
-                                        <button className="btn btn-primary btn-lg mr-2" onClick={()=>console.log(1)}>1</button>
-                                        <button className="btn btn-primary btn-lg mr-2" onClick={()=>console.log(2)}>2</button>
-                                        <button className="btn btn-primary btn-lg" onClick={()=>console.log(3)}>3</button>
-                                    </div>
-                                    <div className="row form-group">
-                                        <button className="btn btn-primary btn-lg mr-2" onClick={()=>console.log(4)}>4</button>
-                                        <button className="btn btn-primary btn-lg mr-2" onClick={()=>console.log(5)}>5</button>
-                                        <button className="btn btn-primary btn-lg" onClick={()=>console.log(6)}>6</button>
-                                    </div>
-                                    <div className="row form-group">
-                                        <button className="btn btn-primary btn-lg mr-2" onClick={()=>console.log(7)}>7</button>
-                                        <button className="btn btn-primary btn-lg mr-2" onClick={()=>console.log(8)}>8</button>
-                                        <button className="btn btn-primary btn-lg" onClick={()=>console.log(9)}>9</button>
-                                    </div>
-                                    <div className="row form-group">
-                                        <button className="btn btn-primary btn-lg mr-2" onClick={()=>console.log('C')}>C</button>
-                                        <button className="btn btn-primary btn-lg mr-2" onClick={()=>console.log(0)}>0</button>
-                                        <button className="btn btn-primary btn-lg" onClick={()=>console.log(`.`)}>.</button>
-                                    </div> */}
                                     <Keyboard
                                         keyboardRef={r => (this.keyboard = r)}
                                         layout={{
