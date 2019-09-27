@@ -370,6 +370,21 @@ function VerDetallesPresentacionUI(props) {
                       />
                     </div>
                   </div>
+
+                  <div className="form-group row mt-3">
+                    <div className="col-2">
+                      <label>Cantidad</label>
+                    </div>
+                    <div className="col-10">
+                      <input
+                        name="CantidadPrecio"
+                        onChange={props.handleCantidad}
+                        value={props.precio.Cantidad}
+                        className="form-control"
+                        type="text"
+                      />
+                    </div>
+                  </div>
                   <div className="form-group row">
                     <div className="col-2">
                       <label>Moneda</label>
@@ -463,6 +478,21 @@ function VerDetallesPresentacionUI(props) {
                   />
                 </div>
               </div>
+
+              <div className="form-group row mt-3">
+                    <div className="col-2">
+                      <label>Cantidad</label>
+                    </div>
+                    <div className="col-10">
+                      <input
+                        name="CantidadPrecio"
+                        onChange={props.handleNuevaCantidad}
+                        value={props.NuevaCantidad}
+                        className="form-control"
+                        type="text"
+                      />
+                    </div>
+                  </div>
               <div className="form-group row">
                 <div className="col-2">
                   <label>Moneda</label>

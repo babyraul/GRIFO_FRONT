@@ -38,13 +38,15 @@ class VerDetallesPresentacion extends Component {
         IdMoneda: null,
         Precio: null,
         Porcentaje: null,
-        Observaciones: null
+        Observaciones: null,
+        Cantidad: null
       },
       NuevoNombrePrecio: null,
       NuevoPrecio: null,
       NuevasObservaciones: null,
       NuevoPorcentaje: null,
-      NuevaIdMoneda: 1
+      NuevaIdMoneda: 1,
+      NuevaCantidad: null
     };
 
     this.handleNombreChange = this.handleNombreChange.bind(this);
@@ -76,6 +78,10 @@ class VerDetallesPresentacion extends Component {
     this.handleNuevoPorcentajeChange = this.handleNuevoPorcentajeChange.bind(
       this
     );
+    this.handleCantidadChange = this.handleCantidadChange.bind(this);
+    this.handleNuevaCantidadChange = this.handleNuevaCantidadChange.bind(
+      this
+    );
   }
   componentDidMount() {
     const IdPresentacion = this.props.IdPresentacion;
@@ -89,6 +95,9 @@ class VerDetallesPresentacion extends Component {
 
   handleNuevoNombrePrecioChange(e) {
     this.setState({ NuevoNombrePrecio: e.target.value.toUpperCase() });
+  }
+  handleNuevaCantidadChange(e) {
+    this.setState({ NuevaCantidad: e.target.value });
   }
 
   async handleNuevoPrecioChange(e) {
@@ -137,12 +146,20 @@ class VerDetallesPresentacion extends Component {
   handleNuevaMonedaChange(e) {
     this.setState({ NuevaIdMoneda: e.target.value });
   }
+
   handleNuevasObservacionesChange(e) {
     this.setState({ NuevasObservaciones: e.target.value.toUpperCase() });
   }
+
   handleNombrePrecioChange(e) {
     let precio = { ...this.state.precio };
     precio.NombrePrecio = e.target.value.toUpperCase();
+    this.setState({ precio: precio });
+  }
+
+  handleCantidadChange(e) {
+    let precio = { ...this.state.precio };
+    precio.Cantidad = e.target.value;
     this.setState({ precio: precio });
   }
 
@@ -417,7 +434,8 @@ class VerDetallesPresentacion extends Component {
   //Precios Update
   updatePrecio() {
     let validarprecio = new RegExp(/^\d{1,16}(\.\d{1,6})?$/);
-    let validarporcentaje = new RegExp(/^\d{1,16}(\.\d{1,6})?$/);
+    let validarcantidad = new RegExp(/^\d{1,16}(\.\d{1,6})?$/);
+    let validarporcentaje = new RegExp(/^[-]?\d{1,16}(\.\d{1,6})?$/);
     let validaridmoneda = new RegExp(/^\d$/);
     let validarnombre = new RegExp(/^(?!\s*$).{1,250}$/);
     
@@ -428,7 +446,11 @@ class VerDetallesPresentacion extends Component {
     else if (!this.state.precio.Precio.toString().match(validarprecio)) {
       swal("ERROR", "Precio incorrecto", "error");
     } 
-    
+
+    else if (!this.state.precio.Cantidad.toString().match(validarcantidad)) {
+      swal("ERROR", "Cantidad Incorrecta", "error");
+    } 
+
     else if (this.state.precio.TipoPrecio !== 1 && !this.state.precio.Porcentaje.toString().match(validarporcentaje)) {
         swal("ERROR", "Porcentaje incorrecto", "error");
     }
@@ -447,7 +469,8 @@ class VerDetallesPresentacion extends Component {
           Nombre: this.state.precio.NombrePrecio,
           Precio: this.state.precio.Precio,
           Porcentaje: this.state.precio.Porcentaje / 100,
-          Observaciones: this.state.precio.Observaciones
+          Observaciones: this.state.precio.Observaciones,
+          Cantidad: this.state.precio.Cantidad
         }),
         headers: {
           Accept: "application/json",
@@ -504,7 +527,8 @@ class VerDetallesPresentacion extends Component {
   newPrecio() {
 
     let validarprecio = new RegExp(/^\d{1,16}(\.\d{1,6})?$/);
-    let validarporcentaje = new RegExp(/^\d{1,16}(\.\d{1,6})?$/);
+    let validarcantidad = new RegExp(/^\d{1,16}(\.\d{1,6})?$/);
+    let validarporcentaje = new RegExp(/^[-]?\d{1,16}(\.\d{1,6})?$/);
     let validaridmoneda = new RegExp(/^\d$/);
     let validarnombre = new RegExp(/^(?!\s*$).{1,250}$/);
 
@@ -516,6 +540,9 @@ class VerDetallesPresentacion extends Component {
       swal("ERROR", "Precio incorrecto", "error");
     } 
 
+    else if (!this.state.NuevaCantidad.toString().match(validarcantidad)) {
+      swal("ERROR", "Cantidad Incorrecta", "error");
+    }
    
     else if (!this.state.NuevoPorcentaje.toString().match(validarporcentaje)) {
       swal("ERROR", "Porcentaje incorrecto", "error");
@@ -535,7 +562,8 @@ class VerDetallesPresentacion extends Component {
           Nombre: this.state.NuevoNombrePrecio,
           Precio: this.state.NuevoPrecio,
           Porcentaje: this.state.NuevoPorcentaje / 100,
-          Observaciones: this.state.NuevasObservaciones
+          Observaciones: this.state.NuevasObservaciones,
+          Cantidad: this.state.NuevaCantidad
         }),
         headers: {
           Accept: "application/json",
@@ -713,6 +741,8 @@ class VerDetallesPresentacion extends Component {
         handleNuevoPorcentaje={this.handleNuevoPorcentajeChange}
         Porcentaje={this.state.NuevoPorcentaje}
         NuevaIdMoneda={this.state.NuevaIdMoneda}
+        handleCantidad={this.handleCantidadChange}
+        handleNuevaCantidad={this.handleNuevaCantidadChange}
       />
     );
   }
