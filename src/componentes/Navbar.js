@@ -33,14 +33,16 @@ const ProfileView = withRouter(({Usuario, Nombres, history}) => {
         <br />
         {`${Nombres}`}
       </span>
-      <div className="circulo mx-2" />
+      <button className="link-button">
+        <div className="circulo mx-2" />
+      </button>
       <div className="dropdown">
-        <a className="" href="#" role="button" id="dropdownMenuLink" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+        <button className="link-button" id="dropdownMenuLink" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
           <img className="opciones mx-2" src={opciones} alt="Opciones" />
-        </a>
+        </button>
 
         <div className="dropdown-menu dropdown-menu-right" aria-labelledby="dropdownMenuLink">
-          <a className="dropdown-item" onClick={handleLogOut}>Cerrar Sesión</a>
+          <button className="dropdown-item" onClick={handleLogOut}>Cerrar Sesión</button>
         </div>
       </div>
     </>
@@ -62,13 +64,13 @@ const Navbar = () => {
   return (
     <div className="navbar py-2 px-4 d-flex justify-content-between align-items-center">
       <div className="d-flex align-items-center">
-        <a className="ml-5" href="#" role="button">
+        <button className="link-button ml-5" href="#">
           <img
             className="menu_hamburguesa"
             src={menu_hamburguesa}
             alt="MenuHamburguesa"
           />
-        </a>
+        </button>
         <div className="mx-4">
           <img className="" src={logo} alt="LogoEM" />
         </div>
