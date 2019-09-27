@@ -89,13 +89,6 @@ class PreVentaAdd extends React.Component{
 
     DocChange = (e) => {
 
-        let inputVal=e.target.value
-
-        let updatedInputObj = {
-            ...this.state.inputTeclado,
-            [this.state.Documento]: inputVal
-        }
-        console.log(updatedInputObj)
         this.setState({
             Documento: e.target.value
         });
@@ -105,7 +98,7 @@ class PreVentaAdd extends React.Component{
     onChangeAll = inputObj => {
         this.setState({
           inputTeclado: inputObj,
-          Documento:inputObj.Documento
+          Documento: inputObj.Documento
         });
     
         console.log("onchangeall", inputObj);
