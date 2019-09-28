@@ -20,6 +20,7 @@ class VerDetallesPresentacion extends Component {
       precios: [],
       lotes: [],
       unidades: [],
+      preciosinactivos: [],
       monedas: [],
       isLoading: false,
       error: null,
@@ -89,13 +90,15 @@ class VerDetallesPresentacion extends Component {
     this.getPresentacion(IdPresentacion);
     this.getPrecios(IdPresentacion);
     this.getUnidades();
+    this.getPreciosInactivos();
     this.getLotes();
     this.getMonedas();
     this.setState({ isLoading: true });
   }
 
   handleNuevoNombrePrecioChange(e) {
-    this.setState({ NuevoNombrePrecio: e.target.value.toUpperCase() });
+    this.setState({ 
+      NuevoNombrePrecio: e.target.value });
   }
   handleNuevaCantidadChange(e) {
     this.setState({ NuevaCantidad: e.target.value });
@@ -229,7 +232,7 @@ class VerDetallesPresentacion extends Component {
 
   handleObservacionesChange(e) {
     let precio = { ...this.state.precio };
-    precio.Observaciones = e.target.value.toUpperCase();
+    precio.Observaciones = e.target.value;
     this.setState({ precio: precio });
   }
 
@@ -251,7 +254,7 @@ class VerDetallesPresentacion extends Component {
 
   handleUnidadChange(e) {
     let presentacion = { ...this.state.presentacion };
-    presentacion.IdUnidad = e.target.value.toUpperCase();
+    presentacion.IdUnidad = e.target.value;
     this.setState({ presentacion: presentacion });
   }
   handleMonedaChange(e) {
@@ -341,6 +344,14 @@ class VerDetallesPresentacion extends Component {
       )
       .catch(error => this.setState({ error, isLoading: false }));
   }
+  getPreciosInactivos() {
+    fetch("/api/presentaciones/precios/inactivos")
+      .then(response => response.json())
+      .then(preciosinactivos =>
+        this.setState({ preciosinactivos: preciosinactivos.respuesta, isLoading: false })
+      )
+      .catch(error => this.setState({ error, isLoading: false }));
+  }
   getMonedas() {
     fetch("/api/presentaciones/monedas")
       .then(response => response.json())
@@ -354,7 +365,6 @@ class VerDetallesPresentacion extends Component {
     this.setState({
       NuevoPrecio: "",
       NuevasObservaciones: "",
-      NuevoNombrePrecio: "",
       NuevaIdMoneda: 1, //Puesto Soles por Defecto para inicializar el Formulario
       NuevoPorcentaje: ""
     });
@@ -438,13 +448,8 @@ class VerDetallesPresentacion extends Component {
     let validarcantidad = new RegExp(/^\d{1,16}(\.\d{1,6})?$/);
     let validarporcentaje = new RegExp(/^[-]?\d{1,16}(\.\d{1,6})?$/);
     let validaridmoneda = new RegExp(/^\d$/);
-    let validarnombre = new RegExp(/^(?!\s*$).{1,250}$/);
     
-    if (!this.state.precio.NombrePrecio.match(validarnombre)) {
-      swal("ERROR", "Nombre de Precio incorrecto", "error");
-    } 
-    
-    else if (!this.state.precio.Precio.toString().match(validarprecio)) {
+    if (!this.state.precio.Precio.toString().match(validarprecio)) {
       swal("ERROR", "Precio incorrecto", "error");
     } 
 
@@ -468,7 +473,6 @@ class VerDetallesPresentacion extends Component {
           IdPresentacion: this.props.IdPresentacion,
           IdPrecioPlantilla: this.state.precio.IdPrecioPlantilla,
           IdMoneda: this.state.precio.IdMoneda,
-          Nombre: this.state.precio.NombrePrecio,
           Precio: this.state.precio.Precio,
           Porcentaje: this.state.precio.Porcentaje / 100,
           Observaciones: this.state.precio.Observaciones,
@@ -532,13 +536,10 @@ class VerDetallesPresentacion extends Component {
     let validarcantidad = new RegExp(/^\d{1,16}(\.\d{1,6})?$/);
     let validarporcentaje = new RegExp(/^[-]?\d{1,16}(\.\d{1,6})?$/);
     let validaridmoneda = new RegExp(/^\d$/);
-    let validarnombre = new RegExp(/^(?!\s*$).{1,250}$/);
 
-    if (!this.state.NuevoNombrePrecio.match(validarnombre)) {
-      swal("ERROR", "Nombre de Precio incorrecto", "error");
-    } 
+    
 
-    else if (!this.state.NuevoPrecio.toString().match(validarprecio)) {
+    if (!this.state.NuevoPrecio.toString().match(validarprecio)) {
       swal("ERROR", "Precio incorrecto", "error");
     } 
 
@@ -560,8 +561,8 @@ class VerDetallesPresentacion extends Component {
         body: JSON.stringify({
           IdPrecio: null,
           IdPresentacion: this.props.IdPresentacion,
+          IdPrecioPlantilla: this.state.NuevoNombrePrecio,
           IdMoneda: this.state.NuevaIdMoneda,
-          Nombre: this.state.NuevoNombrePrecio,
           Precio: this.state.NuevoPrecio,
           Porcentaje: this.state.NuevoPorcentaje / 100,
           Observaciones: this.state.NuevasObservaciones,
@@ -745,6 +746,7 @@ class VerDetallesPresentacion extends Component {
         NuevaIdMoneda={this.state.NuevaIdMoneda}
         handleCantidad={this.handleCantidadChange}
         handleNuevaCantidad={this.handleNuevaCantidadChange}
+        preciosinactivos={this.state.preciosinactivos}
       />
     );
   }
