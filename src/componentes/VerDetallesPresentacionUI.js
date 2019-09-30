@@ -44,6 +44,32 @@ function listUnidades(IdUnidad, unidades, handleUnidad) {
     </select>
   );
 }
+function listPreciosInactivos(
+  NuevoNombrePrecio,
+  preciosinactivos,
+  handleNuevoNombrePrecio
+) {
+  return (
+    <select
+      name="NuevoNombrePrecio"
+      onChange={handleNuevoNombrePrecio}
+      className="custom-select"
+      required
+      value={NuevoNombrePrecio}
+    >
+      {preciosinactivos.map(inactivos => {
+        return (
+          <option
+            key={inactivos.IdPrecioPlantilla}
+            value={inactivos.IdPrecioPlantilla}
+          >
+            {inactivos.Nombre}
+          </option>
+        );
+      })}
+    </select>
+  );
+}
 function listMonedas(IdMoneda, monedas, handleMoneda) {
   return (
     <select
@@ -162,11 +188,12 @@ function listPrecios(data, onClick, onDelete, IdPresentacion) {
           <td>{precio.Precio}</td>
           <td>{precio.IGV}</td>
           <td>{precio.Abreviatura}</td>
+          <td>{precio.Cantidad}</td>
           <td>
             <button
               type="button"
-              className="btn btn-outline-primary  mr-3"
-              onClick={onClick(precio.IdPrecio,IdPresentacion )}
+              className="btn btn-outline-primary  mr-3 pr-2"
+              onClick={onClick(precio.IdPrecio, IdPresentacion)}
               data-toggle="collapse"
               href="#multiCollapseExample2"
               role="button"
@@ -263,34 +290,29 @@ function VerDetallesPresentacionUI(props) {
           >
             <div className="card-body">
               <div align="right" className="mb-1 mr-3">
-              <ExcelFile
-                    element={
-                    <button 
-                    type="button"
-                    className="btn btn-outline-success">
-                        <i className="fas fa-file-excel"></i>
-                      </button>
-                    }
-                    filename={"Reporte_Precios_"+props.nombreProducto+"_"+props.presentacion.Nombre}
+                <ExcelFile
+                  element={
+                    <button type="button" className="btn btn-outline-success">
+                      <i className="fas fa-file-excel"></i>
+                    </button>
+                  }
+                  filename={
+                    "Reporte_Precios_" +
+                    props.nombreProducto +
+                    "_" +
+                    props.presentacion.Nombre
+                  }
+                >
+                  <ExcelSheet
+                    data={props.precios}
+                    name={"Precios de " + props.presentacion.Nombre}
                   >
-                    <ExcelSheet
-                      data={props.precios}
-                      name={"Precios de " + props.presentacion.Nombre}
-                    >
-                      <ExcelColumn label="Nombre del Precio" value="Nombre" />
-                      <ExcelColumn
-                        label="Precio"
-                        value="Precio"
-                      />
-                       <ExcelColumn
-                        label="IGV"
-                        value="IGV"
-                      /><ExcelColumn
-                      label="Moneda"
-                      value="Abreviatura"
-                    />
-                    </ExcelSheet>
-                  </ExcelFile>
+                    <ExcelColumn label="Nombre del Precio" value="Nombre" />
+                    <ExcelColumn label="Precio" value="Precio" />
+                    <ExcelColumn label="IGV" value="IGV" />
+                    <ExcelColumn label="Moneda" value="Abreviatura" />
+                  </ExcelSheet>
+                </ExcelFile>
                 <button
                   className="btn btn-outline-danger ml-1"
                   onClick={props.pdfViewer(
@@ -308,6 +330,7 @@ function VerDetallesPresentacionUI(props) {
                     <th scope="col">Precio</th>
                     <th scope="col">IGV</th>
                     <th scope="col">Moneda</th>
+                    <th scope="col">Cantidad</th>
                     <th scope="col"></th>
                   </tr>
                 </thead>
@@ -336,7 +359,7 @@ function VerDetallesPresentacionUI(props) {
                         onChange={props.handleNombrePrecio}
                         value={props.precio.NombrePrecio}
                         className="form-control"
-                        required
+                        readOnly
                         type="text"
                       />
                     </div>
@@ -370,12 +393,31 @@ function VerDetallesPresentacionUI(props) {
                       />
                     </div>
                   </div>
+
+                  <div className="form-group row mt-3">
+                    <div className="col-2">
+                      <label>Cantidad</label>
+                    </div>
+                    <div className="col-10">
+                      <input
+                        name="CantidadPrecio"
+                        onChange={props.handleCantidad}
+                        value={props.precio.Cantidad}
+                        className="form-control"
+                        type="text"
+                      />
+                    </div>
+                  </div>
                   <div className="form-group row">
                     <div className="col-2">
                       <label>Moneda</label>
                     </div>
                     <div className="col-10">
-                      {listMonedas(props.precio.IdMoneda, props.monedas, props.handleMoneda)}
+                      {listMonedas(
+                        props.precio.IdMoneda,
+                        props.monedas,
+                        props.handleMoneda
+                      )}
                     </div>
                   </div>
                   <div className="form-group row">
@@ -422,14 +464,20 @@ function VerDetallesPresentacionUI(props) {
                 <label>Nombre</label>
               </div>
               <div className="col-10">
-                <input
+                {listPreciosInactivos(
+                  props.NuevoNombrePrecio,
+                  props.preciosinactivos,
+                  props.handleNuevoNombrePrecio
+                )}
+
+                {/* <input
                   name="NombrePrecio"
                   onChange={props.handleNuevoNombrePrecio}
                   value={props.NuevoNombrePrecio}
                   className="form-control"
                   required
                   type="text"
-                />
+                />*/}
               </div>
             </div>
             <form onSubmit={props.handleSubmitNewPrecio}>
@@ -463,12 +511,31 @@ function VerDetallesPresentacionUI(props) {
                   />
                 </div>
               </div>
+
+              <div className="form-group row mt-3">
+                <div className="col-2">
+                  <label>Cantidad</label>
+                </div>
+                <div className="col-10">
+                  <input
+                    name="CantidadPrecio"
+                    onChange={props.handleNuevaCantidad}
+                    value={props.NuevaCantidad}
+                    className="form-control"
+                    type="text"
+                  />
+                </div>
+              </div>
               <div className="form-group row">
                 <div className="col-2">
                   <label>Moneda</label>
                 </div>
                 <div className="col-10">
-                  {listMonedas(props.NuevaIdMoneda, props.monedas, props.handleNuevaMoneda)}
+                  {listMonedas(
+                    props.NuevaIdMoneda,
+                    props.monedas,
+                    props.handleNuevaMoneda
+                  )}
                 </div>
               </div>
               <div className="form-group row">

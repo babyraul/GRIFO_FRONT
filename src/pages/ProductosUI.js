@@ -129,7 +129,7 @@ function ProductosUI(props) {
                           id={f.value}
                           value={f.original.id}
                           type="button"
-                          className="btn btn-outline-primary"
+                          className="btn btn-outline-primary pr-2"
                           onClick={props.handleOnClickProducto(f.original.id)}
                         >
                           {<i className="fas fa-edit"></i>}
