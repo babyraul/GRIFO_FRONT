@@ -28,6 +28,8 @@ const apiFetch = async (url, estadoNombreList=[], fetchOptions={}) => {
         return {error}
     }
 
+    let error = false;
+
     // Devolver resultado, ya que no hay _estados que comprobar
     if (headers.length === 0)
         return {data_tables, headers}
@@ -36,12 +38,11 @@ const apiFetch = async (url, estadoNombreList=[], fetchOptions={}) => {
      * COMPROBACION DE ERRORES EN ESTADOS *
      **************************************/
 
-    let error;
     // Cuando falla el procedimiento almacenado, arrojará un solo estado llamado "_estado"
     if (headers[0]._estado)
         error = headers[0]._estado
-    // Cuando no concuerda la cantidad de estados
     else {
+        // Cuando no concuerda la cantidad de estados
         if (estadoNombreList.length > 0 && headers.length !== estadoNombreList.length)
             console.warn(`La cantidad de _estados recibidos desde "${url}" no concuerda con la cantidad de estados en **estadoNombreList**`)
         /**
@@ -58,12 +59,10 @@ const apiFetch = async (url, estadoNombreList=[], fetchOptions={}) => {
         })
     }
 
-    if (error) {
+    if (error)
         Notify(error, "error")
-        return {error}
-    }
 
-    return {data_tables, headers}
+    return {data_tables, headers, error}
 }
 
 export default apiFetch;
