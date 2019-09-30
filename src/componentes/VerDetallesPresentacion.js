@@ -81,24 +81,23 @@ class VerDetallesPresentacion extends Component {
       this
     );
     this.handleCantidadChange = this.handleCantidadChange.bind(this);
-    this.handleNuevaCantidadChange = this.handleNuevaCantidadChange.bind(
-      this
-    );
+    this.handleNuevaCantidadChange = this.handleNuevaCantidadChange.bind(this);
   }
   componentDidMount() {
     const IdPresentacion = this.props.IdPresentacion;
     this.getPresentacion(IdPresentacion);
     this.getPrecios(IdPresentacion);
     this.getUnidades();
-    this.getPreciosInactivos();
+    this.getPreciosInactivos(IdPresentacion);
     this.getLotes();
     this.getMonedas();
     this.setState({ isLoading: true });
   }
 
   handleNuevoNombrePrecioChange(e) {
-    this.setState({ 
-      NuevoNombrePrecio: e.target.value });
+    this.setState({
+      NuevoNombrePrecio: e.target.value
+    });
   }
   handleNuevaCantidadChange(e) {
     this.setState({ NuevaCantidad: e.target.value });
@@ -173,8 +172,8 @@ class VerDetallesPresentacion extends Component {
     await this.setState({ precio: precio });
 
     if (
-      (this.state.precioCosto.Precio === 0) &&
-      (this.state.precio.IdPrecioPlantilla != 1)
+      this.state.precioCosto.Precio === 0 &&
+      this.state.precio.IdPrecioPlantilla != 1
     ) {
       swal("ERROR", "Precio de Costo está en 0", "error");
     } else {
@@ -465,24 +464,19 @@ class VerDetallesPresentacion extends Component {
     let validarcantidad = new RegExp(/^\d{1,16}(\.\d{1,6})?$/);
     let validarporcentaje = new RegExp(/^[-]?\d{1,16}(\.\d{1,6})?$/);
     let validaridmoneda = new RegExp(/^\d$/);
-    
+
     if (!this.state.precio.Precio.toString().match(validarprecio)) {
       swal("ERROR", "Precio incorrecto", "error");
-    } 
-
-    else if (!this.state.precio.Cantidad.toString().match(validarcantidad)) {
+    } else if (!this.state.precio.Cantidad.toString().match(validarcantidad)) {
       swal("ERROR", "Cantidad Incorrecta", "error");
-    } 
-
-    else if (this.state.precio.IdPrecioPlantilla !== 1 && !this.state.precio.Porcentaje.toString().match(validarporcentaje)) {
-        swal("ERROR", "Porcentaje incorrecto", "error");
-    }
-    
-    else if (!this.state.precio.IdMoneda.toString().match(validaridmoneda)) {
+    } else if (
+      this.state.precio.IdPrecioPlantilla !== 1 &&
+      !this.state.precio.Porcentaje.toString().match(validarporcentaje)
+    ) {
+      swal("ERROR", "Porcentaje incorrecto", "error");
+    } else if (!this.state.precio.IdMoneda.toString().match(validaridmoneda)) {
       swal("ERROR", "Moneda incorrecta", "error");
-    } 
-
-    else {
+    } else {
       fetch("/api/presentaciones/precios/new", {
         method: "POST",
         body: JSON.stringify({
@@ -521,6 +515,7 @@ class VerDetallesPresentacion extends Component {
               });
             }, 5000);
             this.getPrecios(this.props.IdPresentacion);
+            this.getPrecioCosto(this.props.IdPresentacion);
           }
         })
         .catch(error => this.setState({ error, isLoading: false }));
@@ -548,31 +543,23 @@ class VerDetallesPresentacion extends Component {
 
   //Precios Insert
   newPrecio() {
-
     let validarprecio = new RegExp(/^\d{1,16}(\.\d{1,6})?$/);
     let validarcantidad = new RegExp(/^\d{1,16}(\.\d{1,6})?$/);
     let validarporcentaje = new RegExp(/^[-]?\d{1,16}(\.\d{1,6})?$/);
     let validaridmoneda = new RegExp(/^\d$/);
 
-    
-
     if (!this.state.NuevoPrecio.toString().match(validarprecio)) {
       swal("ERROR", "Precio incorrecto", "error");
-    } 
-
-    else if (!this.state.NuevaCantidad.toString().match(validarcantidad)) {
+    } else if ((this.state.NuevaCantidad === null) || (!this.state.NuevaCantidad.toString().match(validarcantidad)) )
+      {
       swal("ERROR", "Cantidad Incorrecta", "error");
-    }
-   
-    else if (!this.state.NuevoPorcentaje.toString().match(validarporcentaje)) {
+    } else if (
+      !this.state.NuevoPorcentaje.toString().match(validarporcentaje)
+    ) {
       swal("ERROR", "Porcentaje incorrecto", "error");
-    } 
-
-    else if (!this.state.NuevaIdMoneda.toString().match(validaridmoneda)) {
+    } else if (!this.state.NuevaIdMoneda.toString().match(validaridmoneda)) {
       swal("ERROR", "Moneda incorrecta", "error");
-    }
-
-    else {
+    } else {
       fetch("/api/presentaciones/precios/new", {
         method: "POST",
         body: JSON.stringify({
@@ -612,6 +599,7 @@ class VerDetallesPresentacion extends Component {
             }, 5000);
             this.clearInputsNewPrecio();
             this.getPrecios(this.props.IdPresentacion);
+            this.getPreciosInactivos(this.props.IdPresentacion);
           }
         })
         .catch(error => this.setState({ error, isLoading: false }));
