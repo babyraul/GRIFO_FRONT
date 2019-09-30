@@ -5,7 +5,7 @@ import PageLoading from "../PageLoading.js";
 import '../styles/PreVenta.css';
 import { connect } from "react-redux";
 import Keyboard from "react-simple-keyboard";
-import "react-simple-keyboard/build/css/index.css";
+//import "react-simple-keyboard/build/css/index.css";
 
 const mapStateToProps = state => {
     
@@ -54,7 +54,7 @@ class PreVentaAdd extends React.Component{
     
     componentDidMount = async () => {
         const datosSesion =await this.props.sesion.promiseGetSesion
-        console.log(datosSesion)
+        //console.log(datosSesion)
         this.setState({IdEmpresa:datosSesion.IdEmpresa})
         this.getProductos();
     };
@@ -84,7 +84,7 @@ class PreVentaAdd extends React.Component{
 
     TipoStockChange = e => {
         this.setState({ filtroTipoStock: parseInt(e.target.value) });
-        //console.log(this.state.filtroTipoStock);
+        //console.log(this.state.dataProductos);
     };
 
     DocChange = (e) => {
@@ -279,7 +279,7 @@ class PreVentaAdd extends React.Component{
                 return (
                     Listproductos.NombreProducto.concat(Listproductos.NombrePresentacion)
                     .concat(Listproductos.Codigo).toLowerCase().includes(this.state.buscar.toLowerCase()) &&
-                    Listproductos.IdTipoStock==this.state.filtroTipoStock
+                    Listproductos.IdTipoStock==this.state.filtroTipoStock && Listproductos.IdPrecioPlantilla==2
                 )
             })
             //console.log(filtrarProductos)
@@ -327,34 +327,42 @@ class PreVentaAdd extends React.Component{
                                                             <td>
                                                                 <div>{DetItem.NombreProducto}-{DetItem.NombrePresentacion}</div>
                                                                 <div className="row form-group col-12">
-                                                                    <div className="col-12">
-                                                                        <input type="number" 
-                                                                            style={{ backgroundColor: '#BBBBBB'}}
-                                                                            step="any"
-                                                                            min="1"
-                                                                            max="999999.999999"
-                                                                            name="Cantidad"
-                                                                            className="inputCantidadDet col-3"
-                                                                            value={DetItem.Cantidad}
-                                                                            onChange={(e)=>this.InputCantidadDetalleChange(e,DetItem)}
-                                                                            onFocus={()=>this.setActiveInput(DetItem,"Cantidad")}//cuando esta focus
-                                                                        />
-                                                                        <input type="number" 
-                                                                            style={{ backgroundColor: '#2E60FA', color:'white'}}
-                                                                            step="any"
-                                                                            min="0"
-                                                                            max="999999.999999"
-                                                                            value={DetItem.Monto}
-                                                                            onChange={(e)=>this.InputMontoChange(e,DetItem)}
-                                                                            name="Monto"
-                                                                            className="inputMontoDet col-5"
-                                                                            onFocus={()=>this.setActiveInput(DetItem,"Monto")}
-                                                                        />
-                                                                        <button type="button" className="btn btn-secondary" title="Remover"
-                                                                            onClick={()=>this.RemoveProductoInList(DetItem)}>
-                                                                            <i className="fa fa-trash-alt" title="Remover"></i>
-                                                                        </button>
-                                                                    </div>
+                                                                <div className="col-12">
+                                                                            <input type="number" 
+                                                                                style={{ backgroundColor: '#BBBBBB'}}
+                                                                                step="any"
+                                                                                min="1"
+                                                                                max="999999.999999"
+                                                                                name="Cantidad"
+                                                                                className="inputCantidadDet col-3"
+                                                                                value={DetItem.Cantidad}
+                                                                                onChange={(e)=>this.InputCantidadDetalleChange(e,DetItem)}
+                                                                                onFocus={()=>this.setActiveInput(DetItem,"Cantidad")}//cuando esta focus
+                                                                            />
+                                                                            <input type="number" 
+                                                                                style={{ backgroundColor: '#2E60FA', color:'white'}}
+                                                                                step="any"
+                                                                                min="0"
+                                                                                max="999999.999999"
+                                                                                value={DetItem.Monto}
+                                                                                onChange={(e)=>this.InputMontoChange(e,DetItem)}
+                                                                                name="Monto"
+                                                                                className="inputMontoDet col-5"
+                                                                                onFocus={()=>this.setActiveInput(DetItem,"Monto")}
+                                                                            />
+                                                                            <button type="button" className="btn btn-secondary" title="Remover"
+                                                                                onClick={()=>this.RemoveProductoInList(DetItem)}>
+                                                                                <i className="fa fa-trash-alt" title="Remover"></i>
+                                                                            </button>
+                                                                            <button type="button" className="btn btn-success" title="Sumar"
+                                                                                onClick={()=>this.AgregarCantidadDet(DetItem)}>
+                                                                                <i className="fa fa-plus" title="Sumar"></i>
+                                                                            </button>
+                                                                            <button type="button" className="btn btn-danger" title="Restar"
+                                                                                onClick={()=>this.RestarCantidadDet(DetItem)}>
+                                                                                <i className="fa fa-minus" title="Restar"></i>
+                                                                            </button>
+                                                                        </div>
                                                                     </div>
                                                                 </td>
                                                             </tr>
@@ -496,6 +504,7 @@ class PreVentaAdd extends React.Component{
                                                                         </button> */}
                                                                     </div>
                                                                 </td>
+                                                                
                                                             </tr>
                                                         )
                                                     })
@@ -519,6 +528,7 @@ class PreVentaAdd extends React.Component{
                                         inputName={this.state.inputName}
                                         onChangeAll={inputObj => this.onChangeAll(inputObj)}
                                         //onKeyPress={button => this.onKeyPress(button)}
+                                        
                                     />
                                 </div>
                                 <div className="col-5">
@@ -539,17 +549,20 @@ class PreVentaAdd extends React.Component{
                                                         filtrarProductos.map(producto=>{
                                                             return(
                                                                 <tr key="{filtrarProductos.indexOf(producto)}">
-                                                                    <td onClick={()=>this.AddProductoInList(producto)} bgcolor="#BBBBBB">{producto.Codigo}</td>
+                                                                    {/* <td onClick={()=>this.AddProductoInList(producto)} bgcolor="#BBBBBB">{producto.Codigo}</td> */}
                                                                     <td onClick={()=>this.AddProductoInList(producto)}>{producto.NombreProducto} - {producto.NombrePresentacion}</td>
                                                                     <td onClick={()=>this.AddProductoInList(producto)} bgcolor="#2E60FA">
-                                                                        <div style={{ color: 'white'}}>
-                                                                            Precio:
+                                                                        
+                                                                        <div style={{ color: 'white',textAlign:"end"}}/*style={{backgroundColor: "#2E60FA"}}*/>
+                                                                            {producto.Precio}
                                                                         </div>
-                                                                        <div style={{ color: 'white'}}/*style={{backgroundColor: "#2E60FA"}}*/>
-                                                                            <h2 >{producto.Precio}</h2>
-                                                                        </div>
-                                                                        <div style={{ color: 'white'}}>
+                                                                        {/* <div style={{ color: 'white'}}>
                                                                             Stock: {producto.Stock}
+                                                                        </div> */}
+                                                                    </td>
+                                                                    <td onClick={()=>this.AddProductoInList(producto)} bgcolor="#BBBBBB">
+                                                                        <div style={{ textAlign:"end" }}>
+                                                                            {producto.Stock}
                                                                         </div>
                                                                     </td>
                                                                     {/* <td>
