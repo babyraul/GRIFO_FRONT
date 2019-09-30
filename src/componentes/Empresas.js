@@ -183,7 +183,8 @@ class Empresas extends React.Component{
                                 {/* <input id="buscar" type="text" placeholder="Buscar" value={this.state.buscar}
                                         onChange={this.handleChange}/> */}
                                 <Link className="btn btn-primary m-3" to= "/empresas/add">Nueva Empresa <i className="ml-1 fa fa-plus" title="Nueva Empresa"></i></Link>
-
+                                <Link className="btn btn-primary m-3" to= "/empresas/precios">Precios <i className="ml-1 fa fa-plus" title="Precios"></i></Link>
+                                
                                 {/* <label className="m-3"> Retenedor: </label>
                                 <select onChange={this.RetenedorChange} className="btn btn-outline-dark dropdown-toggle m-3" aria-haspopup="true" aria-expanded="false">
                                     <option value="" defaultValue>Seleccionar</option>
