@@ -366,7 +366,8 @@ class VerDetallesPresentacion extends Component {
       NuevoPrecio: "",
       NuevasObservaciones: "",
       NuevaIdMoneda: 1, //Puesto Soles por Defecto para inicializar el Formulario
-      NuevoPorcentaje: ""
+      NuevoPorcentaje: "",
+      NuevaCantidad: ""
     });
   }
 
