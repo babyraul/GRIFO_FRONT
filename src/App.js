@@ -1,9 +1,13 @@
 import React from 'react';
-import './App.css';
 import { BrowserRouter, Switch, Route } from 'react-router-dom';
+import { Provider } from 'react-redux';
+import store from './redux/store';
+import './App.css';
 
-import RouterConLogin from "./Middlewares/RouterConLogin"
-import RouterConSesion from "./Middlewares/RouterConSesion"
+
+/***************************************
+ *           RUTAS / PAGINAS           *
+ ***************************************/
 import ClientesListaContainer from './componentes/clientes/ClientesListaContainerN';
 import Empleados from './componentes/Empleados/Empleados';
 import Sucursales from './componentes/Sucursales/Sucursales';
@@ -33,8 +37,13 @@ import TurnosCajaList from './componentes/movimientosCaja/TurnosCaja.js';
 import PreVentaAdd from './componentes/Preventas/PreVentaAdd';
 import "./componentes/styles/@fortawesome/fontawesome-free/css/all.css"
 
-import { Provider } from 'react-redux';
-import store from './redux/store';
+
+/***************************************
+ *             MIDDLEWARES             *
+ ***************************************/
+import RouterConLogin from "./Middlewares/RouterConLogin"
+import RouterConSesion from "./Middlewares/RouterConSesion"
+
 
 function App() {
   //const filtro='7';
