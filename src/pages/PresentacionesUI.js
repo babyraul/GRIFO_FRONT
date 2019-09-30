@@ -18,7 +18,7 @@ function listPresentaciones(data, onClick, onDelete) {
         <td>
           <button
             type="button"
-            className="btn btn-outline-primary  mr-3"
+            className="btn btn-outline-primary  mr-3 pr-2"
             onClick={onClick(presentacion.IdPresentacion)}
           >
             <i className="fa fa-edit"></i>

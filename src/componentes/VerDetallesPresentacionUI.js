@@ -192,7 +192,7 @@ function listPrecios(data, onClick, onDelete, IdPresentacion) {
           <td>
             <button
               type="button"
-              className="btn btn-outline-primary  mr-3"
+              className="btn btn-outline-primary  mr-3 pr-2"
               onClick={onClick(precio.IdPrecio, IdPresentacion)}
               data-toggle="collapse"
               href="#multiCollapseExample2"
