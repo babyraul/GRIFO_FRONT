@@ -415,7 +415,7 @@ class VerDetallesPresentacion extends Component {
         })
         .then(response => response.json())
         .then(responseData => {
-          const [[table_data], header] = responseData;
+          const [[table_data], [header]] = responseData;
           let error = false;
           if (header._estado) error = header._estado;
           else if (header._estadoInsertarPresentacion !== true)
@@ -504,7 +504,7 @@ class VerDetallesPresentacion extends Component {
         .then(response => response.json())
 
         .then(responseData => {
-          const [[table_data], header] = responseData;
+          const [[table_data], [header]] = responseData;
           let error = false;
           if (header._estado) error = header._estado;
           else if (header._estadoInsertarPrecio !== true)
@@ -594,7 +594,7 @@ class VerDetallesPresentacion extends Component {
         .then(response => response.json())
 
         .then(responseData => {
-          const [[table_data], header] = responseData;
+          const [[table_data], [header]] = responseData;
           let error = false;
           if (header._estado) error = header._estado;
           else if (header._estadoInsertarPrecio !== true)
