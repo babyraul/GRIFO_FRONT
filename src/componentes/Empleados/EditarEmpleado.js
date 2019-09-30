@@ -17,7 +17,6 @@ class EditarEmpleado extends React.Component {
       loading: true,
       error: null,
       IdEmpleado: "",
-      IdEmpresa: "",
       Nombres: "",
       Apellidos: "",
       DNI: "",
@@ -58,7 +57,6 @@ class EditarEmpleado extends React.Component {
         this.setState({
           loading:false,
           IdEmpleado: data[0].IdEmpleado,
-          IdEmpresa: data[0].IdEmpresa,
           Nombres: data[0].Nombres,
           Apellidos: data[0].Apellidos,
           DNI: data[0].DNI,

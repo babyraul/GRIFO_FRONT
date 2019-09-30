@@ -50,6 +50,7 @@ module.exports = {
     },
     "rules": {
       "no-console": "off",
-      "react/prop-types": 0
+      "react/prop-types": "off",
+      "react/display-name": "off"
     }
 };
