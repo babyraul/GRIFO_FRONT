@@ -345,7 +345,13 @@ class VerDetallesPresentacion extends Component {
       .catch(error => this.setState({ error, isLoading: false }));
   }
   getPreciosInactivos() {
-    fetch("/api/presentaciones/precios/inactivos")
+  getPreciosInactivoFirstId(arreglo){
+    if(arreglo[0]) {
+      this.setState({ 
+        NuevoNombrePrecio: arreglo[0].IdPrecioPlantilla
+      })
+    }
+  }
       .then(response => response.json())
       .then(preciosinactivos =>
         this.setState({ preciosinactivos: preciosinactivos.respuesta, isLoading: false })
