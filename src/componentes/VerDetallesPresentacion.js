@@ -344,7 +344,7 @@ class VerDetallesPresentacion extends Component {
       )
       .catch(error => this.setState({ error, isLoading: false }));
   }
-  getPreciosInactivos() {
+
   getPreciosInactivoFirstId(arreglo){
     if(arreglo[0]) {
       this.setState({ 
@@ -352,10 +352,20 @@ class VerDetallesPresentacion extends Component {
       })
     }
   }
+  
+  getPreciosInactivos(IdPresentacion) {
+    fetch(`/api/presentaciones/precios/inactivos/${IdPresentacion}`)
       .then(response => response.json())
-      .then(preciosinactivos =>
-        this.setState({ preciosinactivos: preciosinactivos.respuesta, isLoading: false })
-      )
+      .then(preciosinactivos =>     
+        {const resp = preciosinactivos.respuesta
+        this.getPreciosInactivoFirstId(resp) 
+        this.setState({
+          preciosinactivos: resp,          
+          isLoading: false
+        })
+              
+      })
+
       .catch(error => this.setState({ error, isLoading: false }));
   }
   getMonedas() {
