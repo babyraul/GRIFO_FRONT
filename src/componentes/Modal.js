@@ -7,8 +7,8 @@ function Modal(props) {
     return null;
   }
   return ReactDOM.createPortal(
-    <div className="Modal" onKeyUp={props.handleKeyUp}>
-      <div className="Modal__container">
+    <div className="Modal" onKeyUp={props.handleKeyUp} onClick={props.onClose}>
+      <div className="Modal__container" onClick={ e => e.stopPropagation() }>
         <button 
         className="Modal__close-button"
         onClick={props.onClose}
