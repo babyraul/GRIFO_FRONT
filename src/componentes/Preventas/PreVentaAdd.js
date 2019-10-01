@@ -25,12 +25,13 @@ class PreVentaAdd extends React.Component{
             ***********/
             inputName: "",
             inputTeclado:{},
+            item:{},
             //*****************/
             loading: true,
             error: null,
             buscar:"",
             IdCliente:"",
-            Estado:"",
+            Estado:"Espera",
             IdPuntoVenta:1,
             IdEmpresa:"",
             dataProductos: {
@@ -47,6 +48,8 @@ class PreVentaAdd extends React.Component{
             dataCliente:[],
             modalClienteIsOpen:false,
             totalMonto:0,
+            newPreventaId:"",
+            IdAlmacen:1
         }
         this.getProductos = this.getProductos.bind(this);
         this.handleChange = this.handleChange.bind(this);
@@ -104,21 +107,39 @@ class PreVentaAdd extends React.Component{
      * ***********************************************/
 
     onChangeAll = inputObj => {
+        
+        if (inputObj.Cantidad) {
+            const listaItems= this.state.detallePreventa.detalleItem
+            const key=listaItems.indexOf(this.state.item)
+            
+            if (listaItems[key]) {
+                listaItems[key].Cantidad=parseFloat(inputObj.Cantidad)
+            this.setState(this.state.detallePreventa)
+            }
+            
+        }
+
         this.setState({
           inputTeclado: inputObj,
           Documento: inputObj.Documento
         });
+        
     
         //console.log("onchangeall", inputObj);
+        
+
     };
 
     setActiveInput = (item,inputName) => {
 
+        //console.log(item)
         this.setState({
-          inputName: inputName
-        }, () => {
-          console.log("Active input", inputName);
-        });
+          inputName: inputName,
+          item:item
+        }/*, () => {
+          //console.log("Active input", inputName);
+          //console.log(this.state.item.Cantidad)
+        }*/);
         
     }
 
@@ -126,19 +147,20 @@ class PreVentaAdd extends React.Component{
 
         this.setState({
           inputName: inputName
-        }, () => {
+        }/*, () => {
           console.log("Active input", inputName);
-        });
+        }*/);
         //console.log(item)
     }
 
     /* ************************************ 
+     * FUNCIONES PARA EL TECLADO NUMERICO EN PANTALLA
      * ****************FIN*****************
      * ************************************/
 
     AddProductoInList(/*e*/item){
         
-        //console.log(item)
+        console.log(item)
         this.state.dataDetalle.item.push(item)
         this.setState(this.state.dataDetalle)
 
@@ -221,11 +243,11 @@ class PreVentaAdd extends React.Component{
         }
     }
 
-    handleCloseModal = (e) => {
+    handleCloseModal = () => {
         this.setState({modalClienteIsOpen:false})
     }
 
-    handleClickNuevo = (e)=>{
+    handleClickNuevo = ()=>{
         this.setState({
             modalClienteIsOpen:true,
             itemcliente:{
@@ -234,7 +256,6 @@ class PreVentaAdd extends React.Component{
             }
         })
         
-
     }
     
     InputCantidadDetalleChange = (event,item) => {
@@ -278,6 +299,36 @@ class PreVentaAdd extends React.Component{
         //console.log(this.state.totalMonto)
     }
 
+    PagarPreVenta(e){
+        //console.log(this.state)
+        this.setState({ loading: true, error: null });
+        
+        try {
+            fetch("/api/preVentas/add",{
+                method: "POST",
+                body: JSON.stringify({
+                    IdCliente:this.state.IdCliente,
+                    Estado:this.state.Estado,
+                    IdPuntoVenta:this.state.IdPuntoVenta
+                }),
+                headers: {
+                    Accept: "application/json",
+                    "Content-Type": "application/json"
+                }
+            }).then(res => res.json())
+                .then(data => {//trae el nuevo idpreventa, resultado del stored procedure
+                    this.setState({newPreventaId:data})
+                })
+                .catch(err => console.log(err));
+            
+        } catch (error) {
+            this.setState({
+                loading: false,
+                error: error
+            });
+        }
+    }
+
     render(){
         
         if (this.state.dataProductos.productos===0){
@@ -300,6 +351,7 @@ class PreVentaAdd extends React.Component{
                     Listproductos.NombreProducto.concat(Listproductos.NombrePresentacion)
                     .concat(Listproductos.Codigo).toLowerCase().includes(this.state.buscar.toLowerCase()) &&
                     Listproductos.IdTipoStock==this.state.filtroTipoStock && Listproductos.IdPrecioPlantilla==2
+                    && Listproductos.IdAlmacen == this.state.IdAlmacen
                 )
             })
             //console.log(filtrarProductos)
@@ -317,7 +369,7 @@ class PreVentaAdd extends React.Component{
                             <div className="row form-group col-12">
                                 <div className="col-4">
                                     <input
-                                        className=""
+                                        className="mb-1"
                                         name="Documento"
                                         onChange={this.DocChange}
                                         type="text"
@@ -325,23 +377,25 @@ class PreVentaAdd extends React.Component{
                                         placeholder="DNI/RUC"
                                         onFocus={()=>this.setActiveInputDoc("Documento")}
                                     />
-                                    <button
-                                        onClick={()=>this.TraerClientePorDoc(this.state.Documento)}
-                                        className="btn btn-success"
-                                        title="Traer Datos por DNI (Puede demorar)"
-                                    >
-                                        Cargar DNI/RUC
-                                        <i
-                                        className="ml-1 fa fa-undo"
-                                        title="Traer Datos por DNI (Puede demorar)"
-                                        ></i>  
-                                    </button>
-                                    <button className="btn btn-primary ml-1" onClick={this.handleClickNuevo} title="Nuevo Cliente">
-                                    <i
-                                        className="fa fa-plus"
-                                        title="Nuevo Cliente"
-                                    ></i> 
-                                    </button>
+                                    <div>
+                                        <button
+                                            onClick={()=>this.TraerClientePorDoc(this.state.Documento)}
+                                            className="btn btn-success"
+                                            title="Traer Datos por DNI (Puede demorar)"                                        
+                                        >
+                                            DNI/RUC
+                                            <i
+                                            className="ml-1 fa fa-undo"
+                                            title="Traer Datos por DNI (Puede demorar)"
+                                            ></i>  
+                                        </button>
+                                        <button 
+                                            className="btn btn-primary ml-1" 
+                                            onClick={this.handleClickNuevo} 
+                                            title="Nuevo Cliente">
+                                            <i className="fa fa-plus" title="Nuevo Cliente"></i> 
+                                        </button>
+                                    </div>
                                     <div><h4>{this.state.dataCliente.RazonSocial}</h4></div>
                                     <div id="tableDetProdPreventa">
                                         <table className="table table-hover">
@@ -401,7 +455,7 @@ class PreVentaAdd extends React.Component{
                                             </tbody>
                                         </table>
                                     </div>
-                                    <div className="mt-3"><h1>Total: {this.state.totalMonto}</h1></div>
+                                    
                                 </div>
                                 <div className="col-3">
                                     <Keyboard
@@ -442,10 +496,15 @@ class PreVentaAdd extends React.Component{
                                     </div> 
                                 </div>
                             </div>
+                            <div className="mt-3"><h1>Total: {this.state.totalMonto}</h1></div>
+                            {<ModalCliente  isOpen={this.state.modalClienteIsOpen} onClose={this.handleCloseModal}
+                                title="NUEVO CLIENTE" >
+                                <ClienteNuevo onClose={this.handleCloseModal} /*listaClientes={this.listaClientes}*//>
+                            </ModalCliente>}
                         </div>
-                    </div>   
+                    </div>  
                     </div>
-                        
+                    
                     </React.Fragment>
                 )
             }
@@ -459,32 +518,35 @@ class PreVentaAdd extends React.Component{
                             <div className="row form-group col-12">
                                 <div className="col-4">
                                     <input
-                                        className=""
+                                        className="mb-1"
                                         name="Documento"
                                         onChange={this.DocChange}
                                         type="text"
                                         value={this.state.Documento}
-                                        placeholder="DNI/RUC Cliente"
+                                        placeholder="DNI/RUC"
                                         onFocus={()=>this.setActiveInputDoc("Documento")}
                                         //onBlur={()=>this.setState({inputName:""})} //cuando no esta focus
                                     />
-                                    <button
-                                        onClick={()=>this.TraerClientePorDoc(this.state.Documento)}
-                                        className="btn btn-success"
-                                        title="Traer Datos por DNI (Puede demorar)"
-                                    >
-                                        Cargar DNI/RUC
-                                        <i
-                                        className="ml-1 fa fa-undo"
-                                        title="Traer Datos por DNI (Puede demorar)"
-                                        ></i>  
-                                    </button>
-                                    <button className="btn btn-primary ml-1" onClick={this.handleClickNuevo} title="Nuevo Cliente">
-                                    <i
-                                        className="fa fa-plus"
-                                        title="Nuevo Cliente"
-                                    ></i> 
-                                    </button>
+                                    <div>
+                                        <button
+                                            onClick={()=>this.TraerClientePorDoc(this.state.Documento)}
+                                            className="btn btn-success"
+                                            title="Traer Datos por DNI (Puede demorar)"                                        
+                                        >
+                                            DNI/RUC
+                                            <i
+                                            className="ml-1 fa fa-undo"
+                                            title="Traer Datos por DNI (Puede demorar)"
+                                            ></i>  
+                                        </button>
+                                        <button 
+                                            className="btn btn-primary ml-1" 
+                                            onClick={this.handleClickNuevo} 
+                                            title="Nuevo Cliente">
+                                            <i className="fa fa-plus" title="Nuevo Cliente"></i> 
+                                        </button>
+                                    </div>
+                                    
                                     <div><h4>{this.state.dataCliente.RazonSocial}</h4></div>
                                     <div id="tableDetProdPreventa">
                                         <table className="table table-hover">
@@ -545,7 +607,7 @@ class PreVentaAdd extends React.Component{
                                             </tbody>
                                         </table>
                                     </div>
-                                    <div className="mt-3"><h1>Total: {this.state.totalMonto}</h1></div>
+                                    
                                 </div>
                                 <div className="col-3">
                                     <Keyboard
@@ -612,8 +674,13 @@ class PreVentaAdd extends React.Component{
                                             </table>
                                         </div>
                                     </div> 
+                                    <button className="btn btn-primary btn-lg"
+                                        onClick={()=>this.PagarPreVenta()}>
+                                        Pagar
+                                    </button>
                                 </div>
                             </div>
+                            <div className="mt-3"><h1>Total: {this.state.totalMonto}</h1></div>
                             {<ModalCliente  isOpen={this.state.modalClienteIsOpen} onClose={this.handleCloseModal}
                                 title="NUEVO CLIENTE" >
                                 <ClienteNuevo onClose={this.handleCloseModal} /*listaClientes={this.listaClientes}*//>
@@ -621,8 +688,7 @@ class PreVentaAdd extends React.Component{
                         </div>
                     </div>   
                     </div>
-
-                    
+                 
                 </React.Fragment>
             )
         }
