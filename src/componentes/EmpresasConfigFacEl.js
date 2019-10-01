@@ -187,7 +187,7 @@ class ConfigFacElectronica extends React.Component{
 
     editTipoDocumentoSunat = async (e) => {
         //e.preventDefault()
-        console.log(this.state)
+        //console.log(this.state)
         try{
             const res = await fetch(`/api/configFactElectronica/configFacElDetalles/DetallesEdit/${this.state.IdTipoDocTabla}`,{
                 method:'PUT',
