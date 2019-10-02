@@ -31,7 +31,7 @@ class PreVentaAdd extends React.Component{
             error: null,
             buscar:"",
             IdCliente:"",
-            Estado:"Espera",
+            Estado:"no procesado",
             IdPuntoVenta:1,
             IdEmpresa:"",
             dataProductos: {
@@ -49,7 +49,15 @@ class PreVentaAdd extends React.Component{
             modalClienteIsOpen:false,
             totalMonto:0,
             newPreventaId:"",
-            IdAlmacen:1
+            IdAlmacen:1,
+            Tipo:"contado",
+            Codigo:"ABC",
+            IdMoneda:1,
+            TipoCambio:1,
+            TasaIGV:1,
+            TasaICBPER:1,
+            Descuento:1,
+            Total:1
         }
         this.getProductos = this.getProductos.bind(this);
         this.handleChange = this.handleChange.bind(this);
@@ -160,7 +168,7 @@ class PreVentaAdd extends React.Component{
 
     AddProductoInList(/*e*/item){
         
-        //console.log(item)
+        console.log(item)
         this.state.dataDetalle.item.push(item)
         this.setState(this.state.dataDetalle)
 
@@ -309,7 +317,15 @@ class PreVentaAdd extends React.Component{
                 body: JSON.stringify({
                     IdCliente:this.state.IdCliente,
                     Estado:this.state.Estado,
-                    IdPuntoVenta:this.state.IdPuntoVenta
+                    IdPuntoVenta:this.state.IdPuntoVenta,
+                    Tipo:this.state.Tipo,
+                    Codigo:this.state.Codigo,
+                    IdMoneda:this.state.IdMoneda,
+                    TipoCambio:this.state.TipoCambio,
+                    TasaIGV:this.state.TasaIGV,
+                    TasaICBPER:this.state.TasaICBPER,
+                    Descuento:this.state.Descuento,
+                    Total:this.state.totalMonto
                 }),
                 headers: {
                     Accept: "application/json",
@@ -317,7 +333,10 @@ class PreVentaAdd extends React.Component{
                 }
             }).then(res => res.json())
                 .then(data => {//trae el nuevo idpreventa, resultado del stored procedure
-                    this.setState({newPreventaId:data})
+                    this.setState({
+                        newPreventaId:data
+                    })
+                this.AddDetallePreVenta(this.state.newPreventaId)
                 })
                 .catch(err => console.log(err));
             
@@ -327,6 +346,40 @@ class PreVentaAdd extends React.Component{
                 error: error
             });
         }
+    }
+
+    AddDetallePreVenta=(newPreventaId)=>{
+        this.setState({ loading: true, error: null });
+        //console.log(this.state.newPreventaId)
+        //console.log(this.state.detallePreventa.detalleItem)
+        const items=this.state.detallePreventa.detalleItem
+        for (let i = 0; i < items.length; i++) {
+            //console.log(items[i])  
+            try {
+                fetch("/api/preVentas/addDetalle",{
+                    method: "POST",
+                    body: JSON.stringify({
+                        IdPreventa:newPreventaId,
+                        Cantidad:items[i].Cantidad,
+                        Monto:items[i].Monto,
+                        IdStock:items[i].IdStock,
+                        IdPresentacion:items[i].IdPresentacion,
+                        IdAfectacionIgv:items[i].IdAfectacionIgv,
+                        Descuento:0
+                    }),
+                    headers: {
+                        Accept: "application/json",
+                        "Content-Type": "application/json"
+                    }
+                })
+            } catch (error) {
+                this.setState({
+                    loading: false,
+                    error: error
+                });
+            }   
+        }
+        
     }
 
     render(){
@@ -534,6 +587,7 @@ class PreVentaAdd extends React.Component{
                                         type="text"
                                         value={this.state.Documento}
                                         placeholder="DNI/RUC"
+                                        required
                                         onFocus={()=>this.setActiveInputDoc("Documento")}
                                         //onBlur={()=>this.setState({inputName:""})} //cuando no esta focus
                                     />
@@ -595,7 +649,7 @@ class PreVentaAdd extends React.Component{
                                                                                 value={DetItem.Monto}
                                                                                 onChange={(e)=>this.InputMontoChange(e,DetItem)}
                                                                                 name="Monto"
-                                                                                className="inputMontoDet col-5"
+                                                                                className="inputMontoDet col-7"
                                                                                 onFocus={()=>this.setActiveInput(DetItem,"Monto")}
                                                                             />
                                                                         </div>
@@ -662,7 +716,7 @@ class PreVentaAdd extends React.Component{
                                                     {
                                                         filtrarProductos.map(producto=>{
                                                             return(
-                                                                <tr key="{filtrarProductos.indexOf(producto)}">
+                                                                <tr key="{producto.IdStock}">
                                                                     {/* <td onClick={()=>this.AddProductoInList(producto)} bgcolor="#BBBBBB">{producto.Codigo}</td> */}
                                                                     <td onClick={()=>this.AddProductoInList(producto)} style={{fontSize:"14px"}}>{producto.NombreProducto} - {producto.NombrePresentacion}</td>
                                                                     <td onClick={()=>this.AddProductoInList(producto)} bgcolor="#2E60FA">
