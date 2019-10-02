@@ -26,6 +26,7 @@ import EmpresasAdd from './componentes/AddEmpresa';
 import ClientesNuevo from './componentes/clientes/ClientesNuevo';
 import ClientesEditar from './componentes/clientes/ClientesEditar';
 import Login from './pages/Login';
+import Usuarios from './pages/Usuarios';
 import Layout from './Layout';
 import Landing from './Landing';
 import Productos from './pages/Productos';
@@ -53,6 +54,7 @@ function App() {
         <Layout>
           <Switch>
             <RouterConSesion exact path="/" component={Landing} />
+            <Route exact path="/usuarios" component={Usuarios} />
             <Route exact path="/login" component={Login} />
             <Route exact path="/empleados" component={Empleados} />
             <Route exact path="/empleados/edit/:IdEmpleado" component={EditarEmpleado} />
