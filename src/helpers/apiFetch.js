@@ -32,7 +32,7 @@ const apiFetch = async (url, estadoNombreList=[], fetchOptions={}) => {
 
     // Devolver resultado, ya que no hay _estados que comprobar
     if (headers.length === 0)
-        return {data_tables, headers}
+        return {data_tables, headers, error}
 
     /**************************************
      * COMPROBACION DE ERRORES EN ESTADOS *
