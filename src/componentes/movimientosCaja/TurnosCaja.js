@@ -8,6 +8,13 @@ import child_icon_header from "../../componentes/images/icons8-clipboard-52.png"
 import Moment from 'react-moment';
 //Modales
 import Modal from "../../componentes/Modal.js";
+//Logos Tarjetas
+import VisaLogo from "../images/TarjetasLogo/Visa-LogoPequeño.png";
+import MasterCardLogo from "../images/TarjetasLogo/MasterCardLogoPequeño.png";
+import AmericanLogo from "../images/TarjetasLogo/AmericanExpressLogoPequeño.png";
+import EfectivoLogo from "../images/TarjetasLogo/LogoEfectivo.png";
+import otrasTarjetas from "../images/TarjetasLogo/otrasTarjetas.png";
+
 import { isNull } from 'util';
 
 
@@ -47,13 +54,16 @@ class TurnosCaja extends React.Component{
             //IdSupervisorTurno,
             MontoInicial:'',
             MontoFinalEfectivoSistema:'', //Debe coger el monto final del turno actual
+            MontoFinalEfectivoFisico:0,
             MontoFinalEfectivoSistemaTemp:'',
 //Datos del turno - CIERRE
-            MontoFinalTarjetaCSistema:0,
-            MontoFinalTarjetaDSistema:0,
+            MontoFinalTarjetaMasterCardSistema:0,
+            MontoFinalTarjetaVisaSistema:0,
+            MontoFinalTarjetaAmericanSistema:0,
             MontoFinalOtraTarjetaSistema:0,
-            MontoFinalTarjetaCFisico:0,
-            MontoFinalTarjetaDFisico:0,
+            MontoFinalTarjetaMasterCardFisico:0,
+            MontoFinalTarjetaVisaFisico:0,
+            MontoFinalTarjetaAmericanFisico:0,
             MontoFinalOtraTarjetaFisico:0,
 
             ObservacionApertura:'',
@@ -609,12 +619,12 @@ class MovimientosCaja extends React.Component{
                                     <option value="Entrada" >Entrada</option>
                                     <option value="Salida" >Salida</option>
                                 </select>
-                                <label className="col-2" defaultValue={this.props.state.MontoFinalEfectivoSistemaTemp}>_Saldo_ {this.props.state.MontoFinalEfectivoSistemaTemp}</label>
                                 <div className="row form-group col-12"></div> {/* Salto de linea antes de 'observacion' en el formulario 'Movimiento de Caja' */}
                                 <div className="row form-group col-12">
                                     <label className="col-4">Observación:</label>
                                     <textarea className="form-control col-8" rows="4" onChange={this.props.handleChange} name="Observacion" value={this.props.state.Observacion}></textarea>
                                 </div>
+                                {/* CONFIRMACION SUPERVISOR - Se debe configurar la empresa o por permisos de roles de usuario */}
                                 <div className="row form-group col-12">
                                     <label className="col-3">Supervisor: </label>
                                     <input type="text" className="form-control col-3" name="SupervisorMov" value={this.props.state.SupervisorMov} placeholder="Usuario" onChange={this.props.handleChange}></input>
@@ -623,6 +633,7 @@ class MovimientosCaja extends React.Component{
                                     <div className="col-10"></div>
                                     <button className="badge badge-light col-2" onClick={this.props.confirmaSupervisorMov}>Confirmar</button> {/* Si la contraseña del supervisor esta correcta, va a cambiar un estado para que se muestre el boton guardar */}
                                 </div>
+                                {/* Si es configurable, se debe cambiar la confirmacion de dos lineas de abajo */}
                                 <div className="col-10"></div>
                                 { this.props.state.ConfirmacionMov && <button className="col-2">Guardar</button> }
                             </div>
@@ -746,28 +757,35 @@ class TurnoCierre extends React.Component{ //Va todo el formulario de cierre de 
                                 </thead>
                                 <tbody>
                                     <tr>
-                                        <td align="center">Efectivo</td>
+                                        <td align="center"><img src={EfectivoLogo}/>Efectivo</td>
                                         <td align="center">{this.props.state.MontoFinalEfectivoSistema}</td>
                                         <td>
                                             <input onChange={this.props.handleChange} type="number" placeholder="Monto Físico" name="MontoFinalEfectivoFisico" defaultValue={this.props.state.MontoFinalEfectivoFisico}></input>
                                         </td>
                                     </tr>
                                     <tr>
-                                        <td align="center">Tarjeta Crédito  </td>
-                                        <td align="center">{this.props.state.MontoFinalTarjetaCSistema}</td>
+                                        <td align="center"><img src={MasterCardLogo}/>Tarjeta MasterCard  </td>
+                                        <td align="center">{this.props.state.MontoFinalTarjetaMasterCardSistema}</td>
                                         <td>
-                                            <input onChange={this.props.handleChange} type="number" placeholder="T. Crédito" name="MontoFinalTarjetaCFisico"  defaultValue={this.props.state.MontoFinalTarjetaCFisico}></input>
+                                            <input onChange={this.props.handleChange} type="number" placeholder="MasterCard" name="MontoFinalTarjetaMasterCardFisico"  defaultValue={this.props.state.MontoFinalTarjetaMasterCardFisico}></input>
                                         </td>
                                     </tr>
                                     <tr>
-                                        <td align="center">Tarjeta Débito </td>
-                                        <td align="center">{this.props.state.MontoFinalTarjetaDSistema}</td>
+                                        <td align="center"><img src={VisaLogo}/>Tarjeta Visa </td>
+                                        <td align="center">{this.props.state.MontoFinalTarjetaVisaSistema}</td>
                                         <td>
-                                            <input onChange={this.props.handleChange} type="number" placeholder="T. Débito" name="MontoFinalTarjetaDFisico"  defaultValue={this.props.state.MontoFinalTarjetaDFisico}></input>
+                                            <input onChange={this.props.handleChange} type="number" placeholder="Visa" name="MontoFinalTarjetaVisaFisico"  defaultValue={this.props.state.MontoFinalTarjetaVisaFisico}></input>
                                         </td>
                                     </tr>
                                     <tr>
-                                        <td align="center">Otra Tarjeta </td>
+                                        <td align="center"><img src={AmericanLogo}/>Tarjeta American Express </td>
+                                        <td align="center">{this.props.state.MontoFinalTarjetaAmericanSistema}</td>
+                                        <td>
+                                            <input onChange={this.props.handleChange} type="number" placeholder="American Express" name="MontoFinalTarjetaAmericanFisico"  defaultValue={this.props.state.MontoFinalTarjetaAmericanFisico}></input>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td align="center"><img src={otrasTarjetas}/>Otra Tarjeta </td>
                                         <td align="center">{this.props.state.MontoFinalOtraTarjetaSistema}</td>
                                         <td>
                                             <input onChange={this.props.handleChange} type="number" placeholder="Otra Tarjeta" name="MontoFinalOtraTarjetaFisico"  defaultValue={this.props.state.MontoFinalOtraTarjetaFisico}></input>
@@ -775,11 +793,18 @@ class TurnoCierre extends React.Component{ //Va todo el formulario de cierre de 
                                     </tr>
                                 </tbody>
                             </table>  
-                            <div className="col-4"></div>
-                                <label>Monto Final Total: {this.props.state.MontoFinalEfectivoSistema +
-                                                            this.props.state.MontoFinalTarjetaCSistema +
-                                                            this.props.state.MontoFinalTarjetaDSistema +
-                                                            this.props.state.MontoFinalOtraTarjetaSistema} </label> 
+                            <div className="col-3"></div>
+                                <label>Monto Final Total Sistema:  {parseFloat(this.props.state.MontoFinalEfectivoSistema) +
+                                                            parseFloat(this.props.state.MontoFinalTarjetaMasterCardSistema) +
+                                                            parseFloat(this.props.state.MontoFinalTarjetaVisaSistema) +
+                                                            parseFloat(this.props.state.MontoFinalTarjetaAmericanSistema) +
+                                                            parseFloat(this.props.state.MontoFinalOtraTarjetaSistema)} </label> 
+                            <div className="col-3"></div>
+                                <label>Monto Final Total Físico:  {parseFloat(this.props.state.MontoFinalEfectivoFisico) +
+                                                            parseFloat(this.props.state.MontoFinalTarjetaMasterCardFisico) +
+                                                            parseFloat(this.props.state.MontoFinalTarjetaVisaFisico) +
+                                                            parseFloat(this.props.state.MontoFinalTarjetaAmericanFisico) +
+                                                            parseFloat(this.props.state.MontoFinalOtraTarjetaFisico)} </label>                         
                         </div>
                     </div>
 
