@@ -160,7 +160,7 @@ class PreVentaAdd extends React.Component{
 
     AddProductoInList(/*e*/item){
         
-        console.log(item)
+        //console.log(item)
         this.state.dataDetalle.item.push(item)
         this.setState(this.state.dataDetalle)
 
@@ -299,6 +299,10 @@ class PreVentaAdd extends React.Component{
         //console.log(this.state.totalMonto)
     }
 
+    mostrarBotones=(item)=>{
+        console.log(item)
+    }
+
     PagarPreVenta(e){
         //console.log(this.state)
         this.setState({ loading: true, error: null });
@@ -377,15 +381,14 @@ class PreVentaAdd extends React.Component{
                                         placeholder="DNI/RUC"
                                         onFocus={()=>this.setActiveInputDoc("Documento")}
                                     />
-                                    <div>
+                                    
                                         <button
                                             onClick={()=>this.TraerClientePorDoc(this.state.Documento)}
                                             className="btn btn-success"
                                             title="Traer Datos por DNI (Puede demorar)"                                        
                                         >
-                                            DNI/RUC
                                             <i
-                                            className="ml-1 fa fa-undo"
+                                            className="fa fa-search"
                                             title="Traer Datos por DNI (Puede demorar)"
                                             ></i>  
                                         </button>
@@ -395,8 +398,8 @@ class PreVentaAdd extends React.Component{
                                             title="Nuevo Cliente">
                                             <i className="fa fa-plus" title="Nuevo Cliente"></i> 
                                         </button>
-                                    </div>
-                                    <div><h4>{this.state.dataCliente.RazonSocial}</h4></div>
+                                    
+                                    <div>{this.state.dataCliente.RazonSocial}</div>
                                     <div id="tableDetProdPreventa">
                                         <table className="table table-hover">
                                             <tbody>
@@ -527,15 +530,14 @@ class PreVentaAdd extends React.Component{
                                         onFocus={()=>this.setActiveInputDoc("Documento")}
                                         //onBlur={()=>this.setState({inputName:""})} //cuando no esta focus
                                     />
-                                    <div>
+                                    
                                         <button
                                             onClick={()=>this.TraerClientePorDoc(this.state.Documento)}
                                             className="btn btn-success"
                                             title="Traer Datos por DNI (Puede demorar)"                                        
                                         >
-                                            DNI/RUC
                                             <i
-                                            className="ml-1 fa fa-undo"
+                                            className="fa fa-search"
                                             title="Traer Datos por DNI (Puede demorar)"
                                             ></i>  
                                         </button>
@@ -545,9 +547,8 @@ class PreVentaAdd extends React.Component{
                                             title="Nuevo Cliente">
                                             <i className="fa fa-plus" title="Nuevo Cliente"></i> 
                                         </button>
-                                    </div>
                                     
-                                    <div><h4>{this.state.dataCliente.RazonSocial}</h4></div>
+                                    <div>{this.state.dataCliente.RazonSocial}</div>
                                     <div id="tableDetProdPreventa">
                                         <table className="table table-hover">
                                             <tbody>
@@ -568,7 +569,10 @@ class PreVentaAdd extends React.Component{
                                                                                 className="inputCantidadDet col-4"
                                                                                 value={DetItem.Cantidad}
                                                                                 onChange={(e)=>this.InputCantidadDetalleChange(e,DetItem)}
-                                                                                onFocus={()=>this.setActiveInput(DetItem,"Cantidad")}//cuando esta focus
+                                                                                onFocus={()=>{
+                                                                                    this.setActiveInput(DetItem,"Cantidad");
+                                                                                }}//cuando esta focus
+                                                                                
                                                                             />
                                                                             <input type="number" 
                                                                                 style={{ backgroundColor: '#2E60FA', color:'white'}}
@@ -578,12 +582,18 @@ class PreVentaAdd extends React.Component{
                                                                                 value={DetItem.Monto}
                                                                                 onChange={(e)=>this.InputMontoChange(e,DetItem)}
                                                                                 name="Monto"
-                                                                                className="inputMontoDet col-8"
+                                                                                className="inputMontoDet col-5"
                                                                                 onFocus={()=>this.setActiveInput(DetItem,"Monto")}
                                                                             />
-                                                                            
+                                                                            <i className="ml-1 fa fa-eye" title="opciones"
+                                                                                onClick={()=>this.mostrarBotones(DetItem)}
+                                                                                data-toggle="collapse" 
+                                                                                data-target="#collapseExample" 
+                                                                                aria-expanded="false" 
+                                                                                aria-controls="collapseExample"
+                                                                            ></i>
                                                                         </div>
-                                                                        <div>
+                                                                        <div className="collapse" id="collapseExample">
                                                                             <button type="button" className="btn btn-success mr-2" title="Sumar"
                                                                                 onClick={()=>this.AgregarCantidadDet(DetItem)}>
                                                                                 <i className="fa fa-plus" title="Sumar"></i>
