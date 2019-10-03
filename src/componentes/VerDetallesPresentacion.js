@@ -51,7 +51,8 @@ class VerDetallesPresentacion extends Component {
       NuevaIdMoneda: 1,
       NuevaCantidad: null,
       PrecioIGV: null,
-      NuevoPrecioIGV: null
+      NuevoPrecioIGV: null,
+      AfectacionProducto: null
     };
 
     this.handleNombreChange = this.handleNombreChange.bind(this);
@@ -92,12 +93,14 @@ class VerDetallesPresentacion extends Component {
   }
   componentDidMount() {
     const IdPresentacion = this.props.IdPresentacion;
+    const IdProducto = this.props.IdProducto
     this.getPresentacion(IdPresentacion);
     this.getPrecios(IdPresentacion);
     this.getUnidades();
     this.getPreciosInactivos(IdPresentacion);
     this.getLotes();
     this.getMonedas();
+    this.getAfectacionProducto(IdProducto)
     this.setState({ isLoading: true });
   }
 
@@ -447,6 +450,26 @@ class VerDetallesPresentacion extends Component {
       NuevoPorcentaje: "",
       NuevaCantidad: ""
     });
+  }
+
+  getAfectacionProducto(IdProducto) {
+    fetch(`/api/productos/getafectacion/${IdProducto}`)
+      .then(response => response.json())
+      .then(afectacion => {
+        let resp = afectacion.respuesta[0].IdAfectacionIGV;
+        let afecto = null;
+        if (resp <= 8 || resp === 19) {
+           afecto = true
+        }else{
+          afecto = false
+        }        
+        this.setState({
+          AfectacionProducto: afecto,
+          isLoading: false
+        });
+      })
+
+      .catch(error => this.setState({ error, isLoading: false }));
   }
 
   updatePresentacion(IdPresentacion) {
@@ -821,6 +844,7 @@ class VerDetallesPresentacion extends Component {
         NuevoPrecioIGV={this.state.NuevoPrecioIGV}
         PrecioIGV={this.state.PrecioIGV}
         handlePrecioIGV={this.handlePrecioIGVChange}
+        AfectacionProducto={this.state.AfectacionProducto}
       />
     );
   }
