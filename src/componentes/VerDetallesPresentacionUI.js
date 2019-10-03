@@ -186,7 +186,7 @@ function listPrecios(data, onClick, onDelete, IdPresentacion) {
         <tr key={precio.IdPrecio}>
           <td>{precio.Nombre}</td>
           <td>{precio.Precio}</td>
-          <td>{precio.IGV}</td>
+          <td>{precio.PrecioIGV}</td>
           <td>{precio.Abreviatura}</td>
           <td>{precio.Cantidad}</td>
           <td>
@@ -327,8 +327,8 @@ function VerDetallesPresentacionUI(props) {
                 <thead>
                   <tr>
                     <th scope="col">Nombre</th>
-                    <th scope="col">Precio</th>
-                    <th scope="col">IGV</th>
+                    <th scope="col">Precio sin IGV</th>
+                    <th scope="col">Precio con IGV</th>
                     <th scope="col">Moneda</th>
                     <th scope="col">Cantidad</th>
                     <th scope="col"></th>
@@ -366,13 +366,28 @@ function VerDetallesPresentacionUI(props) {
                   </div>
                   <div className="form-group row mt-3">
                     <div className="col-2">
-                      <label>Precio</label>
+                      <label>Precio sin IGV</label>
                     </div>
                     <div className="col-10">
                       <input
                         name="Precio"
                         onChange={props.handlePrecio}
                         value={props.precio.Precio}
+                        className="form-control"
+                        required
+                        type="text"
+                      />
+                    </div>
+                  </div>
+                  <div className="form-group row mt-3">
+                    <div className="col-2">
+                      <label>Precio con IGV</label>
+                    </div>
+                    <div className="col-10">
+                      <input
+                        name="PrecioIGV"
+                        onChange={props.handlePrecioIGV}
+                        value={props.PrecioIGV}
                         className="form-control"
                         required
                         type="text"
@@ -483,13 +498,29 @@ function VerDetallesPresentacionUI(props) {
             <form onSubmit={props.handleSubmitNewPrecio}>
               <div className="form-group row mt-3">
                 <div className="col-2">
-                  <label>Precio</label>
+                  <label>Precio sin IGV</label>
                 </div>
                 <div className="col-10">
                   <input
-                    name="Precio"
+                    name="NuevoPrecio"
                     onChange={props.handleNuevoPrecio}
                     value={props.NuevoPrecio}
+                    className="form-control"
+                    required
+                    type="text"
+                  />
+                </div>
+              </div>
+
+              <div className="form-group row mt-3">
+                <div className="col-2">
+                  <label>Precio con IGV</label>
+                </div>
+                <div className="col-10">
+                  <input
+                    name="NuevoPrecioIGV"
+                    onChange={props.handleNuevoPrecioIGV}
+                    value={props.NuevoPrecioIGV}
                     className="form-control"
                     required
                     type="text"
