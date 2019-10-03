@@ -168,17 +168,31 @@ class PreVentaAdd extends React.Component{
 
     AddProductoInList(/*e*/item){
         
-        console.log(item)
+        //console.log(item)
         this.state.dataDetalle.item.push(item)
         this.setState(this.state.dataDetalle)
 
-        //nuevo array con cantidad y monto agregado al elemento
-        let detProd=this.state.dataDetalle.item.map(dp=>({...dp,Cantidad:1,Monto:dp.Precio}))
-        
-        //se agrega al state solo el ultimo elemento de detprod q es e ultimo agregado
-        this.state.detallePreventa.detalleItem.push(detProd[detProd.length-1])
-        this.setState(this.state.detallePreventa)
-        this.montoTotalDetalle(this.state.detallePreventa.detalleItem)
+        const listaItems= this.state.detallePreventa.detalleItem
+        const key=listaItems.indexOf(item)
+        const findItemArray= listaItems.find(function(findItem){
+            return(findItem.IdStock == item.IdStock && findItem.IdPresentacion == item.IdPresentacion)
+        })
+
+        //si el elemento no existe en el array, lo agrega
+        if (!findItemArray) {
+            //nuevo array con cantidad y monto agregado al elemento
+            let detProd=this.state.dataDetalle.item.map(dp=>({...dp,Cantidad:1,Monto:dp.Precio}))
+            
+            //se agrega al state solo el ultimo elemento de detprod q es e ultimo agregado
+            this.state.detallePreventa.detalleItem.push(detProd[detProd.length-1])
+            this.setState(this.state.detallePreventa)
+            this.montoTotalDetalle(this.state.detallePreventa.detalleItem) 
+        }else{//si ya existe aumenta cantidad en 1
+            findItemArray.Cantidad++
+            findItemArray.Monto=findItemArray.Cantidad*findItemArray.Precio
+            this.setState(this.state.detallePreventa)
+            this.montoTotalDetalle(this.state.detallePreventa.detalleItem) 
+        }
 
         //console.log(this.state.detallePreventa.detalleItem)
         //console.log(detProd)
@@ -199,6 +213,7 @@ class PreVentaAdd extends React.Component{
 
     AgregarCantidadDet(item){
         //console.log(this.state.detallePreventa.detalleItem.indexOf(item))
+
         const listaItems= this.state.detallePreventa.detalleItem
         const key=listaItems.indexOf(item)
 
@@ -208,6 +223,7 @@ class PreVentaAdd extends React.Component{
         this.setState(this.state.detallePreventa)
         //console.log(this.state.detallePreventa)
         this.montoTotalDetalle(listaItems)
+
     }
 
     RestarCantidadDet(item){
@@ -240,7 +256,7 @@ class PreVentaAdd extends React.Component{
                 IdCliente:data[0]? data[0].IdCliente : 'No existe en la Base de Datos'
                 
                 });
-                console.log(this.state.dataCliente)
+                //console.log(this.state.dataCliente)
             });
             
         } catch (error) {
@@ -402,7 +418,8 @@ class PreVentaAdd extends React.Component{
             const filtrarProductos = this.state.dataProductos.productos.filter((Listproductos) => {
                 return (
                     Listproductos.NombreProducto.concat(Listproductos.NombrePresentacion)
-                    .concat(Listproductos.Codigo).toLowerCase().includes(this.state.buscar.toLowerCase()) &&
+                    .concat(Listproductos.CodigoBarra).concat(Listproductos.Codigo)
+                    .toLowerCase().includes(this.state.buscar.toLowerCase()) &&
                     Listproductos.IdTipoStock==this.state.filtroTipoStock && Listproductos.IdPrecioPlantilla==2
                     && Listproductos.IdAlmacen == this.state.IdAlmacen
                 )
