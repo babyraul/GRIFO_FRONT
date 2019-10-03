@@ -27,8 +27,6 @@ import Landing from './Landing';
 import Productos from './pages/Productos';
 import NewProduct from './pages/NewProduct';
 import Presentaciones from './pages/Presentaciones';
-import Precios from './pages/Precios';
-import NewPrecio from './pages/NewPrecio';
 import TurnosCajaList from './componentes/movimientosCaja/TurnosCaja.js';
 import PreVentaAdd from './componentes/Preventas/PreVentaAdd';
 import "./componentes/styles/@fortawesome/fontawesome-free/css/all.css"
