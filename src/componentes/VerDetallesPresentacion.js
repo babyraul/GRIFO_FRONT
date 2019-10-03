@@ -4,6 +4,7 @@ import PageError from "../componentes/PageError";
 import PageLoading from "../componentes/PageLoading";
 import swal from "sweetalert";
 import jsPDF from "jspdf";
+import { PRECIO_COSTO, IGV } from "../Global";
 
 class VerDetallesPresentacion extends Component {
   constructor(props) {
