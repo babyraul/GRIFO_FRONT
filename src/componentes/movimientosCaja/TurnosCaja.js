@@ -14,6 +14,21 @@ import MasterCardLogo from "../images/TarjetasLogo/MasterCardLogoPequeño.png";
 import AmericanLogo from "../images/TarjetasLogo/AmericanExpressLogoPequeño.png";
 import EfectivoLogo from "../images/TarjetasLogo/LogoEfectivo.png";
 import otrasTarjetas from "../images/TarjetasLogo/otrasTarjetas.png";
+//Billetes
+import Doscientos from "../images/TarjetasLogo/200Pequeño.png";
+import Cien from "../images/TarjetasLogo/100Pequeño.png";
+import Cincuenta from "../images/TarjetasLogo/50Pequeño.png";
+import Veinte from "../images/TarjetasLogo/20Pequeño.png";
+import Diez from "../images/TarjetasLogo/10Pequeño.png";
+//Monedas
+import Cinco from "../images/TarjetasLogo/5Pequeño.png"
+import Dos from "../images/TarjetasLogo/2Pequeño.png"
+import Uno from "../images/TarjetasLogo/1Pequeño.png"
+import CincuentaM from "../images/TarjetasLogo/05Pequeño.png"
+import VeinteM from "../images/TarjetasLogo/02Pequeño.png"
+import DiezM from "../images/TarjetasLogo/01Pequeño.png"
+import CincoM from "../images/TarjetasLogo/005Pequeño.png"
+
 
 import { isNull } from 'util';
 
@@ -822,51 +837,51 @@ class TurnoCierre extends React.Component{ //Va todo el formulario de cierre de 
                                 </thead>
                                 <tbody>
                                     <tr>
-                                        <td align="center">S/ 200: </td>
+                                        <td align="center"><img src={Doscientos}/></td>
                                         <td align="center">
                                             <input className="col-12" type="number" ></input>
                                         </td>
-                                        <td align="center">S/ 5: </td>
+                                        <td align="center"><img src={Cinco}/></td>
                                         <td align="center">
                                             <input className="col-12"type="number" ></input>
                                         </td>
                                     </tr>
                                     <tr>
-                                        <td align="center">S/ 100: </td>
+                                        <td align="center"><img src={Cien}/></td>
                                         <td align="center">
                                             <input className="col-12"type="number" ></input>
                                         </td>
-                                        <td align="center">S/ 2: </td>
-                                        <td align="center">
-                                            <input className="col-12"type="number" ></input>
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <td align="center">S/ 50: </td>
-                                        <td align="center">
-                                            <input className="col-12"type="number" ></input>
-                                        </td>
-                                        <td align="center">S/ 1: </td>
+                                        <td align="center"><img src={Dos}/></td>
                                         <td align="center">
                                             <input className="col-12"type="number" ></input>
                                         </td>
                                     </tr>
                                     <tr>
-                                        <td align="center">S/ 20:  </td>
+                                        <td align="center"><img src={Cincuenta}/></td>
                                         <td align="center">
                                             <input className="col-12"type="number" ></input>
                                         </td>
-                                        <td align="center">S/ 0.50: </td>
+                                        <td align="center"><img src={Uno}/></td>
                                         <td align="center">
                                             <input className="col-12"type="number" ></input>
                                         </td>
                                     </tr>
                                     <tr>
-                                        <td align="center">S/ 10:  </td>
+                                        <td align="center"><img src={Veinte}/></td>
+                                        <td align="center">
+                                            <input className="col-12"type="number" ></input>
+                                        </td>
+                                        <td align="center"><img src={CincuentaM}/></td>
+                                        <td align="center">
+                                            <input className="col-12"type="number" ></input>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td align="center"><img src={Diez}/></td>
                                         <td align="center"> 
                                             <input className="col-12"type="number" ></input>
                                         </td>
-                                        <td align="center">S/ 0.20: </td>
+                                        <td align="center"><img src={VeinteM}/></td>
                                         <td align="center">
                                             <input className="col-12"type="number" ></input>
                                         </td>
@@ -874,7 +889,7 @@ class TurnoCierre extends React.Component{ //Va todo el formulario de cierre de 
                                     <tr>
                                         <td align="center"></td>
                                         <td align="center"></td>
-                                        <td align="center">S/ 0.10: </td>
+                                        <td align="center"><img src={DiezM}/></td>
                                         <td align="center">
                                             <input className="col-12"type="number" ></input>
                                         </td>
@@ -882,7 +897,7 @@ class TurnoCierre extends React.Component{ //Va todo el formulario de cierre de 
                                     <tr>
                                         <td align="center"></td>
                                         <td align="center"></td>
-                                        <td align="center">S/ 0.05: </td>
+                                        <td align="center"><img src={CincoM}/></td>
                                         <td align="center">
                                             <input className="col-12"type="number" ></input>
                                     </td>
