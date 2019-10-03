@@ -64,11 +64,9 @@ function App() {
             <Route exact path="/nuevocliente" component={ClientesNuevo} />
             <Route exact path="/cliente/:idcliente/editar" component={ClientesEditar} />
             {/* <Route exact path="/listamenus" component={Menu} /> */}
-            <Route exact path="/productos" component={Productos} />
-            <Route exact path="/productos/new" component={NewProduct} />
-            <Route exact path="/presentaciones/:IdProducto" component={Presentaciones} />
-            <Route exact path="/precios" component={Precios} />
-            <Route exact path="/precios/new" component={NewPrecio} />
+            <RouterConLogin exact path="/productos" component={Productos} />
+            <RouterConLogin exact path="/productos/new" component={NewProduct} />
+            <RouterConLogin exact path="/presentaciones/:IdProducto" component={Presentaciones} />
             <Route exact path="/TurnosCaja" component={TurnosCajaList} />
             <Route exact path="/preVentas/add" component={PreVentaAdd} />
           </Switch>
