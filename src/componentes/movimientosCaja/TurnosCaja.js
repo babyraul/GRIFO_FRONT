@@ -31,6 +31,7 @@ import CincoM from "../images/TarjetasLogo/005Pequeño.png"
 
 
 import { isNull } from 'util';
+import { tsMethodSignature } from '@babel/types';
 
 
 class TurnosCaja extends React.Component{
@@ -90,7 +91,19 @@ class TurnosCaja extends React.Component{
             TipoMovimiento:'Seleccionar',
             Monto:0,
             Observacion:'',
-
+//Billetes
+            billetes200:0,
+            billetes100:0,
+            billetes50:0,
+            billetes20:0,
+            billetes10:0,
+//Monedas
+            monedas5:0,
+            monedas2:0,
+            monedas1:0,
+            monedas05:0,
+            monedas02:0,
+            monedas01:0,
             data: {
                 movCajas:[]
             },
@@ -430,6 +443,34 @@ class TurnosCaja extends React.Component{
         })
     }
 
+    CalcularArqueo = (e) => {
+        e.preventDefault();
+        this.setState({
+            MontoFinalEfectivoFisico:   ((parseInt(this.state.billetes200) * 200) + 
+                                        (parseInt(this.state.billetes100) * 100) +
+                                        (parseInt(this.state.billetes50) * 50) +
+                                        (parseInt(this.state.billetes20) * 20) +
+                                        (parseInt(this.state.billetes10) * 10) +
+                                        (parseInt(this.state.monedas5) * 5) +
+                                        (parseInt(this.state.monedas2) * 2) +
+                                        (parseInt(this.state.monedas1) * 1) +
+                                        (parseFloat(this.state.monedas05 * 0.5)) +
+                                        (parseFloat(this.state.monedas02 * 0.2)) +
+                                        (parseFloat(this.state.monedas01 * 0.1))).toFixed(2)
+        })
+        console.log(((parseInt(this.state.billetes200) * 200) + 
+        (parseInt(this.state.billetes100) * 100) +
+        (parseInt(this.state.billetes50) * 50) +
+        (parseInt(this.state.billetes20) * 20) +
+        (parseInt(this.state.billetes10) * 10) +
+        (parseInt(this.state.monedas5) * 5) +
+        (parseInt(this.state.monedas2) * 2) +
+        (parseInt(this.state.monedas1) * 1) +
+        (parseFloat(this.state.monedas05 * 0.5)) +
+        (parseFloat(this.state.monedas02 * 0.2)) +
+        (parseFloat(this.state.monedas01 * 0.1))).toFixed(2) )
+    }
+
     handleOpenModal = () => {
         this.setState({
             modalIsOpen:true
@@ -476,7 +517,14 @@ class TurnosCaja extends React.Component{
         this.setState({
             [name]:value
         })
-        //console.log(e.target.name," - ",e.target.value)
+    }
+
+    handleChangeArqueo = (e)=>{
+        const {name,value}= e.target
+        this.setState({
+            [name]:value
+        })
+        console.log(e.target.name, " - ", e.target.value)
     }
 
     handleChangeTipoMovimiento = (e)=>{
@@ -569,10 +617,12 @@ class TurnosCaja extends React.Component{
                                     handleChange = {this.handleChange}
                                     handleChangeTipoMovimiento = {this.handleChangeTipoMovimiento}
                                     handleChangeMonto = {this.handleChangeMonto}
+                                    handleChangeArqueo = {this.handleChangeArqueo}
                                     modalIsOpenCierre = {this.modalIsOpenCierre}
                                     handleClickNuevoCierre = {this.handleClickNuevoCierre}
                                     handleCloseModalCierre = {this.handleCloseModalCierre}
                                     CerrarTurno = {this.CerrarTurno}
+                                    CalcularArqueo = {this.CalcularArqueo}
                                 />}
                                 
                                 </div>
@@ -666,6 +716,8 @@ class MovimientosCaja extends React.Component{
                         state={this.props.state}
                         handleChange = {this.props.handleChange}
                         CerrarTurno = {this.props.CerrarTurno}
+                        handleChangeArqueo = {this.props.handleChangeArqueo}
+                        CalcularArqueo = {this.props.CalcularArqueo}
                         />
                     </Modal>
                 <div className="col-5"></div>
@@ -775,7 +827,7 @@ class TurnoCierre extends React.Component{ //Va todo el formulario de cierre de 
                                         <td align="center"><img src={EfectivoLogo}/>Efectivo</td>
                                         <td align="center">{this.props.state.MontoFinalEfectivoSistema}</td>
                                         <td>
-                                            <input onChange={this.props.handleChange} type="number" placeholder="Monto Físico" name="MontoFinalEfectivoFisico" defaultValue={this.props.state.MontoFinalEfectivoFisico}></input>
+                                            <input onChange={this.props.handleChange} type="number" placeholder="Monto Físico" name="MontoFinalEfectivoFisico" disabled value={this.props.state.MontoFinalEfectivoFisico}></input>
                                         </td>
                                     </tr>
                                     <tr>
@@ -819,7 +871,8 @@ class TurnoCierre extends React.Component{ //Va todo el formulario de cierre de 
                                                             parseFloat(this.props.state.MontoFinalTarjetaMasterCardFisico) +
                                                             parseFloat(this.props.state.MontoFinalTarjetaVisaFisico) +
                                                             parseFloat(this.props.state.MontoFinalTarjetaAmericanFisico) +
-                                                            parseFloat(this.props.state.MontoFinalOtraTarjetaFisico)} </label>                         
+                                                            parseFloat(this.props.state.MontoFinalOtraTarjetaFisico)} </label>      
+        
                         </div>
                     </div>
 
@@ -839,51 +892,51 @@ class TurnoCierre extends React.Component{ //Va todo el formulario de cierre de 
                                     <tr>
                                         <td align="center"><img src={Doscientos}/></td>
                                         <td align="center">
-                                            <input className="col-12" type="number" ></input>
+                                            <input placeholder="Billetes de S/200" type="number" name="billetes200" defaultValue={this.props.state.billetes200} onChange={this.props.handleChangeArqueo} min={0}></input>
                                         </td>
                                         <td align="center"><img src={Cinco}/></td>
                                         <td align="center">
-                                            <input className="col-12"type="number" ></input>
+                                            <input placeholder="Monedas de S/5" type="number" name="monedas5" defaultValue={this.props.state.monedas5} onChange={this.props.handleChangeArqueo}  min={0}></input>
                                         </td>
                                     </tr>
                                     <tr>
                                         <td align="center"><img src={Cien}/></td>
                                         <td align="center">
-                                            <input className="col-12"type="number" ></input>
+                                            <input placeholder="Billetes de S/100" type="number" name="billetes100" defaultValue={this.props.state.billetes100} onChange={this.props.handleChangeArqueo} min={0}></input>
                                         </td>
                                         <td align="center"><img src={Dos}/></td>
                                         <td align="center">
-                                            <input className="col-12"type="number" ></input>
+                                            <input placeholder="Monedas de S/2"type="number" name="monedas2" defaultValue={this.props.state.monedas2} onChange={this.props.handleChangeArqueo}  min={0}></input>
                                         </td>
                                     </tr>
                                     <tr>
                                         <td align="center"><img src={Cincuenta}/></td>
                                         <td align="center">
-                                            <input className="col-12"type="number" ></input>
+                                            <input placeholder="Billetes de S/50" type="number" name="billetes50" defaultValue={this.props.state.billetes50} onChange={this.props.handleChangeArqueo}  min={0} ></input>
                                         </td>
                                         <td align="center"><img src={Uno}/></td>
                                         <td align="center">
-                                            <input className="col-12"type="number" ></input>
+                                            <input placeholder="Monedas de S/1"type="number" name="monedas1" defaultValue={this.props.state.monedas1} onChange={this.props.handleChangeArqueo}  min={0}></input>
                                         </td>
                                     </tr>
                                     <tr>
                                         <td align="center"><img src={Veinte}/></td>
                                         <td align="center">
-                                            <input className="col-12"type="number" ></input>
+                                            <input placeholder="Billetes de S/20" type="number" name="billetes20" defaultValue={this.props.state.billetes20} onChange={this.props.handleChangeArqueo}  min={0}></input>
                                         </td>
                                         <td align="center"><img src={CincuentaM}/></td>
                                         <td align="center">
-                                            <input className="col-12"type="number" ></input>
+                                            <input placeholder="Monedas de S/0.50" type="number" name="monedas05" defaultValue={this.props.state.monedas05} onChange={this.props.handleChangeArqueo}  min={0}></input>
                                         </td>
                                     </tr>
                                     <tr>
                                         <td align="center"><img src={Diez}/></td>
                                         <td align="center"> 
-                                            <input className="col-12"type="number" ></input>
+                                            <input placeholder="Billetes de S/10" type="number" name="billetes10" defaultValue={this.props.state.billetes10} onChange={this.props.handleChangeArqueo} min={0}></input>
                                         </td>
                                         <td align="center"><img src={VeinteM}/></td>
                                         <td align="center">
-                                            <input className="col-12"type="number" ></input>
+                                            <input placeholder="Monedas de S/0.20" type="number" name="monedas02" defaultValue={this.props.state.monedas02} onChange={this.props.handleChangeArqueo}  min={0}></input>
                                         </td>
                                     </tr>
                                     <tr>
@@ -891,19 +944,12 @@ class TurnoCierre extends React.Component{ //Va todo el formulario de cierre de 
                                         <td align="center"></td>
                                         <td align="center"><img src={DiezM}/></td>
                                         <td align="center">
-                                            <input className="col-12"type="number" ></input>
+                                            <input placeholder="Monedas de S/0.10" type="number" name="monedas01" defaultValue={this.props.state.monedas01} onChange={this.props.handleChangeArqueo}  min={0}></input>
                                         </td>
-                                    </tr>
-                                    <tr>
-                                        <td align="center"></td>
-                                        <td align="center"></td>
-                                        <td align="center"><img src={CincoM}/></td>
-                                        <td align="center">
-                                            <input className="col-12"type="number" ></input>
-                                    </td>
                                     </tr>
                                 </tbody>
                             </table> 
+                            <button onClick={this.props.CalcularArqueo}>Calcular</button>
                         </div> 
                     </div>  
                 </div>
