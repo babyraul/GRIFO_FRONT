@@ -150,9 +150,7 @@ class PreVentaAdd extends React.Component{
     };
 
     setActiveInput = (item,inputName) => {
-        
-        
-        
+   
         this.setState({
             inputName: inputName,
             item:item
@@ -321,6 +319,7 @@ class PreVentaAdd extends React.Component{
 
         //sacar el monto total sin usar for
         const montoTotal = (total, {Monto}) => total + Monto
+        
         this.setState({
             totalMonto: items.reduce(montoTotal,0)
         })
@@ -708,7 +707,7 @@ class PreVentaAdd extends React.Component{
                                         //onKeyPress={button => this.onKeyPress(button)}
                                     />
                                     <div className="mt-3">
-                                        <h2>Total: {this.state.totalMonto}</h2>
+                                        <h2>Total: {this.state.totalMonto.toFixed(2)}</h2>
                                     </div>
                                 </div>
                                 <div className="col-5">
