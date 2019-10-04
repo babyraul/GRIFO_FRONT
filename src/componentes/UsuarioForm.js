@@ -5,14 +5,14 @@ import Notify from "./Notify"
 
 const UsuarioForm = ({ Usuario, setModalIsOpen }) => {
 
-		const [usuario, setUsuario] = 					useState( Usuario.usuario || "");
-		const [password, setPassword] = 				useState( Usuario.password || "");
-		const [passwordConfirm, setPasswordConfirm] = 	useState( Usuario.passwordConfirm || "");
-		const [IdSucursal, setIdSucursal] = 			useState( Usuario.sucursal || null);
-		const [IdEmpleado, setIdEmpleado] = 			useState( Usuario.empleado || null);
+	const [usuario, setUsuario] = 					useState( Usuario.usuario || "");
+	const [password, setPassword] = 				useState( Usuario.password || "");
+	const [passwordConfirm, setPasswordConfirm] = 	useState( Usuario.passwordConfirm || "");
+	const [IdSucursal, setIdSucursal] = 			useState( Usuario.sucursal || null);
+	const [IdEmpleado, setIdEmpleado] = 			useState( Usuario.empleado || null);
 
-		const [sucursales, setSucursales] = useState(null);
-		const [empleados, setEmpleados] = useState(null);
+	const [sucursales, setSucursales] = useState(null);
+	const [empleados, setEmpleados] = useState(null);
 
 	useEffect( () => {
 		const getSucursales = async () => {
@@ -23,6 +23,7 @@ const UsuarioForm = ({ Usuario, setModalIsOpen }) => {
 				return {
 					name: `${sucursal.RazonSocial} ${sucursal.Nombre}`,
 					value: sucursal.IdSucursal,
+					IdSucursal: sucursal.IdSucursal,
 					IdEmpresa: sucursal.IdEmpresa
 				}
 			})
@@ -35,11 +36,12 @@ const UsuarioForm = ({ Usuario, setModalIsOpen }) => {
 		if (IdSucursal === null)
 			return;
 		const getEmpleados = async () => {
-			const sucursal = sucursales.find( sucursal => sucursal.value === IdSucursal);
+			const sucursal = sucursales.find( sucursal => sucursal.IdSucursal === IdSucursal);
+			const {IdEmpresa} = sucursal;
 			const {data_tables, error} = await apiFetch("/api/master/empleados", [], {
 				method: "POST",
 				headers: { 'Content-Type': 'application/json' },
-				body: JSON.stringify({IdEmpresa: sucursal.IdEmpresa})
+				body: JSON.stringify({IdEmpresa})
 			});
 			if (error)
 				return;
