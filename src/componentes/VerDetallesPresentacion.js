@@ -114,7 +114,7 @@ class VerDetallesPresentacion extends Component {
   }
 
   async handleNuevoPrecioChange(e) {
-    const NuevoPrecio = Number(e.target.value);
+    const NuevoPrecio = e.target.value;
     this.setState({
       NuevoPrecio: NuevoPrecio
     });
@@ -122,14 +122,15 @@ class VerDetallesPresentacion extends Component {
     if (this.state.precioCosto.Precio === 0) {
       swal("ERROR", "Precio de Costo está en 0", "error");
     } else {
-      const CalculoNuevoPrecioIGV = NuevoPrecio + NuevoPrecio * IGV;
+      const CalculoNuevoPrecioIGV = Number(NuevoPrecio) + Number(NuevoPrecio) * IGV;
 
       await this.setState({
         NuevoPorcentaje:
           ((NuevoPrecio - this.state.precioCosto.Precio) /
             this.state.precioCosto.Precio) *
           100,
-        NuevoPrecioIGV: CalculoNuevoPrecioIGV
+        NuevoPrecioIGV: this.decimalAdjust(
+          "round", CalculoNuevoPrecioIGV, -6)
       });
       await this.setState(
         // (state,props)=>{}
@@ -185,11 +186,12 @@ class VerDetallesPresentacion extends Component {
 
   async handlePrecioChange(e) {
     let precio = { ...this.state.precio };
-    precio.Precio = Number(e.target.value);
+    precio.Precio = e.target.value;
     await this.setState({ precio: precio });
-    const CalculoPrecioIGV = precio.Precio + precio.Precio * IGV;
+    const CalculoPrecioIGV = Number(precio.Precio) + Number(precio.Precio) * IGV;
     await this.setState({
-      PrecioIGV: CalculoPrecioIGV
+      PrecioIGV: this.decimalAdjust(
+        "round",CalculoPrecioIGV, -6)
     });
 
     if (
@@ -220,7 +222,7 @@ class VerDetallesPresentacion extends Component {
 
   async handlePrecioIGVChange(e) {
     let precio = { ...this.state.precio };
-    const PrecioIGV = Number(e.target.value);
+    const PrecioIGV = e.target.value;
     await this.setState({ PrecioIGV: PrecioIGV });
 
     if (
@@ -229,14 +231,14 @@ class VerDetallesPresentacion extends Component {
     ) {
       swal("ERROR", "Precio de Costo está en 0", "error");
     } else {
-      precio.Precio = PrecioIGV / (1 + IGV);
+      precio.Precio = Number(PrecioIGV) / (1 + IGV);
       precio.Precio = this.decimalAdjust("round", precio.Precio, -6);
       await this.setState({ precio: precio });
     }
   }
 
   async handleNuevoPrecioIGVChange(e) {
-    const NuevoPrecioIGV = Number(e.target.value);
+    const NuevoPrecioIGV = e.target.value;
     await this.setState({ NuevoPrecioIGV: NuevoPrecioIGV });
 
     if (
@@ -245,7 +247,7 @@ class VerDetallesPresentacion extends Component {
     ) {
       swal("ERROR", "Precio de Costo está en 0", "error");
     } else {
-      let CalculoNuevoPrecio = NuevoPrecioIGV / (1 + IGV);
+      let CalculoNuevoPrecio = Number(NuevoPrecioIGV) / (1 + IGV);
       CalculoNuevoPrecio = this.decimalAdjust("round", CalculoNuevoPrecio, -6);
       await this.setState({ NuevoPrecio: CalculoNuevoPrecio });
     }
