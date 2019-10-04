@@ -79,9 +79,9 @@ const UsuarioForm = ({ Usuario, setModalIsOpen }) => {
 	return (
 		<>
 			<form action="/api/usuarios" method="POST" className="" onSubmit={handleSubmit}>
-                <div className="form-group"> <input value={usuario} 		onChange={ e=>setUsuario(e.value) } 			name="username"			type="text" 	placeholder="Usuario" autoFocus/> </div>
-                <div className="form-group"> <input value={password} 		onChange={ e=>setPassword(e.value) } 			name="password" 		type="password" placeholder="Contraseña"/> </div>
-                <div className="form-group"> <input value={passwordConfirm} onChange={ e=>setPasswordConfirm(e.value) } 	name="passwordConfirm"	type="password" placeholder="Confirmar contraseña"/> </div>
+                <div className="form-group"> <input value={usuario} 		onChange={ e=>setUsuario(e.target.value) } 			name="username"			type="text" 	placeholder="Usuario" autoFocus/> </div>
+                <div className="form-group"> <input value={password} 		onChange={ e=>setPassword(e.target.value) } 		name="password" 		type="password"	placeholder="Contraseña"/> </div>
+                <div className="form-group"> <input value={passwordConfirm} onChange={ e=>setPasswordConfirm(e.target.value) }	name="passwordConfirm"	type="password"	placeholder="Confirmar contraseña"/> </div>
 
 				{ sucursales && <SelectSearch value={IdSucursal} onChange={ e=>{setIdSucursal(e.value)} } options={sucursales} name="IdSucursal" placeholder="Sucursal" />}
 				{ empleados &&  <SelectSearch value={IdEmpleado} onChange={ e=>{setIdEmpleado(e.value)} } options={empleados}  name="IdEmpleado" placeholder="Empleado" />}
