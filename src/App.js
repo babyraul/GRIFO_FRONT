@@ -33,6 +33,7 @@ import "./componentes/styles/@fortawesome/fontawesome-free/css/all.css"
 
 import { Provider } from 'react-redux';
 import store from './redux/store';
+import PagosUI from './pages/RegistroVentas/PagosUI';
 
 function App() {
   //const filtro='7';
@@ -67,6 +68,7 @@ function App() {
             <RouterConLogin exact path="/presentaciones/:IdProducto" component={Presentaciones} />
             <Route exact path="/TurnosCaja" component={TurnosCajaList} />
             <Route exact path="/preVentas/add" component={PreVentaAdd} />
+            <RouterConLogin exact path="/pagos" component={PagosUI} />
           </Switch>
         </Layout>
       </BrowserRouter>
