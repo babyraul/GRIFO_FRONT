@@ -8,6 +8,7 @@ import Keyboard from "react-simple-keyboard";
 //import "react-simple-keyboard/build/css/index.css";
 import ModalCliente from '../clientes/ClienteModal';
 import ClienteNuevo from '../clientes/ClientesNuevo';
+import { thisExpression } from "@babel/types";
 
 const mapStateToProps = state => {
     
@@ -85,7 +86,6 @@ class PreVentaAdd extends React.Component{
         } catch (error) {
             this.setState({ loading: false, error: error });
         }
-        //console.log(this.state.dataProductos)
 
     }
 
@@ -98,7 +98,7 @@ class PreVentaAdd extends React.Component{
 
     TipoStockChange = e => {
         this.setState({ filtroTipoStock: parseInt(e.target.value) });
-        //console.log(this.state.dataProductos);
+
     };
 
     DocChange = (e) => {
@@ -116,38 +116,52 @@ class PreVentaAdd extends React.Component{
 
     onChangeAll = inputObj => {
         
-        if (inputObj.Cantidad) {
+        //escribir en Cantidad del item
+        if (inputObj.Cantidad && this.state.inputName=="Cantidad") {
             const listaItems= this.state.detallePreventa.detalleItem
             const key=listaItems.indexOf(this.state.item)
             
             if (listaItems[key]) {
                 listaItems[key].Cantidad=parseFloat(inputObj.Cantidad)
-            this.setState(this.state.detallePreventa)
+                listaItems[key].Monto=listaItems[key].Cantidad*listaItems[key].Precio
+                this.setState(this.state.detallePreventa)
             }
-            
+            this.montoTotalDetalle(listaItems)
         }
 
+        //escribir en monto de item
+        if (inputObj.Monto && this.state.inputName=="Monto") {
+            const listaItems= this.state.detallePreventa.detalleItem
+            const key=listaItems.indexOf(this.state.item)
+            
+            if (listaItems[key]) {
+                listaItems[key].Monto=parseFloat(inputObj.Monto)
+                this.setState(this.state.detallePreventa)
+            }
+            this.montoTotalDetalle(listaItems)
+        }
+
+        //escribir en documento para buscar al cliente
         this.setState({
           inputTeclado: inputObj,
           Documento: inputObj.Documento
         });
-        
-    
-        //console.log("onchangeall", inputObj);
-        
 
     };
 
     setActiveInput = (item,inputName) => {
-
-        //console.log(item)
+        
+        
+        
         this.setState({
-          inputName: inputName,
-          item:item
-        }/*, () => {
-          //console.log("Active input", inputName);
-          //console.log(this.state.item.Cantidad)
-        }*/);
+            inputName: inputName,
+            item:item
+        }, () => {
+            this.state.inputTeclado.Cantidad=item.Cantidad
+            this.state.inputTeclado.Monto=item.Monto
+            this.setState(this.state.inputTeclado)
+            console.log(this.state.inputTeclado.Cantidad)
+        });
         
     }
 
@@ -158,7 +172,6 @@ class PreVentaAdd extends React.Component{
         }/*, () => {
           console.log("Active input", inputName);
         }*/);
-        //console.log(item)
     }
 
     /* ************************************ 
@@ -166,15 +179,16 @@ class PreVentaAdd extends React.Component{
      * ****************FIN*****************
      * ************************************/
 
-    AddProductoInList(/*e*/item){
+    AddProductoInList(item){
         
-        //console.log(item)
         this.state.dataDetalle.item.push(item)
         this.setState(this.state.dataDetalle)
 
         const listaItems= this.state.detallePreventa.detalleItem
-        const key=listaItems.indexOf(item)
-        const findItemArray= listaItems.find(function(findItem){
+
+        //encontrar el elemento en el array del detalle
+        const findItemArray= listaItems.find( findItem =>{
+            //si el idstock e idpresentacion son iguales entonces ya existe en el array y retorna ese item
             return(findItem.IdStock == item.IdStock && findItem.IdPresentacion == item.IdPresentacion)
         })
 
@@ -194,25 +208,20 @@ class PreVentaAdd extends React.Component{
             this.montoTotalDetalle(this.state.detallePreventa.detalleItem) 
         }
 
-        //console.log(this.state.detallePreventa.detalleItem)
-        //console.log(detProd)
-        
     }
 
     RemoveProductoInList(item){
-        //console.log(item)
+        
         this.state.dataDetalle.item.splice(this.state.dataDetalle.item.indexOf(item),1)
         this.setState(this.state.dataDetalle)
 
         this.state.detallePreventa.detalleItem.splice(this.state.detallePreventa.detalleItem.indexOf(item),1)
         this.setState(this.state.dataDetalle)
         this.montoTotalDetalle(this.state.detallePreventa.detalleItem)
-        //console.log(this.state.detallePreventa)
-        //console.log(this.state.dataDetalle)
+
     }
 
     AgregarCantidadDet(item){
-        //console.log(this.state.detallePreventa.detalleItem.indexOf(item))
 
         const listaItems= this.state.detallePreventa.detalleItem
         const key=listaItems.indexOf(item)
@@ -221,13 +230,11 @@ class PreVentaAdd extends React.Component{
 
         listaItems[key].Monto=listaItems[key].Cantidad*listaItems[key].Precio
         this.setState(this.state.detallePreventa)
-        //console.log(this.state.detallePreventa)
         this.montoTotalDetalle(listaItems)
 
     }
 
     RestarCantidadDet(item){
-        //console.log(this.state.detallePreventa.detalleItem.indexOf(item))
         const listaItems= this.state.detallePreventa.detalleItem
         const key=listaItems.indexOf(item)
 
@@ -236,7 +243,6 @@ class PreVentaAdd extends React.Component{
 
             listaItems[key].Monto=listaItems[key].Cantidad*listaItems[key].Precio
             this.setState(this.state.detallePreventa)
-            //console.log(this.state.detallePreventa)
             this.montoTotalDetalle(listaItems)
         }
         
@@ -256,7 +262,6 @@ class PreVentaAdd extends React.Component{
                 IdCliente:data[0]? data[0].IdCliente : 'No existe en la Base de Datos'
                 
                 });
-                //console.log(this.state.dataCliente)
             });
             
         } catch (error) {
@@ -292,9 +297,10 @@ class PreVentaAdd extends React.Component{
         
         listaItems[key].Monto=value*listaItems[key].Precio
 
-        //console.log(listaItems[key].Monto)
         this.setState(this.state.detallePreventa)
-
+        // if (this.state.inputTeclado.Cantidad) {
+        //     this.setState({inputTeclado:{Cantidad:value}})
+        // }
         this.montoTotalDetalle(listaItems)
     };
 
@@ -308,8 +314,7 @@ class PreVentaAdd extends React.Component{
 
         this.setState(this.state.detallePreventa)
         this.montoTotalDetalle(listaItems)
-        //console.log(listaItems[key])
-        
+
     }
 
     montoTotalDetalle=(items)=>{
@@ -320,7 +325,6 @@ class PreVentaAdd extends React.Component{
             totalMonto: items.reduce(montoTotal,0)
         })
         
-        //console.log(this.state.totalMonto)
     }
 
     PagarPreVenta(e){
@@ -366,11 +370,8 @@ class PreVentaAdd extends React.Component{
 
     AddDetallePreVenta=(newPreventaId)=>{
         this.setState({ loading: true, error: null });
-        //console.log(this.state.newPreventaId)
-        //console.log(this.state.detallePreventa.detalleItem)
         const items=this.state.detallePreventa.detalleItem
-        for (let i = 0; i < items.length; i++) {
-            //console.log(items[i])  
+        for (let i = 0; i < items.length; i++) { 
             try {
                 fetch("/api/preVentas/addDetalle",{
                     method: "POST",
@@ -424,8 +425,6 @@ class PreVentaAdd extends React.Component{
                     && Listproductos.IdAlmacen == this.state.IdAlmacen
                 )
             })
-            //console.log(filtrarProductos)
-            
             if(this.state.error){
                 return `Error: ${this.state.error.message}`;
             }
@@ -446,7 +445,6 @@ class PreVentaAdd extends React.Component{
                                         value={this.state.Documento}
                                         placeholder="DNI/RUC"
                                         onFocus={()=>this.setActiveInputDoc("Documento")}
-                                        //onBlur={()=>this.setState({inputName:""})} //cuando no esta focus
                                     />
                                     <div>{this.state.dataCliente.RazonSocial}</div>
                                     <div className="mb-1">
@@ -591,7 +589,6 @@ class PreVentaAdd extends React.Component{
 
             return(
                 <React.Fragment>
-                    {/* {console.log(this.props.sesion)} */}
                     <div className="p-4">
                     <div className="row justify-content-md-center">
                         <div className="col col-lg-12">
@@ -606,7 +603,6 @@ class PreVentaAdd extends React.Component{
                                         placeholder="DNI/RUC"
                                         required
                                         onFocus={()=>this.setActiveInputDoc("Documento")}
-                                        //onBlur={()=>this.setState({inputName:""})} //cuando no esta focus
                                     />
                                     <div>{this.state.dataCliente.RazonSocial}</div>
                                     <div className="mb-1">
@@ -650,7 +646,7 @@ class PreVentaAdd extends React.Component{
                                                                                 min="1"
                                                                                 max="999999.999999"
                                                                                 name="Cantidad"
-                                                                                className="inputCantidadDet col-4"
+                                                                                className="inputCantidadDet col-5"
                                                                                 value={DetItem.Cantidad}
                                                                                 onChange={(e)=>this.InputCantidadDetalleChange(e,DetItem)}
                                                                                 onFocus={()=>{
@@ -710,7 +706,6 @@ class PreVentaAdd extends React.Component{
                                         inputName={this.state.inputName}
                                         onChangeAll={inputObj => this.onChangeAll(inputObj)}
                                         //onKeyPress={button => this.onKeyPress(button)}
-                                        
                                     />
                                     <div className="mt-3">
                                         <h2>Total: {this.state.totalMonto}</h2>
@@ -734,28 +729,18 @@ class PreVentaAdd extends React.Component{
                                                         filtrarProductos.map(producto=>{
                                                             return(
                                                                 <tr key="{producto.IdStock}">
-                                                                    {/* <td onClick={()=>this.AddProductoInList(producto)} bgcolor="#BBBBBB">{producto.Codigo}</td> */}
                                                                     <td onClick={()=>this.AddProductoInList(producto)} style={{fontSize:"14px"}}>{producto.NombreProducto} - {producto.NombrePresentacion}</td>
                                                                     <td onClick={()=>this.AddProductoInList(producto)} bgcolor="#2E60FA">
                                                                         
                                                                         <div style={{ color: 'white',textAlign:"end"}}/*style={{backgroundColor: "#2E60FA"}}*/>
                                                                             {producto.Precio}
                                                                         </div>
-                                                                        {/* <div style={{ color: 'white'}}>
-                                                                            Stock: {producto.Stock}
-                                                                        </div> */}
                                                                     </td>
                                                                     <td onClick={()=>this.AddProductoInList(producto)} bgcolor="#BBBBBB">
                                                                         <div style={{ textAlign:"end" }}>
                                                                             {producto.Stock}
                                                                         </div>
                                                                     </td>
-                                                                    {/* <td>
-                                                                        <button type="button" className="btn btn-primary" title="Agregar"
-                                                                            onClick={()=>this.AddProductoInList(producto)}>
-                                                                            <i className="fa fa-shopping-cart" title="Agregar"></i>
-                                                                        </button>
-                                                                    </td> */}
                                                                 </tr>
                                                             )
                                                         })
