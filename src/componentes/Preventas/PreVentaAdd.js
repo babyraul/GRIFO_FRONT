@@ -8,7 +8,6 @@ import Keyboard from "react-simple-keyboard";
 //import "react-simple-keyboard/build/css/index.css";
 import ModalCliente from '../clientes/ClienteModal';
 import ClienteNuevo from '../clientes/ClientesNuevo';
-import { thisExpression } from "@babel/types";
 
 const mapStateToProps = state => {
     
@@ -58,7 +57,8 @@ class PreVentaAdd extends React.Component{
             TasaIGV:1,
             TasaICBPER:1,
             Descuento:1,
-            Total:1
+            Total:1,
+            IdModalidadPago:1
         }
         this.getProductos = this.getProductos.bind(this);
         this.handleChange = this.handleChange.bind(this);
@@ -344,7 +344,8 @@ class PreVentaAdd extends React.Component{
                     TasaIGV:this.state.TasaIGV,
                     TasaICBPER:this.state.TasaICBPER,
                     Descuento:this.state.Descuento,
-                    Total:this.state.totalMonto
+                    Total:this.state.totalMonto,
+                    IdModalidadPago:this.state.IdModalidadPago
                 }),
                 headers: {
                     Accept: "application/json",
