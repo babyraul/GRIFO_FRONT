@@ -631,7 +631,7 @@ class PreVentaAdd extends React.Component{
                                                     this.state.detallePreventa.detalleItem.map(DetItem=>{
                                                         return(
                                                             <tr key="{DetItem.IdStock}">
-                                                                <td>
+                                                                <td style={{padding:0}}>
                                                                     <div style={{fontSize:"14px"}}>{DetItem.NombreProducto}-{DetItem.NombrePresentacion}</div>
                                                                     <div className="row form-group col-12" /*style={{height:"35px"}}*/>
                                                                         <div className="">
