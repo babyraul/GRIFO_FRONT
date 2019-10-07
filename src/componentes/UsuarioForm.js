@@ -3,13 +3,13 @@ import SelectSearch from "react-select-search";
 import apiFetch from "../helpers/apiFetch"
 import Notify from "./Notify"
 
-const UsuarioForm = ({ Usuario, setModalIsOpen }) => {
+const UsuarioForm = ({ Usuario, closeModal }) => {
 
-	const [usuario, setUsuario] = 					useState( Usuario.usuario || "");
+	const [usuario, setUsuario] = 					useState( Usuario.Usuario || "");
 	const [password, setPassword] = 				useState( Usuario.password || "");
 	const [passwordConfirm, setPasswordConfirm] = 	useState( Usuario.passwordConfirm || "");
-	const [IdSucursal, setIdSucursal] = 			useState( Usuario.sucursal || null);
-	const [IdEmpleado, setIdEmpleado] = 			useState( Usuario.empleado || null);
+	const [IdSucursal, setIdSucursal] = 			useState( Usuario.IdSucursal || null);
+	const [IdEmpleado, setIdEmpleado] = 			useState( Usuario.IdEmpleado || null);
 
 	const [sucursales, setSucursales] = useState(null);
 	const [empleados, setEmpleados] = useState(null);
@@ -33,7 +33,7 @@ const UsuarioForm = ({ Usuario, setModalIsOpen }) => {
 	}, [])
 
 	useEffect( () => {
-		if (IdSucursal === null)
+		if ( sucursales === null || IdSucursal === null )
 			return;
 		const getEmpleados = async () => {
 			const sucursal = sucursales.find( sucursal => sucursal.IdSucursal === IdSucursal);
@@ -55,7 +55,7 @@ const UsuarioForm = ({ Usuario, setModalIsOpen }) => {
 			setEmpleados(empleados)
 		}
 		getEmpleados();
-	}, [IdSucursal])
+	}, [sucursales, IdSucursal])
 
 
 	const handleSubmit = async e => {
@@ -71,7 +71,7 @@ const UsuarioForm = ({ Usuario, setModalIsOpen }) => {
 		if (error)
 			return
 		Notify("Usuario ingresado exitosamente")
-		setModalIsOpen(false)
+		closeModal()
 	}
 
 	if (!Usuario)

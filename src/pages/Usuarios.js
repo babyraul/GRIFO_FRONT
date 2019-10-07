@@ -9,18 +9,20 @@ import UsuarioForm from "../componentes/UsuarioForm";
 const Usuarios = () => {
 
     const [usuarios, setUsuarios] = useState(null);
-    const [modalIsOpen, setModalIsOpen] = useState(false);
+    // usuario que se va a mostrar en el formulario en el modal. Si está null el modal se mantendrá cerrado, de lo contrario abre
+    const [usuario, setUsuario] = useState(null);
 
+    // Obtener usuarios cuando se cargue el componente
     useEffect( () => {
         const getUsuarios = async () => {
             const {data_tables, error} = await apiFetch("/api/usuarios", ["_estado_usuarios_list"]);
-
-            if (error) return;
-
+            if (error)
+                return;
             const [usuariosList] = data_tables;
-
             // Concatenar "Nombres" y "Apellidos" en un solo campo llamado "Empleado"
-            const usuarios = usuariosList.map(  ({Usuario, Nombres, Apellidos, Sucursal, RazonSocial})  =>  { return {Usuario, Empleado: `${Nombres} ${Apellidos}`, Sucursal: `${RazonSocial} - ${Sucursal}` } } )
+            const usuarios = usuariosList.map(  ({IdUsuario, IdEmpleado, IdSucursal, Usuario, Nombres, Apellidos, Sucursal, RazonSocial})  =>  {
+                return {IdUsuario, IdEmpleado, IdSucursal, Usuario, Empleado: `${Nombres} ${Apellidos}`, Sucursal: `${RazonSocial} - ${Sucursal}` }
+            });
             setUsuarios(usuarios);
         }
         getUsuarios();
@@ -28,6 +30,7 @@ const Usuarios = () => {
 
 
 
+    // Configurador de columnas para ReactTable
     const addColumn = (key, NombreMostrar=key) => {
     return {
             Header:     NombreMostrar,
@@ -42,6 +45,24 @@ const Usuarios = () => {
         addColumn("Usuario"),
         addColumn("Empleado"),
         addColumn("Sucursal"),
+
+        // Columna donde están los botones para editar y eliminar usuario
+        {
+            Header: "Opciones",
+            filterable: false,
+            Cell: (f) => {
+                return (
+                    <div align="center">
+                        <button type="button" className="btn btn-outline-primary" onClick={ () => setUsuario(f.original) } >
+                            <i className="fas fa-edit"></i>
+                        </button>
+                        <button type="button" className="btn btn-outline-danger ml-3" onClick={()=>{}} >
+                            <i className="fas fa-trash-alt"></i>
+                        </button>
+                    </div>
+                );
+            }
+        },
     ]
 
     if (usuarios)
@@ -50,7 +71,7 @@ const Usuarios = () => {
                 <div className="p-4">
                     <button
                         className="btn btn-outline-primary"
-                        onClick={ () => setModalIsOpen(true) }
+                        onClick={ () => setUsuario({}) }
                     >
                         Nuevo usuario <i className="fa fa-plus-square"/>
                     </button>
@@ -62,10 +83,13 @@ const Usuarios = () => {
                 </div>
 
                 <Modal
-                    isOpen={modalIsOpen}
-                    onClose={() => setModalIsOpen(false)}
+                    isOpen={ usuario!==null }
+                    onClose={ ()=>setUsuario(null) }
                 >
-                    <UsuarioForm setModalIsOpen={setModalIsOpen} Usuario={{}}/>
+                    <UsuarioForm
+                        closeModal={ ()=>setUsuario(null) }
+                        Usuario={ usuario }
+                    />
                 </Modal>
             </>
         )
