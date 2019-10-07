@@ -241,12 +241,7 @@ class ClientesListaContainer extends React.Component{
                                                 Header: "Acciones",
                                                 accessor: "IdCliente",
                                                 headerClassName:'card-header bg-dark text-white',
-<<<<<<< HEAD
                                                 width:'5%',
-=======
-                                                width:90,
-                                                filterable: false,
->>>>>>> 4f733d3adae7879c6990d01ebc2903dedede9230
                                                 Cell: (f) => {
                                                     
                                                     return (

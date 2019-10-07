@@ -458,17 +458,6 @@ class TurnosCaja extends React.Component{
                                         (parseFloat(this.state.monedas02 * 0.2)) +
                                         (parseFloat(this.state.monedas01 * 0.1))).toFixed(2)
         })
-        console.log(((parseInt(this.state.billetes200) * 200) + 
-        (parseInt(this.state.billetes100) * 100) +
-        (parseInt(this.state.billetes50) * 50) +
-        (parseInt(this.state.billetes20) * 20) +
-        (parseInt(this.state.billetes10) * 10) +
-        (parseInt(this.state.monedas5) * 5) +
-        (parseInt(this.state.monedas2) * 2) +
-        (parseInt(this.state.monedas1) * 1) +
-        (parseFloat(this.state.monedas05 * 0.5)) +
-        (parseFloat(this.state.monedas02 * 0.2)) +
-        (parseFloat(this.state.monedas01 * 0.1))).toFixed(2) )
     }
 
     handleOpenModal = () => {
