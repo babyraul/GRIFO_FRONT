@@ -33,7 +33,6 @@ class PreVentaAdd extends React.Component{
             IdCliente:"",
             Estado:"no procesado",
             IdPuntoVenta:1,
-            IdEmpresa:"",
             dataProductos: {
                 productos:[]
             },
@@ -67,16 +66,14 @@ class PreVentaAdd extends React.Component{
     }
     
     componentDidMount = async () => {
-        const datosSesion =await this.props.sesion.promiseGetSesion
-        //console.log(datosSesion)
-        this.setState({IdEmpresa:datosSesion.IdEmpresa})
+        
         this.getProductos();
     };
     
     getProductos = async () =>{
         this.setState({ loading: true, error: null });
         try {
-            const response = await fetch(`/api/preVentas/${this.state.IdEmpresa}`);
+            const response = await fetch(`/api/preVentas/`);
             const productos = await response.json();
             this.setState({
                 loading: false,
@@ -636,10 +633,10 @@ class PreVentaAdd extends React.Component{
                                                             <tr key="{DetItem.IdStock}">
                                                                 <td>
                                                                     <div style={{fontSize:"14px"}}>{DetItem.NombreProducto}-{DetItem.NombrePresentacion}</div>
-                                                                    <div className="row form-group col-12">
+                                                                    <div className="row form-group col-12" /*style={{height:"35px"}}*/>
                                                                         <div className="">
                                                                             <input type="number" 
-                                                                                style={{ backgroundColor: '#BBBBBB'}}
+                                                                                style={{ backgroundColor: '#BBBBBB',textAlign:"end"}}
                                                                                 step="any"
                                                                                 min="1"
                                                                                 max="999999.999999"
@@ -664,7 +661,7 @@ class PreVentaAdd extends React.Component{
                                                                                 onFocus={()=>this.setActiveInput(DetItem,"Monto")}
                                                                             />
                                                                         </div>
-                                                                        <div className="collapse" id="collapseExample">
+                                                                        <div className="collapse mt-1" id="collapseExample">
                                                                             <button type="button" className="btn btn-success mr-2" title="Sumar"
                                                                                 onClick={()=>this.AgregarCantidadDet(DetItem)}>
                                                                                 <i className="fa fa-plus" title="Sumar"></i>
