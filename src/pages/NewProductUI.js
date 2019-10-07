@@ -3,7 +3,8 @@ import SelectSearch from "react-select-search";
 import "../pages/styles/SelectSearch.css";
 import { Link } from "react-router-dom";
 import "./styles/NewProduct.css";
-
+import LinkButton from "../componentes/LinkButton";
+import Presentaciones from "./Presentaciones";
 
 function listCommodities(commodities) {
   return commodities.map(commodity => {
@@ -50,51 +51,42 @@ const NewProductUI = props => {
         <li className="nav-item">
           <a
             className="nav-link active"
-            id="pills-home-tab"
+            id="pills-producto-tab"
             data-toggle="pill"
-            href="#pills-home"
+            href="#pills-producto"
             role="tab"
-            aria-controls="pills-home"
+            aria-controls="pills-producto"
             aria-selected="true"
           >
             Detalles
           </a>
         </li>
-        <li className="nav-item">
-          <a
-            className="nav-link"
-            id="pills-profile-tab"
-            data-toggle="pill"
-            href="#pills-profile"
-            role="tab"
-            aria-controls="pills-profile"
-            aria-selected="false"
-          >
-            Clasificación general
-          </a>
-        </li>
-        <li className="nav-item">
-          <a
-            className="nav-link"
-            id="pills-contact-tab"
-            data-toggle="pill"
-            href="#pills-contact"
-            role="tab"
-            aria-controls="pills-contact"
-            aria-selected="false"
-          >
-            Clasificación de la SUNAT
-          </a>
-        </li>
+        
+        {props.IdProducto && (
+          <li className="nav-item">
+            <a
+              className="nav-link"
+              id="pills-presentaciones-tab"
+              data-toggle="pill"
+              href="#pills-presentaciones"
+              role="tab"
+              aria-controls="pills-presentaciones"
+              aria-selected="false"
+            >
+              Presentaciones y Precios
+            </a>
+          </li>
+        )}
       </ul>
-      <form onSubmit={props.envionewproducto}>
-        <div className="tab-content" id="pills-tabContent">
-          <div
-            className="tab-pane fade show active"
-            id="pills-home"
-            role="tabpanel"
-            aria-labelledby="pills-home-tab"
-          >
+
+      <div className="tab-content" id="pills-tabContent">
+        <div
+          className="tab-pane fade show active"
+          id="pills-producto"
+          role="tabpanel"
+          aria-labelledby="pills-producto-tab"
+        >
+          <form onSubmit={props.envionewproducto}>
             <div>
               <div className="form-group">
                 <label>Nombre</label>
@@ -141,13 +133,6 @@ const NewProductUI = props => {
                 />
               </div>
             </div>
-          </div>
-          <div
-            className="tab-pane fade"
-            id="pills-profile"
-            role="tabpanel"
-            aria-labelledby="pills-profile-tab"
-          >
             <div>
               <div className="form-group">
                 <div>
@@ -202,14 +187,7 @@ const NewProductUI = props => {
                 </div>
               </div>
             </div>
-          </div>
-          <div
-            className="tab-pane fade"
-            id="pills-contact"
-            role="tabpanel"
-            aria-labelledby="pills-contact-tab"
-          >
-            <div>
+             <div>
               <div className="form-group mr-5">
                 <div className="row">
                   <div className="col-2">
@@ -354,23 +332,34 @@ const NewProductUI = props => {
                 </div>
               </div>
             </div>
-          </div>
+            <div align="right">
+              <LinkButton
+                className="btn btn-secondary mr-1"
+                to="/productos"
+                onClick={props.closeModal}
+              >
+                Cancelar
+              </LinkButton>
+              <button type="submit" className="btn btn-primary">
+                Guardar
+              </button>
+            </div>
+          </form>
         </div>
-        <div className="contenedor_modal">
-          <div align="right">
-            <Link
-              className="btn btn-secondary mr-3"
-              to="/productos"
-              onClick={props.closeModal}
-            >
-              Cancelar
-            </Link>
-            <button type="submit" className="btn btn-primary mr-3">
-              Guardar, ver Presentaciones y Precios
-            </button>
+
+        {props.IdProducto && (
+          <div
+            className="tab-pane fade"
+            id="pills-presentaciones"
+            role="tabpanel"
+            aria-labelledby="pills-presentaciones-tab"
+          >
+            <div>
+              <Presentaciones IdProducto={props.IdProducto} />
+            </div>
           </div>
-        </div>
-      </form>
+        )}
+      </div>
     </>
   );
 };
