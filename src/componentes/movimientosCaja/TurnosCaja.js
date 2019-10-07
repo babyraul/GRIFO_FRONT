@@ -341,8 +341,7 @@ class TurnosCaja extends React.Component{
             const res = await fetch(`/api/cajas/aperturar/turno`,{
                 method:'POST',
                 body: JSON.stringify({
-                    IdCaja: this.state.IdCaja, 
-                    //IdUsuario: this.state.IdUsuario, 
+                    IdCaja: this.state.IdCaja,  
                     IdSupervisor: this.state.IdSupervisorTurno, 
                     MontoInicial: this.state.MontoInicial,  
                     Observacion: this.state.ObservacionApertura         
@@ -353,9 +352,7 @@ class TurnosCaja extends React.Component{
                 }
             })
             const rpta = await res.json() //Es una promesa, se usa await para recibir el resultado de la funcion JSON
-            // this.setState({
-            //     IdTurno: rpta[0].IdTurnoCaja
-            // })
+            console.log(rpta[0][0], rpta[1][0]) //00 es el IdTurnoCaja y el 10 es ManejaArqueo (En base a esto se musestra el arqueo, se activa/Desactiva el ingreso monto final)
 
               
         }
