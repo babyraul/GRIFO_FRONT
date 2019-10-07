@@ -60,13 +60,14 @@ const UsuarioForm = ({ Usuario, closeModal }) => {
 
 	const handleSubmit = async e => {
 		e.preventDefault();
-		const form = e.target;
 		if (password !== passwordConfirm)
 			return Notify("Contraseñas no concuerdan", "error", 1500 )
-		const data = new FormData(form);
+
+		const data = {usuario, password, IdSucursal, IdEmpleado};
 		const {error} = await apiFetch("/api/usuarios", ["_estado_usuario_insert"], {
 			method: "POST",
-			body: data
+            headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify(data)
 		})
 		if (error)
 			return
