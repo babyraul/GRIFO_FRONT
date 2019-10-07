@@ -65,36 +65,36 @@ const Usuarios = () => {
         },
     ]
 
-    if (usuarios)
-        return (
-            <>
-                <div className="p-4">
-                    <button
-                        className="btn btn-outline-primary"
-                        onClick={ () => setUsuario({}) }
-                    >
-                        Nuevo usuario <i className="fa fa-plus-square"/>
-                    </button>
+    return (
+        <>
+            <div className="p-4">
+                <button
+                    className="btn btn-outline-primary"
+                    onClick={ ()=>setUsuario({}) }
+                >
+                    Nuevo usuario <i className="fa fa-plus-square"/>
+                </button>
+
+                { usuarios &&
                     <ReactTable
                         data={usuarios}
                         columns={columns}
                         filterable
                     />
-                </div>
+                }
+            </div>
 
-                <Modal
-                    isOpen={ usuario!==null }
-                    onClose={ ()=>setUsuario(null) }
-                >
-                    <UsuarioForm
-                        closeModal={ ()=>setUsuario(null) }
-                        Usuario={ usuario }
-                    />
-                </Modal>
-            </>
-        )
-
-    return null;
+            <Modal
+                isOpen={ usuario!==null }
+                onClose={ ()=>setUsuario(null) }
+            >
+                <UsuarioForm
+                    closeModal={ ()=>setUsuario(null) }
+                    Usuario={ usuario }
+                />
+            </Modal>
+        </>
+    )
 }
 
 
