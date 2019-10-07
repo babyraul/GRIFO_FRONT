@@ -11,12 +11,56 @@ const css = `
         width: 500px;
         flex-basis: 25%;
     }
+    .pagos__tipo--comprobante{
+        display: flex;
+        margin-bottom: 10px;
+    }
+    .pagos__tipo--comprobante--item{
+        background-color: #D7D6D6;
+        flex-grow: 1;
+        text-align: center;
+        border: none;
+        height: 45px;
+        margin-top: 5px;
+    }
+
+    .pagos__tipo--comprobante--item:hover{
+        background-color: #007bff;
+        flex-grow: 3;
+        transition: flex .5s;
+        color: white;
+        cursor: pointer;
+    }
+
+    .pagos__tipo--comprobante--item--active{
+        background-color: #007bff;
+        color: white;
+        flex-grow: 3;
+        color: white;
+        transition: flex .5s;
+        cursor: pointer;
+        text-align: center;
+        border: none;
+        height: 45px;
+        margin-top: 5px;
+    }
+
     .pagos__methods--container{
         display: flex;
         margin-top: 10px;
         justify-content: space-between;
     }
-
+    .totals__container{
+        display: flex;
+        margin-top: 10px;
+        justify-content: space-between;
+        flex-basis: 100%;
+    }
+    .totals__container--item{
+        flex-grow:1;
+        background-color:#D7D6D6;
+        margin-left: 2px;
+    }
     .pagos__methods{
        
     }
@@ -60,7 +104,21 @@ const PagosUI = () => {
       <div className="pagos__container">
         <div className="pagos">
           <div className="mt-3">Pagos</div>
-          <div
+          <div className="pagos__tipo--comprobante">
+            <button type="button" className="pagos__tipo--comprobante--item">
+              Factura
+            </button>
+            <button
+              type="button"
+              className="pagos__tipo--comprobante--item--active"
+            >
+              Boleta
+            </button>
+            <button type="button" className="pagos__tipo--comprobante--item">
+              Vale
+            </button>
+          </div>
+          {/* <div
             class="btn-group btn-group-toggle mb-3 mt-1"
             data-toggle="buttons"
           >
@@ -92,26 +150,22 @@ const PagosUI = () => {
               />{" "}
               Vale
             </label>
-          </div>
+          </div> */}
           <div>
             <DetallePago />
           </div>
           <div className="input__container">
-              <label>Descuento</label>
-              <input
-                class="input"
-                aria-label="Soles"
-                placeholder="0.00"
-              />
+            <label>Descuento</label>
+            <input class="input" aria-label="Soles" placeholder="0.00" />
           </div>
           <div className="input__container">
-              <label>Vuelto</label>
-              <input
-                class="input"
-                aria-label="Soles"
-                placeholder="0.00"
-                readOnly
-              />
+            <label>Vuelto</label>
+            <input
+              class="input"
+              aria-label="Soles"
+              placeholder="0.00"
+              readOnly
+            />
           </div>
           <div className="pagos__methods--container">
             <div className="pagos__methods">
@@ -140,6 +194,12 @@ const PagosUI = () => {
               </button>
             </div>
           </div>
+        </div>
+        <div className="totals__container">
+          <div className="totals__container--item">Importes</div>
+          <div className="totals__container--item">Importes</div>
+          <div className="totals__container--item">Total</div>
+          <div className="totals__container--item">Pay</div>
         </div>
       </div>
     </>
