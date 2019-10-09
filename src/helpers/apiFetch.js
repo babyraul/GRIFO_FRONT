@@ -1,0 +1,69 @@
+import Notify from '../componentes/Notify'
+
+/**
+ * Fetch wrapper con catch de errores incluido para una fácil comunicacion
+ * con el **db.query()** de la API. Usando Noty para mostrar los mensajes de _estado.
+ * @param {String} url
+ * @param {Object} fetchOptions Opciones para el fetch
+ * @param {Array<String>} estadoNombreList default: []. Array de los *estados* a comprobar en orden si son true,
+ * de lo contrario mostrar el error. Por ejemplo: ["_estado_usuarios_list"]
+ */
+const apiFetch = async (url, estadoNombreList=[], fetchOptions={}) => {
+
+    let respuesta;
+    try {
+        respuesta = await fetch(url, fetchOptions);
+    } catch (error) {
+        console.error(error);
+        Notify("Hubo un problema en la comunicación con el servidor", "error")
+        return{error};
+    }
+
+    let data_tables, headers;
+    try {
+        [data_tables, headers] = await respuesta.json();
+    } catch (error) {
+        console.error(error);
+        Notify("Respuesta mal formada:\n", "error")
+        return {error}
+    }
+
+    // Devolver resultado, ya que no hay _estados que comprobar
+    if (headers.length === 0)
+        return {data_tables, headers}
+
+    /**************************************
+     * COMPROBACION DE ERRORES EN ESTADOS *
+     **************************************/
+
+    let error;
+    // Cuando falla el procedimiento almacenado, arrojará un solo estado llamado "_estado"
+    if (headers[0]._estado)
+        error = headers[0]._estado
+    // Cuando no concuerda la cantidad de estados
+    else {
+        if (estadoNombreList.length > 0 && headers.length !== estadoNombreList.length)
+            console.warn(`La cantidad de _estados recibidos desde "${url}" no concuerda con la cantidad de estados en **estadoNombreList**`)
+        /**
+         * Comprobar que sean **true** todos los _estados...
+         * de lo contrario, guardar el estado en la variable **error**
+         */
+        headers.some( (header, i) => {
+            const estadoNombre = estadoNombreList[i]
+            const estado = header[estadoNombre]
+            const isError = estado !== true
+            if (isError)
+                error = estado;
+            return isError;
+        })
+    }
+
+    if (error) {
+        Notify(error, "error")
+        return {error}
+    }
+
+    return {data_tables, headers}
+}
+
+export default apiFetch;
