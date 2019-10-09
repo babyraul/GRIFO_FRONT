@@ -5,7 +5,7 @@ function MenuItem({ children, Ruta, Nombre }) {
 
   const itemLink = (
     Ruta === null
-    ? <a>{Nombre}</a>
+    ? <span>{Nombre}</span>
     : <Link to={Ruta}>{Nombre}</Link>
   )
 

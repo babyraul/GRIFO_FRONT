@@ -1,9 +1,13 @@
 import React from 'react';
-import './App.css';
 import { BrowserRouter, Switch, Route } from 'react-router-dom';
+import { Provider } from 'react-redux';
+import store from './redux/store';
+import './App.css';
 
-import RouterConLogin from "./Middlewares/RouterConLogin"
-import RouterConSesion from "./Middlewares/RouterConSesion"
+
+/***************************************
+ *           RUTAS / PAGINAS           *
+ ***************************************/
 import ClientesListaContainer from './componentes/clientes/ClientesListaContainerN';
 import Empleados from './componentes/Empleados/Empleados';
 import Sucursales from './componentes/Sucursales/Sucursales';
@@ -22,6 +26,7 @@ import EmpresasAdd from './componentes/AddEmpresa';
 import ClientesNuevo from './componentes/clientes/ClientesNuevo';
 import ClientesEditar from './componentes/clientes/ClientesEditar';
 import Login from './pages/Login';
+import Usuarios from './pages/Usuarios';
 import Layout from './Layout';
 import Landing from './Landing';
 import Productos from './pages/Productos';
@@ -31,8 +36,13 @@ import TurnosCajaList from './componentes/movimientosCaja/TurnosCaja.js';
 import PreVentaAdd from './componentes/Preventas/PreVentaAdd';
 import "./componentes/styles/@fortawesome/fontawesome-free/css/all.css"
 
-import { Provider } from 'react-redux';
-import store from './redux/store';
+
+/***************************************
+ *             MIDDLEWARES             *
+ ***************************************/
+import RouterConLogin from "./Middlewares/RouterConLogin"
+import RouterConSesion from "./Middlewares/RouterConSesion"
+
 
 function App() {
   //const filtro='7';
@@ -42,6 +52,7 @@ function App() {
         <Layout>
           <Switch>
             <RouterConSesion exact path="/" component={Landing} />
+            <Route exact path="/usuarios" component={Usuarios} />
             <Route exact path="/login" component={Login} />
             <Route exact path="/empleados" component={Empleados} />
             <Route exact path="/empleados/edit/:IdEmpleado" component={EditarEmpleado} />
