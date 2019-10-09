@@ -11,13 +11,6 @@ import {IGV} from '../../Global'
 import DetaleProductoCarrito from './DetalleProductoCarrito'
 import BuscarClientePorDoc from './BuscarClientePorDoc'
 
-const mapStateToProps = state => {
-    
-    return {
-        sesion: state.sesion
-    };
-};
-
 class PreVentaAdd extends React.Component{
     constructor(){
         super();
@@ -458,40 +451,17 @@ class PreVentaAdd extends React.Component{
                         <div className="col col-lg-12">
                             <div className="row form-group col-12">
                             <div className="col-4">
-                                    <input
-                                        className="mb-1"
-                                        name="Documento"
-                                        onChange={this.DocChange}
-                                        type="text"
-                                        value={this.state.Documento}
-                                        placeholder="DNI/RUC"
-                                        onFocus={()=>this.setActiveInputDoc("Documento")}
+                                    {/* *************************
+                                      ***BUSCAR CLIENTE POR DOC**
+                                      ***************************/}
+                                    <BuscarClientePorDoc
+                                        DocChange={this.DocChange}
+                                        Documento={this.state.Documento}
+                                        setActiveInputDoc={this.setActiveInputDoc}
+                                        TraerClientePorDoc={this.TraerClientePorDoc}
+                                        dataCliente={this.state.dataCliente}
+                                        handleClickNuevo={this.handleClickNuevo}
                                     />
-                                    <div>{this.state.dataCliente.RazonSocial}</div>
-                                    <div className="mb-1">
-                                        <button
-                                            onClick={()=>this.TraerClientePorDoc(this.state.Documento)}
-                                            className="btn btn-success"
-                                            title="Traer Datos por DNI (Puede demorar)"                                        
-                                        >
-                                            <i
-                                            className="fa fa-search"
-                                            title="Traer Datos por DNI (Puede demorar)"
-                                            ></i>  
-                                        </button>
-                                        <button 
-                                            className="btn btn-primary ml-1" 
-                                            onClick={this.handleClickNuevo} 
-                                            title="Nuevo Cliente">
-                                            <i className="fa fa-plus" title="Nuevo Cliente"></i> 
-                                        </button>
-                                        <i className="ml-1 fa fa-eye" title=" ver opciones"                              
-                                            data-toggle="collapse" 
-                                            data-target="#collapseExample" 
-                                            aria-expanded="false" 
-                                            aria-controls="collapseExample"
-                                        ></i>
-                                    </div>
                                     {/* *********************
                                      ***CARRITTO DE DETALLE**
                                     *************************/}
@@ -672,4 +642,4 @@ class PreVentaAdd extends React.Component{
 
 }
 //export default PreVentaAdd
-export default connect(mapStateToProps)(PreVentaAdd)
+export default PreVentaAdd
