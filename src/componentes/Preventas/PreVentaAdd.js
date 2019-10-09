@@ -8,7 +8,7 @@ import Keyboard from "react-simple-keyboard";
 //import "react-simple-keyboard/build/css/index.css";
 import ModalCliente from '../clientes/ClienteModal';
 import ClienteNuevo from '../clientes/ClientesNuevo';
-import { thisExpression } from "@babel/types";
+import {IGV} from '../../Global'
 
 const mapStateToProps = state => {
     
@@ -34,7 +34,6 @@ class PreVentaAdd extends React.Component{
             IdCliente:"",
             Estado:"no procesado",
             IdPuntoVenta:1,
-            IdEmpresa:"",
             dataProductos: {
                 productos:[]
             },
@@ -51,14 +50,14 @@ class PreVentaAdd extends React.Component{
             totalMonto:0,
             newPreventaId:"",
             IdAlmacen:1,
-            Tipo:"contado",
             Codigo:"ABC",
             IdMoneda:1,
             TipoCambio:1,
             TasaIGV:1,
             TasaICBPER:1,
             Descuento:1,
-            Total:1
+            Total:1,
+            IdModalidadPago:1
         }
         this.getProductos = this.getProductos.bind(this);
         this.handleChange = this.handleChange.bind(this);
@@ -68,25 +67,41 @@ class PreVentaAdd extends React.Component{
     }
     
     componentDidMount = async () => {
-        const datosSesion =await this.props.sesion.promiseGetSesion
-        //console.log(datosSesion)
-        this.setState({IdEmpresa:datosSesion.IdEmpresa})
+        
         this.getProductos();
     };
     
     getProductos = async () =>{
         this.setState({ loading: true, error: null });
         try {
-            const response = await fetch(`/api/preVentas/${this.state.IdEmpresa}`);
+            const response = await fetch(`/api/preVentas/`);
             const productos = await response.json();
             this.setState({
                 loading: false,
                 dataProductos: productos
             });
+            this.AfectaIGV(this.state.dataProductos.productos)
         } catch (error) {
             this.setState({ loading: false, error: error });
         }
 
+    }
+    /********************************************* */
+    /**CALCULAR EL PRECIO CON IGV SI CORRESPONDE** */
+    /********************************************* */
+    AfectaIGV = productos =>{
+        for (let i = 0; i < productos.length; i++) {
+            if (productos[i].IdAfectacionIgv>0 && productos[i].IdAfectacionIgv<9) {
+                productos[i].Precio=productos[i].Precio+(productos[i].Precio*IGV)
+                
+            }else{
+                if (productos[i].IdAfectacionIgv==19) {
+                    productos[i].Precio=productos[i].Precio+(productos[i].Precio*IGV)+0.10
+                }
+            }
+            
+        }
+        this.setState(this.state.dataProductos)
     }
 
     handleChange = (e) => {
@@ -337,14 +352,14 @@ class PreVentaAdd extends React.Component{
                     IdCliente:this.state.IdCliente,
                     Estado:this.state.Estado,
                     IdPuntoVenta:this.state.IdPuntoVenta,
-                    Tipo:this.state.Tipo,
                     Codigo:this.state.Codigo,
                     IdMoneda:this.state.IdMoneda,
                     TipoCambio:this.state.TipoCambio,
                     TasaIGV:this.state.TasaIGV,
                     TasaICBPER:this.state.TasaICBPER,
                     Descuento:this.state.Descuento,
-                    Total:this.state.totalMonto
+                    Total:this.state.totalMonto,
+                    IdModalidadPago:this.state.IdModalidadPago
                 }),
                 headers: {
                     Accept: "application/json",
@@ -635,12 +650,12 @@ class PreVentaAdd extends React.Component{
                                                     this.state.detallePreventa.detalleItem.map(DetItem=>{
                                                         return(
                                                             <tr key="{DetItem.IdStock}">
-                                                                <td>
+                                                                <td style={{padding:0}}>
                                                                     <div style={{fontSize:"14px"}}>{DetItem.NombreProducto}-{DetItem.NombrePresentacion}</div>
-                                                                    <div className="row form-group col-12">
+                                                                    <div className="row form-group col-12" /*style={{height:"35px"}}*/>
                                                                         <div className="">
                                                                             <input type="number" 
-                                                                                style={{ backgroundColor: '#BBBBBB'}}
+                                                                                style={{ backgroundColor: '#BBBBBB',textAlign:"end"}}
                                                                                 step="any"
                                                                                 min="1"
                                                                                 max="999999.999999"
@@ -665,7 +680,7 @@ class PreVentaAdd extends React.Component{
                                                                                 onFocus={()=>this.setActiveInput(DetItem,"Monto")}
                                                                             />
                                                                         </div>
-                                                                        <div className="collapse" id="collapseExample">
+                                                                        <div className="collapse mt-1" id="collapseExample">
                                                                             <button type="button" className="btn btn-success mr-2" title="Sumar"
                                                                                 onClick={()=>this.AgregarCantidadDet(DetItem)}>
                                                                                 <i className="fa fa-plus" title="Sumar"></i>
@@ -731,7 +746,8 @@ class PreVentaAdd extends React.Component{
                                                                     <td onClick={()=>this.AddProductoInList(producto)} style={{fontSize:"14px"}}>{producto.NombreProducto} - {producto.NombrePresentacion}</td>
                                                                     <td onClick={()=>this.AddProductoInList(producto)} bgcolor="#2E60FA">
                                                                         
-                                                                        <div style={{ color: 'white',textAlign:"end"}}/*style={{backgroundColor: "#2E60FA"}}*/>
+                                                                        <div style={{ color: 'white',textAlign:"end"}}>
+                                                                            {/* falta chancar ese precio con el nuevo valor con igv */}
                                                                             {producto.Precio}
                                                                         </div>
                                                                     </td>
