@@ -33,7 +33,7 @@ const Login = ({ location }) => {
             <div className="p-4 card">
                 <form className="card-body" action="/api/auth/login" method="POST">
                     <div className="form-group">
-                        <input ref={usernameInput} placeholder="Usuario" name="username" type="text"/>
+                        <input ref={usernameInput} placeholder="Usuario" name="username" type="text" autoFocus/>
                     </div>
                     <div className="form-group">
                         <input ref={passwordInput} placeholder="Contraseña" name="password" type="password"/>
