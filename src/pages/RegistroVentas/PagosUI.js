@@ -1,6 +1,7 @@
 import React from "react";
 import DetallePago from "./DetallePago";
 import "./styles/Pagos.css";
+import DetalleProductoCarrito from "../../componentes/Preventas/DetalleProductoCarrito";
 
 const PagosUI = () => {
   return (
@@ -8,11 +9,22 @@ const PagosUI = () => {
       <div className="pagos__container">     
         <div className="pagos">
           <div className="preventa__container">
-            <div className="preventa__cliente">cliente</div>
-            <div className="preventa__carrito">carrito</div>
+            <div className="preventa__cliente">Cliente</div>
+            <div className="preventa__carrito">
+              Carrito
+              {/* <DetaleProductoCarrito
+                    detallePreventa={this.state.detallePreventa}
+                    InputCantidadDetalleChange={this.InputCantidadDetalleChange}
+                    InputMontoChange={this.InputMontoChange}
+                    setActiveInput={this.setActiveInput}
+                    AgregarCantidadDet={this.AgregarCantidadDet}
+                    RestarCantidadDet={this.RestarCantidadDet}
+                    RemoveProductoInList={this.RemoveProductoInList}
+              />  */}
+            </div>
           </div>
           <div className="calculadora">
-            calculadora
+            Calculadora
           </div>
           <div className="encabezado">
           <div className="mt-3">Pagos</div>
