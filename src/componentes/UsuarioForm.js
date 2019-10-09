@@ -14,6 +14,10 @@ const UsuarioForm = ({ Usuario, closeModal }) => {
 	const [sucursales, setSucursales] = useState(null);
 	const [empleados, setEmpleados] = useState(null);
 
+
+	/**********************************************
+	 * Obtener sucursales al montar el componente *
+	 **********************************************/
 	useEffect( () => {
 		const getSucursales = async () => {
 			//const {sucursales} = apiFetch("/api/sucursales")
@@ -32,6 +36,10 @@ const UsuarioForm = ({ Usuario, closeModal }) => {
 		getSucursales();
 	}, [])
 
+
+	/************************************************************
+	 * Obtener empleados cuando esté seleccionada una surcursal *
+	 ************************************************************/
 	useEffect( () => {
 		if ( sucursales === null || IdSucursal === null )
 			return;
@@ -63,8 +71,14 @@ const UsuarioForm = ({ Usuario, closeModal }) => {
 		if (password !== passwordConfirm)
 			return Notify("Contraseñas no concuerdan", "error", 1500 )
 
+		const postUrl = Usuario.IdUsuario
+						? `/api/usuarios/${Usuario.IdUsuario}`	// Editar usuario
+						: "/api/usuarios"						// Nuevo usuario
+		const estado = Usuario.IdUsuario
+						? "_estado_usuario_update"
+						: "_estado_usuario_insert"
 		const data = {usuario, password, IdSucursal, IdEmpleado};
-		const {error} = await apiFetch("/api/usuarios", ["_estado_usuario_insert"], {
+		const {error} = await apiFetch(postUrl, [estado], {
 			method: "POST",
             headers: { 'Content-Type': 'application/json' },
 			body: JSON.stringify(data)
@@ -74,10 +88,6 @@ const UsuarioForm = ({ Usuario, closeModal }) => {
 		Notify("Usuario ingresado exitosamente")
 		closeModal()
 	}
-
-	if (!Usuario)
-		Usuario = {
-		}
 
 	return (
 		<>
