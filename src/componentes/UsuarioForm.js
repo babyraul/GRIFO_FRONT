@@ -98,7 +98,7 @@ const UsuarioForm = ({ Usuario, closeModal }) => {
 
 				{ sucursales && <SelectSearch value={IdSucursal} onChange={ e=>{setIdSucursal(e.value)} } options={sucursales} name="IdSucursal" placeholder="Sucursal" />}
 				{ empleados &&  <SelectSearch value={IdEmpleado} onChange={ e=>{setIdEmpleado(e.value)} } options={empleados}  name="IdEmpleado" placeholder="Empleado" />}
-                <input className="mt-3 w-100 btn btn-primary" type="submit" value="Agregar Usuario"/>
+                <input className="mt-3 w-100 btn btn-primary" type="submit" value={Usuario.IdUsuario ? "Actualizar" : "Agregar"}/>
 			</form>
 		</>
 	);
