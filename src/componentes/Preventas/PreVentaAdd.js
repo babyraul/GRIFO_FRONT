@@ -79,10 +79,36 @@ class PreVentaAdd extends React.Component{
                 loading: false,
                 dataProductos: productos
             });
+            /***********************************************************************/ 
+            //aca poner funcion for y dentro un if para ver si se le suma lo del igv
+            /** si el idAfecta es 1 - 8 */
+            /***********************************************************************/ 
+            this.AfectaIGV(this.state.dataProductos.productos)
         } catch (error) {
             this.setState({ loading: false, error: error });
         }
 
+    }
+    
+    AfectaIGV = productos =>{
+        console.log(productos)
+        // productos.map(producto => {
+        //     if (producto.IdAfectacionIgv>0 && producto.IdAfectacionIgv<9)
+        //         producto.Precio=producto.Precio*(1.18)
+        // })
+        for (let i = 0; i < productos.length; i++) {
+            if (productos[i].IdAfectacionIgv>0 && productos[i].IdAfectacionIgv<9) {
+                productos[i].Precio=productos[i].Precio*(1.18)
+                
+            }else{
+                if (productos[i].IdAfectacionIgv==19) {
+                    productos[i].Precio=productos[i].Precio+(productos[i].Precio*0.18)+0.10
+                }
+            }
+            
+        }
+        this.setState(this.state.dataProductos)
+        console.log("2")
     }
 
     handleChange = (e) => {
@@ -727,7 +753,8 @@ class PreVentaAdd extends React.Component{
                                                                     <td onClick={()=>this.AddProductoInList(producto)} style={{fontSize:"14px"}}>{producto.NombreProducto} - {producto.NombrePresentacion}</td>
                                                                     <td onClick={()=>this.AddProductoInList(producto)} bgcolor="#2E60FA">
                                                                         
-                                                                        <div style={{ color: 'white',textAlign:"end"}}/*style={{backgroundColor: "#2E60FA"}}*/>
+                                                                        <div style={{ color: 'white',textAlign:"end"}}>
+                                                                            {/* falta chancar ese precio con el nuevo valor con igv */}
                                                                             {producto.Precio}
                                                                         </div>
                                                                     </td>
