@@ -8,6 +8,7 @@ import Keyboard from "react-simple-keyboard";
 //import "react-simple-keyboard/build/css/index.css";
 import ModalCliente from '../clientes/ClienteModal';
 import ClienteNuevo from '../clientes/ClientesNuevo';
+import {IGV} from '../../Global'
 
 const mapStateToProps = state => {
     
@@ -79,36 +80,28 @@ class PreVentaAdd extends React.Component{
                 loading: false,
                 dataProductos: productos
             });
-            /***********************************************************************/ 
-            //aca poner funcion for y dentro un if para ver si se le suma lo del igv
-            /** si el idAfecta es 1 - 8 */
-            /***********************************************************************/ 
             this.AfectaIGV(this.state.dataProductos.productos)
         } catch (error) {
             this.setState({ loading: false, error: error });
         }
 
     }
-    
+    /********************************************* */
+    /**CALCULAR EL PRECIO CON IGV SI CORRESPONDE** */
+    /********************************************* */
     AfectaIGV = productos =>{
-        console.log(productos)
-        // productos.map(producto => {
-        //     if (producto.IdAfectacionIgv>0 && producto.IdAfectacionIgv<9)
-        //         producto.Precio=producto.Precio*(1.18)
-        // })
         for (let i = 0; i < productos.length; i++) {
             if (productos[i].IdAfectacionIgv>0 && productos[i].IdAfectacionIgv<9) {
-                productos[i].Precio=productos[i].Precio*(1.18)
+                productos[i].Precio=productos[i].Precio+(productos[i].Precio*IGV)
                 
             }else{
                 if (productos[i].IdAfectacionIgv==19) {
-                    productos[i].Precio=productos[i].Precio+(productos[i].Precio*0.18)+0.10
+                    productos[i].Precio=productos[i].Precio+(productos[i].Precio*IGV)+0.10
                 }
             }
             
         }
         this.setState(this.state.dataProductos)
-        console.log("2")
     }
 
     handleChange = (e) => {
