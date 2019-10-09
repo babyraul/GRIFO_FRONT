@@ -19,10 +19,15 @@ const useLogin = () => {
         })
 
         switch (respuesta.status) {
-            case 401:   return {alertType: "error", header:"Denegado", message: "Usuario o contraseña incorrecto"};
-            case 400:   return {alertType: "warning", header:"Verificar", message: "Usuario o contraseña está vacío"};
-            default:    return {alertType: "error", header:"Error inesperado", message: `status: ${respuesta.status}`};
-            case 200:   break;  // continuar, login exitoso
+            case 401: {
+                const {motivo} = await respuesta.json();
+                return {alertType: "error", header:"Denegado", message: motivo};
+            }
+            default: {
+                console.log(respuesta)
+                return {alertType: "error", header:"Error inesperado", message: `status: ${respuesta.status}`};
+            }
+            case 200: break;  // continuar, login exitoso
         }
 
         const sesion = await respuesta.json();

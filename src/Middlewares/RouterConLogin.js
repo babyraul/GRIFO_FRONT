@@ -16,6 +16,7 @@ const RequiereLogin = ({component: Component, ...props}) => {
                     state: { from: props.location }
                 }}
             />;
+        default:
     }
     
 }
