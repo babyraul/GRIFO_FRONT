@@ -5,6 +5,7 @@ import matchSorter from 'match-sorter';
 import apiFetch from "../helpers/apiFetch"
 import Modal from "../componentes/Modal";
 import UsuarioForm from "../componentes/UsuarioForm";
+import Notify from '../componentes/Notify';
 
 const Usuarios = () => {
 
@@ -28,7 +29,20 @@ const Usuarios = () => {
         getUsuarios();
     }, []);
 
-
+    const desactivarUsuario = async IdUsuario => {
+        if (!IdUsuario)
+            return Notify(`Error, id es '${IdUsuario}'`);
+		const url = `/api/usuarios/${IdUsuario}`;
+		const data = {Estado: "inactivo"};
+		const {error} = await apiFetch(url, ["_estado_usuario_update"], {
+			method: "POST",
+            headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify(data)
+		})
+		if (error)
+			return
+		Notify("Usuario inhabilitado exitosamente");
+    }
 
     // Configurador de columnas para ReactTable
     const addColumn = (key, NombreMostrar=key) => {
@@ -51,12 +65,13 @@ const Usuarios = () => {
             Header: "Opciones",
             filterable: false,
             Cell: (f) => {
+                const usuario = f.original
                 return (
                     <div align="center">
-                        <button type="button" className="btn btn-outline-primary" onClick={ () => setUsuario(f.original) } >
+                        <button type="button" className="btn btn-outline-primary" onClick={ ()=>setUsuario(usuario) } >
                             <i className="fas fa-edit"></i>
                         </button>
-                        <button type="button" className="btn btn-outline-danger ml-3" onClick={()=>{}} >
+                        <button type="button" className="btn btn-outline-danger ml-3" onClick={ ()=>desactivarUsuario(usuario.IdUsuario) } >
                             <i className="fas fa-trash-alt"></i>
                         </button>
                     </div>
