@@ -104,6 +104,8 @@ class TurnosCaja extends React.Component{
             monedas05:0,
             monedas02:0,
             monedas01:0,
+//Arqueo
+            ArqueoShow:true,
             data: {
                 movCajas:[]
             },
@@ -147,6 +149,7 @@ class TurnosCaja extends React.Component{
     }
 
     verificarTurno = async() => {
+        //Ver si la empresa tiene configurado el arqueo o no
         this.setState({loading:true, error:null})
         try {
             const response = await fetch(`/api/cajas/verificar/Turno`);
@@ -155,24 +158,33 @@ class TurnosCaja extends React.Component{
                 loading: false,
                 dataTur: data
             })
-            console.log(data)
-            if(data.Turno.length === 0){
+            // console.log(data.Turno[1][0].Estado)
+            if(data.Turno[0][0].length === 0){
                 console.log("Crear nuevo turno")
             } else {
-                console.log(data.Turno[0].IdTurnoCaja) //Llenar la info en base al turno registrado, cambiar status a true y llenar todo en base al id del turno
+                console.log(data.Turno[0][0].IdTurnoCaja) //Llenar la info en base al turno registrado, cambiar status a true y llenar todo en base al id del turno
                 //Setear la info traida de la base de datos
                 this.setState({
                     show: true,
-                    IdCaja: data.Turno[0].IdCaja, 
-                    IdSupervisor: data.Turno[0].IdSupervisorTurno, 
-                    MontoInicial: data.Turno[0].MontoInicial,
-                    MontoFinalEfectivoSistema: data.Turno[0].MontoFinalEfectivoSistema, 
-                    MontoFinalEfectivoSistemaTemp:data.Turno[0].MontoFinalEfectivoSistema,
-                    MontoFinalTarjetaCSistema: data.Turno[0].MontoFinalTarjetaCSistema, 
-                    MontoFinalTarjetaDSistema: data.Turno[0].MontoFinalTarjetaDSistema, 
-                    MontoFinalOtraTarjetaSistema: data.Turno[0].MontoFinalOtraTarjetaSistema, 
-                    Saldo:data.Turno[0].MontoFinalEfectivoSistema
+                    IdCaja: data.Turno[0][0].IdCaja, 
+                    IdSupervisor: data.Turno[0][0].IdSupervisorTurno, 
+                    MontoInicial: data.Turno[0][0].MontoInicial,
+                    MontoFinalEfectivoSistema: data.Turno[0][0].MontoFinalEfectivoSistema, 
+                    MontoFinalEfectivoSistemaTemp:data.Turno[0][0].MontoFinalEfectivoSistema,
+                    MontoFinalTarjetaCSistema: data.Turno[0][0].MontoFinalTarjetaCSistema, 
+                    MontoFinalTarjetaDSistema: data.Turno[0][0].MontoFinalTarjetaDSistema, 
+                    MontoFinalOtraTarjetaSistema: data.Turno[0][0].MontoFinalOtraTarjetaSistema, 
+                    Saldo:data.Turno[0][0].MontoFinalEfectivoSistema
                 })
+                if (data.Turno[1][0].Estado == 1) {
+                    this.setState({
+                        ArqueoShow: false
+                    })
+                }else {
+                    this.setState({
+                        ArqueoShow: true
+                    })
+                }
                 this.obtenerMovimientos()
             }
         }catch(error){
@@ -353,8 +365,16 @@ class TurnosCaja extends React.Component{
             })
             const rpta = await res.json() //Es una promesa, se usa await para recibir el resultado de la funcion JSON
             console.log(rpta[0][0], rpta[1][0]) //00 es el IdTurnoCaja y el 10 es ManejaArqueo (En base a esto se musestra el arqueo, se activa/Desactiva el ingreso monto final)
-
-              
+            if (rpta[1][0] == 1) {
+                this.setState({
+                    ArqueoShow: false
+                })
+            }else {
+                this.setState({
+                    ArqueoShow: true
+                })
+            }
+            
         }
         catch (err) {console.log(err)}
         this.ActivarMovimientos()
@@ -374,7 +394,18 @@ class TurnosCaja extends React.Component{
                     MontoFinalEfectivoFisico: this.state.MontoFinalEfectivoFisico, 
                     MontoFinalTarjetaCFisico: this.state.MontoFinalTarjetaCFisico, 
                     MontoFinalTarjetaDFisico: this.state.MontoFinalTarjetaDFisico, 
-                    MontoFinalOtraTarjetaFisico: this.state.MontoFinalOtraTarjetaFisico,     
+                    MontoFinalOtraTarjetaFisico: this.state.MontoFinalOtraTarjetaFisico,  
+                    billetes200: this.state.billetes200, 
+                    billetes100: this.state.billetes100, 
+                    billetes50: this.state.billetes50, 
+                    billetes20: this.state.billetes20, 
+                    billetes10: this.state.billetes10, 
+                    monedas5: this.state.monedas5, 
+                    monedas2: this.state.monedas2, 
+                    monedas1: this.state.monedas1,     
+                    monedas05: this.state.monedas05, 
+                    monedas02: this.state.monedas02, 
+                    monedas01: this.state.monedas01,     
                 }),
                 headers: {
                     'Accept': 'application/json',
@@ -790,7 +821,7 @@ class TurnoCierre extends React.Component{ //Va todo el formulario de cierre de 
                         <li className="nav-item">
                             <a className="nav-link active" id="pills-Montos-tab" data-toggle="pill" href="#pills-montos" role="tab" aria-controls="pills-montos" aria-selected="true">Ingreso de montos</a>
                         </li>
-                        <li className="nav-item">
+                        <li hidden={this.props.state.ArqueoShow} className="nav-item">
                             <a className="nav-link" id="pills-Arqueo-tab" data-toggle="pill" href="#pills-arqueo" role="tab" aria-controls="pills-arqueo" aria-selected="false">Arqueo de Caja</a>
                         </li>
                     </ul>
@@ -813,7 +844,7 @@ class TurnoCierre extends React.Component{ //Va todo el formulario de cierre de 
                                         <td align="center"><img src={EfectivoLogo}/>Efectivo</td>
                                         <td align="center">{this.props.state.MontoFinalEfectivoSistema}</td>
                                         <td>
-                                            <input onChange={this.props.handleChange} type="number" placeholder="Monto Físico" name="MontoFinalEfectivoFisico" disabled value={this.props.state.MontoFinalEfectivoFisico}></input>
+                                            <input onChange={this.props.handleChange} type="number" placeholder="Monto Físico" name="MontoFinalEfectivoFisico" value={this.props.state.MontoFinalEfectivoFisico}></input>
                                         </td>
                                     </tr>
                                     <tr>
@@ -861,9 +892,9 @@ class TurnoCierre extends React.Component{ //Va todo el formulario de cierre de 
         
                         </div>
                     </div>
-
+                    
                     {/* Aqui va el arqueo de caja, donde se van a colocar la cantidad de cada moneda/billete */}
-                    <div className="tab-pane fade" id="pills-arqueo" role="tabpanel" aria-labelledby="pills-Arqueo-tab">
+                    <div  className="tab-pane fade" id="pills-arqueo" role="tabpanel" aria-labelledby="pills-Arqueo-tab">
                         <div className="row form-group col-12">
                             <table className="table table-hover">
                                 <thead className="text-center bg-dark text-white col-12">
