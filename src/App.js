@@ -10,6 +10,7 @@ import './App.css';
  ***************************************/
 import ClientesListaContainer from './componentes/clientes/ClientesListaContainerN';
 import Empleados from './componentes/Empleados/Empleados';
+import EmpleadoAddMaster from './componentes/Empleados/EmpleadoAddMaster';
 import Sucursales from './componentes/Sucursales/Sucursales';
 import EditarEmpleado from './componentes/Empleados/EditarEmpleado';
 import AddEmpleado from './componentes/Empleados/AddEmpleado';
@@ -57,6 +58,7 @@ function App() {
             <Route exact path="/empleados" component={Empleados} />
             <Route exact path="/empleados/edit/:IdEmpleado" component={EditarEmpleado} />
             <Route exact path="/empleados/add" component={AddEmpleado} />
+            <Route exact path="/empleados/addMaster" component={EmpleadoAddMaster} />
             <Route exact path="/sucursales" component={Sucursales} />
             <Route exact path="/sucursales/add" component={AddSucursales} />
             <Route exact path="/sucursales/edit/:IdSucursal" component={EditSucursales} />
