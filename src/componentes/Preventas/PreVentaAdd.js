@@ -87,7 +87,7 @@ class PreVentaAdd extends React.Component{
     /********************************************* */
     AfectaIGV = productos =>{
         for (let i = 0; i < productos.length; i++) {
-            if (productos[i].IdAfectacionIgv>0 && productos[i].IdAfectacionIgv<9) {
+            if (productos[i].IdAfectacionIgv<9) {
                 productos[i].Precio=productos[i].Precio+(productos[i].Precio*IGV)
                 
             }else{
@@ -231,11 +231,11 @@ class PreVentaAdd extends React.Component{
             
         }else{//si ya existe aumenta cantidad en 1
             findItemArray.Cantidad++
-            findItemArray.Monto=findItemArray.Cantidad*findItemArray.Precio
+            findItemArray.Monto=findItemArray.Cantidad*findItemArray.PrecioVenta
             this.setState(this.state.detallePreventa)
             this.montoTotalDetalle(this.state.detallePreventa.detalleItem) 
         }
-        console.log(this.state.detallePreventa)
+        //console.log(this.state.detallePreventa)
     }
 
     RemoveProductoInList(item){
@@ -640,7 +640,7 @@ class PreVentaAdd extends React.Component{
                                                                         
                                                                         <div style={{ color: 'white',textAlign:"end"}}>
                                                                             {/* falta chancar ese precio con el nuevo valor con igv */}
-                                                                            {producto.Precio}
+                                                                            {producto.Precio.toFixed(2)}
                                                                         </div>
                                                                     </td>
                                                                     <td onClick={()=>this.AddProductoInList(producto)} bgcolor="#BBBBBB">
