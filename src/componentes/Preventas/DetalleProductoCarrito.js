@@ -1,5 +1,4 @@
 import React from "react";
-import { Link } from "react-router-dom";
 
 class DetaleProductoCarrito extends React.Component {
   render() {
@@ -38,7 +37,7 @@ class DetaleProductoCarrito extends React.Component {
                               this.props.setActiveInput(DetItem, "Cantidad");
                             }} //cuando esta focus
                           />
-                          <input
+                          {/* <input
                             type="number"
                             style={{
                               backgroundColor: "#2E60FA",
@@ -53,6 +52,23 @@ class DetaleProductoCarrito extends React.Component {
                             className="inputMontoDet col-7"
                             onFocus={() =>
                               this.props.setActiveInput(DetItem, "Monto")
+                            }
+                          /> */}
+                          <input
+                            type="number"
+                            style={{
+                              backgroundColor: "#2E60FA",
+                              color: "white"
+                            }}
+                            step="any"
+                            min="0"
+                            max="999999.999999"
+                            value={DetItem.PrecioVenta}
+                            onChange={e => this.props.InputPrecioVentaChange(e, DetItem)}
+                            name="PrecioVenta"
+                            className="inputPrevioVentaDet col-7"
+                            onFocus={() =>
+                              this.props.setActiveInput(DetItem, "PrecioVenta")
                             }
                           />
                         </div>
@@ -83,6 +99,9 @@ class DetaleProductoCarrito extends React.Component {
                           </button>
                         </div>
                       </div>
+                    </td>
+                    <td>
+                      {DetItem.Monto.toFixed(2)}
                     </td>
                   </tr>
                 );
