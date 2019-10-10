@@ -318,6 +318,24 @@ class PreVentaAdd extends React.Component{
         })
         
     }
+
+    /*FindPrecioPorMayor = item =>{
+        
+        const listaProducto=this.state.dataProductos.productos
+        
+        const findItemPrecioPorMenor= listaProducto.find( findItem =>{    
+            return(findItem.IdStock == item.IdStock && findItem.IdPresentacion == item.IdPresentacion
+                && findItem.IdPrecioPlantilla==2)
+        })
+        const findItemPrecioPorMayor= listaProducto.find( findItem =>{    
+            return(findItem.IdStock == item.IdStock && findItem.IdPresentacion == item.IdPresentacion
+                && findItem.IdPrecioPlantilla==3)
+        })
+        if (findItemPrecioPorMayor && item.Cantidad>=findItemPrecioPorMayor.CantidadPrecio) {
+                item.Precio=findItemPrecioPorMayor.Precio
+                item.PrecioVenta=findItemPrecioPorMayor.Precio
+        }
+    }*/
     
     InputCantidadDetalleChange = (event,item) => {
         const listaItems= this.state.detallePreventa.detalleItem
@@ -326,6 +344,8 @@ class PreVentaAdd extends React.Component{
         const {value } = event.target;
 
         listaItems[key].Cantidad=value
+
+        //this.FindPrecioPorMayor(item)
         
         listaItems[key].Monto=value*listaItems[key].PrecioVenta
 
@@ -357,9 +377,25 @@ class PreVentaAdd extends React.Component{
         
         listaItems[key].Monto=value*listaItems[key].Cantidad
 
+        this.FindPrecioCosto(item)
+
         this.setState(this.state.detallePreventa)
         this.montoTotalDetalle(listaItems)
 
+    }
+
+    FindPrecioCosto = item =>{
+        const listaProducto=this.state.dataProductos.productos
+        
+        const findItemPrecioCosto= listaProducto.find( findItem =>{    
+            return(findItem.IdStock == item.IdStock && findItem.IdPresentacion == item.IdPresentacion
+                && findItem.IdPrecioPlantilla==1)
+        })
+
+        if (item.PrecioVenta < findItemPrecioCosto.Precio) {
+            //item.PrecioVenta = findItemPrecioCosto.Precio
+            console.log(`precio ingresado ${item.PrecioVenta} es menor al precio de costo del producto ${findItemPrecioCosto.Precio}`)
+        }
     }
 
     montoTotalDetalle=(items)=>{
