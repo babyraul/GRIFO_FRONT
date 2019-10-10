@@ -348,7 +348,7 @@ class TurnosCaja extends React.Component{
 
     AperturarTurno = async(e) =>{ 
         //Aqui va todo el modal con la información para aperturar una caja
-        e.preventDefault()
+        //e.preventDefault()
         try{
             const res = await fetch(`/api/cajas/aperturar/turno`,{
                 method:'POST',
