@@ -20,9 +20,9 @@ const Usuarios = () => {
             if (error)
                 return;
             const [usuariosList] = data_tables;
-            // Concatenar "Nombres" y "Apellidos" en un solo campo llamado "Empleado"
-            const usuarios = usuariosList.map(  ({IdUsuario, IdEmpleado, IdSucursal, Usuario, Nombres, Apellidos, Sucursal, RazonSocial})  =>  {
-                return {IdUsuario, IdEmpleado, IdSucursal, Usuario, Empleado: `${Nombres} ${Apellidos}`, Sucursal: `${RazonSocial} - ${Sucursal}` }
+            // Concatenar "Nombres" con "Apellidos" y "RazonSocial" con "Sucursal"
+            const usuarios = usuariosList.map(  ({IdUsuario, IdEmpleado, IdSucursal, Usuario, Estado, Nombres, Apellidos, Sucursal, RazonSocial})  =>  {
+                return {IdUsuario, IdEmpleado, IdSucursal, Usuario, Estado, Empleado: `${Nombres} ${Apellidos}`, Sucursal: `${RazonSocial} - ${Sucursal}` }
             });
             setUsuarios(usuarios);
         }
@@ -59,6 +59,7 @@ const Usuarios = () => {
         addColumn("Usuario"),
         addColumn("Empleado"),
         addColumn("Sucursal"),
+        addColumn("Estado"),
 
         // Columna donde están los botones para editar y eliminar usuario
         {
