@@ -24,7 +24,16 @@
   font-size: 90%;
 }
   
-a:hover {
-  opacity: 0.20;
+a:hover, .link-button:hover {
+  opacity: 0.40;
   color: #000000;
+}
+
+.link-button {
+  background-color: transparent;
+  border: none;
+  cursor: pointer;
+  display: inline;
+  margin: 0;
+  padding: 0;
 }
