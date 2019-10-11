@@ -160,7 +160,7 @@ class TurnosCaja extends React.Component{
             })
             // console.log(data.Turno[1][0].Estado)
             if(data.Turno[0][0].length === 0){
-                console.log("Crear nuevo turno")
+                console.log("Crear nuevo turno") //Redirigir a la apertura de turno
             } else {
                 console.log(data.Turno[0][0].IdTurnoCaja) //Llenar la info en base al turno registrado, cambiar status a true y llenar todo en base al id del turno
                 //Setear la info traida de la base de datos
@@ -194,7 +194,7 @@ class TurnosCaja extends React.Component{
         
     }
 
-    confirmaSupervisor = async(e) => { //Debe mandar el Id del supervisor y la contraseña y en la base confirmar que está bien retornando un estado "coinciden" o "no coinciden"
+    confirmaSupervisor = async(e) => { //OTro Componente - Debe mandar el Id del supervisor y la contraseña y en la base confirmar que está bien retornando un estado "coinciden" o "no coinciden"
         e.preventDefault()
     //Enviar Usuario y password para confirmar que es el supervisor
     //Retorna una confirmacion y se cambia el state "Confirmacion" 
@@ -346,7 +346,7 @@ class TurnosCaja extends React.Component{
         });
     }
 
-    AperturarTurno = async(e) =>{ 
+    AperturarTurno = async(e) =>{  //Otro Componente
         //Aqui va todo el modal con la información para aperturar una caja
         //e.preventDefault()
         try{
@@ -506,7 +506,7 @@ class TurnosCaja extends React.Component{
         this.setState({
             modalIsOpen:true
         })
-        //this.obtenerUsuarios() //Cuando le das click al boton recien te trae los usuarios
+        //this.obtenerUsuarios() Cuando le das click al boton recien te trae los usuarios
         this.obtenerCajas()
     }
 
