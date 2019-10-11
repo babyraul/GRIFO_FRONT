@@ -50,7 +50,8 @@ class PreVentaAdd extends React.Component{
             TasaICBPER:1,
             Descuento:1,
             Total:1,
-            IdModalidadPago:1
+            IdModalidadPago:1,
+            IdCCE:1
         }
         this.getProductos = this.getProductos.bind(this);
         this.handleChange = this.handleChange.bind(this);
@@ -159,6 +160,7 @@ class PreVentaAdd extends React.Component{
             if (listaItems[key]) {
                 listaItems[key].PrecioVenta=parseFloat(inputObj.PrecioVenta)
                 listaItems[key].Monto=listaItems[key].PrecioVenta*listaItems[key].Cantidad
+                this.FindPrecioCosto(this.state.item)
                 this.setState(this.state.detallePreventa)
             }
             this.montoTotalDetalle(listaItems)
@@ -181,6 +183,7 @@ class PreVentaAdd extends React.Component{
             this.state.inputTeclado.Cantidad=item.Cantidad
             //this.state.inputTeclado.Monto=item.Monto
             this.state.inputTeclado.PrecioVenta=item.PrecioVenta
+            
             this.setState(this.state.inputTeclado)
             //console.log(this.state.inputTeclado.Cantidad)
         });
@@ -221,7 +224,8 @@ class PreVentaAdd extends React.Component{
                 ...dp,
                 Cantidad:1, 
                 PrecioVenta:dp.Precio, 
-                Monto:dp.Precio
+                Monto:dp.Precio,
+                mensaje:""
             }))
             
             //se agrega al state solo el ultimo elemento de detprod q es e ultimo agregado
@@ -286,7 +290,7 @@ class PreVentaAdd extends React.Component{
             fetch(`/api/preVentas/traerCliente/${DNI}`)
             .then(res => res.json())
             .then(data => {
-                //console.log(data[0].IdCliente);
+                
                 this.setState({
                 loading:false,
                 //si existe el cliente es = a data[0] y si no, 'no exite'
@@ -393,9 +397,8 @@ class PreVentaAdd extends React.Component{
         })
 
         if (item.PrecioVenta < findItemPrecioCosto.Precio) {
-            //item.PrecioVenta = findItemPrecioCosto.Precio
-            console.log(`precio ingresado ${item.PrecioVenta} es menor al precio de costo del producto ${findItemPrecioCosto.Precio}`)
-        }
+            item.mensaje=`precio ingresado ${item.PrecioVenta} es menor al precio de costo del producto ${findItemPrecioCosto.Precio}`
+        }else{item.mensaje=""}
     }
 
     montoTotalDetalle=(items)=>{
@@ -427,7 +430,8 @@ class PreVentaAdd extends React.Component{
                     TasaICBPER:this.state.TasaICBPER,
                     Descuento:this.state.Descuento,
                     Total:this.state.totalMonto,
-                    IdModalidadPago:this.state.IdModalidadPago
+                    IdModalidadPago:this.state.IdModalidadPago,
+                    IdCCE:this.state.IdCCE
                 }),
                 headers: {
                     Accept: "application/json",
@@ -455,6 +459,7 @@ class PreVentaAdd extends React.Component{
         const items=this.state.detallePreventa.detalleItem
         for (let i = 0; i < items.length; i++) { 
             try {
+                //poner aqui, si el producto tiene icbper, restarle los 10 de bolsa de impuesto
                 fetch("/api/preVentas/addDetalle",{
                     method: "POST",
                     body: JSON.stringify({
@@ -538,7 +543,7 @@ class PreVentaAdd extends React.Component{
                                     <DetaleProductoCarrito
                                         detallePreventa={this.state.detallePreventa}
                                         InputCantidadDetalleChange={this.InputCantidadDetalleChange}
-                                        InputMontoChange={this.InputMontoChange}
+                                        //InputMontoChange={this.InputMontoChange}
                                         setActiveInput={this.setActiveInput}
                                         AgregarCantidadDet={this.AgregarCantidadDet}
                                         RestarCantidadDet={this.RestarCantidadDet}
@@ -671,7 +676,9 @@ class PreVentaAdd extends React.Component{
                                                         filtrarProductos.map(producto=>{
                                                             return(
                                                                 <tr key="{producto.IdStock}">
-                                                                    <td onClick={()=>this.AddProductoInList(producto)} style={{fontSize:"14px"}}>{producto.NombreProducto} - {producto.NombrePresentacion}</td>
+                                                                    <td onClick={()=>this.AddProductoInList(producto)} style={{fontSize:"14px"}}>
+                                                                        {producto.NombreProducto} - {producto.NombrePresentacion}
+                                                                    </td>
                                                                     <td onClick={()=>this.AddProductoInList(producto)} bgcolor="#2E60FA">
                                                                         
                                                                         <div style={{ color: 'white',textAlign:"end"}}>
