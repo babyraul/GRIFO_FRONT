@@ -27,14 +27,13 @@ import Uno from "../images/TarjetasLogo/1Pequeño.png"
 import CincuentaM from "../images/TarjetasLogo/05Pequeño.png"
 import VeinteM from "../images/TarjetasLogo/02Pequeño.png"
 import DiezM from "../images/TarjetasLogo/01Pequeño.png"
-import CincoM from "../images/TarjetasLogo/005Pequeño.png"
 
 
 import { isNull } from 'util';
 import { tsMethodSignature } from '@babel/types';
 
 
-class TurnosCaja extends React.Component{
+class AperturarTurnosMovcaja extends React.Component{
     constructor(){
         super()
         this.state={
@@ -977,4 +976,4 @@ class TurnoCierre extends React.Component{ //Va todo el formulario de cierre de 
     }
 }
 
-export default TurnosCaja;
+export default AperturarTurnosMovcaja;

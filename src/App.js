@@ -28,7 +28,8 @@ import Landing from './Landing';
 import Productos from './pages/Productos';
 import NewProduct from './pages/NewProduct';
 import Presentaciones from './pages/Presentaciones';
-import TurnosCajaList from './componentes/movimientosCaja/TurnosCaja.js';
+import AperturarTurnosMovcaja from './componentes/movimientosCaja/AperturarTurnosMovcaja.js';
+import turnosDetalle from './componentes/turnosDetalle/turnosDetalle.js';
 import PreVentaAdd from './componentes/Preventas/PreVentaAdd';
 import "./componentes/styles/@fortawesome/fontawesome-free/css/all.css"
 
@@ -67,7 +68,8 @@ function App() {
             <RouterConLogin exact path="/productos" component={Productos} />
             <RouterConLogin exact path="/productos/new" component={NewProduct} />
             <RouterConLogin exact path="/presentaciones/:IdProducto" component={Presentaciones} />
-            <Route exact path="/TurnosCaja" component={TurnosCajaList} />
+            <Route exact path="/AperturarTurnosMovcaja/" component={AperturarTurnosMovcaja} />
+            <Route exact path="/TurnosDetalle/" component={turnosDetalle} />
             <Route exact path="/preVentas/add" component={PreVentaAdd} />
           </Switch>
         </Layout>
