@@ -4,6 +4,7 @@ import PageError from "../componentes/PageError";
 import PageLoading from "../componentes/PageLoading";
 import swal from "sweetalert";
 import jsPDF from "jspdf";
+import { PRECIO_COSTO, IGV } from "../Global";
 
 class VerDetallesPresentacion extends Component {
   constructor(props) {
@@ -20,6 +21,7 @@ class VerDetallesPresentacion extends Component {
       precios: [],
       lotes: [],
       unidades: [],
+      preciosinactivos: [],
       monedas: [],
       isLoading: false,
       error: null,
@@ -34,17 +36,23 @@ class VerDetallesPresentacion extends Component {
       IdPrecio: null,
       precio: {
         IdPrecio: null,
+        IdPrecioPlantilla: null,
         NombrePrecio: null,
         IdMoneda: null,
         Precio: null,
         Porcentaje: null,
-        Observaciones: null
+        Observaciones: null,
+        Cantidad: null
       },
       NuevoNombrePrecio: null,
       NuevoPrecio: null,
       NuevasObservaciones: null,
       NuevoPorcentaje: null,
-      NuevaIdMoneda: 1
+      NuevaIdMoneda: 1,
+      NuevaCantidad: null,
+      PrecioIGV: null,
+      NuevoPrecioIGV: null,
+      AfectacionProducto: null
     };
 
     this.handleNombreChange = this.handleNombreChange.bind(this);
@@ -76,42 +84,64 @@ class VerDetallesPresentacion extends Component {
     this.handleNuevoPorcentajeChange = this.handleNuevoPorcentajeChange.bind(
       this
     );
+    this.handleCantidadChange = this.handleCantidadChange.bind(this);
+    this.handleNuevaCantidadChange = this.handleNuevaCantidadChange.bind(this);
+    this.handleNuevoPrecioIGVChange = this.handleNuevoPrecioIGVChange.bind(
+      this
+    );
+    this.handlePrecioIGVChange = this.handlePrecioIGVChange.bind(this);
   }
   componentDidMount() {
     const IdPresentacion = this.props.IdPresentacion;
+    const IdProducto = this.props.IdProducto
     this.getPresentacion(IdPresentacion);
     this.getPrecios(IdPresentacion);
     this.getUnidades();
+    this.getPreciosInactivos(IdPresentacion);
     this.getLotes();
     this.getMonedas();
+    this.getAfectacionProducto(IdProducto)
     this.setState({ isLoading: true });
   }
 
   handleNuevoNombrePrecioChange(e) {
-    this.setState({ NuevoNombrePrecio: e.target.value.toUpperCase() });
+    this.setState({
+      NuevoNombrePrecio: e.target.value
+    });
+  }
+  handleNuevaCantidadChange(e) {
+    this.setState({ NuevaCantidad: e.target.value });
   }
 
   async handleNuevoPrecioChange(e) {
-    await this.setState({
-      NuevoPrecio: e.target.value
+    const NuevoPrecio = e.target.value;
+    this.setState({
+      NuevoPrecio: NuevoPrecio
     });
 
     if (this.state.precioCosto.Precio === 0) {
       swal("ERROR", "Precio de Costo está en 0", "error");
     } else {
+      const CalculoNuevoPrecioIGV = Number(NuevoPrecio) + Number(NuevoPrecio) * IGV;
+
       await this.setState({
         NuevoPorcentaje:
-          ((this.state.NuevoPrecio - this.state.precioCosto.Precio) /
+          ((NuevoPrecio - this.state.precioCosto.Precio) /
             this.state.precioCosto.Precio) *
-          100
+          100,
+        NuevoPrecioIGV: this.decimalAdjust(
+          "round", CalculoNuevoPrecioIGV, -6)
       });
-      await this.setState({
-        NuevoPorcentaje: this.decimalAdjust(
-          "round",
-          this.state.NuevoPorcentaje,
-          0
-        )
-      });
+      await this.setState(
+        // (state,props)=>{}
+        {
+          NuevoPorcentaje: this.decimalAdjust(
+            "round",
+            this.state.NuevoPorcentaje,
+            0
+          )
+        }
+      );
     }
   }
 
@@ -137,12 +167,20 @@ class VerDetallesPresentacion extends Component {
   handleNuevaMonedaChange(e) {
     this.setState({ NuevaIdMoneda: e.target.value });
   }
+
   handleNuevasObservacionesChange(e) {
     this.setState({ NuevasObservaciones: e.target.value.toUpperCase() });
   }
+
   handleNombrePrecioChange(e) {
     let precio = { ...this.state.precio };
     precio.NombrePrecio = e.target.value.toUpperCase();
+    this.setState({ precio: precio });
+  }
+
+  handleCantidadChange(e) {
+    let precio = { ...this.state.precio };
+    precio.Cantidad = e.target.value;
     this.setState({ precio: precio });
   }
 
@@ -150,14 +188,22 @@ class VerDetallesPresentacion extends Component {
     let precio = { ...this.state.precio };
     precio.Precio = e.target.value;
     await this.setState({ precio: precio });
+    const CalculoPrecioIGV = Number(precio.Precio) + Number(precio.Precio) * IGV;
+    await this.setState({
+      PrecioIGV: this.decimalAdjust(
+        "round",CalculoPrecioIGV, -6)
+    });
 
     if (
-      (this.state.precioCosto.Precio === 0) &&
-      (this.state.precio.TipoPrecio != 1)
+      this.state.precioCosto.Precio === 0 &&
+      this.state.precio.IdPrecioPlantilla != PRECIO_COSTO
     ) {
       swal("ERROR", "Precio de Costo está en 0", "error");
     } else {
-      if (precio.TipoPrecio === 0 || precio.TipoPrecio === null) {
+      if (
+        precio.IdPrecioPlantilla != PRECIO_COSTO ||
+        precio.IdPrecioPlantilla === null
+      ) {
         precio.Porcentaje =
           ((precio.Precio - this.state.precioCosto.Precio) /
             this.state.precioCosto.Precio) *
@@ -167,8 +213,43 @@ class VerDetallesPresentacion extends Component {
           this.state.precio.Porcentaje,
           0
         );
-        await this.setState({ precio: precio });
+        await this.setState({
+          precio: precio
+        });
       }
+    }
+  }
+
+  async handlePrecioIGVChange(e) {
+    let precio = { ...this.state.precio };
+    const PrecioIGV = e.target.value;
+    await this.setState({ PrecioIGV: PrecioIGV });
+
+    if (
+      this.state.precioCosto.Precio === 0 &&
+      this.state.precio.IdPrecioPlantilla != PRECIO_COSTO
+    ) {
+      swal("ERROR", "Precio de Costo está en 0", "error");
+    } else {
+      precio.Precio = Number(PrecioIGV) / (1 + IGV);
+      precio.Precio = this.decimalAdjust("round", precio.Precio, -6);
+      await this.setState({ precio: precio });
+    }
+  }
+
+  async handleNuevoPrecioIGVChange(e) {
+    const NuevoPrecioIGV = e.target.value;
+    await this.setState({ NuevoPrecioIGV: NuevoPrecioIGV });
+
+    if (
+      this.state.precioCosto.Precio === 0 &&
+      this.state.precio.IdPrecioPlantilla != PRECIO_COSTO
+    ) {
+      swal("ERROR", "Precio de Costo está en 0", "error");
+    } else {
+      let CalculoNuevoPrecio = Number(NuevoPrecioIGV) / (1 + IGV);
+      CalculoNuevoPrecio = this.decimalAdjust("round", CalculoNuevoPrecio, -6);
+      await this.setState({ NuevoPrecio: CalculoNuevoPrecio });
     }
   }
 
@@ -180,7 +261,10 @@ class VerDetallesPresentacion extends Component {
     if (this.state.precioCosto.Precio === 0) {
       swal("ERROR", "Precio de Costo está en 0", "error");
     } else {
-      if (precio.TipoPrecio === 0 || precio.TipoPrecio === null) {
+      if (
+        precio.IdPrecioPlantilla != PRECIO_COSTO ||
+        precio.IdPrecioPlantilla === null
+      ) {
         precio.Precio =
           (precio.Porcentaje * this.state.precioCosto.Precio) / 100 +
           this.state.precioCosto.Precio;
@@ -211,7 +295,7 @@ class VerDetallesPresentacion extends Component {
 
   handleObservacionesChange(e) {
     let precio = { ...this.state.precio };
-    precio.Observaciones = e.target.value.toUpperCase();
+    precio.Observaciones = e.target.value;
     this.setState({ precio: precio });
   }
 
@@ -233,7 +317,7 @@ class VerDetallesPresentacion extends Component {
 
   handleUnidadChange(e) {
     let presentacion = { ...this.state.presentacion };
-    presentacion.IdUnidad = e.target.value.toUpperCase();
+    presentacion.IdUnidad = e.target.value;
     this.setState({ presentacion: presentacion });
   }
   handleMonedaChange(e) {
@@ -260,18 +344,23 @@ class VerDetallesPresentacion extends Component {
       )
       .catch(error => this.setState({ error, isLoading: false }));
   }
+
   handleOnClick(IdPrecio, IdPresentacion) {
-    return () => {
+    return async () => {
+      await Promise.all([
+        this.getPrecio(IdPrecio),
+        this.getPrecioCosto(IdPresentacion)
+      ])
+      const PrecioIGV = this.state.precio.Precio + this.state.precio.Precio * IGV;
       this.setState({
+        PrecioIGV: PrecioIGV,
         IdPrecio: IdPrecio
       });
-      this.getPrecio(IdPrecio);
-      this.getPrecioCosto(IdPresentacion);
     };
   }
 
-  getPrecio(IdPrecio) {
-    fetch(`/api/presentaciones/precios/get/${IdPrecio}`)
+  async getPrecio(IdPrecio) {
+    await fetch(`/api/presentaciones/precios/get/${IdPrecio}`)
       .then(response => response.json())
       .then(precio =>
         this.setState({
@@ -282,8 +371,8 @@ class VerDetallesPresentacion extends Component {
       .catch(error => this.setState({ error, isLoading: false }));
   }
 
-  getPrecioCosto(IdPresentacion) {
-    fetch(`/api/presentaciones/precios/getcosto/${IdPresentacion}`)
+  async getPrecioCosto(IdPresentacion) {
+    await fetch(`/api/presentaciones/precios/getcosto/${IdPresentacion}`)
       .then(response => response.json())
       .then(precioCosto =>
         this.setState({
@@ -323,6 +412,29 @@ class VerDetallesPresentacion extends Component {
       )
       .catch(error => this.setState({ error, isLoading: false }));
   }
+
+  getPreciosInactivoFirstId(arreglo) {
+    if (arreglo[0]) {
+      this.setState({
+        NuevoNombrePrecio: arreglo[0].IdPrecioPlantilla
+      });
+    }
+  }
+
+  getPreciosInactivos(IdPresentacion) {
+    fetch(`/api/presentaciones/precios/inactivos/${IdPresentacion}`)
+      .then(response => response.json())
+      .then(preciosinactivos => {
+        const resp = preciosinactivos.respuesta;
+        this.getPreciosInactivoFirstId(resp);
+        this.setState({
+          preciosinactivos: resp,
+          isLoading: false
+        });
+      })
+
+      .catch(error => this.setState({ error, isLoading: false }));
+  }
   getMonedas() {
     fetch("/api/presentaciones/monedas")
       .then(response => response.json())
@@ -336,10 +448,30 @@ class VerDetallesPresentacion extends Component {
     this.setState({
       NuevoPrecio: "",
       NuevasObservaciones: "",
-      NuevoNombrePrecio: "",
       NuevaIdMoneda: 1, //Puesto Soles por Defecto para inicializar el Formulario
-      NuevoPorcentaje: ""
+      NuevoPorcentaje: "",
+      NuevaCantidad: ""
     });
+  }
+
+  getAfectacionProducto(IdProducto) {
+    fetch(`/api/productos/getafectacion/${IdProducto}`)
+      .then(response => response.json())
+      .then(afectacion => {
+        let resp = afectacion.respuesta[0].IdAfectacionIGV;
+        let afecto = null;
+        if (resp <= 8 || resp === 19) {
+           afecto = true
+        }else{
+          afecto = false
+        }        
+        this.setState({
+          AfectacionProducto: afecto,
+          isLoading: false
+        });
+      })
+
+      .catch(error => this.setState({ error, isLoading: false }));
   }
 
   updatePresentacion(IdPresentacion) {
@@ -370,7 +502,7 @@ class VerDetallesPresentacion extends Component {
         })
         .then(response => response.json())
         .then(responseData => {
-          const [[table_data], header] = responseData;
+          const [[table_data], [header]] = responseData;
           let error = false;
           if (header._estado) error = header._estado;
           else if (header._estadoInsertarPresentacion !== true)
@@ -417,37 +549,33 @@ class VerDetallesPresentacion extends Component {
   //Precios Update
   updatePrecio() {
     let validarprecio = new RegExp(/^\d{1,16}(\.\d{1,6})?$/);
-    let validarporcentaje = new RegExp(/^\d{1,16}(\.\d{1,6})?$/);
+    let validarcantidad = new RegExp(/^\d{1,16}(\.\d{1,6})?$/);
+    let validarporcentaje = new RegExp(/^[-]?\d{1,16}(\.\d{1,6})?$/);
     let validaridmoneda = new RegExp(/^\d$/);
-    let validarnombre = new RegExp(/^(?!\s*$).{1,250}$/);
-    
-    if (!this.state.precio.NombrePrecio.match(validarnombre)) {
-      swal("ERROR", "Nombre de Precio incorrecto", "error");
-    } 
-    
-    else if (!this.state.precio.Precio.toString().match(validarprecio)) {
-      swal("ERROR", "Precio incorrecto", "error");
-    } 
-    
-    else if (this.state.precio.TipoPrecio !== 1 && !this.state.precio.Porcentaje.toString().match(validarporcentaje)) {
-        swal("ERROR", "Porcentaje incorrecto", "error");
-    }
-    
-    else if (!this.state.precio.IdMoneda.toString().match(validaridmoneda)) {
-      swal("ERROR", "Moneda incorrecta", "error");
-    } 
 
-    else {
+    if (!this.state.precio.Precio.toString().match(validarprecio)) {
+      swal("ERROR", "Precio incorrecto", "error");
+    } else if (!this.state.precio.Cantidad.toString().match(validarcantidad)) {
+      swal("ERROR", "Cantidad Incorrecta", "error");
+    } else if (
+      this.state.precio.IdPrecioPlantilla !== 1 &&
+      !this.state.precio.Porcentaje.toString().match(validarporcentaje)
+    ) {
+      swal("ERROR", "Porcentaje incorrecto", "error");
+    } else if (!this.state.precio.IdMoneda.toString().match(validaridmoneda)) {
+      swal("ERROR", "Moneda incorrecta", "error");
+    } else {
       fetch("/api/presentaciones/precios/new", {
         method: "POST",
         body: JSON.stringify({
           IdPrecio: this.state.IdPrecio,
           IdPresentacion: this.props.IdPresentacion,
+          IdPrecioPlantilla: this.state.precio.IdPrecioPlantilla,
           IdMoneda: this.state.precio.IdMoneda,
-          Nombre: this.state.precio.NombrePrecio,
           Precio: this.state.precio.Precio,
           Porcentaje: this.state.precio.Porcentaje / 100,
-          Observaciones: this.state.precio.Observaciones
+          Observaciones: this.state.precio.Observaciones,
+          Cantidad: this.state.precio.Cantidad
         }),
         headers: {
           Accept: "application/json",
@@ -458,7 +586,7 @@ class VerDetallesPresentacion extends Component {
         .then(response => response.json())
 
         .then(responseData => {
-          const [[table_data], header] = responseData;
+          const [[table_data], [header]] = responseData;
           let error = false;
           if (header._estado) error = header._estado;
           else if (header._estadoInsertarPrecio !== true)
@@ -475,6 +603,7 @@ class VerDetallesPresentacion extends Component {
               });
             }, 5000);
             this.getPrecios(this.props.IdPresentacion);
+            this.getPrecioCosto(this.props.IdPresentacion);
           }
         })
         .catch(error => this.setState({ error, isLoading: false }));
@@ -502,40 +631,36 @@ class VerDetallesPresentacion extends Component {
 
   //Precios Insert
   newPrecio() {
-
     let validarprecio = new RegExp(/^\d{1,16}(\.\d{1,6})?$/);
-    let validarporcentaje = new RegExp(/^\d{1,16}(\.\d{1,6})?$/);
+    let validarcantidad = new RegExp(/^\d{1,16}(\.\d{1,6})?$/);
+    let validarporcentaje = new RegExp(/^[-]?\d{1,16}(\.\d{1,6})?$/);
     let validaridmoneda = new RegExp(/^\d$/);
-    let validarnombre = new RegExp(/^(?!\s*$).{1,250}$/);
 
-    if (!this.state.NuevoNombrePrecio.match(validarnombre)) {
-      swal("ERROR", "Nombre de Precio incorrecto", "error");
-    } 
-
-    else if (!this.state.NuevoPrecio.toString().match(validarprecio)) {
+    if (!this.state.NuevoPrecio.toString().match(validarprecio)) {
       swal("ERROR", "Precio incorrecto", "error");
-    } 
-
-   
-    else if (!this.state.NuevoPorcentaje.toString().match(validarporcentaje)) {
+    } else if (
+      this.state.NuevaCantidad === null ||
+      !this.state.NuevaCantidad.toString().match(validarcantidad)
+    ) {
+      swal("ERROR", "Cantidad Incorrecta", "error");
+    } else if (
+      !this.state.NuevoPorcentaje.toString().match(validarporcentaje)
+    ) {
       swal("ERROR", "Porcentaje incorrecto", "error");
-    } 
-
-    else if (!this.state.NuevaIdMoneda.toString().match(validaridmoneda)) {
+    } else if (!this.state.NuevaIdMoneda.toString().match(validaridmoneda)) {
       swal("ERROR", "Moneda incorrecta", "error");
-    }
-
-    else {
+    } else {
       fetch("/api/presentaciones/precios/new", {
         method: "POST",
         body: JSON.stringify({
           IdPrecio: null,
           IdPresentacion: this.props.IdPresentacion,
+          IdPrecioPlantilla: this.state.NuevoNombrePrecio,
           IdMoneda: this.state.NuevaIdMoneda,
-          Nombre: this.state.NuevoNombrePrecio,
           Precio: this.state.NuevoPrecio,
           Porcentaje: this.state.NuevoPorcentaje / 100,
-          Observaciones: this.state.NuevasObservaciones
+          Observaciones: this.state.NuevasObservaciones,
+          Cantidad: this.state.NuevaCantidad
         }),
         headers: {
           Accept: "application/json",
@@ -546,7 +671,7 @@ class VerDetallesPresentacion extends Component {
         .then(response => response.json())
 
         .then(responseData => {
-          const [[table_data], header] = responseData;
+          const [[table_data], [header]] = responseData;
           let error = false;
           if (header._estado) error = header._estado;
           else if (header._estadoInsertarPrecio !== true)
@@ -564,6 +689,7 @@ class VerDetallesPresentacion extends Component {
             }, 5000);
             this.clearInputsNewPrecio();
             this.getPrecios(this.props.IdPresentacion);
+            this.getPreciosInactivos(this.props.IdPresentacion);
           }
         })
         .catch(error => this.setState({ error, isLoading: false }));
@@ -713,6 +839,14 @@ class VerDetallesPresentacion extends Component {
         handleNuevoPorcentaje={this.handleNuevoPorcentajeChange}
         Porcentaje={this.state.NuevoPorcentaje}
         NuevaIdMoneda={this.state.NuevaIdMoneda}
+        handleCantidad={this.handleCantidadChange}
+        handleNuevaCantidad={this.handleNuevaCantidadChange}
+        preciosinactivos={this.state.preciosinactivos}
+        handleNuevoPrecioIGV={this.handleNuevoPrecioIGVChange}
+        NuevoPrecioIGV={this.state.NuevoPrecioIGV}
+        PrecioIGV={this.state.PrecioIGV}
+        handlePrecioIGV={this.handlePrecioIGVChange}
+        AfectacionProducto={this.state.AfectacionProducto}
       />
     );
   }
