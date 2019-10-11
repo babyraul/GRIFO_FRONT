@@ -31,11 +31,11 @@ class ClientesListaContainer extends React.Component{
     componentDidMount(){
         console.log("cambio");
         this.listaClientes();
-        setInterval(this.listaClientes,5000);
+        this.intervalId = setInterval(this.listaClientes,5000);
     }
 
     componentWillUnmount(){
-        //clearInterval(this.interval);
+        clearInterval(this.intervalId);
     }
     
     listaClientes = async () =>{
@@ -100,7 +100,7 @@ class ClientesListaContainer extends React.Component{
 
         /* MOSTRAMOS UN PRE-LOAD AL CARGAAR LA DATA */
         /* ================================================== */
-        if(this.state.loading === true && this.state.data[1]=== undefined){
+        if(this.state.loading === true && this.state.data[1] === undefined){
             return <PageLoading/>;
         }
 
@@ -129,9 +129,14 @@ class ClientesListaContainer extends React.Component{
                     <div className="card text">
                         <div className="card-header bg-dark text-white text-center">Lista de Clientes</div>
                         <div className="card-body m-1">
-                            <div align ="right">
+                            <div align ="right" className="mr-4 mb-2">
                                 {/* <Link className="btn btn-primary " to= "/nuevocliente">+ Nuevo Cliente</Link> */}
-                                <button className="btn btn-primary" onClick={this.handleClickNuevo}>+ Nuevo Cliente</button>
+                                <button 
+                                className="btn btn-outline-primary" 
+                                title="Nuevo Cliente"
+                                onClick={this.handleClickNuevo}>
+                                    <i className="fa fa-user-plus"></i>    
+                                </button>
                             </div>
                             <div>
                                 <ReactTable
@@ -150,7 +155,7 @@ class ClientesListaContainer extends React.Component{
                                                 id:"NroTipoDocumento",
                                                 // accessor: "NroTipoDocumento",
                                                 width:150,
-                                                headerClassName:'card-header bg-dark text-white',
+                                                // headerClassName:'card-header bg-dark text-white',
                                                 accessor: d => d.NroTipoDocumento,
                                                 filterMethod: (filter, rows) =>
                                                     matchSorter(rows, filter.value, { keys: ["NroTipoDocumento"] }),
@@ -158,7 +163,7 @@ class ClientesListaContainer extends React.Component{
                                                 getProps: (state, rowInfo, column) => {
                                                     return {
                                                         style: {
-                                                            background: rowInfo && rowInfo.row.Estado === 'Inactivo' ? '#ffbcbc' : null,
+                                                            background: rowInfo && rowInfo.row.Estado === 'Inactivo' ? '#FEEBEB' : null,
                                                         },
                                                     };
                                                 },
@@ -168,7 +173,7 @@ class ClientesListaContainer extends React.Component{
                                                 Header: "Cliente",
                                                 id:"NombreCliente",
                                                 // accessor: "NombreCliente",
-                                                headerClassName:'card-header bg-dark text-white',
+                                                // headerClassName:'card-header bg-dark text-white',
                                                 width:500,
                                                 accessor: d => d.NombreCliente,
                                                 filterMethod: (filter, rows) =>
@@ -177,7 +182,7 @@ class ClientesListaContainer extends React.Component{
                                                 getProps: (state, rowInfo, column) => {
                                                     return {
                                                         style: {
-                                                            background: rowInfo && rowInfo.row.Estado === 'Inactivo' ? '#ffbcbc' : null,
+                                                            background: rowInfo && rowInfo.row.Estado === 'Inactivo' ? '#FEEBEB' : null,
                                                         },
                                                     };
                                                 },
@@ -187,7 +192,7 @@ class ClientesListaContainer extends React.Component{
                                                 Header: "Dirección",
                                                 id:"Direccion",
                                                 width:400,
-                                                headerClassName:'card-header bg-dark text-white',
+                                                // headerClassName:'card-header bg-dark text-white',
                                                 accessor: d => d.Direccion,
                                                 filterMethod: (filter, rows) =>
                                                     matchSorter(rows, filter.value, { keys: ["Direccion"] }),
@@ -195,7 +200,7 @@ class ClientesListaContainer extends React.Component{
                                                 getProps: (state, rowInfo, column) => {
                                                     return {
                                                         style: {
-                                                            background: rowInfo && rowInfo.row.Estado === 'Inactivo' ? '#ffbcbc' : null,
+                                                            background: rowInfo && rowInfo.row.Estado === 'Inactivo' ? '#FEEBEB' : null,
                                                         },
                                                     };
                                                 }
@@ -204,12 +209,12 @@ class ClientesListaContainer extends React.Component{
                                                 Header: "Estado",
                                                 id:"Estado",
                                                 accessor: "Estado",
-                                                headerClassName:'card-header bg-dark text-white',
+                                                // headerClassName:'card-header bg-dark text-white',
                                                 width:'5%',
                                                 getProps: (state, rowInfo, column) => {
                                                     return {
                                                         style: {
-                                                            background: rowInfo && rowInfo.row.Estado === 'Inactivo' ? '#ffbcbc' : null,
+                                                            background: rowInfo && rowInfo.row.Estado === 'Inactivo' ? '#FEEBEB' : null,
                                                         },
                                                     };
                                                 },
@@ -240,7 +245,7 @@ class ClientesListaContainer extends React.Component{
                                             {
                                                 Header: "Acciones",
                                                 accessor: "IdCliente",
-                                                headerClassName:'card-header bg-dark text-white',
+                                                // headerClassName:'card-header bg-dark text-white',
                                                 width:90,
                                                 filterable: false,
                                                 Cell: (f) => {
@@ -249,12 +254,14 @@ class ClientesListaContainer extends React.Component{
                                                         <div align="center">
                                                             {/* <a href={`/cliente/${f.value}/editar`} className="badge badge-light">Ver Detalle</a> */}
                                                             
-                                                            <button id={f.value} value={f.original.NombreCliente} onClick={this.handleOpenModal} className="badge badge-blue"
-                                                            data-toggle="modal" data-target="#exampleModalCenter">Detalle</button>
-
-                                                            {/* <button id={f.value} onClick="#" className="badge badge-danger"
-                                                            data-toggle="modal" data-target="#exampleModalCenter">Eliminar</button> */}
-                                                            
+                                                            <button 
+                                                            id={f.value} 
+                                                            value={f.original.NombreCliente} 
+                                                            onClick={this.handleOpenModal} 
+                                                            className="btn btn-outline-primary fas fa-eye"
+                                                            title="Ver"
+                                                            >
+                                                            </button>
                                                         </div>
                                                     );
                                                 },

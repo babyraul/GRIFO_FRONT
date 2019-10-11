@@ -36,6 +36,10 @@ import "./componentes/styles/@fortawesome/fontawesome-free/css/all.css"
 import { Provider } from 'react-redux';
 import store from './redux/store';
 
+import ComboList from './componentes/clientes/ComboList';
+import CPV from './componentes/clientes/ConfigPuntoVenta';
+
+
 function App() {
   //const filtro='7';
   return (
@@ -63,6 +67,8 @@ function App() {
             <Route exact path="/listaclientes" component={ClientesListaContainer} />
             <Route exact path="/nuevocliente" component={ClientesNuevo} />
             <Route exact path="/cliente/:idcliente/editar" component={ClientesEditar} />
+            <Route exact path="/cliente/combolist" component={ComboList} />
+            <Route exact path="/cliente/cpv" component={CPV} />
             {/* <Route exact path="/listamenus" component={Menu} /> */}
             <Route exact path="/productos" component={Productos} />
             <Route exact path="/productos/new" component={NewProduct} />
