@@ -22,7 +22,21 @@ function listProductosCarrito(data) {
     );
   });
 }
-
+function getDetallesPago(Pagos, updateMontoPago) {
+  return Pagos.map((pago, index) => {
+    return (
+      <DetallePago
+        IdTipoPago={pago.IdTipoPago}
+        Monto={pago.Monto}
+        Referencia={pago.Referencia}
+        handleMontoPago={
+          function (event){ 
+            updateMontoPago(index, event.target.value)}
+          }
+      />
+    );
+  });
+}
 const PagosUI = props => {
   return (
     <>
@@ -41,10 +55,7 @@ const PagosUI = props => {
                 {listProductosCarrito(props.detallePreventa)}
               </div>
             </div>
-            <button
-              type="button"
-              className="btn btn-outline-primary"             
-            >
+            <button type="button" className="btn btn-outline-primary">
               <i className="fa fa-edit"></i>
             </button>
           </div>
@@ -67,7 +78,7 @@ const PagosUI = props => {
             </div>
             <div className="detalles__pago">
               <div className="detalles__pago__item">
-                <DetallePago />
+                {getDetallesPago(props.Pagos, props.updateMontoPago)}
               </div>
             </div>
           </div>
@@ -90,27 +101,31 @@ const PagosUI = props => {
         </div>
         <div className="pagos__methods--container">
           <div className="pagos__methods">
-            <button type="button" className="btn btn-outline-success">
+            <button
+              type="button"
+              className="btn btn-outline-success"
+              onClick={props.handleTipoPago(1)}
+            >
               Efectivo
             </button>
           </div>
           <div className="pagos__methods">
-            <button type="button" className="btn btn-outline-danger">
+            <button type="button" className="btn btn-outline-danger" onClick={props.handleTipoPago(2)}>
               Mastercard
             </button>
           </div>
           <div className="pagos__methods">
-            <button type="button" className="btn btn-outline-primary">
+            <button type="button" className="btn btn-outline-primary" onClick={props.handleTipoPago(3)}>
               Visa
             </button>
           </div>
           <div className="pagos__methods">
-            <button type="button" className="btn btn-outline-success">
+            <button type="button" className="btn btn-outline-success" onClick={props.handleTipoPago(4)}>
               American Express
             </button>
           </div>
           <div className="pagos__methods">
-            <button type="button" className="btn btn-outline-info">
+            <button type="button" className="btn btn-outline-info" onClick={props.handleTipoPago(5)}>
               Otros
             </button>
           </div>

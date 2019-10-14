@@ -1,60 +1,85 @@
-import React, { Component } from 'react';
-import PagosUI from './PagosUI';
+import React, { Component } from "react";
+import PagosUI from "./PagosUI";
 
 class Pagos extends Component {
-    constructor(props) {
-        super(props);
-        this.state = {
-          preventa: {},
-          detallePreventa: [],
-          IdPreventa: this.props.match.params.IdPreventa
-        };
+  constructor(props) {
+    super(props);
+    this.state = {
+      preventa: {},
+      detallePreventa: [],
+      IdPreventa: this.props.match.params.IdPreventa,
+      Pagos: []
+    };
 
-        // this.handleProcesaPreventa = this.handleProcesaPreventa.bind(this);
-        // this.handleOnDeletePreventa = this.handleOnDeletePreventa.bind(this);
-        
-      }
+    this.handleTipoPago = this.handleTipoPago.bind(this);
+    this.updateMontoPago = this.updateMontoPago.bind(this);
+  }
 
-      componentDidMount(){
-          const IdPreventa = this.state.IdPreventa;
-          this.getPreventa(IdPreventa);
-          this.getDetallePreventa(IdPreventa);
-      }
+  componentDidMount() {
+    const IdPreventa = this.state.IdPreventa;
+    this.getPreventa(IdPreventa);
+    this.getDetallePreventa(IdPreventa);
+  }
 
-      getPreventa(IdPreventa){
-        fetch(`/api/gestionPreventas/preventa/${IdPreventa}`)
-        .then(response => response.json())
-        .then(preventa =>
-          this.setState({
-            preventa: preventa.respuesta[0],
-            isLoading: false
-          })
-        )
-        .catch(error => this.setState({ error, isLoading: false }));
-      };
+  getPreventa(IdPreventa) {
+    fetch(`/api/gestionPreventas/preventa/${IdPreventa}`)
+      .then(response => response.json())
+      .then(preventa =>
+        this.setState({
+          preventa: preventa.respuesta[0],
+          isLoading: false
+        })
+      )
+      .catch(error => this.setState({ error, isLoading: false }));
+  }
 
-      getDetallePreventa(IdPreventa){
-        
-        fetch(`/api/gestionPreventas/detallepreventa/${IdPreventa}`)
-        .then(response => response.json())
-        .then(detallePreventa =>
-          this.setState({
-            detallePreventa: detallePreventa.respuesta,
-            isLoading: false
-          })
-        )
-        .catch(error => this.setState({ error, isLoading: false }));
-      };
+  getDetallePreventa(IdPreventa) {
+    fetch(`/api/gestionPreventas/detallepreventa/${IdPreventa}`)
+      .then(response => response.json())
+      .then(detallePreventa =>
+        this.setState({
+          detallePreventa: detallePreventa.respuesta,
+          isLoading: false
+        })
+      )
+      .catch(error => this.setState({ error, isLoading: false }));
+  }
+  handleTipoPago(IdTipoPago) {
+    return () => this.addDetallePago(IdTipoPago);
+  }
 
-    render() {
-        return (
-            <div>
-                <PagosUI
-                {...this.state}
-                />
-            </div>
-        );
-    }
+  addDetallePago(IdTipoPago) {
+    this.setState({
+      Pagos: [
+        ...this.state.Pagos,
+        {
+          IdTipoPago,
+          Monto: null,
+          Referencia: null
+        }
+      ]
+    });
+  }
+
+  updateMontoPago(Index, Monto) {
+    let Pagos = [...this.state.Pagos];
+    Pagos[Index].Monto = Monto;
+    this.setState({
+      Pagos: Pagos
+    });
+  }
+
+  render() {
+    return (
+      <div>
+        <PagosUI 
+        {...this.state} 
+        handleTipoPago={this.handleTipoPago}
+        updateMontoPago={this.updateMontoPago}
+        />
+      </div>
+    );
+  }
 }
 
 export default Pagos;
