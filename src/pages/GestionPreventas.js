@@ -1,5 +1,8 @@
 import React, { Component } from "react";
 import GestionPreventasUI from "./GestionPreventasUI";
+import Header from "../componentes/Header";
+import parent_icon_header from "../componentes/images/icons8-barcode-52.png";
+import child_icon_header from "../componentes/images/icons8-clipboard-52.png";
 
 class GestionPreventas extends Component {
   constructor(props) {
@@ -53,6 +56,12 @@ class GestionPreventas extends Component {
   render() {
     return (
       <div>
+        <Header
+          parent_icon={parent_icon_header}
+          child_icon={child_icon_header}
+          parent="Preventas"
+          child="Gestión"
+        />
         <GestionPreventasUI
           {...this.state}
           handleProcesaPreventa={this.handleProcesaPreventa}

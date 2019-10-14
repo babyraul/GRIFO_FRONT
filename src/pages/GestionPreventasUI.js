@@ -7,11 +7,7 @@ import matchSorter from "match-sorter";
 const GestionPreventasUI = (props) => {
   return (
     <>
-      <div>
-        <h1>Preventas</h1>
-      </div>
-      <div>
-        
+      <div className="container">        
         <ReactTable
           id="carrito"
           data={props.preventas}
