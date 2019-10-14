@@ -106,11 +106,11 @@ class DetaleProductoCarrito extends React.Component {
                             <i className="fa fa-trash-alt" title="Remover"></i>
                           </button>
                         </div>
-                        <div>
+                        {/* <div>
                           {DetItem.mensaje.length > 0 && (
                             <span>{DetItem.mensaje}</span>
                           )}
-                        </div>
+                        </div> */}
                       </div>
                     </td>
                     <td>{DetItem.Monto.toFixed(2)}</td>
