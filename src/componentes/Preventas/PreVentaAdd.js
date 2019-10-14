@@ -3,19 +3,12 @@ import "react-moment";
 import PageLoading from "../PageLoading.js";
 // import {Link} from 'react-router-dom'
 import '../styles/PreVenta.css';
-import { connect } from "react-redux";
 import Keyboard from "react-simple-keyboard";
 import ModalCliente from '../clientes/ClienteModal';
 import ClienteNuevo from '../clientes/ClientesNuevo';
 import {IGV} from '../../Global'
 import DetaleProductoCarrito from './DetalleProductoCarrito'
-
-const mapStateToProps = state => {
-    
-    return {
-        sesion: state.sesion
-    };
-};
+import BuscarClientePorDoc from './BuscarClientePorDoc'
 
 class PreVentaAdd extends React.Component{
     constructor(){
@@ -147,12 +140,25 @@ class PreVentaAdd extends React.Component{
         }
 
         //escribir en monto de item
-        if (inputObj.Monto && this.state.inputName=="Monto") {
+        // if (inputObj.Monto && this.state.inputName=="Monto") {
+        //     const listaItems= this.state.detallePreventa.detalleItem
+        //     const key=listaItems.indexOf(this.state.item)
+            
+        //     if (listaItems[key]) {
+        //         listaItems[key].Monto=parseFloat(inputObj.Monto)
+        //         this.setState(this.state.detallePreventa)
+        //     }
+        //     this.montoTotalDetalle(listaItems)
+        // }
+
+        //escribir en PrecioVenta del item
+        if (inputObj.PrecioVenta && this.state.inputName=="PrecioVenta") {
             const listaItems= this.state.detallePreventa.detalleItem
             const key=listaItems.indexOf(this.state.item)
             
             if (listaItems[key]) {
-                listaItems[key].Monto=parseFloat(inputObj.Monto)
+                listaItems[key].PrecioVenta=parseFloat(inputObj.PrecioVenta)
+                listaItems[key].Monto=listaItems[key].PrecioVenta*listaItems[key].Cantidad
                 this.setState(this.state.detallePreventa)
             }
             this.montoTotalDetalle(listaItems)
@@ -173,7 +179,8 @@ class PreVentaAdd extends React.Component{
             item:item
         }, () => {
             this.state.inputTeclado.Cantidad=item.Cantidad
-            this.state.inputTeclado.Monto=item.Monto
+            //this.state.inputTeclado.Monto=item.Monto
+            this.state.inputTeclado.PrecioVenta=item.PrecioVenta
             this.setState(this.state.inputTeclado)
             //console.log(this.state.inputTeclado.Cantidad)
         });
@@ -210,19 +217,25 @@ class PreVentaAdd extends React.Component{
         //si el elemento no existe en el array, lo agrega
         if (!findItemArray) {
             //nuevo array con cantidad y monto agregado al elemento
-            let detProd=this.state.dataDetalle.item.map(dp=>({...dp,Cantidad:1,Monto:dp.Precio}))
+            let detProd=this.state.dataDetalle.item.map(dp=>({
+                ...dp,
+                Cantidad:1, 
+                PrecioVenta:dp.Precio, 
+                Monto:dp.Precio
+            }))
             
             //se agrega al state solo el ultimo elemento de detprod q es e ultimo agregado
             this.state.detallePreventa.detalleItem.push(detProd[detProd.length-1])
             this.setState(this.state.detallePreventa)
             this.montoTotalDetalle(this.state.detallePreventa.detalleItem) 
+            
         }else{//si ya existe aumenta cantidad en 1
             findItemArray.Cantidad++
             findItemArray.Monto=findItemArray.Cantidad*findItemArray.Precio
             this.setState(this.state.detallePreventa)
             this.montoTotalDetalle(this.state.detallePreventa.detalleItem) 
         }
-
+        console.log(this.state.detallePreventa)
     }
 
     RemoveProductoInList(item){
@@ -237,7 +250,7 @@ class PreVentaAdd extends React.Component{
     }
 
     AgregarCantidadDet(item){
-
+        
         const listaItems= this.state.detallePreventa.detalleItem
         const key=listaItems.indexOf(item)
 
@@ -314,22 +327,35 @@ class PreVentaAdd extends React.Component{
 
         listaItems[key].Cantidad=value
         
-        listaItems[key].Monto=value*listaItems[key].Precio
+        listaItems[key].Monto=value*listaItems[key].PrecioVenta
 
         this.setState(this.state.detallePreventa)
-        // if (this.state.inputTeclado.Cantidad) {
-        //     this.setState({inputTeclado:{Cantidad:value}})
-        // }
         this.montoTotalDetalle(listaItems)
+        
     };
 
-    InputMontoChange = (event,item)=>{
+    // InputMontoChange = (event,item)=>{
+    //     const listaItems= this.state.detallePreventa.detalleItem
+    //     const key=listaItems.indexOf(item)
+        
+    //     const {value } = event.target;
+
+    //     listaItems[key].Monto=parseFloat(value)
+
+    //     this.setState(this.state.detallePreventa)
+    //     this.montoTotalDetalle(listaItems)
+
+    // }
+
+    InputPrecioVentaChange =(event,item)=>{
         const listaItems= this.state.detallePreventa.detalleItem
         const key=listaItems.indexOf(item)
         
         const {value } = event.target;
 
-        listaItems[key].Monto=parseFloat(value)
+        listaItems[key].PrecioVenta=value
+        
+        listaItems[key].Monto=value*listaItems[key].Cantidad
 
         this.setState(this.state.detallePreventa)
         this.montoTotalDetalle(listaItems)
@@ -402,7 +428,9 @@ class PreVentaAdd extends React.Component{
                         IdStock:items[i].IdStock,
                         IdPresentacion:items[i].IdPresentacion,
                         IdAfectacionIgv:items[i].IdAfectacionIgv,
-                        Descuento:0
+                        Descuento:0,
+                        PrecioReferencial:items[i].Precio,
+                        PrecioVenta:items[i].PrecioVenta
                     }),
                     headers: {
                         Accept: "application/json",
@@ -457,40 +485,17 @@ class PreVentaAdd extends React.Component{
                         <div className="col col-lg-12">
                             <div className="row form-group col-12">
                             <div className="col-4">
-                                    <input
-                                        className="mb-1"
-                                        name="Documento"
-                                        onChange={this.DocChange}
-                                        type="text"
-                                        value={this.state.Documento}
-                                        placeholder="DNI/RUC"
-                                        onFocus={()=>this.setActiveInputDoc("Documento")}
+                                    {/* *************************
+                                      ***BUSCAR CLIENTE POR DOC**
+                                      ***************************/}
+                                    <BuscarClientePorDoc
+                                        DocChange={this.DocChange}
+                                        Documento={this.state.Documento}
+                                        setActiveInputDoc={this.setActiveInputDoc}
+                                        TraerClientePorDoc={this.TraerClientePorDoc}
+                                        dataCliente={this.state.dataCliente}
+                                        handleClickNuevo={this.handleClickNuevo}
                                     />
-                                    <div>{this.state.dataCliente.RazonSocial}</div>
-                                    <div className="mb-1">
-                                        <button
-                                            onClick={()=>this.TraerClientePorDoc(this.state.Documento)}
-                                            className="btn btn-success"
-                                            title="Traer Datos por DNI (Puede demorar)"                                        
-                                        >
-                                            <i
-                                            className="fa fa-search"
-                                            title="Traer Datos por DNI (Puede demorar)"
-                                            ></i>  
-                                        </button>
-                                        <button 
-                                            className="btn btn-primary ml-1" 
-                                            onClick={this.handleClickNuevo} 
-                                            title="Nuevo Cliente">
-                                            <i className="fa fa-plus" title="Nuevo Cliente"></i> 
-                                        </button>
-                                        <i className="ml-1 fa fa-eye" title=" ver opciones"                              
-                                            data-toggle="collapse" 
-                                            data-target="#collapseExample" 
-                                            aria-expanded="false" 
-                                            aria-controls="collapseExample"
-                                        ></i>
-                                    </div>
                                     {/* *********************
                                      ***CARRITTO DE DETALLE**
                                     *************************/}
@@ -565,48 +570,28 @@ class PreVentaAdd extends React.Component{
                         <div className="col col-lg-12">
                             <div className="row form-group col-12">
                                 <div className="col-4">
-                                    <input
-                                        className="mb-1"
-                                        name="Documento"
-                                        onChange={this.DocChange}
-                                        type="text"
-                                        value={this.state.Documento}
-                                        placeholder="DNI/RUC"
-                                        required
-                                        onFocus={()=>this.setActiveInputDoc("Documento")}
+
+                                    {/* *************************
+                                      ***BUSCAR CLIENTE POR DOC**
+                                      ***************************/}
+                                    <BuscarClientePorDoc
+                                        DocChange={this.DocChange}
+                                        Documento={this.state.Documento}
+                                        setActiveInputDoc={this.setActiveInputDoc}
+                                        TraerClientePorDoc={this.TraerClientePorDoc}
+                                        dataCliente={this.state.dataCliente}
+                                        handleClickNuevo={this.handleClickNuevo}
+                                        
                                     />
-                                    <div>{this.state.dataCliente.RazonSocial}</div>
-                                    <div className="mb-1">
-                                        <button
-                                            onClick={()=>this.TraerClientePorDoc(this.state.Documento)}
-                                            className="btn btn-success"
-                                            title="Traer Datos por DNI (Puede demorar)"                                        
-                                        >
-                                            <i
-                                            className="fa fa-search"
-                                            title="Traer Datos por DNI (Puede demorar)"
-                                            ></i>  
-                                        </button>
-                                        <button 
-                                            className="btn btn-primary ml-1" 
-                                            onClick={this.handleClickNuevo} 
-                                            title="Nuevo Cliente">
-                                            <i className="fa fa-plus" title="Nuevo Cliente"></i> 
-                                        </button>
-                                        <i className="ml-1 fa fa-eye" title="ver opciones"                             
-                                            data-toggle="collapse" 
-                                            data-target="#collapseExample" 
-                                            aria-expanded="false" 
-                                            aria-controls="collapseExample"
-                                        ></i>
-                                    </div>
+
                                     {/* *********************
                                      ***CARRITTO DE DETALLE**
                                     *************************/}
                                     <DetaleProductoCarrito
                                         detallePreventa={this.state.detallePreventa}
                                         InputCantidadDetalleChange={this.InputCantidadDetalleChange}
-                                        InputMontoChange={this.InputMontoChange}
+                                        // InputMontoChange={this.InputMontoChange}
+                                        InputPrecioVentaChange={this.InputPrecioVentaChange}
                                         setActiveInput={this.setActiveInput}
                                         AgregarCantidadDet={this.AgregarCantidadDet}
                                         RestarCantidadDet={this.RestarCantidadDet}
@@ -693,4 +678,4 @@ class PreVentaAdd extends React.Component{
 
 }
 //export default PreVentaAdd
-export default connect(mapStateToProps)(PreVentaAdd)
+export default PreVentaAdd
