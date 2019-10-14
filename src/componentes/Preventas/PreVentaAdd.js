@@ -61,6 +61,7 @@ class PreVentaAdd extends React.Component{
         this.NewPreVenta = this.NewPreVenta.bind(this)
         this.TipoStockChange = this.TipoStockChange.bind(this)
         //funcion de los 3 botones del detalle, tienen q estar para q funcione
+        // xq esta en otro componente
         this.AgregarCantidadDet = this.AgregarCantidadDet.bind(this)
         this.RestarCantidadDet = this.RestarCantidadDet.bind(this)
         this.RemoveProductoInList = this.RemoveProductoInList.bind(this)
@@ -250,6 +251,8 @@ class PreVentaAdd extends React.Component{
                 findItemArray.Monto=findItemArray.Cantidad*findItemArray.PrecioVenta
                 this.setState(this.state.detallePreventa)
                 this.montoTotalDetalle(this.state.detallePreventa.detalleItem) 
+
+                this.ActualizarStockComprometidoPreventa(item,1)
             }
         }//else{console.log("no hay we")}
 
@@ -265,6 +268,9 @@ class PreVentaAdd extends React.Component{
         this.setState(this.state.dataDetalle)
         this.montoTotalDetalle(this.state.detallePreventa.detalleItem)
 
+        this.RemoveDetallePreVenta(item)
+
+        this.ActualizarStockComprometidoPreventa(item,0-item.Cantidad)
     }
 
     AgregarCantidadDet(item){
@@ -282,6 +288,7 @@ class PreVentaAdd extends React.Component{
         // })
         this.montoTotalDetalle(listaItems)
 
+        this.ActualizarStockComprometidoPreventa(item,1)
     }
 
     RestarCantidadDet(item){
@@ -294,6 +301,8 @@ class PreVentaAdd extends React.Component{
             listaItems[key].Monto=listaItems[key].Cantidad*listaItems[key].Precio
             this.setState(this.state.detallePreventa)
             this.montoTotalDetalle(listaItems)
+
+            this.ActualizarStockComprometidoPreventa(item,-1)
         }
         
     }
@@ -403,6 +412,9 @@ class PreVentaAdd extends React.Component{
         }
     }
 
+    /**************************************************************************** */
+    /**ACTUALIZA EL STOCK COMPROMETIDO PREVENTA SEGUN LA VARIACION EN LA CANTIDAD */
+    /**************************************************************************** */
     ActualizarStockComprometidoPreventa = ( item,variacionStock ) => {
         const listaProducto=this.state.dataProductos.productos
 
@@ -461,6 +473,7 @@ class PreVentaAdd extends React.Component{
         this.ActualizarDetallePreventa(listaItems[key])
     }
 
+
     FindPrecioCosto = item =>{
         const listaProducto=this.state.dataProductos.productos
         
@@ -489,6 +502,7 @@ class PreVentaAdd extends React.Component{
 
     /* ************EN LISTA DE PRODUCTOS, STOCK MOSTRAR************ 
      * (STOCK CON COMPROBANTE - STOCK COMPROMETIDO PREVENTA)*/
+    /************************************************************ */
     StockDisponible=producto=>{
 
         //SE HACE HACE LA RESTA SOLO SI ES STOCK DISPONIBLE CON COMPROBANTE
@@ -587,21 +601,21 @@ class PreVentaAdd extends React.Component{
                 });
             }   
         //}
-        this.AddStockComprometidoPreventa(item)
+        this.ActualizarStockComprometidoPreventa(item,1)
         
     }
 
-    AddStockComprometidoPreventa = item => {
-
-        const listaProducto=this.state.dataProductos.productos
-        
-        const findSotckComprometidoPreventa= listaProducto.find( findItem =>{    
-            return(findItem.IdProducto == item.IdProducto && findItem.IdPresentacion == item.IdPresentacion
-                && findItem.IdPrecioPlantilla == item.IdPrecioPlantilla && findItem.IdTipoStock == 3)
-        })
+    RemoveDetallePreVenta = item => {
+        this.setState({ loading: true, error: null });
 
         try {
-            fetch(`/api/preVentas/addStockCompPreV/${findSotckComprometidoPreventa.IdStock}`)
+            fetch(`/api/preVentas/deleteDetPreVenta/${item.IdDetallePreventa}`,{
+                method:"DELETE",
+                headers: {
+                    Accept: "application/json",
+                    "Content-Type": "application/json"
+                }
+            })
         } catch (error) {
             this.setState({
                 loading: false,
