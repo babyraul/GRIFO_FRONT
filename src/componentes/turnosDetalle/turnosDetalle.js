@@ -28,6 +28,7 @@ class turnosDetalle extends React.Component{
             data: {
                 movCajas:[]
             },
+            modalIsOpen: false,
             btnVerDetallesMov:true, //Se encarga de ver si se muestra o no el boton ver detalles movimiento en la lista. Acá SI es necesario ver detalles el movimiento
 
             //confirmar si hay data o hay un error
@@ -87,6 +88,27 @@ class turnosDetalle extends React.Component{
         }catch(error){
             this.setState({loading: false, error: error})
         }
+    }
+
+    handleOpenModal = () => {
+        this.setState({
+            modalIsOpen:true
+        })
+    }
+  
+    handleCloseModal = () => {
+        this.setState({
+            modalIsOpen:false
+        })
+
+    }
+
+    handleClickNuevo = (e) =>{
+        const {name,value}= e.target
+        this.setState({
+            modalIsOpen:true,
+            [name]:value
+        })
     }
 
     handleChangeCaja = (e)=>{
@@ -155,6 +177,9 @@ class turnosDetalle extends React.Component{
                                             <div className="col-3"></div>
                                             <ListMovimientos 
                                                 state = {this.state}
+                                                handleClickNuevo = {this.handleClickNuevo}
+                                                handleCloseModal = {this.handleCloseModal}
+                                                handleOpenModal = {this.handleOpenModal}
                                             />
                                         </div>
                                     </div>

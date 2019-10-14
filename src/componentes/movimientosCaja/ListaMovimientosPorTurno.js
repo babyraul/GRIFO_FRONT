@@ -1,6 +1,10 @@
 import React from 'react';
 //FormatoFecha
 import Moment from 'react-moment';
+//Modal detalle movimientos
+import MovimientosDetalle from "./MovimientosDetalle.js";
+//Modales
+import Modal from "../../componentes/Modal.js";
 
 class ListMovimientos extends React.Component{
     render(){
@@ -36,7 +40,14 @@ class ListMovimientos extends React.Component{
                                     <td>{obj.Monto}</td>
                                     <td>{obj.Supervisor}</td> 
                                     <td>
-                                        <button>Detalles</button>
+                                        <button onClick={this.props.handleClickNuevo} name="IdMovimientos" value={obj.IdMovimientoCaja}>Detalles</button>
+                                        <Modal
+                                            isOpen={this.props.state.modalIsOpen} onClose={this.props.handleCloseModal}
+                                        >
+                                            <MovimientosDetalle 
+                                                state={this.props.state}
+                                                />
+                                            </Modal>
                                     </td>
                                 </tr>)
                         }
