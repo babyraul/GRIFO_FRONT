@@ -37,6 +37,7 @@ import PreVentaAdd from './componentes/Preventas/PreVentaAdd';
 import "./componentes/styles/@fortawesome/fontawesome-free/css/all.css"
 
 import PagosUI from './pages/RegistroVentas/PagosUI';
+import GestionPreventas from './pages/GestionPreventas';
 
 /***************************************
  *             MIDDLEWARES             *
@@ -81,6 +82,7 @@ function App() {
             <Route exact path="/TurnosCaja" component={TurnosCajaList} />
             <Route exact path="/preVentas/add" component={PreVentaAdd} />
             <RouterConLogin exact path="/pagos/:IdPreventa" component={PagosUI} />
+            <RouterConLogin exact path="/gestionpreventas" component={GestionPreventas} />
           </Switch>
         </Layout>
       </BrowserRouter>
