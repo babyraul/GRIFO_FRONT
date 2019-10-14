@@ -3,6 +3,7 @@ import { BrowserRouter, Switch, Route } from 'react-router-dom';
 import { Provider } from 'react-redux';
 import store from './redux/store';
 import './App.css';
+import "./componentes/styles/@fortawesome/fontawesome-free/css/all.css"
 
 
 /***************************************
@@ -28,25 +29,23 @@ import ClientesNuevo from './componentes/clientes/ClientesNuevo';
 import ClientesEditar from './componentes/clientes/ClientesEditar';
 import Login from './pages/Login';
 import Usuarios from './pages/Usuarios';
-import Layout from './Layout';
 import Landing from './Landing';
 import Productos from './pages/Productos';
 import NewProduct from './pages/NewProduct';
 import Presentaciones from './pages/Presentaciones';
 import TurnosCajaList from './componentes/movimientosCaja/TurnosCaja.js';
 import PreVentaAdd from './componentes/Preventas/PreVentaAdd';
-import "./componentes/styles/@fortawesome/fontawesome-free/css/all.css"
 
 
 /***************************************
  *             MIDDLEWARES             *
  ***************************************/
+import Layout from './Layout';
 import RouterConLogin from "./Middlewares/RouterConLogin"
 import RouterConSesion from "./Middlewares/RouterConSesion"
 
 
 function App() {
-  //const filtro='7';
   return (
     <Provider store={store}>
       <BrowserRouter>
@@ -74,7 +73,6 @@ function App() {
             <Route exact path="/listaclientes" component={ClientesListaContainer} />
             <Route exact path="/nuevocliente" component={ClientesNuevo} />
             <Route exact path="/cliente/:idcliente/editar" component={ClientesEditar} />
-            {/* <Route exact path="/listamenus" component={Menu} /> */}
             <RouterConLogin exact path="/productos" component={Productos} />
             <RouterConLogin exact path="/productos/new" component={NewProduct} />
             <RouterConLogin exact path="/presentaciones/:IdProducto" component={Presentaciones} />
