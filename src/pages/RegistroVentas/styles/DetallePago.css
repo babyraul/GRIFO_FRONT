@@ -1,0 +1,14 @@
+
+.detalle__pago{
+    display: flex;
+    border: 1px solid rgba(0,0,0,.125);
+    border-radius: 15px;
+    padding: 15px;
+  }
+  .items__detalle__pago{
+    display: flex;
+  }
+  .item__detalle__pago{
+    margin-right: 5px;
+    outline: none;
+  } 
