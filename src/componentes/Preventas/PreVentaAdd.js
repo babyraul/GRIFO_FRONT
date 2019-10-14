@@ -382,7 +382,6 @@ class PreVentaAdd extends React.Component{
                 && findItem.IdPrecioPlantilla == item.IdPrecioPlantilla && findItem.IdTipoStock == 3)
         })
 
-        console.log(item)
         try {
             fetch(`/api/preVentas/editDet/${item.IdDetallePreventa}`,{
                 method:"PUT",
