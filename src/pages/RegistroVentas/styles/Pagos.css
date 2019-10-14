@@ -159,10 +159,41 @@
 }
 .preventa__cliente{
   margin-bottom: 10px;
+  flex-basis: 10%;
+  display: flex;
+  flex-flow: column;
+}
+.preventa__cliente p{
+  font-weight: bold;
+  margin-left: 2px;
 }
 
 .preventa__carrito{
-  flex-basis: 75%;
+  flex-basis: 90%;
+  /* border: solid 0.5px #464646;
+  border-radius: 40px; */
 }
 .calculadora{
+}
+.items__carrito{
+  display: flex;
+  flex-flow: column;  
+  overflow: auto; 
+}
+.item__carrito{
+  display: flex;
+}
+.item__carrito p{
+  flex-grow: 1;
+  margin-left: 10px;
+}
+
+.titulo__item__carrito{
+  display: flex;
+  align-content: center;
+}
+
+.titulo__item__carrito p{  
+  flex-grow: 1;
+  font-weight: bold;
 }

@@ -1,26 +1,64 @@
 import React from "react";
 import DetallePago from "./DetallePago";
 import "./styles/Pagos.css";
-import DetalleProductoCarrito from "../../componentes/Preventas/DetalleProductoCarrito";
 
-const PagosUI = () => {
+
+function listProductosCarrito(data) {
+  return data.map(item => {
+    return (
+      <>
+        {/* <tr >
+          <td>{item.Cantidad}</td> 
+          <td>{item.NombreProducto}</td>
+           <td>{item.NombrePresentacion}</td> *
+          <td>{item.PrecioVenta}</td>
+        </tr> */}
+
+        <div className="items__carrito">
+
+          <card className="titulo__item__carrito">
+              <p>Cantidad</p>
+              <p>Producto</p>
+              <p>Precio</p>
+            </card> 
+            <card key={item.IdDetallePreventa} className="item__carrito">
+              <p>{item.Cantidad}</p>
+              <p>{item.NombreProducto}</p>
+              <p>{item.PrecioVenta}</p>
+            </card>            
+          </div>
+
+
+      </>
+    );
+  });
+}
+
+const PagosUI = (props) => {
   return (
     <>
       <div className="pagos__container">     
         <div className="pagos">
           <div className="preventa__container">
-            <div className="preventa__cliente">Cliente</div>
+            <div className="preventa__cliente">
+              <h6>{props.preventa.Alias}</h6>
+              <p>{props.preventa.NroTipoDocumento + " "}{props.preventa.RazonSocial}</p>
+            </div>
             <div className="preventa__carrito">
-              Carrito
-              {/* <DetaleProductoCarrito
-                    detallePreventa={this.state.detallePreventa}
-                    InputCantidadDetalleChange={this.InputCantidadDetalleChange}
-                    InputMontoChange={this.InputMontoChange}
-                    setActiveInput={this.setActiveInput}
-                    AgregarCantidadDet={this.AgregarCantidadDet}
-                    RestarCantidadDet={this.RestarCantidadDet}
-                    RemoveProductoInList={this.RemoveProductoInList}
-              />  */}
+              
+               <div id="carrito" className="table">
+                {/* <thead>
+                  <tr>
+                    <th scope="col">Cantidad</th>
+                    <th scope="col">Producto</th>
+                     <th scope="col">Presentacion</th> 
+                    <th scope="col">PrecioVenta</th>
+                  </tr>
+                </thead> */}
+                {/* <tbody> */}
+                  {listProductosCarrito(props.detallePreventa)}
+                {/* </tbody> */}
+              </div> 
             </div>
           </div>
           <div className="calculadora">
@@ -43,24 +81,6 @@ const PagosUI = () => {
             </button>
           </div>
           <div className="detalles__pago">
-            <div className="detalles__pago__item">
-              <DetallePago />
-            </div>
-            <div className="detalles__pago__item">
-              <DetallePago />
-            </div>
-            <div className="detalles__pago__item">
-              <DetallePago />
-            </div>
-            <div className="detalles__pago__item">
-              <DetallePago />
-            </div>
-            <div className="detalles__pago__item">
-              <DetallePago />
-            </div>
-            <div className="detalles__pago__item">
-              <DetallePago />
-            </div>
             <div className="detalles__pago__item">
               <DetallePago />
             </div>
