@@ -4,8 +4,6 @@ import PageLoading from '../PageLoading.js';
 import Header from "../Header";
 import parent_icon_header from "../../componentes/images/icons8-barcode-52.png";
 import child_icon_header from "../../componentes/images/icons8-clipboard-52.png";
-//FormatoFecha
-import Moment from 'react-moment';
 //Modales
 import Modal from "../../componentes/Modal.js";
 //Logos Tarjetas
@@ -27,7 +25,8 @@ import Uno from "../images/TarjetasLogo/1Pequeño.png"
 import CincuentaM from "../images/TarjetasLogo/05Pequeño.png"
 import VeinteM from "../images/TarjetasLogo/02Pequeño.png"
 import DiezM from "../images/TarjetasLogo/01Pequeño.png"
-
+//ListaMovimientosPorTurno
+import ListMovimientos from "./ListaMovimientosPorTurno.js"
 
 import { isNull } from 'util';
 import { tsMethodSignature } from '@babel/types';
@@ -66,7 +65,8 @@ class AperturarTurnosMovcaja extends React.Component{
             //IdTurno: '', //Tiene que se de la apertura recién creada
             //IdCaja 
             //IdUsuario
-            //IdSupervisorTurno,
+            btnVerDetallesMov:false, //Se encarga de ver si se muestra o no el boton ver detalles movimiento en la lista. Acá no es necesario ver detalles el movimiento
+
             MontoInicial:'',
             MontoFinalEfectivoSistema:'', //Debe coger el monto final del turno actual
             MontoFinalEfectivoFisico:0,
@@ -658,34 +658,9 @@ class MovimientosCaja extends React.Component{
         return(
             <div className="row form-group col-12">  
             <br/>
-            <div className="col-4">
-                Lista de Movimientos:
-                <table className="table table-hover text-center">
-                    <thead className="text-center bg-dark text-white">
-                        <tr>
-                            <th scope="col">Día - Hora</th>
-                            <th scope="col">Tipo</th>
-                            <th scope="col">Monto</th>
-                            <th scope="col">Autorizó</th>
-                            {/* <th scope="col">Saldo Actual</th> */}
-                        </tr>
-                    </thead>
-                    <tbody>
-                    {
-                    this.props.state.data.movCajas.map((obj)=>{
-                        return(
-                            <tr key={obj.IdMovimientoCaja}>
-                            <td><Moment format="MMM Do YY - h:mm:ss a">{obj.FechaHora}</Moment></td>
-                            <td>{obj.Tipo}</td>
-                            <td>{obj.Monto}</td>
-                            <td>{obj.Supervisor}</td> 
-                        </tr>
-                    )
-                })
-            }
-            </tbody>
-            </table>
-            </div>
+            <ListMovimientos 
+                state = {this.props.state}
+            />
             {/* formulario para registrar un movimiento */}
             <form onSubmit={this.props.addMovimientoCaja} className="col col-8">
                 <div className="card cardEmpresas bg-light col-12">
