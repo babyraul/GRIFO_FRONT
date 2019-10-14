@@ -243,7 +243,6 @@ class PreVentaAdd extends React.Component{
                 this.setState(this.state.detallePreventa)
                 this.montoTotalDetalle(this.state.detallePreventa.detalleItem) 
 
-                
                 this.AddDetallePreVenta(detProd[detProd.length-1])
                 
             }else{//si ya existe aumenta cantidad en 1
@@ -359,8 +358,9 @@ class PreVentaAdd extends React.Component{
     InputCantidadDetalleChange = (event,item) => {
         const listaItems= this.state.detallePreventa.detalleItem
         const key=listaItems.indexOf(item)
-        
-        const {value } = event.target;
+    
+        const {value} = event.target;
+        const variacionStock = value - listaItems[key].Cantidad
 
         listaItems[key].Cantidad=value
 
@@ -371,16 +371,12 @@ class PreVentaAdd extends React.Component{
         this.setState(this.state.detallePreventa)
         this.montoTotalDetalle(listaItems)
         
-        this.ActualizarStockComprometido(listaItems[key])
+        this.ActualizarDetallePreventa(listaItems[key])
+        this.ActualizarStockComprometidoPreventa(listaItems[key],variacionStock)
+
     };
 
-    ActualizarStockComprometido = item => {
-        const listaProducto=this.state.dataProductos.productos
-
-        const findISotckComprometidoPreventa= listaProducto.find( findItem =>{    
-            return(findItem.IdProducto == item.IdProducto && findItem.IdPresentacion == item.IdPresentacion
-                && findItem.IdPrecioPlantilla == item.IdPrecioPlantilla && findItem.IdTipoStock == 3)
-        })
+    ActualizarDetallePreventa = item => {
 
         try {
             fetch(`/api/preVentas/editDet/${item.IdDetallePreventa}`,{
@@ -390,8 +386,36 @@ class PreVentaAdd extends React.Component{
                     IdStock:item.IdStock,
                     IdPresentacion:item.IdPresentacion,
                     Cantidad:item.Cantidad,
-                    Monto:item.Monto
+                    Monto:item.Monto,
+                    PrecioVenta:item.PrecioVenta
                     
+                }),
+                headers: {
+                  Accept: "application/json",
+                  "Content-Type": "application/json"
+                }
+            })
+        } catch (error) {
+            this.setState({
+                loading: false,
+                error: error,
+            });
+        }
+    }
+
+    ActualizarStockComprometidoPreventa = ( item,variacionStock ) => {
+        const listaProducto=this.state.dataProductos.productos
+
+        const findStockComprometidoPreventa = listaProducto.find( findItem =>{    
+            return(findItem.IdProducto == item.IdProducto && findItem.IdPresentacion == item.IdPresentacion
+                && findItem.IdPrecioPlantilla == item.IdPrecioPlantilla && findItem.IdTipoStock == 3)
+        })
+
+        try {
+            fetch(`/api/preVentas/editStockCompromPreV/${findStockComprometidoPreventa.IdStock}`,{
+                method:"PUT",
+                body: JSON.stringify({
+                    variacionStock:variacionStock
                 }),
                 headers: {
                   Accept: "application/json",
@@ -434,6 +458,7 @@ class PreVentaAdd extends React.Component{
             this.montoTotalDetalle(listaItems)
         }
        
+        this.ActualizarDetallePreventa(listaItems[key])
     }
 
     FindPrecioCosto = item =>{
@@ -570,13 +595,13 @@ class PreVentaAdd extends React.Component{
 
         const listaProducto=this.state.dataProductos.productos
         
-        const findISotckComprometidoPreventa= listaProducto.find( findItem =>{    
+        const findSotckComprometidoPreventa= listaProducto.find( findItem =>{    
             return(findItem.IdProducto == item.IdProducto && findItem.IdPresentacion == item.IdPresentacion
                 && findItem.IdPrecioPlantilla == item.IdPrecioPlantilla && findItem.IdTipoStock == 3)
         })
 
         try {
-            fetch(`/api/preVentas/addStockCompPreV/${findISotckComprometidoPreventa.IdStock}`)
+            fetch(`/api/preVentas/addStockCompPreV/${findSotckComprometidoPreventa.IdStock}`)
         } catch (error) {
             this.setState({
                 loading: false,
