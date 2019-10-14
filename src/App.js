@@ -80,7 +80,7 @@ function App() {
             {/* <RouterConLogin exact path="/presentaciones/:IdProducto" component={Presentaciones} /> */}
             <Route exact path="/TurnosCaja" component={TurnosCajaList} />
             <Route exact path="/preVentas/add" component={PreVentaAdd} />
-            <RouterConLogin exact path="/pagos" component={PagosUI} />
+            <RouterConLogin exact path="/pagos/:IdPreventa" component={PagosUI} />
           </Switch>
         </Layout>
       </BrowserRouter>
