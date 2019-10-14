@@ -1,70 +1,75 @@
 import React from "react";
 import DetallePago from "./DetallePago";
 import "./styles/Pagos.css";
-import DetalleProductoCarrito from "../../componentes/Preventas/DetalleProductoCarrito";
 
-const PagosUI = () => {
+function listProductosCarrito(data) {
+  return data.map(item => {
+    return (
+      <>
+        <div className="items__carrito">
+          <card className="titulo__item__carrito">
+            <p>Cantidad</p>
+            <p>Producto</p>
+            <p>Precio</p>
+          </card>
+          <card key={item.IdDetallePreventa} className="item__carrito">
+            <p>{item.Cantidad}</p>
+            <p>{item.NombreProducto}</p>
+            <p>{item.PrecioVenta}</p>
+          </card>
+        </div>
+      </>
+    );
+  });
+}
+
+const PagosUI = props => {
   return (
     <>
-      <div className="pagos__container">     
+      <div className="pagos__container">
         <div className="pagos">
           <div className="preventa__container">
-            <div className="preventa__cliente">Cliente</div>
-            <div className="preventa__carrito">
-              Carrito
-              {/* <DetaleProductoCarrito
-                    detallePreventa={this.state.detallePreventa}
-                    InputCantidadDetalleChange={this.InputCantidadDetalleChange}
-                    InputMontoChange={this.InputMontoChange}
-                    setActiveInput={this.setActiveInput}
-                    AgregarCantidadDet={this.AgregarCantidadDet}
-                    RestarCantidadDet={this.RestarCantidadDet}
-                    RemoveProductoInList={this.RemoveProductoInList}
-              />  */}
+            <div className="preventa__cliente">
+              <h6>{props.preventa.Alias}</h6>
+              <p>
+                {props.preventa.NroTipoDocumento + " "}
+                {props.preventa.RazonSocial}
+              </p>
             </div>
-          </div>
-          <div className="calculadora">
-            Calculadora
-          </div>
-          <div className="encabezado">
-          <div className="mt-3">Pagos</div>
-          <div className="pagos__tipo--comprobante">
-            <button type="button" className="pagos__tipo--comprobante--item">
-              Factura
-            </button>
+            <div className="preventa__carrito">
+              <div id="carrito" className="table">
+                {listProductosCarrito(props.detallePreventa)}
+              </div>
+            </div>
             <button
               type="button"
-              className="pagos__tipo--comprobante--item--active"
+              className="btn btn-outline-primary"             
             >
-              Boleta
-            </button>
-            <button type="button" className="pagos__tipo--comprobante--item">
-              Vale
+              <i className="fa fa-edit"></i>
             </button>
           </div>
-          <div className="detalles__pago">
-            <div className="detalles__pago__item">
-              <DetallePago />
+          <div className="calculadora">Calculadora</div>
+          <div className="encabezado">
+            <div className="mt-3">Pagos</div>
+            <div className="pagos__tipo--comprobante">
+              <button type="button" className="pagos__tipo--comprobante--item">
+                Factura
+              </button>
+              <button
+                type="button"
+                className="pagos__tipo--comprobante--item--active"
+              >
+                Boleta
+              </button>
+              <button type="button" className="pagos__tipo--comprobante--item">
+                Vale
+              </button>
             </div>
-            <div className="detalles__pago__item">
-              <DetallePago />
+            <div className="detalles__pago">
+              <div className="detalles__pago__item">
+                <DetallePago />
+              </div>
             </div>
-            <div className="detalles__pago__item">
-              <DetallePago />
-            </div>
-            <div className="detalles__pago__item">
-              <DetallePago />
-            </div>
-            <div className="detalles__pago__item">
-              <DetallePago />
-            </div>
-            <div className="detalles__pago__item">
-              <DetallePago />
-            </div>
-            <div className="detalles__pago__item">
-              <DetallePago />
-            </div>
-          </div>
           </div>
         </div>
 

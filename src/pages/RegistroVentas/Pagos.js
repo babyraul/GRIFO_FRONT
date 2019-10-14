@@ -49,7 +49,9 @@ class Pagos extends Component {
     render() {
         return (
             <div>
-                <PagosUI/>
+                <PagosUI
+                {...this.state}
+                />
             </div>
         );
     }
