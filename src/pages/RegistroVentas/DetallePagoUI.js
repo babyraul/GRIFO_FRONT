@@ -1,33 +1,33 @@
 import React from "react";
 import "./styles/DetallePago.css";
-
+import { EFECTIVO, MASTER, VISA, AMERICAN, OTROS } from "../../Global";
 const DetallePagoUI = props => {
   return (
     <>
       <div>
         <div class="detalle__pago">
           <div class="items__detalle__pago">
-            {props.IdTipoPago === 1 && (
+            {props.IdTipoPago === EFECTIVO && (
               <button className="btn btn-success item__detalle__pago">
                 Efectivo
               </button>
             )}
-            {props.IdTipoPago === 2 && (
+            {props.IdTipoPago === MASTER && (
               <button className="btn btn-danger item__detalle__pago">
                 Master
               </button>
             )}
-            {props.IdTipoPago === 3 && (
+            {props.IdTipoPago === VISA && (
               <button className="btn btn-primary item__detalle__pago">
                 Visa
               </button>
             )}
-            {props.IdTipoPago === 4 && (
+            {props.IdTipoPago === AMERICAN && (
               <button className="btn btn-success item__detalle__pago">
                 American
               </button>
             )}
-            {props.IdTipoPago === 5 && (
+            {props.IdTipoPago === OTROS && (
               <button className="btn btn-info item__detalle__pago">Otro</button>
             )}
             <input
