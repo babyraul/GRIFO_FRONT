@@ -1,5 +1,7 @@
 import React from 'react';
 import PageLoading from '../PageLoading.js';
+//FormatoFecha
+import Moment from 'react-moment';
 //ListaMovimientosPorTurno
 import ListMovimientos from "../movimientosCaja/ListaMovimientosPorTurno.js"
 //Header
@@ -152,7 +154,7 @@ class turnosDetalle extends React.Component{
                                         <div className="row form-group col-12">
                                             <label className="col-2">Cajas: </label>
                                             <select required className="btn btn-outline-dark dropdown-toggle col-3" name="IdCaja" onChange={this.handleChangeCaja} defaultValue={this.state.IdCaja} aria-haspopup="true" aria-expanded="false" >
-                                                <option defaultValue value={0}>- Seleccionar caja -</option>
+                                                <option defaultValue value={0}>Seleccionar Caja</option>
                                                 {
                                                     this.state.dataCaj.cajasSucursal.map((obj) => {
                                                         return <option key={obj.IdCaja} value={obj.IdCaja}>{obj.Nombre}</option> 
@@ -161,7 +163,7 @@ class turnosDetalle extends React.Component{
                                         
                                             <label className="col-2">Turnos: </label>
                                             <select required className="btn btn-outline-dark dropdown-toggle col-3" name="IdTurno" onChange={this.handleChangeTurno} defaultValue={this.state.IdTurno} aria-haspopup="true" aria-expanded="false" >
-                                                <option defaultValue value={0}>- Seleccionar turno -</option>
+                                                <option defaultValue value={0}>Seleccionar Turno</option>
                                                 {this.state.dataTur.turnos.map((obj) => {
                                                     
                                                     if(obj.FechaFin !== null){
