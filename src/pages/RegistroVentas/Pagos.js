@@ -8,12 +8,18 @@ class Pagos extends Component {
       preventa: {},
       detallePreventa: [],
       IdPreventa: this.props.match.params.IdPreventa,
-      Pagos: []
+      Pagos: [],
+      TipoComprobante: null,
+      Descuento: null,
+      Vuelto: null
     };
 
     this.handleTipoPago = this.handleTipoPago.bind(this);
     this.updateMontoPago = this.updateMontoPago.bind(this);
     this.updateReferenciaPago = this.updateReferenciaPago.bind(this);
+    this.handleTipoComprobante = this.handleTipoComprobante.bind(this);
+    this.handleDescuento = this.handleDescuento.bind(this);
+    this.handleVuelto = this.handleVuelto.bind(this);
   }
 
   componentDidMount() {
@@ -22,8 +28,8 @@ class Pagos extends Component {
     this.getDetallePreventa(IdPreventa);
   }
 
-  getPreventa(IdPreventa) {
-    fetch(`/api/gestionPreventas/preventa/${IdPreventa}`)
+  async getPreventa(IdPreventa) {
+    await fetch(`/api/gestionPreventas/preventa/${IdPreventa}`)
       .then(response => response.json())
       .then(preventa =>
         this.setState({
@@ -32,6 +38,9 @@ class Pagos extends Component {
         })
       )
       .catch(error => this.setState({ error, isLoading: false }));
+    await this.setState({
+      TipoComprobante: this.state.preventa.IdTipoDocumentoSunat
+    });
   }
 
   getDetallePreventa(IdPreventa) {
@@ -77,14 +86,32 @@ class Pagos extends Component {
     });
   }
 
+  handleTipoComprobante(TipoComprobante) {
+    this.setState({
+      TipoComprobante: TipoComprobante
+    });
+  }
+  handleDescuento(e) {
+    this.setState({
+      Descuento: e.target.value
+    });
+  }
+
+  handleVuelto() {
+
+  }
+
   render() {
     return (
       <div>
-        <PagosUI 
-        {...this.state} 
-        handleTipoPago={this.handleTipoPago}
-        updateMontoPago={this.updateMontoPago}
-        updateReferenciaPago={this.updateReferenciaPago}
+        <PagosUI
+          {...this.state}
+          handleTipoPago={this.handleTipoPago}
+          updateMontoPago={this.updateMontoPago}
+          updateReferenciaPago={this.updateReferenciaPago}
+          handleTipoComprobante={this.handleTipoComprobante}
+          handleVuelto={this.handleVuelto}
+          handleDescuento={this.handleDescuento}
         />
       </div>
     );
