@@ -1,5 +1,6 @@
 import React, { Component } from "react";
 import PagosUI from "./PagosUI";
+import swal from "sweetalert";
 
 class Pagos extends Component {
   constructor(props) {
@@ -11,7 +12,8 @@ class Pagos extends Component {
       Pagos: [],
       TipoComprobante: null,
       Descuento: null,
-      Vuelto: null
+      Vuelto: null,
+      IdRegistroVenta: null
     };
 
     this.handleTipoPago = this.handleTipoPago.bind(this);
@@ -20,6 +22,7 @@ class Pagos extends Component {
     this.handleTipoComprobante = this.handleTipoComprobante.bind(this);
     this.handleDescuento = this.handleDescuento.bind(this);
     this.handleVuelto = this.handleVuelto.bind(this);
+    this.handlePagar = this.handlePagar.bind(this);
   }
 
   componentDidMount() {
@@ -101,6 +104,60 @@ class Pagos extends Component {
 
   }
 
+  handlePagar = async e => {
+    e.preventDefault();
+    this.setState({
+      loading: true,
+      error: null
+    });
+    try {
+      await this.registrarVenta();
+      this.setState({
+        loading: false
+      });
+    } catch (error) {
+      this.setState({
+        loading: false,
+        error: error
+      });
+    }
+  };
+  registrarVenta(){
+    fetch("/api/ventas/new", {
+      method: "POST",
+      body: JSON.stringify({
+        IdPreventa: this.state.preventa.IdPreventa,
+        IdTipoComprobante: this.state.TipoComprobante,
+        DescuentoTotal: this.state.Descuento,
+        Vuelto: this.state.Vuelto
+      }),
+      headers: {
+        Accept: "application/json",
+        "Content-Type": "application/json"
+      }
+    })
+      .then(this.setState({ isLoading: false }))
+      .then(response => response.json())
+      .then(responseData => {
+        const [[table_data], [header]] = responseData;
+        let error = false;
+        if (header._estado) error = header._estado;
+        else if (header._estadoRegistroVentas !== true)
+          error = header._estadoRegistroVentas;
+        if (error) {
+          swal("ERROR", error, "error");
+        } else {
+          const [{ IdRegistroVenta }] = table_data;
+          this.setState({ IdRegistroVenta: IdRegistroVenta });
+          alert(IdRegistroVenta)
+        }
+      })
+      .catch(error => {
+        console.log(error);
+        this.setState({ error, isLoading: false });
+      });
+  }
+
   render() {
     return (
       <div>
@@ -112,6 +169,7 @@ class Pagos extends Component {
           handleTipoComprobante={this.handleTipoComprobante}
           handleVuelto={this.handleVuelto}
           handleDescuento={this.handleDescuento}
+          handlePagar={this.handlePagar}
         />
       </div>
     );

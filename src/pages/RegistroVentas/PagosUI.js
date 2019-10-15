@@ -224,7 +224,10 @@ const PagosUI = props => {
             <h1>2,000.00</h1>
           </div>
           <div className="totals__container--item">
-            <button className="pagos__boton btn btn-primary">Pagar</button>
+            <button type="submit"
+            className="pagos__boton btn btn-primary"
+            onClick={props.handlePagar}
+            >Pagar</button>
           </div>
         </div>
       </div>
