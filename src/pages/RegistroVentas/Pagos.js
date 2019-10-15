@@ -13,7 +13,8 @@ class Pagos extends Component {
       TipoComprobante: null,
       Descuento: null,
       Vuelto: null,
-      IdRegistroVenta: null
+      IdRegistroVenta: null,
+      Venta:{}
     };
 
     this.handleTipoPago = this.handleTipoPago.bind(this);
@@ -23,6 +24,7 @@ class Pagos extends Component {
     this.handleDescuento = this.handleDescuento.bind(this);
     this.handleVuelto = this.handleVuelto.bind(this);
     this.handlePagar = this.handlePagar.bind(this);
+    this.getVenta = this.getVenta.bind(this);
   }
 
   componentDidMount() {
@@ -149,13 +151,28 @@ class Pagos extends Component {
         } else {
           const [{ IdRegistroVenta }] = table_data;
           this.setState({ IdRegistroVenta: IdRegistroVenta });
-          alert(IdRegistroVenta)
+          this.getVenta(IdRegistroVenta)          
         }
       })
       .catch(error => {
         console.log(error);
         this.setState({ error, isLoading: false });
       });
+  }
+
+   getVenta(IdRegistroVenta) {
+    var IdRegistroVenta = this.state.IdRegistroVenta;
+
+     fetch(`/api/ventas/get/${IdRegistroVenta}`)
+      .then(response => response.json())
+      .then(Venta =>
+        this.setState({
+          Venta: Venta.respuesta[0],
+          isLoading: false
+        })                 
+      )
+       alert(this.state.Venta)
+      .catch(error => this.setState({ error, isLoading: false }));
   }
 
   render() {
