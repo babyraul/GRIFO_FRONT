@@ -129,6 +129,12 @@ class PreVentaAdd extends React.Component{
         
     }
 
+    AliasChange = e => {
+        this.setState({
+            Alias: e.target.value
+        });
+    }
+
     /* ***********************************************
      * FUNCIONES PARA EL TECLADO NUMERICO EN PANTALLA 
      * *****************INICIO*********************
@@ -624,6 +630,32 @@ class PreVentaAdd extends React.Component{
         }
     }
 
+    GenerarPreVenta = IdPreventa => {
+        this.setState({ loading: true, error: null });
+
+        try {
+            fetch(`/api/preVentas/GenerarPreVenta/${IdPreventa}`,{
+                method:"PUT",
+                body: JSON.stringify({
+                    Estado:"GENERADO",
+                    IdCliente:this.state.IdCliente,
+                    Total:this.state.totalMonto,
+                    Alias:this.state.Alias
+                }),
+                headers: {
+                    Accept: "application/json",
+                    "Content-Type": "application/json"
+                }
+            })
+            this.props.history.push('/preVentas/add')
+        } catch (error) {
+            this.setState({
+                loading: false,
+                error: error
+            });
+        }
+    }
+
     render(){
         
         if (this.state.dataProductos.productos===0){
@@ -702,7 +734,12 @@ class PreVentaAdd extends React.Component{
                                         //onKeyPress={button => this.onKeyPress(button)}
                                     />
                                     <div className="mt-3">
-                                        <h2>Total: {this.state.totalMonto}</h2>
+                                        <h2>Total: {this.state.totalMonto.toFixed(2)}</h2>
+                                    </div>
+                                    <div className="mt-3">
+                                        <input name="Alias" onChange={this.AliasChange} type="text"
+                                            value={this.state.Alias} placeholder="Alias cliente (opcional)"
+                                        />
                                     </div>
                                 </div>
                                 <div className="col-5">
@@ -793,6 +830,11 @@ class PreVentaAdd extends React.Component{
                                     <div className="mt-3">
                                         <h2>Total: {this.state.totalMonto.toFixed(2)}</h2>
                                     </div>
+                                    <div className="mt-3">
+                                        <input name="Alias" onChange={this.AliasChange} type="text"
+                                            value={this.state.Alias} placeholder="Alias cliente (opcional)"
+                                        />
+                                    </div>
 
                                 </div>
                                 <div className="col-5">
@@ -838,7 +880,7 @@ class PreVentaAdd extends React.Component{
                                         </div>
                                     </div> 
                                     <button className="btn btn-primary btn-lg"
-                                        //onClick={()=>this.PagarPreVenta()}
+                                        onClick={()=>this.GenerarPreVenta(this.state.newPreventaId)}
                                         >
                                         Pagar
                                     </button>
