@@ -13,6 +13,7 @@ class Pagos extends Component {
 
     this.handleTipoPago = this.handleTipoPago.bind(this);
     this.updateMontoPago = this.updateMontoPago.bind(this);
+    this.updateReferenciaPago = this.updateReferenciaPago.bind(this);
   }
 
   componentDidMount() {
@@ -68,6 +69,13 @@ class Pagos extends Component {
       Pagos: Pagos
     });
   }
+  updateReferenciaPago(Index, Referencia) {
+    let Pagos = [...this.state.Pagos];
+    Pagos[Index].Referencia = Referencia;
+    this.setState({
+      Pagos: Pagos
+    });
+  }
 
   render() {
     return (
@@ -76,6 +84,7 @@ class Pagos extends Component {
         {...this.state} 
         handleTipoPago={this.handleTipoPago}
         updateMontoPago={this.updateMontoPago}
+        updateReferenciaPago={this.updateReferenciaPago}
         />
       </div>
     );

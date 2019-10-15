@@ -42,6 +42,8 @@ const DetallePagoUI = props => {
               className="item__detalle__pago"
               placeholder="Ref."
               value={props.Referencia}
+              value={props.Referencia}
+              onChange={props.handleReferenciaPago}
             ></input>
           </div>
         </div>

@@ -22,7 +22,7 @@ function listProductosCarrito(data) {
     );
   });
 }
-function getDetallesPago(Pagos, updateMontoPago) {
+function getDetallesPago(Pagos, updateMontoPago, updateReferenciaPago) {
   return Pagos.map((pago, index) => {
     return (
       <DetallePago
@@ -32,6 +32,10 @@ function getDetallesPago(Pagos, updateMontoPago) {
         handleMontoPago={
           function (event){ 
             updateMontoPago(index, event.target.value)}
+          }
+        handleReferenciaPago={
+          function (event){ 
+            updateReferenciaPago(index, event.target.value)}
           }
       />
     );
@@ -78,7 +82,7 @@ const PagosUI = props => {
             </div>
             <div className="detalles__pago">
               <div className="detalles__pago__item">
-                {getDetallesPago(props.Pagos, props.updateMontoPago)}
+                {getDetallesPago(props.Pagos, props.updateMontoPago, props.updateReferenciaPago)}
               </div>
             </div>
           </div>
