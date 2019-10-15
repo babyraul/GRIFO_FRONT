@@ -1,7 +1,7 @@
 import React from "react";
 import "react-moment";
 import PageLoading from "../PageLoading.js";
-// import {Link} from 'react-router-dom'
+import {Link} from 'react-router-dom'
 import '../styles/PreVenta.css';
 import Keyboard from "react-simple-keyboard";
 import ModalCliente from '../clientes/ClienteModal';
@@ -647,7 +647,7 @@ class PreVentaAdd extends React.Component{
                     "Content-Type": "application/json"
                 }
             })
-            this.props.history.push('/preVentas/add')
+            window.location.reload(true)
         } catch (error) {
             this.setState({
                 loading: false,
@@ -884,6 +884,9 @@ class PreVentaAdd extends React.Component{
                                         >
                                         Pagar
                                     </button>
+                                    {/* <Link className="btn btn-secondary" to="/empleados">
+                                        Volver<i className="ml-1 fa fa-backward"></i>
+                                    </Link> */}
                                 </div>
                             </div>
                             
