@@ -9,7 +9,7 @@ import ClienteNuevo from '../clientes/ClientesNuevo';
 import {IGV} from '../../Global'
 import DetaleProductoCarrito from './DetalleProductoCarrito'
 import BuscarClientePorDoc from './BuscarClientePorDoc'
-import {notificationPrecioCosto} from './PreVentaNotify'
+import {notificationPrecioCosto, notificationStock0} from './PreVentaNotify'
 
 class PreVentaAdd extends React.Component{
     constructor(){
@@ -148,11 +148,16 @@ class PreVentaAdd extends React.Component{
             const key=listaItems.indexOf(this.state.item)
             
             if (listaItems[key]) {
+                const variacionStock = inputObj.Cantidad - listaItems[key].Cantidad
                 listaItems[key].Cantidad=parseFloat(inputObj.Cantidad)
                 listaItems[key].Monto=listaItems[key].Cantidad*listaItems[key].Precio
                 this.setState(this.state.detallePreventa)
+
+                this.ActualizarDetallePreventa(listaItems[key])
+                this.ActualizarStockComprometidoPreventa(listaItems[key],variacionStock)
             }
             this.montoTotalDetalle(listaItems)
+            
         }
 
         //escribir en monto de item
@@ -177,6 +182,7 @@ class PreVentaAdd extends React.Component{
                 listaItems[key].Monto=listaItems[key].PrecioVenta*listaItems[key].Cantidad
                 this.FindPrecioCosto(this.state.item)
                 this.setState(this.state.detallePreventa)
+                this.ActualizarDetallePreventa(listaItems[key])
             }
             this.montoTotalDetalle(listaItems)
         }
@@ -258,9 +264,12 @@ class PreVentaAdd extends React.Component{
                 this.setState(this.state.detallePreventa)
                 this.montoTotalDetalle(this.state.detallePreventa.detalleItem) 
 
+                this.ActualizarDetallePreventa(findItemArray)
                 this.ActualizarStockComprometidoPreventa(item,1)
             }
-        }//else{console.log("no hay we")}
+        }else{
+            notificationStock0(item)
+        }
 
         //console.log(this.state.detallePreventa)
     }
@@ -294,6 +303,7 @@ class PreVentaAdd extends React.Component{
         // })
         this.montoTotalDetalle(listaItems)
 
+        this.ActualizarDetallePreventa(item)
         this.ActualizarStockComprometidoPreventa(item,1)
     }
 
@@ -308,6 +318,7 @@ class PreVentaAdd extends React.Component{
             this.setState(this.state.detallePreventa)
             this.montoTotalDetalle(listaItems)
 
+            this.ActualizarDetallePreventa(item)
             this.ActualizarStockComprometidoPreventa(item,-1)
         }
         
