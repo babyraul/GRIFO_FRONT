@@ -221,7 +221,11 @@ const PagosUI = props => {
           </div>
           <div className="totals__container--item-total">
             <p>Total S./</p>
-            <h1>2,000.00</h1>
+            <input
+            type="text"
+            value={props.Total}
+            readOnly
+            ></input>
           </div>
           <div className="totals__container--item">
             <button type="submit"

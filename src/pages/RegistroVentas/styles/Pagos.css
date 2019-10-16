@@ -83,10 +83,15 @@
 .totals__container--item-total p{
   margin-right: 5px;
 }
-.totals__container--item-total h1{
+.totals__container--item-total input{
   margin-right: 5px;
   flex-basis: 75%;
   font-weight: bold;
+  outline: none;
+  color:black;
+  background-color: #D7D6D6;
+  border: none;
+  font-size: 40px;
 }
 .info__input__container{
     display: flex;

@@ -14,7 +14,9 @@ class Pagos extends Component {
       Descuento: null,
       Vuelto: null,
       IdRegistroVenta: null,
-      Venta: {}
+      Venta: {},
+      Total: 0.0,
+      Subtotales: []
     };
 
     this.handleTipoPago = this.handleTipoPago.bind(this);
@@ -25,33 +27,52 @@ class Pagos extends Component {
     this.handleVuelto = this.handleVuelto.bind(this);
     this.handlePagar = this.handlePagar.bind(this);
     this.getVenta = this.getVenta.bind(this);
+    this.getTotal = this.getTotal.bind(this);
   }
 
-  componentDidMount() {
+  async componentDidMount() {
     const IdPreventa = this.state.IdPreventa;
-    this.getPreventa(IdPreventa);
-    this.getDetallePreventa(IdPreventa);
+    await this.getPreventa(IdPreventa);
+    await this.getDetallePreventa(IdPreventa);
+    await this.getTotal(this.state.detallePreventa);
+  }
+
+  /*** Pendiente subtotales devuelve arreglo vacío***/
+  async getTotal(Items) {
+    const subtotales = await Items.map(item => {
+      return item.Cantidad * item.PrecioVenta;
+    });
+
+    await this.setState({
+      Subtotales: subtotales
+    });
+
+    // // let subtotales = this.state.Subtotales;
+    let reducer = (total, subtotales) => total + subtotales;
+
+    this.setState({
+      Total: subtotales.reduce(reducer)
+    });
   }
 
   async getPreventa(IdPreventa) {
-    await fetch(`/api/gestionPreventas/preventa/${IdPreventa}`)
-      .then(response => response.json())
-      .then(preventa =>
-        this.setState({
-          preventa: preventa.respuesta[0],
-          isLoading: false
-        })
-      )
-      .catch(error => this.setState({ error, isLoading: false }));
-    if (this.state.preventa.IdTipoDocumentoSunat) {
-      await this.setState({
-        TipoComprobante: this.state.preventa.IdTipoDocumentoSunat
+    try {
+      const response = await fetch(
+        `/api/gestionPreventas/preventa/${IdPreventa}`
+      );
+      const preventa = await response.json();
+      this.setState({
+        preventa: preventa.respuesta[0],
+        isLoading: false,
+        TipoComprobante: preventa.respuesta[0].IdTipoDocumentoSunat || null
       });
+    } catch (error) {
+      this.setState({ error, isLoading: false });
     }
   }
 
-  getDetallePreventa(IdPreventa) {
-    fetch(`/api/gestionPreventas/detallepreventa/${IdPreventa}`)
+  async getDetallePreventa(IdPreventa) {
+    await fetch(`/api/gestionPreventas/detallepreventa/${IdPreventa}`)
       .then(response => response.json())
       .then(detallePreventa =>
         this.setState({
