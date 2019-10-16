@@ -14,7 +14,7 @@ class Pagos extends Component {
       Descuento: null,
       Vuelto: null,
       IdRegistroVenta: null,
-      Venta:{}
+      Venta: {}
     };
 
     this.handleTipoPago = this.handleTipoPago.bind(this);
@@ -43,9 +43,11 @@ class Pagos extends Component {
         })
       )
       .catch(error => this.setState({ error, isLoading: false }));
-    await this.setState({
-      TipoComprobante: this.state.preventa.IdTipoDocumentoSunat
-    });
+    if (this.state.preventa.IdTipoDocumentoSunat) {
+      await this.setState({
+        TipoComprobante: this.state.preventa.IdTipoDocumentoSunat
+      });
+    }
   }
 
   getDetallePreventa(IdPreventa) {
@@ -102,9 +104,7 @@ class Pagos extends Component {
     });
   }
 
-  handleVuelto() {
-
-  }
+  handleVuelto() {}
 
   handlePagar = async e => {
     e.preventDefault();
@@ -124,7 +124,7 @@ class Pagos extends Component {
       });
     }
   };
-  registrarVenta(){
+  registrarVenta() {
     fetch("/api/ventas/new", {
       method: "POST",
       body: JSON.stringify({
@@ -151,7 +151,8 @@ class Pagos extends Component {
         } else {
           const [{ IdRegistroVenta }] = table_data;
           this.setState({ IdRegistroVenta: IdRegistroVenta });
-          this.getVenta(IdRegistroVenta)          
+          this.registrarPago(IdRegistroVenta);
+          this.getVenta(IdRegistroVenta);
         }
       })
       .catch(error => {
@@ -160,21 +161,59 @@ class Pagos extends Component {
       });
   }
 
-   getVenta(IdRegistroVenta) {
+  getVenta(IdRegistroVenta) {
     var IdRegistroVenta = this.state.IdRegistroVenta;
 
-     fetch(`/api/ventas/get/${IdRegistroVenta}`)
+    fetch(`/api/ventas/get/${IdRegistroVenta}`)
       .then(response => response.json())
       .then(Venta =>
         this.setState({
           Venta: Venta.respuesta[0],
           isLoading: false
-        })                 
-      )
-       alert(this.state.Venta)
-      .catch(error => this.setState({ error, isLoading: false }));
+        })
+      );
+    alert(this.state.Venta).catch(error =>
+      this.setState({ error, isLoading: false })
+    );
   }
+  registrarPago(IdRegistroVenta) {
+    const DetallesPagos = this.state.Pagos.map(pago => {
+      return [
+        IdRegistroVenta,
+        pago.IdTipoPago,
+        Number(pago.Monto),
+        "PAGADO",
+        pago.Referencia
+      ];
+    });
 
+    fetch("/api/pagos/new", {
+      method: "POST",
+      body: JSON.stringify({
+        DetallesPagos
+      }),
+      headers: {
+        Accept: "application/json",
+        "Content-Type": "application/json"
+      }
+    })
+      .then(this.setState({ isLoading: false }))
+      .then(response => response.json())
+      .then(responseData => {
+        const [[table_data], [header]] = responseData;
+        let error = false;
+        if (header._estado) error = header._estado;
+        else if (header._estadoRegistroVentas !== true)
+          error = header._estadoRegistroVentas;
+        if (error) {
+          swal("ERROR", error, "error");
+        }
+      })
+      .catch(error => {
+        console.log(error);
+        this.setState({ error, isLoading: false });
+      });
+  }
   render() {
     return (
       <div>
