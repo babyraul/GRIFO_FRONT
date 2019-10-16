@@ -4,11 +4,11 @@ import PageLoading from '../PageLoading.js';
 import Moment from 'react-moment';
 //ListaMovimientosPorTurno
 import ListMovimientos from "../movimientosCaja/ListaMovimientosPorTurno.js"
+
 //Header
 import Header from "../Header";
 import parent_icon_header from "../../componentes/images/icons8-barcode-52.png";
 import child_icon_header from "../../componentes/images/icons8-clipboard-52.png";
-import { isNull } from 'util';
 
 class turnosDetalle extends React.Component{
 
@@ -16,7 +16,7 @@ class turnosDetalle extends React.Component{
         super()
         this.state={
             //Info de las cajas por sucursal
-            IdCaja:1,
+            IdCaja:0,
             dataCaj: {
                 cajasSucursal:[]
             },
@@ -32,7 +32,7 @@ class turnosDetalle extends React.Component{
             },
             modalIsOpen: false,
             btnVerDetallesMov:true, //Se encarga de ver si se muestra o no el boton ver detalles movimiento en la lista. Acá SI es necesario ver detalles el movimiento
-
+            fechaBusqueda:new Date(), //Buscar los turnos desde una fecha
             //confirmar si hay data o hay un error
             loading: true,
             error:null,
@@ -59,13 +59,12 @@ class turnosDetalle extends React.Component{
         }catch(error){
             this.setState({loading: false, error: error})
         }
-        
     }
 
     obtenerTurnos = async(IdCaja) => {
         this.setState({loading:true, error:null})
         try {
-            const response = await fetch(`/api/turnos/turnosCaj/${IdCaja}`);
+            const response = await fetch(`/api/turnos/turnosCaj/${IdCaja}/${this.state.fechaBusqueda}`);
             const data = await response.json();
             this.setState({
                 loading: false,
@@ -114,9 +113,8 @@ class turnosDetalle extends React.Component{
     }
 
     handleChangeCaja = (e)=>{
-        const {name,value}= e.target
         this.setState({
-            [name]:value
+            IdCaja:e.target.value
         })
         if(e.target.value == 0){
             this.setState({
@@ -132,8 +130,17 @@ class turnosDetalle extends React.Component{
         this.setState({
             [name]:value
         })
-        console.log(e.target.value)
+        //console.log(e.target.value)
         this.obtenerMovimientos(e.target.value);
+    }
+
+    handleChangeFechaBusqueda = (e)=>{
+        const {name,value}= e.target
+        this.setState({
+            [name]:value
+        })
+        this.obtenerTurnos(this.state.IdCaja);
+        this.obtenerMovimientos(0);
     }
 
     render(){
@@ -152,7 +159,11 @@ class turnosDetalle extends React.Component{
                                     <div className=" bg-dark text-white text-center card-header">Movimientos por Turno </div>
                                     <div className="card-body">
                                         <div className="row form-group col-12">
-                                            <label className="col-2">Cajas: </label>
+                                            <label className="col-1">Desde: </label>
+                                            <input required name="fechaBusqueda" className="form-control col-3" onChange={this.handleChangeFechaBusqueda} value={this.state.fechaBusqueda} type="date"/>
+                                            
+
+                                            <label className="col-1">Cajas: </label>
                                             <select required className="btn btn-outline-dark dropdown-toggle col-3" name="IdCaja" onChange={this.handleChangeCaja} defaultValue={this.state.IdCaja} aria-haspopup="true" aria-expanded="false" >
                                                 <option defaultValue value={0}>Seleccionar Caja</option>
                                                 {
@@ -161,7 +172,7 @@ class turnosDetalle extends React.Component{
                                                 })}
                                             </select>
                                         
-                                            <label className="col-2">Turnos: </label>
+                                            <label className="col-1">Turnos: </label>
                                             <select required className="btn btn-outline-dark dropdown-toggle col-3" name="IdTurno" onChange={this.handleChangeTurno} defaultValue={this.state.IdTurno} aria-haspopup="true" aria-expanded="false" >
                                                 <option defaultValue value={0}>Seleccionar Turno</option>
                                                 {this.state.dataTur.turnos.map((obj) => {
@@ -174,6 +185,7 @@ class turnosDetalle extends React.Component{
                                                     
                                                 })}
                                             </select>
+                                            
                                         </div>
                                         <div className="row form-group col-12">
                                             <div className="col-3"></div>

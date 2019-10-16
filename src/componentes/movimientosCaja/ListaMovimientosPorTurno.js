@@ -10,7 +10,6 @@ class ListMovimientos extends React.Component{
     render(){
         return(
             <div className="col-4">
-                Lista de Movimientos:
                 <table className="table table-hover text-center">
                     <thead className="text-center bg-dark text-white">
                         <tr>
@@ -27,7 +26,7 @@ class ListMovimientos extends React.Component{
                         if(this.props.state.btnVerDetallesMov === false){
                             return(
                                 <tr key={obj.IdMovimientoCaja}>
-                                    <td><Moment format="MMM Do YY - h:mm:ss a">{obj.FechaHora}</Moment></td>
+                                    <td><Moment languaje="es-ES" format="MMM Do YY - h:mm:ss a">{obj.FechaHora}</Moment></td>
                                     <td>{obj.Tipo}</td>
                                     <td>{obj.Monto}</td>
                                     <td>{obj.Supervisor}</td> 
@@ -35,7 +34,7 @@ class ListMovimientos extends React.Component{
                         } else {
                             return(
                                 <tr key={obj.IdMovimientoCaja}>
-                                    <td><Moment format="MMM Do YY - h:mm:ss a">{obj.FechaHora}</Moment></td>
+                                    <td><Moment languaje="es-ES" format="MMM Do YY - h:mm:ss a">{obj.FechaHora}</Moment></td>
                                     <td>{obj.Tipo}</td>
                                     <td>{obj.Monto}</td>
                                     <td>{obj.Supervisor}</td> 
