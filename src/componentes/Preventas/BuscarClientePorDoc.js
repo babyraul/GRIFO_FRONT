@@ -1,0 +1,50 @@
+import React from "react";
+
+class BuscarClientePorDoc extends React.Component {
+  render() {
+    return (
+      <React.Fragment>
+        <input
+          className="mb-1"
+          name="Documento"
+          onChange={this.props.DocChange}
+          type="text"
+          value={this.props.Documento}
+          placeholder="DNI/RUC"
+          required
+          onFocus={() => this.props.setActiveInputDoc("Documento")}
+        />
+        <div>{this.props.dataCliente.RazonSocial}</div>
+        <div className="mb-1">
+          <button
+            onClick={() => this.props.TraerClientePorDoc(this.props.Documento)}
+            className="btn btn-success"
+            title="Traer Datos por DNI (Puede demorar)"
+          >
+            <i
+              className="fa fa-search"
+              title="Traer Datos por DNI (Puede demorar)"
+            ></i>
+          </button>
+          <button
+            className="btn btn-primary ml-1"
+            onClick={this.props.handleClickNuevo}
+            title="Nuevo Cliente"
+          >
+            <i className="fa fa-plus" title="Nuevo Cliente"></i>
+          </button>
+          <i
+            className="ml-1 fa fa-eye"
+            title="ver opciones"
+            data-toggle="collapse"
+            data-target="#collapseExample"
+            aria-expanded="false"
+            aria-controls="collapseExample"
+          ></i>
+        </div>
+      </React.Fragment>
+    );
+  }
+}
+
+export default BuscarClientePorDoc;

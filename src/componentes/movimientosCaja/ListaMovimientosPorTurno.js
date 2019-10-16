@@ -11,9 +11,10 @@ class ListMovimientos extends React.Component{
         return(
             <div className="col-4">
                 <table className="table table-hover text-center">
-                    <thead className="text-center bg-dark text-white">
+                    <thead className="text-center bg-primary text-white">
                         <tr>
-                            <th scope="col">Día - Hora</th>
+                            <th scope="col">Día</th>
+                            <th scope="col">Hora</th>
                             <th scope="col">Tipo</th>
                             <th scope="col">Monto</th>
                             <th scope="col">Autorizó</th>
@@ -26,7 +27,8 @@ class ListMovimientos extends React.Component{
                         if(this.props.state.btnVerDetallesMov === false){
                             return(
                                 <tr key={obj.IdMovimientoCaja}>
-                                    <td><Moment languaje="es-ES" format="MMM Do YY - h:mm:ss a">{obj.FechaHora}</Moment></td>
+                                    <td><Moment languaje="es-ES" format="MMM Do YY">{obj.FechaHora}</Moment></td>
+                                    <td><Moment languaje="es-ES" format="h:mm:ss a">{obj.FechaHora}</Moment></td>
                                     <td>{obj.Tipo}</td>
                                     <td>{obj.Monto}</td>
                                     <td>{obj.Supervisor}</td> 
@@ -34,12 +36,13 @@ class ListMovimientos extends React.Component{
                         } else {
                             return(
                                 <tr key={obj.IdMovimientoCaja}>
-                                    <td><Moment languaje="es-ES" format="MMM Do YY - h:mm:ss a">{obj.FechaHora}</Moment></td>
+                                    <td><Moment languaje="es-ES" format="MMM Do YY">{obj.FechaHora}</Moment></td>
+                                    <td><Moment languaje="es-ES" format="h:mm:ss a">{obj.FechaHora}</Moment></td>
                                     <td>{obj.Tipo}</td>
                                     <td>{obj.Monto}</td>
                                     <td>{obj.Supervisor}</td> 
                                     <td>
-                                        <button onClick={this.props.handleClickNuevo} name="IdMovimientos" value={obj.IdMovimientoCaja}>Detalles</button>
+                                        <button onClick={this.props.handleClickNuevo} name="IdMovimientos" value={obj.IdMovimientoCaja} className="btn btn-outline-primary pr-2 fas fa-edit"></button>
                                         <Modal
                                             isOpen={this.props.state.modalIsOpen} onClose={this.props.handleCloseModal}
                                         >

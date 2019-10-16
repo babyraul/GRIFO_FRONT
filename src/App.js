@@ -1,11 +1,16 @@
 import React from 'react';
-import './App.css';
 import { BrowserRouter, Switch, Route } from 'react-router-dom';
+import { Provider } from 'react-redux';
+import store from './redux/store';
+import './App.css';
 
-import RouterConLogin from "./Middlewares/RouterConLogin"
-import RouterConSesion from "./Middlewares/RouterConSesion"
+
+/***************************************
+ *           RUTAS / PAGINAS           *
+ ***************************************/
 import ClientesListaContainer from './componentes/clientes/ClientesListaContainerN';
 import Empleados from './componentes/Empleados/Empleados';
+import EmpleadoAddMaster from './componentes/Empleados/EmpleadoAddMaster';
 import Sucursales from './componentes/Sucursales/Sucursales';
 import EditarEmpleado from './componentes/Empleados/EditarEmpleado';
 import AddEmpleado from './componentes/Empleados/AddEmpleado';
@@ -23,6 +28,7 @@ import EmpresasPrecios from './componentes/empresasComponentes/PreciosMaster.js'
 import ClientesNuevo from './componentes/clientes/ClientesNuevo';
 import ClientesEditar from './componentes/clientes/ClientesEditar';
 import Login from './pages/Login';
+import Usuarios from './pages/Usuarios';
 import Layout from './Layout';
 import Landing from './Landing';
 import Productos from './pages/Productos';
@@ -33,8 +39,17 @@ import turnosDetalle from './componentes/turnosDetalle/turnosDetalle.js';
 import PreVentaAdd from './componentes/Preventas/PreVentaAdd';
 import "./componentes/styles/@fortawesome/fontawesome-free/css/all.css"
 
-import { Provider } from 'react-redux';
-import store from './redux/store';
+
+/***************************************
+ *             MIDDLEWARES             *
+ ***************************************/
+import RouterConLogin from "./Middlewares/RouterConLogin"
+import RouterConSesion from "./Middlewares/RouterConSesion"
+
+
+import ComboList from './componentes/clientes/ComboList';
+// import CPV from './componentes/PuntoVenta/ConfigPuntoVenta';
+
 
 function App() {
   //const filtro='7';
@@ -44,10 +59,12 @@ function App() {
         <Layout>
           <Switch>
             <RouterConSesion exact path="/" component={Landing} />
+            <Route exact path="/usuarios" component={Usuarios} />
             <Route exact path="/login" component={Login} />
             <Route exact path="/empleados" component={Empleados} />
             <Route exact path="/empleados/edit/:IdEmpleado" component={EditarEmpleado} />
             <Route exact path="/empleados/add" component={AddEmpleado} />
+            <Route exact path="/empleados/addMaster" component={EmpleadoAddMaster} />
             <Route exact path="/sucursales" component={Sucursales} />
             <Route exact path="/sucursales/add" component={AddSucursales} />
             <Route exact path="/sucursales/edit/:IdSucursal" component={EditSucursales} />
@@ -64,6 +81,8 @@ function App() {
             <Route exact path="/listaclientes" component={ClientesListaContainer} />
             <Route exact path="/nuevocliente" component={ClientesNuevo} />
             <Route exact path="/cliente/:idcliente/editar" component={ClientesEditar} />
+            <Route exact path="/cliente/combolist" component={ComboList} /> 
+            {/* <Route exact path="/listapv" component={CPV} /> */}
             {/* <Route exact path="/listamenus" component={Menu} /> */}
             <RouterConLogin exact path="/productos" component={Productos} />
             <RouterConLogin exact path="/productos/new" component={NewProduct} />

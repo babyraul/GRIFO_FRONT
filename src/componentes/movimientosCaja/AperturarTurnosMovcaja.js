@@ -664,7 +664,7 @@ class MovimientosCaja extends React.Component{
             {/* formulario para registrar un movimiento */}
             <form onSubmit={this.props.addMovimientoCaja} className="col col-8">
                 <div className="card cardEmpresas bg-light col-12">
-                    <div className=" bg-dark text-white text-center card-header">Movimientos de Caja en Efectivo</div>
+                    <div className=" bg-primary text-white text-center card-header">Movimientos de Caja en Efectivo</div>
                         <div className="card-body col-12">
                             <div className="col-12">
                                 <label className="col-2">Monto:</label>
