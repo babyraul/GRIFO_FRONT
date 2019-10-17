@@ -1,14 +1,15 @@
 import React from "react";
 import "react-moment";
 import PageLoading from "../PageLoading.js";
-// import {Link} from 'react-router-dom'
+import {Link} from 'react-router-dom'
 import '../styles/PreVenta.css';
 import Keyboard from "react-simple-keyboard";
 import ModalCliente from '../clientes/ClienteModal';
 import ClienteNuevo from '../clientes/ClientesNuevo';
-import {IGV} from '../../Global'
+import {IGV,ICBPER} from '../../Global'
 import DetaleProductoCarrito from './DetalleProductoCarrito'
 import BuscarClientePorDoc from './BuscarClientePorDoc'
+import {notificationPrecioCosto, notificationStock0} from './PreVentaNotify'
 
 class PreVentaAdd extends React.Component{
     constructor(){
@@ -24,8 +25,8 @@ class PreVentaAdd extends React.Component{
             loading: true,
             error: null,
             buscar:"",
-            IdCliente:"",
-            Estado:"no procesado",
+            IdCliente:4,
+            Estado:"GENERANDO",
             IdPuntoVenta:1,
             dataProductos: {
                 productos:[]
@@ -46,26 +47,36 @@ class PreVentaAdd extends React.Component{
             Codigo:"ABC",
             IdMoneda:1,
             TipoCambio:1,
-            TasaIGV:1,
-            TasaICBPER:1,
+            TasaIGV:IGV,
+            TasaICBPER:ICBPER,
             Descuento:1,
             Total:1,
-            IdModalidadPago:1
+            IdModalidadPago:1,
+            IdCCE:1,
+            Alias:"",
+            ICBPERRestar:0
         }
         this.getProductos = this.getProductos.bind(this);
         this.handleChange = this.handleChange.bind(this);
         this.DocChange = this.DocChange.bind(this)
+        this.NewPreVenta = this.NewPreVenta.bind(this)
         this.TipoStockChange = this.TipoStockChange.bind(this)
         //funcion de los 3 botones del detalle, tienen q estar para q funcione
+        // xq esta en otro componente
         this.AgregarCantidadDet = this.AgregarCantidadDet.bind(this)
         this.RestarCantidadDet = this.RestarCantidadDet.bind(this)
         this.RemoveProductoInList = this.RemoveProductoInList.bind(this)
     }
     
     componentDidMount = async () => {
-        
+        this.NewPreVenta();
         this.getProductos();
+        this.intervalo=setInterval(this.getProductos,3000)
     };
+
+    componentWillUnmount(){
+        clearInterval(this.intervalo)
+    }
     
     getProductos = async () =>{
         this.setState({ loading: true, error: null });
@@ -87,12 +98,12 @@ class PreVentaAdd extends React.Component{
     /********************************************* */
     AfectaIGV = productos =>{
         for (let i = 0; i < productos.length; i++) {
-            if (productos[i].IdAfectacionIgv>0 && productos[i].IdAfectacionIgv<9) {
+            if (productos[i].IdAfectacionIgv<9) {
                 productos[i].Precio=productos[i].Precio+(productos[i].Precio*IGV)
                 
             }else{
                 if (productos[i].IdAfectacionIgv==19) {
-                    productos[i].Precio=productos[i].Precio+(productos[i].Precio*IGV)+0.10
+                    productos[i].Precio=productos[i].Precio+(productos[i].Precio*IGV)+ICBPER
                 }
             }
         }
@@ -119,6 +130,12 @@ class PreVentaAdd extends React.Component{
         
     }
 
+    AliasChange = e => {
+        this.setState({
+            Alias: e.target.value
+        });
+    }
+
     /* ***********************************************
      * FUNCIONES PARA EL TECLADO NUMERICO EN PANTALLA 
      * *****************INICIO*********************
@@ -132,11 +149,16 @@ class PreVentaAdd extends React.Component{
             const key=listaItems.indexOf(this.state.item)
             
             if (listaItems[key]) {
+                const variacionStock = inputObj.Cantidad - listaItems[key].Cantidad
                 listaItems[key].Cantidad=parseFloat(inputObj.Cantidad)
                 listaItems[key].Monto=listaItems[key].Cantidad*listaItems[key].Precio
                 this.setState(this.state.detallePreventa)
+
+                this.ActualizarDetallePreventa(listaItems[key])
+                this.ActualizarStockComprometidoPreventa(listaItems[key],variacionStock)
             }
             this.montoTotalDetalle(listaItems)
+            
         }
 
         //escribir en monto de item
@@ -159,7 +181,9 @@ class PreVentaAdd extends React.Component{
             if (listaItems[key]) {
                 listaItems[key].PrecioVenta=parseFloat(inputObj.PrecioVenta)
                 listaItems[key].Monto=listaItems[key].PrecioVenta*listaItems[key].Cantidad
+                this.FindPrecioCosto(this.state.item)
                 this.setState(this.state.detallePreventa)
+                this.ActualizarDetallePreventa(listaItems[key])
             }
             this.montoTotalDetalle(listaItems)
         }
@@ -181,6 +205,7 @@ class PreVentaAdd extends React.Component{
             this.state.inputTeclado.Cantidad=item.Cantidad
             //this.state.inputTeclado.Monto=item.Monto
             this.state.inputTeclado.PrecioVenta=item.PrecioVenta
+            
             this.setState(this.state.inputTeclado)
             //console.log(this.state.inputTeclado.Cantidad)
         });
@@ -202,40 +227,52 @@ class PreVentaAdd extends React.Component{
      * ************************************/
 
     AddProductoInList(item){
-        
-        this.state.dataDetalle.item.push(item)
-        this.setState(this.state.dataDetalle)
+        if (item.Stock>1) {
+            this.state.dataDetalle.item.push(item)
+            this.setState(this.state.dataDetalle)
 
-        const listaItems= this.state.detallePreventa.detalleItem
+            const listaItems= this.state.detallePreventa.detalleItem
 
-        //encontrar el elemento en el array del detalle
-        const findItemArray= listaItems.find( findItem =>{
-            //si el idstock e idpresentacion son iguales entonces ya existe en el array y retorna ese item
-            return(findItem.IdStock == item.IdStock && findItem.IdPresentacion == item.IdPresentacion)
-        })
+            //encontrar el elemento en el array del detalle
+            const findItemArray= listaItems.find( findItem =>{
+                //si el idstock e idpresentacion son iguales entonces ya existe en el array y retorna ese item
+                return(findItem.IdStock == item.IdStock && findItem.IdPresentacion == item.IdPresentacion
+                    )
+            })
 
-        //si el elemento no existe en el array, lo agrega
-        if (!findItemArray) {
-            //nuevo array con cantidad y monto agregado al elemento
-            let detProd=this.state.dataDetalle.item.map(dp=>({
-                ...dp,
-                Cantidad:1, 
-                PrecioVenta:dp.Precio, 
-                Monto:dp.Precio
-            }))
-            
-            //se agrega al state solo el ultimo elemento de detprod q es e ultimo agregado
-            this.state.detallePreventa.detalleItem.push(detProd[detProd.length-1])
-            this.setState(this.state.detallePreventa)
-            this.montoTotalDetalle(this.state.detallePreventa.detalleItem) 
-            
-        }else{//si ya existe aumenta cantidad en 1
-            findItemArray.Cantidad++
-            findItemArray.Monto=findItemArray.Cantidad*findItemArray.Precio
-            this.setState(this.state.detallePreventa)
-            this.montoTotalDetalle(this.state.detallePreventa.detalleItem) 
+            //si el elemento no existe en el array, lo agrega
+            if (!findItemArray) {
+                //nuevo array con cantidad y monto agregado al elemento
+                let detProd=this.state.dataDetalle.item.map(dp=>({
+                    ...dp,
+                    Cantidad:1, 
+                    PrecioVenta:dp.Precio.toFixed(2), 
+                    Monto:dp.Precio,
+                    mensaje:"",
+                    IdDetallePreventa:""
+                }))
+                
+                //se agrega al state solo el ultimo elemento de detprod q es e ultimo agregado
+                this.state.detallePreventa.detalleItem.push(detProd[detProd.length-1])
+                this.setState(this.state.detallePreventa)
+                this.montoTotalDetalle(this.state.detallePreventa.detalleItem) 
+
+                this.AddDetallePreVenta(detProd[detProd.length-1])
+                
+            }else{//si ya existe aumenta cantidad en 1
+                findItemArray.Cantidad++
+                findItemArray.Monto=findItemArray.Cantidad*findItemArray.PrecioVenta
+                this.setState(this.state.detallePreventa)
+                this.montoTotalDetalle(this.state.detallePreventa.detalleItem) 
+
+                this.ActualizarDetallePreventa(findItemArray)
+                this.ActualizarStockComprometidoPreventa(item,1)
+            }
+        }else{
+            notificationStock0(item)
         }
-        console.log(this.state.detallePreventa)
+
+        //console.log(this.state.detallePreventa)
     }
 
     RemoveProductoInList(item){
@@ -247,6 +284,9 @@ class PreVentaAdd extends React.Component{
         this.setState(this.state.dataDetalle)
         this.montoTotalDetalle(this.state.detallePreventa.detalleItem)
 
+        this.RemoveDetallePreVenta(item)
+
+        this.ActualizarStockComprometidoPreventa(item,0-item.Cantidad)
     }
 
     AgregarCantidadDet(item){
@@ -264,6 +304,8 @@ class PreVentaAdd extends React.Component{
         // })
         this.montoTotalDetalle(listaItems)
 
+        this.ActualizarDetallePreventa(item)
+        this.ActualizarStockComprometidoPreventa(item,1)
     }
 
     RestarCantidadDet(item){
@@ -276,6 +318,9 @@ class PreVentaAdd extends React.Component{
             listaItems[key].Monto=listaItems[key].Cantidad*listaItems[key].Precio
             this.setState(this.state.detallePreventa)
             this.montoTotalDetalle(listaItems)
+
+            this.ActualizarDetallePreventa(item)
+            this.ActualizarStockComprometidoPreventa(item,-1)
         }
         
     }
@@ -286,7 +331,7 @@ class PreVentaAdd extends React.Component{
             fetch(`/api/preVentas/traerCliente/${DNI}`)
             .then(res => res.json())
             .then(data => {
-                //console.log(data[0].IdCliente);
+                
                 this.setState({
                 loading:false,
                 //si existe el cliente es = a data[0] y si no, 'no exite'
@@ -318,21 +363,102 @@ class PreVentaAdd extends React.Component{
         })
         
     }
+
+    /*FindPrecioPorMayor = item =>{
+        
+        const listaProducto=this.state.dataProductos.productos
+        
+        const findItemPrecioPorMenor= listaProducto.find( findItem =>{    
+            return(findItem.IdStock == item.IdStock && findItem.IdPresentacion == item.IdPresentacion
+                && findItem.IdPrecioPlantilla==2)
+        })
+        const findItemPrecioPorMayor= listaProducto.find( findItem =>{    
+            return(findItem.IdStock == item.IdStock && findItem.IdPresentacion == item.IdPresentacion
+                && findItem.IdPrecioPlantilla==3)
+        })
+        if (findItemPrecioPorMayor && item.Cantidad>=findItemPrecioPorMayor.CantidadPrecio) {
+                item.Precio=findItemPrecioPorMayor.Precio
+                item.PrecioVenta=findItemPrecioPorMayor.Precio
+        }
+    }*/
     
     InputCantidadDetalleChange = (event,item) => {
         const listaItems= this.state.detallePreventa.detalleItem
         const key=listaItems.indexOf(item)
-        
-        const {value } = event.target;
+    
+        const {value} = event.target;
+        const variacionStock = value - listaItems[key].Cantidad
 
         listaItems[key].Cantidad=value
+
+        //this.FindPrecioPorMayor(item)
         
         listaItems[key].Monto=value*listaItems[key].PrecioVenta
 
         this.setState(this.state.detallePreventa)
         this.montoTotalDetalle(listaItems)
         
+        this.ActualizarDetallePreventa(listaItems[key])
+        this.ActualizarStockComprometidoPreventa(listaItems[key],variacionStock)
+
     };
+
+    ActualizarDetallePreventa = item => {
+
+        try {
+            fetch(`/api/preVentas/editDet/${item.IdDetallePreventa}`,{
+                method:"PUT",
+                body: JSON.stringify({
+                    IdPreventa:this.state.newPreventaId,
+                    IdStock:item.IdStock,
+                    IdPresentacion:item.IdPresentacion,
+                    Cantidad:item.Cantidad,
+                    Monto:this.RestadICBPERMonto(item.IdAfectacionIgv,item.Cantidad,item.Monto),
+                    PrecioVenta:this.RestarICBPER(item.IdAfectacionIgv,item.PrecioVenta)
+                    
+                }),
+                headers: {
+                  Accept: "application/json",
+                  "Content-Type": "application/json"
+                }
+            })
+        } catch (error) {
+            this.setState({
+                loading: false,
+                error: error,
+            });
+        }
+    }
+
+    /**************************************************************************** */
+    /**ACTUALIZA EL STOCK COMPROMETIDO PREVENTA SEGUN LA VARIACION EN LA CANTIDAD */
+    /**************************************************************************** */
+    ActualizarStockComprometidoPreventa = ( item,variacionStock ) => {
+        const listaProducto=this.state.dataProductos.productos
+
+        const findStockComprometidoPreventa = listaProducto.find( findItem =>{    
+            return(findItem.IdProducto == item.IdProducto && findItem.IdPresentacion == item.IdPresentacion
+                && findItem.IdPrecioPlantilla == item.IdPrecioPlantilla && findItem.IdTipoStock == 3)
+        })
+
+        try {
+            fetch(`/api/preVentas/editStockCompromPreV/${findStockComprometidoPreventa.IdStock}`,{
+                method:"PUT",
+                body: JSON.stringify({
+                    variacionStock:variacionStock
+                }),
+                headers: {
+                  Accept: "application/json",
+                  "Content-Type": "application/json"
+                }
+            })
+        } catch (error) {
+            this.setState({
+                loading: false,
+                error: error,
+            });
+        }
+    }
 
     // InputMontoChange = (event,item)=>{
     //     const listaItems= this.state.detallePreventa.detalleItem
@@ -354,12 +480,31 @@ class PreVentaAdd extends React.Component{
         const {value } = event.target;
 
         listaItems[key].PrecioVenta=value
-        
-        listaItems[key].Monto=value*listaItems[key].Cantidad
 
+        this.FindPrecioCosto(item)
         this.setState(this.state.detallePreventa)
-        this.montoTotalDetalle(listaItems)
+        if (item.mensaje=="") {
+            listaItems[key].Monto=value*listaItems[key].Cantidad
+            this.montoTotalDetalle(listaItems)
+        }
+       
+        this.ActualizarDetallePreventa(listaItems[key])
+    }
 
+
+    FindPrecioCosto = item =>{
+        const listaProducto=this.state.dataProductos.productos
+        
+        const findItemPrecioCosto= listaProducto.find( findItem =>{    
+            return(findItem.IdStock == item.IdStock && findItem.IdPresentacion == item.IdPresentacion
+                && findItem.IdPrecioPlantilla==1)
+        })
+
+        if (item.PrecioVenta < findItemPrecioCosto.Precio) {
+            item.mensaje=`precio ingresado ${item.PrecioVenta} es menor al precio de costo del producto ${findItemPrecioCosto.Precio}`
+            item.PrecioVenta=findItemPrecioCosto.Precio
+            notificationPrecioCosto(item)
+        }else{item.mensaje=""}
     }
 
     montoTotalDetalle=(items)=>{
@@ -373,10 +518,30 @@ class PreVentaAdd extends React.Component{
         
     }
 
-    PagarPreVenta(e){
+    /* ************EN LISTA DE PRODUCTOS, STOCK MOSTRAR************ 
+     * (STOCK CON COMPROBANTE - STOCK COMPROMETIDO PREVENTA)*/
+    /************************************************************ */
+    StockDisponible=producto=>{
+
+        //SE HACE HACE LA RESTA SOLO SI ES STOCK DISPONIBLE CON COMPROBANTE
+        if (producto.IdTipoStock==1) {
+            const listaProducto=this.state.dataProductos.productos
+            const findStockComprometidoPreVenta= listaProducto.find( findItem =>{    
+                return(findItem.IdProducto == producto.IdProducto && 
+                    findItem.IdPresentacion == producto.IdPresentacion
+                    && findItem.IdTipoStock==3 && findItem.IdPrecioPlantilla==2)
+            })
+            return (producto.Stock-findStockComprometidoPreVenta.Stock)
+         }else{
+             return(producto.Stock)
+         }
+
+    }
+
+    NewPreVenta(){
         //console.log(this.state)
         this.setState({ loading: true, error: null });
-        
+
         try {
             fetch("/api/preVentas/add",{
                 method: "POST",
@@ -391,7 +556,9 @@ class PreVentaAdd extends React.Component{
                     TasaICBPER:this.state.TasaICBPER,
                     Descuento:this.state.Descuento,
                     Total:this.state.totalMonto,
-                    IdModalidadPago:this.state.IdModalidadPago
+                    IdModalidadPago:this.state.IdModalidadPago,
+                    IdCCE:this.state.IdCCE,
+                    Alias:this.state.Alias
                 }),
                 headers: {
                     Accept: "application/json",
@@ -402,7 +569,7 @@ class PreVentaAdd extends React.Component{
                     this.setState({
                         newPreventaId:data
                     })
-                this.AddDetallePreVenta(this.state.newPreventaId)
+                /*this.AddDetallePreVenta(this.state.newPreventaId)*/
                 })
                 .catch(err => console.log(err));
             
@@ -414,37 +581,126 @@ class PreVentaAdd extends React.Component{
         }
     }
 
-    AddDetallePreVenta=(newPreventaId)=>{
+    AddDetallePreVenta=(/*newPreventaId*/item)=>{
+        //console.log(item)
         this.setState({ loading: true, error: null });
-        const items=this.state.detallePreventa.detalleItem
-        for (let i = 0; i < items.length; i++) { 
+        //const items=this.state.detallePreventa.detalleItem
+        //for (let i = 0; i < items.length; i++) { 
             try {
+                //poner aqui, si el producto tiene icbper, restarle los 10 de bolsa de impuesto
                 fetch("/api/preVentas/addDetalle",{
                     method: "POST",
                     body: JSON.stringify({
-                        IdPreventa:newPreventaId,
-                        Cantidad:items[i].Cantidad,
-                        Monto:items[i].Monto,
-                        IdStock:items[i].IdStock,
-                        IdPresentacion:items[i].IdPresentacion,
-                        IdAfectacionIgv:items[i].IdAfectacionIgv,
+                        IdPreventa:this.state.newPreventaId,
+                        Cantidad:item.Cantidad,
+                        Monto:this.RestadICBPERMonto(item.IdAfectacionIgv,item.Cantidad,item.Monto),
+                        IdStock:item.IdStock,
+                        IdPresentacion:item.IdPresentacion,
+                        IdAfectacionIgv:item.IdAfectacionIgv,
                         Descuento:0,
-                        PrecioReferencial:items[i].Precio,
-                        PrecioVenta:items[i].PrecioVenta
+                        PrecioReferencial:this.RestarICBPER(item.IdAfectacionIgv,item.Precio),
+                        PrecioVenta:this.RestarICBPER(item.IdAfectacionIgv,item.PrecioVenta)
                     }),
                     headers: {
                         Accept: "application/json",
                         "Content-Type": "application/json"
                     }
+                }).then(res => res.json())
+                .then(data => {//trae el nuevo idpreventa, resultado del stored procedure
+                    item.IdDetallePreventa=data
+                    this.setState(this.state.detallePreventa)
+                /*this.AddDetallePreVenta(this.state.newPreventaId)*/
                 })
+                .catch(err => console.log(err));
             } catch (error) {
                 this.setState({
                     loading: false,
                     error: error
                 });
             }   
-        }
+        //}
+        this.ActualizarStockComprometidoPreventa(item,1)
         
+    }
+
+    RemoveDetallePreVenta = item => {
+        this.setState({ loading: true, error: null });
+
+        try {
+            fetch(`/api/preVentas/deleteDetPreVenta/${item.IdDetallePreventa}`,{
+                method:"DELETE",
+                headers: {
+                    Accept: "application/json",
+                    "Content-Type": "application/json"
+                }
+            })
+        } catch (error) {
+            this.setState({
+                loading: false,
+                error: error
+            });
+        }
+    }
+
+    RestarImpuestoBolsas = () => {
+        const listaItems= this.state.detallePreventa.detalleItem
+        let totalMonto=this.state.totalMonto
+
+        for (let i = 0; i < listaItems.length; i++) {
+            if (listaItems[i].IdAfectacionIgv==19) {
+                totalMonto=totalMonto-(listaItems[i].Cantidad*ICBPER)
+                
+            }
+            
+        }
+
+        this.setState({totalMonto:totalMonto})
+        return (totalMonto)
+    }
+
+    RestarICBPER = (IdAfectacionIgv,precio) => {
+
+        if (IdAfectacionIgv==19) {
+            return(precio-ICBPER)
+            
+        }else{
+            return(precio)
+        }
+    }
+
+    RestadICBPERMonto = (IdAfectacionIgv,cantidad,monto) => {
+        if (IdAfectacionIgv==19) {
+            return(monto-(cantidad*ICBPER))
+            
+        }else{
+            return(monto)
+        }
+    }
+
+    GenerarPreVenta = IdPreventa => {
+        this.setState({ loading: true, error: null });
+        try {
+            this.RestarImpuestoBolsas()
+            fetch(`/api/preVentas/GenerarPreVenta/${IdPreventa}`,{
+                method:"PUT",
+                body: JSON.stringify({
+                    Estado:"GENERADO",
+                    IdCliente:this.state.IdCliente,
+                    Total:this.RestarImpuestoBolsas(),
+                    Alias:this.state.Alias
+                }),
+                headers: {
+                    Accept: "application/json",
+                    "Content-Type": "application/json"
+                }
+            })
+            window.location.reload(true)
+        } catch (error) {
+            this.setState({
+                loading: false,
+                error: error
+            });
+        }
     }
 
     render(){
@@ -502,7 +758,7 @@ class PreVentaAdd extends React.Component{
                                     <DetaleProductoCarrito
                                         detallePreventa={this.state.detallePreventa}
                                         InputCantidadDetalleChange={this.InputCantidadDetalleChange}
-                                        InputMontoChange={this.InputMontoChange}
+                                        //InputMontoChange={this.InputMontoChange}
                                         setActiveInput={this.setActiveInput}
                                         AgregarCantidadDet={this.AgregarCantidadDet}
                                         RestarCantidadDet={this.RestarCantidadDet}
@@ -525,7 +781,12 @@ class PreVentaAdd extends React.Component{
                                         //onKeyPress={button => this.onKeyPress(button)}
                                     />
                                     <div className="mt-3">
-                                        <h2>Total: {this.state.totalMonto}</h2>
+                                        <h2>Total: {this.state.totalMonto.toFixed(2)}</h2>
+                                    </div>
+                                    <div className="mt-3">
+                                        <input name="Alias" onChange={this.AliasChange} type="text"
+                                            value={this.state.Alias} placeholder="Alias cliente (opcional)"
+                                        />
                                     </div>
                                 </div>
                                 <div className="col-5">
@@ -616,6 +877,12 @@ class PreVentaAdd extends React.Component{
                                     <div className="mt-3">
                                         <h2>Total: {this.state.totalMonto.toFixed(2)}</h2>
                                     </div>
+                                    <div className="mt-3">
+                                        <input name="Alias" onChange={this.AliasChange} type="text"
+                                            value={this.state.Alias} placeholder="Alias cliente (opcional)"
+                                        />
+                                    </div>
+
                                 </div>
                                 <div className="col-5">
                                     <div className="row form-group">
@@ -635,17 +902,20 @@ class PreVentaAdd extends React.Component{
                                                         filtrarProductos.map(producto=>{
                                                             return(
                                                                 <tr key="{producto.IdStock}">
-                                                                    <td onClick={()=>this.AddProductoInList(producto)} style={{fontSize:"14px"}}>{producto.NombreProducto} - {producto.NombrePresentacion}</td>
+                                                                    <td onClick={()=>this.AddProductoInList(producto)} style={{fontSize:"14px"}}>
+                                                                        {producto.NombreProducto} - {producto.NombrePresentacion}
+                                                                    </td>
                                                                     <td onClick={()=>this.AddProductoInList(producto)} bgcolor="#2E60FA">
                                                                         
                                                                         <div style={{ color: 'white',textAlign:"end"}}>
                                                                             {/* falta chancar ese precio con el nuevo valor con igv */}
-                                                                            {producto.Precio}
+                                                                            {producto.Precio.toFixed(2)}
                                                                         </div>
                                                                     </td>
                                                                     <td onClick={()=>this.AddProductoInList(producto)} bgcolor="#BBBBBB">
                                                                         <div style={{ textAlign:"end" }}>
-                                                                            {producto.Stock}
+                                                                            {this.StockDisponible(producto)}
+                                                                            {/*producto.Stock*/}
                                                                         </div>
                                                                     </td>
                                                                 </tr>
@@ -657,9 +927,13 @@ class PreVentaAdd extends React.Component{
                                         </div>
                                     </div> 
                                     <button className="btn btn-primary btn-lg"
-                                        onClick={()=>this.PagarPreVenta()}>
+                                        onClick={()=>this.GenerarPreVenta(this.state.newPreventaId)}
+                                        >
                                         Pagar
                                     </button>
+                                    {/* <Link className="btn btn-secondary" to="/empleados">
+                                        Volver<i className="ml-1 fa fa-backward"></i>
+                                    </Link> */}
                                 </div>
                             </div>
                             
@@ -677,5 +951,4 @@ class PreVentaAdd extends React.Component{
     }
 
 }
-//export default PreVentaAdd
 export default PreVentaAdd

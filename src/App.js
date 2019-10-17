@@ -39,6 +39,8 @@ import turnosDetalle from './componentes/turnosDetalle/turnosDetalle.js';
 import PreVentaAdd from './componentes/Preventas/PreVentaAdd';
 import "./componentes/styles/@fortawesome/fontawesome-free/css/all.css"
 
+import Pagos from './pages/RegistroVentas/Pagos';
+import GestionPreventas from './pages/GestionPreventas';
 
 /***************************************
  *             MIDDLEWARES             *
@@ -89,7 +91,12 @@ function App() {
             <RouterConLogin exact path="/presentaciones/:IdProducto" component={Presentaciones} />
             <Route exact path="/AperturarTurnosMovcaja/" component={AperturarTurnosMovcaja} />
             <Route exact path="/TurnosDetalle/" component={turnosDetalle} />
+            <RouterConLogin exact path="/productos/edit/:IdProducto" component={NewProduct} />
+            {/* <RouterConLogin exact path="/presentaciones/:IdProducto" component={Presentaciones} /> */}
+            <Route exact path="/TurnosCaja" component={TurnosCajaList} />
             <Route exact path="/preVentas/add" component={PreVentaAdd} />
+            <RouterConLogin exact path="/pagos/:IdPreventa" component={Pagos} />
+            <RouterConLogin exact path="/gestionpreventas" component={GestionPreventas} />
           </Switch>
         </Layout>
       </BrowserRouter>
