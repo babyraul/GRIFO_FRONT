@@ -24,6 +24,7 @@ import EmpresasEdit from './componentes/EmpresasEdit';
 import EmpresasConfig from './componentes/EmpresasConfig.js';
 import EmpresasConfigFacEl from './componentes/EmpresasConfigFacEl.js';
 import EmpresasAdd from './componentes/AddEmpresa';
+import EmpresasPrecios from './componentes/empresasComponentes/PreciosMaster.js';
 import ClientesNuevo from './componentes/clientes/ClientesNuevo';
 import ClientesEditar from './componentes/clientes/ClientesEditar';
 import Login from './pages/Login';
@@ -33,7 +34,8 @@ import Landing from './Landing';
 import Productos from './pages/Productos';
 import NewProduct from './pages/NewProduct';
 import Presentaciones from './pages/Presentaciones';
-import TurnosCajaList from './componentes/movimientosCaja/TurnosCaja.js';
+import AperturarTurnosMovcaja from './componentes/movimientosCaja/AperturarTurnosMovcaja.js';
+import turnosDetalle from './componentes/turnosDetalle/turnosDetalle.js';
 import PreVentaAdd from './componentes/Preventas/PreVentaAdd';
 import "./componentes/styles/@fortawesome/fontawesome-free/css/all.css"
 
@@ -45,6 +47,10 @@ import GestionPreventas from './pages/GestionPreventas';
  ***************************************/
 import RouterConLogin from "./Middlewares/RouterConLogin"
 import RouterConSesion from "./Middlewares/RouterConSesion"
+
+
+import ComboList from './componentes/clientes/ComboList';
+// import CPV from './componentes/PuntoVenta/ConfigPuntoVenta';
 
 
 function App() {
@@ -71,14 +77,20 @@ function App() {
             <Route exact path="/empresas/edit/:id" component={EmpresasEdit} />
             <Route exact path="/empresas/ed/:id" component={EmpresasEdit} />
             <Route exact path="/empresas/add" component={EmpresasAdd} />
+            <Route exact path="/empresas/precios" component={EmpresasPrecios} />
             <Route exact path="/empresas/config/:id" component={EmpresasConfig} />
             <Route exact path="/empresas/configFacEl/:id" component={EmpresasConfigFacEl} />
             <Route exact path="/listaclientes" component={ClientesListaContainer} />
             <Route exact path="/nuevocliente" component={ClientesNuevo} />
             <Route exact path="/cliente/:idcliente/editar" component={ClientesEditar} />
+            <Route exact path="/cliente/combolist" component={ComboList} /> 
+            {/* <Route exact path="/listapv" component={CPV} /> */}
             {/* <Route exact path="/listamenus" component={Menu} /> */}
             <RouterConLogin exact path="/productos" component={Productos} />
             <RouterConLogin exact path="/productos/new" component={NewProduct} />
+            <RouterConLogin exact path="/presentaciones/:IdProducto" component={Presentaciones} />
+            <Route exact path="/AperturarTurnosMovcaja/" component={AperturarTurnosMovcaja} />
+            <Route exact path="/TurnosDetalle/" component={turnosDetalle} />
             <RouterConLogin exact path="/productos/edit/:IdProducto" component={NewProduct} />
             {/* <RouterConLogin exact path="/presentaciones/:IdProducto" component={Presentaciones} /> */}
             <Route exact path="/TurnosCaja" component={TurnosCajaList} />
