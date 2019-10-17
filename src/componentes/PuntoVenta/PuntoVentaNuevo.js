@@ -1,7 +1,7 @@
 import React from 'react';
 import macaddress from 'macaddress';
 import PuntoVentaForm from './PuntoVentaForm'
-
+import swal from 'sweetalert';
 
 class PuntoVentaNuevo extends React.Component{
     constructor(){
@@ -54,7 +54,7 @@ class PuntoVentaNuevo extends React.Component{
                     Estado: this.state.form.Estado, 
                 })
             };
-            console.log(config);
+            // console.log(config);
             const response = await fetch(`/api/puntosVenta`, config) ;
             const rpta = await response.json();
             this.setState({
@@ -64,6 +64,9 @@ class PuntoVentaNuevo extends React.Component{
             // CERRAR EL MODAL Y ACTUALIZAR LISTA
             this.props.onClose();
             this.props.listarPuntosVenta(this.props.idSucursal)
+            swal("El item fue Creado con Éxito!", {
+                icon: "success",
+            });
             
         }catch (error){
             this.setState({

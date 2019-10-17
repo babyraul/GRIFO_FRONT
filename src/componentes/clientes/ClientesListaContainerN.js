@@ -29,7 +29,7 @@ class ClientesListaContainer extends React.Component{
     }
 
     componentDidMount(){
-        console.log("cambio");
+        // console.log("cambio");
         this.listaClientes();
         this.intervalId = setInterval(this.listaClientes,5000);
     }

@@ -1,6 +1,7 @@
 import React from 'react';
 import macaddress from 'macaddress';
 import PuntoVentaForm from './PuntoVentaForm'
+import swal from 'sweetalert';
 
 
 class PuntoVentaEditar extends React.Component{
@@ -90,7 +91,9 @@ class PuntoVentaEditar extends React.Component{
             /* ================================================================================= */
             this.props.onClose();
             this.props.listarPuntosVenta(this.props.idSucursal)
-            
+            swal("El item fue Actualizado con Éxito!", {
+                icon: "success",
+            });
         }catch (error){
             this.setState({
                 loading: false,

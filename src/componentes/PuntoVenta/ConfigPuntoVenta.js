@@ -6,6 +6,7 @@ import PuntoVentaNuevo from './PuntoVentaNuevo';
 import PuntoVentaEditar from './PuntoVentaEditar';
 import ConfigComprobantePuntoVenta from './ConfigComprobantePuntoVenta';
 import ReactTable from "react-table";
+import PageLoading from '../PageLoading';
 
 class ConfigPuntoVenta extends React.Component{
     constructor(){
@@ -31,11 +32,15 @@ class ConfigPuntoVenta extends React.Component{
 
     componentDidMount() {
         this.TraerEmpresas();
-        // this.TraerSucursales();
+        // this.intervalId = setInterval(this.SucursalChange,5000);
+    }
+    
+    componentWillUnmount(){
+        clearInterval(this.intervalId);
     }
 
     TraerEmpresas = async () => {
-        // this.setState({ loading: true, error: null });
+        this.setState({ loading: true, error: null });
         try {
           const response = await fetch("/api/empresas");
           const data = await response.json();
@@ -50,20 +55,21 @@ class ConfigPuntoVenta extends React.Component{
         } catch (error) {
           this.setState({ loading: false, error: error });
         }
-        console.log('Empresas: ',this.state.dataEmpresas)
+        // console.log('Empresas: ',this.state.dataEmpresas)
     }
 
     EmpresaChange = e => {
         this.setState({
             idSucursal: 0,
+            idEmpresa: parseInt(e.target.value),
         });
         this.TraerSucursales(e.target.value);
         this.TraerPuntosVenta(-1);
     }
     SucursalChange = e => {
-        console.log(e.target.value);
+        // console.log(e.target.value);
         this.setState({
-            idSucursal: e.target.value,
+            idSucursal: parseInt(e.target.value),
         })
         this.TraerPuntosVenta(e.target.value);
     }
@@ -79,7 +85,7 @@ class ConfigPuntoVenta extends React.Component{
                 dataSucursales: dataSuc.sucursales,
             });
 
-            const dataS = this.state.dataSucursales.filter((sucursal)=>{
+            const dataS = await this.state.dataSucursales.filter((sucursal)=>{
                 return sucursal.IdEmpresa === parseInt(idemp)
             });
             // console.log(dataS);
@@ -97,26 +103,26 @@ class ConfigPuntoVenta extends React.Component{
     };
 
 
-
-
     TraerPuntosVenta = async (idsuc)=>{
-        this.setState({loading:true, error:null});
-        try {
-            const response = await fetch(`/api/puntosVenta/sucursal/${idsuc}`);
-            const dataPV = await response.json();
-            console.log('PV',dataPV[0]);
-            this.setState({
-                loading: false,
-                dataPuntosVenta: dataPV[0],
-            });
+        // console.log('sucursal ',idsuc);
+        // if(idsuc > 0){
+            this.setState({loading:true, error:null});
+            try {
+                const response = await fetch(`/api/puntosVenta/sucursal/${idsuc}`);
+                const dataPV = await response.json();
+                // console.log('PV',dataPV[0]);
+                this.setState({
+                    loading: false,
+                    dataPuntosVenta: dataPV[0],
+                });
 
-        }catch(error){
-            this.setState({
-                loading: false,
-                error: error,
-            });
-        }
-        // console.log('Sucursales: ',this.state.dataSucursales);
+            }catch(error){
+                this.setState({
+                    loading: false,
+                    error: error,
+                });
+            }
+        // }
     };
 
     handleOpenModalNuevo = (e)=>{
@@ -180,6 +186,19 @@ class ConfigPuntoVenta extends React.Component{
     }
 
     render(){
+       /* SI HUBO ERROR AL CARGAR LA DATA MOSTRAMOS EL ERROR */
+        /* ================================================== */
+        if(this.state.error){
+            return `Error: ${this.state.error.message}`;
+        }
+
+        /* MOSTRAMOS UN PRE-LOAD AL CARGAAR LA DATA */
+        /* ================================================== */
+        if(this.state.loading === true && this.state.dataPuntosVenta === undefined){
+            return <PageLoading/>;
+        }        
+
+        // if(this.state.dataPuntosVenta.length === 0 || this.state.dataPuntosVenta=== undefined){
         return(
             <div className="container m-4">
                 <div className="row">
@@ -328,7 +347,7 @@ class ConfigPuntoVenta extends React.Component{
                 {
                     this.state.Llama==='Comprobante' &&
                     <Modal  isOpen={this.state.modalIsOpen} onClose={this.handleCloseModal}
-                            title={"Punto de Venta => " + this.state.itemPV.Nombre}
+                            title={"COMPROBANTE DE PUNTO DE VENTA => " + this.state.itemPV.Nombre}
                     >
                         <ConfigComprobantePuntoVenta 
                                 onClose={this.handleCloseModal} 
@@ -338,6 +357,7 @@ class ConfigPuntoVenta extends React.Component{
                 }
             </div>
         );
+            
     }
 }
 

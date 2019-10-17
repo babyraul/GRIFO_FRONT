@@ -2,22 +2,8 @@ import React from 'react';
 import ReactTable from 'react-table';
 import SelectSearch from "react-select-search";
 import "../../pages/styles/SelectSearch.css";
+import swal from 'sweetalert';
 
-const data = [
-    {Codigo:'01', TipoDocumento: 'Factura', NroSerie:'F001', Correlativo:10 },
-    {Codigo:'03', TipoDocumento: 'Boleta', NroSerie:'B001', Correlativo:10 },
-    {Codigo:'09', TipoDocumento: 'Guía de Remisión', NroSerie:'GR001', Correlativo:10 },
-    {Codigo:'07', TipoDocumento: 'Nota Crédito', NroSerie:'NC001', Correlativo:10 },
-    {Codigo:'08', TipoDocumento: 'Nota Débito', NroSerie:'ND001', Correlativo:10 },
-];
-
-const options = [
-    {value:'01', name: '01: Factura', NroSerie:'F001', Correlativo:10 },
-    {value:'03', name: '03: Boleta', NroSerie:'B001', Correlativo:10 },
-    {value:'09', name: '09: Guía de Remisión', NroSerie:'GR001', Correlativo:10 },
-    {value:'07', name: '07: Nota Crédito', NroSerie:'NC001', Correlativo:10 },
-    {value:'08', name: '08: Nota Débito', NroSerie:'ND001', Correlativo:10 },
-];
 
 class ConfigComprobantePuntoVenta extends React.Component{
     constructor(){
@@ -87,18 +73,39 @@ class ConfigComprobantePuntoVenta extends React.Component{
     
     handleOnClick = (e) => {
         if(this.state.itemCajaComprobante.IdTipoDocumentoSunat && this.state.itemCajaComprobante.Serie && this.state.itemCajaComprobante.UltimoCorrelativo){
-            console.log('INSERTAR');
+            // console.log('INSERTAR');
             this.crearCajaComprobanteElectronico();
+            swal("El item fue Insertado con Éxito!", {
+                icon: "success",
+            });
         }else{
-            console.log('FALTA INFORMACION');
+            swal("Falta Información!");
+            // console.log('FALTA INFORMACION');
         }
     }
 
     handleOnClickDelete = (e) => {
-        console.log("idcce: ",e.target.value );
-        if(e.target.value){
-        this.quitarCajaComprobanteElectronico(e.target.value);
-        }
+        const v=e.target.value;
+        swal({
+            title: "Desea Quitar el Item?",
+            text: "Si desao soporte contáctenos",
+            icon: "warning",
+            buttons: true,
+            dangerMode: true,
+          })
+          .then((willDelete) => {
+            if (willDelete) {
+                // console.log("idcce: ",e.target.value );
+                if(v){
+                    this.quitarCajaComprobanteElectronico(v);
+                }
+                swal("El item fue retirado con Éxito!", {
+                    icon: "success",
+                });
+            } else {
+                // swal("Your imaginary file is safe!");
+            }
+          });
     }
 
     /* ******************************************************************
@@ -210,7 +217,7 @@ class ConfigComprobantePuntoVenta extends React.Component{
                     </div>
                     <div className="col">
                         <input type="number" min="0" max="100000000" step="1" placeholder="correlativo"
-                        name="UltimoCorrelativo" 
+                        name="UltimoCorrelativo"
                         onChange={this.handleChange}/>
                     </div>
                     <div className="col">
