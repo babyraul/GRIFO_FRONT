@@ -29,10 +29,9 @@ class MovimientosDetalle extends React.Component{
                 <div className="row justify-content-md-center">
                     <div className="col col-lg-12"  >
                          <p>
-                            <a class="btn btn-primary" data-toggle="collapse" href="#multiCollapseExample1" role="button" aria-expanded="false" aria-controls="multiCollapseExample1">Turno</a>
-                            
+                            <a className="btn btn-primary" data-toggle="collapse" href="#multiCollapseExample1" role="button" aria-expanded="false" aria-controls="multiCollapseExample1">Turno</a>
                         </p>
-                        <div class="collapse multi-collapse" id="multiCollapseExample1">
+                        <div className="collapse multi-collapse" id="multiCollapseExample1">
                             <div className="card cardEmpresas bg-light ">
                                 {console.log(<Moment format="D MMMM YYYY">{turnDetalle[0].FechaInicio}</Moment>)}
                                 <div className=" bg-dark text-white text-center card-header">TURNO: <Moment format="D MMMM YYYY">{turnDetalle[0].FechaInicio}</Moment> - USUARIO: {MovDetalle[0].Usuario}</div>
@@ -80,33 +79,25 @@ class MovimientosDetalle extends React.Component{
                                     </div>
 
                                     <div className="row form-group col-12">
-                                        <div className="col-4">
+                                        <div className="col-3">
                                             <label>Aprobado por: </label>
                                         </div>
-                                        <div className="col-2">
-                                            <label>{MovDetalle[0].Supervisor}</label>
-                                        </div>
-                                        <div className="col-2">
+                                        <input type="text" className="col-3" disabled value={MovDetalle[0].Supervisor}></input>
+                                        <div className="col-3">
                                             <label>Tipo: </label>
                                         </div>
-                                        <div className="col-4">
-                                            <label>{MovDetalle[0].Tipo}</label>
-                                        </div>
+                                        <input type="text" className="col-3" disabled value={MovDetalle[0].Tipo}></input>
                                     </div>
 
                                     <div className="row form-group col-12">
-                                        <div className="col-4">
+                                        <div className="col-3">
                                             <label>Monto: </label>
                                         </div>
-                                        <div className="col-2">
-                                            <label>{MovDetalle[0].Monto}</label>
-                                        </div>
-                                        <div className="col-2">
+                                        <input type="text" className="col-3" disabled value={MovDetalle[0].Monto}></input>
+                                        <div className="col-3">
                                             <label>Saldo: </label>
                                         </div>
-                                        <div className="col-4">
-                                            <label>{MovDetalle[0].Saldo}</label>
-                                        </div>
+                                        <input type="text" className="col-3" disabled value={MovDetalle[0].Saldo}></input>
                                     </div>
                                     
                                 </div>
