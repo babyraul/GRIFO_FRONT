@@ -53,7 +53,8 @@ class PreVentaAdd extends React.Component{
             Total:1,
             IdModalidadPago:1,
             IdCCE:1,
-            Alias:""
+            Alias:"",
+            ICBPERRestar:0
         }
         this.getProductos = this.getProductos.bind(this);
         this.handleChange = this.handleChange.bind(this);
@@ -245,7 +246,7 @@ class PreVentaAdd extends React.Component{
                 let detProd=this.state.dataDetalle.item.map(dp=>({
                     ...dp,
                     Cantidad:1, 
-                    PrecioVenta:dp.Precio, 
+                    PrecioVenta:dp.Precio.toFixed(2), 
                     Monto:dp.Precio,
                     mensaje:"",
                     IdDetallePreventa:""
@@ -641,16 +642,32 @@ class PreVentaAdd extends React.Component{
         }
     }
 
+    RestarImpuestoBolsas = () => {
+        const listaItems= this.state.detallePreventa.detalleItem
+        let totalMonto=this.state.totalMonto
+
+        for (let i = 0; i < listaItems.length; i++) {
+            if (listaItems[i].IdAfectacionIgv==19) {
+                totalMonto=totalMonto-(listaItems[i].Cantidad*ICBPER)
+                
+            }
+            
+        }
+
+        this.setState({totalMonto:totalMonto})
+        return (totalMonto)
+    }
+
     GenerarPreVenta = IdPreventa => {
         this.setState({ loading: true, error: null });
-
         try {
+            this.RestarImpuestoBolsas()
             fetch(`/api/preVentas/GenerarPreVenta/${IdPreventa}`,{
                 method:"PUT",
                 body: JSON.stringify({
                     Estado:"GENERADO",
                     IdCliente:this.state.IdCliente,
-                    Total:this.state.totalMonto,
+                    Total:this.RestarImpuestoBolsas(),
                     Alias:this.state.Alias
                 }),
                 headers: {
