@@ -229,9 +229,9 @@ function VerDetallesPresentacionUI(props) {
         <li className="nav-item">
           <a
             className="nav-link active"
-            id="pills-home-tab"
+            id="pills-present-tab"
             data-toggle="pill"
-            href="#pills-home"
+            href="#pills-present"
             role="tab"
             aria-controls="pills-home"
             aria-selected="true"
@@ -242,9 +242,9 @@ function VerDetallesPresentacionUI(props) {
         <li className="nav-item">
           <a
             className="nav-link"
-            id="pills-profile-tab"
+            id="pills-precios-tab"
             data-toggle="pill"
-            href="#pills-profile"
+            href="#pills-precios"
             role="tab"
             aria-controls="pills-profile"
             aria-selected="false"
@@ -255,9 +255,9 @@ function VerDetallesPresentacionUI(props) {
         <li className="nav-item">
           <a
             className="nav-link"
-            id="pills-contact-tab"
+            id="pills-nuevo-precio-tab"
             data-toggle="pill"
-            href="#pills-contact"
+            href="#pills-nuevo-precio"
             role="tab"
             aria-controls="pills-contact"
             aria-selected="false"
@@ -270,9 +270,9 @@ function VerDetallesPresentacionUI(props) {
         <div className="tab-content" id="pills-tabContent">
           <div
             className="tab-pane fade show active"
-            id="pills-home"
+            id="pills-present"
             role="tabpanel"
-            aria-labelledby="pills-home-tab"
+            aria-labelledby="pills-present-tab"
           >
             <form onSubmit={props.actualizarPresentacion}>
               {getPresentacionData(
@@ -290,9 +290,9 @@ function VerDetallesPresentacionUI(props) {
           </div>
           <div
             className="tab-pane fade"
-            id="pills-profile"
+            id="pills-precios"
             role="tabpanel"
-            aria-labelledby="pills-profile-tab"
+            aria-labelledby="pills-precios-tab"
           >
             <div className="card-body">
               <div align="right" className="mb-1 mr-3">
@@ -481,9 +481,9 @@ function VerDetallesPresentacionUI(props) {
           </div>
           <div
             className="tab-pane fade card-body"
-            id="pills-contact"
+            id="pills-nuevo-precio"
             role="tabpanel"
-            aria-labelledby="pills-contact-tab"
+            aria-labelledby="pills-nuevo-precio-tab"
           >
             <div className="form-group row">
               <div className="col-2">

@@ -26,7 +26,8 @@ class Presentaciones extends Component {
       isLoading: false,
       error: null,
       respuestaDeletePresentacion: null,
-      mensajedeanewpresentacion: null
+      mensajedeanewpresentacion: null, 
+      IdProducto: null
     };
 
     this.handleNombreChange = this.handleNombreChange.bind(this);
@@ -37,19 +38,26 @@ class Presentaciones extends Component {
     this.handleOnCloseModal = this.handleOnCloseModal.bind(this);
     this.handleOnClick = this.handleOnClick.bind(this);
     this.handleKeyUp = this.handleKeyUp.bind(this);
-    this.handleSubmitNewPresentacion = this.handleSubmitNewPresentacion.bind(this);
+    this.handleSubmitNewPresentacion = this.handleSubmitNewPresentacion.bind(
+      this
+    );
     this.handleGetPresentaciones = this.handleGetPresentaciones.bind(this);
-    this.handleOnDeletePresentacion = this.handleOnDeletePresentacion.bind(this);
+    this.handleOnDeletePresentacion = this.handleOnDeletePresentacion.bind(
+      this
+    );
     this.handleSavePDF = this.handleSavePDF.bind(this);
-  
   }
 
   componentDidMount() {
-    const IdProducto = this.props.match.params.IdProducto;
-    this.getPresentaciones(IdProducto);
-    this.getUnidades();
-    this.getLotes();
-    this.setState({ isLoading: true });
+
+      this.getPresentaciones(this.props.IdProducto);
+      this.getUnidades();
+      this.getLotes(this.props.IdProducto);
+      this.setState({ 
+        isLoading: true,
+        IdProducto: this.props.IdProducto 
+      });
+    
   }
 
   handleNombreChange(e) {
@@ -79,8 +87,8 @@ class Presentaciones extends Component {
     this.setState({ idlote: e.value });
   }
 
-  getLotes() {
-    fetch(`/api/productos/lotes/${this.props.match.params.IdProducto}`)
+  getLotes(IdProducto) {
+    fetch(`/api/productos/lotes/${IdProducto}`)
       .then(response => response.json())
       .then(lotes =>
         this.setState({ lotes: lotes.respuesta, isLoading: false })
@@ -104,7 +112,7 @@ class Presentaciones extends Component {
     fetch("/api/presentaciones/new", {
       method: "POST",
       body: JSON.stringify({
-        IdProducto: this.props.match.params.IdProducto,
+        IdProducto: this.state.IdProducto,
         IdLote: this.state.idlote,
         IdUnidad: this.state.idunidad,
         Nombre: this.state.nombre,
@@ -118,28 +126,27 @@ class Presentaciones extends Component {
     })
       // .then(this.setState({ isLoading: false }))
       .then(response => response.json())
-      .then(responseData => {   
-       
-          const [[table_data], [header]] = responseData;
-          let error = false;
-          if (header._estado) error = header._estado;
-          else if (header._estadoInsertarPresentacion !== true)
-            error = header._estadoInsertarPresentacion;
-          if (error) {
-            swal("ERROR", error, "error");
-          } else {
-            this.setState({ respuesta: table_data.IdPresentacion });
+      .then(responseData => {
+        const [[table_data], [header]] = responseData;
+        let error = false;
+        if (header._estado) error = header._estado;
+        else if (header._estadoInsertarPresentacion !== true)
+          error = header._estadoInsertarPresentacion;
+        if (error) {
+          swal("ERROR", error, "error");
+        } else {
+          this.setState({ respuesta: table_data.IdPresentacion });
+          this.setState({
+            mensajedeanewpresentacion: "Se ha guardado correctamente"
+          });
+          setTimeout(() => {
             this.setState({
-              mensajedeanewpresentacion: "Se ha guardado correctamente"
+              mensajedeanewpresentacion: ""
             });
-            setTimeout(() => {
-              this.setState({
-                mensajedeanewpresentacion: ""
-              });
-            }, 5000);
-            this.clearInputsPresentaciones();
-            this.getPresentaciones(this.props.match.params.IdProducto);
-          }       
+          }, 5000);
+          this.clearInputsPresentaciones();
+          this.getPresentaciones(this.state.IdProducto);
+        }
       })
       .catch(error => this.setState({ error, isLoading: false }));
   }
@@ -180,10 +187,10 @@ class Presentaciones extends Component {
       });
     }
   }
-  handleGetPresentaciones(){
-    return()=>{
-      this.getPresentaciones(this.props.match.params.IdProducto)
-    }
+  handleGetPresentaciones() {
+    return () => {
+      this.getPresentaciones(this.state.IdProducto);
+    };
   }
 
   clearInputsPresentaciones() {
@@ -219,11 +226,10 @@ class Presentaciones extends Component {
             "¡La Presentación ha sido borrado satisfactoriamente!",
             "success"
           );
-        }  
-              
-      })      
+        }
+      })
       .catch(error => this.setState({ error, isLoading: false }));
-      await this.getPresentaciones(this.props.match.params.IdProducto)
+    await this.getPresentaciones(this.state.IdProducto);
   }
 
   handleOnDeletePresentacion(IdPresentacion) {
@@ -248,26 +254,27 @@ class Presentaciones extends Component {
   }
   handleSavePDF(nombreProducto) {
     return () => {
-    let doc = new jsPDF();
-    var pageHeight =
-      doc.internal.pageSize.height || doc.internal.pageSize.getHeight();
-    var pageWidth =
-      doc.internal.pageSize.width || doc.internal.pageSize.getWidth();
-    doc.setFontSize(14);
-    doc.text("PRESENTACIONES - " + nombreProducto, 14, 10);
-    doc.autoTable({
-      body: this.state.presentaciones,
-      columns:[
-        {header: 'PRESENTACIÓN', dataKey: 'NombrePres'},
-        {header: 'UNIDAD DE MEDIDAS', dataKey: 'Descripcion'}
-      ]
-    });
-    doc.setFontSize(10);
-    doc.setFontType("italic");
-    doc.text("Contatrib ERP", pageWidth - 7, pageHeight - 7, "right");
+      let doc = new jsPDF();
+      var pageHeight =
+        doc.internal.pageSize.height || doc.internal.pageSize.getHeight();
+      var pageWidth =
+        doc.internal.pageSize.width || doc.internal.pageSize.getWidth();
+      doc.setFontSize(14);
+      doc.text("PRESENTACIONES - " + nombreProducto, 14, 10);
+      doc.autoTable({
+        body: this.state.presentaciones,
+        columns: [
+          { header: "PRESENTACIÓN", dataKey: "NombrePres" },
+          { header: "UNIDAD DE MEDIDAS", dataKey: "Descripcion" }
+        ]
+      });
+      doc.setFontSize(10);
+      doc.setFontType("italic");
+      doc.text("Contatrib ERP", pageWidth - 7, pageHeight - 7, "right");
 
-    doc.save(`reporte_presentaciones_${nombreProducto}.pdf`);
-  }}
+      doc.save(`reporte_presentaciones_${nombreProducto}.pdf`);
+    };
+  }
 
   render() {
     const { isLoading, error } = this.state;
@@ -279,12 +286,12 @@ class Presentaciones extends Component {
     }
     return (
       <div>
-        <Header
+        {/* <Header
           parent_icon={parent_icon_header}
           child_icon={child_icon_header}
           parent="Presentaciones"
           child="Gestión"
-        />
+        /> */}
         <PresentacionesUI
           data={this.state.presentaciones}
           unidades={this.state.unidades}
@@ -305,7 +312,7 @@ class Presentaciones extends Component {
           handleOnClick={this.handleOnClick}
           handleKeyUp={this.handleKeyUp}
           IdPresentacion={this.state.IdPresentacion}
-          IdProducto={this.props.match.params.IdProducto}
+          IdProducto={this.state.IdProducto}
           mensajedenewpresentacion={this.state.mensajedeanewpresentacion}
           getPresentaciones={this.handleGetPresentaciones}
           IdEmpresa={this.state.idempresa}
