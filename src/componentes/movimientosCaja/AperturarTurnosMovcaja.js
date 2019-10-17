@@ -726,7 +726,7 @@ class TurnoApertura extends React.Component{ //Va todo el formulario de apertura
                         <label className="col-5">Caja: </label>
                         <select required className="btn btn-outline-dark dropdown-toggle col-7" name="IdCaja" onChange={this.props.handleChange} value={this.props.state.IdCaja} aria-haspopup="true" aria-expanded="false" >{
                             this.props.state.dataC.Cajas.map((obj) => {
-                                return <option key={obj.IdCaja} value={obj.IdCaja}>{obj.MAC}</option> 
+                                return <option key={obj.IdCaja} value={obj.IdCaja}>{obj.Nombre}</option> 
                             })}
                         </select>
                     </div>
