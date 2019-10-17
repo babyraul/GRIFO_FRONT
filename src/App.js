@@ -41,6 +41,7 @@ import "./componentes/styles/@fortawesome/fontawesome-free/css/all.css"
 
 import Pagos from './pages/RegistroVentas/Pagos';
 import GestionPreventas from './pages/GestionPreventas';
+import RegistrosVenta from './pages/RegistroVentas/RegistrosVenta';
 
 /***************************************
  *             MIDDLEWARES             *
@@ -96,6 +97,7 @@ function App() {
             <Route exact path="/preVentas/add" component={PreVentaAdd} />
             <RouterConLogin exact path="/pagos/:IdPreventa" component={Pagos} />
             <RouterConLogin exact path="/gestionpreventas" component={GestionPreventas} />
+            <RouterConLogin exact path="/registrosventas/:IdRegistroVenta" component={RegistrosVenta} />
           </Switch>
         </Layout>
       </BrowserRouter>
