@@ -6,7 +6,7 @@ import '../styles/PreVenta.css';
 import Keyboard from "react-simple-keyboard";
 import ModalCliente from '../clientes/ClienteModal';
 import ClienteNuevo from '../clientes/ClientesNuevo';
-import {IGV} from '../../Global'
+import {IGV,ICBPER} from '../../Global'
 import DetaleProductoCarrito from './DetalleProductoCarrito'
 import BuscarClientePorDoc from './BuscarClientePorDoc'
 import {notificationPrecioCosto, notificationStock0} from './PreVentaNotify'
@@ -47,8 +47,8 @@ class PreVentaAdd extends React.Component{
             Codigo:"ABC",
             IdMoneda:1,
             TipoCambio:1,
-            TasaIGV:1,
-            TasaICBPER:1,
+            TasaIGV:IGV,
+            TasaICBPER:ICBPER,
             Descuento:1,
             Total:1,
             IdModalidadPago:1,
@@ -102,7 +102,7 @@ class PreVentaAdd extends React.Component{
                 
             }else{
                 if (productos[i].IdAfectacionIgv==19) {
-                    productos[i].Precio=productos[i].Precio+(productos[i].Precio*IGV)+0.10
+                    productos[i].Precio=productos[i].Precio+(productos[i].Precio*IGV)+ICBPER
                 }
             }
         }
