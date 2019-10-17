@@ -52,6 +52,12 @@ class MovimientosDetalle extends React.Component{
                                             
                                         </div>
                                     </div>
+                                    <div className="row form-group col-12">
+                                        <div className="col-3">
+                                            <label>Observación: </label>
+                                        </div>
+                                        <textarea rows="3" cols="9" className="col-9" disabled value={turnDetalle[0].Observacion}></textarea>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -98,6 +104,13 @@ class MovimientosDetalle extends React.Component{
                                             <label>Saldo: </label>
                                         </div>
                                         <input type="text" className="col-3" disabled value={MovDetalle[0].Saldo}></input>
+                                    </div>
+
+                                    <div className="row form-group col-12">
+                                        <div className="col-3">
+                                            <label>Observación: </label>
+                                        </div>
+                                        <textarea rows="3" cols="9" className="col-9" disabled value={MovDetalle[0].Observacion}></textarea>
                                     </div>
                                     
                                 </div>
