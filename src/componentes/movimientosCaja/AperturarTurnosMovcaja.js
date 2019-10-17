@@ -687,7 +687,7 @@ class MovimientosCaja extends React.Component{
                                     <label className="col-3">Contraseña: </label>
                                     <input type="password" className="form-control col-3" name="PasswordMov" value={this.props.state.PasswordMov} placeholder="Contraseña" onChange={this.props.handleChange}></input>
                                     <div className="col-10"></div>
-                                    <button className="badge badge-light col-2" onClick={this.props.confirmaSupervisorMov}>Confirmar</button> {/* Si la contraseña del supervisor esta correcta, va a cambiar un estado para que se muestre el boton guardar */}
+                                    <button className="btn btn-outline-primary  fa fa-check-square" onClick={this.props.confirmaSupervisorMov}></button> {/* Si la contraseña del supervisor esta correcta, va a cambiar un estado para que se muestre el boton guardar */}
                                 </div>
                                 {/* Si es configurable, se debe cambiar la confirmacion de dos lineas de abajo */}
                                 <div className="col-10"></div>

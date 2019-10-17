@@ -42,7 +42,7 @@ class ListMovimientos extends React.Component{
                                     <td>{obj.Monto}</td>
                                     <td>{obj.Supervisor}</td> 
                                     <td>
-                                        <button onClick={this.props.handleClickNuevo} name="IdMovimientos" value={obj.IdMovimientoCaja} className="btn btn-outline-primary pr-2 fas fa-edit"></button>
+                                        <button onClick={this.props.handleClickNuevo} name="IdMovimientos" value={obj.IdMovimientoCaja} className="btn btn-outline-primary fas fa-eye"></button>
                                         <Modal
                                             isOpen={this.props.state.modalIsOpen} onClose={this.props.handleCloseModal}
                                         >
