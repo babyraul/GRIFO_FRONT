@@ -2,6 +2,7 @@ import React from "react";
 import DetallePago from "./DetallePago";
 import "./styles/Pagos.css";
 import { FACTURA, BOLETA, VALE } from "../../Global";
+import LinkButton from "../../componentes/LinkButton";
 
 function listProductosCarrito(data) {
   return data.map(item => {
@@ -12,12 +13,14 @@ function listProductosCarrito(data) {
             <p>{item.Cantidad}</p>
             <p>{item.NombreProducto}</p>
             <p>{item.PrecioVenta}</p>
+            <p>{item.PrecioVenta * item.Cantidad}</p>
           </card>
         </div>
       </>
     );
   });
 }
+
 function getDetallesPago(Pagos, updateMontoPago, updateReferenciaPago) {
   return Pagos.map((pago, index) => {
     return (
@@ -54,6 +57,7 @@ const PagosUI = props => {
                   <p>Cantidad</p>
                   <p>Producto</p>
                   <p>Precio</p>
+                  <p>Importe</p>
                 </card>
                 {listProductosCarrito(props.detallePreventa)}
               </div>
@@ -121,7 +125,8 @@ const PagosUI = props => {
             </div>
           </div>
         </div>
-
+        <div>
+        </div>
         <div className="info__input__container">
           <div className="input__container">
             <label>Descuento</label>
@@ -198,40 +203,46 @@ const PagosUI = props => {
         </div>
         <div className="totals__container">
           <div className="totals__container--item">
-            {/* <p>
-              Exonerado <strong>0.00</strong>
+            <p value={props.TotalGravadas}>
+              Gravado <strong>{props.TotalGravadas}</strong>
             </p>
-            <p>
-              Inafecto <strong>0.00</strong>
+            <p value={props.TotalInafectas}>
+              Inafecto <strong>{props.TotalInafectas}</strong>
             </p>
-            <p>
-              ICBPER <strong>0.00</strong>
-            </p> */}
+            <p value={props.TotalExoneradas}>
+              Exonerado <strong>{props.TotalExoneradas}</strong>
+            </p>
           </div>
           <div className="totals__container--item">
-            {/* <p>
-              Subtotal <strong>0.00</strong>
+            <p value={props.TotalICBPER}>
+              ICBPER <strong>{props.TotalICBPER}</strong>
             </p>
-            <p>
-              IGV <strong>0.00</strong>
+            <p value={props.TotalIGV}>
+              IGV <strong>{props.TotalIGV}</strong>
             </p>
             <p>
               Redondeo <strong>0.00</strong>
-            </p> */}
+            </p>
           </div>
           <div className="totals__container--item-total">
             <p>Total S./</p>
-            <input
-            type="text"
-            value={props.Total}
-            readOnly
-            ></input>
+            <input type="text" value={props.Total} readOnly></input>
           </div>
           <div className="totals__container--item">
-            <button type="submit"
-            className="pagos__boton btn btn-primary"
-            onClick={props.handlePagar}
-            >Pagar</button>
+            <button
+           
+              type="submit"
+              className="pagos__boton btn btn-primary"
+              onClick={props.handlePagar}
+            >
+              Pagar
+            </button>
+            <LinkButton
+            to={`/registrosventas/${props.IdRegistroVenta}`}
+              className="btn btn-outline-primary ml-5"
+            >
+              Ver Venta
+            </LinkButton>
           </div>
         </div>
       </div>
