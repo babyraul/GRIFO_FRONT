@@ -6,7 +6,7 @@ import '../styles/PreVenta.css';
 import Keyboard from "react-simple-keyboard";
 import ModalCliente from '../clientes/ClienteModal';
 import ClienteNuevo from '../clientes/ClientesNuevo';
-import {IGV} from '../../Global'
+import {IGV,ICBPER} from '../../Global'
 import DetaleProductoCarrito from './DetalleProductoCarrito'
 import BuscarClientePorDoc from './BuscarClientePorDoc'
 import {notificationPrecioCosto, notificationStock0} from './PreVentaNotify'
@@ -47,13 +47,14 @@ class PreVentaAdd extends React.Component{
             Codigo:"ABC",
             IdMoneda:1,
             TipoCambio:1,
-            TasaIGV:1,
-            TasaICBPER:1,
+            TasaIGV:IGV,
+            TasaICBPER:ICBPER,
             Descuento:1,
             Total:1,
             IdModalidadPago:1,
             IdCCE:1,
-            Alias:""
+            Alias:"",
+            ICBPERRestar:0
         }
         this.getProductos = this.getProductos.bind(this);
         this.handleChange = this.handleChange.bind(this);
@@ -102,7 +103,7 @@ class PreVentaAdd extends React.Component{
                 
             }else{
                 if (productos[i].IdAfectacionIgv==19) {
-                    productos[i].Precio=productos[i].Precio+(productos[i].Precio*IGV)+0.10
+                    productos[i].Precio=productos[i].Precio+(productos[i].Precio*IGV)+ICBPER
                 }
             }
         }
@@ -245,7 +246,7 @@ class PreVentaAdd extends React.Component{
                 let detProd=this.state.dataDetalle.item.map(dp=>({
                     ...dp,
                     Cantidad:1, 
-                    PrecioVenta:dp.Precio, 
+                    PrecioVenta:dp.Precio.toFixed(2), 
                     Monto:dp.Precio,
                     mensaje:"",
                     IdDetallePreventa:""
@@ -412,8 +413,8 @@ class PreVentaAdd extends React.Component{
                     IdStock:item.IdStock,
                     IdPresentacion:item.IdPresentacion,
                     Cantidad:item.Cantidad,
-                    Monto:item.Monto,
-                    PrecioVenta:item.PrecioVenta
+                    Monto:this.RestadICBPERMonto(item.IdAfectacionIgv,item.Cantidad,item.Monto),
+                    PrecioVenta:this.RestarICBPER(item.IdAfectacionIgv,item.PrecioVenta)
                     
                 }),
                 headers: {
@@ -592,13 +593,13 @@ class PreVentaAdd extends React.Component{
                     body: JSON.stringify({
                         IdPreventa:this.state.newPreventaId,
                         Cantidad:item.Cantidad,
-                        Monto:item.Monto,
+                        Monto:this.RestadICBPERMonto(item.IdAfectacionIgv,item.Cantidad,item.Monto),
                         IdStock:item.IdStock,
                         IdPresentacion:item.IdPresentacion,
                         IdAfectacionIgv:item.IdAfectacionIgv,
                         Descuento:0,
-                        PrecioReferencial:item.Precio,
-                        PrecioVenta:item.PrecioVenta
+                        PrecioReferencial:this.RestarICBPER(item.IdAfectacionIgv,item.Precio),
+                        PrecioVenta:this.RestarICBPER(item.IdAfectacionIgv,item.PrecioVenta)
                     }),
                     headers: {
                         Accept: "application/json",
@@ -641,16 +642,51 @@ class PreVentaAdd extends React.Component{
         }
     }
 
+    RestarImpuestoBolsas = () => {
+        const listaItems= this.state.detallePreventa.detalleItem
+        let totalMonto=this.state.totalMonto
+
+        for (let i = 0; i < listaItems.length; i++) {
+            if (listaItems[i].IdAfectacionIgv==19) {
+                totalMonto=totalMonto-(listaItems[i].Cantidad*ICBPER)
+                
+            }
+            
+        }
+
+        this.setState({totalMonto:totalMonto})
+        return (totalMonto)
+    }
+
+    RestarICBPER = (IdAfectacionIgv,precio) => {
+
+        if (IdAfectacionIgv==19) {
+            return(precio-ICBPER)
+            
+        }else{
+            return(precio)
+        }
+    }
+
+    RestadICBPERMonto = (IdAfectacionIgv,cantidad,monto) => {
+        if (IdAfectacionIgv==19) {
+            return(monto-(cantidad*ICBPER))
+            
+        }else{
+            return(monto)
+        }
+    }
+
     GenerarPreVenta = IdPreventa => {
         this.setState({ loading: true, error: null });
-
         try {
+            this.RestarImpuestoBolsas()
             fetch(`/api/preVentas/GenerarPreVenta/${IdPreventa}`,{
                 method:"PUT",
                 body: JSON.stringify({
                     Estado:"GENERADO",
                     IdCliente:this.state.IdCliente,
-                    Total:this.state.totalMonto,
+                    Total:this.RestarImpuestoBolsas(),
                     Alias:this.state.Alias
                 }),
                 headers: {
