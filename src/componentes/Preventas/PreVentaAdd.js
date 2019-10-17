@@ -413,8 +413,8 @@ class PreVentaAdd extends React.Component{
                     IdStock:item.IdStock,
                     IdPresentacion:item.IdPresentacion,
                     Cantidad:item.Cantidad,
-                    Monto:item.Monto,
-                    PrecioVenta:item.PrecioVenta
+                    Monto:this.RestadICBPERMonto(item.IdAfectacionIgv,item.Cantidad,item.Monto),
+                    PrecioVenta:this.RestarICBPER(item.IdAfectacionIgv,item.PrecioVenta)
                     
                 }),
                 headers: {
@@ -593,13 +593,13 @@ class PreVentaAdd extends React.Component{
                     body: JSON.stringify({
                         IdPreventa:this.state.newPreventaId,
                         Cantidad:item.Cantidad,
-                        Monto:item.Monto,
+                        Monto:this.RestadICBPERMonto(item.IdAfectacionIgv,item.Cantidad,item.Monto),
                         IdStock:item.IdStock,
                         IdPresentacion:item.IdPresentacion,
                         IdAfectacionIgv:item.IdAfectacionIgv,
                         Descuento:0,
-                        PrecioReferencial:item.Precio,
-                        PrecioVenta:item.PrecioVenta
+                        PrecioReferencial:this.RestarICBPER(item.IdAfectacionIgv,item.Precio),
+                        PrecioVenta:this.RestarICBPER(item.IdAfectacionIgv,item.PrecioVenta)
                     }),
                     headers: {
                         Accept: "application/json",
@@ -656,6 +656,25 @@ class PreVentaAdd extends React.Component{
 
         this.setState({totalMonto:totalMonto})
         return (totalMonto)
+    }
+
+    RestarICBPER = (IdAfectacionIgv,precio) => {
+
+        if (IdAfectacionIgv==19) {
+            return(precio-ICBPER)
+            
+        }else{
+            return(precio)
+        }
+    }
+
+    RestadICBPERMonto = (IdAfectacionIgv,cantidad,monto) => {
+        if (IdAfectacionIgv==19) {
+            return(monto-(cantidad*ICBPER))
+            
+        }else{
+            return(monto)
+        }
     }
 
     GenerarPreVenta = IdPreventa => {
