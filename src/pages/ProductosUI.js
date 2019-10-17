@@ -122,10 +122,17 @@ function ProductosUI(props) {
                     matchSorter(rows, filter.value, {
                       keys: ["id"]
                     }),
-                  Cell: (f) => {
+                  Cell: f => {
                     return (
                       <div align="center">
-                        <button
+                        <LinkButton
+                          to={`/productos/edit/${f.value}`}
+                          className="btn btn-outline-primary pr-2"
+                          onClick={props.handleOnClickProducto(f.original.id)}
+                        >
+                          {<i className="fas fa-edit"></i>}
+                        </LinkButton>
+                        {/* <button
                           id={f.value}
                           value={f.original.id}
                           type="button"
@@ -133,7 +140,7 @@ function ProductosUI(props) {
                           onClick={props.handleOnClickProducto(f.original.id)}
                         >
                           {<i className="fas fa-edit"></i>}
-                        </button>
+                        </button> */}
 
                         <button
                           id={f.value}
@@ -165,7 +172,7 @@ function ProductosUI(props) {
           pageSizeOptions={[10, 20, 25, 50, 100]}
         />
       }
-      <Modal
+      {/* <Modal
         isOpen={props.statusModal}
         onClose={props.onCloseModal}
         handleKeyUp={props.handleKeyUp}
@@ -175,7 +182,7 @@ function ProductosUI(props) {
           history={props.history}
           handleOnCloseModal={props.handleOnCloseModal}
         />
-      </Modal>
+      </Modal> */}
     </div>
   );
 }

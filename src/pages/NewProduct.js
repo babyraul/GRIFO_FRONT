@@ -89,7 +89,7 @@ class NewProduct extends Component {
       this.getTipoAfectacion()
     ]);
 
-    if (this.props.IdProducto) {
+    if (this.props.match.params.IdProducto) {
       await this.getProducto();
     }
     if (this.state.producto.IdCommodity) {
@@ -387,7 +387,7 @@ class NewProduct extends Component {
   }
 
   async getProducto() {
-    await fetch(`/api/productos/get/${this.props.IdProducto}`)
+    await fetch(`/api/productos/get/${this.props.match.params.IdProducto}`)
       .then(response => response.json())
       .then(async producto => {
         // await Promise.all([
@@ -412,7 +412,7 @@ class NewProduct extends Component {
     fetch("/api/productos/new", {
       method: "POST",
       body: JSON.stringify({
-        IdProducto: this.props.IdProducto,
+        IdProducto: this.props.match.params.IdProducto,
         IdCommodity: this.state.producto.IdCommodity,
         IdProductoOsce: this.state.producto.IdProductoOsce,
         CodigoBarra: this.state.producto.CodigoBarra,
@@ -441,7 +441,7 @@ class NewProduct extends Component {
         } else {
           const [{ IdProducto }] = table_data;
           this.setState({ respuesta: IdProducto });
-          this.props.history.push(`/presentaciones/${IdProducto}`);
+          this.props.history.push("/productos");
         }
       })
       .catch(error => {
@@ -528,6 +528,7 @@ class NewProduct extends Component {
             buscarPorOsce={this.buscarPorOsce}
             handleOnChangeBusquedaOsce={this.handleOnChangeBusquedaOsce}
             clasificacionSunat={this.state.clasificacionSunat}
+            IdProducto={this.props.match.params.IdProducto}
           />
         </div>
       </div>
