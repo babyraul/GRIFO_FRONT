@@ -14,6 +14,7 @@ function PuntoVentaForm(props){
                     <input  type="text" className="form-control" name="MAC" 
                             onChange={props.handleChange} id="MAC_PuntoVenta" placeholder=""
                             value={props.form.MAC}/>
+                    <button className="" onClick={props.onClickMAC}>MAC</button>
                 </div>
                 <div className="form-group">
                     <label for="Funcionalidad_PuntoVenta">Funcionalidad</label>

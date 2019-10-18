@@ -1,7 +1,8 @@
 import React from 'react';
-import macaddress from 'macaddress';
+// import macaddress from 'getmac';
 import PuntoVentaForm from './PuntoVentaForm'
 import swal from 'sweetalert';
+
 
 class PuntoVentaNuevo extends React.Component{
     constructor(){
@@ -26,13 +27,7 @@ class PuntoVentaNuevo extends React.Component{
         // this.TraerSucursales();
     }
 
-    async ObtenerMacAddress(){
-        await macaddress.one(function (err, mac) {
-            // console.log("Mac address for this host: %s", mac);  
-            alert("Mac address for this host: %s", mac);  
-           
-          });
-    }
+    
 
 /* ******************************************************************
         FUNCION: CREA UN NUEVO PUNTO DE VENTA
@@ -94,6 +89,13 @@ class PuntoVentaNuevo extends React.Component{
             },
         });
     }   
+
+    handleClickMAC = e =>{
+        e.preventDefault();
+          swal('Aqui va la mac');
+        
+    
+    }
     
     render(){
         return(
@@ -101,6 +103,7 @@ class PuntoVentaNuevo extends React.Component{
                 handleChange={this.handleChange}
                 onClose={this.props.onClose}
                 handleSubmit={this.handleSubmit}
+                onClickMAC={this.handleClickMAC}
                 form={this.state.form}
                 accion='Crear Punto Venta'
             />

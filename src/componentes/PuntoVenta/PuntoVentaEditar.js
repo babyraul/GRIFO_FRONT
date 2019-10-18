@@ -120,6 +120,13 @@ class PuntoVentaEditar extends React.Component{
             },
         });
     }   
+
+    handleClickMAC = e =>{
+        e.preventDefault();
+        macaddress.one((err,mac)=>{
+            swal("La MAC es: " + mac);
+        });
+    }
     
     render(){
         return(
@@ -127,6 +134,7 @@ class PuntoVentaEditar extends React.Component{
                 handleChange={this.handleChange}
                 onClose={this.props.onClose}
                 handleSubmit={this.handleSubmit}
+                onClickMAC={this.handleClickMAC}
                 form={this.state.form}
                 accion='Actualizar Punto Venta'
             />

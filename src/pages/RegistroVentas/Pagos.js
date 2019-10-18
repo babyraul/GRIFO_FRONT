@@ -1,6 +1,7 @@
 import React, { Component } from "react";
 import PagosUI from "./PagosUI";
 import swal from "sweetalert";
+import { IGV, ICBPER, round } from "../../Global";
 
 class Pagos extends Component {
   constructor(props) {
@@ -16,7 +17,17 @@ class Pagos extends Component {
       IdRegistroVenta: null,
       Venta: {},
       Total: 0.0,
-      Subtotales: []
+      Subtotales: [],
+      Gravadas: [],
+      Exoneradas: [],
+      Inafectas: [],
+      ICBPERArray: [],
+      TotalGravadas: 0.0,
+      TotalExoneradas: 0.0,
+      TotalInafectas: 0.0,
+      TotalICBPER: 0.0,
+      TotalIGV: 0.0,
+      IGVs: []
     };
 
     this.handleTipoPago = this.handleTipoPago.bind(this);
@@ -27,18 +38,118 @@ class Pagos extends Component {
     this.handleVuelto = this.handleVuelto.bind(this);
     this.handlePagar = this.handlePagar.bind(this);
     this.getVenta = this.getVenta.bind(this);
-    this.getTotal = this.getTotal.bind(this);
+    this.getTotales = this.getTotales.bind(this);
   }
 
   async componentDidMount() {
     const IdPreventa = this.state.IdPreventa;
     await this.getPreventa(IdPreventa);
     await this.getDetallePreventa(IdPreventa);
-    await this.getTotal(this.state.detallePreventa);
+    await this.getTotales(this.state.detallePreventa);
   }
 
-  /*** Pendiente subtotales devuelve arreglo vacío***/
-  async getTotal(Items) {
+  async getTotales(Items) {    
+    //ICBPER
+    let icbper = await Items.map(item => {
+      if (item.IdAfectacionIgv === 19) {
+        return item.Cantidad * ICBPER;
+      } else {
+        return 0.0;
+      }
+    });
+
+    await this.setState({
+      ICBPERArray: icbper
+    });
+
+    let reducer_icbper = (totalicbper, icbper) => totalicbper + icbper;
+
+    this.setState({
+      TotalICBPER: round(icbper.reduce(reducer_icbper), 2)
+    });
+
+    //IGV
+    let igv = await Items.map(item => {
+      if (item.IdAfectacionIgv <= 8 || item.IdAfectacionIgv === 19) {
+        return item.PrecioVenta * item.Cantidad * IGV;
+      } else {
+        return 0.0;
+      }
+    });
+
+    await this.setState({
+      IGVs: igv
+    });
+
+    let reducer_igv = (totaliigv, igv) => totaliigv + igv;
+
+    this.setState({
+      TotalIGV: round(igv.reduce(reducer_igv), 2)
+    });
+
+    //Gravadas
+    let gravadas = await Items.map(item => {
+      if (item.IdAfectacionIgv <= 8 || item.IdAfectacionIgv === 19) {
+        return item.Cantidad * item.PrecioVenta;
+      } else {
+        return 0.0;
+      }
+    });
+
+    this.setState({
+      Gravadas: gravadas
+    });
+
+    let reducer_gravadas = (totalgravadas, gravadas) =>
+      totalgravadas + gravadas;
+
+    this.setState({
+      TotalGravadas: round(gravadas.reduce(reducer_gravadas), 2) - this.state.TotalIGV
+    });
+
+    //Exoneradas
+    let exoneradas = await Items.map(item => {
+      if (item.IdAfectacionIgv >= 9 && item.IdAfectacionIgv <= 10) {
+        return item.Cantidad * item.PrecioVenta;
+      } else {
+        return 0.0;
+      }
+    });
+
+    await this.setState({
+      Exoneradas: exoneradas
+    });
+
+    let reducer_exoneradas = (totalexoneradas, exoneradas) =>
+      totalexoneradas + exoneradas;
+
+    this.setState({
+      TotalExoneradas: round(exoneradas.reduce(reducer_exoneradas), 2)
+    });
+
+    //Inafectas
+    let inafectas = await Items.map(item => {
+      if (item.IdAfectacionIgv >= 11 && item.IdAfectacionIgv <= 17) {
+        return item.Cantidad * item.PrecioVenta;
+      } else {
+        return 0.0;
+      }
+    });
+
+    await this.setState({
+      Inafectas: inafectas
+    });
+
+    let reducer_inafectas = (totalinafectas, inafectas) =>
+      totalinafectas + inafectas;
+
+    this.setState({
+      TotalInafectas: round(inafectas.reduce(reducer_inafectas), 2)
+    });
+
+    
+
+    //Total
     const subtotales = await Items.map(item => {
       return item.Cantidad * item.PrecioVenta;
     });
@@ -46,13 +157,12 @@ class Pagos extends Component {
     await this.setState({
       Subtotales: subtotales
     });
-
-    // // let subtotales = this.state.Subtotales;
     let reducer = (total, subtotales) => total + subtotales;
 
     this.setState({
-      Total: subtotales.reduce(reducer)
+      Total: subtotales.reduce(reducer) + (this.state.TotalICBPER)
     });
+
   }
 
   async getPreventa(IdPreventa) {
@@ -173,7 +283,7 @@ class Pagos extends Component {
           const [{ IdRegistroVenta }] = table_data;
           this.setState({ IdRegistroVenta: IdRegistroVenta });
           this.registrarPago(IdRegistroVenta);
-          this.getVenta(IdRegistroVenta);
+          this.getVenta(IdRegistroVenta);      
         }
       })
       .catch(error => {
@@ -193,7 +303,8 @@ class Pagos extends Component {
           isLoading: false
         })
       );
-    alert(this.state.Venta).catch(error =>
+    alert("Venta Registrada")
+    .catch(error =>
       this.setState({ error, isLoading: false })
     );
   }
@@ -246,7 +357,7 @@ class Pagos extends Component {
           handleTipoComprobante={this.handleTipoComprobante}
           handleVuelto={this.handleVuelto}
           handleDescuento={this.handleDescuento}
-          handlePagar={this.handlePagar}
+          handlePagar={this.handlePagar}          
         />
       </div>
     );
