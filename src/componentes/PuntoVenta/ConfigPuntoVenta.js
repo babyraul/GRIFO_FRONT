@@ -300,7 +300,7 @@ class ConfigPuntoVenta extends React.Component{
                                     ]
                                 }
                             ]}
-                            defaultPageSize={5}
+                            defaultPageSize={10}
                             //pageSize={10}
                             className="-striped -highlight"
                             // Text de paginación
@@ -312,7 +312,7 @@ class ConfigPuntoVenta extends React.Component{
                             ofText= 'de'
                             rowsText= 'filas'    
                             width='100%'                    
-                            pageSizeOptions= {[5, 10, 20, 25, 50, 100]}
+                            pageSizeOptions= {[5, 10, 15, 20, 25, 50, 100]}
                             
                         />
                     </div>                    
