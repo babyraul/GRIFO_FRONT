@@ -403,6 +403,8 @@ class PreVentaAdd extends React.Component{
     }*/
     
     InputCantidadDetalleChange = (event,item) => {
+        const Stock=this.StockDisponible(item)
+
         const listaItems= this.state.detallePreventa.detalleItem
         const key=listaItems.indexOf(item)
     
@@ -501,7 +503,7 @@ class PreVentaAdd extends React.Component{
 
         listaItems[key].PrecioVenta=value
 
-        this.FindPrecioCosto(item)
+        //this.FindPrecioCosto(item)
         this.setState(this.state.detallePreventa)
         if (item.mensaje=="") {
             listaItems[key].Monto=value*listaItems[key].Cantidad
@@ -523,13 +525,18 @@ class PreVentaAdd extends React.Component{
         if (item.PrecioVenta < findItemPrecioCosto.Precio) {
             item.mensaje=`precio ingresado ${item.PrecioVenta} es menor al precio de costo del producto ${findItemPrecioCosto.Precio}`
             item.PrecioVenta=findItemPrecioCosto.Precio
+            item.Monto=item.PrecioVenta*item.Cantidad
             notificationPrecioCosto(item)
+            item.mensaje=""
+            this.setState(this.state.detallePreventa,this.ActualizarDetallePreventa(item))
+            this.montoTotalDetalle(this.state.detallePreventa.detalleItem)
         }else{item.mensaje=""}
+        
     }
 
     montoTotalDetalle=(items)=>{
 
-        //sacar el monto total sin usar for
+        /*******SACAR EL MONTO TOTAL SIN USAR FOR***********/
         const montoTotal = (total, {Monto}) => total + Monto
         
         this.setState({
@@ -551,9 +558,9 @@ class PreVentaAdd extends React.Component{
                     findItem.IdPresentacion == producto.IdPresentacion
                     && findItem.IdTipoStock==3 && findItem.IdPrecioPlantilla==2)
             })
-            return (producto.Stock-findStockComprometidoPreVenta.Stock)
+            return ((producto.Stock-findStockComprometidoPreVenta.Stock).toFixed(2))
          }else{
-             return(producto.Stock)
+             return(producto.Stock.toFixed(2))
          }
 
     }
@@ -894,6 +901,7 @@ class PreVentaAdd extends React.Component{
                                         AgregarCantidadDet={this.AgregarCantidadDet}
                                         RestarCantidadDet={this.RestarCantidadDet}
                                         RemoveProductoInList={this.RemoveProductoInList}
+                                        FindPrecioCosto = {this.FindPrecioCosto}
                                     />
                                 </div>
                                 <div className="col-3">
