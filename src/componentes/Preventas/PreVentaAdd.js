@@ -10,6 +10,9 @@ import {IGV,ICBPER} from '../../Global'
 import DetaleProductoCarrito from './DetalleProductoCarrito'
 import BuscarClientePorDoc from './BuscarClientePorDoc'
 import {notificationPrecioCosto, notificationStock0} from './PreVentaNotify'
+import Header from "../../componentes/Header";
+import parent_icon_header from "../../componentes/images/icons8-barcode-52.png";
+import child_icon_header from "../../componentes/images/icons8-clipboard-52.png";
 
 class PreVentaAdd extends React.Component{
     constructor(){
@@ -227,7 +230,11 @@ class PreVentaAdd extends React.Component{
      * ************************************/
 
     AddProductoInList(item){
-        if (item.Stock>1) {
+
+        //VER SI HAY STOCK DISPONIBLE  
+        const Stock=this.StockDisponible(item)
+
+        if (Stock>1) {
             this.state.dataDetalle.item.push(item)
             this.setState(this.state.dataDetalle)
 
@@ -826,6 +833,12 @@ class PreVentaAdd extends React.Component{
 
             return(
                 <React.Fragment>
+                    <Header
+                        parent_icon={parent_icon_header}
+                        child_icon={child_icon_header}
+                        parent="PreVenta"
+                        child="Nueva"
+                    />
                     <div className="p-4">
                     <div className="row justify-content-md-center">
                         <div className="col col-lg-12">
