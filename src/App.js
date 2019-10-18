@@ -10,6 +10,7 @@ import './App.css';
  ***************************************/
 import ClientesListaContainer from './componentes/clientes/ClientesListaContainerN';
 import Empleados from './componentes/Empleados/Empleados';
+import EmpleadoAddMaster from './componentes/Empleados/EmpleadoAddMaster';
 import Sucursales from './componentes/Sucursales/Sucursales';
 import EditarEmpleado from './componentes/Empleados/EditarEmpleado';
 import AddEmpleado from './componentes/Empleados/AddEmpleado';
@@ -23,6 +24,7 @@ import EmpresasEdit from './componentes/EmpresasEdit';
 import EmpresasConfig from './componentes/EmpresasConfig.js';
 import EmpresasConfigFacEl from './componentes/EmpresasConfigFacEl.js';
 import EmpresasAdd from './componentes/AddEmpresa';
+import EmpresasPrecios from './componentes/empresasComponentes/PreciosMaster.js';
 import ClientesNuevo from './componentes/clientes/ClientesNuevo';
 import ClientesEditar from './componentes/clientes/ClientesEditar';
 import Login from './pages/Login';
@@ -32,7 +34,8 @@ import Landing from './Landing';
 import Productos from './pages/Productos';
 import NewProduct from './pages/NewProduct';
 import Presentaciones from './pages/Presentaciones';
-import TurnosCajaList from './componentes/movimientosCaja/TurnosCaja.js';
+import AperturarTurnosMovcaja from './componentes/movimientosCaja/AperturarTurnosMovcaja.js';
+import turnosDetalle from './componentes/turnosDetalle/turnosDetalle.js';
 import PreVentaAdd from './componentes/Preventas/PreVentaAdd';
 import "./componentes/styles/@fortawesome/fontawesome-free/css/all.css"
 
@@ -45,6 +48,10 @@ import RegistrosVenta from './pages/RegistroVentas/RegistrosVenta';
  ***************************************/
 import RouterConLogin from "./Middlewares/RouterConLogin"
 import RouterConSesion from "./Middlewares/RouterConSesion"
+
+
+import ComboList from './componentes/clientes/ComboList';
+// import CPV from './componentes/PuntoVenta/ConfigPuntoVenta';
 
 
 function App() {
@@ -60,6 +67,7 @@ function App() {
             <Route exact path="/empleados" component={Empleados} />
             <Route exact path="/empleados/edit/:IdEmpleado" component={EditarEmpleado} />
             <Route exact path="/empleados/add" component={AddEmpleado} />
+            <Route exact path="/empleados/addMaster" component={EmpleadoAddMaster} />
             <Route exact path="/sucursales" component={Sucursales} />
             <Route exact path="/sucursales/add" component={AddSucursales} />
             <Route exact path="/sucursales/edit/:IdSucursal" component={EditSucursales} />
@@ -70,17 +78,22 @@ function App() {
             <Route exact path="/empresas/edit/:id" component={EmpresasEdit} />
             <Route exact path="/empresas/ed/:id" component={EmpresasEdit} />
             <Route exact path="/empresas/add" component={EmpresasAdd} />
+            <Route exact path="/empresas/precios" component={EmpresasPrecios} />
             <Route exact path="/empresas/config/:id" component={EmpresasConfig} />
             <Route exact path="/empresas/configFacEl/:id" component={EmpresasConfigFacEl} />
             <Route exact path="/listaclientes" component={ClientesListaContainer} />
             <Route exact path="/nuevocliente" component={ClientesNuevo} />
             <Route exact path="/cliente/:idcliente/editar" component={ClientesEditar} />
+            <Route exact path="/cliente/combolist" component={ComboList} /> 
+            {/* <Route exact path="/listapv" component={CPV} /> */}
             {/* <Route exact path="/listamenus" component={Menu} /> */}
             <RouterConLogin exact path="/productos" component={Productos} />
             <RouterConLogin exact path="/productos/new" component={NewProduct} />
+            <RouterConLogin exact path="/presentaciones/:IdProducto" component={Presentaciones} />
+            <Route exact path="/AperturarTurnosMovcaja/" component={AperturarTurnosMovcaja} />
+            <Route exact path="/TurnosDetalle/" component={turnosDetalle} />
             <RouterConLogin exact path="/productos/edit/:IdProducto" component={NewProduct} />
             {/* <RouterConLogin exact path="/presentaciones/:IdProducto" component={Presentaciones} /> */}
-            <Route exact path="/TurnosCaja" component={TurnosCajaList} />
             <Route exact path="/preVentas/add" component={PreVentaAdd} />
             <RouterConLogin exact path="/pagos/:IdPreventa" component={Pagos} />
             <RouterConLogin exact path="/gestionpreventas" component={GestionPreventas} />

@@ -1,5 +1,5 @@
 //Impuestos
-export const IGV = 0.18;
+export const IGV = 0.18
 export const ICBPER = 0.10;
 
 //Tipos de PrecioPlantilla

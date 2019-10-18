@@ -1,5 +1,4 @@
 import React from "react";
-import { Link } from "react-router-dom";
 
 class DetaleProductoCarrito extends React.Component {
   render() {
@@ -38,7 +37,7 @@ class DetaleProductoCarrito extends React.Component {
                               this.props.setActiveInput(DetItem, "Cantidad");
                             }} //cuando esta focus
                           />
-                          <input
+                          {/* <input
                             type="number"
                             style={{
                               backgroundColor: "#2E60FA",
@@ -54,6 +53,25 @@ class DetaleProductoCarrito extends React.Component {
                             onFocus={() =>
                               this.props.setActiveInput(DetItem, "Monto")
                             }
+                          /> */}
+                          <input
+                            type="number"
+                            style={{
+                              backgroundColor: "#2E60FA",
+                              color: "white"
+                            }}
+                            step="any"
+                            min="0"
+                            max="999999.999999"
+                            value={DetItem.PrecioVenta}
+                            onChange={e =>
+                              this.props.InputPrecioVentaChange(e, DetItem)
+                            }
+                            name="PrecioVenta"
+                            className="inputPrevioVentaDet col-7"
+                            onFocus={() =>
+                              this.props.setActiveInput(DetItem, "PrecioVenta")
+                            }
                           />
                         </div>
                         <div className="collapse mt-1" id="collapseExample">
@@ -61,7 +79,9 @@ class DetaleProductoCarrito extends React.Component {
                             type="button"
                             className="btn btn-success mr-2"
                             title="Sumar"
-                            onClick={() => this.props.AgregarCantidadDet(DetItem)}
+                            onClick={() =>
+                              this.props.AgregarCantidadDet(DetItem)
+                            }
                           >
                             <i className="fa fa-plus" title="Sumar"></i>
                           </button>
@@ -69,7 +89,9 @@ class DetaleProductoCarrito extends React.Component {
                             type="button"
                             className="btn btn-danger mr-2"
                             title="Restar"
-                            onClick={() => this.props.RestarCantidadDet(DetItem)}
+                            onClick={() =>
+                              this.props.RestarCantidadDet(DetItem)
+                            }
                           >
                             <i className="fa fa-minus" title="Restar"></i>
                           </button>
@@ -77,13 +99,21 @@ class DetaleProductoCarrito extends React.Component {
                             type="button"
                             className="btn btn-secondary"
                             title="Remover"
-                            onClick={() => this.props.RemoveProductoInList(DetItem)}
+                            onClick={() =>
+                              this.props.RemoveProductoInList(DetItem)
+                            }
                           >
                             <i className="fa fa-trash-alt" title="Remover"></i>
                           </button>
                         </div>
+                        {/* <div>
+                          {DetItem.mensaje.length > 0 && (
+                            <span>{DetItem.mensaje}</span>
+                          )}
+                        </div> */}
                       </div>
                     </td>
+                    <td>{DetItem.Monto.toFixed(2)}</td>
                   </tr>
                 );
               })}
