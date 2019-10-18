@@ -1,0 +1,954 @@
+import React from 'react';
+import PageLoading from '../PageLoading.js';
+//Header
+import Header from "../Header";
+import parent_icon_header from "../../componentes/images/icons8-barcode-52.png";
+import child_icon_header from "../../componentes/images/icons8-clipboard-52.png";
+//Modales
+import Modal from "../../componentes/Modal.js";
+//Logos Tarjetas
+import VisaLogo from "../images/TarjetasLogo/Visa-LogoPequeño.png";
+import MasterCardLogo from "../images/TarjetasLogo/MasterCardLogoPequeño.png";
+import AmericanLogo from "../images/TarjetasLogo/AmericanExpressLogoPequeño.png";
+import EfectivoLogo from "../images/TarjetasLogo/LogoEfectivo.png";
+import otrasTarjetas from "../images/TarjetasLogo/otrasTarjetas.png";
+//Billetes
+import Doscientos from "../images/TarjetasLogo/200Pequeño.png";
+import Cien from "../images/TarjetasLogo/100Pequeño.png";
+import Cincuenta from "../images/TarjetasLogo/50Pequeño.png";
+import Veinte from "../images/TarjetasLogo/20Pequeño.png";
+import Diez from "../images/TarjetasLogo/10Pequeño.png";
+//Monedas
+import Cinco from "../images/TarjetasLogo/5Pequeño.png"
+import Dos from "../images/TarjetasLogo/2Pequeño.png"
+import Uno from "../images/TarjetasLogo/1Pequeño.png"
+import CincuentaM from "../images/TarjetasLogo/05Pequeño.png"
+import VeinteM from "../images/TarjetasLogo/02Pequeño.png"
+import DiezM from "../images/TarjetasLogo/01Pequeño.png"
+//ListaMovimientosPorTurno
+import ListMovimientos from "./ListaMovimientosPorTurno.js"
+
+import { isNull } from 'util';
+import { tsMethodSignature } from '@babel/types';
+
+
+class AperturarTurnosMovcaja extends React.Component{
+    constructor(){
+        super()
+        this.state={
+            show:false, //Es el que me permite activar o desactivar los movimientos
+            dataTur: {
+                Turno:[]
+            },
+//Modales
+            modalIsOpen: false,
+            modalIsOpenCierre:false,
+//Datos del usuario
+            //IdUsuario:1,//Se borrará cuando se obtenga el ID del usuario registrado
+            //Usuario:'',//Se borrará cuando se obtenga el ID del usuario registrado
+            //IdSucursal:1,//Se borrará cuando se obtenga el ID del usuario registrado
+           // dataU: { //Se borrará cuando se obtenga el ID del usuario registrado
+            //    Usuarios:[]
+            //},
+//Datos del supervisor
+            IdSupervisorTurno:'',       
+            SupervisorTurno:'',
+            Password:'',
+            Confirmacion:false,//Para saber si los datos ingresados del supervisor que apertura el turno son correctos
+//Cajas
+            IdPuntoVenta:1, //Se debe poder obtener de algún lado (sesion - usuario, o de la misma pc)
+            IdCaja:1,//Se debe poder obtener de algún lado (sesion - usuario, o de la misma pc)
+            dataC:{
+                Cajas:[]
+            },
+//Datos del turno
+            //IdTurno: '', //Tiene que se de la apertura recién creada
+            //IdCaja 
+            //IdUsuario
+            btnVerDetallesMov:false, //Se encarga de ver si se muestra o no el boton ver detalles movimiento en la lista. Acá no es necesario ver detalles el movimiento
+
+            MontoInicial:'',
+            MontoFinalEfectivoSistema:'', //Debe coger el monto final del turno actual
+            MontoFinalEfectivoFisico:0,
+            MontoFinalEfectivoSistemaTemp:'',
+//Datos del turno - CIERRE
+            MontoFinalTarjetaMasterCardSistema:0,
+            MontoFinalTarjetaVisaSistema:0,
+            MontoFinalTarjetaAmericanSistema:0,
+            MontoFinalOtraTarjetaSistema:0,
+            MontoFinalTarjetaMasterCardFisico:0,
+            MontoFinalTarjetaVisaFisico:0,
+            MontoFinalTarjetaAmericanFisico:0,
+            MontoFinalOtraTarjetaFisico:0,
+
+            ObservacionApertura:'',
+//Datos del movimiento
+            IdSupervisorMov:'', //Por ahora, se elige un usuario y se valida con su clave. Tiene que ver un tema de permisos, roles y usuarios para poder obtener el superviso que le dará el permiso para el movimiento
+            SupervisorMov:'',
+            PasswordMov:'',
+            ConfirmacionMov:false,
+            TipoMovimiento:'Seleccionar',
+            Monto:0,
+            Observacion:'',
+//Billetes
+            billetes200:0,
+            billetes100:0,
+            billetes50:0,
+            billetes20:0,
+            billetes10:0,
+//Monedas
+            monedas5:0,
+            monedas2:0,
+            monedas1:0,
+            monedas05:0,
+            monedas02:0,
+            monedas01:0,
+//Arqueo
+            ArqueoShow:true,
+            data: {
+                movCajas:[]
+            },
+            loading: true,
+            error:null,
+        }
+        this.verificarTurno = this.verificarTurno.bind(this)
+        this.obtenerMovimientos=this.obtenerMovimientos.bind(this)
+        this.addMovimientoCaja = this.addMovimientoCaja.bind(this)
+        this.LimpiarPantalla = this.LimpiarPantalla.bind(this)
+        this.ActivarMovimientos = this.ActivarMovimientos.bind(this)
+        //Modal Apertura
+        this.AperturarTurno = this.AperturarTurno.bind(this)
+        this.handleOpenModal = this.handleOpenModal.bind(this);
+        this.handleCloseModal = this.handleCloseModal.bind(this);
+        this.handleClickNuevo = this.handleClickNuevo.bind(this);
+        //Modal Cierre
+        this.CerrarTurno = this.CerrarTurno.bind(this);
+        this.handleOpenModalCierre = this.handleOpenModalCierre.bind(this);
+        this.handleCloseModalCierre = this.handleCloseModalCierre.bind(this);
+        this.handleClickNuevoCierre = this.handleClickNuevoCierre.bind(this);
+        this.reiniciarParaApertura = this.reiniciarParaApertura.bind(this);
+        //Usuarios
+        //this.obtenerUsuarios = this.obtenerUsuarios.bind(this);
+        this.confirmaSupervisor = this.confirmaSupervisor.bind(this);
+        this.confirmaSupervisorMov = this.confirmaSupervisorMov.bind(this);
+        //Cajas
+        this.obtenerCajas = this.obtenerCajas.bind(this);
+        
+    }
+
+    componentDidMount(){
+        //si la sesión está iniciada traer su información. Enviar el IdTurnoCaja y verifico si la fecha fin esta null, si esta null quiere decir que no esta cerrado el turno y se debe montar todo el contenido
+        this.verificarTurno();
+        //Tengo que verificar si hay una sesión, si hay debo obtener el IdTurno y mandarlo para ver si la fecha es null o no, si es null
+        //Mando todo el turno y lo muestro para que se mantenga la informacion
+        
+        //Si no es null me retorna una confirmacion para aperturar nueva caja.
+
+        //this.obtenerMovimientos()
+    }
+
+    verificarTurno = async() => {
+        //Ver si la empresa tiene configurado el arqueo o no
+        this.setState({loading:true, error:null})
+        try {
+            const response = await fetch(`/api/cajas/verificar/Turno`);
+            const data = await response.json();
+            this.setState({
+                loading: false,
+                dataTur: data
+            })
+            // console.log(data.Turno[1][0].Estado)
+            if(data.Turno[0][0].length === 0){
+                console.log("Crear nuevo turno") //Redirigir a la apertura de turno
+            } else {
+                console.log(data.Turno[0][0].IdTurnoCaja) //Llenar la info en base al turno registrado, cambiar status a true y llenar todo en base al id del turno
+                //Setear la info traida de la base de datos
+                this.setState({
+                    show: true,
+                    IdCaja: data.Turno[0][0].IdCaja, 
+                    IdSupervisor: data.Turno[0][0].IdSupervisorTurno, 
+                    MontoInicial: data.Turno[0][0].MontoInicial,
+                    MontoFinalEfectivoSistema: data.Turno[0][0].MontoFinalEfectivoSistema, 
+                    MontoFinalEfectivoSistemaTemp:data.Turno[0][0].MontoFinalEfectivoSistema,
+                    MontoFinalTarjetaCSistema: data.Turno[0][0].MontoFinalTarjetaCSistema, 
+                    MontoFinalTarjetaDSistema: data.Turno[0][0].MontoFinalTarjetaDSistema, 
+                    MontoFinalOtraTarjetaSistema: data.Turno[0][0].MontoFinalOtraTarjetaSistema, 
+                    Saldo:data.Turno[0][0].MontoFinalEfectivoSistema
+                })
+                if (data.Turno[1][0].Estado == 1) {
+                    this.setState({
+                        ArqueoShow: false
+                    })
+                }else {
+                    this.setState({
+                        ArqueoShow: true
+                    })
+                }
+                this.obtenerMovimientos()
+            }
+        }catch(error){
+            this.setState({loading: false, error: error})
+        }
+        //Verificar con un if si lo que retorna es el turno entero o null para mostrar Aperturar o Cerrar
+        
+    }
+
+    confirmaSupervisor = async(e) => { //OTro Componente - Debe mandar el Id del supervisor y la contraseña y en la base confirmar que está bien retornando un estado "coinciden" o "no coinciden"
+        e.preventDefault()
+    //Enviar Usuario y password para confirmar que es el supervisor
+    //Retorna una confirmacion y se cambia el state "Confirmacion" 
+    //Se habilita el boton guardar cambiando el state "showGuardarTurnoButton"
+        try
+            {
+                fetch('/api/cajas/user/validar',{
+                    method:'POST',
+                    body:JSON.stringify({
+                        Usuario: this.state.SupervisorTurno,
+                        Password: this.state.Password  
+                    }),
+                    headers:{
+                        'Accept':'application/json',
+                        'Content-Type':'application/json'
+                    }
+                })
+                .then(res=>res.json())
+                .then(data=>{
+                    //console.log(data.IdUsuario)
+                    this.setState({
+                        IdSupervisorTurno: data.IdUsuario,
+                        Confirmacion: data.respuesta
+                    })
+                }
+                )
+                .catch(err=>console.log(err))  
+            }
+        catch (err) {console.log(err)}
+    }
+
+    confirmaSupervisorMov = async(e) => { //Debe mandar el Id del supervisor y la contraseña y en la base confirmar que está bien retornando un estado "coinciden" o "no coinciden"
+    e.preventDefault()
+//Supervisor del movimiento de caja (E/S)
+    try
+        {
+            fetch('/api/cajas/user/validar',{
+                method:'POST',
+                body:JSON.stringify({
+                    Usuario: this.state.SupervisorMov,
+                    Password: this.state.PasswordMov  
+                }),
+                headers:{
+                    'Accept':'application/json',
+                    'Content-Type':'application/json'
+                }
+            })
+            .then(res=>res.json())
+            .then(data=>{ 
+                
+                this.setState({
+                    IdSupervisorMov: data.IdUsuario,
+                    ConfirmacionMov: data.respuesta
+                })
+            }
+            )
+            .catch(err=>console.log(err))  
+           
+        }
+    catch (err) {console.log(err)}
+}
+
+    obtenerCajas = async() => {
+        this.setState({loading:true, error:null})
+        try {
+            const response = await fetch(`/api/cajas/cajas/${this.state.IdPuntoVenta}`);//El idSucursal debe ser dinámico, se debe capturar de algun lado ni bien se crea una apertura (sesión) - Puede ser enviado por props
+            const data = await response.json();
+            this.setState({
+                loading: false,
+                dataC: data
+            })
+           // console.log(data)
+        }catch(error){
+            this.setState({loading: false, error: error})
+        }
+    }
+
+    // obtenerUsuarios = async() => {
+    //     this.setState({loading:true, error:null})
+    //     try {
+    //         const response = await fetch(`/api/cajas/users/${this.state.IdSucursal}`);//El idSucursal debe ser dinámico, se debe capturar de algun lado ni bien se crea una apertura (sesión) - Puede ser enviado por props
+    //         const data = await response.json();
+    //         this.setState({
+    //             loading: false,
+    //             dataU: data
+    //         })
+    //         console.log(data)
+    //     }catch(error){
+    //         this.setState({loading: false, error: error})
+    //     }
+    // }
+    addMovimientoCaja = async(e) => {
+        e.preventDefault()
+        //Aqui se va agregar el movimiento en base al turno
+        try{
+            const res = await fetch(`/api/cajas/addMov`,{
+                method:'POST',
+                body: JSON.stringify({
+                    //IdTurno: this.state.IdTurno,
+                    IdSupervisor: this.state.IdSupervisorMov,
+                    TipoMovimiento:this.state.TipoMovimiento,
+                    Monto:this.state.Monto,
+                    Saldo:this.state.MontoFinalEfectivoSistemaTemp,
+                    MontoFinalEfectivoSistema: this.state.MontoFinalEfectivoSistemaTemp,
+                    Observacion:this.state.Observacion           
+                }),
+                headers: {
+                'Accept': 'application/json',
+                'Content-Type': 'application/json'
+                }
+            })        
+            //console.log(res.json())    
+        }
+        catch (err) {console.log(err)}
+        this.setState({
+            MontoFinalEfectivoSistema: this.state.MontoFinalEfectivoSistemaTemp,
+            TipoMovimiento:'Seleccionar'
+        })
+        this.obtenerMovimientos();
+    }
+
+    obtenerMovimientos = async () =>{
+        this.LimpiarPantalla();
+
+        this.setState({loading:true, error:null})
+        try {
+            const response = await fetch(`/api/cajas/`);// ${this.state.IdTurno}El idTurno debe ser dinámico, se debe capturar el Idturno ni bien se crea una apertura - Puede ser enviado por props
+            const data = await response.json();
+            this.setState({
+                loading: false,
+                data: data
+            })
+            //console.log(data)
+        }catch(error){
+            this.setState({loading: false, error: error})
+        }
+    }
+
+    LimpiarPantalla = () => {
+        this.setState({
+            IdSupervisorMov: '', //Cambiar por el ID del supervisor que seleccione en el movimiento
+            TipoMovimiento:'Seleccionar',
+            Monto:0,
+            MontoFinalEfectivoSistemaTemp:this.state.MontoFinalEfectivoSistema,
+            Observacion:"",
+            SupervisorMov:'',
+            PasswordMov:'',
+            ConfirmacionMov:false
+        });
+    }
+
+    AperturarTurno = async(e) =>{  //Otro Componente
+        //Aqui va todo el modal con la información para aperturar una caja
+        //e.preventDefault()
+        try{
+            const res = await fetch(`/api/cajas/aperturar/turno`,{
+                method:'POST',
+                body: JSON.stringify({
+                    IdCaja: this.state.IdCaja,  
+                    IdSupervisor: this.state.IdSupervisorTurno, 
+                    MontoInicial: this.state.MontoInicial,  
+                    Observacion: this.state.ObservacionApertura         
+                }),
+                headers: {
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json'
+                }
+            })
+            const rpta = await res.json() //Es una promesa, se usa await para recibir el resultado de la funcion JSON
+            console.log(rpta[0][0], rpta[1][0]) //00 es el IdTurnoCaja y el 10 es ManejaArqueo (En base a esto se musestra el arqueo, se activa/Desactiva el ingreso monto final)
+            if (rpta[1][0] == 1) {
+                this.setState({
+                    ArqueoShow: false
+                })
+            }else {
+                this.setState({
+                    ArqueoShow: true
+                })
+            }
+            
+        }
+        catch (err) {console.log(err)}
+        this.ActivarMovimientos()
+        this.handleCloseModal()
+    }
+
+    CerrarTurno = async(e) => {
+        e.preventDefault();
+        try{
+            const res = await fetch(`/api/cajas/cierre/turno`,{
+                method:'PUT',
+                body: JSON.stringify({
+                    MontoFinalEfectivoSistema: this.state.MontoFinalEfectivoSistema, 
+                    MontoFinalTarjetaCSistema: this.state.MontoFinalTarjetaCSistema, 
+                    MontoFinalTarjetaDSistema: this.state.MontoFinalTarjetaDSistema, 
+                    MontoFinalOtraTarjetaSistema: this.state.MontoFinalOtraTarjetaSistema, 
+                    MontoFinalEfectivoFisico: this.state.MontoFinalEfectivoFisico, 
+                    MontoFinalTarjetaCFisico: this.state.MontoFinalTarjetaCFisico, 
+                    MontoFinalTarjetaDFisico: this.state.MontoFinalTarjetaDFisico, 
+                    MontoFinalOtraTarjetaFisico: this.state.MontoFinalOtraTarjetaFisico,  
+                    billetes200: this.state.billetes200, 
+                    billetes100: this.state.billetes100, 
+                    billetes50: this.state.billetes50, 
+                    billetes20: this.state.billetes20, 
+                    billetes10: this.state.billetes10, 
+                    monedas5: this.state.monedas5, 
+                    monedas2: this.state.monedas2, 
+                    monedas1: this.state.monedas1,     
+                    monedas05: this.state.monedas05, 
+                    monedas02: this.state.monedas02, 
+                    monedas01: this.state.monedas01,     
+                }),
+                headers: {
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json'
+                }
+            })          
+        }
+        catch (err) {console.log(err)}
+        this.reiniciarParaApertura()
+    }
+
+    reiniciarParaApertura = () => { //Eliminar cuando se reconozca el id de la session y se cargue en base a eso
+        this.setState({
+            show:false, 
+            modalIsOpen: false,
+            modalIsOpenCierre:false,
+            //IdUsuario:1,
+            //Usuario:'',
+            //IdSucursal:1,
+            IdSupervisorTurno:'',       
+            SupervisorTurno:'',
+            Password:'',
+            Confirmacion:false,
+            IdPuntoVenta:1, 
+            IdCaja:1,
+            //IdTurno: '', 
+            MontoInicial:'',
+            MontoFinalEfectivoSistema:'', 
+            MontoFinalEfectivoSistemaTemp:'',
+            MontoFinalTarjetaCSistema:0,
+            MontoFinalTarjetaDSistema:0,
+            MontoFinalOtraTarjetaSistema:0,
+            
+            MontoFinalEfectivoFisico:0,
+            MontoFinalTarjetaCFisico:0,
+            MontoFinalTarjetaDFisico:0,
+            MontoFinalOtraTarjetaFisico:0,
+            dataC:{
+                Cajas:[]
+            },
+            data: {
+                movCajas:[]
+            },
+            ObservacionApertura:'',
+            IdSupervisorMov:'', 
+            SupervisorMov:'',
+            PasswordMov:'',
+            ConfirmacionMov:false,
+            TipoMovimiento:'Seleccionar',
+            Monto:0,
+            Observacion:'',
+            loading: true,
+            error:null,
+        })
+    }
+
+    ActivarMovimientos = () => {
+        const show = this.state.show;
+        this.setState({
+            show: !show,
+            MontoFinalEfectivoSistema:this.state.MontoInicial,
+            MontoFinalEfectivoSistemaTemp:this.state.MontoInicial
+        })
+    }
+
+    CalcularArqueo = (e) => {
+        e.preventDefault();
+        this.setState({
+            MontoFinalEfectivoFisico:   ((parseInt(this.state.billetes200) * 200) + 
+                                        (parseInt(this.state.billetes100) * 100) +
+                                        (parseInt(this.state.billetes50) * 50) +
+                                        (parseInt(this.state.billetes20) * 20) +
+                                        (parseInt(this.state.billetes10) * 10) +
+                                        (parseInt(this.state.monedas5) * 5) +
+                                        (parseInt(this.state.monedas2) * 2) +
+                                        (parseInt(this.state.monedas1) * 1) +
+                                        (parseFloat(this.state.monedas05 * 0.5)) +
+                                        (parseFloat(this.state.monedas02 * 0.2)) +
+                                        (parseFloat(this.state.monedas01 * 0.1))).toFixed(2)
+        })
+    }
+
+    handleOpenModal = () => {
+        this.setState({
+            modalIsOpen:true
+        })
+    }
+  
+    handleCloseModal = () => {
+        this.setState({
+            modalIsOpen:false, 
+            Confirmacion:false
+        })
+
+    }
+
+    handleClickNuevo = ()=>{
+        this.setState({
+            modalIsOpen:true
+        })
+        //this.obtenerUsuarios() Cuando le das click al boton recien te trae los usuarios
+        this.obtenerCajas()
+    }
+
+    handleOpenModalCierre = (e) => {
+        this.setState({
+            modalIsOpenCierre:true
+        })
+    }
+  
+    handleCloseModalCierre = (e) => {
+        this.setState({
+            modalIsOpenCierre:false
+        })
+
+    }
+
+    handleClickNuevoCierre = (e)=>{
+        this.setState({
+            modalIsOpenCierre:true
+        })
+    }
+
+    handleChange = (e)=>{
+        const {name,value}= e.target
+        this.setState({
+            [name]:value
+        })
+    }
+
+    handleChangeArqueo = (e)=>{
+        const {name,value}= e.target
+        this.setState({
+            [name]:value
+        })
+        console.log(e.target.name, " - ", e.target.value)
+    }
+
+    handleChangeTipoMovimiento = (e)=>{
+        
+        if(e.target.value === "Entrada"){
+            this.setState({
+                MontoFinalEfectivoSistemaTemp: parseFloat(this.state.MontoFinalEfectivoSistema) + parseFloat(this.state.Monto)
+            })
+        }else{
+            if(e.target.value === "Salida"){
+                this.setState({
+                    MontoFinalEfectivoSistemaTemp: parseFloat(this.state.MontoFinalEfectivoSistema) - parseFloat(this.state.Monto)
+                })
+            }else{
+                this.setState({
+                    MontoFinalEfectivoSistemaTemp: parseFloat(this.state.MontoFinalEfectivoSistema)
+                })
+            }
+        }
+        this.setState({
+            TipoMovimiento: e.target.value
+        })
+    }
+    handleChangeMonto = (e) => {
+        const {name,value}= e.target
+        this.setState({
+            [name]:value
+        })
+    }
+
+    render(){
+        if(this.state.loading === true && this.state.data=== undefined){
+            return <PageLoading/>;
+        }
+        // if(this.state.data.movCajas.length === 0){
+        //     return (
+        //         <div>
+        //             <h4>No se encontraron registros...</h4>
+        //         </div>
+        //     );
+        // }
+        else{
+            
+            if(this.state.data.error){
+                return `Error: ${this.state.error.message}`;
+            }
+
+            return(
+                <React.Fragment>
+                    <Header
+                        parent_icon={parent_icon_header}
+                        child_icon={child_icon_header}
+                        parent="Caja"
+                        child="Detalles"
+                    />
+                        
+                    <div className="container text-left">
+                        <div className="row justify-content-md-center">
+                            <div className="col col-lg-12"  >
+                                <div className="card cardEmpresas bg-light ">
+                                <div className=" bg-dark text-white text-center card-header">Caja </div>
+                                <div className="card-body">
+                                <div className="row form-group col-12"> 
+                                {/* div para el espaciado entre "Caja" y la seccion de "Lista de movimientos"  */}
+                                    <div className="col-5"></div>
+                                    <div className="col-5">
+                                    { !this.state.show && <button className="col-5" onClick={this.handleClickNuevo}>Aperturar</button> }
+                                        <Modal
+                                            isOpen={this.state.modalIsOpen} onClose={this.handleCloseModal}
+                                        >
+                                            {/* Aqui se manda el componente "AperturarCaja" por turno */}
+                                            <TurnoApertura 
+                                                state={this.state}
+                                                handleChange = {this.handleChange}
+                                                AperturarTurno = {this.AperturarTurno}
+                                                obtenerUsuarios = {this.obtenerUsuarios}
+                                                confirmaSupervisor = {this.confirmaSupervisor}
+                                            />
+                                        </Modal>
+                                        {/* cambiar el onclick del boton de la linea anterior por "AperturarCerrarTurno" Se supone que si esta aperturado, el boton que se debe mostrar debe ser cerrar y visceversa */}
+                                    </div>
+                                </div>
+                                {/* "Lista de Movimientos" con "Movimientos de Caja" */}
+                                { this.state.show && 
+                                <MovimientosCaja 
+                                    handleClickNuevo = {this.handleClickNuevo}
+                                    state = {this.state} 
+                                    addMovimientoCaja = {this.addMovimientoCaja}
+                                    confirmaSupervisorMov = {this.confirmaSupervisorMov}
+                                    handleChange = {this.handleChange}
+                                    handleChangeTipoMovimiento = {this.handleChangeTipoMovimiento}
+                                    handleChangeMonto = {this.handleChangeMonto}
+                                    handleChangeArqueo = {this.handleChangeArqueo}
+                                    modalIsOpenCierre = {this.modalIsOpenCierre}
+                                    handleClickNuevoCierre = {this.handleClickNuevoCierre}
+                                    handleCloseModalCierre = {this.handleCloseModalCierre}
+                                    CerrarTurno = {this.CerrarTurno}
+                                    CalcularArqueo = {this.CalcularArqueo}
+                                />}
+                                
+                                </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </React.Fragment>
+            )
+        }
+    }
+}
+
+class MovimientosCaja extends React.Component{
+    render(){
+        return(
+            <div className="row form-group col-12">  
+            <br/>
+            <ListMovimientos 
+                state = {this.props.state}
+            />
+            {/* formulario para registrar un movimiento */}
+            <form onSubmit={this.props.addMovimientoCaja} className="col col-8">
+                <div className="card cardEmpresas bg-light col-12">
+                    <div className=" bg-primary text-white text-center card-header">Movimientos de Caja en Efectivo</div>
+                        <div className="card-body col-12">
+                            <div className="col-12">
+                                <label className="col-2">Monto:</label>
+                                <input className="col-2" name="Monto" onChange={this.props.handleChangeMonto} type="number" step="any" min="1" max={this.props.state.MontoFinalEfectivoSistema} value={this.props.state.Monto}></input>
+                                <label className="col-3">Movimiento:</label>
+                                <select required className="btn btn-outline-dark dropdown-toggle col-3" name="TipoMovimiento" onChange={this.props.handleChangeTipoMovimiento} value={this.props.state.TipoMovimiento} aria-haspopup="true" aria-expanded="false" >
+                                    <option value="Seleccionar">Seleccionar</option>
+                                    <option value="Entrada" >Entrada</option>
+                                    <option value="Salida" >Salida</option>
+                                </select>
+                                <div className="row form-group col-12"></div> {/* Salto de linea antes de 'observacion' en el formulario 'Movimiento de Caja' */}
+                                <div className="row form-group col-12">
+                                    <label className="col-4">Observación:</label>
+                                    <textarea className="form-control col-8" rows="4" onChange={this.props.handleChange} name="Observacion" value={this.props.state.Observacion}></textarea>
+                                </div>
+                                {/* CONFIRMACION SUPERVISOR - Se debe configurar la empresa o por permisos de roles de usuario */}
+                                <div className="row form-group col-12">
+                                    <label className="col-3">Supervisor: </label>
+                                    <input type="text" className="form-control col-3" name="SupervisorMov" value={this.props.state.SupervisorMov} placeholder="Usuario" onChange={this.props.handleChange}></input>
+                                    <label className="col-3">Contraseña: </label>
+                                    <input type="password" className="form-control col-3" name="PasswordMov" value={this.props.state.PasswordMov} placeholder="Contraseña" onChange={this.props.handleChange}></input>
+                                    <div className="col-10"></div>
+                                    <button className="btn btn-outline-primary  fa fa-check-square" onClick={this.props.confirmaSupervisorMov}></button> {/* Si la contraseña del supervisor esta correcta, va a cambiar un estado para que se muestre el boton guardar */}
+                                </div>
+                                {/* Si es configurable, se debe cambiar la confirmacion de dos lineas de abajo */}
+                                <div className="col-10"></div>
+                                { this.props.state.ConfirmacionMov && <button className="col-2">Guardar</button> }
+                            </div>
+                        </div>
+                </div>
+            </form>
+                <div className="col-12"><br/></div>
+                <div className="col-5"></div>
+                <button className="col-5" onClick={this.props.handleClickNuevoCierre} >Cerrar</button> 
+                <Modal
+                    isOpen={this.props.state.modalIsOpenCierre} onClose={this.props.handleCloseModalCierre}
+                >
+                    {/* Aqui se manda el componente "TurnoCerrar" por turno */}
+                    <TurnoCierre 
+                        state={this.props.state}
+                        handleChange = {this.props.handleChange}
+                        CerrarTurno = {this.props.CerrarTurno}
+                        handleChangeArqueo = {this.props.handleChangeArqueo}
+                        CalcularArqueo = {this.props.CalcularArqueo}
+                        />
+                    </Modal>
+                <div className="col-5"></div>
+        </div>
+        )
+    }
+}
+
+class TurnoApertura extends React.Component{ //Va todo el formulario de apertura de caja por turno
+    render(){
+        return(
+            <React.Fragment>
+                <form>
+                    <div className="row form-group col-12">
+                        <label className="col-5">Caja: </label>
+                        <select required className="btn btn-outline-dark dropdown-toggle col-7" name="IdCaja" onChange={this.props.handleChange} value={this.props.state.IdCaja} aria-haspopup="true" aria-expanded="false" >{
+                            this.props.state.dataC.Cajas.map((obj) => {
+                                return <option key={obj.IdCaja} value={obj.IdCaja}>{obj.Nombre}</option> 
+                            })}
+                        </select>
+                    </div>
+
+                    {/* <div className="row form-group col-12">
+                        <label className="col-5">Usuario: </label>
+                        <select required className="btn btn-outline-dark dropdown-toggle col-7" name="IdUsuario" onChange={this.props.handleChange} value={this.props.state.IdUsuario} aria-haspopup="true" aria-expanded="false" >{
+                            this.props.state.dataU.Usuarios.map((obj) => {
+                                return <option key={obj.IdUsuario} value={obj.IdUsuario}>{obj.Usuario}</option> 
+                            })}
+                        </select>
+                    </div> */}
+
+                    <div className="row form-group col-12">
+                        <label className="col-5">Supervisor: </label>
+                        <input type="text" className="form-control col-7" name="SupervisorTurno" placeholder="Usuario" onChange={this.props.handleChange}></input>
+                        
+                    </div>
+
+                    <div className="row form-group col-12">
+                        <label className="col-5">Contraseña: </label>
+                        <input type="password" className="form-control col-4" name="Password" placeholder="Contraseña" onChange={this.props.handleChange}></input>
+                        <div className="col-1"></div>
+                        <button className="badge badge-light col-2" onClick={this.props.confirmaSupervisor}>Confirmar</button> {/* Si la contraseña del supervisor esta correcta, va a cambiar un estado para que se muestre el boton guardar */}
+                    </div>
+                </form>
+                    
+                    { this.props.state.Confirmacion && 
+                    <div>
+                    <div className="row form-group col-12">
+                        <label className="col-5" >Monto Apertura: </label> 
+                        <input 
+                            name="MontoInicial" 
+                            className="form-control col-7" 
+                            type="number" step="any" min="0" 
+                            value={this.props.state.MontoInicial}
+                            onChange={this.props.handleChange} 
+                            />
+                    </div>
+
+                    <div className="row form-group col-12">
+                        <label className="col-5" >Observación: </label> 
+                        <textarea 
+                            rows="4"
+                            name="ObservacionApertura" 
+                            className="form-control col-7" 
+                            value={this.props.state.ObservacionApertura}
+                            onChange={this.props.handleChange}
+                            />
+                    </div>
+                    <button onClick={this.props.AperturarTurno}>Guardar</button>
+                    </div>
+                    
+                    }
+            </React.Fragment>
+        )
+    }
+}
+
+class TurnoCierre extends React.Component{ //Va todo el formulario de cierre de caja por turno
+    render(){
+        return(
+            <React.Fragment>
+                <form onSubmit={this.props.CerrarTurno}>
+                    <ul className="nav nav-pills mb-3" id="pills-tab" role="tablist">
+                        <li className="nav-item">
+                            <a className="nav-link active" id="pills-Montos-tab" data-toggle="pill" href="#pills-montos" role="tab" aria-controls="pills-montos" aria-selected="true">Ingreso de montos</a>
+                        </li>
+                        <li hidden={this.props.state.ArqueoShow} className="nav-item">
+                            <a className="nav-link" id="pills-Arqueo-tab" data-toggle="pill" href="#pills-arqueo" role="tab" aria-controls="pills-arqueo" aria-selected="false">Arqueo de Caja</a>
+                        </li>
+                    </ul>
+                    <div className="tab-content" id="pills-tabContent">
+                    {/* Se va a mostrar el MONTO INICIAL, LOS MONTOS FINALES DEL SISTEMA y se va a ingresa MONTOS FISICOS, En una TABLA, para saber si cuadran */}
+                    <div className="tab-pane fade show active" id="pills-montos" role="tabpanel" aria-labelledby="pills-Montos-tab">
+                        <div className="row form-group col-12">
+                            <div className="col-5"></div>
+                                <label>Monto Apertura: {this.props.state.MontoInicial} </label> 
+                            <table className="table table-hover">
+                                <thead className="text-center bg-dark text-white col-12">
+                                    <tr>
+                                        <th width="75%" text="center" align="center" scope="col">Tipo de monto</th>
+                                        <th width="15%" scope="col" align="center">Monto Sistema</th>
+                                        <th width="10%" scope="col" > Monto Físico</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td align="center"><img src={EfectivoLogo}/>Efectivo</td>
+                                        <td align="center">{this.props.state.MontoFinalEfectivoSistema}</td>
+                                        <td>
+                                            <input onChange={this.props.handleChange} type="number" placeholder="Monto Físico" name="MontoFinalEfectivoFisico" value={this.props.state.MontoFinalEfectivoFisico}></input>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td align="center"><img src={MasterCardLogo}/>Tarjeta MasterCard  </td>
+                                        <td align="center">{this.props.state.MontoFinalTarjetaMasterCardSistema}</td>
+                                        <td>
+                                            <input onChange={this.props.handleChange} type="number" placeholder="MasterCard" name="MontoFinalTarjetaMasterCardFisico"  defaultValue={this.props.state.MontoFinalTarjetaMasterCardFisico}></input>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td align="center"><img src={VisaLogo}/>Tarjeta Visa </td>
+                                        <td align="center">{this.props.state.MontoFinalTarjetaVisaSistema}</td>
+                                        <td>
+                                            <input onChange={this.props.handleChange} type="number" placeholder="Visa" name="MontoFinalTarjetaVisaFisico"  defaultValue={this.props.state.MontoFinalTarjetaVisaFisico}></input>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td align="center"><img src={AmericanLogo}/>Tarjeta American Express </td>
+                                        <td align="center">{this.props.state.MontoFinalTarjetaAmericanSistema}</td>
+                                        <td>
+                                            <input onChange={this.props.handleChange} type="number" placeholder="American Express" name="MontoFinalTarjetaAmericanFisico"  defaultValue={this.props.state.MontoFinalTarjetaAmericanFisico}></input>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td align="center"><img src={otrasTarjetas}/>Otra Tarjeta </td>
+                                        <td align="center">{this.props.state.MontoFinalOtraTarjetaSistema}</td>
+                                        <td>
+                                            <input onChange={this.props.handleChange} type="number" placeholder="Otra Tarjeta" name="MontoFinalOtraTarjetaFisico"  defaultValue={this.props.state.MontoFinalOtraTarjetaFisico}></input>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>  
+                            <div className="col-3"></div>
+                                <label>Monto Final Total Sistema:  {parseFloat(this.props.state.MontoFinalEfectivoSistema) +
+                                                            parseFloat(this.props.state.MontoFinalTarjetaMasterCardSistema) +
+                                                            parseFloat(this.props.state.MontoFinalTarjetaVisaSistema) +
+                                                            parseFloat(this.props.state.MontoFinalTarjetaAmericanSistema) +
+                                                            parseFloat(this.props.state.MontoFinalOtraTarjetaSistema)} </label> 
+                            <div className="col-3"></div>
+                                <label>Monto Final Total Físico:  {parseFloat(this.props.state.MontoFinalEfectivoFisico) +
+                                                            parseFloat(this.props.state.MontoFinalTarjetaMasterCardFisico) +
+                                                            parseFloat(this.props.state.MontoFinalTarjetaVisaFisico) +
+                                                            parseFloat(this.props.state.MontoFinalTarjetaAmericanFisico) +
+                                                            parseFloat(this.props.state.MontoFinalOtraTarjetaFisico)} </label>      
+        
+                        </div>
+                    </div>
+                    
+                    {/* Aqui va el arqueo de caja, donde se van a colocar la cantidad de cada moneda/billete */}
+                    <div  className="tab-pane fade" id="pills-arqueo" role="tabpanel" aria-labelledby="pills-Arqueo-tab">
+                        <div className="row form-group col-12">
+                            <table className="table table-hover">
+                                <thead className="text-center bg-dark text-white col-12">
+                                    <tr>
+                                        <th width="40%" text="center" align="center" scope="col">Billete</th>
+                                        <th width="10%" scope="col" align="center">Cantidad</th>
+                                        <th width="40%" text="center" align="center" scope="col">Monedas</th>
+                                        <th width="10%" scope="col" align="center">Cantidad</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td align="center"><img src={Doscientos}/></td>
+                                        <td align="center">
+                                            <input placeholder="Billetes de S/200" type="number" name="billetes200" defaultValue={this.props.state.billetes200} onChange={this.props.handleChangeArqueo} min={0}></input>
+                                        </td>
+                                        <td align="center"><img src={Cinco}/></td>
+                                        <td align="center">
+                                            <input placeholder="Monedas de S/5" type="number" name="monedas5" defaultValue={this.props.state.monedas5} onChange={this.props.handleChangeArqueo}  min={0}></input>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td align="center"><img src={Cien}/></td>
+                                        <td align="center">
+                                            <input placeholder="Billetes de S/100" type="number" name="billetes100" defaultValue={this.props.state.billetes100} onChange={this.props.handleChangeArqueo} min={0}></input>
+                                        </td>
+                                        <td align="center"><img src={Dos}/></td>
+                                        <td align="center">
+                                            <input placeholder="Monedas de S/2"type="number" name="monedas2" defaultValue={this.props.state.monedas2} onChange={this.props.handleChangeArqueo}  min={0}></input>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td align="center"><img src={Cincuenta}/></td>
+                                        <td align="center">
+                                            <input placeholder="Billetes de S/50" type="number" name="billetes50" defaultValue={this.props.state.billetes50} onChange={this.props.handleChangeArqueo}  min={0} ></input>
+                                        </td>
+                                        <td align="center"><img src={Uno}/></td>
+                                        <td align="center">
+                                            <input placeholder="Monedas de S/1"type="number" name="monedas1" defaultValue={this.props.state.monedas1} onChange={this.props.handleChangeArqueo}  min={0}></input>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td align="center"><img src={Veinte}/></td>
+                                        <td align="center">
+                                            <input placeholder="Billetes de S/20" type="number" name="billetes20" defaultValue={this.props.state.billetes20} onChange={this.props.handleChangeArqueo}  min={0}></input>
+                                        </td>
+                                        <td align="center"><img src={CincuentaM}/></td>
+                                        <td align="center">
+                                            <input placeholder="Monedas de S/0.50" type="number" name="monedas05" defaultValue={this.props.state.monedas05} onChange={this.props.handleChangeArqueo}  min={0}></input>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td align="center"><img src={Diez}/></td>
+                                        <td align="center"> 
+                                            <input placeholder="Billetes de S/10" type="number" name="billetes10" defaultValue={this.props.state.billetes10} onChange={this.props.handleChangeArqueo} min={0}></input>
+                                        </td>
+                                        <td align="center"><img src={VeinteM}/></td>
+                                        <td align="center">
+                                            <input placeholder="Monedas de S/0.20" type="number" name="monedas02" defaultValue={this.props.state.monedas02} onChange={this.props.handleChangeArqueo}  min={0}></input>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td align="center"></td>
+                                        <td align="center"></td>
+                                        <td align="center"><img src={DiezM}/></td>
+                                        <td align="center">
+                                            <input placeholder="Monedas de S/0.10" type="number" name="monedas01" defaultValue={this.props.state.monedas01} onChange={this.props.handleChangeArqueo}  min={0}></input>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table> 
+                            <button onClick={this.props.CalcularArqueo}>Calcular</button>
+                        </div> 
+                    </div>  
+                </div>
+                <button type="submit">Cerrar Caja</button>    
+            </form>
+            </React.Fragment>
+        )
+    }
+}
+
+export default AperturarTurnosMovcaja;

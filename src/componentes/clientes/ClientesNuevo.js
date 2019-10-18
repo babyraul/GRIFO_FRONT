@@ -330,7 +330,7 @@ TraerClientePorRUC_API = async (ruc) =>{
     try {
         // const prefijo=`https://cors-anywhere.herokuapp.com/`
         // const response = await fetch(`${prefijo}http://190.117.160.67:3000/contribuyente/ruc/${ruc}`,{mode: 'cors'});
-        const response = await fetch(`http://190.117.160.67:3000/contribuyente/ruc/${ruc}`);
+        const response = await fetch(`http://apisunat.ddns.net:3000/contribuyente/ruc/${ruc}`);
         const cliente = await response.json();
         //console.log(cliente.body[0]);
         
@@ -350,11 +350,7 @@ TraerClientePorRUC_API = async (ruc) =>{
                         },
                     });
 
-                // await this.listaUbigeos();
-                // console.log('Region',this.state.form.Ubigeo);
-                // console.log('Region',this.state.form.Ubigeo.toString().substr(0,2));
-                // console.log('Region',this.state.form.Ubigeo.toString().substr(2,2));
-                // console.log('Region',this.state.form.Ubigeo.toString().substr(4,2));
+                
                 await this.CargarProvincias(cliente.body[0].UBIGEO.toString().substr(0,2)); 
                 await this.CargarDistritos(cliente.body[0].UBIGEO.toString().substr(2,2)); 
                 this.setState({

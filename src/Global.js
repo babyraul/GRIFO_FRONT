@@ -1,5 +1,55 @@
 //Impuestos
 export const IGV = 0.18
+export const ICBPER = 0.10;
 
 //Tipos de PrecioPlantilla
 export const PRECIO_COSTO = 1
+
+//TIPOS COMPROBANTE
+export const FACTURA = 2;
+export const BOLETA = 4;
+export const VALE = 1;
+
+//TIPOS PAGO
+export const EFECTIVO = 1;
+export const MASTER = 2;
+export const VISA = 3;
+export const AMERICAN = 4;
+export const OTROS = 5;
+
+//Ajuste de decimales -- documentacion: https://developer.mozilla.org/es/docs/Web/JavaScript/Referencia/Objetos_globales/Math/floor
+export const decimalAdjust = function (type, value, exp) {
+    // Si el exp no está definido o es cero...
+    if (typeof exp === "undefined" || +exp === 0) {
+      return Math[type](value);
+    }
+    value = +value;
+    exp = +exp;
+    // Si el valor no es un número o el exp no es un entero...
+    if (isNaN(value) || !(typeof exp === "number" && exp % 1 === 0)) {
+      return NaN;
+    }
+    // Shift
+    value = value.toString().split("e");
+    value = Math[type](+(value[0] + "e" + (value[1] ? +value[1] - exp : -exp)));
+    // Shift back
+    value = value.toString().split("e");
+    return +(value[0] + "e" + (value[1] ? +value[1] + exp : exp));
+  }
+
+  /** Redondeo decimal
+   * Numero, numero de redondeo--- ejemplo round(15.33656, 2)
+   * @param {Float} value 
+   * @param {Int} exp 
+   */
+export const round = function(value, exp) {
+    return decimalAdjust('round', value, -exp);
+};
+	// Redondeo hacia abajo
+export const floor = function(value, exp) {
+    return decimalAdjust('floor', value, -exp);
+};
+	// Redondeo hacia arriba
+export const ceil = function(value, exp) {
+    return decimalAdjust('ceil', value, -exp);
+};

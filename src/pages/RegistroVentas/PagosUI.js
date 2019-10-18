@@ -1,0 +1,253 @@
+import React from "react";
+import DetallePago from "./DetallePago";
+import "./styles/Pagos.css";
+import { FACTURA, BOLETA, VALE } from "../../Global";
+import LinkButton from "../../componentes/LinkButton";
+
+function listProductosCarrito(data) {
+  return data.map(item => {
+    return (
+      <>
+        <div className="items__carrito">
+          <card key={item.IdDetallePreventa} className="item__carrito">
+            <p>{item.Cantidad}</p>
+            <p>{item.NombreProducto}</p>
+            <p>{item.PrecioVenta}</p>
+            <p>{item.PrecioVenta * item.Cantidad}</p>
+          </card>
+        </div>
+      </>
+    );
+  });
+}
+
+function getDetallesPago(Pagos, updateMontoPago, updateReferenciaPago) {
+  return Pagos.map((pago, index) => {
+    return (
+      <DetallePago
+        IdTipoPago={pago.IdTipoPago}
+        Monto={pago.Monto}
+        Referencia={pago.Referencia}
+        handleMontoPago={function(event) {
+          updateMontoPago(index, event.target.value);
+        }}
+        handleReferenciaPago={function(event) {
+          updateReferenciaPago(index, event.target.value);
+        }}
+      />
+    );
+  });
+}
+const PagosUI = props => {
+  return (
+    <>
+      <div className="pagos__container">
+        <div className="pagos">
+          <div className="preventa__container">
+            <div className="preventa__cliente">
+              <h6>{props.preventa.Alias}</h6>
+              <p>
+                {props.preventa.NroTipoDocumento + " "}
+                {props.preventa.RazonSocial}
+              </p>
+            </div>
+            <div className="preventa__carrito">
+              <div id="carrito" className="">
+                <card className="titulo__item__carrito">
+                  <p>Cantidad</p>
+                  <p>Producto</p>
+                  <p>Precio</p>
+                  <p>Importe</p>
+                </card>
+                {listProductosCarrito(props.detallePreventa)}
+              </div>
+            </div>
+            <button type="button" className="btn btn-outline-primary">
+              <i className="fa fa-edit"></i>
+            </button>
+          </div>
+          <div className="calculadora">Calculadora</div>
+
+          <div className="encabezado">
+            <div className="mt-3">Pagos</div>
+            <div className="pagos__tipo--comprobante">
+              <button
+                type="button"
+                className={
+                  props.TipoComprobante === FACTURA
+                    ? "pagos__tipo--comprobante--item--active"
+                    : "pagos__tipo--comprobante--item"
+                }
+                value={props.TipoComprobante}
+                onClick={function() {
+                  props.handleTipoComprobante(2);
+                }}
+              >
+                Factura
+              </button>
+              <button
+                type="button"
+                className={
+                  props.TipoComprobante === BOLETA
+                    ? "pagos__tipo--comprobante--item--active"
+                    : "pagos__tipo--comprobante--item"
+                }
+                value={props.TipoComprobante}
+                onClick={function() {
+                  props.handleTipoComprobante(4);
+                }}
+              >
+                Boleta
+              </button>
+              <button
+                type="button"
+                className={
+                  props.TipoComprobante === VALE
+                    ? "pagos__tipo--comprobante--item--active"
+                    : "pagos__tipo--comprobante--item"
+                }
+                value={props.TipoComprobante}
+                onClick={function() {
+                  props.handleTipoComprobante(1);
+                }}
+              >
+                Vale
+              </button>
+            </div>
+            <div className="detalles__pago">
+              <div className="detalles__pago__item">
+                {getDetallesPago(
+                  props.Pagos,
+                  props.updateMontoPago,
+                  props.updateReferenciaPago
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+        <div>
+        </div>
+        <div className="info__input__container">
+          <div className="input__container">
+            <label>Descuento</label>
+            <input
+              className="input"
+              aria-label="Soles"
+              placeholder="0.00"
+              value={props.Descuento}
+              onChange={props.handleDescuento}
+            />
+          </div>
+          <div className="input__container">
+            <label>Vuelto</label>
+            <input
+              className="input"
+              aria-label="Soles"
+              placeholder="0.00"
+              readOnly
+              value={props.Vuelto}
+            />
+          </div>
+        </div>
+        <div className="pagos__methods--container">
+          <div className="pagos__methods">
+            <button
+              type="button"
+              className="btn btn-outline-success"
+              onClick={props.handleTipoPago(1)}
+            >
+              Efectivo
+            </button>
+          </div>
+          <div className="pagos__methods">
+            <button
+              type="button"
+              className="btn btn-outline-danger"
+              onClick={props.handleTipoPago(2)}
+            >
+              Mastercard
+            </button>
+          </div>
+          <div className="pagos__methods">
+            <button
+              type="button"
+              className="btn btn-outline-primary"
+              onClick={props.handleTipoPago(3)}
+            >
+              Visa
+            </button>
+          </div>
+          <div className="pagos__methods">
+            <button
+              type="button"
+              className="btn btn-outline-success"
+              onClick={props.handleTipoPago(4)}
+            >
+              American Express
+            </button>
+          </div>
+          <div className="pagos__methods">
+            <button
+              type="button"
+              className="btn btn-outline-info"
+              onClick={props.handleTipoPago(5)}
+            >
+              Otros
+            </button>
+          </div>
+          {/* <div className="pagos__methods">
+            <button type="button" className="btn btn-outline-warning">
+              Crédito
+            </button>
+          </div> */}
+        </div>
+        <div className="totals__container">
+          <div className="totals__container--item">
+            <p value={props.TotalGravadas}>
+              Gravado <strong>{props.TotalGravadas}</strong>
+            </p>
+            <p value={props.TotalInafectas}>
+              Inafecto <strong>{props.TotalInafectas}</strong>
+            </p>
+            <p value={props.TotalExoneradas}>
+              Exonerado <strong>{props.TotalExoneradas}</strong>
+            </p>
+          </div>
+          <div className="totals__container--item">
+            <p value={props.TotalICBPER}>
+              ICBPER <strong>{props.TotalICBPER}</strong>
+            </p>
+            <p value={props.TotalIGV}>
+              IGV <strong>{props.TotalIGV}</strong>
+            </p>
+            <p>
+              Redondeo <strong>0.00</strong>
+            </p>
+          </div>
+          <div className="totals__container--item-total">
+            <p>Total S./</p>
+            <input type="text" value={props.Total} readOnly></input>
+          </div>
+          <div className="totals__container--item">
+            <button
+           
+              type="submit"
+              className="pagos__boton btn btn-primary"
+              onClick={props.handlePagar}
+            >
+              Pagar
+            </button>
+            <LinkButton
+            to={`/registrosventas/${props.IdRegistroVenta}`}
+              className="btn btn-outline-primary ml-5"
+            >
+              Ver Venta
+            </LinkButton>
+          </div>
+        </div>
+      </div>
+    </>
+  );
+};
+
+export default PagosUI;
