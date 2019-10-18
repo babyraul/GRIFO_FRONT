@@ -72,6 +72,7 @@ class DetaleProductoCarrito extends React.Component {
                             onFocus={() =>
                               this.props.setActiveInput(DetItem, "PrecioVenta")
                             }
+                            onBlur={()=>this.props.FindPrecioCosto(DetItem)}
                           />
                         </div>
                         <div className="collapse mt-1" id="collapseExample">

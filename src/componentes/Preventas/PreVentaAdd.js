@@ -10,6 +10,9 @@ import {IGV,ICBPER} from '../../Global'
 import DetaleProductoCarrito from './DetalleProductoCarrito'
 import BuscarClientePorDoc from './BuscarClientePorDoc'
 import {notificationPrecioCosto, notificationStock0} from './PreVentaNotify'
+import Header from "../../componentes/Header";
+import parent_icon_header from "../../componentes/images/icons8-barcode-52.png";
+import child_icon_header from "../../componentes/images/icons8-clipboard-52.png";
 
 class PreVentaAdd extends React.Component{
     constructor(){
@@ -54,7 +57,8 @@ class PreVentaAdd extends React.Component{
             IdModalidadPago:1,
             IdCCE:1,
             Alias:"",
-            ICBPERRestar:0
+            ICBPERRestar:0,
+            VenderConStock:""
         }
         this.getProductos = this.getProductos.bind(this);
         this.handleChange = this.handleChange.bind(this);
@@ -71,11 +75,23 @@ class PreVentaAdd extends React.Component{
     componentDidMount = async () => {
         this.NewPreVenta();
         this.getProductos();
-        this.intervalo=setInterval(this.getProductos,3000)
+        this.getConfigVendeConStock()
+        this.intervalo=setInterval(this.getProductos,2000)
     };
 
     componentWillUnmount(){
         clearInterval(this.intervalo)
+    }
+
+    getConfigVendeConStock = async () => {
+        this.setState({ loading: true, error: null });
+        try {
+            const response = await fetch(`/api/preVentas/getConfVenderConStock/${9}`);
+            const data = await response.json();
+            this.setState({VenderConStock:data[0].Estado})
+        } catch (error) {
+            this.setState({ loading: false, error: error });
+        }
     }
     
     getProductos = async () =>{
@@ -227,7 +243,11 @@ class PreVentaAdd extends React.Component{
      * ************************************/
 
     AddProductoInList(item){
-        if (item.Stock>1) {
+
+        //VER SI HAY STOCK DISPONIBLE  
+        const Stock=this.StockDisponible(item)
+
+        if (Stock>=1 || this.state.VenderConStock==1) {
             this.state.dataDetalle.item.push(item)
             this.setState(this.state.dataDetalle)
 
@@ -383,6 +403,8 @@ class PreVentaAdd extends React.Component{
     }*/
     
     InputCantidadDetalleChange = (event,item) => {
+        const Stock=this.StockDisponible(item)
+
         const listaItems= this.state.detallePreventa.detalleItem
         const key=listaItems.indexOf(item)
     
@@ -481,7 +503,7 @@ class PreVentaAdd extends React.Component{
 
         listaItems[key].PrecioVenta=value
 
-        this.FindPrecioCosto(item)
+        //this.FindPrecioCosto(item)
         this.setState(this.state.detallePreventa)
         if (item.mensaje=="") {
             listaItems[key].Monto=value*listaItems[key].Cantidad
@@ -503,13 +525,18 @@ class PreVentaAdd extends React.Component{
         if (item.PrecioVenta < findItemPrecioCosto.Precio) {
             item.mensaje=`precio ingresado ${item.PrecioVenta} es menor al precio de costo del producto ${findItemPrecioCosto.Precio}`
             item.PrecioVenta=findItemPrecioCosto.Precio
+            item.Monto=item.PrecioVenta*item.Cantidad
             notificationPrecioCosto(item)
+            item.mensaje=""
+            this.setState(this.state.detallePreventa,this.ActualizarDetallePreventa(item))
+            this.montoTotalDetalle(this.state.detallePreventa.detalleItem)
         }else{item.mensaje=""}
+        
     }
 
     montoTotalDetalle=(items)=>{
 
-        //sacar el monto total sin usar for
+        /*******SACAR EL MONTO TOTAL SIN USAR FOR***********/
         const montoTotal = (total, {Monto}) => total + Monto
         
         this.setState({
@@ -531,9 +558,9 @@ class PreVentaAdd extends React.Component{
                     findItem.IdPresentacion == producto.IdPresentacion
                     && findItem.IdTipoStock==3 && findItem.IdPrecioPlantilla==2)
             })
-            return (producto.Stock-findStockComprometidoPreVenta.Stock)
+            return ((producto.Stock-findStockComprometidoPreVenta.Stock).toFixed(2))
          }else{
-             return(producto.Stock)
+             return(producto.Stock.toFixed(2))
          }
 
     }
@@ -736,11 +763,18 @@ class PreVentaAdd extends React.Component{
             if (filtrarProductos.length===0) {
                 return(
                     <React.Fragment>
-                        <div className="p-4">
+                        <Header
+                            parent_icon={parent_icon_header}
+                            child_icon={child_icon_header}
+                            parent="PreVenta"
+                            child="Nueva"
+                        />
+                    <div className="p-4">
                     <div className="row justify-content-md-center">
                         <div className="col col-lg-12">
                             <div className="row form-group col-12">
                             <div className="col-4">
+
                                     {/* *************************
                                       ***BUSCAR CLIENTE POR DOC**
                                       ***************************/}
@@ -751,14 +785,17 @@ class PreVentaAdd extends React.Component{
                                         TraerClientePorDoc={this.TraerClientePorDoc}
                                         dataCliente={this.state.dataCliente}
                                         handleClickNuevo={this.handleClickNuevo}
+                                        
                                     />
+
                                     {/* *********************
                                      ***CARRITTO DE DETALLE**
                                     *************************/}
                                     <DetaleProductoCarrito
                                         detallePreventa={this.state.detallePreventa}
                                         InputCantidadDetalleChange={this.InputCantidadDetalleChange}
-                                        //InputMontoChange={this.InputMontoChange}
+                                        // InputMontoChange={this.InputMontoChange}
+                                        InputPrecioVentaChange={this.InputPrecioVentaChange}
                                         setActiveInput={this.setActiveInput}
                                         AgregarCantidadDet={this.AgregarCantidadDet}
                                         RestarCantidadDet={this.RestarCantidadDet}
@@ -788,6 +825,7 @@ class PreVentaAdd extends React.Component{
                                             value={this.state.Alias} placeholder="Alias cliente (opcional)"
                                         />
                                     </div>
+
                                 </div>
                                 <div className="col-5">
                                     <div className="row form-group">
@@ -826,6 +864,12 @@ class PreVentaAdd extends React.Component{
 
             return(
                 <React.Fragment>
+                    <Header
+                        parent_icon={parent_icon_header}
+                        child_icon={child_icon_header}
+                        parent="PreVenta"
+                        child="Nueva"
+                    />
                     <div className="p-4">
                     <div className="row justify-content-md-center">
                         <div className="col col-lg-12">
@@ -857,6 +901,7 @@ class PreVentaAdd extends React.Component{
                                         AgregarCantidadDet={this.AgregarCantidadDet}
                                         RestarCantidadDet={this.RestarCantidadDet}
                                         RemoveProductoInList={this.RemoveProductoInList}
+                                        FindPrecioCosto = {this.FindPrecioCosto}
                                     />
                                 </div>
                                 <div className="col-3">
@@ -931,9 +976,6 @@ class PreVentaAdd extends React.Component{
                                         >
                                         Pagar
                                     </button>
-                                    {/* <Link className="btn btn-secondary" to="/empleados">
-                                        Volver<i className="ml-1 fa fa-backward"></i>
-                                    </Link> */}
                                 </div>
                             </div>
                             
