@@ -1,6 +1,6 @@
 import React, { Component } from "react";
 
-class RegistrosVenta extends Component {
+class DetalleRegistroVenta extends Component {
   constructor(props) {
     super(props);
     this.state = {
@@ -105,4 +105,4 @@ class RegistrosVenta extends Component {
   }
 }
 
-export default RegistrosVenta;
+export default DetalleRegistroVenta;
