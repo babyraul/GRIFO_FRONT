@@ -278,7 +278,7 @@ class Pagos extends Component {
     await this.getVuelto();
   }
 
-  handlePagar = async e => {
+  handlePagar(e) {
     e.preventDefault();
     this.setState({
       loading: true,
@@ -291,7 +291,7 @@ class Pagos extends Component {
       ) {
         swal("ERROR", "Monto Pagado menor al Monto a Pagar", "error");
       } else {
-        await this.registrarVenta();
+         this.registrarVenta();        
       }
 
       this.setState({
@@ -332,7 +332,9 @@ class Pagos extends Component {
           const [{ IdRegistroVenta }] = table_data;
           this.setState({ IdRegistroVenta: IdRegistroVenta });
           this.registrarPago(IdRegistroVenta);
-          this.getVenta(IdRegistroVenta);
+          // this.getVenta(IdRegistroVenta);
+
+        this.props.history.push('/gestionpreventas')
         }
       })
       .catch(error => {
@@ -351,8 +353,9 @@ class Pagos extends Component {
           Venta: Venta.respuesta[0],
           isLoading: false
         })
-      );
-    alert("Venta Registrada").catch(error =>
+      )
+    // alert("Venta Registrada")
+    .catch(error =>
       this.setState({ error, isLoading: false })
     );
   }

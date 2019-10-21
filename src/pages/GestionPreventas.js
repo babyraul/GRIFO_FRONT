@@ -3,6 +3,7 @@ import GestionPreventasUI from "./GestionPreventasUI";
 import Header from "../componentes/Header";
 import parent_icon_header from "../componentes/images/icons8-barcode-52.png";
 import child_icon_header from "../componentes/images/icons8-clipboard-52.png";
+import swal from "sweetalert";
 
 class GestionPreventas extends Component {
   constructor(props) {
@@ -33,7 +34,7 @@ class GestionPreventas extends Component {
   getPreventas(FechaPreventas) {
     var FechaPreventas = this.formatDate(FechaPreventas);
 
-    fetch(`/api/gestionPreventas/preventas/list/${FechaPreventas}`)
+    fetch(`/api/gestionpreventas/preventas/list/${FechaPreventas}`)
       .then(response => response.json())
       .then(preventas =>
         this.setState({
@@ -51,7 +52,54 @@ class GestionPreventas extends Component {
   }
 
 
-  handleOnDeletePreventa() {}
+  handleOnDeletePreventa(IdPreventa) {
+    return async () => {
+      const willDelete = await swal({
+        title: "¿Está seguro?",
+        text: "¿Desea borrar ésta preventa?",
+        icon: "warning",
+        buttons: true,
+        dangerMode: true,
+        closeOnClickOutside: false
+      });
+
+      if (willDelete) {
+        await this.deletePreventa(IdPreventa);
+      }
+
+    };
+  }
+
+
+  async deletePreventa(IdPreventa) {
+    await fetch(`/api/gestionpreventas/delete/${IdPreventa}`, {
+      method: "POST",
+      body: JSON.stringify({
+        IdPreventa: IdPreventa
+      }),
+      headers: {
+        Accept: "application/json",
+        "Content-Type": "application/json"
+      }
+    })
+      .then(data => {
+        this.setState({ isLoading: false });
+        return data;
+      })
+      .then(response => response.json())
+      .then(responseData => {
+        this.setState({ respuestaDeletePreventa: responseData.respuesta });
+        if (this.state.respuestaDeletePreventa === true) {
+          swal(
+            "¡Borrado!",
+            "¡La Preventa ha sido borrado satisfactoriamente!",
+            "success"
+          );
+        }
+      })
+      .catch(error => this.setState({ error, isLoading: false }));
+    await this.getPreventas(this.state.FechaPreventas);
+  }
 
   render() {
     return (
