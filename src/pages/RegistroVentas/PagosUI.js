@@ -66,7 +66,8 @@ const PagosUI = props => {
               <i className="fa fa-edit"></i>
             </button>
           </div>
-          <div className="calculadora">Calculadora</div>
+          
+          <div className="calculadora">{/* AQUÍ IRÁ LA CALCULADORA */}</div>
 
           <div className="encabezado">
             <div className="mt-3">Pagos</div>
