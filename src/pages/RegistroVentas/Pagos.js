@@ -272,7 +272,7 @@ async getVuelto(){
   async handleDescuentoOnKeyUp(e) {
     let total = this.state.Total;
      this.setState({
-       Total: total - e.target.value
+       Total: round(total - e.target.value,2)
      });
    await this.getVuelto();
    }
