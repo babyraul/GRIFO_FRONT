@@ -47,7 +47,7 @@ class RegistrosVenta extends Component {
             <p>IGV: {venta.IGV}</p>
             <p>ICBPER: {venta.ICBPER}</p>
             <p>Total: {venta.Total}</p>
-            <p>Descuento: {venta.Descuento}</p>
+            <p>Descuento: {venta.DescuentoTotal}</p>
           </card>
         </div>
       );
