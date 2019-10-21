@@ -283,7 +283,7 @@ async getVuelto(){
       error: null
     });
     try {
-      if(this.state.TotalPagado < this.state.Total){
+      if(this.state.TotalPagado < this.state.Total && this.state.preventa.IdModalidadPago === 1){
        swal("ERROR", "Monto Pagado menor al Monto a Pagar", "error");
       }else{
         await this.registrarVenta();
