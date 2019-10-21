@@ -28,8 +28,8 @@ function getDetallesPago(Pagos, updateMontoPago, updateReferenciaPago) {
         IdTipoPago={pago.IdTipoPago}
         Monto={pago.Monto}
         Referencia={pago.Referencia}
-        handleMontoPago={function(event) {
-          updateMontoPago(index, event.target.value);
+        handleMontoPago={async function(event) {
+          await updateMontoPago(index, event.target.value)
         }}
         handleReferenciaPago={function(event) {
           updateReferenciaPago(index, event.target.value);
