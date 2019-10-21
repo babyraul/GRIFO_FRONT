@@ -1,7 +1,7 @@
 import React, { Component } from "react";
 import PagosUI from "./PagosUI";
 import swal from "sweetalert";
-import { IGV, ICBPER, round } from "../../Global";
+import { IGV, ICBPER, round, CONTADO } from "../../Global";
 
 class Pagos extends Component {
   constructor(props) {
@@ -283,7 +283,7 @@ async getVuelto(){
       error: null
     });
     try {
-      if(this.state.TotalPagado < this.state.Total && this.state.preventa.IdModalidadPago === 1){
+      if(this.state.TotalPagado < this.state.Total && this.state.preventa.IdModalidadPago === CONTADO){
        swal("ERROR", "Monto Pagado menor al Monto a Pagar", "error");
       }else{
         await this.registrarVenta();
