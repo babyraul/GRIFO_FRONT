@@ -136,6 +136,7 @@ const PagosUI = props => {
               placeholder="0.00"
               value={props.Descuento}
               onChange={props.handleDescuento}
+              onKeyUp={props.handleDescuentoOnKeyUp}
             />
           </div>
           <div className="input__container">
