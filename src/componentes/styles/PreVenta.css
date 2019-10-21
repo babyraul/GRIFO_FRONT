@@ -4,6 +4,12 @@
   /*width: 50%; ancho*/
   /* margin-left: auto; */
 }
+#tableProdPreventa2{
+  overflow: scroll;
+  height: 350px; /*alto*/
+  /*width: 50%; ancho*/
+  /* margin-left: auto; */
+}
 
 .inputCantidadDet{
   padding: 4px 4px 4px 12px;

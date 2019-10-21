@@ -4,6 +4,7 @@ class BuscarClientePorDoc extends React.Component {
   render() {
     return (
       <React.Fragment>
+        <label>Cliente: </label>
         <input
           className="mb-1"
           name="Documento"

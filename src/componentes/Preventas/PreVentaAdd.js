@@ -8,6 +8,7 @@ import ModalCliente from '../clientes/ClienteModal';
 import ClienteNuevo from '../clientes/ClientesNuevo';
 import {IGV,ICBPER} from '../../Global'
 import DetaleProductoCarrito from './DetalleProductoCarrito'
+import ListaProductos from './ListaProductos'
 import BuscarClientePorDoc from './BuscarClientePorDoc'
 import {notificationPrecioCosto, notificationStock0} from './PreVentaNotify'
 import Header from "../../componentes/Header";
@@ -58,7 +59,8 @@ class PreVentaAdd extends React.Component{
             IdCCE:1,
             Alias:"",
             ICBPERRestar:0,
-            VenderConStock:""
+            VenderConStock:"",
+            StockMasVendidos:[]
         }
         this.getProductos = this.getProductos.bind(this);
         this.handleChange = this.handleChange.bind(this);
@@ -67,6 +69,7 @@ class PreVentaAdd extends React.Component{
         this.TipoStockChange = this.TipoStockChange.bind(this)
         //funcion de los 3 botones del detalle, tienen q estar para q funcione
         // xq esta en otro componente
+        this.AddProductoInList = this.AddProductoInList.bind(this)
         this.AgregarCantidadDet = this.AgregarCantidadDet.bind(this)
         this.RestarCantidadDet = this.RestarCantidadDet.bind(this)
         this.RemoveProductoInList = this.RemoveProductoInList.bind(this)
@@ -75,12 +78,28 @@ class PreVentaAdd extends React.Component{
     componentDidMount = async () => {
         this.NewPreVenta();
         this.getProductos();
+        //this.getProductosMasVendidos()
         this.getConfigVendeConStock()
         this.intervalo=setInterval(this.getProductos,2000)
     };
 
     componentWillUnmount(){
         clearInterval(this.intervalo)
+    }
+
+    getProductosMasVendidos = async () =>{
+        this.setState({ loading: true, error: null });
+        
+        try {
+            const response = await fetch(`/api/preVentas/getProductosMasVendidos`);
+            const data = await response.json();
+            //this.setState({StockMasVendidos:data.productos})
+            this.ListaStockMasVendido(data.productos)
+            //console.log(this.state.StockMasVendidos)
+            //console.log(data.productos)
+        } catch (error) {
+            this.setState({ loading: false, error: error });
+        }
     }
 
     getConfigVendeConStock = async () => {
@@ -104,6 +123,9 @@ class PreVentaAdd extends React.Component{
                 dataProductos: productos
             });
             this.AfectaIGV(this.state.dataProductos.productos)
+            if (this.state.StockMasVendidos.length<1) {
+               this.getProductosMasVendidos() 
+            }
         } catch (error) {
             this.setState({ loading: false, error: error });
         }
@@ -241,6 +263,26 @@ class PreVentaAdd extends React.Component{
      * FUNCIONES PARA EL TECLADO NUMERICO EN PANTALLA
      * ****************FIN*****************
      * ************************************/
+
+    ListaStockMasVendido(data){
+        //this.setState({StockMasVendidos:{}})
+        //console.log(this.state.dataProductos.productos)
+        const listaProducto=this.state.dataProductos.productos
+        for (let i = 0; i < data.length; i++) {
+            let findItemArray = listaProducto.filter((Listproductos) => {
+                return (
+                    Listproductos.IdStock == data[i].IdStock
+                )
+            })
+            if (findItemArray) {
+                for (let j = 0; j < findItemArray.length; j++) {
+                    this.state.StockMasVendidos.push(findItemArray[j])
+                }
+            }
+        }
+        this.setState(this.state.StockMasVendidos)
+        //console.log(this.state.StockMasVendidos)
+    }
 
     AddProductoInList(item){
 
@@ -756,6 +798,17 @@ class PreVentaAdd extends React.Component{
                     && Listproductos.IdAlmacen == this.state.IdAlmacen
                 )
             })
+
+            const productosMasVendidos = this.state.StockMasVendidos.filter((Listproductos) => {
+                return (
+                    Listproductos.NombreProducto.concat(Listproductos.NombrePresentacion)
+                    .concat(Listproductos.CodigoBarra).concat(Listproductos.Codigo)
+                    .toLowerCase().includes(this.state.buscar.toLowerCase()) &&
+                    Listproductos.IdTipoStock==this.state.filtroTipoStock && Listproductos.IdPrecioPlantilla==2
+                    && Listproductos.IdAlmacen == this.state.IdAlmacen
+                )
+            })
+
             if(this.state.error){
                 return `Error: ${this.state.error.message}`;
             }
@@ -940,36 +993,49 @@ class PreVentaAdd extends React.Component{
                                         </select>
                                     </div>
                                     <div className="row form-group">
-                                        <div id="tableProdPreventa">
-                                            <table className="table table-hover">
-                                                <tbody>
-                                                    {
-                                                        filtrarProductos.map(producto=>{
-                                                            return(
-                                                                <tr key="{producto.IdStock}">
-                                                                    <td onClick={()=>this.AddProductoInList(producto)} style={{fontSize:"14px"}}>
-                                                                        {producto.NombreProducto} - {producto.NombrePresentacion}
-                                                                    </td>
-                                                                    <td onClick={()=>this.AddProductoInList(producto)} bgcolor="#2E60FA">
-                                                                        
-                                                                        <div style={{ color: 'white',textAlign:"end"}}>
-                                                                            {/* falta chancar ese precio con el nuevo valor con igv */}
-                                                                            {producto.Precio.toFixed(2)}
-                                                                        </div>
-                                                                    </td>
-                                                                    <td onClick={()=>this.AddProductoInList(producto)} bgcolor="#BBBBBB">
-                                                                        <div style={{ textAlign:"end" }}>
-                                                                            {this.StockDisponible(producto)}
-                                                                            {/*producto.Stock*/}
-                                                                        </div>
-                                                                    </td>
-                                                                </tr>
-                                                            )
-                                                        })
-                                                    }
-                                                </tbody>
-                                            </table>
+                                        <ul className="nav nav-pills" id="pills-tab" role="tablist">
+                                            <li className="nav-item">
+                                                <a className="nav-link active" id="pills-general-tab" data-toggle="pill" href="#pills-general" role="tab" aria-controls="pills-general" aria-selected="true">General</a>
+                                            </li>
+                                            <li className="nav-item">
+                                                <a className="nav-link" id="pills-home-tab" data-toggle="pill" href="#pills-home" role="tab" aria-controls="pills-home" aria-selected="false">Por Cliente</a>
+                                            </li>
+                                            <li className="nav-item">
+                                                <a className="nav-link" id="pills-vendidos-tab" data-toggle="pill" href="#pills-vendidos" role="tab" aria-controls="pills-vendidos" aria-selected="false">Más Vendido</a>
+                                            </li>
+                                        </ul>
+                                        <div className="tab-content" id="pills-tabContent">
+                                            <div className="tab-pane fade show active" id="pills-general" role="tabpanel" aria-labelledby="pills-general-tab">
+                                                <div id="tableProdPreventa">
+                                                    <table className="table table-hover">
+                                                        <tbody>
+                                                            <ListaProductos
+                                                                listaProductos={filtrarProductos}
+                                                                AddProductoInList={this.AddProductoInList}
+                                                                StockDisponible={this.StockDisponible}
+                                                            />
+                                                        </tbody>
+                                                    </table>
+                                                </div>      
+                                            </div>
+                                            <div className="tab-pane fade" id="pills-home" role="tabpanel" aria-labelledby="pills-home-tab">
+                                                {/* lista mas vendidos por cliente*/}
+                                            </div>
+                                            <div className="tab-pane fade" id="pills-vendidos" role="tabpanel" aria-labelledby="pills-vendidos-tab">
+                                                <div id="tableProdPreventa2">
+                                                    <table className="table table-hover">
+                                                        <tbody>
+                                                            <ListaProductos
+                                                                listaProductos={productosMasVendidos}
+                                                                AddProductoInList={this.AddProductoInList}
+                                                                StockDisponible={this.StockDisponible}
+                                                            />
+                                                        </tbody>
+                                                    </table>
+                                                </div>
+                                            </div>
                                         </div>
+                                        
                                     </div> 
                                     <button className="btn btn-primary btn-lg"
                                         onClick={()=>this.GenerarPreVenta(this.state.newPreventaId)}
