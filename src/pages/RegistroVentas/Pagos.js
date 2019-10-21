@@ -28,7 +28,7 @@ class Pagos extends Component {
       TotalICBPER: 0.0,
       TotalIGV: 0.0,
       IGVs: [],
-      TotalPagado: 0.00
+      TotalPagado: 0.0
     };
 
     this.handleTipoPago = this.handleTipoPago.bind(this);
@@ -51,35 +51,36 @@ class Pagos extends Component {
     await this.getTotales(this.state.detallePreventa);
   }
 
-  async setTotalPagado(Pagos){    
+  async setTotalPagado(Pagos) {
     let pagado = await Pagos.map(pago => {
       if (pago.Monto > 0) {
-        return round(pago.Monto,2);
+        return round(pago.Monto, 2);
       } else {
         return 0.0;
       }
     });
 
-    let reducer_pagos = (totalpagos, pagado) =>
-      totalpagos + pagado;
+    let reducer_pagos = (totalpagos, pagado) => totalpagos + pagado;
 
     this.setState({
       TotalPagado: round(pagado.reduce(reducer_pagos), 2)
     });
   }
 
-async getVuelto(){
-  if(this.state.TotalPagado > this.state.Total){
-  let vuelto = await this.state.TotalPagado - this.state.Total
-    this.setState({
-      Vuelto: round(vuelto,2)
-    });
+  async getVuelto() {
+    if (this.state.TotalPagado > this.state.Total) {
+      let vuelto = (await this.state.TotalPagado) - this.state.Total;
+      this.setState({
+        Vuelto: round(vuelto, 2)
+      });
+    } else {      
+      this.setState({
+        Vuelto: 0.0
+      });
+    }
   }
-}
 
-
-
-  async getTotales(Items) {    
+  async getTotales(Items) {
     //ICBPER
     let icbper = await Items.map(item => {
       if (item.IdAfectacionIgv === 19) {
@@ -135,7 +136,10 @@ async getVuelto(){
       totalgravadas + gravadas;
 
     this.setState({
-      TotalGravadas: round(gravadas.reduce(reducer_gravadas), 2) - this.state.TotalIGV
+      TotalGravadas: round(
+        gravadas.reduce(reducer_gravadas) - this.state.TotalIGV,
+        2
+      )
     });
 
     //Exoneradas
@@ -178,8 +182,6 @@ async getVuelto(){
       TotalInafectas: round(inafectas.reduce(reducer_inafectas), 2)
     });
 
-    
-
     //Total
     const subtotales = await Items.map(item => {
       return item.Cantidad * item.PrecioVenta;
@@ -191,9 +193,8 @@ async getVuelto(){
     let reducer = (total, subtotales) => total + subtotales;
 
     this.setState({
-      Total: round(subtotales.reduce(reducer) + (this.state.TotalICBPER),2)
+      Total: round(subtotales.reduce(reducer) + this.state.TotalICBPER, 2)
     });
-
   }
 
   async getPreventa(IdPreventa) {
@@ -240,14 +241,14 @@ async getVuelto(){
     });
   }
 
- async  updateMontoPago(Index, Monto) {
+  async updateMontoPago(Index, Monto) {
     let Pagos = [...this.state.Pagos];
     Pagos[Index].Monto = await Monto;
-     this.setState({
+    this.setState({
       Pagos: Pagos
     });
-    await this.setTotalPagado(this.state.Pagos)
-    await this.getVuelto()
+    await this.setTotalPagado(this.state.Pagos);
+    await this.getVuelto();
   }
   updateReferenciaPago(Index, Referencia) {
     let Pagos = [...this.state.Pagos];
@@ -262,20 +263,20 @@ async getVuelto(){
       TipoComprobante: TipoComprobante
     });
   }
- async handleDescuento(e) {
+  async handleDescuento(e) {
     this.setState({
       Descuento: e.target.value
     });
-   await this.getTotales(this.state.detallePreventa);
+    await this.getTotales(this.state.detallePreventa);
   }
 
   async handleDescuentoOnKeyUp(e) {
     let total = this.state.Total;
-     this.setState({
-       Total: round(total - e.target.value,2)
-     });
-   await this.getVuelto();
-   }
+    this.setState({
+      Total: round(total - e.target.value, 2)
+    });
+    await this.getVuelto();
+  }
 
   handlePagar = async e => {
     e.preventDefault();
@@ -284,12 +285,15 @@ async getVuelto(){
       error: null
     });
     try {
-      if(this.state.TotalPagado < this.state.Total && this.state.preventa.IdModalidadPago === CONTADO){
-       swal("ERROR", "Monto Pagado menor al Monto a Pagar", "error");
-      }else{
+      if (
+        this.state.TotalPagado < this.state.Total &&
+        this.state.preventa.IdModalidadPago === CONTADO
+      ) {
+        swal("ERROR", "Monto Pagado menor al Monto a Pagar", "error");
+      } else {
         await this.registrarVenta();
       }
-      
+
       this.setState({
         loading: false
       });
@@ -328,7 +332,7 @@ async getVuelto(){
           const [{ IdRegistroVenta }] = table_data;
           this.setState({ IdRegistroVenta: IdRegistroVenta });
           this.registrarPago(IdRegistroVenta);
-          this.getVenta(IdRegistroVenta);      
+          this.getVenta(IdRegistroVenta);
         }
       })
       .catch(error => {
@@ -348,8 +352,7 @@ async getVuelto(){
           isLoading: false
         })
       );
-    alert("Venta Registrada")
-    .catch(error =>
+    alert("Venta Registrada").catch(error =>
       this.setState({ error, isLoading: false })
     );
   }
@@ -402,8 +405,8 @@ async getVuelto(){
           handleTipoComprobante={this.handleTipoComprobante}
           handleVuelto={this.handleVuelto}
           handleDescuento={this.handleDescuento}
-          handlePagar={this.handlePagar} 
-          handleDescuentoOnKeyUp={this.handleDescuentoOnKeyUp}        
+          handlePagar={this.handlePagar}
+          handleDescuentoOnKeyUp={this.handleDescuentoOnKeyUp}
         />
       </div>
     );
