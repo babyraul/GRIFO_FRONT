@@ -262,18 +262,19 @@ async getVuelto(){
       TipoComprobante: TipoComprobante
     });
   }
- handleDescuento(e) {
+ async handleDescuento(e) {
     this.setState({
       Descuento: e.target.value
     });
-    this.getTotales(this.state.detallePreventa);
+   await this.getTotales(this.state.detallePreventa);
   }
 
-  handleDescuentoOnKeyUp(e) {
+  async handleDescuentoOnKeyUp(e) {
     let total = this.state.Total;
      this.setState({
        Total: total - e.target.value
      });
+   await this.getVuelto();
    }
 
   handlePagar = async e => {
