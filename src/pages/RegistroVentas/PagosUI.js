@@ -12,6 +12,7 @@ function listProductosCarrito(data) {
           <card key={item.IdDetallePreventa} className="item__carrito">
             <p>{item.Cantidad}</p>
             <p>{item.NombreProducto}</p>
+            <p>{item.NombrePresentacion}</p>
             <p>{item.PrecioVenta}</p>
             <p>{item.PrecioVenta * item.Cantidad}</p>
           </card>
@@ -56,6 +57,7 @@ const PagosUI = props => {
                 <card className="titulo__item__carrito">
                   <p>Cantidad</p>
                   <p>Producto</p>
+                  <p>Presentacion</p>
                   <p>Precio</p>
                   <p>Importe</p>
                 </card>
