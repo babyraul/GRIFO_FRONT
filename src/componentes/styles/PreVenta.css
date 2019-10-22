@@ -1,4 +1,4 @@
-#tableProdPreventa {
+#tableProdPreventa,#tableProdPreventa2,#tableProdPreventa3 {
   overflow: scroll;
   height: 350px; /*alto*/
   /*width: 50%; ancho*/

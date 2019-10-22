@@ -64,16 +64,16 @@ function App() {
             <RouterConSesion exact path="/" component={Landing} />
             <Route exact path="/usuarios" component={Usuarios} />
             <Route exact path="/login" component={Login} />
-            <Route exact path="/empleados" component={Empleados} />
-            <Route exact path="/empleados/edit/:IdEmpleado" component={EditarEmpleado} />
-            <Route exact path="/empleados/add" component={AddEmpleado} />
-            <Route exact path="/empleados/addMaster" component={EmpleadoAddMaster} />
-            <Route exact path="/sucursales" component={Sucursales} />
-            <Route exact path="/sucursales/add" component={AddSucursales} />
-            <Route exact path="/sucursales/edit/:IdSucursal" component={EditSucursales} />
-            <Route exact path="/almacenes" component={Almacenes} />
-            <Route exact path="/almacenes/edit/:IdAlmacen" component={AlmacenEdit} />
-            <Route exact path="/almacenes/add" component={AlmacenAdd} />
+            <RouterConLogin exact path="/empleados" component={Empleados} />
+            <RouterConLogin exact path="/empleados/edit/:IdEmpleado" component={EditarEmpleado} />
+            <RouterConLogin exact path="/empleados/add" component={AddEmpleado} />
+            <RouterConLogin exact path="/empleados/addMaster" component={EmpleadoAddMaster} />
+            <RouterConLogin exact path="/sucursales" component={Sucursales} />
+            <RouterConLogin exact path="/sucursales/add" component={AddSucursales} />
+            <RouterConLogin exact path="/sucursales/edit/:IdSucursal" component={EditSucursales} />
+            <RouterConLogin exact path="/almacenes" component={Almacenes} />
+            <RouterConLogin exact path="/almacenes/edit/:IdAlmacen" component={AlmacenEdit} />
+            <RouterConLogin exact path="/almacenes/add" component={AlmacenAdd} />
             <Route exact path="/empresas" component={Empresas} />
             <Route exact path="/empresas/edit/:id" component={EmpresasEdit} />
             <Route exact path="/empresas/ed/:id" component={EmpresasEdit} />
@@ -94,7 +94,7 @@ function App() {
             <Route exact path="/TurnosDetalle/" component={turnosDetalle} />
             <RouterConLogin exact path="/productos/edit/:IdProducto" component={NewProduct} />
             {/* <RouterConLogin exact path="/presentaciones/:IdProducto" component={Presentaciones} /> */}
-            <Route exact path="/preVentas/add" component={PreVentaAdd} />
+            <RouterConLogin exact path="/preVentas/add" component={PreVentaAdd} />
             <RouterConLogin exact path="/pagos/:IdPreventa" component={Pagos} />
             <RouterConLogin exact path="/gestionpreventas" component={GestionPreventas} />
             <RouterConLogin exact path="/registrosventas/:IdRegistroVenta" component={RegistrosVenta} />
