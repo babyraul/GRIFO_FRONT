@@ -51,7 +51,7 @@ class RegistrosVentas extends Component {
         <Header
           parent_icon={parent_icon_header}
           child_icon={child_icon_header}
-          parent="Registro de Ventas"
+          parent="Ventas"
           child="Lista"
         />
         <div>
