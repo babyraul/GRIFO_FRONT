@@ -1,6 +1,6 @@
 import React from "react";
 
-class DetaleProductoCarrito extends React.Component {
+class DetalleProductoCarrito extends React.Component {
   render() {
     return (
       <React.Fragment>
@@ -126,4 +126,4 @@ class DetaleProductoCarrito extends React.Component {
   }
 }
 
-export default DetaleProductoCarrito;
+export default DetalleProductoCarrito;
