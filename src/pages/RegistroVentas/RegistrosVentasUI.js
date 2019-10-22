@@ -51,7 +51,7 @@ const RegistrosVentasUI = props => {
                 },
                 {
                   Header: "Fecha",
-                  id: "fecha",
+                  id: "FechaEmision",
                   accessor: d => props.formatDate(d.FechaEmision),
                   filterMethod: (filter, rows) =>
                     matchSorter(rows, filter.value, { keys: ["FechaEmision"] }),
