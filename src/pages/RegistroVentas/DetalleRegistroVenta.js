@@ -38,9 +38,15 @@ class DetalleRegistroVenta extends Component {
         <div className="card">
           <card key={venta.IdRegistroVenta} className="card-body">
             <p>VENTA</p>
+            <p>Fecha: {venta.FechaEmision}</p>          
+            <p>Cliente RUC: {venta.NroTipoDocumento}</p>
+            <p>Cliente Razón Social: {venta.RazonSocial}</p>
+            <p>Sucursal: {venta.Sucursal}</p>
             <p>Estado: {venta.Estado}</p>
+            <p>Tipo Comprobante: {venta.TipoComprobante}</p>
+            <p>Serie: {venta.Serie}</p>
             <p>NumeroComprobante: {venta.NumeroComprobante}</p>
-            <p>FechaEmision: {venta.FechaEmision}</p>
+            <p>Moneda: {venta.Abreviatura}</p>
             <p>Gravadas: {venta.Gravadas}</p>
             <p>Exoneradas: {venta.Exoneradas}</p>
             <p>Inafectas: {venta.Inafectas}</p>
@@ -48,6 +54,7 @@ class DetalleRegistroVenta extends Component {
             <p>ICBPER: {venta.ICBPER}</p>
             <p>Total: {venta.Total}</p>
             <p>Descuento: {venta.DescuentoTotal}</p>
+            <p>Vuelto: {venta.Vuelto}</p>
           </card>
         </div>
       );
