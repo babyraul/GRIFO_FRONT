@@ -7,15 +7,18 @@ class DetalleRegistroVenta extends Component {
       Venta: [],
       isLoading: null,
       error: null,
-      Pagos: []
+      Pagos: [],
+      DetallesVenta: []
     };
     this.getVenta = this.getVenta.bind(this);
     this.getVentaJSX = this.getVentaJSX.bind(this);
     this.getPagos = this.getPagos.bind(this);
+    this.getDetalleVenta = this.getDetalleVenta.bind(this);
   }
   componentDidMount() {
     this.getVenta();
     this.getPagos();
+    this.getDetalleVenta();
   }
 
   getVenta(IdRegistroVenta) {
@@ -38,7 +41,7 @@ class DetalleRegistroVenta extends Component {
         <div className="card">
           <card key={venta.IdRegistroVenta} className="card-body">
             <p>VENTA</p>
-            <p>Fecha: {venta.FechaEmision}</p>          
+            <p>Fecha: {venta.FechaEmision}</p>
             <p>Cliente RUC: {venta.NroTipoDocumento}</p>
             <p>Cliente Razón Social: {venta.RazonSocial}</p>
             <p>Sucursal: {venta.Sucursal}</p>
@@ -90,6 +93,37 @@ class DetalleRegistroVenta extends Component {
     }
   }
 
+  getDetalleVenta(IdRegistroVenta) {
+    var IdRegistroVenta = this.props.match.params.IdRegistroVenta;
+
+    fetch(`/api/ventas/detalles/${IdRegistroVenta}`)
+      .then(response => response.json())
+      .then(DetallesVenta =>
+        this.setState({
+          DetallesVenta: DetallesVenta.respuesta,
+          isLoading: false
+        })
+      )
+      .catch(error => this.setState({ error, isLoading: false }));
+  }
+
+  getDetalleVentaJSX(items) {
+    if (items) {
+      return items.map(item => {
+        return (
+          <div key={item.IdDetalleVenta}>
+            <tr>
+              <td>{item.Cantidad}</td>
+              <td>{item.NombreProducto}</td>
+              <td>{item.NombrePresentacion}</td>
+              <td>{item.PrecioVenta}</td>
+            </tr>
+          </div>
+        );
+      });
+    }
+  }
+
   render() {
     return (
       <div className="container mt-5">
@@ -105,6 +139,20 @@ class DetalleRegistroVenta extends Component {
             </thead>
 
             <tbody>{this.getPagosJSX(this.state.Pagos)}</tbody>
+          </table>
+        </div>
+        <div>
+          <table className="table table-hover">
+            <thead>
+              <tr>
+                <th scope="col">Cantidad</th>
+                <th scope="col">Producto</th>
+                <th scope="col">Presentacion</th>
+                <th scope="col">Precio</th>
+              </tr>
+            </thead>
+
+            <tbody>{this.getDetalleVentaJSX(this.state.DetallesVenta)}</tbody>
           </table>
         </div>
       </div>
