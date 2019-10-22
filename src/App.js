@@ -42,6 +42,7 @@ import "./componentes/styles/@fortawesome/fontawesome-free/css/all.css"
 import Pagos from './pages/RegistroVentas/Pagos';
 import GestionPreventas from './pages/GestionPreventas';
 import RegistrosVenta from './pages/RegistroVentas/RegistrosVenta';
+import CPV from './componentes/PuntoVenta/ConfigPuntoVenta';
 
 /***************************************
  *             MIDDLEWARES             *
@@ -85,7 +86,7 @@ function App() {
             <Route exact path="/nuevocliente" component={ClientesNuevo} />
             <Route exact path="/cliente/:idcliente/editar" component={ClientesEditar} />
             <Route exact path="/cliente/combolist" component={ComboList} /> 
-            {/* <Route exact path="/listapv" component={CPV} /> */}
+             <Route exact path="/listapv" component={CPV} /> 
             {/* <Route exact path="/listamenus" component={Menu} /> */}
             <RouterConLogin exact path="/productos" component={Productos} />
             <RouterConLogin exact path="/productos/new" component={NewProduct} />

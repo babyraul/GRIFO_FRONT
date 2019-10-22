@@ -10,6 +10,8 @@ import parent_icon_header from "../componentes/images/icons8-barcode-52.png";
 import child_icon_header from "../componentes/images/icons8-clipboard-52.png";
 //Firebase
 import firebase from "firebase";
+//ApiFetch para manejar estados
+import swal from "sweetalert";
 
 import { validarInputsEmpresa } from "./empresasComponentes/EmpresasValidator.js";
 import { notificationAdd,notificationError } from './empresasComponentes/EmpresasNotify.js'
@@ -27,34 +29,34 @@ constructor(){
             uploadValue: 0,
             uploadValueFirma: 0,
 
-            Ruc:'',
-            RazonSocial: '',
-            Direccion: '',
-            Telefono:'',
-            TelefonoDos:'',
-            TelefonoTres:'',
-            IdUbigeo:'',
-            NombreComercial:'',
-            Logo:'',
-            PaginaWeb:'',
-            CorreoElectronico:'',
-            CorreoElectronicoDos:'',
-            CorreoElectronicoTres:'',
+            Ruc: null,
+            RazonSocial:  null,
+            Direccion:  null,
+            Telefono: null,
+            TelefonoDos: null,
+            TelefonoTres: null,
+            IdUbigeo: null,
+            NombreComercial: null,
+            Logo: null,
+            PaginaWeb: null,
+            CorreoElectronico: null,
+            CorreoElectronicoDos: null,
+            CorreoElectronicoTres: null,
             Sector:'Comercial',
-            FechaDeConstitucion:'',
-            RepresentanteLegal:[],
-            Firma:'',
+            FechaDeConstitucion: null,
+            RepresentanteLegal:null,
+            Firma: null,
             Retenedor:"Inactivo",
             Percepcion:"Inactivo",
             IdPlanSunat:1,
             IdMoneda:1,
-            ContribuyenteCondicion:'', 
-            ContribuyenteEstado:'', 
-            FechaDeInscripcion:'', 
-            SistemaContabilidad:'', 
-            SistemaEmision:'',
-            UsuarioSolPrincipal:'',
-            ClaveSolPrincipal:'',
+            ContribuyenteCondicion: null, 
+            ContribuyenteEstado: null, 
+            FechaDeInscripcion: null, 
+            SistemaContabilidad: null, 
+            SistemaEmision: null,
+            UsuarioSolPrincipal: null,
+            ClaveSolPrincipal: null,
 
             IdEmpresaNew:'',
 
@@ -241,13 +243,20 @@ newEmpresa = (e) =>{
             }
         })
         .then(res=>res.json())
-        .then(data=>{
-            this.setState({
-                IdEmpresaNew: data[0].IdEmpresa
-            })
-            this.props.history.push(`/empresas/`);
-        }
-        )
+        .then(responseData => {
+            const [[table_data], [header]] = responseData;
+            let error = false;
+            if (header._estadoInsertarEmpresa) error = header._estadoInsertarEmpresa;
+            else if (header._estadoInsertarEmpresa !== true)
+              error = header._estadoInsertarEmpresa;
+            if (error) {
+              swal("ERROR", error, "error");
+            } else {
+              const [{ IdEmpresa }] = table_data;
+              this.setState({ IdEmpresaNew: IdEmpresa });
+              this.props.history.push("/empresas/");
+            }
+          })
         .catch(err=>console.log(err))
         
     } else {
@@ -318,9 +327,6 @@ TraerEmpresaPorRUC = async (ruc) =>{
             RazonSocial: empresa.razon_social,
             Direccion: empresa.domicilio_fiscal,
             NombreComercial: empresa.nombre_comercial,
-
-            //RepresentanteLegal:empresa.representante_legal,
-
             ContribuyenteCondicion: empresa.contribuyente_condicion, 
             ContribuyenteEstado: empresa.contribuyente_estado, 
             FechaDeInscripcion: empresa.fecha_inscripcion, 

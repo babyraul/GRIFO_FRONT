@@ -17,7 +17,6 @@ class ListMovimientos extends React.Component{
                             <th scope="col">Hora</th>
                             <th scope="col">Tipo</th>
                             <th scope="col">Monto</th>
-                            <th scope="col">Autorizó</th>
                             <th scope="col" hidden={!this.props.state.btnVerDetallesMov}>Detalles</th>
                         </tr>
                     </thead>
@@ -31,7 +30,6 @@ class ListMovimientos extends React.Component{
                                     <td><Moment languaje="es-ES" format="h:mm:ss a">{obj.FechaHora}</Moment></td>
                                     <td>{obj.Tipo}</td>
                                     <td>{obj.Monto}</td>
-                                    <td>{obj.Supervisor}</td> 
                                 </tr>)
                         } else {
                             return(
@@ -40,7 +38,6 @@ class ListMovimientos extends React.Component{
                                     <td><Moment languaje="es-ES" format="h:mm:ss a">{obj.FechaHora}</Moment></td>
                                     <td>{obj.Tipo}</td>
                                     <td>{obj.Monto}</td>
-                                    <td>{obj.Supervisor}</td> 
                                     <td>
                                         <button onClick={this.props.handleClickNuevo} name="IdMovimientos" value={obj.IdMovimientoCaja} className="btn btn-outline-primary fas fa-eye"></button>
                                         <Modal

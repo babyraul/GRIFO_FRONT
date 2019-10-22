@@ -157,7 +157,7 @@ class AperturarTurnosMovcaja extends React.Component{
                 loading: false,
                 dataTur: data
             })
-            // console.log(data.Turno[1][0].Estado)
+            console.log(data.Turno[1][0].Estado)
             if(data.Turno[0][0].length === 0){
                 console.log("Crear nuevo turno") //Redirigir a la apertura de turno
             } else {

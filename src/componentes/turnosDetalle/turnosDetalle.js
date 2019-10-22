@@ -40,6 +40,7 @@ class turnosDetalle extends React.Component{
         this.obtenerCajas = this.obtenerCajas.bind(this);
         this.obtenerTurnos = this.obtenerTurnos.bind(this);
         this.obtenerMovimientos = this.obtenerMovimientos.bind(this);
+        this.handleChangeFechaBusqueda = this.handleChangeFechaBusqueda.bind(this);
     }
 
     componentDidMount(){
@@ -160,7 +161,7 @@ class turnosDetalle extends React.Component{
                                     <div className="card-body">
                                         <div className="row form-group col-12">
                                             <label className="col-1">Desde: </label>
-                                            <input required name="fechaBusqueda" className="form-control col-3" onChange={this.handleChangeFechaBusqueda} value={this.state.fechaBusqueda} type="date"/>
+                                            <input required name="fechaBusqueda" className="form-control col-3" onChange={this.handleChangeFechaBusqueda} defaultValue={this.state.fechaBusqueda} type="date"/>
                                             
 
                                             <label className="col-1">Cajas: </label>
