@@ -34,7 +34,7 @@ const RegistrosVentasUI = props => {
                             f.original.IdRegistroVenta
                           )}
                         >
-                          {<i class="fas fa-edit"></i>}
+                          {<i class="fas fa-money-check"></i>}
                         </button>
                         {/* <button
                             IdRegistroVenta={f.value}
