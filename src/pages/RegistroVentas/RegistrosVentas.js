@@ -12,9 +12,22 @@ class RegistrosVentas extends Component {
       IdRegistroVentas: null
     };
     this.getVentas = this.getVentas.bind(this);
+    this.handleVerVenta = this.handleVerVenta.bind(this);
   }
   componentDidMount() {
     this.getVentas();
+  }
+  
+  formatDate(date) {
+    var d = new Date(date),
+      month = "" + (d.getMonth() + 1),
+      day = "" + d.getDate(),
+      year = d.getFullYear();
+
+    if (month.length < 2) month = "0" + month;
+    if (day.length < 2) day = "0" + day;
+
+    return [year, month, day].join("-");
   }
 
   async getVentas() {
@@ -24,6 +37,12 @@ class RegistrosVentas extends Component {
         this.setState({ ventas: ventas.respuesta, isLoading: false })
       )
       .catch(error => this.setState({ error, isLoading: false }));
+  }
+
+  handleVerVenta(IdRegistroVentas) {
+    return () => {
+       this.props.history.push(`/detalleregistroventas/${IdRegistroVentas}`)
+      }
   }
 
   render() {
@@ -36,7 +55,11 @@ class RegistrosVentas extends Component {
           child="Lista"
         />
         <div>
-          <RegistrosVentasUI {...this.state} />
+          <RegistrosVentasUI 
+          {...this.state}
+          formatDate={this.formatDate}
+          handleVerVenta={this.handleVerVenta}
+           />
         </div>
       </>
     );
