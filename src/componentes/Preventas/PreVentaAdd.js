@@ -37,6 +37,7 @@ class PreVentaAdd extends React.Component{
             },
             Documento:"",
             filtroTipoStock:1,
+            checkfiltroTipoStock:true,
             dataDetalle:{
                 item:[]
             },
@@ -94,10 +95,8 @@ class PreVentaAdd extends React.Component{
         try {
             const response = await fetch(`/api/preVentas/getProductosMasVendidos`);
             const data = await response.json();
-            //this.setState({StockMasVendidos:data.productos})
             this.ListaStockMasVendido(data.productos)
-            //console.log(this.state.StockMasVendidos)
-            //console.log(data.productos)
+
         } catch (error) {
             this.setState({ loading: false, error: error });
         }
@@ -178,6 +177,19 @@ class PreVentaAdd extends React.Component{
 
     };
 
+    onChangeCheckBox = e => {
+
+        const { name, checked } = e.target;
+        /**SI FILTRO ES 1, EL FILTRO CAMBIA A 2 Y EL CHECK A FALSE */
+        if(this.state.filtroTipoStock === 1){
+            this.setState({[name]: 2,checkfiltroTipoStock: checked })
+        }else{
+            /**Y SI EL FILTRO ES 2, EL FILTRO CAMBIA A 1 Y EL CHECK A TRUE */
+            this.setState({[name]: 1,checkfiltroTipoStock: checked})
+        }
+
+    };
+
     DocChange = (e) => {
 
         this.setState({
@@ -220,20 +232,6 @@ class PreVentaAdd extends React.Component{
             this.montoTotalDetalle(listaItems)
             
         }
-
-        //escribir en monto de item
-        // if (inputObj.Monto && this.state.inputName=="Monto") {
-        //     const listaItems= this.state.detallePreventa.detalleItem
-        //     const key=listaItems.indexOf(this.state.item)
-            
-        //     if (listaItems[key]) {
-        //         listaItems[key].Monto=parseFloat(inputObj.Monto)
-        //         this.setState(this.state.detallePreventa)
-        //     }
-        //     this.montoTotalDetalle(listaItems)
-        // }
-
-        //escribir en PrecioVenta del item
         if (inputObj.PrecioVenta && this.state.inputName=="PrecioVenta") {
             const listaItems= this.state.detallePreventa.detalleItem
             const key=listaItems.indexOf(this.state.item)
@@ -263,11 +261,9 @@ class PreVentaAdd extends React.Component{
             item:item
         }, () => {
             this.state.inputTeclado.Cantidad=item.Cantidad
-            //this.state.inputTeclado.Monto=item.Monto
             this.state.inputTeclado.PrecioVenta=item.PrecioVenta
             
             this.setState(this.state.inputTeclado)
-            //console.log(this.state.inputTeclado.Cantidad)
         });
         
     }
@@ -276,9 +272,7 @@ class PreVentaAdd extends React.Component{
 
         this.setState({
           inputName: inputName
-        }/*, () => {
-          console.log("Active input", inputName);
-        }*/);
+        });
     }
 
     /* ************************************ 
@@ -375,7 +369,6 @@ class PreVentaAdd extends React.Component{
             notificationStock0(item)
         }
 
-        //console.log(this.state.detallePreventa)
     }
 
     FindPrecioEspecial = item =>{
@@ -433,11 +426,7 @@ class PreVentaAdd extends React.Component{
             this.FindPrecioPorMayor(item)
 
             listaItems[key].Monto=listaItems[key].Cantidad*listaItems[key].Precio
-            //this.state.detallePreventa.Cantidad=item.Cantidad
             this.setState(this.state.detallePreventa)
-            // this.setState({
-            //     detallePreventa:{detalleItem:listaItems}
-            // })
             this.montoTotalDetalle(listaItems)
 
             this.ActualizarDetallePreventa(item)
@@ -616,19 +605,6 @@ class PreVentaAdd extends React.Component{
             });
         }
     }
-
-    // InputMontoChange = (event,item)=>{
-    //     const listaItems= this.state.detallePreventa.detalleItem
-    //     const key=listaItems.indexOf(item)
-        
-    //     const {value } = event.target;
-
-    //     listaItems[key].Monto=parseFloat(value)
-
-    //     this.setState(this.state.detallePreventa)
-    //     this.montoTotalDetalle(listaItems)
-
-    // }
 
     InputPrecioVentaChange =(event,item)=>{
         const listaItems= this.state.detallePreventa.detalleItem
@@ -981,11 +957,15 @@ class PreVentaAdd extends React.Component{
                                     <div className="row form-group">
                                         <input type="text" placeholder="Buscar" className="PreVBuscarProducto mr-2" value={this.state.buscar}
                                             onChange={this.handleChange} autoFocus/>
-                                        <select className="filtroTipoStock"
-                                            value={this.state.filtroTipoStock} onChange={this.TipoStockChange}>
-                                            <option value="1">Con Comprobante</option>
-                                            <option value="2">Sin Comprobante</option>
-                                        </select>
+                                        <label className="mr-2 mt-1">Con Comprobante</label>
+                                        <input
+                                            type="checkbox"
+                                            name="filtroTipoStock"
+                                            className="filtroTipoStock mt-2"
+                                            onChange={this.onChangeCheckBox}
+                                            value={this.state.filtroTipoStock}
+                                            checked={this.state.checkfiltroTipoStock}
+                                        />
                                     </div>
                                     <div className="row form-group">
                                         <ul className="nav nav-pills" id="pills-tab" role="tablist">
@@ -1125,11 +1105,15 @@ class PreVentaAdd extends React.Component{
                                     <div className="row form-group">
                                         <input type="text" placeholder="Buscar" className="PreVBuscarProducto mr-2" value={this.state.buscar}
                                             onChange={this.handleChange} autoFocus/>
-                                        <select className="filtroTipoStock"
-                                            value={this.state.filtroTipoStock} onChange={this.TipoStockChange}>
-                                            <option value="1">Con Comprobante</option>
-                                            <option value="2">Sin Comprobante</option>
-                                        </select>
+                                        <label className="mr-2 mt-1">Con Comprobante</label>
+                                        <input
+                                            type="checkbox"
+                                            name="filtroTipoStock"
+                                            className="filtroTipoStock mt-2"
+                                            onChange={this.onChangeCheckBox}
+                                            value={this.state.filtroTipoStock}
+                                            checked={this.state.checkfiltroTipoStock}
+                                        />
                                     </div>
                                     <div className="row form-group">
                                         <ul className="nav nav-pills" id="pills-tab" role="tablist">
@@ -1143,7 +1127,7 @@ class PreVentaAdd extends React.Component{
                                                 <a className="nav-link" id="pills-vendidos-tab" data-toggle="pill" href="#pills-vendidos" role="tab" aria-controls="pills-vendidos" aria-selected="false">+ Vendidos</a>
                                             </li>
                                         </ul>
-                                        <div className="tab-content" id="pills-tabContent">
+                                        <div className="tab-content mt-1s" id="pills-tabContent">
                                             <div className="tab-pane fade show active" id="pills-general" role="tabpanel" aria-labelledby="pills-general-tab">
                                                 <div id="tableProdPreventa">
                                                     <table className="table table-hover">
