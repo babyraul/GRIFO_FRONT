@@ -1,7 +1,5 @@
 import React from 'react';
-import PageLoading from '../PageLoading.js';
-//FormatoFecha
-import Moment from 'react-moment';
+
 //ListaMovimientosPorTurno
 import ListMovimientos from "../movimientosCaja/ListaMovimientosPorTurno.js"
 
@@ -32,7 +30,7 @@ class turnosDetalle extends React.Component{
             },
             modalIsOpen: false,
             btnVerDetallesMov:true, //Se encarga de ver si se muestra o no el boton ver detalles movimiento en la lista. Acá SI es necesario ver detalles el movimiento
-            fechaBusqueda:new Date(), //Buscar los turnos desde una fecha
+            fechaBusqueda:'', //Buscar los turnos desde una fecha
             //confirmar si hay data o hay un error
             loading: true,
             error:null,
@@ -140,7 +138,7 @@ class turnosDetalle extends React.Component{
         this.setState({
             [name]:value
         })
-        this.obtenerTurnos(this.state.IdCaja);
+        this.obtenerTurnos(0);
         this.obtenerMovimientos(0);
     }
 

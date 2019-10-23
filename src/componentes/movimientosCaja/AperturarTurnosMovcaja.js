@@ -108,6 +108,10 @@ class AperturarTurnosMovcaja extends React.Component{
             data: {
                 movCajas:[]
             },
+//Montos
+            dataM: {
+                Montos:[]
+            },
             loading: true,
             error:null,
         }
@@ -133,12 +137,15 @@ class AperturarTurnosMovcaja extends React.Component{
         this.confirmaSupervisorMov = this.confirmaSupervisorMov.bind(this);
         //Cajas
         this.obtenerCajas = this.obtenerCajas.bind(this);
+        //Montos
+        this.getMontoFinalSistema = this.getMontoFinalSistema.bind(this)
         
     }
 
     componentDidMount(){
         //si la sesión está iniciada traer su información. Enviar el IdTurnoCaja y verifico si la fecha fin esta null, si esta null quiere decir que no esta cerrado el turno y se debe montar todo el contenido
         this.verificarTurno();
+        this.getMontoFinalSistema();
         //Tengo que verificar si hay una sesión, si hay debo obtener el IdTurno y mandarlo para ver si la fecha es null o no, si es null
         //Mando todo el turno y lo muestro para que se mantenga la informacion
         
@@ -378,6 +385,24 @@ class AperturarTurnosMovcaja extends React.Component{
         catch (err) {console.log(err)}
         this.ActivarMovimientos()
         this.handleCloseModal()
+    }
+
+    getMontoFinalSistema = async(e) => {
+        
+        //Se debe traer el monto final.
+        this.setState({loading:true, error:null})
+        try {
+            
+            const response = await fetch(`/api/cajas/cierre/montosfinales/`);
+            const data = await response.json();
+            this.setState({
+                loading: false,
+                dataM: data
+            })
+            console.log(data[0][0][0].IdTipoPago) //Este se va a evaluar y se va a setear en los montos finales
+        }catch(error){
+            this.setState({loading: false, error: error})
+        }
     }
 
     CerrarTurno = async(e) => {
