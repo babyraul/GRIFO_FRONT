@@ -110,7 +110,7 @@ class PreVentaAdd extends React.Component{
             
             const response = await fetch(`/api/preVentas/getProductosPorCliente/${this.state.IdCliente}`);
             const data = await response.json();
-
+            
             this.ListaStockPorCliente(data.productos)
 
         } catch (error) {
@@ -182,6 +182,10 @@ class PreVentaAdd extends React.Component{
 
         this.setState({
             Documento: e.target.value
+        },()=>{
+            if (this.state.Documento.length==8 || this.state.Documento.length==11) {
+                this.TraerClientePorDoc(this.state.Documento)
+            }
         });
         
     }
@@ -381,7 +385,7 @@ class PreVentaAdd extends React.Component{
             return (findItem.IdStock == item.IdStock && findItem.IdPresentacion == item.IdPresentacion
                 && findItem.IdPrecioPlantilla==6)
         })
-        if (findItemPrecioEspecial.Precio) {
+        if (findItemPrecioEspecial && findItemPrecioEspecial.Precio) {
            return (findItemPrecioEspecial.Precio) 
         }else{
             return 0
@@ -395,7 +399,7 @@ class PreVentaAdd extends React.Component{
             return (findItem.IdStock == item.IdStock && findItem.IdPresentacion == item.IdPresentacion
                 && findItem.IdPrecioPlantilla==5)
         })
-        if (findItemPrecioFamiliar.Precio) {
+        if (findItemPrecioFamiliar && findItemPrecioFamiliar.Precio) {
            return (findItemPrecioFamiliar.Precio) 
         }else{
             return 0
@@ -472,8 +476,8 @@ class PreVentaAdd extends React.Component{
                 this.setState({
                 loading:false,
                 //si existe el cliente es = a data[0] y si no, 'no exite'
-                dataCliente:data[0]? data[0] : 'No existe en la Base de Datos',
-                IdCliente:data[0]? data[0].IdCliente : 'No existe en la Base de Datos',
+                dataCliente:data[0]? data[0] : 0/*'No existe en la Base de Datos'*/,
+                IdCliente:data[0]? data[0].IdCliente : 0/*'No existe en la Base de Datos'*/,
                 /**VACIA LA LISTA DE PRODUCTOS POR CLIENTE PARA LUEGO 
                  * VOLVERLA A LLENAR CON EL NUEVO IDCLIENTE A TRAER
                  */
@@ -969,9 +973,6 @@ class PreVentaAdd extends React.Component{
                                         //onKeyPress={button => this.onKeyPress(button)}
                                     />
                                     <div className="mt-3">
-                                        <h2>Total: {this.state.totalMonto.toFixed(2)}</h2>
-                                    </div>
-                                    <div className="mt-3">
                                         <input name="Alias" onChange={this.AliasChange} type="text"
                                             value={this.state.Alias} placeholder="Alias cliente (opcional)"
                                         />
@@ -994,10 +995,10 @@ class PreVentaAdd extends React.Component{
                                                 <a className="nav-link active" id="pills-general-tab" data-toggle="pill" href="#pills-general" role="tab" aria-controls="pills-general" aria-selected="true">General</a>
                                             </li>
                                             <li className="nav-item">
-                                                <a className="nav-link" id="pills-home-tab" data-toggle="pill" href="#pills-home" role="tab" aria-controls="pills-home" aria-selected="false">Por Cliente</a>
+                                                <a className="nav-link" id="pills-cliente-tab" data-toggle="pill" href="#pills-cliente" role="tab" aria-controls="pills-cliente" aria-selected="false">Por Cliente</a>
                                             </li>
                                             <li className="nav-item">
-                                                <a className="nav-link" id="pills-vendidos-tab" data-toggle="pill" href="#pills-vendidos" role="tab" aria-controls="pills-vendidos" aria-selected="false">Más Vendido</a>
+                                                <a className="nav-link" id="pills-vendidos-tab" data-toggle="pill" href="#pills-vendidos" role="tab" aria-controls="pills-vendidos" aria-selected="false">+ Vendidos</a>
                                             </li>
                                         </ul>
                                         <div className="tab-content" id="pills-tabContent">
@@ -1010,7 +1011,7 @@ class PreVentaAdd extends React.Component{
                                                     </table>
                                                 </div>      
                                             </div>
-                                            <div className="tab-pane fade" id="pills-home" role="tabpanel" aria-labelledby="pills-home-tab">
+                                            <div className="tab-pane fade" id="pills-cliente" role="tabpanel" aria-labelledby="pills-cliente-tab">
                                                 <div id="tableProdPreventa2">
                                                     <table className="table table-hover">
                                                         <tbody>
@@ -1030,11 +1031,6 @@ class PreVentaAdd extends React.Component{
                                             </div>
                                         </div>
                                     </div> 
-                                    <button className="btn btn-primary btn-lg"
-                                        onClick={()=>this.GenerarPreVenta(this.state.newPreventaId)}
-                                        >
-                                        Pagar
-                                    </button>
                                 </div>
                             </div>
                             {<ModalCliente  isOpen={this.state.modalClienteIsOpen} onClose={this.handleCloseModal}
@@ -1073,7 +1069,7 @@ class PreVentaAdd extends React.Component{
                                         TraerClientePorDoc={this.TraerClientePorDoc}
                                         dataCliente={this.state.dataCliente}
                                         handleClickNuevo={this.handleClickNuevo}
-                                        
+                                        Alias={this.state.Alias}
                                     />
 
                                     {/* *********************
@@ -1105,16 +1101,7 @@ class PreVentaAdd extends React.Component{
                                         inputName={this.state.inputName}
                                         onChangeAll={inputObj => this.onChangeAll(inputObj)}
                                         //onKeyPress={button => this.onKeyPress(button)}
-                                    />
-                                    <div className="mt-3">
-                                        <h2>Total: {this.state.totalMonto.toFixed(2)}</h2>
-                                    </div>
-                                    <div className="mt-3">
-                                        <input name="Alias" onChange={this.AliasChange} type="text"
-                                            value={this.state.Alias} placeholder="Alias cliente (opcional)"
-                                        />
-                                    </div>
-
+                                    />                                   
                                 </div>
                                 <div className="col-5">
                                     <div className="row form-group">
@@ -1132,10 +1119,10 @@ class PreVentaAdd extends React.Component{
                                                 <a className="nav-link active" id="pills-general-tab" data-toggle="pill" href="#pills-general" role="tab" aria-controls="pills-general" aria-selected="true">General</a>
                                             </li>
                                             <li className="nav-item">
-                                                <a className="nav-link" id="pills-home-tab" data-toggle="pill" href="#pills-home" role="tab" aria-controls="pills-home" aria-selected="false">Por Cliente</a>
+                                                <a className="nav-link" id="pills-cliente-tab" data-toggle="pill" href="#pills-cliente" role="tab" aria-controls="pills-cliente" aria-selected="false">Por Cliente</a>
                                             </li>
                                             <li className="nav-item">
-                                                <a className="nav-link" id="pills-vendidos-tab" data-toggle="pill" href="#pills-vendidos" role="tab" aria-controls="pills-vendidos" aria-selected="false">Más Vendido</a>
+                                                <a className="nav-link" id="pills-vendidos-tab" data-toggle="pill" href="#pills-vendidos" role="tab" aria-controls="pills-vendidos" aria-selected="false">+ Vendidos</a>
                                             </li>
                                         </ul>
                                         <div className="tab-content" id="pills-tabContent">
@@ -1152,7 +1139,7 @@ class PreVentaAdd extends React.Component{
                                                     </table>
                                                 </div>      
                                             </div>
-                                            <div className="tab-pane fade" id="pills-home" role="tabpanel" aria-labelledby="pills-home-tab">
+                                            <div className="tab-pane fade" id="pills-cliente" role="tabpanel" aria-labelledby="pills-cliente-tab">
                                                 <div id="tableProdPreventa2">
                                                     <table className="table table-hover">
                                                         <tbody>
@@ -1179,13 +1166,7 @@ class PreVentaAdd extends React.Component{
                                                 </div>
                                             </div>
                                         </div>
-                                        
                                     </div> 
-                                    <button className="btn btn-primary btn-lg"
-                                        onClick={()=>this.GenerarPreVenta(this.state.newPreventaId)}
-                                        >
-                                        Pagar
-                                    </button>
                                 </div>
                             </div>
                             
@@ -1194,7 +1175,21 @@ class PreVentaAdd extends React.Component{
                                 <ClienteNuevo onClose={this.handleCloseModal} /*listaClientes={this.listaClientes}*//>
                             </ModalCliente>}
                         </div>
-                    </div>   
+                    </div>  
+                    <div className="totals__container">
+                        <div className="totals__container--item-total">
+                            <p>Total S./</p>
+                            <input type="text" value={this.state.totalMonto.toFixed(2)} readOnly></input>
+                        </div>
+                        <div className="totals__container--item">
+                            <button
+                                className="pagos__boton btn btn-primary"
+                            onClick={()=>this.GenerarPreVenta(this.state.newPreventaId)}
+                            >
+                            Pagar
+                            </button>
+                        </div>
+                    </div> 
                     </div>
                  
                 </React.Fragment>
