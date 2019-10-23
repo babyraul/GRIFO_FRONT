@@ -211,3 +211,8 @@
   margin: 20px auto;
   width: 70%;
 }
+.opciones__venta{
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 10px;
+}
