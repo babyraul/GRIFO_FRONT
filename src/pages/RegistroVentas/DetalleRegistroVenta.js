@@ -41,23 +41,23 @@ class DetalleRegistroVenta extends Component {
       return (
         <div>
           <card key={venta.IdRegistroVenta}>            
-            <span>Fecha: {venta.FechaEmision}</span> <span></span>
-            <span>Cliente RUC: {venta.NroTipoDocumento}</span> <span></span> 
-            <span>Cliente Razón Social: {venta.RazonSocial}</span>  <span></span>
-            <span>Sucursal: {venta.Sucursal}</span>  <span></span>
-            <span>Estado: {venta.Estado}</span>  <span></span>
-            <span>Tipo Comprobante: {venta.TipoComprobante}</span>  <span></span>
-            <span>Serie: {venta.Serie}</span>  <span></span>
-            <span>NumeroComprobante: {venta.NumeroComprobante}</span>  <span></span>
-            <span>Moneda: {venta.Abreviatura}</span>  <span></span>
-            <span>Gravadas: {venta.Gravadas}</span>  <span></span>
-            <span>Exoneradas: {venta.Exoneradas}</span>  <span></span>
-            <span>Inafectas: {venta.Inafectas}</span>  <span></span>
-            <span>IGV: {venta.IGV}</span>  <span></span>
-            <span>ICBPER: {venta.ICBPER}</span>  <span></span>
-            <span>Total: {venta.Total}</span>  <span></span>
-            <span>Descuento: {venta.DescuentoTotal}</span>  <span></span>
-            <span>Vuelto: {venta.Vuelto}</span>  <span></span>
+            <label className="mr-3"> <h5>Fecha</h5>{this.formatDate(venta.FechaEmision)}</label> 
+            <label className="mr-3"> <h5>Cliente RUC </h5>{venta.NroTipoDocumento}</label>  
+            <label className="mr-3"> <h5>Cliente Razón Social</h5>{venta.RazonSocial}</label> 
+            <label className="mr-3"> <h5>Sucursal</h5>{venta.Sucursal}</label>  
+            <label className="mr-3"> <h5>Estado</h5>{venta.Estado}</label>  <br/> <br/>
+            <label className="mr-3"> <h5>Comprobante</h5>{venta.TipoComprobante}</label> 
+            <label className="mr-3"> <h5>Serie</h5>{venta.Serie}</label>   
+            <label className="mr-3"> <h5>Numero</h5>{venta.NumeroComprobante}</label>  
+            <label className="mr-3"> <h5>Moneda</h5>{venta.Abreviatura}</label>  
+            <label className="mr-3"> <h5>Gravadas</h5>{venta.Gravadas}</label>  
+            <label className="mr-3"> <h5>Exoneradas</h5>{venta.Exoneradas}</label>  
+            <label className="mr-3"> <h5>Inafectas</h5>{venta.Inafectas}</label>  
+            <label className="mr-3"> <h5>IGV</h5>{venta.IGV}</label>  
+            <label className="mr-3"> <h5>ICBPER</h5>{venta.ICBPER}</label>  
+            <label className="mr-3"> <h5>Total</h5>{venta.Total}</label>  
+            <label className="mr-3"> <h5>Descuento</h5>{venta.DescuentoTotal}</label>  
+            <label className="mr-3"> <h5>Vuelto</h5>{venta.Vuelto}</label>  
           </card>
         </div>
       );
@@ -123,6 +123,18 @@ class DetalleRegistroVenta extends Component {
         );
       });
     }
+  }
+
+  formatDate(date) {
+    var d = new Date(date),
+      month = "" + (d.getMonth() + 1),
+      day = "" + d.getDate(),
+      year = d.getFullYear();
+
+    if (month.length < 2) month = "0" + month;
+    if (day.length < 2) day = "0" + day;
+
+    return [year, month, day].join("-");
   }
 
   render() {
