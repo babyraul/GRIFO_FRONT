@@ -918,17 +918,19 @@ class PreVentaAdd extends React.Component{
             if (filtrarProductos.length===0) {
                 return(
                     <React.Fragment>
-                        <Header
-                            parent_icon={parent_icon_header}
-                            child_icon={child_icon_header}
-                            parent="PreVenta"
-                            child="Nueva"
-                        />
+                    <Header
+                        parent_icon={parent_icon_header}
+                        child_icon={child_icon_header}
+                        parent="PreVenta"
+                        child="Nueva"
+                    />
                     <div className="p-4">
                     <div className="row justify-content-md-center">
-                        <div className="col col-lg-12">
+                        <div className="card bg-light">
+                            <div className="card-body">
+                            <div className="col col-lg-12">
                             <div className="row form-group col-12">
-                            <div className="col-4">
+                                <div className="col-4">
 
                                     {/* *************************
                                       ***BUSCAR CLIENTE POR DOC**
@@ -940,7 +942,8 @@ class PreVentaAdd extends React.Component{
                                         TraerClientePorDoc={this.TraerClientePorDoc}
                                         dataCliente={this.state.dataCliente}
                                         handleClickNuevo={this.handleClickNuevo}
-                                        
+                                        Alias={this.state.Alias}
+                                        AliasChange={this.AliasChange}
                                     />
 
                                     {/* *********************
@@ -955,6 +958,7 @@ class PreVentaAdd extends React.Component{
                                         AgregarCantidadDet={this.AgregarCantidadDet}
                                         RestarCantidadDet={this.RestarCantidadDet}
                                         RemoveProductoInList={this.RemoveProductoInList}
+                                        FindPrecioCosto = {this.FindPrecioCosto}
                                     />
                                 </div>
                                 <div className="col-3">
@@ -971,13 +975,7 @@ class PreVentaAdd extends React.Component{
                                         inputName={this.state.inputName}
                                         onChangeAll={inputObj => this.onChangeAll(inputObj)}
                                         //onKeyPress={button => this.onKeyPress(button)}
-                                    />
-                                    <div className="mt-3">
-                                        <input name="Alias" onChange={this.AliasChange} type="text"
-                                            value={this.state.Alias} placeholder="Alias cliente (opcional)"
-                                        />
-                                    </div>
-
+                                    />                                   
                                 </div>
                                 <div className="col-5">
                                     <div className="row form-group">
@@ -1006,7 +1004,7 @@ class PreVentaAdd extends React.Component{
                                                 <div id="tableProdPreventa">
                                                     <table className="table table-hover">
                                                         <tbody>
-                                                            No hay Resultados de búsqueda
+                                                            No se encontró coincidencias
                                                         </tbody>
                                                     </table>
                                                 </div>      
@@ -1015,16 +1013,16 @@ class PreVentaAdd extends React.Component{
                                                 <div id="tableProdPreventa2">
                                                     <table className="table table-hover">
                                                         <tbody>
-                                                            No hay Resultados de búsqueda
+                                                            No se encontró coincidencias
                                                         </tbody>
-                                                        </table>
+                                                    </table>
                                                 </div>                 
                                             </div>
                                             <div className="tab-pane fade" id="pills-vendidos" role="tabpanel" aria-labelledby="pills-vendidos-tab">
                                                 <div id="tableProdPreventa3">
                                                     <table className="table table-hover">
                                                         <tbody>
-                                                            No hay Resultados de búsqueda
+                                                            No se encontró coincidencias
                                                         </tbody>
                                                     </table>
                                                 </div>
@@ -1033,15 +1031,32 @@ class PreVentaAdd extends React.Component{
                                     </div> 
                                 </div>
                             </div>
+                            
                             {<ModalCliente  isOpen={this.state.modalClienteIsOpen} onClose={this.handleCloseModal}
                                 title="NUEVO CLIENTE" >
                                 <ClienteNuevo onClose={this.handleCloseModal} /*listaClientes={this.listaClientes}*//>
                             </ModalCliente>}
+                            </div>
+                            </div>
                         </div>
+                        <div className="totals__container">
+                            <div className="totals__container--item-total">
+                                <p>Total S./</p>
+                                <input type="text" value={this.state.totalMonto.toFixed(2)} readOnly></input>
+                            </div>
+                            <div className="totals__container--item">
+                                <button
+                                    className="pagos__boton btn btn-primary"
+                                onClick={()=>this.GenerarPreVenta(this.state.newPreventaId)}
+                                >
+                                Pagar
+                                </button>
+                            </div>
+                        </div> 
                     </div>  
                     </div>
-                    
-                    </React.Fragment>
+                 
+                </React.Fragment>
                 )
             }
 
@@ -1055,7 +1070,9 @@ class PreVentaAdd extends React.Component{
                     />
                     <div className="p-4">
                     <div className="row justify-content-md-center">
-                        <div className="col col-lg-12">
+                        <div className="card bg-light">
+                            <div className="card-body">
+                            <div className="col col-lg-12">
                             <div className="row form-group col-12">
                                 <div className="col-4">
 
@@ -1070,6 +1087,7 @@ class PreVentaAdd extends React.Component{
                                         dataCliente={this.state.dataCliente}
                                         handleClickNuevo={this.handleClickNuevo}
                                         Alias={this.state.Alias}
+                                        AliasChange={this.AliasChange}
                                     />
 
                                     {/* *********************
@@ -1174,22 +1192,24 @@ class PreVentaAdd extends React.Component{
                                 title="NUEVO CLIENTE" >
                                 <ClienteNuevo onClose={this.handleCloseModal} /*listaClientes={this.listaClientes}*//>
                             </ModalCliente>}
+                            </div>
+                            </div>
                         </div>
+                        <div className="totals__container">
+                            <div className="totals__container--item-total">
+                                <p>Total S./</p>
+                                <input type="text" value={this.state.totalMonto.toFixed(2)} readOnly></input>
+                            </div>
+                            <div className="totals__container--item">
+                                <button
+                                    className="pagos__boton btn btn-primary"
+                                onClick={()=>this.GenerarPreVenta(this.state.newPreventaId)}
+                                >
+                                Pagar
+                                </button>
+                            </div>
+                        </div> 
                     </div>  
-                    <div className="totals__container">
-                        <div className="totals__container--item-total">
-                            <p>Total S./</p>
-                            <input type="text" value={this.state.totalMonto.toFixed(2)} readOnly></input>
-                        </div>
-                        <div className="totals__container--item">
-                            <button
-                                className="pagos__boton btn btn-primary"
-                            onClick={()=>this.GenerarPreVenta(this.state.newPreventaId)}
-                            >
-                            Pagar
-                            </button>
-                        </div>
-                    </div> 
                     </div>
                  
                 </React.Fragment>
