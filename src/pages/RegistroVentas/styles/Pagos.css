@@ -203,3 +203,11 @@
   flex-grow: 1;
   font-weight: bold;
 }
+
+.detalles__venta{
+  display: flex;
+  justify-content: center;
+  flex-flow: column; 
+  margin: 20px auto;
+  width: 70%;
+}

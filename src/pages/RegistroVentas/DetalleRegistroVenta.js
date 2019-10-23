@@ -1,4 +1,5 @@
 import React, { Component } from "react";
+import "./styles/Pagos.css";
 
 class DetalleRegistroVenta extends Component {
   constructor(props) {
@@ -38,26 +39,25 @@ class DetalleRegistroVenta extends Component {
   getVentaJSX(venta) {
     if (venta) {
       return (
-        <div className="card">
-          <card key={venta.IdRegistroVenta} className="card-body">
-            <p>VENTA</p>
-            <p>Fecha: {venta.FechaEmision}</p>
-            <p>Cliente RUC: {venta.NroTipoDocumento}</p>
-            <p>Cliente Razón Social: {venta.RazonSocial}</p>
-            <p>Sucursal: {venta.Sucursal}</p>
-            <p>Estado: {venta.Estado}</p>
-            <p>Tipo Comprobante: {venta.TipoComprobante}</p>
-            <p>Serie: {venta.Serie}</p>
-            <p>NumeroComprobante: {venta.NumeroComprobante}</p>
-            <p>Moneda: {venta.Abreviatura}</p>
-            <p>Gravadas: {venta.Gravadas}</p>
-            <p>Exoneradas: {venta.Exoneradas}</p>
-            <p>Inafectas: {venta.Inafectas}</p>
-            <p>IGV: {venta.IGV}</p>
-            <p>ICBPER: {venta.ICBPER}</p>
-            <p>Total: {venta.Total}</p>
-            <p>Descuento: {venta.DescuentoTotal}</p>
-            <p>Vuelto: {venta.Vuelto}</p>
+        <div>
+          <card key={venta.IdRegistroVenta}>            
+            <span>Fecha: {venta.FechaEmision}</span> <span></span>
+            <span>Cliente RUC: {venta.NroTipoDocumento}</span> <span></span> 
+            <span>Cliente Razón Social: {venta.RazonSocial}</span>  <span></span>
+            <span>Sucursal: {venta.Sucursal}</span>  <span></span>
+            <span>Estado: {venta.Estado}</span>  <span></span>
+            <span>Tipo Comprobante: {venta.TipoComprobante}</span>  <span></span>
+            <span>Serie: {venta.Serie}</span>  <span></span>
+            <span>NumeroComprobante: {venta.NumeroComprobante}</span>  <span></span>
+            <span>Moneda: {venta.Abreviatura}</span>  <span></span>
+            <span>Gravadas: {venta.Gravadas}</span>  <span></span>
+            <span>Exoneradas: {venta.Exoneradas}</span>  <span></span>
+            <span>Inafectas: {venta.Inafectas}</span>  <span></span>
+            <span>IGV: {venta.IGV}</span>  <span></span>
+            <span>ICBPER: {venta.ICBPER}</span>  <span></span>
+            <span>Total: {venta.Total}</span>  <span></span>
+            <span>Descuento: {venta.DescuentoTotal}</span>  <span></span>
+            <span>Vuelto: {venta.Vuelto}</span>  <span></span>
           </card>
         </div>
       );
@@ -68,12 +68,12 @@ class DetalleRegistroVenta extends Component {
     if (pagos) {
       return pagos.map(pago => {
         return (
-          <div key={pago.IdPago}>
-            <tr>
-              <td>{pago.Monto}</td>
-              <td>{pago.TipoPago}</td>
-              <td>{pago.Referencia}</td>
-            </tr>
+          <div className="items__carrito">
+            <card key={pago.IdPago} className="item__carrito">
+              <p>{pago.Monto}</p>
+              <p>{pago.TipoPago}</p>
+              <p>{pago.Referencia}</p>
+            </card>
           </div>
         );
       });
@@ -111,13 +111,14 @@ class DetalleRegistroVenta extends Component {
     if (items) {
       return items.map(item => {
         return (
-          <div key={item.IdDetalleVenta}>
-            <tr>
-              <td>{item.Cantidad}</td>
-              <td>{item.NombreProducto}</td>
-              <td>{item.NombrePresentacion}</td>
-              <td>{item.PrecioVenta}</td>
-            </tr>
+          <div className="items__carrito">
+            <card key={item.IdDetalleVenta} className="item__carrito">
+              <p>{item.Cantidad}</p>
+              <p>{item.NombreProducto}</p>
+              <p>{item.NombrePresentacion}</p>
+              <p>{item.PrecioVenta}</p>
+              <p>{item.PrecioVenta * item.Cantidad}</p>
+            </card>
           </div>
         );
       });
@@ -126,34 +127,111 @@ class DetalleRegistroVenta extends Component {
 
   render() {
     return (
-      <div className="container mt-5">
-        {this.getVentaJSX(this.state.Venta)}
-        <div>
-          <table className="table table-hover">
-            <thead>
-              <tr>
-                <th scope="col">Monto</th>
-                <th scope="col">TipoPago</th>
-                <th scope="col">Referencia</th>
-              </tr>
-            </thead>
+      <div className="detalles__venta">
+        <div class="accordion" id="accordionExample">
+          <div class="card">
+            <div class="card-header" id="headingOne">
+              <h2 class="mb-0">
+                <button
+                  class="btn btn-link"
+                  type="button"
+                  data-toggle="collapse"
+                  data-target="#collapseOne"
+                  aria-expanded="true"
+                  aria-controls="collapseOne"
+                >
+                  Detalle de Venta
+                </button>
+              </h2>
+            </div>
 
-            <tbody>{this.getPagosJSX(this.state.Pagos)}</tbody>
-          </table>
-        </div>
-        <div>
-          <table className="table table-hover">
-            <thead>
-              <tr>
-                <th scope="col">Cantidad</th>
-                <th scope="col">Producto</th>
-                <th scope="col">Presentacion</th>
-                <th scope="col">Precio</th>
-              </tr>
-            </thead>
-
-            <tbody>{this.getDetalleVentaJSX(this.state.DetallesVenta)}</tbody>
-          </table>
+            <div
+              id="collapseOne"
+              class="collapse show"
+              aria-labelledby="headingOne"
+              data-parent="#accordionExample"
+            >
+              <div class="card-body">
+                <div>{this.getVentaJSX(this.state.Venta)}</div>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header" id="headingTwo">
+              <h2 class="mb-0">
+                <button
+                  class="btn btn-link collapsed"
+                  type="button"
+                  data-toggle="collapse"
+                  data-target="#collapseTwo"
+                  aria-expanded="false"
+                  aria-controls="collapseTwo"
+                >
+                  Pagos
+                </button>
+              </h2>
+            </div>
+            <div
+              id="collapseTwo"
+              class="collapse"
+              aria-labelledby="headingTwo"
+              data-parent="#accordionExample"
+            >
+              <div class="card-body">
+                <div>
+                  <div className="">
+                    <div id="carrito" className="">
+                      <card className="titulo__item__carrito">
+                        <p>Monto</p>
+                        <p>TipoPago</p>
+                        <p>Referencia</p>
+                      </card>
+                      {this.getPagosJSX(this.state.Pagos)}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header" id="headingThree">
+              <h2 class="mb-0">
+                <button
+                  class="btn btn-link collapsed"
+                  type="button"
+                  data-toggle="collapse"
+                  data-target="#collapseThree"
+                  aria-expanded="false"
+                  aria-controls="collapseThree"
+                >
+                  Productos
+                </button>
+              </h2>
+            </div>
+            <div
+              id="collapseThree"
+              class="collapse"
+              aria-labelledby="headingThree"
+              data-parent="#accordionExample"
+            >
+              <div class="card-body">
+                <div>
+                  <div className="">
+                    <div id="carrito" className="">
+                      <card className="titulo__item__carrito">
+                        <p>Cantidad</p>
+                        <p>Producto</p>
+                        <p>Presentacion</p>
+                        <p>Precio</p>
+                        <p>Importe</p>
+                      </card>
+                      {this.getDetalleVentaJSX(this.state.DetallesVenta)}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     );
