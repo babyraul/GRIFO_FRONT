@@ -346,7 +346,9 @@ class PreVentaAdd extends React.Component{
                     PrecioVenta:dp.Precio.toFixed(2), 
                     Monto:dp.Precio,
                     mensaje:"",
-                    IdDetallePreventa:""
+                    IdDetallePreventa:"",
+                    PrecioEspecial:this.FindPrecioEspecial(item),
+                    PrecioFamiliar:this.FindPrecioFamiliar(item),
                 }))
                 
                 //se agrega al state solo el ultimo elemento de detprod q es e ultimo agregado
@@ -370,6 +372,34 @@ class PreVentaAdd extends React.Component{
         }
 
         //console.log(this.state.detallePreventa)
+    }
+
+    FindPrecioEspecial = item =>{
+        const listaProducto=this.state.dataProductos.productos
+        
+        const findItemPrecioEspecial= listaProducto.find( findItem =>{    
+            return (findItem.IdStock == item.IdStock && findItem.IdPresentacion == item.IdPresentacion
+                && findItem.IdPrecioPlantilla==6)
+        })
+        if (findItemPrecioEspecial.Precio) {
+           return (findItemPrecioEspecial.Precio) 
+        }else{
+            return 0
+        }
+    }
+
+    FindPrecioFamiliar = item =>{
+        const listaProducto=this.state.dataProductos.productos
+        
+        const findItemPrecioFamiliar= listaProducto.find( findItem =>{    
+            return (findItem.IdStock == item.IdStock && findItem.IdPresentacion == item.IdPresentacion
+                && findItem.IdPrecioPlantilla==5)
+        })
+        if (findItemPrecioFamiliar.Precio) {
+           return (findItemPrecioFamiliar.Precio) 
+        }else{
+            return 0
+        }
     }
 
     RemoveProductoInList(item){
