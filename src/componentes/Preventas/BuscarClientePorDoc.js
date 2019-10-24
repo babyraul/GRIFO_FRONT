@@ -44,7 +44,7 @@ class BuscarClientePorDoc extends React.Component {
             ></i>
           </button> */}
           <i
-            className="ml-1 fa fa-eye"
+            className="ml-1 fa fa-edit"
             title="ver opciones"
             data-toggle="collapse"
             data-target="#collapseExample"

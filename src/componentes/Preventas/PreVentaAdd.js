@@ -29,7 +29,7 @@ class PreVentaAdd extends React.Component{
             loading: true,
             error: null,
             buscar:"",
-            IdCliente:4,
+            IdCliente:"",
             Estado:"GENERANDO",
             IdPuntoVenta:1,
             dataProductos: {
@@ -57,7 +57,8 @@ class PreVentaAdd extends React.Component{
             Descuento:1,
             Total:1,
             IdModalidadPago:1,
-            IdCCE:1,
+            TiposDocumentosSunat:[],
+            IdTipoDocumentoSunat:"",
             Alias:"",
             ICBPERRestar:0,
             VenderConStock:"",
@@ -78,14 +79,35 @@ class PreVentaAdd extends React.Component{
     }
     
     componentDidMount = async () => {
-        this.NewPreVenta();
         this.getProductos();
-        this.getConfigVendeConStock()
+        this.getConfigVendeConStock();
+        /**PRIMERO SE EJECUTAN LAS FUNCIONES DEL PROMISE Y LUEGO CONTINUA AL NEWPREVENTA */
+        await Promise.all([
+            this.TraerClientePorDoc("99999999"),
+            this.getTiposDocumentoSunat()
+        ])
+        this.NewPreVenta()
         this.intervalo=setInterval(this.getProductos,1000)
     };
 
     componentWillUnmount(){
         clearInterval(this.intervalo)
+
+    }
+
+    getTiposDocumentoSunat = async () =>{
+        this.setState({ loading: true, error: null });
+        try {
+            const response = await fetch(`/api/preVentas/TipoDocumentoSunat/${this.state.IdPuntoVenta}`);
+            const data = await response.json();
+            this.setState({
+                loading: false,
+                TiposDocumentosSunat:data.DocumentosSunat,
+                IdTipoDocumentoSunat:data.DocumentosSunat[0].IdTipoDocumentoSunat
+            });
+        } catch (error) {
+            this.setState({ loading: false, error: error });
+        }
 
     }
 
@@ -659,20 +681,23 @@ class PreVentaAdd extends React.Component{
      * (STOCK CON COMPROBANTE - STOCK COMPROMETIDO PREVENTA)*/
     /************************************************************ */
     StockDisponible=producto=>{
-
-        //SE HACE HACE LA RESTA SOLO SI ES STOCK DISPONIBLE CON COMPROBANTE
+        const listaProducto=this.state.dataProductos.productos
         if (producto.IdTipoStock==1) {
-            const listaProducto=this.state.dataProductos.productos
-            const findStockComprometidoPreVenta= listaProducto.find( findItem =>{    
+            
+            const findStockComprometidoPreVentaCC= listaProducto.find( findItem =>{    
                 return(findItem.IdProducto == producto.IdProducto && 
                     findItem.IdPresentacion == producto.IdPresentacion
                     && findItem.IdTipoStock==3 && findItem.IdPrecioPlantilla==2)
             })
-            return ((producto.Stock-findStockComprometidoPreVenta.Stock).toFixed(2))
+            return ((producto.Stock-findStockComprometidoPreVentaCC.Stock).toFixed(2))
          }else{
-             return(producto.Stock.toFixed(2))
+            const findStockComprometidoPreVentaSC= listaProducto.find( findItem =>{    
+                return(findItem.IdProducto == producto.IdProducto && 
+                    findItem.IdPresentacion == producto.IdPresentacion
+                    && findItem.IdTipoStock==5 && findItem.IdPrecioPlantilla==2)
+            });
+            return ((producto.Stock-findStockComprometidoPreVentaSC.Stock).toFixed(2))
          }
-
     }
 
     NewPreVenta(){
@@ -694,7 +719,7 @@ class PreVentaAdd extends React.Component{
                     Descuento:this.state.Descuento,
                     Total:this.state.totalMonto,
                     IdModalidadPago:this.state.IdModalidadPago,
-                    IdCCE:this.state.IdCCE,
+                    TiposDocumentosSunat:this.state.TiposDocumentosSunat,
                     Alias:this.state.Alias
                 }),
                 headers: {
@@ -815,6 +840,7 @@ class PreVentaAdd extends React.Component{
     }
 
     GenerarPreVenta = IdPreventa => {
+
         this.setState({ loading: true, error: null });
         try {
             this.RestarImpuestoBolsas()
