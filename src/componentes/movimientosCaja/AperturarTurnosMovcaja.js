@@ -177,9 +177,12 @@ class AperturarTurnosMovcaja extends React.Component{
                     MontoInicial: data.Turno[0][0].MontoInicial,
                     MontoFinalEfectivoSistema: data.Turno[0][0].MontoFinalEfectivoSistema, 
                     MontoFinalEfectivoSistemaTemp:data.Turno[0][0].MontoFinalEfectivoSistema,
-                    MontoFinalTarjetaCSistema: data.Turno[0][0].MontoFinalTarjetaCSistema, 
-                    MontoFinalTarjetaDSistema: data.Turno[0][0].MontoFinalTarjetaDSistema, 
-                    MontoFinalOtraTarjetaSistema: data.Turno[0][0].MontoFinalOtraTarjetaSistema, 
+
+                    MontoFinalTarjetaMasterCardSistema:data.Turno[0][0].MontoFinalTarjetaMasterCardSistema,
+                    MontoFinalTarjetaVisaSistema:data.Turno[0][0].MontoFinalTarjetaVisaSistema,
+                    MontoFinalTarjetaAmericanSistema:data.Turno[0][0].MontoFinalTarjetaAmericanSistema,
+                    MontoFinalOtraTarjetaSistema:data.Turno[0][0].MontoFinalOtraTarjetaSistema,
+
                     Saldo:data.Turno[0][0].MontoFinalEfectivoSistema
                 })
                 if (data.Turno[1][0].Estado == 1) {
@@ -399,7 +402,59 @@ class AperturarTurnosMovcaja extends React.Component{
                 loading: false,
                 dataM: data
             })
-            console.log(data[0][0][0].IdTipoPago) //Este se va a evaluar y se va a setear en los montos finales
+            
+            if(data[0][0][0].IdTipoPago != null || data[0][0][0].IdTipoPago == 1){ //Efectivo
+                this.setState({
+                    MontoFinalEfectivoSistema: data[0][0][0].TotalPorTipoPago,
+                    MontoFinalEfectivoSistemaTemp: data[0][0][0].TotalPorTipoPago 
+                })
+            }else{
+                this.setState({
+                    MontoFinalEfectivoSistema: 0,
+                    MontoFinalEfectivoSistemaTemp: 0 
+                })
+            }
+            
+            if(data[0][0][1].IdTipoPago != null || data[0][0][1].IdTipoPago == 2){ //MasterCard
+                this.setState({
+                    MontoFinalTarjetaMasterCardSistema: data[0][0][1].TotalPorTipoPago
+                })
+            }else{
+                this.setState({
+                    MontoFinalTarjetaMasterCardSistema: 0,
+                })
+            }
+
+            if(data[0][0][2].IdTipoPago != null || data[0][0][2].IdTipoPago == 3){ //Visa
+                this.setState({
+                    MontoFinalTarjetaVisaSistema: data[0][0][2].TotalPorTipoPago
+                })
+            }else{
+                this.setState({
+                    MontoFinalTarjetaVisaSistema: 0,
+                })
+            }
+
+            if(data[0][0][3].IdTipoPago != null || data[0][0][3].IdTipoPago == 4){ //American
+                this.setState({
+                    MontoFinalTarjetaAmericanSistema: data[0][0][3].TotalPorTipoPago
+                })
+            }else{
+                this.setState({
+                    MontoFinalTarjetaAmericanSistema: 0,
+                })
+            }
+
+            if(data[0][0][4].IdTipoPago != null || data[0][0][4].IdTipoPago == 5){ //Otra targeta
+                this.setState({
+                    MontoFinalOtraTarjetaSistema: data[0][0][4].TotalPorTipoPago
+                })
+            }else{
+                this.setState({
+                    MontoFinalOtraTarjetaSistema: 0,
+                })
+            }
+
         }catch(error){
             this.setState({loading: false, error: error})
         }
@@ -843,7 +898,7 @@ class TurnoCierre extends React.Component{ //Va todo el formulario de cierre de 
                                         <td align="center"><img src={EfectivoLogo}/>Efectivo</td>
                                         <td align="center">{this.props.state.MontoFinalEfectivoSistema}</td>
                                         <td>
-                                            <input onChange={this.props.handleChange} type="number" placeholder="Monto Físico" name="MontoFinalEfectivoFisico" value={this.props.state.MontoFinalEfectivoFisico}></input>
+                                            <input disabled={!this.props.state.ArqueoShow} onChange={this.props.handleChange} type="number" placeholder="Monto Físico" name="MontoFinalEfectivoFisico" value={this.props.state.MontoFinalEfectivoFisico}></input>
                                         </td>
                                     </tr>
                                     <tr>
