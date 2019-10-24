@@ -369,6 +369,7 @@ class PreVentaAdd extends React.Component{
                     IdDetallePreventa:"",
                     PrecioEspecial:this.FindPrecioEspecial(item),
                     PrecioFamiliar:this.FindPrecioFamiliar(item),
+                    PrecioCosto:this.GetPrecioCosto(item)
                 }))
                 
                 //se agrega al state solo el ultimo elemento de detprod q es e ultimo agregado
@@ -391,6 +392,20 @@ class PreVentaAdd extends React.Component{
             notificationStock0(item)
         }
 
+    }
+
+    GetPrecioCosto = item =>{
+        const listaProducto=this.state.dataProductos.productos
+        
+        const findItemPrecioCosto= listaProducto.find( findItem =>{    
+            return (findItem.IdStock == item.IdStock && findItem.IdPresentacion == item.IdPresentacion
+                && findItem.IdPrecioPlantilla==1)
+        })
+        if (findItemPrecioCosto && findItemPrecioCosto.Precio) {
+            return (findItemPrecioCosto.Precio) 
+         }else{
+             return 0
+         }
     }
 
     FindPrecioEspecial = item =>{
@@ -647,16 +662,16 @@ class PreVentaAdd extends React.Component{
 
 
     FindPrecioCosto = item =>{
-        const listaProducto=this.state.dataProductos.productos
+        //const listaProducto=this.state.dataProductos.productos
         
-        const findItemPrecioCosto= listaProducto.find( findItem =>{    
+        /*const findItemPrecioCosto= listaProducto.find( findItem =>{    
             return(findItem.IdStock == item.IdStock && findItem.IdPresentacion == item.IdPresentacion
                 && findItem.IdPrecioPlantilla==1)
-        })
+        })*/
 
-        if (item.PrecioVenta < findItemPrecioCosto.Precio) {
-            item.mensaje=`PRECIO INGRESADO ${item.PrecioVenta} ES MENOR AL PRECIO DE COSTO DEL PRODUCTO ${findItemPrecioCosto.Precio}`
-            item.PrecioVenta=findItemPrecioCosto.Precio
+        if (item.PrecioVenta < item.PrecioCosto) {
+            item.mensaje=`PRECIO INGRESADO ${item.PrecioVenta} ES MENOR AL PRECIO DE COSTO DEL PRODUCTO ${item.PrecioCosto}`
+            item.PrecioVenta=item.PrecioCosto
             item.Monto=item.PrecioVenta*item.Cantidad
             notificationPrecioCosto(item)
             item.mensaje=""
@@ -691,12 +706,18 @@ class PreVentaAdd extends React.Component{
             })
             return ((producto.Stock-findStockComprometidoPreVentaCC.Stock).toFixed(2))
          }else{
-            const findStockComprometidoPreVentaSC= listaProducto.find( findItem =>{    
-                return(findItem.IdProducto == producto.IdProducto && 
-                    findItem.IdPresentacion == producto.IdPresentacion
-                    && findItem.IdTipoStock==5 && findItem.IdPrecioPlantilla==2)
-            });
-            return ((producto.Stock-findStockComprometidoPreVentaSC.Stock).toFixed(2))
+            if (producto.IdTipoStock==2) {
+                const findStockComprometidoPreVentaSC= listaProducto.find( findItem =>{    
+                    return(findItem.IdProducto == producto.IdProducto && 
+                        findItem.IdPresentacion == producto.IdPresentacion
+                        && findItem.IdTipoStock==5 && findItem.IdPrecioPlantilla==2)
+                });
+                /**ESTE IF ESTA PARA QUITAR UN VEZ TODOS TENGAN TIPOSTOCK=5 */
+                if (findStockComprometidoPreVentaSC) {
+                    return ((producto.Stock-findStockComprometidoPreVentaSC.Stock).toFixed(2)) 
+                }else{return (producto.Stock.toFixed(2))}
+                
+            }
          }
     }
 
@@ -1080,7 +1101,7 @@ class PreVentaAdd extends React.Component{
                             <div className="card-body">
                             <div className="col col-lg-12">
                             <div className="row form-group col-12">
-                                <div className="col-4">
+                                <div className="col-6">
 
                                     {/* *************************
                                       ***BUSCAR CLIENTE POR DOC**
@@ -1111,7 +1132,7 @@ class PreVentaAdd extends React.Component{
                                         FindPrecioCosto = {this.FindPrecioCosto}
                                     />
                                 </div>
-                                <div className="col-3">
+                                {/* <div className="col-3">
                                     <Keyboard
                                         keyboardRef={r => (this.keyboard = r)}
                                         layout={{
@@ -1126,7 +1147,7 @@ class PreVentaAdd extends React.Component{
                                         onChangeAll={inputObj => this.onChangeAll(inputObj)}
                                         //onKeyPress={button => this.onKeyPress(button)}
                                     />                                   
-                                </div>
+                                </div> */}
                                 <div className="col-5">
                                     <div className="row form-group">
                                         <input type="text" placeholder="Buscar" className="PreVBuscarProducto mr-2" value={this.state.buscar}

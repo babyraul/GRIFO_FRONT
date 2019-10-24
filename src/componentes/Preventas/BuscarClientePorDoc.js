@@ -45,11 +45,19 @@ class BuscarClientePorDoc extends React.Component {
           </button> */}
           <i
             className="ml-1 fa fa-edit"
-            title="ver opciones"
+            title="mostrar/ocultar opciones"
             data-toggle="collapse"
             data-target="#collapseExample"
             aria-expanded="false"
             aria-controls="collapseExample"
+          ></i>
+          <i
+            className="ml-1 fa fa-calculator"
+            title="mostrar/ocultar Teclado Numerico"
+            data-toggle="collapse"
+            data-target="#collapseTecladoNumeros"
+            aria-expanded="false"
+            aria-controls="collapseTecladoNumeros"
           ></i>
         </div>
       </React.Fragment>
