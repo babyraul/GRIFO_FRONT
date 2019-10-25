@@ -753,6 +753,7 @@ class PreVentaAdd extends React.Component{
                         newPreventaId:data
                     })
                 console.log(this.state.newPreventaId)
+                
                 })
                 .catch(err => console.log(err));
             
@@ -882,7 +883,8 @@ class PreVentaAdd extends React.Component{
             .then(res => res.json())
             .then(data => console.log(data))
             .catch(err => console.log(err));
-            //window.location.reload(true)
+            window.location.reload(true)
+            
         } catch (error) {
             this.setState({
                 loading: false,
