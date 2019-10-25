@@ -91,7 +91,6 @@ class AlmacenEdit extends React.Component {
       await fetch(`/api/almacenes/edit/${IdAlmacen}`)
       .then(res => res.json())
       .then(data => {
-        console.log(data.results[0]);
         this.getEmpresas();
         this.getEmpleados(data.results[0].IdEmpresa);
         this.getSucursales(data.results[0].IdEmpresa);

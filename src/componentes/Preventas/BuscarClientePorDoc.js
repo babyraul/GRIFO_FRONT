@@ -6,7 +6,7 @@ class BuscarClientePorDoc extends React.Component {
       <React.Fragment>
         <div>Datos del Cliente: </div>
         <input
-          className="mb-1"
+          className="mb-1 DocClientePreventa"
           name="Documento"
           onChange={this.props.DocChange}
           type="text"
@@ -15,12 +15,18 @@ class BuscarClientePorDoc extends React.Component {
           required
           onFocus={() => this.props.setActiveInputDoc("Documento")}
         />
-        
+        <button
+            className="btn btn-primary ml-1"
+            onClick={this.props.handleClickNuevo}
+            title="Nuevo Cliente"
+          >
+            <i className="fa fa-plus" title="Nuevo Cliente"></i>
+        </button>
         <div>{this.props.dataCliente.RazonSocial}</div>
         <div className="mt-1">
           <input
             name="Alias"
-            onChange={this.AliasChange}
+            onChange={this.props.AliasChange}
             type="text"
             value={this.props.Alias}
             placeholder="Alias (opcional)"
@@ -37,20 +43,21 @@ class BuscarClientePorDoc extends React.Component {
               title="Traer Datos por DNI (Puede demorar)"
             ></i>
           </button> */}
-          <button
-            className="btn btn-primary ml-1"
-            onClick={this.props.handleClickNuevo}
-            title="Nuevo Cliente"
-          >
-            <i className="fa fa-plus" title="Nuevo Cliente"></i>
-          </button>
           <i
-            className="ml-1 fa fa-eye"
-            title="ver opciones"
+            className="ml-1 fa fa-edit"
+            title="mostrar/ocultar opciones"
             data-toggle="collapse"
             data-target="#collapseExample"
             aria-expanded="false"
             aria-controls="collapseExample"
+          ></i>
+          <i
+            className="ml-1 fa fa-calculator"
+            title="mostrar/ocultar Teclado Numerico"
+            data-toggle="collapse"
+            data-target="#collapseTecladoNumeros"
+            aria-expanded="false"
+            aria-controls="collapseTecladoNumeros"
           ></i>
         </div>
       </React.Fragment>

@@ -8,6 +8,10 @@
 .inputCantidadDet{
   padding: 4px 4px 4px 12px;
   border-radius: 0px;
+
+}.DocClientePreventa{
+  padding: 4px 4px 4px 12px;
+  width: 150px;
 }
 
 .inputMontoDet{

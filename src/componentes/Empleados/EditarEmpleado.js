@@ -53,7 +53,6 @@ class EditarEmpleado extends React.Component {
       fetch(`/api/empleados/edit/${IdEmpleado}`)
       .then(res => res.json())
       .then(data => {
-        console.log(data[0]);
         this.setState({
           loading:false,
           IdEmpleado: data[0].IdEmpleado,
