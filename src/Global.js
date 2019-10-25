@@ -17,6 +17,12 @@ export const VISA = 3;
 export const AMERICAN = 4;
 export const OTROS = 5;
 
+//MODALIDAD PAGO
+export const CONTADO = 1;
+export const CREDITO = 2;
+export const MIXTO = 3;
+export const OTRA_MODALIDAD_PAGO = 4;
+
 //Ajuste de decimales -- documentacion: https://developer.mozilla.org/es/docs/Web/JavaScript/Referencia/Objetos_globales/Math/floor
 export const decimalAdjust = function (type, value, exp) {
     // Si el exp no está definido o es cero...

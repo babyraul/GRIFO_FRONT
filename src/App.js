@@ -40,7 +40,7 @@ import PreVentaAdd from './componentes/Preventas/PreVentaAdd';
 
 import Pagos from './pages/RegistroVentas/Pagos';
 import GestionPreventas from './pages/GestionPreventas';
-import RegistrosVenta from './pages/RegistroVentas/RegistrosVenta';
+import DetalleRegistroVenta from './pages/RegistroVentas/DetalleRegistroVenta';
 
 /***************************************
  *             MIDDLEWARES             *
@@ -51,6 +51,7 @@ import RouterConSesion from "./Middlewares/RouterConSesion"
 
 
 import ComboList from './componentes/clientes/ComboList';
+import RegistrosVentas from './pages/RegistroVentas/RegistrosVentas';
 // import CPV from './componentes/PuntoVenta/ConfigPuntoVenta';
 
 
@@ -96,7 +97,8 @@ function App() {
             <RouterConLogin exact path="/preVentas/add" component={PreVentaAdd} />
             <RouterConLogin exact path="/pagos/:IdPreventa" component={Pagos} />
             <RouterConLogin exact path="/gestionpreventas" component={GestionPreventas} />
-            <RouterConLogin exact path="/registrosventas/:IdRegistroVenta" component={RegistrosVenta} />
+            <RouterConLogin exact path="/detalleregistroventas/:IdRegistroVenta" component={DetalleRegistroVenta} />
+            <RouterConLogin exact path="/registrosventas" component={RegistrosVentas} />
           </Switch>
         </Layout>
       </BrowserRouter>
