@@ -3,7 +3,6 @@ import { GUARDAR_SESION, BORRAR_SESION } from "../actionTypes";
 const sinSesion = {
   isLoggedIn: null,
   loading: false,
-  promiseGetSesion: null
 };
 
 /**

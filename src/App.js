@@ -3,6 +3,7 @@ import { BrowserRouter, Switch, Route } from 'react-router-dom';
 import { Provider } from 'react-redux';
 import store from './redux/store';
 import './App.css';
+import "./componentes/styles/@fortawesome/fontawesome-free/css/all.css"
 
 
 /***************************************
@@ -29,7 +30,6 @@ import ClientesNuevo from './componentes/clientes/ClientesNuevo';
 import ClientesEditar from './componentes/clientes/ClientesEditar';
 import Login from './pages/Login';
 import Usuarios from './pages/Usuarios';
-import Layout from './Layout';
 import Landing from './Landing';
 import Productos from './pages/Productos';
 import NewProduct from './pages/NewProduct';
@@ -37,7 +37,6 @@ import Presentaciones from './pages/Presentaciones';
 import AperturarTurnosMovcaja from './componentes/movimientosCaja/AperturarTurnosMovcaja.js';
 import turnosDetalle from './componentes/turnosDetalle/turnosDetalle.js';
 import PreVentaAdd from './componentes/Preventas/PreVentaAdd';
-import "./componentes/styles/@fortawesome/fontawesome-free/css/all.css"
 
 import Pagos from './pages/RegistroVentas/Pagos';
 import GestionPreventas from './pages/GestionPreventas';
@@ -46,6 +45,7 @@ import RegistrosVenta from './pages/RegistroVentas/RegistrosVenta';
 /***************************************
  *             MIDDLEWARES             *
  ***************************************/
+import Layout from './Layout';
 import RouterConLogin from "./Middlewares/RouterConLogin"
 import RouterConSesion from "./Middlewares/RouterConSesion"
 
@@ -55,7 +55,6 @@ import ComboList from './componentes/clientes/ComboList';
 
 
 function App() {
-  //const filtro='7';
   return (
     <Provider store={store}>
       <BrowserRouter>
