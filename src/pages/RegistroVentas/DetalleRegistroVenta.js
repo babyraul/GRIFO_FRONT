@@ -162,8 +162,23 @@ class DetalleRegistroVenta extends Component {
     doc.setFontSize(10);
     doc.setFontType("italic");
     doc.text("Contatrib ERP", pageWidth - 7, pageHeight - 7, "right");
+    
+   
+    doc.autoPrint();
+    
+        
+     //window.open(doc.output('bloburl'), '_blank')
+     //doc.output('dataurlnewwindow');
 
-    doc.save(this.state.Venta.Serie + '-' + this.state.Venta.NumeroComprobante + '.pdf');
+   // window.open(doc.output('datauristring'));
+    
+   
+   ; 
+   //doc.output('dataurlnewwindow');
+   window.open(doc.output('bloburl'), '_blank');
+   doc.save(this.state.Venta.Serie + '-' + this.state.Venta.NumeroComprobante + '.pdf');
+  
+   
   }
 
   render() {
