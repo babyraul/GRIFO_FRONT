@@ -81,6 +81,10 @@ class AperturarTurnosMovcaja extends React.Component{
             MontoFinalTarjetaAmericanFisico:0,
             MontoFinalOtraTarjetaFisico:0,
 
+            MontoFinalTotal:0,
+            MontoEntradas:0,
+            MontoSalidas:0,
+
             ObservacionApertura:'',
 //Datos del movimiento
             IdSupervisorMov:'', //Por ahora, se elige un usuario y se valida con su clave. Tiene que ver un tema de permisos, roles y usuarios para poder obtener el superviso que le dará el permiso para el movimiento
@@ -139,19 +143,40 @@ class AperturarTurnosMovcaja extends React.Component{
         this.obtenerCajas = this.obtenerCajas.bind(this);
         //Montos
         this.getMontoFinalSistema = this.getMontoFinalSistema.bind(this)
+        this.getMontosEntradasSalidas = this.getMontosEntradasSalidas.bind(this)
         
     }
 
     componentDidMount(){
         //si la sesión está iniciada traer su información. Enviar el IdTurnoCaja y verifico si la fecha fin esta null, si esta null quiere decir que no esta cerrado el turno y se debe montar todo el contenido
         this.verificarTurno();
-        this.getMontoFinalSistema();
+        //this.getMontoFinalSistema();
+        
         //Tengo que verificar si hay una sesión, si hay debo obtener el IdTurno y mandarlo para ver si la fecha es null o no, si es null
         //Mando todo el turno y lo muestro para que se mantenga la informacion
         
         //Si no es null me retorna una confirmacion para aperturar nueva caja.
 
         //this.obtenerMovimientos()
+    }
+
+    getMontosEntradasSalidas = () => {
+        let sumEntTemp=0;
+        let sumSalTemp=0;
+        this.state.data.movCajas.map((obj)=>{
+            if (obj.Tipo == "Entrada"){
+                sumEntTemp = sumEntTemp + obj.Monto
+                
+            } else if (obj.Tipo == "Salida") {
+                sumSalTemp = sumSalTemp + obj.Monto
+            }
+        })
+        this.setState({
+            MontoEntradas: sumEntTemp,
+            MontoSalidas: sumSalTemp
+        })
+        console.log(this.state.MontoEntradas,' + ',
+        this.state.MontoSalidas)
     }
 
     verificarTurno = async() => {
@@ -177,7 +202,7 @@ class AperturarTurnosMovcaja extends React.Component{
                     MontoInicial: data.Turno[0][0].MontoInicial,
                     MontoFinalEfectivoSistema: data.Turno[0][0].MontoFinalEfectivoSistema, 
                     MontoFinalEfectivoSistemaTemp:data.Turno[0][0].MontoFinalEfectivoSistema,
-
+                    //Revisar si es necesario traer los datos cada vez que se verifica el turno o solo al cierre
                     MontoFinalTarjetaMasterCardSistema:data.Turno[0][0].MontoFinalTarjetaMasterCardSistema,
                     MontoFinalTarjetaVisaSistema:data.Turno[0][0].MontoFinalTarjetaVisaSistema,
                     MontoFinalTarjetaAmericanSistema:data.Turno[0][0].MontoFinalTarjetaAmericanSistema,
@@ -336,6 +361,7 @@ class AperturarTurnosMovcaja extends React.Component{
                 loading: false,
                 data: data
             })
+            await this.getMontosEntradasSalidas();
             //console.log(data)
         }catch(error){
             this.setState({loading: false, error: error})
@@ -402,59 +428,37 @@ class AperturarTurnosMovcaja extends React.Component{
                 loading: false,
                 dataM: data
             })
+            data[0][0].map((obj) => {
+                console.log("holis ",obj.IdTipoPago)
+                console.log(this.state.MontoFinalTotal)
+                if(obj.IdTipoPago == 1){ //Efectivo
+                    this.setState({
+                        MontoFinalEfectivoSistema: data[0][0][0].TotalPorTipoPago,
+                        MontoFinalEfectivoSistemaTemp: data[0][0][0].TotalPorTipoPago 
+                    })
+                }
+                if(obj.IdTipoPago == 2){ //MasterCard
+                    this.setState({
+                        MontoFinalTarjetaMasterCardSistema: data[0][0][1].TotalPorTipoPago
+                    })
+                }
+                if(obj.IdTipoPago == 3){ //Visa
+                    this.setState({
+                        MontoFinalTarjetaVisaSistema: data[0][0][2].TotalPorTipoPago
+                    })
+                }
+                if(obj.IdTipoPago == 4){ //American
+                    this.setState({
+                        MontoFinalTarjetaAmericanSistema: data[0][0][3].TotalPorTipoPago
+                    })
+                }
+                if(obj.IdTipoPago == 5){ //Otra targeta
+                    this.setState({
+                        MontoFinalOtraTarjetaSistema: data[0][0][4].TotalPorTipoPago
+                    })
+                }
+            })
             
-            if(data[0][0][0].IdTipoPago != null || data[0][0][0].IdTipoPago == 1){ //Efectivo
-                this.setState({
-                    MontoFinalEfectivoSistema: data[0][0][0].TotalPorTipoPago,
-                    MontoFinalEfectivoSistemaTemp: data[0][0][0].TotalPorTipoPago 
-                })
-            }else{
-                this.setState({
-                    MontoFinalEfectivoSistema: 0,
-                    MontoFinalEfectivoSistemaTemp: 0 
-                })
-            }
-            
-            if(data[0][0][1].IdTipoPago != null || data[0][0][1].IdTipoPago == 2){ //MasterCard
-                this.setState({
-                    MontoFinalTarjetaMasterCardSistema: data[0][0][1].TotalPorTipoPago
-                })
-            }else{
-                this.setState({
-                    MontoFinalTarjetaMasterCardSistema: 0,
-                })
-            }
-
-            if(data[0][0][2].IdTipoPago != null || data[0][0][2].IdTipoPago == 3){ //Visa
-                this.setState({
-                    MontoFinalTarjetaVisaSistema: data[0][0][2].TotalPorTipoPago
-                })
-            }else{
-                this.setState({
-                    MontoFinalTarjetaVisaSistema: 0,
-                })
-            }
-
-            if(data[0][0][3].IdTipoPago != null || data[0][0][3].IdTipoPago == 4){ //American
-                this.setState({
-                    MontoFinalTarjetaAmericanSistema: data[0][0][3].TotalPorTipoPago
-                })
-            }else{
-                this.setState({
-                    MontoFinalTarjetaAmericanSistema: 0,
-                })
-            }
-
-            if(data[0][0][4].IdTipoPago != null || data[0][0][4].IdTipoPago == 5){ //Otra targeta
-                this.setState({
-                    MontoFinalOtraTarjetaSistema: data[0][0][4].TotalPorTipoPago
-                })
-            }else{
-                this.setState({
-                    MontoFinalOtraTarjetaSistema: 0,
-                })
-            }
-
         }catch(error){
             this.setState({loading: false, error: error})
         }
@@ -606,6 +610,8 @@ class AperturarTurnosMovcaja extends React.Component{
         this.setState({
             modalIsOpenCierre:true
         })
+        //LLamar a la funcion traer montos
+        this.getMontoFinalSistema();
     }
 
     handleChange = (e)=>{
@@ -932,18 +938,25 @@ class TurnoCierre extends React.Component{ //Va todo el formulario de cierre de 
                                 </tbody>
                             </table>  
                             <div className="col-3"></div>
-                                <label>Monto Final Total Sistema:  {parseFloat(this.props.state.MontoFinalEfectivoSistema) +
+                                <label>Monto Final Total Sistema:  {(parseFloat(this.props.state.MontoFinalEfectivoSistema) +
                                                             parseFloat(this.props.state.MontoFinalTarjetaMasterCardSistema) +
                                                             parseFloat(this.props.state.MontoFinalTarjetaVisaSistema) +
                                                             parseFloat(this.props.state.MontoFinalTarjetaAmericanSistema) +
-                                                            parseFloat(this.props.state.MontoFinalOtraTarjetaSistema)} </label> 
+                                                            parseFloat(this.props.state.MontoFinalOtraTarjetaSistema) +
+                                                            parseFloat(this.props.state.MontoEntradas) -
+                                                            parseFloat(this.props.state.MontoSalidas)).toFixed(2)} </label> 
                             <div className="col-3"></div>
-                                <label>Monto Final Total Físico:  {parseFloat(this.props.state.MontoFinalEfectivoFisico) +
+                                <label>Monto Final Total Físico:  {(parseFloat(this.props.state.MontoFinalEfectivoFisico) +
                                                             parseFloat(this.props.state.MontoFinalTarjetaMasterCardFisico) +
                                                             parseFloat(this.props.state.MontoFinalTarjetaVisaFisico) +
                                                             parseFloat(this.props.state.MontoFinalTarjetaAmericanFisico) +
-                                                            parseFloat(this.props.state.MontoFinalOtraTarjetaFisico)} </label>      
-        
+                                                            parseFloat(this.props.state.MontoFinalOtraTarjetaFisico)).toFixed(2)} </label>      
+                            <div className="col-3"></div>
+                            <div className="row form-group col-12">
+                                <div className="col-6"></div>
+                                <button className="btn btn-outline-primary fas fa-arrow-alt-circle-up" type="submit"> Cerrar Caja</button>        
+                            </div>
+                            
                         </div>
                     </div>
                     
@@ -1020,11 +1033,13 @@ class TurnoCierre extends React.Component{ //Va todo el formulario de cierre de 
                                     </tr>
                                 </tbody>
                             </table> 
-                            <button onClick={this.props.CalcularArqueo}>Calcular</button>
+                            <div className="row form-group col-12">
+                                <div className="col-6"></div>
+                                <button className="btn btn-outline-primary fas fa-arrow-alt-circle-up" onClick={this.props.CalcularArqueo}> Calcular</button>
+                            </div>
                         </div> 
                     </div>  
                 </div>
-                <button type="submit">Cerrar Caja</button>    
             </form>
             </React.Fragment>
         )

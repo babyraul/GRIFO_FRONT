@@ -5,12 +5,14 @@ import Moment from 'react-moment';
 import MovimientosDetalle from "./MovimientosDetalle.js";
 //Modales
 import Modal from "../../componentes/Modal.js";
+//Css
+import "../styles/ListaMovimientos.css"
 
 class ListMovimientos extends React.Component{
     render(){
         return(
             <div className="col-4">
-                <table className="table table-hover text-center">
+                <table id="tableListMov" className="fixed_header table table-hover text-center">
                     <thead className="text-center bg-primary text-white">
                         <tr>
                             <th scope="col">Día</th>
