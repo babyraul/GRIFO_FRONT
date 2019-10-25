@@ -91,8 +91,8 @@ class GestionPreventas extends Component {
         this.setState({ respuestaDeletePreventa: responseData.respuesta });
         if (this.state.respuestaDeletePreventa === true) {
           swal(
-            "¡Borrado!",
-            "¡La Preventa ha sido borrado satisfactoriamente!",
+            "¡Borrada!",
+            "¡La Preventa ha sido borrada satisfactoriamente!",
             "success"
           );
         }
