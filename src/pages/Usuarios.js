@@ -51,7 +51,8 @@ const Usuarios = () => {
             accessor:   key,
             filterMethod: (filter, rows) =>
                 matchSorter(rows, filter.value, { keys: [key] }),
-            filterAll: true
+            filterAll: true,
+            style: { "align-self": "center", "padding-inline": "20px" }
         }
     }
 
