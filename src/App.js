@@ -40,7 +40,6 @@ import PreVentaAdd from './componentes/Preventas/PreVentaAdd';
 
 import Pagos from './pages/RegistroVentas/Pagos';
 import GestionPreventas from './pages/GestionPreventas';
-import RegistrosVenta from './pages/RegistroVentas/RegistrosVenta';
 import CPV from './componentes/PuntoVenta/ConfigPuntoVenta';
 import DetalleRegistroVenta from './pages/RegistroVentas/DetalleRegistroVenta';
 

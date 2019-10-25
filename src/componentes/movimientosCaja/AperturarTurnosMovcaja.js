@@ -430,7 +430,6 @@ class AperturarTurnosMovcaja extends React.Component{
             })
             data[0][0].map((obj) => {
                 console.log("holis ",obj.IdTipoPago)
-                console.log(this.state.MontoFinalTotal)
                 if(obj.IdTipoPago == 1){ //Efectivo
                     this.setState({
                         MontoFinalEfectivoSistema: data[0][0][0].TotalPorTipoPago,
@@ -458,7 +457,24 @@ class AperturarTurnosMovcaja extends React.Component{
                     })
                 }
             })
-            
+            console.log(this.state.MontoFinalTotal)
+            this.setState({
+                MontoFinalTotal: ((this.state.MontoFinalEfectivoSistema) + 
+                                  (this.state.MontoFinalTarjetaMasterCardSistema) + 
+                                  (this.state.MontoFinalTarjetaVisaSistema) + 
+                                  (this.state.MontoFinalTarjetaAmericanSistema) + 
+                                  (this.state.MontoFinalOtraTarjetaSistema) + 
+                                  (this.state.MontoEntradas) )
+            })
+            console.log(this.state.MontoFinalTotal,' = ',
+                        this.state.MontoFinalEfectivoSistema ,' + ',
+                        this.state.MontoFinalTarjetaMasterCardSistema ,' + ',
+                        this.state.MontoFinalTarjetaVisaSistema, ' + ',
+                        this.state.MontoFinalTarjetaAmericanSistema, ' + ',
+                        this.state.MontoFinalOtraTarjetaSistema, ' + ',
+                        this.state.MontoEntradas, ' - ',
+                        this.state.MontoSalidas
+                        )
         }catch(error){
             this.setState({loading: false, error: error})
         }
@@ -630,7 +646,7 @@ class AperturarTurnosMovcaja extends React.Component{
     }
 
     handleChangeTipoMovimiento = (e)=>{
-        
+        //Revisar aca el monto de entradas y ambiarlo por el monto toal final sistema
         if(e.target.value === "Entrada"){
             this.setState({
                 MontoFinalEfectivoSistemaTemp: parseFloat(this.state.MontoFinalEfectivoSistema) + parseFloat(this.state.Monto)
