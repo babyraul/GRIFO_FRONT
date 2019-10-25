@@ -112,6 +112,35 @@ class PreVentaAdd extends React.Component{
 
     }
 
+    getBotonTipoComprobante = (IdTipoDocumentoSunat,NombreDocSunat) => {
+        const DocumentosSunat = this.state.TiposDocumentosSunat
+        //console.log(DocumentosSunat)
+        const findTipoDoc = DocumentosSunat.filter((doc) => {
+            return (
+                doc.IdTipoDocumentoSunat == IdTipoDocumentoSunat
+            )
+        })
+        //console.log(findTipoDoc)
+        if (findTipoDoc.length>0) {
+            return(
+                <React.Fragment>
+                <button
+                    type="button"
+                    className={
+                    this.state.IdTipoDocumentoSunat === IdTipoDocumentoSunat
+                    ? "preventa__tipo--comprobante--item--active"
+                    : "preventa__tipo--comprobante--item"
+                    }
+                    value={this.state.IdTipoDocumentoSunat}
+                    onClick={()=>this.handleTipoComprobante(IdTipoDocumentoSunat)}
+                >
+                {NombreDocSunat}
+                </button>
+                </React.Fragment>
+            )
+        }
+    }
+
     getProductosMasVendidos = async () =>{
         this.setState({ loading: true, error: null });
         
@@ -1223,7 +1252,16 @@ class PreVentaAdd extends React.Component{
                                         {/* TIPOS DE COMPROBANTES DE PAGO */}
                                         <div className="encabezado">
                                             <div className="preventa__tipo--comprobante">
-                                                <button
+                                                {
+                                                    this.getBotonTipoComprobante(4,"Boleta")
+                                                }
+                                                {
+                                                    this.getBotonTipoComprobante(2,"Factura")
+                                                }
+                                                {
+                                                    this.getBotonTipoComprobante(1,"Vale")
+                                                }
+                                                {/* <button
                                                     type="button"
                                                     className={
                                                     this.state.IdTipoDocumentoSunat === 2
@@ -1258,7 +1296,7 @@ class PreVentaAdd extends React.Component{
                                                     onClick={()=>this.handleTipoComprobante(1)}
                                                 >
                                                     Vale
-                                                </button>
+                                                </button> */}
                                             </div>
                                         </div>
                                         
