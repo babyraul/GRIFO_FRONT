@@ -83,7 +83,7 @@ class PreVentaAdd extends React.Component{
         this.getConfigVendeConStock();
         /**PRIMERO SE EJECUTAN LAS FUNCIONES DEL PROMISE Y LUEGO CONTINUA AL NEWPREVENTA */
         await Promise.all([
-            this.TraerClientePorDoc("99999999"),
+            await this.TraerClientePorDoc("99999999"),
             this.getTiposDocumentoSunat()
         ])
         this.NewPreVenta()
@@ -320,7 +320,7 @@ class PreVentaAdd extends React.Component{
 
     }
 
-    ListaStockPorCliente(data){
+    ListaStockPorCliente = async(data) =>{
         
         const listaProducto=this.state.dataProductos.productos
         for (let i = 0; i < data.length; i++) {
@@ -495,7 +495,7 @@ class PreVentaAdd extends React.Component{
     TraerClientePorDoc = async (DNI) => {
         //console.log(DNI)
         try {
-            fetch(`/api/preVentas/traerCliente/${DNI}`)
+            await fetch(`/api/preVentas/traerCliente/${DNI}`)
             .then(res => res.json())
             .then(data => {
                 
@@ -721,12 +721,12 @@ class PreVentaAdd extends React.Component{
          }
     }
 
-    NewPreVenta(){
+    NewPreVenta = async() =>{
         //console.log(this.state)
         this.setState({ loading: true, error: null });
 
         try {
-            fetch("/api/preVentas/add",{
+            await fetch("/api/preVentas/add",{
                 method: "POST",
                 body: JSON.stringify({
                     IdCliente:this.state.IdCliente,
@@ -740,7 +740,7 @@ class PreVentaAdd extends React.Component{
                     Descuento:this.state.Descuento,
                     Total:this.state.totalMonto,
                     IdModalidadPago:this.state.IdModalidadPago,
-                    TiposDocumentosSunat:this.state.TiposDocumentosSunat,
+                    IdTipoDocumentoSunat:this.state.IdTipoDocumentoSunat,
                     Alias:this.state.Alias
                 }),
                 headers: {
@@ -752,7 +752,7 @@ class PreVentaAdd extends React.Component{
                     this.setState({
                         newPreventaId:data
                     })
-                /*this.AddDetallePreVenta(this.state.newPreventaId)*/
+                console.log(this.state.newPreventaId)
                 })
                 .catch(err => console.log(err));
             
@@ -871,14 +871,18 @@ class PreVentaAdd extends React.Component{
                     Estado:"GENERADO",
                     IdCliente:this.state.IdCliente,
                     Total:this.RestarImpuestoBolsas(),
-                    Alias:this.state.Alias
+                    Alias:this.state.Alias,
+
                 }),
                 headers: {
                     Accept: "application/json",
                     "Content-Type": "application/json"
                 }
             })
-            window.location.reload(true)
+            .then(res => res.json())
+            .then(data => console.log(data))
+            .catch(err => console.log(err));
+            //window.location.reload(true)
         } catch (error) {
             this.setState({
                 loading: false,
