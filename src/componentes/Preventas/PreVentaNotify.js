@@ -17,7 +17,7 @@ export function notificationStock0(item) {
     type: "warning",
     theme: "bootstrap-v4",
     layout: "topCenter",
-    text: `${item.NombreProducto} - ${item.NombrePresentacion} se encuentra sin Stock disponible`,
+    text: `${item.NombreProducto} - ${item.NombrePresentacion} SE ENCUENTRA SIN STOCK DISPONIBLE`,
     timeout: 1500
   }).show();
 }

@@ -1,0 +1,33 @@
+import React from "react";
+
+class ListaProductos extends React.Component{
+    render(){
+        return(
+            <React.Fragment>
+                {
+                    this.props.listaProductos.map(producto=>{
+                        return(
+                            <tr key="{producto.IdStock}">
+                                <td onClick={()=>this.props.AddProductoInList(producto)} style={{fontSize:"14px"}}>
+                                    {producto.NombreProducto} - {producto.NombrePresentacion}
+                                </td>
+                                <td onClick={()=>this.props.AddProductoInList(producto)} bgcolor="#2E60FA">
+                                    <div style={{ color: 'white',textAlign:"end"}}>
+                                        {producto.Precio.toFixed(2)}
+                                    </div>
+                                </td>
+                                <td onClick={()=>this.props.AddProductoInList(producto)} bgcolor="#BBBBBB">
+                                    <div style={{ textAlign:"end" }}>
+                                        {this.props.StockDisponible(producto)}
+                                    </div>
+                                </td>
+                            </tr>
+                        )
+                    })
+                }
+            </React.Fragment>
+        )
+    }
+}
+
+export default ListaProductos;

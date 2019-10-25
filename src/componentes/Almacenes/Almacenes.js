@@ -94,7 +94,7 @@ class Almacenes extends React.Component {
 
   //para mostrar si es principal 1 = Si , 0 = No
   showPrincipal(principal) {
-    console.log(principal);
+    
     if (principal === 1) {
       return "Principal";
     } else {
