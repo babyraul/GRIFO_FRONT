@@ -31,6 +31,47 @@
    /* margin-left: auto;  */
 }
 
+.encabezado{
+  display: flex;
+  flex-flow: column;      
+  justify-content: center; 
+  flex-basis: 40%;
+}
+
+.preventa__tipo--comprobante{
+  display: flex;
+  margin-bottom: 10px;
+}
+.preventa__tipo--comprobante--item{
+  background-color: #D7D6D6;
+  flex-grow: 1;
+  text-align: center;
+  border: none;
+  height: 45px;
+  margin-top: 5px;
+}
+
+.preventa__tipo--comprobante--item:hover{
+  background-color: #007bff;
+  flex-grow: 3;
+  transition: flex .5s;
+  color: white;
+  cursor: pointer;
+}
+
+.preventa__tipo--comprobante--item--active{
+  background-color: #007bff;
+  color: white;
+  flex-grow: 3;
+  color: white;
+  transition: flex .5s;
+  cursor: pointer;
+  text-align: center;
+  border: none;
+  height: 45px;
+  margin-top: 5px;
+}
+
 /***************************
 **PARA EL TECLADO NUMERICO**
 ****************************/
