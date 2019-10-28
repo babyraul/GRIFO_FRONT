@@ -31,11 +31,24 @@
    /* margin-left: auto;  */
 }
 
-.encabezado{
+.preventa__container{
+  display: flex;
+  flex-flow: column;
+  align-items: center;
+}
+.preventaPV {
+  display: flex;
+  justify-content: space-between;
+  width: 80%;
+  margin-top: 2%;
+}
+
+.encabezadoPV{
   display: flex;
   flex-flow: column;      
   justify-content: center; 
-  flex-basis: 40%;
+  flex-basis: 50%;
+  margin-bottom: 10px;
 }
 
 .preventa__tipo--comprobante{
