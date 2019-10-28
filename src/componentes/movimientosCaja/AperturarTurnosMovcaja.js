@@ -463,7 +463,8 @@ class AperturarTurnosMovcaja extends React.Component{
                                   (this.state.MontoFinalTarjetaMasterCardSistema) + 
                                   (this.state.MontoFinalTarjetaVisaSistema) + 
                                   (this.state.MontoFinalTarjetaAmericanSistema) + 
-                                  (this.state.MontoFinalOtraTarjetaSistema) + 
+                                  (this.state.MontoFinalOtraTarjetaSistema) - 
+                                  (this.state.MontoSalidas) +
                                   (this.state.MontoEntradas) )
             })
             console.log(this.state.MontoFinalTotal,' = ',
@@ -966,7 +967,9 @@ class TurnoCierre extends React.Component{ //Va todo el formulario de cierre de 
                                                             parseFloat(this.props.state.MontoFinalTarjetaMasterCardFisico) +
                                                             parseFloat(this.props.state.MontoFinalTarjetaVisaFisico) +
                                                             parseFloat(this.props.state.MontoFinalTarjetaAmericanFisico) +
-                                                            parseFloat(this.props.state.MontoFinalOtraTarjetaFisico)).toFixed(2)} </label>      
+                                                            parseFloat(this.props.state.MontoFinalOtraTarjetaFisico)  +
+                                                            parseFloat(this.props.state.MontoEntradas) -
+                                                            parseFloat(this.props.state.MontoSalidas)).toFixed(2)} </label>      
                             <div className="col-3"></div>
                             <div className="row form-group col-12">
                                 <div className="col-6"></div>
