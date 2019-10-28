@@ -6,9 +6,9 @@ import './App.css';
 import "./componentes/styles/@fortawesome/fontawesome-free/css/all.css"
 
 
-/***************************************
- *           RUTAS / PAGINAS           *
- ***************************************/
+/*******************************
+ *           PAGINAS           *
+ *******************************/
 import ClientesListaContainer from './componentes/clientes/ClientesListaContainerN';
 import Empleados from './componentes/Empleados/Empleados';
 import EmpleadoAddMaster from './componentes/Empleados/EmpleadoAddMaster';
@@ -41,6 +41,13 @@ import PreVentaAdd from './componentes/Preventas/PreVentaAdd';
 import Pagos from './pages/RegistroVentas/Pagos';
 import GestionPreventas from './pages/GestionPreventas';
 import RegistrosVenta from './pages/RegistroVentas/RegistrosVenta';
+
+
+/********************************
+ *           SUBRUTAS           *
+ ********************************/
+import EmpresaRoute from './Middlewares/routes/EmpresaRoute';
+
 
 /***************************************
  *             MIDDLEWARES             *
@@ -97,6 +104,13 @@ function App() {
             <RouterConLogin exact path="/pagos/:IdPreventa" component={Pagos} />
             <RouterConLogin exact path="/gestionpreventas" component={GestionPreventas} />
             <RouterConLogin exact path="/registrosventas/:IdRegistroVenta" component={RegistrosVenta} />
+
+
+            {/*****************************
+              *           RUTAS           *
+              *****************************/}
+            <Route path="/empresa" component={EmpresaRoute} />
+
           </Switch>
         </Layout>
       </BrowserRouter>
