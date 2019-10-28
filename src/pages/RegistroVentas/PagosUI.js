@@ -240,12 +240,12 @@ const PagosUI = props => {
             >
               Pagar
             </button>
-            <LinkButton
-              to={`/detalleregistroventas/${props.IdRegistroVenta}`}
+            <button
+              onClick={props.handleSavePDF}
               className="btn btn-outline-primary ml-5"
             >
               Ver Venta
-            </LinkButton>
+            </button>
           </div>
         </div>
       </div>

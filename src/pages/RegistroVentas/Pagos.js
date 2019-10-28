@@ -2,6 +2,7 @@ import React, { Component } from "react";
 import PagosUI from "./PagosUI";
 import swal from "sweetalert";
 import { IGV, ICBPER, round, CONTADO } from "../../Global";
+import jsPDF from "jspdf";
 
 class Pagos extends Component {
   constructor(props) {
@@ -16,6 +17,7 @@ class Pagos extends Component {
       Vuelto: null,
       IdRegistroVenta: null,
       Venta: {},
+      DetallesVenta: [],
       Total: 0.0,
       Subtotales: [],
       Gravadas: [],
@@ -42,6 +44,7 @@ class Pagos extends Component {
     this.setTotalPagado = this.setTotalPagado.bind(this);
     this.getVuelto = this.getVuelto.bind(this);
     this.handleDescuentoOnKeyUp = this.handleDescuentoOnKeyUp.bind(this);
+    this.handleSavePDF = this.handleSavePDF.bind(this);
   }
 
   async componentDidMount() {
@@ -304,8 +307,8 @@ class Pagos extends Component {
       });
     }
   };
-  registrarVenta() {
-    fetch("/api/ventas/new", {
+  async registrarVenta() {
+    await fetch("/api/ventas/new", {
       method: "POST",
       body: JSON.stringify({
         IdPreventa: this.state.preventa.IdPreventa,
@@ -320,7 +323,7 @@ class Pagos extends Component {
     })
       .then(this.setState({ isLoading: false }))
       .then(response => response.json())
-      .then(responseData => {
+      .then(async responseData => {
         const [[table_data], [header]] = responseData;
         let error = false;
         if (header._estado) error = header._estado;
@@ -330,11 +333,15 @@ class Pagos extends Component {
           swal("ERROR", error, "error");
         } else {
           const [{ IdRegistroVenta }] = table_data;
-          this.setState({ IdRegistroVenta: IdRegistroVenta });
-          this.registrarPago(IdRegistroVenta);
-          // this.getVenta(IdRegistroVenta);
 
-        this.props.history.push('/gestionpreventas')
+          this.setState({ IdRegistroVenta: IdRegistroVenta })
+          await Promise.all([
+            this.registrarPago(IdRegistroVenta),
+            this.getVenta(IdRegistroVenta),  
+            this.getDetalleVenta(IdRegistroVenta)   
+          ])       
+
+        //this.props.history.push('/gestionpreventas')
         }
       })
       .catch(error => {
@@ -343,21 +350,35 @@ class Pagos extends Component {
       });
   }
 
-  getVenta(IdRegistroVenta) {
+  async getVenta(IdRegistroVenta) {
     var IdRegistroVenta = this.state.IdRegistroVenta;
 
-    fetch(`/api/ventas/get/${IdRegistroVenta}`)
+    await fetch(`/api/ventas/get/${IdRegistroVenta}`)
       .then(response => response.json())
       .then(Venta =>
         this.setState({
           Venta: Venta.respuesta[0],
           isLoading: false
-        })
-      )
-    // alert("Venta Registrada")
+        }),
+        alert("Venta Registrada")
+      )     
+       
     .catch(error =>
       this.setState({ error, isLoading: false })
     );
+  }
+  async getDetalleVenta(IdRegistroVenta) {
+    var IdRegistroVenta = this.state.IdRegistroVenta;
+
+  await  fetch(`/api/ventas/detalles/${IdRegistroVenta}`)
+      .then(response => response.json())
+      .then(DetallesVenta =>
+        this.setState({
+          DetallesVenta: DetallesVenta.respuesta,
+          isLoading: false
+        })   
+      )
+      .catch(error => this.setState({ error, isLoading: false }));
   }
   registrarPago(IdRegistroVenta) {
     const DetallesPagos = this.state.Pagos.map(pago => {
@@ -384,19 +405,51 @@ class Pagos extends Component {
       .then(response => response.json())
       .then(responseData => {
         const [[table_data], [header]] = responseData;
-        let error = false;
+        let error = false;   
         if (header._estado) error = header._estado;
         else if (header._estadoRegistroVentas !== true)
           error = header._estadoRegistroVentas;
         if (error) {
           swal("ERROR", error, "error");
         }
-      })
+      }) 
       .catch(error => {
         console.log(error);
         this.setState({ error, isLoading: false });
       });
   }
+  async handleSavePDF() {
+    
+    let doc = await new jsPDF({
+    });
+    var pageHeight =
+      doc.internal.pageSize.height || doc.internal.pageSize.getHeight();
+    var pageWidth =
+      doc.internal.pageSize.width || doc.internal.pageSize.getWidth();
+    doc.setFontSize(14);
+    doc.text(this.state.Venta.Serie + '-' + this.state.Venta.NumeroComprobante, 90, 10);
+    doc.autoTable({
+      body: this.state.DetallesVenta,
+      columns:[
+        {header: 'CANTIDAD', dataKey: 'Cantidad'},
+        {header: 'PRODUCTO', dataKey: 'NombreProducto'},
+        {header: 'PRESENTACIÓN', dataKey: 'NombrePresentacion'},
+        {header: 'PRECIO', dataKey: 'PrecioVenta'},
+        {header: 'IMPORTE', dataKey: 'Importe'}
+      ],
+      theme: 'plain'
+    });
+    doc.setFontSize(10);
+    doc.setFontType("italic");
+    doc.text("Contatrib ERP", pageWidth - 7, pageHeight - 7, "right");
+   
+   doc.autoPrint();
+   window.open(doc.output('bloburl'), '_blank')
+   
+ doc.save(this.state.Venta.Serie + '-' + this.state.Venta.NumeroComprobante + '.pdf');
+     
+  }
+
   render() {
     return (
       <div>
@@ -410,6 +463,7 @@ class Pagos extends Component {
           handleDescuento={this.handleDescuento}
           handlePagar={this.handlePagar}
           handleDescuentoOnKeyUp={this.handleDescuentoOnKeyUp}
+          handleSavePDF={this.handleSavePDF}
         />
       </div>
     );
