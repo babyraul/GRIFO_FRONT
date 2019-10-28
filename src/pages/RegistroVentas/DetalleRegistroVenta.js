@@ -194,10 +194,10 @@ class DetalleRegistroVenta extends Component {
       <div className="detalles__venta">
          <div className="opciones__venta">
          <button
-            className="btn btn-outline-danger ml-1 mr-1"
+            className="btn btn-outline-success ml-1 mr-1"
             onClick={this.handleSavePDF}
           >
-            {<i className="fas fa-file-pdf"></i>}
+            {<i className="fas fa-print"></i>}
           </button>
          </div>
          

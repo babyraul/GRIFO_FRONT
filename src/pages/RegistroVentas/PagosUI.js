@@ -244,7 +244,7 @@ const PagosUI = props => {
               onClick={props.handleSavePDF}
               className="btn btn-outline-primary ml-5"
             >
-              Ver Venta
+              <i class="fas fa-print"></i>
             </button>
           </div>
         </div>
