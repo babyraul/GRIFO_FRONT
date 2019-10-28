@@ -140,6 +140,11 @@ class DetalleRegistroVenta extends Component {
   }
 
   handleSavePDF() {
+    // chrome://restart
+    // --kiosk-printing
+    // --disable-print-preview
+    //window.print();
+    
     let doc = new jsPDF({
     });
     var pageHeight =
@@ -164,7 +169,7 @@ class DetalleRegistroVenta extends Component {
     doc.text("Contatrib ERP", pageWidth - 7, pageHeight - 7, "right");
     
    
-    doc.autoPrint();
+    
     
         
      //window.open(doc.output('bloburl'), '_blank')
@@ -173,9 +178,12 @@ class DetalleRegistroVenta extends Component {
    // window.open(doc.output('datauristring'));
     
    
-   ; 
+   
    //doc.output('dataurlnewwindow');
-   window.open(doc.output('bloburl'), '_blank');
+   //window.open(doc.output('bloburl'), '_blank');
+   doc.autoPrint();
+   window.open(doc.output('bloburl'), '_blank')
+   
    doc.save(this.state.Venta.Serie + '-' + this.state.Venta.NumeroComprobante + '.pdf');
   
    
