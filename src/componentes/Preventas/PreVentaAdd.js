@@ -70,12 +70,14 @@ class PreVentaAdd extends React.Component{
         this.DocChange = this.DocChange.bind(this)
         this.NewPreVenta = this.NewPreVenta.bind(this)
         this.TipoStockChange = this.TipoStockChange.bind(this)
+        this.handleTipoComprobante = this.handleTipoComprobante.bind(this)
         //funcion de los 3 botones del detalle, tienen q estar para q funcione
         // xq esta en otro componente
         this.AddProductoInList = this.AddProductoInList.bind(this)
         this.AgregarCantidadDet = this.AgregarCantidadDet.bind(this)
         this.RestarCantidadDet = this.RestarCantidadDet.bind(this)
         this.RemoveProductoInList = this.RemoveProductoInList.bind(this)
+        this.PrecioChange = this.PrecioChange.bind(this)
     }
     
     componentDidMount = async () => {
@@ -109,6 +111,35 @@ class PreVentaAdd extends React.Component{
             this.setState({ loading: false, error: error });
         }
 
+    }
+
+    getBotonTipoComprobante = (IdTipoDocumentoSunat,NombreDocSunat) => {
+        const DocumentosSunat = this.state.TiposDocumentosSunat
+        //console.log(DocumentosSunat)
+        const findTipoDoc = DocumentosSunat.filter((doc) => {
+            return (
+                doc.IdTipoDocumentoSunat == IdTipoDocumentoSunat
+            )
+        })
+        //console.log(findTipoDoc)
+        if (findTipoDoc.length>0) {
+            return(
+                <React.Fragment>
+                <button
+                    type="button"
+                    className={
+                    this.state.IdTipoDocumentoSunat === IdTipoDocumentoSunat
+                    ? "preventa__tipo--comprobante--item--active"
+                    : "preventa__tipo--comprobante--item"
+                    }
+                    value={this.state.IdTipoDocumentoSunat}
+                    onClick={()=>this.handleTipoComprobante(IdTipoDocumentoSunat)}
+                >
+                {NombreDocSunat}
+                </button>
+                </React.Fragment>
+            )
+        }
     }
 
     getProductosMasVendidos = async () =>{
@@ -198,6 +229,12 @@ class PreVentaAdd extends React.Component{
         this.setState({ filtroTipoStock: parseInt(e.target.value) });
 
     };
+
+    handleTipoComprobante(IdTipoDocumentoSunat) {
+        this.setState({
+          IdTipoDocumentoSunat: IdTipoDocumentoSunat
+        });
+    }
 
     onChangeCheckBox = e => {
 
@@ -369,7 +406,8 @@ class PreVentaAdd extends React.Component{
                     IdDetallePreventa:"",
                     PrecioEspecial:this.FindPrecioEspecial(item),
                     PrecioFamiliar:this.FindPrecioFamiliar(item),
-                    PrecioCosto:this.GetPrecioCosto(item)
+                    PrecioCosto:this.GetPrecioCosto(item),
+                    PrecioMenor:this.FindPrecioMenor(item)
                 }))
                 
                 //se agrega al state solo el ultimo elemento de detprod q es e ultimo agregado
@@ -406,6 +444,20 @@ class PreVentaAdd extends React.Component{
          }else{
              return 0
          }
+    }
+
+    FindPrecioMenor = item =>{
+        const listaProducto=this.state.dataProductos.productos
+        
+        const findItemPrecioMenor= listaProducto.find( findItem =>{    
+            return (findItem.IdStock == item.IdStock && findItem.IdPresentacion == item.IdPresentacion
+                && findItem.IdPrecioPlantilla==2)
+        })
+        if (findItemPrecioMenor && findItemPrecioMenor.Precio) {
+           return (findItemPrecioMenor.Precio) 
+        }else{
+            return 0
+        }
     }
 
     FindPrecioEspecial = item =>{
@@ -597,7 +649,8 @@ class PreVentaAdd extends React.Component{
                     IdPresentacion:item.IdPresentacion,
                     Cantidad:item.Cantidad,
                     Monto:this.RestadICBPERMonto(item.IdAfectacionIgv,item.Cantidad,item.Monto),
-                    PrecioVenta:this.RestarICBPER(item.IdAfectacionIgv,item.PrecioVenta)
+                    PrecioVenta:this.RestarICBPER(item.IdAfectacionIgv,item.PrecioVenta),
+                    Precio:item.Precio
                     
                 }),
                 headers: {
@@ -617,15 +670,25 @@ class PreVentaAdd extends React.Component{
     /**ACTUALIZA EL STOCK COMPROMETIDO PREVENTA SEGUN LA VARIACION EN LA CANTIDAD */
     /**************************************************************************** */
     ActualizarStockComprometidoPreventa = ( item,variacionStock ) => {
+        //console.log(item)
         const listaProducto=this.state.dataProductos.productos
-
-        const findStockComprometidoPreventa = listaProducto.find( findItem =>{    
-            return(findItem.IdProducto == item.IdProducto && findItem.IdPresentacion == item.IdPresentacion
-                && findItem.IdPrecioPlantilla == item.IdPrecioPlantilla && findItem.IdTipoStock == 3)
-        })
+        let findStockComprometido=""
+        if (item.IdTipoStock==1) {
+            findStockComprometido = listaProducto.find( findItem =>{    
+                return(findItem.IdProducto == item.IdProducto && findItem.IdPresentacion == item.IdPresentacion
+                    && findItem.IdPrecioPlantilla == item.IdPrecioPlantilla && findItem.IdTipoStock == 3)
+            })    
+        }else{
+            if (item.IdTipoStock==2) {
+                findStockComprometido = listaProducto.find( findItem =>{    
+                    return(findItem.IdProducto == item.IdProducto && findItem.IdPresentacion == item.IdPresentacion
+                        && findItem.IdPrecioPlantilla == item.IdPrecioPlantilla && findItem.IdTipoStock == 5)
+                })
+            }
+        }
 
         try {
-            fetch(`/api/preVentas/editStockCompromPreV/${findStockComprometidoPreventa.IdStock}`,{
+            fetch(`/api/preVentas/editStockCompromPreV/${findStockComprometido.IdStock}`,{
                 method:"PUT",
                 body: JSON.stringify({
                     variacionStock:variacionStock
@@ -641,6 +704,22 @@ class PreVentaAdd extends React.Component{
                 error: error,
             });
         }
+    }
+
+    PrecioChange = (e,item) => {
+        const listaItems= this.state.detallePreventa.detalleItem
+        const key=listaItems.indexOf(item)
+
+        const {value } = e.target;
+
+        listaItems[key].Precio=value
+        listaItems[key].PrecioVenta=value
+
+        this.setState(this.state.detallePreventa)
+        listaItems[key].Monto=value*listaItems[key].Cantidad
+        this.montoTotalDetalle(listaItems)
+        
+        this.ActualizarDetallePreventa(listaItems[key])
     }
 
     InputPrecioVentaChange =(event,item)=>{
@@ -752,7 +831,7 @@ class PreVentaAdd extends React.Component{
                     this.setState({
                         newPreventaId:data
                     })
-                console.log(this.state.newPreventaId)
+                    console.log(this.state.newPreventaId)
                 })
                 .catch(err => console.log(err));
             
@@ -872,7 +951,7 @@ class PreVentaAdd extends React.Component{
                     IdCliente:this.state.IdCliente,
                     Total:this.RestarImpuestoBolsas(),
                     Alias:this.state.Alias,
-
+                    IdTipoDocumentoSunat:this.state.IdTipoDocumentoSunat
                 }),
                 headers: {
                     Accept: "application/json",
@@ -880,9 +959,10 @@ class PreVentaAdd extends React.Component{
                 }
             })
             .then(res => res.json())
-            .then(data => console.log(data))
+            .then(data => window.location.reload(true)/*console.log(data)*/)
             .catch(err => console.log(err));
             //window.location.reload(true)
+            
         } catch (error) {
             this.setState({
                 loading: false,
@@ -957,7 +1037,7 @@ class PreVentaAdd extends React.Component{
                             <div className="card-body">
                             <div className="col col-lg-12">
                             <div className="row form-group col-12">
-                                <div className="col-4">
+                                <div className="col-6">
 
                                     {/* *************************
                                       ***BUSCAR CLIENTE POR DOC**
@@ -988,7 +1068,7 @@ class PreVentaAdd extends React.Component{
                                         FindPrecioCosto = {this.FindPrecioCosto}
                                     />
                                 </div>
-                                <div className="col-3">
+                                {/* <div className="col-3">
                                     <Keyboard
                                         keyboardRef={r => (this.keyboard = r)}
                                         layout={{
@@ -1003,22 +1083,44 @@ class PreVentaAdd extends React.Component{
                                         onChangeAll={inputObj => this.onChangeAll(inputObj)}
                                         //onKeyPress={button => this.onKeyPress(button)}
                                     />                                   
-                                </div>
+                                </div> */}
                                 <div className="col-5">
                                     <div className="row form-group">
-                                        <input type="text" placeholder="Buscar" className="PreVBuscarProducto mr-2" value={this.state.buscar}
-                                            onChange={this.handleChange} autoFocus/>
-                                        <label className="mr-2 mt-1">Con Comprobante</label>
-                                        <input
-                                            type="checkbox"
-                                            name="filtroTipoStock"
-                                            className="filtroTipoStock mt-2"
-                                            onChange={this.onChangeCheckBox}
-                                            value={this.state.filtroTipoStock}
-                                            checked={this.state.checkfiltroTipoStock}
-                                        />
+                                        {/* TIPOS DE COMPROBANTES DE PAGO */}
+                                        <div className="encabezado">
+                                            <div className="preventa__tipo--comprobante">
+                                                <div className="encabezado">
+                                                    {
+                                                        this.getBotonTipoComprobante(4,"Boleta")
+                                                    }
+                                                    {
+                                                        this.getBotonTipoComprobante(2,"Factura")
+                                                    }
+                                                    {
+                                                        this.getBotonTipoComprobante(1,"Vale")
+                                                    }
+                                                </div>
+                                            </div>
+                                        </div>
+                                        
+                                        {/* ***************************** */}
+                                        
                                     </div>
                                     <div className="row form-group">
+                                        <input type="text" placeholder="Buscar" className="PreVBuscarProducto mr-2" value={this.state.buscar}
+                                                onChange={this.handleChange} autoFocus/>
+                                            <label className="mr-2 mt-1">Con Comprobante</label>
+                                            <input
+                                                type="checkbox"
+                                                name="filtroTipoStock"
+                                                className="filtroTipoStock mt-2"
+                                                onChange={this.onChangeCheckBox}
+                                                value={this.state.filtroTipoStock}
+                                                checked={this.state.checkfiltroTipoStock}
+                                        />    
+                                    </div>
+                                    <div className="row form-group">
+                                        {/* PESTAÑAS LISTAS DE PRODUCTOS */}
                                         <ul className="nav nav-pills" id="pills-tab" role="tablist">
                                             <li className="nav-item">
                                                 <a className="nav-link active" id="pills-general-tab" data-toggle="pill" href="#pills-general" role="tab" aria-controls="pills-general" aria-selected="true">General</a>
@@ -1030,12 +1132,13 @@ class PreVentaAdd extends React.Component{
                                                 <a className="nav-link" id="pills-vendidos-tab" data-toggle="pill" href="#pills-vendidos" role="tab" aria-controls="pills-vendidos" aria-selected="false">+ Vendidos</a>
                                             </li>
                                         </ul>
-                                        <div className="tab-content" id="pills-tabContent">
+                                        {/* **************************** */}
+                                        <div className="tab-content mt-1s" id="pills-tabContent">
                                             <div className="tab-pane fade show active" id="pills-general" role="tabpanel" aria-labelledby="pills-general-tab">
                                                 <div id="tableProdPreventa">
                                                     <table className="table table-hover">
                                                         <tbody>
-                                                            No se encontró coincidencias
+                                                            No se encontraron coincidencias
                                                         </tbody>
                                                     </table>
                                                 </div>      
@@ -1044,7 +1147,7 @@ class PreVentaAdd extends React.Component{
                                                 <div id="tableProdPreventa2">
                                                     <table className="table table-hover">
                                                         <tbody>
-                                                            No se encontró coincidencias
+                                                            No se encontraron coincidencias
                                                         </tbody>
                                                     </table>
                                                 </div>                 
@@ -1053,7 +1156,7 @@ class PreVentaAdd extends React.Component{
                                                 <div id="tableProdPreventa3">
                                                     <table className="table table-hover">
                                                         <tbody>
-                                                            No se encontró coincidencias
+                                                            No se encontraron coincidencias
                                                         </tbody>
                                                     </table>
                                                 </div>
@@ -1134,6 +1237,7 @@ class PreVentaAdd extends React.Component{
                                         RestarCantidadDet={this.RestarCantidadDet}
                                         RemoveProductoInList={this.RemoveProductoInList}
                                         FindPrecioCosto = {this.FindPrecioCosto}
+                                        PrecioChange = {this.PrecioChange}
                                     />
                                 </div>
                                 {/* <div className="col-3">
@@ -1154,19 +1258,44 @@ class PreVentaAdd extends React.Component{
                                 </div> */}
                                 <div className="col-5">
                                     <div className="row form-group">
-                                        <input type="text" placeholder="Buscar" className="PreVBuscarProducto mr-2" value={this.state.buscar}
-                                            onChange={this.handleChange} autoFocus/>
-                                        <label className="mr-2 mt-1">Con Comprobante</label>
-                                        <input
-                                            type="checkbox"
-                                            name="filtroTipoStock"
-                                            className="filtroTipoStock mt-2"
-                                            onChange={this.onChangeCheckBox}
-                                            value={this.state.filtroTipoStock}
-                                            checked={this.state.checkfiltroTipoStock}
-                                        />
+                                        {/* TIPOS DE COMPROBANTES DE PAGO */}
+                                        <div className="preventa__container">
+                                            <div className="preventaPV">
+                                                <div className="encabezadoPV">
+                                                    <div className="preventa__tipo--comprobante">
+                                                        {
+                                                            this.getBotonTipoComprobante(4,"Boleta")
+                                                        }
+                                                        {
+                                                            this.getBotonTipoComprobante(2,"Factura")
+                                                        }
+                                                        {
+                                                            this.getBotonTipoComprobante(1,"Vale")
+                                                        }
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        
+                                        
+                                        {/* ***************************** */}
+                                        
                                     </div>
                                     <div className="row form-group">
+                                        <input type="text" placeholder="Buscar" className="PreVBuscarProducto mr-2" value={this.state.buscar}
+                                                onChange={this.handleChange} autoFocus/>
+                                            <label className="mr-2 mt-1">Con Comprobante</label>
+                                            <input
+                                                type="checkbox"
+                                                name="filtroTipoStock"
+                                                className="filtroTipoStock mt-2"
+                                                onChange={this.onChangeCheckBox}
+                                                value={this.state.filtroTipoStock}
+                                                checked={this.state.checkfiltroTipoStock}
+                                        />    
+                                    </div>
+                                    <div className="row form-group">
+                                        {/* PESTAÑAS LISTAS DE PRODUCTOS */}
                                         <ul className="nav nav-pills" id="pills-tab" role="tablist">
                                             <li className="nav-item">
                                                 <a className="nav-link active" id="pills-general-tab" data-toggle="pill" href="#pills-general" role="tab" aria-controls="pills-general" aria-selected="true">General</a>
@@ -1178,6 +1307,7 @@ class PreVentaAdd extends React.Component{
                                                 <a className="nav-link" id="pills-vendidos-tab" data-toggle="pill" href="#pills-vendidos" role="tab" aria-controls="pills-vendidos" aria-selected="false">+ Vendidos</a>
                                             </li>
                                         </ul>
+                                        {/* **************************** */}
                                         <div className="tab-content mt-1s" id="pills-tabContent">
                                             <div className="tab-pane fade show active" id="pills-general" role="tabpanel" aria-labelledby="pills-general-tab">
                                                 <div id="tableProdPreventa">
