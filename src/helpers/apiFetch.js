@@ -24,6 +24,7 @@ const apiFetch = async (url, estadoNombreList=[], fetchOptions={}) => {
         [data_tables, headers] = await respuesta.json();
     } catch (error) {
         console.error(error);
+        console.error(respuesta);
         Notify("Respuesta mal formada:\n", "error")
         return {error}
     }
