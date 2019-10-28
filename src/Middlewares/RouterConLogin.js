@@ -11,11 +11,11 @@ const RequiereLogin = ({component: Component, ...props}) => {
         case true: return <Component sesion={sesion} {...props}/>
         case null: return <PageLoading/>
         case false: return <Redirect
-                to={{
-                    pathname: "/login",
-                    state: { from: props.location }
-                }}
-            />;
+                                to={{
+                                    pathname: "/login",
+                                    state: { from: props.location }
+                                }}
+                            />;
         default:
     }
     
