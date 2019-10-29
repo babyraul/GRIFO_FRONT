@@ -44,7 +44,7 @@ const PagosUI = props => {
     <>
       <div className="pagos__container">
         <div className="pagos">
-          <div className="preventa__container">
+          <div className="preventa__container_data">
             <div className="preventa__cliente">
               <h6>{props.preventa.Alias}</h6>
               <p>
