@@ -11,15 +11,14 @@ import "../styles/ListaMovimientos.css"
 class ListMovimientos extends React.Component{
     render(){
         return(
-            <div className="col-4">
                 <table id="tableListMov" className="fixed_header table table-hover text-center">
                     <thead className="text-center bg-primary text-white">
                         <tr>
-                            <th scope="col">Día</th>
-                            <th scope="col">Hora</th>
-                            <th scope="col">Tipo</th>
-                            <th scope="col">Monto</th>
-                            <th scope="col" hidden={!this.props.state.btnVerDetallesMov}>Detalles</th>
+                            <th width="25px">Día</th>
+                            <th >Hora</th>
+                            <th >Tipo</th>
+                            <th >Monto</th>
+                            <th hidden={!this.props.state.btnVerDetallesMov}>Detalles</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -28,13 +27,13 @@ class ListMovimientos extends React.Component{
                         if(this.props.state.btnVerDetallesMov === false){
                             return(
                                 <tr key={obj.IdMovimientoCaja}>
-                                    <td><Moment languaje="es-ES" format="MMM Do YY">{obj.FechaHora}</Moment></td>
+                                    <td>{obj.FechaHora}</td>
                                     <td><Moment languaje="es-ES" format="h:mm:ss a">{obj.FechaHora}</Moment></td>
                                     <td>{obj.Tipo}</td>
                                     <td>{obj.Monto}</td>
                                 </tr>)
                         } else {
-                            return(
+                            return( 
                                 <tr key={obj.IdMovimientoCaja}>
                                     <td><Moment languaje="es-ES" format="MMM Do YY">{obj.FechaHora}</Moment></td>
                                     <td><Moment languaje="es-ES" format="h:mm:ss a">{obj.FechaHora}</Moment></td>
@@ -57,7 +56,6 @@ class ListMovimientos extends React.Component{
             }
             </tbody>
             </table>
-            </div>
         )
     }
 }

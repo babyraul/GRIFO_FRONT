@@ -761,9 +761,11 @@ class MovimientosCaja extends React.Component{
         return(
             <div className="row form-group col-12">  
             <br/>
+            <div className="col-4">
             <ListMovimientos 
                 state = {this.props.state}
             />
+            </div>
             {/* formulario para registrar un movimiento */}
             <form onSubmit={this.props.addMovimientoCaja} className="col col-8">
                 <div className="card cardEmpresas bg-light col-12">
@@ -919,7 +921,7 @@ class TurnoCierre extends React.Component{ //Va todo el formulario de cierre de 
                                 <tbody>
                                     <tr>
                                         <td align="center"><img src={EfectivoLogo}/>Efectivo</td>
-                                        <td align="center">{this.props.state.MontoFinalEfectivoSistema}</td>
+                                        <td align="center">{this.props.state.MontoFinalEfectivoSistema - this.props.state.MontoSalidas + this.props.state.MontoEntradas}</td>
                                         <td>
                                             <input disabled={!this.props.state.ArqueoShow} onChange={this.props.handleChange} type="number" placeholder="Monto Físico" name="MontoFinalEfectivoFisico" value={this.props.state.MontoFinalEfectivoFisico}></input>
                                         </td>

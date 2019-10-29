@@ -53,7 +53,6 @@ import RouterConSesion from "./Middlewares/RouterConSesion"
 
 import ComboList from './componentes/clientes/ComboList';
 import RegistrosVentas from './pages/RegistroVentas/RegistrosVentas';
-// import CPV from './componentes/PuntoVenta/ConfigPuntoVenta';
 
 
 function App() {

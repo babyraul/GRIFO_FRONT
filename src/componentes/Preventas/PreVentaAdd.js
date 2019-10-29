@@ -77,6 +77,7 @@ class PreVentaAdd extends React.Component{
         this.AgregarCantidadDet = this.AgregarCantidadDet.bind(this)
         this.RestarCantidadDet = this.RestarCantidadDet.bind(this)
         this.RemoveProductoInList = this.RemoveProductoInList.bind(this)
+        this.PrecioChange = this.PrecioChange.bind(this)
     }
     
     componentDidMount = async () => {
@@ -405,7 +406,8 @@ class PreVentaAdd extends React.Component{
                     IdDetallePreventa:"",
                     PrecioEspecial:this.FindPrecioEspecial(item),
                     PrecioFamiliar:this.FindPrecioFamiliar(item),
-                    PrecioCosto:this.GetPrecioCosto(item)
+                    PrecioCosto:this.GetPrecioCosto(item),
+                    PrecioMenor:this.FindPrecioMenor(item)
                 }))
                 
                 //se agrega al state solo el ultimo elemento de detprod q es e ultimo agregado
@@ -442,6 +444,20 @@ class PreVentaAdd extends React.Component{
          }else{
              return 0
          }
+    }
+
+    FindPrecioMenor = item =>{
+        const listaProducto=this.state.dataProductos.productos
+        
+        const findItemPrecioMenor= listaProducto.find( findItem =>{    
+            return (findItem.IdStock == item.IdStock && findItem.IdPresentacion == item.IdPresentacion
+                && findItem.IdPrecioPlantilla==2)
+        })
+        if (findItemPrecioMenor && findItemPrecioMenor.Precio) {
+           return (findItemPrecioMenor.Precio) 
+        }else{
+            return 0
+        }
     }
 
     FindPrecioEspecial = item =>{
@@ -633,7 +649,8 @@ class PreVentaAdd extends React.Component{
                     IdPresentacion:item.IdPresentacion,
                     Cantidad:item.Cantidad,
                     Monto:this.RestadICBPERMonto(item.IdAfectacionIgv,item.Cantidad,item.Monto),
-                    PrecioVenta:this.RestarICBPER(item.IdAfectacionIgv,item.PrecioVenta)
+                    PrecioVenta:this.RestarICBPER(item.IdAfectacionIgv,item.PrecioVenta),
+                    Precio:item.Precio
                     
                 }),
                 headers: {
@@ -687,6 +704,22 @@ class PreVentaAdd extends React.Component{
                 error: error,
             });
         }
+    }
+
+    PrecioChange = (e,item) => {
+        const listaItems= this.state.detallePreventa.detalleItem
+        const key=listaItems.indexOf(item)
+
+        const {value } = e.target;
+
+        listaItems[key].Precio=value
+        listaItems[key].PrecioVenta=value
+
+        this.setState(this.state.detallePreventa)
+        listaItems[key].Monto=value*listaItems[key].Cantidad
+        this.montoTotalDetalle(listaItems)
+        
+        this.ActualizarDetallePreventa(listaItems[key])
     }
 
     InputPrecioVentaChange =(event,item)=>{
@@ -1056,42 +1089,17 @@ class PreVentaAdd extends React.Component{
                                         {/* TIPOS DE COMPROBANTES DE PAGO */}
                                         <div className="encabezado">
                                             <div className="preventa__tipo--comprobante">
-                                                <button
-                                                    type="button"
-                                                    className={
-                                                    this.state.IdTipoDocumentoSunat === 2
-                                                        ? "preventa__tipo--comprobante--item--active"
-                                                        : "preventa__tipo--comprobante--item"
+                                                <div className="encabezado">
+                                                    {
+                                                        this.getBotonTipoComprobante(4,"Boleta")
                                                     }
-                                                    value={this.state.IdTipoDocumentoSunat}
-                                                    onClick={()=>this.handleTipoComprobante(2)}
-                                                >
-                                                    Factura
-                                                </button>
-                                                <button
-                                                    type="button"
-                                                    className={
-                                                        this.state.IdTipoDocumentoSunat === 4
-                                                        ? "preventa__tipo--comprobante--item--active"
-                                                        : "preventa__tipo--comprobante--item"
+                                                    {
+                                                        this.getBotonTipoComprobante(2,"Factura")
                                                     }
-                                                    value={this.state.IdTipoDocumentoSunat}
-                                                    onClick={()=>this.handleTipoComprobante(4)}
-                                                >
-                                                    Boleta
-                                                </button>
-                                                <button
-                                                    type="button"
-                                                    className={
-                                                        this.state.IdTipoDocumentoSunat === 1
-                                                        ? "preventa__tipo--comprobante--item--active"
-                                                        : "preventa__tipo--comprobante--item"
+                                                    {
+                                                        this.getBotonTipoComprobante(1,"Vale")
                                                     }
-                                                    value={this.state.IdTipoDocumentoSunat}
-                                                    onClick={()=>this.handleTipoComprobante(1)}
-                                                >
-                                                    Vale
-                                                </button>
+                                                </div>
                                             </div>
                                         </div>
                                         
@@ -1229,6 +1237,7 @@ class PreVentaAdd extends React.Component{
                                         RestarCantidadDet={this.RestarCantidadDet}
                                         RemoveProductoInList={this.RemoveProductoInList}
                                         FindPrecioCosto = {this.FindPrecioCosto}
+                                        PrecioChange = {this.PrecioChange}
                                     />
                                 </div>
                                 {/* <div className="col-3">
@@ -1250,55 +1259,24 @@ class PreVentaAdd extends React.Component{
                                 <div className="col-5">
                                     <div className="row form-group">
                                         {/* TIPOS DE COMPROBANTES DE PAGO */}
-                                        <div className="encabezado">
-                                            <div className="preventa__tipo--comprobante">
-                                                {
-                                                    this.getBotonTipoComprobante(4,"Boleta")
-                                                }
-                                                {
-                                                    this.getBotonTipoComprobante(2,"Factura")
-                                                }
-                                                {
-                                                    this.getBotonTipoComprobante(1,"Vale")
-                                                }
-                                                {/* <button
-                                                    type="button"
-                                                    className={
-                                                    this.state.IdTipoDocumentoSunat === 2
-                                                        ? "preventa__tipo--comprobante--item--active"
-                                                        : "preventa__tipo--comprobante--item"
-                                                    }
-                                                    value={this.state.IdTipoDocumentoSunat}
-                                                    onClick={()=>this.handleTipoComprobante(2)}
-                                                >
-                                                    Factura
-                                                </button>
-                                                <button
-                                                    type="button"
-                                                    className={
-                                                        this.state.IdTipoDocumentoSunat === 4
-                                                        ? "preventa__tipo--comprobante--item--active"
-                                                        : "preventa__tipo--comprobante--item"
-                                                    }
-                                                    value={this.state.IdTipoDocumentoSunat}
-                                                    onClick={()=>this.handleTipoComprobante(4)}
-                                                >
-                                                    Boleta
-                                                </button>
-                                                <button
-                                                    type="button"
-                                                    className={
-                                                        this.state.IdTipoDocumentoSunat === 1
-                                                        ? "preventa__tipo--comprobante--item--active"
-                                                        : "preventa__tipo--comprobante--item"
-                                                    }
-                                                    value={this.state.IdTipoDocumentoSunat}
-                                                    onClick={()=>this.handleTipoComprobante(1)}
-                                                >
-                                                    Vale
-                                                </button> */}
+                                        <div className="preventa__container">
+                                            <div className="preventaPV">
+                                                <div className="encabezadoPV">
+                                                    <div className="preventa__tipo--comprobante">
+                                                        {
+                                                            this.getBotonTipoComprobante(4,"Boleta")
+                                                        }
+                                                        {
+                                                            this.getBotonTipoComprobante(2,"Factura")
+                                                        }
+                                                        {
+                                                            this.getBotonTipoComprobante(1,"Vale")
+                                                        }
+                                                    </div>
+                                                </div>
                                             </div>
                                         </div>
+                                        
                                         
                                         {/* ***************************** */}
                                         

@@ -54,13 +54,14 @@ class turnosDetalle extends React.Component{
                 loading: false,
                 dataCaj: data
             })
-           console.log(data)
+           //console.log(data)
         }catch(error){
             this.setState({loading: false, error: error})
         }
     }
 
     obtenerTurnos = async(IdCaja) => {
+        console.log("turnosOb")
         this.setState({loading:true, error:null})
         try {
             const response = await fetch(`/api/turnos/turnosCaj/${IdCaja}/${this.state.fechaBusqueda}`);
@@ -69,7 +70,7 @@ class turnosDetalle extends React.Component{
                 loading: false,
                 dataTur: data
             })
-           console.log(data)
+           console.log("turnos: ",data)
         }catch(error){
             this.setState({loading: false, error: error})
         }
@@ -84,7 +85,7 @@ class turnosDetalle extends React.Component{
                 loading: false,
                 data: data
             })
-            console.log(data)
+            //console.log(data)
         }catch(error){
             this.setState({loading: false, error: error})
         }
@@ -133,12 +134,23 @@ class turnosDetalle extends React.Component{
         this.obtenerMovimientos(e.target.value);
     }
 
-    handleChangeFechaBusqueda = (e)=>{
+    handleChangeFechaBusqueda = async(e)=>{
         const {name,value}= e.target
         this.setState({
             [name]:value
         })
-        this.obtenerTurnos(0);
+        this.setState({loading:true, error:null})
+        try {
+            const response = await fetch(`/api/turnos/turnosCaj/${this.state.IdCaja}/${e.target.value}`);
+            const data = await response.json();
+            this.setState({
+                loading: false,
+                dataTur: data
+            })
+           console.log("turnos: ",data)
+        }catch(error){
+            this.setState({loading: false, error: error})
+        }
         this.obtenerMovimientos(0);
     }
 
@@ -158,43 +170,48 @@ class turnosDetalle extends React.Component{
                                     <div className=" bg-dark text-white text-center card-header">Movimientos por Turno </div>
                                     <div className="card-body">
                                         <div className="row form-group col-12">
-                                            <label className="col-1">Desde: </label>
-                                            <input required name="fechaBusqueda" className="form-control col-3" onChange={this.handleChangeFechaBusqueda} defaultValue={this.state.fechaBusqueda} type="date"/>
-                                            
-
-                                            <label className="col-1">Cajas: </label>
-                                            <select required className="btn btn-outline-dark dropdown-toggle col-3" name="IdCaja" onChange={this.handleChangeCaja} defaultValue={this.state.IdCaja} aria-haspopup="true" aria-expanded="false" >
-                                                <option defaultValue value={0}>Seleccionar Caja</option>
-                                                {
-                                                    this.state.dataCaj.cajasSucursal.map((obj) => {
-                                                        return <option key={obj.IdCaja} value={obj.IdCaja}>{obj.Nombre}</option> 
-                                                })}
-                                            </select>
-                                        
-                                            <label className="col-1">Turnos: </label>
-                                            <select required className="btn btn-outline-dark dropdown-toggle col-3" name="IdTurno" onChange={this.handleChangeTurno} defaultValue={this.state.IdTurno} aria-haspopup="true" aria-expanded="false" >
-                                                <option defaultValue value={0}>Seleccionar Turno</option>
-                                                {this.state.dataTur.turnos.map((obj) => {
-                                                    
-                                                    if(obj.FechaFin !== null){
-                                                        return <option key={obj.IdTurnoCaja} value={obj.IdTurnoCaja}>{obj.FechaFin}</option> 
-                                                    } else {
-                                                        return <option key={obj.IdTurnoCaja} value={obj.IdTurnoCaja}>Turno en curso</option> 
-                                                    }
-                                                    
-                                                })}
-                                            </select>
-                                            
-                                        </div>
-                                        <div className="row form-group col-12">
-                                            <div className="col-3"></div>
-                                            <ListMovimientos 
-                                                state = {this.state}
-                                                handleClickNuevo = {this.handleClickNuevo}
-                                                handleCloseModal = {this.handleCloseModal}
-                                                handleOpenModal = {this.handleOpenModal}
-                                            />
-                                        </div>
+                                            <div className="col-6">
+                                                <div className="row form-group col-12">
+                                                    <label className="col-3">Desde: </label>
+                                                    <input required name="fechaBusqueda" className="col-6" onChange={this.handleChangeFechaBusqueda} defaultValue={this.state.fechaBusqueda} type="date"/>
+                                                </div>
+                                                <div className="row form-group col-12">
+                                                    <label className="col-3">Cajas: </label>
+                                                    <select required className="btn btn-outline-dark dropdown-toggle col-6" name="IdCaja" onChange={this.handleChangeCaja} defaultValue={this.state.IdCaja} aria-haspopup="true" aria-expanded="false" >
+                                                        <option defaultValue value={0}>Seleccionar Caja</option>
+                                                        {
+                                                            this.state.dataCaj.cajasSucursal.map((obj) => {
+                                                                return <option key={obj.IdCaja} value={obj.IdCaja}>{obj.Nombre}</option> 
+                                                        })}
+                                                    </select>
+                                                </div>
+                                                <div className="row form-group col-12">
+                                                    <label className="col-3">Turnos: </label>
+                                                    <select required className="btn btn-outline-dark dropdown-toggle col-6" name="IdTurno" onChange={this.handleChangeTurno} defaultValue={this.state.IdTurno} aria-haspopup="true" aria-expanded="false" >
+                                                        <option defaultValue value={0}>Seleccionar Turno</option>
+                                                        {this.state.dataTur.turnos.map((obj) => {
+                                                            
+                                                            if(obj.FechaFin !== null){
+                                                                return <option key={obj.IdTurnoCaja} value={obj.IdTurnoCaja}>{obj.FechaFin}</option> 
+                                                            } else {
+                                                                return <option key={obj.IdTurnoCaja} value={obj.IdTurnoCaja}>Turno en curso</option> 
+                                                            }
+                                                            
+                                                        })}
+                                                    </select>
+                                                </div>    
+                                            </div>
+                                            <div className="col-6">
+                                                <div className="row form-group col-12">
+                                                    <ListMovimientos 
+                                                        state = {this.state}
+                                                        handleClickNuevo = {this.handleClickNuevo}
+                                                        handleCloseModal = {this.handleCloseModal}
+                                                        handleOpenModal = {this.handleOpenModal}
+                                                    />
+                                                </div>
+                                            </div>
+                                        </div>  
                                     </div>
                                 </div>
                         </div>
