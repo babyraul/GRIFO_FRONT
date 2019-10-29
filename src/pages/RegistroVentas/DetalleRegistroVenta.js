@@ -138,23 +138,79 @@ class DetalleRegistroVenta extends Component {
 
     return [year, month, day].join("-");
   }
+  
+  loadImage(url) {
+    return new Promise((resolve) => {
+      let img = new Image();
+      img.onload = () => resolve(img);
+      img.crossOrigin = 'anonymous';     
+      img.src = url;
+      console.log(img)
+    })
+  }
 
-  handleSavePDF() {
+  async handleSavePDF() {
     // chrome://restart
     // --kiosk-printing
     // --disable-print-preview
     //window.print();
-    
+
+
     let doc = new jsPDF({
     });
+
+    const logoP = this.loadImage('http://localhost:3001/00000000001.png')
+    const logo = await logoP
+    doc.addImage(logo, 'JPEG', 50, 50);
+    
     var pageHeight =
       doc.internal.pageSize.height || doc.internal.pageSize.getHeight();
     var pageWidth =
       doc.internal.pageSize.width || doc.internal.pageSize.getWidth();
     doc.setFontSize(14);
-    doc.text(this.state.Venta.Serie + '-' + this.state.Venta.NumeroComprobante, 90, 10);
+
+    doc.setFontSize(10);
+    doc.setFontType("bold");
+    doc.text(this.state.Venta.Empresa.toUpperCase(), 60, 14);
+
+    doc.setFontSize(7);
+    doc.setFontType("normal");
+    doc.text(this.state.Venta.Direccion.toUpperCase(), 60, 18);
+
+    doc.setFontSize(7);
+    doc.setFontType("normal");
+    doc.text(this.state.Venta.Sucursal.toUpperCase(), 60, 22);
+
+    doc.setFontSize(12);
+    doc.setFontType("bold");
+    doc.text(this.state.Venta.Ruc, 152, 11);
+
+    
+    doc.setFontSize(12);
+    doc.setFontType("bold");
+    doc.text(this.state.Venta.TipoComprobante.toUpperCase(), 145, 16);
+    
+    doc.setFontType("bold") 
+    doc.setFontSize(14);
+    doc.text(this.state.Venta.Serie.toUpperCase() + '-' + this.state.Venta.NumeroComprobante, 149, 21);
+
+    
+    doc.setFontSize(8);
+    doc.setFontType("normal");
+    doc.text( `DNI / RUC: ${this.state.Venta.NroTipoDocumento}`, 20,32);
+
+    doc.setFontSize(8);
+    doc.setFontType("normal");
+    doc.text( `NOMBRE / RAZÓN SOCIAL: ${this.state.Venta.RazonSocial}`, 20,36);
+
+    doc.setFontSize(10);
+    doc.text( `Total: ${this.state.Venta.Total}`, pageWidth - 12, pageHeight - 18, "right");
+   
+    // doc.text(this.state.Venta.Serie + '-' + this.state.Venta.NumeroComprobante, 90, 10);
+    // // doc.text(this.state.RazonSocial, 70, 10);
     doc.autoTable({
       body: this.state.DetallesVenta,
+      startY: 60,
       columns:[
         {header: 'CANTIDAD', dataKey: 'Cantidad'},
         {header: 'PRODUCTO', dataKey: 'NombreProducto'},
