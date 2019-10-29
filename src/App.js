@@ -12,6 +12,8 @@ import "./componentes/styles/@fortawesome/fontawesome-free/css/all.css"
 import ClientesListaContainer from './componentes/clientes/ClientesListaContainerN';
 import Empleados from './componentes/Empleados/Empleados';
 import EmpleadoAddMaster from './componentes/Empleados/EmpleadoAddMaster';
+import EmpleadoEditMaster from './componentes/Empleados/EmpleadoEditMaster';
+import EmpleadosMaster from './componentes/Empleados/EmpleadosMaster';
 import Sucursales from './componentes/Sucursales/Sucursales';
 import EditarEmpleado from './componentes/Empleados/EditarEmpleado';
 import AddEmpleado from './componentes/Empleados/AddEmpleado';
@@ -65,9 +67,11 @@ function App() {
             <Route exact path="/usuarios" component={Usuarios} />
             <Route exact path="/login" component={Login} />
             <RouterConLogin exact path="/empleados" component={Empleados} />
+            <RouterConLogin exact path="/empleados/master" component={EmpleadosMaster} />
             <RouterConLogin exact path="/empleados/edit/:IdEmpleado" component={EditarEmpleado} />
             <RouterConLogin exact path="/empleados/add" component={AddEmpleado} />
             <RouterConLogin exact path="/empleados/addMaster" component={EmpleadoAddMaster} />
+            <RouterConLogin exact path="/empleados/editMaster/:IdEmpleado" component={EmpleadoEditMaster} />
             <RouterConLogin exact path="/sucursales" component={Sucursales} />
             <RouterConLogin exact path="/sucursales/add" component={AddSucursales} />
             <RouterConLogin exact path="/sucursales/edit/:IdSucursal" component={EditSucursales} />

@@ -99,7 +99,6 @@ class PreVentaAdd extends React.Component{
 
     componentWillUnmount(){
         clearInterval(this.intervalo)
-
     }
 
     getTiposDocumentoSunat = async () =>{
@@ -1097,7 +1096,7 @@ class PreVentaAdd extends React.Component{
                                     className="pagos__boton btn btn-primary"
                                 onClick={()=>this.GenerarPreVenta(this.state.newPreventaId)}
                                 >
-                                Pagar
+                                Generar
                                 </button>
                             </div>
                         </div> 
