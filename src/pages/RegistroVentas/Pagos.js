@@ -427,9 +427,11 @@ class Pagos extends Component {
     var pageWidth =
       doc.internal.pageSize.width || doc.internal.pageSize.getWidth();
     doc.setFontSize(14);
-    doc.text(this.state.Venta.Serie + '-' + this.state.Venta.NumeroComprobante, 90, 10);
+    doc.text(this.state.Venta.TipoComprobante + ' ' + this.state.Venta.Serie + '-' + this.state.Venta.NumeroComprobante, 90, 10);
+    doc.text(this.state.Venta.RazonSocial, 70, 20);
     doc.autoTable({
       body: this.state.DetallesVenta,
+      startY: 120,
       columns:[
         {header: 'CANTIDAD', dataKey: 'Cantidad'},
         {header: 'PRODUCTO', dataKey: 'NombreProducto'},
