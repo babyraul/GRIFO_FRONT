@@ -190,13 +190,11 @@ class turnosDetalle extends React.Component{
                                                     <select required className="btn btn-outline-dark dropdown-toggle col-6" name="IdTurno" onChange={this.handleChangeTurno} defaultValue={this.state.IdTurno} aria-haspopup="true" aria-expanded="false" >
                                                         <option defaultValue value={0}>Seleccionar Turno</option>
                                                         {this.state.dataTur.turnos.map((obj) => {
-                                                            
                                                             if(obj.FechaFin !== null){
                                                                 return <option key={obj.IdTurnoCaja} value={obj.IdTurnoCaja}>{obj.FechaFin}</option> 
                                                             } else {
                                                                 return <option key={obj.IdTurnoCaja} value={obj.IdTurnoCaja}>Turno en curso</option> 
                                                             }
-                                                            
                                                         })}
                                                     </select>
                                                 </div>    
@@ -214,8 +212,8 @@ class turnosDetalle extends React.Component{
                                         </div>  
                                     </div>
                                 </div>
+                            </div>
                         </div>
-                    </div>
                 </div>    
 
                 
