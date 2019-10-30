@@ -1,14 +1,11 @@
 import React from 'react';
-import Moment from 'react-moment';
 import '../styles/Empleados.css';
 import {Link} from 'react-router-dom'
 import PageLoading from "../PageLoading.js";
 import Header from "../../componentes/Header";
 import parent_icon_header from "../../componentes/images/icons8-barcode-52.png";
 import child_icon_header from "../../componentes/images/icons8-clipboard-52.png";
-import ReactTable from "react-table";
-import "react-table/react-table.css";
-import matchSorter from "match-sorter";
+import EmpleadosList from './EmpleadosList'
 
 class EmpleadosMaster extends React.Component{
     constructor(){
@@ -256,111 +253,12 @@ class EmpleadosMaster extends React.Component{
                     </form>
 
                     <div className="row">
-                        <ReactTable
-                            data={filtrarEmpleados}
-                            filterable
-                            defaultFilterMethod={(filter, row) =>
-                              String(row[filter.id]) === filter.value
-                            }
-                            columns={[
-                                {
-                                    columns:[
-                                        {
-                                            Header: "Empresa",
-                                            id: "RazonSocial",
-                                            headerClassName: "card-header bg-dark text-white",
-                                            width:400,
-                                            accessor: d => d.RazonSocial,
-                                            filterMethod: (filter, rows) =>
-                                            matchSorter(rows, filter.value, { keys: ["RazonSocial"] }),
-                                            filterAll: true
-                                        },
-                                        {
-                                            Header: "Nombres y Apellidos",
-                                            id: "Nombres",
-                                            headerClassName: "card-header bg-dark text-white",
-                                            width:400,
-                                            accessor: d => d.Nombres.concat(" ",d.Apellidos),
-                                            filterMethod: (filter, rows) =>
-                                            matchSorter(rows, filter.value, { keys: ["Nombres"] }),
-                                            filterAll: true
-                                        },
-                                        {
-                                            Header: "DNI",
-                                            id: "DNI",
-                                            headerClassName: "card-header bg-dark text-white",
-                                            width:100,
-                                            accessor: d => d.DNI,
-                                            filterMethod: (filter, rows) =>
-                                            matchSorter(rows, filter.value, { keys: ["DNI"] }),
-                                            filterAll: true
-                                        },
-                                        {
-                                            Header: "Celular",
-                                            id: "Celular",
-                                            headerClassName: "card-header bg-dark text-white",
-                                            width:160,
-                                            accessor: d => d.Celular,
-                                            filterMethod: (filter, rows) =>
-                                            matchSorter(rows, filter.value, { keys: ["Celular"] }),
-                                            filterAll: true
-                                        },
-                                        {
-                                            Header: "Correo",
-                                            id: "Correo",
-                                            headerClassName: "card-header bg-dark text-white",
-                                            width:300,
-                                            accessor: d => d.Correo,
-                                            filterMethod: (filter, rows) =>
-                                            matchSorter(rows, filter.value, { keys: ["Correo"] }),
-                                            filterAll: true
-                                        },
-                                        {
-                                            Header: "Fecha de Ingreso",
-                                            id: "FechaIngreso",
-                                            headerClassName: "card-header bg-dark text-white",
-                                            width:100,
-                                            Cell: original => {
-                                                return (
-                                                    <Moment format="YYYY-MM-DD">{original.original.FechaIngreso}</Moment>
-                                                )
-                                            },
-                                            accessor: d => d.FechaIngreso,
-                                            filterMethod: (filter, rows) =>
-                                            matchSorter(rows, filter.value, { keys: ["FechaIngreso"] }),
-                                            filterAll: true
-                                        },
-                                        {
-                                            Header: "Editar",
-                                            headerClassName: "card-header bg-dark text-white",
-                                            width:80,
-                                            Cell: original => {
-                                              return (
-                                                <Link
-                                                  to={
-                                                    "/empleados/editMaster/" + original.original.IdEmpleado
-                                                  }
-                                                  className="btn btn-primary" title="Editar"
-                                                >
-                                                    <i className="fa fa-edit" title="Editar"></i>
-                                                </Link>
-                                              );
-                                            }
-                                        }                    
-                                    ]
-                                }
-                            ]}
-                            defaultPageSize={5}
-                            //pageSize={10}
-                            className="-striped -highlight"
-                            previousText="Anterior"
-                            nextText="Siguiente"
-                            loadingText="Cargando..."
-                            noDataText="No se encontraron registros"
-                            pageText="Página"
-                            ofText="de"
-                            rowsText="filas"
-                            pageSizeOptions={[5, 10, 20, 25, 50, 100]}
+                        {/* ******************************
+                        *****TABLA LISTA DE EMPLEADOS*****
+                        **********************************/}
+                        <EmpleadosList
+                            filtrarEmpleados={filtrarEmpleados}
+                            link="/empleados/editMaster/"
                         />
                     </div>
                 </div>

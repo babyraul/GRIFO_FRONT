@@ -196,6 +196,7 @@ class EditarEmpleado extends React.Component {
                 onSubmit={this.editEmpleado}
                 onSubmitDNI={this.handleSubmitDNI}
                 state={this.state}
+                volver="/empleados"
               />
               {/*botones de cambio de estado*/}
               
