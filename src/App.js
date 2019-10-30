@@ -51,7 +51,7 @@ import RouterConSesion from "./Middlewares/RouterConSesion"
 
 
 import ComboList from './componentes/clientes/ComboList';
-// import CPV from './componentes/PuntoVenta/ConfigPuntoVenta';
+import CPV from './componentes/PuntoVenta/ConfigPuntoVenta';
 
 
 function App() {
@@ -85,7 +85,7 @@ function App() {
             <Route exact path="/nuevocliente" component={ClientesNuevo} />
             <Route exact path="/cliente/:idcliente/editar" component={ClientesEditar} />
             <Route exact path="/cliente/combolist" component={ComboList} /> 
-            {/* <Route exact path="/listapv" component={CPV} /> */}
+            <RouterConLogin exact path="/listapv" component={CPV} />
             {/* <Route exact path="/listamenus" component={Menu} /> */}
             <RouterConLogin exact path="/productos" component={Productos} />
             <RouterConLogin exact path="/productos/new" component={NewProduct} />
