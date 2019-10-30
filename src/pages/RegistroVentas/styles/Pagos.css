@@ -135,7 +135,7 @@
 }
 .detalles__pago{
   margin-top: 10px;
-  height: 350px;
+  height: 280px;
   display: flex;
   flex-flow: column;
   justify-content: space-between;

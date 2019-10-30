@@ -67,6 +67,7 @@ const PagosUI = props => {
             <button type="button" className="btn btn-outline-primary">
               <i className="fa fa-edit"></i>
             </button>
+           
           </div>
 
           {/* <div className="calculadora">{/* AQUÍ IRÁ LA CALCULADORA</div> */}
@@ -179,31 +180,40 @@ const PagosUI = props => {
           </div> */}
             </div>
             <div className="info__input__container">
-          <div className="input__container">
-            <label>Descuento</label>
-            <input
-              className="input"
-              aria-label="Soles"
-              placeholder="0.00"
-              value={props.Descuento}
-              onChange={props.handleDescuento}
-              onKeyUp={props.handleDescuentoOnKeyUp}
-            />
-          </div>
-          <div className="input__container">
-            <label>Vuelto</label>
-            <input
-              className="input"
-              aria-label="Soles"
-              placeholder="0.00"
-              readOnly
-              value={props.Vuelto}
-            />
+              <div className="input__container">
+                <label>Descuento</label>
+                <input
+                  className="input"
+                  aria-label="Soles"
+                  placeholder="0.00"
+                  value={props.Descuento}
+                  onChange={props.handleDescuento}
+                  onKeyUp={props.handleDescuentoOnKeyUp}
+                />
+              </div>
+              <div className="input__container">
+                <label>Vuelto</label>
+                <input
+                  className="input"
+                  aria-label="Soles"
+                  placeholder="0.00"
+                  readOnly
+                  value={props.Vuelto}
+                />
+              </div>
+              <div className="input__container">
+              <label>Observaciones</label>
+              <input
+                className="input"
+                aria-label="Observaciones"
+                placeholder=""
+                value={props.Observaciones}
+                onChange={props.handleObservaciones}
+              />
+            </div>
+            </div>
           </div>
         </div>
-          </div>
-        </div>
-      
 
         <div className="totals__container">
           <div className="totals__container--item">

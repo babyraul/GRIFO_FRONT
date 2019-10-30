@@ -30,7 +30,8 @@ class Pagos extends Component {
       TotalICBPER: 0.0,
       TotalIGV: 0.0,
       IGVs: [],
-      TotalPagado: 0.0
+      TotalPagado: 0.0,
+      Observaciones: null
     };
 
     this.handleTipoPago = this.handleTipoPago.bind(this);
@@ -45,6 +46,7 @@ class Pagos extends Component {
     this.getVuelto = this.getVuelto.bind(this);
     this.handleDescuentoOnKeyUp = this.handleDescuentoOnKeyUp.bind(this);
     this.handleSavePDF = this.handleSavePDF.bind(this);
+    this.handleObservaciones = this.handleObservaciones.bind(this);
   }
 
   async componentDidMount() {
@@ -272,6 +274,11 @@ class Pagos extends Component {
     });
     await this.getTotales(this.state.detallePreventa);
   }
+  async handleObservaciones(e) {
+    this.setState({
+      Observaciones: e.target.value
+    });    
+  }
 
   async handleDescuentoOnKeyUp(e) {
     let total = this.state.Total;
@@ -314,7 +321,8 @@ class Pagos extends Component {
         IdPreventa: this.state.preventa.IdPreventa,
         IdTipoComprobante: this.state.TipoComprobante,
         DescuentoTotal: this.state.Descuento,
-        Vuelto: this.state.Vuelto
+        Vuelto: this.state.Vuelto,
+        Observacion: this.state.Observaciones
       }),
       headers: {
         Accept: "application/json",
@@ -466,6 +474,7 @@ class Pagos extends Component {
           handlePagar={this.handlePagar}
           handleDescuentoOnKeyUp={this.handleDescuentoOnKeyUp}
           handleSavePDF={this.handleSavePDF}
+          handleObservaciones={this.handleObservaciones}
         />
       </div>
     );
