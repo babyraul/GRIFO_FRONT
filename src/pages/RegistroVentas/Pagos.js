@@ -1,7 +1,7 @@
 import React, { Component } from "react";
 import PagosUI from "./PagosUI";
 import swal from "sweetalert";
-import { IGV, ICBPER, round } from "../../Global";
+import { IGV, ICBPER, round, CONTADO } from "../../Global";
 
 class Pagos extends Component {
   constructor(props) {
@@ -27,7 +27,8 @@ class Pagos extends Component {
       TotalInafectas: 0.0,
       TotalICBPER: 0.0,
       TotalIGV: 0.0,
-      IGVs: []
+      IGVs: [],
+      TotalPagado: 0.0
     };
 
     this.handleTipoPago = this.handleTipoPago.bind(this);
@@ -35,10 +36,12 @@ class Pagos extends Component {
     this.updateReferenciaPago = this.updateReferenciaPago.bind(this);
     this.handleTipoComprobante = this.handleTipoComprobante.bind(this);
     this.handleDescuento = this.handleDescuento.bind(this);
-    this.handleVuelto = this.handleVuelto.bind(this);
     this.handlePagar = this.handlePagar.bind(this);
     this.getVenta = this.getVenta.bind(this);
     this.getTotales = this.getTotales.bind(this);
+    this.setTotalPagado = this.setTotalPagado.bind(this);
+    this.getVuelto = this.getVuelto.bind(this);
+    this.handleDescuentoOnKeyUp = this.handleDescuentoOnKeyUp.bind(this);
   }
 
   async componentDidMount() {
@@ -48,7 +51,36 @@ class Pagos extends Component {
     await this.getTotales(this.state.detallePreventa);
   }
 
-  async getTotales(Items) {    
+  async setTotalPagado(Pagos) {
+    let pagado = await Pagos.map(pago => {
+      if (pago.Monto > 0) {
+        return round(pago.Monto, 2);
+      } else {
+        return 0.0;
+      }
+    });
+
+    let reducer_pagos = (totalpagos, pagado) => totalpagos + pagado;
+
+    this.setState({
+      TotalPagado: round(pagado.reduce(reducer_pagos), 2)
+    });
+  }
+
+  async getVuelto() {
+    if (this.state.TotalPagado > this.state.Total) {
+      let vuelto = (await this.state.TotalPagado) - this.state.Total;
+      this.setState({
+        Vuelto: round(vuelto, 2)
+      });
+    } else {      
+      this.setState({
+        Vuelto: 0.0
+      });
+    }
+  }
+
+  async getTotales(Items) {
     //ICBPER
     let icbper = await Items.map(item => {
       if (item.IdAfectacionIgv === 19) {
@@ -104,7 +136,10 @@ class Pagos extends Component {
       totalgravadas + gravadas;
 
     this.setState({
-      TotalGravadas: round(gravadas.reduce(reducer_gravadas), 2) - this.state.TotalIGV
+      TotalGravadas: round(
+        gravadas.reduce(reducer_gravadas) - this.state.TotalIGV,
+        2
+      )
     });
 
     //Exoneradas
@@ -147,8 +182,6 @@ class Pagos extends Component {
       TotalInafectas: round(inafectas.reduce(reducer_inafectas), 2)
     });
 
-    
-
     //Total
     const subtotales = await Items.map(item => {
       return item.Cantidad * item.PrecioVenta;
@@ -160,9 +193,8 @@ class Pagos extends Component {
     let reducer = (total, subtotales) => total + subtotales;
 
     this.setState({
-      Total: subtotales.reduce(reducer) + (this.state.TotalICBPER)
+      Total: round(subtotales.reduce(reducer) + this.state.TotalICBPER, 2)
     });
-
   }
 
   async getPreventa(IdPreventa) {
@@ -209,12 +241,14 @@ class Pagos extends Component {
     });
   }
 
-  updateMontoPago(Index, Monto) {
+  async updateMontoPago(Index, Monto) {
     let Pagos = [...this.state.Pagos];
-    Pagos[Index].Monto = Monto;
+    Pagos[Index].Monto = await Monto;
     this.setState({
       Pagos: Pagos
     });
+    await this.setTotalPagado(this.state.Pagos);
+    await this.getVuelto();
   }
   updateReferenciaPago(Index, Referencia) {
     let Pagos = [...this.state.Pagos];
@@ -229,22 +263,37 @@ class Pagos extends Component {
       TipoComprobante: TipoComprobante
     });
   }
-  handleDescuento(e) {
+  async handleDescuento(e) {
     this.setState({
       Descuento: e.target.value
     });
+    await this.getTotales(this.state.detallePreventa);
   }
 
-  handleVuelto() {}
+  async handleDescuentoOnKeyUp(e) {
+    let total = this.state.Total;
+    this.setState({
+      Total: round(total - e.target.value, 2)
+    });
+    await this.getVuelto();
+  }
 
-  handlePagar = async e => {
+  handlePagar(e) {
     e.preventDefault();
     this.setState({
       loading: true,
       error: null
     });
     try {
-      await this.registrarVenta();
+      if (
+        this.state.TotalPagado < this.state.Total &&
+        this.state.preventa.IdModalidadPago === CONTADO
+      ) {
+        swal("ERROR", "Monto Pagado menor al Monto a Pagar", "error");
+      } else {
+         this.registrarVenta();        
+      }
+
       this.setState({
         loading: false
       });
@@ -283,7 +332,9 @@ class Pagos extends Component {
           const [{ IdRegistroVenta }] = table_data;
           this.setState({ IdRegistroVenta: IdRegistroVenta });
           this.registrarPago(IdRegistroVenta);
-          this.getVenta(IdRegistroVenta);      
+          // this.getVenta(IdRegistroVenta);
+
+        this.props.history.push('/gestionpreventas')
         }
       })
       .catch(error => {
@@ -302,8 +353,8 @@ class Pagos extends Component {
           Venta: Venta.respuesta[0],
           isLoading: false
         })
-      );
-    alert("Venta Registrada")
+      )
+    // alert("Venta Registrada")
     .catch(error =>
       this.setState({ error, isLoading: false })
     );
@@ -357,7 +408,8 @@ class Pagos extends Component {
           handleTipoComprobante={this.handleTipoComprobante}
           handleVuelto={this.handleVuelto}
           handleDescuento={this.handleDescuento}
-          handlePagar={this.handlePagar}          
+          handlePagar={this.handlePagar}
+          handleDescuentoOnKeyUp={this.handleDescuentoOnKeyUp}
         />
       </div>
     );

@@ -75,7 +75,6 @@ class EditSucursal extends React.Component {
       await fetch(`/api/sucursales/edit/${IdSucursal}`)
       .then(res => res.json())
       .then(data => {
-        console.log(data[0])
         this.getEmpresas()
         this.getEmpleados(data[0].IdEmpresa)
         //this.traerEmpleadoPorEmpresa(data[0].IdEmpresa)
@@ -133,7 +132,6 @@ class EditSucursal extends React.Component {
             loading: false,
             dataEmpleados: empleados
         })
-        console.log(data)
         await Promise.all([
           this.getEmpleadoById(IdEmpresa),
         ])

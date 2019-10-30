@@ -131,6 +131,7 @@ class AddEmpleados extends React.Component {
                   onSubmit={this.newEmpleado}
                   onSubmitDNI={this.handleSubmitDNI}
                   state={this.state}
+                  volver="/empleados"
                 />
               </div>
             </div>

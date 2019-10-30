@@ -1,6 +1,6 @@
 import React from "react";
 
-class DetaleProductoCarrito extends React.Component {
+class DetalleProductoCarrito extends React.Component {
   render() {
     return (
       <React.Fragment>
@@ -37,23 +37,6 @@ class DetaleProductoCarrito extends React.Component {
                               this.props.setActiveInput(DetItem, "Cantidad");
                             }} //cuando esta focus
                           />
-                          {/* <input
-                            type="number"
-                            style={{
-                              backgroundColor: "#2E60FA",
-                              color: "white"
-                            }}
-                            step="any"
-                            min="0"
-                            max="999999.999999"
-                            value={DetItem.Monto}
-                            onChange={e => this.props.InputMontoChange(e, DetItem)}
-                            name="Monto"
-                            className="inputMontoDet col-7"
-                            onFocus={() =>
-                              this.props.setActiveInput(DetItem, "Monto")
-                            }
-                          /> */}
                           <input
                             type="number"
                             style={{
@@ -72,6 +55,7 @@ class DetaleProductoCarrito extends React.Component {
                             onFocus={() =>
                               this.props.setActiveInput(DetItem, "PrecioVenta")
                             }
+                            onBlur={()=>this.props.FindPrecioCosto(DetItem)}
                           />
                         </div>
                         <div className="collapse mt-1" id="collapseExample">
@@ -106,14 +90,41 @@ class DetaleProductoCarrito extends React.Component {
                             <i className="fa fa-trash-alt" title="Remover"></i>
                           </button>
                         </div>
-                        {/* <div>
-                          {DetItem.mensaje.length > 0 && (
-                            <span>{DetItem.mensaje}</span>
-                          )}
-                        </div> */}
                       </div>
                     </td>
-                    <td>{DetItem.Monto.toFixed(2)}</td>
+                    <td>
+                      <div>{DetItem.Monto.toFixed(2)}</div>
+                      <div>
+                        <i
+                          className="ml-1 fa fa-clipboard-list"
+                          title="mostrar/ocultar Precios"
+                          data-toggle="collapse"
+                          data-target="#collapsePrecios"
+                          aria-expanded="false"
+                          aria-controls="collapsePrecios"
+                        ></i>
+                      </div>
+                      <div className="collapse mt-1" id="collapsePrecios">
+                        <select
+                          required
+                          className="btn btn-outline-dark dropdown-toggle col-8"
+                          aria-haspopup="true"
+                          name="clase"
+                          value={DetItem.Precio}
+                          onChange={(e) => this.props.PrecioChange(e,DetItem)}
+                        >
+                          <option value={DetItem.PrecioMenor}>
+                            Precio Menor/Lista
+                          </option>
+                          <option value={DetItem.PrecioFamiliar}>
+                            Precio Familiar
+                          </option>
+                          <option value={DetItem.PrecioEspecial}>
+                            Precio Especial
+                          </option>
+                        </select>
+                      </div>
+                    </td>
                   </tr>
                 );
               })}
@@ -125,4 +136,4 @@ class DetaleProductoCarrito extends React.Component {
   }
 }
 
-export default DetaleProductoCarrito;
+export default DetalleProductoCarrito;

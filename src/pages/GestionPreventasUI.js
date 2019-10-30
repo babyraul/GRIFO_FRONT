@@ -110,10 +110,10 @@ const GestionPreventasUI = (props) => {
                           className="btn btn-outline-primary"
                           onClick={props.handleProcesaPreventa(f.original.IdPreventa)}
                         >
-                          { <i class="fas fa-cash-register"></i>}
+                          { <i className="fas fa-cash-register"></i>}
                         </button>                       
                         <button
-                          IdPreventa={f.value}
+                          // IdPreventa={f.value}
                           value={f.original.IdPreventa}
                           type="button"
                           className="btn btn-outline-danger ml-3"

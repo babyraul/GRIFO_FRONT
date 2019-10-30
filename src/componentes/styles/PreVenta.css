@@ -1,4 +1,4 @@
-#tableProdPreventa {
+#tableProdPreventa,#tableProdPreventa2,#tableProdPreventa3 {
   overflow: scroll;
   height: 350px; /*alto*/
   /*width: 50%; ancho*/
@@ -8,6 +8,10 @@
 .inputCantidadDet{
   padding: 4px 4px 4px 12px;
   border-radius: 0px;
+
+}.DocClientePreventa{
+  padding: 4px 4px 4px 12px;
+  width: 150px;
 }
 
 .inputMontoDet{
@@ -25,6 +29,60 @@
 
 .PreVBuscarProducto{
    /* margin-left: auto;  */
+}
+
+.preventa__container{
+  display: flex;
+  flex-flow: column;
+  align-items: center;
+}
+.preventaPV {
+  display: flex;
+  justify-content: space-between;
+  width: 80%;
+  margin-top: 2%;
+}
+
+.encabezadoPV{
+  display: flex;
+  flex-flow: column;      
+  justify-content: center; 
+  flex-basis: 50%;
+  margin-bottom: 10px;
+}
+
+.preventa__tipo--comprobante{
+  display: flex;
+  margin-bottom: 10px;
+}
+.preventa__tipo--comprobante--item{
+  background-color: #D7D6D6;
+  flex-grow: 1;
+  text-align: center;
+  border: none;
+  height: 45px;
+  margin-top: 5px;
+}
+
+.preventa__tipo--comprobante--item:hover{
+  background-color: #007bff;
+  flex-grow: 3;
+  transition: flex .5s;
+  color: white;
+  cursor: pointer;
+}
+
+.preventa__tipo--comprobante--item--active{
+  background-color: #007bff;
+  color: white;
+  flex-grow: 3;
+  color: white;
+  transition: flex .5s;
+  cursor: pointer;
+  text-align: center;
+  border: none;
+  height: 45px;
+  margin-top: 5px;
 }
 
 /***************************
