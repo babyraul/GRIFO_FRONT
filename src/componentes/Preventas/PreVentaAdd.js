@@ -870,7 +870,7 @@ class PreVentaAdd extends React.Component{
                 }
             })
             .then(res => res.json())
-            .then(data => window.location.reload(true))
+            .then(() => window.location.reload(true))
             .catch(err => console.log(err));
             
         } catch (error) {
@@ -1268,7 +1268,7 @@ class PreVentaAdd extends React.Component{
                             
                             {<ModalCliente  isOpen={this.state.modalClienteIsOpen} onClose={this.handleCloseModal}
                                 title="NUEVO CLIENTE" >
-                                <ClienteNuevo onClose={this.handleCloseModal} /*listaClientes={this.listaClientes}*//>
+                                <ClienteNuevo onClose={this.handleCloseModal} listaClientes=""/>
                             </ModalCliente>}
                             </div>
                             </div>
