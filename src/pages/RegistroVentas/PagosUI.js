@@ -1,5 +1,6 @@
 import React from "react";
 import DetallePago from "./DetallePago";
+import printA4 from "./A4";
 import "./styles/Pagos.css";
 import { FACTURA, BOLETA, VALE } from "../../Global";
 import LinkButton from "../../componentes/LinkButton";
@@ -67,7 +68,6 @@ const PagosUI = props => {
             <button type="button" className="btn btn-outline-primary">
               <i className="fa fa-edit"></i>
             </button>
-           
           </div>
 
           {/* <div className="calculadora">{/* AQUÍ IRÁ LA CALCULADORA</div> */}
@@ -191,6 +191,7 @@ const PagosUI = props => {
                   onKeyUp={props.handleDescuentoOnKeyUp}
                 />
               </div>
+
               <div className="input__container">
                 <label>Vuelto</label>
                 <input
@@ -202,15 +203,15 @@ const PagosUI = props => {
                 />
               </div>
               <div className="input__container">
-              <label>Observaciones</label>
-              <input
-                className="input"
-                aria-label="Observaciones"
-                placeholder=""
-                value={props.Observaciones}
-                onChange={props.handleObservaciones}
-              />
-            </div>
+                <label>Observaciones</label>
+                <input
+                  className="input"
+                  aria-label="Observaciones"
+                  placeholder=""
+                  value={props.Observaciones}
+                  onChange={props.handleObservaciones}
+                />
+              </div>
             </div>
           </div>
         </div>
@@ -251,7 +252,10 @@ const PagosUI = props => {
               Pagar
             </button>
             <button
-              onClick={props.handleSavePDF}
+              onClick={()=>printA4(
+                props.DetallesVenta,
+                props.Venta
+                )}
               className="btn btn-outline-primary ml-5"
             >
               <i class="fas fa-print"></i>
