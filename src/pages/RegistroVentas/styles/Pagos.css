@@ -135,7 +135,7 @@
 }
 .detalles__pago{
   margin-top: 10px;
-  height: 350px;
+  height: 280px;
   display: flex;
   flex-flow: column;
   justify-content: space-between;
@@ -155,7 +155,7 @@
   box-shadow: 3px 3px 4px 0 rgba(0, 0, 0, 0.16);      
   background-color: #0e66bb;
 }
-.preventa__container{
+.preventa__container_data{
   flex-basis: 40%;
   display:flex;
   flex-flow: column;
