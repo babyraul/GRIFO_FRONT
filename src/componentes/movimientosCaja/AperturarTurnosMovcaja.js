@@ -192,8 +192,17 @@ class AperturarTurnosMovcaja extends React.Component{
             
         }
         catch (err) {console.log(err)}
-        this.ActivarMovimientos()
-        this.handleCloseModal()
+        await this.ActivarMovimientos()
+        await this.handleCloseModal()
+        window.location.replace('/AperturarTurnosMovcaja/'); //Para actualizar el arqueo
+        
+    }
+
+    ActivarMovimientos = () => {
+        const show = this.state.show;
+        this.setState({
+            show: !show,
+        })
     }
 
     verificarTurno = async() => {
@@ -565,13 +574,17 @@ class AperturarTurnosMovcaja extends React.Component{
                 method:'PUT',
                 body: JSON.stringify({
                     MontoFinalEfectivoSistema: this.state.MontoFinalEfectivoSistema, 
-                    MontoFinalTarjetaCSistema: this.state.MontoFinalTarjetaCSistema, 
-                    MontoFinalTarjetaDSistema: this.state.MontoFinalTarjetaDSistema, 
+                    MontoFinalTarjetaMasterCardSistema: this.state.MontoFinalTarjetaMasterCardSistema, 
+                    MontoFinalTarjetaVisaSistema: this.state.MontoFinalTarjetaVisaSistema, 
+                    MontoFinalTarjetaAmericanSistema: this.state.MontoFinalTarjetaAmericanSistema, 
                     MontoFinalOtraTarjetaSistema: this.state.MontoFinalOtraTarjetaSistema, 
+
                     MontoFinalEfectivoFisico: this.state.MontoFinalEfectivoFisico, 
-                    MontoFinalTarjetaCFisico: this.state.MontoFinalTarjetaCFisico, 
-                    MontoFinalTarjetaDFisico: this.state.MontoFinalTarjetaDFisico, 
-                    MontoFinalOtraTarjetaFisico: this.state.MontoFinalOtraTarjetaFisico,  
+                    MontoFinalTarjetaMasterCardFisico: this.state.MontoFinalTarjetaMasterCardFisico, 
+                    MontoFinalTarjetaVisaFisico: this.state.MontoFinalTarjetaVisaFisico, 
+                    MontoFinalTarjetaAmericanFisico: this.state.MontoFinalTarjetaAmericanFisico, 
+                    MontoFinalOtraTarjetaFisico: this.state.MontoFinalOtraTarjetaFisico,   
+
                     billetes200: this.state.billetes200, 
                     billetes100: this.state.billetes100, 
                     billetes50: this.state.billetes50, 
@@ -609,17 +622,21 @@ class AperturarTurnosMovcaja extends React.Component{
             IdPuntoVenta:1, 
             IdCaja:1,
             //IdTurno: '', 
-            MontoInicial:'',
-            MontoFinalEfectivoSistema:'', 
-            MontoFinalEfectivoSistemaTemp:'',
-            MontoFinalTarjetaCSistema:0,
-            MontoFinalTarjetaDSistema:0,
+            MontoInicial:0,
+            MontoFinalEfectivoSistema:0, 
+            MontoFinalEfectivoSistemaTemp:0,
+            MontoFinalTarjetaMasterCardSistema:0,
+            MontoFinalTarjetaVisaSistema:0,
+            MontoFinalTarjetaAmericanSistema:0,
             MontoFinalOtraTarjetaSistema:0,
             
-            MontoFinalEfectivoFisico:0,
-            MontoFinalTarjetaCFisico:0,
-            MontoFinalTarjetaDFisico:0,
             MontoFinalOtraTarjetaFisico:0,
+            MontoFinalTarjetaMasterCardFisico:0,
+            MontoFinalTarjetaVisaFisico:0,
+            MontoFinalTarjetaAmericanFisico:0,
+            MontoFinalTotal:0,
+            MontoEntradas:0,
+            MontoSalidas:0,
             dataC:{
                 Cajas:[]
             },
@@ -636,17 +653,25 @@ class AperturarTurnosMovcaja extends React.Component{
             Observacion:'',
             loading: true,
             error:null,
+            tipoObtenerMovimientos: "",
+            Saldo:0,
+
+            billetes200: 0, 
+            billetes100: 0, 
+            billetes50: 0, 
+            billetes20: 0, 
+            billetes10: 0, 
+            monedas5: 0, 
+            monedas2: 0, 
+            monedas1: 0,     
+            monedas05: 0, 
+            monedas02: 0, 
+            monedas01: 0,    
         })
+        window.location.replace('/AperturarTurnosMovcaja/');
     }
 
-    ActivarMovimientos = () => {
-        const show = this.state.show;
-        this.setState({
-            show: !show,
-            MontoFinalEfectivoSistema:parseInt(this.state.MontoInicial) + parseInt(this.state.MontoEntradas) - parseInt(this.state.MontoSalidas),
-            MontoFinalEfectivoSistemaTemp:parseInt(this.state.MontoInicial) + parseInt(this.state.MontoEntradas) - parseInt(this.state.MontoSalidas)
-        })
-    }
+    
 
     CalcularArqueo = (e) => {
         e.preventDefault();
