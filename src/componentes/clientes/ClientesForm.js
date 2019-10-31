@@ -61,8 +61,8 @@ class ClientesForm extends React.Component{
                                             >
                                                 <option>seleccionar</option>
                                                 {this.props.formValues.IdTipoPersona=="1" && <option value="1">DNI</option>}
-                                                {this.props.formValues.IdTipoPersona=="1" && <option value="2">RUC</option> || this.props.formValues.IdTipoPersona=="2" && <option value="2">RUC</option>}
-                                                {this.props.formValues.IdTipoPersona=="3" && <option value="3">Pasaporte</option>}
+                                                {this.props.formValues.IdTipoPersona=="1" && <option value="6">RUC</option> || this.props.formValues.IdTipoPersona=="2" && <option value="2">RUC</option>}
+                                                {this.props.formValues.IdTipoPersona=="3" && <option value="7">Pasaporte</option>}
                                                 {this.props.formValues.IdTipoPersona=="3" && <option value="4">Carnet de Extranjería</option>}
                                             </select>
                                         </div>
@@ -81,7 +81,7 @@ class ClientesForm extends React.Component{
                                                         >DNI</button>
                                                     }
                                                     {
-                                                        this.props.formValues.IdTipoDocumento=="2" && <button type="submit" className="btn btn-outline-secondary" onClick={this.props.onSubmitRUC} 
+                                                        this.props.formValues.IdTipoDocumento=="6" && <button type="submit" className="btn btn-outline-secondary" onClick={this.props.onSubmitRUC} 
                                                         disabled = {this.props.accion==='Actualizar Cliente'? true:false}
                                                         >RUC</button>
                                                     }
@@ -91,7 +91,7 @@ class ClientesForm extends React.Component{
                                     </div>
 
                                     {
-                                        this.props.formValues.IdTipoDocumento=="2"? 
+                                        this.props.formValues.IdTipoDocumento=="6"? 
                                         <div>   
                                             <div className="form-group">
                                                 <label>Razon Social / Nombre</label>
