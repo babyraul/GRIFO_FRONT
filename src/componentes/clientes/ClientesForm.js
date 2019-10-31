@@ -135,6 +135,7 @@ class ClientesForm extends React.Component{
                                                 <input onChange={this.props.onChange} className="form-control text-uppercase" type="text" name ="SegundoNombre" 
                                                 value={this.props.formValues.SegundoNombre}
                                                 disabled = {this.props.accion==='Actualizar Cliente'? true:false}
+                                                
                                                 />
                                             </div>
                                         </div>   
