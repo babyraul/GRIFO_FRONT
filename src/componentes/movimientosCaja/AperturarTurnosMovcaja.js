@@ -512,10 +512,10 @@ class AperturarTurnosMovcaja extends React.Component{
             const data = await response.json();
             this.setState({
                 loading: false,
-                dataM: data
+                dataM: data //Se guardan los montos de los reg de venta
             })
             console.log(data)
-            data[0][0].map((obj) => {
+            data[0][0].map((obj) => { //dataM[0][0].map
                 console.log("holis ",obj.IdTipoPago)
                 if(obj.IdTipoPago == 1){ //Efectivo
                     this.setState({
@@ -722,7 +722,54 @@ class AperturarTurnosMovcaja extends React.Component{
         this.setState({
             modalIsOpenCierre:false
         })
-
+    //Aqui va la funcion contraria a la que se hace al abrir el modal
+    this.state.dataM[0][0].map((obj) => { //
+        console.log("bais ",obj.IdTipoPago)
+        if(obj.IdTipoPago == 1){ //Efectivo
+            this.setState({
+                MontoFinalEfectivoSistema: this.state.MontoFinalEfectivoSistema - parseFloat(this.state.dataM[0][0][0].TotalPorTipoPago),
+                MontoFinalEfectivoSistemaTemp: this.state.MontoFinalEfectivoSistema -  parseFloat(this.state.dataM[0][0][0].TotalPorTipoPago) 
+            })
+        }
+        if(obj.IdTipoPago == 2){ //MasterCard
+            this.setState({
+                MontoFinalTarjetaMasterCardSistema: this.state.MontoFinalTarjetaMasterCardSistema - parseFloat(this.state.dataM[0][0][1].TotalPorTipoPago)
+            })
+        }
+        if(obj.IdTipoPago == 3){ //Visa
+            this.setState({
+                MontoFinalTarjetaVisaSistema: this.state.MontoFinalTarjetaVisaSistema - parseFloat(this.state.dataM[0][0][2].TotalPorTipoPago)
+            })
+        }
+        if(obj.IdTipoPago == 4){ //American
+            this.setState({
+                MontoFinalTarjetaAmericanSistema: this.state.MontoFinalTarjetaAmericanSistema - parseFloat(this.state.dataM[0][0][3].TotalPorTipoPago)
+            })
+        }
+        if(obj.IdTipoPago == 5){ //Otra targeta
+            this.setState({
+                MontoFinalOtraTarjetaSistema: this.state.MontoFinalOtraTarjetaSistema - parseFloat(this.state.dataM[0][0][4].TotalPorTipoPago)
+            })
+        }
+    })
+    console.log(this.state.MontoFinalTotal)
+    this.setState({
+        MontoFinalTotal: (parseFloat(this.state.MontoFinalEfectivoSistema) - 
+                          parseFloat(this.state.MontoFinalTarjetaMasterCardSistema) - 
+                          parseFloat(this.state.MontoFinalTarjetaVisaSistema) - 
+                          parseFloat(this.state.MontoFinalTarjetaAmericanSistema) - 
+                          parseFloat(this.state.MontoFinalOtraTarjetaSistema) )
+    })
+    console.log('MF: ',this.state.MontoFinalTotal,' = ',
+                'MFES: ', this.state.MontoFinalEfectivoSistema ,' + ',
+                'MFTMC: ',this.state.MontoFinalTarjetaMasterCardSistema ,' + ',
+                'MFTV: ',this.state.MontoFinalTarjetaVisaSistema, ' + ',
+                'MFTA: ',this.state.MontoFinalTarjetaAmericanSistema, ' + ',
+                'MFOT: ',this.state.MontoFinalOtraTarjetaSistema, ' + ',
+                'MI: ',parseFloat(this.state.MontoInicial), ' + ',
+                'ME: ',this.state.MontoEntradas, ' - ',
+                'MS: ',this.state.MontoSalidas
+                )
     }
 
     handleClickNuevoCierre = (e)=>{
