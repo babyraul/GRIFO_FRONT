@@ -1,6 +1,7 @@
 import React, { Component } from "react";
+import printA4 from "./A4";
 import "./styles/Pagos.css";
-import jsPDF from "jspdf";
+
 
 class DetalleRegistroVenta extends Component {
   constructor(props) {
@@ -139,45 +140,26 @@ class DetalleRegistroVenta extends Component {
     return [year, month, day].join("-");
   }
 
-  handleSavePDF() {
-    let doc = new jsPDF({
-    });
-    var pageHeight =
-      doc.internal.pageSize.height || doc.internal.pageSize.getHeight();
-    var pageWidth =
-      doc.internal.pageSize.width || doc.internal.pageSize.getWidth();
-    doc.setFontSize(14);
-    doc.text(this.state.Venta.Serie + '-' + this.state.Venta.NumeroComprobante, 90, 10);
-    doc.autoTable({
-      body: this.state.DetallesVenta,
-      columns:[
-        {header: 'CANTIDAD', dataKey: 'Cantidad'},
-        {header: 'PRODUCTO', dataKey: 'NombreProducto'},
-        {header: 'PRESENTACIÓN', dataKey: 'NombrePresentacion'},
-        {header: 'PRECIO', dataKey: 'PrecioVenta'},
-        {header: 'IMPORTE', dataKey: 'Importe'}
-      ],
-      theme: 'plain'
-    });
-    doc.setFontSize(10);
-    doc.setFontType("italic");
-    doc.text("Contatrib ERP", pageWidth - 7, pageHeight - 7, "right");
 
-    doc.save(this.state.Venta.Serie + '-' + this.state.Venta.NumeroComprobante + '.pdf');
+  async handleSavePDF() {
+    printA4(
+      this.state.DetallesVenta,
+      this.state.Venta
+      )
   }
 
   render() {
     return (
       <div className="detalles__venta">
-         <div className="opciones__venta">
-         <button
-            className="btn btn-outline-danger ml-1 mr-1"
+        <div className="opciones__venta">
+          <button
+            className="btn btn-outline-success ml-1 mr-1"
             onClick={this.handleSavePDF}
           >
-            {<i className="fas fa-file-pdf"></i>}
+            {<i className="fas fa-print"></i>}
           </button>
-         </div>
-         
+        </div>
+
         <div class="accordion" id="accordionExample">
           <div class="card">
             <div class="card-header" id="headingOne">
