@@ -87,6 +87,7 @@ class AperturarTurnosMovcaja extends React.Component{
 
             ObservacionApertura:'',
 //Datos del movimiento
+            tipoObtenerMovimientos:'',  
             IdSupervisorMov:'', //Por ahora, se elige un usuario y se valida con su clave. Tiene que ver un tema de permisos, roles y usuarios para poder obtener el superviso que le dará el permiso para el movimiento
             SupervisorMov:'',
             PasswordMov:'',
@@ -160,6 +161,41 @@ class AperturarTurnosMovcaja extends React.Component{
         //this.obtenerMovimientos()
     }
 
+    AperturarTurno = async(e) =>{  //Otro Componente
+        //Aqui va todo el modal con la información para aperturar una caja
+        //e.preventDefault()
+        try{
+            const res = await fetch(`/api/cajas/aperturar/turno`,{
+                method:'POST',
+                body: JSON.stringify({
+                    IdCaja: this.state.IdCaja,  
+                    IdSupervisor: this.state.IdSupervisorTurno, 
+                    MontoInicial: this.state.MontoInicial,  
+                    Observacion: this.state.ObservacionApertura         
+                }),
+                headers: {
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json'
+                }
+            })
+            const rpta = await res.json() //Es una promesa, se usa await para recibir el resultado de la funcion JSON
+            console.log(rpta[0][0], rpta[1][0]) //00 es el IdTurnoCaja y el 10 es ManejaArqueo (En base a esto se musestra el arqueo, se activa/Desactiva el ingreso monto final)
+            if (rpta[1][0] == 1) {
+                this.setState({
+                    ArqueoShow: false
+                })
+            }else {
+                this.setState({
+                    ArqueoShow: true
+                })
+            }
+            
+        }
+        catch (err) {console.log(err)}
+        this.ActivarMovimientos()
+        this.handleCloseModal()
+    }
+
     verificarTurno = async() => {
         //Ver si la empresa tiene configurado el arqueo o no
         this.setState({loading:true, error:null})
@@ -177,6 +213,7 @@ class AperturarTurnosMovcaja extends React.Component{
                 //Setear la info traida de la base de datos
                 this.setState({
                     show: true,
+                    tipoObtenerMovimientos: "verificarTurno",
                     IdCaja: data.Turno[0][0].IdCaja, 
                     IdSupervisor: data.Turno[0][0].IdSupervisorTurno, 
                     MontoInicial: parseFloat(data.Turno[0][0].MontoInicial),
@@ -237,13 +274,19 @@ class AperturarTurnosMovcaja extends React.Component{
                 sumSalTemp = sumSalTemp + obj.Monto
             }
         })
+        //Aqui suma el doble - WARNING ¿Pasar a -Verificar turno-? - No se debe realizar la suma de monto inicial y montos entr y salds cada vez que se verifica
+        if(this.state.tipoObtenerMovimientos == 'verificarTurno'){
+            this.setState({
+                MontoEntradas: sumEntTemp,
+                MontoSalidas: sumSalTemp
+            })
+        }else {
+            this.setState({
+                MontoEntradas: sumEntTemp,
+                MontoSalidas: sumSalTemp
+            })
+        }
         
-        this.setState({
-            MontoEntradas: sumEntTemp,
-            MontoSalidas: sumSalTemp,
-            MontoFinalEfectivoSistema: parseFloat(this.state.MontoFinalEfectivoSistema) + parseFloat(this.state.MontoInicial) - parseFloat(sumSalTemp) + parseFloat(sumEntTemp) , 
-            MontoFinalEfectivoSistemaTemp: parseFloat(this.state.MontoFinalEfectivoSistema) + parseFloat(this.state.MontoInicial) - parseFloat(sumSalTemp) + parseFloat(sumEntTemp)
-        })
         console.log('MF: ',this.state.MontoFinalTotal,' = ',
                         'MFES: ', this.state.MontoFinalEfectivoSistema ,' + ',
                         'MFTMC: ',this.state.MontoFinalTarjetaMasterCardSistema ,' + ',
@@ -256,7 +299,122 @@ class AperturarTurnosMovcaja extends React.Component{
                         )
     }
 
-    
+    handleChangeMonto = (e) => {
+        const {name,value}= e.target
+        this.setState({
+            [name]:value
+        })
+        console.log("MFTS: ",this.state.MontoFinalEfectivoSistema,"MFTSTemp: ",this.state.MontoFinalEfectivoSistemaTemp)
+    }
+
+    handleChangeTipoMovimiento = (e)=>{
+        //Revisar aca el monto de entradas y ambiarlo por el monto toal final sistema
+        this.setState({
+            TipoMovimiento: e.target.value
+        })
+        console.log("HCTipoMovimiento: ",this.state.MontoFinalEfectivoSistemaTemp)
+    }
+
+    confirmaSupervisorMov = async(e) => { //Debe mandar el Id del supervisor y la contraseña y en la base confirmar que está bien retornando un estado "coinciden" o "no coinciden"
+    e.preventDefault()
+//Supervisor del movimiento de caja (E/S)
+    try
+        {
+            fetch('/api/cajas/user/validar',{
+                method:'POST',
+                body:JSON.stringify({
+                    Usuario: this.state.SupervisorMov,
+                    Password: this.state.PasswordMov  
+                }),
+                headers:{
+                    'Accept':'application/json',
+                    'Content-Type':'application/json'
+                }
+            })
+            .then(res=>res.json())
+            .then(data=>{ 
+                
+                this.setState({
+                    IdSupervisorMov: data.IdUsuario,
+                    ConfirmacionMov: data.respuesta
+                })
+            }
+            )
+            .catch(err=>console.log(err))       
+        }catch (err) {console.log(err)}
+    }
+
+    addMovimientoCaja = async(e) => {
+        e.preventDefault()
+        //Aqui se va agregar el movimiento en base al turno
+        if(this.state.TipoMovimiento === "Entrada"){
+            this.setState({
+                MontoFinalEfectivoSistema: parseFloat(this.state.MontoFinalEfectivoSistema) + parseFloat(this.state.Monto),
+                MontoFinalEfectivoSistemaTemp: parseFloat(this.state.MontoFinalEfectivoSistema) + parseFloat(this.state.Monto)
+            })
+            console.log("Entrada: ",parseFloat(this.state.MontoFinalEfectivoSistema))
+            try{
+                const res = await fetch(`/api/cajas/addMov`,{
+                    method:'POST',
+                    body: JSON.stringify({
+                        //IdTurno: this.state.IdTurno,
+                        IdSupervisor: this.state.IdSupervisorMov,
+                        TipoMovimiento:this.state.TipoMovimiento,
+                        Monto:this.state.Monto,
+                        Saldo:parseFloat(this.state.MontoFinalEfectivoSistema) + parseFloat(this.state.Monto),
+                        MontoFinalEfectivoSistema: parseFloat(this.state.MontoFinalEfectivoSistema) + parseFloat(this.state.Monto),
+                        Observacion:this.state.Observacion           
+                    }),
+                    headers: {
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json'
+                    }
+                })        
+                //console.log(res.json())    
+            }
+            catch (err) {console.log(err)}
+        }else{
+            if(this.state.TipoMovimiento === "Salida"){
+                this.setState({
+                    MontoFinalEfectivoSistema: parseFloat(this.state.MontoFinalEfectivoSistema) - parseFloat(this.state.Monto),
+                    MontoFinalEfectivoSistemaTemp: parseFloat(this.state.MontoFinalEfectivoSistema) - parseFloat(this.state.Monto)
+                })
+                console.log("Salida: ",parseFloat(this.state.MontoFinalEfectivoSistema))
+                try{
+                    const res = await fetch(`/api/cajas/addMov`,{
+                        method:'POST',
+                        body: JSON.stringify({
+                            //IdTurno: this.state.IdTurno,
+                            IdSupervisor: this.state.IdSupervisorMov,
+                            TipoMovimiento:this.state.TipoMovimiento,
+                            Monto:this.state.Monto,
+                            Saldo:parseFloat(this.state.MontoFinalEfectivoSistema) - parseFloat(this.state.Monto),
+                            MontoFinalEfectivoSistema: parseFloat(this.state.MontoFinalEfectivoSistema) - parseFloat(this.state.Monto),
+                            Observacion:this.state.Observacion           
+                        }),
+                        headers: {
+                        'Accept': 'application/json',
+                        'Content-Type': 'application/json'
+                        }
+                    })        
+                    //console.log(res.json())    
+                }
+                catch (err) {console.log(err)}
+            }else{
+                this.setState({
+                    MontoFinalEfectivoSistema: parseFloat(this.state.MontoFinalEfectivoSistema),
+                    MontoFinalEfectivoSistemaTemp: parseFloat(this.state.MontoFinalEfectivoSistema)
+                })
+                console.log("Nada: ",parseFloat(this.state.MontoFinalEfectivoSistema), " +- ", parseFloat(this.state.Monto))
+            }
+        }
+        
+        this.setState({
+            tipoObtenerMovimientos: "addMovimiento",
+            TipoMovimiento:'Seleccionar'
+        })
+        this.obtenerMovimientos();
+    }
 
     confirmaSupervisor = async(e) => { //OTro Componente - Debe mandar el Id del supervisor y la contraseña y en la base confirmar que está bien retornando un estado "coinciden" o "no coinciden"
         e.preventDefault()
@@ -290,36 +448,7 @@ class AperturarTurnosMovcaja extends React.Component{
         catch (err) {console.log(err)}
     }
 
-    confirmaSupervisorMov = async(e) => { //Debe mandar el Id del supervisor y la contraseña y en la base confirmar que está bien retornando un estado "coinciden" o "no coinciden"
-    e.preventDefault()
-//Supervisor del movimiento de caja (E/S)
-    try
-        {
-            fetch('/api/cajas/user/validar',{
-                method:'POST',
-                body:JSON.stringify({
-                    Usuario: this.state.SupervisorMov,
-                    Password: this.state.PasswordMov  
-                }),
-                headers:{
-                    'Accept':'application/json',
-                    'Content-Type':'application/json'
-                }
-            })
-            .then(res=>res.json())
-            .then(data=>{ 
-                
-                this.setState({
-                    IdSupervisorMov: data.IdUsuario,
-                    ConfirmacionMov: data.respuesta
-                })
-            }
-            )
-            .catch(err=>console.log(err))  
-           
-        }
-    catch (err) {console.log(err)}
-}
+    
 
     obtenerCajas = async() => {
         this.setState({loading:true, error:null})
@@ -350,37 +479,6 @@ class AperturarTurnosMovcaja extends React.Component{
     //         this.setState({loading: false, error: error})
     //     }
     // }
-    addMovimientoCaja = async(e) => {
-        e.preventDefault()
-        //Aqui se va agregar el movimiento en base al turno
-        try{
-            const res = await fetch(`/api/cajas/addMov`,{
-                method:'POST',
-                body: JSON.stringify({
-                    //IdTurno: this.state.IdTurno,
-                    IdSupervisor: this.state.IdSupervisorMov,
-                    TipoMovimiento:this.state.TipoMovimiento,
-                    Monto:this.state.Monto,
-                    Saldo:this.state.MontoFinalEfectivoSistemaTemp,
-                    MontoFinalEfectivoSistema: this.state.MontoFinalEfectivoSistemaTemp,
-                    Observacion:this.state.Observacion           
-                }),
-                headers: {
-                'Accept': 'application/json',
-                'Content-Type': 'application/json'
-                }
-            })        
-            //console.log(res.json())    
-        }
-        catch (err) {console.log(err)}
-        this.setState({
-            MontoFinalEfectivoSistema: this.state.MontoFinalEfectivoSistemaTemp,
-            TipoMovimiento:'Seleccionar'
-        })
-        this.obtenerMovimientos();
-    }
-
-    
 
     LimpiarPantalla = () => {
         this.setState({
@@ -393,41 +491,6 @@ class AperturarTurnosMovcaja extends React.Component{
             PasswordMov:'',
             ConfirmacionMov:false
         });
-    }
-
-    AperturarTurno = async(e) =>{  //Otro Componente
-        //Aqui va todo el modal con la información para aperturar una caja
-        //e.preventDefault()
-        try{
-            const res = await fetch(`/api/cajas/aperturar/turno`,{
-                method:'POST',
-                body: JSON.stringify({
-                    IdCaja: this.state.IdCaja,  
-                    IdSupervisor: this.state.IdSupervisorTurno, 
-                    MontoInicial: this.state.MontoInicial,  
-                    Observacion: this.state.ObservacionApertura         
-                }),
-                headers: {
-                    'Accept': 'application/json',
-                    'Content-Type': 'application/json'
-                }
-            })
-            const rpta = await res.json() //Es una promesa, se usa await para recibir el resultado de la funcion JSON
-            console.log(rpta[0][0], rpta[1][0]) //00 es el IdTurnoCaja y el 10 es ManejaArqueo (En base a esto se musestra el arqueo, se activa/Desactiva el ingreso monto final)
-            if (rpta[1][0] == 1) {
-                this.setState({
-                    ArqueoShow: false
-                })
-            }else {
-                this.setState({
-                    ArqueoShow: true
-                })
-            }
-            
-        }
-        catch (err) {console.log(err)}
-        this.ActivarMovimientos()
-        this.handleCloseModal()
     }
 
     getMontoFinalSistema = async(e) => {
@@ -447,28 +510,28 @@ class AperturarTurnosMovcaja extends React.Component{
                 console.log("holis ",obj.IdTipoPago)
                 if(obj.IdTipoPago == 1){ //Efectivo
                     this.setState({
-                        MontoFinalEfectivoSistema: parseFloat(data[0][0][0].TotalPorTipoPago),
-                        MontoFinalEfectivoSistemaTemp: parseFloat(data[0][0][0].TotalPorTipoPago) 
+                        MontoFinalEfectivoSistema: this.state.MontoFinalEfectivoSistema + parseFloat(data[0][0][0].TotalPorTipoPago),
+                        MontoFinalEfectivoSistemaTemp: this.state.MontoFinalEfectivoSistema +  parseFloat(data[0][0][0].TotalPorTipoPago) 
                     })
                 }
                 if(obj.IdTipoPago == 2){ //MasterCard
                     this.setState({
-                        MontoFinalTarjetaMasterCardSistema: parseFloat(data[0][0][1].TotalPorTipoPago)
+                        MontoFinalTarjetaMasterCardSistema: this.state.MontoFinalTarjetaMasterCardSistema + parseFloat(data[0][0][1].TotalPorTipoPago)
                     })
                 }
                 if(obj.IdTipoPago == 3){ //Visa
                     this.setState({
-                        MontoFinalTarjetaVisaSistema: parseFloat(data[0][0][2].TotalPorTipoPago)
+                        MontoFinalTarjetaVisaSistema: this.state.MontoFinalTarjetaVisaSistema + parseFloat(data[0][0][2].TotalPorTipoPago)
                     })
                 }
                 if(obj.IdTipoPago == 4){ //American
                     this.setState({
-                        MontoFinalTarjetaAmericanSistema: parseFloat(data[0][0][3].TotalPorTipoPago)
+                        MontoFinalTarjetaAmericanSistema: this.state.MontoFinalTarjetaAmericanSistema + parseFloat(data[0][0][3].TotalPorTipoPago)
                     })
                 }
                 if(obj.IdTipoPago == 5){ //Otra targeta
                     this.setState({
-                        MontoFinalOtraTarjetaSistema: parseFloat(data[0][0][4].TotalPorTipoPago)
+                        MontoFinalOtraTarjetaSistema: this.state.MontoFinalOtraTarjetaSistema + parseFloat(data[0][0][4].TotalPorTipoPago)
                     })
                 }
             })
@@ -650,6 +713,7 @@ class AperturarTurnosMovcaja extends React.Component{
         this.setState({
             [name]:value
         })
+        
     }
 
     handleChangeArqueo = (e)=>{
@@ -660,33 +724,8 @@ class AperturarTurnosMovcaja extends React.Component{
         console.log(e.target.name, " - ", e.target.value)
     }
 
-    handleChangeTipoMovimiento = (e)=>{
-        //Revisar aca el monto de entradas y ambiarlo por el monto toal final sistema
-        if(e.target.value === "Entrada"){
-            this.setState({
-                MontoFinalEfectivoSistemaTemp: parseFloat(this.state.MontoFinalEfectivoSistema) + parseFloat(this.state.Monto)
-            })
-        }else{
-            if(e.target.value === "Salida"){
-                this.setState({
-                    MontoFinalEfectivoSistemaTemp: parseFloat(this.state.MontoFinalEfectivoSistema) - parseFloat(this.state.Monto)
-                })
-            }else{
-                this.setState({
-                    MontoFinalEfectivoSistemaTemp: parseFloat(this.state.MontoFinalEfectivoSistema)
-                })
-            }
-        }
-        this.setState({
-            TipoMovimiento: e.target.value
-        })
-    }
-    handleChangeMonto = (e) => {
-        const {name,value}= e.target
-        this.setState({
-            [name]:value
-        })
-    }
+    
+    
 
     render(){
         if(this.state.loading === true && this.state.data=== undefined){
@@ -810,7 +849,7 @@ class MovimientosCaja extends React.Component{
                                 </div>
                                 {/* Si es configurable, se debe cambiar la confirmacion de dos lineas de abajo */}
                                 <div className="col-10"></div>
-                                { this.props.state.ConfirmacionMov && <button className="col-2">Guardar</button> }
+                                { this.props.state.ConfirmacionMov && <button className=" btn btn-outline-primary far fa-save"> Guardar</button> }
                             </div>
                         </div>
                 </div>
