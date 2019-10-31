@@ -1,19 +1,22 @@
 import React, { Component } from "react";
 import "./styles/Pagos.css";
 import jsPDF from "jspdf";
+
 class Style {
-  constructor(size, type, lineHeight) {
+  constructor(size, type, lineHeightFactor = 1.15) {
     this.size = size;
     this.type = type;
-    this.lineHeight = lineHeight;
+    this.lineHeightFactor = lineHeightFactor;
   }
 }
 
-class Cursor {
+class Section {
   constructor(
     doc,
     x,
     y,
+    width = null,
+    height = null,
     margin_left = 0,
     margin_top = margin_left,
     margin_right = margin_left,
@@ -22,15 +25,23 @@ class Cursor {
     this.doc = doc;
     this.x = x;
     this.y = y;
+    this.width = width;
+    this.height = height;
     this.margin_left = margin_left;
     this.margin_top = margin_top;
     this.margin_right = margin_right;
     this.margin_bottom = margin_bottom;
   }
-  write(text, {size, type, lineHeight}) {
+  write(text, { size, type, lineHeightFactor }) {
+    if (text===null) return
     this.doc.setFontSize(size);
     this.doc.setFontType(type);
-    this.doc.text(text, this.x, this.y);
+    this.doc.setLineHeightFactor(lineHeightFactor);
+    const lineHeight = lineHeightFactor * this.doc.getTextDimensions(text).h;
+    const wrappedText = this.width
+      ? this.doc.splitTextToSize(text, this.width)
+      : text;
+    this.doc.text(wrappedText, this.x, this.y);
     this.y += lineHeight;
   }
 }
@@ -202,19 +213,29 @@ class DetalleRegistroVenta extends Component {
     var pageHeight =
       doc.internal.pageSize.height || doc.internal.pageSize.getHeight();
     var pageWidth =
-      doc.internal.pageSize.width || doc.internal.pageSize.getWidth();   
+      doc.internal.pageSize.width || doc.internal.pageSize.getWidth();
 
-    doc.setFontSize(10);
-    doc.setFontType("normal");
-    doc.text(this.state.Venta.Empresa.toUpperCase(), 145, 40);
+    /** Empresa Info**/
+    const EmpresaTittleStyle = new Style(10, "bold", 1.5);
+    const EmpresaTittleSection = new Section(doc, 145, 40, 60);
 
-    doc.setFontSize(7);
-    doc.setFontType("normal");
-    doc.text(this.state.Venta.Direccion.toUpperCase(), 145, 44);
+    EmpresaTittleSection.write(
+      this.state.Venta.Empresa.toUpperCase(),
+      EmpresaTittleStyle
+    );
 
-    doc.setFontSize(7);
-    doc.setFontType("normal");
-    doc.text(this.state.Venta.Sucursal.toUpperCase(), 145, 48);
+    const EmpresaDataStyle = new Style(8, "normal", 1.5);
+    const EmpresaDataSection = new Section(doc, 145, 44, 60);
+
+    EmpresaDataSection.write(
+      this.state.Venta.Direccion.toUpperCase(),
+      EmpresaDataStyle
+    );
+    EmpresaDataSection.write(
+      this.state.Venta.Sucursal.toUpperCase(),
+      EmpresaDataStyle
+    );
+    /** **/
 
     doc.setFontSize(12);
     doc.setFontType("normal");
@@ -233,45 +254,137 @@ class DetalleRegistroVenta extends Component {
       145,
       26
     );
-    
-    const clienteStyle = new Style(8, "normal", 4);
-    const clienteCursor = new Cursor(doc, 20, 40);
-
 
     /** Cliente */
-    clienteCursor.write(`FECHA DE EMISIÓN: ${this.state.Venta.FechaEmision}`, clienteStyle);
-    clienteCursor.write(`DNI / RUC: ${this.state.Venta.NroTipoDocumento}`, clienteStyle);
-    clienteCursor.write(`NOMBRE / RAZÓN SOCIAL: ${this.state.Venta.RazonSocial}`, clienteStyle);
-    clienteCursor.write(`DIRECCIÓN: ${this.state.Venta.ClienteDireccion}`, clienteStyle);
 
+    const clienteStyle = new Style(8, "normal", 1.5);
+    const clienteSection = new Section(doc, 20, 40, 120);
+
+
+    clienteSection.write(
+      `FECHA DE EMISIÓN: ${this.state.Venta.FechaEmision}`,
+      clienteStyle
+    );
+    clienteSection.write(
+      `DNI / RUC: ${this.state.Venta.NroTipoDocumento}`,
+      clienteStyle
+    );
+    clienteSection.write(
+      `NOMBRE / RAZÓN SOCIAL: ${this.state.Venta.RazonSocial}`,
+      clienteStyle
+    );
+    if(this.state.Venta.ClienteDireccion){
+    clienteSection.write(`DIRECCIÓN: ${this.state.Venta.ClienteDireccion}`, clienteStyle);
+    }
     /** */
 
-    doc.setFontSize(10);
-    doc.setFontType("bold");
-    doc.text(`TOTAL:`, 140, 282);
+    /** TOTALES**/
 
-    doc.setFontSize(10);
-    doc.text(`${this.state.Venta.Total}`, 160, 282);
+    const totalesStyle = new Style(10, "bold");
+    const totalesTittleSection = new Section(doc, 125, 255);
 
-    doc.setFontSize(10);
-    doc.setFontType("normal");
-    let Observaciones = doc.splitTextToSize(
-      `Observaciones: ${this.state.Venta.Observacion}`,
-      75
+    totalesTittleSection.write(`GRAVADAS:`, totalesStyle);
+    totalesTittleSection.write(`EXONERADAS:`, totalesStyle);
+    totalesTittleSection.write(`INAFECTAS:`, totalesStyle);
+    totalesTittleSection.write(`IGV:`, totalesStyle);
+    totalesTittleSection.write(`ICBPER:`, totalesStyle);
+    totalesTittleSection.write(`DESCUENTO:`, totalesStyle);
+    totalesTittleSection.write(`TOTAL:`, totalesStyle);
+    totalesTittleSection.write(`VUELTO:`, totalesStyle);
+
+    let gravadas =
+      this.state.Venta.Gravadas || this.state.Venta.Gravadas != 0
+        ? this.state.Venta.Gravadas
+        : "0.00";
+    let exoneradas =
+      this.state.Venta.Exoneradas || this.state.Venta.Exoneradas != 0
+        ? this.state.Venta.Exoneradas
+        : "0.00";
+    let inafectas =
+      this.state.Venta.Inafectas || this.state.Venta.Inafectas != 0
+        ? this.state.Venta.Inafectas
+        : "0.00";
+    let igv =
+      this.state.Venta.IGV || this.state.Venta.IGV != 0
+        ? this.state.Venta.IGV
+        : "0.00";
+    let icbper =
+      this.state.Venta.ICBPER || this.state.Venta.ICBPER != 0
+        ? this.state.Venta.ICBPER
+        : "0.00";
+    let total =
+      this.state.Venta.Total || this.state.Venta.Total != 0
+        ? this.state.Venta.Total
+        : "0.00";
+    let vuelto =
+      this.state.Venta.Vuelto || this.state.Venta.Vuelto != 0
+        ? this.state.Venta.Vuelto
+        : "0.00";
+    let descuento = this.state.Venta.DescuentoTotal
+      ? this.state.Venta.DescuentoTotal
+      : "0.00";
+
+    const totalesMontoSection = new Section(doc, 160, 255);
+
+    totalesMontoSection.write(
+      `${this.state.Venta.Simbolo} ${gravadas}`,
+      totalesStyle
     );
-    doc.text(20, 265, Observaciones);
+    totalesMontoSection.write(
+      `${this.state.Venta.Simbolo} ${exoneradas}`,
+      totalesStyle
+    );
+    totalesMontoSection.write(
+      `${this.state.Venta.Simbolo} ${inafectas}`,
+      totalesStyle
+    );
+    totalesMontoSection.write(
+      `${this.state.Venta.Simbolo} ${igv}`,
+      totalesStyle
+    );
+    totalesMontoSection.write(
+      `${this.state.Venta.Simbolo} ${icbper}`,
+      totalesStyle
+    );
+    totalesMontoSection.write(
+      `${this.state.Venta.Simbolo} ${descuento}`,
+      totalesStyle
+    );
+    totalesMontoSection.write(
+      `${this.state.Venta.Simbolo} ${total}`,
+      totalesStyle
+    );
+    totalesMontoSection.write(
+      `${this.state.Venta.Simbolo} ${vuelto}`,
+      totalesStyle
+    );
+
+    /***/
+
+    const ObservacionesStyle = new Style(9, "normal");
+    const ObservacionesSection = new Section(doc, 20, 255, 60);
+
+    if (this.state.Venta.Observacion) {
+      ObservacionesSection.write(
+        `Observaciones: ${this.state.Venta.Observacion}`,
+        ObservacionesStyle
+      );
+    }
 
     doc.setFontSize(8);
     doc.autoTable({
       body: this.state.DetallesVenta,
+      bodyStyles: { fontSize: 7 },
+      headStyles: { fontSize: 8 },
       startY: 60,
       columns: [
         { header: "ITEM", dataKey: "Indice" },
         { header: "CÓDIGO", dataKey: "Codigo" },
         { header: "PRODUCTO", dataKey: "NombreProducto" },
         { header: "PRESENTACIÓN", dataKey: "NombrePresentacion" },
-        { header: "PRECIO", dataKey: "PrecioVenta" },
         { header: "CANTIDAD", dataKey: "Cantidad" },
+        { header: "MEDIDA", dataKey: "Unidad" },
+        { header: "PRECIO", dataKey: "PrecioVenta" },
         { header: "IMPORTE", dataKey: "Importe" }
       ],
       theme: "plain"
