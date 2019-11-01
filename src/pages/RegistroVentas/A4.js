@@ -24,6 +24,8 @@ class Section {
     this.doc = doc;
     this.x = x;
     this.y = y;
+    this.endX = x + width;
+    this.endY = y + height;
     this.width = width;
     this.height = height;
     this.margin_left = margin_left;
@@ -39,9 +41,9 @@ class Section {
     const lineHeight = lineHeightFactor * this.doc.getTextDimensions(text).h;
     const wrappedText = this.width
       ? this.doc.splitTextToSize(text, this.width)
-      : text;
+      : [text];
     this.doc.text(wrappedText, this.x, this.y);
-    this.y += lineHeight;
+    this.y += lineHeight * wrappedText.length;
   }
 }
 function loadImage(url) {
@@ -77,15 +79,15 @@ async function printA4(DetallesVenta, Venta) {
 
   /** Empresa Info**/
   const EmpresaTittleStyle = new Style(10, "bold", 1.5);
-  const EmpresaTittleSection = new Section(doc, 145, 40, 60);
+  const EmpresaTittleSection = new Section(doc, 50, 40, 60);
 
   EmpresaTittleSection.write(Venta.Empresa.toUpperCase(), EmpresaTittleStyle);
 
   const EmpresaDataStyle = new Style(8, "normal", 1.5);
-  const EmpresaDataSection = new Section(doc, 145, 44, 60);
+//   const EmpresaDataSection = new Section(doc, 145, 44, 60);
 
-  EmpresaDataSection.write(Venta.Direccion.toUpperCase(), EmpresaDataStyle);
-  EmpresaDataSection.write(Venta.Sucursal.toUpperCase(), EmpresaDataStyle);
+  EmpresaTittleSection.write(Venta.Direccion.toUpperCase(), EmpresaDataStyle);
+  EmpresaTittleSection.write(Venta.Sucursal.toUpperCase(), EmpresaDataStyle);
   /** **/
 
   doc.setFontSize(12);
@@ -107,7 +109,7 @@ async function printA4(DetallesVenta, Venta) {
   /** Cliente */
 
   const clienteStyle = new Style(8, "normal", 1.5);
-  const clienteSection = new Section(doc, 20, 40, 120);
+  const clienteSection = new Section(doc, 20, 40, EmpresaTittleSection.x-20);
 
   clienteSection.write(`FECHA DE EMISIÓN: ${Venta.FechaEmision}`, clienteStyle);
   clienteSection.write(`DNI / RUC: ${Venta.NroTipoDocumento}`, clienteStyle);
