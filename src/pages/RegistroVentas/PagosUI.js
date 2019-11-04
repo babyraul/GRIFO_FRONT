@@ -54,7 +54,7 @@ const PagosUI = props => {
               </p>
             </div>
             <div className="preventa__carrito">
-              <div id="carrito" className="">
+              
                 <card className="titulo__item__carrito">
                   <p>Cantidad</p>
                   <p>Producto</p>
@@ -63,7 +63,7 @@ const PagosUI = props => {
                   <p>Importe</p>
                 </card>
                 {listProductosCarrito(props.detallePreventa)}
-              </div>
+            
             </div>
             <button type="button" className="btn btn-outline-primary">
               <i className="fa fa-edit"></i>
