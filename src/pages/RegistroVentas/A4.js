@@ -79,12 +79,12 @@ async function printA4(DetallesVenta, Venta) {
 
   /** Empresa Info**/
   const EmpresaTittleStyle = new Style(10, "bold", 1.5);
-  const EmpresaTittleSection = new Section(doc, 50, 40, 60);
+  const EmpresaTittleSection = new Section(doc, 130, 40, 60);
 
   EmpresaTittleSection.write(Venta.Empresa.toUpperCase(), EmpresaTittleStyle);
 
   const EmpresaDataStyle = new Style(8, "normal", 1.5);
-//   const EmpresaDataSection = new Section(doc, 145, 44, 60);
+  //   const EmpresaDataSection = new Section(doc, 145, 44, 60);
 
   EmpresaTittleSection.write(Venta.Direccion.toUpperCase(), EmpresaDataStyle);
   EmpresaTittleSection.write(Venta.Sucursal.toUpperCase(), EmpresaDataStyle);
@@ -109,7 +109,7 @@ async function printA4(DetallesVenta, Venta) {
   /** Cliente */
 
   const clienteStyle = new Style(8, "normal", 1.5);
-  const clienteSection = new Section(doc, 20, 40, EmpresaTittleSection.x-20);
+  const clienteSection = new Section(doc, 20, 40, EmpresaTittleSection.x - 20);
 
   clienteSection.write(`FECHA DE EMISIÓN: ${Venta.FechaEmision}`, clienteStyle);
   clienteSection.write(`DNI / RUC: ${Venta.NroTipoDocumento}`, clienteStyle);
@@ -121,6 +121,65 @@ async function printA4(DetallesVenta, Venta) {
     clienteSection.write(`DIRECCIÓN: ${Venta.ClienteDireccion}`, clienteStyle);
   }
   /** */
+
+  doc.setFontSize(8);
+  doc.autoTable({
+    body: DetallesVenta,
+    bodyStyles: { fontSize: 7 },
+    headStyles: { fontSize: 8 },
+    startY: 60,
+    columnStyles: {
+      NombreProducto: { columnWidth: 60 }
+    },
+    styles: {
+      overflow: "linebreak",
+      lineWidth: 0.1,
+      tableWidth: "auto",
+      columnWidth: "auto",
+      halign: 'center'
+    },
+    PageBreak: "avoid",
+    columns: [
+      { header: "ITEM", dataKey: "Indice" },
+      { header: "CÓDIGO", dataKey: "Codigo" },
+      { header: "PRODUCTO", dataKey: "NombreProducto" },
+      { header: "CANTIDAD", dataKey: "Cantidad" },
+      { header: "MEDIDA", dataKey: "Unidad" },
+      { header: "PRECIO", dataKey: "PrecioVenta" },
+      { header: "IMPORTE", dataKey: "Importe" }
+    ],
+    theme: "plain"
+  });
+  doc.setFontSize(10);
+  doc.setFontType("italic");
+  doc.text("Contatrib ERP", pageWidth - 16, pageHeight - 7, "right");
+
+  /** CREACIÓN DEL QR **/
+  try {
+    let QR = await QRCode.toDataURL(
+      Venta.Ruc +
+        "|" +
+        Venta.CodigoTipoComprobante +
+        "|" +
+        Venta.Serie +
+        "|" +
+        Venta.NumeroComprobante +
+        "|" +
+        Venta.IGV +
+        "|" +
+        Venta.Total +
+        "|" +
+        Venta.FechaEmision +
+        "|" +
+        Venta.CodigoDocumentoCliente +
+        "|" +
+        Venta.NroTipoDocumento +
+        "|"
+    );
+    doc.addImage(QR, "PNG", 82, 248);
+  } catch (err) {
+    console.error(err);
+  }
 
   /** TOTALES**/
 
@@ -169,48 +228,6 @@ async function printA4(DetallesVenta, Venta) {
       `Observaciones: ${Venta.Observacion}`,
       ObservacionesStyle
     );
-  }
-
-  doc.setFontSize(8);
-  doc.autoTable({
-    body: DetallesVenta,
-    bodyStyles: { fontSize: 7 },
-    headStyles: { fontSize: 8 },
-    startY: 60,
-    columns: [
-      { header: "ITEM", dataKey: "Indice" },
-      { header: "CÓDIGO", dataKey: "Codigo" },
-      { header: "PRODUCTO", dataKey: "NombreProducto" },
-      { header: "PRESENTACIÓN", dataKey: "NombrePresentacion" },
-      { header: "CANTIDAD", dataKey: "Cantidad" },
-      { header: "MEDIDA", dataKey: "Unidad" },
-      { header: "PRECIO", dataKey: "PrecioVenta" },
-      { header: "IMPORTE", dataKey: "Importe" }
-    ],
-    theme: "plain"
-  });
-  doc.setFontSize(10);
-  doc.setFontType("italic");
-  doc.text("Contatrib ERP", pageWidth - 16, pageHeight - 7, "right");
-
-  /** CREACIÓN DEL QR **/
-  try {
-    let QR = await QRCode.toDataURL(
-            
-              Venta.Ruc + 
-        "|" + Venta.CodigoTipoComprobante +
-        "|" + Venta.Serie +
-        "|" + Venta.NumeroComprobante +
-        "|" + Venta.IGV +
-        "|" + Venta.Total +
-        "|" + Venta.FechaEmision +
-        "|" + Venta.CodigoDocumentoCliente +
-        "|" + Venta.NroTipoDocumento +
-        "|"
-        );
-    doc.addImage(QR, "PNG", 82, 248);
-  } catch (err) {
-    console.error(err);
   }
 
   doc.autoPrint();
