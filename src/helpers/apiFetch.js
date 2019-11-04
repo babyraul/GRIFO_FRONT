@@ -32,27 +32,29 @@ const apiFetch = async (url, estadoNombreList=[], fetchOptions={}) => {
     let error = false;
 
     // Devolver resultado, ya que no hay _estados que comprobar
-    if (headers.length === 0)
+    if (estadoNombreList.length === 0)
         return {data_tables, headers, error}
 
     /**************************************
      * COMPROBACION DE ERRORES EN ESTADOS *
      **************************************/
 
-    // Cuando falla el procedimiento almacenado, arrojará un solo estado llamado "_estado"
-    if (headers[0]._estado)
+    // Cuando falla el procedimiento almacenado o se envía un error con construirEstado(), arrojará un solo estado llamado "_estado"
+    if (headers.length > 0 && headers[0]._estado)
         error = headers[0]._estado
     else {
         // Cuando no concuerda la cantidad de estados
-        if (estadoNombreList.length > 0 && headers.length !== estadoNombreList.length)
+        if (headers.length !== estadoNombreList.length) {
             console.warn(`La cantidad de _estados recibidos desde "${url}" no concuerda con la cantidad de estados en **estadoNombreList**`)
+            console.warn(headers, estadoNombreList)
+        }
         /**
-         * Comprobar que sean **true** todos los _estados...
-         * de lo contrario, guardar el estado en la variable **error**
+         * Comprobar que sean `true` todos los estados...
+         * de lo contrario, guardar el estado en la variable `error`
          */
-        headers.some( (header, i) => {
-            const estadoNombre = estadoNombreList[i]
-            const estado = header[estadoNombre]
+        estadoNombreList.some( (estadoNombre, i) => {
+            const header = headers[i]
+            const estado = ( header && header[estadoNombre] ) || `No se recibió el estado: ${i}:${estadoNombre}`
             const isError = estado !== true
             if (isError)
                 error = estado;
