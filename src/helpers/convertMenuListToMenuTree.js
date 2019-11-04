@@ -4,8 +4,8 @@ import Notify from "../componentes/Notify";
  * Función **recursiva** que busca el padre de `menuItemToAdd` dentro del `partialMenuTree`.
  * Y una vez conseguido el padre, agrega a `menuItemToAdd` a la lista `children` que es un atributo dentro del padre.
  *
- * @param {Object} menuItemToAdd el objeto menú que se quiere agregar al MenuTree
- * @param {Object[]} partialMenuTree lista de objetos menú anidados, donde se va a buscar el padre del `menuItemToAdd`
+ * @param {Object} menuItemToAdd - el objeto menú que se quiere agregar al MenuTree
+ * @param {Object[]} partialMenuTree - lista de objetos menú anidados, donde se va a buscar el padre del `menuItemToAdd`
  *
  * @return {Boolean}
  */
@@ -62,7 +62,7 @@ const insertMenuItemToMenuTree = (menuItemToAdd, partialMenuTree) => {
  *   {IdMenu: 2, IdMenuPadre: null, children: [], ...},
  * ]
  * ```
- * @param {Object[]} menuList lista de objetos que deben tener los atributos IdMenu y IdMenuPadre
+ * @param {Object[]} menuList - lista de objetos que deben tener los atributos IdMenu y IdMenuPadre
  * @return {Object[]}
  */
 const convertMenuListToMenuTree = menuList => {
