@@ -3,10 +3,12 @@ import Notify from '../componentes/Notify'
 /**
  * Fetch wrapper con catch de errores incluido para una fácil comunicacion con el **db.query()** de la API.
  * Usando Noty para mostrar los mensajes de _estado.
- * @param {String} url
- * @param {Object} fetchOptions Opciones para el fetch
- * @param {Array<String>} estadoNombreList default: []. Array de los *estados* a comprobar en orden si son true,
+ * @param {String} url - Se le pasa directamente al fetch()
+ * @param {Array<String>} estadoNombreList - **default: []**. Array de los *estados* a comprobar en orden si son true,
  * de lo contrario mostrar el error. Por ejemplo: ["_estado_usuarios_list"]
+ * @param {Object} fetchOptions - Opciones para el fetch. Se le pasa directamente al fetch()
+ *
+ * Para nombrar parámetros me guié de https://developer.mozilla.org/en-US/docs/Web/API/WindowOrWorkerGlobalScope/fetch
  */
 const apiFetch = async (url, estadoNombreList=[], fetchOptions={}) => {
 
