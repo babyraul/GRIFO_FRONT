@@ -9,7 +9,6 @@ import parent_icon_header from "../../componentes/images/icons8-barcode-52.png";
 import child_icon_header from "../../componentes/images/icons8-clipboard-52.png";
 
 class turnosDetalle extends React.Component{
-
     constructor(){
         super()
         this.state={
@@ -28,6 +27,11 @@ class turnosDetalle extends React.Component{
             data: {
                 movCajas:[]
             },
+            //Info de usuarios por sucursal
+            IdUsuario:1,
+            dataUser: {
+                usuariosSucursal:[]
+            },
             modalIsOpen: false,
             btnVerDetallesMov:true, //Se encarga de ver si se muestra o no el boton ver detalles movimiento en la lista. Acá SI es necesario ver detalles el movimiento
             fechaBusqueda:'', //Buscar los turnos desde una fecha
@@ -37,18 +41,21 @@ class turnosDetalle extends React.Component{
         }
         this.obtenerCajas = this.obtenerCajas.bind(this);
         this.obtenerTurnos = this.obtenerTurnos.bind(this);
+        this.obtenerUsuarios = this.obtenerUsuarios.bind(this);
         this.obtenerMovimientos = this.obtenerMovimientos.bind(this);
         this.handleChangeFechaBusqueda = this.handleChangeFechaBusqueda.bind(this);
+        this.handleChangeUsuario = this.handleChangeUsuario.bind(this);
     }
 
     componentDidMount(){
         this.obtenerCajas();
+        this.obtenerUsuarios();
     }
 
     obtenerCajas = async() => {
         this.setState({loading:true, error:null})
         try {
-            const response = await fetch(`/api/turnos/cajas/`);
+            const response = await fetch(`/api/turnos/cajas/`); //Trae Cajas por Sucursal
             const data = await response.json();
             this.setState({
                 loading: false,
@@ -60,11 +67,25 @@ class turnosDetalle extends React.Component{
         }
     }
 
+    obtenerUsuarios = async() => {
+        this.setState({loading:true, error:null})
+        try {
+            const response = await fetch(`/api/turnos/usuarios`); //Trae turnos por Sucursal
+            const data = await response.json();
+            this.setState({
+                loading: false,
+                dataUser: data
+            })
+        }catch(error){
+            this.setState({loading: false, error: error})
+        }
+    }
+
     obtenerTurnos = async(IdCaja) => {
         console.log("turnosOb")
         this.setState({loading:true, error:null})
         try {
-            const response = await fetch(`/api/turnos/turnosCaj/${IdCaja}/${this.state.fechaBusqueda}`);
+            const response = await fetch(`/api/turnos/turnosCaj/${IdCaja}/${this.state.fechaBusqueda}/${this.state.IdUsuario}`);
             const data = await response.json();
             this.setState({
                 loading: false,
@@ -125,6 +146,26 @@ class turnosDetalle extends React.Component{
         this.obtenerMovimientos(0);
     }
 
+    handleChangeUsuario = async(e)=>{
+        const {name,value}= e.target
+        this.setState({
+            [name]:value
+        })
+        this.setState({loading:true, error:null})
+        try {
+            const response = await fetch(`/api/turnos/turnosCaj/${this.state.IdCaja}/${this.state.fechaBusqueda}/${e.target.value}`);
+            const data = await response.json();
+            this.setState({
+                loading: false,
+                dataTur: data
+            })
+           console.log("turnos: ",data)
+        }catch(error){
+            this.setState({loading: false, error: error})
+        }
+        this.obtenerMovimientos(0);
+    }
+
     handleChangeTurno = (e)=>{
         const {name,value}= e.target
         this.setState({
@@ -141,7 +182,7 @@ class turnosDetalle extends React.Component{
         })
         this.setState({loading:true, error:null})
         try {
-            const response = await fetch(`/api/turnos/turnosCaj/${this.state.IdCaja}/${e.target.value}`);
+            const response = await fetch(`/api/turnos/turnosCaj/${this.state.IdCaja}/${e.target.value}/${this.state.IdUsuario}`);
             const data = await response.json();
             this.setState({
                 loading: false,
@@ -186,6 +227,15 @@ class turnosDetalle extends React.Component{
                                                     </select>
                                                 </div>
                                                 <div className="row form-group col-12">
+                                                    <label className="col-3">Usuario: </label>
+                                                    <select required className="btn btn-outline-dark dropdown-toggle col-6" name="IdUsuario" onChange={this.handleChangeUsuario} defaultValue={this.state.IdUsuario} aria-haspopup="true" aria-expanded="false" >
+                                                        <option defaultValue value={0}>Todos</option>
+                                                        {this.state.dataUser.usuariosSucursal.map((obj) => {
+                                                            return <option key={obj.IdUsuario} value={obj.IdUsuario}>{obj.Usuario}</option>
+                                                        })}
+                                                    </select>
+                                                </div>  
+                                                <div className="row form-group col-12">
                                                     <label className="col-3">Turnos: </label>
                                                     <select required className="btn btn-outline-dark dropdown-toggle col-6" name="IdTurno" onChange={this.handleChangeTurno} defaultValue={this.state.IdTurno} aria-haspopup="true" aria-expanded="false" >
                                                         <option defaultValue value={0}>Seleccionar Turno</option>
@@ -197,7 +247,7 @@ class turnosDetalle extends React.Component{
                                                             }
                                                         })}
                                                     </select>
-                                                </div>    
+                                                </div>   
                                             </div>
                                             <div className="col-6">
                                                 <div className="row form-group col-12">
