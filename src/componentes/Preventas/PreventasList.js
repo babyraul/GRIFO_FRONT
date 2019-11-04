@@ -1,0 +1,216 @@
+import React from "react";
+import { Link } from "react-router-dom";
+import PageLoading from "../PageLoading.js";
+import Header from "../../componentes/Header";
+import parent_icon_header from "../../componentes/images/icons8-barcode-52.png";
+import child_icon_header from "../../componentes/images/icons8-clipboard-52.png";
+import ReactTable from "react-table";
+import "react-table/react-table.css";
+import matchSorter from "match-sorter";
+
+class PreventasList extends React.Component{
+    constructor() {
+        super();
+        this.state = {
+          datapreventas: {
+            preventas: []
+          },
+          IdPuntoVenta:1,
+          loading: true,
+          error: null
+        };
+    }
+
+    componentDidMount = () => {
+        this.getPreventas()
+        this.intervalo=setInterval(this.getPreventas,3000)
+    }
+
+    componentWillUnmount(){
+        clearInterval(this.intervalo)
+    }
+
+    getPreventas = async () => {
+        this.setState({ loading: true, error: null });
+        try {
+            const response = await fetch(`/api/preVentas/preventasList/${this.state.IdPuntoVenta}`);
+            const preventas = await response.json();
+            this.setState({
+                loading: false,
+                datapreventas: preventas
+            });
+        } catch (error) {
+            this.setState({ loading: false, error: error });
+        }
+    }
+
+    render(){
+        if (this.state.loading === true && this.state.datapreventas === undefined) {
+            return (
+              <React.Fragment>
+                <Header
+                  parent_icon={parent_icon_header}
+                  child_icon={child_icon_header}
+                  parent="PreVentas"
+                  child="No Generadas"
+                />
+                <div className="d-flex justify-content-center">
+                  <label>Cargando...</label>
+                  <div className="spinner-border text-primary ml-3" role="status">
+                    <span className="sr-only">Loading...</span>
+                  </div>
+                </div>
+              </React.Fragment>
+            );
+        }
+        if (this.state.datapreventas.preventas.length === 0) {
+            return (
+                <React.Fragment>
+                  <Header
+                    parent_icon={parent_icon_header}
+                    child_icon={child_icon_header}
+                    parent="PreVentas"
+                    child="No Generadas"
+                  />
+                  <div className="p-5">
+                    <div>
+                      <PageLoading />
+                    </div>
+                  </div>
+                </React.Fragment>
+            )
+        }else{
+            const filtrarPreventas = this.state.datapreventas.preventas
+
+            if (this.state.error) {
+                return `Error: ${this.state.error.message}`;
+            }
+
+            if (filtrarPreventas.length === 0) {
+                return(
+                    <React.Fragment>
+                        <Header
+                            parent_icon={parent_icon_header}
+                            child_icon={child_icon_header}
+                            parent="PreVentas"
+                            child="No Generadas"
+                        />
+                        <div className="p-5">
+                            <div>
+                                <h3>No se encontraron PreVentas sin Generar</h3>
+                            </div>
+                        </div>
+                    </React.Fragment>
+                )
+            }
+
+            return(
+                <React.Fragment>
+                    <Header
+                        parent_icon={parent_icon_header}
+                        child_icon={child_icon_header}
+                        parent="PreVentas"
+                        child="No Generadas"
+                    />
+                    <div className="p-5">
+                        <div className="row">
+                            <ReactTable
+                                data={filtrarPreventas}
+                                filterable
+                                defaultFilterMethod={(filter, row) =>
+                                  String(row[filter.id]) === filter.value
+                                }
+                                columns={[
+                                    {
+                                        columns:[
+                                            {
+                                                Header: "Cliente",
+                                                id: "RazonSocial",
+                                                headerClassName: "card-header bg-dark text-white",
+                                                width:300,
+                                                accessor: d => d.Alias.concat(" - ",d.RazonSocial),
+                                                filterMethod: (filter, rows) =>
+                                                  matchSorter(rows, filter.value, { keys: ["RazonSocial"] }),
+                                                filterAll: true
+                                            },
+                                            {
+                                                Header: "Fecha de Emisión",
+                                                id: "FechaEmision",
+                                                headerClassName: "card-header bg-dark text-white",
+                                                width:200,
+                                                accessor: d => d.FechaEmision,
+                                                filterMethod: (filter, rows) =>
+                                                  matchSorter(rows, filter.value, { keys: ["FechaEmision"] }),
+                                                filterAll: true
+                                            },
+                                            {
+                                                Header: "Monto Total",
+                                                id: "Total",
+                                                headerClassName: "card-header bg-dark text-white",
+                                                width:100,
+                                                accessor: d => d.Total.toFixed(2),
+                                                filterMethod: (filter, rows) =>
+                                                  matchSorter(rows, filter.value, { keys: ["Total"] }),
+                                                filterAll: true
+                                            },
+                                            {
+                                                Header: "Modo de Pago",
+                                                id: "ModalidadPagoNombre",
+                                                headerClassName: "card-header bg-dark text-white",
+                                                width:100,
+                                                accessor: d => d.ModalidadPagoNombre,
+                                                filterMethod: (filter, rows) =>
+                                                  matchSorter(rows, filter.value, { keys: ["ModalidadPagoNombre"] }),
+                                                filterAll: true
+                                            },
+                                            {
+                                                Header: "Documento",
+                                                id: "Descripcion",
+                                                headerClassName: "card-header bg-dark text-white",
+                                                width:120,
+                                                accessor: d => d.Descripcion,
+                                                filterMethod: (filter, rows) =>
+                                                  matchSorter(rows, filter.value, { keys: ["Descripcion"] }),
+                                                filterAll: true
+                                            },
+                                            {
+                                                Header: "Acción",
+                                                filterable:false,
+                                                headerClassName: "card-header bg-dark text-white",
+                                                width:80,
+                                                Cell: original => {
+                                                  return (
+                                                    <Link
+                                                      to={
+                                                        "/almacenes/edit/" + original.original.IdPreventa
+                                                      }
+                                                      className="btnsAlmcen btn btn-primary" title="Ir a la PreVenta"
+                                                    >
+                                                      <i className="far fa-eye" title="Ir a la PreVenta"></i>
+                                                    </Link>
+                                                  );
+                                                }
+                                            }
+                                        ]
+                                    }
+                                ]}
+                                defaultPageSize={5}
+                                className="-striped -highlight"
+                                previousText="Anterior"
+                                nextText="Siguiente"
+                                loadingText="Cargando..."
+                                noDataText="No se encontraron registros"
+                                pageText="Página"
+                                ofText="de"
+                                rowsText="filas"
+                                pageSizeOptions={[5, 10, 20, 25, 50, 100]}
+                            />
+                        </div>
+                    </div>
+                </React.Fragment>
+            )
+        }
+    }
+}
+
+export default PreventasList

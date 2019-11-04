@@ -995,24 +995,18 @@ class PreVentaAdd extends React.Component{
                                     />                                   
                                 </div> */}
                                 <div className="col-5">
-                                    <div className="row form-group">
-                                        {/* TIPOS DE COMPROBANTES DE PAGO */}
-                                        <div className="preventa__container">
-                                            <div className="preventaPV">
-                                                <div className="encabezadoPV">
-                                                    <div className="preventa__tipo--comprobante">
-                                                        {
-                                                            this.getBotonTipoComprobante(4,"Boleta")
-                                                        }
-                                                        {
-                                                            this.getBotonTipoComprobante(2,"Factura")
-                                                        }
-                                                        {
-                                                            this.getBotonTipoComprobante(1,"Vale")
-                                                        }
-                                                    </div>
-                                                </div>
-                                            </div>
+                                    <div className="row form-group encabezadoPV">
+                                        {/* *******TIPOS DE COMPROBANTES DE PAGO********* */}
+                                        <div className="preventa__tipo--comprobante">
+                                            {
+                                                this.getBotonTipoComprobante(4,"Boleta")
+                                            }
+                                            {
+                                                this.getBotonTipoComprobante(2,"Factura")
+                                            }
+                                            {
+                                                this.getBotonTipoComprobante(1,"Vale")
+                                            }
                                         </div>
                                         {/* ***************************** */}
                                     </div>
