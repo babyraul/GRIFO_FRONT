@@ -31,7 +31,7 @@ function SelectEmpresa({ Empresa, setEmpresa }) {
 
     if (empresas)
         return  <SelectSearch
-                    value={Empresa}
+                    value={Empresa && Empresa.ID}
                     onChange={handleSelectEmpresa}
                     options={empresas}
                     placeholder="Seleccionar Empresa"
