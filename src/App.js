@@ -3,7 +3,7 @@ import { BrowserRouter, Switch, Route } from 'react-router-dom';
 import { Provider } from 'react-redux';
 import store from './redux/store';
 import './App.css';
-import "./componentes/styles/@fortawesome/fontawesome-free/css/all.css"
+import "./componentes/styles/fontawesome-free-5.11.2-web/css/all.min.css"
 
 
 /*******************************
