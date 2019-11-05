@@ -89,7 +89,7 @@ class PreVentaEdit extends React.Component{
         const IdPreventa = this.props.match.params.IdPreventa;
         this.getProductos();
         await this.getPreventaById(IdPreventa);
-        await this.getDetallePreventa(IdPreventa);
+        this.getDetallePreventa(IdPreventa);
         this.getConfigVendeConStock();
         await Promise.all([
             await this.TraerClientePorDoc(this.state.Documento),
@@ -150,6 +150,34 @@ class PreVentaEdit extends React.Component{
             this.setState({ loading: false, error: error });
           }
           //console.log(this.state.dataDetalle.respuesta)
+          await this.MostrarListaDetalle(this.state.dataDetalle.respuesta)
+    }
+
+    MostrarListaDetalle = listaItems =>{
+        //console.log(listaItems)
+        for (let i = 0; i < listaItems.length; i++) {
+            const item = this.state.dataProductos.productos.find( findProducto =>{
+                return(
+                    findProducto.IdStock == listaItems[i].IdStock && 
+                    findProducto.IdPresentacion == listaItems[i].IdPresentacion &&
+                    findProducto.IdPrecioPlantilla == 2
+                )
+            })
+            if (item) {
+                let detProd=this.state.dataDetalle.respuesta.map(dp=>({
+                    ...dp,
+                    mensaje:"",
+                    PrecioEspecial:FindPrecioEspecial(this.state.dataProductos.productos,listaItems[i]),
+                    PrecioFamiliar:FindPrecioFamiliar(this.state.dataProductos.productos,listaItems[i]),
+                    PrecioCosto:GetPrecioCosto(this.state.dataProductos.productos,listaItems[i]),
+                    PrecioMenor:FindPrecioMenor(this.state.dataProductos.productos,listaItems[i])
+                }))
+                this.state.detallePreventa.detalleItem.push(detProd[i])
+                
+            }
+        }
+        this.setState(this.state.detallePreventa)
+        //console.log(this.state.detallePreventa)
     }
 
     getProductos = async () =>{
@@ -311,6 +339,23 @@ class PreVentaEdit extends React.Component{
                 </React.Fragment>
             )
         }
+    }
+
+    DocChange = (e) => {
+
+        this.setState({
+            Documento: e.target.value
+        },()=>{
+            if (this.state.Documento.length==8 || this.state.Documento.length==11) {
+                this.TraerClientePorDoc(this.state.Documento)
+            }
+        });
+    }
+
+    handleChange = (e) => {
+        this.setState({
+            buscar: e.target.value
+        });
     }
 
     handleTipoComprobante(IdTipoDocumentoSunat) {
