@@ -47,7 +47,7 @@ const apiFetch = async (url, estadoNombreList=[], fetchOptions={}) => {
     else {
         // Cuando no concuerda la cantidad de estados
         if (headers.length !== estadoNombreList.length) {
-            console.warn(`La cantidad de _estados recibidos desde "${url}" no concuerda con la cantidad de estados en **estadoNombreList**`)
+            console.warn(`La cantidad de _estados recibidos desde "${url}" no concuerda con lo esperado`)
             console.warn(headers, estadoNombreList)
         }
         /**
@@ -56,7 +56,12 @@ const apiFetch = async (url, estadoNombreList=[], fetchOptions={}) => {
          */
         estadoNombreList.some( (estadoNombre, i) => {
             const header = headers[i]
-            const estado = ( header && header[estadoNombre] ) || `No se recibió el estado: ${i}:${estadoNombre}`
+            const estado = ( header && header[estadoNombre] )
+            if (!estado) {
+                console.error(`Se esperaba recibir el index:estado -> ${i}:${estadoNombre}`)
+                error = "Hubo un error: no se recibió la información esperada";
+                return true // Hubo error
+            }
             const isError = estado !== true
             if (isError)
                 error = estado;
