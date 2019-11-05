@@ -172,6 +172,7 @@ class PreVentaAdd extends React.Component{
     getConfigVendeConStock = async () => {
         this.setState({ loading: true, error: null });
         try {
+            /************* 9 = CONFIG. PERMIIR VENDER SIN STOCK ************* */
             const response = await fetch(`/api/preVentas/getConfVenderConStock/${9}`);
             const data = await response.json();
             this.setState({VenderConStock:data[0].Estado})
@@ -928,7 +929,7 @@ class PreVentaAdd extends React.Component{
             })
 
             if(this.state.error){
-                return `Error: ${this.state.error.message}`;
+                return `Error: ${this.state.error.message}!!`;
             }
 
             if (filtrarProductos.length===0) {
