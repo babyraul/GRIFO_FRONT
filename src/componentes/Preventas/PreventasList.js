@@ -182,7 +182,7 @@ class PreventasList extends React.Component{
                                                   return (
                                                     <Link
                                                       to={
-                                                        "/almacenes/edit/" + original.original.IdPreventa
+                                                        "/preVentas/edit/" + original.original.IdPreventa
                                                       }
                                                       className="btnsAlmcen btn btn-primary" title="Ir a la PreVenta"
                                                     >
