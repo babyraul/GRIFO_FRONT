@@ -57,7 +57,7 @@ class AperturarTurnosMovcaja extends React.Component{
             Confirmacion:false,//Para saber si los datos ingresados del supervisor que apertura el turno son correctos
 //Cajas
             IdPuntoVenta:1, //Se debe poder obtener de algún lado (sesion - usuario, o de la misma pc)
-            IdCaja:1,//Se debe poder obtener de algún lado (sesion - usuario, o de la misma pc)
+            IdCaja:null,//Se debe poder obtener de algún lado (sesion - usuario, o de la misma pc)
             dataC:{
                 Cajas:[]
             },
@@ -164,6 +164,7 @@ class AperturarTurnosMovcaja extends React.Component{
     AperturarTurno = async(e) =>{  //Otro Componente
         //Aqui va todo el modal con la información para aperturar una caja
         //e.preventDefault()
+        
         try{
             const res = await fetch(`/api/cajas/aperturar/turno`,{
                 method:'POST',
@@ -462,16 +463,22 @@ class AperturarTurnosMovcaja extends React.Component{
     obtenerCajas = async() => {
         this.setState({loading:true, error:null})
         try {
-            const response = await fetch(`/api/cajas/cajas/${this.state.IdPuntoVenta}`);//El idSucursal debe ser dinámico, se debe capturar de algun lado ni bien se crea una apertura (sesión) - Puede ser enviado por props
+            const response = await fetch(`/api/cajas/cajas`);//El idSucursal debe ser dinámico, se debe capturar de algun lado ni bien se crea una apertura (sesión) - Puede ser enviado por props
             const data = await response.json();
             this.setState({
                 loading: false,
                 dataC: data
             })
-           // console.log(data)
+            if(data.Cajas.length == 1){
+                this.setState({
+                    IdCaja: data.Cajas[0].IdCaja
+                })
+            }
         }catch(error){
             this.setState({loading: false, error: error})
         }
+
+        
     }
 
     // obtenerUsuarios = async() => {
@@ -671,8 +678,6 @@ class AperturarTurnosMovcaja extends React.Component{
         window.location.replace('/AperturarTurnosMovcaja/');
     }
 
-    
-
     CalcularArqueo = (e) => {
         e.preventDefault();
         this.setState({
@@ -795,9 +800,6 @@ class AperturarTurnosMovcaja extends React.Component{
         })
         console.log(e.target.name, " - ", e.target.value)
     }
-
-    
-    
 
     render(){
         if(this.state.loading === true && this.state.data=== undefined){
