@@ -57,7 +57,7 @@ class AperturarTurnosMovcaja extends React.Component{
             Confirmacion:false,//Para saber si los datos ingresados del supervisor que apertura el turno son correctos
 //Cajas
             IdPuntoVenta:1, //Se debe poder obtener de algún lado (sesion - usuario, o de la misma pc)
-            IdCaja:null,//Se debe poder obtener de algún lado (sesion - usuario, o de la misma pc)
+            IdCaja:0,//Se debe poder obtener de algún lado (sesion - usuario, o de la misma pc)
             dataC:{
                 Cajas:[]
             },
@@ -467,13 +467,9 @@ class AperturarTurnosMovcaja extends React.Component{
             const data = await response.json();
             this.setState({
                 loading: false,
-                dataC: data
+                dataC: data,
+                IdCaja: data.Cajas[0].IdCaja
             })
-            if(data.Cajas.length == 1){
-                this.setState({
-                    IdCaja: data.Cajas[0].IdCaja
-                })
-            }
         }catch(error){
             this.setState({loading: false, error: error})
         }
@@ -790,7 +786,7 @@ class AperturarTurnosMovcaja extends React.Component{
         this.setState({
             [name]:value
         })
-        
+        console.log(e.target.value)
     }
 
     handleChangeArqueo = (e)=>{
