@@ -225,7 +225,7 @@ class AperturarTurnosMovcaja extends React.Component{
             if(data.Turno[0][0].length === 0){
                 console.log("Crear nuevo turno") //Redirigir a la apertura de turno
             } else {
-                console.log(data.Turno[0][0].IdTurnoCaja) //Llenar la info en base al turno registrado, cambiar status a true y llenar todo en base al id del turno
+                console.log("VerificarTurno: ",data.Turno[0][0]) //Llenar la info en base al turno registrado, cambiar status a true y llenar todo en base al id del turno
                 //Setear la info traida de la base de datos
                 this.setState({
                     show: true,
