@@ -64,7 +64,7 @@ async function printTicket(DetallesVenta, Venta) {
   // --disable-print-preview
   //window.print();
 
-  const mmPageSize = [80, 297]
+  const mmPageSize = [80, 3276]
   const ptPageSize = mmPageSize.map(coord => coord*2.83465)
 
   var doc = new jsPDF({
@@ -77,7 +77,7 @@ async function printTicket(DetallesVenta, Venta) {
 
   const logoP = loadImage("/00000000001.png");
   const logo = await logoP;
-  doc.addImage(logo, "JPEG", 1, 10);
+  doc.addImage(logo, "JPEG", 13, 10, 55, 0);
   
 
   /** */
@@ -94,6 +94,7 @@ async function printTicket(DetallesVenta, Venta) {
       left:3,
       bottom:3
     },
+    rowPageBreak: "avoid",
     columnStyles: {
       NombreProducto: { columnWidth: 44 },
       Cantidad: { columnWidth: 15 },
@@ -105,7 +106,6 @@ async function printTicket(DetallesVenta, Venta) {
       columnWidth: "auto",
       halign: 'left',
     },
-    rowPageBreak: "avoid",
     columns: [
       { header: "PRODUCTO", dataKey: "NombreProducto" },
       { header: "CANTIDAD", dataKey: "Cantidad" },
@@ -116,8 +116,7 @@ async function printTicket(DetallesVenta, Venta) {
   doc.setFontSize(10);
   doc.setFontType("italic");
 
-  var pageHeight = doc.internal.pageSize.getHeight();
-
+  let finalTable = doc.autoTable.previous.finalY
   /** CREACIÓN DEL QR **/
   try {
     let QR = await QRCode.toDataURL(
@@ -140,7 +139,8 @@ async function printTicket(DetallesVenta, Venta) {
         Venta.NroTipoDocumento +
         "|"
     );
-    doc.addImage(QR, "PNG", 30, pageHeight - 50 );
+    
+    doc.addImage(QR, "PNG", 20, finalTable );
   } catch (err) {
     console.error(err);
   }
