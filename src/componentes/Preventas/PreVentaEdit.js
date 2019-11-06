@@ -69,12 +69,12 @@ class PreVentaEdit extends React.Component{
             StockMasVendidos:[],
             StockPorCliente:[]
         }
-        // this.getProductos = this.getProductos.bind(this);
-        // this.handleChange = this.handleChange.bind(this);
-        // this.DocChange = this.DocChange.bind(this)
-        // this.NewPreVenta = this.NewPreVenta.bind(this)
-        // this.TipoStockChange = this.TipoStockChange.bind(this)
-        // this.handleTipoComprobante = this.handleTipoComprobante.bind(this)
+        this.getProductos = this.getProductos.bind(this);
+        this.handleChange = this.handleChange.bind(this);
+        this.DocChange = this.DocChange.bind(this)
+        this.GenerarPreVenta = this.GenerarPreVenta.bind(this)
+        this.TipoStockChange = this.TipoStockChange.bind(this)
+        this.handleTipoComprobante = this.handleTipoComprobante.bind(this)
         // /**FUNCION DE LOS 3 BOTONES DEL DETALLE, TIENEN QUE ESTAR PARA Q FUNCIONE
         //  ************* PORQUE ESTA EN OTRO COMPONENTE****************************
         //  ************************************************************************/
@@ -87,15 +87,16 @@ class PreVentaEdit extends React.Component{
 
     componentDidMount = async () => {
         const IdPreventa = this.props.match.params.IdPreventa;
-        this.getProductos();
-        await this.getPreventaById(IdPreventa);
+        this.getPreventaById(IdPreventa)
+        this.getProductos()
         this.getDetallePreventa(IdPreventa);
         this.getConfigVendeConStock();
-        await Promise.all([
-            await this.TraerClientePorDoc(this.state.Documento),
-            this.getTiposDocumentoSunat()
-        ])
+        this.intervalo=setInterval(this.getProductos,1000)
     };
+
+    componentWillUnmount(){
+        clearInterval(this.intervalo)
+    }
 
     getConfigVendeConStock = async () => {
         this.setState({ loading: true, error: null });
@@ -129,12 +130,18 @@ class PreVentaEdit extends React.Component{
                 loading: false,                
                 IdTipoDocumentoSunat: preventa.respuesta[0].IdTipoDocumentoSunat
             })
+            await Promise.all([
+                console.log(this.state.IdPuntoVenta),
+                await this.TraerClientePorDoc(this.state.Documento),
+                this.getTiposDocumentoSunat(this.state.IdPuntoVenta)
+            ])
         } catch (error) {
             this.setState({
                 loading: false,
                 error: error,
             });
         }
+        
     }
 
     async getDetallePreventa(IdPreventa) {
@@ -210,6 +217,9 @@ class PreVentaEdit extends React.Component{
                this.getProductosMasVendidos()
                this.getProductosPorCliente()
             }
+            /*await Promise.all([
+                this.TraerClientePorDoc(this.state.Documento)    
+            ])*/
         } catch (error) {
             this.setState({ loading: false, error: error });
         }
@@ -286,6 +296,7 @@ class PreVentaEdit extends React.Component{
                 /**SI EXISTE EL CLIENTE ES = A DATA[0] Y SI NO, ES 0*/
                 dataCliente:data[0]? data[0] : 0,
                 IdCliente:data[0]? data[0].IdCliente : 0,
+                Documento:data[0].NroTipoDocumento,
                 /**VACIA LA LISTA DE PRODUCTOS POR CLIENTE PARA LUEGO 
                  * VOLVERLA A LLENAR CON EL NUEVO IDCLIENTE A TRAER
                  */
@@ -293,7 +304,7 @@ class PreVentaEdit extends React.Component{
                 });
                 this.getProductosPorCliente()
             });
-            
+            //console.log(this.state.dataCliente)
         } catch (error) {
             this.setState({
                 loading: false,
@@ -328,10 +339,10 @@ class PreVentaEdit extends React.Component{
         return (totalMonto)
     }
 
-    getTiposDocumentoSunat = async () =>{
+    getTiposDocumentoSunat = async (IdPuntoVenta) =>{console.log(IdPuntoVenta)
         this.setState({ loading: true, error: null });
         try {
-            const response = await fetch(`/api/preVentas/TipoDocumentoSunat/${this.state.IdPuntoVenta}`);
+            const response = await fetch(`/api/preVentas/TipoDocumentoSunat/${IdPuntoVenta}`);
             const data = await response.json();
             this.setState({
                 loading: false,
@@ -449,6 +460,10 @@ class PreVentaEdit extends React.Component{
             }
         });
     }
+
+    TipoStockChange = e => {
+        this.setState({ filtroTipoStock: parseInt(e.target.value) });
+    };
 
     AliasChange = e => {
         this.setState({
