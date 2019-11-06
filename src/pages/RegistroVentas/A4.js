@@ -14,6 +14,7 @@ class Section {
     doc,
     x,
     y,
+    style,
     width = null,
     height = null,
     margin_left = 0,
@@ -26,6 +27,7 @@ class Section {
     this.y = y;
     this.endX = x + width;
     this.endY = y + height;
+    this.style = style;
     this.width = width;
     this.height = height;
     this.margin_left = margin_left;
@@ -33,8 +35,9 @@ class Section {
     this.margin_right = margin_right;
     this.margin_bottom = margin_bottom;
   }
-  write(text, { size, type, lineHeightFactor }) {
+  write(text) {
     if (text === null) return;
+    const { size, type, lineHeightFactor } = this.style
     this.doc.setFontSize(size);
     this.doc.setFontType(type);
     this.doc.setLineHeightFactor(lineHeightFactor);
@@ -44,6 +47,10 @@ class Section {
       : [text];
     this.doc.text(wrappedText, this.x, this.y);
     this.y += lineHeight * wrappedText.length;
+  }
+  getHeight(){
+    const lineHeight = this.style.lineHeightFactor * this.doc.getTextDimensions('T').h;
+    return this.y - lineHeight;
   }
 }
 function loadImage(url) {
@@ -70,7 +77,7 @@ async function printA4(DetallesVenta, Venta) {
 
   const logoP = loadImage("/00000000001.png");
   const logo = await logoP;
-  doc.addImage(logo, "JPEG", 20, 10);
+  doc.addImage(logo, "JPEG", 20, 10, 80, 20);
 
   var pageHeight =
     doc.internal.pageSize.height || doc.internal.pageSize.getHeight();
@@ -79,15 +86,15 @@ async function printA4(DetallesVenta, Venta) {
 
   /** Empresa Info**/
   const EmpresaTittleStyle = new Style(10, "bold", 1.5);
-  const EmpresaTittleSection = new Section(doc, 130, 40, 60);
+  const EmpresaTittleSection = new Section(doc, 130, 40, EmpresaTittleStyle, 60);
 
   EmpresaTittleSection.write(Venta.Empresa.toUpperCase(), EmpresaTittleStyle);
 
   const EmpresaDataStyle = new Style(8, "normal", 1.5);
   //   const EmpresaDataSection = new Section(doc, 145, 44, 60);
-
-  EmpresaTittleSection.write(Venta.Direccion.toUpperCase(), EmpresaDataStyle);
-  EmpresaTittleSection.write(Venta.Sucursal.toUpperCase(), EmpresaDataStyle);
+  const EmpresaDataSection = new Section(doc, EmpresaTittleSection.x, EmpresaTittleSection.y, EmpresaDataStyle, EmpresaTittleSection.width);
+  EmpresaDataSection.write(Venta.Direccion.toUpperCase());
+  EmpresaDataSection.write(Venta.Sucursal.toUpperCase());
   /** **/
 
   doc.setFontSize(12);
@@ -109,25 +116,30 @@ async function printA4(DetallesVenta, Venta) {
   /** Cliente */
 
   const clienteStyle = new Style(8, "normal", 1.5);
-  const clienteSection = new Section(doc, 20, 40, EmpresaTittleSection.x - 20);
+  const clienteSection = new Section(doc, 20, 40, clienteStyle, EmpresaTittleSection.x - 20);
 
-  clienteSection.write(`FECHA DE EMISIÓN: ${Venta.FechaEmision}`, clienteStyle);
-  clienteSection.write(`DNI / RUC: ${Venta.NroTipoDocumento}`, clienteStyle);
+  clienteSection.write(`FECHA DE EMISIÓN: ${Venta.FechaEmision}`);
+  clienteSection.write(`DNI / RUC: ${Venta.NroTipoDocumento}`);
   clienteSection.write(
     `NOMBRE / RAZÓN SOCIAL: ${Venta.RazonSocial}`,
     clienteStyle
   );
   if (Venta.ClienteDireccion) {
-    clienteSection.write(`DIRECCIÓN: ${Venta.ClienteDireccion}`, clienteStyle);
+    clienteSection.write(`DIRECCIÓN: ${Venta.ClienteDireccion}`);
   }
   /** */
-
-  doc.setFontSize(8);
+const startYTabla = Math.max(EmpresaDataSection.y,clienteSection.y)
+  doc.setFontSize(8);  
   doc.autoTable({
     body: DetallesVenta,
     bodyStyles: { fontSize: 7 },
     headStyles: { fontSize: 8 },
-    startY: 60,
+    startY: startYTabla,
+    margin: {
+      right:10,
+      left:10,
+      bottom:10
+    },
     columnStyles: {
       NombreProducto: { columnWidth: 60 }
     },
@@ -136,7 +148,7 @@ async function printA4(DetallesVenta, Venta) {
       lineWidth: 0.1,
       tableWidth: "auto",
       columnWidth: "auto",
-      halign: 'center'
+      halign: 'center',
     },
     PageBreak: "avoid",
     columns: [
@@ -150,10 +162,12 @@ async function printA4(DetallesVenta, Venta) {
     ],
     theme: "plain"
   });
+  
+  let finalTable = doc.autoTable.previous.finalY
   doc.setFontSize(10);
   doc.setFontType("italic");
   doc.text("Contatrib ERP", pageWidth - 16, pageHeight - 7, "right");
-
+  
   /** CREACIÓN DEL QR **/
   try {
     let QR = await QRCode.toDataURL(
@@ -176,7 +190,7 @@ async function printA4(DetallesVenta, Venta) {
         Venta.NroTipoDocumento +
         "|"
     );
-    doc.addImage(QR, "PNG", 82, 248);
+    doc.addImage(QR, "PNG", 82, finalTable + 3);
   } catch (err) {
     console.error(err);
   }
@@ -184,16 +198,16 @@ async function printA4(DetallesVenta, Venta) {
   /** TOTALES**/
 
   const totalesStyle = new Style(10, "bold");
-  const totalesTittleSection = new Section(doc, 130, 255);
+  const totalesTittleSection = new Section(doc, 130, finalTable + 10, totalesStyle);
 
-  totalesTittleSection.write(`GRAVADAS:`, totalesStyle);
-  totalesTittleSection.write(`EXONERADAS:`, totalesStyle);
-  totalesTittleSection.write(`INAFECTAS:`, totalesStyle);
-  totalesTittleSection.write(`IGV:`, totalesStyle);
-  totalesTittleSection.write(`ICBPER:`, totalesStyle);
-  totalesTittleSection.write(`DESCUENTO:`, totalesStyle);
-  totalesTittleSection.write(`TOTAL:`, totalesStyle);
-  totalesTittleSection.write(`VUELTO:`, totalesStyle);
+  totalesTittleSection.write(`GRAVADAS:`);
+  totalesTittleSection.write(`EXONERADAS:`);
+  totalesTittleSection.write(`INAFECTAS:`);
+  totalesTittleSection.write(`IGV:`);
+  totalesTittleSection.write(`ICBPER:`);
+  totalesTittleSection.write(`DESCUENTO:`);
+  totalesTittleSection.write(`TOTAL:`);
+  totalesTittleSection.write(`VUELTO:`);
 
   let gravadas =
     Venta.Gravadas || Venta.Gravadas != 0 ? Venta.Gravadas : "0.00";
@@ -207,26 +221,25 @@ async function printA4(DetallesVenta, Venta) {
   let vuelto = Venta.Vuelto || Venta.Vuelto != 0 ? Venta.Vuelto : "0.00";
   let descuento = Venta.DescuentoTotal ? Venta.DescuentoTotal : "0.00";
 
-  const totalesMontoSection = new Section(doc, 160, 255);
+  const totalesMontoSection = new Section(doc, 160, finalTable+10, totalesStyle);
 
-  totalesMontoSection.write(`${Venta.Simbolo} ${gravadas}`, totalesStyle);
-  totalesMontoSection.write(`${Venta.Simbolo} ${exoneradas}`, totalesStyle);
-  totalesMontoSection.write(`${Venta.Simbolo} ${inafectas}`, totalesStyle);
-  totalesMontoSection.write(`${Venta.Simbolo} ${igv}`, totalesStyle);
-  totalesMontoSection.write(`${Venta.Simbolo} ${icbper}`, totalesStyle);
-  totalesMontoSection.write(`${Venta.Simbolo} ${descuento}`, totalesStyle);
-  totalesMontoSection.write(`${Venta.Simbolo} ${total}`, totalesStyle);
-  totalesMontoSection.write(`${Venta.Simbolo} ${vuelto}`, totalesStyle);
+  totalesMontoSection.write(`${Venta.Simbolo} ${gravadas}`);
+  totalesMontoSection.write(`${Venta.Simbolo} ${exoneradas}`);
+  totalesMontoSection.write(`${Venta.Simbolo} ${inafectas}`);
+  totalesMontoSection.write(`${Venta.Simbolo} ${igv}`);
+  totalesMontoSection.write(`${Venta.Simbolo} ${icbper}`);
+  totalesMontoSection.write(`${Venta.Simbolo} ${descuento}`);
+  totalesMontoSection.write(`${Venta.Simbolo} ${total}`);
+  totalesMontoSection.write(`${Venta.Simbolo} ${vuelto}`);
 
   /***/
 
   const ObservacionesStyle = new Style(9, "normal");
-  const ObservacionesSection = new Section(doc, 20, 255, 60);
+  const ObservacionesSection = new Section(doc, 20, finalTable + 10, ObservacionesStyle, 60);
 
   if (Venta.Observacion) {
     ObservacionesSection.write(
-      `Observaciones: ${Venta.Observacion}`,
-      ObservacionesStyle
+      `Observaciones: ${Venta.Observacion}`      
     );
   }
 
