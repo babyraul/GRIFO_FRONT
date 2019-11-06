@@ -68,7 +68,7 @@ class ConfigComprobantePuntoVenta extends React.Component{
                 error: error,
             });
         }
-        // console.log('Sucursales: ',this.state.dataSucursales);
+        console.log('PVs: ',this.state.dataDocSunatPV);
     };
     
     handleOnClick = (e) => {
@@ -97,11 +97,11 @@ class ConfigComprobantePuntoVenta extends React.Component{
             if (willDelete) {
                 // console.log("idcce: ",e.target.value );
                 if(v){
+                    //console.log("v",v);
                     this.quitarCajaComprobanteElectronico(v);
+                    this.TraerDocumentosSunatPV(parseInt(this.props.itemPV.IdPuntoVenta));
+                    swal("El item fue Retirado!");
                 }
-                swal("El item fue retirado con Éxito!", {
-                    icon: "success",
-                });
             } else {
                 // swal("Your imaginary file is safe!");
             }
@@ -153,7 +153,8 @@ class ConfigComprobantePuntoVenta extends React.Component{
             const config = {
                 method: 'DELETE',
             };
-            console.log(config);
+            // console.log(config);
+           
             const response = await fetch(`/api/puntosVenta/docsunat/delete/${idcce}`, config) ;
             const rpta = await response.json();
             this.setState({
@@ -161,9 +162,11 @@ class ConfigComprobantePuntoVenta extends React.Component{
             });
 
             // ACTUALIZAR LISTA
-            await this.TraerDocumentosSunatPV(this.props.itemPV.IdPuntoVenta);
+            // console.log("actualiza lista");
+            // await this.TraerDocumentosSunatPV(parseInt(this.props.itemPV.IdPuntoVenta));
             
         }catch (error){
+            console.log("error");
             this.setState({
                 loading: false,
                 error: error,
