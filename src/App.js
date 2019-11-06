@@ -12,6 +12,8 @@ import "./componentes/styles/@fortawesome/fontawesome-free/css/all.css"
 import ClientesListaContainer from './componentes/clientes/ClientesListaContainerN';
 import Empleados from './componentes/Empleados/Empleados';
 import EmpleadoAddMaster from './componentes/Empleados/EmpleadoAddMaster';
+import EmpleadoEditMaster from './componentes/Empleados/EmpleadoEditMaster';
+import EmpleadosMaster from './componentes/Empleados/EmpleadosMaster';
 import Sucursales from './componentes/Sucursales/Sucursales';
 import EditarEmpleado from './componentes/Empleados/EditarEmpleado';
 import AddEmpleado from './componentes/Empleados/AddEmpleado';
@@ -37,11 +39,11 @@ import Presentaciones from './pages/Presentaciones';
 import AperturarTurnosMovcaja from './componentes/movimientosCaja/AperturarTurnosMovcaja.js';
 import turnosDetalle from './componentes/turnosDetalle/turnosDetalle.js';
 import PreVentaAdd from './componentes/Preventas/PreVentaAdd';
-
 import Pagos from './pages/RegistroVentas/Pagos';
 import GestionPreventas from './pages/GestionPreventas';
-import CPV from './componentes/PuntoVenta/ConfigPuntoVenta';
+
 import DetalleRegistroVenta from './pages/RegistroVentas/DetalleRegistroVenta';
+
 
 /***************************************
  *             MIDDLEWARES             *
@@ -50,7 +52,7 @@ import Layout from './Layout';
 import RouterConLogin from "./Middlewares/RouterConLogin"
 import RouterConSesion from "./Middlewares/RouterConSesion"
 
-
+import CPV from './componentes/PuntoVenta/ConfigPuntoVenta';
 import ComboList from './componentes/clientes/ComboList';
 import RegistrosVentas from './pages/RegistroVentas/RegistrosVentas';
 
@@ -65,9 +67,11 @@ function App() {
             <Route exact path="/usuarios" component={Usuarios} />
             <Route exact path="/login" component={Login} />
             <RouterConLogin exact path="/empleados" component={Empleados} />
+            <RouterConLogin exact path="/empleados/master" component={EmpleadosMaster} />
             <RouterConLogin exact path="/empleados/edit/:IdEmpleado" component={EditarEmpleado} />
             <RouterConLogin exact path="/empleados/add" component={AddEmpleado} />
             <RouterConLogin exact path="/empleados/addMaster" component={EmpleadoAddMaster} />
+            <RouterConLogin exact path="/empleados/editMaster/:IdEmpleado" component={EmpleadoEditMaster} />
             <RouterConLogin exact path="/sucursales" component={Sucursales} />
             <RouterConLogin exact path="/sucursales/add" component={AddSucursales} />
             <RouterConLogin exact path="/sucursales/edit/:IdSucursal" component={EditSucursales} />
@@ -85,8 +89,8 @@ function App() {
             <Route exact path="/nuevocliente" component={ClientesNuevo} />
             <Route exact path="/cliente/:idcliente/editar" component={ClientesEditar} />
             <Route exact path="/cliente/combolist" component={ComboList} /> 
-             <Route exact path="/listapv" component={CPV} /> 
-            {/* <Route exact path="/listamenus" component={Menu} /> */}
+            <RouterConLogin exact path="/listapv" component={CPV} />
+            <Route exact path="/listamenus" component={Menu} />
             <RouterConLogin exact path="/productos" component={Productos} />
             <RouterConLogin exact path="/productos/new" component={NewProduct} />
             <RouterConLogin exact path="/presentaciones/:IdProducto" component={Presentaciones} />

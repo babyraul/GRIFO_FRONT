@@ -402,7 +402,7 @@ class Almacenes extends React.Component {
                       
                       {
                         Header: "Acción",
-                        // accessor: "Editar",
+                        filterable:false,
                         headerClassName: "card-header bg-dark text-white",
                         width:80,
                         Cell: original => {
