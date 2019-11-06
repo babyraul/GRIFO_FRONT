@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import apiFetch from "../../helpers/apiFetch"
 import convertMenuListToMenuTree from '../../helpers/convertMenuListToMenuTree';
-import Empresas from '../Empresas';
 import Notify from '../Notify';
 
 const MenuEmpresas = ({Empresa}) => {
