@@ -11,7 +11,7 @@ class EmpresasAddFormDatosGenerales extends React.Component {
                     <input 
                         name="Ruc" 
                         className="form-control col-6" 
-                        value={this.props.state.Ruc} 
+                        defaultValue={this.props.state.Ruc} 
                         type="text" 
                         disabled/>
                 </div>
@@ -33,7 +33,14 @@ class EmpresasAddFormDatosGenerales extends React.Component {
                 </div>
                 <div className="row form-group col-12 ">
                         <label className="col-3">Representante Legal </label>
-                        <input  name="RepresentanteLegal" className="form-control col-9" defaultValue={this.props.state.RepresentanteLegal} onChange={this.props.handleChange} type="text" />
+                        <input  name="RepresentanteLegal" className="form-control col-4" defaultValue={this.props.state.RepresentanteLegal} onChange={this.props.handleChange} type="text" />
+                        <label className="col-2">Sector </label>
+                        <select  id="Sector" className="btn btn-outline-dark dropdown-toggle col-3" name="Sector" onChange={this.props.handleChange} value={this.props.state.Sector} aria-haspopup="true" aria-expanded="false" >
+                            <option value="Comercial" defaultValue>Comercial</option>
+                            <option value="Servicios" >Servicios</option>
+                            <option value="Industrial">Industrial</option>
+                            <option value="Otros">Otros</option>
+                        </select>
                         <div className="labelValidEmpresa">
                             {this.props.state.Errores.RepresentanteLegal.length > 0 && (<span>{this.props.state.Errores.RepresentanteLegal}</span>)}
                         </div>
@@ -102,7 +109,6 @@ class EmpresasAddFormDatosGenerales extends React.Component {
                     <div className="row form-group col-12 ">
                     <label className="col-3"> Página Web </label>
                         <input 
-                             
                             className="form-control col-4" 
                             name="PaginaWeb" 
                             onChange={this.props.handleChange} 
@@ -146,13 +152,8 @@ class EmpresasAddFormDatosGenerales extends React.Component {
                     </div>
 
                     <div className="row form-group col-12 ">
-                        <label className="col-3">Sector </label>
-                        <select  id="Sector" className="btn btn-outline-dark dropdown-toggle col-3" name="Sector" onChange={this.props.handleChange} value={this.props.state.Sector} aria-haspopup="true" aria-expanded="false" >
-                            <option value="Comercial" defaultValue>Comercial</option>
-                            <option value="Servicios" >Servicios</option>
-                            <option value="Industrial">Industrial</option>
-                            <option value="Otros">Otros</option>
-                        </select>
+                    <label className="col-3">Fecha de Inscripción </label>
+                        <input required name="FechaDeInscripcion" className="form-control col-3" value={this.props.state.FechaDeInscripcion} type="date"  />
                         <label className="col-3">Fecha Constitución </label>
                         <input  name="FechaDeConstitucion" className="form-control col-3" onChange={this.props.handleChange} value={this.props.state.FechaDeConstitucion} type="date"/>
                     </div>
@@ -163,7 +164,12 @@ class EmpresasAddFormDatosGenerales extends React.Component {
                         <label className="col-5 checkbox-inline"><input type="checkbox"  name="Retenedor" value={this.props.state.Retenedor} defaultChecked={this.props.state.checkRetenedor} onClick={this.props.RetenedorChange}/> Agente Retenedor</label>
                         <label className="col-5 checkbox-inline"><input type="checkbox" name="Percepcion" value={this.props.state.Percepcion} defaultChecked={this.props.state.checkPercepcion} onClick={this.props.PercepcionChange}/> Agente Percepcion</label>
                     </div>
-                                            
+                    <div className="row form-group col-12 ">
+                        <label className="col-3">Sistema de Contabilidad </label>
+                        <input required name="SistemaContabilidad" className="form-control col-3" value={this.props.state.SistemaContabilidad} type="text" />
+                        <label className="col-3">Sistema de Emisión </label>
+                        <input required name="SistemaEmision" className="form-control col-3" value={this.props.state.SistemaEmision} type="text" />
+                    </div>                       
                     <div className="row form-group col-12">
                         <label className="col-3">Tipo Plan Sunat</label>
                         <select  className="btn btn-outline-dark dropdown-toggle col-9 planSunat" aria-haspopup="true" name="planSunat" value={this.props.state.IdPlanSunat} onChange={this.props.PlanChange} >{

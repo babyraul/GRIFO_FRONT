@@ -56,14 +56,13 @@ class EmpresasAddFormDatosSunat extends React.Component {
                     <label className="col-3">Nombre Comercial</label>
                     <input 
                         required
-                        className="form-control col-3" 
+                        className="form-control col-9" 
                         name="NombreComercial" 
                         value={this.props.state.NombreComercial}
                         onChange={this.props.handleChange} 
                         disabled
                         type="text"/>
-                    <label className="col-3">Fecha de Inscripción </label>
-                    <input required name="FechaDeInscripcion" disabled className="form-control col-3" value={this.props.state.FechaDeInscripcion} type="date"  />
+                    
                 </div>
                 
                 <div className="row form-group col-12 ">
@@ -72,12 +71,7 @@ class EmpresasAddFormDatosSunat extends React.Component {
                     <label className="col-3">Estado del Contribuyente </label>
                     <input required name="ContribuyenteCondicion" disabled className="form-control col-3" value={this.props.state.ContribuyenteEstado} type="text" />
                 </div>      
-                <div className="row form-group col-12 ">
-                    <label className="col-3">Sistema de Contabilidad </label>
-                    <input required name="SistemaContabilidad" disabled className="form-control col-3" value={this.props.state.SistemaContabilidad} type="text" />
-                    <label className="col-3">Sistema de Emisión </label>
-                    <input required name="SistemaEmision" disabled className="form-control col-3" value={this.props.state.SistemaEmision} type="text" />
-                </div>
+                
             </div>
         );
     }

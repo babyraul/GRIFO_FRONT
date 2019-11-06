@@ -30,6 +30,8 @@ import EmpresasAdd from './componentes/AddEmpresa';
 import EmpresasPrecios from './componentes/empresasComponentes/PreciosMaster.js';
 import ClientesNuevo from './componentes/clientes/ClientesNuevo';
 import ClientesEditar from './componentes/clientes/ClientesEditar';
+import ComboList from './componentes/clientes/ComboList';
+import CPV from './componentes/PuntoVenta/ConfigPuntoVenta';
 import Login from './pages/Login';
 import Usuarios from './pages/Usuarios';
 import Landing from './Landing';
@@ -39,9 +41,9 @@ import Presentaciones from './pages/Presentaciones';
 import AperturarTurnosMovcaja from './componentes/movimientosCaja/AperturarTurnosMovcaja.js';
 import turnosDetalle from './componentes/turnosDetalle/turnosDetalle.js';
 import PreVentaAdd from './componentes/Preventas/PreVentaAdd';
+import RegistrosVentas from './pages/RegistroVentas/RegistrosVentas';
 import Pagos from './pages/RegistroVentas/Pagos';
 import GestionPreventas from './pages/GestionPreventas';
-
 import DetalleRegistroVenta from './pages/RegistroVentas/DetalleRegistroVenta';
 
 
@@ -51,10 +53,6 @@ import DetalleRegistroVenta from './pages/RegistroVentas/DetalleRegistroVenta';
 import Layout from './Layout';
 import RouterConLogin from "./Middlewares/RouterConLogin"
 import RouterConSesion from "./Middlewares/RouterConSesion"
-
-import CPV from './componentes/PuntoVenta/ConfigPuntoVenta';
-import ComboList from './componentes/clientes/ComboList';
-import RegistrosVentas from './pages/RegistroVentas/RegistrosVentas';
 
 
 function App() {
@@ -90,7 +88,7 @@ function App() {
             <Route exact path="/cliente/:idcliente/editar" component={ClientesEditar} />
             <Route exact path="/cliente/combolist" component={ComboList} /> 
             <RouterConLogin exact path="/listapv" component={CPV} />
-            <Route exact path="/listamenus" component={Menu} />
+            {/* <Route exact path="/listamenus" component={Menu} /> */}
             <RouterConLogin exact path="/productos" component={Productos} />
             <RouterConLogin exact path="/productos/new" component={NewProduct} />
             <RouterConLogin exact path="/presentaciones/:IdProducto" component={Presentaciones} />
