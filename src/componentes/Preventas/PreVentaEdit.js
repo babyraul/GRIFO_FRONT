@@ -153,7 +153,7 @@ class PreVentaEdit extends React.Component{
           await this.MostrarListaDetalle(this.state.dataDetalle.respuesta)
     }
 
-    MostrarListaDetalle = listaItems =>{
+    MostrarListaDetalle = async(listaItems) =>{
         //console.log(listaItems)
         for (let i = 0; i < listaItems.length; i++) {
             const item = this.state.dataProductos.productos.find( findProducto =>{
@@ -172,12 +172,27 @@ class PreVentaEdit extends React.Component{
                     PrecioCosto:GetPrecioCosto(this.state.dataProductos.productos,listaItems[i]),
                     PrecioMenor:FindPrecioMenor(this.state.dataProductos.productos,listaItems[i])
                 }))
+                if (detProd[i].IdAfectacionIgv==19) {
+                    detProd[i].PrecioReferencial=detProd[i].PrecioReferencial+0.1
+                    detProd[i].PrecioVenta=detProd[i].PrecioVenta+0.1
+                    detProd[i].Monto=detProd[i].PrecioVenta*detProd[i].Cantidad
+                }
                 this.state.detallePreventa.detalleItem.push(detProd[i])
                 
             }
         }
         this.setState(this.state.detallePreventa)
         //console.log(this.state.detallePreventa)
+        this.montoTotalDetalle(this.state.detallePreventa.detalleItem) 
+    }
+
+    montoTotalDetalle=(items)=>{
+
+        /*******SACAR EL MONTO TOTAL SIN USAR FOR***********/
+        const montoTotal = (total, {Monto}) => total + Monto
+        this.setState({
+            totalMonto: items.reduce(montoTotal,0)
+        })
     }
 
     getProductos = async () =>{
@@ -300,6 +315,19 @@ class PreVentaEdit extends React.Component{
         this.setState(this.state.dataProductos)
     }
 
+    RestarImpuestoBolsas = () => {
+        const listaItems= this.state.detallePreventa.detalleItem
+        let totalMonto=this.state.totalMonto
+
+        for (let i = 0; i < listaItems.length; i++) {
+            if (listaItems[i].IdAfectacionIgv==19) {
+                totalMonto=totalMonto-(listaItems[i].Cantidad*this.state.TasaICBPER)
+            }
+        }
+        this.setState({totalMonto:totalMonto})
+        return (totalMonto)
+    }
+
     getTiposDocumentoSunat = async () =>{
         this.setState({ loading: true, error: null });
         try {
@@ -341,6 +369,76 @@ class PreVentaEdit extends React.Component{
         }
     }
 
+    /* ***********************************************
+     * FUNCIONES PARA EL TECLADO NUMERICO EN PANTALLA 
+     * *****************INICIO*********************
+     * ***********************************************/
+
+    onChangeAll = inputObj => {
+        
+        //ESCRIBIR EN CANTIDAD DEL ITEM
+        if (inputObj.Cantidad && this.state.inputName=="Cantidad") {
+            const listaItems= this.state.detallePreventa.detalleItem
+            const key=listaItems.indexOf(this.state.item)
+            
+            if (listaItems[key]) {
+                const variacionStock = inputObj.Cantidad - listaItems[key].Cantidad
+                listaItems[key].Cantidad=parseFloat(inputObj.Cantidad)
+                listaItems[key].Monto=listaItems[key].Cantidad*listaItems[key].Precio
+                this.setState(this.state.detallePreventa)
+
+                this.ActualizarDetallePreventa(listaItems[key])
+                this.ActualizarStockComprometidoPreventa(listaItems[key],variacionStock)
+            }
+            this.montoTotalDetalle(listaItems)
+            
+        }
+        if (inputObj.PrecioVenta && this.state.inputName=="PrecioVenta") {
+            const listaItems= this.state.detallePreventa.detalleItem
+            const key=listaItems.indexOf(this.state.item)
+            
+            if (listaItems[key]) {
+                listaItems[key].PrecioVenta=parseFloat(inputObj.PrecioVenta)
+                listaItems[key].Monto=listaItems[key].PrecioVenta*listaItems[key].Cantidad
+                this.FindPrecioCosto(this.state.item)
+                this.setState(this.state.detallePreventa)
+                this.ActualizarDetallePreventa(listaItems[key])
+            }
+            this.montoTotalDetalle(listaItems)
+        }
+
+        //ESCRIBIR EN DOCUMENTO PARA BUSCAR CLIENTE
+        this.setState({
+          inputTeclado: inputObj,
+          Documento: inputObj.Documento
+        });
+
+    };
+
+    setActiveInput = (item,inputName) => {
+   
+        this.setState({
+            inputName: inputName,
+            item:item
+        }, () => {
+            this.state.inputTeclado.Cantidad=item.Cantidad
+            this.state.inputTeclado.PrecioVenta=item.PrecioVenta
+            
+            this.setState(this.state.inputTeclado)
+        });
+    }
+
+    setActiveInputDoc = (inputName) => {
+        this.setState({
+          inputName: inputName
+        });
+    }
+
+    /* ************************************ 
+     * FUNCIONES PARA EL TECLADO NUMERICO EN PANTALLA
+     * ****************FIN*****************
+     * ************************************/
+
     DocChange = (e) => {
 
         this.setState({
@@ -349,6 +447,12 @@ class PreVentaEdit extends React.Component{
             if (this.state.Documento.length==8 || this.state.Documento.length==11) {
                 this.TraerClientePorDoc(this.state.Documento)
             }
+        });
+    }
+
+    AliasChange = e => {
+        this.setState({
+            Alias: e.target.value
         });
     }
 
@@ -388,6 +492,39 @@ class PreVentaEdit extends React.Component{
                 
             }
          }
+    }
+
+    GenerarPreVenta = IdPreventa => {
+
+        this.setState({ loading: true, error: null });
+        try {
+            this.RestarImpuestoBolsas()
+            fetch(`/api/preVentas/GenerarPreVenta/${IdPreventa}`,{
+                method:"PUT",
+                body: JSON.stringify({
+                    Estado:"GENERADO",
+                    IdCliente:this.state.IdCliente,
+                    Total:this.RestarImpuestoBolsas(),
+                    Alias:this.state.Alias,
+                    IdTipoDocumentoSunat:this.state.IdTipoDocumentoSunat
+                }),
+                headers: {
+                    Accept: "application/json",
+                    "Content-Type": "application/json"
+                }
+            })
+            .then(res => res.json())
+            .then(() => 
+                this.props.history.push(`/preVentas/preventasList/${this.state.IdPuntoVenta}`
+            ))
+            .catch(err => console.log(err));
+            
+        } catch (error) {
+            this.setState({
+                loading: false,
+                error: error
+            });
+        }
     }
 
     render(){
@@ -607,7 +744,7 @@ class PreVentaEdit extends React.Component{
                             <div className="totals__container--item">
                                 <button
                                     className="pagos__boton btn btn-primary"
-                                onClick={()=>this.GenerarPreVenta(this.state.newPreventaId)}
+                                onClick={()=>this.GenerarPreVenta(this.state.IdPreventa)}
                                 >
                                 Generar
                                 </button>
@@ -785,7 +922,7 @@ class PreVentaEdit extends React.Component{
                         <div className="totals__container--item">
                             <button
                                 className="pagos__boton btn btn-primary"
-                            onClick={()=>this.GenerarPreVenta(this.state.newPreventaId)}
+                            onClick={()=>this.GenerarPreVenta(this.state.IdPreventa)}
                             >
                             Generar
                             </button>
