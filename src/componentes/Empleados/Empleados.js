@@ -1,14 +1,11 @@
 import React from 'react';
-import Moment from 'react-moment';
 import '../styles/Empleados.css';
 import {Link} from 'react-router-dom'
 import PageLoading from "../PageLoading.js";
 import Header from "../../componentes/Header";
 import parent_icon_header from "../../componentes/images/icons8-barcode-52.png";
 import child_icon_header from "../../componentes/images/icons8-clipboard-52.png";
-import ReactTable from "react-table";
-import "react-table/react-table.css";
-import matchSorter from "match-sorter";
+import EmpleadosList from './EmpleadosList'
 
 
 class Empleados extends React.Component{
@@ -182,150 +179,12 @@ class Empleados extends React.Component{
                     </form>
 
                     <div className="row">
-                        {/* <div id="table">
-                            <table className="table table-hover">
-                                <thead className="text-center bg-dark text-white">
-                                    <tr>
-                                        <th>Nombres y Apellidos</th>
-                                        <th>DNI</th>
-                                        <th>Teléfono</th>
-                                        <th>Celular</th>
-                                        <th>Correo</th>
-                                        <th>Dirección</th>
-                                        <th>Fecha de Ingreso</th>
-                                        <th>Estado</th>
-                                        <th>Acción</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {
-                                        filtrarEmpleados.map(emp=>{
-                                            return(
-                                                <tr key={emp.IdEmpleado}>
-                                                    <td>{emp.Nombres} {emp.Apellidos}</td>
-                                                    <td>{emp.DNI}</td>
-                                                    <td>{emp.Telefono}</td>
-                                                    <td>{emp.Celular}</td>
-                                                    <td>{emp.Correo}</td>
-                                                    <td>{emp.Direccion}</td>
-                                                    <td>
-                                                    <Moment format="DD/MM/YYYY">{emp.FechaIngreso}</Moment>
-                                                    </td>
-                                                    <td>{emp.Estado}</td>
-                                                    <td>
-                                                        <Link to={"/empleados/edit/"+emp.IdEmpleado}
-                                                        className="btnsAlmacen btn btn-primary"
-                                                        > 
-                                                        editar
-                                                        </Link>
-
-                                                    </td>
-                                                </tr>
-                                            )
-                                        })
-                                    }
-                                </tbody>
-                            </table>
-
-                        </div> */}
-                        <ReactTable
-                            data={filtrarEmpleados}
-                            filterable
-                            defaultFilterMethod={(filter, row) =>
-                              String(row[filter.id]) === filter.value
-                            }
-                            columns={[
-                                {
-                                    columns:[
-                                        {
-                                            Header: "Nombres y Apellidos",
-                                            id: "Nombres",
-                                            // accessor: "Nombre",
-                                            headerClassName: "card-header bg-dark text-white",
-                                            width:400,
-                                            accessor: d => d.Nombres.concat(" ",d.Apellidos),
-                                            filterMethod: (filter, rows) =>
-                                            matchSorter(rows, filter.value, { keys: ["Nombres"] }),
-                                            filterAll: true
-                                        },
-                                        {
-                                            Header: "DNI",
-                                            id: "DNI",
-                                            headerClassName: "card-header bg-dark text-white",
-                                            width:100,
-                                            accessor: d => d.DNI,
-                                            filterMethod: (filter, rows) =>
-                                            matchSorter(rows, filter.value, { keys: ["DNI"] }),
-                                            filterAll: true
-                                        },
-                                        {
-                                            Header: "Celular",
-                                            id: "Celular",
-                                            headerClassName: "card-header bg-dark text-white",
-                                            width:160,
-                                            accessor: d => d.Celular,
-                                            filterMethod: (filter, rows) =>
-                                            matchSorter(rows, filter.value, { keys: ["Celular"] }),
-                                            filterAll: true
-                                        },
-                                        {
-                                            Header: "Correo",
-                                            id: "Correo",
-                                            headerClassName: "card-header bg-dark text-white",
-                                            width:300,
-                                            accessor: d => d.Correo,
-                                            filterMethod: (filter, rows) =>
-                                            matchSorter(rows, filter.value, { keys: ["Correo"] }),
-                                            filterAll: true
-                                        },
-                                        {
-                                            Header: "Fecha de Ingreso",
-                                            id: "FechaIngreso",
-                                            headerClassName: "card-header bg-dark text-white",
-                                            width:100,
-                                            Cell: original => {
-                                                return (
-                                                    <Moment format="YYYY-MM-DD">{original.original.FechaIngreso}</Moment>
-                                                )
-                                            },
-                                            accessor: d => d.FechaIngreso,
-                                            filterMethod: (filter, rows) =>
-                                            matchSorter(rows, filter.value, { keys: ["FechaIngreso"] }),
-                                            filterAll: true
-                                        },
-                                        {
-                                            Header: "Editar",
-                                            // accessor: "Editar",
-                                            headerClassName: "card-header bg-dark text-white",
-                                            width:80,
-                                            Cell: original => {
-                                              return (
-                                                <Link
-                                                  to={
-                                                    "/empleados/edit/" + original.original.IdEmpleado
-                                                  }
-                                                  className="btn btn-primary" title="Editar"
-                                                >
-                                                    <i className="fa fa-edit" title="Editar"></i>
-                                                </Link>
-                                              );
-                                            }
-                                        }                    
-                                    ]
-                                }
-                            ]}
-                            defaultPageSize={5}
-                            //pageSize={10}
-                            className="-striped -highlight"
-                            // Text de paginación
-                            previousText="Anterior"
-                            nextText="Siguiente"
-                            loadingText="Cargando..."
-                            noDataText="No se encontraron registros"
-                            pageText="Página"
-                            ofText="de"
-                            rowsText="filas"
-                            pageSizeOptions={[5, 10, 20, 25, 50, 100]}
+                        {/* ******************************
+                        *****TABLA LISTA DE EMPLEADOS*****
+                        **********************************/}
+                        <EmpleadosList
+                            filtrarEmpleados={filtrarEmpleados}
+                            link="/empleados/edit/"
                         />
                     </div>
                 </div>

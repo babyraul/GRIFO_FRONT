@@ -33,6 +33,7 @@ const DetallePagoUI = props => {
             <input
               className="item__detalle__pago"
               type="text"
+              autoFocus
               placeholder="Monto"
               value={props.Monto}
               onChange={props.handleMontoPago}

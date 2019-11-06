@@ -161,7 +161,7 @@ class EmpleadoForm extends React.Component {
             <button className="btn btn-primary mr-4" type="submit">
               Guardar<i className="ml-1 fa fa-save"></i>
             </button>
-            <Link className="btn btn-secondary" to="/empleados">
+            <Link className="btn btn-secondary" to={this.props.volver}>
               Volver<i className="ml-1 fa fa-backward"></i>
             </Link>
           </div>

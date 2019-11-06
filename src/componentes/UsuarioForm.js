@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import SelectSearch from "react-select-search";
+import "../pages/styles/SelectSearch.css";
 import apiFetch from "../helpers/apiFetch"
 import Notify from "./Notify"
 

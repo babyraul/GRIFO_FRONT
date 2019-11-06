@@ -1,5 +1,6 @@
 import React from "react";
 import DetallePago from "./DetallePago";
+import printA4 from "./A4";
 import "./styles/Pagos.css";
 import { FACTURA, BOLETA, VALE } from "../../Global";
 import LinkButton from "../../componentes/LinkButton";
@@ -12,6 +13,7 @@ function listProductosCarrito(data) {
           <card key={item.IdDetallePreventa} className="item__carrito">
             <p>{item.Cantidad}</p>
             <p>{item.NombreProducto}</p>
+            <p>{item.NombrePresentacion}</p>
             <p>{item.PrecioVenta}</p>
             <p>{item.PrecioVenta * item.Cantidad}</p>
           </card>
@@ -28,8 +30,8 @@ function getDetallesPago(Pagos, updateMontoPago, updateReferenciaPago) {
         IdTipoPago={pago.IdTipoPago}
         Monto={pago.Monto}
         Referencia={pago.Referencia}
-        handleMontoPago={function(event) {
-          updateMontoPago(index, event.target.value);
+        handleMontoPago={async function(event) {
+          await updateMontoPago(index, event.target.value);
         }}
         handleReferenciaPago={function(event) {
           updateReferenciaPago(index, event.target.value);
@@ -43,7 +45,7 @@ const PagosUI = props => {
     <>
       <div className="pagos__container">
         <div className="pagos">
-          <div className="preventa__container">
+          <div className="preventa__container_data">
             <div className="preventa__cliente">
               <h6>{props.preventa.Alias}</h6>
               <p>
@@ -56,6 +58,7 @@ const PagosUI = props => {
                 <card className="titulo__item__carrito">
                   <p>Cantidad</p>
                   <p>Producto</p>
+                  <p>Presentacion</p>
                   <p>Precio</p>
                   <p>Importe</p>
                 </card>
@@ -66,7 +69,8 @@ const PagosUI = props => {
               <i className="fa fa-edit"></i>
             </button>
           </div>
-          <div className="calculadora">Calculadora</div>
+
+          {/* <div className="calculadora">{/* AQUÍ IRÁ LA CALCULADORA</div> */}
 
           <div className="encabezado">
             <div className="mt-3">Pagos</div>
@@ -123,84 +127,95 @@ const PagosUI = props => {
                 )}
               </div>
             </div>
-          </div>
-        </div>
-        <div>
-        </div>
-        <div className="info__input__container">
-          <div className="input__container">
-            <label>Descuento</label>
-            <input
-              className="input"
-              aria-label="Soles"
-              placeholder="0.00"
-              value={props.Descuento}
-              onChange={props.handleDescuento}
-            />
-          </div>
-          <div className="input__container">
-            <label>Vuelto</label>
-            <input
-              className="input"
-              aria-label="Soles"
-              placeholder="0.00"
-              readOnly
-              value={props.Vuelto}
-            />
-          </div>
-        </div>
-        <div className="pagos__methods--container">
-          <div className="pagos__methods">
-            <button
-              type="button"
-              className="btn btn-outline-success"
-              onClick={props.handleTipoPago(1)}
-            >
-              Efectivo
-            </button>
-          </div>
-          <div className="pagos__methods">
-            <button
-              type="button"
-              className="btn btn-outline-danger"
-              onClick={props.handleTipoPago(2)}
-            >
-              Mastercard
-            </button>
-          </div>
-          <div className="pagos__methods">
-            <button
-              type="button"
-              className="btn btn-outline-primary"
-              onClick={props.handleTipoPago(3)}
-            >
-              Visa
-            </button>
-          </div>
-          <div className="pagos__methods">
-            <button
-              type="button"
-              className="btn btn-outline-success"
-              onClick={props.handleTipoPago(4)}
-            >
-              American Express
-            </button>
-          </div>
-          <div className="pagos__methods">
-            <button
-              type="button"
-              className="btn btn-outline-info"
-              onClick={props.handleTipoPago(5)}
-            >
-              Otros
-            </button>
-          </div>
-          {/* <div className="pagos__methods">
+            <div className="pagos__methods--container">
+              <div className="pagos__methods">
+                <button
+                  type="button"
+                  className="btn btn-outline-success"
+                  onClick={props.handleTipoPago(1)}
+                >
+                  Efectivo
+                </button>
+              </div>
+              <div className="pagos__methods">
+                <button
+                  type="button"
+                  className="btn btn-outline-danger"
+                  onClick={props.handleTipoPago(2)}
+                >
+                  Mastercard
+                </button>
+              </div>
+              <div className="pagos__methods">
+                <button
+                  type="button"
+                  className="btn btn-outline-primary"
+                  onClick={props.handleTipoPago(3)}
+                >
+                  Visa
+                </button>
+              </div>
+              <div className="pagos__methods">
+                <button
+                  type="button"
+                  className="btn btn-outline-success"
+                  onClick={props.handleTipoPago(4)}
+                >
+                  American Express
+                </button>
+              </div>
+              <div className="pagos__methods">
+                <button
+                  type="button"
+                  className="btn btn-outline-info"
+                  onClick={props.handleTipoPago(5)}
+                >
+                  Otros
+                </button>
+              </div>
+              {/* <div className="pagos__methods">
             <button type="button" className="btn btn-outline-warning">
               Crédito
             </button>
           </div> */}
+            </div>
+            <div className="info__input__container">
+              <div className="input__container">
+                <label>Descuento</label>
+                <input
+                  className="input"
+                  aria-label="Soles"
+                  placeholder="0.00"
+                  value={props.Descuento}
+                  onChange={props.handleDescuento}
+                  onKeyUp={props.handleDescuentoOnKeyUp}
+                />
+              </div>
+
+              <div className="input__container">
+                <label>Vuelto</label>
+                <input
+                  className="input"
+                  aria-label="Soles"
+                  placeholder="0.00"
+                  readOnly
+                  value={props.Vuelto}
+                />
+              </div>
+              <div className="input__container">
+                <label>Observaciones</label>
+                <input
+                  className="input"
+                  aria-label="Observaciones"
+                  placeholder=""
+                  value={props.Observaciones}
+                  onChange={props.handleObservaciones}
+                />
+              </div>
+            </div>
+          </div>
         </div>
+
         <div className="totals__container">
           <div className="totals__container--item">
             <p value={props.TotalGravadas}>
@@ -230,19 +245,21 @@ const PagosUI = props => {
           </div>
           <div className="totals__container--item">
             <button
-           
               type="submit"
               className="pagos__boton btn btn-primary"
               onClick={props.handlePagar}
             >
               Pagar
             </button>
-            <LinkButton
-            to={`/registrosventas/${props.IdRegistroVenta}`}
+            <button
+              onClick={()=>printA4(
+                props.DetallesVenta,
+                props.Venta
+                )}
               className="btn btn-outline-primary ml-5"
             >
-              Ver Venta
-            </LinkButton>
+              <i class="fas fa-print"></i>
+            </button>
           </div>
         </div>
       </div>
