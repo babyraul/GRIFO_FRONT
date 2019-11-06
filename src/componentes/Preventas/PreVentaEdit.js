@@ -136,11 +136,6 @@ class PreVentaEdit extends React.Component{
                 loading: false,                
                 IdTipoDocumentoSunat: preventa.respuesta[0].IdTipoDocumentoSunat
             })
-            /*await Promise.all([
-                console.log(this.state.IdPuntoVenta),
-                await this.TraerClientePorDoc(this.state.Documento),
-                this.getTiposDocumentoSunat(this.state.IdPuntoVenta)
-            ])*/
         } catch (error) {
             this.setState({
                 loading: false,
@@ -549,7 +544,7 @@ class PreVentaEdit extends React.Component{
 
         //VER SI HAY STOCK DISPONIBLE  
         const Stock=this.StockDisponible(item)
-        console.log(item)
+        //console.log(item)
 
         if (Stock>=1 || this.state.VenderConStock==1) {
             this.state.dataDetalle.respuesta.push(item)
@@ -603,10 +598,10 @@ class PreVentaEdit extends React.Component{
         //console.log(item)
         this.state.dataDetalle.respuesta.splice(this.state.dataDetalle.respuesta.indexOf(item),1)
         this.setState(this.state.dataDetalle)
-        console.log(this.state.dataDetalle.respuesta)
+        //console.log(this.state.dataDetalle.respuesta)
         this.state.detallePreventa.detalleItem.splice(this.state.detallePreventa.detalleItem.indexOf(item),1)
         this.setState(this.state.dataDetalle)
-        console.log(this.state.detallePreventa.detalleItem)
+        //console.log(this.state.detallePreventa.detalleItem)
         this.montoTotalDetalle(this.state.detallePreventa.detalleItem)
         this.RemoveDetallePreVenta(item)
         this.ActualizarStockComprometidoPreventa(item,0-item.Cantidad)
@@ -656,7 +651,7 @@ class PreVentaEdit extends React.Component{
     /**ACTUALIZA EL STOCK COMPROMETIDO PREVENTA SEGUN LA VARIACION EN LA CANTIDAD */
     /**************************************************************************** */
     ActualizarStockComprometidoPreventa = async( item,variacionStock ) => {
-        console.log(item)
+        //console.log(item)
         const listaProducto=this.state.dataProductos.productos
         let findStockComprometido=""
         if (item.IdTipoStock==1) {
@@ -673,7 +668,7 @@ class PreVentaEdit extends React.Component{
                 })
             }
         }
-        console.log(findStockComprometido)
+        
         try {
             fetch(`/api/preVentas/editStockCompromPreV/${findStockComprometido.IdStock}`,{
                 method:"PUT",
