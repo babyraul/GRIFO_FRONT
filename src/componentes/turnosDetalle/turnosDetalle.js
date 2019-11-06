@@ -45,11 +45,13 @@ class turnosDetalle extends React.Component{
         this.obtenerMovimientos = this.obtenerMovimientos.bind(this);
         this.handleChangeFechaBusqueda = this.handleChangeFechaBusqueda.bind(this);
         this.handleChangeUsuario = this.handleChangeUsuario.bind(this);
+        this.ToDay = this.ToDay.bind(this)
     }
 
     componentDidMount(){
         this.obtenerCajas();
         this.obtenerUsuarios();
+        this.ToDay();
     }
 
     obtenerCajas = async() => {
@@ -194,6 +196,25 @@ class turnosDetalle extends React.Component{
         }
         this.obtenerMovimientos(0);
     }
+    //Trae la fecha actual
+    ToDay = () => {
+        let today = new Date();
+        let hoy = ''.concat(today.getFullYear())
+        //Mes
+        if((today.getMonth()+1) < 10){
+            hoy = hoy.concat('-0',(today.getMonth()+1))
+        } else{
+            hoy = hoy.concat('-',(today.getMonth()+1))
+        }
+        //Día
+        if((today.getDate()) < 10){
+            hoy = hoy.concat('-0',(today.getDate()))
+        } else{
+            hoy = hoy.concat('-',(today.getDate()))
+        }
+        console.log(hoy)
+        return hoy;
+    }
 
     render(){
         return(
@@ -214,7 +235,7 @@ class turnosDetalle extends React.Component{
                                             <div className="col-6">
                                                 <div className="row form-group col-12">
                                                     <label className="col-3">Desde: </label>
-                                                    <input required name="fechaBusqueda" className="col-6" onChange={this.handleChangeFechaBusqueda} defaultValue={this.state.fechaBusqueda} type="date"/>
+                                                    <input required name="fechaBusqueda" className="col-6" onChange={this.handleChangeFechaBusqueda} defaultValue={this.state.fechaBusqueda} type="date" max={this.ToDay()} />
                                                 </div>
                                                 <div className="row form-group col-12">
                                                     <label className="col-3">Cajas: </label>

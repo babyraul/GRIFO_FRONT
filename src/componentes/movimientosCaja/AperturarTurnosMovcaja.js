@@ -27,6 +27,8 @@ import VeinteM from "../images/TarjetasLogo/02Pequeño.png"
 import DiezM from "../images/TarjetasLogo/01Pequeño.png"
 //ListaMovimientosPorTurno
 import ListMovimientos from "./ListaMovimientosPorTurno.js"
+//Pdf
+import jsPDF from "jspdf";
 
 import { isNull } from 'util';
 import { tsMethodSignature } from '@babel/types';
@@ -68,6 +70,7 @@ class AperturarTurnosMovcaja extends React.Component{
             btnVerDetallesMov:false, //Se encarga de ver si se muestra o no el boton ver detalles movimiento en la lista. Acá no es necesario ver detalles el movimiento
 
             MontoInicial:'',
+            MontoVentasSistema:0,
             MontoFinalEfectivoSistema:'', //Debe coger el monto final del turno actual
             MontoFinalEfectivoFisico:0,
             MontoFinalEfectivoSistemaTemp:'',
@@ -145,12 +148,15 @@ class AperturarTurnosMovcaja extends React.Component{
         //Montos
         this.getMontoFinalSistema = this.getMontoFinalSistema.bind(this)
         this.getMontosEntradasSalidas = this.getMontosEntradasSalidas.bind(this)
+        //Pdf
+        this.handleSavePDF = this.handleSavePDF.bind(this);
         
     }
 
     componentDidMount(){
         //si la sesión está iniciada traer su información. Enviar el IdTurnoCaja y verifico si la fecha fin esta null, si esta null quiere decir que no esta cerrado el turno y se debe montar todo el contenido
         this.verificarTurno();
+        
         //this.getMontoFinalSistema();
         
         //Tengo que verificar si hay una sesión, si hay debo obtener el IdTurno y mandarlo para ver si la fecha es null o no, si es null
@@ -463,8 +469,9 @@ class AperturarTurnosMovcaja extends React.Component{
     obtenerCajas = async() => {
         this.setState({loading:true, error:null})
         try {
-            const response = await fetch(`/api/cajas/cajas`);//El idSucursal debe ser dinámico, se debe capturar de algun lado ni bien se crea una apertura (sesión) - Puede ser enviado por props
+            const response = await fetch(`/api/cajas/cajas/SinTurnos`);//El idSucursal debe ser dinámico, se debe capturar de algun lado ni bien se crea una apertura (sesión) - Puede ser enviado por props
             const data = await response.json();
+            console.log(data)
             this.setState({
                 loading: false,
                 dataC: data,
@@ -515,9 +522,9 @@ class AperturarTurnosMovcaja extends React.Component{
             const data = await response.json();
             this.setState({
                 loading: false,
-                dataM: data //Se guardan los montos de los reg de venta
+                dataM: data, //Se guardan los montos de los reg de venta
             })
-            console.log(data)
+            console.log("Montos: ",data)
             data[0][0].map((obj) => { //dataM[0][0].map
                 console.log("holis ",obj.IdTipoPago)
                 if(obj.IdTipoPago == 1){ //Efectivo
@@ -547,13 +554,13 @@ class AperturarTurnosMovcaja extends React.Component{
                     })
                 }
             })
-            console.log(this.state.MontoFinalTotal)
             this.setState({
                 MontoFinalTotal: (parseFloat(this.state.MontoFinalEfectivoSistema) + 
                                   parseFloat(this.state.MontoFinalTarjetaMasterCardSistema) + 
                                   parseFloat(this.state.MontoFinalTarjetaVisaSistema) + 
                                   parseFloat(this.state.MontoFinalTarjetaAmericanSistema) + 
-                                  parseFloat(this.state.MontoFinalOtraTarjetaSistema) )
+                                  parseFloat(this.state.MontoFinalOtraTarjetaSistema) ),
+                MontoVentasSistema: data[0][0][0].TotalPorTipoPago
             })
             console.log('MF: ',this.state.MontoFinalTotal,' = ',
                         'MFES: ', this.state.MontoFinalEfectivoSistema ,' + ',
@@ -565,6 +572,7 @@ class AperturarTurnosMovcaja extends React.Component{
                         'ME: ',this.state.MontoEntradas, ' - ',
                         'MS: ',this.state.MontoSalidas
                         )
+            this.handleSavePDF();
         }catch(error){
             this.setState({loading: false, error: error})
         }
@@ -626,6 +634,7 @@ class AperturarTurnosMovcaja extends React.Component{
             IdCaja:1,
             //IdTurno: '', 
             MontoInicial:0,
+            MontoVentasSistema:0,
             MontoFinalEfectivoSistema:0, 
             MontoFinalEfectivoSistemaTemp:0,
             MontoFinalTarjetaMasterCardSistema:0,
@@ -711,12 +720,14 @@ class AperturarTurnosMovcaja extends React.Component{
         })
         //this.obtenerUsuarios() Cuando le das click al boton recien te trae los usuarios
         this.obtenerCajas()
+        
     }
 
     handleOpenModalCierre = (e) => {
         this.setState({
             modalIsOpenCierre:true
         })
+        
     }
   
     handleCloseModalCierre = (e) => {
@@ -724,6 +735,7 @@ class AperturarTurnosMovcaja extends React.Component{
             modalIsOpenCierre:false
         })
     //Aqui va la funcion contraria a la que se hace al abrir el modal
+    console.log(this.state.dataM)
     this.state.dataM[0][0].map((obj) => { //
         console.log("bais ",obj.IdTipoPago)
         if(obj.IdTipoPago == 1){ //Efectivo
@@ -779,6 +791,7 @@ class AperturarTurnosMovcaja extends React.Component{
         })
         //LLamar a la funcion traer montos
         this.getMontoFinalSistema();
+        
     }
 
     handleChange = (e)=>{
@@ -796,6 +809,54 @@ class AperturarTurnosMovcaja extends React.Component{
         })
         console.log(e.target.name, " - ", e.target.value)
     }
+
+    handleSavePDF() {
+        let doc = new jsPDF({
+          orientation: "landscape"
+        });
+        var pageHeight =
+          doc.internal.pageSize.height || doc.internal.pageSize.getHeight();
+        var pageWidth =
+          doc.internal.pageSize.width || doc.internal.pageSize.getWidth();
+        doc.setFontSize(14);
+        doc.text("REPORTE DE CIERRE DE CAJA", 110, 10);
+        doc.setFontSize(12);
+        doc.text("SISTEMA", 10, 20);
+        doc.setFontSize(10);
+        doc.text(`MONTO INICIAL: ${this.state.MontoInicial}`, 10, 30);
+        doc.text(`MONTO VENTAS: ${this.state.MontoVentasSistema}`, 10, 40);
+        doc.text(`MONTO ENTRADAS: ${this.state.MontoEntradas}`, 10, 50);
+        doc.text(`MONTO SALIDAS: ${this.state.MontoSalidas}`, 10, 60);
+        doc.text(`MONTO TOTAL EFECTIVO: ${(this.state.MontoFinalEfectivoSistema).toFixed(6)}`, 10, 70);
+        doc.text(`MONTO TARJETA MASTERCARD: ${this.state.MontoFinalTarjetaMasterCardSistema}`, 10, 80);
+        doc.text(`MONTO TARJETA VISA: ${this.state.MontoFinalTarjetaVisaSistema}`, 10, 90);
+        doc.text(`MONTO TARJETA AMERICAN: ${this.state.MontoFinalTarjetaAmericanSistema}`, 10, 100);
+        doc.text(`MONTO OTRAS TARJETAS: ${this.state.MontoFinalOtraTarjetaSistema}`, 10, 110);
+        doc.text(`MONTO FINAL TOTAL: ${this.state.MontoFinalEfectivoSistema + 
+                                        this.state.MontoFinalTarjetaMasterCardSistema +
+                                        this.state.MontoFinalTarjetaVisaSistema +
+                                        this.state.MontoFinalTarjetaAmericanSistema +
+                                        this.state.MontoFinalOtraTarjetaSistema}`, 10, 120);
+
+        // doc.autoTable({
+        //   body: this.state.MontoInicial,
+        //   columns:[
+        //     {header: 'MONTO INICIAL', dataKey: `${this.state.MontoInicial}`},
+        //     {header: 'MONTO VENTAS', dataKey: `${this.state.MontoInicial}`},
+        //     {header: 'MONTO ENTRADAS', dataKey: `${this.state.MontoInicial}`},
+        //     {header: 'MONTO SALIDAS', dataKey: `${this.state.MontoInicial}`},
+        //     {header: 'MONTO TARJETA MASTERCARD', dataKey: `${this.state.MontoInicial}`},
+        //     {header: 'MONTO TARJETA VISA', dataKey: `${this.state.MontoInicial}`},
+        //     {header: 'MONTO TARJETA AMERICAN', dataKey: `${this.state.MontoInicial}`},
+        //     {header: 'MONTO OTRAS TARJETAS', dataKey: `${this.state.MontoInicial}`}
+        //   ]
+        // });
+        doc.setFontSize(10);
+        doc.setFontType("italic");
+        doc.text("Contatrib ERP", pageWidth - 7, pageHeight - 7, "right");
+    
+        doc.save("reporte_cierre.pdf");
+      }
 
     render(){
         if(this.state.loading === true && this.state.data=== undefined){
