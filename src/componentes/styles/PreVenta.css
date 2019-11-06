@@ -27,10 +27,6 @@
   /* margin-left: auto; */
 }
 
-.PreVBuscarProducto{
-   /* margin-left: auto;  */
-}
-
 .preventa__container{
   display: flex;
   flex-flow: column;
@@ -39,7 +35,7 @@
 .preventaPV {
   display: flex;
   justify-content: space-between;
-  width: 80%;
+  /* width: 80%; */
   margin-top: 2%;
 }
 
