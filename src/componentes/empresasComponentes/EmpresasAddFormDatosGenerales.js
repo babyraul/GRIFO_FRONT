@@ -127,8 +127,7 @@ class EmpresasAddFormDatosGenerales extends React.Component {
                             {this.props.state.Errores.PaginaWeb.length > 0 && (<span>{this.props.state.Errores.PaginaWeb}</span>)}
                         </div>
                     </div>
-                                                
-
+                    
                     <div className="row form-group col-12 ">
                     <label className="col-3">Correo Electrónico </label>
                        <input name="CorreoElectronico" className="form-control col-3" onChange={this.props.handleChange} value={this.props.state.CorreoElectronico} type="email" />
@@ -157,8 +156,6 @@ class EmpresasAddFormDatosGenerales extends React.Component {
                         <label className="col-3">Fecha Constitución </label>
                         <input  name="FechaDeConstitucion" className="form-control col-3" onChange={this.props.handleChange} value={this.props.state.FechaDeConstitucion} type="date"/>
                     </div>
-                                                
-                                                
 
                     <div className="row form-group col-12">
                         <label className="col-5 checkbox-inline"><input type="checkbox"  name="Retenedor" value={this.props.state.Retenedor} defaultChecked={this.props.state.checkRetenedor} onClick={this.props.RetenedorChange}/> Agente Retenedor</label>

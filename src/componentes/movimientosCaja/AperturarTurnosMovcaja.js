@@ -812,17 +812,17 @@ class AperturarTurnosMovcaja extends React.Component{
 
     handleSavePDF() {
         let doc = new jsPDF({
-          orientation: "landscape"
+          orientation: "portrait"
         });
         var pageHeight =
           doc.internal.pageSize.height || doc.internal.pageSize.getHeight();
         var pageWidth =
           doc.internal.pageSize.width || doc.internal.pageSize.getWidth();
         doc.setFontSize(14);
-        doc.text("REPORTE DE CIERRE DE CAJA", 110, 10);
-        doc.setFontSize(12);
+        doc.text("REPORTE DE CIERRE DE CAJA", 70, 10);//(landscape 110)
+        doc.setFontSize(13);
         doc.text("SISTEMA", 10, 20);
-        doc.setFontSize(10);
+        doc.setFontSize(8);
         doc.text(`MONTO INICIAL: ${this.state.MontoInicial}`, 10, 30);
         doc.text(`MONTO VENTAS: ${this.state.MontoVentasSistema}`, 10, 40);
         doc.text(`MONTO ENTRADAS: ${this.state.MontoEntradas}`, 10, 50);
