@@ -869,10 +869,33 @@ class PreVentaEdit extends React.Component{
             })
             .then(res => res.json())
             .then(() => 
-                this.props.history.push(`/preVentas/preventasList/${this.state.IdPuntoVenta}`
-            ))
+                this.props.history.push(`/preVentas/preventasList`))
             .catch(err => console.log(err));
             
+        } catch (error) {
+            this.setState({
+                loading: false,
+                error: error
+            });
+        }
+    }
+
+    CancelarPreVenta = async (listaDetalle) =>{
+        for (let i = 0; i < listaDetalle.length; i++) {
+            this.ActualizarStockComprometidoPreventa(listaDetalle[i],0-listaDetalle[i].Cantidad)
+        }
+    }
+
+    DeletePreventa = async (IdPreventa) => {
+        try {
+            fetch(`/api/preVentas/deletePreVenta/${IdPreventa}`,{
+                method:"DELETE",
+                headers: {
+                    Accept: "application/json",
+                    "Content-Type": "application/json"
+                }
+            })
+            .then(()=>this.props.history.push(`/preVentas/preventasList`))
         } catch (error) {
             this.setState({
                 loading: false,
@@ -1097,10 +1120,16 @@ class PreVentaEdit extends React.Component{
                             </div>
                             <div className="totals__container--item">
                                 <button
-                                    className="pagos__boton btn btn-primary"
-                                onClick={()=>this.GenerarPreVenta(this.state.IdPreventa)}
+                                    className="generar__boton btn btn-primary"
+                                    onClick={()=>this.GenerarPreVenta(this.state.IdPreventa)}
                                 >
                                 Generar
+                                </button>
+                                <button
+                                    className="cancelar__boton btn btn-danger ml-2"
+                                    onClick={()=>this.CancelarPreVenta(this.state.detallePreventa.detalleItem)}
+                                >
+                                Cancelar
                                 </button>
                             </div>
                         </div> 
@@ -1275,10 +1304,17 @@ class PreVentaEdit extends React.Component{
                         </div>
                         <div className="totals__container--item">
                             <button
-                                className="pagos__boton btn btn-primary"
-                            onClick={()=>this.GenerarPreVenta(this.state.IdPreventa)}
+                                className="generar__boton btn btn-primary"
+                                onClick={()=>this.GenerarPreVenta(this.state.IdPreventa)}
                             >
                             Generar
+                            </button>
+                            <button
+                                className="cancelar__boton btn btn-danger ml-2"
+                                onClick={()=>this.CancelarPreVenta(this.state.detallePreventa.detalleItem)
+                                    .then(()=>{this.DeletePreventa(this.state.IdPreventa)})}
+                            >
+                            Cancelar
                             </button>
                         </div>
                     </div> 
