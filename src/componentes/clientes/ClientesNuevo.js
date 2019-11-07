@@ -3,6 +3,7 @@ import {Link} from 'react-router-dom';
 import PageLoading from './PageLoading';
 import ClienteForm from "./ClientesForm";
 import { async } from 'q';
+import cheerio from "cheerio";
 
 class ClientesNuevo extends React.Component{
     constructor(){
@@ -274,11 +275,12 @@ class ClientesNuevo extends React.Component{
 /* ******************************************************************
         FUNCION: API TRAE LOS DATOS DE UNA PERSONA POR DNI
 * ******************************************************************/
-    TraerClientePorDNI = async (dni) =>{
+    TraerClientePorDNIAnt = async (dni) =>{
         try {
             const prefijo=`https://cors-anywhere.herokuapp.com/`
             const response = await fetch(`${prefijo}http://aplicaciones007.jne.gob.pe/srop_publico/Consulta/Afiliado/GetNombresCiudadano?DNI=${dni}`);
             const persona = await response.text();
+            console.log(persona);
             const partes = persona.split("|");
             const nombres = partes[2].split(" ");
             this.setState({
@@ -293,6 +295,41 @@ class ClientesNuevo extends React.Component{
 
         }catch(error){
           console.log(`Error --- >${error}`);
+        }
+    };
+    /* ******************************************************************
+            FUNCION: API TRAE LOS DATOS DE UNA PERSONA POR DNI
+    * ******************************************************************/
+    TraerClientePorDNI = async (dni) => {
+        try {
+            const prefijo = `https://cors-anywhere.herokuapp.com/`
+            const response = await fetch(`${prefijo}https://eldni.com/buscar-por-dni?dni=${dni}`);
+            const html = await response.text();
+
+            const $ = cheerio.load(html);
+            var vNombre = $('[class="table table-striped"] tr:last-child td:nth-last-child(3)')
+                .text()
+                .trim();
+            var vPaterno = $('[class="table table-striped"] tr:last-child td:nth-last-child(2)')
+                .text()
+                .trim();
+            var vMaterno = $('[class="table table-striped"] tr:last-child td:nth-last-child(1)')
+                .text()
+                .trim();
+
+            const nombres = vNombre.split(" ");
+            this.setState({
+                form: {
+                    ... this.state.form,
+                    ApellidoPaterno: vPaterno? vPaterno : '---',
+                    ApellidoMaterno: vMaterno ? vMaterno : '---',
+                    PrimerNombre: nombres[0] ? nombres[0] : '',
+                    SegundoNombre: nombres[1] ? nombres[1] : '',
+                },
+            });
+
+        } catch (error) {
+            console.log(`Error --- >${error}`);
         }
     };
 

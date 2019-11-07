@@ -1,5 +1,6 @@
 import React from "react";
 import DetallePago from "./DetallePago";
+import printA4 from "./A4";
 import "./styles/Pagos.css";
 import { FACTURA, BOLETA, VALE } from "../../Global";
 import LinkButton from "../../componentes/LinkButton";
@@ -44,7 +45,7 @@ const PagosUI = props => {
     <>
       <div className="pagos__container">
         <div className="pagos">
-          <div className="preventa__container">
+          <div className="preventa__container_data">
             <div className="preventa__cliente">
               <h6>{props.preventa.Alias}</h6>
               <p>
@@ -179,31 +180,41 @@ const PagosUI = props => {
           </div> */}
             </div>
             <div className="info__input__container">
-          <div className="input__container">
-            <label>Descuento</label>
-            <input
-              className="input"
-              aria-label="Soles"
-              placeholder="0.00"
-              value={props.Descuento}
-              onChange={props.handleDescuento}
-              onKeyUp={props.handleDescuentoOnKeyUp}
-            />
-          </div>
-          <div className="input__container">
-            <label>Vuelto</label>
-            <input
-              className="input"
-              aria-label="Soles"
-              placeholder="0.00"
-              readOnly
-              value={props.Vuelto}
-            />
+              <div className="input__container">
+                <label>Descuento</label>
+                <input
+                  className="input"
+                  aria-label="Soles"
+                  placeholder="0.00"
+                  value={props.Descuento}
+                  onChange={props.handleDescuento}
+                  onKeyUp={props.handleDescuentoOnKeyUp}
+                />
+              </div>
+
+              <div className="input__container">
+                <label>Vuelto</label>
+                <input
+                  className="input"
+                  aria-label="Soles"
+                  placeholder="0.00"
+                  readOnly
+                  value={props.Vuelto}
+                />
+              </div>
+              <div className="input__container">
+                <label>Observaciones</label>
+                <input
+                  className="input"
+                  aria-label="Observaciones"
+                  placeholder=""
+                  value={props.Observaciones}
+                  onChange={props.handleObservaciones}
+                />
+              </div>
+            </div>
           </div>
         </div>
-          </div>
-        </div>
-      
 
         <div className="totals__container">
           <div className="totals__container--item">
@@ -240,12 +251,15 @@ const PagosUI = props => {
             >
               Pagar
             </button>
-            <LinkButton
-              to={`/detalleregistroventas/${props.IdRegistroVenta}`}
+            <button
+              onClick={()=>printA4(
+                props.DetallesVenta,
+                props.Venta
+                )}
               className="btn btn-outline-primary ml-5"
             >
-              Ver Venta
-            </LinkButton>
+              <i class="fas fa-print"></i>
+            </button>
           </div>
         </div>
       </div>
