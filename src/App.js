@@ -3,12 +3,21 @@ import { BrowserRouter, Switch, Route } from 'react-router-dom';
 import { Provider } from 'react-redux';
 import store from './redux/store';
 import './App.css';
-import "./componentes/styles/@fortawesome/fontawesome-free/css/all.css"
+
+/*******************************
+ *          LIBRARIES          *
+ *******************************/
+// CSS
+import 'bootstrap/dist/css/bootstrap.css';
+import "./lib/fontawesome-free-5.11.2-web/css/all.min.css"
+import "./lib/font.googleapis.com.Roboto.swap.css"
+// JS
+import 'bootstrap/dist/js/bootstrap.js';
 
 
-/***************************************
- *           RUTAS / PAGINAS           *
- ***************************************/
+/*******************************
+ *           PAGINAS           *
+ *******************************/
 import ClientesListaContainer from './componentes/clientes/ClientesListaContainerN';
 import Empleados from './componentes/Empleados/Empleados';
 import EmpleadoAddMaster from './componentes/Empleados/EmpleadoAddMaster';
@@ -47,6 +56,12 @@ import RegistrosVentas from './pages/RegistroVentas/RegistrosVentas';
 import Pagos from './pages/RegistroVentas/Pagos';
 import GestionPreventas from './pages/GestionPreventas';
 import DetalleRegistroVenta from './pages/RegistroVentas/DetalleRegistroVenta';
+
+
+/********************************
+ *           SUBRUTAS           *
+ ********************************/
+import EmpresaRoute from './Middlewares/routes/EmpresaRoute';
 
 
 /***************************************
@@ -105,6 +120,13 @@ function App() {
             <RouterConLogin exact path="/gestionpreventas" component={GestionPreventas} />
             <RouterConLogin exact path="/detalleregistroventas/:IdRegistroVenta" component={DetalleRegistroVenta} />
             <RouterConLogin exact path="/registrosventas" component={RegistrosVentas} />
+
+
+            {/*****************************
+              *           RUTAS           *
+              *****************************/}
+            <Route path="/empresa" component={EmpresaRoute} />
+
           </Switch>
         </Layout>
       </BrowserRouter>
