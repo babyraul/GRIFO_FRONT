@@ -1,72 +1,7 @@
 import jsPDF from "jspdf";
 import QRCode from "qrcode";
+import {Style, Section} from './ClasesImpresion';
 
-class Style {
-  constructor(size, type, lineHeightFactor = 1.15) {
-    this.size = size;
-    this.type = type;
-    this.lineHeightFactor = lineHeightFactor;
-  }
-}
-
-class Section {
-  constructor(
-    doc,
-    x,
-    y,
-    style,
-    width = null,
-    height = null,
-    margin_left = 0,
-    margin_top = margin_left,
-    margin_right = margin_left,
-    margin_bottom = margin_top
-  ) {
-    this.doc = doc;
-    this.x = x;
-    this.y = y;
-    this.endX = x + width;
-    this.endY = y + height;
-    this.style = style;
-    this.width = width;
-    this.height = height;
-    this.margin_left = margin_left;
-    this.margin_top = margin_top;
-    this.margin_right = margin_right;
-    this.margin_bottom = margin_bottom;
-  }
-  write(data) {
-    const textList = typeof data === "string" ? [data] : data;
-    textList.forEach(text => {
-      if (text === null) return;
-      const { size, type, lineHeightFactor } = this.style;
-      this.doc.setFontSize(size);
-      this.doc.setFontType(type);
-      this.doc.setLineHeightFactor(lineHeightFactor);
-      const lineHeight = lineHeightFactor * this.doc.getTextDimensions(text).h;
-      const wrappedText = this.width
-        ? this.doc.splitTextToSize(text, this.width)
-        : [text];
-      this.doc.text(wrappedText, this.x, this.y);
-      this.y += lineHeight * wrappedText.length;
-    });
-  }
-  getHeight(textList) {
-    const { size, type, lineHeightFactor } = this.style;
-    this.doc.setFontSize(size);
-    this.doc.setFontType(type);
-    this.doc.setLineHeightFactor(lineHeightFactor);
-    
-    const totalQuantityLines = textList.reduce((lines, text) => {
-      const quantityLines = this.width ? this.doc.splitTextToSize(text, this.width).length : 1;
-      return lines + quantityLines
-    }, 0);
-
-    const lineHeight = lineHeightFactor * this.doc.getTextDimensions("T").h;
-    return totalQuantityLines * lineHeight;
-  }
-
-}
 function loadImage(url) {
   return new Promise(resolve => {
     let img = new Image();
@@ -220,17 +155,7 @@ async function printA4(DetallesVenta, Venta) {
       "|"
   );
   const imgQR = await loadImage(QR);
-  const imgQRmmHeight = imgQR.height / 3.779528; // conversión de tamaño de la imagen de pixeles a milimetros
-
-  if (finalTable + 3 + imgQRmmHeight > pageHeight) {
-    doc.addPage();
-  }
-
-  doc.addImage(imgQR, "PNG", 82, pageHeight - (imgQRmmHeight + 13));
-
-  doc.setFontSize(10);
-  doc.setFontType("italic");
-  doc.text("Contatrib ERP", pageWidth - 16, pageHeight - 7, "right");
+  const imgQRmmHeight = imgQR.height / 3.779528 + 13; // conversión de tamaño de la imagen de pixeles a milimetros
 
   /** TOTALES**/
 
@@ -238,7 +163,7 @@ async function printA4(DetallesVenta, Venta) {
   const totalesTittleSection = new Section(
     doc,
     130,
-    pageHeight - (imgQRmmHeight + 3),
+    0,
     totalesStyle,
     40
   );
@@ -253,8 +178,9 @@ async function printA4(DetallesVenta, Venta) {
     "VUELTO:"
   ];
 
-  totalesTittleSection.y = pageHeight - (totalesTittleSection.getHeight(totalesTitle) + 13)
-  totalesTittleSection.write(totalesTitle);
+  const totalesTitleSectionHeight =
+    totalesTittleSection.getHeight(totalesTitle) + 17
+  totalesTittleSection.y = pageHeight - totalesTitleSectionHeight;
 
   let gravadas = Venta.Gravadas || "0.00";
   let exoneradas = Venta.Exoneradas || "0.00";
@@ -268,11 +194,10 @@ async function printA4(DetallesVenta, Venta) {
   const totalesMontoSection = new Section(
     doc,
     160,
-    pageHeight - (imgQRmmHeight + 3),
+    0,
     totalesStyle,
     40
   );
-  
 
   const totales = [
     `${Venta.Simbolo} ${gravadas}`,
@@ -285,9 +210,8 @@ async function printA4(DetallesVenta, Venta) {
     `${Venta.Simbolo} ${vuelto}`
   ];
 
-  totalesMontoSection.y = pageHeight - (totalesMontoSection.getHeight(totales) + 13)
-
-  totalesMontoSection.write(totales);
+  const totalesMontoHeight = totalesMontoSection.getHeight(totales) + 17;
+  totalesMontoSection.y = pageHeight - totalesMontoHeight;
 
   /***/
 
@@ -295,14 +219,33 @@ async function printA4(DetallesVenta, Venta) {
   const ObservacionesSection = new Section(
     doc,
     20,
-    pageHeight - (imgQRmmHeight + 3),
+    0,
     ObservacionesStyle,
     60
   );
 
+  let observacionesSectionHeight;
+  let observaciones;
   if (Venta.Observacion) {
-    ObservacionesSection.write(`Observaciones: ${Venta.Observacion}`);
+    observaciones = `Observaciones: ${Venta.Observacion}`;
+    observacionesSectionHeight =
+      ObservacionesSection.getHeight(observaciones) + 17;
+    ObservacionesSection.y = pageHeight - observacionesSectionHeight;
   }
+  const maxHeightFooter = Math.max(imgQRmmHeight-4, observacionesSectionHeight || 0, totalesTitleSectionHeight, totalesMontoHeight)
+  if (finalTable + 3 + maxHeightFooter > pageHeight) {
+    doc.addPage();
+  }
+
+  doc.addImage(imgQR, "PNG", 82, pageHeight - imgQRmmHeight);
+
+  doc.setFontSize(10);
+  doc.setFontType("italic");
+  doc.text("Contatrib ERP", pageWidth - 16, pageHeight - 7, "right");
+
+  observaciones && ObservacionesSection.write(observaciones);
+  totalesTittleSection.write(totalesTitle);
+  totalesMontoSection.write(totales);
 
   doc.autoPrint();
   window.open(doc.output("bloburl"), "_blank");
