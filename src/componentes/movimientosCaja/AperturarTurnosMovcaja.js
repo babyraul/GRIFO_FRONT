@@ -812,45 +812,47 @@ class AperturarTurnosMovcaja extends React.Component{
 
     handleSavePDF() {
         let doc = new jsPDF({
-          orientation: "portrait"
+          orientation: "landscape"
         });
         var pageHeight =
           doc.internal.pageSize.height || doc.internal.pageSize.getHeight();
         var pageWidth =
           doc.internal.pageSize.width || doc.internal.pageSize.getWidth();
         doc.setFontSize(14);
-        doc.text("REPORTE DE CIERRE DE CAJA", 70, 10);//(landscape 110)
-        doc.setFontSize(13);
-        doc.text("SISTEMA", 10, 20);
-        doc.setFontSize(8);
-        doc.text(`MONTO INICIAL: ${this.state.MontoInicial}`, 10, 30);
-        doc.text(`MONTO VENTAS: ${this.state.MontoVentasSistema}`, 10, 40);
-        doc.text(`MONTO ENTRADAS: ${this.state.MontoEntradas}`, 10, 50);
-        doc.text(`MONTO SALIDAS: ${this.state.MontoSalidas}`, 10, 60);
-        doc.text(`MONTO TOTAL EFECTIVO: ${(this.state.MontoFinalEfectivoSistema).toFixed(6)}`, 10, 70);
-        doc.text(`MONTO TARJETA MASTERCARD: ${this.state.MontoFinalTarjetaMasterCardSistema}`, 10, 80);
-        doc.text(`MONTO TARJETA VISA: ${this.state.MontoFinalTarjetaVisaSistema}`, 10, 90);
-        doc.text(`MONTO TARJETA AMERICAN: ${this.state.MontoFinalTarjetaAmericanSistema}`, 10, 100);
-        doc.text(`MONTO OTRAS TARJETAS: ${this.state.MontoFinalOtraTarjetaSistema}`, 10, 110);
-        doc.text(`MONTO FINAL TOTAL: ${this.state.MontoFinalEfectivoSistema + 
-                                        this.state.MontoFinalTarjetaMasterCardSistema +
-                                        this.state.MontoFinalTarjetaVisaSistema +
-                                        this.state.MontoFinalTarjetaAmericanSistema +
-                                        this.state.MontoFinalOtraTarjetaSistema}`, 10, 120);
+        doc.text("REPORTE DE CIERRE DE CAJA:", 10, 10);//(landscape 110 --- portrait 70)
+        doc.setFontSize(14);
+        doc.text("SISTEMA", 135, 10);
+        // doc.setFontSize(8);
+        // doc.text(`MONTO INICIAL: ${this.state.MontoInicial}`, 10, 30);
+        // doc.text(`MONTO VENTAS: ${this.state.MontoVentasSistema}`, 10, 35);
+        // doc.text(`MONTO ENTRADAS: ${this.state.MontoEntradas}`, 10, 40);
+        // doc.text(`MONTO SALIDAS: ${this.state.MontoSalidas}`, 10, 45);
+        // doc.text(`MONTO TOTAL EFECTIVO: ${(this.state.MontoFinalEfectivoSistema).toFixed(6)}`, 10, 50);
+        // doc.text(`MONTO TARJETA MASTERCARD: ${this.state.MontoFinalTarjetaMasterCardSistema}`, 10, 55);
+        // doc.text(`MONTO TARJETA VISA: ${this.state.MontoFinalTarjetaVisaSistema}`, 10, 60);
+        // doc.text(`MONTO TARJETA AMERICAN: ${this.state.MontoFinalTarjetaAmericanSistema}`, 10, 65);
+        // doc.text(`MONTO OTRAS TARJETAS: ${this.state.MontoFinalOtraTarjetaSistema}`, 10, 70);
+        // doc.text(`MONTO FINAL TOTAL: ${(this.state.MontoFinalEfectivoSistema + 
+        //                                 this.state.MontoFinalTarjetaMasterCardSistema +
+        //                                 this.state.MontoFinalTarjetaVisaSistema +
+        //                                 this.state.MontoFinalTarjetaAmericanSistema +
+        //                                 this.state.MontoFinalOtraTarjetaSistema).toFixed(6)}`, 10, 75);
 
-        // doc.autoTable({
-        //   body: this.state.MontoInicial,
-        //   columns:[
-        //     {header: 'MONTO INICIAL', dataKey: `${this.state.MontoInicial}`},
-        //     {header: 'MONTO VENTAS', dataKey: `${this.state.MontoInicial}`},
-        //     {header: 'MONTO ENTRADAS', dataKey: `${this.state.MontoInicial}`},
-        //     {header: 'MONTO SALIDAS', dataKey: `${this.state.MontoInicial}`},
-        //     {header: 'MONTO TARJETA MASTERCARD', dataKey: `${this.state.MontoInicial}`},
-        //     {header: 'MONTO TARJETA VISA', dataKey: `${this.state.MontoInicial}`},
-        //     {header: 'MONTO TARJETA AMERICAN', dataKey: `${this.state.MontoInicial}`},
-        //     {header: 'MONTO OTRAS TARJETAS', dataKey: `${this.state.MontoInicial}`}
-        //   ]
-        // });
+        doc.autoTable({
+            head: [['MONTO INICIAL','MONTO VENTAS','MONTO ENTRADAS','MONTO SALIDAS','MONTO TOTAL EFECTIVO','MONTO TARJETA MASTERCARD','MONTO TARJETA VISA','MONTO TARJETA AMERICAN','MONTO OTRAS TARJETAS','MONTO FINAL TOTAL']],
+            body:[
+              [`${this.state.MontoInicial}`,`${this.state.MontoVentasSistema}`,`${this.state.MontoEntradas}`,`${this.state.MontoSalidas}`,`${(this.state.MontoFinalEfectivoSistema).toFixed(6)}`,`${this.state.MontoFinalTarjetaMasterCardSistema}`,`${this.state.MontoFinalTarjetaVisaSistema}`,`${this.state.MontoFinalTarjetaAmericanSistema}`,`${this.state.MontoFinalOtraTarjetaSistema}`,`${(this.state.MontoFinalEfectivoSistema + this.state.MontoFinalTarjetaMasterCardSistema +this.state.MontoFinalTarjetaVisaSistema + this.state.MontoFinalTarjetaAmericanSistema +this.state.MontoFinalOtraTarjetaSistema).toFixed(6)}`]
+            ]
+          });
+          doc.setFontSize(14);
+          doc.text("FISICO", 135, 43);//(landscape 110 --- portrait 70)
+
+          doc.autoTable({
+            head: [['MONTO INICIAL','MONTO VENTAS','MONTO ENTRADAS','MONTO SALIDAS','MONTO TOTAL EFECTIVO','MONTO TARJETA MASTERCARD','MONTO TARJETA VISA','MONTO TARJETA AMERICAN','MONTO OTRAS TARJETAS','MONTO FINAL TOTAL']],
+            body:[
+              [`${this.state.MontoInicial}`,``,``,``,`${(this.state.MontoFinalEfectivoFisico).toFixed(6)}`,`${this.state.MontoFinalTarjetaMasterCardFisico}`,`${this.state.MontoFinalTarjetaVisaFisico}`,`${this.state.MontoFinalTarjetaAmericanFisico}`,`${this.state.MontoFinalOtraTarjetaFisico}`,`${(this.state.MontoFinalEfectivoFisico + this.state.MontoFinalTarjetaMasterCardFisico +this.state.MontoFinalTarjetaVisaFisico + this.state.MontoFinalTarjetaAmericanFisico +this.state.MontoFinalOtraTarjetaFisico).toFixed(6)}`]
+            ]
+          });
         doc.setFontSize(10);
         doc.setFontType("italic");
         doc.text("Contatrib ERP", pageWidth - 7, pageHeight - 7, "right");
