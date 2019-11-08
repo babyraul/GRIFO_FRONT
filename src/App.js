@@ -115,7 +115,7 @@ function App() {
             {/* <RouterConLogin exact path="/presentaciones/:IdProducto" component={Presentaciones} /> */}
             <RouterConLogin exact path="/preVentas/add" component={PreVentaAdd} />
             <RouterConLogin exact path="/preVentas/edit/:IdPreventa" component={PreVentaEdit} />
-            <RouterConLogin exact path="/preVentas/preventasList/:IdPuntoVenta" component={PreventasList} />
+            <RouterConLogin exact path="/preVentas/preventasList" component={PreventasList} />
             <RouterConLogin exact path="/pagos/:IdPreventa" component={Pagos} />
             <RouterConLogin exact path="/gestionpreventas" component={GestionPreventas} />
             <RouterConLogin exact path="/detalleregistroventas/:IdRegistroVenta" component={DetalleRegistroVenta} />
