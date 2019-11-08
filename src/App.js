@@ -125,7 +125,7 @@ function App() {
             {/*****************************
               *           RUTAS           *
               *****************************/}
-            {/* <Route path="/empresa" component={EmpresaRoute} /> */}
+            <Route path="/empresa" component={EmpresaRoute} />
 
           </Switch>
         </Layout>
