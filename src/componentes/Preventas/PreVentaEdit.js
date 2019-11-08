@@ -514,6 +514,20 @@ class PreVentaEdit extends React.Component{
         }
     };
 
+    handleClickNuevo = ()=>{
+        this.setState({
+            modalClienteIsOpen:true,
+            itemcliente:{
+                ... this.state.itemcliente,
+                idcliente: null,
+            }
+        })
+    }
+
+    handleCloseModal = () => {
+        this.setState({modalClienteIsOpen:false})
+    }
+
     StockDisponible=producto=>{
         const listaProducto=this.state.dataProductos.productos
         if (producto.IdTipoStock==1) {
@@ -931,12 +945,6 @@ class PreVentaEdit extends React.Component{
         if (this.state.dataProductos.productos.length===0){
             return(
                 <React.Fragment>
-                    <div className="p-5">
-                        <div className="row form-group">
-                        <input type="text" placeholder="Buscar" value={this.state.buscar}
-                            onChange={this.handleChange}/>
-                        </div>
-                    </div>
                     <div>
                         <PageLoading />
                     </div>
@@ -1134,7 +1142,7 @@ class PreVentaEdit extends React.Component{
                                     className="cancelar__boton btn btn-danger ml-2"
                                     onClick={()=>this.CancelarPreVenta(this.state.detallePreventa.detalleItem)}
                                 >
-                                Cancelar
+                                Cancelar Preventa
                                 </button>
                             </div>
                         </div> 
@@ -1319,7 +1327,7 @@ class PreVentaEdit extends React.Component{
                                 onClick={()=>this.CancelarPreVenta(this.state.detallePreventa.detalleItem)
                                     .then(()=>{this.DeletePreventa(this.state.IdPreventa)})}
                             >
-                            Cancelar
+                            Cancelar Preventa
                             </button>
                         </div>
                     </div> 
