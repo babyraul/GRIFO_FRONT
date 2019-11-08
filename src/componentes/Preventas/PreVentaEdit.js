@@ -570,6 +570,7 @@ class PreVentaEdit extends React.Component{
                     Monto:dp.Precio,
                     mensaje:"",
                     IdDetallePreventa:"",
+                    PrecioReferencial:dp.Precio,
                     PrecioEspecial:FindPrecioEspecial(this.state.dataProductos.productos,item),
                     PrecioFamiliar:FindPrecioFamiliar(this.state.dataProductos.productos,item),
                     PrecioCosto:GetPrecioCosto(this.state.dataProductos.productos,item),
@@ -582,6 +583,7 @@ class PreVentaEdit extends React.Component{
                 this.AddDetallePreVenta(detProd[detProd.length-1])
                 
             }else{//SI YA EXISTE, AUMENTA EN CANTIDAD 1
+                console.log(findItemArray)
                 findItemArray.Cantidad++
                 findItemArray.Monto=findItemArray.Cantidad*findItemArray.PrecioVenta
                 this.setState(this.state.detallePreventa)
@@ -609,9 +611,9 @@ class PreVentaEdit extends React.Component{
     }
 
     AgregarCantidadDet(item){
-
+        //console.log(item)
         const Stock=this.StockDisponible(item)
-
+        //console.log(Stock)
         if (Stock>=1 || this.state.VenderConStock==1){
             const listaItems= this.state.detallePreventa.detalleItem
             const key=listaItems.indexOf(item)
@@ -620,7 +622,7 @@ class PreVentaEdit extends React.Component{
 
             FindPrecioPorMayor(this.state.dataProductos.productos,item)
 
-            listaItems[key].Monto=listaItems[key].Cantidad*listaItems[key].Precio
+            listaItems[key].Monto=listaItems[key].Cantidad*listaItems[key].PrecioVenta
             this.setState(this.state.detallePreventa)
             this.montoTotalDetalle(listaItems)
             this.ActualizarDetallePreventa(item)
@@ -632,13 +634,14 @@ class PreVentaEdit extends React.Component{
     }
 
     RestarCantidadDet(item){
+        //console.log(item)
         const listaItems= this.state.detallePreventa.detalleItem
         const key=listaItems.indexOf(item)
 
         if (listaItems[key].Cantidad>1) {
             listaItems[key].Cantidad--
 
-            listaItems[key].Monto=listaItems[key].Cantidad*listaItems[key].Precio
+            listaItems[key].Monto=listaItems[key].Cantidad*listaItems[key].PrecioVenta
             this.setState(this.state.detallePreventa)
             this.montoTotalDetalle(listaItems)
 
@@ -821,7 +824,7 @@ class PreVentaEdit extends React.Component{
     }
 
     ActualizarDetallePreventa = item => {
-
+        //console.log(item)
         try {
             fetch(`/api/preVentas/editDet/${item.IdDetallePreventa}`,{
                 method:"PUT",
@@ -839,7 +842,9 @@ class PreVentaEdit extends React.Component{
                   Accept: "application/json",
                   "Content-Type": "application/json"
                 }
-            })
+            }).then(res => res.json())
+            .then(data => console.log(data))
+            .catch(err => console.log(err))
         } catch (error) {
             this.setState({
                 loading: false,
