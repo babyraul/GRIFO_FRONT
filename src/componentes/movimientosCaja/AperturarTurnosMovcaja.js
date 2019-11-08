@@ -155,6 +155,7 @@ class AperturarTurnosMovcaja extends React.Component{
         //Pdf
         this.handleSavePDF = this.handleSavePDF.bind(this);
         this.TraerInfoPDF = this.TraerInfoPDF.bind(this);
+        this.ToDay = this.ToDay.bind(this);
         
     }
 
@@ -530,43 +531,60 @@ class AperturarTurnosMovcaja extends React.Component{
                 dataM: data, //Se guardan los montos de los reg de venta
             })
             console.log("Montos: ",data)
-            data[0][0].map((obj) => { //dataM[0][0].map
-                console.log("holis ",obj.IdTipoPago)
-                if(obj.IdTipoPago == 1){ //Efectivo
-                    this.setState({
-                        MontoFinalEfectivoSistema: this.state.MontoFinalEfectivoSistema + parseFloat(data[0][0][0].TotalPorTipoPago),
-                        MontoFinalEfectivoSistemaTemp: this.state.MontoFinalEfectivoSistema +  parseFloat(data[0][0][0].TotalPorTipoPago) 
-                    })
-                }
-                if(obj.IdTipoPago == 2){ //MasterCard
-                    this.setState({
-                        MontoFinalTarjetaMasterCardSistema: this.state.MontoFinalTarjetaMasterCardSistema + parseFloat(data[0][0][1].TotalPorTipoPago)
-                    })
-                }
-                if(obj.IdTipoPago == 3){ //Visa
-                    this.setState({
-                        MontoFinalTarjetaVisaSistema: this.state.MontoFinalTarjetaVisaSistema + parseFloat(data[0][0][2].TotalPorTipoPago)
-                    })
-                }
-                if(obj.IdTipoPago == 4){ //American
-                    this.setState({
-                        MontoFinalTarjetaAmericanSistema: this.state.MontoFinalTarjetaAmericanSistema + parseFloat(data[0][0][3].TotalPorTipoPago)
-                    })
-                }
-                if(obj.IdTipoPago == 5){ //Otra targeta
-                    this.setState({
-                        MontoFinalOtraTarjetaSistema: this.state.MontoFinalOtraTarjetaSistema + parseFloat(data[0][0][4].TotalPorTipoPago)
-                    })
-                }
-            })
-            this.setState({
-                MontoFinalTotal: (parseFloat(this.state.MontoFinalEfectivoSistema) + 
-                                  parseFloat(this.state.MontoFinalTarjetaMasterCardSistema) + 
-                                  parseFloat(this.state.MontoFinalTarjetaVisaSistema) + 
-                                  parseFloat(this.state.MontoFinalTarjetaAmericanSistema) + 
-                                  parseFloat(this.state.MontoFinalOtraTarjetaSistema) ),
-                MontoVentasSistema: data[0][0][0].TotalPorTipoPago
-            })
+            if(data[0][0].length == 0)
+            {
+                console.log('aaaaaaaa')
+                this.setState({
+                    MontoFinalEfectivoSistema: 0,
+                    MontoFinalEfectivoSistemaTemp:0,
+                    MontoFinalTarjetaMasterCardSistema:0,
+                    MontoFinalTarjetaVisaSistema:0,
+                    MontoFinalTarjetaAmericanSistema:0,
+                    MontoFinalOtraTarjetaSistema:0,
+                    MontoVentasSistema:0
+
+                })
+            }else{
+                data[0][0].map((obj) => { //dataM[0][0].map
+                    console.log("holis ",obj.IdTipoPago)
+                    if(obj.IdTipoPago == 1){ //Efectivo
+                        this.setState({
+                            MontoFinalEfectivoSistema: this.state.MontoFinalEfectivoSistema + parseFloat(data[0][0][0].TotalPorTipoPago),
+                            MontoFinalEfectivoSistemaTemp: this.state.MontoFinalEfectivoSistema +  parseFloat(data[0][0][0].TotalPorTipoPago) 
+                        })
+                    }
+                    if(obj.IdTipoPago == 2){ //MasterCard
+                        this.setState({
+                            MontoFinalTarjetaMasterCardSistema: this.state.MontoFinalTarjetaMasterCardSistema + parseFloat(data[0][0][1].TotalPorTipoPago)
+                        })
+                    }
+                    if(obj.IdTipoPago == 3){ //Visa
+                        this.setState({
+                            MontoFinalTarjetaVisaSistema: this.state.MontoFinalTarjetaVisaSistema + parseFloat(data[0][0][2].TotalPorTipoPago)
+                        })
+                    }
+                    if(obj.IdTipoPago == 4){ //American
+                        this.setState({
+                            MontoFinalTarjetaAmericanSistema: this.state.MontoFinalTarjetaAmericanSistema + parseFloat(data[0][0][3].TotalPorTipoPago)
+                        })
+                    }
+                    if(obj.IdTipoPago == 5){ //Otra targeta
+                        this.setState({
+                            MontoFinalOtraTarjetaSistema: this.state.MontoFinalOtraTarjetaSistema + parseFloat(data[0][0][4].TotalPorTipoPago)
+                        })
+                    }
+                })
+                this.setState({
+                    MontoFinalTotal: (parseFloat(this.state.MontoFinalEfectivoSistema) + 
+                                      parseFloat(this.state.MontoFinalTarjetaMasterCardSistema) + 
+                                      parseFloat(this.state.MontoFinalTarjetaVisaSistema) + 
+                                      parseFloat(this.state.MontoFinalTarjetaAmericanSistema) + 
+                                      parseFloat(this.state.MontoFinalOtraTarjetaSistema) ),
+                    MontoVentasSistema: data[0][0][0].TotalPorTipoPago
+                })
+            }
+            //******************* si comento esto se soluciona el problema de la impresion, analizar el porque pasa esto (cuando no hay ventas) */
+            
             console.log('MF: ',this.state.MontoFinalTotal,' = ',
                         'MFES: ', this.state.MontoFinalEfectivoSistema ,' + ',
                         'MFTMC: ',this.state.MontoFinalTarjetaMasterCardSistema ,' + ',
@@ -830,6 +848,40 @@ class AperturarTurnosMovcaja extends React.Component{
         }
     }
 
+    ToDay = () => {
+        let today = new Date();
+        let hoy = ''
+        //Día
+        if((today.getDate()) < 10){
+            hoy = hoy.concat('0',(today.getDate()))
+        } else{
+            hoy = hoy.concat(today.getDate())
+        }
+        //Mes
+        if((today.getMonth()+1) < 10){
+            hoy = hoy.concat('/0',(today.getMonth()+1))
+        } else{
+            hoy = hoy.concat('/',(today.getMonth()+1))
+        }
+
+        hoy = hoy.concat('/',today.getFullYear(),' ')
+
+        //Hora
+        if((today.getHours()) < 10){
+            hoy = hoy.concat('0',(today.getHours()))
+        } else{
+            hoy = hoy.concat(today.getHours())
+        }
+        //Minuto
+        if((today.getMinutes()) < 10){
+            hoy = hoy.concat(':0',(today.getMinutes()))
+        } else{
+            hoy = hoy.concat(':',(today.getMinutes()))
+        }
+        console.log(hoy)
+        return hoy;
+    }
+
     handleSavePDF = async() => {
         await this.TraerInfoPDF();
         //*********** Tablas
@@ -861,6 +913,8 @@ class AperturarTurnosMovcaja extends React.Component{
         //   });
 
         //************** Info parecida al de MiFactura
+        
+        
         let doc = new jsPDF({
           orientation: "portrait"
         });
@@ -868,27 +922,71 @@ class AperturarTurnosMovcaja extends React.Component{
           doc.internal.pageSize.height || doc.internal.pageSize.getHeight();
         var pageWidth =
         doc.internal.pageSize.width || doc.internal.pageSize.getWidth();
-        doc.setFontSize(10);
-        doc.text("REPORTE DE CIERRE DE CAJA:", 20, 4);//(landscape 110 --- portrait 70)
-        doc.setFontSize(10);
-        doc.text(`SISTEMA: ${this.state.dataPdf[0][0][0].Nombre}` , 10, 11); //Ahora falta acomodar el diseño para que se parezca al de miFactura
-        doc.setFontSize(8);
-        doc.text(`MONTO INICIAL: ${this.state.MontoInicial}`, 10, 30);
-        doc.text(`MONTO VENTAS: ${this.state.MontoVentasSistema}`, 10, 35);
-        doc.text(`MONTO ENTRADAS: ${this.state.MontoEntradas}`, 10, 40);
-        doc.text(`MONTO SALIDAS: ${this.state.MontoSalidas}`, 10, 45);
-        doc.text(`MONTO TOTAL EFECTIVO: ${(this.state.MontoFinalEfectivoSistema).toFixed(6)}`, 10, 50);
-        doc.text(`MONTO TARJETA MASTERCARD: ${this.state.MontoFinalTarjetaMasterCardSistema}`, 10, 55);
-        doc.text(`MONTO TARJETA VISA: ${this.state.MontoFinalTarjetaVisaSistema}`, 10, 60);
-        doc.text(`MONTO TARJETA AMERICAN: ${this.state.MontoFinalTarjetaAmericanSistema}`, 10, 65);
-        doc.text(`MONTO OTRAS TARJETAS: ${this.state.MontoFinalOtraTarjetaSistema}`, 10, 70);
-        doc.text(`MONTO FINAL TOTAL: ${(this.state.MontoFinalEfectivoSistema + 
-                                        this.state.MontoFinalTarjetaMasterCardSistema +
-                                        this.state.MontoFinalTarjetaVisaSistema +
-                                        this.state.MontoFinalTarjetaAmericanSistema +
-                                        this.state.MontoFinalOtraTarjetaSistema).toFixed(6)}`, 10, 75);
 
-        
+        let posY = 1;
+        let restC = pageWidth - 142
+
+        doc.setFontSize(8);
+posY = posY + 2;
+        doc.text(`${this.state.dataPdf[0][0][0].Nombre}` , 20, posY);//Nombre sucursal  3
+posY = posY + 3;
+        doc.text(`RUC: ${this.state.dataPdf[0][0][0].Ruc}` , 22, posY);//Ruc 6
+        doc.setFontSize(5);
+posY = posY + 3;
+        doc.text(`${this.state.dataPdf[0][0][0].Direccion}` , 8, posY);//Direccion 9
+        doc.setFontSize(8);
+        doc.setFontStyle("bold")
+posY = posY + 4;
+        doc.text("CORTE DE CAJA", 23, posY);//(landscape 110 --- portrait 80) 13
+        doc.setFontStyle("normal")
+posY = posY + 2;
+        doc.text(`${this.state.dataPdf[0][0][0].NombreUbigeo}`,1,posY); //15
+        doc.setFontSize(6);
+posY = posY + 3;
+        doc.text(`${this.state.dataPdf[0][0][0].NombreUbigeo}`,1,posY); //18
+        doc.setFontSize(8);
+        doc.setFontStyle("bold")
+posY = posY + 1;
+        doc.text("_______________________________________________",1,posY); //19
+        doc.setFontStyle("normal")
+posY = posY + 4;
+        doc.setFontSize(8);
+        doc.text(`FECHA: `,1,posY);
+        doc.text(`${this.ToDay()}`,restC - `${this.ToDay().length}`, posY);//Fecha y hora pageWidth 210
+posY = posY + 4;
+        doc.text(`VENDEDOR: `,1,posY);
+        doc.text(`${this.state.dataPdf[0][0][0].Usuario}`, restC - `${this.state.dataPdf[0][0][0].Usuario.length}`, posY);
+posY = posY + 4;
+        doc.text(`CAJA: `,1,posY);
+        doc.text(`${this.state.dataPdf[0][0][0].NombreCaja}`, restC - `${this.state.dataPdf[0][0][0].NombreCaja.length}`, posY);
+        doc.setFontStyle("bold")
+posY = posY + 1;
+        doc.text("_______________________________________________",1,posY); //19
+posY = posY + 4;
+        doc.text("DETALLE DE VENTA", 20, posY);//(landscape 110 --- portrait 80) 13
+        doc.setFontStyle("normal")
+posY = posY + 4;
+        doc.text(`EFECTIVO: `,1,posY);
+        console.log(`EFECTIVO : ${(this.state.MontoFinalEfectivoSistema).toFixed(2)}`)
+        doc.text(`${(this.state.MontoFinalEfectivoSistema).toFixed(2)}`, restC - `${(this.state.MontoFinalEfectivoSistema).toFixed(2).length}`, posY);
+
+
+
+
+        // doc.text(`MONTO INICIAL: ${this.state.MontoInicial}`, 1, posY);
+        // doc.text(`MONTO VENTAS: ${this.state.MontoVentasSistema}`, 1, 24);
+        // doc.text(`MONTO ENTRADAS: ${this.state.MontoEntradas}`, 1, 27);
+        // doc.text(`MONTO SALIDAS: ${this.state.MontoSalidas}`, 1, 30);
+        // doc.text(`MONTO TOTAL EFECTIVO: ${(this.state.MontoFinalEfectivoSistema).toFixed(6)}`, 10, 50);
+        // doc.text(`MONTO TARJETA MASTERCARD: ${this.state.MontoFinalTarjetaMasterCardSistema}`, 10, 55);
+        // doc.text(`MONTO TARJETA VISA: ${this.state.MontoFinalTarjetaVisaSistema}`, 10, 60);
+        // doc.text(`MONTO TARJETA AMERICAN: ${this.state.MontoFinalTarjetaAmericanSistema}`, 10, 65);
+        // doc.text(`MONTO OTRAS TARJETAS: ${this.state.MontoFinalOtraTarjetaSistema}`, 10, 70);
+        // doc.text(`MONTO FINAL TOTAL: ${(this.state.MontoFinalEfectivoSistema + 
+        //                                 this.state.MontoFinalTarjetaMasterCardSistema +
+        //                                 this.state.MontoFinalTarjetaVisaSistema +
+        //                                 this.state.MontoFinalTarjetaAmericanSistema +
+        //                                 this.state.MontoFinalOtraTarjetaSistema).toFixed(6)}`, 10, 75);
         doc.setFontSize(10);
         doc.setFontType("italic");
         doc.text("Contatrib ERP", pageWidth - 7, pageHeight - 7, "right");
