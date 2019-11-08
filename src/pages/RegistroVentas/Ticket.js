@@ -252,29 +252,31 @@ async function printTicket(DetallesVenta, Venta) {
   const FirmaStyle = new Style(6, "normal", 1);
   const FirmaSection = new Section(
     doc,
-    8,
+    10,
     totalesMontoSection.y + 55,
     FirmaStyle,
     60
   );
   const FirmaSection1 = new Section(
     doc,
-    8,
-    totalesMontoSection.y + 57,
+    5,
+    totalesMontoSection.y + 58,
     FirmaStyle,
-    60
+   72
   );
 
   const FirmaSection2 = new Section(
     doc,
-    8,
-    totalesMontoSection.y + 62,
+    13,
+    totalesMontoSection.y + 61,
     FirmaStyle,
     60
   );
  
-  FirmaSection.write(`REPRESENTACIÓN IMPRESA DE LA: ${Venta.TipoComprobante.toUpperCase()}.`);
-  FirmaSection1.write(`PARA CONSULTAR EL DOCUMENTO VISITA WWW.CONTATRIB.COM.`);
+  FirmaSection.write(`REPRESENTACIÓN IMPRESA DE LA ${Venta.TipoComprobante.toUpperCase()}.`);
+
+  FirmaSection1.write(`PARA CONSULTAR EL DOCUMENTO VISITA WWW.CONTATRIB.COM`);
+  
   FirmaSection2.write(`AUTOTIZADO MEDIANTE R.S. Nº 155-2017-SUNAT`);
 
 
