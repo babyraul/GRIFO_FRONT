@@ -1,0 +1,287 @@
+import jsPDF from "jspdf";
+import QRCode from "qrcode";
+import { Style, Section } from "./ClasesImpresion";
+
+function loadImage(url) {
+  return new Promise(resolve => {
+    let img = new Image();
+    img.onload = () => resolve(img);
+    img.crossOrigin = "anonymous";
+    // img.style.height = "40px";
+    // img.style.width = "40px";
+    img.src = url;
+    console.log(img);
+  });
+}
+
+async function printTicket(DetallesVenta, Venta) {
+  // chrome://restart
+  // --kiosk-printing
+  // --disable-print-preview
+  // window.print();
+
+  const mmPageSize = [80, 3276];
+  const ptPageSize = mmPageSize.map(coord => coord * 2.83465);
+
+  var doc = new jsPDF({
+    orientation: "potrait",
+    unit: "mm",
+    format: ptPageSize
+  });
+
+  let nombreArchivo = Venta.Serie + "-" + Venta.NumeroComprobante;
+
+  const pageHeight =
+  doc.internal.pageSize.height || doc.internal.pageSize.getHeight();
+  const pageWidth =
+  doc.internal.pageSize.width || doc.internal.pageSize.getWidth();
+ 
+
+  const logoP = loadImage("/00000000001.png");
+  const logo = await logoP;
+  doc.addImage(logo, "JPEG", 13, 10, 55, 0);
+ 
+  doc.setDrawColor(0, 0, 0);
+ doc.line(4, 25, 76, 25);
+
+  const ComprobanteStyle = new Style(10, "bold", 1);
+ 
+  const ComprobanteSection = new Section(
+    doc,
+    24,
+    30,
+    ComprobanteStyle,
+   55
+  );
+ 
+  const ComprobanteSection2 = new Section(
+   doc,
+   28,
+   ComprobanteSection.y + 4,
+   ComprobanteStyle,
+   ComprobanteSection.width
+ );
+ 
+  ComprobanteSection.write(Venta.TipoComprobante.toUpperCase());
+ 
+  ComprobanteSection2.write(Venta.Serie.toUpperCase() + " - " + Venta.NumeroComprobante);
+
+  doc.setDrawColor(0, 0, 0);
+ doc.line(4, ComprobanteSection.y + 2.5, 76, ComprobanteSection.y + 2.5);
+
+ /** Empresa Info**/
+
+ 
+ const EmpresaTittleStyle = new Style(9, "normal", 1);
+ const EmpresaTittleSection = new Section(
+   doc,
+   4,
+   ComprobanteSection2.y + 3.2,
+   EmpresaTittleStyle,
+   ComprobanteSection.width
+ );
+
+ EmpresaTittleSection.write(Venta.Ruc, EmpresaTittleStyle);
+ EmpresaTittleSection.write(Venta.Empresa.toUpperCase(), EmpresaTittleStyle);
+ 
+
+ const EmpresaDataStyle = new Style(7, "normal", 1);
+ const EmpresaDataSection = new Section(
+   doc,
+   EmpresaTittleSection.x,
+   EmpresaTittleSection.y,
+   EmpresaDataStyle,
+   EmpresaTittleSection.width
+ );
+ EmpresaDataSection.write(Venta.Direccion.toUpperCase());
+ EmpresaDataSection.write(Venta.Sucursal.toUpperCase());
+
+
+ /** Cliente */
+
+ const clienteStyle = new Style(8, "normal", 1);
+ const clienteSection = new Section(
+   doc,
+   EmpresaDataSection.x,
+   EmpresaDataSection.y + 4,
+   clienteStyle,
+   EmpresaDataSection.width
+ );
+
+ clienteSection.write(`FECHA DE EMISIÓN: ${Venta.FechaEmision}`);
+ 
+ clienteSection.write(
+   `NOMBRE CLIENTE / RAZÓN SOCIAL: ${Venta.RazonSocial}`,
+   clienteStyle
+ );
+ clienteSection.write(`DNI / RUC: ${Venta.NroTipoDocumento}`);
+ if (Venta.ClienteDireccion) {
+  clienteSection.write(`DIRECCIÓN: ${Venta.ClienteDireccion}`);
+}
+
+ doc.setDrawColor(0, 0, 0);
+ doc.line(4, clienteSection.y, 76, clienteSection.y);
+
+
+ doc.setDrawColor(0, 0, 0);
+ doc.line(4, clienteSection.y + 5.5, 76, clienteSection.y + 5.5);
+
+  /** */
+
+  doc.autoTable({
+    body: DetallesVenta,
+    bodyStyles: {
+      fontSize: 7,
+      fontStyle: "bold"
+    },
+    headStyles: { fontSize: 6.9 },
+    startY: clienteSection.y,
+    showHead: "firstPage",
+    margin: {
+      right: 4,
+      left: 4,
+      bottom: 4
+    },
+    rowPageBreak: "avoid",
+    columnStyles: {
+      NombreProducto: { columnWidth: 41 },
+      Cantidad: { columnWidth: 16 },
+      PrecioVenta: { columnWidth: 15 }
+    },
+    styles: {
+      overflow: "linebreak",
+      tableWidth: "auto",
+      columnWidth: "auto",
+      halign: "left"
+    },
+    columns: [
+      { header: "PRODUCTO", dataKey: "NombreProducto" },
+      { header: "CANTIDAD", dataKey: "Cantidad" },
+      { header: "PRECIO", dataKey: "PrecioVenta" }
+    ],
+    theme: "plain"
+  });
+  doc.setFontSize(10);
+  doc.setFontType("italic");
+
+  let finalTable = doc.autoTable.previous.finalY;
+  doc.setDrawColor(0, 0, 0);
+  doc.line(4, finalTable, 76, finalTable);
+
+  const totalesStyle = new Style(8, "bold");
+  const totalesTittleSection = new Section(doc, 27, 0, totalesStyle, 40);
+  const totalesTitle = [
+    "GRAVADAS:",
+    "EXONERADAS:",
+    "INAFECTAS:",
+    "IGV:",
+    "ICBPER:",
+    "DESCUENTO:",
+    "TOTAL:",
+    "VUELTO:"
+  ];
+
+  totalesTittleSection.y = finalTable + 4;
+
+  totalesTittleSection.write(totalesTitle);
+
+  const totalesMontoSection = new Section(doc, 50, 0, totalesStyle, 40);
+  let gravadas = Venta.Gravadas || "0.00";
+  let exoneradas = Venta.Exoneradas || "0.00";
+  let inafectas = Venta.Inafectas || "0.00";
+  let igv = Venta.IGV || "0.00";
+  let icbper = Venta.ICBPER || "0.00";
+  let total = Venta.Total || "0.00";
+  let vuelto = Venta.Vuelto || "0.00";
+  let descuento = Venta.DescuentoTotal || "0.00";
+
+  const totales = [
+    `${Venta.Simbolo} ${gravadas}`,
+    `${Venta.Simbolo} ${exoneradas}`,
+    `${Venta.Simbolo} ${inafectas}`,
+    `${Venta.Simbolo} ${igv}`,
+    `${Venta.Simbolo} ${icbper}`,
+    `${Venta.Simbolo} ${descuento}`,
+    `${Venta.Simbolo} ${total}`,
+    `${Venta.Simbolo} ${vuelto}`
+  ];
+
+  totalesMontoSection.y = finalTable + 4;
+
+  totalesMontoSection.write(totales);
+
+  doc.setDrawColor(0, 0, 0);
+  doc.line(4, totalesMontoSection.y, 76, totalesMontoSection.y);
+
+  const AliasStyle = new Style(8, "normal", 1);
+  const AliasSection = new Section(
+    doc,
+    30,
+    totalesMontoSection.y + 4,
+    AliasStyle,
+    40
+  );
+ 
+  AliasSection.write(`ALIAS: ${Venta.Alias}`);
+
+
+  let QR = await QRCode.toDataURL(
+    Venta.Ruc +
+      "|" +
+      Venta.CodigoTipoComprobante +
+      "|" +
+      Venta.Serie +
+      "|" +
+      Venta.NumeroComprobante +
+      "|" +
+      Venta.IGV +
+      "|" +
+      Venta.Total +
+      "|" +
+      Venta.FechaEmision +
+      "|" +
+      Venta.CodigoDocumentoCliente +
+      "|" +
+      Venta.NroTipoDocumento +
+      "|"
+  );
+  const imgQR = await loadImage(QR);
+
+  doc.addImage(imgQR, "PNG", 18, AliasSection.y + 1);
+
+  const FirmaStyle = new Style(6, "normal", 1);
+  const FirmaSection = new Section(
+    doc,
+    8,
+    totalesMontoSection.y + 55,
+    FirmaStyle,
+    60
+  );
+  const FirmaSection1 = new Section(
+    doc,
+    8,
+    totalesMontoSection.y + 57,
+    FirmaStyle,
+    60
+  );
+
+  const FirmaSection2 = new Section(
+    doc,
+    8,
+    totalesMontoSection.y + 62,
+    FirmaStyle,
+    60
+  );
+ 
+  FirmaSection.write(`REPRESENTACIÓN IMPRESA DE LA: ${Venta.TipoComprobante.toUpperCase()}.`);
+  FirmaSection1.write(`PARA CONSULTAR EL DOCUMENTO VISITA WWW.CONTATRIB.COM.`);
+  FirmaSection2.write(`AUTOTIZADO MEDIANTE R.S. Nº 155-2017-SUNAT`);
+
+
+  doc.autoPrint();
+  window.open(doc.output("bloburl"), "_blank");
+
+  doc.save(nombreArchivo + ".pdf");
+}
+
+export default printTicket;

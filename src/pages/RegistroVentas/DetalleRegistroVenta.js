@@ -1,6 +1,7 @@
 import React, { Component } from "react";
 import printA4 from "./A4";
 import "./styles/Pagos.css";
+import printTicket from "./Ticket";
 
 
 class DetalleRegistroVenta extends Component {
@@ -18,6 +19,7 @@ class DetalleRegistroVenta extends Component {
     this.getPagos = this.getPagos.bind(this);
     this.getDetalleVenta = this.getDetalleVenta.bind(this);
     this.handleSavePDF = this.handleSavePDF.bind(this);
+    this.handlePrintTicket = this.handlePrintTicket.bind(this);
   }
   componentDidMount() {
     this.getVenta();
@@ -147,6 +149,12 @@ class DetalleRegistroVenta extends Component {
       this.state.Venta
       )
   }
+  async handlePrintTicket() {
+    printTicket(
+      this.state.DetallesVenta,
+      this.state.Venta
+      )
+  }
 
   render() {
     return (
@@ -155,6 +163,12 @@ class DetalleRegistroVenta extends Component {
           <button
             className="btn btn-outline-success ml-1 mr-1"
             onClick={this.handleSavePDF}
+          >
+            {<i className="fas fa-print"></i>}
+          </button>
+          <button
+            className="btn btn-outline-info ml-1 mr-1"
+            onClick={this.handlePrintTicket}
           >
             {<i className="fas fa-print"></i>}
           </button>

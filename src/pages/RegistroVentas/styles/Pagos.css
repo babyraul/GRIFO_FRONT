@@ -176,16 +176,18 @@
 }
 
 .preventa__carrito{
-  flex-basis: 90%;
+  height: 450px;
+  overflow: auto; 
   /* border: solid 0.5px #464646;
   border-radius: 40px; */
+}
+#carrito{ 
 }
 .calculadora{
 }
 .items__carrito{
   display: flex;
-  flex-flow: column;  
-  overflow: auto; 
+  flex-flow: column; 
 }
 .item__carrito{
   display: flex;
