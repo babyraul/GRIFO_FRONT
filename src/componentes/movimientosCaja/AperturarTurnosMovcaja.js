@@ -29,6 +29,7 @@ import DiezM from "../images/TarjetasLogo/01Pequeño.png"
 import ListMovimientos from "./ListaMovimientosPorTurno.js"
 //Pdf
 import jsPDF from "jspdf";
+import { Style, Section } from "../../pages/RegistroVentas/ClasesImpresion.js";
 
 import { isNull } from 'util';
 import { tsMethodSignature } from '@babel/types';
@@ -912,9 +913,7 @@ class AperturarTurnosMovcaja extends React.Component{
         //     ]
         //   });
 
-        //************** Info parecida al de MiFactura
-        
-        
+        /************** Info parecida al de MiFactura
         let doc = new jsPDF({
           orientation: "portrait"
         });
@@ -966,8 +965,7 @@ posY = posY + 4;
         doc.text("DETALLE DE VENTA", 20, posY);//(landscape 110 --- portrait 80) 13
         doc.setFontStyle("normal")
 posY = posY + 4;
-        doc.text(`EFECTIVO: `,1,posY);
-        console.log(`EFECTIVO : ${(this.state.MontoFinalEfectivoSistema).toFixed(2)}`)
+        doc.text(`EFECTIVO: `,1,posY);//REVISAR PORQUE TRAE 0
         doc.text(`${(this.state.MontoFinalEfectivoSistema).toFixed(2)}`, restC - `${(this.state.MontoFinalEfectivoSistema).toFixed(2).length}`, posY);
 
 
@@ -987,12 +985,74 @@ posY = posY + 4;
         //                                 this.state.MontoFinalTarjetaVisaSistema +
         //                                 this.state.MontoFinalTarjetaAmericanSistema +
         //                                 this.state.MontoFinalOtraTarjetaSistema).toFixed(6)}`, 10, 75);
-        doc.setFontSize(10);
-        doc.setFontType("italic");
-        doc.text("Contatrib ERP", pageWidth - 7, pageHeight - 7, "right");
+
+
+    *********************** Info Tamaño Ticket */
+        const mmPageSize = [80, 3276];
+        const ptPageSize = mmPageSize.map(coord => coord * 2.83465);
+
+        var doc = new jsPDF({
+            orientation: "portrait",
+            unit: "mm",
+            format: ptPageSize
+        });
+
+        let nombreArchivo = `${this.ToDay()}` + "-" + `${this.state.dataPdf[0][0][0].NombreCaja}`; //Nombre del archivo (fecha + nombre caja)
+        
+
+        const pageHeight = doc.internal.pageSize.height || doc.internal.pageSize.getHeight();
+        const pageWidth =  doc.internal.pageSize.width || doc.internal.pageSize.getWidth();
+        
+        // const logoP = loadImage("/00000000001.png");
+        // const logo = await logoP;
+        // doc.addImage(logo, "JPEG", 13, 10, 55, 0);
+
+        doc.setDrawColor(0, 0, 0);
+        doc.line(4, 25, 76, 25);
+
+        const ComprobanteStyle = new Style(10, "bold", 1);
+        const ComprobanteSection = new Section(
+            doc,
+            24,
+            30,
+            ComprobanteStyle,
+            55
+        );
     
-        doc.save("reporte_cierre.pdf");
-      }
+        const ComprobanteSection2 = new Section(
+            doc,
+            29,
+            ComprobanteSection.y + 4,
+            ComprobanteStyle,
+            ComprobanteSection.width
+        );
+
+        ComprobanteSection.write("CIERRE DE CAJA".toUpperCase());
+        ComprobanteSection2.write(`${this.state.dataPdf[0][0][0].NombreCaja}`.toUpperCase());
+
+        doc.setDrawColor(0, 0, 0);
+        doc.line(4, ComprobanteSection.y + 2.5, 76, ComprobanteSection.y + 2.5);
+
+         /** Empresa Info**/
+
+        const EmpresaTittleStyle = new Style(9, "normal", 1);
+        const EmpresaTittleSection = new Section(
+            doc,
+            4,
+            ComprobanteSection2.y + 3.2,
+            EmpresaTittleStyle,
+            ComprobanteSection.width
+        );
+
+        EmpresaTittleSection.write(`${this.state.dataPdf[0][0][0].Ruc}`, EmpresaTittleStyle);
+        EmpresaTittleSection.write(`${this.state.dataPdf[0][0][0].RazonSocial}`.toUpperCase(), EmpresaTittleStyle);
+        
+        //Guardar el pdf
+        //doc.autoPrint(); Imprimir
+        doc.save(nombreArchivo+".pdf");
+        window.open(doc.output("bloburl"), "_blank");
+        
+    }
 
     render(){
         if(this.state.loading === true && this.state.data=== undefined){
