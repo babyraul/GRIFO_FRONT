@@ -1047,6 +1047,81 @@ posY = posY + 4;
         EmpresaTittleSection.write(`${this.state.dataPdf[0][0][0].Ruc}`, EmpresaTittleStyle);
         EmpresaTittleSection.write(`${this.state.dataPdf[0][0][0].RazonSocial}`.toUpperCase(), EmpresaTittleStyle);
         
+        const EmpresaDataStyle = new Style(7, "normal", 1);
+        const EmpresaDataSection = new Section(
+          doc,
+          EmpresaTittleSection.x,
+          EmpresaTittleSection.y,
+          EmpresaDataStyle,
+          EmpresaTittleSection.width
+        );
+        EmpresaDataSection.write(`${this.state.dataPdf[0][0][0].Direccion}`.toUpperCase());
+        EmpresaDataSection.write(`${this.state.dataPdf[0][0][0].Nombre}`.toUpperCase());
+
+        const usuarioStyle = new Style(8, "normal", 1);
+        const usuarioSection = new Section(
+          doc,
+          EmpresaDataSection.x,
+          EmpresaDataSection.y + 4,
+          usuarioStyle,
+          EmpresaDataSection.width
+        );
+       
+        usuarioSection.write(`FECHA DE EMISIÓN: ${this.ToDay()}`);
+        usuarioSection.write(
+            `USUARIO: ${this.state.dataPdf[0][0][0].Usuario}`,
+            usuarioSection
+        );
+        usuarioSection.write(
+            `SUPERVISOR: ${this.state.dataPdf[0][0][0].Supervisor}`,
+            usuarioSection
+        );
+
+        doc.setDrawColor(0, 0, 0); 
+        doc.line(4, usuarioSection.y, 76, usuarioSection.y);
+
+        const MontosStyle = new Style(9, "normal", 1);
+        const MontosSection = new Section(
+            doc,
+            4,
+            usuarioSection.y + 4,
+            MontosStyle,
+            usuarioSection.width
+        );
+
+        MontosSection.write(`           TIPO                             MONTO`, MontosStyle);
+
+        doc.setDrawColor(0, 0, 0); 
+        doc.line(4, MontosSection.y, 76, MontosSection.y);
+
+        const TipoMontoStyle = new Style(9, "normal", 1);
+        const TipoMontoSection = new Section(
+            doc,
+            4,
+            MontosSection.y + 4,
+            TipoMontoStyle,
+            MontosSection.width
+        );
+
+        TipoMontoSection.write(`EFECTIVO                             ${(this.state.MontoFinalEfectivoSistema).toFixed(2)}`, TipoMontoStyle);
+        TipoMontoSection.write(`T. MASTERCARD                  ${this.state.MontoFinalTarjetaMasterCardSistema}`, TipoMontoStyle);
+        TipoMontoSection.write(`T. VISA                                   ${this.state.MontoFinalTarjetaVisaSistema}`, TipoMontoStyle);
+        TipoMontoSection.write(`T. AMERICAN                        ${this.state.MontoFinalTarjetaAmericanSistema}`, TipoMontoStyle);
+
+        doc.setDrawColor(0, 0, 0); 
+        doc.line(4, TipoMontoSection.y, 76, TipoMontoSection.y);
+
+        const TotalStyle = new Style(9, "normal", 1);
+        const TotalSection = new Section(
+            doc,
+            4,
+            TipoMontoSection.y + 4,
+            TotalStyle,
+            TipoMontoSection.width
+        );
+
+        TotalSection.write(`TOTAL                                   ${(this.state.MontoFinalTotal).toFixed(2)}`, TotalStyle);
+
         //Guardar el pdf
         //doc.autoPrint(); Imprimir
         doc.save(nombreArchivo+".pdf");
