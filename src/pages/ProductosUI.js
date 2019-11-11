@@ -39,9 +39,7 @@ function getDataExportExcel(dataSet) {
 }
 
 function ProductosUI(props) {
-  const newLocal = getDataExportExcel(props.data);
-  console.log(newLocal)
-  console.log(multiDataSet)
+  const dataExport = getDataExportExcel(props.data);
   return (
     <div className="container">
       <div className="row mb-3" align="right">
@@ -67,7 +65,7 @@ function ProductosUI(props) {
             filename="ReporteProductos"
           >
             <ExcelSheet
-              dataSet={newLocal}
+              dataSet={dataExport}
               name="Productos"
             >
               {/* <ExcelColumn label="Código" value="codigo" style={`fill: {patternType: "solid", fgColor: {rgb: "FFCCEEFF"}}`}/>
