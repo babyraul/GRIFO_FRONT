@@ -34,6 +34,17 @@ import { Style, Section } from "../../pages/RegistroVentas/ClasesImpresion.js";
 import { isNull } from 'util';
 import { tsMethodSignature } from '@babel/types';
 
+// function loadImage(url) {
+//     return new Promise(resolve => {
+//       let img = new Image();
+//       img.onload = () => resolve(img);
+//       img.crossOrigin = "anonymous";
+//       // img.style.height = "40px";
+//       // img.style.width = "40px";
+//       img.src = url;
+//       console.log(img);
+//     });
+//   }
 
 class AperturarTurnosMovcaja extends React.Component{
     constructor(){
@@ -1003,7 +1014,7 @@ posY = posY + 4;
         const pageHeight = doc.internal.pageSize.height || doc.internal.pageSize.getHeight();
         const pageWidth =  doc.internal.pageSize.width || doc.internal.pageSize.getWidth();
         
-        // const logoP = loadImage("/00000000001.png");
+        // const logoP = loadImage("/20539952413.png");
         // const logo = await logoP;
         // doc.addImage(logo, "JPEG", 13, 10, 55, 0);
 
@@ -1103,10 +1114,10 @@ posY = posY + 4;
             MontosSection.width
         );
 
-        TipoMontoSection.write(`EFECTIVO                             ${(this.state.MontoFinalEfectivoSistema).toFixed(2)}`, TipoMontoStyle);
-        TipoMontoSection.write(`T. MASTERCARD                  ${this.state.MontoFinalTarjetaMasterCardSistema}`, TipoMontoStyle);
-        TipoMontoSection.write(`T. VISA                                   ${this.state.MontoFinalTarjetaVisaSistema}`, TipoMontoStyle);
-        TipoMontoSection.write(`T. AMERICAN                        ${this.state.MontoFinalTarjetaAmericanSistema}`, TipoMontoStyle);
+        TipoMontoSection.write(`Efectivo                                   ${(this.state.MontoFinalEfectivoSistema).toFixed(2)}`, TipoMontoStyle);
+        TipoMontoSection.write(`T. MasterCard                         ${this.state.MontoFinalTarjetaMasterCardSistema}`, TipoMontoStyle);
+        TipoMontoSection.write(`T. Visa                                     ${this.state.MontoFinalTarjetaVisaSistema}`, TipoMontoStyle);
+        TipoMontoSection.write(`T. American                             ${this.state.MontoFinalTarjetaAmericanSistema}`, TipoMontoStyle);
 
         doc.setDrawColor(0, 0, 0); 
         doc.line(4, TipoMontoSection.y, 76, TipoMontoSection.y);
@@ -1121,6 +1132,66 @@ posY = posY + 4;
         );
 
         TotalSection.write(`TOTAL                                   ${(this.state.MontoFinalTotal).toFixed(2)}`, TotalStyle);
+       
+        doc.setDrawColor(0, 0, 0); 
+        doc.line(4, TotalSection.y, 76, TotalSection.y);
+
+        const EfectivoEnCajaStyle = new Style(10, "bold", 1);
+        const EfectivoEnCajaSection = new Section(
+            doc,
+            23,
+            TotalSection.y + 4,
+            EfectivoEnCajaStyle,
+            TotalSection.width
+        );
+
+        EfectivoEnCajaSection.write("EFECTIVO EN CAJA");
+
+        doc.setDrawColor(0, 0, 0);
+        doc.line(4, EfectivoEnCajaSection.y, 76, EfectivoEnCajaSection.y);
+
+        const DatosStyle = new Style(9, "normal", 1);
+        const DatosSection = new Section(
+            doc,
+            4,
+            EfectivoEnCajaSection.y + 4,
+            DatosStyle,
+            EfectivoEnCajaSection.width
+        );
+
+        DatosSection.write(`Ventas Efectivo                      ${(this.state.MontoVentasSistema).toFixed(2)}`, DatosStyle);
+        DatosSection.write(`Monto Inicial                           ${(this.state.MontoInicial).toFixed(2)}`, DatosStyle);
+        DatosSection.write(`Ingresos                                  ${(this.state.MontoEntradas).toFixed(2)}`, DatosStyle);
+        DatosSection.write(`Egresos                                   ${(this.state.MontoSalidas).toFixed(2)}`, DatosStyle);
+        
+        doc.setDrawColor(0, 0, 0);
+        doc.line(4, DatosSection.y, 76, DatosSection.y);
+
+        const TotalEfectivoStyle = new Style(9, "normal", 1);
+        const TotalEfectivoSection = new Section(
+            doc,
+            4,
+            DatosSection.y + 4,
+            TotalEfectivoStyle,
+            DatosSection.width
+        );
+
+        TotalEfectivoSection.write(`TOTAL EN CAJA                    ${(this.state.MontoFinalEfectivoSistema).toFixed(2)}`, TotalEfectivoStyle);
+       
+        const TotalEfectivo2Style = new Style(9, "normal", 1);
+        const TotalEfectivo2Section = new Section(
+            doc,
+            4,
+            TotalEfectivoSection.y + 6,
+            TotalEfectivo2Style,
+            TotalEfectivoSection.width
+        );
+
+        TotalEfectivo2Section.write(`Firma`, TotalEfectivo2Style);
+        doc.setDrawColor(0, 0, 0);
+        doc.line(4, TotalEfectivo2Section.y + 4, 76, TotalEfectivo2Section.y + 4)
+        doc.line(4, TotalEfectivo2Section.y + 4.1, 76, TotalEfectivo2Section.y + 4.1)
+        
 
         //Guardar el pdf
         //doc.autoPrint(); Imprimir
@@ -1376,7 +1447,7 @@ class TurnoCierre extends React.Component{ //Va todo el formulario de cierre de 
                                 <tbody>
                                     <tr>
                                         <td align="center"><img src={EfectivoLogo}/>Efectivo</td>
-                                        <td align="center">{this.props.state.MontoFinalEfectivoSistema}</td>
+                                        <td align="center">{this.props.state.MontoFinalEfectivoSistema.toFixed(2)}</td>
                                         <td>
                                             <input disabled={!this.props.state.ArqueoShow} onChange={this.props.handleChange} type="number" placeholder="Monto Físico" name="MontoFinalEfectivoFisico" value={this.props.state.MontoFinalEfectivoFisico}></input>
                                         </td>
