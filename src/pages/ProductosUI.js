@@ -7,13 +7,41 @@ import "jspdf-autotable";
 import ReactTable from "react-table";
 import "react-table/react-table.css";
 import matchSorter from "match-sorter";
-import ReactExport from "react-export-excel";
+import ReactExport from "react-data-export";
 
 const ExcelFile = ReactExport.ExcelFile;
 const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
-const ExcelColumn = ReactExport.ExcelFile.ExcelColumn;
+
+
+function getDataExportExcel(dataSet) {
+  return [
+    {
+      columns: [
+        {
+          title: "Código",
+          width: { wpx: 80 }
+        }
+      ],
+
+      data: dataSet.map(row => {
+        console.log(row.codigo)
+        return [
+          {
+            value: row.codigo,
+            style: {
+              fill: { patternType: "solid", fgColor: { rgb: "FFCCEEFF" } }
+            }
+          }
+        ];
+      })
+    }
+  ];
+}
 
 function ProductosUI(props) {
+  const newLocal = getDataExportExcel(props.data);
+  console.log(newLocal)
+  console.log(multiDataSet)
   return (
     <div className="container">
       <div className="row mb-3" align="right">
@@ -29,20 +57,26 @@ function ProductosUI(props) {
           </button>
           <ExcelFile
             element={
-              <button className="btn btn-outline-success">
+              <button 
+              className="btn btn-outline-success"
+              
+              >
                 <i className="fas fa-file-excel"></i>
               </button>
             }
             filename="ReporteProductos"
           >
-            <ExcelSheet data={props.data} name="Productos">
-              <ExcelColumn label="Código" value="codigo" />
+            <ExcelSheet
+              dataSet={newLocal}
+              name="Productos"
+            >
+              {/* <ExcelColumn label="Código" value="codigo" style={`fill: {patternType: "solid", fgColor: {rgb: "FFCCEEFF"}}`}/>
               <ExcelColumn label="Nombre" value="nombre" />
               <ExcelColumn label="Precio" value="Precio" />
               <ExcelColumn label="Moneda" value="Abreviatura" />
               <ExcelColumn label="Unidad de Medida" value="unidad_de_medida" />
               <ExcelColumn label="Afectación" value="tipo_de_afectacion_IGV" />
-              <ExcelColumn label="Existencia" value="tipo_de_existencia" />
+              <ExcelColumn label="Existencia" value="tipo_de_existencia" /> */}
             </ExcelSheet>
           </ExcelFile>
         </div>
