@@ -63,9 +63,11 @@ const insertMenuItemToMenuTree = (menuItemToAdd, partialMenuTree) => {
  * ]
  * ```
  * @param {Object[]} menuList - lista de objetos que deben tener los atributos IdMenu y IdMenuPadre
+ * @param {Function} callbackfn - **default: item=>item** Función que realiza transformación al menuItem antes de procesarlo.
+ * Por defecto no realiza ninguna transformación.
  * @return {Object[]}
  */
-const convertMenuListToMenuTree = menuList => {
+const convertMenuListToMenuTree = (menuList, callbackfn = item=>item) => {
     /**
      * Aqui estoy creando la estructura inicial del MenuTree que es un MenuItem con IdMenu nulo
      * que va a servir como contenedor para todos los MenuItems que tengan el IdMenuPadre nulo
@@ -73,7 +75,8 @@ const convertMenuListToMenuTree = menuList => {
      */
     let menuTree = [ { IdMenu: null, children: [] } ];
 
-    menuList.forEach( menuItem => {
+    menuList.forEach( menuItemRaw => {
+        const menuItem = callbackfn(menuItemRaw);
         menuItem.children = [];
         const wasAdded = insertMenuItemToMenuTree(menuItem, menuTree)
         if (!wasAdded) {
