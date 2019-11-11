@@ -5,17 +5,6 @@ import store from './redux/store';
 import './App.css';
 
 /*******************************
- *          LIBRARIES          *
- *******************************/
-// CSS
-import 'bootstrap/dist/css/bootstrap.css';
-import "./lib/fontawesome-free-5.11.2-web/css/all.min.css"
-import "./lib/font.googleapis.com.Roboto.swap.css"
-// JS
-import 'bootstrap/dist/js/bootstrap.js';
-
-
-/*******************************
  *           PAGINAS           *
  *******************************/
 import ClientesListaContainer from './componentes/clientes/ClientesListaContainerN';
