@@ -9,6 +9,7 @@ import PageLoading from '../PageLoading.js';
 import Header from "../../componentes/Header";
 import parent_icon_header from "../../componentes/images/icons8-barcode-52.png";
 import child_icon_header from "../../componentes/images/icons8-add-property-501white.png";
+import cheerio from "cheerio";
 
 class EditarEmpleado extends React.Component {
   constructor() {
@@ -148,7 +149,7 @@ class EditarEmpleado extends React.Component {
     this.TraerPersonaPorDNI(this.state.DNI);
   };
 
-  TraerPersonaPorDNI = async (dni) =>{
+  /*TraerPersonaPorDNI = async (dni) =>{
     try {
         const prefijo=`https://cors-anywhere.herokuapp.com/`
         const response = await fetch(`${prefijo}http://aplicaciones007.jne.gob.pe/srop_publico/Consulta/Afiliado/GetNombresCiudadano?DNI=${dni}`,{mode: 'cors'});
@@ -162,6 +163,34 @@ class EditarEmpleado extends React.Component {
 
     }catch(error){
       console.log(`Error --- >${error}`);
+    }
+  };*/
+  TraerPersonaPorDNI = async (dni) => {
+    try {
+        const prefijo = `https://cors-anywhere.herokuapp.com/`
+        const response = await fetch(`${prefijo}https://eldni.com/buscar-por-dni?dni=${dni}`);
+        const html = await response.text();
+
+        const $ = cheerio.load(html);
+        var vNombre = $('[class="table table-striped"] tr:last-child td:nth-last-child(3)')
+            .text()
+            .trim();
+        var vPaterno = $('[class="table table-striped"] tr:last-child td:nth-last-child(2)')
+            .text()
+            .trim();
+        var vMaterno = $('[class="table table-striped"] tr:last-child td:nth-last-child(1)')
+            .text()
+            .trim();
+
+        const nombres = vNombre.split(" ");
+
+        this.setState({
+          Apellidos:`${vPaterno} ${vMaterno}`,
+          Nombres:`${nombres[0]} ${nombres[1]}`
+        });
+
+    } catch (error) {
+        console.log(`Error --- >${error}`);
     }
   };
 
@@ -196,6 +225,7 @@ class EditarEmpleado extends React.Component {
                 onSubmit={this.editEmpleado}
                 onSubmitDNI={this.handleSubmitDNI}
                 state={this.state}
+                volver="/empleados"
               />
               {/*botones de cambio de estado*/}
               
