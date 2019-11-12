@@ -611,7 +611,7 @@ class AperturarTurnosMovcaja extends React.Component{
                         'ME: ',this.state.MontoEntradas, ' - ',
                         'MS: ',this.state.MontoSalidas
                         )
-            this.handleSavePDF();
+            //this.handleSavePDF();
         }catch(error){
             this.setState({loading: false, error: error})
         }
@@ -619,6 +619,7 @@ class AperturarTurnosMovcaja extends React.Component{
 
     CerrarTurno = async(e) => {
         e.preventDefault();
+        this.handleSavePDF();
         try{
             const res = await fetch(`/api/cajas/cierre/turno`,{
                 method:'PUT',
@@ -654,6 +655,7 @@ class AperturarTurnosMovcaja extends React.Component{
             })          
         }
         catch (err) {console.log(err)}
+        
         this.reiniciarParaApertura()
     }
 
