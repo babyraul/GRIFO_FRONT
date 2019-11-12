@@ -884,7 +884,7 @@ class PreVentaEdit extends React.Component{
             })
             .then(res => res.json())
             .then(() => 
-                this.props.history.push(`/preVentas/preventasList`))
+                this.props.history.push(this.props.location.from || `/preVentas/preventasList`))
             .catch(err => console.log(err));
             
         } catch (error) {
@@ -902,6 +902,9 @@ class PreVentaEdit extends React.Component{
     }
 
     DeletePreventa = async (IdPreventa) => {
+        if (this.props.location.from) {
+            return this.props.history.push(this.props.location.from)
+        }
         try {
             fetch(`/api/preVentas/deletePreVenta/${IdPreventa}`,{
                 method:"DELETE",
@@ -1357,13 +1360,17 @@ class PreVentaEdit extends React.Component{
                             >
                             Generar
                             </button>
-                            <button
+                            {
+                                this.props.location.from ? null:
+                                <button
                                 className="cancelar__boton btn btn-danger ml-2"
                                 onClick={()=>this.CancelarPreVenta(this.state.detallePreventa.detalleItem)
                                     .then(()=>{this.DeletePreventa(this.state.IdPreventa)})}
-                            >
-                            Cancelar Preventa
-                            </button>
+                                >
+                                Cancelar Preventa
+                                </button>
+                            }
+                            
                         </div>
                     </div> 
                     

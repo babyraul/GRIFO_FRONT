@@ -889,12 +889,6 @@ class PreVentaAdd extends React.Component{
         if (this.state.dataProductos.productos.length===0){
             return(
                 <React.Fragment>
-                    <div className="p-5">
-                        <div className="row form-group">
-                        <input type="text" placeholder="Buscar" value={this.state.buscar}
-                            onChange={this.handleChange}/>
-                        </div>
-                    </div>
                     <div>
                         <PageLoading />
                     </div>
