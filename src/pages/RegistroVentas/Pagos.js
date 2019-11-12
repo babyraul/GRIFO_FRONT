@@ -374,7 +374,7 @@ class Pagos extends Component {
             Venta: Venta.respuesta[0],
             isLoading: false
           }),
-        alert("Venta Registrada")
+          swal("¡CORRECTO!", "Venta Registrada", "success")
       )
 
       .catch(error => this.setState({ error, isLoading: false }));
