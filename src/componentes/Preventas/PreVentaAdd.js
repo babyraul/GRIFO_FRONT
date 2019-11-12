@@ -85,15 +85,18 @@ class PreVentaAdd extends React.Component{
     }
     
     componentDidMount = async () => {
-        this.getProductos();
+        this.getProductos()
+        .then(()=>{
+            this.getProductosMasVendidos()
+        });
         this.getConfigVendeConStock();
         /**PRIMERO SE EJECUTAN LAS FUNCIONES DEL PROMISE 
          * *****Y LUEGO CONTINUA AL NEWPREVENTA******** */
         await Promise.all([
             await this.TraerClientePorDoc("99999999"),
             this.getTiposDocumentoSunat()
-        ])
-        this.NewPreVenta()
+        ]).then(()=>this.NewPreVenta())
+        
         this.intervalo=setInterval(this.getProductos,1000)
     };
 
@@ -192,10 +195,10 @@ class PreVentaAdd extends React.Component{
             });
             this.AfectaIGV(this.state.dataProductos.productos)
             /*PARA Q SOLO SE EJECUTE UNA VEZ, CUANDO EL STATE TIENE LENGTH=0*/
-            if (this.state.StockMasVendidos.length<1) {
+            /*if (this.state.StockMasVendidos.length<1) {
                this.getProductosMasVendidos()
                this.getProductosPorCliente()
-            }
+            }*/
         } catch (error) {
             this.setState({ loading: false, error: error });
         }
@@ -732,7 +735,7 @@ class PreVentaAdd extends React.Component{
                     this.setState({
                         newPreventaId:data
                     })
-                    console.log(this.state.newPreventaId)
+                    //console.log(this.state.newPreventaId)
                 })
                 .catch(err => console.log(err));
             
@@ -886,12 +889,6 @@ class PreVentaAdd extends React.Component{
         if (this.state.dataProductos.productos.length===0){
             return(
                 <React.Fragment>
-                    <div className="p-5">
-                        <div className="row form-group">
-                        <input type="text" placeholder="Buscar" value={this.state.buscar}
-                            onChange={this.handleChange}/>
-                        </div>
-                    </div>
                     <div>
                         <PageLoading />
                     </div>
@@ -927,7 +924,6 @@ class PreVentaAdd extends React.Component{
                     && Listproductos.IdAlmacen == this.state.IdAlmacen
                 )
             })
-
             if(this.state.error){
                 return `Error: ${this.state.error.message}!!`;
             }
@@ -1012,7 +1008,7 @@ class PreVentaAdd extends React.Component{
                                         {/* ***************************** */}
                                     </div>
                                     <div className="row form-group">
-                                        <input type="text" placeholder="Buscar" className="PreVBuscarProducto mr-2" value={this.state.buscar}
+                                        <input type="text" placeholder="Buscar Producto" className="PreVBuscarProducto mr-2" value={this.state.buscar}
                                                 onChange={this.handleChange} autoFocus/>
                                             <label className="mr-2 mt-1">Con Comprobante</label>
                                             <input
@@ -1176,7 +1172,7 @@ class PreVentaAdd extends React.Component{
                                         {/* ***************************** */}
                                     </div>
                                     <div className="row form-group">
-                                        <input type="text" placeholder="Buscar" className="PreVBuscarProducto mr-2" value={this.state.buscar}
+                                        <input type="text" placeholder="Buscar Producto" className="PreVBuscarProducto mr-2" value={this.state.buscar}
                                                 onChange={this.handleChange} autoFocus/>
                                             <label className="mr-2 mt-1">Con Comprobante</label>
                                             <input
@@ -1206,6 +1202,19 @@ class PreVentaAdd extends React.Component{
                                             <div className="tab-pane fade show active" id="pills-general" role="tabpanel" aria-labelledby="pills-general-tab">
                                                 <div id="tableProdPreventa">
                                                     <table className="table table-hover">
+                                                        <thead>
+                                                            <tr>
+                                                                <th>
+                                                                Producto
+                                                                </th>
+                                                                <th>
+                                                                Precio
+                                                                </th>
+                                                                <th>
+                                                                Stock
+                                                                </th>
+                                                            </tr>
+                                                        </thead>
                                                         <tbody>
                                                             <ListaProductos
                                                                 listaProductos={filtrarProductos}
@@ -1219,6 +1228,19 @@ class PreVentaAdd extends React.Component{
                                             <div className="tab-pane fade" id="pills-cliente" role="tabpanel" aria-labelledby="pills-cliente-tab">
                                                 <div id="tableProdPreventa2">
                                                     <table className="table table-hover">
+                                                        <thead>
+                                                            <tr>
+                                                                <th>
+                                                                Producto
+                                                                </th>
+                                                                <th>
+                                                                Precio
+                                                                </th>
+                                                                <th>
+                                                                Stock
+                                                                </th>
+                                                            </tr>
+                                                        </thead>
                                                         <tbody>
                                                             <ListaProductos
                                                                 listaProductos={productosPorCliente}
@@ -1232,6 +1254,19 @@ class PreVentaAdd extends React.Component{
                                             <div className="tab-pane fade" id="pills-vendidos" role="tabpanel" aria-labelledby="pills-vendidos-tab">
                                                 <div id="tableProdPreventa3">
                                                     <table className="table table-hover">
+                                                        <thead>
+                                                            <tr>
+                                                                <th>
+                                                                Producto
+                                                                </th>
+                                                                <th>
+                                                                Precio
+                                                                </th>
+                                                                <th>
+                                                                Stock
+                                                                </th>
+                                                            </tr>
+                                                        </thead>
                                                         <tbody>
                                                             <ListaProductos
                                                                 listaProductos={productosMasVendidos}
