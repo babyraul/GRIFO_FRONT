@@ -3,6 +3,7 @@ import PagosUI from "./PagosUI";
 import swal from "sweetalert";
 import { IGV, ICBPER, round, CONTADO } from "../../Global";
 import jsPDF from "jspdf";
+import { Redirect } from "react-router-dom";
 
 class Pagos extends Component {
   constructor(props) {
@@ -31,7 +32,8 @@ class Pagos extends Component {
       TotalIGV: 0.0,
       IGVs: [],
       TotalPagado: 0.0,
-      Observaciones: null
+      Observaciones: null,
+      Redirect: null
     };
 
     this.handleTipoPago = this.handleTipoPago.bind(this);
@@ -47,6 +49,7 @@ class Pagos extends Component {
     this.handleDescuentoOnKeyUp = this.handleDescuentoOnKeyUp.bind(this);
     this.handleSavePDF = this.handleSavePDF.bind(this);
     this.handleObservaciones = this.handleObservaciones.bind(this);
+    this.setRedirect = this.setRedirect.bind(this);
   }
 
   async componentDidMount() {
@@ -78,7 +81,7 @@ class Pagos extends Component {
       this.setState({
         Vuelto: round(vuelto, 2)
       });
-    } else {      
+    } else {
       this.setState({
         Vuelto: 0.0
       });
@@ -277,7 +280,7 @@ class Pagos extends Component {
   async handleObservaciones(e) {
     this.setState({
       Observaciones: e.target.value
-    });    
+    });
   }
 
   async handleDescuentoOnKeyUp(e) {
@@ -301,7 +304,7 @@ class Pagos extends Component {
       ) {
         swal("ERROR", "Monto Pagado menor al Monto a Pagar", "error");
       } else {
-         this.registrarVenta();        
+        this.registrarVenta();
       }
 
       this.setState({
@@ -313,7 +316,7 @@ class Pagos extends Component {
         error: error
       });
     }
-  };
+  }
   async registrarVenta() {
     await fetch("/api/ventas/new", {
       method: "POST",
@@ -342,14 +345,14 @@ class Pagos extends Component {
         } else {
           const [{ IdRegistroVenta }] = table_data;
 
-          this.setState({ IdRegistroVenta: IdRegistroVenta })
+          this.setState({ IdRegistroVenta: IdRegistroVenta });
           await Promise.all([
             this.registrarPago(IdRegistroVenta),
-            this.getVenta(IdRegistroVenta),  
-            this.getDetalleVenta(IdRegistroVenta)   
-          ])       
+            this.getVenta(IdRegistroVenta),
+            this.getDetalleVenta(IdRegistroVenta)
+          ]);
 
-        //this.props.history.push('/gestionpreventas')
+          //this.props.history.push('/gestionpreventas')
         }
       })
       .catch(error => {
@@ -363,28 +366,27 @@ class Pagos extends Component {
 
     await fetch(`/api/ventas/get/${IdRegistroVenta}`)
       .then(response => response.json())
-      .then(Venta =>
-        this.setState({
-          Venta: Venta.respuesta[0],
-          isLoading: false
-        }),
+      .then(
+        Venta =>
+          this.setState({
+            Venta: Venta.respuesta[0],
+            isLoading: false
+          }),
         alert("Venta Registrada")
-      )     
-       
-    .catch(error =>
-      this.setState({ error, isLoading: false })
-    );
+      )
+
+      .catch(error => this.setState({ error, isLoading: false }));
   }
   async getDetalleVenta(IdRegistroVenta) {
     var IdRegistroVenta = this.state.IdRegistroVenta;
 
-  await  fetch(`/api/ventas/detalles/${IdRegistroVenta}`)
+    await fetch(`/api/ventas/detalles/${IdRegistroVenta}`)
       .then(response => response.json())
       .then(DetallesVenta =>
         this.setState({
           DetallesVenta: DetallesVenta.respuesta,
           isLoading: false
-        })   
+        })
       )
       .catch(error => this.setState({ error, isLoading: false }));
   }
@@ -413,54 +415,75 @@ class Pagos extends Component {
       .then(response => response.json())
       .then(responseData => {
         const [[table_data], [header]] = responseData;
-        let error = false;   
+        let error = false;
         if (header._estado) error = header._estado;
         else if (header._estadoRegistroVentas !== true)
           error = header._estadoRegistroVentas;
         if (error) {
           swal("ERROR", error, "error");
         }
-      }) 
+      })
       .catch(error => {
         console.log(error);
         this.setState({ error, isLoading: false });
       });
   }
   async handleSavePDF() {
-    
-    let doc = await new jsPDF({
-    });
+    let doc = await new jsPDF({});
     var pageHeight =
       doc.internal.pageSize.height || doc.internal.pageSize.getHeight();
     var pageWidth =
       doc.internal.pageSize.width || doc.internal.pageSize.getWidth();
     doc.setFontSize(14);
-    doc.text(this.state.Venta.TipoComprobante + ' ' + this.state.Venta.Serie + '-' + this.state.Venta.NumeroComprobante, 90, 10);
+    doc.text(
+      this.state.Venta.TipoComprobante +
+        " " +
+        this.state.Venta.Serie +
+        "-" +
+        this.state.Venta.NumeroComprobante,
+      90,
+      10
+    );
     doc.text(this.state.Venta.RazonSocial, 70, 20);
     doc.autoTable({
       body: this.state.DetallesVenta,
       startY: 120,
-      columns:[
-        {header: 'CANTIDAD', dataKey: 'Cantidad'},
-        {header: 'PRODUCTO', dataKey: 'NombreProducto'},
-        {header: 'PRESENTACIÓN', dataKey: 'NombrePresentacion'},
-        {header: 'PRECIO', dataKey: 'PrecioVenta'},
-        {header: 'IMPORTE', dataKey: 'Importe'}
+      columns: [
+        { header: "CANTIDAD", dataKey: "Cantidad" },
+        { header: "PRODUCTO", dataKey: "NombreProducto" },
+        { header: "PRESENTACIÓN", dataKey: "NombrePresentacion" },
+        { header: "PRECIO", dataKey: "PrecioVenta" },
+        { header: "IMPORTE", dataKey: "Importe" }
       ],
-      theme: 'plain'
+      theme: "plain"
     });
     doc.setFontSize(10);
     doc.setFontType("italic");
     doc.text("Contatrib ERP", pageWidth - 7, pageHeight - 7, "right");
-   
-   doc.autoPrint();
-   window.open(doc.output('bloburl'), '_blank')
-   
- doc.save(this.state.Venta.Serie + '-' + this.state.Venta.NumeroComprobante + '.pdf');
-     
+
+    doc.autoPrint();
+    window.open(doc.output("bloburl"), "_blank");
+
+    doc.save(
+      this.state.Venta.Serie + "-" + this.state.Venta.NumeroComprobante + ".pdf"
+    );
+  }
+
+  setRedirect(ruta) {
+    this.setState({
+      Redirect: ruta
+    });
   }
 
   render() {
+    if (this.state.Redirect) {
+      return <Redirect
+        to={{
+          pathname: this.state.Redirect,
+          from: this.props.location
+        }}
+      />;
+    }
     return (
       <div>
         <PagosUI
@@ -475,6 +498,7 @@ class Pagos extends Component {
           handleDescuentoOnKeyUp={this.handleDescuentoOnKeyUp}
           handleSavePDF={this.handleSavePDF}
           handleObservaciones={this.handleObservaciones}
+          setRedirect={this.setRedirect}
         />
       </div>
     );

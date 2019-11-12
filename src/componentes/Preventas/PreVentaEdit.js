@@ -94,6 +94,7 @@ class PreVentaEdit extends React.Component{
             this.getTiposDocumentoSunat(this.state.IdPuntoVenta)
             this.getProductos()
             .then(()=>{
+                this.getProductosMasVendidos()
                 this.getDetallePreventa(IdPreventa)
             })
         })
@@ -215,11 +216,6 @@ class PreVentaEdit extends React.Component{
                 dataProductos: productos
             });
             await this.AfectaIGV(this.state.dataProductos.productos)
-            /*PARA Q SOLO SE EJECUTE UNA VEZ, CUANDO EL STATE TIENE LENGTH=0*/
-            if (this.state.StockMasVendidos.length<1) {
-               this.getProductosMasVendidos()
-               this.getProductosPorCliente()
-            }
         } catch (error) {
             this.setState({ loading: false, error: error });
         }
@@ -513,6 +509,20 @@ class PreVentaEdit extends React.Component{
             this.setState({[name]: 1,checkfiltroTipoStock: checked})
         }
     };
+
+    handleClickNuevo = ()=>{
+        this.setState({
+            modalClienteIsOpen:true,
+            itemcliente:{
+                ... this.state.itemcliente,
+                idcliente: null,
+            }
+        })
+    }
+
+    handleCloseModal = () => {
+        this.setState({modalClienteIsOpen:false})
+    }
 
     StockDisponible=producto=>{
         const listaProducto=this.state.dataProductos.productos
@@ -874,7 +884,7 @@ class PreVentaEdit extends React.Component{
             })
             .then(res => res.json())
             .then(() => 
-                this.props.history.push(`/preVentas/preventasList`))
+                this.props.history.push(this.props.location.from || `/preVentas/preventasList`))
             .catch(err => console.log(err));
             
         } catch (error) {
@@ -892,6 +902,9 @@ class PreVentaEdit extends React.Component{
     }
 
     DeletePreventa = async (IdPreventa) => {
+        if (this.props.location.from) {
+            return this.props.history.push(this.props.location.from)
+        }
         try {
             fetch(`/api/preVentas/deletePreVenta/${IdPreventa}`,{
                 method:"DELETE",
@@ -931,12 +944,6 @@ class PreVentaEdit extends React.Component{
         if (this.state.dataProductos.productos.length===0){
             return(
                 <React.Fragment>
-                    <div className="p-5">
-                        <div className="row form-group">
-                        <input type="text" placeholder="Buscar" value={this.state.buscar}
-                            onChange={this.handleChange}/>
-                        </div>
-                    </div>
                     <div>
                         <PageLoading />
                     </div>
@@ -1053,7 +1060,7 @@ class PreVentaEdit extends React.Component{
                                         {/* ***************************** */}
                                     </div>
                                     <div className="row form-group">
-                                        <input type="text" placeholder="Buscar" className="PreVBuscarProducto mr-2" value={this.state.buscar}
+                                        <input type="text" placeholder="Buscar Producto" className="PreVBuscarProducto mr-2" value={this.state.buscar}
                                                 onChange={this.handleChange} autoFocus/>
                                             <label className="mr-2 mt-1">Con Comprobante</label>
                                             <input
@@ -1094,8 +1101,8 @@ class PreVentaEdit extends React.Component{
                                                     <table className="table table-hover">
                                                         <tbody>
                                                             No hay coincidencias
-                                                            </tbody>
-                                                        </table>
+                                                        </tbody>
+                                                    </table>
                                                 </div>                 
                                             </div>
                                             <div className="tab-pane fade" id="pills-vendidos" role="tabpanel" aria-labelledby="pills-vendidos-tab">
@@ -1134,7 +1141,7 @@ class PreVentaEdit extends React.Component{
                                     className="cancelar__boton btn btn-danger ml-2"
                                     onClick={()=>this.CancelarPreVenta(this.state.detallePreventa.detalleItem)}
                                 >
-                                Cancelar
+                                Cancelar Preventa
                                 </button>
                             </div>
                         </div> 
@@ -1223,7 +1230,7 @@ class PreVentaEdit extends React.Component{
                                         {/* ***************************** */}
                                     </div>
                                     <div className="row form-group">
-                                        <input type="text" placeholder="Buscar" className="PreVBuscarProducto mr-2" value={this.state.buscar}
+                                        <input type="text" placeholder="Buscar Producto" className="PreVBuscarProducto mr-2" value={this.state.buscar}
                                                 onChange={this.handleChange} autoFocus/>
                                             <label className="mr-2 mt-1">Con Comprobante</label>
                                             <input
@@ -1253,6 +1260,19 @@ class PreVentaEdit extends React.Component{
                                             <div className="tab-pane fade show active" id="pills-general" role="tabpanel" aria-labelledby="pills-general-tab">
                                                 <div id="tableProdPreventa">
                                                     <table className="table table-hover">
+                                                        <thead>
+                                                            <tr>
+                                                                <th>
+                                                                Producto
+                                                                </th>
+                                                                <th>
+                                                                Precio
+                                                                </th>
+                                                                <th>
+                                                                Stock
+                                                                </th>
+                                                            </tr>
+                                                        </thead>
                                                         <tbody>
                                                             <ListaProductos
                                                                 listaProductos={filtrarProductos}
@@ -1266,6 +1286,19 @@ class PreVentaEdit extends React.Component{
                                             <div className="tab-pane fade" id="pills-cliente" role="tabpanel" aria-labelledby="pills-cliente-tab">
                                                 <div id="tableProdPreventa2">
                                                     <table className="table table-hover">
+                                                        <thead>
+                                                            <tr>
+                                                                <th>
+                                                                Producto
+                                                                </th>
+                                                                <th>
+                                                                Precio
+                                                                </th>
+                                                                <th>
+                                                                Stock
+                                                                </th>
+                                                            </tr>
+                                                        </thead>
                                                         <tbody>
                                                             <ListaProductos
                                                                 listaProductos={productosPorCliente}
@@ -1279,6 +1312,19 @@ class PreVentaEdit extends React.Component{
                                             <div className="tab-pane fade" id="pills-vendidos" role="tabpanel" aria-labelledby="pills-vendidos-tab">
                                                 <div id="tableProdPreventa3">
                                                     <table className="table table-hover">
+                                                        <thead>
+                                                            <tr>
+                                                                <th>
+                                                                Producto
+                                                                </th>
+                                                                <th>
+                                                                Precio
+                                                                </th>
+                                                                <th>
+                                                                Stock
+                                                                </th>
+                                                            </tr>
+                                                        </thead>
                                                         <tbody>
                                                             <ListaProductos
                                                                 listaProductos={productosMasVendidos}
@@ -1314,13 +1360,17 @@ class PreVentaEdit extends React.Component{
                             >
                             Generar
                             </button>
-                            <button
+                            {
+                                this.props.location.from ? null:
+                                <button
                                 className="cancelar__boton btn btn-danger ml-2"
                                 onClick={()=>this.CancelarPreVenta(this.state.detallePreventa.detalleItem)
                                     .then(()=>{this.DeletePreventa(this.state.IdPreventa)})}
-                            >
-                            Cancelar
-                            </button>
+                                >
+                                Cancelar Preventa
+                                </button>
+                            }
+                            
                         </div>
                     </div> 
                     
