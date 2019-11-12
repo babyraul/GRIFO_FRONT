@@ -94,6 +94,7 @@ class PreVentaEdit extends React.Component{
             this.getTiposDocumentoSunat(this.state.IdPuntoVenta)
             this.getProductos()
             .then(()=>{
+                this.getProductosMasVendidos()
                 this.getDetallePreventa(IdPreventa)
             })
         })
@@ -215,11 +216,6 @@ class PreVentaEdit extends React.Component{
                 dataProductos: productos
             });
             await this.AfectaIGV(this.state.dataProductos.productos)
-            /*PARA Q SOLO SE EJECUTE UNA VEZ, CUANDO EL STATE TIENE LENGTH=0*/
-            if (this.state.StockMasVendidos.length<1) {
-               this.getProductosMasVendidos()
-               this.getProductosPorCliente()
-            }
         } catch (error) {
             this.setState({ loading: false, error: error });
         }

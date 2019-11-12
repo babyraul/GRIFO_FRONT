@@ -85,15 +85,18 @@ class PreVentaAdd extends React.Component{
     }
     
     componentDidMount = async () => {
-        this.getProductos();
+        this.getProductos()
+        .then(()=>{
+            this.getProductosMasVendidos()
+        });
         this.getConfigVendeConStock();
         /**PRIMERO SE EJECUTAN LAS FUNCIONES DEL PROMISE 
          * *****Y LUEGO CONTINUA AL NEWPREVENTA******** */
         await Promise.all([
             await this.TraerClientePorDoc("99999999"),
             this.getTiposDocumentoSunat()
-        ])
-        this.NewPreVenta()
+        ]).then(()=>this.NewPreVenta())
+        
         this.intervalo=setInterval(this.getProductos,1000)
     };
 
@@ -192,10 +195,10 @@ class PreVentaAdd extends React.Component{
             });
             this.AfectaIGV(this.state.dataProductos.productos)
             /*PARA Q SOLO SE EJECUTE UNA VEZ, CUANDO EL STATE TIENE LENGTH=0*/
-            if (this.state.StockMasVendidos.length<1) {
+            /*if (this.state.StockMasVendidos.length<1) {
                this.getProductosMasVendidos()
                this.getProductosPorCliente()
-            }
+            }*/
         } catch (error) {
             this.setState({ loading: false, error: error });
         }
@@ -732,7 +735,7 @@ class PreVentaAdd extends React.Component{
                     this.setState({
                         newPreventaId:data
                     })
-                    console.log(this.state.newPreventaId)
+                    //console.log(this.state.newPreventaId)
                 })
                 .catch(err => console.log(err));
             
@@ -927,7 +930,6 @@ class PreVentaAdd extends React.Component{
                     && Listproductos.IdAlmacen == this.state.IdAlmacen
                 )
             })
-
             if(this.state.error){
                 return `Error: ${this.state.error.message}!!`;
             }

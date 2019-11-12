@@ -62,7 +62,7 @@ class BuscarClientePorDoc extends React.Component {
             aria-expanded="false"
             aria-controls="collapsePrecios">
             <i
-              className="fa fa-clipboard-list"
+              className="fa fa-coins"
               title="mostrar/ocultar Precios"
             ></i>
           </button>

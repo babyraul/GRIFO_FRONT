@@ -5,6 +5,25 @@
   /* margin-left: auto; */
 }
 
+#tableProdPreventa th{
+  position: sticky;
+  top: 0;
+  background: white;
+  
+}
+#tableProdPreventa2 th{
+  position: sticky;
+  top: 0;
+  background: white;
+  
+}
+#tableProdPreventa3 th{
+  position: sticky;
+  top: 0;
+  background: white;
+  
+}
+
 .generar__boton{
   width: 180px;
   height: 90px;
