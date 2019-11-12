@@ -54,18 +54,28 @@ const PagosUI = props => {
               </p>
             </div>
             <div className="preventa__carrito">
-              
-                <card className="titulo__item__carrito">
-                  <p>Cantidad</p>
-                  <p>Producto</p>
-                  <p>Presentacion</p>
-                  <p>Precio</p>
-                  <p>Importe</p>
-                </card>
-                {listProductosCarrito(props.detallePreventa)}
-            
+              <card className="titulo__item__carrito">
+                <p>Cantidad</p>
+                <p>Producto</p>
+                <p>Presentacion</p>
+                <p>Precio</p>
+                <p>Importe</p>
+              </card>
+              {listProductosCarrito(props.detallePreventa)}
             </div>
-            <button type="button" className="btn btn-outline-primary">
+            {/* <Link
+              to={"/preVentas/edit/" + original.original.IdPreventa}
+              className="btn btn-outline-primary"
+              title="Ir a la PreVenta"
+            >
+             <i className="fa fa-edit"></i>
+            </Link> */}
+
+            <button
+              type="button"
+              className="btn btn-outline-primary"
+              onClick={()=>props.setRedirect("/preVentas/edit/" + props.IdPreventa)}
+            >
               <i className="fa fa-edit"></i>
             </button>
           </div>
@@ -252,10 +262,7 @@ const PagosUI = props => {
               Pagar
             </button>
             <button
-              onClick={()=>printA4(
-                props.DetallesVenta,
-                props.Venta
-                )}
+              onClick={() => printA4(props.DetallesVenta, props.Venta)}
               className="btn btn-outline-primary ml-5"
             >
               <i class="fas fa-print"></i>
