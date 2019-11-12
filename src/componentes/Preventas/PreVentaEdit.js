@@ -896,7 +896,7 @@ class PreVentaEdit extends React.Component{
         }
     }
 
-    handleOnDeleteProducto(listaDetalle,IdPreventa) {
+    handleOnDeletePreventa(listaDetalle,IdPreventa) {
         return async () => {
           const willDelete = await swal({
             title: "¿Está seguro?",
@@ -1158,7 +1158,10 @@ class PreVentaEdit extends React.Component{
                                 </button>
                                 <button
                                     className="cancelar__boton btn btn-danger ml-2"
-                                    onClick={()=>this.CancelarPreVenta(this.state.detallePreventa.detalleItem)}
+                                    onClick={this.handleOnDeletePreventa(
+                                        this.state.detallePreventa.detalleItem,
+                                        this.state.IdPreventa
+                                        )}
                                 >
                                 Cancelar Preventa
                                 </button>
@@ -1384,7 +1387,7 @@ class PreVentaEdit extends React.Component{
                                 /**Y SI NO EXISTE, REGRESA EL BOTON** */
                                 <button
                                 className="cancelar__boton btn btn-danger ml-2"
-                                onClick={this.handleOnDeleteProducto(
+                                onClick={this.handleOnDeletePreventa(
                                     this.state.detallePreventa.detalleItem,
                                     this.state.IdPreventa
                                     )}
