@@ -17,6 +17,7 @@ import {FindPrecioMenor,FindPrecioEspecial,
 import Header from "../../componentes/Header";
 import parent_icon_header from "../../componentes/images/icons8-barcode-52.png";
 import child_icon_header from "../../componentes/images/icons8-clipboard-52.png";
+import swal from "sweetalert";
 
 class PreVentaEdit extends React.Component{
     constructor(){
@@ -895,6 +896,24 @@ class PreVentaEdit extends React.Component{
         }
     }
 
+    handleOnDeleteProducto(listaDetalle,IdPreventa) {
+        return async () => {
+          const willDelete = await swal({
+            title: "¿Está seguro?",
+            text: "¿Borrar de Preventas no Generadas?",
+            icon: "warning",
+            buttons: true,
+            dangerMode: true,
+            closeOnClickOutside: false
+          });
+    
+          if (willDelete) {
+            await this.CancelarPreVenta(listaDetalle)
+                .then(()=>{this.DeletePreventa(IdPreventa)})
+          }
+        };
+      }
+
     CancelarPreVenta = async (listaDetalle) =>{
         for (let i = 0; i < listaDetalle.length; i++) {
             this.ActualizarStockComprometidoPreventa(listaDetalle[i],0-listaDetalle[i].Cantidad)
@@ -1360,12 +1379,15 @@ class PreVentaEdit extends React.Component{
                             >
                             Generar
                             </button>
-                            {
+                            {   /****SI EXISTE LOCATION.FROM, REGRESA NULL** */
                                 this.props.location.from ? null:
+                                /**Y SI NO EXISTE, REGRESA EL BOTON** */
                                 <button
                                 className="cancelar__boton btn btn-danger ml-2"
-                                onClick={()=>this.CancelarPreVenta(this.state.detallePreventa.detalleItem)
-                                    .then(()=>{this.DeletePreventa(this.state.IdPreventa)})}
+                                onClick={this.handleOnDeleteProducto(
+                                    this.state.detallePreventa.detalleItem,
+                                    this.state.IdPreventa
+                                    )}
                                 >
                                 Cancelar Preventa
                                 </button>
