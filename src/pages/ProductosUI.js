@@ -20,7 +20,31 @@ function getDataExportExcel(dataSet) {
         {
           title: "Código",
           width: { wpx: 80 }
-        }
+        },
+        {
+          title: "Nombre",
+          width: { wpx: 250 }
+        },
+        {
+          title: "Precio",
+          width: { wpx: 120 }
+        },
+        {
+          title: "Moneda",
+          width: { wpx: 80 }
+        },
+        {
+          title: "Unidad de Medida",
+          width: { wpx: 150 }
+        },
+        {
+          title: "Afectación",
+          width: { wpx: 300 }
+        },
+        {
+          title: "Existencia",
+          width: { wpx: 250 }
+        },
       ],
 
       data: dataSet.map(row => {
@@ -30,8 +54,45 @@ function getDataExportExcel(dataSet) {
             value: row.codigo,
             style: {
               fill: { patternType: "solid", fgColor: { rgb: "FFCCEEFF" } }
+              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
             }
-          }
+          },
+          {
+            value: row.nombre,
+            style: {
+              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+            }
+          },
+          {
+            value: row.Precio,
+            style: {
+              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+            }
+          },
+          {
+            value: row.Abreviatura,
+            style: {
+              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+            }
+          },
+          {
+            value: row.unidad_de_medida,
+            style: {
+              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+            }
+          },
+          {
+            value: row.tipo_de_afectacion_IGV,
+            style: {
+              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+            }
+          },
+          {
+            value: row.tipo_de_existencia,
+            style: {
+              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+            }
+          },
         ];
       })
     }
@@ -68,13 +129,7 @@ function ProductosUI(props) {
               dataSet={dataExport}
               name="Productos"
             >
-              {/* <ExcelColumn label="Código" value="codigo" style={`fill: {patternType: "solid", fgColor: {rgb: "FFCCEEFF"}}`}/>
-              <ExcelColumn label="Nombre" value="nombre" />
-              <ExcelColumn label="Precio" value="Precio" />
-              <ExcelColumn label="Moneda" value="Abreviatura" />
-              <ExcelColumn label="Unidad de Medida" value="unidad_de_medida" />
-              <ExcelColumn label="Afectación" value="tipo_de_afectacion_IGV" />
-              <ExcelColumn label="Existencia" value="tipo_de_existencia" /> */}
+         
             </ExcelSheet>
           </ExcelFile>
         </div>
