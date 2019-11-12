@@ -7,13 +7,100 @@ import "jspdf-autotable";
 import ReactTable from "react-table";
 import "react-table/react-table.css";
 import matchSorter from "match-sorter";
-import ReactExport from "react-export-excel";
+import ReactExport from "react-data-export";
 
 const ExcelFile = ReactExport.ExcelFile;
 const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
-const ExcelColumn = ReactExport.ExcelFile.ExcelColumn;
+
+
+function getDataExportExcel(dataSet) {
+  return [
+    {
+      columns: [
+        {
+          title: "Código",
+          width: { wpx: 80 }
+        },
+        {
+          title: "Nombre",
+          width: { wpx: 250 }
+        },
+        {
+          title: "Precio",
+          width: { wpx: 120 }
+        },
+        {
+          title: "Moneda",
+          width: { wpx: 80 }
+        },
+        {
+          title: "Unidad de Medida",
+          width: { wpx: 150 }
+        },
+        {
+          title: "Afectación",
+          width: { wpx: 300 }
+        },
+        {
+          title: "Existencia",
+          width: { wpx: 250 }
+        },
+      ],
+
+      data: dataSet.map(row => {
+        console.log(row.codigo)
+        return [
+          {
+            value: row.codigo,
+            style: {
+              fill: { patternType: "solid", fgColor: { rgb: "FFCCEEFF" } }
+              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+            }
+          },
+          {
+            value: row.nombre,
+            style: {
+              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+            }
+          },
+          {
+            value: row.Precio,
+            style: {
+              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+            }
+          },
+          {
+            value: row.Abreviatura,
+            style: {
+              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+            }
+          },
+          {
+            value: row.unidad_de_medida,
+            style: {
+              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+            }
+          },
+          {
+            value: row.tipo_de_afectacion_IGV,
+            style: {
+              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+            }
+          },
+          {
+            value: row.tipo_de_existencia,
+            style: {
+              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+            }
+          },
+        ];
+      })
+    }
+  ];
+}
 
 function ProductosUI(props) {
+  const dataExport = getDataExportExcel(props.data);
   return (
     <div className="container">
       <div className="row mb-3" align="right">
@@ -29,20 +116,20 @@ function ProductosUI(props) {
           </button>
           <ExcelFile
             element={
-              <button className="btn btn-outline-success">
+              <button 
+              className="btn btn-outline-success"
+              
+              >
                 <i className="fas fa-file-excel"></i>
               </button>
             }
             filename="ReporteProductos"
           >
-            <ExcelSheet data={props.data} name="Productos">
-              <ExcelColumn label="Código" value="codigo" />
-              <ExcelColumn label="Nombre" value="nombre" />
-              <ExcelColumn label="Precio" value="Precio" />
-              <ExcelColumn label="Moneda" value="Abreviatura" />
-              <ExcelColumn label="Unidad de Medida" value="unidad_de_medida" />
-              <ExcelColumn label="Afectación" value="tipo_de_afectacion_IGV" />
-              <ExcelColumn label="Existencia" value="tipo_de_existencia" />
+            <ExcelSheet
+              dataSet={dataExport}
+              name="Productos"
+            >
+         
             </ExcelSheet>
           </ExcelFile>
         </div>

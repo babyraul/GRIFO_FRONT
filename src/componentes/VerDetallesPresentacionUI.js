@@ -1,6 +1,6 @@
 import React from "react";
 import "./styles/VerDetallesPresentaciones.css";
-import ReactExport from "react-export-excel";
+import ReactExport from "react-data-export";
 
 const ExcelFile = ReactExport.ExcelFile;
 const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
