@@ -15,6 +15,20 @@ import "./lib/font.googleapis.com.Roboto.swap.css"
 import 'bootstrap/dist/js/bootstrap.js';
 
 
+/********************************
+ *           SUBRUTAS           *
+ ********************************/
+import EmpresaRoute from './Middlewares/routes/EmpresaRoute';
+
+
+/***************************************
+ *             MIDDLEWARES             *
+ ***************************************/
+import Layout from './Layout';
+import RouterConLogin from "./Middlewares/RouterConLogin"
+import RouterConSesion from "./Middlewares/RouterConSesion"
+
+
 /*******************************
  *           PAGINAS           *
  *******************************/
@@ -56,20 +70,6 @@ import RegistrosVentas from './pages/RegistroVentas/RegistrosVentas';
 import Pagos from './pages/RegistroVentas/Pagos';
 import GestionPreventas from './pages/GestionPreventas';
 import DetalleRegistroVenta from './pages/RegistroVentas/DetalleRegistroVenta';
-
-
-/********************************
- *           SUBRUTAS           *
- ********************************/
-import EmpresaRoute from './Middlewares/routes/EmpresaRoute';
-
-
-/***************************************
- *             MIDDLEWARES             *
- ***************************************/
-import Layout from './Layout';
-import RouterConLogin from "./Middlewares/RouterConLogin"
-import RouterConSesion from "./Middlewares/RouterConSesion"
 
 
 function App() {
