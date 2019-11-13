@@ -1,5 +1,5 @@
 #tableProdPreventa,#tableProdPreventa2,#tableProdPreventa3 {
-  overflow: scroll;
+  overflow: auto;
   height: 350px; /*alto*/
   /*width: 50%; ancho*/
   /* margin-left: auto; */
@@ -60,7 +60,7 @@
 }
 
 #tableDetProdPreventa {
-  overflow: scroll;
+  overflow: auto;
   height: 350px; /*alto*/
   /*width: 50%; ancho*/
   /* margin-left: auto; */
