@@ -172,7 +172,7 @@ async function printTicket(DetallesVenta, Venta) {
   const totalesStyle = new Style(8, "bold");
   const totalesTittleSection = new Section(doc, 27, 0, totalesStyle, 40);
   
-  const totalesTitle = [
+  let totalesTitle = [
     "DESCUENTO:",
     "TOTAL:",
     "VUELTO:"
@@ -204,7 +204,7 @@ async function printTicket(DetallesVenta, Venta) {
   let vuelto = Venta.Vuelto || "0.00";
   let descuento = Venta.DescuentoTotal || "0.00";
 
-  const totales = [
+  let totales = [
 
     `${Venta.Simbolo} ${descuento}`,
     `${Venta.Simbolo} ${total}`,
