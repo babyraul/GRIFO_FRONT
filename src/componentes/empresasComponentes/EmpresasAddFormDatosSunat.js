@@ -26,7 +26,7 @@ class EmpresasAddFormDatosSunat extends React.Component {
                     name="RazonSocial" 
                     className="form-control col-9" 
                     onChange={this.props.handleChange} 
-                    value={this.props.state.RazonSocial}
+                    defaultValue={this.props.state.RazonSocial}
                     disabled
                     type="text"/>
                 <div className="labelValidEmpresa">

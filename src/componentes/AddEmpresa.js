@@ -416,8 +416,8 @@ handleAuth = () => { //Funcion para usar el auth de firebase
 
 handleUpload = (event) => {
     let file = event.target.files[0]
-    console.log(this.state.RazonSocial)
-    const storageRef = firebase.storage().ref(`/Logos/${this.state.Ruc.concat(".Logo")}`);
+    console.log("Logo 419: ",event.target.files[0])
+    const storageRef = firebase.storage().ref(`/Logos/${this.state.Ruc.concat("Logo")}`);
     const task = storageRef.put(file);
 
     task.on('state_changed', snapshot => {

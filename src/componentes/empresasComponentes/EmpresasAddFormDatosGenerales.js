@@ -152,7 +152,7 @@ class EmpresasAddFormDatosGenerales extends React.Component {
 
                     <div className="row form-group col-12 ">
                     <label className="col-3">Fecha de Inscripción </label>
-                        <input required name="FechaDeInscripcion" className="form-control col-3" value={this.props.state.FechaDeInscripcion} type="date"  />
+                        <input required name="FechaDeInscripcion" className="form-control col-3" defaultValue={this.props.state.FechaDeInscripcion} type="date"  />
                         <label className="col-3">Fecha Constitución </label>
                         <input  name="FechaDeConstitucion" className="form-control col-3" onChange={this.props.handleChange} value={this.props.state.FechaDeConstitucion} type="date"/>
                     </div>
