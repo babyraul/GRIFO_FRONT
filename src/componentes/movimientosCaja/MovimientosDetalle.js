@@ -2,13 +2,15 @@ import React from 'react';
 //FormatoFecha
 import Moment from 'react-moment';
 
+
+
 class MovimientosDetalle extends React.Component{
-    // constructor(){
-    //     super()
-    //     this.state={
-    //     }
-    //     this.fechas = this.fechas.bind(this);
-    // }
+    constructor(){
+        super()
+        this.state={
+        }
+        this.fechaFin = this.fechaFin.bind(this);
+    }
     // fechas = (FechaInicio, FechaFin) => {
     //     if (FechaInicio == FechaFin){
     //         return "FechaInicio"
@@ -17,6 +19,13 @@ class MovimientosDetalle extends React.Component{
     //     }
     // }
 
+    fechaFin = (fecha) => {
+        if(fecha == null){
+            return "En curso"
+        } else {
+            return fecha
+        }
+    }
     render(){
         const MovDetalle = this.props.state.data.movCajas.filter((obj) => {
             return obj.IdMovimientoCaja == this.props.state.IdMovimientos
@@ -24,6 +33,7 @@ class MovimientosDetalle extends React.Component{
         const turnDetalle = this.props.state.dataTur.turnos.filter((obj) => {
             return obj.IdTurnoCaja == this.props.state.IdTurno
         })
+        
         return(
             <div className="container">
                 <div className="row justify-content-md-center">
@@ -48,8 +58,7 @@ class MovimientosDetalle extends React.Component{
                                             <label>Cierre:  </label>
                                         </div>
                                         <div className="col-4">
-                                            <label><Moment format="h:mm:ss a">{turnDetalle[0].FechaFin}</Moment></label>
-                                            
+                                            <label> {this.fechaFin(turnDetalle[0].FechaFin)} </label>
                                         </div>
                                     </div>
                                     <div className="row form-group col-12">

@@ -27,10 +27,24 @@ import VeinteM from "../images/TarjetasLogo/02Pequeño.png"
 import DiezM from "../images/TarjetasLogo/01Pequeño.png"
 //ListaMovimientosPorTurno
 import ListMovimientos from "./ListaMovimientosPorTurno.js"
+//Pdf
+import jsPDF from "jspdf";
+import { Style, Section } from "../../pages/RegistroVentas/ClasesImpresion.js";
 
 import { isNull } from 'util';
 import { tsMethodSignature } from '@babel/types';
 
+function loadImage(url) {
+    return new Promise(resolve => {
+      let img = new Image();
+      img.onload = () => resolve(img);
+      img.crossOrigin = "anonymous";
+      // img.style.height = "40px";
+      // img.style.width = "40px";
+      img.src = url;
+      console.log(img);
+    });
+  }
 
 class AperturarTurnosMovcaja extends React.Component{
     constructor(){
@@ -57,7 +71,7 @@ class AperturarTurnosMovcaja extends React.Component{
             Confirmacion:false,//Para saber si los datos ingresados del supervisor que apertura el turno son correctos
 //Cajas
             IdPuntoVenta:1, //Se debe poder obtener de algún lado (sesion - usuario, o de la misma pc)
-            IdCaja:1,//Se debe poder obtener de algún lado (sesion - usuario, o de la misma pc)
+            IdCaja:0,//Se debe poder obtener de algún lado (sesion - usuario, o de la misma pc)
             dataC:{
                 Cajas:[]
             },
@@ -68,6 +82,7 @@ class AperturarTurnosMovcaja extends React.Component{
             btnVerDetallesMov:false, //Se encarga de ver si se muestra o no el boton ver detalles movimiento en la lista. Acá no es necesario ver detalles el movimiento
 
             MontoInicial:'',
+            MontoVentasSistema:0,
             MontoFinalEfectivoSistema:'', //Debe coger el monto final del turno actual
             MontoFinalEfectivoFisico:0,
             MontoFinalEfectivoSistemaTemp:'',
@@ -81,8 +96,13 @@ class AperturarTurnosMovcaja extends React.Component{
             MontoFinalTarjetaAmericanFisico:0,
             MontoFinalOtraTarjetaFisico:0,
 
+            MontoFinalTotal:0,
+            MontoEntradas:0,
+            MontoSalidas:0,
+
             ObservacionApertura:'',
 //Datos del movimiento
+            tipoObtenerMovimientos:'',  
             IdSupervisorMov:'', //Por ahora, se elige un usuario y se valida con su clave. Tiene que ver un tema de permisos, roles y usuarios para poder obtener el superviso que le dará el permiso para el movimiento
             SupervisorMov:'',
             PasswordMov:'',
@@ -107,6 +127,14 @@ class AperturarTurnosMovcaja extends React.Component{
             ArqueoShow:true,
             data: {
                 movCajas:[]
+            },
+//Montos
+            dataM: {
+                Montos:[]
+            },
+//Pdf
+            dataPdf:{
+                InfoPDF:[]
             },
             loading: true,
             error:null,
@@ -133,18 +161,73 @@ class AperturarTurnosMovcaja extends React.Component{
         this.confirmaSupervisorMov = this.confirmaSupervisorMov.bind(this);
         //Cajas
         this.obtenerCajas = this.obtenerCajas.bind(this);
+        //Montos
+        this.getMontoFinalSistema = this.getMontoFinalSistema.bind(this)
+        this.getMontosEntradasSalidas = this.getMontosEntradasSalidas.bind(this)
+        //Pdf
+        this.handleSavePDF = this.handleSavePDF.bind(this);
+        this.TraerInfoPDF = this.TraerInfoPDF.bind(this);
+        this.ToDay = this.ToDay.bind(this);
         
     }
 
     componentDidMount(){
         //si la sesión está iniciada traer su información. Enviar el IdTurnoCaja y verifico si la fecha fin esta null, si esta null quiere decir que no esta cerrado el turno y se debe montar todo el contenido
         this.verificarTurno();
+        
+        //this.getMontoFinalSistema();
+        
         //Tengo que verificar si hay una sesión, si hay debo obtener el IdTurno y mandarlo para ver si la fecha es null o no, si es null
         //Mando todo el turno y lo muestro para que se mantenga la informacion
         
         //Si no es null me retorna una confirmacion para aperturar nueva caja.
 
         //this.obtenerMovimientos()
+    }
+
+    AperturarTurno = async(e) =>{  //Otro Componente
+        //Aqui va todo el modal con la información para aperturar una caja
+        //e.preventDefault()
+        
+        try{
+            const res = await fetch(`/api/cajas/aperturar/turno`,{
+                method:'POST',
+                body: JSON.stringify({
+                    IdCaja: this.state.IdCaja,  
+                    IdSupervisor: this.state.IdSupervisorTurno, 
+                    MontoInicial: this.state.MontoInicial,  
+                    Observacion: this.state.ObservacionApertura         
+                }),
+                headers: {
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json'
+                }
+            })
+            const rpta = await res.json() //Es una promesa, se usa await para recibir el resultado de la funcion JSON
+            console.log(rpta[0][0], rpta[1][0]) //00 es el IdTurnoCaja y el 10 es ManejaArqueo (En base a esto se musestra el arqueo, se activa/Desactiva el ingreso monto final)
+            if (rpta[1][0] == 1) {
+                this.setState({
+                    ArqueoShow: false
+                })
+            }else {
+                this.setState({
+                    ArqueoShow: true
+                })
+            }
+            
+        }
+        catch (err) {console.log(err)}
+        await this.ActivarMovimientos()
+        await this.handleCloseModal()
+        window.location.replace('/AperturarTurnosMovcaja/'); //Para actualizar el arqueo
+        
+    }
+
+    ActivarMovimientos = () => {
+        const show = this.state.show;
+        this.setState({
+            show: !show,
+        })
     }
 
     verificarTurno = async() => {
@@ -157,24 +240,28 @@ class AperturarTurnosMovcaja extends React.Component{
                 loading: false,
                 dataTur: data
             })
-            // console.log(data.Turno[1][0].Estado)
             if(data.Turno[0][0].length === 0){
                 console.log("Crear nuevo turno") //Redirigir a la apertura de turno
             } else {
-                console.log(data.Turno[0][0].IdTurnoCaja) //Llenar la info en base al turno registrado, cambiar status a true y llenar todo en base al id del turno
+                console.log("VerificarTurno: ",data.Turno[0][0]) //Llenar la info en base al turno registrado, cambiar status a true y llenar todo en base al id del turno
                 //Setear la info traida de la base de datos
                 this.setState({
                     show: true,
+                    tipoObtenerMovimientos: "verificarTurno",
                     IdCaja: data.Turno[0][0].IdCaja, 
                     IdSupervisor: data.Turno[0][0].IdSupervisorTurno, 
-                    MontoInicial: data.Turno[0][0].MontoInicial,
-                    MontoFinalEfectivoSistema: data.Turno[0][0].MontoFinalEfectivoSistema, 
-                    MontoFinalEfectivoSistemaTemp:data.Turno[0][0].MontoFinalEfectivoSistema,
-                    MontoFinalTarjetaCSistema: data.Turno[0][0].MontoFinalTarjetaCSistema, 
-                    MontoFinalTarjetaDSistema: data.Turno[0][0].MontoFinalTarjetaDSistema, 
-                    MontoFinalOtraTarjetaSistema: data.Turno[0][0].MontoFinalOtraTarjetaSistema, 
-                    Saldo:data.Turno[0][0].MontoFinalEfectivoSistema
+                    MontoInicial: parseFloat(data.Turno[0][0].MontoInicial),
+                    MontoFinalEfectivoSistema: parseFloat(data.Turno[0][0].MontoFinalEfectivoSistema), 
+                    MontoFinalEfectivoSistemaTemp:parseFloat(data.Turno[0][0].MontoFinalEfectivoSistema),
+                    //Revisar si es necesario traer los datos cada vez que se verifica el turno o solo al cierre
+                    MontoFinalTarjetaMasterCardSistema:parseFloat(data.Turno[0][0].MontoFinalTarjetaMasterCardSistema),
+                    MontoFinalTarjetaVisaSistema:parseFloat(data.Turno[0][0].MontoFinalTarjetaVisaSistema),
+                    MontoFinalTarjetaAmericanSistema:parseFloat(data.Turno[0][0].MontoFinalTarjetaAmericanSistema),
+                    MontoFinalOtraTarjetaSistema:parseFloat(data.Turno[0][0].MontoFinalOtraTarjetaSistema),
+
+                    Saldo:parseFloat(data.Turno[0][0].MontoFinalEfectivoSistema)
                 })
+                //Verificar con un if si lo que retorna es el turno entero o null para mostrar Aperturar o Cerrar
                 if (data.Turno[1][0].Estado == 1) {
                     this.setState({
                         ArqueoShow: false
@@ -189,8 +276,178 @@ class AperturarTurnosMovcaja extends React.Component{
         }catch(error){
             this.setState({loading: false, error: error})
         }
-        //Verificar con un if si lo que retorna es el turno entero o null para mostrar Aperturar o Cerrar
+    }
+
+    obtenerMovimientos = async () =>{
+        this.LimpiarPantalla();
+
+        this.setState({loading:true, error:null})
+        try {
+            const response = await fetch(`/api/cajas/`);// ${this.state.IdTurno}El idTurno debe ser dinámico, se debe capturar el Idturno ni bien se crea una apertura - Puede ser enviado por props
+            const data = await response.json();
+            this.setState({
+                loading: false,
+                data: data
+            })
+            console.log(data)
+            await this.getMontosEntradasSalidas();
+            
+        }catch(error){
+            this.setState({loading: false, error: error})
+        }
+    }
+
+    getMontosEntradasSalidas = () => {
+        let sumEntTemp=0;
+        let sumSalTemp=0;
+        this.state.data.movCajas.map((obj)=>{
+            if (obj.Tipo == "Entrada"){
+                sumEntTemp = sumEntTemp + obj.Monto
+                
+            } else if (obj.Tipo == "Salida") {
+                sumSalTemp = sumSalTemp + obj.Monto
+            }
+        })
+        //Aqui suma el doble - WARNING ¿Pasar a -Verificar turno-? - No se debe realizar la suma de monto inicial y montos entr y salds cada vez que se verifica
+        if(this.state.tipoObtenerMovimientos == 'verificarTurno'){
+            this.setState({
+                MontoEntradas: sumEntTemp,
+                MontoSalidas: sumSalTemp
+            })
+        }else {
+            this.setState({
+                MontoEntradas: sumEntTemp,
+                MontoSalidas: sumSalTemp
+            })
+        }
         
+        console.log('MF: ',this.state.MontoFinalTotal,' = ',
+                        'MFES: ', this.state.MontoFinalEfectivoSistema ,' + ',
+                        'MFTMC: ',this.state.MontoFinalTarjetaMasterCardSistema ,' + ',
+                        'MFTV: ',this.state.MontoFinalTarjetaVisaSistema, ' + ',
+                        'MFTA: ',this.state.MontoFinalTarjetaAmericanSistema, ' + ',
+                        'MFOT: ',this.state.MontoFinalOtraTarjetaSistema, ' + ',
+                        'MI: ',parseFloat(this.state.MontoInicial), ' + ',
+                        'ME: ',this.state.MontoEntradas, ' - ',
+                        'MS: ',this.state.MontoSalidas
+                        )
+    }
+
+    handleChangeMonto = (e) => {
+        const {name,value}= e.target
+        this.setState({
+            [name]:value
+        })
+        console.log("MFTS: ",this.state.MontoFinalEfectivoSistema,"MFTSTemp: ",this.state.MontoFinalEfectivoSistemaTemp)
+    }
+
+    handleChangeTipoMovimiento = (e)=>{
+        //Revisar aca el monto de entradas y ambiarlo por el monto toal final sistema
+        this.setState({
+            TipoMovimiento: e.target.value
+        })
+        console.log("HCTipoMovimiento: ",this.state.MontoFinalEfectivoSistemaTemp)
+    }
+
+    confirmaSupervisorMov = async(e) => { //Debe mandar el Id del supervisor y la contraseña y en la base confirmar que está bien retornando un estado "coinciden" o "no coinciden"
+    e.preventDefault()
+//Supervisor del movimiento de caja (E/S)
+    try
+        {
+            fetch('/api/cajas/user/validar',{
+                method:'POST',
+                body:JSON.stringify({
+                    Usuario: this.state.SupervisorMov,
+                    Password: this.state.PasswordMov  
+                }),
+                headers:{
+                    'Accept':'application/json',
+                    'Content-Type':'application/json'
+                }
+            })
+            .then(res=>res.json())
+            .then(data=>{ 
+                
+                this.setState({
+                    IdSupervisorMov: data.IdUsuario,
+                    ConfirmacionMov: data.respuesta
+                })
+            }
+            )
+            .catch(err=>console.log(err))       
+        }catch (err) {console.log(err)}
+    }
+
+    addMovimientoCaja = async(e) => {
+        e.preventDefault()
+        //Aqui se va agregar el movimiento en base al turno
+        if(this.state.TipoMovimiento === "Entrada"){
+            this.setState({
+                MontoFinalEfectivoSistema: parseFloat(this.state.MontoFinalEfectivoSistema) + parseFloat(this.state.Monto),
+                MontoFinalEfectivoSistemaTemp: parseFloat(this.state.MontoFinalEfectivoSistema) + parseFloat(this.state.Monto)
+            })
+            console.log("Entrada: ",parseFloat(this.state.MontoFinalEfectivoSistema))
+            try{
+                const res = await fetch(`/api/cajas/addMov`,{
+                    method:'POST',
+                    body: JSON.stringify({
+                        //IdTurno: this.state.IdTurno,
+                        IdSupervisor: this.state.IdSupervisorMov,
+                        TipoMovimiento:this.state.TipoMovimiento,
+                        Monto:this.state.Monto,
+                        Saldo:parseFloat(this.state.MontoFinalEfectivoSistema) + parseFloat(this.state.Monto),
+                        MontoFinalEfectivoSistema: parseFloat(this.state.MontoFinalEfectivoSistema) + parseFloat(this.state.Monto),
+                        Observacion:this.state.Observacion           
+                    }),
+                    headers: {
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json'
+                    }
+                })        
+                //console.log(res.json())    
+            }
+            catch (err) {console.log(err)}
+        }else{
+            if(this.state.TipoMovimiento === "Salida"){
+                this.setState({
+                    MontoFinalEfectivoSistema: parseFloat(this.state.MontoFinalEfectivoSistema) - parseFloat(this.state.Monto),
+                    MontoFinalEfectivoSistemaTemp: parseFloat(this.state.MontoFinalEfectivoSistema) - parseFloat(this.state.Monto)
+                })
+                console.log("Salida: ",parseFloat(this.state.MontoFinalEfectivoSistema))
+                try{
+                    const res = await fetch(`/api/cajas/addMov`,{
+                        method:'POST',
+                        body: JSON.stringify({
+                            //IdTurno: this.state.IdTurno,
+                            IdSupervisor: this.state.IdSupervisorMov,
+                            TipoMovimiento:this.state.TipoMovimiento,
+                            Monto:this.state.Monto,
+                            Saldo:parseFloat(this.state.MontoFinalEfectivoSistema) - parseFloat(this.state.Monto),
+                            MontoFinalEfectivoSistema: parseFloat(this.state.MontoFinalEfectivoSistema) - parseFloat(this.state.Monto),
+                            Observacion:this.state.Observacion           
+                        }),
+                        headers: {
+                        'Accept': 'application/json',
+                        'Content-Type': 'application/json'
+                        }
+                    })        
+                    //console.log(res.json())    
+                }
+                catch (err) {console.log(err)}
+            }else{
+                this.setState({
+                    MontoFinalEfectivoSistema: parseFloat(this.state.MontoFinalEfectivoSistema),
+                    MontoFinalEfectivoSistemaTemp: parseFloat(this.state.MontoFinalEfectivoSistema)
+                })
+                console.log("Nada: ",parseFloat(this.state.MontoFinalEfectivoSistema), " +- ", parseFloat(this.state.Monto))
+            }
+        }
+        
+        this.setState({
+            tipoObtenerMovimientos: "addMovimiento",
+            TipoMovimiento:'Seleccionar'
+        })
+        this.obtenerMovimientos();
     }
 
     confirmaSupervisor = async(e) => { //OTro Componente - Debe mandar el Id del supervisor y la contraseña y en la base confirmar que está bien retornando un estado "coinciden" o "no coinciden"
@@ -225,50 +482,24 @@ class AperturarTurnosMovcaja extends React.Component{
         catch (err) {console.log(err)}
     }
 
-    confirmaSupervisorMov = async(e) => { //Debe mandar el Id del supervisor y la contraseña y en la base confirmar que está bien retornando un estado "coinciden" o "no coinciden"
-    e.preventDefault()
-//Supervisor del movimiento de caja (E/S)
-    try
-        {
-            fetch('/api/cajas/user/validar',{
-                method:'POST',
-                body:JSON.stringify({
-                    Usuario: this.state.SupervisorMov,
-                    Password: this.state.PasswordMov  
-                }),
-                headers:{
-                    'Accept':'application/json',
-                    'Content-Type':'application/json'
-                }
-            })
-            .then(res=>res.json())
-            .then(data=>{ 
-                
-                this.setState({
-                    IdSupervisorMov: data.IdUsuario,
-                    ConfirmacionMov: data.respuesta
-                })
-            }
-            )
-            .catch(err=>console.log(err))  
-           
-        }
-    catch (err) {console.log(err)}
-}
+    
 
     obtenerCajas = async() => {
         this.setState({loading:true, error:null})
         try {
-            const response = await fetch(`/api/cajas/cajas/${this.state.IdPuntoVenta}`);//El idSucursal debe ser dinámico, se debe capturar de algun lado ni bien se crea una apertura (sesión) - Puede ser enviado por props
+            const response = await fetch(`/api/cajas/cajas/SinTurnos`);//El idSucursal debe ser dinámico, se debe capturar de algun lado ni bien se crea una apertura (sesión) - Puede ser enviado por props
             const data = await response.json();
+            console.log(data)
             this.setState({
                 loading: false,
-                dataC: data
+                dataC: data,
+                IdCaja: data.Cajas[0].IdCaja
             })
-           // console.log(data)
         }catch(error){
             this.setState({loading: false, error: error})
         }
+
+        
     }
 
     // obtenerUsuarios = async() => {
@@ -285,52 +516,6 @@ class AperturarTurnosMovcaja extends React.Component{
     //         this.setState({loading: false, error: error})
     //     }
     // }
-    addMovimientoCaja = async(e) => {
-        e.preventDefault()
-        //Aqui se va agregar el movimiento en base al turno
-        try{
-            const res = await fetch(`/api/cajas/addMov`,{
-                method:'POST',
-                body: JSON.stringify({
-                    //IdTurno: this.state.IdTurno,
-                    IdSupervisor: this.state.IdSupervisorMov,
-                    TipoMovimiento:this.state.TipoMovimiento,
-                    Monto:this.state.Monto,
-                    Saldo:this.state.MontoFinalEfectivoSistemaTemp,
-                    MontoFinalEfectivoSistema: this.state.MontoFinalEfectivoSistemaTemp,
-                    Observacion:this.state.Observacion           
-                }),
-                headers: {
-                'Accept': 'application/json',
-                'Content-Type': 'application/json'
-                }
-            })        
-            //console.log(res.json())    
-        }
-        catch (err) {console.log(err)}
-        this.setState({
-            MontoFinalEfectivoSistema: this.state.MontoFinalEfectivoSistemaTemp,
-            TipoMovimiento:'Seleccionar'
-        })
-        this.obtenerMovimientos();
-    }
-
-    obtenerMovimientos = async () =>{
-        this.LimpiarPantalla();
-
-        this.setState({loading:true, error:null})
-        try {
-            const response = await fetch(`/api/cajas/`);// ${this.state.IdTurno}El idTurno debe ser dinámico, se debe capturar el Idturno ni bien se crea una apertura - Puede ser enviado por props
-            const data = await response.json();
-            this.setState({
-                loading: false,
-                data: data
-            })
-            //console.log(data)
-        }catch(error){
-            this.setState({loading: false, error: error})
-        }
-    }
 
     LimpiarPantalla = () => {
         this.setState({
@@ -345,55 +530,112 @@ class AperturarTurnosMovcaja extends React.Component{
         });
     }
 
-    AperturarTurno = async(e) =>{  //Otro Componente
-        //Aqui va todo el modal con la información para aperturar una caja
-        //e.preventDefault()
-        try{
-            const res = await fetch(`/api/cajas/aperturar/turno`,{
-                method:'POST',
-                body: JSON.stringify({
-                    IdCaja: this.state.IdCaja,  
-                    IdSupervisor: this.state.IdSupervisorTurno, 
-                    MontoInicial: this.state.MontoInicial,  
-                    Observacion: this.state.ObservacionApertura         
-                }),
-                headers: {
-                    'Accept': 'application/json',
-                    'Content-Type': 'application/json'
-                }
+    getMontoFinalSistema = async(e) => {
+        
+        //Se debe traer el monto final.
+        this.setState({loading:true, error:null})
+        try {
+            
+            const response = await fetch(`/api/cajas/cierre/montosfinales/`);
+            const data = await response.json();
+            this.setState({
+                loading: false,
+                dataM: data, //Se guardan los montos de los reg de venta
             })
-            const rpta = await res.json() //Es una promesa, se usa await para recibir el resultado de la funcion JSON
-            console.log(rpta[0][0], rpta[1][0]) //00 es el IdTurnoCaja y el 10 es ManejaArqueo (En base a esto se musestra el arqueo, se activa/Desactiva el ingreso monto final)
-            if (rpta[1][0] == 1) {
+            console.log("Montos: ",data)
+            let posicion = -1;
+            if(data[0][0].length == 0)
+            {
+                console.log('aaaaaaaa')
+                //Revisar acá si al hacer ventas se malogran los calculos
+            
                 this.setState({
-                    ArqueoShow: false
+                    MontoFinalEfectivoSistema: this.state.MontoInicial+this.state.MontoEntradas - this.state.MontoSalidas,
+                    MontoFinalEfectivoSistemaTemp:this.state.MontoInicial+this.state.MontoEntradas - this.state.MontoSalidas,
+                    MontoFinalTarjetaMasterCardSistema:0,
+                    MontoFinalTarjetaVisaSistema:0,
+                    MontoFinalTarjetaAmericanSistema:0,
+                    MontoFinalOtraTarjetaSistema:0,
+                    MontoVentasSistema:0
+
                 })
-            }else {
+            }else{
+                data[0][0].map((obj) => { //dataM[0][0].map
+                    posicion ++;
+                    console.log("holis ",obj.IdTipoPago)
+                    if(obj.IdTipoPago == 1){ //Efectivo
+                        this.setState({
+                            MontoFinalEfectivoSistema: this.state.MontoFinalEfectivoSistema + parseFloat(data[0][0][posicion].TotalPorTipoPago),
+                            MontoFinalEfectivoSistemaTemp: this.state.MontoFinalEfectivoSistema +  parseFloat(data[0][0][posicion].TotalPorTipoPago) 
+                        })
+                    }
+                    if(obj.IdTipoPago == 2){ //MasterCard
+                        this.setState({
+                            MontoFinalTarjetaMasterCardSistema: this.state.MontoFinalTarjetaMasterCardSistema + parseFloat(data[0][0][posicion].TotalPorTipoPago)
+                        })
+                    }
+                    if(obj.IdTipoPago == 3){ //Visa
+                        this.setState({
+                            MontoFinalTarjetaVisaSistema: this.state.MontoFinalTarjetaVisaSistema + parseFloat(data[0][0][posicion].TotalPorTipoPago)
+                        })
+                    }
+                    if(obj.IdTipoPago == 4){ //American
+                        this.setState({
+                            MontoFinalTarjetaAmericanSistema: this.state.MontoFinalTarjetaAmericanSistema + parseFloat(data[0][0][posicion].TotalPorTipoPago)
+                        })
+                    }
+                    if(obj.IdTipoPago == 5){ //Otra targeta
+                        this.setState({
+                            MontoFinalOtraTarjetaSistema: this.state.MontoFinalOtraTarjetaSistema + parseFloat(data[0][0][posicion].TotalPorTipoPago)
+                        })
+                    }
+                })
                 this.setState({
-                    ArqueoShow: true
+                    MontoFinalTotal: (parseFloat(this.state.MontoFinalEfectivoSistema) + 
+                                      parseFloat(this.state.MontoFinalTarjetaMasterCardSistema) + 
+                                      parseFloat(this.state.MontoFinalTarjetaVisaSistema) + 
+                                      parseFloat(this.state.MontoFinalTarjetaAmericanSistema) + 
+                                      parseFloat(this.state.MontoFinalOtraTarjetaSistema) ),
+                    MontoVentasSistema: data[0][0][0].TotalPorTipoPago
                 })
             }
+            //******************* si comento esto se soluciona el problema de la impresion, analizar el porque pasa esto (cuando no hay ventas) */
             
+            console.log('MF: ',this.state.MontoFinalTotal,' = ',
+                        'MFES: ', this.state.MontoFinalEfectivoSistema ,' + ',
+                        'MFTMC: ',this.state.MontoFinalTarjetaMasterCardSistema ,' + ',
+                        'MFTV: ',this.state.MontoFinalTarjetaVisaSistema, ' + ',
+                        'MFTA: ',this.state.MontoFinalTarjetaAmericanSistema, ' + ',
+                        'MFOT: ',this.state.MontoFinalOtraTarjetaSistema, ' + ',
+                        'MI: ',parseFloat(this.state.MontoInicial), ' + ',
+                        'ME: ',this.state.MontoEntradas, ' - ',
+                        'MS: ',this.state.MontoSalidas
+                        )
+            //this.handleSavePDF();
+        }catch(error){
+            this.setState({loading: false, error: error})
         }
-        catch (err) {console.log(err)}
-        this.ActivarMovimientos()
-        this.handleCloseModal()
     }
 
     CerrarTurno = async(e) => {
         e.preventDefault();
+        let pdf = await this.handleSavePDF();
         try{
             const res = await fetch(`/api/cajas/cierre/turno`,{
                 method:'PUT',
                 body: JSON.stringify({
                     MontoFinalEfectivoSistema: this.state.MontoFinalEfectivoSistema, 
-                    MontoFinalTarjetaCSistema: this.state.MontoFinalTarjetaCSistema, 
-                    MontoFinalTarjetaDSistema: this.state.MontoFinalTarjetaDSistema, 
+                    MontoFinalTarjetaMasterCardSistema: this.state.MontoFinalTarjetaMasterCardSistema, 
+                    MontoFinalTarjetaVisaSistema: this.state.MontoFinalTarjetaVisaSistema, 
+                    MontoFinalTarjetaAmericanSistema: this.state.MontoFinalTarjetaAmericanSistema, 
                     MontoFinalOtraTarjetaSistema: this.state.MontoFinalOtraTarjetaSistema, 
+
                     MontoFinalEfectivoFisico: this.state.MontoFinalEfectivoFisico, 
-                    MontoFinalTarjetaCFisico: this.state.MontoFinalTarjetaCFisico, 
-                    MontoFinalTarjetaDFisico: this.state.MontoFinalTarjetaDFisico, 
-                    MontoFinalOtraTarjetaFisico: this.state.MontoFinalOtraTarjetaFisico,  
+                    MontoFinalTarjetaMasterCardFisico: this.state.MontoFinalTarjetaMasterCardFisico, 
+                    MontoFinalTarjetaVisaFisico: this.state.MontoFinalTarjetaVisaFisico, 
+                    MontoFinalTarjetaAmericanFisico: this.state.MontoFinalTarjetaAmericanFisico, 
+                    MontoFinalOtraTarjetaFisico: this.state.MontoFinalOtraTarjetaFisico,   
+
                     billetes200: this.state.billetes200, 
                     billetes100: this.state.billetes100, 
                     billetes50: this.state.billetes50, 
@@ -413,6 +655,7 @@ class AperturarTurnosMovcaja extends React.Component{
             })          
         }
         catch (err) {console.log(err)}
+        
         this.reiniciarParaApertura()
     }
 
@@ -431,17 +674,22 @@ class AperturarTurnosMovcaja extends React.Component{
             IdPuntoVenta:1, 
             IdCaja:1,
             //IdTurno: '', 
-            MontoInicial:'',
-            MontoFinalEfectivoSistema:'', 
-            MontoFinalEfectivoSistemaTemp:'',
-            MontoFinalTarjetaCSistema:0,
-            MontoFinalTarjetaDSistema:0,
+            MontoInicial:0,
+            MontoVentasSistema:0,
+            MontoFinalEfectivoSistema:0, 
+            MontoFinalEfectivoSistemaTemp:0,
+            MontoFinalTarjetaMasterCardSistema:0,
+            MontoFinalTarjetaVisaSistema:0,
+            MontoFinalTarjetaAmericanSistema:0,
             MontoFinalOtraTarjetaSistema:0,
             
-            MontoFinalEfectivoFisico:0,
-            MontoFinalTarjetaCFisico:0,
-            MontoFinalTarjetaDFisico:0,
             MontoFinalOtraTarjetaFisico:0,
+            MontoFinalTarjetaMasterCardFisico:0,
+            MontoFinalTarjetaVisaFisico:0,
+            MontoFinalTarjetaAmericanFisico:0,
+            MontoFinalTotal:0,
+            MontoEntradas:0,
+            MontoSalidas:0,
             dataC:{
                 Cajas:[]
             },
@@ -458,16 +706,22 @@ class AperturarTurnosMovcaja extends React.Component{
             Observacion:'',
             loading: true,
             error:null,
-        })
-    }
+            tipoObtenerMovimientos: "",
+            Saldo:0,
 
-    ActivarMovimientos = () => {
-        const show = this.state.show;
-        this.setState({
-            show: !show,
-            MontoFinalEfectivoSistema:this.state.MontoInicial,
-            MontoFinalEfectivoSistemaTemp:this.state.MontoInicial
+            billetes200: 0, 
+            billetes100: 0, 
+            billetes50: 0, 
+            billetes20: 0, 
+            billetes10: 0, 
+            monedas5: 0, 
+            monedas2: 0, 
+            monedas1: 0,     
+            monedas05: 0, 
+            monedas02: 0, 
+            monedas01: 0,    
         })
+        window.location.replace('/AperturarTurnosMovcaja/');
     }
 
     CalcularArqueo = (e) => {
@@ -507,25 +761,80 @@ class AperturarTurnosMovcaja extends React.Component{
         })
         //this.obtenerUsuarios() Cuando le das click al boton recien te trae los usuarios
         this.obtenerCajas()
+        
     }
 
     handleOpenModalCierre = (e) => {
         this.setState({
             modalIsOpenCierre:true
         })
+        
     }
   
     handleCloseModalCierre = (e) => {
         this.setState({
             modalIsOpenCierre:false
         })
-
+        let posicion = -1;
+    //Aqui va la funcion contraria a la que se hace al abrir el modal
+    console.log(this.state.dataM)
+    this.state.dataM[0][0].map((obj) => { //
+        posicion ++;
+        console.log("bais ",obj.IdTipoPago)
+        if(obj.IdTipoPago == 1){ //Efectivo
+            this.setState({
+                MontoFinalEfectivoSistema: this.state.MontoFinalEfectivoSistema - parseFloat(this.state.dataM[0][0][posicion].TotalPorTipoPago),
+                MontoFinalEfectivoSistemaTemp: this.state.MontoFinalEfectivoSistema -  parseFloat(this.state.dataM[0][0][posicion].TotalPorTipoPago) 
+            })
+        }
+        if(obj.IdTipoPago == 2){ //MasterCard
+            this.setState({
+                MontoFinalTarjetaMasterCardSistema: this.state.MontoFinalTarjetaMasterCardSistema - parseFloat(this.state.dataM[0][0][posicion].TotalPorTipoPago)
+            })
+        }
+        if(obj.IdTipoPago == 3){ //Visa
+            this.setState({
+                MontoFinalTarjetaVisaSistema: this.state.MontoFinalTarjetaVisaSistema - parseFloat(this.state.dataM[0][0][posicion].TotalPorTipoPago)
+            })
+        }
+        if(obj.IdTipoPago == 4){ //American
+            this.setState({
+                MontoFinalTarjetaAmericanSistema: this.state.MontoFinalTarjetaAmericanSistema - parseFloat(this.state.dataM[0][0][posicion].TotalPorTipoPago)
+            })
+        }
+        if(obj.IdTipoPago == 5){ //Otra targeta
+            this.setState({
+                MontoFinalOtraTarjetaSistema: this.state.MontoFinalOtraTarjetaSistema - parseFloat(this.state.dataM[0][0][posicion].TotalPorTipoPago)
+            })
+        }
+    })
+    console.log(this.state.MontoFinalTotal)
+    this.setState({
+        MontoFinalTotal: (parseFloat(this.state.MontoFinalEfectivoSistema) - 
+                          parseFloat(this.state.MontoFinalTarjetaMasterCardSistema) - 
+                          parseFloat(this.state.MontoFinalTarjetaVisaSistema) - 
+                          parseFloat(this.state.MontoFinalTarjetaAmericanSistema) - 
+                          parseFloat(this.state.MontoFinalOtraTarjetaSistema) )
+    })
+    console.log('MF: ',this.state.MontoFinalTotal,' = ',
+                'MFES: ', this.state.MontoFinalEfectivoSistema ,' + ',
+                'MFTMC: ',this.state.MontoFinalTarjetaMasterCardSistema ,' + ',
+                'MFTV: ',this.state.MontoFinalTarjetaVisaSistema, ' + ',
+                'MFTA: ',this.state.MontoFinalTarjetaAmericanSistema, ' + ',
+                'MFOT: ',this.state.MontoFinalOtraTarjetaSistema, ' + ',
+                'MI: ',parseFloat(this.state.MontoInicial), ' + ',
+                'ME: ',this.state.MontoEntradas, ' - ',
+                'MS: ',this.state.MontoSalidas
+                )
     }
 
     handleClickNuevoCierre = (e)=>{
         this.setState({
             modalIsOpenCierre:true
         })
+        //LLamar a la funcion traer montos
+        this.getMontoFinalSistema();
+        
     }
 
     handleChange = (e)=>{
@@ -533,6 +842,7 @@ class AperturarTurnosMovcaja extends React.Component{
         this.setState({
             [name]:value
         })
+        console.log(e.target.value)
     }
 
     handleChangeArqueo = (e)=>{
@@ -543,32 +853,359 @@ class AperturarTurnosMovcaja extends React.Component{
         console.log(e.target.name, " - ", e.target.value)
     }
 
-    handleChangeTipoMovimiento = (e)=>{
-        
-        if(e.target.value === "Entrada"){
+    TraerInfoPDF = async() => {
+        this.setState({loading:true, error:null})
+        try {
+            const response = await fetch(`/api/cajas/cierreTurno/InfoPDF/`);
+            const data = await response.json();
             this.setState({
-                MontoFinalEfectivoSistemaTemp: parseFloat(this.state.MontoFinalEfectivoSistema) + parseFloat(this.state.Monto)
+                loading: false,
+                dataPdf: data
             })
-        }else{
-            if(e.target.value === "Salida"){
-                this.setState({
-                    MontoFinalEfectivoSistemaTemp: parseFloat(this.state.MontoFinalEfectivoSistema) - parseFloat(this.state.Monto)
-                })
-            }else{
-                this.setState({
-                    MontoFinalEfectivoSistemaTemp: parseFloat(this.state.MontoFinalEfectivoSistema)
-                })
-            }
+            console.log(data[0][0][0])            
+        }catch(error){
+            this.setState({loading: false, error: error})
         }
-        this.setState({
-            TipoMovimiento: e.target.value
-        })
     }
-    handleChangeMonto = (e) => {
-        const {name,value}= e.target
-        this.setState({
-            [name]:value
-        })
+
+    ToDay = () => {
+        let today = new Date();
+        let hoy = ''
+        //Día
+        if((today.getDate()) < 10){
+            hoy = hoy.concat('0',(today.getDate()))
+        } else{
+            hoy = hoy.concat(today.getDate())
+        }
+        //Mes
+        if((today.getMonth()+1) < 10){
+            hoy = hoy.concat('/0',(today.getMonth()+1))
+        } else{
+            hoy = hoy.concat('/',(today.getMonth()+1))
+        }
+
+        hoy = hoy.concat('/',today.getFullYear(),' ')
+
+        //Hora
+        if((today.getHours()) < 10){
+            hoy = hoy.concat('0',(today.getHours()))
+        } else{
+            hoy = hoy.concat(today.getHours())
+        }
+        //Minuto
+        if((today.getMinutes()) < 10){
+            hoy = hoy.concat(':0',(today.getMinutes()))
+        } else{
+            hoy = hoy.concat(':',(today.getMinutes()))
+        }
+        console.log(hoy)
+        return hoy;
+    }
+
+    handleSavePDF = async() => {
+        await this.TraerInfoPDF();
+        //*********** Tablas
+        // let doc = new jsPDF({
+        //   orientation: "landscape"
+        // });
+        // var pageHeight =
+        //   doc.internal.pageSize.height || doc.internal.pageSize.getHeight();
+        // var pageWidth =
+        //   doc.internal.pageSize.width || doc.internal.pageSize.getWidth();
+        // doc.setFontSize(14);
+        // doc.text("REPORTE DE CIERRE DE CAJA:", 10, 10);//(landscape 110 --- portrait 70)
+        // doc.setFontSize(14);
+        // doc.text("SISTEMA", 135, 10);
+        // doc.autoTable({
+        //     head: [['MONTO INICIAL','MONTO VENTAS','MONTO ENTRADAS','MONTO SALIDAS','MONTO TOTAL EFECTIVO','MONTO TARJETA MASTERCARD','MONTO TARJETA VISA','MONTO TARJETA AMERICAN','MONTO OTRAS TARJETAS','MONTO FINAL TOTAL']],
+        //     body:[
+        //       [`${this.state.MontoInicial}`,`${this.state.MontoVentasSistema}`,`${this.state.MontoEntradas}`,`${this.state.MontoSalidas}`,`${(this.state.MontoFinalEfectivoSistema).toFixed(6)}`,`${this.state.MontoFinalTarjetaMasterCardSistema}`,`${this.state.MontoFinalTarjetaVisaSistema}`,`${this.state.MontoFinalTarjetaAmericanSistema}`,`${this.state.MontoFinalOtraTarjetaSistema}`,`${(this.state.MontoFinalEfectivoSistema + this.state.MontoFinalTarjetaMasterCardSistema +this.state.MontoFinalTarjetaVisaSistema + this.state.MontoFinalTarjetaAmericanSistema +this.state.MontoFinalOtraTarjetaSistema).toFixed(6)}`]
+        //     ]
+        //   });
+        //   doc.setFontSize(14);
+        //   doc.text("FISICO", 135, 43);//(landscape 110 --- portrait 70)
+
+        //   doc.autoTable({
+        //     head: [['MONTO INICIAL','MONTO VENTAS','MONTO ENTRADAS','MONTO SALIDAS','MONTO TOTAL EFECTIVO','MONTO TARJETA MASTERCARD','MONTO TARJETA VISA','MONTO TARJETA AMERICAN','MONTO OTRAS TARJETAS','MONTO FINAL TOTAL']],
+        //     body:[
+        //       [`${this.state.MontoInicial}`,``,``,``,`${(this.state.MontoFinalEfectivoFisico).toFixed(6)}`,`${this.state.MontoFinalTarjetaMasterCardFisico}`,`${this.state.MontoFinalTarjetaVisaFisico}`,`${this.state.MontoFinalTarjetaAmericanFisico}`,`${this.state.MontoFinalOtraTarjetaFisico}`,`${(this.state.MontoFinalEfectivoFisico + this.state.MontoFinalTarjetaMasterCardFisico +this.state.MontoFinalTarjetaVisaFisico + this.state.MontoFinalTarjetaAmericanFisico +this.state.MontoFinalOtraTarjetaFisico).toFixed(6)}`]
+        //     ]
+        //   });
+
+        /************** Info parecida al de MiFactura
+        let doc = new jsPDF({
+          orientation: "portrait"
+        });
+        var pageHeight =
+          doc.internal.pageSize.height || doc.internal.pageSize.getHeight();
+        var pageWidth =
+        doc.internal.pageSize.width || doc.internal.pageSize.getWidth();
+
+        let posY = 1;
+        let restC = pageWidth - 142
+
+        doc.setFontSize(8);
+posY = posY + 2;
+        doc.text(`${this.state.dataPdf[0][0][0].Nombre}` , 20, posY);//Nombre sucursal  3
+posY = posY + 3;
+        doc.text(`RUC: ${this.state.dataPdf[0][0][0].Ruc}` , 22, posY);//Ruc 6
+        doc.setFontSize(5);
+posY = posY + 3;
+        doc.text(`${this.state.dataPdf[0][0][0].Direccion}` , 8, posY);//Direccion 9
+        doc.setFontSize(8);
+        doc.setFontStyle("bold")
+posY = posY + 4;
+        doc.text("CORTE DE CAJA", 23, posY);//(landscape 110 --- portrait 80) 13
+        doc.setFontStyle("normal")
+posY = posY + 2;
+        doc.text(`${this.state.dataPdf[0][0][0].NombreUbigeo}`,1,posY); //15
+        doc.setFontSize(6);
+posY = posY + 3;
+        doc.text(`${this.state.dataPdf[0][0][0].NombreUbigeo}`,1,posY); //18
+        doc.setFontSize(8);
+        doc.setFontStyle("bold")
+posY = posY + 1;
+        doc.text("_______________________________________________",1,posY); //19
+        doc.setFontStyle("normal")
+posY = posY + 4;
+        doc.setFontSize(8);
+        doc.text(`FECHA: `,1,posY);
+        doc.text(`${this.ToDay()}`,restC - `${this.ToDay().length}`, posY);//Fecha y hora pageWidth 210
+posY = posY + 4;
+        doc.text(`VENDEDOR: `,1,posY);
+        doc.text(`${this.state.dataPdf[0][0][0].Usuario}`, restC - `${this.state.dataPdf[0][0][0].Usuario.length}`, posY);
+posY = posY + 4;
+        doc.text(`CAJA: `,1,posY);
+        doc.text(`${this.state.dataPdf[0][0][0].NombreCaja}`, restC - `${this.state.dataPdf[0][0][0].NombreCaja.length}`, posY);
+        doc.setFontStyle("bold")
+posY = posY + 1;
+        doc.text("_______________________________________________",1,posY); //19
+posY = posY + 4;
+        doc.text("DETALLE DE VENTA", 20, posY);//(landscape 110 --- portrait 80) 13
+        doc.setFontStyle("normal")
+posY = posY + 4;
+        doc.text(`EFECTIVO: `,1,posY);//REVISAR PORQUE TRAE 0
+        doc.text(`${(this.state.MontoFinalEfectivoSistema).toFixed(2)}`, restC - `${(this.state.MontoFinalEfectivoSistema).toFixed(2).length}`, posY);
+
+
+
+
+        // doc.text(`MONTO INICIAL: ${this.state.MontoInicial}`, 1, posY);
+        // doc.text(`MONTO VENTAS: ${this.state.MontoVentasSistema}`, 1, 24);
+        // doc.text(`MONTO ENTRADAS: ${this.state.MontoEntradas}`, 1, 27);
+        // doc.text(`MONTO SALIDAS: ${this.state.MontoSalidas}`, 1, 30);
+        // doc.text(`MONTO TOTAL EFECTIVO: ${(this.state.MontoFinalEfectivoSistema).toFixed(6)}`, 10, 50);
+        // doc.text(`MONTO TARJETA MASTERCARD: ${this.state.MontoFinalTarjetaMasterCardSistema}`, 10, 55);
+        // doc.text(`MONTO TARJETA VISA: ${this.state.MontoFinalTarjetaVisaSistema}`, 10, 60);
+        // doc.text(`MONTO TARJETA AMERICAN: ${this.state.MontoFinalTarjetaAmericanSistema}`, 10, 65);
+        // doc.text(`MONTO OTRAS TARJETAS: ${this.state.MontoFinalOtraTarjetaSistema}`, 10, 70);
+        // doc.text(`MONTO FINAL TOTAL: ${(this.state.MontoFinalEfectivoSistema + 
+        //                                 this.state.MontoFinalTarjetaMasterCardSistema +
+        //                                 this.state.MontoFinalTarjetaVisaSistema +
+        //                                 this.state.MontoFinalTarjetaAmericanSistema +
+        //                                 this.state.MontoFinalOtraTarjetaSistema).toFixed(6)}`, 10, 75);
+
+
+    *********************** Info Tamaño Ticket */
+        const mmPageSize = [80, 3276];
+        const ptPageSize = mmPageSize.map(coord => coord * 2.83465);
+
+        var doc = new jsPDF({
+            orientation: "portrait",
+            unit: "mm",
+            format: ptPageSize
+        });
+
+        let nombreArchivo = `${this.ToDay()}` + "-" + `${this.state.dataPdf[0][0][0].NombreCaja}`; //Nombre del archivo (fecha + nombre caja)
+        
+
+        const pageHeight = doc.internal.pageSize.height || doc.internal.pageSize.getHeight();
+        const pageWidth =  doc.internal.pageSize.width || doc.internal.pageSize.getWidth();
+        
+        const logoP = loadImage("/00000000001.png");
+        const logo = await logoP;
+        doc.addImage(logo, "JPEG", 13, 10, 55, 0);
+
+        doc.setDrawColor(0, 0, 0);
+        doc.line(4, 25, 76, 25);
+
+        const ComprobanteStyle = new Style(10, "bold", 1);
+        const ComprobanteSection = new Section(
+            doc,
+            24,
+            30,
+            ComprobanteStyle,
+            55
+        );
+    
+        const ComprobanteSection2 = new Section(
+            doc,
+            29,
+            ComprobanteSection.y + 4,
+            ComprobanteStyle,
+            ComprobanteSection.width
+        );
+
+        ComprobanteSection.write("CIERRE DE CAJA".toUpperCase());
+        ComprobanteSection2.write(`${this.state.dataPdf[0][0][0].NombreCaja}`.toUpperCase());
+
+        doc.setDrawColor(0, 0, 0);
+        doc.line(4, ComprobanteSection.y + 2.5, 76, ComprobanteSection.y + 2.5);
+
+         /** Empresa Info**/
+
+        const EmpresaTittleStyle = new Style(9, "normal", 1);
+        const EmpresaTittleSection = new Section(
+            doc,
+            4,
+            ComprobanteSection2.y + 3.2,
+            EmpresaTittleStyle,
+            ComprobanteSection.width
+        );
+
+        EmpresaTittleSection.write(`${this.state.dataPdf[0][0][0].Ruc}`, EmpresaTittleStyle);
+        EmpresaTittleSection.write(`${this.state.dataPdf[0][0][0].RazonSocial}`.toUpperCase(), EmpresaTittleStyle);
+        
+        const EmpresaDataStyle = new Style(7, "normal", 1);
+        const EmpresaDataSection = new Section(
+          doc,
+          EmpresaTittleSection.x,
+          EmpresaTittleSection.y,
+          EmpresaDataStyle,
+          EmpresaTittleSection.width
+        );
+        EmpresaDataSection.write(`${this.state.dataPdf[0][0][0].Direccion}`.toUpperCase());
+        EmpresaDataSection.write(`${this.state.dataPdf[0][0][0].Nombre}`.toUpperCase());
+
+        const usuarioStyle = new Style(8, "normal", 1);
+        const usuarioSection = new Section(
+          doc,
+          EmpresaDataSection.x,
+          EmpresaDataSection.y + 4,
+          usuarioStyle,
+          EmpresaDataSection.width
+        );
+       
+        usuarioSection.write(`FECHA DE EMISIÓN: ${this.ToDay()}`);
+        usuarioSection.write(
+            `USUARIO: ${this.state.dataPdf[0][0][0].Usuario}`,
+            usuarioSection
+        );
+        usuarioSection.write(
+            `SUPERVISOR: ${this.state.dataPdf[0][0][0].Supervisor}`,
+            usuarioSection
+        );
+
+        doc.setDrawColor(0, 0, 0); 
+        doc.line(4, usuarioSection.y, 76, usuarioSection.y);
+
+        const MontosStyle = new Style(9, "normal", 1);
+        const MontosSection = new Section(
+            doc,
+            4,
+            usuarioSection.y + 4,
+            MontosStyle,
+            usuarioSection.width
+        );
+
+        MontosSection.write(`           TIPO                             MONTO`, MontosStyle);
+
+        doc.setDrawColor(0, 0, 0); 
+        doc.line(4, MontosSection.y, 76, MontosSection.y);
+
+        const TipoMontoStyle = new Style(9, "normal", 1);
+        const TipoMontoSection = new Section(
+            doc,
+            4,
+            MontosSection.y + 4,
+            TipoMontoStyle,
+            MontosSection.width
+        );
+
+        TipoMontoSection.write(`Efectivo                                   ${(this.state.MontoFinalEfectivoSistema).toFixed(2)}`, TipoMontoStyle);
+        TipoMontoSection.write(`T. MasterCard                         ${this.state.MontoFinalTarjetaMasterCardSistema}`, TipoMontoStyle);
+        TipoMontoSection.write(`T. Visa                                     ${this.state.MontoFinalTarjetaVisaSistema}`, TipoMontoStyle);
+        TipoMontoSection.write(`T. American                             ${this.state.MontoFinalTarjetaAmericanSistema}`, TipoMontoStyle);
+
+        doc.setDrawColor(0, 0, 0); 
+        doc.line(4, TipoMontoSection.y, 76, TipoMontoSection.y);
+
+        const TotalStyle = new Style(9, "normal", 1);
+        const TotalSection = new Section(
+            doc,
+            4,
+            TipoMontoSection.y + 4,
+            TotalStyle,
+            TipoMontoSection.width
+        );
+
+        TotalSection.write(`TOTAL                                   ${(this.state.MontoFinalTotal).toFixed(2)}`, TotalStyle);
+       
+        doc.setDrawColor(0, 0, 0); 
+        doc.line(4, TotalSection.y, 76, TotalSection.y);
+
+        const EfectivoEnCajaStyle = new Style(10, "bold", 1);
+        const EfectivoEnCajaSection = new Section(
+            doc,
+            23,
+            TotalSection.y + 4,
+            EfectivoEnCajaStyle,
+            TotalSection.width
+        );
+
+        EfectivoEnCajaSection.write("EFECTIVO EN CAJA");
+
+        doc.setDrawColor(0, 0, 0);
+        doc.line(4, EfectivoEnCajaSection.y, 76, EfectivoEnCajaSection.y);
+
+        const DatosStyle = new Style(9, "normal", 1);
+        const DatosSection = new Section(
+            doc,
+            4,
+            EfectivoEnCajaSection.y + 4,
+            DatosStyle,
+            EfectivoEnCajaSection.width
+        );
+
+        DatosSection.write(`Ventas Efectivo                      ${(this.state.MontoVentasSistema).toFixed(2)}`, DatosStyle);
+        DatosSection.write(`Monto Inicial                           ${(this.state.MontoInicial).toFixed(2)}`, DatosStyle);
+        DatosSection.write(`Ingresos                                  ${(this.state.MontoEntradas).toFixed(2)}`, DatosStyle);
+        DatosSection.write(`Egresos                                   ${(this.state.MontoSalidas).toFixed(2)}`, DatosStyle);
+        
+        doc.setDrawColor(0, 0, 0);
+        doc.line(4, DatosSection.y, 76, DatosSection.y);
+
+        const TotalEfectivoStyle = new Style(9, "normal", 1);
+        const TotalEfectivoSection = new Section(
+            doc,
+            4,
+            DatosSection.y + 4,
+            TotalEfectivoStyle,
+            DatosSection.width
+        );
+
+        TotalEfectivoSection.write(`TOTAL EN CAJA                    ${(this.state.MontoFinalEfectivoSistema).toFixed(2)}`, TotalEfectivoStyle);
+       
+        const TotalEfectivo2Style = new Style(9, "normal", 1);
+        const TotalEfectivo2Section = new Section(
+            doc,
+            4,
+            TotalEfectivoSection.y + 6,
+            TotalEfectivo2Style,
+            TotalEfectivoSection.width
+        );
+
+        TotalEfectivo2Section.write(`Firma`, TotalEfectivo2Style);
+        doc.setDrawColor(0, 0, 0);
+        doc.line(4, TotalEfectivo2Section.y + 4, 76, TotalEfectivo2Section.y + 4)
+        doc.line(4, TotalEfectivo2Section.y + 4.1, 76, TotalEfectivo2Section.y + 4.1)
+        
+
+        //Guardar el pdf
+        //doc.autoPrint(); Imprimir
+        doc.save(nombreArchivo+".pdf");
+        window.open(doc.output("bloburl"), "_blank");
+        
     }
 
     render(){
@@ -658,9 +1295,11 @@ class MovimientosCaja extends React.Component{
         return(
             <div className="row form-group col-12">  
             <br/>
+            <div className="col-4">
             <ListMovimientos 
                 state = {this.props.state}
             />
+            </div>
             {/* formulario para registrar un movimiento */}
             <form onSubmit={this.props.addMovimientoCaja} className="col col-8">
                 <div className="card cardEmpresas bg-light col-12">
@@ -691,7 +1330,7 @@ class MovimientosCaja extends React.Component{
                                 </div>
                                 {/* Si es configurable, se debe cambiar la confirmacion de dos lineas de abajo */}
                                 <div className="col-10"></div>
-                                { this.props.state.ConfirmacionMov && <button className="col-2">Guardar</button> }
+                                { this.props.state.ConfirmacionMov && <button className=" btn btn-outline-primary far fa-save"> Guardar</button> }
                             </div>
                         </div>
                 </div>
@@ -816,9 +1455,9 @@ class TurnoCierre extends React.Component{ //Va todo el formulario de cierre de 
                                 <tbody>
                                     <tr>
                                         <td align="center"><img src={EfectivoLogo}/>Efectivo</td>
-                                        <td align="center">{this.props.state.MontoFinalEfectivoSistema}</td>
+                                        <td align="center">{this.props.state.MontoFinalEfectivoSistema.toFixed(2)}</td>
                                         <td>
-                                            <input onChange={this.props.handleChange} type="number" placeholder="Monto Físico" name="MontoFinalEfectivoFisico" value={this.props.state.MontoFinalEfectivoFisico}></input>
+                                            <input disabled={!this.props.state.ArqueoShow} onChange={this.props.handleChange} type="number" placeholder="Monto Físico" name="MontoFinalEfectivoFisico" value={this.props.state.MontoFinalEfectivoFisico}></input>
                                         </td>
                                     </tr>
                                     <tr>
@@ -852,18 +1491,19 @@ class TurnoCierre extends React.Component{ //Va todo el formulario de cierre de 
                                 </tbody>
                             </table>  
                             <div className="col-3"></div>
-                                <label>Monto Final Total Sistema:  {parseFloat(this.props.state.MontoFinalEfectivoSistema) +
-                                                            parseFloat(this.props.state.MontoFinalTarjetaMasterCardSistema) +
-                                                            parseFloat(this.props.state.MontoFinalTarjetaVisaSistema) +
-                                                            parseFloat(this.props.state.MontoFinalTarjetaAmericanSistema) +
-                                                            parseFloat(this.props.state.MontoFinalOtraTarjetaSistema)} </label> 
+                            <label>Monto Final Total Sistema:  {(parseFloat(this.props.state.MontoFinalTotal)).toFixed(2)} </label> 
                             <div className="col-3"></div>
-                                <label>Monto Final Total Físico:  {parseFloat(this.props.state.MontoFinalEfectivoFisico) +
+                                <label>Monto Final Total Físico:  {( parseFloat(this.props.state.MontoFinalEfectivoFisico) +
                                                             parseFloat(this.props.state.MontoFinalTarjetaMasterCardFisico) +
                                                             parseFloat(this.props.state.MontoFinalTarjetaVisaFisico) +
                                                             parseFloat(this.props.state.MontoFinalTarjetaAmericanFisico) +
-                                                            parseFloat(this.props.state.MontoFinalOtraTarjetaFisico)} </label>      
-        
+                                                            parseFloat(this.props.state.MontoFinalOtraTarjetaFisico)).toFixed(2)} </label>      
+                            <div className="col-3"></div>
+                            <div className="row form-group col-12">
+                                <div className="col-6"></div>
+                                <button className="btn btn-outline-primary fas fa-arrow-alt-circle-up" type="submit"> Cerrar Caja</button>        
+                            </div>
+                            
                         </div>
                     </div>
                     
@@ -940,11 +1580,13 @@ class TurnoCierre extends React.Component{ //Va todo el formulario de cierre de 
                                     </tr>
                                 </tbody>
                             </table> 
-                            <button onClick={this.props.CalcularArqueo}>Calcular</button>
+                            <div className="row form-group col-12">
+                                <div className="col-6"></div>
+                                <button className="btn btn-outline-primary fas fa-arrow-alt-circle-up" onClick={this.props.CalcularArqueo}> Calcular</button>
+                            </div>
                         </div> 
                     </div>  
                 </div>
-                <button type="submit">Cerrar Caja</button>    
             </form>
             </React.Fragment>
         )
