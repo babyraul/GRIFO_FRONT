@@ -123,12 +123,16 @@ class PreVentaEdit extends React.Component{
         this.setState({loading:true, error:null})
         try {
             const response = await fetch(`/api/cajas/verificar/Turno`);
+            //console.log(response)
             const data = await response.json();
+            //console.log(data)
             this.setState({
                 loading: false,
-                IdTurno:data.Turno[0][0].IdTurnoCaja
+                IdTurno:data.Turno?data.Turno[0][0].IdTurnoCaja:null
             })
-            console.log(data.Turno[0][0].IdTurnoCaja)
+            if (this.state.IdTurno===null) {
+                this.props.history.push(`/AperturarTurnosMovcaja`)
+            }
         } catch (error) {
             this.setState({loading: false, error: error})
         }
