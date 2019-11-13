@@ -34,17 +34,17 @@ import { Style, Section } from "../../pages/RegistroVentas/ClasesImpresion.js";
 import { isNull } from 'util';
 import { tsMethodSignature } from '@babel/types';
 
-// function loadImage(url) {
-//     return new Promise(resolve => {
-//       let img = new Image();
-//       img.onload = () => resolve(img);
-//       img.crossOrigin = "anonymous";
-//       // img.style.height = "40px";
-//       // img.style.width = "40px";
-//       img.src = url;
-//       console.log(img);
-//     });
-//   }
+function loadImage(url) {
+    return new Promise(resolve => {
+      let img = new Image();
+      img.onload = () => resolve(img);
+      img.crossOrigin = "anonymous";
+      // img.style.height = "40px";
+      // img.style.width = "40px";
+      img.src = url;
+      console.log(img);
+    });
+  }
 
 class AperturarTurnosMovcaja extends React.Component{
     constructor(){
@@ -619,7 +619,7 @@ class AperturarTurnosMovcaja extends React.Component{
 
     CerrarTurno = async(e) => {
         e.preventDefault();
-        this.handleSavePDF();
+        let pdf = await this.handleSavePDF();
         try{
             const res = await fetch(`/api/cajas/cierre/turno`,{
                 method:'PUT',
@@ -1022,9 +1022,9 @@ posY = posY + 4;
         const pageHeight = doc.internal.pageSize.height || doc.internal.pageSize.getHeight();
         const pageWidth =  doc.internal.pageSize.width || doc.internal.pageSize.getWidth();
         
-        // const logoP = loadImage("/20539952413.png");
-        // const logo = await logoP;
-        // doc.addImage(logo, "JPEG", 13, 10, 55, 0);
+        const logoP = loadImage("/00000000001.png");
+        const logo = await logoP;
+        doc.addImage(logo, "JPEG", 13, 10, 55, 0);
 
         doc.setDrawColor(0, 0, 0);
         doc.line(4, 25, 76, 25);
