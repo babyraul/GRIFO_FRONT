@@ -1,6 +1,7 @@
 import jsPDF from "jspdf";
 import QRCode from "qrcode";
 import { Style, Section } from "./ClasesImpresion";
+import { VALE } from "../../Global";
 
 function loadImage(url) {
   return new Promise(resolve => {
@@ -170,17 +171,25 @@ async function printTicket(DetallesVenta, Venta) {
 
   const totalesStyle = new Style(8, "bold");
   const totalesTittleSection = new Section(doc, 27, 0, totalesStyle, 40);
+  
   const totalesTitle = [
-    "GRAVADAS:",
-    "EXONERADAS:",
-    "INAFECTAS:",
-    "IGV:",
-    "ICBPER:",
     "DESCUENTO:",
     "TOTAL:",
     "VUELTO:"
   ];
 
+  if (Venta.IdTipoDocumentoSunat !== VALE) {
+    const ImpuestosTitle = [
+      "GRAVADAS:",
+      "EXONERADAS:",
+      "INAFECTAS:",
+      "IGV:",
+      "ICBPER:",
+    ];
+
+    totalesTitle = [...ImpuestosTitle, ...totalesTitle]
+  }
+   
   totalesTittleSection.y = finalTable + 4;
 
   totalesTittleSection.write(totalesTitle);
@@ -196,15 +205,24 @@ async function printTicket(DetallesVenta, Venta) {
   let descuento = Venta.DescuentoTotal || "0.00";
 
   const totales = [
-    `${Venta.Simbolo} ${gravadas}`,
-    `${Venta.Simbolo} ${exoneradas}`,
-    `${Venta.Simbolo} ${inafectas}`,
-    `${Venta.Simbolo} ${igv}`,
-    `${Venta.Simbolo} ${icbper}`,
+
     `${Venta.Simbolo} ${descuento}`,
     `${Venta.Simbolo} ${total}`,
     `${Venta.Simbolo} ${vuelto}`
   ];
+  
+  if (Venta.IdTipoDocumentoSunat !== VALE) {
+    const Impuestos = [
+      `${Venta.Simbolo} ${gravadas}`,
+      `${Venta.Simbolo} ${exoneradas}`,
+      `${Venta.Simbolo} ${inafectas}`,
+      `${Venta.Simbolo} ${igv}`,
+      `${Venta.Simbolo} ${icbper}`
+    ];
+
+    totales = [...Impuestos, ...totales]
+
+  }
 
   totalesMontoSection.y = finalTable + 4;
 
@@ -223,8 +241,8 @@ async function printTicket(DetallesVenta, Venta) {
   );
  
   AliasSection.write(`ALIAS: ${Venta.Alias}`);
-
-
+  
+if (Venta.IdTipoDocumentoSunat !== VALE) {
   let QR = await QRCode.toDataURL(
     Venta.Ruc +
       "|" +
@@ -265,7 +283,7 @@ async function printTicket(DetallesVenta, Venta) {
    72
   );
 
-  const FirmaSection2 = new Section(
+ const FirmaSection2 = new Section(
     doc,
     13,
     totalesMontoSection.y + 61,
@@ -278,7 +296,23 @@ async function printTicket(DetallesVenta, Venta) {
   FirmaSection1.write(`PARA CONSULTAR EL DOCUMENTO VISITA WWW.CONTATRIB.COM`);
   
   FirmaSection2.write(`AUTOTIZADO MEDIANTE R.S. Nº 155-2017-SUNAT`);
+   
+  }
+  const finalTicket = AliasSection.y + 2
+  if (Venta.IdTipoDocumentoSunat === VALE) {
+    const NoValidoStyle = new Style(8, "bold", 1);
 
+    const NoValidoSection = new Section(
+      doc,
+      10,
+      finalTicket,
+      NoValidoStyle,
+      60
+    );
+   
+    NoValidoSection.write(`NO VÁLIDO COMO DOCUMENTO DE PAGO`);
+  
+  }
 
   doc.autoPrint();
   window.open(doc.output("bloburl"), "_blank");
