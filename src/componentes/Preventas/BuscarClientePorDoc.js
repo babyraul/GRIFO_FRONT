@@ -33,32 +33,39 @@ class BuscarClientePorDoc extends React.Component {
           />
         </div>
         <div className="mb-1 mt-1">
-          {/* <button
-            onClick={() => this.props.TraerClientePorDoc(this.props.Documento)}
-            className="btn btn-success"
-            title="Traer Datos por DNI (Puede demorar)"
-          >
-            <i
-              className="fa fa-search"
-              title="Traer Datos por DNI (Puede demorar)"
-            ></i>
-          </button> */}
-          <i
-            className="ml-1 fa fa-edit"
-            title="mostrar/ocultar opciones"
+          <button title="mostrar/ocultar opciones"
+            className="btn btn-primary"
             data-toggle="collapse"
             data-target="#collapseExample"
             aria-expanded="false"
-            aria-controls="collapseExample"
-          ></i>
-          <i
-            className="ml-1 fa fa-calculator"
-            title="mostrar/ocultar Teclado Numerico"
+            aria-controls="collapseExample">
+            <i
+              className="fa fa-edit"
+              title="mostrar/ocultar opciones"
+            ></i>  
+          </button>
+          <button title="mostrar/ocultar Teclado Numerico"
+            className="btn btn-primary ml-1 mr-1"
             data-toggle="collapse"
             data-target="#collapseTecladoNumeros"
             aria-expanded="false"
-            aria-controls="collapseTecladoNumeros"
-          ></i>
+            aria-controls="collapseTecladoNumeros">
+            <i
+              className="fa fa-calculator"
+              title="mostrar/ocultar Teclado Numerico"
+            ></i>  
+          </button>
+          <button title="mostrar/ocultar Precios"
+            className="btn btn-primary"
+            data-toggle="collapse"
+            data-target="#collapsePrecios"
+            aria-expanded="false"
+            aria-controls="collapsePrecios">
+            <i
+              className="fa fa-coins"
+              title="mostrar/ocultar Precios"
+            ></i>
+          </button>
         </div>
       </React.Fragment>
     );

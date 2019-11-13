@@ -6,6 +6,16 @@ class DetalleProductoCarrito extends React.Component {
       <React.Fragment>
         <div id="tableDetProdPreventa">
           <table className="table table-hover">
+            <thead>
+              <tr>
+                <th>
+                  Producto/Cantidad/Precio
+                </th>
+                <th>
+                  Total
+                </th>
+              </tr>
+            </thead>
             <tbody>
               {this.props.detallePreventa.detalleItem.map(DetItem => {
                 return (
@@ -92,18 +102,8 @@ class DetalleProductoCarrito extends React.Component {
                         </div>
                       </div>
                     </td>
-                    <td>
+                    <td style={{ padding: 0 }}>
                       <div>{DetItem.Monto.toFixed(2)}</div>
-                      <div>
-                        <i
-                          className="ml-1 fa fa-clipboard-list"
-                          title="mostrar/ocultar Precios"
-                          data-toggle="collapse"
-                          data-target="#collapsePrecios"
-                          aria-expanded="false"
-                          aria-controls="collapsePrecios"
-                        ></i>
-                      </div>
                       <div className="collapse mt-1" id="collapsePrecios">
                         <select
                           required
