@@ -298,19 +298,19 @@ if (Venta.IdTipoDocumentoSunat !== VALE) {
   FirmaSection2.write(`AUTOTIZADO MEDIANTE R.S. Nº 155-2017-SUNAT`);
    
   }
-  const finalTicket = AliasSection.y + 2
+  const finalTicket = AliasSection.y + 1.5
   if (Venta.IdTipoDocumentoSunat === VALE) {
-    const NoValidoStyle = new Style(8, "bold", 1);
+    const NoValidoStyle = new Style(9, "bold", 1);
 
     const NoValidoSection = new Section(
       doc,
-      10,
+      12,
       finalTicket,
       NoValidoStyle,
       60
     );
    
-    NoValidoSection.write(`NO VÁLIDO COMO DOCUMENTO DE PAGO`);
+    NoValidoSection.write(`NO ES UN COMPROBANTE DE PAGO`);
   
   }
 
