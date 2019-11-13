@@ -4,6 +4,7 @@ import swal from "sweetalert";
 import { IGV, ICBPER, round, CONTADO } from "../../Global";
 import jsPDF from "jspdf";
 import { Redirect } from "react-router-dom";
+import printTicket from "./Ticket";
 
 class Pagos extends Component {
   constructor(props) {
@@ -50,6 +51,7 @@ class Pagos extends Component {
     this.handleSavePDF = this.handleSavePDF.bind(this);
     this.handleObservaciones = this.handleObservaciones.bind(this);
     this.setRedirect = this.setRedirect.bind(this);
+    this.handlePrintTicket = this.handlePrintTicket.bind(this);
   }
 
   async componentDidMount() {
@@ -372,7 +374,7 @@ class Pagos extends Component {
             Venta: Venta.respuesta[0],
             isLoading: false
           }),
-        alert("Venta Registrada")
+          swal("¡CORRECTO!", "Venta Registrada", "success")
       )
 
       .catch(error => this.setState({ error, isLoading: false }));
@@ -475,6 +477,13 @@ class Pagos extends Component {
     });
   }
 
+  async handlePrintTicket() {
+    printTicket(
+      this.state.DetallesVenta,
+      this.state.Venta
+      )
+  }
+
   render() {
     if (this.state.Redirect) {
       return <Redirect
@@ -499,6 +508,7 @@ class Pagos extends Component {
           handleSavePDF={this.handleSavePDF}
           handleObservaciones={this.handleObservaciones}
           setRedirect={this.setRedirect}
+          handlePrintTicket={this.handlePrintTicket}
         />
       </div>
     );

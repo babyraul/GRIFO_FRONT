@@ -53,8 +53,7 @@ function getDataExportExcel(dataSet) {
           {
             value: row.codigo,
             style: {
-              fill: { patternType: "solid", fgColor: { rgb: "FFCCEEFF" } }
-              
+              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
             }
           },
           {

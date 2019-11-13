@@ -264,9 +264,15 @@ const PagosUI = props => {
             <button
               onClick={() => printA4(props.DetallesVenta, props.Venta)}
               className="btn btn-outline-primary ml-5"
-            >
+            >A4 {' '}
               <i class="fas fa-print"></i>
             </button>
+            <button
+            className="btn btn-outline-info ml-1 mr-1"
+            onClick={props.handlePrintTicket}
+          >80 {' '}
+            <i className="fas fa-print"></i>
+          </button>
           </div>
         </div>
       </div>

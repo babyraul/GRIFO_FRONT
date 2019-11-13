@@ -163,13 +163,13 @@ class DetalleRegistroVenta extends Component {
           <button
             className="btn btn-outline-success ml-1 mr-1"
             onClick={this.handleSavePDF}
-          >
+          >A4 {' '}
             {<i className="fas fa-print"></i>}
           </button>
           <button
             className="btn btn-outline-info ml-1 mr-1"
             onClick={this.handlePrintTicket}
-          >
+          >80 {' '}
             {<i className="fas fa-print"></i>}
           </button>
         </div>

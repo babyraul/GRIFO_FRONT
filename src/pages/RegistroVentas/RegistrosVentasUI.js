@@ -2,11 +2,199 @@ import React from "react";
 import ReactTable from "react-table";
 import "react-table/react-table.css";
 import matchSorter from "match-sorter";
+import ReactExport from "react-data-export";
 
-const RegistrosVentasUI = props => {
+const ExcelFile = ReactExport.ExcelFile;
+const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
+
+
+function getDataExportExcel(dataSet) {
+  return [
+    {
+      columns: [
+        {
+          title: "Fecha",
+          width: { wpx: 80 }
+        },
+        {
+          title: "Sucursal",
+          width: { wpx: 250 }
+        },
+        {
+          title: "Estado",
+          width: { wpx: 80 }
+        },
+        {
+          title: "Tipo Comprobante",
+          width: { wpx: 150 }
+        },
+        {
+          title: "Serie",
+          width: { wpx: 80 }
+        },
+        {
+          title: "Numero Comprobante",
+          width: { wpx: 140 }
+        },
+        {
+          title: "Moneda",
+          width: { wpx: 80 }
+        },
+        {
+          title: "Total",
+          width: { wpx: 100 }
+        },
+        {
+          title: "Gravadas",
+          width: { wpx: 100 }
+        },
+        {
+          title: "Exoneradas",
+          width: { wpx: 100 }
+        },
+        {
+          title: "Inafectas",
+          width: { wpx: 100 }
+        },
+        {
+          title: "IGV",
+          width: { wpx: 100 }
+        },
+        {
+          title: "ICBPER",
+          width: { wpx: 100 }
+        },
+        {
+          title: "Descuento",
+          width: { wpx: 100 }
+        }
+      ],
+
+      data: dataSet.map(row => {
+        return [
+          {
+            value: row.FechaEmision,
+            style: {
+              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+            }
+          },
+          {
+            value: row.Sucursal,
+            style: {
+              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+            }
+          },
+          {
+            value: row.Estado,
+            style: {
+              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+            }
+          },
+          {
+            value: row.TipoComprobante,
+            style: {
+              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+            }
+          },
+          {
+            value: row.Serie,
+            style: {
+              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+            }
+          },
+          {
+            value: row.NumeroComprobante,
+            style: {
+              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+            }
+          },
+          {
+            value: row.Abreviatura,
+            style: {
+              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+            }
+          }, 
+          {
+            value: row.Total || 0.00,
+            style: {
+              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+            }
+          },
+          {
+            value: row.Gravadas || 0.00,
+            style: {
+              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+            }
+          },
+          {
+            value: row.Exoneradas || 0.00,
+            style: {
+              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+            }
+          },
+          {
+            value: row.Inafectas || 0.00,
+            style: {
+              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+            }
+          },
+          {
+            value: row.IGV || 0.00,
+            style: {
+              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+            }
+          },
+          {
+            value: row.ICBPER || 0.00,
+            style: {
+              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+            }
+          },
+          {
+            value: (row.DescuentoTotal ||0.00),
+            style: {
+              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+            }
+          }      
+     
+        ];
+      })
+    }
+  ];
+}
+const RegistrosVentasUI = props => {  
+  const dataExport = getDataExportExcel(props.ventas);
   return (
     <>
       <div className="container">
+      <div className="row mb-3" align="right">
+        <div className="col-12">
+        
+          <button
+            className="btn btn-outline-danger ml-1 mr-1"
+            onClick={props.pdfViewer}
+          >
+            {<i className="fas fa-file-pdf"></i>}
+          </button> 
+          <ExcelFile
+            element={
+              <button 
+              className="btn btn-outline-success"
+              
+              >
+                <i className="fas fa-file-excel"></i>
+              </button>
+            }
+            filename="ReporteVentas"
+          >
+            <ExcelSheet
+              dataSet={dataExport}
+              name="Ventas"
+            >         
+            </ExcelSheet>
+          </ExcelFile>
+        </div>
+      </div>
         <ReactTable
           id="ventas"
           data={props.ventas}
