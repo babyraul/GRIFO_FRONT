@@ -2,7 +2,7 @@ import React, { Component } from "react";
 import printA4 from "./A4";
 import "./styles/Pagos.css";
 import printTicket from "./Ticket";
-
+import swal from "sweetalert";
 
 class DetalleRegistroVenta extends Component {
   constructor(props) {
@@ -12,7 +12,8 @@ class DetalleRegistroVenta extends Component {
       isLoading: null,
       error: null,
       Pagos: [],
-      DetallesVenta: []
+      DetallesVenta: [],
+      respuestaDeleteRegistroVenta: null
     };
     this.getVenta = this.getVenta.bind(this);
     this.getVentaJSX = this.getVentaJSX.bind(this);
@@ -20,6 +21,7 @@ class DetalleRegistroVenta extends Component {
     this.getDetalleVenta = this.getDetalleVenta.bind(this);
     this.handleSavePDF = this.handleSavePDF.bind(this);
     this.handlePrintTicket = this.handlePrintTicket.bind(this);
+    this.handleOnDeleteVenta = this.handleOnDeleteVenta.bind(this);
   }
   componentDidMount() {
     this.getVenta();
@@ -27,6 +29,52 @@ class DetalleRegistroVenta extends Component {
     this.getDetalleVenta();
   }
 
+  handleOnDeleteVenta(IdRegistroVenta) {
+    return async () => {
+      const willDelete = await swal({
+        title: "¿Está seguro?",
+        text: "¿Desea anular ésta Venta?",
+        icon: "warning",
+        buttons: true,
+        dangerMode: true,
+        closeOnClickOutside: false
+      });
+
+      if (willDelete) {
+        await this.deleteRegistroVenta(IdRegistroVenta);
+      }
+
+    };
+  }
+
+  async deleteRegistroVenta(IdRegistroVenta) {
+    await fetch(`/api/ventas/delete/${IdRegistroVenta}`, {
+      method: "POST",
+      body: JSON.stringify({
+        IdRegistroVenta: IdRegistroVenta
+      }),
+      headers: {
+        Accept: "application/json",
+        "Content-Type": "application/json"
+      }
+    })
+      .then(data => {
+        this.setState({ isLoading: false });
+        return data;
+      })
+      .then(response => response.json())
+      .then(responseData => {
+        this.setState({ respuestaDeleteRegistroVenta: responseData.respuesta });
+        if (this.state.respuestaDeleteRegistroVenta === true) {
+          swal(
+            "¡Anulada!",
+            "¡La Venta ha sido anulada satisfactoriamente!",
+            "success"
+          );
+        }
+      })
+      .catch(error => this.setState({ error, isLoading: false }));   
+  }
   getVenta(IdRegistroVenta) {
     var IdRegistroVenta = this.props.match.params.IdRegistroVenta;
 
@@ -160,6 +208,12 @@ class DetalleRegistroVenta extends Component {
     return (
       <div className="detalles__venta">
         <div className="opciones__venta">
+        <button
+            className="btn btn-outline-danger ml-1 mr-1"
+            onClick={this.handleOnDeleteVenta(this.state.Venta.IdRegistroVenta)}
+          >Anular {' '}
+            {<i className="fas fa-trash-alt"></i>}
+          </button>
           <button
             className="btn btn-outline-success ml-1 mr-1"
             onClick={this.handleSavePDF}
