@@ -1261,10 +1261,10 @@ class PreVentaEdit extends React.Component{
                                         {/* *******TIPOS DE COMPROBANTES DE PAGO********* */}
                                         <div className="preventa__tipo--comprobante">
                                             {
-                                                this.getBotonTipoComprobante(4,"Boleta")
+                                                this.getBotonTipoComprobante(2,"Factura")
                                             }
                                             {
-                                                this.getBotonTipoComprobante(2,"Factura")
+                                                this.getBotonTipoComprobante(4,"Boleta")
                                             }
                                             {
                                                 this.getBotonTipoComprobante(1,"Vale")
