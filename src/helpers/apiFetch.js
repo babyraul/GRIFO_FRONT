@@ -4,13 +4,13 @@ import Notify from '../componentes/Notify'
  * Fetch wrapper con catch de errores incluido para una fácil comunicacion con el **db.query()** de la API.
  * Usando Noty para mostrar los mensajes de _estado.
  * @param {String} url - Se le pasa directamente al fetch()
- * @param {Array<String>} estadoNombreList - **default: []**. Array de los *estados* a comprobar en orden si son true,
+ * @param {Array<String>} estadosEsperados - **default: []**. Array de los *estados* a comprobar en orden si son true,
  * de lo contrario mostrar el error. Por ejemplo: ["_estado_usuarios_list"]
  * @param {Object} fetchOptions - Opciones para el fetch. Se le pasa directamente al fetch()
  *
  * Para nombrar parámetros me guié de https://developer.mozilla.org/en-US/docs/Web/API/WindowOrWorkerGlobalScope/fetch
  */
-const apiFetch = async (url, estadoNombreList=[], fetchOptions={}) => {
+const apiFetch = async (url, estadosEsperados=[], fetchOptions={}) => {
 
     let respuesta;
     try {
@@ -31,40 +31,37 @@ const apiFetch = async (url, estadoNombreList=[], fetchOptions={}) => {
         return {error}
     }
 
-    let error = false;
-
-    // Devolver resultado, ya que no hay _estados que comprobar
-    if (estadoNombreList.length === 0)
-        return {data_tables, headers, error}
-
     /**************************************
      * COMPROBACION DE ERRORES EN ESTADOS *
      **************************************/
 
+    let error = false;
+
     // Cuando falla el procedimiento almacenado o se envía un error con construirEstado(), arrojará un solo estado llamado "_estado"
-    if (headers.length > 0 && headers[0]._estado)
+    if (headers[0] && headers[0]._estado)
         error = headers[0]._estado
     else {
-        // Cuando no concuerda la cantidad de estados
-        if (headers.length !== estadoNombreList.length) {
+        // Advertir en consola cuando no concuerden la cantidad de estados recibidos vs esperados
+        if (headers.length !== estadosEsperados.length) {
             console.warn(`La cantidad de _estados recibidos desde "${url}" no concuerda con lo esperado`)
-            console.warn(headers, estadoNombreList)
+            console.warn(headers, estadosEsperados)
         }
+
         /**
          * Comprobar que sean `true` todos los estados...
          * de lo contrario, guardar el estado en la variable `error`
          */
-        estadoNombreList.some( (estadoNombre, i) => {
+        estadosEsperados.some( (estadoEsperado, i) => {
             const header = headers[i]
-            const estado = ( header && header[estadoNombre] )
-            if (!estado) {
-                console.error(`Se esperaba recibir el index:estado -> ${i}:${estadoNombre}`)
+            const valorEstadoRecibido = ( header && header[estadoEsperado] )
+            if (!valorEstadoRecibido) {
+                console.error(`Se esperaba recibir el index:estado -> ${i}:${estadoEsperado}`)
                 error = "Hubo un error: no se recibió la información esperada";
-                return true // Hubo error
+                return true // Hubo error, salir del loop
             }
-            const isError = estado !== true
+            const isError = valorEstadoRecibido !== true
             if (isError)
-                error = estado;
+                error = valorEstadoRecibido;
             return isError;
         })
     }
