@@ -32,6 +32,7 @@ class PreVentaEdit extends React.Component{
             //*****************/
             loading: true,
             error: null,
+            IdTurno:null,
             buscar:"",
             IdCliente:"",
             IdEmpresa:"",
@@ -89,6 +90,7 @@ class PreVentaEdit extends React.Component{
     componentDidMount = async () => {
         const IdPreventa = this.props.match.params.IdPreventa;
         this.getConfigVendeConStock();
+        this.verificarTurno()
         this.getPreventaById(IdPreventa)
         .then(()=>{
             this.TraerClientePorDoc(this.state.Documento)
@@ -114,6 +116,21 @@ class PreVentaEdit extends React.Component{
             this.setState({VenderConStock:data[0].Estado})
         } catch (error) {
             this.setState({ loading: false, error: error });
+        }
+    }
+
+    verificarTurno = async() => {
+        this.setState({loading:true, error:null})
+        try {
+            const response = await fetch(`/api/cajas/verificar/Turno`);
+            const data = await response.json();
+            this.setState({
+                loading: false,
+                IdTurno:data.Turno[0][0].IdTurnoCaja
+            })
+            console.log(data.Turno[0][0].IdTurnoCaja)
+        } catch (error) {
+            this.setState({loading: false, error: error})
         }
     }
 
@@ -960,7 +977,7 @@ class PreVentaEdit extends React.Component{
               </React.Fragment>
             );
         }
-        if (this.state.dataProductos.productos.length===0){
+        if (this.state.dataProductos.productos.length===0 || this.state.IdTurno===null){
             return(
                 <React.Fragment>
                     <div>
