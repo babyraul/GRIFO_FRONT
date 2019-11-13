@@ -257,6 +257,9 @@ const PagosUI = props => {
           </div>
 
           <div className="totals__container--item">
+          <LinkButton to="/gestionpreventas" className="btn btn-outline-primary mr-3">
+          <i class="fas fa-chevron-circle-left"></i>
+          </LinkButton>
             <button
               type="submit"
               className="pagos__boton btn btn-primary"
@@ -266,17 +269,17 @@ const PagosUI = props => {
             </button>
             {props.Venta && (
               <>
+              <button
+                className="btn btn-outline-info ml-1 ml-5"
+                onClick={props.handlePrintTicket}
+              >
+                80 <i className="fas fa-print"></i>
+              </button>
                 <button
                   onClick={() => printA4(props.DetallesVenta, props.Venta)}
-                  className="btn btn-outline-primary ml-5"
+                  className="btn btn-outline-primary ml-1"
                 >
                   A4 <i class="fas fa-print"></i>
-                </button>
-                <button
-                  className="btn btn-outline-info ml-1 mr-1"
-                  onClick={props.handlePrintTicket}
-                >
-                  80 <i className="fas fa-print"></i>
                 </button>
               </>
             )}
