@@ -18,7 +18,7 @@ class Pagos extends Component {
       Descuento: null,
       Vuelto: null,
       IdRegistroVenta: null,
-      Venta: {},
+      Venta: null,
       DetallesVenta: [],
       Total: 0.0,
       Subtotales: [],

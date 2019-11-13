@@ -74,7 +74,9 @@ const PagosUI = props => {
             <button
               type="button"
               className="btn btn-outline-primary"
-              onClick={()=>props.setRedirect("/preVentas/edit/" + props.IdPreventa)}
+              onClick={() =>
+                props.setRedirect("/preVentas/edit/" + props.IdPreventa)
+              }
             >
               <i className="fa fa-edit"></i>
             </button>
@@ -253,6 +255,7 @@ const PagosUI = props => {
             <p>Total S./</p>
             <input type="text" value={props.Total} readOnly></input>
           </div>
+
           <div className="totals__container--item">
             <button
               type="submit"
@@ -261,18 +264,22 @@ const PagosUI = props => {
             >
               Pagar
             </button>
-            <button
-              onClick={() => printA4(props.DetallesVenta, props.Venta)}
-              className="btn btn-outline-primary ml-5"
-            >A4 {' '}
-              <i class="fas fa-print"></i>
-            </button>
-            <button
-            className="btn btn-outline-info ml-1 mr-1"
-            onClick={props.handlePrintTicket}
-          >80 {' '}
-            <i className="fas fa-print"></i>
-          </button>
+            {props.Venta && (
+              <>
+                <button
+                  onClick={() => printA4(props.DetallesVenta, props.Venta)}
+                  className="btn btn-outline-primary ml-5"
+                >
+                  A4 <i class="fas fa-print"></i>
+                </button>
+                <button
+                  className="btn btn-outline-info ml-1 mr-1"
+                  onClick={props.handlePrintTicket}
+                >
+                  80 <i className="fas fa-print"></i>
+                </button>
+              </>
+            )}
           </div>
         </div>
       </div>
