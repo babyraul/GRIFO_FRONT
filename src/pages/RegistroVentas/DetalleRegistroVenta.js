@@ -42,6 +42,7 @@ class DetalleRegistroVenta extends Component {
 
       if (willDelete) {
         await this.deleteRegistroVenta(IdRegistroVenta);
+        await this.getVenta(IdRegistroVenta)
       }
 
     };
@@ -75,10 +76,10 @@ class DetalleRegistroVenta extends Component {
       })
       .catch(error => this.setState({ error, isLoading: false }));   
   }
-  getVenta(IdRegistroVenta) {
+ async getVenta(IdRegistroVenta) {
     var IdRegistroVenta = this.props.match.params.IdRegistroVenta;
 
-    fetch(`/api/ventas/get/${IdRegistroVenta}`)
+    await fetch(`/api/ventas/get/${IdRegistroVenta}`)
       .then(response => response.json())
       .then(Venta =>
         this.setState({
