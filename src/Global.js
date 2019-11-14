@@ -23,6 +23,15 @@ export const CREDITO = 2;
 export const MIXTO = 3;
 export const OTRA_MODALIDAD_PAGO = 4;
 
+//TIPO DOCUMENTO CLIENTE
+export const RUC = 6;
+export const DNI = 1;
+export const CARNE_EXTRANJERIA = 4;
+export const PASAPORTE = 7;
+export const GENERICO = 99;
+export const CEDULA_DIPLOMATICA_IDENTIDAD = 'A';
+
+
 //Ajuste de decimales -- documentacion: https://developer.mozilla.org/es/docs/Web/JavaScript/Referencia/Objetos_globales/Math/floor
 export const decimalAdjust = function (type, value, exp) {
     // Si el exp no está definido o es cero...

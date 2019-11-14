@@ -1,6 +1,12 @@
 import React from "react";
 import "./styles/DetallePago.css";
 import { EFECTIVO, MASTER, VISA, AMERICAN, OTROS } from "../../Global";
+import EfectivoImg from "./images/efectivo.png";
+import Mastercard from "./images/mastercard.png";
+import Visa from "./images/visa.png";
+import American from "./images/american.png";
+import OtrosPagos from "./images/otros.png";
+
 const DetallePagoUI = props => {
   return (
     <>
@@ -8,27 +14,39 @@ const DetallePagoUI = props => {
         <div class="detalle__pago">
           <div class="items__detalle__pago">
             {props.IdTipoPago === EFECTIVO && (
-              <button className="btn btn-success item__detalle__pago">
-                Efectivo
-              </button>
+               <input
+               type="image"
+               src={EfectivoImg}
+               className="btn btn-outline-success item__detalle__pago--img"               
+             />
             )}
             {props.IdTipoPago === MASTER && (
-              <button className="btn btn-danger item__detalle__pago">
-                Master
-              </button>
+               <input
+               type="image"
+               src={Mastercard}
+               className="btn btn-outline-danger item__detalle__pago--img"               
+             />
             )}
             {props.IdTipoPago === VISA && (
-              <button className="btn btn-primary item__detalle__pago">
-                Visa
-              </button>
+               <input
+               type="image"
+               src={Visa}
+               className="btn btn-outline-primary item__detalle__pago--img"               
+             />
             )}
             {props.IdTipoPago === AMERICAN && (
-              <button className="btn btn-success item__detalle__pago">
-                American
-              </button>
+               <input
+               type="image"
+               src={American}
+               className="btn btn-outline-info item__detalle__pago--img"               
+             />
             )}
             {props.IdTipoPago === OTROS && (
-              <button className="btn btn-info item__detalle__pago">Otro</button>
+               <input
+               type="image"
+               src={OtrosPagos}
+               className="btn btn-outline-warning item__detalle__pago--img"               
+             />
             )}
             <input
               className="item__detalle__pago"

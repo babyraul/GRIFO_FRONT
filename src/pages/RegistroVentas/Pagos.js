@@ -1,7 +1,16 @@
 import React, { Component } from "react";
 import PagosUI from "./PagosUI";
 import swal from "sweetalert";
-import { IGV, ICBPER, round, CONTADO } from "../../Global";
+import {
+  IGV,
+  ICBPER,
+  round,
+  CONTADO,
+  RUC,
+  DNI,
+  BOLETA,
+  FACTURA
+} from "../../Global";
 import jsPDF from "jspdf";
 import { Redirect } from "react-router-dom";
 import printTicket from "./Ticket";
@@ -18,7 +27,7 @@ class Pagos extends Component {
       Descuento: null,
       Vuelto: null,
       IdRegistroVenta: null,
-      Venta: {},
+      Venta: null,
       DetallesVenta: [],
       Total: 0.0,
       Subtotales: [],
@@ -216,7 +225,16 @@ class Pagos extends Component {
       this.setState({
         preventa: preventa.respuesta[0],
         isLoading: false,
-        TipoComprobante: preventa.respuesta[0].IdTipoDocumentoSunat || null
+        TipoComprobante:
+          preventa.respuesta[0].TipoDocumentoCliente === RUC
+            ? 2
+            : preventa.respuesta[0].TipoDocumentoCliente === DNI &&
+              preventa.respuesta[0].IdTipoDocumentoSunat === FACTURA
+            ? BOLETA
+            : preventa.respuesta[0].TipoDocumentoCliente === DNI &&
+              preventa.respuesta[0].IdTipoDocumentoSunat !== FACTURA
+            ? preventa.respuesta[0].IdTipoDocumentoSunat
+            : null
       });
     } catch (error) {
       this.setState({ error, isLoading: false });
@@ -374,7 +392,7 @@ class Pagos extends Component {
             Venta: Venta.respuesta[0],
             isLoading: false
           }),
-          swal("¡CORRECTO!", "Venta Registrada", "success")
+        swal("¡CORRECTO!", "Venta Registrada", "success")
       )
 
       .catch(error => this.setState({ error, isLoading: false }));
@@ -478,20 +496,19 @@ class Pagos extends Component {
   }
 
   async handlePrintTicket() {
-    printTicket(
-      this.state.DetallesVenta,
-      this.state.Venta
-      )
+    printTicket(this.state.DetallesVenta, this.state.Venta);
   }
 
   render() {
     if (this.state.Redirect) {
-      return <Redirect
-        to={{
-          pathname: this.state.Redirect,
-          from: this.props.location
-        }}
-      />;
+      return (
+        <Redirect
+          to={{
+            pathname: this.state.Redirect,
+            from: this.props.location
+          }}
+        />
+      );
     }
     return (
       <div>
