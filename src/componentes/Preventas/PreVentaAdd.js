@@ -10,7 +10,9 @@ import {IGV,ICBPER} from '../../Global'
 import DetalleProductoCarrito from './DetalleProductoCarrito'
 import ListaProductos from './ListaProductos'
 import BuscarClientePorDoc from './BuscarClientePorDoc'
-import {notificationPrecioCosto, notificationStock0} from './PreVentaNotify'
+import {notificationPrecioCosto, notificationStock0,
+        notificationFacturaRUC, notificationBoletaValeDNI,
+        notificationClienteNoExiste} from './PreVentaNotify'
 import {FindPrecioMenor,FindPrecioEspecial,
         FindPrecioFamiliar,GetPrecioCosto,
         FindPrecioPorMayor} from './PreciosPreventa'
@@ -31,6 +33,7 @@ class PreVentaAdd extends React.Component{
             //*****************/
             loading: true,
             error: null,
+            IdTurno:null,
             buscar:"",
             IdCliente:"",
             Estado:"GENERANDO",
@@ -85,6 +88,7 @@ class PreVentaAdd extends React.Component{
     }
     
     componentDidMount = async () => {
+        this.verificarTurno()
         this.getProductos()
         .then(()=>{
             this.getProductosMasVendidos()
@@ -143,6 +147,25 @@ class PreVentaAdd extends React.Component{
                 </button>
                 </React.Fragment>
             )
+        }
+    }
+
+    verificarTurno = async() => {
+        this.setState({loading:true, error:null})
+        try {
+            const response = await fetch(`/api/cajas/verificar/Turno`);
+            //console.log(response)
+            const data = await response.json();
+            //console.log(data)
+            this.setState({
+                loading: false,
+                IdTurno:data.Turno?data.Turno[0][0].IdTurnoCaja:null
+            })
+            if (this.state.IdTurno===null) {
+                this.props.history.push(`/AperturarTurnosMovcaja`)
+            }
+        } catch (error) {
+            this.setState({loading: false, error: error})
         }
     }
 
@@ -232,9 +255,27 @@ class PreVentaAdd extends React.Component{
     };
 
     handleTipoComprobante(IdTipoDocumentoSunat) {
-        this.setState({
-          IdTipoDocumentoSunat: IdTipoDocumentoSunat
-        });
+        /******FACTURA SOLO SE PUEDE CON RUC Y BOLETA/VALE CON DNI********* */
+        switch (IdTipoDocumentoSunat) {
+            case 2:
+                if (this.state.Documento.length===11 && this.state.IdCliente!=0) {
+                    this.setState({
+                        IdTipoDocumentoSunat: IdTipoDocumentoSunat
+                    });
+                }else{
+                    notificationFacturaRUC()
+                }
+                break;
+            default:
+                if (this.state.Documento.length===8 && this.state.IdCliente!=0) {
+                    this.setState({
+                        IdTipoDocumentoSunat: IdTipoDocumentoSunat
+                    });
+                }else{
+                    notificationBoletaValeDNI()
+                }
+                break;
+        }
     }
 
     onChangeCheckBox = e => {
@@ -838,31 +879,35 @@ class PreVentaAdd extends React.Component{
     GenerarPreVenta = IdPreventa => {
 
         this.setState({ loading: true, error: null });
-        try {
-            this.RestarImpuestoBolsas()
-            fetch(`/api/preVentas/GenerarPreVenta/${IdPreventa}`,{
-                method:"PUT",
-                body: JSON.stringify({
-                    Estado:"GENERADO",
-                    IdCliente:this.state.IdCliente,
-                    Total:this.RestarImpuestoBolsas(),
-                    Alias:this.state.Alias,
-                    IdTipoDocumentoSunat:this.state.IdTipoDocumentoSunat
-                }),
-                headers: {
-                    Accept: "application/json",
-                    "Content-Type": "application/json"
-                }
-            })
-            .then(res => res.json())
-            .then(() => window.location.reload(true))
-            .catch(err => console.log(err));
-            
-        } catch (error) {
-            this.setState({
-                loading: false,
-                error: error
-            });
+        if (this.state.IdCliente!=0) {
+            try {
+                this.RestarImpuestoBolsas()
+                fetch(`/api/preVentas/GenerarPreVenta/${IdPreventa}`,{
+                    method:"PUT",
+                    body: JSON.stringify({
+                        Estado:"GENERADO",
+                        IdCliente:this.state.IdCliente,
+                        Total:this.RestarImpuestoBolsas(),
+                        Alias:this.state.Alias,
+                        IdTipoDocumentoSunat:this.state.IdTipoDocumentoSunat
+                    }),
+                    headers: {
+                        Accept: "application/json",
+                        "Content-Type": "application/json"
+                    }
+                })
+                .then(res => res.json())
+                .then(() => window.location.reload(true))
+                .catch(err => console.log(err));
+                
+            } catch (error) {
+                this.setState({
+                    loading: false,
+                    error: error
+                });
+            }
+        }else{
+            notificationClienteNoExiste()
         }
     }
 
@@ -886,7 +931,7 @@ class PreVentaAdd extends React.Component{
             );
         }
 
-        if (this.state.dataProductos.productos.length===0){
+        if (this.state.dataProductos.productos.length===0 || this.state.IdTurno===null){
             return(
                 <React.Fragment>
                     <div>
@@ -996,10 +1041,10 @@ class PreVentaAdd extends React.Component{
                                         {/* *******TIPOS DE COMPROBANTES DE PAGO********* */}
                                         <div className="preventa__tipo--comprobante">
                                             {
-                                                this.getBotonTipoComprobante(4,"Boleta")
+                                                this.getBotonTipoComprobante(2,"Factura")
                                             }
                                             {
-                                                this.getBotonTipoComprobante(2,"Factura")
+                                                this.getBotonTipoComprobante(4,"Boleta")
                                             }
                                             {
                                                 this.getBotonTipoComprobante(1,"Vale")
