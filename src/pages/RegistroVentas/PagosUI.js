@@ -2,7 +2,7 @@ import React from "react";
 import DetallePago from "./DetallePago";
 import printA4 from "./A4";
 import "./styles/Pagos.css";
-import { FACTURA, BOLETA, VALE } from "../../Global";
+import { FACTURA, BOLETA, VALE, RUC, DNI } from "../../Global";
 import LinkButton from "../../componentes/LinkButton";
 
 function listProductosCarrito(data) {
@@ -90,7 +90,7 @@ const PagosUI = props => {
               <button
                 type="button"
                 className={
-                  props.TipoComprobante === FACTURA
+                  ((props.TipoComprobante === FACTURA) && (props.preventa.TipoDocumentoCliente === RUC))
                     ? "pagos__tipo--comprobante--item--active"
                     : "pagos__tipo--comprobante--item"
                 }
@@ -104,7 +104,7 @@ const PagosUI = props => {
               <button
                 type="button"
                 className={
-                  props.TipoComprobante === BOLETA
+                  (((props.TipoComprobante === BOLETA)) && (props.preventa.TipoDocumentoCliente === DNI))
                     ? "pagos__tipo--comprobante--item--active"
                     : "pagos__tipo--comprobante--item"
                 }
@@ -118,7 +118,7 @@ const PagosUI = props => {
               <button
                 type="button"
                 className={
-                  props.TipoComprobante === VALE
+                  ((props.TipoComprobante === VALE)  && (props.preventa.TipoDocumentoCliente === DNI))
                     ? "pagos__tipo--comprobante--item--active"
                     : "pagos__tipo--comprobante--item"
                 }
