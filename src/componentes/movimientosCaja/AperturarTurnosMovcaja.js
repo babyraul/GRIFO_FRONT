@@ -1022,7 +1022,7 @@ posY = posY + 4;
         const pageHeight = doc.internal.pageSize.height || doc.internal.pageSize.getHeight();
         const pageWidth =  doc.internal.pageSize.width || doc.internal.pageSize.getWidth();
         
-        const logoP = loadImage("https://firebasestorage.googleapis.com/v0/b/escobmedcaj.appspot.com/o/Logos%2F10267244150.Logo?alt=media&token=24481856-ed39-46a8-b9fd-a959b192176b");
+        const logoP = loadImage("/00000000001.png"); //Cambiar por Files/Logos
         const logo = await logoP;
         doc.addImage(logo, "JPEG", 13, 10, 55, 0);
 

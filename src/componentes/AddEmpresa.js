@@ -25,9 +25,9 @@ constructor(){
     
     super()
         this.state={
-            user: null, //User de firebase para el logo
-            uploadValue: 0,
-            uploadValueFirma: 0,
+            // user: null, //User de firebase para el logo
+            // uploadValue: 0,
+            // uploadValueFirma: 0,
 
             Ruc: null,
             RazonSocial:  null,
@@ -96,7 +96,7 @@ constructor(){
             valueProvincia:'01',
             valueDistrito:'01',
 
-            pruebaImagen:new Image
+            // pruebaImagen:new Image
         }
         //this.TraerEmpresaPorRUC = this.TraerEmpresaPorRUC.bind(this)
         this.TraerEmpresaPorRUC_API = this.TraerEmpresaPorRUC_API.bind(this)
@@ -114,22 +114,28 @@ constructor(){
         this.handleSubmit = this.handleSubmit.bind(this);
         this.validarExt = this.validarExt.bind(this);
         this.getMoneda = this.getMoneda.bind(this);
-        this.handleAuth = this.handleAuth.bind(this);
-        this.handleLogout = this.handleLogout.bind(this);
-        this.handleUpload = this.handleUpload.bind(this);
-        this.handleUploadFirma = this.handleUploadFirma.bind(this);
-        this.mostrarImagen = this.mostrarImagen.bind(this);
+        // this.handleAuth = this.handleAuth.bind(this);
+        // this.handleLogout = this.handleLogout.bind(this);
+        // this.handleUpload = this.handleUpload.bind(this);
+        // this.handleUploadFirma = this.handleUploadFirma.bind(this);
+        this.SubirLogo = this.SubirLogo.bind(this);
+        this.SubirFirma = this.SubirFirma.bind(this);
 }
 
-mostrarImagen = (e) => {
-    let file = e.target.files[0]
-    console.log("Logo 419: ",e.target.files[0])
-
+SubirLogo = (e) => {
     let prueba = new FormData();
     prueba.append("Logo",e.target.files[0],`${this.state.Ruc}.jpeg`);
-    
-    
-    fetch('/api/empresas/pruebaImagen/Subir',{
+    fetch('/api/empresas/Logos/Subir',{
+        method:'POST',
+        body:prueba
+    })
+    .then(res=>res.json())
+    .catch(err=>console.log(err))
+}
+SubirFirma = (e) => {
+    let prueba = new FormData();
+    prueba.append("Firma",e.target.files[0],`${this.state.Ruc}.jpeg`);
+    fetch('/api/empresas/Firmas/Subir',{
         method:'POST',
         body:prueba
     })
@@ -143,11 +149,11 @@ componentDidMount = () =>{
     this.getMoneda();
     // this.retenedorPercepcion(this.state.Retenedor,this.state.Percepcion);
 }
-componentWillMount = () => {
-    firebase.auth().onAuthStateChanged(user => {
-        this.setState({  user  })
-    });
-}
+// componentWillMount = () => {
+//     firebase.auth().onAuthStateChanged(user => {
+//         this.setState({  user  })
+//     });
+// }
 getMoneda = async() => {
     this.setState({loading:true, error:null})
     try {
@@ -419,75 +425,75 @@ handleChange = (event) =>{
     });
 }
 
-handleLogout = () => {
-    firebase.auth().signOut()
-    .then(result => console.log(`${result.user.email} ha salido`))
-    .catch(error => console.log(`Error ${error.code}: ${error.message}`));
-}
+// handleLogout = () => {
+//     firebase.auth().signOut()
+//     .then(result => console.log(`${result.user.email} ha salido`))
+//     .catch(error => console.log(`Error ${error.code}: ${error.message}`));
+// }
 
-handleAuth = () => { //Funcion para usar el auth de firebase
-    const provider = new firebase.auth.GoogleAuthProvider();
-    firebase.auth().signInWithPopup(provider) 
-        .then(result => console.log(`${result.user.email} ha iniciado sesión`))
-        .catch(error => console.log(`Error ${error.code}: ${error.message}`));
-}
+// handleAuth = () => { //Funcion para usar el auth de firebase
+//     const provider = new firebase.auth.GoogleAuthProvider();
+//     firebase.auth().signInWithPopup(provider) 
+//         .then(result => console.log(`${result.user.email} ha iniciado sesión`))
+//         .catch(error => console.log(`Error ${error.code}: ${error.message}`));
+// }
 
-handleUpload = (event) => {
-    let file = event.target.files[0]
-    console.log("Logo 419: ",event.target.files[0])
-    const storageRef = firebase.storage().ref(`/Logos/${this.state.Ruc.concat("Logo")}`);
-    const task = storageRef.put(file);
+// handleUpload = (event) => {
+//     let file = event.target.files[0]
+//     console.log("Logo 419: ",event.target.files[0])
+//     const storageRef = firebase.storage().ref(`/Logos/${this.state.Ruc.concat("Logo")}`);
+//     const task = storageRef.put(file);
 
-    task.on('state_changed', snapshot => {
-        let percentage = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
-        this.setState({
-            uploadValue: percentage
-        })
-    }, error => { 
-        console.log(error.message)
-    }, () => {
-        // this.setState({
-        //     uploadValue: 100,
-        //     picture: task.snapshot.downloadURL
-        // });
-        storageRef.getDownloadURL().then(url => {
-            this.setState({
-                Logo: url //La url de la imagen subida
-            });
-            console.log("Logo "+this.state.Logo)
-        })
+//     task.on('state_changed', snapshot => {
+//         let percentage = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
+//         this.setState({
+//             uploadValue: percentage
+//         })
+//     }, error => { 
+//         console.log(error.message)
+//     }, () => {
+//         // this.setState({
+//         //     uploadValue: 100,
+//         //     picture: task.snapshot.downloadURL
+//         // });
+//         storageRef.getDownloadURL().then(url => {
+//             this.setState({
+//                 Logo: url //La url de la imagen subida
+//             });
+//             console.log("Logo "+this.state.Logo)
+//         })
         
-    }); 
+//     }); 
     
-}
+// }
 
-handleUploadFirma = (event) => {
-    let file = event.target.files[0]
-    const storageRef = firebase.storage().ref(`/Firmas/${this.state.Ruc.concat(".Firma")}`);
-    const task = storageRef.put(file);
+// handleUploadFirma = (event) => {
+//     let file = event.target.files[0]
+//     const storageRef = firebase.storage().ref(`/Firmas/${this.state.Ruc.concat(".Firma")}`);
+//     const task = storageRef.put(file);
 
-    task.on('state_changed', snapshot => {
-        let percentage = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
-        this.setState({
-            uploadValueFirma: percentage
-        })
-    }, error => { 
-        console.log(error.message)
-    }, () => {
-        // this.setState({
-        //     uploadValue: 100,
-        //     picture: task.snapshot.downloadURL
-        // });
-        storageRef.getDownloadURL().then(url => {
-            this.setState({
-                Firma: url //La url de la imagen subida
-            });
-            console.log("Firma "+this.state.Firma)
-        })
+//     task.on('state_changed', snapshot => {
+//         let percentage = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
+//         this.setState({
+//             uploadValueFirma: percentage
+//         })
+//     }, error => { 
+//         console.log(error.message)
+//     }, () => {
+//         // this.setState({
+//         //     uploadValue: 100,
+//         //     picture: task.snapshot.downloadURL
+//         // });
+//         storageRef.getDownloadURL().then(url => {
+//             this.setState({
+//                 Firma: url //La url de la imagen subida
+//             });
+//             console.log("Firma "+this.state.Firma)
+//         })
         
-    }); 
+//     }); 
     
-}
+// }
 
 validarExt = () =>{
     var logoInput = document.getElementById('logoInput');
@@ -604,13 +610,14 @@ render = () =>{
                                 
                                 <EmpresasAddFormDatosLogoFirmas
                                     state = {this.state}
-                                    handleLogout = {this.handleLogout}
-                                    handleAuth = {this.handleAuth}
+                                    // handleLogout = {this.handleLogout}
+                                    // handleAuth = {this.handleAuth}
                                     validarExt = {this.validarExt}
-                                    handleUpload = {this.handleUpload}
-                                    handleUploadFirma = {this.handleUploadFirma}
+                                    // handleUpload = {this.handleUpload}
+                                    // handleUploadFirma = {this.handleUploadFirma}
                                     validarExtFirma = {this.validarExtFirma}
-                                    mostrarImagen = {this.mostrarImagen}
+                                    SubirLogo = {this.SubirLogo}
+                                    SubirFirma = {this.SubirFirma}
                                 />
 
                             </div>
