@@ -40,7 +40,7 @@ async function printTicket(DetallesVenta, Venta) {
 
   const logoP = loadImage("/00000000001.png");
   const logo = await logoP;
-  doc.addImage(logo, "JPEG", 13, 10, 55, 0);
+  doc.addImage(logo, "PNG", 13, 10, 55, 0);
  
   doc.setDrawColor(0, 0, 0);
  doc.line(4, 25, 76, 25);
