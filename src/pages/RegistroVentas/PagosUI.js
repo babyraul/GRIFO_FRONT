@@ -154,6 +154,7 @@ const PagosUI = props => {
                   src={EfectivoImg}
                   className="btn btn-outline-success"
                   onClick={props.handleTipoPago(1)}
+                  data-toggle="tooltip" data-placement="bottom" title="Efectivo"
                 />
               </div>
               <div className="pagos__methods">
@@ -162,6 +163,7 @@ const PagosUI = props => {
                   src={Mastercard}
                   className="btn btn-outline-danger"
                   onClick={props.handleTipoPago(2)}
+                  data-toggle="tooltip" data-placement="bottom" title="Mastercard"
                 />
               </div>
               <div className="pagos__methods">
@@ -170,6 +172,7 @@ const PagosUI = props => {
                   src={Visa}
                   className="btn btn-outline-primary"
                   onClick={props.handleTipoPago(3)}
+                  data-toggle="tooltip" data-placement="bottom" title="Visa"
                 />
               </div>
               <div className="pagos__methods">
@@ -178,6 +181,7 @@ const PagosUI = props => {
                   src={American}
                   className="btn btn-outline-info"
                   onClick={props.handleTipoPago(4)}
+                  data-toggle="tooltip" data-placement="bottom" title="American Express"
                 />
               </div>
               <div className="pagos__methods">
@@ -186,6 +190,7 @@ const PagosUI = props => {
                   src={OtrosPagos}
                   className="btn btn-outline-warning"
                   onClick={props.handleTipoPago(5)}
+                  data-toggle="tooltip" data-placement="bottom" title="Otros métodos de pago"
                 />
               </div>
               {/* <div className="pagos__methods">
