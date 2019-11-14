@@ -2,6 +2,8 @@ import React from "react";
 import {Link} from 'react-router-dom';
 import firebase from 'firebase';
 
+
+
 class EmpresasAddFormDatosLogoFirmas extends React.Component {
     
     renderLoginButton = () => { //Funcion para saber si se está logeado en firebase o no
@@ -57,7 +59,13 @@ class EmpresasAddFormDatosLogoFirmas extends React.Component {
                             <img src={this.props.state.Firma}/>
                         </div>
                     </div>
+                {/* Prueba el guardado del logo */}
+                <div>
+                    <input type="file" onChange={this.props.mostrarImagen}></input>
+                    <img src={this.props.state.pruebaImagen}/>
                 </div>
+                </div>
+                
             )
         } else {
             return ( <button onClick={this.props.handleAuth}>Logéate con Google para subir tus imágenes</button> )

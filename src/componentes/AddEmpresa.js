@@ -94,7 +94,9 @@ constructor(){
             ubigeoDis:[],
             valueRegion:'01',
             valueProvincia:'01',
-            valueDistrito:'01'
+            valueDistrito:'01',
+
+            pruebaImagen:new Image
         }
         //this.TraerEmpresaPorRUC = this.TraerEmpresaPorRUC.bind(this)
         this.TraerEmpresaPorRUC_API = this.TraerEmpresaPorRUC_API.bind(this)
@@ -116,7 +118,23 @@ constructor(){
         this.handleLogout = this.handleLogout.bind(this);
         this.handleUpload = this.handleUpload.bind(this);
         this.handleUploadFirma = this.handleUploadFirma.bind(this);
-        //this.onClick = this.onClick.bind(this);
+        this.mostrarImagen = this.mostrarImagen.bind(this);
+}
+
+mostrarImagen = (e) => {
+    let file = e.target.files[0]
+    console.log("Logo 419: ",e.target.files[0])
+
+    let prueba = new FormData();
+    prueba.append("Logo",e.target.files[0],`${this.state.Ruc}.jpeg`);
+    
+    
+    fetch('/api/empresas/pruebaImagen/Subir',{
+        method:'POST',
+        body:prueba
+    })
+    .then(res=>res.json())
+    .catch(err=>console.log(err))
 }
 
 componentDidMount = () =>{
@@ -592,6 +610,7 @@ render = () =>{
                                     handleUpload = {this.handleUpload}
                                     handleUploadFirma = {this.handleUploadFirma}
                                     validarExtFirma = {this.validarExtFirma}
+                                    mostrarImagen = {this.mostrarImagen}
                                 />
 
                             </div>
