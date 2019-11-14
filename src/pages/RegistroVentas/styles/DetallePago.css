@@ -14,4 +14,10 @@
   .item__detalle__pago{
     margin-right: 5px;
     outline: none;
+    flex-grow: 2;
   } 
+  .item__detalle__pago--img{
+    margin-right: 5px;
+    outline: none;
+    height: 37px;
+    width: 60px;  } 
