@@ -343,8 +343,8 @@ class Pagos extends Component {
       body: JSON.stringify({
         IdPreventa: this.state.preventa.IdPreventa,
         IdTipoComprobante: this.state.TipoComprobante,
-        DescuentoTotal: this.state.Descuento,
-        Vuelto: this.state.Vuelto,
+        DescuentoTotal: this.state.Descuento || 0.00,
+        Vuelto: this.state.Vuelto || 0.00,
         Observacion: this.state.Observaciones
       }),
       headers: {
