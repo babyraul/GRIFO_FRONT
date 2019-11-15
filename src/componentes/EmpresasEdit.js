@@ -444,6 +444,7 @@ DistritoChange = (event)=>{
               CorreoElectronicoTres:this.state.CorreoElectronicoTres,
               Sector:this.state.Sector,
               FechaDeConstitucion:this.state.FechaDeConstitucion,
+              FechaDeInscripcion:this.state.FechaDeInscripcion,
               RepresentanteLegal:this.state.RepresentanteLegal,
               Firma:this.state.Firma,
               Retenedor:this.state.Retenedor,

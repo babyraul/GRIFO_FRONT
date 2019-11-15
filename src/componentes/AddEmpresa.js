@@ -10,6 +10,8 @@ import parent_icon_header from "../componentes/images/icons8-barcode-52.png";
 import child_icon_header from "../componentes/images/icons8-clipboard-52.png";
 //Firebase
 import firebase from "firebase";
+//ApiFetch para manejar estados
+import swal from "sweetalert";
 
 import { validarInputsEmpresa } from "./empresasComponentes/EmpresasValidator.js";
 import { notificationAdd,notificationError } from './empresasComponentes/EmpresasNotify.js'
@@ -27,34 +29,34 @@ constructor(){
             uploadValue: 0,
             uploadValueFirma: 0,
 
-            Ruc:'',
-            RazonSocial: '',
-            Direccion: '',
-            Telefono:'',
-            TelefonoDos:'',
-            TelefonoTres:'',
-            IdUbigeo:'',
-            NombreComercial:'',
-            Logo:'',
-            PaginaWeb:'',
-            CorreoElectronico:'',
-            CorreoElectronicoDos:'',
-            CorreoElectronicoTres:'',
+            Ruc: null,
+            RazonSocial:  null,
+            Direccion:  null,
+            Telefono: null,
+            TelefonoDos: null,
+            TelefonoTres: null,
+            IdUbigeo: null,
+            NombreComercial: null,
+            Logo: null,
+            PaginaWeb: null,
+            CorreoElectronico: null,
+            CorreoElectronicoDos: null,
+            CorreoElectronicoTres: null,
             Sector:'Comercial',
-            FechaDeConstitucion:'',
-            RepresentanteLegal:[],
-            Firma:'',
+            FechaDeConstitucion: null,
+            RepresentanteLegal:null,
+            Firma: null,
             Retenedor:"Inactivo",
             Percepcion:"Inactivo",
             IdPlanSunat:1,
             IdMoneda:1,
-            ContribuyenteCondicion:'', 
-            ContribuyenteEstado:'', 
-            FechaDeInscripcion:'', 
-            SistemaContabilidad:'', 
-            SistemaEmision:'',
-            UsuarioSolPrincipal:'',
-            ClaveSolPrincipal:'',
+            ContribuyenteCondicion: null, 
+            ContribuyenteEstado: null, 
+            FechaDeInscripcion: null, 
+            SistemaContabilidad: null, 
+            SistemaEmision: null,
+            UsuarioSolPrincipal: null,
+            ClaveSolPrincipal: null,
 
             IdEmpresaNew:'',
 
@@ -94,7 +96,9 @@ constructor(){
             valueProvincia:'01',
             valueDistrito:'01'
         }
-        this.TraerEmpresaPorRUC = this.TraerEmpresaPorRUC.bind(this)
+        //this.TraerEmpresaPorRUC = this.TraerEmpresaPorRUC.bind(this)
+        this.TraerEmpresaPorRUC_API = this.TraerEmpresaPorRUC_API.bind(this)
+        
         this.newEmpresa=this.newEmpresa.bind(this)
         this.handleChange=this.handleChange.bind(this)
         this.RegionChange=this.RegionChange.bind(this)
@@ -241,13 +245,20 @@ newEmpresa = (e) =>{
             }
         })
         .then(res=>res.json())
-        .then(data=>{
-            this.setState({
-                IdEmpresaNew: data[0].IdEmpresa
-            })
-            this.props.history.push(`/empresas/`);
-        }
-        )
+        .then(responseData => {
+            const [[table_data], [header]] = responseData;
+            let error = false;
+            if (header._estadoInsertarEmpresa) error = header._estadoInsertarEmpresa;
+            else if (header._estadoInsertarEmpresa !== true)
+              error = header._estadoInsertarEmpresa;
+            if (error) {
+              swal("ERROR", error, "error");
+            } else {
+              const [{ IdEmpresa }] = table_data;
+              this.setState({ IdEmpresaNew: IdEmpresa });
+              this.props.history.push("/empresas/");
+            }
+          })
         .catch(err=>console.log(err))
         
     } else {
@@ -309,29 +320,64 @@ DistritoChange = (event) =>{
     this.setState({IdUbigeo: event.target.value,valueDistrito: event.target.value })
 }
 
-TraerEmpresaPorRUC = async (ruc) =>{
+// TraerEmpresaPorRUC = async (ruc) =>{
+//     console.log("traersunat")
+//     try {
+//         const prefijo=`https://cors-anywhere.herokuapp.com/`
+//         const response = await fetch(`${prefijo}https://api.sunat.cloud/ruc/${ruc}`,{mode: 'cors'});
+//         const empresa = await response.json();
+//         this.setState({
+//             RazonSocial: empresa.razon_social,
+//             Direccion: empresa.domicilio_fiscal,
+//             NombreComercial: empresa.nombre_comercial,
+//             ContribuyenteCondicion: empresa.contribuyente_condicion, 
+//             ContribuyenteEstado: empresa.contribuyente_estado, 
+//             FechaDeInscripcion: empresa.fecha_inscripcion, 
+//             SistemaContabilidad: empresa.sistema_contabilidad, 
+//             SistemaEmision: empresa.sistema_emision,
+//         });
+//         console.log(this.state.RepresentanteLegal)
+//     }catch(error){
+//       console.log(`Error --- >${error}`);
+//     }
+// };
+
+TraerEmpresaPorRUC_API = async (ruc) =>{
     try {
-        const prefijo=`https://cors-anywhere.herokuapp.com/`
-        const response = await fetch(`${prefijo}https://api.sunat.cloud/ruc/${ruc}`,{mode: 'cors'});
+        // const prefijo=`https://cors-anywhere.herokuapp.com/`
+        // const response = await fetch(`${prefijo}http://190.117.160.67:3000/contribuyente/ruc/${ruc}`,{mode: 'cors'});
+        const response = await fetch(`http://apisunat.ddns.net:3000/contribuyente/ruc/${ruc}`);
         const empresa = await response.json();
-        this.setState({
-            RazonSocial: empresa.razon_social,
-            Direccion: empresa.domicilio_fiscal,
-            NombreComercial: empresa.nombre_comercial,
+        console.log(empresa);
+        // form:{
+        //     ... this.state.form,
+        //     NroTipoDocumento: cliente.body[0].RUC,
+        //     RazonSocial: cliente.body[0].RAZON_SOCIAL,
+        //     NombreComercial: cliente.body[0].RAZON_SOCIAL,
+        //     EstadoSunat: cliente.body[0].ESTADO=='ACTIVO'? 'Activo':'',
+        //     Situacion: cliente.body[0].CONDICION_DOMICILIO=='HABIDO'? 'Habido':'',
+        //     Direccion: cliente.body[0].DIRECCION,
+        //     Ubigeo: cliente.body[0].UBIGEO
 
-            //RepresentanteLegal:empresa.representante_legal,
-
-            ContribuyenteCondicion: empresa.contribuyente_condicion, 
-            ContribuyenteEstado: empresa.contribuyente_estado, 
-            FechaDeInscripcion: empresa.fecha_inscripcion, 
-            SistemaContabilidad: empresa.sistema_contabilidad, 
-            SistemaEmision: empresa.sistema_emision,
-        });
-        console.log(this.state.RepresentanteLegal)
-    }catch(error){
-      console.log(`Error --- >${error}`);
-    }
-};
+        //     },
+        // });
+            if(empresa.body[0]){
+                this.setState({
+                    RazonSocial: empresa.body[0].RAZON_SOCIAL,
+                    Direccion: empresa.body[0].DIRECCION,
+                    NombreComercial: empresa.body[0].RAZON_SOCIAL,
+                    ContribuyenteCondicion: empresa.body[0].CONDICION_DOMICILIO, 
+                    ContribuyenteEstado: empresa.body[0].ESTADO, 
+                });
+            }else{
+                this.setState({
+                    msjerror:"Ruc No Existe en BD SUNAT"
+                })
+            }
+        }catch(error){
+            console.log(`Error --- >${error}`);
+        }
+    };
 
 
 handleSubmit = (e) => {
@@ -340,7 +386,7 @@ handleSubmit = (e) => {
 
   handleSubmitRUC= async (e) => {
     e.preventDefault();
-    this.TraerEmpresaPorRUC(this.state.Ruc);
+    this.TraerEmpresaPorRUC_API(this.state.Ruc);
 };
 
 
@@ -469,7 +515,6 @@ validarExtFirma = () =>{
                 document.getElementById('visorFirma').innerHTML = '<img src="' + e.target.result+'" >';
             }
             visor.readAsDataURL(FirmaInput.files[0]);
-            
         }
     }
 }

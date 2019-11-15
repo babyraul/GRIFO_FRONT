@@ -10,13 +10,16 @@ import ClienteNuevo from '../clientes/ClientesNuevo';
 import DetalleProductoCarrito from './DetalleProductoCarrito'
 import ListaProductos from './ListaProductos'
 import BuscarClientePorDoc from './BuscarClientePorDoc'
-import {notificationPrecioCosto, notificationStock0} from './PreVentaNotify'
+import {notificationPrecioCosto, notificationStock0,
+        notificationFacturaRUC, notificationBoletaValeDNI,
+        notificationClienteNoExiste} from './PreVentaNotify'
 import {FindPrecioMenor,FindPrecioEspecial,
         FindPrecioFamiliar,GetPrecioCosto,
         FindPrecioPorMayor} from './PreciosPreventa'
 import Header from "../../componentes/Header";
 import parent_icon_header from "../../componentes/images/icons8-barcode-52.png";
 import child_icon_header from "../../componentes/images/icons8-clipboard-52.png";
+import swal from "sweetalert";
 
 class PreVentaEdit extends React.Component{
     constructor(){
@@ -31,6 +34,7 @@ class PreVentaEdit extends React.Component{
             //*****************/
             loading: true,
             error: null,
+            IdTurno:null,
             buscar:"",
             IdCliente:"",
             IdEmpresa:"",
@@ -88,6 +92,7 @@ class PreVentaEdit extends React.Component{
     componentDidMount = async () => {
         const IdPreventa = this.props.match.params.IdPreventa;
         this.getConfigVendeConStock();
+        this.verificarTurno()
         this.getPreventaById(IdPreventa)
         .then(()=>{
             this.TraerClientePorDoc(this.state.Documento)
@@ -113,6 +118,25 @@ class PreVentaEdit extends React.Component{
             this.setState({VenderConStock:data[0].Estado})
         } catch (error) {
             this.setState({ loading: false, error: error });
+        }
+    }
+
+    verificarTurno = async() => {
+        this.setState({loading:true, error:null})
+        try {
+            const response = await fetch(`/api/cajas/verificar/Turno`);
+            //console.log(response)
+            const data = await response.json();
+            //console.log(data)
+            this.setState({
+                loading: false,
+                IdTurno:data.Turno?data.Turno[0][0].IdTurnoCaja:null
+            })
+            if (this.state.IdTurno===null) {
+                this.props.history.push(`/AperturarTurnosMovcaja`)
+            }
+        } catch (error) {
+            this.setState({loading: false, error: error})
         }
     }
 
@@ -292,7 +316,7 @@ class PreVentaEdit extends React.Component{
                 /**SI EXISTE EL CLIENTE ES = A DATA[0] Y SI NO, ES 0*/
                 dataCliente:data[0]? data[0] : 0,
                 IdCliente:data[0]? data[0].IdCliente : 0,
-                Documento:data[0].NroTipoDocumento,
+                Documento:data[0]? data[0].NroTipoDocumento:"",
                 /**VACIA LA LISTA DE PRODUCTOS POR CLIENTE PARA LUEGO 
                  * VOLVERLA A LLENAR CON EL NUEVO IDCLIENTE A TRAER
                  */
@@ -493,9 +517,27 @@ class PreVentaEdit extends React.Component{
     }
 
     handleTipoComprobante(IdTipoDocumentoSunat) {
-        this.setState({
-          IdTipoDocumentoSunat: IdTipoDocumentoSunat
-        });
+        /******FACTURA SOLO SE PUEDE CON RUC Y BOLETA/VALE CON DNI********* */
+        switch (IdTipoDocumentoSunat) {
+            case 2:
+                if (this.state.Documento.length===11 && this.state.IdCliente!=0) {
+                    this.setState({
+                        IdTipoDocumentoSunat: IdTipoDocumentoSunat
+                    });
+                }else{
+                    notificationFacturaRUC()
+                }
+                break;
+            default:
+                if (this.state.Documento.length===8 && this.state.IdCliente!=0) {
+                    this.setState({
+                        IdTipoDocumentoSunat: IdTipoDocumentoSunat
+                    });
+                }else{
+                    notificationBoletaValeDNI()
+                }
+                break;
+        }
     }
 
     onChangeCheckBox = e => {
@@ -864,36 +906,57 @@ class PreVentaEdit extends React.Component{
     }
 
     GenerarPreVenta = IdPreventa => {
-
         this.setState({ loading: true, error: null });
-        try {
-            this.RestarImpuestoBolsas()
-            fetch(`/api/preVentas/GenerarPreVenta/${IdPreventa}`,{
-                method:"PUT",
-                body: JSON.stringify({
-                    Estado:"GENERADO",
-                    IdCliente:this.state.IdCliente,
-                    Total:this.RestarImpuestoBolsas(),
-                    Alias:this.state.Alias,
-                    IdTipoDocumentoSunat:this.state.IdTipoDocumentoSunat
-                }),
-                headers: {
-                    Accept: "application/json",
-                    "Content-Type": "application/json"
-                }
-            })
-            .then(res => res.json())
-            .then(() => 
-                this.props.history.push(this.props.location.from || `/preVentas/preventasList`))
-            .catch(err => console.log(err));
-            
-        } catch (error) {
-            this.setState({
-                loading: false,
-                error: error
-            });
+        if (this.state.IdCliente!=0) {
+            try {
+                this.RestarImpuestoBolsas()
+                fetch(`/api/preVentas/GenerarPreVenta/${IdPreventa}`,{
+                    method:"PUT",
+                    body: JSON.stringify({
+                        Estado:"GENERADO",
+                        IdCliente:this.state.IdCliente,
+                        Total:this.RestarImpuestoBolsas(),
+                        Alias:this.state.Alias,
+                        IdTipoDocumentoSunat:this.state.IdTipoDocumentoSunat
+                    }),
+                    headers: {
+                        Accept: "application/json",
+                        "Content-Type": "application/json"
+                    }
+                })
+                .then(res => res.json())
+                .then(() => 
+                    this.props.history.push(this.props.location.from || `/preVentas/preventasList`))
+                .catch(err => console.log(err));
+                
+            } catch (error) {
+                this.setState({
+                    loading: false,
+                    error: error
+                });
+            }
+        }else{
+            notificationClienteNoExiste()
         }
     }
+
+    handleOnDeletePreventa(listaDetalle,IdPreventa) {
+        return async () => {
+          const willDelete = await swal({
+            title: "¿Está seguro?",
+            text: "¿Borrar de Preventas no Generadas?",
+            icon: "warning",
+            buttons: true,
+            dangerMode: true,
+            closeOnClickOutside: false
+          });
+    
+          if (willDelete) {
+            await this.CancelarPreVenta(listaDetalle)
+                .then(()=>{this.DeletePreventa(IdPreventa)})
+          }
+        };
+      }
 
     CancelarPreVenta = async (listaDetalle) =>{
         for (let i = 0; i < listaDetalle.length; i++) {
@@ -941,7 +1004,7 @@ class PreVentaEdit extends React.Component{
               </React.Fragment>
             );
         }
-        if (this.state.dataProductos.productos.length===0){
+        if (this.state.dataProductos.productos.length===0 || this.state.IdTurno===null){
             return(
                 <React.Fragment>
                     <div>
@@ -1048,10 +1111,10 @@ class PreVentaEdit extends React.Component{
                                         {/* *******TIPOS DE COMPROBANTES DE PAGO********* */}
                                         <div className="preventa__tipo--comprobante">
                                             {
-                                                this.getBotonTipoComprobante(4,"Boleta")
+                                                this.getBotonTipoComprobante(2,"Factura")
                                             }
                                             {
-                                                this.getBotonTipoComprobante(2,"Factura")
+                                                this.getBotonTipoComprobante(4,"Boleta")
                                             }
                                             {
                                                 this.getBotonTipoComprobante(1,"Vale")
@@ -1139,7 +1202,10 @@ class PreVentaEdit extends React.Component{
                                 </button>
                                 <button
                                     className="cancelar__boton btn btn-danger ml-2"
-                                    onClick={()=>this.CancelarPreVenta(this.state.detallePreventa.detalleItem)}
+                                    onClick={this.handleOnDeletePreventa(
+                                        this.state.detallePreventa.detalleItem,
+                                        this.state.IdPreventa
+                                        )}
                                 >
                                 Cancelar Preventa
                                 </button>
@@ -1218,10 +1284,10 @@ class PreVentaEdit extends React.Component{
                                         {/* *******TIPOS DE COMPROBANTES DE PAGO********* */}
                                         <div className="preventa__tipo--comprobante">
                                             {
-                                                this.getBotonTipoComprobante(4,"Boleta")
+                                                this.getBotonTipoComprobante(2,"Factura")
                                             }
                                             {
-                                                this.getBotonTipoComprobante(2,"Factura")
+                                                this.getBotonTipoComprobante(4,"Boleta")
                                             }
                                             {
                                                 this.getBotonTipoComprobante(1,"Vale")
@@ -1360,12 +1426,15 @@ class PreVentaEdit extends React.Component{
                             >
                             Generar
                             </button>
-                            {
+                            {   /****SI EXISTE LOCATION.FROM, REGRESA NULL** */
                                 this.props.location.from ? null:
+                                /**Y SI NO EXISTE, REGRESA EL BOTON** */
                                 <button
                                 className="cancelar__boton btn btn-danger ml-2"
-                                onClick={()=>this.CancelarPreVenta(this.state.detallePreventa.detalleItem)
-                                    .then(()=>{this.DeletePreventa(this.state.IdPreventa)})}
+                                onClick={this.handleOnDeletePreventa(
+                                    this.state.detallePreventa.detalleItem,
+                                    this.state.IdPreventa
+                                    )}
                                 >
                                 Cancelar Preventa
                                 </button>

@@ -7,6 +7,8 @@ import EmpresaSolOse from './empresasComponentes/EmpresaSolOse.js';
 import Header from "../componentes/Header";
 import parent_icon_header from "../componentes/images/icons8-barcode-52.png";
 import child_icon_header from "../componentes/images/icons8-clipboard-52.png";
+//ApiFetch para manejar estados
+import swal from "sweetalert";
 
 
 class ConfigFacElectronica extends React.Component{
@@ -14,10 +16,10 @@ class ConfigFacElectronica extends React.Component{
         super()
         this.state={
             IdEmpresa:'',
-            NombreCtaCorreoFacturacion:'',
-            ClaveCtaCorreoFacturacion:'',
-            ServidorSaliente:'',
-            Puerto:'',
+            NombreCtaCorreoFacturacion:null,
+            ClaveCtaCorreoFacturacion:null,
+            ServidorSaliente:null,
+            Puerto:null,
 
             dataTD:{
                 tipoDocumento:[] //Todos los documentos que estan en la tabla TipoDocumentoSunat
@@ -102,7 +104,20 @@ class ConfigFacElectronica extends React.Component{
             }
         })
         .then(res => res.json())
-        .then(data => console.log(data))
+        .then(responseData => {
+            const [[table_data], [header]] = responseData;
+            let error = false;
+            if (header._estadoInsertarEmpresaFactEl) error = header._estadoInsertarEmpresaFactEl;
+            else if (header._estadoInsertarEmpresaFactEl !== true)
+              error = header._estadoInsertarEmpresaFactEl;
+            if (error) {
+              swal("ERROR", error, "error");
+            } else {
+              const [{ IdEmpresa }] = table_data;
+              this.setState({ IdEmpresaNew: IdEmpresa });
+              //this.props.history.push("/empresas/");
+            }
+          })
         .catch(err => console.log(err))
         e.preventDefault()
         //this.LimpiarPantalla();
