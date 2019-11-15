@@ -125,23 +125,23 @@ class PreciosMaster extends React.Component{
                         <div className="card cardEmpresas bg-light ">
                                 <div className=" bg-dark text-white text-center card-header">Configuración Precios</div>
                                 <div className="card-body col-12">
-                                <div className="col-7">
-                                        <form onSubmit={this.añadirOrEditarPrecio}>
-                                            <div className="row">
-                                                <label>Precio:  </label>
-                                                <input name="PrecioNombre" 
-                                                    className="empresa_input form-control col-5" 
-                                                    onChange={this.handleChange}
-                                                    value={this.state.PrecioNombre}
-                                                    placeholder="Nombre" 
-                                                    type="text" 
-                                                    required/>
-                                                <button type="submit"> {this.state.botonText} </button>
-                                            </div>
-                                        </form>
-                                    </div>
+                                    <form onSubmit={this.añadirOrEditarPrecio}>
+                                        <div className="row form-group col-12">
+                                            
+                                            <label className="col-2">Precio:  </label>
+                                            <input name="PrecioNombre" 
+                                                className="empresa_input form-control col-6" 
+                                                onChange={this.handleChange}
+                                                value={this.state.PrecioNombre}
+                                                placeholder="Nombre" 
+                                                type="text" 
+                                                required/>
+                                                <div className="col-1"></div>
+                                            <button className="btn btn-outline-primary ml-1 mr-1 col-2" type="submit"> {this.state.botonText} </button>
+                                        </div>
+                                    </form>
                                     <br/>
-                                    <table className="col-4" >
+                                    <table align="center" className="col-7" >
                                         <thead className="text-center bg-dark text-white">
                                             <tr>
                                                 <th scope="col" align="center"> Precio</th>
@@ -164,8 +164,8 @@ class PreciosMaster extends React.Component{
                                                             
                                                                 <tr key={obj.IdPrecioPlantilla}>
                                                                     <td>{b}. {obj.Nombre}</td>
-                                                                    <td>
-                                                                        <button onClick={this.editarNombrePrecio} name={obj.Nombre} value={obj.IdPrecioPlantilla}>Editar</button>
+                                                                    <td align="center">
+                                                                        <button title="Editar Precio" className="btn btn-outline-primary ml-1 mr-1" onClick={this.editarNombrePrecio} name={obj.Nombre} value={obj.IdPrecioPlantilla}><i className="fas fa-edit"></i></button>
                                                                     </td>
                                                                 </tr>
                                                             )
