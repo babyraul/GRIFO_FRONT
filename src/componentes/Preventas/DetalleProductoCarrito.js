@@ -61,7 +61,7 @@ class DetalleProductoCarrito extends React.Component {
                               this.props.InputPrecioVentaChange(e, DetItem)
                             }
                             name="PrecioVenta"
-                            className="inputPrevioVentaDet col-7"
+                            className="inputPrecioVentaDet col-7"
                             onFocus={() =>
                               this.props.setActiveInput(DetItem, "PrecioVenta")
                             }
