@@ -316,7 +316,6 @@ class PreVentaEdit extends React.Component{
                 /**SI EXISTE EL CLIENTE ES = A DATA[0] Y SI NO, ES 0*/
                 dataCliente:data[0]? data[0] : 0,
                 IdCliente:data[0]? data[0].IdCliente : 0,
-                Documento:data[0]? data[0].NroTipoDocumento:"",
                 /**VACIA LA LISTA DE PRODUCTOS POR CLIENTE PARA LUEGO 
                  * VOLVERLA A LLENAR CON EL NUEVO IDCLIENTE A TRAER
                  */
@@ -907,7 +906,7 @@ class PreVentaEdit extends React.Component{
 
     GenerarPreVenta = IdPreventa => {
         this.setState({ loading: true, error: null });
-        if (this.state.IdCliente!=0) {
+        //if (this.state.IdCliente!=0) {
             try {
                 this.RestarImpuestoBolsas()
                 fetch(`/api/preVentas/GenerarPreVenta/${IdPreventa}`,{
@@ -925,8 +924,10 @@ class PreVentaEdit extends React.Component{
                     }
                 })
                 .then(res => res.json())
-                .then(() => 
-                    this.props.history.push(this.props.location.from || `/preVentas/preventasList`))
+                .then((respuesta) => {
+                    console.log(respuesta)
+                    this.props.history.push(this.props.location.from || `/preVentas/preventasList`)
+                })
                 .catch(err => console.log(err));
                 
             } catch (error) {
@@ -935,9 +936,9 @@ class PreVentaEdit extends React.Component{
                     error: error
                 });
             }
-        }else{
+        /*}else{
             notificationClienteNoExiste()
-        }
+        }*/
     }
 
     handleOnDeletePreventa(listaDetalle,IdPreventa) {
@@ -1054,12 +1055,9 @@ class PreVentaEdit extends React.Component{
                     />
                     <div className="p-4">
                     <div className="row justify-content-md-center">
-                        <div className="card bg-light">
-                            <div className="card-body">
                             <div className="col col-lg-12">
                             <div className="row form-group col-12">
-                                <div className="col-6">
-
+                                <div className="col-6 mr-4">
                                     {/* *************************
                                       ***BUSCAR CLIENTE POR DOC**
                                       ***************************/}
@@ -1153,8 +1151,15 @@ class PreVentaEdit extends React.Component{
                                             <div className="tab-pane fade show active" id="pills-general" role="tabpanel" aria-labelledby="pills-general-tab">
                                                 <div id="tableProdPreventa">
                                                     <table className="table table-hover">
+                                                        <thead>
+                                                            <tr>
+                                                                <th>Producto</th>
+                                                                <th>Precio</th>
+                                                                <th>Stock</th>
+                                                            </tr>
+                                                        </thead>
                                                         <tbody>
-                                                            No hay coincidencias
+                                                        No hay coincidencias
                                                         </tbody>
                                                     </table>
                                                 </div>      
@@ -1162,8 +1167,15 @@ class PreVentaEdit extends React.Component{
                                             <div className="tab-pane fade" id="pills-cliente" role="tabpanel" aria-labelledby="pills-cliente-tab">
                                                 <div id="tableProdPreventa2">
                                                     <table className="table table-hover">
+                                                    <thead>
+                                                            <tr>
+                                                                <th>Producto</th>
+                                                                <th>Precio</th>
+                                                                <th>Stock</th>
+                                                            </tr>
+                                                        </thead>
                                                         <tbody>
-                                                            No hay coincidencias
+                                                        No hay coincidencias
                                                         </tbody>
                                                     </table>
                                                 </div>                 
@@ -1171,9 +1183,16 @@ class PreVentaEdit extends React.Component{
                                             <div className="tab-pane fade" id="pills-vendidos" role="tabpanel" aria-labelledby="pills-vendidos-tab">
                                                 <div id="tableProdPreventa3">
                                                     <table className="table table-hover">
-                                                        <tbody>
-                                                            No hay coincidencias
-                                                        </tbody>
+                                                    <thead>
+                                                        <tr>
+                                                            <th>Producto</th>
+                                                            <th>Precio</th>
+                                                            <th>Stock</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        No hay coincidencias
+                                                    </tbody>
                                                     </table>
                                                 </div>
                                             </div>
@@ -1186,8 +1205,6 @@ class PreVentaEdit extends React.Component{
                                 <ClienteNuevo onClose={this.handleCloseModal} /*listaClientes={this.listaClientes}*//>
                             </ModalCliente>}
                             </div>
-                            </div>
-                        </div>
                         <div className="totals__container">
                             <div className="totals__container--item-total">
                                 <p>Total S./</p>
@@ -1227,11 +1244,9 @@ class PreVentaEdit extends React.Component{
                     />
                     <div className="p-4">
                     <div className="row justify-content-md-center">
-                        <div className="card bg-light">
-                            <div className="card-body">
                             <div className="col col-lg-12">
                             <div className="row form-group col-12">
-                                <div className="col-6">
+                                <div className="col-6 mr-4">
 
                                     {/* *************************
                                       ***BUSCAR CLIENTE POR DOC**
@@ -1283,15 +1298,9 @@ class PreVentaEdit extends React.Component{
                                     <div className="row form-group encabezadoPV">
                                         {/* *******TIPOS DE COMPROBANTES DE PAGO********* */}
                                         <div className="preventa__tipo--comprobante">
-                                            {
-                                                this.getBotonTipoComprobante(2,"Factura")
-                                            }
-                                            {
-                                                this.getBotonTipoComprobante(4,"Boleta")
-                                            }
-                                            {
-                                                this.getBotonTipoComprobante(1,"Vale")
-                                            }
+                                            { this.getBotonTipoComprobante(2,"Factura") }
+                                            { this.getBotonTipoComprobante(4,"Boleta") }
+                                            { this.getBotonTipoComprobante(1,"Vale") }
                                         </div>
                                         {/* ***************************** */}
                                     </div>
@@ -1325,80 +1334,29 @@ class PreVentaEdit extends React.Component{
                                         <div className="tab-content mt-1s" id="pills-tabContent">
                                             <div className="tab-pane fade show active" id="pills-general" role="tabpanel" aria-labelledby="pills-general-tab">
                                                 <div id="tableProdPreventa">
-                                                    <table className="table table-hover">
-                                                        <thead>
-                                                            <tr>
-                                                                <th>
-                                                                Producto
-                                                                </th>
-                                                                <th>
-                                                                Precio
-                                                                </th>
-                                                                <th>
-                                                                Stock
-                                                                </th>
-                                                            </tr>
-                                                        </thead>
-                                                        <tbody>
-                                                            <ListaProductos
-                                                                listaProductos={filtrarProductos}
-                                                                AddProductoInList={this.AddProductoInList}
-                                                                StockDisponible={this.StockDisponible}
-                                                            />
-                                                        </tbody>
-                                                    </table>
+                                                    <ListaProductos
+                                                        listaProductos={filtrarProductos}
+                                                        AddProductoInList={this.AddProductoInList}
+                                                        StockDisponible={this.StockDisponible}
+                                                    />
                                                 </div>      
                                             </div>
                                             <div className="tab-pane fade" id="pills-cliente" role="tabpanel" aria-labelledby="pills-cliente-tab">
                                                 <div id="tableProdPreventa2">
-                                                    <table className="table table-hover">
-                                                        <thead>
-                                                            <tr>
-                                                                <th>
-                                                                Producto
-                                                                </th>
-                                                                <th>
-                                                                Precio
-                                                                </th>
-                                                                <th>
-                                                                Stock
-                                                                </th>
-                                                            </tr>
-                                                        </thead>
-                                                        <tbody>
-                                                            <ListaProductos
-                                                                listaProductos={productosPorCliente}
-                                                                AddProductoInList={this.AddProductoInList}
-                                                                StockDisponible={this.StockDisponible}
-                                                            />
-                                                            </tbody>
-                                                        </table>
+                                                    <ListaProductos
+                                                        listaProductos={productosPorCliente}
+                                                        AddProductoInList={this.AddProductoInList}
+                                                        StockDisponible={this.StockDisponible}
+                                                    />
                                                 </div>                 
                                             </div>
                                             <div className="tab-pane fade" id="pills-vendidos" role="tabpanel" aria-labelledby="pills-vendidos-tab">
                                                 <div id="tableProdPreventa3">
-                                                    <table className="table table-hover">
-                                                        <thead>
-                                                            <tr>
-                                                                <th>
-                                                                Producto
-                                                                </th>
-                                                                <th>
-                                                                Precio
-                                                                </th>
-                                                                <th>
-                                                                Stock
-                                                                </th>
-                                                            </tr>
-                                                        </thead>
-                                                        <tbody>
-                                                            <ListaProductos
-                                                                listaProductos={productosMasVendidos}
-                                                                AddProductoInList={this.AddProductoInList}
-                                                                StockDisponible={this.StockDisponible}
-                                                            />
-                                                        </tbody>
-                                                    </table>
+                                                    <ListaProductos
+                                                        listaProductos={productosMasVendidos}
+                                                        AddProductoInList={this.AddProductoInList}
+                                                        StockDisponible={this.StockDisponible}
+                                                    />
                                                 </div>
                                             </div>
                                         </div>
@@ -1410,8 +1368,6 @@ class PreVentaEdit extends React.Component{
                                 <ClienteNuevo onClose={this.handleCloseModal} listaClientes=""/>
                             </ModalCliente>}
                             </div>
-                            </div>
-                        </div>
                     </div>     
                     </div>
                     <div className="totals__container">
