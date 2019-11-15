@@ -89,7 +89,7 @@ class EmpresasAddFormDatosLogoFirmas extends React.Component {
                             <span className="input-group-text" id="inputGroupFileAddon01">Logo</span>
                         </div>
                         <div className="custom-file col-10">
-                            <input 
+                            <input required
                             type="file" 
                             className="custom-file-input" 
                             aria-describedby="inputGroupFileAddon01" 
@@ -102,7 +102,7 @@ class EmpresasAddFormDatosLogoFirmas extends React.Component {
                     <div className="row form-group col-12 ">
                     {/* <progress value={this.props.state.uploadValue} max="100"></progress> 
                     <br/>*/}
-                        <img src={this.props.state.Logo}/>
+                        <div id="visorLogo"/>
                     </div>
                                         {/* #### FIRMA #### */}
                     <div className="input-group col-12">
@@ -112,6 +112,7 @@ class EmpresasAddFormDatosLogoFirmas extends React.Component {
                             <div className="custom-file col-10">
                                 {/*Logo <FileUploader ref="uploader" name="Logo"/>*/}
                                 <input 
+                                required
                                     type="file" 
                                     className="custom-file-input" 
                                     aria-describedby="inputGroupFileAddon02" 
@@ -126,14 +127,9 @@ class EmpresasAddFormDatosLogoFirmas extends React.Component {
                         <div className="row form-group col-12 ">
                             {/* <progress value={this.props.state.uploadValueFirma} max="100"></progress>
                             <br/> */}
-                            <img src={this.props.state.Firma}/>
+                            <div id="visorFirma"/>
                         </div>
                     </div>
-                {/* Prueba el guardado del logo */}
-                <div>
-                    <input type="file" onChange={this.props.SubirLogo}></input>
-                    <img src={this.props.state.pruebaImagen}/>
-                </div>
                 </div>
 
                         <div align="center">

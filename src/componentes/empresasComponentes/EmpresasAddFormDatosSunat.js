@@ -1,5 +1,5 @@
 import React from "react";
-
+import "../styles/tabla.css"
 class EmpresasAddFormDatosSunat extends React.Component {
     render(){
         return (
@@ -8,7 +8,7 @@ class EmpresasAddFormDatosSunat extends React.Component {
                 <label className="col-3" >Ruc</label> 
                 <input required
                     name="Ruc" 
-                    className="form-control col-6" 
+                    className="empresa_input form-control col-6" 
                     onChange={this.props.handleChange} 
                     type="text" 
                     autoFocus/>
@@ -24,7 +24,7 @@ class EmpresasAddFormDatosSunat extends React.Component {
                 <label className="col-3" >Razón Social  </label>
                 <input required
                     name="RazonSocial" 
-                    className="form-control col-9" 
+                    className=" empresa_input form-control col-9" 
                     onChange={this.props.handleChange} 
                     defaultValue={this.props.state.RazonSocial}
                     disabled
@@ -40,7 +40,7 @@ class EmpresasAddFormDatosSunat extends React.Component {
                 <label className="col-3" >Domicilio Fiscal</label>
                 <input  required 
                     name="Direccion" 
-                    className="form-control col-9" 
+                    className="empresa_input form-control col-9" 
                     onChange={this.props.handleChange} 
                     value={this.props.state.Direccion}
                     disabled
@@ -56,7 +56,7 @@ class EmpresasAddFormDatosSunat extends React.Component {
                     <label className="col-3">Nombre Comercial</label>
                     <input 
                         required
-                        className="form-control col-9" 
+                        className="empresa_input form-control col-9" 
                         name="NombreComercial" 
                         value={this.props.state.NombreComercial}
                         onChange={this.props.handleChange} 
@@ -67,9 +67,9 @@ class EmpresasAddFormDatosSunat extends React.Component {
                 
                 <div className="row form-group col-12 ">
                     <label className="col-3">Condición del Contribuyente </label>
-                    <input required name="ContribuyenteCondicion" disabled className="form-control col-3" value={this.props.state.ContribuyenteCondicion} type="text" />
+                    <input required name="ContribuyenteCondicion" disabled className="empresa_input form-control col-3" value={this.props.state.ContribuyenteCondicion} type="text" />
                     <label className="col-3">Estado del Contribuyente </label>
-                    <input required name="ContribuyenteCondicion" disabled className="form-control col-3" value={this.props.state.ContribuyenteEstado} type="text" />
+                    <input required name="ContribuyenteCondicion" disabled className="empresa_input form-control col-3" value={this.props.state.ContribuyenteEstado} type="text" />
                 </div>      
                 
             </div>

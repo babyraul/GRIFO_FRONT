@@ -37,7 +37,7 @@ constructor(){
             TelefonoTres: null,
             IdUbigeo: null,
             NombreComercial: null,
-            Logo: null,
+            // Logo: null,
             PaginaWeb: null,
             CorreoElectronico: null,
             CorreoElectronicoDos: null,
@@ -45,7 +45,7 @@ constructor(){
             Sector:'Comercial',
             FechaDeConstitucion: null,
             RepresentanteLegal:null,
-            Firma: null,
+            // Firma: null,
             Retenedor:"Inactivo",
             Percepcion:"Inactivo",
             IdPlanSunat:1,
@@ -96,7 +96,8 @@ constructor(){
             valueProvincia:'01',
             valueDistrito:'01',
 
-            // pruebaImagen:new Image
+            pruebaLogo:new FormData(),
+            pruebaFirma:new FormData()
         }
         //this.TraerEmpresaPorRUC = this.TraerEmpresaPorRUC.bind(this)
         this.TraerEmpresaPorRUC_API = this.TraerEmpresaPorRUC_API.bind(this)
@@ -112,7 +113,6 @@ constructor(){
         this.traerUbigeoPorProvincia=this.traerUbigeoPorProvincia.bind(this)
         this.traerUbigeoPorDistrito=this.traerUbigeoPorDistrito.bind(this)
         this.handleSubmit = this.handleSubmit.bind(this);
-        this.validarExt = this.validarExt.bind(this);
         this.getMoneda = this.getMoneda.bind(this);
         // this.handleAuth = this.handleAuth.bind(this);
         // this.handleLogout = this.handleLogout.bind(this);
@@ -123,25 +123,56 @@ constructor(){
 }
 
 SubirLogo = (e) => {
-    let prueba = new FormData();
-    prueba.append("Logo",e.target.files[0],`${this.state.Ruc}.jpeg`);
-    fetch('/api/empresas/Logos/Subir',{
-        method:'POST',
-        body:prueba
-    })
-    .then(res=>res.json())
-    .catch(err=>console.log(err))
+    //let prueba = new FormData();
+    //Validaciones
+    var logoInput = document.getElementById('logoInput');
+    var archivoRuta = logoInput.value;
+    var extPermitidas = /(.png|.jpg|.jpeg|.PNG|.JPG|.JPEG)$/i;
+    if (!extPermitidas.exec(archivoRuta)){
+        alert('Sube una imagen');
+        logoInput.value='';
+        //document.getElementById('visorLogo').innerHTML = ''; //Visualizar el logo
+        return false;
+    }else{
+        if(logoInput.files && logoInput.files[0]){
+            var visor = new FileReader();
+            visor.onload = (e) => {
+                document.getElementById('visorLogo').innerHTML = '<img name="Logo" src="' + e.target.result+'" >';
+            }
+            visor.readAsDataURL(logoInput.files[0]);
+            console.log(visor.result);
+        }
+    }
+
+    console.log("LogoInput: ",logoInput.value)
+    this.state.pruebaLogo.append("Logo",e.target.files[0],`${this.state.Ruc}.jpeg`);
 }
+
 SubirFirma = (e) => {
-    let prueba = new FormData();
-    prueba.append("Firma",e.target.files[0],`${this.state.Ruc}.jpeg`);
-    fetch('/api/empresas/Firmas/Subir',{
-        method:'POST',
-        body:prueba
-    })
-    .then(res=>res.json())
-    .catch(err=>console.log(err))
+    
+    var FirmaInput = document.getElementById('FirmaInput');
+    var archivoRuta = FirmaInput.value;
+    var extPermitidas = /(.png|.jpg|.jpeg|.PNG|.JPG|.JPEG)$/i;
+    if (!extPermitidas.exec(archivoRuta)){
+        alert('Sube una imagen');
+        FirmaInput.value='';
+        //document.getElementById('visorFirma').innerHTML = ''; //Visualizar el Firma
+        return false;
+    }else{
+        if(FirmaInput.files && FirmaInput.files[0]){
+            var visor = new FileReader();
+            visor.onload = (e) => {
+                document.getElementById('visorFirma').innerHTML = '<img name="Firma" src="' + e.target.result+'" >';
+            }
+            visor.readAsDataURL(FirmaInput.files[0]);
+            console.log(visor.result);
+        }
+    }
+
+    console.log("FirmaInput: ",FirmaInput.value)
+    this.state.pruebaFirma.append("Firma",e.target.files[0],`${this.state.Ruc}.jpeg`);
 }
+
 
 componentDidMount = () =>{
     this.getUbigeo();
@@ -230,8 +261,8 @@ newEmpresa = (e) =>{
     })
     //console.log(this.state)
     if(valido){
-        notificationAdd()
-        fetch('/api/empresas',{
+        //notificationAdd()
+        fetch('/api/empresas/',{
             method:'POST',
             body:JSON.stringify({
                 Ruc: this.state.Ruc,
@@ -242,7 +273,7 @@ newEmpresa = (e) =>{
                 TelefonoTres:this.state.TelefonoTres,
                 IdUbigeo:this.state.IdUbigeo,
                 NombreComercial:this.state.NombreComercial,
-                Logo:this.state.Logo,
+                // Logo:this.state.Logo,
                 PaginaWeb:this.state.PaginaWeb,
                 IdMoneda:this.state.IdMoneda,
                 CorreoElectronico:this.state.CorreoElectronico,
@@ -251,7 +282,7 @@ newEmpresa = (e) =>{
                 Sector:this.state.Sector,
                 FechaDeConstitucion:this.state.FechaDeConstitucion,
                 RepresentanteLegal:this.state.RepresentanteLegal,
-                Firma:this.state.Firma,
+                // Firma:this.state.Firma,
                 Retenedor:this.state.Retenedor,
                 Percepcion:this.state.Percepcion,
                 IdPlanSunat:this.state.IdPlanSunat,
@@ -284,7 +315,20 @@ newEmpresa = (e) =>{
             }
           })
         .catch(err=>console.log(err))
-        
+        //Guardar Logo Back
+        fetch('/api/empresas/Logos/Subir',{
+            method:'POST',
+            body:this.state.pruebaLogo
+        })
+        .then(res=>res.json())
+        .catch(err=>console.log(err))
+        //Guardar Firma Back
+        fetch('/api/empresas/Firmas/Subir',{
+            method:'POST',
+            body:this.state.pruebaFirma
+        })
+        .then(res=>res.json())
+        .catch(err=>console.log(err))
     } else {
         notificationError()
     }
@@ -495,53 +539,7 @@ handleChange = (event) =>{
     
 // }
 
-validarExt = () =>{
-    var logoInput = document.getElementById('logoInput');
-    var archivoRuta = logoInput.value;
-    var extPermitidas = /(.png|.jpg|.jpeg|.PNG|.JPG|.JPEG)$/i;
 
-    if (!extPermitidas.exec(archivoRuta)){
-        alert('Sube una imagen');
-        logoInput.value='';
-        document.getElementById('visorLogo').innerHTML = '';
-        return false;
-    }
-    else{
-        if(logoInput.files && logoInput.files[0]){
-            var visor = new FileReader();
-            visor.onload = (e) => {
-                document.getElementById('visorLogo').innerHTML = '<img name="Logo" src="' + e.target.result+'" >';
-            }
-            visor.readAsDataURL(logoInput.files[0]);
-            console.log(visor.result);
-        }
-    }
-    this.setState({ 
-        Logo: logoInput.value
-    });
-}
-
-validarExtFirma = () =>{
-    var FirmaInput = document.getElementById('FirmaInput');
-    var archivoRuta = FirmaInput.value;
-    var extPermitidas = /(.png|.jpg|.jpeg|.PNG|.JPG|.JPEG)$/i;
-
-    if (!extPermitidas.exec(archivoRuta)){
-        alert('Sube una imagen');
-        FirmaInput.value='';
-        document.getElementById('visorFirma').innerHTML = '';
-        return false;
-    }
-    else{
-        if(FirmaInput.files && FirmaInput.files[0]){
-            var visor = new FileReader();
-            visor.onload = (e) => {
-                document.getElementById('visorFirma').innerHTML = '<img src="' + e.target.result+'" >';
-            }
-            visor.readAsDataURL(FirmaInput.files[0]);
-        }
-    }
-}
 
 render = () =>{
     

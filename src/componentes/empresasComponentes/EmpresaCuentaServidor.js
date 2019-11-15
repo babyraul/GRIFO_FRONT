@@ -9,7 +9,7 @@ class EmpresaCuentaServidor extends React.Component {
                 <div className="row form-group col-12 ">
                         <label className="col-3">Nombre Cta Correo </label>
                         <input  name="NombreCtaCorreoFacturacion" 
-                            className="form-control col-4" 
+                            className="empresa_input form-control col-4" 
                             onChange={this.props.handleChange} 
                             defaultValue={this.props.state.NombreCtaCorreoFacturacion} 
                             placeholder="Nombre Cta Correo" 
@@ -17,7 +17,7 @@ class EmpresaCuentaServidor extends React.Component {
                             />
                     <label className="col-1">Clave</label>
                     <input  name="ClaveCtaCorreoFacturacion" 
-                            className="form-control col-3" 
+                            className="empresa_input form-control col-3" 
                             onChange={this.props.handleChange} 
                             defaultValue={this.props.state.ClaveCtaCorreoFacturacion} 
                             placeholder="Clave" 
@@ -29,7 +29,7 @@ class EmpresaCuentaServidor extends React.Component {
                 <div className="row form-group col-12 ">
                     <label className="col-3">Servidor Saliente</label>
                     <input  name="ServidorSaliente" 
-                            className="form-control col-4" 
+                            className="empresa_input form-control col-4" 
                             onChange={this.props.handleChange} 
                             defaultValue={this.props.state.ServidorSaliente} 
                             placeholder="Servidor Saliente" 
@@ -37,7 +37,7 @@ class EmpresaCuentaServidor extends React.Component {
                             />
                     <label className="col-1">Puerto</label>
                     <input  name="Puerto" 
-                            className="form-control col-2" 
+                            className="empresa_input form-control col-2" 
                             onChange={this.props.handleChange} 
                             defaultValue={this.props.state.Puerto} 
                             placeholder="Puerto" 

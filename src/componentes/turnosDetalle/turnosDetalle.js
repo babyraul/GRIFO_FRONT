@@ -235,7 +235,7 @@ class turnosDetalle extends React.Component{
                                             <div className="col-6">
                                                 <div className="row form-group col-12">
                                                     <label className="col-3">Desde: </label>
-                                                    <input required name="fechaBusqueda" className="col-6" onChange={this.handleChangeFechaBusqueda} defaultValue={this.state.fechaBusqueda} type="date" max={this.ToDay()} />
+                                                    <input required name="fechaBusqueda" className="empresa_input col-6" onChange={this.handleChangeFechaBusqueda} defaultValue={this.state.fechaBusqueda} type="date" max={this.ToDay()} />
                                                 </div>
                                                 <div className="row form-group col-12">
                                                     <label className="col-3">Cajas: </label>

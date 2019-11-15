@@ -128,9 +128,9 @@ class PreciosMaster extends React.Component{
                                 <div className="col-7">
                                         <form onSubmit={this.añadirOrEditarPrecio}>
                                             <div className="row">
-                                                <label>Precio: </label>
+                                                <label>Precio:  </label>
                                                 <input name="PrecioNombre" 
-                                                    className="form-control col-5" 
+                                                    className="empresa_input form-control col-5" 
                                                     onChange={this.handleChange}
                                                     value={this.state.PrecioNombre}
                                                     placeholder="Nombre" 
