@@ -906,7 +906,7 @@ class PreVentaEdit extends React.Component{
 
     GenerarPreVenta = IdPreventa => {
         this.setState({ loading: true, error: null });
-        //if (this.state.IdCliente!=0) {
+        if (this.state.IdCliente!=0) {
             try {
                 this.RestarImpuestoBolsas()
                 fetch(`/api/preVentas/GenerarPreVenta/${IdPreventa}`,{
@@ -936,9 +936,9 @@ class PreVentaEdit extends React.Component{
                     error: error
                 });
             }
-        /*}else{
+        }else{
             notificationClienteNoExiste()
-        }*/
+        }
     }
 
     handleOnDeletePreventa(listaDetalle,IdPreventa) {
