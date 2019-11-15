@@ -224,3 +224,9 @@
   justify-content: flex-end;
   margin-bottom: 10px;
 }
+
+
+.form-control:disabled, .form-control[readonly] {
+  background-color: white;
+  opacity: 1;
+}
