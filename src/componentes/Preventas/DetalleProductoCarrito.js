@@ -21,8 +21,40 @@ class DetalleProductoCarrito extends React.Component {
                 return (
                   <tr key="{DetItem.IdStock}">
                     <td style={{ padding: 0 }}>
-                      <div style={{ fontSize: "14px" }}>
+                      <div style={{ fontSize: "14px" }} className="row form-group col-12">
                         {DetItem.NombreProducto}-{DetItem.NombrePresentacion}
+                        <div className="collapse mt-1" id="collapseExample">
+                          <button
+                            type="button"
+                            className="btn btn-success mr-2 ml-2"
+                            title="Sumar"
+                            onClick={() =>
+                              this.props.AgregarCantidadDet(DetItem)
+                            }
+                          >
+                            <i className="fa fa-plus" title="Sumar"></i>
+                          </button>
+                          <button
+                            type="button"
+                            className="btn btn-danger mr-2"
+                            title="Restar"
+                            onClick={() =>
+                              this.props.RestarCantidadDet(DetItem)
+                            }
+                          >
+                            <i className="fa fa-minus" title="Restar"></i>
+                          </button>
+                          <button
+                            type="button"
+                            className="btn btn-secondary"
+                            title="Remover"
+                            onClick={() =>
+                              this.props.RemoveProductoInList(DetItem)
+                            }
+                          >
+                            <i className="fa fa-trash-alt" title="Remover"></i>
+                          </button>
+                        </div>
                       </div>
                       <div
                         className="row form-group col-12" /*style={{height:"35px"}}*/
@@ -67,38 +99,6 @@ class DetalleProductoCarrito extends React.Component {
                             }
                             onBlur={()=>this.props.FindPrecioCosto(DetItem)}
                           />
-                        </div>
-                        <div className="collapse mt-1" id="collapseExample">
-                          <button
-                            type="button"
-                            className="btn btn-success mr-2"
-                            title="Sumar"
-                            onClick={() =>
-                              this.props.AgregarCantidadDet(DetItem)
-                            }
-                          >
-                            <i className="fa fa-plus" title="Sumar"></i>
-                          </button>
-                          <button
-                            type="button"
-                            className="btn btn-danger mr-2"
-                            title="Restar"
-                            onClick={() =>
-                              this.props.RestarCantidadDet(DetItem)
-                            }
-                          >
-                            <i className="fa fa-minus" title="Restar"></i>
-                          </button>
-                          <button
-                            type="button"
-                            className="btn btn-secondary"
-                            title="Remover"
-                            onClick={() =>
-                              this.props.RemoveProductoInList(DetItem)
-                            }
-                          >
-                            <i className="fa fa-trash-alt" title="Remover"></i>
-                          </button>
                         </div>
                       </div>
                     </td>
