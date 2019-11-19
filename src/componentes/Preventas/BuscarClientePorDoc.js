@@ -4,7 +4,15 @@ class BuscarClientePorDoc extends React.Component {
   render() {
     return (
       <React.Fragment>
-        <div>Datos del Cliente: </div>
+        <div className="mb-2">Datos del Cliente: 
+          <button
+              className="btn btn-primary ml-1"
+              onClick={this.props.handleClickNuevo}
+              title="Nuevo Cliente"
+            >
+              <i className="fa fa-plus" title="Nuevo Cliente"></i>
+          </button>
+        </div>
         <input
           className="mb-1 DocClientePreventa"
           name="Documento"
@@ -14,17 +22,11 @@ class BuscarClientePorDoc extends React.Component {
           placeholder="DNI/RUC"
           required
           onFocus={() => this.props.setActiveInputDoc("Documento")}
-        />
-        <button
-            className="btn btn-primary ml-1"
-            onClick={this.props.handleClickNuevo}
-            title="Nuevo Cliente"
-          >
-            <i className="fa fa-plus" title="Nuevo Cliente"></i>
-        </button>
-        <div>{this.props.dataCliente.RazonSocial}</div>
+        />{this.props.dataCliente.RazonSocial}
+        
         <div className="mt-1">
           <input
+            className="inputAlias"
             name="Alias"
             onChange={this.props.AliasChange}
             type="text"

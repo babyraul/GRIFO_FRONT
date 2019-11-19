@@ -56,7 +56,8 @@ export function FindPrecioPorMayor(listaProducto,item){
         return(findItem.IdStock == item.IdStock && findItem.IdPresentacion == item.IdPresentacion
             && findItem.IdPrecioPlantilla==3)
     })
-    if (findItemPrecioPorMayor && item.Cantidad>=findItemPrecioPorMayor.CantidadPrecio) {
+    if (findItemPrecioPorMayor && item.Cantidad>=findItemPrecioPorMayor.CantidadPrecio 
+            && findItemPrecioPorMayor.CantidadPrecio != 0) {
         item.Precio=findItemPrecioPorMayor.Precio
         item.PrecioVenta=findItemPrecioPorMayor.Precio
 
