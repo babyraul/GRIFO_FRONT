@@ -11,7 +11,11 @@ class Vales extends Component {
       vales: [],
       IdVale: null
     };
+
+    this.getVales = this.getVales.bind(this);
+    this.handleVerVale = this.handleVerVale.bind(this);
   }
+  
   componentDidMount() {
     this.getVales(this.state.FechaVales);
   }
@@ -41,6 +45,11 @@ class Vales extends Component {
       .catch(error => this.setState({ error, isLoading: false }));
   }
 
+  handleVerVale(IdVale) {
+    return () => {
+       this.props.history.push(`/vales/get/${IdVale}`)
+      }
+  }
   render() {
     return (
       <>
@@ -53,6 +62,7 @@ class Vales extends Component {
         <ValesUI 
         {...this.state}        
         formatDate = {this.formatDate} 
+        handleVerVale={this.handleVerVale}
         />
       </>
     );
