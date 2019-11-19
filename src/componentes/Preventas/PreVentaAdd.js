@@ -41,7 +41,7 @@ class PreVentaAdd extends React.Component{
             dataProductos: {
                 productos:[]
             },
-            Documento:"",
+            Documento:"99999999",
             filtroTipoStock:1,
             checkfiltroTipoStock:true,
             dataDetalle:{
@@ -97,7 +97,7 @@ class PreVentaAdd extends React.Component{
         /**PRIMERO SE EJECUTAN LAS FUNCIONES DEL PROMISE 
          * *****Y LUEGO CONTINUA AL NEWPREVENTA******** */
         await Promise.all([
-            await this.TraerClientePorDoc("99999999"),
+            await this.TraerClientePorDoc(this.state.Documento),
             this.getTiposDocumentoSunat()
         ]).then(()=>this.NewPreVenta())
         
@@ -1038,7 +1038,7 @@ class PreVentaAdd extends React.Component{
                                             { this.getBotonTipoComprobante(1,"Vale") }
                                         </div>
                                         {/* ***************************** */}
-                                    </div>
+                                    
                                     <div className="row form-group">
                                         <input type="text" placeholder="Buscar Producto" className="PreVBuscarProducto mr-2" value={this.state.buscar}
                                                 onChange={this.handleChange} autoFocus/>
@@ -1052,7 +1052,7 @@ class PreVentaAdd extends React.Component{
                                                 checked={this.state.checkfiltroTipoStock}
                                         />    
                                     </div>
-                                    <div className="row form-group">
+                                    <div className="row form-group encabezadoPV">
                                         {/* PESTAÑAS LISTAS DE PRODUCTOS */}
                                         <ul className="nav nav-pills" id="pills-tab" role="tablist">
                                             <li className="nav-item">
@@ -1116,6 +1116,7 @@ class PreVentaAdd extends React.Component{
                                                 </div>
                                             </div>
                                         </div>
+                                    </div>
                                     </div> 
                                 </div>
                             </div>
@@ -1213,7 +1214,7 @@ class PreVentaAdd extends React.Component{
                                             { this.getBotonTipoComprobante(1,"Vale") }
                                         </div>
                                         {/* ***************************** */}
-                                    </div>
+                                    
                                     <div className="row form-group">
                                         <input type="text" placeholder="Buscar Producto" className="PreVBuscarProducto mr-2" value={this.state.buscar}
                                                 onChange={this.handleChange} autoFocus/>
@@ -1227,7 +1228,7 @@ class PreVentaAdd extends React.Component{
                                                 checked={this.state.checkfiltroTipoStock}
                                         />    
                                     </div>
-                                    <div className="row form-group">
+                                    <div className="row form-group encabezadoPV">
                                         {/* PESTAÑAS LISTAS DE PRODUCTOS */}
                                         <ul className="nav nav-pills" id="pills-tab" role="tablist">
                                             <li className="nav-item">
@@ -1270,6 +1271,7 @@ class PreVentaAdd extends React.Component{
                                                 </div>
                                             </div>
                                         </div>
+                                    </div> 
                                     </div> 
                                 </div>
                             </div>
