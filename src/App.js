@@ -46,7 +46,7 @@ import Pagos from './pages/RegistroVentas/Pagos';
 import GestionPreventas from './pages/GestionPreventas';
 import DetalleRegistroVenta from './pages/RegistroVentas/DetalleRegistroVenta';
 import Vales from './pages/RegistroVentas/Vales';
-
+import DetalleRegistroVale from './pages/RegistroVentas/DetalleRegistroVale';
 
 /********************************
  *           SUBRUTAS           *
@@ -111,6 +111,7 @@ function App() {
             <RouterConLogin exact path="/detalleregistroventas/:IdRegistroVenta" component={DetalleRegistroVenta} />
             <RouterConLogin exact path="/registrosventas" component={RegistrosVentas} />
             <RouterConLogin exact path="/vales" component={Vales} />
+            <RouterConLogin exact path="/vales/get/:IdVale" component={DetalleRegistroVale} />
 
 
             {/*****************************
