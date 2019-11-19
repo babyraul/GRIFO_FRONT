@@ -140,21 +140,24 @@ const Form = ({ Rol, Regresar }) => {
 
 	}
 
-	const renderMenuEmpresas = RolPermisosMenusTree => (
+	const renderMenuEmpresas = (RolPermisosMenusTree, isParentDisabled=false) => (
 		<ul className="pl-4 m-0">
 			{RolPermisosMenusTree.map(RolPermisosMenu => {
 				const {IdMenu, children} = RolPermisosMenu;
+				const {Estado} = RolMenusStates[IdMenu];
+				const isChildDisabled = !Estado.newState
 				return (
-				<div className="ml-3" key={IdMenu}>
+				<div className="ml-3 border-top" key={IdMenu}>
 					<RolPermisosMenuItem {...{
 						RolPermisosMenu,
 						RolMenusStates,
 						RolPermisosState,
 						setRolMenusStates,
-						setRolPermisosState
+						setRolPermisosState,
+						isParentDisabled,
 					}} />
 					<div id={`collapse${IdMenu}`} className="collapse show">
-						{ renderMenuEmpresas(children) }
+						{ renderMenuEmpresas(children, (isParentDisabled || isChildDisabled) ) }
 					</div>
 				</div>
 				)
@@ -177,12 +180,9 @@ const Form = ({ Rol, Regresar }) => {
 							<input className="btn btn-danger" type="button" value="Regresar" onClick={Regresar}/>
 							<input className="btn btn-primary float-right" type="button" value="Guardar cambios" onClick={handleSaveChanges}/>
 						</div>
-						<div className="d-flex justify-content-between pr-2 border-bottom">
+						<div className="d-flex justify-content-between mr-3">
 							<div className="d-flex menu-nombre-width">
 								<span className="w-100 text-center">Menu</span>
-							</div>
-							<div className="text-center permisos-width">
-								Permisos
 							</div>
 							<div className="text-center d-flex justify-content-around menu-state-width">
 								<div className="w-25 text-center">	Ver 		</div>
@@ -190,8 +190,11 @@ const Form = ({ Rol, Regresar }) => {
 								<div className="w-25 text-center">	Editar 		</div>
 								<div className="w-25 text-center">	Eliminar	</div>
 							</div>
+							<div className="text-center permisos-width">
+								Permisos
+							</div>
 						</div>
-						<div style={{overflow: "auto"}}>
+						<div id="rolMenusPermisos" className="border" style={{overflow: "auto"}}>
 							{ renderMenuEmpresas(RolPermisosMenusTree) }
 						</div>
 					</>
