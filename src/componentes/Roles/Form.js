@@ -156,7 +156,7 @@ const Form = ({ Rol, Regresar }) => {
 						setRolPermisosState,
 						isParentDisabled,
 					}} />
-					<div id={`collapse${IdMenu}`} className="collapse show">
+					<div id={`collapse${IdMenu}`} className="collapse show" style={{transition: "all 0.2s ease-in-out 0s"}}>
 						{ renderMenuEmpresas(children, (isParentDisabled || isChildDisabled) ) }
 					</div>
 				</div>
