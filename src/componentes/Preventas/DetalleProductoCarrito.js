@@ -22,8 +22,8 @@ class DetalleProductoCarrito extends React.Component {
                   <tr key="{DetItem.IdStock}">
                     <td style={{ padding: 0 }}>
                       <div style={{ fontSize: "14px" }} className="row form-group col-12">
-                        {DetItem.NombreProducto}-{DetItem.NombrePresentacion}
-                        <div className="collapse mt-1" id="collapseExample">
+                        <div>{DetItem.NombreProducto}-{DetItem.NombrePresentacion}</div>
+                        <div className="collapse" id="collapseExample">
                           <button
                             type="button"
                             className="btn btn-success mr-2 ml-2"
@@ -56,9 +56,7 @@ class DetalleProductoCarrito extends React.Component {
                           </button>
                         </div>
                       </div>
-                      <div
-                        className="row form-group col-12" /*style={{height:"35px"}}*/
-                      >
+                      <div className="row form-group col-12">
                         <div>
                           <input
                             type="number"

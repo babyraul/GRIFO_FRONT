@@ -41,7 +41,7 @@ class PreVentaAdd extends React.Component{
             dataProductos: {
                 productos:[]
             },
-            Documento:"",
+            Documento:"99999999",
             filtroTipoStock:1,
             checkfiltroTipoStock:true,
             dataDetalle:{
@@ -97,7 +97,7 @@ class PreVentaAdd extends React.Component{
         /**PRIMERO SE EJECUTAN LAS FUNCIONES DEL PROMISE 
          * *****Y LUEGO CONTINUA AL NEWPREVENTA******** */
         await Promise.all([
-            await this.TraerClientePorDoc("99999999"),
+            await this.TraerClientePorDoc(this.state.Documento),
             this.getTiposDocumentoSunat()
         ]).then(()=>this.NewPreVenta())
         
