@@ -140,12 +140,84 @@ const Form = ({ Rol, Regresar }) => {
 
 	}
 
-	const renderMenuEmpresas = (RolPermisosMenusTree, isParentDisabled=false) => (
+	/**
+	 * Esta función simplifica la estructura de `states`, manteniendo solamente el valor de `newState`, deshechando `state` por completo.
+	 *
+	 * Especificamente recibe un objeto con el formato:
+	 * ```
+	 * {
+	 *   Estado: {state: true, newState: false},
+	 *   Insert: {state: false, newState: true},
+	 * }
+	 * ```
+	 * Y  devuelve un objeto con el formato:
+	 * ```
+	 * {
+	 *   Estado: false,
+	 *   Insert: true,
+	 * }
+	 * ```
+	 * @param {Object} states
+	 */
+	const getNewStatesObj = states => {
+		const newStates = {}
+		Object.entries(states).forEach( ([stateName, stateValue]) => {
+			newStates[stateName] = stateValue.newState
+		})
+		return newStates
+	}
+
+	/**
+	 * Esta funcion devuelve cuales checkbox del actual menú deben estar deshabilitados
+	 * Cuando digo **deshabilidatos** me refiero a cuales checkbox deben ponerseles el *keyword* `disabled`. Ej: `<input type="checkbox" disabled ... />`
+	 * @param {Object} statesToDisable - Objeto que devuelve función `getStatesToDisableInChildren` (excepto en la primera iteracion de la funcion recursiva `renderMenuEmpresas`), e indica cuales checkbox deben deshabilitarse. Este objeto se calcula en la iteracion anterior de `renderMenuEmpresas` (el padre), excepto en el caso ya mencionado
+	 * @param {Object} isMenuDisabled - Si el menú actual esta **deshabilitado** (proviene del estado actual del menú `!Estado.newState`)
+	 */
+	const getDisabledStates = (statesToDisable, isMenuDisabled) => {
+		return {
+			Estado:	(statesToDisable.Estado),
+			Insert:	(statesToDisable.Insert	|| isMenuDisabled),
+			Update:	(statesToDisable.Update	|| isMenuDisabled),
+			List:	(statesToDisable.List	|| isMenuDisabled),
+			Delete:	(statesToDisable.Delete	|| isMenuDisabled),
+		}
+	}
+
+	/**
+	 * Esta función recibe los estados y los estados-a-deshabilitar del menú actual y calcula cuales checkbox de los hijos se deben deshabilitar
+	 *
+	 * @param {Object} states - Objeto que devuelve función `getNewStatesObj`. Son los estados actuales de los valores del atributo `newState` de un Menú especifico dentro de `RolMenusStates`
+	 * @param {Object} disabledStates Objeto devuelto
+	 */
+	const getStatesToDisableInChildren = (states, disabledStates) => {
+		return {
+			Estado:	(!states.Estado	|| disabledStates.Estado),
+			Insert:	(!states.Insert	|| disabledStates.Insert),
+			Update:	(!states.Update	|| disabledStates.Update),
+			List:	(!states.List	|| disabledStates.List),
+			Delete:	(!states.Delete	|| disabledStates.Delete),
+		}
+	}
+
+	/**
+	 * `false`: enabled / habilitado
+	 * `true`: disabled / deshabilitado
+	 */
+	const initialStates = {
+		Estado: false,
+		Insert: false,
+		Update: false,
+		List: false,
+		Delete: false,
+	}
+	const renderMenuEmpresas = (RolPermisosMenusSubTree, statesToDisable=initialStates) => (
 		<ul className="pl-4 m-0">
-			{RolPermisosMenusTree.map(RolPermisosMenu => {
+			{RolPermisosMenusSubTree.map(RolPermisosMenu => {
 				const {IdMenu, children} = RolPermisosMenu;
-				const {Estado} = RolMenusStates[IdMenu];
-				const isChildDisabled = !Estado.newState
+				const states = getNewStatesObj(RolMenusStates[IdMenu]);
+				const isMenuDisabled = !states.Estado;
+				const disabledStates = getDisabledStates(statesToDisable, isMenuDisabled);
+				const statesToDisableInChildren = getStatesToDisableInChildren(states, disabledStates)
 				return (
 				<div className="ml-3 border-top" key={IdMenu}>
 					<RolPermisosMenuItem {...{
@@ -154,10 +226,10 @@ const Form = ({ Rol, Regresar }) => {
 						RolPermisosState,
 						setRolMenusStates,
 						setRolPermisosState,
-						isParentDisabled,
+						disabledStates,
 					}} />
 					<div id={`collapse${IdMenu}`} className="collapse show" style={{transition: "all 0.2s ease-in-out 0s"}}>
-						{ renderMenuEmpresas(children, (isParentDisabled || isChildDisabled) ) }
+						{ renderMenuEmpresas(children, statesToDisableInChildren) }
 					</div>
 				</div>
 				)
