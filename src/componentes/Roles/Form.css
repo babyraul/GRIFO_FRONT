@@ -1,0 +1,14 @@
+.menu-state-width {
+    width: 300px;
+    flex-shrink: 0;
+}
+
+.permisos-width {
+    width: 300px;
+    flex-shrink: 0;
+}
+
+.menu-nombre-width {
+    flex-grow: 1;
+    overflow: hidden;
+}
