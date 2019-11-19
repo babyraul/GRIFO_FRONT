@@ -52,7 +52,38 @@ const ValesUI = (props) => {
                     accessor: d => props.formatDate(d.FechaEmision),
                     filterMethod: (filter, rows) =>
                       matchSorter(rows, filter.value, { keys: ["FechaEmision"] }),
-                    filterAll: true
+                    filterAll: true,
+                    getProps: (state, rowInfo, column) => {
+                      return {
+                        style: {
+                          background:
+                            rowInfo && rowInfo.row.Estado === "ANULADO"
+                              ? "#ffcccc"
+                              : null
+                        }
+                      };
+                    }
+                  },
+
+                {
+                    Header: "Estado",
+                    id: "Estado",
+                    accessor: d => d.Estado,
+                    filterMethod: (filter, rows) =>
+                      matchSorter(rows, filter.value, {
+                        keys: ["Estado"]
+                      }),
+                    filterAll: true,
+                    getProps: (state, rowInfo, column) => {
+                      return {
+                        style: {
+                          background:
+                            rowInfo && rowInfo.row.Estado === "ANULADO"
+                              ? "#ffcccc"
+                              : null
+                        }
+                      };
+                    }
                   },
                 {
                   Header: "Serie",
@@ -60,7 +91,17 @@ const ValesUI = (props) => {
                   accessor: d => d.Serie,
                   filterMethod: (filter, rows) =>
                     matchSorter(rows, filter.value, { keys: ["Serie"] }),
-                  filterAll: true
+                  filterAll: true,
+                  getProps: (state, rowInfo, column) => {
+                    return {
+                      style: {
+                        background:
+                          rowInfo && rowInfo.row.Estado === "ANULADO"
+                            ? "#ffcccc"
+                            : null
+                      }
+                    };
+                  }
                 },
                 
                 {
@@ -71,7 +112,17 @@ const ValesUI = (props) => {
                     matchSorter(rows, filter.value, {
                       keys: ["NumeroComprobante"]
                     }),
-                  filterAll: true
+                  filterAll: true,
+                  getProps: (state, rowInfo, column) => {
+                    return {
+                      style: {
+                        background:
+                          rowInfo && rowInfo.row.Estado === "ANULADO"
+                            ? "#ffcccc"
+                            : null
+                      }
+                    };
+                  }
                 },
                 {
                   Header: "Número Documento",
@@ -81,7 +132,17 @@ const ValesUI = (props) => {
                     matchSorter(rows, filter.value, {
                       keys: ["NroTipoDocumento"]
                     }),
-                  filterAll: true
+                  filterAll: true,
+                  getProps: (state, rowInfo, column) => {
+                    return {
+                      style: {
+                        background:
+                          rowInfo && rowInfo.row.Estado === "ANULADO"
+                            ? "#ffcccc"
+                            : null
+                      }
+                    };
+                  }
                 },
                 {
                   Header: "Razón Social",
@@ -91,7 +152,17 @@ const ValesUI = (props) => {
                     matchSorter(rows, filter.value, {
                       keys: ["RazonSocial"]
                     }),
-                  filterAll: true
+                  filterAll: true,
+                  getProps: (state, rowInfo, column) => {
+                    return {
+                      style: {
+                        background:
+                          rowInfo && rowInfo.row.Estado === "ANULADO"
+                            ? "#ffcccc"
+                            : null
+                      }
+                    };
+                  }
                 },
                 {
                   Header: "Moneda",
@@ -101,7 +172,17 @@ const ValesUI = (props) => {
                     matchSorter(rows, filter.value, {
                       keys: ["Abreviatura"]
                     }),
-                  filterAll: true
+                  filterAll: true,
+                  getProps: (state, rowInfo, column) => {
+                    return {
+                      style: {
+                        background:
+                          rowInfo && rowInfo.row.Estado === "ANULADO"
+                            ? "#ffcccc"
+                            : null
+                      }
+                    };
+                  }
                 },
                 {
                   Header: "Total",
@@ -111,33 +192,36 @@ const ValesUI = (props) => {
                     matchSorter(rows, filter.value, {
                       keys: ["Total"]
                     }),
-                  filterAll: true
+                  filterAll: true,
+                  getProps: (state, rowInfo, column) => {
+                    return {
+                      style: {
+                        background:
+                          rowInfo && rowInfo.row.Estado === "ANULADO"
+                            ? "#ffcccc"
+                            : null
+                      }
+                    };
+                  }
                 },
                 {
                   Header: "Opciones",
-                  id: "IdPreventa",
-                  accessor: d => d.IdPreventa,
+                  id: "IdVale",
+                  accessor: d => d.IdVale,
                   filterMethod: (filter, rows) =>
                     matchSorter(rows, filter.value, {
-                      keys: ["IdPreventa"]
+                      keys: ["IdVale"]
                     }),
                   Cell: f => {
                     return (
                       <div align="center">
                         <button
                           className="btn btn-outline-primary"
-                        //   onClick={props.handleProcesaPreventa(f.original.IdVale)}
+                          onClick={props.handleVerVale(
+                            f.original.IdVale
+                          )}
                         >
                           { <i className="fas fa-cash-register"></i>}
-                        </button>                       
-                        <button
-                          // IdPreventa={f.value}
-                          value={f.original.IdPreventa}
-                          type="button"
-                          className="btn btn-outline-danger ml-3"
-                        //   onClick={props.handleOnDeletePreventa(f.original.IdPreventa)}
-                        >
-                          {<i className="fas fa-trash-alt"></i>}
                         </button>
                       </div>
                     );
