@@ -1,4 +1,5 @@
 import React from 'react';
+import './RolPermisosMenuItem.css'
 
 const RolPermisosMenuItem = ({
                                 RolPermisosMenu,
@@ -29,12 +30,17 @@ const RolPermisosMenuItem = ({
 
     const renderCheckbox = (state, isDisabled, handleOnChange) => {
         const ifDisabledAttr = isDisabled && {disabled:true}
-        return  <input
-                    type="checkbox"
-                    {...ifDisabledAttr}
-                    checked={state}
-                    onChange={handleOnChange}
-                />
+        return  (
+            <label className="label align-self-stretch">
+                <div className="toggle">
+                    <input className="toggle-state" type="checkbox" {...ifDisabledAttr} checked={state} onChange={handleOnChange} />
+                    <div className="toggle-inner">
+                    <div className="indicator"></div>
+                    </div>
+                    <div className="active-bg"></div>
+                </div>
+            </label>
+        )
     }
 
     const isMenuDisabled = disabledStates.Estado || !Estado.newState

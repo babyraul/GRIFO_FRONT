@@ -266,7 +266,7 @@ const Form = ({ Rol, Regresar }) => {
 								Permisos
 							</div>
 						</div>
-						<div id="rolMenusPermisos" className="border" style={{overflow: "auto"}}>
+						<div id="rolPermisosMenus" className="border" style={{overflow: "auto"}}>
 							{ renderMenuEmpresas(RolPermisosMenusTree) }
 						</div>
 					</>

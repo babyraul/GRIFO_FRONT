@@ -16,7 +16,3 @@
 #rolesForm .disabled {
     color: gray;
 }
-
-#rolMenusPermisos>ul>div:first-child {
-    border: none !important;
-}
