@@ -450,6 +450,14 @@ class DetalleRegistroVale extends Component {
         <div className="detalles__venta">
           <div className="opciones__venta">
             <button
+              className="btn btn-outline-success ml-1 mr-1"
+              // onClick={this.handleOnDeleteVale(
+              //   this.state.Vale.IdVale
+              // )}
+            >
+              Procesar {<i class="fas fa-ellipsis-h"></i>}
+            </button>
+            <button
               className="btn btn-outline-danger ml-1 mr-1"
               onClick={this.handleOnDeleteVale(
                 this.state.Vale.IdVale

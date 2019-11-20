@@ -1,22 +1,29 @@
-import React from 'react';
+import React from "react";
 import "react-table/react-table.css";
 import matchSorter from "match-sorter";
 import ReactTable from "react-table";
 
-
-const ValesUI = (props) => {
-    return (
-       <>
-        <div className="container">    
-      <div className="row mb-3" align="right">
-        <div className="col-12">         
-          <button
-            className="btn btn-outline-danger ml-1 mr-1"
-            // onClick={props.pdfViewer}
-          >
-            {<i className="fas fa-file-pdf"></i>}
-          </button>
-          {/* <ExcelFile
+const ValesUI = props => {
+  return (
+    <>
+      <div className="container">
+        <div className="row mb-3" align="right">
+          <div className="col-12">
+            <button
+              className="btn btn-outline-success ml-1 mr-1"
+              // onClick={this.handleOnDeleteVale(
+              //   this.state.Vale.IdVale
+              // )}
+            >
+              {<i class="fas fa-ellipsis-h"></i>}
+            </button>
+            <button
+              className="btn btn-outline-danger ml-1 mr-1"
+              // onClick={props.pdfViewer}
+            >
+              {<i className="fas fa-file-pdf"></i>}
+            </button>
+            {/* <ExcelFile
             element={
               <button 
               className="btn btn-outline-success"
@@ -34,8 +41,8 @@ const ValesUI = (props) => {
          
             </ExcelSheet>
           </ExcelFile> */}
+          </div>
         </div>
-      </div>    
         <ReactTable
           id="Vales"
           data={props.vales}
@@ -47,44 +54,44 @@ const ValesUI = (props) => {
             {
               columns: [
                 {
-                    Header: "Fecha",
-                    id: "fecha",
-                    accessor: d => props.formatDate(d.FechaEmision),
-                    filterMethod: (filter, rows) =>
-                      matchSorter(rows, filter.value, { keys: ["FechaEmision"] }),
-                    filterAll: true,
-                    getProps: (state, rowInfo, column) => {
-                      return {
-                        style: {
-                          background:
-                            rowInfo && rowInfo.row.Estado === "ANULADO"
-                              ? "#ffcccc"
-                              : null
-                        }
-                      };
-                    }
-                  },
+                  Header: "Fecha",
+                  id: "fecha",
+                  accessor: d => props.formatDate(d.FechaEmision),
+                  filterMethod: (filter, rows) =>
+                    matchSorter(rows, filter.value, { keys: ["FechaEmision"] }),
+                  filterAll: true,
+                  getProps: (state, rowInfo, column) => {
+                    return {
+                      style: {
+                        background:
+                          rowInfo && rowInfo.row.Estado === "ANULADO"
+                            ? "#ffcccc"
+                            : null
+                      }
+                    };
+                  }
+                },
 
                 {
-                    Header: "Estado",
-                    id: "Estado",
-                    accessor: d => d.Estado,
-                    filterMethod: (filter, rows) =>
-                      matchSorter(rows, filter.value, {
-                        keys: ["Estado"]
-                      }),
-                    filterAll: true,
-                    getProps: (state, rowInfo, column) => {
-                      return {
-                        style: {
-                          background:
-                            rowInfo && rowInfo.row.Estado === "ANULADO"
-                              ? "#ffcccc"
-                              : null
-                        }
-                      };
-                    }
-                  },
+                  Header: "Estado",
+                  id: "Estado",
+                  accessor: d => d.Estado,
+                  filterMethod: (filter, rows) =>
+                    matchSorter(rows, filter.value, {
+                      keys: ["Estado"]
+                    }),
+                  filterAll: true,
+                  getProps: (state, rowInfo, column) => {
+                    return {
+                      style: {
+                        background:
+                          rowInfo && rowInfo.row.Estado === "ANULADO"
+                            ? "#ffcccc"
+                            : null
+                      }
+                    };
+                  }
+                },
                 {
                   Header: "Serie",
                   id: "Serie",
@@ -103,7 +110,7 @@ const ValesUI = (props) => {
                     };
                   }
                 },
-                
+
                 {
                   Header: "NumeroComprobante",
                   id: "NumeroComprobante",
@@ -215,13 +222,20 @@ const ValesUI = (props) => {
                   Cell: f => {
                     return (
                       <div align="center">
+                        <input type="checkbox" className="mr-1" />
                         <button
                           className="btn btn-outline-primary"
-                          onClick={props.handleVerVale(
-                            f.original.IdVale
-                          )}
+                          onClick={props.handleVerVale(f.original.IdVale)}
                         >
-                          { <i className="fas fa-cash-register"></i>}
+                          {<i class="fas fa-money-check"></i>}
+                        </button>
+                        <button
+                          className="btn btn-outline-success ml-1 mr-1"
+                          // onClick={this.handleOnDeleteVale(
+                          //   this.state.Vale.IdVale
+                          // )}
+                        >
+                          {<i class="fas fa-ellipsis-h"></i>}
                         </button>
                       </div>
                     );
@@ -231,7 +245,7 @@ const ValesUI = (props) => {
                 }
               ]
             }
-          ]}    
+          ]}
           defaultPageSize={10}
           className="-striped -highlight"
           previousText="Anterior"
@@ -244,8 +258,8 @@ const ValesUI = (props) => {
           pageSizeOptions={[10, 20, 25, 50, 100]}
         />
       </div>
-       </>
-    );
+    </>
+  );
 };
 
 export default ValesUI;
