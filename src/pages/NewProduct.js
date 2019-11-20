@@ -6,6 +6,7 @@ import NewProductUI from "./NewProductUI";
 import PageError from "../componentes/PageError";
 import PageLoading from "../componentes/PageLoading";
 import swal from "sweetalert";
+import "./styles/NewProduct.css"
 
 class NewProduct extends Component {
   constructor(props) {
@@ -478,7 +479,7 @@ class NewProduct extends Component {
       return <PageError error={error} />;
     }
     return (
-      <div>
+      <div className="new__product__container">
         <Header
           parent_icon={parent_icon_header}
           child_icon={child_icon_header}

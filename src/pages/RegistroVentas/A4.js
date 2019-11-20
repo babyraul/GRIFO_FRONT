@@ -221,7 +221,7 @@ async function printA4(DetallesVenta, Venta) {
   let observacionesSectionHeight;
   let observaciones;
   if (Venta.Observacion) {
-    observaciones = `Observaciones: ${Venta.Observacion}`;
+    observaciones = `OBSERVACIONES: ${Venta.Observacion}`;
     observacionesSectionHeight =
       ObservacionesSection.getHeight(observaciones) + 17;
     ObservacionesSection.y = pageHeight - observacionesSectionHeight;
