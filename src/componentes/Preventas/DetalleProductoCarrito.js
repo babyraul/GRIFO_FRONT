@@ -27,16 +27,6 @@ class DetalleProductoCarrito extends React.Component {
                           <div className="collapse ml-auto mr-4" id="collapseExample">
                             <button
                               type="button"
-                              className="btn btn-success mr-2 ml-2"
-                              title="Sumar"
-                              onClick={() =>
-                                this.props.AgregarCantidadDet(DetItem)
-                              }
-                            >
-                              <i className="fa fa-plus" title="Sumar"></i>
-                            </button>
-                            <button
-                              type="button"
                               className="btn btn-danger mr-2"
                               title="Restar"
                               onClick={() =>
@@ -44,6 +34,16 @@ class DetalleProductoCarrito extends React.Component {
                               }
                             >
                               <i className="fa fa-minus" title="Restar"></i>
+                            </button>
+                            <button
+                              type="button"
+                              className="btn btn-success mr-2"
+                              title="Sumar"
+                              onClick={() =>
+                                this.props.AgregarCantidadDet(DetItem)
+                              }
+                            >
+                              <i className="fa fa-plus" title="Sumar"></i>
                             </button>
                             <button
                               type="button"
