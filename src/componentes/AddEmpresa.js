@@ -125,6 +125,7 @@ constructor(){
 SubirLogo = (e) => {
     //let prueba = new FormData();
     //Validaciones
+    
     var logoInput = document.getElementById('logoInput');
     var archivoRuta = logoInput.value;
     var extPermitidas = /(.png|.jpg|.jpeg|.PNG|.JPG|.JPEG)$/i;
@@ -137,6 +138,7 @@ SubirLogo = (e) => {
         if(logoInput.files && logoInput.files[0]){
             var visor = new FileReader();
             visor.onload = (e) => {
+                console.log(e.target.result)
                 document.getElementById('visorLogo').innerHTML = '<img name="Logo" src="' + e.target.result+'" >';
             }
             visor.readAsDataURL(logoInput.files[0]);
@@ -610,10 +612,10 @@ render = () =>{
                                     state = {this.state}
                                     // handleLogout = {this.handleLogout}
                                     // handleAuth = {this.handleAuth}
-                                    validarExt = {this.validarExt}
+                                    // validarExt = {this.validarExt}
                                     // handleUpload = {this.handleUpload}
                                     // handleUploadFirma = {this.handleUploadFirma}
-                                    validarExtFirma = {this.validarExtFirma}
+                                    // validarExtFirma = {this.validarExtFirma}
                                     SubirLogo = {this.SubirLogo}
                                     SubirFirma = {this.SubirFirma}
                                 />
