@@ -548,7 +548,7 @@ function VerDetallesPresentacionUI(props) {
                   <input
                     name="NuevoPorcentajePrecio"
                     onChange={props.handleNuevoPorcentaje}
-                    value={props.Porcentaje}
+                    value={props.NuevoPorcentaje}
                     className="form-control"
                     type="text"
                   />

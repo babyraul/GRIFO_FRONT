@@ -98,7 +98,7 @@ class DetalleRegistroVenta extends Component {
   getVentaJSX(venta) {
     if (venta) {
       return (
-        <div>
+        <div className="container">
           <div className="form-group row">
             <label className="col-2">Fecha</label>
             <input

@@ -3,24 +3,24 @@
     flex-flow: column;
     align-items: center;
 }
-.pagos {
+.pagos__container .pagos {
     display: flex;
     justify-content: space-between;
     width: 80%;
     margin-top: 2%;
 }
-.encabezado{
+.pagos__container .encabezado{
   display: flex;
   flex-flow: column;      
   justify-content: center; 
   flex-basis: 50%;
   margin-bottom: 10px;;
 }
-.pagos__tipo--comprobante{
+.pagos__container .pagos__tipo--comprobante{
     display: flex;
     margin-bottom: 10px;
 }
-.pagos__tipo--comprobante--item{
+.pagos__container .pagos__tipo--comprobante--item{
     background-color: #D7D6D6;
     flex-grow: 1;
     text-align: center;
@@ -29,7 +29,7 @@
     margin-top: 5px;
 }
 
-.pagos__tipo--comprobante--item:hover{
+.pagos__container .pagos__tipo--comprobante--item:hover{
     background-color: #007bff;
     flex-grow: 3;
     transition: flex .5s;
@@ -37,7 +37,7 @@
     cursor: pointer;
 }
 
-.pagos__tipo--comprobante--item--active{
+.pagos__container .pagos__tipo--comprobante--item--active{
     background-color: #007bff;
     color: white;
     flex-grow: 3;
@@ -50,7 +50,7 @@
     margin-top: 5px;
 }
 
-.pagos__methods--container{
+.pagos__container .pagos__methods--container{
     display: flex;
     margin-top: 10px;
     margin-bottom: 10px;
@@ -62,11 +62,11 @@
 
 }
 
-.pagos__methods{
+.pagos__container .pagos__methods{
   margin-right: 10px;
 
 }
-.totals__container{
+.pagos__container .totals__container{
     display: flex;
     margin-top: 10px;
     background-color:#D7D6D6;
@@ -77,21 +77,21 @@
     /* position:absolute; */
     bottom:0;
 }
-.totals__container--item{
+.pagos__container .totals__container--item{
     flex-grow:1;
     margin-left: 2px;
     
 }
-.totals__container--item-total{
+.pagos__container .totals__container--item-total{
   flex-grow:2;
   display:flex;
   justify-content: space-between;
   align-items: center;
 }
-.totals__container--item-total p{
+.pagos__container .totals__container--item-total p{
   margin-right: 5px;
 }
-.totals__container--item-total input{
+.pagos__container .totals__container--item-total input{
   margin-right: 5px;
   flex-basis: 75%;
   font-weight: bold;
@@ -101,45 +101,45 @@
   border: none;
   font-size: 40px;
 }
-.info__input__container{
+.pagos__container .info__input__container{
     display: flex;
     flex-flow: column;
     width: 100%;
     bottom:25%;
     /* position:absolute; */
 }
-.input__container{
+.pagos__container .input__container{
     display: flex;
     margin-top: 5px;
     justify-content: space-between;
     align-items: center;
 }
-.input__container label{
+.pagos__container .input__container label{
     margin-left: 7%;
     font-size: 16px;
 }
-.input{
-    flex-basis: 70%;
-    background-color: transparent; 
-    border-top: 0px;
-    border-left: 0px;
-    border-right: 0px; 
-    border-bottom: 2px solid #A4A1A1;
-    font-size: 16px;
-    margin-bottom: 20px;
-    padding: 0px 20px;
-    outline: none;
-    height: 50px;
-    border-radius: 0;
-    font-weight: bold;
-    color: #464646;
-    text-align:right;
+.pagos__container .input{
+    flex-basis: 70% !important;
+    background-color: transparent !important; 
+    border-top: 0px !important;
+    border-left: 0px !important;
+      border-right: 0px !important; 
+      border-bottom: 2px solid #A4A1A1 !important;
+    font-size: 16px !important;
+    margin-bottom: 20px !important;
+    padding: 0px 20px !important;
+    outline: none !important;
+    height: 50px !important;
+    border-radius: 0 !important;
+    font-weight: bold !important;
+    color: #464646 !important;
+    text-align:right !important;
 }
-.input:focus{
-     border-bottom: 2px solid #464646;
+.pagos__container .input:focus{
+     border-bottom: 2px solid #464646 !important ;
     
 }
-.detalles__pago{
+.pagos__container .detalles__pago{
   margin-top: 10px;
   height: 245px;
   display: flex;
@@ -148,11 +148,11 @@
   overflow: auto;
 }
 
-.detalles__pago__item{
+.pagos__container .detalles__pago__item{
   flex-grow: 1;
   margin-bottom: 5px;
 }
-.pagos__boton{
+.pagos__container .pagos__boton{
   width: 180px;
   height: 90px;
   border-radius: 26px;
@@ -161,7 +161,7 @@
   box-shadow: 3px 3px 4px 0 rgba(0, 0, 0, 0.16);      
   background-color: #0e66bb;
 }
-.preventa__container_data{
+.pagos__container .preventa__container_data{
   flex-basis: 40%;
   display:flex;
   flex-flow: column;
@@ -170,44 +170,44 @@
   height: 100%;
   margin-right: 10px;
 }
-.preventa__cliente{
+.pagos__container .preventa__cliente{
   margin-bottom: 10px;
   flex-basis: 10%;
   display: flex;
   flex-flow: column;
 }
-.preventa__cliente p{
+.pagos__container .preventa__cliente p{
   font-weight: bold;
   margin-left: 2px;
 }
 
-.preventa__carrito{
+.pagos__container .preventa__carrito{
   height: 450px;
   overflow: auto; 
   /* border: solid 0.5px #464646;
   border-radius: 40px; */
 }
-#carrito{ 
+.pagos__container #carrito{ 
 }
-.calculadora{
+.pagos__container .calculadora{
 }
-.items__carrito{
+.pagos__container .items__carrito{
   display: flex;
   flex-flow: column; 
 }
-.item__carrito{
+.pagos__container .item__carrito{
   display: flex;
 }
-.item__carrito p{
+.pagos__container .item__carrito p{
   flex-grow: 1;
   margin-left: 10px;
 }
 
-.titulo__item__carrito{
+.pagos__container .titulo__item__carrito{
   display: flex;
 }
 
-.titulo__item__carrito p{  
+.pagos__container .titulo__item__carrito p{  
   flex-grow: 1;
   font-weight: bold;
 }
@@ -219,8 +219,15 @@
   margin: 20px auto;
   width: 70%;
 }
-.opciones__venta{
+.detalles__venta .opciones__venta{
   display: flex;
   justify-content: flex-end;
   margin-bottom: 10px;
+}
+
+.detalles__venta .form-control:disabled, .form-control[readonly] {
+  background-color: white;
+    padding: 4px 4px 4px 12px;
+    border: 2px solid #ccc;
+    border-radius: 30px;
 }
