@@ -9,7 +9,8 @@ import {
   RUC,
   DNI,
   BOLETA,
-  FACTURA
+  FACTURA,
+  VALE
 } from "../../Global";
 import jsPDF from "jspdf";
 import { Redirect } from "react-router-dom";
@@ -343,8 +344,8 @@ class Pagos extends Component {
       body: JSON.stringify({
         IdPreventa: this.state.preventa.IdPreventa,
         IdTipoComprobante: this.state.TipoComprobante,
-        DescuentoTotal: this.state.Descuento,
-        Vuelto: this.state.Vuelto,
+        DescuentoTotal: this.state.Descuento || 0.00,
+        Vuelto: this.state.Vuelto || 0.00,
         Observacion: this.state.Observaciones
       }),
       headers: {
@@ -410,7 +411,10 @@ class Pagos extends Component {
       )
       .catch(error => this.setState({ error, isLoading: false }));
   }
+
+  
   registrarPago(IdRegistroVenta) {
+    
     const DetallesPagos = this.state.Pagos.map(pago => {
       return [
         IdRegistroVenta,
@@ -420,7 +424,7 @@ class Pagos extends Component {
         pago.Referencia
       ];
     });
-
+    if(this.state.TipoComprobante !== VALE){  
     fetch("/api/pagos/new", {
       method: "POST",
       body: JSON.stringify({
@@ -447,7 +451,38 @@ class Pagos extends Component {
         console.log(error);
         this.setState({ error, isLoading: false });
       });
+  }else{
+
+    fetch("/api/pagos/vale/new", {
+      method: "POST",
+      body: JSON.stringify({
+        DetallesPagos
+      }),
+      headers: {
+        Accept: "application/json",
+        "Content-Type": "application/json"
+      }
+    })
+      .then(this.setState({ isLoading: false }))
+      .then(response => response.json())
+      .then(responseData => {
+        const [[table_data], [header]] = responseData;
+        let error = false;
+        if (header._estado) error = header._estado;
+        else if (header._estadoRegistroVentas !== true)
+          error = header._estadoRegistroVentas;
+        if (error) {
+          swal("ERROR", error, "error");
+        }
+      })
+      .catch(error => {
+        console.log(error);
+        this.setState({ error, isLoading: false });
+      });
+
   }
+
+}
   async handleSavePDF() {
     let doc = await new jsPDF({});
     var pageHeight =
