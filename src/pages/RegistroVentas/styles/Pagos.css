@@ -54,10 +54,16 @@
     display: flex;
     margin-top: 10px;
     margin-bottom: 10px;
-    justify-content: space-between;
+    align-items: center;
+     justify-content: center; 
     /* width: 45%; */
     /* position:absolute; */
     bottom:20%;
+
+}
+
+.pagos__methods{
+  margin-right: 10px;
 
 }
 .totals__container{
@@ -135,7 +141,7 @@
 }
 .detalles__pago{
   margin-top: 10px;
-  height: 280px;
+  height: 245px;
   display: flex;
   flex-flow: column;
   justify-content: space-between;

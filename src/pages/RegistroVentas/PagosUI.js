@@ -2,8 +2,13 @@ import React from "react";
 import DetallePago from "./DetallePago";
 import printA4 from "./A4";
 import "./styles/Pagos.css";
-import { FACTURA, BOLETA, VALE } from "../../Global";
+import { FACTURA, BOLETA, VALE, RUC, DNI } from "../../Global";
 import LinkButton from "../../componentes/LinkButton";
+import EfectivoImg from "./images/efectivo.png";
+import Mastercard from "./images/mastercard.png";
+import Visa from "./images/visa.png";
+import American from "./images/american.png";
+import OtrosPagos from "./images/otros.png";
 
 function listProductosCarrito(data) {
   return data.map(item => {
@@ -74,7 +79,9 @@ const PagosUI = props => {
             <button
               type="button"
               className="btn btn-outline-primary"
-              onClick={()=>props.setRedirect("/preVentas/edit/" + props.IdPreventa)}
+              onClick={() =>
+                props.setRedirect("/preVentas/edit/" + props.IdPreventa)
+              }
             >
               <i className="fa fa-edit"></i>
             </button>
@@ -88,7 +95,8 @@ const PagosUI = props => {
               <button
                 type="button"
                 className={
-                  props.TipoComprobante === FACTURA
+                  props.TipoComprobante === FACTURA &&
+                  props.preventa.TipoDocumentoCliente === RUC
                     ? "pagos__tipo--comprobante--item--active"
                     : "pagos__tipo--comprobante--item"
                 }
@@ -102,7 +110,8 @@ const PagosUI = props => {
               <button
                 type="button"
                 className={
-                  props.TipoComprobante === BOLETA
+                  props.TipoComprobante === BOLETA &&
+                  props.preventa.TipoDocumentoCliente === DNI
                     ? "pagos__tipo--comprobante--item--active"
                     : "pagos__tipo--comprobante--item"
                 }
@@ -116,7 +125,8 @@ const PagosUI = props => {
               <button
                 type="button"
                 className={
-                  props.TipoComprobante === VALE
+                  props.TipoComprobante === VALE &&
+                  props.preventa.TipoDocumentoCliente === DNI
                     ? "pagos__tipo--comprobante--item--active"
                     : "pagos__tipo--comprobante--item"
                 }
@@ -139,49 +149,49 @@ const PagosUI = props => {
             </div>
             <div className="pagos__methods--container">
               <div className="pagos__methods">
-                <button
-                  type="button"
+                <input
+                  type="image"
+                  src={EfectivoImg}
                   className="btn btn-outline-success"
                   onClick={props.handleTipoPago(1)}
-                >
-                  Efectivo
-                </button>
+                  data-toggle="tooltip" data-placement="bottom" title="Efectivo"
+                />
               </div>
               <div className="pagos__methods">
-                <button
-                  type="button"
+                <input
+                  type="image"
+                  src={Mastercard}
                   className="btn btn-outline-danger"
                   onClick={props.handleTipoPago(2)}
-                >
-                  Mastercard
-                </button>
+                  data-toggle="tooltip" data-placement="bottom" title="Mastercard"
+                />
               </div>
               <div className="pagos__methods">
-                <button
-                  type="button"
+                <input
+                  type="image"
+                  src={Visa}
                   className="btn btn-outline-primary"
                   onClick={props.handleTipoPago(3)}
-                >
-                  Visa
-                </button>
+                  data-toggle="tooltip" data-placement="bottom" title="Visa"
+                />
               </div>
               <div className="pagos__methods">
-                <button
-                  type="button"
-                  className="btn btn-outline-success"
-                  onClick={props.handleTipoPago(4)}
-                >
-                  American Express
-                </button>
-              </div>
-              <div className="pagos__methods">
-                <button
-                  type="button"
+                <input
+                  type="image"
+                  src={American}
                   className="btn btn-outline-info"
+                  onClick={props.handleTipoPago(4)}
+                  data-toggle="tooltip" data-placement="bottom" title="American Express"
+                />
+              </div>
+              <div className="pagos__methods">
+                <input
+                  type="image"
+                  src={OtrosPagos}
+                  className="btn btn-outline-warning"
                   onClick={props.handleTipoPago(5)}
-                >
-                  Otros
-                </button>
+                  data-toggle="tooltip" data-placement="bottom" title="Otros métodos de pago"
+                />
               </div>
               {/* <div className="pagos__methods">
             <button type="button" className="btn btn-outline-warning">
@@ -253,7 +263,14 @@ const PagosUI = props => {
             <p>Total S./</p>
             <input type="text" value={props.Total} readOnly></input>
           </div>
+
           <div className="totals__container--item">
+            <LinkButton
+              to="/gestionpreventas"
+              className="btn btn-outline-primary mr-3"
+            >
+              <i class="fas fa-chevron-circle-left"></i>
+            </LinkButton>
             <button
               type="submit"
               className="pagos__boton btn btn-primary"
@@ -261,18 +278,22 @@ const PagosUI = props => {
             >
               Pagar
             </button>
-            <button
-              onClick={() => printA4(props.DetallesVenta, props.Venta)}
-              className="btn btn-outline-primary ml-5"
-            >A4 {' '}
-              <i class="fas fa-print"></i>
-            </button>
-            <button
-            className="btn btn-outline-info ml-1 mr-1"
-            onClick={props.handlePrintTicket}
-          >80 {' '}
-            <i className="fas fa-print"></i>
-          </button>
+            {props.Venta && (
+              <>
+                <button
+                  className="btn btn-outline-info ml-1 ml-5"
+                  onClick={props.handlePrintTicket}
+                >
+                  80 <i className="fas fa-print"></i>
+                </button>
+                <button
+                  onClick={() => printA4(props.DetallesVenta, props.Venta)}
+                  className="btn btn-outline-primary ml-1"
+                >
+                  A4 <i class="fas fa-print"></i>
+                </button>
+              </>
+            )}
           </div>
         </div>
       </div>

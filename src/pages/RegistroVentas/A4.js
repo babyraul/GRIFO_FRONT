@@ -1,6 +1,7 @@
 import jsPDF from "jspdf";
 import QRCode from "qrcode";
-import {Style, Section} from './ClasesImpresion';
+import { Style, Section } from "./ClasesImpresion";
+import { VALE } from "../../Global";
 
 function loadImage(url) {
   return new Promise(resolve => {
@@ -160,26 +161,24 @@ async function printA4(DetallesVenta, Venta) {
   /** TOTALES**/
 
   const totalesStyle = new Style(10, "bold");
-  const totalesTittleSection = new Section(
-    doc,
-    130,
-    0,
-    totalesStyle,
-    40
-  );
-  const totalesTitle = [
-    "GRAVADAS:",
-    "EXONERADAS:",
-    "INAFECTAS:",
-    "IGV:",
-    "ICBPER:",
-    "DESCUENTO:",
-    "TOTAL:",
-    "VUELTO:"
-  ];
+  const totalesTittleSection = new Section(doc, 130, 0, totalesStyle, 40);
+
+  let totalesTitle = ["DESCUENTO:", "TOTAL:", "VUELTO:"];
+
+  if (Venta.IdTipoDocumentoSunat !== VALE) {
+    const ImpuestosTitle = [
+      "GRAVADAS:",
+      "EXONERADAS:",
+      "INAFECTAS:",
+      "IGV:",
+      "ICBPER:"
+    ];
+
+    totalesTitle = [...ImpuestosTitle, ...totalesTitle];
+  }
 
   const totalesTitleSectionHeight =
-    totalesTittleSection.getHeight(totalesTitle) + 17
+    totalesTittleSection.getHeight(totalesTitle) + 17;
   totalesTittleSection.y = pageHeight - totalesTitleSectionHeight;
 
   let gravadas = Venta.Gravadas || "0.00";
@@ -191,24 +190,25 @@ async function printA4(DetallesVenta, Venta) {
   let vuelto = Venta.Vuelto || "0.00";
   let descuento = Venta.DescuentoTotal || "0.00";
 
-  const totalesMontoSection = new Section(
-    doc,
-    160,
-    0,
-    totalesStyle,
-    40
-  );
+  const totalesMontoSection = new Section(doc, 160, 0, totalesStyle, 40);
 
-  const totales = [
-    `${Venta.Simbolo} ${gravadas}`,
-    `${Venta.Simbolo} ${exoneradas}`,
-    `${Venta.Simbolo} ${inafectas}`,
-    `${Venta.Simbolo} ${igv}`,
-    `${Venta.Simbolo} ${icbper}`,
+  let totales = [
     `${Venta.Simbolo} ${descuento}`,
     `${Venta.Simbolo} ${total}`,
     `${Venta.Simbolo} ${vuelto}`
   ];
+
+  if (Venta.IdTipoDocumentoSunat !== VALE) {
+    const Impuestos = [
+      `${Venta.Simbolo} ${gravadas}`,
+      `${Venta.Simbolo} ${exoneradas}`,
+      `${Venta.Simbolo} ${inafectas}`,
+      `${Venta.Simbolo} ${igv}`,
+      `${Venta.Simbolo} ${icbper}`
+    ];
+
+    totales = [...Impuestos, ...totales];
+  }
 
   const totalesMontoHeight = totalesMontoSection.getHeight(totales) + 17;
   totalesMontoSection.y = pageHeight - totalesMontoHeight;
@@ -216,13 +216,7 @@ async function printA4(DetallesVenta, Venta) {
   /***/
 
   const ObservacionesStyle = new Style(9, "normal");
-  const ObservacionesSection = new Section(
-    doc,
-    20,
-    0,
-    ObservacionesStyle,
-    60
-  );
+  const ObservacionesSection = new Section(doc, 20, 0, ObservacionesStyle, 60);
 
   let observacionesSectionHeight;
   let observaciones;
@@ -232,13 +226,18 @@ async function printA4(DetallesVenta, Venta) {
       ObservacionesSection.getHeight(observaciones) + 17;
     ObservacionesSection.y = pageHeight - observacionesSectionHeight;
   }
-  const maxHeightFooter = Math.max(imgQRmmHeight-4, observacionesSectionHeight || 0, totalesTitleSectionHeight, totalesMontoHeight)
+  const maxHeightFooter = Math.max(
+    imgQRmmHeight - 4,
+    observacionesSectionHeight || 0,
+    totalesTitleSectionHeight,
+    totalesMontoHeight
+  );
   if (finalTable + 3 + maxHeightFooter > pageHeight) {
     doc.addPage();
   }
-
-  doc.addImage(imgQR, "PNG", 82, pageHeight - imgQRmmHeight);
-
+  if (Venta.IdTipoDocumentoSunat !== VALE) {
+    doc.addImage(imgQR, "PNG", 82, pageHeight - imgQRmmHeight);
+  }
   doc.setFontSize(10);
   doc.setFontType("italic");
   doc.text("Contatrib ERP", pageWidth - 16, pageHeight - 7, "right");
@@ -246,6 +245,15 @@ async function printA4(DetallesVenta, Venta) {
   observaciones && ObservacionesSection.write(observaciones);
   totalesTittleSection.write(totalesTitle);
   totalesMontoSection.write(totales);
+
+  const finalA4 = totalesMontoSection.y + 4;
+
+  if (Venta.IdTipoDocumentoSunat === VALE) {
+    const NoValidoStyle = new Style(10, "bold", 1);
+
+    const NoValidoSection = new Section(doc, 12, finalA4, NoValidoStyle, 80);
+    NoValidoSection.write("NO ES UN COMPROBANTE DE PAGO");
+  }
 
   doc.autoPrint();
   window.open(doc.output("bloburl"), "_blank");

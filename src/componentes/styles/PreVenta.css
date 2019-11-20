@@ -1,5 +1,5 @@
 #tableProdPreventa,#tableProdPreventa2,#tableProdPreventa3 {
-  overflow: scroll;
+  overflow: auto;
   height: 350px; /*alto*/
   /*width: 50%; ancho*/
   /* margin-left: auto; */
@@ -44,13 +44,46 @@
   background-color: #bb0e25;
 }
 
-.inputCantidadDet{
+.inputCantidadDet,.inputPrecioVentaDet{
   padding: 4px 4px 4px 12px;
   border-radius: 0px;
+  border-top: 0px;
+  border-left: 0px;
+  border-right: 0px;
+}
 
-}.DocClientePreventa{
+.DocClientePreventa{
   padding: 4px 4px 4px 12px;
   width: 150px;
+  border-top: 0px;
+  border-left: 0px;
+  border-right: 0px;
+  outline: none; 
+}
+.DocClientePreventa:focus{
+  border-bottom: 2px solid #464646;
+}
+
+.PreVBuscarProducto{
+  padding: 4px 4px 4px 12px;
+  border-top: 0px;
+  border-left: 0px;
+  border-right: 0px;
+  outline: none; 
+}
+.PreVBuscarProducto:focus{
+  border-bottom: 2px solid #464646;
+}
+
+.inputAlias{
+  outline: none;
+  border-radius: 0;
+  border-top: 0px;
+  border-left: 0px;
+  border-right: 0px; 
+}
+.inputAlias:focus{
+  border-bottom: 2px solid #464646;
 }
 
 .inputMontoDet{
@@ -60,7 +93,7 @@
 }
 
 #tableDetProdPreventa {
-  overflow: scroll;
+  overflow: auto;
   height: 350px; /*alto*/
   /*width: 50%; ancho*/
   /* margin-left: auto; */
