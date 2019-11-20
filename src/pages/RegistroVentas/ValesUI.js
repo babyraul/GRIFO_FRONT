@@ -9,14 +9,14 @@ const ValesUI = props => {
       <div className="container">
         <div className="row mb-3" align="right">
           <div className="col-12">
-            <button
+            {/* <button
               className="btn btn-outline-success ml-1 mr-1"
               // onClick={this.handleOnDeleteVale(
               //   this.state.Vale.IdVale
               // )}
             >
               {<i class="fas fa-ellipsis-h"></i>}
-            </button>
+            </button> */}
             <button
               className="btn btn-outline-danger ml-1 mr-1"
               // onClick={props.pdfViewer}
@@ -53,6 +53,39 @@ const ValesUI = props => {
           columns={[
             {
               columns: [
+
+                {
+                    Header: "Opciones",
+                    id: "IdVale",
+                    accessor: d => d.IdVale,
+                    filterMethod: (filter, rows) =>
+                      matchSorter(rows, filter.value, {
+                        keys: ["IdVale"]
+                      }),
+                    Cell: f => {
+                      return (
+                        <div align="center">
+                          {/* <input type="checkbox" className="mr-1" /> */}
+                          <button
+                            className="btn btn-outline-primary"
+                            onClick={props.handleVerVale(f.original.IdVale)}
+                          >
+                            {<i class="fas fa-money-check"></i>}
+                          </button>
+                          {/* <button
+                            className="btn btn-outline-success ml-1 mr-1"
+                            // onClick={this.handleOnDeleteVale(
+                            //   this.state.Vale.IdVale
+                            // )}
+                          >
+                            {<i class="fas fa-ellipsis-h"></i>}
+                          </button> */}
+                        </div>
+                      );
+                    },
+  
+                    filterAll: true
+                  },
                 {
                   Header: "Fecha",
                   id: "fecha",
@@ -210,38 +243,6 @@ const ValesUI = props => {
                       }
                     };
                   }
-                },
-                {
-                  Header: "Opciones",
-                  id: "IdVale",
-                  accessor: d => d.IdVale,
-                  filterMethod: (filter, rows) =>
-                    matchSorter(rows, filter.value, {
-                      keys: ["IdVale"]
-                    }),
-                  Cell: f => {
-                    return (
-                      <div align="center">
-                        <input type="checkbox" className="mr-1" />
-                        <button
-                          className="btn btn-outline-primary"
-                          onClick={props.handleVerVale(f.original.IdVale)}
-                        >
-                          {<i class="fas fa-money-check"></i>}
-                        </button>
-                        <button
-                          className="btn btn-outline-success ml-1 mr-1"
-                          // onClick={this.handleOnDeleteVale(
-                          //   this.state.Vale.IdVale
-                          // )}
-                        >
-                          {<i class="fas fa-ellipsis-h"></i>}
-                        </button>
-                      </div>
-                    );
-                  },
-
-                  filterAll: true
                 }
               ]
             }
