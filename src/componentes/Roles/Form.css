@@ -1,0 +1,18 @@
+#rolesForm .menu-state-width {
+    width: 300px;
+    flex-shrink: 0;
+}
+
+#rolesForm .permisos-width {
+    width: 300px;
+    flex-shrink: 0;
+}
+
+#rolesForm .menu-nombre-width {
+    flex-grow: 1;
+    overflow: hidden;
+}
+
+#rolesForm .disabled {
+    color: gray;
+}

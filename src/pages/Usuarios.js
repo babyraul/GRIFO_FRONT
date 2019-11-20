@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import ReactTable from "react-table";
 import matchSorter from 'match-sorter';
-//import "react-table/react-table.css";
+import "react-table/react-table.css";
 import apiFetch from "../helpers/apiFetch"
 import Modal from "../componentes/Modal";
 import UsuarioForm from "../componentes/UsuarioForm";

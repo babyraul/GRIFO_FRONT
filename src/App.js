@@ -4,6 +4,32 @@ import { Provider } from 'react-redux';
 import store from './redux/store';
 import './App.css';
 
+
+/*******************************
+ *          LIBRARIES          *
+ *******************************/
+// CSS
+import 'bootstrap/dist/css/bootstrap.css';
+import "./lib/fontawesome-free-5.11.2-web/css/all.min.css"
+import "./lib/font.googleapis.com.Roboto.swap.css"
+// JS
+import 'bootstrap/dist/js/bootstrap.js';
+
+
+/********************************
+ *           SUBRUTAS           *
+ ********************************/
+import EmpresaRoute from './Middlewares/routes/EmpresaRoute';
+
+
+/***************************************
+ *             MIDDLEWARES             *
+ ***************************************/
+import Layout from './Layout';
+import RouterConLogin from "./Middlewares/RouterConLogin"
+import RouterConSesion from "./Middlewares/RouterConSesion"
+
+
 /*******************************
  *           PAGINAS           *
  *******************************/
@@ -32,6 +58,7 @@ import ComboList from './componentes/clientes/ComboList';
 import CPV from './componentes/PuntoVenta/ConfigPuntoVenta';
 import Login from './pages/Login';
 import Usuarios from './pages/Usuarios';
+import Roles from './componentes/Roles';
 import Landing from './Landing';
 import Productos from './pages/Productos';
 import NewProduct from './pages/NewProduct';
@@ -48,20 +75,6 @@ import DetalleRegistroVenta from './pages/RegistroVentas/DetalleRegistroVenta';
 import Vales from './pages/RegistroVentas/Vales';
 import DetalleRegistroVale from './pages/RegistroVentas/DetalleRegistroVale';
 
-/********************************
- *           SUBRUTAS           *
- ********************************/
-import EmpresaRoute from './Middlewares/routes/EmpresaRoute';
-
-
-/***************************************
- *             MIDDLEWARES             *
- ***************************************/
-import Layout from './Layout';
-import RouterConLogin from "./Middlewares/RouterConLogin"
-import RouterConSesion from "./Middlewares/RouterConSesion"
-
-
 function App() {
   return (
     <Provider store={store}>
@@ -70,6 +83,7 @@ function App() {
           <Switch>
             <RouterConSesion exact path="/" component={Landing} />
             <Route exact path="/usuarios" component={Usuarios} />
+            <Route exact path="/roles" component={Roles} />
             <Route exact path="/login" component={Login} />
             <RouterConLogin exact path="/empleados" component={Empleados} />
             <RouterConLogin exact path="/empleados/master" component={EmpleadosMaster} />
