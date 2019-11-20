@@ -60,6 +60,7 @@ import EmpresaRoute from './Middlewares/routes/EmpresaRoute';
 import Layout from './Layout';
 import RouterConLogin from "./Middlewares/RouterConLogin"
 import RouterConSesion from "./Middlewares/RouterConSesion"
+import ProcesarVales from './pages/RegistroVentas/ProcesarVales';
 
 
 function App() {
@@ -112,7 +113,7 @@ function App() {
             <RouterConLogin exact path="/registrosventas" component={RegistrosVentas} />
             <RouterConLogin exact path="/vales" component={Vales} />
             <RouterConLogin exact path="/vales/get/:IdVale" component={DetalleRegistroVale} />
-
+            <RouterConLogin exact path="/procesarvales" component={ProcesarVales} />
 
             {/*****************************
               *           RUTAS           *
