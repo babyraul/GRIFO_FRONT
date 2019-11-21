@@ -1,5 +1,6 @@
 import React from 'react';
 import './RolPermisosMenuItem.css'
+import CheckboxToggle from '../CheckboxToggle';
 
 const RolPermisosMenuItem = ({
                                 RolPermisosMenu,
@@ -28,18 +29,24 @@ const RolPermisosMenuItem = ({
     const {IdMenu, Nombre, Permisos, children} = RolPermisosMenu;
     const {Estado, Insert, Update, List, Delete} = RolMenusStates[IdMenu];
 
-    const renderCheckbox = (state, isDisabled, handleOnChange) => {
+    /**
+     * 
+     * @param {Object} checked 
+     * @param {Boolean} disabled 
+     * @param {Function} onChange 
         const ifDisabledAttr = isDisabled && {disabled:true}
+     */
+    const renderCheckbox = (checked, onChange, disabled) => {
         return  (
-            <label className="label align-self-stretch">
-                <div className="toggle">
-                    <input className="toggle-state" type="checkbox" {...ifDisabledAttr} checked={state} onChange={handleOnChange} />
-                    <div className="toggle-inner">
-                    <div className="indicator"></div>
-                    </div>
-                    <div className="active-bg"></div>
-                </div>
-            </label>
+            <div className="checkbox d-flex align-items-stretch">
+                <CheckboxToggle
+                    {...{
+                        checked,
+                        onChange,
+                        disabled,
+                    }}
+                />
+            </div>
         )
     }
 
@@ -47,15 +54,15 @@ const RolPermisosMenuItem = ({
     const href = children.length>0 && {href: `#collapse${IdMenu}`}
     return (
         <div className={"d-flex justify-content-between p-1"}>
-            <div className="d-flex align-items-center menu-nombre-width">
-                {renderCheckbox( Estado.newState, disabledStates.Estado, handleRolMenuStateDecorator(IdMenu, "Estado") )}
+            <div className="d-flex menu-nombre-width">
+                {renderCheckbox( Estado.newState, handleRolMenuStateDecorator(IdMenu, "Estado"), disabledStates.Estado )}
                 <a className="d-flex align-self-stretch align-items-center w-100 ml-1" data-toggle="collapse" {...href}><span className={isMenuDisabled && "disabled"} >{Nombre}</span></a>
             </div>
             <div className="d-flex justify-content-around menu-state-width">
-                {renderCheckbox( List.newState, disabledStates.List, handleRolMenuStateDecorator(IdMenu, "List") )}
-                {renderCheckbox( Insert.newState, disabledStates.Insert, handleRolMenuStateDecorator(IdMenu, "Insert") )}
-                {renderCheckbox( Update.newState, disabledStates.Update, handleRolMenuStateDecorator(IdMenu, "Update") )}
-                {renderCheckbox( Delete.newState, disabledStates.Delete, handleRolMenuStateDecorator(IdMenu, "Delete") )}
+                {renderCheckbox( List.newState, handleRolMenuStateDecorator(IdMenu, "List"), disabledStates.List )}
+                {renderCheckbox( Insert.newState, handleRolMenuStateDecorator(IdMenu, "Insert"), disabledStates.Insert )}
+                {renderCheckbox( Update.newState, handleRolMenuStateDecorator(IdMenu, "Update"), disabledStates.Update )}
+                {renderCheckbox( Delete.newState, handleRolMenuStateDecorator(IdMenu, "Delete"), disabledStates.Delete )}
             </div>
             <div className="permisos-width">
                 {Permisos.map( ({IdPermiso, Nombre}, index) => {
@@ -63,7 +70,7 @@ const RolPermisosMenuItem = ({
                     return (
                         <div key={IdPermiso} className={`d-flex justify-content-between ${index==0 ? "" : "border-top" /* No aplicar borde en el primer permiso */}`} >
                             <span className={isMenuDisabled && "disabled"}>{Nombre}</span>
-                            {renderCheckbox( newState, isMenuDisabled, handleRolPermisoStateDecorator(IdPermiso) )}
+                            {renderCheckbox( newState, handleRolPermisoStateDecorator(IdPermiso), isMenuDisabled )}
                         </div>
                     )
                 })}
