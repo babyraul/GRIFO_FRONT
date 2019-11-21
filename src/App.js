@@ -74,6 +74,8 @@ import GestionPreventas from './pages/GestionPreventas';
 import DetalleRegistroVenta from './pages/RegistroVentas/DetalleRegistroVenta';
 import Vales from './pages/RegistroVentas/Vales';
 import DetalleRegistroVale from './pages/RegistroVentas/DetalleRegistroVale';
+import ProcesarVales from './pages/RegistroVentas/ProcesarVales';
+
 
 function App() {
   return (
@@ -126,7 +128,7 @@ function App() {
             <RouterConLogin exact path="/registrosventas" component={RegistrosVentas} />
             <RouterConLogin exact path="/vales" component={Vales} />
             <RouterConLogin exact path="/vales/get/:IdVale" component={DetalleRegistroVale} />
-
+            <RouterConLogin exact path="/procesarvales" component={ProcesarVales} />
 
             {/*****************************
               *           RUTAS           *

@@ -1,8 +1,8 @@
-.Menu {
+#Menu {
     width: auto;
     background-color: #c8c8c8;
     /* background: black; */
-    color: #707070; 
+    color: #707070;
 }
 
 .vh-height-overflow {
@@ -36,5 +36,4 @@
     display: block;
     padding: 0 15px;
     color: aqua;
-
 }
