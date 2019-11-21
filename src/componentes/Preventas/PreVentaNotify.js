@@ -51,3 +51,13 @@ export function notificationClienteNoExiste() {
     timeout: 2000
   }).show();
 }
+
+export function notificationStockSinComprobante() {
+  new Noty({
+    type: "warning",
+    theme: "bootstrap-v4",
+    layout: "topCenter",
+    text: `STOCK SOLO DISPONIBLE CON VALE`,
+    timeout: 2000
+  }).show();
+}
