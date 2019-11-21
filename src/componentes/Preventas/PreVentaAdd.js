@@ -12,7 +12,8 @@ import ListaProductos from './ListaProductos'
 import BuscarClientePorDoc from './BuscarClientePorDoc'
 import {notificationPrecioCosto, notificationStock0,
         notificationFacturaRUC, notificationBoletaValeDNI,
-        notificationClienteNoExiste} from './PreVentaNotify'
+        notificationClienteNoExiste,
+        notificationStockSinComprobante} from './PreVentaNotify'
 import {FindPrecioMenor,FindPrecioEspecial,
         FindPrecioFamiliar,GetPrecioCosto,
         FindPrecioPorMayor} from './PreciosPreventa'
@@ -75,7 +76,6 @@ class PreVentaAdd extends React.Component{
         this.handleChange = this.handleChange.bind(this);
         this.DocChange = this.DocChange.bind(this)
         this.NewPreVenta = this.NewPreVenta.bind(this)
-        this.TipoStockChange = this.TipoStockChange.bind(this)
         this.handleTipoComprobante = this.handleTipoComprobante.bind(this)
         /**FUNCION DE LOS 3 BOTONES DEL DETALLE, TIENEN QUE ESTAR PARA Q FUNCIONE
          ************* PORQUE ESTA EN OTRO COMPONENTE****************************
@@ -245,10 +245,6 @@ class PreVentaAdd extends React.Component{
         });
     }
 
-    TipoStockChange = e => {
-        this.setState({ filtroTipoStock: parseInt(e.target.value) });
-    };
-
     handleTipoComprobante(IdTipoDocumentoSunat) {
         /******FACTURA SOLO SE PUEDE CON RUC Y BOLETA/VALE CON DNI********* */
         switch (IdTipoDocumentoSunat) {
@@ -274,11 +270,14 @@ class PreVentaAdd extends React.Component{
     }
 
     onChangeCheckBox = e => {
-
         const { name, checked } = e.target;
         /**SI FILTRO ES 1, EL FILTRO CAMBIA A 2 Y EL CHECK A FALSE */
         if(this.state.filtroTipoStock === 1){
-            this.setState({[name]: 2,checkfiltroTipoStock: checked })
+            /**SOLO SE QUITARÁ EL CHECK PARA MOSTRAR STOCK SIN COMPROBNTE*
+             * **********CUANDO EL TIPO DE COMPROBANTE SEA VALE********* */
+            if (this.state.IdTipoDocumentoSunat === 1 ) {
+                this.setState({[name]: 2,checkfiltroTipoStock: checked })
+            }else{notificationStockSinComprobante()}
         }else{
             /**Y SI EL FILTRO ES 2, EL FILTRO CAMBIA A 1 Y EL CHECK A TRUE */
             this.setState({[name]: 1,checkfiltroTipoStock: checked})
@@ -638,7 +637,7 @@ class PreVentaAdd extends React.Component{
             fetch(`/api/preVentas/editStockCompromPreV/${findStockComprometido.IdStock}`,{
                 method:"PUT",
                 body: JSON.stringify({
-                    variacionStock:variacionStock
+                    variacionStock:variacionStock*item.TipoCambio
                 }),
                 headers: {
                   Accept: "application/json",
@@ -724,7 +723,8 @@ class PreVentaAdd extends React.Component{
                     findItem.IdPresentacion == producto.IdPresentacion
                     && findItem.IdTipoStock==3 && findItem.IdPrecioPlantilla==2)
             })
-            return ((producto.Stock-findStockComprometidoPreVentaCC.Stock).toFixed(2))
+            return (((producto.Stock/producto.TipoCambio)-
+                (findStockComprometidoPreVentaCC.Stock/producto.TipoCambio)).toFixed(2))
          }else{
             if (producto.IdTipoStock==2) {
                 const findStockComprometidoPreVentaSC= listaProducto.find( findItem =>{    
@@ -734,8 +734,9 @@ class PreVentaAdd extends React.Component{
                 });
                 /**ESTE IF ESTA PARA QUITAR UN VEZ TODOS TENGAN TIPOSTOCK=5 */
                 if (findStockComprometidoPreVentaSC) {
-                    return ((producto.Stock-findStockComprometidoPreVentaSC.Stock).toFixed(2)) 
-                }else{return (producto.Stock.toFixed(2))}
+                    return (((producto.Stock/producto.TipoCambio)-
+                        (findStockComprometidoPreVentaSC.Stock/producto.TipoCambio)).toFixed(2)) 
+                }else{return ((producto.Stock/producto.TipoCambio).toFixed(2))}
                 
             }
          }
@@ -799,7 +800,8 @@ class PreVentaAdd extends React.Component{
                         IdAfectacionIgv:item.IdAfectacionIgv,
                         Descuento:0,
                         PrecioReferencial:this.RestarICBPER(item.IdAfectacionIgv,item.Precio),
-                        PrecioVenta:this.RestarICBPER(item.IdAfectacionIgv,item.PrecioVenta)
+                        PrecioVenta:this.RestarICBPER(item.IdAfectacionIgv,item.PrecioVenta),
+                        TipoCambio:item.TipoCambio
                     }),
                     headers: {
                         Accept: "application/json",
@@ -1127,12 +1129,12 @@ class PreVentaAdd extends React.Component{
                                 <ClienteNuevo onClose={this.handleCloseModal} /*listaClientes={this.listaClientes}*//>
                             </ModalCliente>}
                             </div>
-                        <div className="totals__container">
-                            <div className="totals__container--item-total">
+                        <div className="totals__containerPreventa">
+                            <div className="totals__containerPreventa--item-total">
                                 <p>Total S./</p>
                                 <input type="text" value={this.state.totalMonto.toFixed(2)} readOnly></input>
                             </div>
-                            <div className="totals__container--item">
+                            <div className="totals__containerPreventa--item">
                                 <button
                                     className="pagos__boton btn btn-primary"
                                 onClick={()=>this.GenerarPreVenta(this.state.newPreventaId)}
@@ -1284,12 +1286,12 @@ class PreVentaAdd extends React.Component{
                             </div>
                     </div>     
                     </div>
-                    <div className="totals__container">
-                        <div className="totals__container--item-total">
+                    <div className="totals__containerPreventa">
+                        <div className="totals__containerPreventa--item-total">
                             <p>Total S./</p>
                             <input type="text" value={this.state.totalMonto.toFixed(2)} readOnly></input>
                         </div>
-                        <div className="totals__container--item">
+                        <div className="totals__containerPreventa--item">
                             <button
                                 className="pagos__boton btn btn-primary"
                             onClick={()=>this.GenerarPreVenta(this.state.newPreventaId)}
