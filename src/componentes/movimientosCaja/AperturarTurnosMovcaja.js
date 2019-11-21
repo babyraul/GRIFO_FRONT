@@ -1122,10 +1122,11 @@ posY = posY + 4;
             MontosSection.width
         );
 
-        TipoMontoSection.write(`Efectivo                                   ${(this.state.MontoFinalEfectivoSistema).toFixed(2)}`, TipoMontoStyle);
-        TipoMontoSection.write(`T. MasterCard                         ${this.state.MontoFinalTarjetaMasterCardSistema}`, TipoMontoStyle);
-        TipoMontoSection.write(`T. Visa                                     ${this.state.MontoFinalTarjetaVisaSistema}`, TipoMontoStyle);
-        TipoMontoSection.write(`T. American                             ${this.state.MontoFinalTarjetaAmericanSistema}`, TipoMontoStyle);
+        TipoMontoSection.write(`Efectivo                                 ${(this.state.MontoFinalEfectivoSistema).toFixed(2)}`, TipoMontoStyle);
+        TipoMontoSection.write(`T. MasterCard                       ${(this.state.MontoFinalTarjetaMasterCardSistema).toFixed(2)}`, TipoMontoStyle);
+        TipoMontoSection.write(`T. Visa                                   ${(this.state.MontoFinalTarjetaVisaSistema).toFixed(2)}`, TipoMontoStyle);
+        TipoMontoSection.write(`T. American                           ${(this.state.MontoFinalTarjetaAmericanSistema).toFixed(2)}`, TipoMontoStyle);
+        TipoMontoSection.write(`Otra Tarjeta                           ${(this.state.MontoFinalOtraTarjetaSistema).toFixed(2)}`, TipoMontoStyle);
 
         doc.setDrawColor(0, 0, 0); 
         doc.line(4, TipoMontoSection.y, 76, TipoMontoSection.y);
@@ -1167,10 +1168,10 @@ posY = posY + 4;
             EfectivoEnCajaSection.width
         );
 
-        DatosSection.write(`Ventas Efectivo                      ${(this.state.MontoVentasSistema).toFixed(2)}`, DatosStyle);
-        DatosSection.write(`Monto Inicial                           ${(this.state.MontoInicial).toFixed(2)}`, DatosStyle);
-        DatosSection.write(`Ingresos                                  ${(this.state.MontoEntradas).toFixed(2)}`, DatosStyle);
-        DatosSection.write(`Egresos                                   ${(this.state.MontoSalidas).toFixed(2)}`, DatosStyle);
+        DatosSection.write(`Ventas Efectivo                    ${(this.state.MontoVentasSistema).toFixed(2)}`, DatosStyle);
+        DatosSection.write(`Monto Inicial                         ${(this.state.MontoInicial).toFixed(2)}`, DatosStyle);
+        DatosSection.write(`Ingresos                                ${(this.state.MontoEntradas).toFixed(2)}`, DatosStyle);
+        DatosSection.write(`Egresos                                 ${(this.state.MontoSalidas).toFixed(2)}`, DatosStyle);
         
         doc.setDrawColor(0, 0, 0);
         doc.line(4, DatosSection.y, 76, DatosSection.y);
@@ -1184,7 +1185,7 @@ posY = posY + 4;
             DatosSection.width
         );
 
-        TotalEfectivoSection.write(`TOTAL EN CAJA                    ${(this.state.MontoFinalEfectivoSistema).toFixed(2)}`, TotalEfectivoStyle);
+        TotalEfectivoSection.write(`TOTAL EN CAJA                  ${(this.state.MontoFinalEfectivoSistema).toFixed(2)}`, TotalEfectivoStyle);
        
         const TotalEfectivo2Style = new Style(9, "normal", 1);
         const TotalEfectivo2Section = new Section(
@@ -1202,10 +1203,10 @@ posY = posY + 4;
         
 
         //Guardar el pdf
-        //doc.autoPrint(); Imprimir
-        doc.save(nombreArchivo+".pdf");
+        doc.autoPrint(); //Imprimir
         window.open(doc.output("bloburl"), "_blank");
-        
+
+        doc.save(nombreArchivo+".pdf");
     }
 
     render(){
