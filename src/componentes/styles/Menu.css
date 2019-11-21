@@ -1,10 +1,13 @@
-.Menu {
+#Menu {
     width: auto;
     min-height: calc(100vh - 80px);
     background-color: #c8c8c8;
     /* background: black; */
     color: #707070; 
-  }
+    right: inherit; 
+    z-index: 1100; 
+    transition: all 0.5s ease 0s;
+}
 
 .visible{
     display:block;
@@ -32,5 +35,4 @@
     display: block;
     padding: 0 15px;
     color: aqua;
-
 }
