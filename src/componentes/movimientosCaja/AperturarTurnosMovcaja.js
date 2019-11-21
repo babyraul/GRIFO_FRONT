@@ -542,13 +542,9 @@ class AperturarTurnosMovcaja extends React.Component{
                 loading: false,
                 dataM: data, //Se guardan los montos de los reg de venta
             })
-
-            //Esto sirve para sumar los registoVenta y los vales ==> Debo trabajar con esto
-            
-            //Hasta acá
-
-            let posicion = -1;
-            if(data[0][0].length == 0)
+            console.log(data[0][0], data[0][1])
+            //let posicion = -1;
+            if(data[0][0].length == 0 && data[0][1].length == 0)
             {
                 //console.log('aaaaaaaa')
                 //Revisar acá si al hacer ventas se malogran los calculos
@@ -563,6 +559,10 @@ class AperturarTurnosMovcaja extends React.Component{
                     MontoVentasSistema:0
 
                 })
+            }
+            //Aca va si data00 es null se llena con la info de data 01 y visceversa. Revisar si es necesario el for o se cambia por el map
+            else if(data[0][0].length == 0 && data[0][1].length != 0){
+                
             }else{
                 let interruptor,numb, numa;
                 for (let k = 1; k<6; k++){
