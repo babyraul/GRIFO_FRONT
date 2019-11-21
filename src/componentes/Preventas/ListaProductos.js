@@ -25,11 +25,22 @@ class ListaProductos extends React.Component{
                                             {producto.Precio.toFixed(2)}
                                         </div>
                                     </td>
-                                    <td onClick={()=>this.props.AddProductoInList(producto)} bgcolor="#BBBBBB">
-                                        <div style={{ textAlign:"end" }}>
-                                            {this.props.StockDisponible(producto)}
-                                        </div>
-                                    </td>
+                                    {
+                                        /***SI EL STOCK DISPONIBLE ES MAYOR AL STOCK MINIMO,***** 
+                                         * *************LA CELDA SE MUESTRA GRIS************    */
+                                        (this.props.StockDisponible(producto) > producto.StockMinimo) ?
+                                        <td onClick={()=>this.props.AddProductoInList(producto)} bgcolor="#BBBBBB">
+                                            <div style={{ textAlign:"end" }}>
+                                                {this.props.StockDisponible(producto)}
+                                            </div>
+                                        </td> :
+                                        /* ******SI ES MENOR, LA CELDA SE MUESTRA ROJIZA ******* */
+                                        <td onClick={()=>this.props.AddProductoInList(producto)} bgcolor="#FFCCCC">
+                                            <div style={{ textAlign:"end" }}>
+                                                {this.props.StockDisponible(producto)}
+                                            </div>
+                                        </td>
+                                    }
                                 </tr>
                             )
                         })

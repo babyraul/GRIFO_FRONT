@@ -32,7 +32,7 @@ function Menu() {
   const menuListToRender = menu.map( menuItem => renderMenuItem(menuItem) );
 
 	return (
-    <ul className="p-0">
+    <ul className="p-0 m-0">
       { menuListToRender }
     </ul>
 	);
