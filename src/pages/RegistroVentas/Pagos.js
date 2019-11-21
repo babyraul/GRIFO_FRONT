@@ -546,7 +546,7 @@ class Pagos extends Component {
       );
     }
     return (
-      <div>
+      
         <PagosUI
           {...this.state}
           handleTipoPago={this.handleTipoPago}
@@ -562,7 +562,6 @@ class Pagos extends Component {
           setRedirect={this.setRedirect}
           handlePrintTicket={this.handlePrintTicket}
         />
-      </div>
     );
   }
 }
