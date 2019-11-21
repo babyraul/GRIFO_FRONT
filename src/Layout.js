@@ -12,10 +12,10 @@ function Layout({ children }) {
     <>
       <Navbar />
       <div className="d-flex justify-content-start h-100">
-        <div id="Menu" className="p-3 align-self-stretch collapse">
+        <div id="Menu" className="p-3 align-self-stretch vh-height-overflow collapse">
           <Menu />
         </div>
-        <div className="w-100">
+        <div className="w-100 vh-height-overflow">
           {children}
         </div>
       </div>

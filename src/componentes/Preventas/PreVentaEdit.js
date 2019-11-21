@@ -692,6 +692,8 @@ class PreVentaEdit extends React.Component{
         if (listaItems[key].Cantidad>1) {
             listaItems[key].Cantidad--
 
+            FindPrecioPorMayor(this.state.dataProductos.productos,item)
+
             listaItems[key].Monto=listaItems[key].Cantidad*listaItems[key].PrecioVenta
             this.setState(this.state.detallePreventa)
             this.montoTotalDetalle(listaItems)
@@ -1206,12 +1208,12 @@ class PreVentaEdit extends React.Component{
                                 <ClienteNuevo onClose={this.handleCloseModal} /*listaClientes={this.listaClientes}*//>
                             </ModalCliente>}
                             </div>
-                        <div className="totals__container">
-                            <div className="totals__container--item-total">
+                        <div className="totals__containerPreventa">
+                            <div className="totals__containerPreventa--item-total">
                                 <p>Total S./</p>
                                 <input type="text" value={this.state.totalMonto.toFixed(2)} readOnly></input>
                             </div>
-                            <div className="totals__container--item">
+                            <div className="totals__containerPreventa--item">
                                 <button
                                     className="generar__boton btn btn-primary"
                                     onClick={()=>this.GenerarPreVenta(this.state.IdPreventa)}
@@ -1372,12 +1374,12 @@ class PreVentaEdit extends React.Component{
                             </div>
                     </div>     
                     </div>
-                    <div className="totals__container">
-                        <div className="totals__container--item-total">
+                    <div className="totals__containerPreventa">
+                        <div className="totals__containerPreventa--item-total">
                             <p>Total S./</p>
                             <input type="text" value={this.state.totalMonto.toFixed(2)} readOnly></input>
                         </div>
-                        <div className="totals__container--item">
+                        <div className="totals__containerPreventa--item">
                             <button
                                 className="generar__boton btn btn-primary"
                                 onClick={()=>this.GenerarPreVenta(this.state.IdPreventa)}

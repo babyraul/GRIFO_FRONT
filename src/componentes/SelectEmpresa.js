@@ -36,6 +36,7 @@ function SelectEmpresa({ Empresa, setEmpresa }) {
                     onChange={handleSelectEmpresa}
                     options={empresas}
                     placeholder="Seleccionar Empresa"
+                    autofocus={!Empresa}
                 />
 
     return null;

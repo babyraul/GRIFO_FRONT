@@ -119,6 +119,45 @@
   margin-bottom: 10px;
 }
 
+.totals__containerPreventa{
+  display: flex;
+  margin-top: 10px;
+  background-color:#D7D6D6;
+  justify-content: space-between;
+  align-items: center;
+  width:100%;
+  padding: 1%;
+  /* position:absolute; */
+  bottom:0;
+}
+
+.totals__containerPreventa--item{
+  flex-grow:1;
+  margin-left: 2px;
+}
+
+.totals__containerPreventa--item-total{
+  flex-grow:2;
+  display:flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.totals__containerPreventa--item-total p{
+  margin-right: 5px;
+}
+
+.totals__containerPreventa--item-total input{
+  margin-right: 5px;
+  flex-basis: 75%;
+  font-weight: bold;
+  outline: none;
+  color:black;
+  background-color: #D7D6D6;
+  border: none;
+  font-size: 40px;
+}
+
 .preventa__tipo--comprobante{
   display: flex;
   margin-bottom: 10px;
