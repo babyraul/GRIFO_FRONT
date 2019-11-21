@@ -572,7 +572,8 @@ class PreVentaEdit extends React.Component{
                     findItem.IdPresentacion == producto.IdPresentacion
                     && findItem.IdTipoStock==3 && findItem.IdPrecioPlantilla==2)
             })
-            return (((producto.Stock/producto.TipoCambio)-findStockComprometidoPreVentaCC.Stock).toFixed(2))
+            return (((producto.Stock/producto.TipoCambio)-
+                (findStockComprometidoPreVentaCC.Stock/producto.TipoCambio)).toFixed(2))
          }else{
             if (producto.IdTipoStock==2) {
                 const findStockComprometidoPreVentaSC= listaProducto.find( findItem =>{    
@@ -582,8 +583,9 @@ class PreVentaEdit extends React.Component{
                 });
                 /**ESTE IF Y SU ELSE ESTA PARA QUITAR UN VEZ TODOS TENGAN TIPOSTOCK=5 */
                 if (findStockComprometidoPreVentaSC) {
-                    return (((producto.Stock/producto.TipoCambio)-findStockComprometidoPreVentaSC.Stock).toFixed(2)) 
-                }else{return (producto.Stock.toFixed(2))}
+                    return (((producto.Stock/producto.TipoCambio)-
+                        (findStockComprometidoPreVentaSC.Stock/producto.TipoCambio)).toFixed(2)) 
+                }else{return ((producto.Stock/producto.TipoCambio).toFixed(2))}
                 
             }
          }
@@ -593,7 +595,6 @@ class PreVentaEdit extends React.Component{
 
         //VER SI HAY STOCK DISPONIBLE  
         const Stock=this.StockDisponible(item)
-        //console.log(item)
 
         if (Stock>=1 || this.state.VenderConStock==1) {
             this.state.dataDetalle.respuesta.push(item)
@@ -632,7 +633,7 @@ class PreVentaEdit extends React.Component{
                 this.AddDetallePreVenta(detProd[detProd.length-1])
                 
             }else{//SI YA EXISTE, AUMENTA EN CANTIDAD 1
-                console.log(findItemArray)
+                //console.log(findItemArray)
                 findItemArray.Cantidad++
                 findItemArray.Monto=findItemArray.Cantidad*findItemArray.PrecioVenta
                 this.setState(this.state.detallePreventa)
@@ -727,7 +728,7 @@ class PreVentaEdit extends React.Component{
             fetch(`/api/preVentas/editStockCompromPreV/${findStockComprometido.IdStock}`,{
                 method:"PUT",
                 body: JSON.stringify({
-                    variacionStock:variacionStock
+                    variacionStock:variacionStock*item.TipoCambio
                 }),
                 headers: {
                   Accept: "application/json",
@@ -832,7 +833,8 @@ class PreVentaEdit extends React.Component{
                         IdAfectacionIgv:item.IdAfectacionIgv,
                         Descuento:0,
                         PrecioReferencial:this.RestarICBPER(item.IdAfectacionIgv,item.Precio),
-                        PrecioVenta:this.RestarICBPER(item.IdAfectacionIgv,item.PrecioVenta)
+                        PrecioVenta:this.RestarICBPER(item.IdAfectacionIgv,item.PrecioVenta),
+                        TipoCambio:item.TipoCambio
                     }),
                     headers: {
                         Accept: "application/json",

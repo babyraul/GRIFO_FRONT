@@ -637,7 +637,7 @@ class PreVentaAdd extends React.Component{
             fetch(`/api/preVentas/editStockCompromPreV/${findStockComprometido.IdStock}`,{
                 method:"PUT",
                 body: JSON.stringify({
-                    variacionStock:variacionStock
+                    variacionStock:variacionStock*item.TipoCambio
                 }),
                 headers: {
                   Accept: "application/json",
@@ -723,7 +723,8 @@ class PreVentaAdd extends React.Component{
                     findItem.IdPresentacion == producto.IdPresentacion
                     && findItem.IdTipoStock==3 && findItem.IdPrecioPlantilla==2)
             })
-            return ((producto.Stock-findStockComprometidoPreVentaCC.Stock).toFixed(2))
+            return (((producto.Stock/producto.TipoCambio)-
+                (findStockComprometidoPreVentaCC.Stock/producto.TipoCambio)).toFixed(2))
          }else{
             if (producto.IdTipoStock==2) {
                 const findStockComprometidoPreVentaSC= listaProducto.find( findItem =>{    
@@ -733,8 +734,9 @@ class PreVentaAdd extends React.Component{
                 });
                 /**ESTE IF ESTA PARA QUITAR UN VEZ TODOS TENGAN TIPOSTOCK=5 */
                 if (findStockComprometidoPreVentaSC) {
-                    return ((producto.Stock-findStockComprometidoPreVentaSC.Stock).toFixed(2)) 
-                }else{return (producto.Stock.toFixed(2))}
+                    return (((producto.Stock/producto.TipoCambio)-
+                        (findStockComprometidoPreVentaSC.Stock/producto.TipoCambio)).toFixed(2)) 
+                }else{return ((producto.Stock/producto.TipoCambio).toFixed(2))}
                 
             }
          }
@@ -798,7 +800,8 @@ class PreVentaAdd extends React.Component{
                         IdAfectacionIgv:item.IdAfectacionIgv,
                         Descuento:0,
                         PrecioReferencial:this.RestarICBPER(item.IdAfectacionIgv,item.Precio),
-                        PrecioVenta:this.RestarICBPER(item.IdAfectacionIgv,item.PrecioVenta)
+                        PrecioVenta:this.RestarICBPER(item.IdAfectacionIgv,item.PrecioVenta),
+                        TipoCambio:item.TipoCambio
                     }),
                     headers: {
                         Accept: "application/json",
@@ -1126,12 +1129,12 @@ class PreVentaAdd extends React.Component{
                                 <ClienteNuevo onClose={this.handleCloseModal} /*listaClientes={this.listaClientes}*//>
                             </ModalCliente>}
                             </div>
-                        <div className="totals__container">
-                            <div className="totals__container--item-total">
+                        <div className="totals__containerPreventa">
+                            <div className="totals__containerPreventa--item-total">
                                 <p>Total S./</p>
                                 <input type="text" value={this.state.totalMonto.toFixed(2)} readOnly></input>
                             </div>
-                            <div className="totals__container--item">
+                            <div className="totals__containerPreventa--item">
                                 <button
                                     className="pagos__boton btn btn-primary"
                                 onClick={()=>this.GenerarPreVenta(this.state.newPreventaId)}
@@ -1283,12 +1286,12 @@ class PreVentaAdd extends React.Component{
                             </div>
                     </div>     
                     </div>
-                    <div className="totals__container">
-                        <div className="totals__container--item-total">
+                    <div className="totals__containerPreventa">
+                        <div className="totals__containerPreventa--item-total">
                             <p>Total S./</p>
                             <input type="text" value={this.state.totalMonto.toFixed(2)} readOnly></input>
                         </div>
-                        <div className="totals__container--item">
+                        <div className="totals__containerPreventa--item">
                             <button
                                 className="pagos__boton btn btn-primary"
                             onClick={()=>this.GenerarPreVenta(this.state.newPreventaId)}
