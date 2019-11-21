@@ -60,7 +60,6 @@ class PreVentaEdit extends React.Component{
             IdAlmacen:1,
             Codigo:"ABC",
             IdMoneda:1,
-            TipoCambio:1,
             TasaIGV:"",
             TasaICBPER:"",
             Descuento:1,
@@ -573,7 +572,7 @@ class PreVentaEdit extends React.Component{
                     findItem.IdPresentacion == producto.IdPresentacion
                     && findItem.IdTipoStock==3 && findItem.IdPrecioPlantilla==2)
             })
-            return ((producto.Stock-findStockComprometidoPreVentaCC.Stock).toFixed(2))
+            return (((producto.Stock/producto.TipoCambio)-findStockComprometidoPreVentaCC.Stock).toFixed(2))
          }else{
             if (producto.IdTipoStock==2) {
                 const findStockComprometidoPreVentaSC= listaProducto.find( findItem =>{    
@@ -581,9 +580,9 @@ class PreVentaEdit extends React.Component{
                         findItem.IdPresentacion == producto.IdPresentacion
                         && findItem.IdTipoStock==5 && findItem.IdPrecioPlantilla==2)
                 });
-                /**ESTE IF ESTA PARA QUITAR UN VEZ TODOS TENGAN TIPOSTOCK=5 */
+                /**ESTE IF Y SU ELSE ESTA PARA QUITAR UN VEZ TODOS TENGAN TIPOSTOCK=5 */
                 if (findStockComprometidoPreVentaSC) {
-                    return ((producto.Stock-findStockComprometidoPreVentaSC.Stock).toFixed(2)) 
+                    return (((producto.Stock/producto.TipoCambio)-findStockComprometidoPreVentaSC.Stock).toFixed(2)) 
                 }else{return (producto.Stock.toFixed(2))}
                 
             }
