@@ -12,7 +12,8 @@ import ListaProductos from './ListaProductos'
 import BuscarClientePorDoc from './BuscarClientePorDoc'
 import {notificationPrecioCosto, notificationStock0,
         notificationFacturaRUC, notificationBoletaValeDNI,
-        notificationClienteNoExiste} from './PreVentaNotify'
+        notificationClienteNoExiste,
+        notificationStockSinComprobante} from './PreVentaNotify'
 import {FindPrecioMenor,FindPrecioEspecial,
         FindPrecioFamiliar,GetPrecioCosto,
         FindPrecioPorMayor} from './PreciosPreventa'
@@ -77,7 +78,6 @@ class PreVentaEdit extends React.Component{
         this.handleChange = this.handleChange.bind(this);
         this.DocChange = this.DocChange.bind(this)
         this.GenerarPreVenta = this.GenerarPreVenta.bind(this)
-        this.TipoStockChange = this.TipoStockChange.bind(this)
         this.handleTipoComprobante = this.handleTipoComprobante.bind(this)
         // /**FUNCION DE LOS 3 BOTONES DEL DETALLE, TIENEN QUE ESTAR PARA Q FUNCIONE
         //  ************* PORQUE ESTA EN OTRO COMPONENTE****************************
@@ -499,10 +499,6 @@ class PreVentaEdit extends React.Component{
         });
     }
 
-    TipoStockChange = e => {
-        this.setState({ filtroTipoStock: parseInt(e.target.value) });
-    };
-
     AliasChange = e => {
         this.setState({
             Alias: e.target.value
@@ -540,11 +536,14 @@ class PreVentaEdit extends React.Component{
     }
 
     onChangeCheckBox = e => {
-
         const { name, checked } = e.target;
         /**SI FILTRO ES 1, EL FILTRO CAMBIA A 2 Y EL CHECK A FALSE */
         if(this.state.filtroTipoStock === 1){
-            this.setState({[name]: 2,checkfiltroTipoStock: checked })
+            /**SOLO SE QUITARÁ EL CHECK PARA MOSTRAR STOCK SIN COMPROBNTE*
+             * **********CUANDO EL TIPO DE COMPROBANTE SEA VALE********* */
+            if (this.state.IdTipoDocumentoSunat === 1 ) {
+                this.setState({[name]: 2,checkfiltroTipoStock: checked })
+            }else{notificationStockSinComprobante()}
         }else{
             /**Y SI EL FILTRO ES 2, EL FILTRO CAMBIA A 1 Y EL CHECK A TRUE */
             this.setState({[name]: 1,checkfiltroTipoStock: checked})

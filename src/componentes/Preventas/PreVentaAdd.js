@@ -75,7 +75,6 @@ class PreVentaAdd extends React.Component{
         this.handleChange = this.handleChange.bind(this);
         this.DocChange = this.DocChange.bind(this)
         this.NewPreVenta = this.NewPreVenta.bind(this)
-        this.TipoStockChange = this.TipoStockChange.bind(this)
         this.handleTipoComprobante = this.handleTipoComprobante.bind(this)
         /**FUNCION DE LOS 3 BOTONES DEL DETALLE, TIENEN QUE ESTAR PARA Q FUNCIONE
          ************* PORQUE ESTA EN OTRO COMPONENTE****************************
@@ -244,10 +243,6 @@ class PreVentaAdd extends React.Component{
             buscar: e.target.value
         });
     }
-
-    TipoStockChange = e => {
-        this.setState({ filtroTipoStock: parseInt(e.target.value) });
-    };
 
     handleTipoComprobante(IdTipoDocumentoSunat) {
         /******FACTURA SOLO SE PUEDE CON RUC Y BOLETA/VALE CON DNI********* */

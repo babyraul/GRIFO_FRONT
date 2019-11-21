@@ -59,7 +59,6 @@ class DetalleProductoCarrito extends React.Component {
                         </div>
                       </div>
                       <div className="row form-group col-12">
-                        <div>
                           <input
                             type="number"
                             style={{
@@ -75,6 +74,7 @@ class DetalleProductoCarrito extends React.Component {
                             onChange={e =>
                               this.props.InputCantidadDetalleChange(e, DetItem)
                             }
+                            autoFocus
                             onFocus={() => {
                               this.props.setActiveInput(DetItem, "Cantidad");
                             }} //cuando esta focus
@@ -99,7 +99,6 @@ class DetalleProductoCarrito extends React.Component {
                             }
                             onBlur={()=>this.props.FindPrecioCosto(DetItem)}
                           />
-                        </div>
                       </div>
                     </td>
                     <td style={{ padding: 0 }}>
