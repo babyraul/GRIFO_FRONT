@@ -26,6 +26,7 @@ const RolPermisosMenuItem = ({
 			setRolPermisosState(newRolPermisosState);
 		}
     }
+
     const {IdMenu, Nombre, Permisos, children} = RolPermisosMenu;
     const {Estado, Insert, Update, List, Delete} = RolMenusStates[IdMenu];
 
@@ -34,9 +35,9 @@ const RolPermisosMenuItem = ({
      * @param {Object} checked 
      * @param {Boolean} disabled 
      * @param {Function} onChange 
-        const ifDisabledAttr = isDisabled && {disabled:true}
      */
     const renderCheckbox = (checked, onChange, disabled) => {
+        const hover = (checked && !disabled) && "btn-hover"
         return  (
             <div className="checkbox d-flex align-items-stretch">
                 <CheckboxToggle
@@ -46,6 +47,11 @@ const RolPermisosMenuItem = ({
                         disabled,
                     }}
                 />
+                <div className="align-self-center" style={{position: "relative"}}>
+                    <button title={`Activar todo en ${Nombre}`} onClick={()=>{}} className={`btn btn-sm btn-primary ${hover}`} >
+                        <i className="fas fa-check-double"/>
+                    </button>
+                </div>
             </div>
         )
     }

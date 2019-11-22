@@ -1,3 +1,19 @@
 #rolPermisosMenus > ul > div:first-child {
     border: none !important;
 }
+
+#rolPermisosMenus .checkbox {
+    position: relative;
+}
+
+#rolPermisosMenus .checkbox button {
+    display: none;
+    z-index: 1;
+    position: absolute;
+    right: 42px;
+    top: -15px;
+}
+
+#rolPermisosMenus .checkbox:hover button.btn-hover {
+    display: block;
+}
