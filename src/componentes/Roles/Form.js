@@ -46,7 +46,7 @@ const getRolPermisos = async (Rol, setMenu, setPermisos, setTree) => {
 
 
 
-const Form = ({ Rol, Regresar }) => {
+const Form = ({ Rol, setRol }) => {
 	const [RolMenusStates, setRolMenusStates] = 			useState(null);
 	const [RolPermisosState, setRolPermisosState] = 		useState(null);
 	const [RolPermisosMenusTree, setRolPermisosMenusTree] = useState(null);
@@ -59,39 +59,39 @@ const Form = ({ Rol, Regresar }) => {
 		getRolPermisos(Rol, setRolMenusStates, setRolPermisosState, setRolPermisosMenusTree);
 	}, [Rol])
 
-		/**
-		 * Se va a iterar sobre los keys y values de los objetos `RolMenusStates` y `RolPermisosState`
-		 * Se ignorarán aquellos cuyos estados no han cambiado
-		 * Y los que han cambiado se asignarán a las listas pertinentes
-		 *
-		 * El formato de `RolMenusStates` es:
-		 * ```
-		 * { [Idmenu]: { atributo1: estado1, ... }, ... }
-		 * // Ej:
-		 * {
-		 *   1: {
-		 *        Estado: {state: true, newState: true},
-		 *        Insert: {state: false, newState: false},
-		 *        Update: {state: false, newState: true},
-		 *        List: {state: true, newState: false},
-		 *        Delete: {state: true, newState: true},
-		 *      },
-		 *   2: ...
-		 * }
-		 * ```
-		 *
-		 * El formato de `RolPermisosState` es:
-		 * ```
-		 * { [Idmenu]: estado, ... }
-		 * // Ej:
-		 * {
-		 *   1: {state: true, newState: true},
-		 *   2: {state: false, newState: false},
-		 *   3: {state: false, newState: true},
-		 *   4: {state: true, newState: false},
-		 * }
-		 * ```
-		 */
+	/**
+	 * Se va a iterar sobre los keys y values de los objetos `RolMenusStates` y `RolPermisosState`
+	 * Se ignorarán aquellos cuyos estados no han cambiado
+	 * Y los que han cambiado se asignarán a las listas pertinentes
+	 *
+	 * El formato de `RolMenusStates` es:
+	 * ```
+	 * { [Idmenu]: { atributo1: estado1, ... }, ... }
+	 * // Ej:
+	 * {
+	 *   1: {
+	 *        Estado: {state: true, newState: true},
+	 *        Insert: {state: false, newState: false},
+	 *        Update: {state: false, newState: true},
+	 *        List: {state: true, newState: false},
+	 *        Delete: {state: true, newState: true},
+	 *      },
+	 *   2: ...
+	 * }
+	 * ```
+	 *
+	 * El formato de `RolPermisosState` es:
+	 * ```
+	 * { [Idmenu]: estado, ... }
+	 * // Ej:
+	 * {
+	 *   1: {state: true, newState: true},
+	 *   2: {state: false, newState: false},
+	 *   3: {state: false, newState: true},
+	 *   4: {state: true, newState: false},
+	 * }
+	 * ```
+	 */
 	const handleSaveChanges = async () => {
 		const RolMenus = []
 		const RolPermisos = {
@@ -249,7 +249,7 @@ const Form = ({ Rol, Regresar }) => {
 
 					? <>
 						<div>
-							<input className="btn btn-danger" type="button" value="Regresar" onClick={Regresar}/>
+							<input className="btn btn-danger" type="button" value="Regresar" onClick={()=>setRol(null)}/>
 							<input className="btn btn-primary float-right" type="button" value="Guardar cambios" onClick={handleSaveChanges}/>
 						</div>
 						<div className="d-flex justify-content-between mr-3">
@@ -271,7 +271,7 @@ const Form = ({ Rol, Regresar }) => {
 						</div>
 					</>
 
-					: <input className="btn btn-danger" type="button" value="Regresar" onClick={Regresar}/>
+					: <input className="btn btn-danger" type="button" value="Regresar" onClick={()=>setRol(null)}/>
 				}
 			</div>
 		</div>

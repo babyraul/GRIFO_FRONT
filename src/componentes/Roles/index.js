@@ -9,7 +9,7 @@ const Roles = () => {
 
     const [roles, setRoles] = useState(null);
     // rol que se va a mostrar en el formulario. Si está null el modal se mantendrá cerrado, de lo contrario abre
-    const [rol, setRol] = useState(null);
+    const [Rol, setRol] = useState(null);
 
     // Obtener roles cuando se cargue el componente
     useEffect( () => {
@@ -74,7 +74,7 @@ const Roles = () => {
         },
     ]
 
-    if (rol) return <Form Regresar={ ()=>setRol(null) } Rol={ rol } />
+    if (Rol) return <Form {...{setRol, Rol}} />
 
     return (
         <>

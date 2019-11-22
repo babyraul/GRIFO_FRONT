@@ -16,7 +16,7 @@ const EmpresaRoute = () => {
 
     return (
         <>
-            <SelectEmpresa {...{Empresa: Empresa, setEmpresa: setEmpresa}} />
+            <SelectEmpresa {...{Empresa, setEmpresa}} />
             { Empresa &&
                 <BrowserRouter>
                     <Switch>
