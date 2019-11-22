@@ -591,36 +591,44 @@ class AperturarTurnosMovcaja extends React.Component{
                         })
                     }
                 })
+                this.setState({
+                    MontoVentasSistema: data[0][0][0].TotalPorTipoPago
+                })
             }else if(data[0][0].length == 0 && data[0][1].length != 0){
                 data[0][1].map((obj) => {
+                    console.log(obj)
                     posicion ++;
                     if(obj.IdTipoPago == 1){
                         this.setState({
-                            MontoFinalEfectivoSistema: this.state.MontoFinalEfectivoSistema + parseFloat(data[0][1][posicion].TotalPotTipoPagoVale),
-                            MontoFinalEfectivoSistemaTemp: this.state.MontoFinalEfectivoSistema + parseFloat(data[0][1][posicion].TotalPotTipoPagoVale),
+                            MontoFinalEfectivoSistema: this.state.MontoFinalEfectivoSistema + parseFloat(data[0][1][posicion].TotalPotTipoPagoVales),
+                            MontoFinalEfectivoSistemaTemp: this.state.MontoFinalEfectivoSistema + parseFloat(data[0][1][posicion].TotalPotTipoPagoVales),
                         })
                     }
                     if(obj.IdTipoPago == 2){
                         this.setState({
-                            MontoFinalTarjetaMasterCardSistema: this.state.MontoFinalTarjetaMasterCardSistema + parseFloat(data[0][1][posicion].TotalPotTipoPagoVale),
+                            MontoFinalTarjetaMasterCardSistema: this.state.MontoFinalTarjetaMasterCardSistema + parseFloat(data[0][1][posicion].TotalPotTipoPagoVales),
                         })
                     }
                     if(obj.IdTipoPago == 3){
                         this.setState({
-                            MontoFinalTarjetaVisaSistema: this.state.MontoFinalTarjetaVisaSistema + parseFloat(data[0][1][posicion].TotalPotTipoPagoVale),
+                            MontoFinalTarjetaVisaSistema: this.state.MontoFinalTarjetaVisaSistema + parseFloat(data[0][1][posicion].TotalPotTipoPagoVales),
                         })
                     }
                     if(obj.IdTipoPago == 4){
                         this.setState({
-                            MontoFinalTarjetaAmericanSistema: this.state.MontoFinalTarjetaAmericanSistema + parseFloat(data[0][1][posicion].TotalPotTipoPagoVale),
+                            MontoFinalTarjetaAmericanSistema: this.state.MontoFinalTarjetaAmericanSistema + parseFloat(data[0][1][posicion].TotalPotTipoPagoVales),
                         })
                     }
                     if(obj.IdTipoPago == 5){
                         this.setState({
-                            MontoFinalOtraTarjetaSistema: this.state.MontoFinalOtraTarjetaSistema + parseFloat(data[0][1][posicion].TotalPotTipoPagoVale),
+                            MontoFinalOtraTarjetaSistema: this.state.MontoFinalOtraTarjetaSistema + parseFloat(data[0][1][posicion].TotalPotTipoPagoVales),
                         })
                     }
                 })
+                this.setState({
+                    MontoVentasSistema: data[0][1][0].TotalPorTipoPagoVales
+                })
+
             }else{
                 let interruptor,numb, numa;
                 for (let k = 1; k<6; k++){
@@ -738,7 +746,7 @@ class AperturarTurnosMovcaja extends React.Component{
                                       parseFloat(this.state.MontoFinalTarjetaVisaSistema) + 
                                       parseFloat(this.state.MontoFinalTarjetaAmericanSistema) + 
                                       parseFloat(this.state.MontoFinalOtraTarjetaSistema) ),
-                    MontoVentasSistema: data[0][0][0].TotalPorTipoPago
+                    //MontoVentasSistema: data[0][0][0].TotalPorTipoPago
                 })
             }
             //******************* si comento esto se soluciona el problema de la impresion, analizar el porque pasa esto (cuando no hay ventas) */
@@ -967,6 +975,9 @@ class AperturarTurnosMovcaja extends React.Component{
                         })
                     }
                 })
+                this.setState({
+                    MontoVentasSistema: this.state.dataM[0][0][0].TotalPorTipoPago
+                })
             }else if(this.state.dataM[0][0].length == 0 && this.state.dataM[0][1].length != 0){
                 this.state.dataM[0][1].map((obj) => {
                     posicion ++;
@@ -996,6 +1007,9 @@ class AperturarTurnosMovcaja extends React.Component{
                             MontoFinalOtraTarjetaSistema: this.state.MontoFinalOtraTarjetaSistema - parseFloat(this.state.dataM[0][1][posicion].TotalPotTipoPagoVale),
                         })
                     }
+                })
+                this.setState({
+                    MontoVentasSistema: this.state.dataM[0][1][0].TotalPorTipoPagoVales
                 })
             }else{
     let interruptor,numb, numa;
@@ -1546,7 +1560,7 @@ posY = posY + 4;
                                 {/* div para el espaciado entre "Caja" y la seccion de "Lista de movimientos"  */}
                                     <div className="col-5"></div>
                                     <div className="col-5">
-                                    { !this.state.show && <button className="col-5" onClick={this.handleClickNuevo}>Aperturar</button> }
+                                    { !this.state.show && <button className="btn btn-outline-primary col-5" onClick={this.handleClickNuevo}>Aperturar</button> }
                                         <Modal
                                             isOpen={this.state.modalIsOpen} onClose={this.handleCloseModal}
                                         >
@@ -1623,23 +1637,24 @@ class MovimientosCaja extends React.Component{
                                 </div>
                                 {/* CONFIRMACION SUPERVISOR - Se debe configurar la empresa o por permisos de roles de usuario */}
                                 <div className="row form-group col-12">
-                                    <label className="col-3">Supervisor: </label>
-                                    <input type="text" className="form-control col-3" name="SupervisorMov" value={this.props.state.SupervisorMov} placeholder="Usuario" onChange={this.props.handleChange}></input>
+                                    <label className="col-2">Superv. </label>
+                                    <input type="text" className="form-control col-2" name="SupervisorMov" value={this.props.state.SupervisorMov} placeholder="Usuario" onChange={this.props.handleChange}></input>
                                     <label className="col-3">Contraseña: </label>
                                     <input type="password" className="form-control col-3" name="PasswordMov" value={this.props.state.PasswordMov} placeholder="Contraseña" onChange={this.props.handleChange}></input>
+                                    <div className="col-1"></div>
+                                    <button className="btn btn-outline-primary col-1 fa fa-check-square" onClick={this.props.confirmaSupervisorMov}></button> {/* Si la contraseña del supervisor esta correcta, va a cambiar un estado para que se muestre el boton guardar */}
                                     <div className="col-10"></div>
-                                    <button className="btn btn-outline-primary  fa fa-check-square" onClick={this.props.confirmaSupervisorMov}></button> {/* Si la contraseña del supervisor esta correcta, va a cambiar un estado para que se muestre el boton guardar */}
                                 </div>
                                 {/* Si es configurable, se debe cambiar la confirmacion de dos lineas de abajo */}
                                 <div className="col-10"></div>
-                                { this.props.state.ConfirmacionMov && <button className=" btn btn-outline-primary far fa-save"> Guardar</button> }
+                                { this.props.state.ConfirmacionMov && <div align="right"><button className="btn btn-outline-primary far fa-save"> Guardar</button></div> }
                             </div>
                         </div>
                 </div>
             </form>
                 <div className="col-12"><br/></div>
-                <div className="col-5"></div>
-                <button className="col-5" onClick={this.props.handleClickNuevoCierre} >Cerrar</button> 
+                <div className="col-6"></div>
+                <button className="btn btn-outline-danger col-2" onClick={this.props.handleClickNuevoCierre} >Cerrar Caja <i className="fas fa-window-close"></i></button> 
                 <Modal
                     isOpen={this.props.state.modalIsOpenCierre} onClose={this.props.handleCloseModalCierre}
                 >
