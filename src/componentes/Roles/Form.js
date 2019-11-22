@@ -245,7 +245,7 @@ const Form = ({ Rol, Regresar }) => {
 											display: "flex",
 											flexDirection: "column"
 										}}>
-				{ (RolPermisosMenusTree && setRolMenusStates && setRolPermisosState)
+				{ (RolPermisosMenusTree && RolMenusStates && RolPermisosState)
 
 					? <>
 						<div>
