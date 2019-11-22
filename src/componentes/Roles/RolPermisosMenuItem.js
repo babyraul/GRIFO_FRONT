@@ -32,12 +32,13 @@ const RolPermisosMenuItem = ({
 
     /**
      * 
-     * @param {Object} checked 
-     * @param {Boolean} disabled 
-     * @param {Function} onChange 
+     * @param {Boolean} checked - Estado del checkbox
+     * @param {Function} onChange - Handler del evento onChange del checkbox
+     * @param {Boolean} disabled - Deshabilitar o no el checkbox
+     * @param {String} tooltipText - **default:null** Este string se usará para mostrar un tooltip en el boton de *Activar todos*
      */
-    const renderCheckbox = (checked, onChange, disabled) => {
-        const hover = (checked && !disabled) && "btn-hover"
+    const renderCheckbox = (checked, onChange, disabled, tooltipText=null) => {
+        const showOnHover = (checked && !disabled && tooltipText) && "show-onhover"
         return  (
             <div className="checkbox d-flex align-items-stretch">
                 <CheckboxToggle
@@ -48,7 +49,7 @@ const RolPermisosMenuItem = ({
                     }}
                 />
                 <div className="align-self-center" style={{position: "relative"}}>
-                    <button title={`Activar todo en ${Nombre}`} onClick={()=>{}} className={`btn btn-sm btn-primary ${hover}`} >
+                    <button title={tooltipText} onClick={()=>{}} className={`btn btn-sm btn-primary ${showOnHover}`} >
                         <i className="fas fa-check-double"/>
                     </button>
                 </div>
@@ -57,18 +58,25 @@ const RolPermisosMenuItem = ({
     }
 
     const isMenuDisabled = disabledStates.Estado || !Estado.newState
-    const href = children.length>0 && {href: `#collapse${IdMenu}`}
+    const collapseAttributes = children.length>0 && {
+                                                        role:"button",
+                                                        href: `#collapse${IdMenu}`,
+                                                        ["data-toggle"]: "collapse",
+                                                        ["aria-controls"]:`collapse${IdMenu}`
+                                                    }
     return (
         <div className={"d-flex justify-content-between p-1"}>
             <div className="d-flex menu-nombre-width">
-                {renderCheckbox( Estado.newState, handleRolMenuStateDecorator(IdMenu, "Estado"), disabledStates.Estado )}
-                <a className="d-flex align-self-stretch align-items-center w-100 ml-1" data-toggle="collapse" {...href}><span className={isMenuDisabled && "disabled"} >{Nombre}</span></a>
+                {renderCheckbox( Estado.newState, handleRolMenuStateDecorator(IdMenu, "Estado"), disabledStates.Estado, (children.length>0) && `Activar todos los menús dentro de "${Nombre}"` )}
+                <a className="d-flex align-self-stretch align-items-center w-100 ml-1" {...collapseAttributes} >
+                    <span className={isMenuDisabled && "disabled"} >{Nombre}</span>
+                </a>
             </div>
             <div className="d-flex justify-content-around menu-state-width">
-                {renderCheckbox( List.newState, handleRolMenuStateDecorator(IdMenu, "List"), disabledStates.List )}
-                {renderCheckbox( Insert.newState, handleRolMenuStateDecorator(IdMenu, "Insert"), disabledStates.Insert )}
-                {renderCheckbox( Update.newState, handleRolMenuStateDecorator(IdMenu, "Update"), disabledStates.Update )}
-                {renderCheckbox( Delete.newState, handleRolMenuStateDecorator(IdMenu, "Delete"), disabledStates.Delete )}
+                {renderCheckbox( List.newState, handleRolMenuStateDecorator(IdMenu, "List"), disabledStates.List, (children.length>0) && `Activar todos los "Ver" dentro de "${Nombre}"` )}
+                {renderCheckbox( Insert.newState, handleRolMenuStateDecorator(IdMenu, "Insert"), disabledStates.Insert, (children.length>0) && `Activar todos los "Insertar" dentro de "${Nombre}"` )}
+                {renderCheckbox( Update.newState, handleRolMenuStateDecorator(IdMenu, "Update"), disabledStates.Update, (children.length>0) && `Activar todos los "Editar" dentro de "${Nombre}"` )}
+                {renderCheckbox( Delete.newState, handleRolMenuStateDecorator(IdMenu, "Delete"), disabledStates.Delete, (children.length>0) && `Activar todos los "Eliminar" dentro de "${Nombre}"` )}
             </div>
             <div className="permisos-width">
                 {Permisos.map( ({IdPermiso, Nombre}, index) => {
