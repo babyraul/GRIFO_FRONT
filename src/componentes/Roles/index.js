@@ -3,7 +3,6 @@ import ReactTable from "react-table";
 import matchSorter from 'match-sorter';
 import "react-table/react-table.css";
 import apiFetch from "../../helpers/apiFetch"
-import Modal from "../Modal";
 import Form from "./Form";
 
 const Roles = () => {
