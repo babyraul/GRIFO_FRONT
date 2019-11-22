@@ -1,10 +1,10 @@
 import React from 'react'
 import "./styles/CheckboxToggle.css"
 
-export default ({checked, onChange, disabled}) => (
+export default (props) => (
     <label className="checkbox-toggle">
         <div className="toggle">
-            <input className="toggle-state" type="checkbox" checked={checked} onChange={onChange} disabled={disabled} />
+            <input className="toggle-state" type="checkbox" {...props} />
             <div className="toggle-inner">
                 <div className="indicator"/>
             </div>
