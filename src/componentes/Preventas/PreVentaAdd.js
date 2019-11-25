@@ -55,7 +55,10 @@ class PreVentaAdd extends React.Component{
             modalClienteIsOpen:false,
             totalMonto:0,
             newPreventaId:"",
-            IdAlmacen:1,
+            IdAlmacen:null,
+            almacenes:{
+                resuts:[]
+            },
             Codigo:"ABC",
             IdMoneda:1,
             TipoCambio:1,
@@ -89,10 +92,13 @@ class PreVentaAdd extends React.Component{
     
     componentDidMount = async () => {
         this.verificarTurno()
-        this.getProductos()
+        this.getAlmacenes()
         .then(()=>{
-            this.getProductosMasVendidos()
-        });
+            this.getProductos()
+            .then(()=>{
+                this.getProductosMasVendidos()
+            });
+        })
         this.getConfigVendeConStock();
         /**PRIMERO SE EJECUTAN LAS FUNCIONES DEL PROMISE 
          * *****Y LUEGO CONTINUA AL NEWPREVENTA******** */
@@ -147,6 +153,21 @@ class PreVentaAdd extends React.Component{
                 </button>
                 </React.Fragment>
             )
+        }
+    }
+
+    async getAlmacenes(){
+        this.setState({ loading: true, error: null });
+        try {
+            const response = await fetch("/api/almacenes/AlmacenBySucursal");
+            const data = await response.json();
+            this.setState({
+                loading: false,
+                almacenes: data,
+                IdAlmacen: data.results[0].IdAlmacen
+            });
+        } catch (error) {
+            this.setState({ loading: false, error: error });
         }
     }
 
