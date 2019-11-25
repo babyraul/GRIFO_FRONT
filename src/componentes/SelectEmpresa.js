@@ -1,40 +1,34 @@
 import React, { useState, useEffect } from 'react';
 import SelectSearch from "react-select-search";
 import "../pages/styles/SelectSearch.css";
+import useEmpresas from '../helpers/useEmpresas';
 
 function SelectEmpresa({ Empresa, setEmpresa }) {
 
-	const [empresas, setEmpresas] = useState(null);
+    const empresas = useEmpresas()
+    const [empresasOptions, setEmpresasOptions] = useState(null);
 
-	/********************************************
-	 * Obtener empresas al montar el componente *
-	 ********************************************/
-	useEffect( () => {
-		const getEmpresas = async () => {
-			const respuesta = await fetch("/api/empresas");
-			const {empresas} = await respuesta.json()
-			const empresasList = empresas.map( empresa => {
-                return {
-                    atributos: empresa,
-                    name: `${empresa.RazonSocial} - ${empresa.Ruc}`,
-                    value: empresa.ID
-                }
-            })
-			setEmpresas(empresasList)
-		}
-		getEmpresas();
-    }, [])
+    useEffect(()=>{
+        if (!empresas) return
+        const empresasList = empresas.map( empresa => {
+            return {
+                name: `${empresa.RazonSocial} - ${empresa.Ruc}`,
+                value: empresa.ID
+            }
+        })
+        setEmpresasOptions(empresasList)
+    }, empresas)
 
     const handleSelectEmpresa = event => {
-        const empresa = empresas.find(empresa => (empresa.value===event.value));
-        setEmpresa(empresa.atributos);
+        const empresa = empresas.find(empresa => (empresa.ID===event.value));
+        setEmpresa(empresa);
     }
 
-    if (empresas)
+    if (empresasOptions)
         return  <SelectSearch
                     value={Empresa && Empresa.ID}
                     onChange={handleSelectEmpresa}
-                    options={empresas}
+                    options={empresasOptions}
                     placeholder="Seleccionar Empresa"
                     autofocus={!Empresa}
                 />
