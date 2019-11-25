@@ -57,7 +57,7 @@ class PreVentaEdit extends React.Component{
             modalClienteIsOpen:false,
             totalMonto:0,
             IdPreventa:"",
-            IdAlmacen:1,
+            IdAlmacen:null,
             Codigo:"ABC",
             IdMoneda:1,
             TasaIGV:"",
@@ -71,7 +71,10 @@ class PreVentaEdit extends React.Component{
             ICBPERRestar:0,
             VenderConStock:"",
             StockMasVendidos:[],
-            StockPorCliente:[]
+            StockPorCliente:[],
+            almacenes: {
+                results: []
+            },
         }
         this.getProductos = this.getProductos.bind(this);
         this.handleChange = this.handleChange.bind(this);
@@ -96,10 +99,13 @@ class PreVentaEdit extends React.Component{
         .then(()=>{
             this.TraerClientePorDoc(this.state.Documento)
             this.getTiposDocumentoSunat(this.state.IdPuntoVenta)
-            this.getProductos()
+            this.getAlmacenes()
             .then(()=>{
-                this.getProductosMasVendidos()
-                this.getDetallePreventa(IdPreventa)
+                this.getProductos()
+                .then(()=>{
+                    this.getProductosMasVendidos()
+                    this.getDetallePreventa(IdPreventa)
+                })
             })
         })
         this.intervalo=setInterval(this.getProductos,1000)
@@ -167,6 +173,21 @@ class PreVentaEdit extends React.Component{
             });
         }
         
+    }
+
+    async getAlmacenes(){
+        this.setState({ loading: true, error: null });
+        try {
+            const response = await fetch("/api/almacenes/AlmacenBySucursal");
+            const data = await response.json();
+            this.setState({
+                loading: false,
+                almacenes: data,
+                IdAlmacen: data.results[0].IdAlmacen
+            });
+        } catch (error) {
+            this.setState({ loading: false, error: error });
+        }
     }
 
     async getDetallePreventa(IdPreventa) {
@@ -591,7 +612,7 @@ class PreVentaEdit extends React.Component{
          }
     }
 
-    AddProductoInList(item){
+    AddProductoInList=async(item)=>{
 
         //VER SI HAY STOCK DISPONIBLE  
         const Stock=this.StockDisponible(item)
@@ -637,7 +658,7 @@ class PreVentaEdit extends React.Component{
                 findItemArray.Cantidad++
                 findItemArray.Monto=findItemArray.Cantidad*findItemArray.PrecioVenta
                 this.setState(this.state.detallePreventa)
-                this.montoTotalDetalle(this.state.detallePreventa.detalleItem) 
+                this.montoTotalDetalle(this.state.detallePreventa.detalleItem)
                 this.ActualizarDetallePreventa(findItemArray)
                 this.ActualizarStockComprometidoPreventa(item,1)
             }
@@ -725,7 +746,7 @@ class PreVentaEdit extends React.Component{
         }
         
         try {
-            fetch(`/api/preVentas/editStockCompromPreV/${findStockComprometido.IdStock}`,{
+            await fetch(`/api/preVentas/editStockCompromPreV/${findStockComprometido.IdStock}`,{
                 method:"PUT",
                 body: JSON.stringify({
                     variacionStock:variacionStock*item.TipoCambio
@@ -819,10 +840,10 @@ class PreVentaEdit extends React.Component{
         this.ActualizarDetallePreventa(listaItems[key])
     }
 
-    AddDetallePreVenta=(item)=>{
+    AddDetallePreVenta=async (item)=>{
         this.setState({ loading: true, error: null });
             try {
-                fetch("/api/preVentas/addDetalle",{
+                await fetch("/api/preVentas/addDetalle",{
                     method: "POST",
                     body: JSON.stringify({
                         IdPreventa:this.state.IdPreventa,
@@ -876,10 +897,10 @@ class PreVentaEdit extends React.Component{
         }
     }
 
-    ActualizarDetallePreventa = item => {
-        //console.log(item)
+    ActualizarDetallePreventa = async(item) => {
+        //console.log(item.IdDetallePreventa)
         try {
-            fetch(`/api/preVentas/editDet/${item.IdDetallePreventa}`,{
+            await fetch(`/api/preVentas/editDet/${item.IdDetallePreventa}`,{
                 method:"PUT",
                 body: JSON.stringify({
                     IdPreventa:this.state.IdPreventa,

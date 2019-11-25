@@ -406,7 +406,7 @@ class PreVentaAdd extends React.Component{
         this.setState(this.state.StockPorCliente)
     }
 
-    AddProductoInList(item){
+    AddProductoInList =(item)=>{
 
         //VER SI HAY STOCK DISPONIBLE  
         const Stock=this.StockDisponible(item)
@@ -1293,7 +1293,7 @@ class PreVentaAdd extends React.Component{
                         </div>
                         <div className="totals__containerPreventa--item">
                             <button
-                                className="pagos__boton btn btn-primary"
+                                className="generar__boton btn btn-primary"
                             onClick={()=>this.GenerarPreVenta(this.state.newPreventaId)}
                             >
                             Generar
