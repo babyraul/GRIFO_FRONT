@@ -5,6 +5,7 @@ import {Link} from 'react-router-dom'
 import '../styles/PreVenta.css';
 import Keyboard from "react-simple-keyboard";
 import ModalCliente from '../clientes/ClienteModal';
+import Modal from "../../componentes/Modal.js";
 import ClienteNuevo from '../clientes/ClientesNuevo';
 import {IGV,ICBPER} from '../../Global'
 import DetalleProductoCarrito from './DetalleProductoCarrito'
@@ -20,6 +21,7 @@ import {FindPrecioMenor,FindPrecioEspecial,
 import Header from "../../componentes/Header";
 import parent_icon_header from "../../componentes/images/icons8-barcode-52.png";
 import child_icon_header from "../../componentes/images/icons8-clipboard-52.png";
+import PreventaAlmacenes from "./PreventaAlmacenes"
 
 class PreVentaAdd extends React.Component{
     constructor(){
@@ -55,7 +57,10 @@ class PreVentaAdd extends React.Component{
             modalClienteIsOpen:false,
             totalMonto:0,
             newPreventaId:"",
-            IdAlmacen:1,
+            IdAlmacen:null,
+            almacenes:{
+                resuts:[]
+            },
             Codigo:"ABC",
             IdMoneda:1,
             TipoCambio:1,
@@ -70,7 +75,8 @@ class PreVentaAdd extends React.Component{
             ICBPERRestar:0,
             VenderConStock:"",
             StockMasVendidos:[],
-            StockPorCliente:[]
+            StockPorCliente:[],
+            statusModal:false
         }
         this.getProductos = this.getProductos.bind(this);
         this.handleChange = this.handleChange.bind(this);
@@ -85,14 +91,21 @@ class PreVentaAdd extends React.Component{
         this.RestarCantidadDet = this.RestarCantidadDet.bind(this)
         this.RemoveProductoInList = this.RemoveProductoInList.bind(this)
         this.PrecioChange = this.PrecioChange.bind(this)
+        this.handleOpenModal = this.handleOpenModal.bind(this)
+        this.handleOnCloseModal = this.handleOnCloseModal.bind(this)
+        this.handleKeyUp = this.handleKeyUp.bind(this)
+        this.AlmacenChange = this.AlmacenChange.bind(this)
     }
     
     componentDidMount = async () => {
         this.verificarTurno()
-        this.getProductos()
+        this.getAlmacenes()
         .then(()=>{
-            this.getProductosMasVendidos()
-        });
+            this.getProductos()
+            .then(()=>{
+                this.getProductosMasVendidos()
+            });
+        })
         this.getConfigVendeConStock();
         /**PRIMERO SE EJECUTAN LAS FUNCIONES DEL PROMISE 
          * *****Y LUEGO CONTINUA AL NEWPREVENTA******** */
@@ -149,6 +162,57 @@ class PreVentaAdd extends React.Component{
             )
         }
     }
+
+    async getAlmacenes(){
+        this.setState({ loading: true, error: null });
+        try {
+            const response = await fetch("/api/almacenes/AlmacenBySucursal");
+            const data = await response.json();
+            this.setState({
+                loading: false,
+                almacenes: data,
+                IdAlmacen: data.results[0].IdAlmacen
+            });
+        } catch (error) {
+            this.setState({ loading: false, error: error });
+        }
+    }
+
+    /* ***********************************************
+     * ********FUNCIONES PARA EL MODAL *************
+     * *****************INICIO*********************
+     * ***********************************************/
+
+    handleOpenModal(){
+        this.setState({
+            statusModal: true
+        });
+    }
+
+    handleOnCloseModal() {
+        this.setState({
+          statusModal: false
+        });
+    }
+
+    handleKeyUp(event) {
+        if (event.key === "Escape") {
+          this.setState({
+            statusModal: false
+          });
+        }
+    }
+    
+    AlmacenChange(e){
+        this.setState({
+            IdAlmacen: e.target.value
+        });
+    }
+
+     /* ***********************************************
+     * ********FUNCIONES PARA EL MODAL *************
+     * *****************FIN************************
+     * ***********************************************/
 
     verificarTurno = async() => {
         this.setState({loading:true, error:null})
@@ -406,7 +470,7 @@ class PreVentaAdd extends React.Component{
         this.setState(this.state.StockPorCliente)
     }
 
-    AddProductoInList(item){
+    AddProductoInList =(item)=>{
 
         //VER SI HAY STOCK DISPONIBLE  
         const Stock=this.StockDisponible(item)
@@ -1050,11 +1114,19 @@ class PreVentaAdd extends React.Component{
                                             <input
                                                 type="checkbox"
                                                 name="filtroTipoStock"
-                                                className="filtroTipoStock mt-2"
+                                                className="filtroTipoStock mt-2 mr-2"
                                                 onChange={this.onChangeCheckBox}
                                                 value={this.state.filtroTipoStock}
                                                 checked={this.state.checkfiltroTipoStock}
-                                        />    
+                                            />
+                                            <button 
+                                                onClick={this.handleOpenModal}
+                                                type="button"
+                                                className="btn btn-warning"
+                                                title="Seleccionar Almacén"
+                                            >
+                                                <i className="fa fa-warehouse" title="Seleccionar Almacén"></i>
+                                            </button>
                                     </div>
                                     <div className="row form-group encabezadoPV">
                                         {/* PESTAÑAS LISTAS DE PRODUCTOS */}
@@ -1128,6 +1200,17 @@ class PreVentaAdd extends React.Component{
                                 title="NUEVO CLIENTE" >
                                 <ClienteNuevo onClose={this.handleCloseModal} /*listaClientes={this.listaClientes}*//>
                             </ModalCliente>}
+                            {<Modal
+                                isOpen={this.state.statusModal}
+                                onClose={this.handleOnCloseModal}
+                                handleKeyUp={this.handleKeyUp}
+                            >
+                                <PreventaAlmacenes
+                                    almacenes={this.state.almacenes.results}
+                                    IdAlmacen={this.state.IdAlmacen}
+                                    AlmacenChange={this.AlmacenChange}
+                                />
+                            </Modal>}
                             </div>
                         <div className="totals__containerPreventa">
                             <div className="totals__containerPreventa--item-total">
@@ -1226,11 +1309,19 @@ class PreVentaAdd extends React.Component{
                                             <input
                                                 type="checkbox"
                                                 name="filtroTipoStock"
-                                                className="filtroTipoStock mt-2"
+                                                className="filtroTipoStock mt-2 mr-2"
                                                 onChange={this.onChangeCheckBox}
                                                 value={this.state.filtroTipoStock}
                                                 checked={this.state.checkfiltroTipoStock}
-                                        />    
+                                            /> 
+                                            <button 
+                                                onClick={this.handleOpenModal}
+                                                type="button"
+                                                className="btn btn-warning"
+                                                title="Seleccionar Almacén"
+                                            >
+                                                <i className="fa fa-warehouse" title="Seleccionar Almacén"></i>
+                                            </button>   
                                     </div>
                                     <div className="row form-group encabezadoPV">
                                         {/* PESTAÑAS LISTAS DE PRODUCTOS */}
@@ -1283,6 +1374,17 @@ class PreVentaAdd extends React.Component{
                                 title="NUEVO CLIENTE" >
                                 <ClienteNuevo onClose={this.handleCloseModal} listaClientes=""/>
                             </ModalCliente>}
+                            {<Modal
+                                isOpen={this.state.statusModal}
+                                onClose={this.handleOnCloseModal}
+                                handleKeyUp={this.handleKeyUp}
+                            >
+                                <PreventaAlmacenes
+                                    almacenes={this.state.almacenes.results}
+                                    IdAlmacen={this.state.IdAlmacen}
+                                    AlmacenChange={this.AlmacenChange}
+                                />
+                            </Modal>}
                             </div>
                     </div>     
                     </div>
@@ -1293,7 +1395,7 @@ class PreVentaAdd extends React.Component{
                         </div>
                         <div className="totals__containerPreventa--item">
                             <button
-                                className="pagos__boton btn btn-primary"
+                                className="generar__boton btn btn-primary"
                             onClick={()=>this.GenerarPreVenta(this.state.newPreventaId)}
                             >
                             Generar

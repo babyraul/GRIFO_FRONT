@@ -68,6 +68,7 @@ import turnosDetalle from './componentes/turnosDetalle/turnosDetalle.js';
 import PreVentaAdd from './componentes/Preventas/PreVentaAdd';
 import PreVentaEdit from './componentes/Preventas/PreVentaEdit';
 import PreventasList from './componentes/Preventas/PreventasList'
+import PreventaAlmacenes from './componentes/Preventas/PreventaAlmacenes'
 import RegistrosVentas from './pages/RegistroVentas/RegistrosVentas';
 import Pagos from './pages/RegistroVentas/Pagos';
 import GestionPreventas from './pages/GestionPreventas';
@@ -122,6 +123,7 @@ function App() {
             <RouterConLogin exact path="/preVentas/add" component={PreVentaAdd} />
             <RouterConLogin exact path="/preVentas/edit/:IdPreventa" component={PreVentaEdit} />
             <RouterConLogin exact path="/preVentas/preventasList" component={PreventasList} />
+            <RouterConLogin exact path="/preVentas/almacenes" component={PreventaAlmacenes} />
             <RouterConLogin exact path="/pagos/:IdPreventa" component={Pagos} />
             <RouterConLogin exact path="/gestionpreventas" component={GestionPreventas} />
             <RouterConLogin exact path="/detalleregistroventas/:IdRegistroVenta" component={DetalleRegistroVenta} />
