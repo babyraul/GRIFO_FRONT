@@ -260,30 +260,55 @@ class turnosDetalle extends React.Component{
         doc.line(74, 26, 137, 26);
 
         doc.setFontSize(11);
-        doc.text(`Usuario: ${this.state.data.movCajas[0].Usuario}. `, 9, 32);
-        doc.text(`Fecha: ${turnDetalle[0].FechaInicio}`, pageWidth - 57, 32);
-        doc.text(`Observación: ${turnDetalle[0].Observacion}`, 9, 37);
+        doc.text(`Usuario: ${this.state.data.movCajas[0].Usuario} `, 9, 34);
+        doc.text(`Fecha: ${turnDetalle[0].FechaInicio}`, pageWidth - 57, 34);
+        doc.text(`Observación: ${turnDetalle[0].Observacion}`, 9, 40);
 
-        doc.text(`MOVIMIENTOS DEL TURNO`, 75, 42);
-        doc.line(74, 26, 137, 26);
+        doc.setFontSize(13);
+        doc.text(`MOVIMIENTOS DEL TURNO`, 75, 48);
+        doc.line(74, 49, 137, 49);
+
         // doc.autoTable({
         //   body: this.state.data.movCajas,
         //   columns:[
-        //     {header: 'RUC', dataKey: 'Ruc'},
-        //     {header: 'RAZÓN SOCIAL', dataKey: 'RazonSocial'},
-        //     {header: 'NOMBRE COMERCIAL', dataKey: 'NombreComercial'},
-        //     {header: 'UBIGEO', dataKey: 'Ubigeo'},
-        //     {header: 'DIRECCIÓN', dataKey: 'Direccion'},
-        //     {header: 'TELEFONO', dataKey: 'Telefono'},
-        //     {header: 'CORREO ELECTRÓNICO', dataKey: 'CorreoElectronico'},
-        //     {header: 'PÁGINA WEB', dataKey: 'PaginaWeb'},
-        //     {header: 'ESTADO', dataKey: 'Estado'}
-        //   ],
-        //   styles: {
-        //     fontSize: 11,
-        // },
-        // }).setFontSize(11);
-        // doc.setFontSize(10);
+        //     {header: 'FECHA', dataKey: 'FechaHora'},
+        //     {header: 'MONTO', dataKey: 'Monto'},
+        //     {header: 'TIPO', dataKey: 'Tipo'},
+        //     {header: 'OBSERVACION', dataKey: 'Observacion'},
+        //     {header: 'SALDO', dataKey: 'Saldo'},
+        //     {header: 'SUPERVISOR', dataKey: 'Supervisor'},
+        // ]})
+
+        doc.autoTable({
+            body: this.state.data.movCajas,
+            bodyStyles: { fontSize: 10 },
+            headStyles: { fontSize: 11 },
+            startY: 55,
+            margin: {
+              right: 10,
+              left: 10,
+              bottom: 10
+            },
+            styles: {
+              overflow: "linebreak",
+              lineWidth: 0.1,
+              tableWidth: "auto",
+              columnWidth: "auto",
+              halign: "center"
+            },
+            PageBreak: "avoid",
+            columns: [
+                {header: 'FECHA', dataKey: 'FechaHora'},
+                {header: 'MONTO', dataKey: 'Monto'},
+                {header: 'TIPO', dataKey: 'Tipo'},
+                {header: 'OBSERVACION', dataKey: 'Observacion'},
+                {header: 'SALDO', dataKey: 'Saldo'},
+                {header: 'SUPERVISOR', dataKey: 'Supervisor'},
+            ],
+            theme: "plain"
+          });
+
+        doc.setFontSize(10);
         doc.setFontType("italic");
         doc.text("Contatrib ERP", pageWidth - 7, pageHeight - 7, "right");
 
