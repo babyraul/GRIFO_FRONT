@@ -13,6 +13,7 @@ const Roles = () => {
 
     // Obtener roles cuando se cargue el componente
     useEffect( () => {
+        if (Rol) return;
         const getRoles = async () => {
             const {data_tables, error} = await apiFetch("/api/roles", ["_estado_roles_list"]);
             if (error) return;
@@ -23,7 +24,7 @@ const Roles = () => {
             setRoles(roles);
         }
         getRoles();
-    }, []);
+    }, [Rol]);
 
     const columns = [
         {
