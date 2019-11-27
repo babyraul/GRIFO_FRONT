@@ -82,7 +82,7 @@ const Roles = () => {
             <div className="p-4">
                 <button
                     className="btn btn-outline-primary"
-                    onClick={ ()=>setRol({}) }
+                    onClick={ ()=>setRol({Nombre:"", Empresas:[]}) }
                 >
                     Nuevo Rol <i className="fa fa-plus-square"/>
                 </button>
