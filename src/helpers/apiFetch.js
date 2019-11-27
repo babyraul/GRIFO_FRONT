@@ -7,8 +7,6 @@ import Notify from '../componentes/Notify'
  * @param {Array<String>} estadosEsperados - **default: []**. Array de los *estados* a comprobar en orden si son true,
  * de lo contrario mostrar el error. Por ejemplo: ["_estado_usuarios_list"]
  * @param {Object} fetchOptions - Opciones para el fetch. Se le pasa directamente al fetch()
- *
- * Para nombrar parámetros me guié de https://developer.mozilla.org/en-US/docs/Web/API/WindowOrWorkerGlobalScope/fetch
  */
 const apiFetch = async (url, estadosEsperados=[], fetchOptions={}) => {
 
@@ -16,9 +14,11 @@ const apiFetch = async (url, estadosEsperados=[], fetchOptions={}) => {
     try {
         respuesta = await fetch(url, fetchOptions);
     } catch (error) {
+        if (error.name === "AbortError")
+            return {error}
         console.error(error);
         Notify("Hubo un problema en la comunicación con el servidor", "error")
-        return{error};
+        return {error};
     }
 
     let data_tables, headers;
