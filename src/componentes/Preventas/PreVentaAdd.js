@@ -785,6 +785,7 @@ class PreVentaAdd extends React.Component{
             const findStockComprometidoPreVentaCC= listaProducto.find( findItem =>{    
                 return(findItem.IdProducto == producto.IdProducto && 
                     findItem.IdPresentacion == producto.IdPresentacion
+                    && findItem.IdAlmacen == producto.IdAlmacen
                     && findItem.IdTipoStock==3 && findItem.IdPrecioPlantilla==2)
             })
             return (((producto.Stock/producto.TipoCambio)-
@@ -794,6 +795,7 @@ class PreVentaAdd extends React.Component{
                 const findStockComprometidoPreVentaSC= listaProducto.find( findItem =>{    
                     return(findItem.IdProducto == producto.IdProducto && 
                         findItem.IdPresentacion == producto.IdPresentacion
+                        && findItem.IdAlmacen == producto.IdAlmacen
                         && findItem.IdTipoStock==5 && findItem.IdPrecioPlantilla==2)
                 });
                 /**ESTE IF ESTA PARA QUITAR UN VEZ TODOS TENGAN TIPOSTOCK=5 */
