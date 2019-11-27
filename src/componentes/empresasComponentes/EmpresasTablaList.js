@@ -46,7 +46,6 @@ class EmpresasTablaList extends React.Component {
       return (
         <React.Fragment>
             {/* Inicio react table */}
-            
             <ReactTable
             width='100%'  
             data={this.props.empresasFiltradas}

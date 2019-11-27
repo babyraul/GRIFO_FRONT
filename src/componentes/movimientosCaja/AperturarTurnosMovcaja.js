@@ -214,7 +214,6 @@ class AperturarTurnosMovcaja extends React.Component{
                     ArqueoShow: true
                 })
             }
-            
         }
         catch (err) {console.log(err)}
         await this.ActivarMovimientos()
@@ -322,15 +321,15 @@ class AperturarTurnosMovcaja extends React.Component{
         }
         
         console.log('MF: ',this.state.MontoFinalTotal,' = ',
-                        'MFES: ', this.state.MontoFinalEfectivoSistema ,' + ',
-                        'MFTMC: ',this.state.MontoFinalTarjetaMasterCardSistema ,' + ',
-                        'MFTV: ',this.state.MontoFinalTarjetaVisaSistema, ' + ',
-                        'MFTA: ',this.state.MontoFinalTarjetaAmericanSistema, ' + ',
-                        'MFOT: ',this.state.MontoFinalOtraTarjetaSistema, ' + ',
-                        'MI: ',parseFloat(this.state.MontoInicial), ' + ',
-                        'ME: ',this.state.MontoEntradas, ' - ',
-                        'MS: ',this.state.MontoSalidas
-                        )
+                    'MFES: ', this.state.MontoFinalEfectivoSistema ,' + ',
+                    'MFTMC: ',this.state.MontoFinalTarjetaMasterCardSistema ,' + ',
+                    'MFTV: ',this.state.MontoFinalTarjetaVisaSistema, ' + ',
+                    'MFTA: ',this.state.MontoFinalTarjetaAmericanSistema, ' + ',
+                    'MFOT: ',this.state.MontoFinalOtraTarjetaSistema, ' + ',
+                    'MI: ',parseFloat(this.state.MontoInicial), ' + ',
+                    'ME: ',this.state.MontoEntradas, ' - ',
+                    'MS: ',this.state.MontoSalidas
+                    )
     }
 
     handleChangeMonto = (e) => {
@@ -352,8 +351,7 @@ class AperturarTurnosMovcaja extends React.Component{
     confirmaSupervisorMov = async(e) => { //Debe mandar el Id del supervisor y la contraseña y en la base confirmar que está bien retornando un estado "coinciden" o "no coinciden"
     e.preventDefault()
 //Supervisor del movimiento de caja (E/S)
-    try
-        {
+    try {
             fetch('/api/cajas/user/validar',{
                 method:'POST',
                 body:JSON.stringify({
@@ -366,14 +364,12 @@ class AperturarTurnosMovcaja extends React.Component{
                 }
             })
             .then(res=>res.json())
-            .then(data=>{ 
-                
+            .then(data=>{
                 this.setState({
                     IdSupervisorMov: data.IdUsuario,
                     ConfirmacionMov: data.respuesta
                 })
-            }
-            )
+            })
             .catch(err=>console.log(err))       
         }catch (err) {console.log(err)}
     }
@@ -475,8 +471,7 @@ class AperturarTurnosMovcaja extends React.Component{
                         IdSupervisorTurno: data.IdUsuario,
                         Confirmacion: data.respuesta
                     })
-                }
-                )
+                })
                 .catch(err=>console.log(err))  
             }
         catch (err) {console.log(err)}
@@ -498,8 +493,6 @@ class AperturarTurnosMovcaja extends React.Component{
         }catch(error){
             this.setState({loading: false, error: error})
         }
-
-        
     }
 
     // obtenerUsuarios = async() => {
@@ -531,7 +524,6 @@ class AperturarTurnosMovcaja extends React.Component{
     }
 
     getMontoFinalSistema = async(e) => {
-        
         //Se debe traer el monto final.
         this.setState({loading:true, error:null})
         try {
@@ -548,7 +540,6 @@ class AperturarTurnosMovcaja extends React.Component{
             {
                 //console.log('aaaaaaaa')
                 //Revisar acá si al hacer ventas se malogran los calculos
-            
                 this.setState({
                     MontoFinalEfectivoSistema: this.state.MontoInicial+this.state.MontoEntradas - this.state.MontoSalidas,
                     MontoFinalEfectivoSistemaTemp:this.state.MontoInicial+this.state.MontoEntradas - this.state.MontoSalidas,
@@ -628,7 +619,6 @@ class AperturarTurnosMovcaja extends React.Component{
                 this.setState({
                     MontoVentasSistema: data[0][1][0].TotalPorTipoPagoVales
                 })
-
             }else{
                 let interruptor,numb, numa;
                 for (let k = 1; k<6; k++){
@@ -1337,7 +1327,7 @@ posY = posY + 4;
         const pageHeight = doc.internal.pageSize.height || doc.internal.pageSize.getHeight();
         const pageWidth =  doc.internal.pageSize.width || doc.internal.pageSize.getWidth();
         
-        const logoP = loadImage("/00000000001.png"); //Cambiar por Files/Logos
+        const logoP = loadImage(`/Logos/${this.state.dataPdf[0][0][0].Ruc}.jpeg`); //Cambiar por Files/Logos
         const logo = await logoP;
         doc.addImage(logo, "JPEG", 13, 10, 55, 0);
 
@@ -1536,11 +1526,9 @@ posY = posY + 4;
         //     );
         // }
         else{
-            
             if(this.state.data.error){
                 return `Error: ${this.state.error.message}`;
             }
-
             return(
                 <React.Fragment>
                     <Header
@@ -1549,7 +1537,6 @@ posY = posY + 4;
                         parent="Caja"
                         child="Detalles"
                     />
-                        
                     <div className="container text-left">
                         <div className="row justify-content-md-center">
                             <div className="col col-lg-12"  >
@@ -1686,7 +1673,6 @@ class TurnoApertura extends React.Component{ //Va todo el formulario de apertura
                             })}
                         </select>
                     </div>
-
                     {/* <div className="row form-group col-12">
                         <label className="col-5">Usuario: </label>
                         <select required className="btn btn-outline-dark dropdown-toggle col-7" name="IdUsuario" onChange={this.props.handleChange} value={this.props.state.IdUsuario} aria-haspopup="true" aria-expanded="false" >{

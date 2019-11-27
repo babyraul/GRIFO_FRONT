@@ -32,7 +32,6 @@ class EmpresasEdit extends React.Component {
         TelefonoTres:"",
         IdUbigeo:'',
         NombreComercial:'',
-        Logo:'',
         PaginaWeb:'',
         IdMoneda:'',
         CorreoElectronico:'',
@@ -41,7 +40,6 @@ class EmpresasEdit extends React.Component {
         Sector:'',
         FechaDeConstitucion:'',
         RepresentanteLegal:'',
-        Firma:'',
         Retenedor:"",
         Percepcion:"",
         IdPlanSunat:"",
@@ -87,7 +85,10 @@ class EmpresasEdit extends React.Component {
         ubigeoDis:[],
         valueRegion:null,
         valueProvincia:null,
-        valueDistrito:null
+        valueDistrito:null,
+
+        pruebaLogo:new FormData(),
+        pruebaFirma:new FormData()
     };
       this.handleChange = this.handleChange.bind(this);
       this.getEmpresaById = this.getEmpresaById.bind(this);
@@ -114,8 +115,9 @@ class EmpresasEdit extends React.Component {
       const IdEmpresa = this.props.match.params.id;
       this.getEmpresaById(IdEmpresa);
       //Traer Logo
-      this.getLogos(IdEmpresa);
+      //this.getLogos(IdEmpresa);
     }
+
     getLogos = (url) => {
         return new Promise(resolve => {
           let img = new Image();
@@ -124,7 +126,9 @@ class EmpresasEdit extends React.Component {
           // img.style.height = "40px";
           // img.style.width = "40px";
           img.src = url;
+          //Intentar cargar la imagen subida
           console.log(img);
+
         });
     }
 
@@ -311,9 +315,9 @@ class EmpresasEdit extends React.Component {
           });
         });
 
-        const logoP = this.getLogos("/00000000001.png");
+        const logoP = this.getLogos(`/Logos/20539952413.jpeg`); //(`/${data[0].Ruc}.png`)
         const logo = await logoP;
-        
+        console.log("logo: ",logo)
     }
 
     retenedorPercepcion = (Retenedor,Percepcion) => {

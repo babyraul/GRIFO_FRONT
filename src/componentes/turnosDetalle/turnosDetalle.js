@@ -7,6 +7,21 @@ import ListMovimientos from "../movimientosCaja/ListaMovimientosPorTurno.js"
 import Header from "../Header";
 import parent_icon_header from "../../componentes/images/icons8-barcode-52.png";
 import child_icon_header from "../../componentes/images/icons8-clipboard-52.png";
+//Pdf
+import jsPDF from "jspdf";
+import { Style, Section } from "../../pages/RegistroVentas/ClasesImpresion.js";
+
+function loadImage(url) {
+    return new Promise(resolve => {
+      let img = new Image();
+      img.onload = () => resolve(img);
+      img.crossOrigin = "anonymous";
+      // img.style.height = "40px";
+      // img.style.width = "40px";
+      img.src = url;
+      console.log(img);
+    });
+  }
 
 class turnosDetalle extends React.Component{
     constructor(){
@@ -33,6 +48,7 @@ class turnosDetalle extends React.Component{
                 usuariosSucursal:[]
             },
             modalIsOpen: false,
+            PDF:true,
             btnVerDetallesMov:true, //Se encarga de ver si se muestra o no el boton ver detalles movimiento en la lista. Acá SI es necesario ver detalles el movimiento
             fechaBusqueda:'', //Buscar los turnos desde una fecha
             //confirmar si hay data o hay un error
@@ -45,6 +61,7 @@ class turnosDetalle extends React.Component{
         this.obtenerMovimientos = this.obtenerMovimientos.bind(this);
         this.handleChangeFechaBusqueda = this.handleChangeFechaBusqueda.bind(this);
         this.handleChangeUsuario = this.handleChangeUsuario.bind(this);
+        this.handleSavePDF = this.handleSavePDF.bind(this);
         this.ToDay = this.ToDay.bind(this)
     }
 
@@ -108,7 +125,7 @@ class turnosDetalle extends React.Component{
                 loading: false,
                 data: data
             })
-            //console.log(data)
+            console.log(data)
         }catch(error){
             this.setState({loading: false, error: error})
         }
@@ -131,7 +148,8 @@ class turnosDetalle extends React.Component{
         const {name,value}= e.target
         this.setState({
             modalIsOpen:true,
-            [name]:value
+            [name]:value,
+            PDF:true
         })
     }
 
@@ -151,7 +169,8 @@ class turnosDetalle extends React.Component{
     handleChangeUsuario = async(e)=>{
         const {name,value}= e.target
         this.setState({
-            [name]:value
+            [name]:value,
+            PDF:true
         })
         this.setState({loading:true, error:null})
         try {
@@ -171,16 +190,18 @@ class turnosDetalle extends React.Component{
     handleChangeTurno = (e)=>{
         const {name,value}= e.target
         this.setState({
-            [name]:value
+            [name]:value,
+            PDF:false
         })
-        //console.log(e.target.value)
+        
         this.obtenerMovimientos(e.target.value);
     }
 
     handleChangeFechaBusqueda = async(e)=>{
         const {name,value}= e.target
         this.setState({
-            [name]:value
+            [name]:value,
+            PDF:true
         })
         this.setState({loading:true, error:null})
         try {
@@ -215,6 +236,62 @@ class turnosDetalle extends React.Component{
         console.log(hoy)
         return hoy;
     }
+
+    handleSavePDF = async() => {
+        
+        let doc = new jsPDF({});
+
+        var pageHeight =
+          doc.internal.pageSize.height || doc.internal.pageSize.getHeight();
+        var pageWidth =
+          doc.internal.pageSize.width || doc.internal.pageSize.getWidth();
+        doc.setFontSize(13);
+        
+        const logoP = loadImage(`/Logos/20539952413.jpeg`); //Cambiar por Files/Logos ${this.state.dataPdf[0][0][0].Ruc}
+        const logo = await logoP;
+        doc.addImage(logo, "JPEG", 9, 9, 45, 0);
+
+        const turnDetalle = this.state.dataTur.turnos.filter((obj) => {
+            return obj.IdTurnoCaja == this.state.IdTurno
+        })
+
+        console.log(turnDetalle[0])
+        doc.text(`INFORMACIÓN DEL TURNO`, 75, 25);
+        doc.line(74, 26, 137, 26);
+
+        doc.setFontSize(11);
+        doc.text(`Usuario: ${this.state.data.movCajas[0].Usuario}. `, 9, 32);
+        doc.text(`Fecha: ${turnDetalle[0].FechaInicio}`, pageWidth - 57, 32);
+        doc.text(`Observación: ${turnDetalle[0].Observacion}`, 9, 37);
+
+        doc.text(`MOVIMIENTOS DEL TURNO`, 75, 42);
+        doc.line(74, 26, 137, 26);
+        // doc.autoTable({
+        //   body: this.state.data.movCajas,
+        //   columns:[
+        //     {header: 'RUC', dataKey: 'Ruc'},
+        //     {header: 'RAZÓN SOCIAL', dataKey: 'RazonSocial'},
+        //     {header: 'NOMBRE COMERCIAL', dataKey: 'NombreComercial'},
+        //     {header: 'UBIGEO', dataKey: 'Ubigeo'},
+        //     {header: 'DIRECCIÓN', dataKey: 'Direccion'},
+        //     {header: 'TELEFONO', dataKey: 'Telefono'},
+        //     {header: 'CORREO ELECTRÓNICO', dataKey: 'CorreoElectronico'},
+        //     {header: 'PÁGINA WEB', dataKey: 'PaginaWeb'},
+        //     {header: 'ESTADO', dataKey: 'Estado'}
+        //   ],
+        //   styles: {
+        //     fontSize: 11,
+        // },
+        // }).setFontSize(11);
+        // doc.setFontSize(10);
+        doc.setFontType("italic");
+        doc.text("Contatrib ERP", pageWidth - 7, pageHeight - 7, "right");
+
+        let nombreArchivo = `${this.ToDay()}` + "-Movimientos";
+        doc.autoPrint(); //Imprimir
+        window.open(doc.output("bloburl"), "_blank");
+        doc.save(nombreArchivo+".pdf");
+      }
 
     render(){
         return(
@@ -272,12 +349,17 @@ class turnosDetalle extends React.Component{
                                             </div>
                                             <div className="col-6">
                                                 <div className="row form-group col-12">
-                                                    <ListMovimientos 
+                                                    <div className="col-9">
+                                                        <ListMovimientos 
                                                         state = {this.state}
                                                         handleClickNuevo = {this.handleClickNuevo}
                                                         handleCloseModal = {this.handleCloseModal}
                                                         handleOpenModal = {this.handleOpenModal}
                                                     />
+                                                    </div>
+                                                    <div className="col-1">
+                                                        <button disabled={this.state.PDF} title="Guardar PDF" className="btn btn-outline-danger ml-1 mr-1" onClick={this.handleSavePDF}> <i className="fas fa-file-pdf" ></i></button>
+                                                    </div>
                                                 </div>
                                             </div>
                                         </div>  

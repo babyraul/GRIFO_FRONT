@@ -138,16 +138,17 @@ SubirLogo = (e) => {
         if(logoInput.files && logoInput.files[0]){
             var visor = new FileReader();
             visor.onload = (e) => {
-                console.log(e.target.result)
+                //console.log(e.target.result)
                 document.getElementById('visorLogo').innerHTML = '<img name="Logo" src="' + e.target.result+'" >';
             }
             visor.readAsDataURL(logoInput.files[0]);
-            console.log(visor.result);
+           //console.log(visor.result);
         }
     }
 
-    console.log("LogoInput: ",logoInput.value)
+    //console.log("LogoInput: ",logoInput.value)
     this.state.pruebaLogo.append("Logo",e.target.files[0],`${this.state.Ruc}.jpeg`);
+    console.log(this.state.pruebaLogo)
 }
 
 SubirFirma = (e) => {

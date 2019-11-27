@@ -47,7 +47,7 @@ class ListMovimientos extends React.Component{
                                             <MovimientosDetalle 
                                                 state={this.props.state}
                                                 />
-                                            </Modal>
+                                        </Modal>
                                     </td>
                                 </tr>)
                         }
