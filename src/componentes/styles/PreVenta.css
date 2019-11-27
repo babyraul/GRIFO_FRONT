@@ -103,12 +103,14 @@
   display: flex;
   flex-flow: column;
   align-items: center;
+  height: 100%;
 }
 .preventaPV {
   display: flex;
   justify-content: space-between;
-  /* width: 80%; */
+  width: 80%;
   margin-top: 2%;
+  flex-grow: 1;
 }
 
 .encabezadoPV{
