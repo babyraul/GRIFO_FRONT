@@ -15,7 +15,7 @@ class PreventasList extends React.Component{
           datapreventas: {
             preventas: []
           },
-          IdPuntoVenta:1,
+
           loading: true,
           error: null
         };
@@ -33,7 +33,7 @@ class PreventasList extends React.Component{
     getPreventas = async () => {
         this.setState({ loading: true, error: null });
         try {
-            const response = await fetch(`/api/preVentas/preventasList/${this.state.IdPuntoVenta}`);
+            const response = await fetch(`/api/preVentas/preventasList`);
             const preventas = await response.json();
             this.setState({
                 loading: false,
