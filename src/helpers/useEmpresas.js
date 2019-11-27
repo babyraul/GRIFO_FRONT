@@ -1,4 +1,20 @@
-import React, {useState, useEffect} from 'react';
+import {useState, useEffect} from 'react';
+import Notify from '../componentes/Notify';
+
+const getEmpresas = async (setEmpresas, signal) => {
+    let respuesta;
+    try {
+        respuesta = await fetch("/api/empresas", {signal});
+    } catch (error) {
+        if (error.name === "AbortError")
+            return
+        console.error(error);
+        Notify("Hubo un problema en la comunicación con el servidor", "error")
+        return
+    }
+    const {empresas} = await respuesta.json()
+    setEmpresas(empresas)
+}
 
 /**
  * Hook que devuelve la lista de empresas en un estado.
@@ -12,12 +28,9 @@ const useEmpresas = (initialState=null, deps=[]) => {
     const [empresas, setEmpresas] = useState(initialState);
 
     useEffect( () => {
-        const getEmpresas = async () => {
-            const respuesta = await fetch("/api/empresas");
-            const {empresas} = await respuesta.json()
-            setEmpresas(empresas)
-        }
-        getEmpresas();
+        const controller = new AbortController();
+        getEmpresas(setEmpresas, controller.signal);
+        return () => controller.abort()
     }, deps)
 
     return empresas;
