@@ -41,7 +41,6 @@ class PreVentaEdit extends React.Component{
             IdCliente:"",
             IdEmpresa:"",
             Estado:"",
-            IdPuntoVenta:"",
             dataProductos: {
                 productos:[]
             },
@@ -104,7 +103,7 @@ class PreVentaEdit extends React.Component{
         this.getPreventaById(IdPreventa)
         .then(()=>{
             this.TraerClientePorDoc(this.state.Documento)
-            this.getTiposDocumentoSunat(this.state.IdPuntoVenta)
+            this.getTiposDocumentoSunat()
             this.getAlmacenes()
             .then(()=>{
                 this.getProductos()
@@ -162,7 +161,6 @@ class PreVentaEdit extends React.Component{
                 IdPreventa: preventa.respuesta[0].IdPreventa,
                 Total:preventa.respuesta[0].Total,
                 IdCliente:preventa.respuesta[0].IdCliente,
-                IdPuntoVenta:preventa.respuesta[0].IdPuntoVenta,
                 IdEmpresa:preventa.respuesta[0].IdEmpresa,
                 Estado:preventa.respuesta[0].Estado,
                 TasaICBPER:preventa.respuesta[0].TasaICBPER,
@@ -403,10 +401,10 @@ class PreVentaEdit extends React.Component{
         return (totalMonto)
     }
 
-    getTiposDocumentoSunat = async (IdPuntoVenta) =>{
+    getTiposDocumentoSunat = async () =>{
         this.setState({ loading: true, error: null });
         try {
-            const response = await fetch(`/api/preVentas/TipoDocumentoSunat/${IdPuntoVenta}`);
+            const response = await fetch(`/api/preVentas/TipoDocumentoSunat`);
             const data = await response.json();
             this.setState({
                 loading: false,

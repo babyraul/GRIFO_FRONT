@@ -40,7 +40,6 @@ class PreVentaAdd extends React.Component{
             buscar:"",
             IdCliente:"",
             Estado:"GENERANDO",
-            IdPuntoVenta:1,
             dataProductos: {
                 productos:[]
             },
@@ -124,7 +123,7 @@ class PreVentaAdd extends React.Component{
     getTiposDocumentoSunat = async () =>{
         this.setState({ loading: true, error: null });
         try {
-            const response = await fetch(`/api/preVentas/TipoDocumentoSunat/${this.state.IdPuntoVenta}`);
+            const response = await fetch(`/api/preVentas/TipoDocumentoSunat`);
             const data = await response.json();
             this.setState({
                 loading: false,
@@ -133,6 +132,7 @@ class PreVentaAdd extends React.Component{
             });
         } catch (error) {
             this.setState({ loading: false, error: error });
+            //console.log(error)
         }
     }
 
@@ -818,7 +818,6 @@ class PreVentaAdd extends React.Component{
                 body: JSON.stringify({
                     IdCliente:this.state.IdCliente,
                     Estado:this.state.Estado,
-                    IdPuntoVenta:this.state.IdPuntoVenta,
                     Codigo:this.state.Codigo,
                     IdMoneda:this.state.IdMoneda,
                     TipoCambio:this.state.TipoCambio,
