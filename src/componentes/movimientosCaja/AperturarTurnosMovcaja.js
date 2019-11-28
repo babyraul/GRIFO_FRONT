@@ -214,7 +214,6 @@ class AperturarTurnosMovcaja extends React.Component{
                     ArqueoShow: true
                 })
             }
-            
         }
         catch (err) {console.log(err)}
         await this.ActivarMovimientos()
@@ -322,15 +321,15 @@ class AperturarTurnosMovcaja extends React.Component{
         }
         
         console.log('MF: ',this.state.MontoFinalTotal,' = ',
-                        'MFES: ', this.state.MontoFinalEfectivoSistema ,' + ',
-                        'MFTMC: ',this.state.MontoFinalTarjetaMasterCardSistema ,' + ',
-                        'MFTV: ',this.state.MontoFinalTarjetaVisaSistema, ' + ',
-                        'MFTA: ',this.state.MontoFinalTarjetaAmericanSistema, ' + ',
-                        'MFOT: ',this.state.MontoFinalOtraTarjetaSistema, ' + ',
-                        'MI: ',parseFloat(this.state.MontoInicial), ' + ',
-                        'ME: ',this.state.MontoEntradas, ' - ',
-                        'MS: ',this.state.MontoSalidas
-                        )
+                    'MFES: ', this.state.MontoFinalEfectivoSistema ,' + ',
+                    'MFTMC: ',this.state.MontoFinalTarjetaMasterCardSistema ,' + ',
+                    'MFTV: ',this.state.MontoFinalTarjetaVisaSistema, ' + ',
+                    'MFTA: ',this.state.MontoFinalTarjetaAmericanSistema, ' + ',
+                    'MFOT: ',this.state.MontoFinalOtraTarjetaSistema, ' + ',
+                    'MI: ',parseFloat(this.state.MontoInicial), ' + ',
+                    'ME: ',this.state.MontoEntradas, ' - ',
+                    'MS: ',this.state.MontoSalidas
+                    )
     }
 
     handleChangeMonto = (e) => {
@@ -352,8 +351,7 @@ class AperturarTurnosMovcaja extends React.Component{
     confirmaSupervisorMov = async(e) => { //Debe mandar el Id del supervisor y la contraseña y en la base confirmar que está bien retornando un estado "coinciden" o "no coinciden"
     e.preventDefault()
 //Supervisor del movimiento de caja (E/S)
-    try
-        {
+    try {
             fetch('/api/cajas/user/validar',{
                 method:'POST',
                 body:JSON.stringify({
@@ -366,14 +364,12 @@ class AperturarTurnosMovcaja extends React.Component{
                 }
             })
             .then(res=>res.json())
-            .then(data=>{ 
-                
+            .then(data=>{
                 this.setState({
                     IdSupervisorMov: data.IdUsuario,
                     ConfirmacionMov: data.respuesta
                 })
-            }
-            )
+            })
             .catch(err=>console.log(err))       
         }catch (err) {console.log(err)}
     }
@@ -475,8 +471,7 @@ class AperturarTurnosMovcaja extends React.Component{
                         IdSupervisorTurno: data.IdUsuario,
                         Confirmacion: data.respuesta
                     })
-                }
-                )
+                })
                 .catch(err=>console.log(err))  
             }
         catch (err) {console.log(err)}
@@ -498,8 +493,6 @@ class AperturarTurnosMovcaja extends React.Component{
         }catch(error){
             this.setState({loading: false, error: error})
         }
-
-        
     }
 
     // obtenerUsuarios = async() => {
@@ -531,7 +524,6 @@ class AperturarTurnosMovcaja extends React.Component{
     }
 
     getMontoFinalSistema = async(e) => {
-        
         //Se debe traer el monto final.
         this.setState({loading:true, error:null})
         try {
@@ -542,13 +534,12 @@ class AperturarTurnosMovcaja extends React.Component{
                 loading: false,
                 dataM: data, //Se guardan los montos de los reg de venta
             })
-            console.log("Montos: ",data)
+            console.log(data[0][0], data[0][1])
             let posicion = -1;
-            if(data[0][0].length == 0)
+            if(data[0][0].length == 0 && data[0][1].length == 0)
             {
-                console.log('aaaaaaaa')
+                //console.log('aaaaaaaa')
                 //Revisar acá si al hacer ventas se malogran los calculos
-            
                 this.setState({
                     MontoFinalEfectivoSistema: this.state.MontoInicial+this.state.MontoEntradas - this.state.MontoSalidas,
                     MontoFinalEfectivoSistemaTemp:this.state.MontoInicial+this.state.MontoEntradas - this.state.MontoSalidas,
@@ -559,44 +550,193 @@ class AperturarTurnosMovcaja extends React.Component{
                     MontoVentasSistema:0
 
                 })
-            }else{
-                data[0][0].map((obj) => { //dataM[0][0].map
+            }
+            //Aca va si data00 es null se llena con la info de data 01 y visceversa. Revisar si es necesario el for o se cambia por el map
+            else if(data[0][0].length != 0 && data[0][1].length == 0){ //Hay 00 y no hay 01
+                data[0][0].map((obj) => {
                     posicion ++;
-                    console.log("holis ",obj.IdTipoPago)
-                    if(obj.IdTipoPago == 1){ //Efectivo
+                    if(obj.IdTipoPago == 1){
                         this.setState({
-                            MontoFinalEfectivoSistema: this.state.MontoFinalEfectivoSistema + parseFloat(data[0][0][posicion].TotalPorTipoPago),
-                            MontoFinalEfectivoSistemaTemp: this.state.MontoFinalEfectivoSistema +  parseFloat(data[0][0][posicion].TotalPorTipoPago) 
+                            MontoFinalEfectivoSistema: this.state.MontoFinalEfectivoSistema + parseFloat(data[0][0][posicion].TotalPotTipoPago),
+                            MontoFinalEfectivoSistemaTemp: this.state.MontoFinalEfectivoSistema + parseFloat(data[0][0][posicion].TotalPotTipoPago),
                         })
                     }
-                    if(obj.IdTipoPago == 2){ //MasterCard
+                    if(obj.IdTipoPago == 2){
                         this.setState({
-                            MontoFinalTarjetaMasterCardSistema: this.state.MontoFinalTarjetaMasterCardSistema + parseFloat(data[0][0][posicion].TotalPorTipoPago)
+                            MontoFinalTarjetaMasterCardSistema: this.state.MontoFinalTarjetaMasterCardSistema + parseFloat(data[0][0][posicion].TotalPotTipoPago),
                         })
                     }
-                    if(obj.IdTipoPago == 3){ //Visa
+                    if(obj.IdTipoPago == 3){
                         this.setState({
-                            MontoFinalTarjetaVisaSistema: this.state.MontoFinalTarjetaVisaSistema + parseFloat(data[0][0][posicion].TotalPorTipoPago)
+                            MontoFinalTarjetaVisaSistema: this.state.MontoFinalTarjetaVisaSistema + parseFloat(data[0][0][posicion].TotalPotTipoPago),
                         })
                     }
-                    if(obj.IdTipoPago == 4){ //American
+                    if(obj.IdTipoPago == 4){
                         this.setState({
-                            MontoFinalTarjetaAmericanSistema: this.state.MontoFinalTarjetaAmericanSistema + parseFloat(data[0][0][posicion].TotalPorTipoPago)
+                            MontoFinalTarjetaAmericanSistema: this.state.MontoFinalTarjetaAmericanSistema + parseFloat(data[0][0][posicion].TotalPotTipoPago),
                         })
                     }
-                    if(obj.IdTipoPago == 5){ //Otra targeta
+                    if(obj.IdTipoPago == 5){
                         this.setState({
-                            MontoFinalOtraTarjetaSistema: this.state.MontoFinalOtraTarjetaSistema + parseFloat(data[0][0][posicion].TotalPorTipoPago)
+                            MontoFinalOtraTarjetaSistema: this.state.MontoFinalOtraTarjetaSistema + parseFloat(data[0][0][posicion].TotalPotTipoPago),
                         })
                     }
                 })
+                this.setState({
+                    MontoVentasSistema: data[0][0][0].TotalPorTipoPago
+                })
+            }else if(data[0][0].length == 0 && data[0][1].length != 0){
+                data[0][1].map((obj) => {
+                    console.log(obj)
+                    posicion ++;
+                    if(obj.IdTipoPago == 1){
+                        this.setState({
+                            MontoFinalEfectivoSistema: this.state.MontoFinalEfectivoSistema + parseFloat(data[0][1][posicion].TotalPotTipoPagoVales),
+                            MontoFinalEfectivoSistemaTemp: this.state.MontoFinalEfectivoSistema + parseFloat(data[0][1][posicion].TotalPotTipoPagoVales),
+                        })
+                    }
+                    if(obj.IdTipoPago == 2){
+                        this.setState({
+                            MontoFinalTarjetaMasterCardSistema: this.state.MontoFinalTarjetaMasterCardSistema + parseFloat(data[0][1][posicion].TotalPotTipoPagoVales),
+                        })
+                    }
+                    if(obj.IdTipoPago == 3){
+                        this.setState({
+                            MontoFinalTarjetaVisaSistema: this.state.MontoFinalTarjetaVisaSistema + parseFloat(data[0][1][posicion].TotalPotTipoPagoVales),
+                        })
+                    }
+                    if(obj.IdTipoPago == 4){
+                        this.setState({
+                            MontoFinalTarjetaAmericanSistema: this.state.MontoFinalTarjetaAmericanSistema + parseFloat(data[0][1][posicion].TotalPotTipoPagoVales),
+                        })
+                    }
+                    if(obj.IdTipoPago == 5){
+                        this.setState({
+                            MontoFinalOtraTarjetaSistema: this.state.MontoFinalOtraTarjetaSistema + parseFloat(data[0][1][posicion].TotalPotTipoPagoVales),
+                        })
+                    }
+                })
+                this.setState({
+                    MontoVentasSistema: data[0][1][0].TotalPorTipoPagoVales
+                })
+            }else{
+                let interruptor,numb, numa;
+                for (let k = 1; k<6; k++){
+                    interruptor = 0;
+                    numb = 0;
+                    numa = 0;
+                    for (let i = 0; i<data[0][0].length; i++){
+                        for (let j = 0; j<data[0][1].length; j++){
+                            //console.log(k, " -> ", data[0][0][i].IdTipoPago, " -> ", data[0][1][j].IdTipoPago);
+                            if (k == data[0][0][i].IdTipoPago && k == data[0][1][j].IdTipoPago){
+                                console.log("Coincide -> ",data[0][0][i].TotalPorTipoPago + data[0][1][j].TotalPorTipoPagoVales)
+                                if(k == 1){
+                                    this.setState({
+                                        MontoFinalEfectivoSistema: this.state.MontoFinalEfectivoSistema + parseFloat(data[0][0][i].TotalPorTipoPago + data[0][1][j].TotalPorTipoPagoVales),
+                                        MontoFinalEfectivoSistemaTemp: this.state.MontoFinalEfectivoSistema +  parseFloat(data[0][0][i].TotalPorTipoPago + data[0][1][j].TotalPorTipoPagoVales) 
+                                    })
+                                }
+                                if(k == 2){
+                                    this.setState({
+                                        MontoFinalTarjetaMasterCardSistema: this.state.MontoFinalTarjetaMasterCardSistema + parseFloat(data[0][0][i].TotalPorTipoPago + data[0][1][j].TotalPorTipoPagoVales)
+                                    })
+                                }
+                                if(k == 3){
+                                    this.setState({
+                                        MontoFinalTarjetaVisaSistema: this.state.MontoFinalTarjetaVisaSistema + parseFloat(data[0][0][i].TotalPorTipoPago + data[0][1][j].TotalPorTipoPagoVales)
+                                    })
+                                }
+                                if(k == 4){
+                                    this.setState({
+                                        MontoFinalTarjetaAmericanSistema: this.state.MontoFinalTarjetaAmericanSistema + parseFloat(data[0][0][i].TotalPorTipoPago + data[0][1][j].TotalPorTipoPagoVales)
+                                    })
+                                }
+                                if(k == 5){
+                                    this.setState({
+                                        MontoFinalOtraTarjetaSistema: this.state.MontoFinalOtraTarjetaSistema + parseFloat(data[0][0][i].TotalPorTipoPago + data[0][1][j].TotalPorTipoPagoVales)
+                                    })
+                                }
+                                interruptor = 1;
+                                break;
+                            }else if (k == data[0][0][i].IdTipoPago && k != data[0][1][j].IdTipoPago) {
+                                numb++
+                                if (numb == data[0][1].length){
+                                    console.log("Solo coincide en A -> ",data[0][0][i].TotalPorTipoPago)
+                                    if(k == 1){
+                                        this.setState({
+                                            MontoFinalEfectivoSistema: this.state.MontoFinalEfectivoSistema + parseFloat(data[0][0][i].TotalPorTipoPago),
+                                            MontoFinalEfectivoSistemaTemp: this.state.MontoFinalEfectivoSistema +  parseFloat(data[0][0][i].TotalPorTipoPago) 
+                                        })
+                                    }
+                                    if(k == 2){
+                                        this.setState({
+                                            MontoFinalTarjetaMasterCardSistema: this.state.MontoFinalTarjetaMasterCardSistema + parseFloat(data[0][0][i].TotalPorTipoPago)
+                                        })
+                                    }
+                                    if(k == 3){
+                                        this.setState({
+                                            MontoFinalTarjetaVisaSistema: this.state.MontoFinalTarjetaVisaSistema + parseFloat(data[0][0][i].TotalPorTipoPago)
+                                        })
+                                    }
+                                    if(k == 4){
+                                        this.setState({
+                                            MontoFinalTarjetaAmericanSistema: this.state.MontoFinalTarjetaAmericanSistema + parseFloat(data[0][0][i].TotalPorTipoPago)
+                                        })
+                                    }
+                                    if(k == 5){
+                                        this.setState({
+                                            MontoFinalOtraTarjetaSistema: this.state.MontoFinalOtraTarjetaSistema + parseFloat(data[0][0][i].TotalPorTipoPago)
+                                        })
+                                    }
+                                    interruptor = 1;
+                                    break;
+                                }
+                            }else if(k == data[0][1][j].IdTipoPago && k != data[0][0][i].IdTipoPago){
+                                numa++;
+                                if (numa == data[0][0].length){
+                                    console.log("Solo coincide en B -> ",data[0][1][j].TotalPorTipoPagoVales)
+                                    if(k == 1){
+                                        this.setState({
+                                            MontoFinalEfectivoSistema: this.state.MontoFinalEfectivoSistema + parseFloat(data[0][1][j].TotalPorTipoPagoVales),
+                                            MontoFinalEfectivoSistemaTemp: this.state.MontoFinalEfectivoSistema +  parseFloat(data[0][1][j].TotalPorTipoPagoVales) 
+                                        })
+                                    }
+                                    if(k == 2){
+                                        this.setState({
+                                            MontoFinalTarjetaMasterCardSistema: this.state.MontoFinalTarjetaMasterCardSistema + parseFloat(data[0][1][j].TotalPorTipoPagoVales)
+                                        })
+                                    }
+                                    if(k == 3){
+                                        this.setState({
+                                            MontoFinalTarjetaVisaSistema: this.state.MontoFinalTarjetaVisaSistema + parseFloat(data[0][1][j].TotalPorTipoPagoVales)
+                                        })
+                                    }
+                                    if(k == 4){
+                                        this.setState({
+                                            MontoFinalTarjetaAmericanSistema: this.state.MontoFinalTarjetaAmericanSistema + parseFloat(data[0][1][j].TotalPorTipoPagoVales)
+                                        })
+                                    }
+                                    if(k == 5){
+                                        this.setState({
+                                            MontoFinalOtraTarjetaSistema: this.state.MontoFinalOtraTarjetaSistema + parseFloat(data[0][1][j].TotalPorTipoPagoVales)
+                                        })
+                                    }
+                                    interruptor = 1;
+                                    break;
+                                }
+                            }
+                        }
+                        if(interruptor == 1)
+                            break;
+                    }
+                }
                 this.setState({
                     MontoFinalTotal: (parseFloat(this.state.MontoFinalEfectivoSistema) + 
                                       parseFloat(this.state.MontoFinalTarjetaMasterCardSistema) + 
                                       parseFloat(this.state.MontoFinalTarjetaVisaSistema) + 
                                       parseFloat(this.state.MontoFinalTarjetaAmericanSistema) + 
                                       parseFloat(this.state.MontoFinalOtraTarjetaSistema) ),
-                    MontoVentasSistema: data[0][0][0].TotalPorTipoPago
+                    //MontoVentasSistema: data[0][0][0].TotalPorTipoPago
                 })
             }
             //******************* si comento esto se soluciona el problema de la impresion, analizar el porque pasa esto (cuando no hay ventas) */
@@ -611,7 +751,7 @@ class AperturarTurnosMovcaja extends React.Component{
                         'ME: ',this.state.MontoEntradas, ' - ',
                         'MS: ',this.state.MontoSalidas
                         )
-            //this.handleSavePDF();
+            this.handleSavePDF();
         }catch(error){
             this.setState({loading: false, error: error})
         }
@@ -775,39 +915,204 @@ class AperturarTurnosMovcaja extends React.Component{
         this.setState({
             modalIsOpenCierre:false
         })
-        let posicion = -1;
     //Aqui va la funcion contraria a la que se hace al abrir el modal
     console.log(this.state.dataM)
-    this.state.dataM[0][0].map((obj) => { //
-        posicion ++;
-        console.log("bais ",obj.IdTipoPago)
-        if(obj.IdTipoPago == 1){ //Efectivo
-            this.setState({
-                MontoFinalEfectivoSistema: this.state.MontoFinalEfectivoSistema - parseFloat(this.state.dataM[0][0][posicion].TotalPorTipoPago),
-                MontoFinalEfectivoSistemaTemp: this.state.MontoFinalEfectivoSistema -  parseFloat(this.state.dataM[0][0][posicion].TotalPorTipoPago) 
-            })
-        }
-        if(obj.IdTipoPago == 2){ //MasterCard
-            this.setState({
-                MontoFinalTarjetaMasterCardSistema: this.state.MontoFinalTarjetaMasterCardSistema - parseFloat(this.state.dataM[0][0][posicion].TotalPorTipoPago)
-            })
-        }
-        if(obj.IdTipoPago == 3){ //Visa
-            this.setState({
-                MontoFinalTarjetaVisaSistema: this.state.MontoFinalTarjetaVisaSistema - parseFloat(this.state.dataM[0][0][posicion].TotalPorTipoPago)
-            })
-        }
-        if(obj.IdTipoPago == 4){ //American
-            this.setState({
-                MontoFinalTarjetaAmericanSistema: this.state.MontoFinalTarjetaAmericanSistema - parseFloat(this.state.dataM[0][0][posicion].TotalPorTipoPago)
-            })
-        }
-        if(obj.IdTipoPago == 5){ //Otra targeta
-            this.setState({
-                MontoFinalOtraTarjetaSistema: this.state.MontoFinalOtraTarjetaSistema - parseFloat(this.state.dataM[0][0][posicion].TotalPorTipoPago)
-            })
-        }
-    })
+    let posicion = -1;
+            if(this.state.dataM[0][0].length == 0 && this.state.dataM[0][1].length == 0)
+            {
+                //console.log('aaaaaaaa')
+                //Revisar acá si al hacer ventas se malogran los calculos
+            
+                this.setState({
+                    MontoFinalEfectivoSistema: this.state.MontoInicial+this.state.MontoEntradas - this.state.MontoSalidas,
+                    MontoFinalEfectivoSistemaTemp:this.state.MontoInicial+this.state.MontoEntradas - this.state.MontoSalidas,
+                    MontoFinalTarjetaMasterCardSistema:0,
+                    MontoFinalTarjetaVisaSistema:0,
+                    MontoFinalTarjetaAmericanSistema:0,
+                    MontoFinalOtraTarjetaSistema:0,
+                    MontoVentasSistema:0
+
+                })
+            }
+            //Aca va si this.state.dataM00 es null se llena con la info de this.state.dataM 01 y visceversa. Revisar si es necesario el for o se cambia por el map
+            else if(this.state.dataM[0][0].length != 0 && this.state.dataM[0][1].length == 0){ //Hay 00 y no hay 01
+                this.state.dataM[0][0].map((obj) => {
+                    posicion ++;
+                    if(obj.IdTipoPago == 1){
+                        this.setState({
+                            MontoFinalEfectivoSistema: this.state.MontoFinalEfectivoSistema - parseFloat(this.state.dataM[0][0][posicion].TotalPotTipoPago),
+                            MontoFinalEfectivoSistemaTemp: this.state.MontoFinalEfectivoSistema - parseFloat(this.state.dataM[0][0][posicion].TotalPotTipoPago),
+                        })
+                    }
+                    if(obj.IdTipoPago == 2){
+                        this.setState({
+                            MontoFinalTarjetaMasterCardSistema: this.state.MontoFinalTarjetaMasterCardSistema - parseFloat(this.state.dataM[0][0][posicion].TotalPotTipoPago),
+                        })
+                    }
+                    if(obj.IdTipoPago == 3){
+                        this.setState({
+                            MontoFinalTarjetaVisaSistema: this.state.MontoFinalTarjetaVisaSistema - parseFloat(this.state.dataM[0][0][posicion].TotalPotTipoPago),
+                        })
+                    }
+                    if(obj.IdTipoPago == 4){
+                        this.setState({
+                            MontoFinalTarjetaAmericanSistema: this.state.MontoFinalTarjetaAmericanSistema - parseFloat(this.state.dataM[0][0][posicion].TotalPotTipoPago),
+                        })
+                    }
+                    if(obj.IdTipoPago == 5){
+                        this.setState({
+                            MontoFinalOtraTarjetaSistema: this.state.MontoFinalOtraTarjetaSistema - parseFloat(this.state.dataM[0][0][posicion].TotalPotTipoPago),
+                        })
+                    }
+                })
+                this.setState({
+                    MontoVentasSistema: this.state.dataM[0][0][0].TotalPorTipoPago
+                })
+            }else if(this.state.dataM[0][0].length == 0 && this.state.dataM[0][1].length != 0){
+                this.state.dataM[0][1].map((obj) => {
+                    posicion ++;
+                    if(obj.IdTipoPago == 1){
+                        this.setState({
+                            MontoFinalEfectivoSistema: this.state.MontoFinalEfectivoSistema - parseFloat(this.state.dataM[0][1][posicion].TotalPotTipoPagoVale),
+                            MontoFinalEfectivoSistemaTemp: this.state.MontoFinalEfectivoSistema - parseFloat(this.state.dataM[0][1][posicion].TotalPotTipoPagoVale),
+                        })
+                    }
+                    if(obj.IdTipoPago == 2){
+                        this.setState({
+                            MontoFinalTarjetaMasterCardSistema: this.state.MontoFinalTarjetaMasterCardSistema - parseFloat(this.state.dataM[0][1][posicion].TotalPotTipoPagoVale),
+                        })
+                    }
+                    if(obj.IdTipoPago == 3){
+                        this.setState({
+                            MontoFinalTarjetaVisaSistema: this.state.MontoFinalTarjetaVisaSistema - parseFloat(this.state.dataM[0][1][posicion].TotalPotTipoPagoVale),
+                        })
+                    }
+                    if(obj.IdTipoPago == 4){
+                        this.setState({
+                            MontoFinalTarjetaAmericanSistema: this.state.MontoFinalTarjetaAmericanSistema - parseFloat(this.state.dataM[0][1][posicion].TotalPotTipoPagoVale),
+                        })
+                    }
+                    if(obj.IdTipoPago == 5){
+                        this.setState({
+                            MontoFinalOtraTarjetaSistema: this.state.MontoFinalOtraTarjetaSistema - parseFloat(this.state.dataM[0][1][posicion].TotalPotTipoPagoVale),
+                        })
+                    }
+                })
+                this.setState({
+                    MontoVentasSistema: this.state.dataM[0][1][0].TotalPorTipoPagoVales
+                })
+            }else{
+    let interruptor,numb, numa;
+    for (let k = 1; k<6; k++){
+        interruptor = 0;
+        numb = 0;
+        numa = 0;
+        for (let i = 0; i<this.state.dataM[0][0].length; i++){
+            for (let j = 0; j<this.state.dataM[0][1].length; j++){
+                //console.log(k, " -> ", this.state.dataM[0][0][i].IdTipoPago, " -> ", this.state.dataM[0][1][j].IdTipoPago);
+                if (k == this.state.dataM[0][0][i].IdTipoPago && k == this.state.dataM[0][1][j].IdTipoPago){
+                    console.log("Coincide -> ",this.state.dataM[0][0][i].TotalPorTipoPago - this.state.dataM[0][1][j].TotalPorTipoPagoVales)
+                    if(k == 1){
+                        this.setState({
+                            MontoFinalEfectivoSistema: this.state.MontoFinalEfectivoSistema - parseFloat(this.state.dataM[0][0][i].TotalPorTipoPago + this.state.dataM[0][1][j].TotalPorTipoPagoVales),
+                        MontoFinalEfectivoSistemaTemp: this.state.MontoFinalEfectivoSistema -  parseFloat(this.state.dataM[0][0][i].TotalPorTipoPago + this.state.dataM[0][1][j].TotalPorTipoPagoVales) 
+                        })
+                    }
+                    if(k == 2){
+                        this.setState({
+                            MontoFinalTarjetaMasterCardSistema: this.state.MontoFinalTarjetaMasterCardSistema - parseFloat(this.state.dataM[0][0][i].TotalPorTipoPago + this.state.dataM[0][1][j].TotalPorTipoPagoVales)
+                        })
+                    }
+                    if(k == 3){
+                        this.setState({
+                            MontoFinalTarjetaVisaSistema: this.state.MontoFinalTarjetaVisaSistema - parseFloat(this.state.dataM[0][0][i].TotalPorTipoPago + this.state.dataM[0][1][j].TotalPorTipoPagoVales)
+                        })
+                    }
+                    if(k == 4){
+                        this.setState({
+                            MontoFinalTarjetaAmericanSistema: this.state.MontoFinalTarjetaAmericanSistema - parseFloat(this.state.dataM[0][0][i].TotalPorTipoPago + this.state.dataM[0][1][j].TotalPorTipoPagoVales)
+                        })
+                    }
+                    if(k == 5){
+                        this.setState({
+                            MontoFinalOtraTarjetaSistema: this.state.MontoFinalOtraTarjetaSistema - parseFloat(this.state.dataM[0][0][i].TotalPorTipoPago + this.state.dataM[0][1][j].TotalPorTipoPagoVales)
+                        })
+                    }
+                    interruptor = 1;
+                    break;
+                }else if (k == this.state.dataM[0][0][i].IdTipoPago && k != this.state.dataM[0][1][j].IdTipoPago) {
+                            numb++
+                            if (numb == this.state.dataM[0][1].length){
+                                console.log("Solo coincide en A -> ",this.state.dataM[0][0][i].TotalPorTipoPago)
+                                if(k == 1){
+                                    this.setState({
+                                        MontoFinalEfectivoSistema: this.state.MontoFinalEfectivoSistema - parseFloat(this.state.dataM[0][0][i].TotalPorTipoPago),
+                                        MontoFinalEfectivoSistemaTemp: this.state.MontoFinalEfectivoSistema -  parseFloat(this.state.dataM[0][0][i].TotalPorTipoPago) 
+                                    })
+                                }
+                                if(k == 2){
+                                    this.setState({
+                                        MontoFinalTarjetaMasterCardSistema: this.state.MontoFinalTarjetaMasterCardSistema - parseFloat(this.state.dataM[0][0][i].TotalPorTipoPago)
+                                    })
+                                }
+                                if(k == 3){
+                                    this.setState({
+                                        MontoFinalTarjetaVisaSistema: this.state.MontoFinalTarjetaVisaSistema - parseFloat(this.state.dataM[0][0][i].TotalPorTipoPago)
+                                    })
+                                }
+                                if(k == 4){
+                                    this.setState({
+                                        MontoFinalTarjetaAmericanSistema: this.state.MontoFinalTarjetaAmericanSistema - parseFloat(this.state.dataM[0][0][i].TotalPorTipoPago)
+                                    })
+                                }
+                                if(k == 5){
+                                    this.setState({
+                                        MontoFinalOtraTarjetaSistema: this.state.MontoFinalOtraTarjetaSistema - parseFloat(this.state.dataM[0][0][i].TotalPorTipoPago)
+                                    })
+                                }
+                                interruptor = 1;
+                                break;
+                            }
+                        }else if(k == this.state.dataM[0][1][j].IdTipoPago && k != this.state.dataM[0][0][i].IdTipoPago){
+                                numa++;
+                                if (numa == this.state.dataM[0][0].length){
+                                    console.log("Solo coincide en B -> ",this.state.dataM[0][1][j].TotalPorTipoPagoVales)
+                                    if(k == 1){
+                                        this.setState({
+                                            MontoFinalEfectivoSistema: this.state.MontoFinalEfectivoSistema - parseFloat(this.state.dataM[0][1][j].TotalPorTipoPagoVales),
+                                            MontoFinalEfectivoSistemaTemp: this.state.MontoFinalEfectivoSistema - parseFloat(this.state.dataM[0][1][j].TotalPorTipoPagoVales) 
+                                        })
+                                    }
+                                    if(k == 2){
+                                        this.setState({
+                                            MontoFinalTarjetaMasterCardSistema: this.state.MontoFinalTarjetaMasterCardSistema - parseFloat(this.state.dataM[0][1][j].TotalPorTipoPagoVales)
+                                        })
+                                    }
+                                    if(k == 3){
+                                        this.setState({
+                                            MontoFinalTarjetaVisaSistema: this.state.MontoFinalTarjetaVisaSistema - parseFloat(this.state.dataM[0][1][j].TotalPorTipoPagoVales)
+                                        })
+                                    }
+                                    if(k == 4){
+                                        this.setState({
+                                            MontoFinalTarjetaAmericanSistema: this.state.MontoFinalTarjetaAmericanSistema - parseFloat(this.state.dataM[0][1][j].TotalPorTipoPagoVales)
+                                        })
+                                    }
+                                    if(k == 5){
+                                        this.setState({
+                                            MontoFinalOtraTarjetaSistema: this.state.MontoFinalOtraTarjetaSistema - parseFloat(this.state.dataM[0][1][j].TotalPorTipoPagoVales)
+                                        })
+                                    }
+                                    interruptor = 1;
+                                    break;
+                                }
+                            }
+                        }
+                        if(interruptor == 1)
+                            break;
+                    }
+                }
+            }
     console.log(this.state.MontoFinalTotal)
     this.setState({
         MontoFinalTotal: (parseFloat(this.state.MontoFinalEfectivoSistema) - 
@@ -1022,7 +1327,7 @@ posY = posY + 4;
         const pageHeight = doc.internal.pageSize.height || doc.internal.pageSize.getHeight();
         const pageWidth =  doc.internal.pageSize.width || doc.internal.pageSize.getWidth();
         
-        const logoP = loadImage("/00000000001.png");
+        const logoP = loadImage(`/Logos/${this.state.dataPdf[0][0][0].Ruc}.jpeg`); //Cambiar por Files/Logos
         const logo = await logoP;
         doc.addImage(logo, "JPEG", 13, 10, 55, 0);
 
@@ -1122,10 +1427,11 @@ posY = posY + 4;
             MontosSection.width
         );
 
-        TipoMontoSection.write(`Efectivo                                   ${(this.state.MontoFinalEfectivoSistema).toFixed(2)}`, TipoMontoStyle);
-        TipoMontoSection.write(`T. MasterCard                         ${this.state.MontoFinalTarjetaMasterCardSistema}`, TipoMontoStyle);
-        TipoMontoSection.write(`T. Visa                                     ${this.state.MontoFinalTarjetaVisaSistema}`, TipoMontoStyle);
-        TipoMontoSection.write(`T. American                             ${this.state.MontoFinalTarjetaAmericanSistema}`, TipoMontoStyle);
+        TipoMontoSection.write(`Efectivo                                 ${(this.state.MontoFinalEfectivoSistema).toFixed(2)}`, TipoMontoStyle);
+        TipoMontoSection.write(`T. MasterCard                       ${(this.state.MontoFinalTarjetaMasterCardSistema).toFixed(2)}`, TipoMontoStyle);
+        TipoMontoSection.write(`T. Visa                                   ${(this.state.MontoFinalTarjetaVisaSistema).toFixed(2)}`, TipoMontoStyle);
+        TipoMontoSection.write(`T. American                           ${(this.state.MontoFinalTarjetaAmericanSistema).toFixed(2)}`, TipoMontoStyle);
+        TipoMontoSection.write(`Otra Tarjeta                           ${(this.state.MontoFinalOtraTarjetaSistema).toFixed(2)}`, TipoMontoStyle);
 
         doc.setDrawColor(0, 0, 0); 
         doc.line(4, TipoMontoSection.y, 76, TipoMontoSection.y);
@@ -1167,10 +1473,10 @@ posY = posY + 4;
             EfectivoEnCajaSection.width
         );
 
-        DatosSection.write(`Ventas Efectivo                      ${(this.state.MontoVentasSistema).toFixed(2)}`, DatosStyle);
-        DatosSection.write(`Monto Inicial                           ${(this.state.MontoInicial).toFixed(2)}`, DatosStyle);
-        DatosSection.write(`Ingresos                                  ${(this.state.MontoEntradas).toFixed(2)}`, DatosStyle);
-        DatosSection.write(`Egresos                                   ${(this.state.MontoSalidas).toFixed(2)}`, DatosStyle);
+        DatosSection.write(`Ventas Efectivo                    ${(this.state.MontoVentasSistema).toFixed(2)}`, DatosStyle);
+        DatosSection.write(`Monto Inicial                         ${(this.state.MontoInicial).toFixed(2)}`, DatosStyle);
+        DatosSection.write(`Ingresos                                ${(this.state.MontoEntradas).toFixed(2)}`, DatosStyle);
+        DatosSection.write(`Egresos                                 ${(this.state.MontoSalidas).toFixed(2)}`, DatosStyle);
         
         doc.setDrawColor(0, 0, 0);
         doc.line(4, DatosSection.y, 76, DatosSection.y);
@@ -1184,7 +1490,7 @@ posY = posY + 4;
             DatosSection.width
         );
 
-        TotalEfectivoSection.write(`TOTAL EN CAJA                    ${(this.state.MontoFinalEfectivoSistema).toFixed(2)}`, TotalEfectivoStyle);
+        TotalEfectivoSection.write(`TOTAL EN CAJA                  ${(this.state.MontoFinalEfectivoSistema).toFixed(2)}`, TotalEfectivoStyle);
        
         const TotalEfectivo2Style = new Style(9, "normal", 1);
         const TotalEfectivo2Section = new Section(
@@ -1202,10 +1508,10 @@ posY = posY + 4;
         
 
         //Guardar el pdf
-        //doc.autoPrint(); Imprimir
-        doc.save(nombreArchivo+".pdf");
+        doc.autoPrint(); //Imprimir
         window.open(doc.output("bloburl"), "_blank");
-        
+
+        doc.save(nombreArchivo+".pdf");
     }
 
     render(){
@@ -1220,11 +1526,9 @@ posY = posY + 4;
         //     );
         // }
         else{
-            
             if(this.state.data.error){
                 return `Error: ${this.state.error.message}`;
             }
-
             return(
                 <React.Fragment>
                     <Header
@@ -1233,7 +1537,6 @@ posY = posY + 4;
                         parent="Caja"
                         child="Detalles"
                     />
-                        
                     <div className="container text-left">
                         <div className="row justify-content-md-center">
                             <div className="col col-lg-12"  >
@@ -1244,7 +1547,7 @@ posY = posY + 4;
                                 {/* div para el espaciado entre "Caja" y la seccion de "Lista de movimientos"  */}
                                     <div className="col-5"></div>
                                     <div className="col-5">
-                                    { !this.state.show && <button className="col-5" onClick={this.handleClickNuevo}>Aperturar</button> }
+                                    { !this.state.show && <button className="btn btn-outline-primary col-5" onClick={this.handleClickNuevo}>Aperturar</button> }
                                         <Modal
                                             isOpen={this.state.modalIsOpen} onClose={this.handleCloseModal}
                                         >
@@ -1321,23 +1624,24 @@ class MovimientosCaja extends React.Component{
                                 </div>
                                 {/* CONFIRMACION SUPERVISOR - Se debe configurar la empresa o por permisos de roles de usuario */}
                                 <div className="row form-group col-12">
-                                    <label className="col-3">Supervisor: </label>
-                                    <input type="text" className="form-control col-3" name="SupervisorMov" value={this.props.state.SupervisorMov} placeholder="Usuario" onChange={this.props.handleChange}></input>
+                                    <label className="col-2">Superv. </label>
+                                    <input type="text" className="form-control col-2" name="SupervisorMov" value={this.props.state.SupervisorMov} placeholder="Usuario" onChange={this.props.handleChange}></input>
                                     <label className="col-3">Contraseña: </label>
                                     <input type="password" className="form-control col-3" name="PasswordMov" value={this.props.state.PasswordMov} placeholder="Contraseña" onChange={this.props.handleChange}></input>
+                                    <div className="col-1"></div>
+                                    <button className="btn btn-outline-primary col-1 fa fa-check-square" onClick={this.props.confirmaSupervisorMov}></button> {/* Si la contraseña del supervisor esta correcta, va a cambiar un estado para que se muestre el boton guardar */}
                                     <div className="col-10"></div>
-                                    <button className="btn btn-outline-primary  fa fa-check-square" onClick={this.props.confirmaSupervisorMov}></button> {/* Si la contraseña del supervisor esta correcta, va a cambiar un estado para que se muestre el boton guardar */}
                                 </div>
                                 {/* Si es configurable, se debe cambiar la confirmacion de dos lineas de abajo */}
                                 <div className="col-10"></div>
-                                { this.props.state.ConfirmacionMov && <button className=" btn btn-outline-primary far fa-save"> Guardar</button> }
+                                { this.props.state.ConfirmacionMov && <div align="right"><button className="btn btn-outline-primary far fa-save"> Guardar</button></div> }
                             </div>
                         </div>
                 </div>
             </form>
                 <div className="col-12"><br/></div>
-                <div className="col-5"></div>
-                <button className="col-5" onClick={this.props.handleClickNuevoCierre} >Cerrar</button> 
+                <div className="col-6"></div>
+                <button className="btn btn-outline-danger col-2" onClick={this.props.handleClickNuevoCierre} >Cerrar Caja <i className="fas fa-window-close"></i></button> 
                 <Modal
                     isOpen={this.props.state.modalIsOpenCierre} onClose={this.props.handleCloseModalCierre}
                 >
@@ -1369,7 +1673,6 @@ class TurnoApertura extends React.Component{ //Va todo el formulario de apertura
                             })}
                         </select>
                     </div>
-
                     {/* <div className="row form-group col-12">
                         <label className="col-5">Usuario: </label>
                         <select required className="btn btn-outline-dark dropdown-toggle col-7" name="IdUsuario" onChange={this.props.handleChange} value={this.props.state.IdUsuario} aria-haspopup="true" aria-expanded="false" >{

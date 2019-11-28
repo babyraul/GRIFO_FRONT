@@ -25,7 +25,7 @@ class EmpresaSolOse extends React.Component {
 
                         <label className="col-1">User</label>
                         <input  name="UsuarioProveedor" 
-                                className="form-control col-2" 
+                                className="empresa_input form-control col-2" 
                                 onChange={this.props.handleChange} 
                                 value={this.props.state.UsuarioProveedor} 
                                 placeholder="Usuario" 
@@ -34,7 +34,7 @@ class EmpresaSolOse extends React.Component {
 
                         <label className="col-1">Clave</label>
                         <input  name="ClaveProveedor" 
-                                className="form-control col-2" 
+                                className="empresa_input form-control col-2" 
                                 onChange={this.props.handleChange} 
                                 value={this.props.state.ClaveProveedor} 
                                 placeholder="Clave " 
@@ -46,7 +46,7 @@ class EmpresaSolOse extends React.Component {
                     <div className="row form-group col-12 ">
                         <label className="col-2">Ruta</label>
                         <input  name="Ruta" 
-                                className="form-control col-3" 
+                                className="empresa_input form-control col-3" 
                                 onChange={this.props.handleChange} 
                                 value={this.props.state.Ruta} 
                                 placeholder="Ruta" 

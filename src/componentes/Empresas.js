@@ -1,6 +1,6 @@
 import React from 'react';
 import './styles/tabla.css';
-
+import LinkButton from "../componentes/LinkButton";
 //componentes
 import EmpresasTablaList from './empresasComponentes/EmpresasTablaList.js';
 //Header
@@ -10,6 +10,8 @@ import child_icon_header from "../componentes/images/icons8-clipboard-52.png";
 
 import {Link} from 'react-router-dom';
 import PageLoading from './PageLoading.js';
+//Pdf
+import jsPDF from "jspdf";
 
 class Empresas extends React.Component{
 
@@ -35,6 +37,7 @@ class Empresas extends React.Component{
         this.handleOnCloseModal = this.handleOnCloseModal.bind(this);
         this.handleOnClick = this.handleOnClick.bind(this);
         this.handleKeyUp = this.handleKeyUp.bind(this);
+        this.handleSavePDF = this.handleSavePDF.bind(this);
 
     }
 
@@ -55,6 +58,7 @@ class Empresas extends React.Component{
                 loading: false,
                 data: data
             })
+            console.log(data.empresas)
         }catch(error){
             this.setState({loading: false, error: error})
         }
@@ -140,6 +144,41 @@ class Empresas extends React.Component{
             EstPercepcion: e.target.value
         });
     }
+    //Cambiar acá si es necesario mostrar más datos en el pdf
+    handleSavePDF(e) {
+        e.preventDefault();
+        let doc = new jsPDF({
+          orientation: "landscape"
+        });
+        var pageHeight =
+          doc.internal.pageSize.height || doc.internal.pageSize.getHeight();
+        var pageWidth =
+          doc.internal.pageSize.width || doc.internal.pageSize.getWidth();
+        doc.setFontSize(14);
+        doc.text("RELACION DE EMPRESAS ACTIVAS", 100, 10);
+        doc.autoTable({
+          body: this.state.data.empresas,
+          columns:[
+            {header: 'RUC', dataKey: 'Ruc'},
+            {header: 'RAZÓN SOCIAL', dataKey: 'RazonSocial'},
+            {header: 'NOMBRE COMERCIAL', dataKey: 'NombreComercial'},
+            {header: 'UBIGEO', dataKey: 'Ubigeo'},
+            {header: 'DIRECCIÓN', dataKey: 'Direccion'},
+            {header: 'TELEFONO', dataKey: 'Telefono'},
+            {header: 'CORREO ELECTRÓNICO', dataKey: 'CorreoElectronico'},
+            {header: 'PÁGINA WEB', dataKey: 'PaginaWeb'},
+            {header: 'ESTADO', dataKey: 'Estado'}
+          ],
+          styles: {
+            fontSize: 11,
+        },
+        }).setFontSize(11);
+        doc.setFontSize(10);
+        doc.setFontType("italic");
+        doc.text("Contatrib ERP", pageWidth - 7, pageHeight - 7, "right");
+    
+        doc.save("relación_Empresas.pdf");
+      }
 
     render(){
 
@@ -176,15 +215,17 @@ class Empresas extends React.Component{
                         parent="Empresas"
                         child="Lista"
                     />
-                <div className="p-5" >
+                <div className="container" >
                     <div  className="row justify-content-md-center">
                         <div className="col s8" >
                             <form>
                                 {/* <input id="buscar" type="text" placeholder="Buscar" value={this.state.buscar}
                                         onChange={this.handleChange}/> */}
-                                <Link className="btn btn-primary m-3" to= "/empresas/add">Nueva Empresa <i className="ml-1 fa fa-plus" title="Nueva Empresa"></i></Link>
-                                <Link className="btn btn-primary m-3" to= "/empresas/precios">Precios <i className="ml-1 fa fa-plus" title="Precios"></i></Link>
-                                
+                                        <div align ="right" className="mr-4 mb-2">
+                                <LinkButton title="Nueva Empresa" className="btn btn-outline-primary ml-1 mr-1" to= "/empresas/add"><i className="ml-1 fa fa-plus-square" ></i></LinkButton>
+                                <LinkButton title="Gestión de Precios" className="btn btn-outline-warning ml-1 mr-1" to= "/empresas/precios"><i className="ml-1 fa fa-coins" ></i></LinkButton>
+                                <button title="Guardar PDF" className="btn btn-outline-danger ml-1 mr-1" onClick={this.handleSavePDF}> <i className="fas fa-file-pdf" ></i></button>
+                                </div>
                                 {/* <label className="m-3"> Retenedor: </label>
                                 <select onChange={this.RetenedorChange} className="btn btn-outline-dark dropdown-toggle m-3" aria-haspopup="true" aria-expanded="false">
                                     <option value="" defaultValue>Seleccionar</option>
