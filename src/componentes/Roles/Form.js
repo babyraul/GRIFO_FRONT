@@ -17,7 +17,7 @@ const getRolPermisos = async (IdRol, setMenu, setPermisos, setTree, signal=undef
 
 	// `Empresas` y `Permisos` hay que parsearlos.
 	const rolPermisosMenusList = rolPermisosMenus.map( rolPermisosMenu => {
-		rolPermisosMenu.Empresas = JSON.parse(rolPermisosMenu.Empresas);
+		rolPermisosMenu.Empresas = [...new Set(JSON.parse(rolPermisosMenu.Empresas))];
 		rolPermisosMenu.Permisos = JSON.parse(rolPermisosMenu.Permisos);
 		return rolPermisosMenu;
 	})
