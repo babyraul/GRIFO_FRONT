@@ -267,6 +267,8 @@ class PreVentaEdit extends React.Component{
         } catch (error) {
             this.setState({ loading: false, error: error });
         }
+        //console.log(this.state.dataProductos)
+        //console.log(this.state.IdAlmacen)
     }
 
     getProductosMasVendidos = async () =>{
@@ -770,19 +772,20 @@ class PreVentaEdit extends React.Component{
     /**ACTUALIZA EL STOCK COMPROMETIDO PREVENTA SEGUN LA VARIACION EN LA CANTIDAD */
     /**************************************************************************** */
     ActualizarStockComprometidoPreventa = async( item,variacionStock ) => {
-        //console.log(item)
+        console.log(item)
         const listaProducto=this.state.dataProductos.productos
         let findStockComprometido=""
         if (item.IdTipoStock==1) {
             findStockComprometido = listaProducto.find( findItem =>{    
                 return(findItem.IdProducto == item.IdProducto && findItem.IdPresentacion == item.IdPresentacion
-                    && findItem.IdPrecioPlantilla == item.IdPrecioPlantilla && findItem.IdTipoStock == 3)
-                    
+                    && findItem.IdAlmacen == item.IdAlmacen
+                    && findItem.IdPrecioPlantilla == item.IdPrecioPlantilla && findItem.IdTipoStock == 3)     
             })    
         }else{
             if (item.IdTipoStock==2) {
                 findStockComprometido = listaProducto.find( findItem =>{    
                     return(findItem.IdProducto == item.IdProducto && findItem.IdPresentacion == item.IdPresentacion
+                        && findItem.IdAlmacen == item.IdAlmacen
                         && findItem.IdPrecioPlantilla == item.IdPrecioPlantilla && findItem.IdTipoStock == 5)
                 })
             }
@@ -804,6 +807,7 @@ class PreVentaEdit extends React.Component{
                 loading: false,
                 error: error,
             });
+            console.log(error)
         }
     }
 
@@ -898,7 +902,8 @@ class PreVentaEdit extends React.Component{
                         Descuento:0,
                         PrecioReferencial:this.RestarICBPER(item.IdAfectacionIgv,item.Precio),
                         PrecioVenta:this.RestarICBPER(item.IdAfectacionIgv,item.PrecioVenta),
-                        TipoCambio:item.TipoCambio
+                        TipoCambio:item.TipoCambio,
+                        IdAlmacen:item.IdAlmacen
                     }),
                     headers: {
                         Accept: "application/json",
@@ -1088,7 +1093,7 @@ class PreVentaEdit extends React.Component{
                     Listproductos.IdTipoStock==this.state.filtroTipoStock && Listproductos.IdPrecioPlantilla==2
                     && Listproductos.IdAlmacen == this.state.IdAlmacen
                 )
-            })
+            });//console.log(filtrarProductos)
             const productosMasVendidos = this.state.StockMasVendidos.filter((Listproductos) => {
                 return (
                     Listproductos.NombreProducto.concat(Listproductos.NombrePresentacion)
