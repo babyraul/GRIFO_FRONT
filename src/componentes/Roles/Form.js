@@ -33,11 +33,11 @@ const getRolPermisos = async (IdRol, setMenu, setPermisos, setTree, signal=undef
 		})
 
 		MenusState[IdMenu] = {
-			Estado:	{state: !!Estado, newState: !!Estado},
-			Insert:	{state: !!Insert, newState: !!Insert},
-			Update:	{state: !!Update, newState: !!Update},
-			List:	{state: !!List  , newState: !!List  },
-			Delete:	{state: !!Delete, newState: !!Delete},
+			Estado: {state: !!Estado, newState: !!Estado},
+			Insert: {state: !!Insert, newState: !!Insert},
+			Update: {state: !!Update, newState: !!Update},
+			List:   {state: !!List  , newState: !!List  },
+			Delete: {state: !!Delete, newState: !!Delete},
 		}
 	})
 
