@@ -149,7 +149,8 @@ class turnosDetalle extends React.Component{
         this.setState({
             modalIsOpen:true,
             [name]:value,
-            PDF:true
+            PDF:false,
+
         })
     }
 
@@ -246,8 +247,10 @@ class turnosDetalle extends React.Component{
         var pageWidth =
           doc.internal.pageSize.width || doc.internal.pageSize.getWidth();
         doc.setFontSize(13);
-        
-        const logoP = loadImage(`/Logos/20539952413.jpeg`); //Cambiar por Files/Logos ${this.state.dataPdf[0][0][0].Ruc}
+
+        console.log(this.state.dataTur)
+
+        const logoP = loadImage(`/Logos/${this.state.dataTur.turnos[0].Ruc}.jpeg`); //Cambiar por Files/Logos ${this.state.dataTur.turnos[0].Ruc}
         const logo = await logoP;
         doc.addImage(logo, "JPEG", 9, 9, 45, 0);
 
@@ -255,7 +258,6 @@ class turnosDetalle extends React.Component{
             return obj.IdTurnoCaja == this.state.IdTurno
         })
 
-        console.log(turnDetalle[0])
         doc.text(`INFORMACIÓN DEL TURNO`, 75, 25);
         doc.line(74, 26, 137, 26);
 
