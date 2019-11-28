@@ -40,7 +40,6 @@ class PreVentaAdd extends React.Component{
             buscar:"",
             IdCliente:"",
             Estado:"GENERANDO",
-            IdPuntoVenta:1,
             dataProductos: {
                 productos:[]
             },
@@ -124,7 +123,7 @@ class PreVentaAdd extends React.Component{
     getTiposDocumentoSunat = async () =>{
         this.setState({ loading: true, error: null });
         try {
-            const response = await fetch(`/api/preVentas/TipoDocumentoSunat/${this.state.IdPuntoVenta}`);
+            const response = await fetch(`/api/preVentas/TipoDocumentoSunat`);
             const data = await response.json();
             this.setState({
                 loading: false,
@@ -133,6 +132,7 @@ class PreVentaAdd extends React.Component{
             });
         } catch (error) {
             this.setState({ loading: false, error: error });
+            //console.log(error)
         }
     }
 
@@ -686,12 +686,14 @@ class PreVentaAdd extends React.Component{
         if (item.IdTipoStock==1) {
             findStockComprometido = listaProducto.find( findItem =>{    
                 return(findItem.IdProducto == item.IdProducto && findItem.IdPresentacion == item.IdPresentacion
+                    && findItem.IdAlmacen == item.IdAlmacen
                     && findItem.IdPrecioPlantilla == item.IdPrecioPlantilla && findItem.IdTipoStock == 3)
             })    
         }else{
             if (item.IdTipoStock==2) {
                 findStockComprometido = listaProducto.find( findItem =>{    
                     return(findItem.IdProducto == item.IdProducto && findItem.IdPresentacion == item.IdPresentacion
+                        && findItem.IdAlmacen == item.IdAlmacen
                         && findItem.IdPrecioPlantilla == item.IdPrecioPlantilla && findItem.IdTipoStock == 5)
                 })
             }
@@ -818,7 +820,6 @@ class PreVentaAdd extends React.Component{
                 body: JSON.stringify({
                     IdCliente:this.state.IdCliente,
                     Estado:this.state.Estado,
-                    IdPuntoVenta:this.state.IdPuntoVenta,
                     Codigo:this.state.Codigo,
                     IdMoneda:this.state.IdMoneda,
                     TipoCambio:this.state.TipoCambio,
@@ -867,7 +868,8 @@ class PreVentaAdd extends React.Component{
                         Descuento:0,
                         PrecioReferencial:this.RestarICBPER(item.IdAfectacionIgv,item.Precio),
                         PrecioVenta:this.RestarICBPER(item.IdAfectacionIgv,item.PrecioVenta),
-                        TipoCambio:item.TipoCambio
+                        TipoCambio:item.TipoCambio,
+                        IdAlmacen:item.IdAlmacen
                     }),
                     headers: {
                         Accept: "application/json",
