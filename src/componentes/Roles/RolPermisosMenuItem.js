@@ -64,7 +64,7 @@ const RolPermisosMenuItem = ({
      * @param {String} tooltipText - **default:null** Este string se usará para mostrar un tooltip en el boton de *Activar todos*
      */
     const renderCheckbox = (checked, disabled, onChange, onClick=()=>{}, tooltipText=null) => {
-        const showOnHover = (checked && !disabled && tooltipText) && "show-onhover"
+        const showOnHover = (!disabled && tooltipText) && "show-onhover"
         return  (
             <div className="checkbox d-flex align-items-stretch">
                 <CheckboxToggle
