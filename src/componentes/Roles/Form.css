@@ -10,9 +10,12 @@
 
 #rolesForm .menu-nombre-width {
     flex-grow: 1;
-    overflow: hidden;
 }
 
 #rolesForm .disabled {
     color: gray;
+}
+
+#rolesForm .collapsing {
+    transition: all 0.2s ease-in-out 0s;
 }
