@@ -62,7 +62,7 @@ const Roles = () => {
             filterable: false,
             Cell: (f) => {
                 return (
-                    <div align="center">
+                    <div className="d-flex justify-content-center">
                         <button type="button" className="btn btn-outline-primary" onClick={ ()=>setRol(f.original) } >
                             <i className="fas fa-edit"></i>
                         </button>
@@ -71,7 +71,8 @@ const Roles = () => {
                         </button>
                     </div>
                 );
-            }
+            },
+            style: { alignSelf: "center"}
         },
     ]
 
