@@ -686,12 +686,14 @@ class PreVentaAdd extends React.Component{
         if (item.IdTipoStock==1) {
             findStockComprometido = listaProducto.find( findItem =>{    
                 return(findItem.IdProducto == item.IdProducto && findItem.IdPresentacion == item.IdPresentacion
+                    && findItem.IdAlmacen == item.IdAlmacen
                     && findItem.IdPrecioPlantilla == item.IdPrecioPlantilla && findItem.IdTipoStock == 3)
             })    
         }else{
             if (item.IdTipoStock==2) {
                 findStockComprometido = listaProducto.find( findItem =>{    
                     return(findItem.IdProducto == item.IdProducto && findItem.IdPresentacion == item.IdPresentacion
+                        && findItem.IdAlmacen == item.IdAlmacen
                         && findItem.IdPrecioPlantilla == item.IdPrecioPlantilla && findItem.IdTipoStock == 5)
                 })
             }
@@ -866,7 +868,8 @@ class PreVentaAdd extends React.Component{
                         Descuento:0,
                         PrecioReferencial:this.RestarICBPER(item.IdAfectacionIgv,item.Precio),
                         PrecioVenta:this.RestarICBPER(item.IdAfectacionIgv,item.PrecioVenta),
-                        TipoCambio:item.TipoCambio
+                        TipoCambio:item.TipoCambio,
+                        IdAlmacen:item.IdAlmacen
                     }),
                     headers: {
                         Accept: "application/json",
