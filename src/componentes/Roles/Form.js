@@ -223,7 +223,7 @@ const Form = ({ Rol, setRol }) => {
 		const RolEmpresas = getRolEmpresasChanges();
 
 		const estadosChequear = []
-		if (RolNombre)                          estadosChequear.push("_estado_rolNombre_update");
+		if (RolNombre)                          estadosChequear.push(`_estado_rolNombre_${Rol.IdRol ? "update" : "insert"}`);
 		if (RolMenus.length > 0)                estadosChequear.push("_estado_rolMenus_update");
 		if (RolPermisos.addList.length > 0)     estadosChequear.push("_estado_rolPermisos_insert");
 		if (RolPermisos.removeList.length > 0)  estadosChequear.push("_estado_rolPermisos_delete");
@@ -237,12 +237,14 @@ const Form = ({ Rol, setRol }) => {
 		 * Una vez identificados y clasificados los cambios, se procede a enviarlos a la API
 		 */
 		const data = {RolNombre, RolPermisos, RolMenus, RolEmpresas}
-		const {error} = await apiFetch(`/api/roles/${Rol.IdRol || ''}`, estadosChequear, {
+		const {data_tables, error} = await apiFetch(`/api/roles/${Rol.IdRol || ''}`, estadosChequear, {
 			method: "POST",
 			headers: { 'Content-Type': 'application/json' },
 			body: JSON.stringify(data)
 		})
-		getRolPermisos(Rol.IdRol, setRolMenusStates, setRolPermisosState, setRolPermisosMenusTree);
+		const IdRol = Rol.IdRol || data_tables[0][0].IdRol;
+
+		getRolPermisos(IdRol, setRolMenusStates, setRolPermisosState, setRolPermisosMenusTree);
 		if (!error)
 			Notify("Cambios guardados exitosamente");
 
