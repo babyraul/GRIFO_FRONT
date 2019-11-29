@@ -2,7 +2,7 @@ import React from "react";
 import DetallePago from "./DetallePago";
 import printA4 from "./A4";
 import "./styles/Pagos.css";
-import { FACTURA, BOLETA, VALE, RUC, DNI } from "../../Global";
+import { FACTURA, BOLETA, VALE, RUC, DNI, round } from "../../Global";
 import LinkButton from "../../componentes/LinkButton";
 import EfectivoImg from "./images/efectivo.png";
 import Mastercard from "./images/mastercard.png";
@@ -268,7 +268,7 @@ const PagosUI = props => {
           
           <div className="totals__container--item">
           <div className="totals__container--item-total-pendiente">
-            <p>Pendiente: <strong>{props.Total - props.TotalPagado}</strong></p>                        
+            <p>Pendiente: <strong>{round(props.Total - props.TotalPagado,2)}</strong></p>                        
           </div>
           <div>
             <LinkButton
