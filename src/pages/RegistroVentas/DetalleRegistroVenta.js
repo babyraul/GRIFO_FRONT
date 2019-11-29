@@ -1,0 +1,546 @@
+import React, { Component } from "react";
+import printA4 from "./A4";
+import "./styles/Pagos.css";
+import printTicket from "./Ticket";
+import swal from "sweetalert";
+import Header from "../../componentes/Header";
+import parent_icon_header from "../../componentes/images/icons8-barcode-52.png";
+import child_icon_header from "../../componentes/images/icons8-add-property-501white.png";
+import ReactTable from "react-table";
+import "react-table/react-table.css";
+import matchSorter from "match-sorter";
+
+class DetalleRegistroVenta extends Component {
+  constructor(props) {
+    super(props);
+    this.state = {
+      Venta: [],
+      isLoading: null,
+      error: null,
+      Pagos: [],
+      DetallesVenta: [],
+      respuestaDeleteRegistroVenta: null
+    };
+    this.getVenta = this.getVenta.bind(this);
+    this.getVentaJSX = this.getVentaJSX.bind(this);
+    this.getPagos = this.getPagos.bind(this);
+    this.getDetalleVenta = this.getDetalleVenta.bind(this);
+    this.handleSavePDF = this.handleSavePDF.bind(this);
+    this.handlePrintTicket = this.handlePrintTicket.bind(this);
+    this.handleOnDeleteVenta = this.handleOnDeleteVenta.bind(this);
+  }
+  componentDidMount() {
+    this.getVenta();
+    this.getPagos();
+    this.getDetalleVenta();
+  }
+
+  handleOnDeleteVenta(IdRegistroVenta) {
+    return async () => {
+      const willDelete = await swal({
+        title: "¿Está seguro?",
+        text: "¿Desea anular ésta Venta?",
+        icon: "warning",
+        buttons: true,
+        dangerMode: true,
+        closeOnClickOutside: false
+      });
+
+      if (willDelete) {
+        await this.deleteRegistroVenta(IdRegistroVenta);
+        await this.getVenta(IdRegistroVenta);
+      }
+    };
+  }
+
+  async deleteRegistroVenta(IdRegistroVenta) {
+    await fetch(`/api/ventas/delete/${IdRegistroVenta}`, {
+      method: "POST",
+      body: JSON.stringify({
+        IdRegistroVenta: IdRegistroVenta
+      }),
+      headers: {
+        Accept: "application/json",
+        "Content-Type": "application/json"
+      }
+    })
+      .then(data => {
+        this.setState({ isLoading: false });
+        return data;
+      })
+      .then(response => response.json())
+      .then(responseData => {
+        this.setState({ respuestaDeleteRegistroVenta: responseData.respuesta });
+        if (this.state.respuestaDeleteRegistroVenta === true) {
+          swal(
+            "¡Anulada!",
+            "¡La Venta ha sido anulada satisfactoriamente!",
+            "success"
+          );
+        }
+      })
+      .catch(error => this.setState({ error, isLoading: false }));
+  }
+  async getVenta(IdRegistroVenta) {
+    var IdRegistroVenta = this.props.match.params.IdRegistroVenta;
+
+    await fetch(`/api/ventas/get/${IdRegistroVenta}`)
+      .then(response => response.json())
+      .then(Venta =>
+        this.setState({
+          Venta: Venta.respuesta[0],
+          isLoading: false
+        })
+      )
+      .catch(error => this.setState({ error, isLoading: false }));
+  }
+
+  getVentaJSX(venta) {
+    if (venta) {
+      return (
+        <div className="container">
+          <div className="form-group row">
+            <label className="col-2">Fecha</label>
+            <input
+              type="text"
+              name="Nombre"
+              autoFocus
+              value={this.formatDate(venta.FechaEmision)}
+              className="form-control col-2"
+              required
+              readOnly
+            />
+            <label className="col-2">Moneda</label>
+            <input
+              type="text"
+              name="Nombre"
+              autoFocus
+              value={venta.Abreviatura}
+              className="form-control col-2"
+              required
+              readOnly
+            />
+          </div>
+          <div className="form-group row">
+            <label className="col-2">Cliente RUC</label>
+            <input
+              type="text"
+              name="Nombre"
+              autoFocus
+              value={venta.NroTipoDocumento}
+              className="form-control col-10"
+              required
+              readOnly
+            />
+          </div>
+          <div className="form-group row">
+            <label className="col-2">Razón Social</label>
+            <input
+              type="text"
+              name="Nombre"
+              autoFocus
+              value={venta.RazonSocial}
+              className="form-control col-10"
+              required
+              readOnly
+            />
+          </div>
+          <div className="form-group row">
+            <label className="col-2">Sucursal</label>
+            <input
+              type="text"
+              name="Nombre"
+              autoFocus
+              value={venta.Sucursal}
+              className="form-control col-10"
+              required
+              readOnly
+            />
+          </div>
+
+          <div className="form-group row">
+            <label className="col-2">Total</label>
+            <input
+              type="text"
+              name="Nombre"
+              autoFocus
+              value={venta.Total}
+              className="form-control col-2"
+              required
+              readOnly
+            />
+            <label className="col-2">Descuento</label>
+            <input
+              type="text"
+              name="Nombre"
+              autoFocus
+              value={venta.DescuentoTotal}
+              className="form-control col-2"
+              required
+              readOnly
+            />
+            <label className="col-2">Vuelto</label>
+            <input
+              type="text"
+              name="Nombre"
+              autoFocus
+              value={venta.Vuelto}
+              className="form-control col-2"
+              required
+              readOnly
+            />
+          </div>
+
+          <div className="form-group row">
+            <label className="col-2">Gravadas</label>
+            <input
+              type="text"
+              name="Nombre"
+              autoFocus
+              value={venta.Gravadas}
+              className="form-control col-2"
+              required
+              readOnly
+            />
+          </div>
+          <div className="form-group row">
+            <label className="col-2">Inafectas</label>
+            <input
+              type="text"
+              name="Nombre"
+              autoFocus
+              value={venta.Inafectas}
+              className="form-control col-2"
+              required
+              readOnly
+            />
+          </div>
+          <div className="form-group row">
+            <label className="col-2">Exoneradas</label>
+            <input
+              type="text"
+              name="Nombre"
+              autoFocus
+              value={venta.Exoneradas}
+              className="form-control col-2"
+              required
+              readOnly
+            />
+            
+          </div>
+          <div className="form-group row">
+            <label className="col-2">IGV</label>
+            <input
+              type="text"
+              name="Nombre"
+              autoFocus
+              value={venta.IGV}
+              className="form-control col-2"
+              required
+              readOnly
+            />
+            </div>
+            <div className="form-group row">
+            <label className="col-2">ICBPER</label>
+            <input
+              type="text"
+              name="Nombre"
+              autoFocus
+              value={venta.ICBPER}
+              className="form-control col-2"
+              required
+              readOnly
+            />
+          </div>
+        </div>
+      );
+    }
+  }
+
+  getPagosJSX(pagos) {
+    if (pagos) {
+      return (
+        <ReactTable
+          id="table-pagos"
+          data={this.state.Pagos}
+          filterable
+          defaultFilterMethod={(filter, row) =>
+            String(row[filter.id]) === filter.value
+          }
+          columns={[
+            {
+              columns: [
+                {
+                  Header: "Monto",
+                  id: "Monto",
+                  accessor: d => d.Monto,
+                  filterMethod: (filter, rows) =>
+                    matchSorter(rows, filter.value, { keys: ["Monto"] }),
+                  filterAll: true
+                },
+                {
+                  Header: "Tipo Pago",
+                  id: "TipoPago",
+                  accessor: d => d.TipoPago,
+                  filterMethod: (filter, rows) =>
+                    matchSorter(rows, filter.value, { keys: ["TipoPago"] }),
+                  filterAll: true
+                },
+                {
+                  Header: "Referencia",
+                  id: "Referencia",
+                  accessor: d => d.Referencia,
+                  filterMethod: (filter, rows) =>
+                    matchSorter(rows, filter.value, {
+                      keys: ["Referencia"]
+                    }),
+                  filterAll: true
+                }
+              ]
+            }
+          ]}
+          defaultPageSize={10}
+          className="-striped -highlight"
+          previousText="Anterior"
+          nextText="Siguiente"
+          noDataText="No se encontraron registros"
+          loadingText="Cargando..."
+          ofText="de"
+          rowsText="filas"
+          pageText="Página"
+          pageSizeOptions={[10, 20, 25, 50, 100]}
+        />
+      );
+    }
+  }
+  async getPagos() {
+    const IdRegistroVenta = this.props.match.params.IdRegistroVenta;
+    try {
+      const response = await fetch(`/api/pagos/get/${IdRegistroVenta}`);
+      const pagos = await response.json();
+      this.setState({
+        Pagos: pagos.respuesta,
+        isLoading: false
+      });
+    } catch (error) {
+      this.setState({ error, isLoading: false });
+    }
+  }
+
+  getDetalleVenta(IdRegistroVenta) {
+    var IdRegistroVenta = this.props.match.params.IdRegistroVenta;
+
+    fetch(`/api/ventas/detalles/${IdRegistroVenta}`)
+      .then(response => response.json())
+      .then(DetallesVenta =>
+        this.setState({
+          DetallesVenta: DetallesVenta.respuesta,
+          isLoading: false
+        })
+      )
+      .catch(error => this.setState({ error, isLoading: false }));
+  }
+
+  getDetalleVentaJSX(items) {
+    if (items) {
+      return (
+        <ReactTable
+          id="table-productos-venta"
+          data={this.state.DetallesVenta}
+          filterable
+          defaultFilterMethod={(filter, row) =>
+            String(row[filter.id]) === filter.value
+          }
+          columns={[
+            {
+              columns: [
+                {
+                  Header: "Cantidad",
+                  id: "Cantidad",
+                  accessor: d => d.Cantidad,
+                  filterMethod: (filter, rows) =>
+                    matchSorter(rows, filter.value, { keys: ["Cantidad"] }),
+                  filterAll: true
+                },
+                {
+                  Header: "Nombre Producto",
+                  id: "NombreProducto",
+                  accessor: d => d.NombreProducto,
+                  filterMethod: (filter, rows) =>
+                    matchSorter(rows, filter.value, {
+                      keys: ["NombreProducto"]
+                    }),
+                  filterAll: true
+                },
+                {
+                  Header: "Precio",
+                  id: "PrecioVenta",
+                  accessor: d => d.PrecioVenta,
+                  filterMethod: (filter, rows) =>
+                    matchSorter(rows, filter.value, {
+                      keys: ["PrecioVenta"]
+                    }),
+                  filterAll: true
+                },
+                {
+                  Header: "Importe",
+                  id: "Importe",
+                  accessor: d => d.Importe,
+                  filterMethod: (filter, rows) =>
+                    matchSorter(rows, filter.value, {
+                      keys: ["Importe"]
+                    }),
+                  filterAll: true
+                }
+              ]
+            }
+          ]}
+          defaultPageSize={10}
+          className="-striped -highlight"
+          previousText="Anterior"
+          nextText="Siguiente"
+          noDataText="No se encontraron registros"
+          loadingText="Cargando..."
+          ofText="de"
+          rowsText="filas"
+          pageText="Página"
+          pageSizeOptions={[10, 20, 25, 50, 100]}
+        />
+      );
+    }
+  }
+
+  formatDate(date) {
+    var d = new Date(date),
+      month = "" + (d.getMonth() + 1),
+      day = "" + d.getDate(),
+      year = d.getFullYear();
+
+    if (month.length < 2) month = "0" + month;
+    if (day.length < 2) day = "0" + day;
+
+    return [year, month, day].join("-");
+  }
+
+  async handleSavePDF() {
+    printA4(this.state.DetallesVenta, this.state.Venta);
+  }
+  async handlePrintTicket() {
+    printTicket(this.state.DetallesVenta, this.state.Venta);
+  }
+
+  render() {
+    return (
+      <>
+        <Header
+          parent_icon={parent_icon_header}
+          child_icon={child_icon_header}
+          parent="Venta"
+          child={
+            `Detalles: ` +
+            this.state.Venta.Serie +
+            " - " +
+            this.state.Venta.NumeroComprobante +
+            " - " +
+            this.state.Venta.Estado
+          }
+        />
+
+        <div className="detalles__venta">
+          <div className="opciones__venta">
+            <button
+              className="btn btn-outline-danger ml-1 mr-1"
+              onClick={this.handleOnDeleteVenta(
+                this.state.Venta.IdRegistroVenta
+              )}
+            >
+              Anular {<i className="fas fa-trash-alt"></i>}
+            </button>
+            <button
+              className="btn btn-outline-success ml-1 mr-1"
+              onClick={this.handleSavePDF}
+            >
+              A4 {<i className="fas fa-print"></i>}
+            </button>
+            <button
+              className="btn btn-outline-info ml-1 mr-1"
+              onClick={this.handlePrintTicket}
+            >
+              80 {<i className="fas fa-print"></i>}
+            </button>
+          </div>
+
+          <ul class="nav nav-pills mb-3" id="pills-tab" role="tablist">
+            <li class="nav-item">
+              <a
+                class="nav-link active"
+                id="pills-home-tab"
+                data-toggle="pill"
+                href="#pills-home"
+                role="tab"
+                aria-controls="pills-home"
+                aria-selected="true"
+              >
+                Detalle de Venta
+              </a>
+            </li>
+            <li class="nav-item">
+              <a
+                class="nav-link"
+                id="pills-profile-tab"
+                data-toggle="pill"
+                href="#pills-profile"
+                role="tab"
+                aria-controls="pills-profile"
+                aria-selected="false"
+              >
+                Pagos
+              </a>
+            </li>
+            <li class="nav-item">
+              <a
+                class="nav-link"
+                id="pills-contact-tab"
+                data-toggle="pill"
+                href="#pills-contact"
+                role="tab"
+                aria-controls="pills-contact"
+                aria-selected="false"
+              >
+                Productos
+              </a>
+            </li>
+          </ul>
+          <div class="tab-content" id="pills-tabContent">
+            <div
+              class="tab-pane fade show active"
+              id="pills-home"
+              role="tabpanel"
+              aria-labelledby="pills-home-tab"
+            >
+              <div>{this.getVentaJSX(this.state.Venta)}</div>
+            </div>
+            <div
+              class="tab-pane fade"
+              id="pills-profile"
+              role="tabpanel"
+              aria-labelledby="pills-profile-tab"
+            >
+              {this.getPagosJSX(this.state.Pagos)}
+            </div>
+            <div
+              class="tab-pane fade"
+              id="pills-contact"
+              role="tabpanel"
+              aria-labelledby="pills-contact-tab"
+            >
+              {this.getDetalleVentaJSX(this.state.DetallesVenta)}
+            </div>
+          </div>
+        </div>
+      </>
+    );
+  }
+}
+
+export default DetalleRegistroVenta;

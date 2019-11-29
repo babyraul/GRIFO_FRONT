@@ -1,13 +1,89 @@
-#tableProdPreventa {
-  overflow: scroll;
+#tableProdPreventa,#tableProdPreventa2,#tableProdPreventa3 {
+  overflow: auto;
   height: 350px; /*alto*/
   /*width: 50%; ancho*/
   /* margin-left: auto; */
 }
 
-.inputCantidadDet{
+#tableProdPreventa th{
+  position: sticky;
+  top: 0;
+  background: white;
+  
+}
+#tableProdPreventa2 th{
+  position: sticky;
+  top: 0;
+  background: white;
+  
+}
+#tableProdPreventa3 th{
+  position: sticky;
+  top: 0;
+  background: white;
+  
+}
+
+.generar__boton{
+  width: 180px;
+  height: 90px;
+  border-radius: 26px;
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+  box-shadow: 3px 3px 4px 0 rgba(0, 0, 0, 0.16);      
+  background-color: #0e66bb;
+}
+
+.cancelar__boton{
+  width: 180px;
+  height: 90px;
+  border-radius: 26px;
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+  box-shadow: 3px 3px 4px 0 rgba(0, 0, 0, 0.16);      
+  background-color: #bb0e25;
+}
+
+.inputCantidadDet,.inputPrecioVentaDet{
   padding: 4px 4px 4px 12px;
   border-radius: 0px;
+  border-top: 0px;
+  border-left: 0px;
+  border-right: 0px;
+}
+
+.DocClientePreventa{
+  padding: 4px 4px 4px 12px;
+  width: 150px;
+  border-top: 0px;
+  border-left: 0px;
+  border-right: 0px;
+  outline: none; 
+}
+.DocClientePreventa:focus{
+  border-bottom: 2px solid #464646;
+}
+
+.PreVBuscarProducto{
+  padding: 4px 4px 4px 12px;
+  border-top: 0px;
+  border-left: 0px;
+  border-right: 0px;
+  outline: none; 
+}
+.PreVBuscarProducto:focus{
+  border-bottom: 2px solid #464646;
+}
+
+.inputAlias{
+  outline: none;
+  border-radius: 0;
+  border-top: 0px;
+  border-left: 0px;
+  border-right: 0px; 
+}
+.inputAlias:focus{
+  border-bottom: 2px solid #464646;
 }
 
 .inputMontoDet{
@@ -17,14 +93,105 @@
 }
 
 #tableDetProdPreventa {
-  overflow: scroll;
+  overflow: auto;
   height: 350px; /*alto*/
   /*width: 50%; ancho*/
   /* margin-left: auto; */
 }
 
-.PreVBuscarProducto{
-   /* margin-left: auto;  */
+.preventa__container{
+  display: flex;
+  flex-flow: column;
+  align-items: center;
+  height: 100%;
+}
+.preventaPV {
+  display: flex;
+  justify-content: space-between;
+  width: 80%;
+  margin-top: 2%;
+  flex-grow: 1;
+}
+
+.encabezadoPV{
+  display: flex;
+  flex-flow: column;      
+  justify-content: center; 
+  flex-basis: 50%;
+  margin-bottom: 10px;
+}
+
+.totals__containerPreventa{
+  display: flex;
+  margin-top: 10px;
+  background-color:#D7D6D6;
+  justify-content: space-between;
+  align-items: center;
+  width:100%;
+  padding: 1%;
+  /* position:absolute; */
+  bottom:0;
+}
+
+.totals__containerPreventa--item{
+  flex-grow:1;
+  margin-left: 2px;
+}
+
+.totals__containerPreventa--item-total{
+  flex-grow:2;
+  display:flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.totals__containerPreventa--item-total p{
+  margin-right: 5px;
+}
+
+.totals__containerPreventa--item-total input{
+  margin-right: 5px;
+  flex-basis: 75%;
+  font-weight: bold;
+  outline: none;
+  color:black;
+  background-color: #D7D6D6;
+  border: none;
+  font-size: 40px;
+}
+
+.preventa__tipo--comprobante{
+  display: flex;
+  margin-bottom: 10px;
+}
+.preventa__tipo--comprobante--item{
+  background-color: #D7D6D6;
+  flex-grow: 1;
+  text-align: center;
+  border: none;
+  height: 45px;
+  margin-top: 5px;
+}
+
+.preventa__tipo--comprobante--item:hover{
+  background-color: #007bff;
+  flex-grow: 3;
+  transition: flex .5s;
+  color: white;
+  cursor: pointer;
+}
+
+.preventa__tipo--comprobante--item--active{
+  background-color: #007bff;
+  color: white;
+  flex-grow: 3;
+  color: white;
+  transition: flex .5s;
+  cursor: pointer;
+  text-align: center;
+  border: none;
+  height: 45px;
+  margin-top: 5px;
 }
 
 /***************************

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import SelectSearch from "react-select-search";
+import "../pages/styles/SelectSearch.css";
 import apiFetch from "../helpers/apiFetch"
 import Notify from "./Notify"
 
@@ -92,13 +93,13 @@ const UsuarioForm = ({ Usuario, closeModal }) => {
 	return (
 		<>
 			<form action="/api/usuarios" method="POST" className="" onSubmit={handleSubmit}>
-                <div className="form-group"> <input value={usuario} 		onChange={ e=>setUsuario(e.target.value) } 			name="username"			type="text" 	placeholder="Usuario" autoFocus/> </div>
-                <div className="form-group"> <input value={password} 		onChange={ e=>setPassword(e.target.value) } 		name="password" 		type="password"	placeholder="Contraseña"/> </div>
-                <div className="form-group"> <input value={passwordConfirm} onChange={ e=>setPasswordConfirm(e.target.value) }	name="passwordConfirm"	type="password"	placeholder="Confirmar contraseña"/> </div>
+                <div className="form-group"> <input value={usuario} 		onChange={ e=>setUsuario(e.target.value) } 			name="username"			type="text" 	placeholder="Usuario" autoComplete="username" autoFocus/> </div>
+                <div className="form-group"> <input value={password} 		onChange={ e=>setPassword(e.target.value) } 		name="password" 		type="password"	placeholder="Contraseña"			autoComplete="new-password" /> </div>
+                <div className="form-group"> <input value={passwordConfirm} onChange={ e=>setPasswordConfirm(e.target.value) }	name="passwordConfirm"	type="password"	placeholder="Confirmar contraseña" 	autoComplete="new-password"/> </div>
 
-				{ sucursales && <SelectSearch value={IdSucursal} onChange={ e=>{setIdSucursal(e.value)} } options={sucursales} name="IdSucursal" placeholder="Sucursal" />}
-				{ empleados &&  <SelectSearch value={IdEmpleado} onChange={ e=>{setIdEmpleado(e.value)} } options={empleados}  name="IdEmpleado" placeholder="Empleado" />}
-                <input className="mt-3 w-100 btn btn-primary" type="submit" value="Agregar Usuario"/>
+				{ sucursales && <SelectSearch value={IdSucursal} onChange={ e=>setIdSucursal(e.value) } options={sucursales} name="IdSucursal" placeholder="Sucursal" />}
+				{ empleados  && <SelectSearch value={IdEmpleado} onChange={ e=>setIdEmpleado(e.value) } options={empleados}  name="IdEmpleado" placeholder="Empleado" />}
+                <input className="mt-3 w-100 btn btn-primary" type="submit" value={Usuario.IdUsuario ? "Actualizar" : "Agregar"}/>
 			</form>
 		</>
 	);

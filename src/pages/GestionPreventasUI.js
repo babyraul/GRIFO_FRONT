@@ -2,12 +2,139 @@ import React from "react";
 import ReactTable from "react-table";
 import "react-table/react-table.css";
 import matchSorter from "match-sorter";
+import ReactExport from "react-data-export";
 
+const ExcelFile = ReactExport.ExcelFile;
+const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
+
+
+function getDataExportExcel(dataSet) {
+  return [
+    {
+      columns: [
+        {
+          title: "Fecha",
+          width: { wpx: 80 }
+        },
+        {
+          title: "Código",
+          width: { wpx: 80 }
+        },
+        {
+          title: "Alias",
+          width: { wpx: 120 }
+        },
+        {
+          title: "Número Documento",
+          width: { wpx: 150 }
+        },
+        {
+          title: "Razón Social",
+          width: { wpx: 380 }
+        },
+        {
+          title: "Moneda",
+          width: { wpx: 80 }
+        },
+        {
+          title: "Total",
+          width: { wpx: 80 }
+        },
+        {
+          title: "Tipo Comprobante",
+          width: { wpx: 140 }
+        }
+      ],
+
+      data: dataSet.map(row => {
+        return [
+          {
+            value: row.FechaEmision,
+            style: {
+              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+            }
+          },
+          {
+            value: row.Codigo,
+            style: {
+              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+            }
+          },
+          {
+            value: row.Alias,
+            style: {
+              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+            }
+          },
+          {
+            value: row.NroTipoDocumento,
+            style: {
+              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+            }
+          },
+          {
+            value: row.RazonSocial,
+            style: {
+              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+            }
+          },
+          {
+            value: row.Abreviatura,
+            style: {
+              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+            }
+          },
+          {
+            value: row.Total,
+            style: {
+              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+            }
+          },
+          {
+            value: row.TipoComprobante,
+            style: {
+              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+            }
+          }
+        ];
+      })
+    }
+  ];
+}
 
 const GestionPreventasUI = (props) => {
+  const dataExport = getDataExportExcel(props.preventas);
   return (
     <>
-      <div className="container">        
+      <div className="container">    
+      <div className="row mb-3" align="right">
+        <div className="col-12">         
+          <button
+            className="btn btn-outline-danger ml-1 mr-1"
+            onClick={props.pdfViewer}
+          >
+            {<i className="fas fa-file-pdf"></i>}
+          </button>
+          <ExcelFile
+            element={
+              <button 
+              className="btn btn-outline-success"
+              
+              >
+                <i className="fas fa-file-excel"></i>
+              </button>
+            }
+            filename="ReportePreventasPendientes"
+          >
+            <ExcelSheet
+              dataSet={dataExport}
+              name="Preventas"
+            >
+         
+            </ExcelSheet>
+          </ExcelFile>
+        </div>
+      </div>    
         <ReactTable
           id="carrito"
           data={props.preventas}
@@ -110,10 +237,10 @@ const GestionPreventasUI = (props) => {
                           className="btn btn-outline-primary"
                           onClick={props.handleProcesaPreventa(f.original.IdPreventa)}
                         >
-                          { <i class="fas fa-cash-register"></i>}
+                          { <i className="fas fa-cash-register"></i>}
                         </button>                       
                         <button
-                          IdPreventa={f.value}
+                          // IdPreventa={f.value}
                           value={f.original.IdPreventa}
                           type="button"
                           className="btn btn-outline-danger ml-3"

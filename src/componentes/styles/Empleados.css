@@ -1,6 +1,3 @@
-input {
-  border-radius: 20px;
-}
 
 .buscar {
   width: 130px;
@@ -26,7 +23,6 @@ input {
 
 .btnTraerEmpleado {
   border-radius: 20px;
-  
 }
 
 #table {

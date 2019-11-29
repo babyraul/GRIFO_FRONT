@@ -1,0 +1,20 @@
+#rolPermisosMenus > ul > div:first-child {
+    border: none !important;
+}
+
+#rolPermisosMenus .checkbox {
+    position: relative;
+}
+
+#rolPermisosMenus .checkbox button {
+    opacity: 0;
+    z-index: 1;
+    position: absolute;
+    right: 42px;
+    top: -15px;
+    transition: all 0.2s ease-in-out 0s;
+}
+
+#rolPermisosMenus .checkbox:hover button.show-onhover {
+    opacity: 1;
+}

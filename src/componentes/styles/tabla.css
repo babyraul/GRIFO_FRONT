@@ -1,6 +1,4 @@
-
-
- #buscar {
+ #buscarEmpresa {
     width: 130px;
     box-sizing: border-box;
     border: 2px solid #ccc;
@@ -13,27 +11,27 @@
     transition: width 0.4s ease-in-out;
   }
   
-  #buscar:focus {
+  #buscarEmpresa:focus {
     width: 30%;
   }
 
-  input[type=text]{
+  .empresa_input[type=text]{
     padding: 4px 4px 4px 12px;
     border: 2px solid #ccc;
     border-radius: 30px;
   }
 
-  input[type=password]{
+  .empresa_input[type=password]{
     padding: 4px 4px 4px 12px;
     border: 2px solid #ccc;
     border-radius: 30px;
   }
-  input[type=number]{
+  .empresa_input[type=number]{
     padding: 4px 4px 4px 12px;
     border: 2px solid #ccc;
     border-radius: 30px;
   }
-  .password{
+  .empresa_password{
     display: block;
     position: relative;
     text-transform: uppercase;
@@ -41,19 +39,19 @@
     width: 100%;
   }
   
-  input[type=date]{
+  .empresa_input[type=date]{
     padding: 4px 4px 4px 12px;
     border: 2px solid #ccc;
     border-radius: 30px;
   }
 
-  input[type=email]{
+  .empresa_input[type=email]{
     padding: 4px 4px 4px 12px;
     border: 2px solid #ccc;
     border-radius: 30px;
   }
 
-  input[type=url]{
+  .empresa_input[type=url]{
     padding: 4px 4px 4px 12px;
     border: 2px solid #ccc;
     border-radius: 30px;

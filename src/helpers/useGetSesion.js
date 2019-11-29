@@ -4,38 +4,31 @@ import { guardar_sesion } from "../redux/actions"
 const useGetSesion = async () => {
 
     const dispatch = useDispatch();
+
+    // Obtener sesión de Redux
     const sesion = useSelector(state => state.sesion);
 
-    // Salir si ya hay una sesion o aún se está cargando
+    // Salir si ya hay una sesion o si se está cargando
     if (sesion.isLoggedIn !== null || sesion.loading === true)
         return sesion
 
-    /**
-     * Funcion asincrona que obtiene la sesión y la guarda en la store de Redux.
-     * Al resolverse la promesa devuelve la sesión.
-     */
-    const getSesionAsync = async () => {
-        const respuesta = await fetch("/api/auth/sesion");
-        let sesionReceived = await respuesta.json();
-        const isLoggedIn = (sesionReceived.error === undefined);
+    // Avisar que se está cargando la sesión
+    dispatch( guardar_sesion( {loading: true} ) );
 
-        if (!isLoggedIn)
-            sesionReceived = {}
+    // Obtener sesión
+    const respuesta = await fetch("/api/auth/sesion");
+    let sesionReceived = await respuesta.json();
 
-        const newSesion = {...sesionReceived, isLoggedIn: isLoggedIn, loading: false}
+    // Comprobar si la sesión está logueada
+    const isLoggedIn = (sesionReceived.error === undefined);
+    if (!isLoggedIn)
+        sesionReceived = {}
 
-        dispatch( guardar_sesion(newSesion) );
+    // Guardar sesión en Redux
+    const newSesion = {...sesionReceived, isLoggedIn, loading: false}
+    dispatch( guardar_sesion(newSesion) );
 
-        return newSesion;
-    }
-
-    // Guardar en la store, el estado de que se está cargando la sesión, y la promesa que al resolver devolverá la sesión
-    const promiseGetSesion = getSesionAsync();
-    dispatch(
-        guardar_sesion(
-            {loading: true, promiseGetSesion: promiseGetSesion}
-        )
-    );
+    return newSesion;
 
 }
 

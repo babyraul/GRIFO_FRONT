@@ -3,6 +3,8 @@ import GestionPreventasUI from "./GestionPreventasUI";
 import Header from "../componentes/Header";
 import parent_icon_header from "../componentes/images/icons8-barcode-52.png";
 import child_icon_header from "../componentes/images/icons8-clipboard-52.png";
+import swal from "sweetalert";
+import jsPDF from "jspdf";
 
 class GestionPreventas extends Component {
   constructor(props) {
@@ -15,6 +17,7 @@ class GestionPreventas extends Component {
 
     this.handleProcesaPreventa = this.handleProcesaPreventa.bind(this);
     this.handleOnDeletePreventa = this.handleOnDeletePreventa.bind(this);
+    this.handleSavePDF = this.handleSavePDF.bind(this);
   }
   componentDidMount() {
     this.getPreventas(this.state.FechaPreventas);
@@ -33,7 +36,7 @@ class GestionPreventas extends Component {
   getPreventas(FechaPreventas) {
     var FechaPreventas = this.formatDate(FechaPreventas);
 
-    fetch(`/api/gestionPreventas/preventas/list/${FechaPreventas}`)
+    fetch(`/api/gestionpreventas/preventas/list/${FechaPreventas}`)
       .then(response => response.json())
       .then(preventas =>
         this.setState({
@@ -51,7 +54,84 @@ class GestionPreventas extends Component {
   }
 
 
-  handleOnDeletePreventa() {}
+  handleOnDeletePreventa(IdPreventa) {
+    return async () => {
+      const willDelete = await swal({
+        title: "¿Está seguro?",
+        text: "¿Desea borrar ésta preventa?",
+        icon: "warning",
+        buttons: true,
+        dangerMode: true,
+        closeOnClickOutside: false
+      });
+
+      if (willDelete) {
+        await this.deletePreventa(IdPreventa);
+      }
+
+    };
+  }
+
+
+  async deletePreventa(IdPreventa) {
+    await fetch(`/api/gestionpreventas/delete/${IdPreventa}`, {
+      method: "POST",
+      body: JSON.stringify({
+        IdPreventa: IdPreventa
+      }),
+      headers: {
+        Accept: "application/json",
+        "Content-Type": "application/json"
+      }
+    })
+      .then(data => {
+        this.setState({ isLoading: false });
+        return data;
+      })
+      .then(response => response.json())
+      .then(responseData => {
+        this.setState({ respuestaDeletePreventa: responseData.respuesta });
+        if (this.state.respuestaDeletePreventa === true) {
+          swal(
+            "¡Borrada!",
+            "¡La Preventa ha sido borrada satisfactoriamente!",
+            "success"
+          );
+        }
+      })
+      .catch(error => this.setState({ error, isLoading: false }));
+    await this.getPreventas(this.state.FechaPreventas);
+  }
+
+  handleSavePDF() {
+    let doc = new jsPDF({
+      orientation: "landscape"
+    });
+    var pageHeight =
+      doc.internal.pageSize.height || doc.internal.pageSize.getHeight();
+    var pageWidth =
+      doc.internal.pageSize.width || doc.internal.pageSize.getWidth();
+    doc.setFontSize(14);
+    doc.text("REPORTE DE PREVENTAS PENDIENTES", 105, 10);
+    doc.autoTable({
+      body: this.state.preventas,
+      columns:[
+        {header: 'FECHA', dataKey: 'FechaEmision'},
+        {header: 'CÓDIGO', dataKey: 'Codigo'},
+        {header: 'ALIAS', dataKey: 'Alias'},
+        {header: 'NÚMERO DOCUMENTO', dataKey: 'NroTipoDocumento'},
+        {header: 'RAZÓN SOCIAL', dataKey: 'RazonSocial'},
+        {header: 'MONEDA', dataKey: 'Abreviatura'},
+        {header: 'TOTAL', dataKey: 'Total'},
+        {header: 'TIPO COMPROBANTE', dataKey: 'TipoComprobante'}
+      ]
+    });
+    doc.setFontSize(10);
+    doc.setFontType("italic");
+    doc.text("Contatrib ERP", pageWidth - 7, pageHeight - 7, "right");
+
+    doc.save("PreventasPendientes.pdf");
+  }
 
   render() {
     return (
@@ -67,6 +147,7 @@ class GestionPreventas extends Component {
           handleProcesaPreventa={this.handleProcesaPreventa}
           handleOnDeletePreventa={this.handleOnDeletePreventa}
           formatDate = {this.formatDate}
+          pdfViewer={this.handleSavePDF}
         />
       </div>
     );

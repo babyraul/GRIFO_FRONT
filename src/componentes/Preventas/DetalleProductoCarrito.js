@@ -1,23 +1,64 @@
 import React from "react";
 
-class DetaleProductoCarrito extends React.Component {
+class DetalleProductoCarrito extends React.Component {
   render() {
     return (
       <React.Fragment>
         <div id="tableDetProdPreventa">
           <table className="table table-hover">
+            <thead>
+              <tr>
+                <th>
+                  Producto/Cantidad/Precio
+                </th>
+                <th>
+                  Total
+                </th>
+              </tr>
+            </thead>
             <tbody>
               {this.props.detallePreventa.detalleItem.map(DetItem => {
                 return (
                   <tr key="{DetItem.IdStock}">
                     <td style={{ padding: 0 }}>
-                      <div style={{ fontSize: "14px" }}>
-                        {DetItem.NombreProducto}-{DetItem.NombrePresentacion}
+                      <div className="col-12">
+                        <div style={{ fontSize: "14px" }} className="row form-group">
+                          <div>{DetItem.NombreProducto}-{DetItem.NombrePresentacion}</div>
+                          <div className="collapse ml-auto mr-4" id="collapseExample">
+                            <button
+                              type="button"
+                              className="btn btn-danger mr-2"
+                              title="Restar"
+                              onClick={() =>
+                                this.props.RestarCantidadDet(DetItem)
+                              }
+                            >
+                              <i className="fa fa-minus" title="Restar"></i>
+                            </button>
+                            <button
+                              type="button"
+                              className="btn btn-success mr-2"
+                              title="Sumar"
+                              onClick={() =>
+                                this.props.AgregarCantidadDet(DetItem)
+                              }
+                            >
+                              <i className="fa fa-plus" title="Sumar"></i>
+                            </button>
+                            <button
+                              type="button"
+                              className="btn btn-secondary"
+                              title="Remover"
+                              onClick={() =>
+                                this.props.RemoveProductoInList(DetItem)
+                              }
+                            >
+                              <i className="fa fa-trash-alt" title="Remover"></i>
+                            </button>
+                          </div>
+                        </div>
                       </div>
-                      <div
-                        className="row form-group col-12" /*style={{height:"35px"}}*/
-                      >
-                        <div>
+                      <div className="row form-group col-12">
                           <input
                             type="number"
                             style={{
@@ -33,27 +74,11 @@ class DetaleProductoCarrito extends React.Component {
                             onChange={e =>
                               this.props.InputCantidadDetalleChange(e, DetItem)
                             }
+                            autoFocus
                             onFocus={() => {
                               this.props.setActiveInput(DetItem, "Cantidad");
                             }} //cuando esta focus
                           />
-                          {/* <input
-                            type="number"
-                            style={{
-                              backgroundColor: "#2E60FA",
-                              color: "white"
-                            }}
-                            step="any"
-                            min="0"
-                            max="999999.999999"
-                            value={DetItem.Monto}
-                            onChange={e => this.props.InputMontoChange(e, DetItem)}
-                            name="Monto"
-                            className="inputMontoDet col-7"
-                            onFocus={() =>
-                              this.props.setActiveInput(DetItem, "Monto")
-                            }
-                          /> */}
                           <input
                             type="number"
                             style={{
@@ -68,52 +93,37 @@ class DetaleProductoCarrito extends React.Component {
                               this.props.InputPrecioVentaChange(e, DetItem)
                             }
                             name="PrecioVenta"
-                            className="inputPrevioVentaDet col-7"
+                            className="inputPrecioVentaDet col-7"
                             onFocus={() =>
                               this.props.setActiveInput(DetItem, "PrecioVenta")
                             }
+                            onBlur={()=>this.props.FindPrecioCosto(DetItem)}
                           />
-                        </div>
-                        <div className="collapse mt-1" id="collapseExample">
-                          <button
-                            type="button"
-                            className="btn btn-success mr-2"
-                            title="Sumar"
-                            onClick={() =>
-                              this.props.AgregarCantidadDet(DetItem)
-                            }
-                          >
-                            <i className="fa fa-plus" title="Sumar"></i>
-                          </button>
-                          <button
-                            type="button"
-                            className="btn btn-danger mr-2"
-                            title="Restar"
-                            onClick={() =>
-                              this.props.RestarCantidadDet(DetItem)
-                            }
-                          >
-                            <i className="fa fa-minus" title="Restar"></i>
-                          </button>
-                          <button
-                            type="button"
-                            className="btn btn-secondary"
-                            title="Remover"
-                            onClick={() =>
-                              this.props.RemoveProductoInList(DetItem)
-                            }
-                          >
-                            <i className="fa fa-trash-alt" title="Remover"></i>
-                          </button>
-                        </div>
-                        {/* <div>
-                          {DetItem.mensaje.length > 0 && (
-                            <span>{DetItem.mensaje}</span>
-                          )}
-                        </div> */}
                       </div>
                     </td>
-                    <td>{DetItem.Monto.toFixed(2)}</td>
+                    <td style={{ padding: 0 }}>
+                      <div>{DetItem.Monto.toFixed(2)}</div>
+                      <div className="collapse mt-1" id="collapsePrecios">
+                        <select
+                          required
+                          className="btn btn-outline-dark dropdown-toggle col-8"
+                          aria-haspopup="true"
+                          name="clase"
+                          value={DetItem.Precio}
+                          onChange={(e) => this.props.PrecioChange(e,DetItem)}
+                        >
+                          <option value={DetItem.PrecioMenor}>
+                            Precio Menor/Lista
+                          </option>
+                          <option value={DetItem.PrecioFamiliar}>
+                            Precio Familiar
+                          </option>
+                          <option value={DetItem.PrecioEspecial}>
+                            Precio Especial
+                          </option>
+                        </select>
+                      </div>
+                    </td>
                   </tr>
                 );
               })}
@@ -125,4 +135,4 @@ class DetaleProductoCarrito extends React.Component {
   }
 }
 
-export default DetaleProductoCarrito;
+export default DetalleProductoCarrito;

@@ -1,0 +1,264 @@
+import jsPDF from "jspdf";
+import QRCode from "qrcode";
+import { Style, Section } from "./ClasesImpresion";
+import { VALE } from "../../Global";
+
+function loadImage(url) {
+  return new Promise(resolve => {
+    let img = new Image();
+    img.onload = () => resolve(img);
+    img.crossOrigin = "anonymous";
+    // img.style.height = "40px";
+    // img.style.width = "40px";
+    img.src = url;
+    console.log(img);
+  });
+}
+
+async function printA4(DetallesVenta, Venta) {
+  // chrome://restart
+  // --kiosk-printing
+  // --disable-print-preview
+  //window.print();
+
+  let doc = new jsPDF({});
+
+  let nombreArchivo = Venta.Serie + "-" + Venta.NumeroComprobante;
+
+  const logoP = loadImage("/00000000001.png");
+  const logo = await logoP;
+  doc.addImage(logo, "JPEG", 20, 10, 80, 20);
+
+  const pageHeight =
+    doc.internal.pageSize.height || doc.internal.pageSize.getHeight();
+  const pageWidth =
+    doc.internal.pageSize.width || doc.internal.pageSize.getWidth();
+
+  /** Empresa Info**/
+  const EmpresaTittleStyle = new Style(10, "bold", 1.5);
+  const EmpresaTittleSection = new Section(
+    doc,
+    130,
+    40,
+    EmpresaTittleStyle,
+    60
+  );
+
+  EmpresaTittleSection.write(Venta.Empresa.toUpperCase(), EmpresaTittleStyle);
+
+  const EmpresaDataStyle = new Style(8, "normal", 1.5);
+  //   const EmpresaDataSection = new Section(doc, 145, 44, 60);
+  const EmpresaDataSection = new Section(
+    doc,
+    EmpresaTittleSection.x,
+    EmpresaTittleSection.y,
+    EmpresaDataStyle,
+    EmpresaTittleSection.width
+  );
+  EmpresaDataSection.write(Venta.Direccion.toUpperCase());
+  EmpresaDataSection.write(Venta.Sucursal.toUpperCase());
+  /** **/
+
+  doc.setFontSize(12);
+  doc.setFontType("normal");
+  doc.text(Venta.Ruc, 145, 16);
+
+  doc.setFontSize(12);
+  doc.setFontType("bold");
+  doc.text(Venta.TipoComprobante.toUpperCase(), 145, 21);
+
+  doc.setFontType("bold");
+  doc.setFontSize(14);
+  doc.text(
+    Venta.Serie.toUpperCase() + " - " + Venta.NumeroComprobante,
+    145,
+    26
+  );
+
+  /** Cliente */
+
+  const clienteStyle = new Style(8, "normal", 1.5);
+  const clienteSection = new Section(
+    doc,
+    20,
+    40,
+    clienteStyle,
+    EmpresaTittleSection.x - 20
+  );
+
+  clienteSection.write(`FECHA DE EMISIÓN: ${Venta.FechaEmision}`);
+  clienteSection.write(`DNI / RUC: ${Venta.NroTipoDocumento}`);
+  clienteSection.write(
+    `NOMBRE / RAZÓN SOCIAL: ${Venta.RazonSocial}`,
+    clienteStyle
+  );
+  if (Venta.ClienteDireccion) {
+    clienteSection.write(`DIRECCIÓN: ${Venta.ClienteDireccion}`);
+  }
+  /** */
+  const startYTabla = Math.max(EmpresaDataSection.y, clienteSection.y);
+  doc.setFontSize(8);
+  doc.autoTable({
+    body: DetallesVenta,
+    bodyStyles: { fontSize: 7 },
+    headStyles: { fontSize: 8 },
+    startY: startYTabla,
+    margin: {
+      right: 10,
+      left: 10,
+      bottom: 10
+    },
+    columnStyles: {
+      NombreProducto: { columnWidth: 60 }
+    },
+    styles: {
+      overflow: "linebreak",
+      lineWidth: 0.1,
+      tableWidth: "auto",
+      columnWidth: "auto",
+      halign: "center"
+    },
+    PageBreak: "avoid",
+    columns: [
+      { header: "ITEM", dataKey: "Indice" },
+      { header: "CÓDIGO", dataKey: "Codigo" },
+      { header: "PRODUCTO", dataKey: "NombreProducto" },
+      { header: "CANTIDAD", dataKey: "Cantidad" },
+      { header: "MEDIDA", dataKey: "Unidad" },
+      { header: "PRECIO", dataKey: "PrecioVenta" },
+      { header: "IMPORTE", dataKey: "Importe" }
+    ],
+    theme: "plain"
+  });
+
+  let finalTable = doc.autoTable.previous.finalY;
+
+  /** CREACIÓN DEL QR **/
+
+  let QR = await QRCode.toDataURL(
+    Venta.Ruc +
+      "|" +
+      Venta.CodigoTipoComprobante +
+      "|" +
+      Venta.Serie +
+      "|" +
+      Venta.NumeroComprobante +
+      "|" +
+      Venta.IGV +
+      "|" +
+      Venta.Total +
+      "|" +
+      Venta.FechaEmision +
+      "|" +
+      Venta.CodigoDocumentoCliente +
+      "|" +
+      Venta.NroTipoDocumento +
+      "|"
+  );
+  const imgQR = await loadImage(QR);
+  const imgQRmmHeight = imgQR.height / 3.779528 + 13; // conversión de tamaño de la imagen de pixeles a milimetros
+
+  /** TOTALES**/
+
+  const totalesStyle = new Style(10, "bold");
+  const totalesTittleSection = new Section(doc, 130, 0, totalesStyle, 40);
+
+  let totalesTitle = ["DESCUENTO:", "TOTAL:", "VUELTO:"];
+
+  if (Venta.IdTipoDocumentoSunat !== VALE) {
+    const ImpuestosTitle = [
+      "GRAVADAS:",
+      "EXONERADAS:",
+      "INAFECTAS:",
+      "IGV:",
+      "ICBPER:"
+    ];
+
+    totalesTitle = [...ImpuestosTitle, ...totalesTitle];
+  }
+
+  const totalesTitleSectionHeight =
+    totalesTittleSection.getHeight(totalesTitle) + 17;
+  totalesTittleSection.y = pageHeight - totalesTitleSectionHeight;
+
+  let gravadas = Venta.Gravadas || "0.00";
+  let exoneradas = Venta.Exoneradas || "0.00";
+  let inafectas = Venta.Inafectas || "0.00";
+  let igv = Venta.IGV || "0.00";
+  let icbper = Venta.ICBPER || "0.00";
+  let total = Venta.Total || "0.00";
+  let vuelto = Venta.Vuelto || "0.00";
+  let descuento = Venta.DescuentoTotal || "0.00";
+
+  const totalesMontoSection = new Section(doc, 160, 0, totalesStyle, 40);
+
+  let totales = [
+    `${Venta.Simbolo} ${descuento}`,
+    `${Venta.Simbolo} ${total}`,
+    `${Venta.Simbolo} ${vuelto}`
+  ];
+
+  if (Venta.IdTipoDocumentoSunat !== VALE) {
+    const Impuestos = [
+      `${Venta.Simbolo} ${gravadas}`,
+      `${Venta.Simbolo} ${exoneradas}`,
+      `${Venta.Simbolo} ${inafectas}`,
+      `${Venta.Simbolo} ${igv}`,
+      `${Venta.Simbolo} ${icbper}`
+    ];
+
+    totales = [...Impuestos, ...totales];
+  }
+
+  const totalesMontoHeight = totalesMontoSection.getHeight(totales) + 17;
+  totalesMontoSection.y = pageHeight - totalesMontoHeight;
+
+  /***/
+
+  const ObservacionesStyle = new Style(9, "normal");
+  const ObservacionesSection = new Section(doc, 20, 0, ObservacionesStyle, 60);
+
+  let observacionesSectionHeight;
+  let observaciones;
+  if (Venta.Observacion) {
+    observaciones = `OBSERVACIONES: ${Venta.Observacion}`;
+    observacionesSectionHeight =
+      ObservacionesSection.getHeight(observaciones) + 17;
+    ObservacionesSection.y = pageHeight - observacionesSectionHeight;
+  }
+  const maxHeightFooter = Math.max(
+    imgQRmmHeight - 4,
+    observacionesSectionHeight || 0,
+    totalesTitleSectionHeight,
+    totalesMontoHeight
+  );
+  if (finalTable + 3 + maxHeightFooter > pageHeight) {
+    doc.addPage();
+  }
+  if (Venta.IdTipoDocumentoSunat !== VALE) {
+    doc.addImage(imgQR, "PNG", 82, pageHeight - imgQRmmHeight);
+  }
+  doc.setFontSize(10);
+  doc.setFontType("italic");
+  doc.text("Contatrib ERP", pageWidth - 16, pageHeight - 7, "right");
+
+  observaciones && ObservacionesSection.write(observaciones);
+  totalesTittleSection.write(totalesTitle);
+  totalesMontoSection.write(totales);
+
+  const finalA4 = totalesMontoSection.y + 4;
+
+  if (Venta.IdTipoDocumentoSunat === VALE) {
+    const NoValidoStyle = new Style(10, "bold", 1);
+
+    const NoValidoSection = new Section(doc, 12, finalA4, NoValidoStyle, 80);
+    NoValidoSection.write("NO ES UN COMPROBANTE DE PAGO");
+  }
+
+  doc.autoPrint();
+  window.open(doc.output("bloburl"), "_blank");
+
+  doc.save(nombreArchivo + ".pdf");
+}
+
+export default printA4;

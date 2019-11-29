@@ -1,10 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import ReactTable from "react-table";
 import matchSorter from 'match-sorter';
-//import "react-table/react-table.css";
+import "react-table/react-table.css";
 import apiFetch from "../helpers/apiFetch"
 import Modal from "../componentes/Modal";
 import UsuarioForm from "../componentes/UsuarioForm";
+import Notify from '../componentes/Notify';
 
 const Usuarios = () => {
 
@@ -19,16 +20,29 @@ const Usuarios = () => {
             if (error)
                 return;
             const [usuariosList] = data_tables;
-            // Concatenar "Nombres" y "Apellidos" en un solo campo llamado "Empleado"
-            const usuarios = usuariosList.map(  ({IdUsuario, IdEmpleado, IdSucursal, Usuario, Nombres, Apellidos, Sucursal, RazonSocial})  =>  {
-                return {IdUsuario, IdEmpleado, IdSucursal, Usuario, Empleado: `${Nombres} ${Apellidos}`, Sucursal: `${RazonSocial} - ${Sucursal}` }
+            // Concatenar "Nombres" con "Apellidos" y "RazonSocial" con "Sucursal"
+            const usuarios = usuariosList.map(  ({IdUsuario, IdEmpleado, IdSucursal, Usuario, Estado, Nombres, Apellidos, Sucursal, RazonSocial})  =>  {
+                return {IdUsuario, IdEmpleado, IdSucursal, Usuario, Estado, Empleado: `${Nombres} ${Apellidos}`, Sucursal: `${RazonSocial} - ${Sucursal}` }
             });
             setUsuarios(usuarios);
         }
         getUsuarios();
     }, []);
 
-
+    const desactivarUsuario = async IdUsuario => {
+        if (!IdUsuario)
+            return Notify(`Error, id es '${IdUsuario}'`);
+		const url = `/api/usuarios/${IdUsuario}`;
+		const data = {Estado: "inactivo"};
+		const {error} = await apiFetch(url, ["_estado_usuario_update"], {
+			method: "POST",
+            headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify(data)
+		})
+		if (error)
+			return
+		Notify("Usuario inhabilitado exitosamente");
+    }
 
     // Configurador de columnas para ReactTable
     const addColumn = (key, NombreMostrar=key) => {
@@ -37,7 +51,8 @@ const Usuarios = () => {
             accessor:   key,
             filterMethod: (filter, rows) =>
                 matchSorter(rows, filter.value, { keys: [key] }),
-            filterAll: true
+            filterAll: true,
+            style: { "align-self": "center", "padding-inline": "20px" }
         }
     }
 
@@ -45,18 +60,20 @@ const Usuarios = () => {
         addColumn("Usuario"),
         addColumn("Empleado"),
         addColumn("Sucursal"),
+        addColumn("Estado"),
 
         // Columna donde están los botones para editar y eliminar usuario
         {
             Header: "Opciones",
             filterable: false,
             Cell: (f) => {
+                const usuario = f.original
                 return (
                     <div align="center">
-                        <button type="button" className="btn btn-outline-primary" onClick={ () => setUsuario(f.original) } >
+                        <button type="button" className="btn btn-outline-primary" onClick={ ()=>setUsuario(usuario) } >
                             <i className="fas fa-edit"></i>
                         </button>
-                        <button type="button" className="btn btn-outline-danger ml-3" onClick={()=>{}} >
+                        <button type="button" className="btn btn-outline-danger ml-3" onClick={ ()=>desactivarUsuario(usuario.IdUsuario) } >
                             <i className="fas fa-trash-alt"></i>
                         </button>
                     </div>
