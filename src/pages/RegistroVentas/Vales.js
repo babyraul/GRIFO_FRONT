@@ -22,18 +22,6 @@ class Vales extends Component {
     this.getVales(this.state.FechaVales);
   }
 
-  formatDate(date) {
-    var d = new Date(date),
-      month = "" + (d.getMonth() + 1),
-      day = "" + d.getDate(),
-      year = d.getFullYear();
-
-    if (month.length < 2) month = "0" + month;
-    if (day.length < 2) day = "0" + day;
-
-    return [year, month, day].join("-");
-  }
-
   getVales() {
 
     fetch(`/api/vales/pendientes`)
@@ -90,7 +78,6 @@ class Vales extends Component {
         />
         <ValesUI 
         {...this.state}        
-        formatDate = {this.formatDate} 
         handleVerVale={this.handleVerVale}
         pdfViewer={this.handleSavePDF}
         />

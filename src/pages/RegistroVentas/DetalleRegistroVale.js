@@ -10,6 +10,9 @@ import ReactTable from "react-table";
 import "react-table/react-table.css";
 import matchSorter from "match-sorter";
 
+import "react-moment";
+import moment from "moment";
+
 class DetalleRegistroVale extends Component {
   constructor(props) {
     super(props);
@@ -106,7 +109,7 @@ class DetalleRegistroVale extends Component {
               type="text"
               name="Nombre"
               autoFocus
-              value={this.formatDate(Vale.FechaEmision)}
+              value={moment(Vale.FechaEmision).format("YYYY-MM-DD")}
               className="form-control col-2"
               required
               readOnly
@@ -409,18 +412,6 @@ class DetalleRegistroVale extends Component {
         />
       );
     }
-  }
-
-  formatDate(date) {
-    var d = new Date(date),
-      month = "" + (d.getMonth() + 1),
-      day = "" + d.getDate(),
-      year = d.getFullYear();
-
-    if (month.length < 2) month = "0" + month;
-    if (day.length < 2) day = "0" + day;
-
-    return [year, month, day].join("-");
   }
 
   async handleSavePDF() {

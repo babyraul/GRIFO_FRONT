@@ -210,7 +210,7 @@ const ValesUI = props => {
                 {
                   Header: "Fecha",
                   id: "fecha",
-                  accessor: d => props.formatDate(d.FechaEmision),
+                  accessor: d => d.FechaEmision,
                   filterMethod: (filter, rows) =>
                     matchSorter(rows, filter.value, { keys: ["FechaEmision"] }),
                   filterAll: true,
