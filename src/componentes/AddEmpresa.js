@@ -25,9 +25,9 @@ constructor(){
     
     super()
         this.state={
-            user: null, //User de firebase para el logo
-            uploadValue: 0,
-            uploadValueFirma: 0,
+            // user: null, //User de firebase para el logo
+            // uploadValue: 0,
+            // uploadValueFirma: 0,
 
             Ruc: null,
             RazonSocial:  null,
@@ -37,7 +37,7 @@ constructor(){
             TelefonoTres: null,
             IdUbigeo: null,
             NombreComercial: null,
-            Logo: null,
+            // Logo: null,
             PaginaWeb: null,
             CorreoElectronico: null,
             CorreoElectronicoDos: null,
@@ -45,7 +45,7 @@ constructor(){
             Sector:'Comercial',
             FechaDeConstitucion: null,
             RepresentanteLegal:null,
-            Firma: null,
+            // Firma: null,
             Retenedor:"Inactivo",
             Percepcion:"Inactivo",
             IdPlanSunat:1,
@@ -94,7 +94,10 @@ constructor(){
             ubigeoDis:[],
             valueRegion:'01',
             valueProvincia:'01',
-            valueDistrito:'01'
+            valueDistrito:'01',
+
+            pruebaLogo:new FormData(),
+            pruebaFirma:new FormData()
         }
         //this.TraerEmpresaPorRUC = this.TraerEmpresaPorRUC.bind(this)
         this.TraerEmpresaPorRUC_API = this.TraerEmpresaPorRUC_API.bind(this)
@@ -110,14 +113,69 @@ constructor(){
         this.traerUbigeoPorProvincia=this.traerUbigeoPorProvincia.bind(this)
         this.traerUbigeoPorDistrito=this.traerUbigeoPorDistrito.bind(this)
         this.handleSubmit = this.handleSubmit.bind(this);
-        this.validarExt = this.validarExt.bind(this);
         this.getMoneda = this.getMoneda.bind(this);
-        this.handleAuth = this.handleAuth.bind(this);
-        this.handleLogout = this.handleLogout.bind(this);
-        this.handleUpload = this.handleUpload.bind(this);
-        this.handleUploadFirma = this.handleUploadFirma.bind(this);
-        //this.onClick = this.onClick.bind(this);
+        // this.handleAuth = this.handleAuth.bind(this);
+        // this.handleLogout = this.handleLogout.bind(this);
+        // this.handleUpload = this.handleUpload.bind(this);
+        // this.handleUploadFirma = this.handleUploadFirma.bind(this);
+        this.SubirLogo = this.SubirLogo.bind(this);
+        this.SubirFirma = this.SubirFirma.bind(this);
 }
+
+SubirLogo = (e) => {
+    //let prueba = new FormData();
+    //Validaciones
+    
+    var logoInput = document.getElementById('logoInput');
+    var archivoRuta = logoInput.value;
+    var extPermitidas = /(.png|.jpg|.jpeg|.PNG|.JPG|.JPEG)$/i;
+    if (!extPermitidas.exec(archivoRuta)){
+        alert('Sube una imagen');
+        logoInput.value='';
+        //document.getElementById('visorLogo').innerHTML = ''; //Visualizar el logo
+        return false;
+    }else{
+        if(logoInput.files && logoInput.files[0]){
+            var visor = new FileReader();
+            visor.onload = (e) => {
+                //console.log(e.target.result)
+                document.getElementById('visorLogo').innerHTML = '<img name="Logo" src="' + e.target.result+'" >';
+            }
+            visor.readAsDataURL(logoInput.files[0]);
+           //console.log(visor.result);
+        }
+    }
+
+    //console.log("LogoInput: ",logoInput.value)
+    this.state.pruebaLogo.append("Logo",e.target.files[0],`${this.state.Ruc}.jpeg`);
+    console.log(this.state.pruebaLogo)
+}
+
+SubirFirma = (e) => {
+    
+    var FirmaInput = document.getElementById('FirmaInput');
+    var archivoRuta = FirmaInput.value;
+    var extPermitidas = /(.png|.jpg|.jpeg|.PNG|.JPG|.JPEG)$/i;
+    if (!extPermitidas.exec(archivoRuta)){
+        alert('Sube una imagen');
+        FirmaInput.value='';
+        //document.getElementById('visorFirma').innerHTML = ''; //Visualizar el Firma
+        return false;
+    }else{
+        if(FirmaInput.files && FirmaInput.files[0]){
+            var visor = new FileReader();
+            visor.onload = (e) => {
+                document.getElementById('visorFirma').innerHTML = '<img name="Firma" src="' + e.target.result+'" >';
+            }
+            visor.readAsDataURL(FirmaInput.files[0]);
+            console.log(visor.result);
+        }
+    }
+
+    console.log("FirmaInput: ",FirmaInput.value)
+    this.state.pruebaFirma.append("Firma",e.target.files[0],`${this.state.Ruc}.jpeg`);
+}
+
 
 componentDidMount = () =>{
     this.getUbigeo();
@@ -125,11 +183,11 @@ componentDidMount = () =>{
     this.getMoneda();
     // this.retenedorPercepcion(this.state.Retenedor,this.state.Percepcion);
 }
-componentWillMount = () => {
-    firebase.auth().onAuthStateChanged(user => {
-        this.setState({  user  })
-    });
-}
+// componentWillMount = () => {
+//     firebase.auth().onAuthStateChanged(user => {
+//         this.setState({  user  })
+//     });
+// }
 getMoneda = async() => {
     this.setState({loading:true, error:null})
     try {
@@ -206,8 +264,8 @@ newEmpresa = (e) =>{
     })
     //console.log(this.state)
     if(valido){
-        notificationAdd()
-        fetch('/api/empresas',{
+        //notificationAdd()
+        fetch('/api/empresas/',{
             method:'POST',
             body:JSON.stringify({
                 Ruc: this.state.Ruc,
@@ -218,7 +276,7 @@ newEmpresa = (e) =>{
                 TelefonoTres:this.state.TelefonoTres,
                 IdUbigeo:this.state.IdUbigeo,
                 NombreComercial:this.state.NombreComercial,
-                Logo:this.state.Logo,
+                // Logo:this.state.Logo,
                 PaginaWeb:this.state.PaginaWeb,
                 IdMoneda:this.state.IdMoneda,
                 CorreoElectronico:this.state.CorreoElectronico,
@@ -227,7 +285,7 @@ newEmpresa = (e) =>{
                 Sector:this.state.Sector,
                 FechaDeConstitucion:this.state.FechaDeConstitucion,
                 RepresentanteLegal:this.state.RepresentanteLegal,
-                Firma:this.state.Firma,
+                // Firma:this.state.Firma,
                 Retenedor:this.state.Retenedor,
                 Percepcion:this.state.Percepcion,
                 IdPlanSunat:this.state.IdPlanSunat,
@@ -260,7 +318,20 @@ newEmpresa = (e) =>{
             }
           })
         .catch(err=>console.log(err))
-        
+        //Guardar Logo Back
+        fetch('/api/empresas/Logos/Subir',{
+            method:'POST',
+            body:this.state.pruebaLogo
+        })
+        .then(res=>res.json())
+        .catch(err=>console.log(err))
+        //Guardar Firma Back
+        fetch('/api/empresas/Firmas/Subir',{
+            method:'POST',
+            body:this.state.pruebaFirma
+        })
+        .then(res=>res.json())
+        .catch(err=>console.log(err))
     } else {
         notificationError()
     }
@@ -401,123 +472,77 @@ handleChange = (event) =>{
     });
 }
 
-handleLogout = () => {
-    firebase.auth().signOut()
-    .then(result => console.log(`${result.user.email} ha salido`))
-    .catch(error => console.log(`Error ${error.code}: ${error.message}`));
-}
+// handleLogout = () => {
+//     firebase.auth().signOut()
+//     .then(result => console.log(`${result.user.email} ha salido`))
+//     .catch(error => console.log(`Error ${error.code}: ${error.message}`));
+// }
 
-handleAuth = () => { //Funcion para usar el auth de firebase
-    const provider = new firebase.auth.GoogleAuthProvider();
-    firebase.auth().signInWithPopup(provider) 
-        .then(result => console.log(`${result.user.email} ha iniciado sesión`))
-        .catch(error => console.log(`Error ${error.code}: ${error.message}`));
-}
+// handleAuth = () => { //Funcion para usar el auth de firebase
+//     const provider = new firebase.auth.GoogleAuthProvider();
+//     firebase.auth().signInWithPopup(provider) 
+//         .then(result => console.log(`${result.user.email} ha iniciado sesión`))
+//         .catch(error => console.log(`Error ${error.code}: ${error.message}`));
+// }
 
-handleUpload = (event) => {
-    let file = event.target.files[0]
-    console.log(this.state.RazonSocial)
-    const storageRef = firebase.storage().ref(`/Logos/${this.state.Ruc.concat(".Logo")}`);
-    const task = storageRef.put(file);
+// handleUpload = (event) => {
+//     let file = event.target.files[0]
+//     console.log("Logo 419: ",event.target.files[0])
+//     const storageRef = firebase.storage().ref(`/Logos/${this.state.Ruc.concat("Logo")}`);
+//     const task = storageRef.put(file);
 
-    task.on('state_changed', snapshot => {
-        let percentage = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
-        this.setState({
-            uploadValue: percentage
-        })
-    }, error => { 
-        console.log(error.message)
-    }, () => {
-        // this.setState({
-        //     uploadValue: 100,
-        //     picture: task.snapshot.downloadURL
-        // });
-        storageRef.getDownloadURL().then(url => {
-            this.setState({
-                Logo: url //La url de la imagen subida
-            });
-            console.log("Logo "+this.state.Logo)
-        })
+//     task.on('state_changed', snapshot => {
+//         let percentage = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
+//         this.setState({
+//             uploadValue: percentage
+//         })
+//     }, error => { 
+//         console.log(error.message)
+//     }, () => {
+//         // this.setState({
+//         //     uploadValue: 100,
+//         //     picture: task.snapshot.downloadURL
+//         // });
+//         storageRef.getDownloadURL().then(url => {
+//             this.setState({
+//                 Logo: url //La url de la imagen subida
+//             });
+//             console.log("Logo "+this.state.Logo)
+//         })
         
-    }); 
+//     }); 
     
-}
+// }
 
-handleUploadFirma = (event) => {
-    let file = event.target.files[0]
-    const storageRef = firebase.storage().ref(`/Firmas/${this.state.Ruc.concat(".Firma")}`);
-    const task = storageRef.put(file);
+// handleUploadFirma = (event) => {
+//     let file = event.target.files[0]
+//     const storageRef = firebase.storage().ref(`/Firmas/${this.state.Ruc.concat(".Firma")}`);
+//     const task = storageRef.put(file);
 
-    task.on('state_changed', snapshot => {
-        let percentage = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
-        this.setState({
-            uploadValueFirma: percentage
-        })
-    }, error => { 
-        console.log(error.message)
-    }, () => {
-        // this.setState({
-        //     uploadValue: 100,
-        //     picture: task.snapshot.downloadURL
-        // });
-        storageRef.getDownloadURL().then(url => {
-            this.setState({
-                Firma: url //La url de la imagen subida
-            });
-            console.log("Firma "+this.state.Firma)
-        })
+//     task.on('state_changed', snapshot => {
+//         let percentage = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
+//         this.setState({
+//             uploadValueFirma: percentage
+//         })
+//     }, error => { 
+//         console.log(error.message)
+//     }, () => {
+//         // this.setState({
+//         //     uploadValue: 100,
+//         //     picture: task.snapshot.downloadURL
+//         // });
+//         storageRef.getDownloadURL().then(url => {
+//             this.setState({
+//                 Firma: url //La url de la imagen subida
+//             });
+//             console.log("Firma "+this.state.Firma)
+//         })
         
-    }); 
+//     }); 
     
-}
+// }
 
-validarExt = () =>{
-    var logoInput = document.getElementById('logoInput');
-    var archivoRuta = logoInput.value;
-    var extPermitidas = /(.png|.jpg|.jpeg|.PNG|.JPG|.JPEG)$/i;
 
-    if (!extPermitidas.exec(archivoRuta)){
-        alert('Sube una imagen');
-        logoInput.value='';
-        document.getElementById('visorLogo').innerHTML = '';
-        return false;
-    }
-    else{
-        if(logoInput.files && logoInput.files[0]){
-            var visor = new FileReader();
-            visor.onload = (e) => {
-                document.getElementById('visorLogo').innerHTML = '<img name="Logo" src="' + e.target.result+'" >';
-            }
-            visor.readAsDataURL(logoInput.files[0]);
-            console.log(visor.result);
-        }
-    }
-    this.setState({ 
-        Logo: logoInput.value
-    });
-}
-
-validarExtFirma = () =>{
-    var FirmaInput = document.getElementById('FirmaInput');
-    var archivoRuta = FirmaInput.value;
-    var extPermitidas = /(.png|.jpg|.jpeg|.PNG|.JPG|.JPEG)$/i;
-
-    if (!extPermitidas.exec(archivoRuta)){
-        alert('Sube una imagen');
-        FirmaInput.value='';
-        document.getElementById('visorFirma').innerHTML = '';
-        return false;
-    }
-    else{
-        if(FirmaInput.files && FirmaInput.files[0]){
-            var visor = new FileReader();
-            visor.onload = (e) => {
-                document.getElementById('visorFirma').innerHTML = '<img src="' + e.target.result+'" >';
-            }
-            visor.readAsDataURL(FirmaInput.files[0]);
-        }
-    }
-}
 
 render = () =>{
     
@@ -586,12 +611,14 @@ render = () =>{
                                 
                                 <EmpresasAddFormDatosLogoFirmas
                                     state = {this.state}
-                                    handleLogout = {this.handleLogout}
-                                    handleAuth = {this.handleAuth}
-                                    validarExt = {this.validarExt}
-                                    handleUpload = {this.handleUpload}
-                                    handleUploadFirma = {this.handleUploadFirma}
-                                    validarExtFirma = {this.validarExtFirma}
+                                    // handleLogout = {this.handleLogout}
+                                    // handleAuth = {this.handleAuth}
+                                    // validarExt = {this.validarExt}
+                                    // handleUpload = {this.handleUpload}
+                                    // handleUploadFirma = {this.handleUploadFirma}
+                                    // validarExtFirma = {this.validarExtFirma}
+                                    SubirLogo = {this.SubirLogo}
+                                    SubirFirma = {this.SubirFirma}
                                 />
 
                             </div>

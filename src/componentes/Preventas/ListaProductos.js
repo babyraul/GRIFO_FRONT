@@ -18,7 +18,7 @@ class ListaProductos extends React.Component{
                             return(
                                 <tr key="{producto.IdStock}">
                                     <td onClick={()=>this.props.AddProductoInList(producto)} style={{fontSize:"14px"}}>
-                                        {producto.NombreProducto} - {producto.NombrePresentacion}
+                                        {producto.NombreProducto}  {producto.NombrePresentacion}
                                     </td>
                                     <td onClick={()=>this.props.AddProductoInList(producto)} bgcolor="#2E60FA">
                                         <div style={{ color: 'white',textAlign:"end"}}>
