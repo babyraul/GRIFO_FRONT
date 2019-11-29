@@ -263,10 +263,14 @@ const PagosUI = props => {
           </div>
           <div className="totals__container--item-total">
             <p>Total S./</p>
-            <input type="text" value={props.Total} readOnly></input>
-          </div>
-
+            <input type="text" value={props.Total} readOnly></input>            
+          </div>         
+          
           <div className="totals__container--item">
+          <div className="totals__container--item-total-pendiente">
+            <p>Pendiente: <strong>{props.Total - props.TotalPagado}</strong></p>                        
+          </div>
+          <div>
             <LinkButton
               to="/gestionpreventas"
               className="btn btn-outline-primary mr-3"
@@ -296,6 +300,7 @@ const PagosUI = props => {
                 </button>
               </>
             )}
+            </div>
           </div>
         </div>
       </div>
