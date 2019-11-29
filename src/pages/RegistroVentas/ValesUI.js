@@ -189,6 +189,24 @@ const ValesUI = props => {
   
                     filterAll: true
                   },
+                  {
+                    Header: "Cliente",
+                    id: "cliente",
+                    accessor: d => d.RazonSocial,
+                    filterMethod: (filter, rows) =>
+                      matchSorter(rows, filter.value, { keys: ["RazonSocial"] }),
+                    filterAll: true,
+                    getProps: (state, rowInfo, column) => {
+                      return {
+                        style: {
+                          background:
+                            rowInfo && rowInfo.row.Estado === "ANULADO"
+                              ? "#ffcccc"
+                              : null
+                        }
+                      };
+                    }
+                  },
                 {
                   Header: "Fecha",
                   id: "fecha",
