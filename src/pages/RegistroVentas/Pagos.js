@@ -62,6 +62,7 @@ class Pagos extends Component {
     this.handleObservaciones = this.handleObservaciones.bind(this);
     this.setRedirect = this.setRedirect.bind(this);
     this.handlePrintTicket = this.handlePrintTicket.bind(this);
+    this.handleFocus = this.handleFocus.bind(this);
   }
 
   async componentDidMount() {
@@ -263,12 +264,13 @@ class Pagos extends Component {
         ...this.state.Pagos,
         {
           IdTipoPago,
-          Monto: null,
+          Monto: this.state.Total - this.state.TotalPagado,
           Referencia: null
         }
       ]
     });
   }
+ handleFocus = (event) => event.target.select();
 
   async updateMontoPago(Index, Monto) {
     let Pagos = [...this.state.Pagos];
@@ -561,6 +563,7 @@ class Pagos extends Component {
           handleObservaciones={this.handleObservaciones}
           setRedirect={this.setRedirect}
           handlePrintTicket={this.handlePrintTicket}
+          handleFocus={this.handleFocus}
         />
     );
   }

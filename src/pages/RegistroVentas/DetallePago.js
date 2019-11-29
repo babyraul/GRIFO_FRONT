@@ -15,6 +15,7 @@ class DetallePago extends Component {
                     Referencia={this.props.Referencia}
                     handleMontoPago={this.props.handleMontoPago}
                     handleReferenciaPago={this.props.handleReferenciaPago}
+                    handleFocus={this.props.handleFocus}
                 />
             </div>
         );
