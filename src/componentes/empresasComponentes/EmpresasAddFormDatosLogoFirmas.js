@@ -102,8 +102,10 @@ class EmpresasAddFormDatosLogoFirmas extends React.Component {
                     <div className="row form-group col-12 ">
                     {/* <progress value={this.props.state.uploadValue} max="100"></progress> 
                     <br/>*/}
+                        
                         <div id="visorLogo"/>
-                    </div>
+                            <img name="Logo" src={this.props.state.Logo}></img>
+                        </div>
                                         {/* #### FIRMA #### */}
                     <div className="input-group col-12">
                         <div className="input-group-prepend">
@@ -127,7 +129,8 @@ class EmpresasAddFormDatosLogoFirmas extends React.Component {
                         <div className="row form-group col-12 ">
                             {/* <progress value={this.props.state.uploadValueFirma} max="100"></progress>
                             <br/> */}
-                            <div id="visorFirma"/>
+                        <div id="visorFirma"/>
+                            <img name="Firma" src={this.props.state.Firma}></img>
                         </div>
                     </div>
                 </div>
