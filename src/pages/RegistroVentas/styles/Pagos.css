@@ -114,14 +114,7 @@
   margin-right: 5px;
 }
 
-.pagos__container .totals__container--item-total-pendiente input{
-  margin-left: 5px;
-  font-weight: bold;
-  outline: none;
-  color:black;
-  background-color: #D7D6D6;
-  border: none;
-}
+
 .pagos__container .info__input__container{
     display: flex;
     flex-flow: column;
