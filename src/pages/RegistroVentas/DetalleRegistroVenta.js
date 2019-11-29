@@ -439,6 +439,7 @@ class DetalleRegistroVenta extends Component {
 
         <div className="detalles__venta">
           <div className="opciones__venta">
+            {this.state.Venta.Estado !== 'ANULADA' &&
             <button
               className="btn btn-outline-danger ml-1 mr-1"
               onClick={this.handleOnDeleteVenta(
@@ -447,6 +448,7 @@ class DetalleRegistroVenta extends Component {
             >
               Anular {<i className="fas fa-trash-alt"></i>}
             </button>
+            }
             <button
               className="btn btn-outline-success ml-1 mr-1"
               onClick={this.handleSavePDF}
