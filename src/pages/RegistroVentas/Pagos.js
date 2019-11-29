@@ -270,7 +270,10 @@ class Pagos extends Component {
       ]
     });
   }
- handleFocus = (event) => event.target.select();
+ handleFocus(event) { 
+   event.target.select()
+    this.setTotalPagado(this.state.Pagos)
+  };
 
   async updateMontoPago(Index, Monto) {
     let Pagos = [...this.state.Pagos];
