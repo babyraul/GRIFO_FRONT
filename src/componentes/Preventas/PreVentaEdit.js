@@ -11,8 +11,7 @@ import DetalleProductoCarrito from './DetalleProductoCarrito'
 import ListaProductos from './ListaProductos'
 import BuscarClientePorDoc from './BuscarClientePorDoc'
 import {notificationPrecioCosto, notificationStock0,
-        notificationFacturaRUC, notificationBoletaValeDNI,
-        notificationClienteNoExiste,
+        notificationFacturaRUC, notificationClienteNoExiste,
         notificationStockSinComprobante} from './PreVentaNotify'
 import {FindPrecioMenor,FindPrecioEspecial,
         FindPrecioFamiliar,GetPrecioCosto,
@@ -36,7 +35,6 @@ class PreVentaEdit extends React.Component{
             //*****************/
             loading: true,
             error: null,
-            IdTurno:null,
             buscar:"",
             IdCliente:"",
             IdEmpresa:"",
@@ -99,7 +97,6 @@ class PreVentaEdit extends React.Component{
     componentDidMount = async () => {
         const IdPreventa = this.props.match.params.IdPreventa;
         this.getConfigVendeConStock();
-        this.verificarTurno()
         this.getPreventaById(IdPreventa)
         .then(()=>{
             this.TraerClientePorDoc(this.state.Documento)
@@ -128,25 +125,6 @@ class PreVentaEdit extends React.Component{
             this.setState({VenderConStock:data[0].Estado})
         } catch (error) {
             this.setState({ loading: false, error: error });
-        }
-    }
-
-    verificarTurno = async() => {
-        this.setState({loading:true, error:null})
-        try {
-            const response = await fetch(`/api/cajas/verificar/Turno`);
-            //console.log(response)
-            const data = await response.json();
-            //console.log(data)
-            this.setState({
-                loading: false,
-                IdTurno:data.Turno?data.Turno[0][0].IdTurnoCaja:null
-            })
-            if (this.state.IdTurno===null) {
-                this.props.history.push(`/AperturarTurnosMovcaja`)
-            }
-        } catch (error) {
-            this.setState({loading: false, error: error})
         }
     }
 
@@ -251,7 +229,28 @@ class PreVentaEdit extends React.Component{
         const montoTotal = (total, {Monto}) => total + Monto
         this.setState({
             totalMonto: items.reduce(montoTotal,0)
-        })
+        },()=>this.ActualizarPreventaMontoInDB())
+        
+    }
+
+    ActualizarPreventaMontoInDB() {
+        try {
+            this.RestarImpuestoBolsas()
+            fetch(`/api/preVentas/PreventaUpdateMonto/${this.state.IdPreventa}`,{
+                method:"PUT",
+                body: JSON.stringify({
+                    Total:this.RestarImpuestoBolsas()
+                }),
+                headers: {
+                    Accept: "application/json",
+                    "Content-Type": "application/json"
+                }
+            })
+            .then(res => res.json())
+            .catch(err => console.log(err));
+        } catch (error) {
+            this.setState({ loading: false, error: error });
+        }
     }
 
     getProductos = async () =>{
@@ -558,6 +557,9 @@ class PreVentaEdit extends React.Component{
         },()=>{
             if (this.state.Documento.length==8 || this.state.Documento.length==11) {
                 this.TraerClientePorDoc(this.state.Documento)
+                if (this.state.Documento.length==8) {
+                    this.handleTipoComprobante(4)
+                }
             }
         });
     }
@@ -575,26 +577,31 @@ class PreVentaEdit extends React.Component{
     }
 
     handleTipoComprobante(IdTipoDocumentoSunat) {
-        /******FACTURA SOLO SE PUEDE CON RUC Y BOLETA/VALE CON DNI********* */
+        /******FACTURA SE PUEDE CON RUC, BOLETA/VALE CON AMBOS********* */
         switch (IdTipoDocumentoSunat) {
             case 2:
                 if (this.state.Documento.length===11 && this.state.IdCliente!=0) {
                     this.setState({
-                        IdTipoDocumentoSunat: IdTipoDocumentoSunat
+                        IdTipoDocumentoSunat: IdTipoDocumentoSunat,
+                        filtroTipoStock:1,
+                        checkfiltroTipoStock:true
                     });
                 }else{
                     notificationFacturaRUC()
                 }
-                break;
+            break;
+            case 4:
+                this.setState({
+                    IdTipoDocumentoSunat: IdTipoDocumentoSunat,
+                    filtroTipoStock:1,
+                    checkfiltroTipoStock:true
+                });
+            break;
             default:
-                if (this.state.Documento.length===8 && this.state.IdCliente!=0) {
-                    this.setState({
-                        IdTipoDocumentoSunat: IdTipoDocumentoSunat
-                    });
-                }else{
-                    notificationBoletaValeDNI()
-                }
-                break;
+                this.setState({
+                    IdTipoDocumentoSunat: IdTipoDocumentoSunat
+                });
+            break;
         }
     }
 
@@ -1076,7 +1083,7 @@ class PreVentaEdit extends React.Component{
               </React.Fragment>
             );
         }
-        if (this.state.dataProductos.productos.length===0 || this.state.IdTurno===null){
+        if (this.state.dataProductos.productos.length===0){
             return(
                 <React.Fragment>
                     <div>
