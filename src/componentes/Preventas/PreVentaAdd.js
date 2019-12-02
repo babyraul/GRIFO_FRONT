@@ -310,26 +310,31 @@ class PreVentaAdd extends React.Component{
     }
 
     handleTipoComprobante(IdTipoDocumentoSunat) {
-        /******FACTURA SOLO SE PUEDE CON RUC Y BOLETA/VALE CON DNI********* */
+        /******FACTURA SE PUEDE CON RUC, BOLETA/VALE CON AMBOS********* */
         switch (IdTipoDocumentoSunat) {
             case 2:
                 if (this.state.Documento.length===11 && this.state.IdCliente!=0) {
                     this.setState({
-                        IdTipoDocumentoSunat: IdTipoDocumentoSunat
+                        IdTipoDocumentoSunat: IdTipoDocumentoSunat,
+                        filtroTipoStock:1,
+                        checkfiltroTipoStock:true
                     });
                 }else{
                     notificationFacturaRUC()
                 }
-                break;
+            break;
+            case 4:
+                this.setState({
+                    IdTipoDocumentoSunat: IdTipoDocumentoSunat,
+                    filtroTipoStock:1,
+                    checkfiltroTipoStock:true
+                });
+            break;
             default:
-                if (this.state.Documento.length===8 && this.state.IdCliente!=0) {
-                    this.setState({
-                        IdTipoDocumentoSunat: IdTipoDocumentoSunat
-                    });
-                }else{
-                    notificationBoletaValeDNI()
-                }
-                break;
+                this.setState({
+                    IdTipoDocumentoSunat: IdTipoDocumentoSunat
+                });
+            break;
         }
     }
 
@@ -355,6 +360,9 @@ class PreVentaAdd extends React.Component{
         },()=>{
             if (this.state.Documento.length==8 || this.state.Documento.length==11) {
                 this.TraerClientePorDoc(this.state.Documento)
+                if (this.state.Documento.length==8) {
+                    this.handleTipoComprobante(4)
+                }
             }
         });
     }
