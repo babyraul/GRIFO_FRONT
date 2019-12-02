@@ -11,8 +11,7 @@ import DetalleProductoCarrito from './DetalleProductoCarrito'
 import ListaProductos from './ListaProductos'
 import BuscarClientePorDoc from './BuscarClientePorDoc'
 import {notificationPrecioCosto, notificationStock0,
-        notificationFacturaRUC, notificationBoletaValeDNI,
-        notificationClienteNoExiste,
+        notificationFacturaRUC, notificationClienteNoExiste,
         notificationStockSinComprobante} from './PreVentaNotify'
 import {FindPrecioMenor,FindPrecioEspecial,
         FindPrecioFamiliar,GetPrecioCosto,
@@ -230,7 +229,28 @@ class PreVentaEdit extends React.Component{
         const montoTotal = (total, {Monto}) => total + Monto
         this.setState({
             totalMonto: items.reduce(montoTotal,0)
-        })
+        },()=>this.ActualizarPreventaMontoInDB())
+        
+    }
+
+    ActualizarPreventaMontoInDB() {
+        try {
+            this.RestarImpuestoBolsas()
+            fetch(`/api/preVentas/PreventaUpdateMonto/${this.state.IdPreventa}`,{
+                method:"PUT",
+                body: JSON.stringify({
+                    Total:this.RestarImpuestoBolsas()
+                }),
+                headers: {
+                    Accept: "application/json",
+                    "Content-Type": "application/json"
+                }
+            })
+            .then(res => res.json())
+            .catch(err => console.log(err));
+        } catch (error) {
+            this.setState({ loading: false, error: error });
+        }
     }
 
     getProductos = async () =>{
