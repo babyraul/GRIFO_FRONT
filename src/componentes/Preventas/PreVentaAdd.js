@@ -36,7 +36,6 @@ class PreVentaAdd extends React.Component{
             //*****************/
             loading: true,
             error: null,
-            IdTurno:null,
             buscar:"",
             IdCliente:"",
             Estado:"GENERANDO",
@@ -97,7 +96,6 @@ class PreVentaAdd extends React.Component{
     }
     
     componentDidMount = async () => {
-        this.verificarTurno()
         this.getAlmacenes()
         .then(()=>{
             this.getProductos()
@@ -213,25 +211,6 @@ class PreVentaAdd extends React.Component{
      * ********FUNCIONES PARA EL MODAL *************
      * *****************FIN************************
      * ***********************************************/
-
-    verificarTurno = async() => {
-        this.setState({loading:true, error:null})
-        try {
-            const response = await fetch(`/api/cajas/verificar/Turno`);
-            //console.log(response)
-            const data = await response.json();
-            //console.log(data)
-            this.setState({
-                loading: false,
-                IdTurno:data.Turno?data.Turno[0][0].IdTurnoCaja:null
-            })
-            if (this.state.IdTurno===null) {
-                this.props.history.push(`/AperturarTurnosMovcaja`)
-            }
-        } catch (error) {
-            this.setState({loading: false, error: error})
-        }
-    }
 
     getProductosMasVendidos = async () =>{
         this.setState({ loading: true, error: null });
@@ -1006,7 +985,7 @@ class PreVentaAdd extends React.Component{
             );
         }
 
-        if (this.state.dataProductos.productos.length===0 || this.state.IdTurno===null){
+        if (this.state.dataProductos.productos.length===0){
             return(
                 <React.Fragment>
                     <div>
