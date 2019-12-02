@@ -74,7 +74,7 @@ class PreventasList extends React.Component{
                   />
                   <div className="p-5">
                     <div>
-                      <PageLoading />
+                      Lista Vacía
                     </div>
                   </div>
                 </React.Fragment>

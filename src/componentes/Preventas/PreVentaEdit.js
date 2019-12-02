@@ -856,25 +856,24 @@ class PreVentaEdit extends React.Component{
     
         const {value} = event.target;
 
-        // if (Stock>=value || this.state.VenderConStock==1){
-            const variacionStock = value - listaItems[key].Cantidad
+        const variacionStock = value - listaItems[key].Cantidad
 
+        if (Stock>variacionStock || this.state.VenderConStock==1) {
             listaItems[key].Cantidad=value
 
             FindPrecioPorMayor(this.state.dataProductos.productos,item)
-            
+                
             listaItems[key].Monto=value*listaItems[key].PrecioVenta
 
             this.setState(this.state.detallePreventa)
             this.montoTotalDetalle(listaItems)
-            
-            this.ActualizarDetallePreventa(listaItems[key])
-            this.ActualizarStockComprometidoPreventa(listaItems[key],variacionStock)
-        // }else{
-        //     console.log(value)
-        //     notificationStock0(item)
-        // }
+                
+                this.ActualizarDetallePreventa(listaItems[key])
+                this.ActualizarStockComprometidoPreventa(listaItems[key],variacionStock)
 
+        }else{
+            notificationStock0(item)
+        }
     };
 
     InputPrecioVentaChange =(event,item)=>{
