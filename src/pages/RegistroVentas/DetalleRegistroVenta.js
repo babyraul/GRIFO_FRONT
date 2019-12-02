@@ -9,6 +9,8 @@ import child_icon_header from "../../componentes/images/icons8-add-property-501w
 import ReactTable from "react-table";
 import "react-table/react-table.css";
 import matchSorter from "match-sorter";
+import "react-moment";
+import moment from "moment";
 
 class DetalleRegistroVenta extends Component {
   constructor(props) {
@@ -105,7 +107,7 @@ class DetalleRegistroVenta extends Component {
               type="text"
               name="Nombre"
               autoFocus
-              value={this.formatDate(venta.FechaEmision)}
+              value={moment(venta.FechaEmision).format("YYYY-MM-DD")}
               className="form-control col-2"
               required
               readOnly
@@ -410,18 +412,7 @@ class DetalleRegistroVenta extends Component {
     }
   }
 
-  formatDate(date) {
-    var d = new Date(date),
-      month = "" + (d.getMonth() + 1),
-      day = "" + d.getDate(),
-      year = d.getFullYear();
-
-    if (month.length < 2) month = "0" + month;
-    if (day.length < 2) day = "0" + day;
-
-    return [year, month, day].join("-");
-  }
-
+  
   async handleSavePDF() {
     printA4(this.state.DetallesVenta, this.state.Venta);
   }
@@ -448,6 +439,7 @@ class DetalleRegistroVenta extends Component {
 
         <div className="detalles__venta">
           <div className="opciones__venta">
+            {this.state.Venta.Estado !== 'ANULADA' &&
             <button
               className="btn btn-outline-danger ml-1 mr-1"
               onClick={this.handleOnDeleteVenta(
@@ -456,6 +448,7 @@ class DetalleRegistroVenta extends Component {
             >
               Anular {<i className="fas fa-trash-alt"></i>}
             </button>
+            }
             <button
               className="btn btn-outline-success ml-1 mr-1"
               onClick={this.handleSavePDF}

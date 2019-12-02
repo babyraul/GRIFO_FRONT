@@ -238,9 +238,27 @@ const RegistrosVentasUI = props => {
                   }
                 },
                 {
+                  Header: "Cliente",
+                  id: "RazonSocial",
+                  accessor: d => d.RazonSocial,
+                  filterMethod: (filter, rows) =>
+                    matchSorter(rows, filter.value, { keys: ["RazonSocial"] }),
+                  filterAll: true,
+                  getProps: (state, rowInfo, column) => {
+                    return {
+                      style: {
+                        background:
+                          rowInfo && rowInfo.row.Estado === "ANULADA"
+                            ? "#ffcccc"
+                            : null
+                      }
+                    };
+                  }
+                },
+                {
                   Header: "Fecha",
                   id: "FechaEmision",
-                  accessor: d => props.formatDate(d.FechaEmision),
+                  accessor: d => (d.FechaEmision),
                   filterMethod: (filter, rows) =>
                     matchSorter(rows, filter.value, { keys: ["FechaEmision"] }),
                   filterAll: true,
@@ -272,8 +290,7 @@ const RegistrosVentasUI = props => {
                       }
                     };
                   }
-                },
-
+                },              
                 {
                   Header: "Estado",
                   id: "Estado",

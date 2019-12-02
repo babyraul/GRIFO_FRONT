@@ -5,6 +5,8 @@ import parent_icon_header from "../componentes/images/icons8-barcode-52.png";
 import child_icon_header from "../componentes/images/icons8-clipboard-52.png";
 import swal from "sweetalert";
 import jsPDF from "jspdf";
+import "react-moment";
+import moment from "moment";
 
 class GestionPreventas extends Component {
   constructor(props) {
@@ -22,19 +24,10 @@ class GestionPreventas extends Component {
   componentDidMount() {
     this.getPreventas(this.state.FechaPreventas);
   }
-  formatDate(date) {
-    var d = new Date(date),
-      month = "" + (d.getMonth() + 1),
-      day = "" + d.getDate(),
-      year = d.getFullYear();
-
-    if (month.length < 2) month = "0" + month;
-    if (day.length < 2) day = "0" + day;
-
-    return [year, month, day].join("-");
-  }
+  
   getPreventas(FechaPreventas) {
-    var FechaPreventas = this.formatDate(FechaPreventas);
+
+    var FechaPreventas =  moment(FechaPreventas).format("YYYY-MM-DD");
 
     fetch(`/api/gestionpreventas/preventas/list/${FechaPreventas}`)
       .then(response => response.json())
@@ -145,8 +138,7 @@ class GestionPreventas extends Component {
         <GestionPreventasUI
           {...this.state}
           handleProcesaPreventa={this.handleProcesaPreventa}
-          handleOnDeletePreventa={this.handleOnDeletePreventa}
-          formatDate = {this.formatDate}
+          handleOnDeletePreventa={this.handleOnDeletePreventa}         
           pdfViewer={this.handleSavePDF}
         />
       </div>

@@ -10,6 +10,9 @@ import ReactTable from "react-table";
 import "react-table/react-table.css";
 import matchSorter from "match-sorter";
 
+import "react-moment";
+import moment from "moment";
+
 class DetalleRegistroVale extends Component {
   constructor(props) {
     super(props);
@@ -81,7 +84,7 @@ class DetalleRegistroVale extends Component {
       })
       .catch(error => this.setState({ error, isLoading: false }));
   }
-  
+
   async getVale(IdVale) {
     var IdVale = this.props.match.params.IdVale;
 
@@ -106,7 +109,7 @@ class DetalleRegistroVale extends Component {
               type="text"
               name="Nombre"
               autoFocus
-              value={this.formatDate(Vale.FechaEmision)}
+              value={moment(Vale.FechaEmision).format("YYYY-MM-DD")}
               className="form-control col-2"
               required
               readOnly
@@ -227,7 +230,6 @@ class DetalleRegistroVale extends Component {
               required
               readOnly
             />
-            
           </div>
           <div className="form-group row">
             <label className="col-2">IGV</label>
@@ -240,8 +242,8 @@ class DetalleRegistroVale extends Component {
               required
               readOnly
             />
-            </div>
-            <div className="form-group row">
+          </div>
+          <div className="form-group row">
             <label className="col-2">ICBPER</label>
             <input
               type="text"
@@ -411,18 +413,6 @@ class DetalleRegistroVale extends Component {
     }
   }
 
-  formatDate(date) {
-    var d = new Date(date),
-      month = "" + (d.getMonth() + 1),
-      day = "" + d.getDate(),
-      year = d.getFullYear();
-
-    if (month.length < 2) month = "0" + month;
-    if (day.length < 2) day = "0" + day;
-
-    return [year, month, day].join("-");
-  }
-
   async handleSavePDF() {
     printA4(this.state.DetallesVale, this.state.Vale);
   }
@@ -457,14 +447,14 @@ class DetalleRegistroVale extends Component {
             >
               Procesar {<i class="fas fa-ellipsis-h"></i>}
             </button>
-            <button
-              className="btn btn-outline-danger ml-1 mr-1"
-              onClick={this.handleOnDeleteVale(
-                this.state.Vale.IdVale
-              )}
-            >
-              Anular {<i className="fas fa-trash-alt"></i>}
-            </button>
+            {this.state.Vale.Estado !== "ANULADO" && (
+              <button
+                className="btn btn-outline-danger ml-1 mr-1"
+                onClick={this.handleOnDeleteVale(this.state.Vale.IdVale)}
+              >
+                Anular {<i className="fas fa-trash-alt"></i>}
+              </button>
+            )}
             <button
               className="btn btn-outline-success ml-1 mr-1"
               onClick={this.handleSavePDF}

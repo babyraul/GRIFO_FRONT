@@ -3,6 +3,8 @@ import ReactTable from "react-table";
 import "react-table/react-table.css";
 import matchSorter from "match-sorter";
 import ReactExport from "react-data-export";
+import "react-moment";
+import moment from "moment";
 
 const ExcelFile = ReactExport.ExcelFile;
 const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
@@ -148,7 +150,7 @@ const GestionPreventasUI = (props) => {
                 {
                     Header: "Fecha",
                     id: "fecha",
-                    accessor: d => props.formatDate(d.FechaEmision),
+                    accessor: d => moment(d.FechaEmision).format("YYYY-MM-DD"),
                     filterMethod: (filter, rows) =>
                       matchSorter(rows, filter.value, { keys: ["FechaEmision"] }),
                     filterAll: true
