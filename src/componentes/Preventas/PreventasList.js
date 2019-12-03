@@ -148,7 +148,7 @@ class PreventasList extends React.Component{
                                                 id: "Total",
                                                 headerClassName: "card-header bg-dark text-white",
                                                 width:100,
-                                                accessor: d => d.Total.toFixed(2),
+                                                accessor: d => d.Total.toLocaleString('en-GB', { minimumFractionDigits:2, maximumFractionDigits: 2 }),
                                                 filterMethod: (filter, rows) =>
                                                   matchSorter(rows, filter.value, { keys: ["Total"] }),
                                                 filterAll: true

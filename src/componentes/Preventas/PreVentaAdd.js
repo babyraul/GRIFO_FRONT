@@ -481,7 +481,7 @@ class PreVentaAdd extends React.Component{
                 let detProd=this.state.dataDetalle.item.map(dp=>({
                     ...dp,
                     Cantidad:1, 
-                    PrecioVenta:dp.Precio.toFixed(2), 
+                    PrecioVenta:dp.Precio, 
                     Monto:dp.Precio,
                     mensaje:"",
                     IdDetallePreventa:"",
@@ -797,7 +797,7 @@ class PreVentaAdd extends React.Component{
                     && findItem.IdTipoStock==3 && findItem.IdPrecioPlantilla==2)
             })
             return (((producto.Stock/producto.TipoCambio)-
-                (findStockComprometidoPreVentaCC.Stock/producto.TipoCambio)).toFixed(2))
+                (findStockComprometidoPreVentaCC.Stock/producto.TipoCambio)))
          }else{
             if (producto.IdTipoStock==2) {
                 const findStockComprometidoPreVentaSC= listaProducto.find( findItem =>{    
@@ -809,8 +809,8 @@ class PreVentaAdd extends React.Component{
                 /**ESTE IF ESTA PARA QUITAR UN VEZ TODOS TENGAN TIPOSTOCK=5 */
                 if (findStockComprometidoPreVentaSC) {
                     return (((producto.Stock/producto.TipoCambio)-
-                        (findStockComprometidoPreVentaSC.Stock/producto.TipoCambio)).toFixed(2)) 
-                }else{return ((producto.Stock/producto.TipoCambio).toFixed(2))}
+                        (findStockComprometidoPreVentaSC.Stock/producto.TipoCambio))) 
+                }else{return ((producto.Stock/producto.TipoCambio))}
                 
             }
          }
@@ -1225,7 +1225,11 @@ class PreVentaAdd extends React.Component{
                         <div className="totals__containerPreventa">
                             <div className="totals__containerPreventa--item-total">
                                 <p>Total S./</p>
-                                <input type="text" value={this.state.totalMonto.toFixed(2)} readOnly></input>
+                                <input type="text" 
+                                    value={this.state.totalMonto.toLocaleString('en-GB', { minimumFractionDigits:2, maximumFractionDigits: 2 })} 
+                                    readOnly
+                                >
+                                </input>
                             </div>
                             <div className="totals__containerPreventa--item">
                                 <button
@@ -1401,7 +1405,11 @@ class PreVentaAdd extends React.Component{
                     <div className="totals__containerPreventa">
                         <div className="totals__containerPreventa--item-total">
                             <p>Total S./</p>
-                            <input type="text" value={this.state.totalMonto.toFixed(2)} readOnly></input>
+                            <input type="text" 
+                                value={this.state.totalMonto.toLocaleString('en-GB', { minimumFractionDigits:2, maximumFractionDigits: 2 })} 
+                                readOnly
+                            >
+                            </input>
                         </div>
                         <div className="totals__containerPreventa--item">
                             <button

@@ -22,7 +22,7 @@ class ListaProductos extends React.Component{
                                     </td>
                                     <td onClick={()=>this.props.AddProductoInList(producto)} bgcolor="#2E60FA">
                                         <div style={{ color: 'white',textAlign:"end"}}>
-                                            {producto.Precio.toFixed(2)}
+                                            {producto.Precio.toLocaleString('en-GB', { minimumFractionDigits:2, maximumFractionDigits: 2 })}
                                         </div>
                                     </td>
                                     {
@@ -31,13 +31,13 @@ class ListaProductos extends React.Component{
                                         (this.props.StockDisponible(producto) > producto.StockMinimo) ?
                                         <td onClick={()=>this.props.AddProductoInList(producto)} bgcolor="#BBBBBB">
                                             <div style={{ textAlign:"end" }}>
-                                                {this.props.StockDisponible(producto)}
+                                                {this.props.StockDisponible(producto).toLocaleString('en-GB', { minimumFractionDigits:2, maximumFractionDigits: 2 })}
                                             </div>
                                         </td> :
                                         /* ******SI ES MENOR, LA CELDA SE MUESTRA ROJIZA ******* */
                                         <td onClick={()=>this.props.AddProductoInList(producto)} bgcolor="#FFCCCC">
                                             <div style={{ textAlign:"end" }}>
-                                                {this.props.StockDisponible(producto)}
+                                                {this.props.StockDisponible(producto).toLocaleString('en-GB', { minimumFractionDigits:2, maximumFractionDigits: 2 })}
                                             </div>
                                         </td>
                                     }

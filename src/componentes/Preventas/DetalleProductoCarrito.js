@@ -88,7 +88,9 @@ class DetalleProductoCarrito extends React.Component {
                             step="any"
                             min="0"
                             max="999999.999999"
-                            value={DetItem.PrecioVenta}
+                            value={DetItem.PrecioVenta
+                              /*.toLocaleString('en-GB', { minimumFractionDigits:2, maximumFractionDigits: 2 })*/
+                            }
                             onChange={e =>
                               this.props.InputPrecioVentaChange(e, DetItem)
                             }
@@ -102,7 +104,9 @@ class DetalleProductoCarrito extends React.Component {
                       </div>
                     </td>
                     <td style={{ padding: 0 }}>
-                      <div>{DetItem.Monto.toFixed(2)}</div>
+                      <div>
+                        {DetItem.Monto.toLocaleString('en-GB', { minimumFractionDigits:2, maximumFractionDigits: 2 })}
+                      </div>
                       <div className="collapse mt-1" id="collapsePrecios">
                         <select
                           required
