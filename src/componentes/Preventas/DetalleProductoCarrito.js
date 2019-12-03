@@ -83,7 +83,8 @@ class DetalleProductoCarrito extends React.Component {
                             type="number"
                             style={{
                               backgroundColor: "#2E60FA",
-                              color: "white"
+                              color: "white",
+                              textAlign: "end"
                             }}
                             step="any"
                             min="0"
@@ -104,7 +105,7 @@ class DetalleProductoCarrito extends React.Component {
                       </div>
                     </td>
                     <td style={{ padding: 0 }}>
-                      <div>
+                      <div className="totalDetItem" style={{ textAlign: "end" }}>
                         {DetItem.Monto.toLocaleString('en-GB', { minimumFractionDigits:2, maximumFractionDigits: 2 })}
                       </div>
                       <div className="collapse mt-1" id="collapsePrecios">

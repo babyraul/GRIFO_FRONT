@@ -746,7 +746,8 @@ class PreVentaAdd extends React.Component{
             item.Monto=item.PrecioVenta*item.Cantidad
             notificationPrecioCosto(item)
             item.mensaje=""
-            this.setState(this.state.detallePreventa,this.ActualizarDetallePreventa(item))
+            this.setState(this.state.detallePreventa)
+            this.ActualizarDetallePreventa(item)
             this.montoTotalDetalle(this.state.detallePreventa.detalleItem)
         }else{item.mensaje=""}
         

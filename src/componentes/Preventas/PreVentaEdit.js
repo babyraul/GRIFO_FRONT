@@ -841,7 +841,8 @@ class PreVentaEdit extends React.Component{
             item.Monto=item.PrecioVenta*item.Cantidad
             notificationPrecioCosto(item)
             item.mensaje=""
-            this.setState(this.state.detallePreventa,this.ActualizarDetallePreventa(item))
+            this.setState(this.state.detallePreventa)
+            this.ActualizarDetallePreventa(item)
             this.montoTotalDetalle(this.state.detallePreventa.detalleItem)
         }else{item.mensaje=""}
         
@@ -888,7 +889,7 @@ class PreVentaEdit extends React.Component{
             listaItems[key].Monto=value*listaItems[key].Cantidad
             this.montoTotalDetalle(listaItems)
         }
-       
+
         this.ActualizarDetallePreventa(listaItems[key])
     }
 
@@ -1515,7 +1516,7 @@ class PreVentaEdit extends React.Component{
                                     )}
                                 >
                                 Cancelar Preventa
-                                </button>
+                                </button> 
                             }
                             
                         </div>
