@@ -63,6 +63,7 @@ class Pagos extends Component {
     this.setRedirect = this.setRedirect.bind(this);
     this.handlePrintTicket = this.handlePrintTicket.bind(this);
     this.handleFocus = this.handleFocus.bind(this);
+    this.getVale = this.getVale.bind(this);
   }
 
   async componentDidMount() {
@@ -372,10 +373,15 @@ class Pagos extends Component {
           const [{ IdRegistroVenta }] = table_data;
 
           this.setState({ IdRegistroVenta: IdRegistroVenta });
+          
+          
           await Promise.all([
             this.registrarPago(IdRegistroVenta),
-            this.getVenta(IdRegistroVenta),
-            this.getDetalleVenta(IdRegistroVenta)
+            this.state.TipoComprobante !== VALE ?
+            (this.getVenta(IdRegistroVenta),
+            this.getDetalleVenta(IdRegistroVenta)) :
+            (this.getVale(IdRegistroVenta),
+            this.getDetalleVale(IdRegistroVenta) )          
           ]);
 
           //this.props.history.push('/gestionpreventas')
@@ -417,9 +423,36 @@ class Pagos extends Component {
       .catch(error => this.setState({ error, isLoading: false }));
   }
 
-  
-  registrarPago(IdRegistroVenta) {
+
+  async getVale(IdVale) {
     
+    await fetch(`/api/vales/get/${IdVale}`)
+      .then(response => response.json())
+      .then(
+        Venta =>
+          this.setState({
+            Venta: Venta.respuesta[0],
+            isLoading: false
+          }),
+        swal("¡CORRECTO!", "Venta Registrada", "success")
+      )
+
+      .catch(error => this.setState({ error, isLoading: false }));
+  }
+  async getDetalleVale(IdVale) {    
+    await fetch(`/api/vales/detalles/${IdVale}`)
+      .then(response => response.json())
+      .then(DetallesVenta =>
+        this.setState({
+          DetallesVenta: DetallesVenta.respuesta,
+          isLoading: false
+        })
+      )
+      .catch(error => this.setState({ error, isLoading: false }));
+  }
+
+  
+  registrarPago(IdRegistroVenta) {    
     const DetallesPagos = this.state.Pagos.map(pago => {
       return [
         IdRegistroVenta,
