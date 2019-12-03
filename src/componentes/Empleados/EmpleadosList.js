@@ -60,23 +60,23 @@ class EmpleadosList extends React.Component {
                     matchSorter(rows, filter.value, { keys: ["Correo"] }),
                   filterAll: true
                 },
-                {
-                  Header: "Fecha de Ingreso",
-                  id: "FechaIngreso",
-                  headerClassName: "card-header bg-dark text-white",
-                  width: 100,
-                  Cell: original => {
-                    return (
-                      <Moment format="YYYY-MM-DD">
-                        {original.original.FechaIngreso}
-                      </Moment>
-                    );
-                  },
-                  accessor: d => d.FechaIngreso,
-                  filterMethod: (filter, rows) =>
-                    matchSorter(rows, filter.value, { keys: ["FechaIngreso"] }),
-                  filterAll: true
-                },
+                // {
+                //   Header: "Fecha de Ingreso",
+                //   id: "FechaIngreso",
+                //   headerClassName: "card-header bg-dark text-white",
+                //   width: 100,
+                //   Cell: original => {
+                //     return (
+                //       <Moment format="YYYY-MM-DD">
+                //         {original.original.FechaIngreso}
+                //       </Moment>
+                //     );
+                //   },
+                //   accessor: d => d.FechaIngreso,
+                //   filterMethod: (filter, rows) =>
+                //     matchSorter(rows, filter.value, { keys: ["FechaIngreso"] }),
+                //   filterAll: true
+                // },
                 {
                   Header: "Editar",
                   filterable: false,
