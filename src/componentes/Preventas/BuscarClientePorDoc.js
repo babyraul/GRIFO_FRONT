@@ -58,7 +58,7 @@ class BuscarClientePorDoc extends React.Component {
             ></i>  
           </button> */}
           <button title="mostrar/ocultar Precios"
-            className="btn btn-primary"
+            className="btn btn-warning"
             data-toggle="collapse"
             data-target="#collapsePrecios"
             aria-expanded="false"

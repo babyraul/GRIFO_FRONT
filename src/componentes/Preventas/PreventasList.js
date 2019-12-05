@@ -174,6 +174,16 @@ class PreventasList extends React.Component{
                                                 filterAll: true
                                             },
                                             {
+                                              Header: "Usuario",
+                                              id: "Usuario",
+                                              headerClassName: "card-header bg-dark text-white",
+                                              width:120,
+                                              accessor: d => d.Usuario,
+                                              filterMethod: (filter, rows) =>
+                                                matchSorter(rows, filter.value, { keys: ["Usuario"] }),
+                                              filterAll: true
+                                            },
+                                            {
                                                 Header: "Acción",
                                                 filterable:false,
                                                 headerClassName: "card-header bg-dark text-white",

@@ -26,9 +26,10 @@ class ListaProductos extends React.Component {
                             </td>
                             <td onClick={() => this.props.AddProductoInList(producto)} bgcolor="#2E60FA">
                                 <div style={{ color: "white", textAlign: "end" }}>
-                                    {producto.Precio
-                                        .toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2})
-                                    }
+                                  <label className="mr-1">{producto.Simbolo}</label>
+                                  {producto.Precio
+                                    .toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2})
+                                  }
                                 </div>
                             </td>
                             <td onClick={() => this.props.AddProductoInList(producto)} bgcolor="#BBBBBB">
@@ -48,9 +49,10 @@ class ListaProductos extends React.Component {
                             </td>
                             <td onClick={() => this.props.AddProductoInList(producto)} bgcolor="#2E60FA">
                                 <div style={{ color: "white", textAlign: "end" }}>
-                                    {producto.Precio
-                                        .toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2})
-                                    }
+                                  <label className="mr-1">{producto.Simbolo}</label>
+                                  {producto.Precio
+                                    .toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2})
+                                  }
                                 </div>
                             </td>
                             <td onClick={() => this.props.AddProductoInList(producto)} bgcolor="#FFCCCC">

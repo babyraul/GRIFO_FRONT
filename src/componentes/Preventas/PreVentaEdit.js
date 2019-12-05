@@ -411,8 +411,10 @@ class PreVentaEdit extends React.Component{
                 loading: false,
                 TiposDocumentosSunat:data.DocumentosSunat
             });
+            console.log(data)
         } catch (error) {
             this.setState({ loading: false, error: error });
+            console.log(error)
         }
     }
 
