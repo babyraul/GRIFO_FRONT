@@ -204,6 +204,7 @@ class PreVentaEdit extends React.Component{
                     ...dp,
                     mensaje:"",
                     IdPrecioPlantilla:item.IdPrecioPlantilla,
+                    Simbolo:item.Simbolo,
                     PrecioEspecial:FindPrecioEspecial(this.state.dataProductos.productos,listaItems[i]),
                     PrecioFamiliar:FindPrecioFamiliar(this.state.dataProductos.productos,listaItems[i]),
                     PrecioCosto:GetPrecioCosto(this.state.dataProductos.productos,listaItems[i]),
@@ -215,7 +216,6 @@ class PreVentaEdit extends React.Component{
                     detProd[i].Monto=detProd[i].PrecioVenta*detProd[i].Cantidad
                 }
                 this.state.detallePreventa.detalleItem.push(detProd[i])
-                
             }
         }
         this.setState(this.state.detallePreventa)
@@ -411,8 +411,10 @@ class PreVentaEdit extends React.Component{
                 loading: false,
                 TiposDocumentosSunat:data.DocumentosSunat
             });
+            console.log(data)
         } catch (error) {
             this.setState({ loading: false, error: error });
+            console.log(error)
         }
     }
 
@@ -841,7 +843,8 @@ class PreVentaEdit extends React.Component{
             item.Monto=item.PrecioVenta*item.Cantidad
             notificationPrecioCosto(item)
             item.mensaje=""
-            this.setState(this.state.detallePreventa,this.ActualizarDetallePreventa(item))
+            this.setState(this.state.detallePreventa)
+            this.ActualizarDetallePreventa(item)
             this.montoTotalDetalle(this.state.detallePreventa.detalleItem)
         }else{item.mensaje=""}
         
@@ -888,7 +891,7 @@ class PreVentaEdit extends React.Component{
             listaItems[key].Monto=value*listaItems[key].Cantidad
             this.montoTotalDetalle(listaItems)
         }
-       
+
         this.ActualizarDetallePreventa(listaItems[key])
     }
 
@@ -1211,7 +1214,7 @@ class PreVentaEdit extends React.Component{
                                             <button 
                                                 onClick={this.handleOpenModal}
                                                 type="button"
-                                                className="btn btn-warning"
+                                                className="btn btn-warning btn-sm"
                                                 title="Seleccionar Almacén"
                                             >
                                                 <i className="fa fa-warehouse" title="Seleccionar Almacén"></i>
@@ -1418,7 +1421,7 @@ class PreVentaEdit extends React.Component{
                                         <button 
                                             onClick={this.handleOpenModal}
                                             type="button"
-                                            className="btn btn-warning"
+                                            className="btn btn-warning btn-sm"
                                             title="Seleccionar Almacén"
                                         >
                                             <i className="fa fa-warehouse" title="Seleccionar Almacén"></i>
@@ -1515,7 +1518,7 @@ class PreVentaEdit extends React.Component{
                                     )}
                                 >
                                 Cancelar Preventa
-                                </button>
+                                </button> 
                             }
                             
                         </div>
