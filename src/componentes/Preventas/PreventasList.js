@@ -137,7 +137,7 @@ class PreventasList extends React.Component{
                                                 Header: "Fecha de Emisión",
                                                 id: "FechaEmision",
                                                 headerClassName: "card-header bg-dark text-white",
-                                                width:200,
+                                                width:180,
                                                 accessor: d => d.FechaEmision,
                                                 filterMethod: (filter, rows) =>
                                                   matchSorter(rows, filter.value, { keys: ["FechaEmision"] }),
@@ -147,17 +147,18 @@ class PreventasList extends React.Component{
                                                 Header: "Monto Total",
                                                 id: "Total",
                                                 headerClassName: "card-header bg-dark text-white",
-                                                width:100,
-                                                accessor: d => d.Total.toLocaleString('en-GB', { minimumFractionDigits:2, maximumFractionDigits: 2 }),
+                                                width:150,
+                                                accessor: d => d.Simbolo.concat(" ",
+                                                  d.Total.toLocaleString('en-GB', { minimumFractionDigits:2, maximumFractionDigits: 2 })),
                                                 filterMethod: (filter, rows) =>
                                                   matchSorter(rows, filter.value, { keys: ["Total"] }),
                                                 filterAll: true
                                             },
                                             {
-                                                Header: "Modo de Pago",
+                                                Header: "Pago",
                                                 id: "ModalidadPagoNombre",
                                                 headerClassName: "card-header bg-dark text-white",
-                                                width:100,
+                                                width:80,
                                                 accessor: d => d.ModalidadPagoNombre,
                                                 filterMethod: (filter, rows) =>
                                                   matchSorter(rows, filter.value, { keys: ["ModalidadPagoNombre"] }),

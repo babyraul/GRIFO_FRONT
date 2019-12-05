@@ -7,7 +7,7 @@ class ListaProductos extends React.Component {
         <table className="table table-hover">
           <thead>
             <tr>
-              <th>Producto</th>
+              <th>Producto/Presentación</th>
               <th>Precio</th>
               <th>Stock</th>
             </tr>
@@ -20,19 +20,23 @@ class ListaProductos extends React.Component {
                  * *****************Y GRIS EN EL STOCK****************    */
                 (this.props.StockDisponible(producto) > producto.StockMinimo) ? 
                     (
-                        <tr key="{producto.IdStock}">
-                            <td onClick={() => this.props.AddProductoInList(producto)} style={{ fontSize: "14px" }}>
+                        <tr key="{producto.IdStock}" onClick={() => this.props.AddProductoInList(producto)}>
+                            <td style={{ fontSize: "14px" }}>
                                 {producto.NombreProducto} {producto.NombrePresentacion}
                             </td>
-                            <td onClick={() => this.props.AddProductoInList(producto)} bgcolor="#2E60FA">
+                            <td bgcolor="#2E60FA" style={{ padding: 0 }}>
+                              <td>
+                                <label style={{ color: "white"}}>{producto.Simbolo}</label>
+                              </td>
+                              <td className="col-12">
                                 <div style={{ color: "white", textAlign: "end" }}>
-                                  <label className="mr-1">{producto.Simbolo}</label>
                                   {producto.Precio
                                     .toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2})
                                   }
                                 </div>
+                              </td>
                             </td>
-                            <td onClick={() => this.props.AddProductoInList(producto)} bgcolor="#BBBBBB">
+                            <td bgcolor="#BBBBBB">
                                 <div style={{ textAlign: "end" }}>
                                     {this.props.StockDisponible(producto)
                                         .toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2})
@@ -43,19 +47,23 @@ class ListaProductos extends React.Component {
                     ) : 
                   /* ******SI ES MENOR, LAS CELDAS SE MUESTRAN ROJIZAS ******* */
                     (
-                        <tr key="{producto.IdStock}">
-                            <td onClick={() => this.props.AddProductoInList(producto)} style={{ fontSize: "14px" }} bgcolor="#FFCCCC">
+                        <tr key="{producto.IdStock}" onClick={() => this.props.AddProductoInList(producto)}>
+                            <td style={{ fontSize: "14px" }} bgcolor="#FFCCCC">
                                 {producto.NombreProducto} {producto.NombrePresentacion}
                             </td>
-                            <td onClick={() => this.props.AddProductoInList(producto)} bgcolor="#2E60FA">
+                            <td bgcolor="#2E60FA" style={{ padding: 0 }}>
+                              <td>
+                                <label style={{ color: "white"}}>{producto.Simbolo}</label>
+                              </td>
+                              <td className="col-12">
                                 <div style={{ color: "white", textAlign: "end" }}>
-                                  <label className="mr-1">{producto.Simbolo}</label>
                                   {producto.Precio
                                     .toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2})
                                   }
                                 </div>
+                              </td>
                             </td>
-                            <td onClick={() => this.props.AddProductoInList(producto)} bgcolor="#FFCCCC">
+                            <td bgcolor="#FFCCCC">
                                 <div style={{ textAlign: "end" }}>
                                     {this.props.StockDisponible(producto)
                                         .toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2})

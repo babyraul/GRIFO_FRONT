@@ -204,6 +204,7 @@ class PreVentaEdit extends React.Component{
                     ...dp,
                     mensaje:"",
                     IdPrecioPlantilla:item.IdPrecioPlantilla,
+                    Simbolo:item.Simbolo,
                     PrecioEspecial:FindPrecioEspecial(this.state.dataProductos.productos,listaItems[i]),
                     PrecioFamiliar:FindPrecioFamiliar(this.state.dataProductos.productos,listaItems[i]),
                     PrecioCosto:GetPrecioCosto(this.state.dataProductos.productos,listaItems[i]),
@@ -215,7 +216,6 @@ class PreVentaEdit extends React.Component{
                     detProd[i].Monto=detProd[i].PrecioVenta*detProd[i].Cantidad
                 }
                 this.state.detallePreventa.detalleItem.push(detProd[i])
-                
             }
         }
         this.setState(this.state.detallePreventa)
@@ -1214,7 +1214,7 @@ class PreVentaEdit extends React.Component{
                                             <button 
                                                 onClick={this.handleOpenModal}
                                                 type="button"
-                                                className="btn btn-warning"
+                                                className="btn btn-warning btn-sm"
                                                 title="Seleccionar Almacén"
                                             >
                                                 <i className="fa fa-warehouse" title="Seleccionar Almacén"></i>
@@ -1421,7 +1421,7 @@ class PreVentaEdit extends React.Component{
                                         <button 
                                             onClick={this.handleOpenModal}
                                             type="button"
-                                            className="btn btn-warning"
+                                            className="btn btn-warning btn-sm"
                                             title="Seleccionar Almacén"
                                         >
                                             <i className="fa fa-warehouse" title="Seleccionar Almacén"></i>

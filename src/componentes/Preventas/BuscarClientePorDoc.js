@@ -6,7 +6,7 @@ class BuscarClientePorDoc extends React.Component {
       <React.Fragment>
         <div className="mb-2">Datos del Cliente: 
           <button
-              className="btn btn-primary ml-1"
+              className="btn btn-primary btn-sm ml-1"
               onClick={this.props.handleClickNuevo}
               title="Nuevo Cliente"
             >
@@ -35,7 +35,7 @@ class BuscarClientePorDoc extends React.Component {
           />
         </div>
         <div className="mb-1 mt-1">
-          <button title="mostrar/ocultar opciones"
+          {/* <button title="mostrar/ocultar opciones"
             className="btn btn-primary mr-1"
             data-toggle="collapse"
             data-target="#collapseExample"
@@ -45,7 +45,7 @@ class BuscarClientePorDoc extends React.Component {
               className="fa fa-edit"
               title="mostrar/ocultar opciones"
             ></i>  
-          </button>
+          </button> */}
           {/* <button title="mostrar/ocultar Teclado Numerico"
             className="btn btn-primary mr-1"
             data-toggle="collapse"
@@ -57,7 +57,7 @@ class BuscarClientePorDoc extends React.Component {
               title="mostrar/ocultar Teclado Numerico"
             ></i>  
           </button> */}
-          <button title="mostrar/ocultar Precios"
+          {/* <button title="mostrar/ocultar Precios"
             className="btn btn-warning"
             data-toggle="collapse"
             data-target="#collapsePrecios"
@@ -67,7 +67,7 @@ class BuscarClientePorDoc extends React.Component {
               className="fa fa-coins"
               title="mostrar/ocultar Precios"
             ></i>
-          </button>
+          </button> */}
         </div>
       </React.Fragment>
     );
