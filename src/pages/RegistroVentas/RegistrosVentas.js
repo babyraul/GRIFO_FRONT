@@ -57,17 +57,19 @@ class RegistrosVentas extends Component {
     }
   }
 
+  downloadPLE(filename, text) {
+    var element = document.createElement("a");
+    element.setAttribute(
+      "href",
+      "data:text/plain;charset=utf-8," + encodeURIComponent(text)
+    );
+    element.setAttribute("download", filename);
 
-   downloadPLE(filename, text) {
-    var element = document.createElement('a');
-    element.setAttribute('href', 'data:text/plain;charset=utf-8,' + encodeURIComponent(text));
-    element.setAttribute('download', filename);
-  
-    element.style.display = 'none';
+    element.style.display = "none";
     document.body.appendChild(element);
-  
+
     element.click();
-  
+
     document.body.removeChild(element);
   }
 
@@ -77,10 +79,28 @@ class RegistrosVentas extends Component {
 
     const ple = await this.getPLE(Mes, Year);
 
-    const pleFixed=ple.respuesta.map(ple=>ple.PLE).join('\n');
+    const pleFixed = ple.respuesta.map(ple => ple.PLE).join("\n");
 
-     this.downloadPLE("hello.txt", pleFixed);
+    /** CREANDO EL NOMBRE DEL ARCHIVO CON LA NOMENCLATURA EXIGIDA EN LA SUNAT **************/
+    /** DOCUMENTACIÓN SE ENCUENTRA EN PAGINA DE SUNAT: NOMENCLATURA DE LIBROS ELECTRÓNICOS**/
 
+    const IDFIJO = "LE";
+    const RUC = this.state.Ruc;
+    const YEAR = this.state.Year;
+    let MES = this.state.Mes.toString();
+    MES = MES.padStart(2, "0");
+    console.log(MES);
+    const DIA = "00";
+    const IDLIBRO = "140100";
+    const CODOPORTUNIDAD = "00";
+    const IDOPERACIONES =  1;
+    const IDCONTENIDO = 1;
+    const MONEDA = 1;
+    const IDPLEFIJO = 1;
+
+    const nomenclaturaPLE = IDFIJO + RUC + YEAR + MES + DIA + IDLIBRO + CODOPORTUNIDAD + IDOPERACIONES + IDCONTENIDO + MONEDA + IDPLEFIJO;
+
+    this.downloadPLE(nomenclaturaPLE, pleFixed);
   }
   handleVerVenta(IdRegistroVentas) {
     return () => {
