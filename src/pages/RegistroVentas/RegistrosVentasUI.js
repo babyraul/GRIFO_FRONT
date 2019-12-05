@@ -169,7 +169,12 @@ const RegistrosVentasUI = props => {
       <div className="container">
       <div className="row mb-3" align="right">
         <div className="col-12">
-        
+        <button
+            className="btn btn-outline-warning"
+            onClick={props.txtPLE}
+          >
+            {<i class="fas fa-file-export"></i>}
+          </button>
           <button
             className="btn btn-outline-danger ml-1 mr-1"
             onClick={props.pdfViewer}
