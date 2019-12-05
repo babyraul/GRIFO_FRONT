@@ -34,17 +34,7 @@ import { Style, Section } from "../../pages/RegistroVentas/ClasesImpresion.js";
 import { isNull } from 'util';
 import { tsMethodSignature } from '@babel/types';
 
-function loadImage(url) {
-    return new Promise(resolve => {
-      let img = new Image();
-      img.onload = () => resolve(img);
-      img.crossOrigin = "anonymous";
-      // img.style.height = "40px";
-      // img.style.width = "40px";
-      img.src = url;
-      console.log(img);
-    });
-  }
+
 
 class AperturarTurnosMovcaja extends React.Component{
     constructor(){
@@ -103,7 +93,7 @@ class AperturarTurnosMovcaja extends React.Component{
             ObservacionApertura:'',
 //Datos del movimiento
             tipoObtenerMovimientos:'',  
-            IdSupervisorMov:'', //Por ahora, se elige un usuario y se valida con su clave. Tiene que ver un tema de permisos, roles y usuarios para poder obtener el superviso que le dará el permiso para el movimiento
+            IdSupervisorMov:null, //Por ahora, se elige un usuario y se valida con su clave. Tiene que ver un tema de permisos, roles y usuarios para poder obtener el superviso que le dará el permiso para el movimiento
             SupervisorMov:'',
             PasswordMov:'',
             ConfirmacionMov:false,
@@ -125,6 +115,8 @@ class AperturarTurnosMovcaja extends React.Component{
             monedas01:0,
 //Arqueo
             ArqueoShow:true,
+            SupEnMov: true,
+            
             data: {
                 movCajas:[]
             },
@@ -168,7 +160,9 @@ class AperturarTurnosMovcaja extends React.Component{
         this.handleSavePDF = this.handleSavePDF.bind(this);
         this.TraerInfoPDF = this.TraerInfoPDF.bind(this);
         this.ToDay = this.ToDay.bind(this);
-        
+        //Confirmacion Supervisor para montos
+        this.confirmacionSupervisor = this.confirmacionSupervisor.bind(this)
+        this.loadImage = this.loadImage.bind(this)
     }
 
     componentDidMount(){
@@ -184,6 +178,21 @@ class AperturarTurnosMovcaja extends React.Component{
 
         //this.obtenerMovimientos()
     }
+    
+     loadImage = async(url) => {
+    const response = await fetch(`/api/empresas/Logos/traer/${url}`);
+    const data = response
+    return new Promise(resolve => {
+      let img = new Image();
+      img.onload = () => resolve(img);
+      img.crossOrigin = "anonymous";
+      // img.style.height = "40px";
+      // img.style.width = "40px";
+      
+      console.log("getLogos ",data)
+      img.src = data.url
+    });
+  }
 
     AperturarTurno = async(e) =>{  //Otro Componente
         //Aqui va todo el modal con la información para aperturar una caja
@@ -204,7 +213,7 @@ class AperturarTurnosMovcaja extends React.Component{
                 }
             })
             const rpta = await res.json() //Es una promesa, se usa await para recibir el resultado de la funcion JSON
-            console.log(rpta[0][0], rpta[1][0]) //00 es el IdTurnoCaja y el 10 es ManejaArqueo (En base a esto se musestra el arqueo, se activa/Desactiva el ingreso monto final)
+            console.log(rpta[0][0], rpta[1][0], rpta[2][0]) //00 es el IdTurnoCaja y el 10 es ManejaArqueo (En base a esto se musestra el arqueo, se activa/Desactiva el ingreso monto final) y 20 es para saber si el supervisor aprueba o no los movimientos
             if (rpta[1][0] == 1) {
                 this.setState({
                     ArqueoShow: false
@@ -214,6 +223,17 @@ class AperturarTurnosMovcaja extends React.Component{
                     ArqueoShow: true
                 })
             }
+
+            if (rpta[2][0] == 1) {
+                this.setState({
+                    SupEnMov: false
+                })
+            }else {
+                this.setState({
+                    SupEnMov: true
+                })
+            }
+
         }
         catch (err) {console.log(err)}
         await this.ActivarMovimientos()
@@ -260,6 +280,7 @@ class AperturarTurnosMovcaja extends React.Component{
 
                     Saldo:parseFloat(data.Turno[0][0].MontoFinalEfectivoSistema)
                 })
+                console.log("supervisor para movimientos ",data.Turno[2][0])
                 //Verificar con un if si lo que retorna es el turno entero o null para mostrar Aperturar o Cerrar
                 if (data.Turno[1][0].Estado == 1) {
                     this.setState({
@@ -268,6 +289,15 @@ class AperturarTurnosMovcaja extends React.Component{
                 }else {
                     this.setState({
                         ArqueoShow: true
+                    })
+                }
+                if (data.Turno[2][0].EstadoSupEnMov == 1) {
+                    this.setState({
+                        SupEnMov: true
+                    })
+                }else {
+                    this.setState({
+                        SupEnMov: false
                     })
                 }
                 this.obtenerMovimientos()
@@ -512,7 +542,7 @@ class AperturarTurnosMovcaja extends React.Component{
 
     LimpiarPantalla = () => {
         this.setState({
-            IdSupervisorMov: '', //Cambiar por el ID del supervisor que seleccione en el movimiento
+            IdSupervisorMov: null, //Cambiar por el ID del supervisor que seleccione en el movimiento
             TipoMovimiento:'Seleccionar',
             Monto:0,
             MontoFinalEfectivoSistemaTemp:this.state.MontoFinalEfectivoSistema,
@@ -732,6 +762,9 @@ class AperturarTurnosMovcaja extends React.Component{
                             break;
                     }
                 }
+                this.setState({
+                    MontoVentasSistema: data[0][0][0].TotalPorTipoPago + data[0][1][0].TotalPorTipoPagoVales
+                })
                 
             }
 
@@ -1172,7 +1205,7 @@ class AperturarTurnosMovcaja extends React.Component{
                 loading: false,
                 dataPdf: data
             })
-            console.log(data[0][0][0])            
+            console.log("Info de pdf --------- ",data[0][0][0])            
         }catch(error){
             this.setState({loading: false, error: error})
         }
@@ -1214,109 +1247,7 @@ class AperturarTurnosMovcaja extends React.Component{
 
     handleSavePDF = async() => {
         await this.TraerInfoPDF();
-        //*********** Tablas
-        // let doc = new jsPDF({
-        //   orientation: "landscape"
-        // });
-        // var pageHeight =
-        //   doc.internal.pageSize.height || doc.internal.pageSize.getHeight();
-        // var pageWidth =
-        //   doc.internal.pageSize.width || doc.internal.pageSize.getWidth();
-        // doc.setFontSize(14);
-        // doc.text("REPORTE DE CIERRE DE CAJA:", 10, 10);//(landscape 110 --- portrait 70)
-        // doc.setFontSize(14);
-        // doc.text("SISTEMA", 135, 10);
-        // doc.autoTable({
-        //     head: [['MONTO INICIAL','MONTO VENTAS','MONTO ENTRADAS','MONTO SALIDAS','MONTO TOTAL EFECTIVO','MONTO TARJETA MASTERCARD','MONTO TARJETA VISA','MONTO TARJETA AMERICAN','MONTO OTRAS TARJETAS','MONTO FINAL TOTAL']],
-        //     body:[
-        //       [`${this.state.MontoInicial}`,`${this.state.MontoVentasSistema}`,`${this.state.MontoEntradas}`,`${this.state.MontoSalidas}`,`${(this.state.MontoFinalEfectivoSistema).toFixed(6)}`,`${this.state.MontoFinalTarjetaMasterCardSistema}`,`${this.state.MontoFinalTarjetaVisaSistema}`,`${this.state.MontoFinalTarjetaAmericanSistema}`,`${this.state.MontoFinalOtraTarjetaSistema}`,`${(this.state.MontoFinalEfectivoSistema + this.state.MontoFinalTarjetaMasterCardSistema +this.state.MontoFinalTarjetaVisaSistema + this.state.MontoFinalTarjetaAmericanSistema +this.state.MontoFinalOtraTarjetaSistema).toFixed(6)}`]
-        //     ]
-        //   });
-        //   doc.setFontSize(14);
-        //   doc.text("FISICO", 135, 43);//(landscape 110 --- portrait 70)
-
-        //   doc.autoTable({
-        //     head: [['MONTO INICIAL','MONTO VENTAS','MONTO ENTRADAS','MONTO SALIDAS','MONTO TOTAL EFECTIVO','MONTO TARJETA MASTERCARD','MONTO TARJETA VISA','MONTO TARJETA AMERICAN','MONTO OTRAS TARJETAS','MONTO FINAL TOTAL']],
-        //     body:[
-        //       [`${this.state.MontoInicial}`,``,``,``,`${(this.state.MontoFinalEfectivoFisico).toFixed(6)}`,`${this.state.MontoFinalTarjetaMasterCardFisico}`,`${this.state.MontoFinalTarjetaVisaFisico}`,`${this.state.MontoFinalTarjetaAmericanFisico}`,`${this.state.MontoFinalOtraTarjetaFisico}`,`${(this.state.MontoFinalEfectivoFisico + this.state.MontoFinalTarjetaMasterCardFisico +this.state.MontoFinalTarjetaVisaFisico + this.state.MontoFinalTarjetaAmericanFisico +this.state.MontoFinalOtraTarjetaFisico).toFixed(6)}`]
-        //     ]
-        //   });
-
-        /************** Info parecida al de MiFactura
-        let doc = new jsPDF({
-          orientation: "portrait"
-        });
-        var pageHeight =
-          doc.internal.pageSize.height || doc.internal.pageSize.getHeight();
-        var pageWidth =
-        doc.internal.pageSize.width || doc.internal.pageSize.getWidth();
-
-        let posY = 1;
-        let restC = pageWidth - 142
-
-        doc.setFontSize(8);
-posY = posY + 2;
-        doc.text(`${this.state.dataPdf[0][0][0].Nombre}` , 20, posY);//Nombre sucursal  3
-posY = posY + 3;
-        doc.text(`RUC: ${this.state.dataPdf[0][0][0].Ruc}` , 22, posY);//Ruc 6
-        doc.setFontSize(5);
-posY = posY + 3;
-        doc.text(`${this.state.dataPdf[0][0][0].Direccion}` , 8, posY);//Direccion 9
-        doc.setFontSize(8);
-        doc.setFontStyle("bold")
-posY = posY + 4;
-        doc.text("CORTE DE CAJA", 23, posY);//(landscape 110 --- portrait 80) 13
-        doc.setFontStyle("normal")
-posY = posY + 2;
-        doc.text(`${this.state.dataPdf[0][0][0].NombreUbigeo}`,1,posY); //15
-        doc.setFontSize(6);
-posY = posY + 3;
-        doc.text(`${this.state.dataPdf[0][0][0].NombreUbigeo}`,1,posY); //18
-        doc.setFontSize(8);
-        doc.setFontStyle("bold")
-posY = posY + 1;
-        doc.text("_______________________________________________",1,posY); //19
-        doc.setFontStyle("normal")
-posY = posY + 4;
-        doc.setFontSize(8);
-        doc.text(`FECHA: `,1,posY);
-        doc.text(`${this.ToDay()}`,restC - `${this.ToDay().length}`, posY);//Fecha y hora pageWidth 210
-posY = posY + 4;
-        doc.text(`VENDEDOR: `,1,posY);
-        doc.text(`${this.state.dataPdf[0][0][0].Usuario}`, restC - `${this.state.dataPdf[0][0][0].Usuario.length}`, posY);
-posY = posY + 4;
-        doc.text(`CAJA: `,1,posY);
-        doc.text(`${this.state.dataPdf[0][0][0].NombreCaja}`, restC - `${this.state.dataPdf[0][0][0].NombreCaja.length}`, posY);
-        doc.setFontStyle("bold")
-posY = posY + 1;
-        doc.text("_______________________________________________",1,posY); //19
-posY = posY + 4;
-        doc.text("DETALLE DE VENTA", 20, posY);//(landscape 110 --- portrait 80) 13
-        doc.setFontStyle("normal")
-posY = posY + 4;
-        doc.text(`EFECTIVO: `,1,posY);//REVISAR PORQUE TRAE 0
-        doc.text(`${(this.state.MontoFinalEfectivoSistema).toFixed(2)}`, restC - `${(this.state.MontoFinalEfectivoSistema).toFixed(2).length}`, posY);
-
-
-
-
-        // doc.text(`MONTO INICIAL: ${this.state.MontoInicial}`, 1, posY);
-        // doc.text(`MONTO VENTAS: ${this.state.MontoVentasSistema}`, 1, 24);
-        // doc.text(`MONTO ENTRADAS: ${this.state.MontoEntradas}`, 1, 27);
-        // doc.text(`MONTO SALIDAS: ${this.state.MontoSalidas}`, 1, 30);
-        // doc.text(`MONTO TOTAL EFECTIVO: ${(this.state.MontoFinalEfectivoSistema).toFixed(6)}`, 10, 50);
-        // doc.text(`MONTO TARJETA MASTERCARD: ${this.state.MontoFinalTarjetaMasterCardSistema}`, 10, 55);
-        // doc.text(`MONTO TARJETA VISA: ${this.state.MontoFinalTarjetaVisaSistema}`, 10, 60);
-        // doc.text(`MONTO TARJETA AMERICAN: ${this.state.MontoFinalTarjetaAmericanSistema}`, 10, 65);
-        // doc.text(`MONTO OTRAS TARJETAS: ${this.state.MontoFinalOtraTarjetaSistema}`, 10, 70);
-        // doc.text(`MONTO FINAL TOTAL: ${(this.state.MontoFinalEfectivoSistema + 
-        //                                 this.state.MontoFinalTarjetaMasterCardSistema +
-        //                                 this.state.MontoFinalTarjetaVisaSistema +
-        //                                 this.state.MontoFinalTarjetaAmericanSistema +
-        //                                 this.state.MontoFinalOtraTarjetaSistema).toFixed(6)}`, 10, 75);
-
-
-    *********************** Info Tamaño Ticket */
+        /* Info Tamaño Ticket */
         const mmPageSize = [80, 3276];
         const ptPageSize = mmPageSize.map(coord => coord * 2.83465);
 
@@ -1332,7 +1263,7 @@ posY = posY + 4;
         const pageHeight = doc.internal.pageSize.height || doc.internal.pageSize.getHeight();
         const pageWidth =  doc.internal.pageSize.width || doc.internal.pageSize.getWidth();
         
-        const logoP = loadImage(`/Logos/${this.state.dataPdf[0][0][0].Ruc}.jpeg`); //Cambiar por Files/Logos
+        const logoP = this.loadImage(this.state.dataPdf[0][0][0].Ruc); //Cambiar por Files/Logos
         const logo = await logoP;
         doc.addImage(logo, "JPEG", 13, 10, 55, 0);
 
@@ -1518,7 +1449,29 @@ posY = posY + 4;
 
         doc.save(nombreArchivo+".pdf");
     }
-
+    confirmacionSupervisor = () =>{
+        console.log("funcion ",this.state.SupEnMov)
+        if(this.state.SupEnMov == 1)
+            return (
+                <div  className="row form-group col-12">                  
+                <label className="col-2">Superv. </label>
+                <input type="text" className="form-control col-2" name="SupervisorMov" value={this.state.SupervisorMov} placeholder="Usuario" onChange={this.handleChange}></input>
+                <label className="col-3">Contraseña: </label>
+                <input type="password" className="form-control col-3" name="PasswordMov" value={this.state.PasswordMov} placeholder="Contraseña" onChange={this.handleChange}></input>
+                <div className="col-1"></div>
+                <button className="btn btn-outline-primary col-1 fa fa-check-square" onClick={this.confirmaSupervisorMov}></button> {/* Si la contraseña del supervisor esta correcta, va a cambiar un estado para que se muestre el boton guardar */}
+                <div className="col-10"></div>
+                </div>
+            )
+        else {
+            //Acá debe ir el que hacer cuando la empresa configura que el vendedor no puede realizar un movimiento sin la aprobacion del supervisor 
+            
+            // this.state.ConfirmacionMov = true;
+            // return (
+            //     <label className="col-12">No hay confirmación </label>
+            // )
+        }
+    }
     render(){
         if(this.state.loading === true && this.state.data=== undefined){
             return <PageLoading/>;
@@ -1584,6 +1537,7 @@ posY = posY + 4;
                                     handleCloseModalCierre = {this.handleCloseModalCierre}
                                     CerrarTurno = {this.CerrarTurno}
                                     CalcularArqueo = {this.CalcularArqueo}
+                                    confirmacionSupervisor = {this.confirmacionSupervisor}
                                 />}
                                 
                                 </div>
@@ -1628,15 +1582,9 @@ class MovimientosCaja extends React.Component{
                                     <textarea className="form-control col-8" rows="4" onChange={this.props.handleChange} name="Observacion" value={this.props.state.Observacion}></textarea>
                                 </div>
                                 {/* CONFIRMACION SUPERVISOR - Se debe configurar la empresa o por permisos de roles de usuario */}
-                                <div className="row form-group col-12">
-                                    <label className="col-2">Superv. </label>
-                                    <input type="text" className="form-control col-2" name="SupervisorMov" value={this.props.state.SupervisorMov} placeholder="Usuario" onChange={this.props.handleChange}></input>
-                                    <label className="col-3">Contraseña: </label>
-                                    <input type="password" className="form-control col-3" name="PasswordMov" value={this.props.state.PasswordMov} placeholder="Contraseña" onChange={this.props.handleChange}></input>
-                                    <div className="col-1"></div>
-                                    <button className="btn btn-outline-primary col-1 fa fa-check-square" onClick={this.props.confirmaSupervisorMov}></button> {/* Si la contraseña del supervisor esta correcta, va a cambiar un estado para que se muestre el boton guardar */}
-                                    <div className="col-10"></div>
-                                </div>
+                                {this.props.confirmacionSupervisor()}
+                                
+                                
                                 {/* Si es configurable, se debe cambiar la confirmacion de dos lineas de abajo */}
                                 <div className="col-10"></div>
                                 { this.props.state.ConfirmacionMov && <div align="right"><button className="btn btn-outline-primary far fa-save"> Guardar</button></div> }
