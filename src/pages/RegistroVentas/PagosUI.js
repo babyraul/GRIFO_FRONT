@@ -2,7 +2,7 @@ import React from "react";
 import DetallePago from "./DetallePago";
 import printA4 from "./A4";
 import "./styles/Pagos.css";
-import { FACTURA, BOLETA, VALE, RUC, DNI } from "../../Global";
+import { FACTURA, BOLETA, VALE, RUC, DNI, round } from "../../Global";
 import LinkButton from "../../componentes/LinkButton";
 import EfectivoImg from "./images/efectivo.png";
 import Mastercard from "./images/mastercard.png";
@@ -28,13 +28,14 @@ function listProductosCarrito(data) {
   });
 }
 
-function getDetallesPago(Pagos, updateMontoPago, updateReferenciaPago) {
+function getDetallesPago(Pagos, updateMontoPago, updateReferenciaPago,handleFocus) {
   return Pagos.map((pago, index) => {
     return (
       <DetallePago
         IdTipoPago={pago.IdTipoPago}
         Monto={pago.Monto}
         Referencia={pago.Referencia}
+        handleFocus={handleFocus}
         handleMontoPago={async function(event) {
           await updateMontoPago(index, event.target.value);
         }}
@@ -143,7 +144,8 @@ const PagosUI = props => {
                 {getDetallesPago(
                   props.Pagos,
                   props.updateMontoPago,
-                  props.updateReferenciaPago
+                  props.updateReferenciaPago,
+                  props.handleFocus
                 )}
               </div>
             </div>
@@ -261,10 +263,14 @@ const PagosUI = props => {
           </div>
           <div className="totals__container--item-total">
             <p>Total S./</p>
-            <input type="text" value={props.Total} readOnly></input>
-          </div>
-
+            <input type="text" value={props.Total} readOnly></input>            
+          </div>         
+          
           <div className="totals__container--item">
+          <div className="totals__container--item-total-pendiente">
+            <p>Pendiente: <strong>{round(props.Total - props.TotalPagado,2)}</strong></p>                        
+          </div>
+          <div>
             <LinkButton
               to="/gestionpreventas"
               className="btn btn-outline-primary mr-3"
@@ -294,6 +300,7 @@ const PagosUI = props => {
                 </button>
               </>
             )}
+            </div>
           </div>
         </div>
       </div>

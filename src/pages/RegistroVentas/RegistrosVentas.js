@@ -20,17 +20,6 @@ class RegistrosVentas extends Component {
     this.getVentas();
   }
   
-  formatDate(date) {
-    var d = new Date(date),
-      month = "" + (d.getMonth() + 1),
-      day = "" + d.getDate(),
-      year = d.getFullYear();
-
-    if (month.length < 2) month = "0" + month;
-    if (day.length < 2) day = "0" + day;
-
-    return [year, month, day].join("-");
-  }
 
   async getVentas() {
     await fetch("/api/ventas/lista")
@@ -92,7 +81,6 @@ class RegistrosVentas extends Component {
         <div>
           <RegistrosVentasUI 
           {...this.state}
-          formatDate={this.formatDate}
           handleVerVenta={this.handleVerVenta}
           pdfViewer={this.handleSavePDF}
            />

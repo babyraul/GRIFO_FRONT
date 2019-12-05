@@ -3,6 +3,7 @@
     background-color: #c8c8c8;
     /* background: black; */
     color: #707070;
+    transition: none;
 }
 
 .vh-height-overflow {

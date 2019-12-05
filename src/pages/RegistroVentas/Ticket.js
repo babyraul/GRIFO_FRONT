@@ -228,19 +228,32 @@ async function printTicket(DetallesVenta, Venta) {
 
   totalesMontoSection.write(totales);
 
+  const LetrasStyle = new Style(7, "normal", 1);
+  const LetrasSection = new Section(
+    doc,
+    4,
+    totalesMontoSection.y + 4,
+    LetrasStyle,
+    72
+  );
+ 
+  LetrasSection.write(`SON: ${Venta.Letras}`);
+
   doc.setDrawColor(0, 0, 0);
   doc.line(4, totalesMontoSection.y, 76, totalesMontoSection.y);
 
   const AliasStyle = new Style(8, "normal", 1);
   const AliasSection = new Section(
     doc,
-    30,
-    totalesMontoSection.y + 4,
+    22,
+    LetrasSection.y + 4,
     AliasStyle,
     40
   );
+  doc.setDrawColor(0, 0, 0);
+  doc.line(4, LetrasSection.y, 76, LetrasSection.y);
  
-  AliasSection.write(`ALIAS: ${Venta.Alias}`);
+  Venta.Alias &&  AliasSection.write(`ALIAS: ${Venta.Alias.toUpperCase()}`);
   
 if (Venta.IdTipoDocumentoSunat !== VALE) {
   let QR = await QRCode.toDataURL(
@@ -271,14 +284,14 @@ if (Venta.IdTipoDocumentoSunat !== VALE) {
   const FirmaSection = new Section(
     doc,
     10,
-    totalesMontoSection.y + 55,
+    LetrasSection.y + 55,
     FirmaStyle,
     60
   );
   const FirmaSection1 = new Section(
     doc,
     5,
-    totalesMontoSection.y + 58,
+    LetrasSection.y + 58,
     FirmaStyle,
    72
   );
@@ -286,7 +299,7 @@ if (Venta.IdTipoDocumentoSunat !== VALE) {
  const FirmaSection2 = new Section(
     doc,
     13,
-    totalesMontoSection.y + 61,
+    LetrasSection.y + 61,
     FirmaStyle,
     60
   );
@@ -317,7 +330,7 @@ if (Venta.IdTipoDocumentoSunat !== VALE) {
   doc.autoPrint();
   window.open(doc.output("bloburl"), "_blank");
 
-  doc.save(nombreArchivo + ".pdf");
+  // doc.save(nombreArchivo + ".pdf");
 }
 
 export default printTicket;

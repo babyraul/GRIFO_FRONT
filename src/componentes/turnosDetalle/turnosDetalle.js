@@ -295,7 +295,7 @@ class turnosDetalle extends React.Component{
               overflow: "linebreak",
               lineWidth: 0.1,
               tableWidth: "auto",
-              columnWidth: "auto",
+              cellWidth: "auto",
               halign: "center"
             },
             PageBreak: "avoid",
