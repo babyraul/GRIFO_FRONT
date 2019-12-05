@@ -4,9 +4,11 @@ import "react-table/react-table.css";
 import matchSorter from "match-sorter";
 import ReactExport from "react-data-export";
 
+import MonthPickerInput from "react-month-picker-input";
+import("react-month-picker-input/dist/react-month-picker-input.css");
+
 const ExcelFile = ReactExport.ExcelFile;
 const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
-
 
 function getDataExportExcel(dataSet) {
   return [
@@ -113,93 +115,99 @@ function getDataExportExcel(dataSet) {
             style: {
               fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
             }
-          }, 
+          },
           {
-            value: row.Total || 0.00,
+            value: row.Total || 0.0,
             style: {
               fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
             }
           },
           {
-            value: row.Gravadas || 0.00,
+            value: row.Gravadas || 0.0,
             style: {
               fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
             }
           },
           {
-            value: row.Exoneradas || 0.00,
+            value: row.Exoneradas || 0.0,
             style: {
               fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
             }
           },
           {
-            value: row.Inafectas || 0.00,
+            value: row.Inafectas || 0.0,
             style: {
               fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
             }
           },
           {
-            value: row.IGV || 0.00,
+            value: row.IGV || 0.0,
             style: {
               fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
             }
           },
           {
-            value: row.ICBPER || 0.00,
+            value: row.ICBPER || 0.0,
             style: {
               fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
             }
           },
           {
-            value: (row.DescuentoTotal ||0.00),
+            value: row.DescuentoTotal || 0.0,
             style: {
               fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
             }
-          }      
-     
+          }
         ];
       })
     }
   ];
 }
-const RegistrosVentasUI = props => {  
+const RegistrosVentasUI = props => {
   const dataExport = getDataExportExcel(props.ventas);
   return (
     <>
       <div className="container">
-      <div className="row mb-3" align="right">
-        <div className="col-12">
-        <button
-            className="btn btn-outline-warning"
-            onClick={props.txtPLE}
-          >
-            {<i class="fas fa-file-export"></i>}
-          </button>
-          <button
-            className="btn btn-outline-danger ml-1 mr-1"
-            onClick={props.pdfViewer}
-          >
-            {<i className="fas fa-file-pdf"></i>}
-          </button> 
-          <ExcelFile
-            element={
-              <button 
-              className="btn btn-outline-success"
-              
-              >
-                <i className="fas fa-file-excel"></i>
-              </button>
-            }
-            filename="ReporteVentas"
-          >
-            <ExcelSheet
-              dataSet={dataExport}
-              name="Ventas"
-            >         
-            </ExcelSheet>
-          </ExcelFile>
+        <div className="d-flex justify-content-end">
+          
+            <div className="p-1">
+            <MonthPickerInput
+              year={props.Year}
+              month={props.Mes}
+              onChange={props.handleMonthPickerChange}
+              closeOnSelect= "true"
+              lang ="es"
+              mode= 'calendarOnly' 
+            />
+            </div>
+            <div className="p-1">
+
+            <button className="btn btn-outline-warning" onClick={props.txtPLE}>
+              {<i class="fas fa-file-export"></i>}
+            </button>
+            </div>
+            <div className="p-1">
+            <button
+              className="btn btn-outline-danger ml-1 mr-1"
+              onClick={props.pdfViewer}
+            >
+              {<i className="fas fa-file-pdf"></i>}
+            </button>
+            </div>
+            <div className="p-1">
+            <ExcelFile
+              element={
+                <button className="btn btn-outline-success">
+                  <i className="fas fa-file-excel"></i>
+                </button>
+              }
+              filename="ReporteVentas"
+            >
+              <ExcelSheet dataSet={dataExport} name="Ventas"></ExcelSheet>
+            </ExcelFile>
+            </div>
+          
         </div>
-      </div>
         <ReactTable
           id="ventas"
           data={props.ventas}
@@ -263,7 +271,7 @@ const RegistrosVentasUI = props => {
                 {
                   Header: "Fecha",
                   id: "FechaEmision",
-                  accessor: d => (d.FechaEmision),
+                  accessor: d => d.FechaEmision,
                   filterMethod: (filter, rows) =>
                     matchSorter(rows, filter.value, { keys: ["FechaEmision"] }),
                   filterAll: true,
@@ -295,7 +303,7 @@ const RegistrosVentasUI = props => {
                       }
                     };
                   }
-                },              
+                },
                 {
                   Header: "Estado",
                   id: "Estado",

@@ -4,6 +4,7 @@ import Header from "../../componentes/Header";
 import parent_icon_header from "../../componentes/images/icons8-barcode-52.png";
 import child_icon_header from "../../componentes/images/icons8-clipboard-52.png";
 import jsPDF from "jspdf";
+import swal from "sweetalert";
 
 class RegistrosVentas extends Component {
   constructor(props) {
@@ -11,9 +12,9 @@ class RegistrosVentas extends Component {
     this.state = {
       ventas: [],
       IdRegistroVentas: null,
-      ple: [],
-      Mes: 11,
-      Year: 2019,
+      ple: null,
+      Mes: null,
+      Year: null,
       Ruc: null
     };
     this.getVentas = this.getVentas.bind(this);
@@ -22,10 +23,16 @@ class RegistrosVentas extends Component {
     this.exportTxtPLE = this.exportTxtPLE.bind(this);
     this.getRUC = this.getRUC.bind(this);
     this.downloadPLE = this.downloadPLE.bind(this);
+    this.handleMonthPickerChange = this.handleMonthPickerChange.bind(this);
   }
   componentDidMount() {
+    const Fecha = new Date();
     this.getVentas();
     this.getRUC();
+    this.setState({
+      Mes: Fecha.getMonth(),
+      Year: Fecha.getFullYear()
+    })
   }
 
   async getVentas() {
@@ -74,11 +81,14 @@ class RegistrosVentas extends Component {
   }
 
   async exportTxtPLE() {
-    const Mes = this.state.Mes;
+    
+    
+    const Mes = this.state.Mes + 1;
     const Year = this.state.Year;
 
     const ple = await this.getPLE(Mes, Year);
 
+    if (ple.respuesta.length > 0){
     const pleFixed = ple.respuesta.map(ple => ple.PLE).join("\n");
 
     /** CREANDO EL NOMBRE DEL ARCHIVO CON LA NOMENCLATURA EXIGIDA EN LA SUNAT **************/
@@ -87,7 +97,7 @@ class RegistrosVentas extends Component {
     const IDFIJO = "LE";
     const RUC = this.state.Ruc;
     const YEAR = this.state.Year;
-    let MES = this.state.Mes.toString();
+    let MES = (this.state.Mes + 1).toString();
     MES = MES.padStart(2, "0");
     console.log(MES);
     const DIA = "00";
@@ -101,7 +111,17 @@ class RegistrosVentas extends Component {
     const nomenclaturaPLE = IDFIJO + RUC + YEAR + MES + DIA + IDLIBRO + CODOPORTUNIDAD + IDOPERACIONES + IDCONTENIDO + MONEDA + IDPLEFIJO;
 
     this.downloadPLE(nomenclaturaPLE, pleFixed);
+  } else{
+    swal("ERROR", "NO EXISTE REGISTRO DE VENTAS EN LA FECHA SELECCIONADA", "error");
   }
+  }
+  handleMonthPickerChange(maskedValue, selectedYear, selectedMonth){
+    this.setState({
+      Year: selectedYear,
+      Mes: selectedMonth
+    });
+  }
+
   handleVerVenta(IdRegistroVentas) {
     return () => {
       this.props.history.push(`/detalleregistroventas/${IdRegistroVentas}`);
@@ -156,6 +176,7 @@ class RegistrosVentas extends Component {
             handleVerVenta={this.handleVerVenta}
             pdfViewer={this.handleSavePDF}
             txtPLE={this.exportTxtPLE}
+            handleMonthPickerChange={this.handleMonthPickerChange}
           />
         </div>
       </>
