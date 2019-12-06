@@ -64,13 +64,38 @@ class Pagos extends Component {
     this.handlePrintTicket = this.handlePrintTicket.bind(this);
     this.handleFocus = this.handleFocus.bind(this);
     this.getVale = this.getVale.bind(this);
+    this.verificarTurno = this.verificarTurno.bind(this);
   }
 
+  verificarTurno = async() => {
+    this.setState({loading:true, error:null})
+    try {
+        const response = await fetch(`/api/cajas/verificar/Turno`);
+        //console.log(response)
+        const data = await response.json();
+        //console.log(data)
+        this.setState({
+            loading: false,
+            IdTurno:data.Turno?data.Turno[0][0].IdTurnoCaja:null
+        })
+        if (this.state.IdTurno===null) {
+            this.props.history.push(`/AperturarTurnosMovcaja`)
+        }
+    } catch (error) {
+        this.setState({loading: false, error: error})
+    }
+}
+
+
   async componentDidMount() {
+
+    await this.verificarTurno();
+    if (this.state.IdTurno!==null){
     const IdPreventa = this.state.IdPreventa;
     await this.getPreventa(IdPreventa);
     await this.getDetallePreventa(IdPreventa);
     await this.getTotales(this.state.detallePreventa);
+    }
   }
 
   async setTotalPagado(Pagos) {
