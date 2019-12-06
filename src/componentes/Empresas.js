@@ -150,6 +150,7 @@ class Empresas extends React.Component{
         let doc = new jsPDF({
           orientation: "landscape"
         });
+        
         var pageHeight =
           doc.internal.pageSize.height || doc.internal.pageSize.getHeight();
         var pageWidth =
