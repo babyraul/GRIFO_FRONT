@@ -70,6 +70,7 @@ class PreVentaAdd extends React.Component{
             Alias:"",
             ICBPERRestar:0,
             VenderConStock:"",
+            RUSS:"",
             StockMasVendidos:[],
             StockPorCliente:[],
             statusModal:false
@@ -117,6 +118,7 @@ class PreVentaAdd extends React.Component{
     }
 
     getBotonTipoComprobante = (IdTipoDocumentoSunat,NombreDocSunat) => {
+        if (IdTipoDocumentoSunat!=2) {
             return(
                 <React.Fragment>
                 <button
@@ -133,7 +135,27 @@ class PreVentaAdd extends React.Component{
                 </button>
                 </React.Fragment>
             )
-    }
+        } else {
+            if (this.state.RUSS==0) {
+                return(
+                    <React.Fragment>
+                    <button
+                        type="button"
+                        className={
+                        this.state.IdTipoDocumentoSunat === IdTipoDocumentoSunat
+                        ? "preventa__tipo--comprobante--item--active"
+                        : "preventa__tipo--comprobante--item"
+                        }
+                        value={this.state.IdTipoDocumentoSunat}
+                        onClick={()=>this.handleTipoComprobante(IdTipoDocumentoSunat)}
+                    >
+                    {NombreDocSunat}
+                    </button>
+                    </React.Fragment>
+                )
+            }
+        }
+}
 
     async getAlmacenes(){
         this.setState({ loading: true, error: null });
@@ -216,9 +238,21 @@ class PreVentaAdd extends React.Component{
         this.setState({ loading: true, error: null });
         try {
             /************* 9 = CONFIG. PERMIIR VENDER SIN STOCK ************* */
-            const response = await fetch(`/api/preVentas/getConfVenderConStock/${9}`);
+            const response = await fetch(`/api/preVentas/getConfEmpresa/${9}`);
             const data = await response.json();
             this.setState({VenderConStock:data[0].Estado})
+        } catch (error) {
+            this.setState({ loading: false, error: error });
+        }
+    }
+
+    getConfigRUSS = async () => {
+        this.setState({ loading: true, error: null });
+        try {
+            /************* 44 = CONFIG. ESTA AFILIADO AL RUSS ************* */
+            const response = await fetch(`/api/preVentas/getConfEmpresa/${44}`);
+            const data = await response.json();
+            this.setState({RUSS:data[0].Estado})
         } catch (error) {
             this.setState({ loading: false, error: error });
         }

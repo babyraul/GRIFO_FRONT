@@ -67,6 +67,7 @@ class PreVentaEdit extends React.Component{
             Alias:"",
             ICBPERRestar:0,
             VenderConStock:"",
+            RUSS:"",
             StockMasVendidos:[],
             StockPorCliente:[],
             almacenes: {
@@ -96,6 +97,7 @@ class PreVentaEdit extends React.Component{
     componentDidMount = async () => {
         const IdPreventa = this.props.match.params.IdPreventa;
         this.getConfigVendeConStock();
+        this.getConfigRUSS();
         this.getPreventaById(IdPreventa)
         .then(()=>{
             this.TraerClientePorDoc(this.state.Documento)
@@ -118,9 +120,22 @@ class PreVentaEdit extends React.Component{
     getConfigVendeConStock = async () => {
         this.setState({ loading: true, error: null });
         try {
-            const response = await fetch(`/api/preVentas/getConfVenderConStock/${9}`);
+            /************* 9 = CONFIG. PERMIIR VENDER SIN STOCK ************* */
+            const response = await fetch(`/api/preVentas/getConfEmpresa/${9}`);
             const data = await response.json();
             this.setState({VenderConStock:data[0].Estado})
+        } catch (error) {
+            this.setState({ loading: false, error: error });
+        }
+    }
+
+    getConfigRUSS = async () => {
+        this.setState({ loading: true, error: null });
+        try {
+            /************* 44 = CONFIG. ESTA AFILIADO AL RUSS ************* */
+            const response = await fetch(`/api/preVentas/getConfEmpresa/${44}`);
+            const data = await response.json();
+            this.setState({RUSS:data[0].Estado})
         } catch (error) {
             this.setState({ loading: false, error: error });
         }
@@ -401,22 +416,43 @@ class PreVentaEdit extends React.Component{
     }
 
     getBotonTipoComprobante = (IdTipoDocumentoSunat,NombreDocSunat) => {
-            return(
-                <React.Fragment>
-                <button
-                    type="button"
-                    className={
-                    this.state.IdTipoDocumentoSunat === IdTipoDocumentoSunat
-                    ? "preventa__tipo--comprobante--item--active"
-                    : "preventa__tipo--comprobante--item"
-                    }
-                    value={this.state.IdTipoDocumentoSunat}
-                    onClick={()=>this.handleTipoComprobante(IdTipoDocumentoSunat)}
-                >
-                {NombreDocSunat}
-                </button>
-                </React.Fragment>
-            )
+            if (IdTipoDocumentoSunat!=2) {
+                return(
+                    <React.Fragment>
+                    <button
+                        type="button"
+                        className={
+                        this.state.IdTipoDocumentoSunat === IdTipoDocumentoSunat
+                        ? "preventa__tipo--comprobante--item--active"
+                        : "preventa__tipo--comprobante--item"
+                        }
+                        value={this.state.IdTipoDocumentoSunat}
+                        onClick={()=>this.handleTipoComprobante(IdTipoDocumentoSunat)}
+                    >
+                    {NombreDocSunat}
+                    </button>
+                    </React.Fragment>
+                )
+            } else {
+                if (this.state.RUSS==0) {
+                    return(
+                        <React.Fragment>
+                        <button
+                            type="button"
+                            className={
+                            this.state.IdTipoDocumentoSunat === IdTipoDocumentoSunat
+                            ? "preventa__tipo--comprobante--item--active"
+                            : "preventa__tipo--comprobante--item"
+                            }
+                            value={this.state.IdTipoDocumentoSunat}
+                            onClick={()=>this.handleTipoComprobante(IdTipoDocumentoSunat)}
+                        >
+                        {NombreDocSunat}
+                        </button>
+                        </React.Fragment>
+                    )
+                }
+            }
     }
 
     /* ***********************************************
