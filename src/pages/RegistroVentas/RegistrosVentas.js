@@ -15,7 +15,8 @@ class RegistrosVentas extends Component {
       ple: null,
       Mes: null,
       Year: null,
-      Ruc: null
+      Ruc: null,
+      reportePLE: null
     };
     this.getVentas = this.getVentas.bind(this);
     this.handleVerVenta = this.handleVerVenta.bind(this);
@@ -24,15 +25,20 @@ class RegistrosVentas extends Component {
     this.getRUC = this.getRUC.bind(this);
     this.downloadPLE = this.downloadPLE.bind(this);
     this.handleMonthPickerChange = this.handleMonthPickerChange.bind(this);
+    
   }
-  componentDidMount() {
+ componentDidMount() {
     const Fecha = new Date();
-    this.getVentas();
-    this.getRUC();
+    this.getReportePLE(Fecha.getMonth(), Fecha.getFullYear());
     this.setState({
       Mes: Fecha.getMonth(),
       Year: Fecha.getFullYear()
-    })
+    });
+    
+      this.getVentas();
+      this.getRUC();
+      
+   
   }
 
   async getVentas() {
@@ -54,6 +60,20 @@ class RegistrosVentas extends Component {
       this.setState({ error, isLoading: false });
     }
   }
+
+  async getReportePLE(Mes, Year) {
+    try {
+      const response = await fetch(
+        `/api/ventas/ple/reporte/${Mes + 1}/${Year}`
+      );
+      const reportePLE = await response.json();
+      this.setState({ reportePLE: reportePLE.respuesta, isLoading: false });
+      return reportePLE;
+    } catch (error) {
+      this.setState({ error, isLoading: false });
+    }
+  }
+
   async getRUC() {
     try {
       const response = await fetch(`/api/ventas/ruc`);
@@ -81,46 +101,61 @@ class RegistrosVentas extends Component {
   }
 
   async exportTxtPLE() {
-    
-    
     const Mes = this.state.Mes + 1;
     const Year = this.state.Year;
 
     const ple = await this.getPLE(Mes, Year);
 
-    if (ple.respuesta.length > 0){
-    const pleFixed = ple.respuesta.map(ple => ple.PLE).join("\n");
+    if (ple.respuesta.length > 0) {
+      const pleFixed = ple.respuesta.map(ple => ple.PLE).join("\n");
 
-    /** CREANDO EL NOMBRE DEL ARCHIVO CON LA NOMENCLATURA EXIGIDA EN LA SUNAT **************/
-    /** DOCUMENTACIÓN SE ENCUENTRA EN PAGINA DE SUNAT: NOMENCLATURA DE LIBROS ELECTRÓNICOS**/
+      /** CREANDO EL NOMBRE DEL ARCHIVO CON LA NOMENCLATURA EXIGIDA EN LA SUNAT **************/
+      /** DOCUMENTACIÓN SE ENCUENTRA EN PAGINA DE SUNAT: NOMENCLATURA DE LIBROS ELECTRÓNICOS**/
 
-    const IDFIJO = "LE";
-    const RUC = this.state.Ruc;
-    const YEAR = this.state.Year;
-    let MES = (this.state.Mes + 1).toString();
-    MES = MES.padStart(2, "0");
-    console.log(MES);
-    const DIA = "00";
-    const IDLIBRO = "140100";
-    const CODOPORTUNIDAD = "00";
-    const IDOPERACIONES =  1;
-    const IDCONTENIDO = 1;
-    const MONEDA = 1;
-    const IDPLEFIJO = 1;
+      const IDFIJO = "LE";
+      const RUC = this.state.Ruc;
+      const YEAR = this.state.Year;
+      let MES = (this.state.Mes + 1).toString();
+      MES = MES.padStart(2, "0");
+      console.log(MES);
+      const DIA = "00";
+      const IDLIBRO = "140100";
+      const CODOPORTUNIDAD = "00";
+      const IDOPERACIONES = 1;
+      const IDCONTENIDO = 1;
+      const MONEDA = 1;
+      const IDPLEFIJO = 1;
 
-    const nomenclaturaPLE = IDFIJO + RUC + YEAR + MES + DIA + IDLIBRO + CODOPORTUNIDAD + IDOPERACIONES + IDCONTENIDO + MONEDA + IDPLEFIJO;
+      const nomenclaturaPLE =
+        IDFIJO +
+        RUC +
+        YEAR +
+        MES +
+        DIA +
+        IDLIBRO +
+        CODOPORTUNIDAD +
+        IDOPERACIONES +
+        IDCONTENIDO +
+        MONEDA +
+        IDPLEFIJO;
 
-    this.downloadPLE(nomenclaturaPLE, pleFixed);
-  } else{
-    swal("ERROR", "NO EXISTE REGISTRO DE VENTAS EN LA FECHA SELECCIONADA", "error");
+      this.downloadPLE(nomenclaturaPLE, pleFixed);
+    } else {
+      swal(
+        "ERROR",
+        "NO EXISTE REGISTRO DE VENTAS EN LA FECHA SELECCIONADA",
+        "error"
+      );
+    }
   }
-  }
-  handleMonthPickerChange(maskedValue, selectedYear, selectedMonth){
+  handleMonthPickerChange(maskedValue, selectedYear, selectedMonth) {
     this.setState({
       Year: selectedYear,
       Mes: selectedMonth
     });
+    this.getReportePLE(selectedMonth, selectedYear);
   }
+
 
   handleVerVenta(IdRegistroVentas) {
     return () => {
@@ -176,7 +211,7 @@ class RegistrosVentas extends Component {
             handleVerVenta={this.handleVerVenta}
             pdfViewer={this.handleSavePDF}
             txtPLE={this.exportTxtPLE}
-            handleMonthPickerChange={this.handleMonthPickerChange}
+            handleMonthPickerChange={this.handleMonthPickerChange}        
           />
         </div>
       </>
