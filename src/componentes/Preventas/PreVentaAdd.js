@@ -13,7 +13,8 @@ import ListaProductos from './ListaProductos'
 import BuscarClientePorDoc from './BuscarClientePorDoc'
 import {notificationPrecioCosto, notificationStock0,
         notificationFacturaRUC, notificationClienteNoExiste,
-        notificationStockSinComprobante} from './PreVentaNotify'
+        notificationStockSinComprobante, notificationCantidadNegativa} 
+        from './PreVentaNotify'
 import {FindPrecioMenor,FindPrecioEspecial,
         FindPrecioFamiliar,GetPrecioCosto,
         FindPrecioPorMayor} from './PreciosPreventa'
@@ -625,21 +626,25 @@ class PreVentaAdd extends React.Component{
 
         const variacionStock = value - listaItems[key].Cantidad
 
-        if (Stock>variacionStock || this.state.VenderConStock==1) {
-            listaItems[key].Cantidad=value
+        if (value>0) {
+            if (Stock>variacionStock || this.state.VenderConStock==1) {
+                listaItems[key].Cantidad=value
 
-            FindPrecioPorMayor(this.state.dataProductos.productos,item)
-                
-            listaItems[key].Monto=value*listaItems[key].PrecioVenta
+                FindPrecioPorMayor(this.state.dataProductos.productos,item)
+                    
+                listaItems[key].Monto=value*listaItems[key].PrecioVenta
 
-            this.setState(this.state.detallePreventa)
-            this.montoTotalDetalle(listaItems)
-                
-                this.ActualizarDetallePreventa(listaItems[key])
-                this.ActualizarStockComprometidoPreventa(listaItems[key],variacionStock)
+                this.setState(this.state.detallePreventa)
+                this.montoTotalDetalle(listaItems)
+                    
+                    this.ActualizarDetallePreventa(listaItems[key])
+                    this.ActualizarStockComprometidoPreventa(listaItems[key],variacionStock)
 
+            }else{
+                notificationStock0(item)
+            }
         }else{
-            notificationStock0(item)
+            notificationCantidadNegativa()
         }
 
     };
