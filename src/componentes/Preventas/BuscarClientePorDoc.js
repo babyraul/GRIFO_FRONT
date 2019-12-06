@@ -6,11 +6,11 @@ class BuscarClientePorDoc extends React.Component {
       <React.Fragment>
         <div className="mb-2">Datos del Cliente: 
           <button
-              className="btn btn-primary btn-sm ml-1"
-              onClick={this.props.handleClickNuevo}
-              title="Nuevo Cliente"
-            >
-              <i className="fa fa-plus" title="Nuevo Cliente"></i>
+            className="btn btn-primary btn-sm ml-1"
+            onClick={this.props.handleClickNuevo}
+            title="Nuevo Cliente"
+          >
+            <i className="fa fa-plus" title="Nuevo Cliente"></i>
           </button>
         </div>
         <input
@@ -34,7 +34,7 @@ class BuscarClientePorDoc extends React.Component {
             placeholder="Alias (opcional)"
           />
         </div>
-        <div className="mb-1 mt-1">
+        {/* <div className="mb-1 mt-1"> */}
           {/* <button title="mostrar/ocultar opciones"
             className="btn btn-primary mr-1"
             data-toggle="collapse"
@@ -68,7 +68,7 @@ class BuscarClientePorDoc extends React.Component {
               title="mostrar/ocultar Precios"
             ></i>
           </button> */}
-        </div>
+        {/* </div> */}
       </React.Fragment>
     );
   }

@@ -66,7 +66,6 @@ class PreVentaAdd extends React.Component{
             Descuento:1,
             Total:1,
             IdModalidadPago:1,
-            TiposDocumentosSunat:[],
             IdTipoDocumentoSunat:"",
             Alias:"",
             ICBPERRestar:0,
@@ -117,30 +116,7 @@ class PreVentaAdd extends React.Component{
         clearInterval(this.intervalo)
     }
 
-    getTiposDocumentoSunat = async () =>{
-        this.setState({ loading: true, error: null });
-        try {
-            const response = await fetch(`/api/preVentas/TipoDocumentoSunat`);
-            const data = await response.json();
-            this.setState({
-                loading: false,
-                TiposDocumentosSunat:data.DocumentosSunat,
-                IdTipoDocumentoSunat:data.DocumentosSunat[0].IdTipoDocumentoSunat
-            });
-        } catch (error) {
-            this.setState({ loading: false, error: error });
-            //console.log(error)
-        }
-    }
-
     getBotonTipoComprobante = (IdTipoDocumentoSunat,NombreDocSunat) => {
-        const DocumentosSunat = this.state.TiposDocumentosSunat
-        const findTipoDoc = DocumentosSunat.filter((doc) => {
-            return (
-                doc.IdTipoDocumentoSunat == IdTipoDocumentoSunat
-            )
-        })
-        if (findTipoDoc.length>0) {
             return(
                 <React.Fragment>
                 <button
@@ -157,7 +133,6 @@ class PreVentaAdd extends React.Component{
                 </button>
                 </React.Fragment>
             )
-        }
     }
 
     async getAlmacenes(){

@@ -63,7 +63,6 @@ class PreVentaEdit extends React.Component{
             Descuento:1,
             Total:1,
             IdModalidadPago:1,
-            TiposDocumentosSunat:[],
             IdTipoDocumentoSunat:"",
             Alias:"",
             ICBPERRestar:0,
@@ -100,7 +99,6 @@ class PreVentaEdit extends React.Component{
         this.getPreventaById(IdPreventa)
         .then(()=>{
             this.TraerClientePorDoc(this.state.Documento)
-            this.getTiposDocumentoSunat()
             this.getAlmacenes()
             .then(()=>{
                 this.getProductos()
@@ -402,30 +400,7 @@ class PreVentaEdit extends React.Component{
         return (totalMonto)
     }
 
-    getTiposDocumentoSunat = async () =>{
-        this.setState({ loading: true, error: null });
-        try {
-            const response = await fetch(`/api/preVentas/TipoDocumentoSunat`);
-            const data = await response.json();
-            this.setState({
-                loading: false,
-                TiposDocumentosSunat:data.DocumentosSunat
-            });
-            console.log(data)
-        } catch (error) {
-            this.setState({ loading: false, error: error });
-            console.log(error)
-        }
-    }
-
     getBotonTipoComprobante = (IdTipoDocumentoSunat,NombreDocSunat) => {
-        const DocumentosSunat = this.state.TiposDocumentosSunat
-        const findTipoDoc = DocumentosSunat.filter((doc) => {
-            return (
-                doc.IdTipoDocumentoSunat == IdTipoDocumentoSunat
-            )
-        })
-        if (findTipoDoc.length>0) {
             return(
                 <React.Fragment>
                 <button
@@ -442,7 +417,6 @@ class PreVentaEdit extends React.Component{
                 </button>
                 </React.Fragment>
             )
-        }
     }
 
     /* ***********************************************
@@ -1346,7 +1320,7 @@ class PreVentaEdit extends React.Component{
                     />
                     <div className="p-4">
                     <div className="row justify-content-md-center">
-                            <div className="col col-lg-12">
+                        <div className="col col-lg-12">
                             <div className="row form-group col-12">
                                 <div className="col-6 mr-4">
 
@@ -1396,7 +1370,7 @@ class PreVentaEdit extends React.Component{
                                         //onKeyPress={button => this.onKeyPress(button)}
                                     />                                   
                                 </div> */}
-                                <div className="col-5">
+                                <div className="col-5 ml-4">
                                     <div className="row form-group encabezadoPV">
                                         {/* *******TIPOS DE COMPROBANTES DE PAGO********* */}
                                         <div className="preventa__tipo--comprobante">
@@ -1489,8 +1463,8 @@ class PreVentaEdit extends React.Component{
                                     AlmacenChange={this.AlmacenChange}
                                 />
                             </Modal>}
-                            </div>
-                    </div>     
+                        </div>
+                    </div> 
                     </div>
                     <div className="totals__containerPreventa">
                         <div className="totals__containerPreventa--item-total">
