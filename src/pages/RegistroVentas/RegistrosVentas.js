@@ -163,8 +163,12 @@ class RegistrosVentas extends Component {
     };
   }
   handleSavePDF() {
+  const mmPageSize = [700, 450];
+  const ptPageSize = mmPageSize.map(coord => coord * 2.83465);
+
     let doc = new jsPDF({
-      orientation: "landscape"
+      orientation: "landscape",
+      format: ptPageSize
     });
     var pageHeight =
       doc.internal.pageSize.height || doc.internal.pageSize.getHeight();
@@ -173,20 +177,61 @@ class RegistrosVentas extends Component {
     doc.setFontSize(14);
     doc.text("REPORTE DE VENTAS", 115, 10);
     doc.autoTable({
-      body: this.state.ventas,
+      body: this.state.reportePLE,
+      theme:'grid',
+      columnStyles: {
+        text: {
+            columnWidth: 'wrap',
+            overflow: 'linebreak',
+            halign: 'right',
+            valign: 'middle',
+          },
+            CodigoUnicoOperacion: {
+              columnWidth: 25,
+              halign: 'right',              
+              valign: 'middle',
+              overflow: 'linebreak',           
+            },
+            FechaEmision: {
+              columnWidth: 30,
+              halign: 'right',              
+              valign: 'middle',
+              overflow: 'linebreak',           
+            },
+            FechaVencimiento: {
+              columnWidth: 30,
+              halign: 'right',              
+              valign: 'middle',
+              overflow: 'linebreak',           
+            },
+            Serie: {
+              columnWidth: 20,
+              halign: 'right'           
+          },
+        },
       columns: [
-        { header: "Fecha", dataKey: "FechaEmision" },
-        { header: "Tipo Comprobante", dataKey: "TipoComprobante" },
-        { header: "Serie", dataKey: "Serie" },
-        { header: "Numero", dataKey: "NumeroComprobante" },
-        { header: "Moneda", dataKey: "Abreviatura" },
-        { header: "Total", dataKey: "Total" },
-        { header: "Gravadas", dataKey: "Gravadas" },
-        { header: "Exoneradas", dataKey: "Exoneradas" },
-        { header: "Inafectas", dataKey: "Inafectas" },
+        { header: "CUO", dataKey: "CodigoUnicoOperacion" },
+        { header: "FECHA DE EMISIÓN", dataKey: "FechaEmision" },
+        { header: "FECHA DE VENCIMIENTO", dataKey: "FechaVencimiento" },
+        { header: "TIPO COMPROBANTE", dataKey: "TipoComprobante" },
+        { header: "SERIE", dataKey: "Serie" },
+        { header: "NÚMERO", dataKey: "NumeroComprobante" },
+        { header: "TIPO DOC. CLIENTE", dataKey: "TipoDocumentoCliente" },
+        { header: "NRO. TIPO DOCUMENTO CLIENTE", dataKey: "NroTipoDocumentoCliente" },
+        { header: "RAZÓN SOCIAL", dataKey: "RazonSocial" },
+        { header: "EXPORTACIÓN", dataKey: "Exportacion" },
+        { header: "GRAVADAS", dataKey: "Gravadas" },
+        { header: "EXONERADAS", dataKey: "Exoneradas" },
+        { header: "INAFECTAS", dataKey: "Inafectas" },
+        { header: "ISC", dataKey: "ISC" },
         { header: "IGV", dataKey: "IGV" },
         { header: "ICBPER", dataKey: "ICBPER" },
-        { header: "Descuento", dataKey: "DescuentoTotal" }
+        { header: "TOTAL", dataKey: "Total" },
+        { header: "TIPO CAMBIO", dataKey: "TipoCambio" },
+        { header: "FECHA COMPROBANTE MODIFICADO", dataKey: "FechaComprobanteModificado" },
+        { header: "CODIGO TIPO COMPROBANTE MODIFICADO", dataKey: "CodigoTipoComprobanteModificado" },
+        { header: "SERIE COMPROBANTE MODIFICADO", dataKey: "SerieComprobanteModificado" },
+        { header: "NUMERO COMPROBANTE MODIFICADO", dataKey: "NumeroComprobanteModificado" }
       ]
     });
     doc.setFontSize(10);
