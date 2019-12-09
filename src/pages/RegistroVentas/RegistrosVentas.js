@@ -4,22 +4,42 @@ import Header from "../../componentes/Header";
 import parent_icon_header from "../../componentes/images/icons8-barcode-52.png";
 import child_icon_header from "../../componentes/images/icons8-clipboard-52.png";
 import jsPDF from "jspdf";
+import swal from "sweetalert";
 
 class RegistrosVentas extends Component {
   constructor(props) {
     super(props);
     this.state = {
       ventas: [],
-      IdRegistroVentas: null
+      IdRegistroVentas: null,
+      ple: null,
+      Mes: null,
+      Year: null,
+      Ruc: null,
+      reportePLE: null
     };
     this.getVentas = this.getVentas.bind(this);
     this.handleVerVenta = this.handleVerVenta.bind(this);
     this.handleSavePDF = this.handleSavePDF.bind(this);
+    this.exportTxtPLE = this.exportTxtPLE.bind(this);
+    this.getRUC = this.getRUC.bind(this);
+    this.downloadPLE = this.downloadPLE.bind(this);
+    this.handleMonthPickerChange = this.handleMonthPickerChange.bind(this);
+    
   }
-  componentDidMount() {
-    this.getVentas();
+ componentDidMount() {
+    const Fecha = new Date();
+    this.getReportePLE(Fecha.getMonth(), Fecha.getFullYear());
+    this.setState({
+      Mes: Fecha.getMonth(),
+      Year: Fecha.getFullYear()
+    });
+    
+      this.getVentas();
+      this.getRUC();
+      
+   
   }
-  
 
   async getVentas() {
     await fetch("/api/ventas/lista")
@@ -30,10 +50,117 @@ class RegistrosVentas extends Component {
       .catch(error => this.setState({ error, isLoading: false }));
   }
 
+  async getPLE(Mes, Year) {
+    try {
+      const response = await fetch(`/api/ventas/ple/${Mes}/${Year}`);
+      const ple = await response.json();
+      this.setState({ ple: ple.respuesta, isLoading: false });
+      return ple;
+    } catch (error) {
+      this.setState({ error, isLoading: false });
+    }
+  }
+
+  async getReportePLE(Mes, Year) {
+    try {
+      const response = await fetch(
+        `/api/ventas/ple/reporte/${Mes + 1}/${Year}`
+      );
+      const reportePLE = await response.json();
+      this.setState({ reportePLE: reportePLE.respuesta, isLoading: false });
+      return reportePLE;
+    } catch (error) {
+      this.setState({ error, isLoading: false });
+    }
+  }
+
+  async getRUC() {
+    try {
+      const response = await fetch(`/api/ventas/ruc`);
+      const Ruc = await response.json();
+      this.setState({ Ruc: Ruc.respuesta[0].Ruc, isLoading: false });
+    } catch (error) {
+      this.setState({ error, isLoading: false });
+    }
+  }
+
+  downloadPLE(filename, text) {
+    var element = document.createElement("a");
+    element.setAttribute(
+      "href",
+      "data:text/plain;charset=utf-8," + encodeURIComponent(text)
+    );
+    element.setAttribute("download", filename);
+
+    element.style.display = "none";
+    document.body.appendChild(element);
+
+    element.click();
+
+    document.body.removeChild(element);
+  }
+
+  async exportTxtPLE() {
+    const Mes = this.state.Mes + 1;
+    const Year = this.state.Year;
+
+    const ple = await this.getPLE(Mes, Year);
+
+    if (ple.respuesta.length > 0) {
+      const pleFixed = ple.respuesta.map(ple => ple.PLE).join("\n");
+
+      /** CREANDO EL NOMBRE DEL ARCHIVO CON LA NOMENCLATURA EXIGIDA EN LA SUNAT **************/
+      /** DOCUMENTACIÓN SE ENCUENTRA EN PAGINA DE SUNAT: NOMENCLATURA DE LIBROS ELECTRÓNICOS**/
+
+      const IDFIJO = "LE";
+      const RUC = this.state.Ruc;
+      const YEAR = this.state.Year;
+      let MES = (this.state.Mes + 1).toString();
+      MES = MES.padStart(2, "0");
+      console.log(MES);
+      const DIA = "00";
+      const IDLIBRO = "140100";
+      const CODOPORTUNIDAD = "00";
+      const IDOPERACIONES = 1;
+      const IDCONTENIDO = 1;
+      const MONEDA = 1;
+      const IDPLEFIJO = 1;
+
+      const nomenclaturaPLE =
+        IDFIJO +
+        RUC +
+        YEAR +
+        MES +
+        DIA +
+        IDLIBRO +
+        CODOPORTUNIDAD +
+        IDOPERACIONES +
+        IDCONTENIDO +
+        MONEDA +
+        IDPLEFIJO;
+
+      this.downloadPLE(nomenclaturaPLE, pleFixed);
+    } else {
+      swal(
+        "ERROR",
+        "NO EXISTE REGISTRO DE VENTAS EN LA FECHA SELECCIONADA",
+        "error"
+      );
+    }
+  }
+  handleMonthPickerChange(maskedValue, selectedYear, selectedMonth) {
+    this.setState({
+      Year: selectedYear,
+      Mes: selectedMonth
+    });
+    this.getReportePLE(selectedMonth, selectedYear);
+  }
+
+
   handleVerVenta(IdRegistroVentas) {
     return () => {
-       this.props.history.push(`/detalleregistroventas/${IdRegistroVentas}`)
-      }
+      this.props.history.push(`/detalleregistroventas/${IdRegistroVentas}`);
+    };
   }
   handleSavePDF() {
     let doc = new jsPDF({
@@ -47,19 +174,19 @@ class RegistrosVentas extends Component {
     doc.text("REPORTE DE VENTAS", 115, 10);
     doc.autoTable({
       body: this.state.ventas,
-      columns:[
-        {header: 'Fecha', dataKey: 'FechaEmision'},
-        {header: 'Tipo Comprobante', dataKey: 'TipoComprobante'},
-        {header: 'Serie', dataKey: 'Serie'},
-        {header: 'Numero', dataKey: 'NumeroComprobante'},
-        {header: 'Moneda', dataKey: 'Abreviatura'},
-        {header: 'Total', dataKey: 'Total'},
-        {header: 'Gravadas', dataKey: 'Gravadas'},
-        {header: 'Exoneradas', dataKey: 'Exoneradas'},
-        {header: 'Inafectas', dataKey: 'Inafectas'},
-        {header: 'IGV', dataKey: 'IGV'},
-        {header: 'ICBPER', dataKey: 'ICBPER'},
-        {header: 'Descuento', dataKey: 'DescuentoTotal'}
+      columns: [
+        { header: "Fecha", dataKey: "FechaEmision" },
+        { header: "Tipo Comprobante", dataKey: "TipoComprobante" },
+        { header: "Serie", dataKey: "Serie" },
+        { header: "Numero", dataKey: "NumeroComprobante" },
+        { header: "Moneda", dataKey: "Abreviatura" },
+        { header: "Total", dataKey: "Total" },
+        { header: "Gravadas", dataKey: "Gravadas" },
+        { header: "Exoneradas", dataKey: "Exoneradas" },
+        { header: "Inafectas", dataKey: "Inafectas" },
+        { header: "IGV", dataKey: "IGV" },
+        { header: "ICBPER", dataKey: "ICBPER" },
+        { header: "Descuento", dataKey: "DescuentoTotal" }
       ]
     });
     doc.setFontSize(10);
@@ -79,11 +206,13 @@ class RegistrosVentas extends Component {
           child="Lista"
         />
         <div>
-          <RegistrosVentasUI 
-          {...this.state}
-          handleVerVenta={this.handleVerVenta}
-          pdfViewer={this.handleSavePDF}
-           />
+          <RegistrosVentasUI
+            {...this.state}
+            handleVerVenta={this.handleVerVenta}
+            pdfViewer={this.handleSavePDF}
+            txtPLE={this.exportTxtPLE}
+            handleMonthPickerChange={this.handleMonthPickerChange}        
+          />
         </div>
       </>
     );

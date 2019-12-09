@@ -4,44 +4,54 @@ import "react-table/react-table.css";
 import matchSorter from "match-sorter";
 import ReactExport from "react-data-export";
 
+import MonthPickerInput from "react-month-picker-input";
+import("react-month-picker-input/dist/react-month-picker-input.css");
+
 const ExcelFile = ReactExport.ExcelFile;
 const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
-
 
 function getDataExportExcel(dataSet) {
   return [
     {
       columns: [
         {
-          title: "Fecha",
-          width: { wpx: 80 }
+          title: "CodigoUnicoOperacion",
+          width: { wpx: 90 }
         },
         {
-          title: "Sucursal",
-          width: { wpx: 250 }
+          title: "FechaEmision",
+          width: { wpx: 100 }
         },
         {
-          title: "Estado",
-          width: { wpx: 80 }
+          title: "FechaVencimiento",
+          width: { wpx: 100 }
         },
         {
-          title: "Tipo Comprobante",
-          width: { wpx: 150 }
+          title: "TipoComprobante",
+          width: { wpx: 100 }
         },
         {
           title: "Serie",
-          width: { wpx: 80 }
+          width: { wpx: 60 }
         },
         {
           title: "Numero Comprobante",
-          width: { wpx: 140 }
+          width: { wpx: 100 }
         },
         {
-          title: "Moneda",
-          width: { wpx: 80 }
+          title: "TipoDocumentoCliente",
+          width: { wpx: 100 }
         },
         {
-          title: "Total",
+          title: "NroTipoDocumentoCliente",
+          width: { wpx: 120 }
+        },
+        {
+          title: "RazonSocial",
+          width: { wpx: 200 }
+        },
+        {
+          title: "Exportacion",
           width: { wpx: 100 }
         },
         {
@@ -57,6 +67,10 @@ function getDataExportExcel(dataSet) {
           width: { wpx: 100 }
         },
         {
+          title: "ISC",
+          width: { wpx: 100 }
+        },
+        {
           title: "IGV",
           width: { wpx: 100 }
         },
@@ -65,7 +79,27 @@ function getDataExportExcel(dataSet) {
           width: { wpx: 100 }
         },
         {
-          title: "Descuento",
+          title: "Total",
+          width: { wpx: 100 }
+        },
+        {
+          title: "TipoCambio",
+          width: { wpx: 100 }
+        },
+        {
+          title: "FechaComprobanteModificado",
+          width: { wpx: 100 }
+        },
+        {
+          title: "CodigoTipoComprobanteModificado",
+          width: { wpx: 100 }
+        },
+        {
+          title: "SerieComprobanteModificado",
+          width: { wpx: 100 }
+        },
+        {
+          title: "NumeroComprobanteModificado",
           width: { wpx: 100 }
         }
       ],
@@ -73,19 +107,19 @@ function getDataExportExcel(dataSet) {
       data: dataSet.map(row => {
         return [
           {
+            value: row.CodigoUnicoOperacion,
+            style: {
+              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+            }
+          },
+          {
             value: row.FechaEmision,
             style: {
               fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
             }
           },
           {
-            value: row.Sucursal,
-            style: {
-              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
-            }
-          },
-          {
-            value: row.Estado,
+            value: row.FechaVencimiento,
             style: {
               fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
             }
@@ -109,92 +143,154 @@ function getDataExportExcel(dataSet) {
             }
           },
           {
-            value: row.Abreviatura,
-            style: {
-              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
-            }
-          }, 
-          {
-            value: row.Total || 0.00,
+            value: row.TipoDocumentoCliente,
             style: {
               fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
             }
           },
           {
-            value: row.Gravadas || 0.00,
+            value: row.NroTipoDocumentoCliente,
             style: {
               fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
             }
           },
           {
-            value: row.Exoneradas || 0.00,
+            value: row.RazonSocial,
             style: {
               fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
             }
           },
           {
-            value: row.Inafectas || 0.00,
+            value: row.Exportacion || 0.0,
             style: {
               fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
             }
           },
           {
-            value: row.IGV || 0.00,
+            value: row.Gravadas || 0.0,
             style: {
               fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
             }
           },
           {
-            value: row.ICBPER || 0.00,
+            value: row.Exoneradas || 0.0,
             style: {
               fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
             }
           },
           {
-            value: (row.DescuentoTotal ||0.00),
+            value: row.Inafectas || 0.0,
             style: {
               fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
             }
-          }      
-     
+          },
+          {
+            value: row.ISC || 0.0,
+            style: {
+              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+            }
+          },
+          {
+            value: row.IGV || 0.0,
+            style: {
+              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+            }
+          },
+          {
+            value: row.ICBPER || 0.0,
+            style: {
+              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+            }
+          },
+          {
+            value: row.Total || 0.0,
+            style: {
+              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+            }
+          },
+          {
+            value: row.TipoCambio,
+            style: {
+              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+            }
+          },
+          {
+            value: row.FechaComprobanteModificado,
+            style: {
+              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+            }
+          },
+          {
+            value: row.CodigoTipoComprobanteModificado,
+            style: {
+              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+            }
+          },
+          {
+            value: row.SerieComprobanteModificado,
+            style: {
+              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+            }
+          },
+          {
+            value: row.NumeroComprobanteModificado,
+            style: {
+              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+            }
+          }
         ];
       })
     }
   ];
 }
-const RegistrosVentasUI = props => {  
-  const dataExport = getDataExportExcel(props.ventas);
+const RegistrosVentasUI = props => {
+  if (props.reportePLE) {
+    var dataExport = getDataExportExcel(props.reportePLE);
+  }
+
   return (
     <>
       <div className="container">
-      <div className="row mb-3" align="right">
-        <div className="col-12">
-        
-          <button
-            className="btn btn-outline-danger ml-1 mr-1"
-            onClick={props.pdfViewer}
-          >
-            {<i className="fas fa-file-pdf"></i>}
-          </button> 
-          <ExcelFile
-            element={
-              <button 
-              className="btn btn-outline-success"
-              
-              >
-                <i className="fas fa-file-excel"></i>
-              </button>
-            }
-            filename="ReporteVentas"
-          >
-            <ExcelSheet
-              dataSet={dataExport}
-              name="Ventas"
-            >         
-            </ExcelSheet>
-          </ExcelFile>
+        <div className="d-flex justify-content-end">
+          <div className="p-1">
+            <MonthPickerInput
+              year={props.Year}
+              month={props.Mes}
+              onChange={props.handleMonthPickerChange}
+              closeOnSelect="true"
+              lang="es"
+              mode="calendarOnly"
+            />
+          </div>
+          <div className="p-1">
+            <button className="btn btn-outline-warning" onClick={props.txtPLE}>
+              {<i class="fas fa-file-export"></i>}
+            </button>
+          </div>
+          <div className="p-1">
+            <button
+              className="btn btn-outline-danger ml-1 mr-1"
+              onClick={props.pdfViewer}
+            >
+              {<i className="fas fa-file-pdf"></i>}
+            </button>
+          </div>
+
+          <div className="p-1">
+            <ExcelFile
+              element={
+                <button
+                  className="btn btn-outline-success"                  
+                >
+                  <i className="fas fa-file-excel"></i>
+                </button>
+              }
+              filename="ReporteVentas"
+            >
+              <ExcelSheet dataSet={dataExport} name="Ventas"></ExcelSheet>
+            </ExcelFile>
+          </div>
         </div>
-      </div>
         <ReactTable
           id="ventas"
           data={props.ventas}
@@ -258,7 +354,7 @@ const RegistrosVentasUI = props => {
                 {
                   Header: "Fecha",
                   id: "FechaEmision",
-                  accessor: d => (d.FechaEmision),
+                  accessor: d => d.FechaEmision,
                   filterMethod: (filter, rows) =>
                     matchSorter(rows, filter.value, { keys: ["FechaEmision"] }),
                   filterAll: true,
@@ -290,7 +386,7 @@ const RegistrosVentasUI = props => {
                       }
                     };
                   }
-                },              
+                },
                 {
                   Header: "Estado",
                   id: "Estado",

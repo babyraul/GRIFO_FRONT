@@ -63,13 +63,39 @@ class Pagos extends Component {
     this.setRedirect = this.setRedirect.bind(this);
     this.handlePrintTicket = this.handlePrintTicket.bind(this);
     this.handleFocus = this.handleFocus.bind(this);
+    this.getVale = this.getVale.bind(this);
+    this.verificarTurno = this.verificarTurno.bind(this);
   }
 
+  verificarTurno = async() => {
+    this.setState({loading:true, error:null})
+    try {
+        const response = await fetch(`/api/cajas/verificar/Turno`);
+        //console.log(response)
+        const data = await response.json();
+        //console.log(data)
+        this.setState({
+            loading: false,
+            IdTurno:data.Turno?data.Turno[0][0].IdTurnoCaja:null
+        })
+        if (this.state.IdTurno===null) {
+            this.props.history.push(`/AperturarTurnosMovcaja`)
+        }
+    } catch (error) {
+        this.setState({loading: false, error: error})
+    }
+}
+
+
   async componentDidMount() {
+
+    await this.verificarTurno();
+    if (this.state.IdTurno!==null){
     const IdPreventa = this.state.IdPreventa;
     await this.getPreventa(IdPreventa);
     await this.getDetallePreventa(IdPreventa);
     await this.getTotales(this.state.detallePreventa);
+    }
   }
 
   async setTotalPagado(Pagos) {
@@ -372,10 +398,15 @@ class Pagos extends Component {
           const [{ IdRegistroVenta }] = table_data;
 
           this.setState({ IdRegistroVenta: IdRegistroVenta });
+          
+          
           await Promise.all([
             this.registrarPago(IdRegistroVenta),
-            this.getVenta(IdRegistroVenta),
-            this.getDetalleVenta(IdRegistroVenta)
+            this.state.TipoComprobante !== VALE ?
+            (this.getVenta(IdRegistroVenta),
+            this.getDetalleVenta(IdRegistroVenta)) :
+            (this.getVale(IdRegistroVenta),
+            this.getDetalleVale(IdRegistroVenta) )          
           ]);
 
           //this.props.history.push('/gestionpreventas')
@@ -417,9 +448,36 @@ class Pagos extends Component {
       .catch(error => this.setState({ error, isLoading: false }));
   }
 
-  
-  registrarPago(IdRegistroVenta) {
+
+  async getVale(IdVale) {
     
+    await fetch(`/api/vales/get/${IdVale}`)
+      .then(response => response.json())
+      .then(
+        Venta =>
+          this.setState({
+            Venta: Venta.respuesta[0],
+            isLoading: false
+          }),
+        swal("¡CORRECTO!", "Venta Registrada", "success")
+      )
+
+      .catch(error => this.setState({ error, isLoading: false }));
+  }
+  async getDetalleVale(IdVale) {    
+    await fetch(`/api/vales/detalles/${IdVale}`)
+      .then(response => response.json())
+      .then(DetallesVenta =>
+        this.setState({
+          DetallesVenta: DetallesVenta.respuesta,
+          isLoading: false
+        })
+      )
+      .catch(error => this.setState({ error, isLoading: false }));
+  }
+
+  
+  registrarPago(IdRegistroVenta) {    
     const DetallesPagos = this.state.Pagos.map(pago => {
       return [
         IdRegistroVenta,
