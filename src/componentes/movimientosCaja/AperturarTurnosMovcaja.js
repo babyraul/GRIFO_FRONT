@@ -1247,7 +1247,7 @@ class AperturarTurnosMovcaja extends React.Component{
                 loading: false,
                 dataPdf: data
             })
-            //console.log("Info de pdf --------- ",data[0])            
+            console.log("Info de pdf --------- ",data[0]) //Posicion [1] = boletas, facturas, etc; Posicion [2] = vales; Se debe recorrer con un map.        
         }catch(error){
             this.setState({loading: false, error: error})
         }
@@ -1474,22 +1474,119 @@ class AperturarTurnosMovcaja extends React.Component{
             TotalEfectivoStyle,
             DatosSection.width
         );
-
+        TotalEfectivoSection.write(` `, TotalEfectivoStyle);
         TotalEfectivoSection.write(`EN CAJA                        ${this.state.dataPdf[0][0][0].Simbolo} ${(this.state.MontoFinalEfectivoSistema).toFixed(2)}`, TotalEfectivoStyle);
-       
-        const TotalEfectivo2Style = new Style(9, "normal", 1);
-        const TotalEfectivo2Section = new Section(
+
+        doc.setDrawColor(0, 0, 0); 
+        doc.line(4, TotalEfectivoSection.y, 76, TotalEfectivoSection.y);
+
+        const MFisicoTitleStyle = new Style(10, "bold", 1);
+        const MFisicoTitleSection = new Section(
             doc,
-            4,
-            TotalEfectivoSection.y + 6,
-            TotalEfectivo2Style,
+            24,
+            TotalEfectivoSection.y + 4,
+            MFisicoTitleStyle,
             TotalEfectivoSection.width
         );
 
-        TotalEfectivo2Section.write(`Firma`, TotalEfectivo2Style);
+        MFisicoTitleSection.write("   FISICO CAJA");
+
         doc.setDrawColor(0, 0, 0);
-        doc.line(4, TotalEfectivo2Section.y + 4, 76, TotalEfectivo2Section.y + 4)
-        doc.line(4, TotalEfectivo2Section.y + 4.1, 76, TotalEfectivo2Section.y + 4.1)
+        doc.line(4, MFisicoTitleSection.y, 76, MFisicoTitleSection.y);
+
+        const MFisicoStyle = new Style(9, "normal", 1);
+        const MFisicoSection = new Section(
+            doc,
+            4,
+            MFisicoTitleSection.y + 4,
+            MFisicoStyle,
+            MFisicoTitleSection.width
+        );
+
+        MFisicoSection.write(`Arqueo                                      ${this.state.dataPdf[0][0][0].Simbolo} ${(this.state.MontoFinalEfectivoFisico).toFixed(2)}`, MFisicoStyle);
+        MFisicoSection.write(`T. Mastercard                           ${this.state.dataPdf[0][0][0].Simbolo} ${(this.state.MontoFinalTarjetaMasterCardFisico).toFixed(2)}`, MFisicoStyle);
+        MFisicoSection.write(`T. Visa                                      ${this.state.dataPdf[0][0][0].Simbolo} ${(this.state.MontoFinalTarjetaVisaFisico).toFixed(2)}`, MFisicoStyle);
+        MFisicoSection.write(`T. American                              ${this.state.dataPdf[0][0][0].Simbolo} ${(this.state.MontoFinalTarjetaAmericanFisico).toFixed(2)}`, MFisicoStyle);
+        MFisicoSection.write(`Otra Tarjeta                              ${this.state.dataPdf[0][0][0].Simbolo} ${(this.state.MontoFinalOtraTarjetaFisico).toFixed(2)}`, MFisicoStyle);
+
+        doc.setDrawColor(0, 0, 0);
+        doc.line(4, MFisicoSection.y, 76, MFisicoSection.y);
+
+        const DiferenciaTitleStyle = new Style(10, "bold", 1);
+        const DiferenciaTitleSection = new Section(
+            doc,
+            23,
+            MFisicoSection.y + 4,
+            DiferenciaTitleStyle,
+            MFisicoSection.width
+        );
+
+        DiferenciaTitleSection.write("     DIFERENCIA ");
+        DiferenciaTitleSection.write("SISTEMA - FISICO");
+        doc.setDrawColor(0, 0, 0);
+        doc.line(4, DiferenciaTitleSection.y, 76, DiferenciaTitleSection.y);
+
+        const DiferenciaStyle = new Style(9, "normal", 1);
+        const DiferenciaSection = new Section(
+            doc,
+            4,
+            DiferenciaTitleSection.y + 4,
+            DiferenciaStyle,
+            DiferenciaTitleSection.width
+        );
+
+        DiferenciaSection.write(`Efectivo                                ${this.state.dataPdf[0][0][0].Simbolo} ${this.state.MontoFinalEfectivoSistema.toFixed(2) - this.state.MontoFinalEfectivoFisico.toFixed(2)}`, DiferenciaStyle);
+        DiferenciaSection.write(`T. Mastercard                       ${this.state.dataPdf[0][0][0].Simbolo} ${this.state.MontoFinalTarjetaMasterCardSistema.toFixed(2) - this.state.MontoFinalTarjetaMasterCardFisico.toFixed(2)}`, DiferenciaStyle);
+        DiferenciaSection.write(`T. Visa                                  ${this.state.dataPdf[0][0][0].Simbolo} ${this.state.MontoFinalTarjetaVisaSistema.toFixed(2) - this.state.MontoFinalTarjetaVisaFisico.toFixed(2)}`, DiferenciaStyle);
+        DiferenciaSection.write(`T. American                          ${this.state.dataPdf[0][0][0].Simbolo} ${this.state.MontoFinalTarjetaAmericanSistema.toFixed(2) - this.state.MontoFinalTarjetaAmericanFisico.toFixed(2)}`, DiferenciaStyle);
+        DiferenciaSection.write(`Otra Tarjeta                          ${this.state.dataPdf[0][0][0].Simbolo} ${this.state.MontoFinalOtraTarjetaSistema.toFixed(2) - this.state.MontoFinalOtraTarjetaFisico.toFixed(2)}`, DiferenciaStyle);
+
+        doc.setDrawColor(0, 0, 0);
+        doc.line(4, DiferenciaSection.y, 76, DiferenciaSection.y);
+
+        const CorrelativosTitleStyle = new Style(10, "bold", 1);
+        const CorrelativosTitleSection = new Section(
+            doc,
+            20,
+            DiferenciaSection.y + 4,
+            CorrelativosTitleStyle,
+            DiferenciaSection.width
+        );
+
+        CorrelativosTitleSection.write("     COMPROBANTES ");
+
+        doc.setDrawColor(0, 0, 0);
+        doc.line(4, CorrelativosTitleSection.y, 76, CorrelativosTitleSection.y);
+
+        const CorrelativosStyle = new Style(9, "normal", 1);
+        const CorrelativosSection = new Section(
+            doc,
+            4,
+            CorrelativosTitleSection.y + 4,
+            CorrelativosStyle,
+            CorrelativosTitleSection.width
+        );
+
+        CorrelativosSection.write(`Efectivo                                ${this.state.dataPdf[0][0][0].Simbolo} ${this.state.MontoFinalEfectivoSistema.toFixed(2) - this.state.MontoFinalEfectivoFisico.toFixed(2)}`, CorrelativosStyle);
+        CorrelativosSection.write(`T. Mastercard                       ${this.state.dataPdf[0][0][0].Simbolo} ${this.state.MontoFinalTarjetaMasterCardSistema.toFixed(2) - this.state.MontoFinalTarjetaMasterCardFisico.toFixed(2)}`, CorrelativosStyle);
+        CorrelativosSection.write(`T. Visa                                  ${this.state.dataPdf[0][0][0].Simbolo} ${this.state.MontoFinalTarjetaVisaSistema.toFixed(2) - this.state.MontoFinalTarjetaVisaFisico.toFixed(2)}`, CorrelativosStyle);
+        CorrelativosSection.write(`T. American                          ${this.state.dataPdf[0][0][0].Simbolo} ${this.state.MontoFinalTarjetaAmericanSistema.toFixed(2) - this.state.MontoFinalTarjetaAmericanFisico.toFixed(2)}`, CorrelativosStyle);
+        CorrelativosSection.write(`Otra Tarjeta                          ${this.state.dataPdf[0][0][0].Simbolo} ${this.state.MontoFinalOtraTarjetaSistema.toFixed(2) - this.state.MontoFinalOtraTarjetaFisico.toFixed(2)}`, CorrelativosStyle);
+
+
+
+        // const TotalEfectivo2Style = new Style(9, "normal", 1);
+        // const TotalEfectivo2Section = new Section(
+        //     doc,
+        //     4,
+        //     TotalEfectivoSection.y + 6,
+        //     TotalEfectivo2Style,
+        //     TotalEfectivoSection.width
+        // );
+        // TotalEfectivo2Section.write(`Firma`, TotalEfectivo2Style);
+        // doc.setDrawColor(0, 0, 0);
+        // doc.line(4, TotalEfectivo2Section.y + 4, 76, TotalEfectivo2Section.y + 4)
+        // doc.line(4, TotalEfectivo2Section.y + 4.1, 76, TotalEfectivo2Section.y + 4.1)
         
 
         //Guardar el pdf
