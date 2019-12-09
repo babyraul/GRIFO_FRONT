@@ -67,7 +67,7 @@ class PreVentaAdd extends React.Component{
             Descuento:1,
             Total:1,
             IdModalidadPago:1,
-            IdTipoDocumentoSunat:"",
+            IdTipoDocumentoSunat:4,
             Alias:"",
             ICBPERRestar:0,
             VenderConStock:"",
@@ -108,7 +108,6 @@ class PreVentaAdd extends React.Component{
          * *****Y LUEGO CONTINUA AL NEWPREVENTA******** */
         await Promise.all([
             await this.TraerClientePorDoc(this.state.Documento),
-            this.getTiposDocumentoSunat()
         ]).then(()=>this.NewPreVenta())
         
         this.intervalo=setInterval(this.getProductos,1000)
@@ -1106,23 +1105,23 @@ class PreVentaAdd extends React.Component{
                                         PrecioChange = {this.PrecioChange}
                                     />
                                 </div>
-                                {/* <div className="col-3">
-                                    <Keyboard
-                                        keyboardRef={r => (this.keyboard = r)}
-                                        layout={{
-                                            'default': [
-                                                "1 2 3", "4 5 6", "7 8 9", "{bksp} 0 ."
-                                            ]
-                                        }}
-                                        display={{
-                                            '{bksp}': `x`,
-                                        }}
-                                        inputName={this.state.inputName}
-                                        onChangeAll={inputObj => this.onChangeAll(inputObj)}
-                                        //onKeyPress={button => this.onKeyPress(button)}
-                                    />                                   
-                                </div> */}
                                 <div className="col-5">
+                                    <div className="collapse" id="collapseTecladoNumeros">
+                                        <Keyboard
+                                            keyboardRef={r => (this.keyboard = r)}
+                                            layout={{
+                                                'default': [
+                                                    "1 2 3", "4 5 6", "7 8 9", "{bksp} 0 ."
+                                                ]
+                                            }}
+                                            display={{
+                                                '{bksp}': `x`,
+                                            }}
+                                            inputName={this.state.inputName}
+                                            onChangeAll={inputObj => this.onChangeAll(inputObj)}
+                                            //onKeyPress={button => this.onKeyPress(button)}
+                                        />                                   
+                                    </div>
                                     <div className="row form-group encabezadoPV">
                                         {/* *******TIPOS DE COMPROBANTES DE PAGO********* */}
                                         <div className="preventa__tipo--comprobante">
@@ -1305,23 +1304,23 @@ class PreVentaAdd extends React.Component{
                                         PrecioChange = {this.PrecioChange}
                                     />
                                 </div>
-                                {/* <div className="col-3">
-                                    <Keyboard
-                                        keyboardRef={r => (this.keyboard = r)}
-                                        layout={{
-                                            'default': [
-                                                "1 2 3", "4 5 6", "7 8 9", "{bksp} 0 ."
-                                            ]
-                                        }}
-                                        display={{
-                                            '{bksp}': `x`,
-                                        }}
-                                        inputName={this.state.inputName}
-                                        onChangeAll={inputObj => this.onChangeAll(inputObj)}
-                                        //onKeyPress={button => this.onKeyPress(button)}
-                                    />                                   
-                                </div> */}
                                 <div className="col-5">
+                                    <div className="collapse" id="collapseTecladoNumeros">
+                                        <Keyboard
+                                            keyboardRef={r => (this.keyboard = r)}
+                                            layout={{
+                                                'default': [
+                                                    "1 2 3", "4 5 6", "7 8 9", "{bksp} 0 ."
+                                                ]
+                                            }}
+                                            display={{
+                                                '{bksp}': `x`,
+                                            }}
+                                            inputName={this.state.inputName}
+                                            onChangeAll={inputObj => this.onChangeAll(inputObj)}
+                                            //onKeyPress={button => this.onKeyPress(button)}
+                                        />                                   
+                                    </div>
                                     <div className="row form-group encabezadoPV">
                                         {/* *******TIPOS DE COMPROBANTES DE PAGO********* */}
                                         <div className="preventa__tipo--comprobante">
