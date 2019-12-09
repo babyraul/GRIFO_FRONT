@@ -22,22 +22,22 @@ export function notificationStock0(item) {
   }).show();
 }
 
+export function notificationCantidadNegativa() {
+  new Noty({
+    type: "error",
+    theme: "bootstrap-v4",
+    layout: "topCenter",
+    text: `INGRESAR UN CANTIDAD MAYOR A 0`,
+    timeout: 2000
+  }).show();
+}
+
 export function notificationFacturaRUC() {
   new Noty({
     type: "warning",
     theme: "bootstrap-v4",
     layout: "topCenter",
     text: `INGRESAR PRIMERO UN RUC VÁLIDO REGISTRADO EN EL SISTEMA EN "DATOS DE CLIENTE"`,
-    timeout: 2000
-  }).show();
-}
-
-export function notificationBoletaValeDNI() {
-  new Noty({
-    type: "warning",
-    theme: "bootstrap-v4",
-    layout: "topCenter",
-    text: `INGRESAR PRIMERO UN DNI VÁLIDO REGISTRADO (o 99999999) EN EL SISTEMA EN "DATOS DE CLIENTE"`,
     timeout: 2000
   }).show();
 }

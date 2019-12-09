@@ -28,6 +28,8 @@ class EmpresasEdit extends React.Component {
         RazonSocial: '',
         Direccion: '',
         Telefono:'',
+        Logo:'',
+        Firma:'',
         TelefonoDos:'',
         TelefonoTres:"",
         IdUbigeo:'',
@@ -118,18 +120,35 @@ class EmpresasEdit extends React.Component {
       //this.getLogos(IdEmpresa);
     }
 
-    getLogos = (url) => {
-        return new Promise(resolve => {
-          let img = new Image();
-          img.onload = () => resolve(img);
-          img.crossOrigin = "anonymous";
-          // img.style.height = "40px";
-          // img.style.width = "40px";
-          img.src = url;
-          //Intentar cargar la imagen subida
-          console.log(img);
+    getLogos = async() => {
+      this.setState({loading:true, error:null})
+      try {
+          const response = await fetch(`/api/empresas/Logos/traer/${this.state.Ruc}`);
+          const data = response
+          console.log("getLogos ",data)
 
-        });
+          this.setState({
+            loading: false,
+            Logo: data.url
+          })
+      }catch(error){
+          this.setState({loading: false, error: error})
+      }
+    }
+
+    getFirmas = async() => {
+      this.setState({loading:true, error:null})
+      try {
+          const response = await fetch(`/api/empresas/Firmas/traer/${this.state.Ruc}`);
+          const data = response
+          console.log("getFirmas ",data)
+          this.setState({
+            loading: false,
+            Firma: data.url
+          })
+      }catch(error){
+          this.setState({loading: false, error: error})
+      }
     }
 
     SubirLogo = (e) => {
@@ -147,7 +166,10 @@ class EmpresasEdit extends React.Component {
           if(logoInput.files && logoInput.files[0]){
               var visor = new FileReader();
               visor.onload = (e) => {
-                  document.getElementById('visorLogo').innerHTML = '<img name="Logo" src="' + e.target.result+'" >';
+                this.setState({
+                  Logo: e.target.result
+                })
+                //document.getElementById('visorLogo').innerHTML = '<img name="Logo" src="' + e.target.result+'" >';
               }
               visor.readAsDataURL(logoInput.files[0]);
               console.log(visor.result);
@@ -172,7 +194,10 @@ class EmpresasEdit extends React.Component {
           if(FirmaInput.files && FirmaInput.files[0]){
               var visor = new FileReader();
               visor.onload = (e) => {
-                  document.getElementById('visorFirma').innerHTML = '<img name="Firma" src="' + e.target.result+'" >';
+                this.setState({
+                  Firma: e.target.result
+                })
+                  //document.getElementById('visorFirma').innerHTML = '<img name="Firma" src="' + e.target.result+'" >';
               }
               visor.readAsDataURL(FirmaInput.files[0]);
               console.log(visor.result);
@@ -281,6 +306,7 @@ class EmpresasEdit extends React.Component {
             this.getMoneda()
             this.getPlanesSunat(data[0].IdPlanSunat)
             this.retenedorPercepcion(data[0].Retenedor,data[0].Percepcion);
+            
           this.setState({
             IdEmpresa:id,
             Ruc:data[0].Ruc,
@@ -312,12 +338,10 @@ class EmpresasEdit extends React.Component {
             UsuarioSolPrincipal: data[0].UsuarioSolPrincipal,
             ClaveSolPrincipal: data[0].ClaveSolPrincipal
             
-          });
+          })
+          this.getLogos();
+          this.getFirmas();
         });
-
-        const logoP = this.getLogos(`/Logos/20539952413.jpeg`); //(`/${data[0].Ruc}.png`)
-        const logo = await logoP;
-        console.log("logo: ",logo)
     }
 
     retenedorPercepcion = (Retenedor,Percepcion) => {

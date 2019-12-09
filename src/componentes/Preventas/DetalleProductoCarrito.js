@@ -9,7 +9,30 @@ class DetalleProductoCarrito extends React.Component {
             <thead>
               <tr>
                 <th>
-                  Producto/Cantidad/Precio
+                  Producto/Cantidad
+                    <button title="mostrar/ocultar opciones"
+                      className="btn btn-primary btn-sm mr-1 ml-1"
+                      data-toggle="collapse"
+                      data-target="#collapseExample"
+                      aria-expanded="false"
+                      aria-controls="collapseExample">
+                      <i
+                        className="fa fa-edit"
+                        title="mostrar/ocultar opciones"
+                      ></i>  
+                    </button>
+                  /Precio
+                    <button title="mostrar/ocultar Precios"
+                      className="btn btn-warning btn-sm ml-1"
+                      data-toggle="collapse"
+                      data-target="#collapsePrecios"
+                      aria-expanded="false"
+                      aria-controls="collapsePrecios">
+                      <i
+                        className="fa fa-coins"
+                        title="mostrar/ocultar Precios"
+                      ></i>
+                    </button>
                 </th>
                 <th>
                   Total
@@ -83,12 +106,15 @@ class DetalleProductoCarrito extends React.Component {
                             type="number"
                             style={{
                               backgroundColor: "#2E60FA",
-                              color: "white"
+                              color: "white",
+                              textAlign: "end"
                             }}
                             step="any"
                             min="0"
                             max="999999.999999"
-                            value={DetItem.PrecioVenta}
+                            value={DetItem.PrecioVenta
+                              /*.toLocaleString('en-GB', { minimumFractionDigits:2, maximumFractionDigits: 2 })*/
+                            }
                             onChange={e =>
                               this.props.InputPrecioVentaChange(e, DetItem)
                             }
@@ -102,11 +128,18 @@ class DetalleProductoCarrito extends React.Component {
                       </div>
                     </td>
                     <td style={{ padding: 0 }}>
-                      <div>{DetItem.Monto.toFixed(2)}</div>
-                      <div className="collapse mt-1" id="collapsePrecios">
+                      <td style={{ padding: 0 }}>
+                        {DetItem.Simbolo}
+                      </td>
+                      <td className="col-12" style={{ padding: 0 }}>
+                        <div className="totalDetItem" style={{ textAlign: "end" }}>
+                          {DetItem.Monto.toLocaleString('en-GB', { minimumFractionDigits:2, maximumFractionDigits: 2 })}
+                        </div>
+                      </td>
+                      <div className="collapse" id="collapsePrecios">
                         <select
                           required
-                          className="btn btn-outline-dark dropdown-toggle col-8"
+                          className="btn btn-outline-dark dropdown-toggle mt-1"
                           aria-haspopup="true"
                           name="clase"
                           value={DetItem.Precio}

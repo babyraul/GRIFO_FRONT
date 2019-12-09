@@ -6,11 +6,11 @@ class BuscarClientePorDoc extends React.Component {
       <React.Fragment>
         <div className="mb-2">Datos del Cliente: 
           <button
-              className="btn btn-primary ml-1"
-              onClick={this.props.handleClickNuevo}
-              title="Nuevo Cliente"
-            >
-              <i className="fa fa-plus" title="Nuevo Cliente"></i>
+            className="btn btn-primary btn-sm ml-1"
+            onClick={this.props.handleClickNuevo}
+            title="Nuevo Cliente"
+          >
+            <i className="fa fa-plus" title="Nuevo Cliente"></i>
           </button>
         </div>
         <input
@@ -34,9 +34,9 @@ class BuscarClientePorDoc extends React.Component {
             placeholder="Alias (opcional)"
           />
         </div>
-        <div className="mb-1 mt-1">
-          <button title="mostrar/ocultar opciones"
-            className="btn btn-primary"
+        {/* <div className="mb-1 mt-1"> */}
+          {/* <button title="mostrar/ocultar opciones"
+            className="btn btn-primary mr-1"
             data-toggle="collapse"
             data-target="#collapseExample"
             aria-expanded="false"
@@ -45,9 +45,9 @@ class BuscarClientePorDoc extends React.Component {
               className="fa fa-edit"
               title="mostrar/ocultar opciones"
             ></i>  
-          </button>
-          <button title="mostrar/ocultar Teclado Numerico"
-            className="btn btn-primary ml-1 mr-1"
+          </button> */}
+          {/* <button title="mostrar/ocultar Teclado Numerico"
+            className="btn btn-primary mr-1"
             data-toggle="collapse"
             data-target="#collapseTecladoNumeros"
             aria-expanded="false"
@@ -56,9 +56,9 @@ class BuscarClientePorDoc extends React.Component {
               className="fa fa-calculator"
               title="mostrar/ocultar Teclado Numerico"
             ></i>  
-          </button>
-          <button title="mostrar/ocultar Precios"
-            className="btn btn-primary"
+          </button> */}
+          {/* <button title="mostrar/ocultar Precios"
+            className="btn btn-warning"
             data-toggle="collapse"
             data-target="#collapsePrecios"
             aria-expanded="false"
@@ -67,8 +67,8 @@ class BuscarClientePorDoc extends React.Component {
               className="fa fa-coins"
               title="mostrar/ocultar Precios"
             ></i>
-          </button>
-        </div>
+          </button> */}
+        {/* </div> */}
       </React.Fragment>
     );
   }

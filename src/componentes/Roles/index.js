@@ -3,17 +3,17 @@ import ReactTable from "react-table";
 import matchSorter from 'match-sorter';
 import "react-table/react-table.css";
 import apiFetch from "../../helpers/apiFetch"
-import Modal from "../Modal";
 import Form from "./Form";
 
 const Roles = () => {
 
     const [roles, setRoles] = useState(null);
     // rol que se va a mostrar en el formulario. Si está null el modal se mantendrá cerrado, de lo contrario abre
-    const [rol, setRol] = useState(null);
+    const [Rol, setRol] = useState(null);
 
     // Obtener roles cuando se cargue el componente
     useEffect( () => {
+        if (Rol) return;
         const getRoles = async () => {
             const {data_tables, error} = await apiFetch("/api/roles", ["_estado_roles_list"]);
             if (error) return;
@@ -24,7 +24,7 @@ const Roles = () => {
             setRoles(roles);
         }
         getRoles();
-    }, []);
+    }, [Rol]);
 
     const columns = [
         {
@@ -62,7 +62,7 @@ const Roles = () => {
             filterable: false,
             Cell: (f) => {
                 return (
-                    <div align="center">
+                    <div className="d-flex justify-content-center">
                         <button type="button" className="btn btn-outline-primary" onClick={ ()=>setRol(f.original) } >
                             <i className="fas fa-edit"></i>
                         </button>
@@ -71,18 +71,19 @@ const Roles = () => {
                         </button>
                     </div>
                 );
-            }
+            },
+            style: { alignSelf: "center"}
         },
     ]
 
-    if (rol) return <Form Regresar={ ()=>setRol(null) } Rol={ rol } />
+    if (Rol) return <Form {...{setRol, Rol}} />
 
     return (
         <>
             <div className="p-4">
                 <button
                     className="btn btn-outline-primary"
-                    onClick={ ()=>setRol({}) }
+                    onClick={ ()=>setRol({Nombre:"", Empresas:[]}) }
                 >
                     Nuevo Rol <i className="fa fa-plus-square"/>
                 </button>
