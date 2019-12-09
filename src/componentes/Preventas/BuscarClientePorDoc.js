@@ -46,8 +46,8 @@ class BuscarClientePorDoc extends React.Component {
               title="mostrar/ocultar opciones"
             ></i>  
           </button> */}
-          {/* <button title="mostrar/ocultar Teclado Numerico"
-            className="btn btn-primary mr-1"
+          <button title="mostrar/ocultar Teclado Numerico"
+            className="btn btn-primary btn-sm mr-1"
             data-toggle="collapse"
             data-target="#collapseTecladoNumeros"
             aria-expanded="false"
@@ -56,7 +56,7 @@ class BuscarClientePorDoc extends React.Component {
               className="fa fa-calculator"
               title="mostrar/ocultar Teclado Numerico"
             ></i>  
-          </button> */}
+          </button>
           {/* <button title="mostrar/ocultar Precios"
             className="btn btn-warning"
             data-toggle="collapse"
