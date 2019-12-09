@@ -224,6 +224,7 @@ class PreVentaEdit extends React.Component{
                     PrecioCosto:GetPrecioCosto(this.state.dataProductos.productos,listaItems[i]),
                     PrecioMenor:FindPrecioMenor(this.state.dataProductos.productos,listaItems[i])
                 }))
+                //console.log(detProd)
                 if (detProd[i].IdAfectacionIgv==19) {
                     detProd[i].PrecioReferencial=detProd[i].PrecioReferencial+0.1
                     detProd[i].PrecioVenta=detProd[i].PrecioVenta+0.1
