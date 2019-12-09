@@ -9,7 +9,6 @@ import CheckboxToggle from '../CheckboxToggle';
 import useEmpresas from '../../helpers/useEmpresas';
 
 
-
 const getRolPermisos = async (IdRol, setMenu, setPermisos, setTree, signal=undefined) => {
 	const {data_tables, error} = await apiFetch(`/api/roles/${IdRol || "new"}`,[], {signal});
 	if (error) return;
@@ -223,7 +222,11 @@ const Form = ({ Rol, setRol }) => {
 		const RolEmpresas = getRolEmpresasChanges();
 
 		const estadosChequear = []
-		if (RolNombre)                          estadosChequear.push(`_estado_rolNombre_${Rol.IdRol ? "update" : "insert"}`);
+		if (Rol.IdRol){
+			if (RolNombre)	estadosChequear.push("_estado_rolNombre_update");
+		} else {
+							estadosChequear.push("_estado_rol_insert");
+		}
 		if (RolMenus.length > 0)                estadosChequear.push("_estado_rolMenus_update");
 		if (RolPermisos.addList.length > 0)     estadosChequear.push("_estado_rolPermisos_insert");
 		if (RolPermisos.removeList.length > 0)  estadosChequear.push("_estado_rolPermisos_delete");
@@ -242,7 +245,14 @@ const Form = ({ Rol, setRol }) => {
 			headers: { 'Content-Type': 'application/json' },
 			body: JSON.stringify(data)
 		})
-		const IdRol = Rol.IdRol || data_tables[0][0].IdRol;
+		let IdRol;
+		if (Rol.IdRol) {
+			IdRol = Rol.IdRol
+		} else {
+			if (error) return
+
+			IdRol = data_tables[0][0].IdRol;
+		}
 
 		getRolPermisos(IdRol, setRolMenusStates, setRolPermisosState, setRolPermisosMenusTree);
 		if (!error)
