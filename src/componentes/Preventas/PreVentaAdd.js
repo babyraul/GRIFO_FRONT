@@ -108,7 +108,6 @@ class PreVentaAdd extends React.Component{
          * *****Y LUEGO CONTINUA AL NEWPREVENTA******** */
         await Promise.all([
             await this.TraerClientePorDoc(this.state.Documento),
-            this.getTiposDocumentoSunat()
         ]).then(()=>this.NewPreVenta())
         
         this.intervalo=setInterval(this.getProductos,1000)
