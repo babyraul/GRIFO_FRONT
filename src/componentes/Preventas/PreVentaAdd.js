@@ -67,7 +67,7 @@ class PreVentaAdd extends React.Component{
             Descuento:1,
             Total:1,
             IdModalidadPago:1,
-            IdTipoDocumentoSunat:"",
+            IdTipoDocumentoSunat:4,
             Alias:"",
             ICBPERRestar:0,
             VenderConStock:"",
