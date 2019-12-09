@@ -16,6 +16,7 @@ export const MASTER = 2;
 export const VISA = 3;
 export const AMERICAN = 4;
 export const OTROS = 5;
+export const PAGO_CREDITO = 6;
 
 //MODALIDAD PAGO
 export const CONTADO = 1;
