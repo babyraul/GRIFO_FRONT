@@ -10,7 +10,8 @@ import {
   DNI,
   BOLETA,
   FACTURA,
-  VALE
+  VALE,
+  PAGO_CREDITO
 } from "../../Global";
 import jsPDF from "jspdf";
 import { Redirect } from "react-router-dom";
@@ -291,7 +292,7 @@ class Pagos extends Component {
         {
           IdTipoPago,
           Monto: this.state.Total - this.state.TotalPagado,
-          Referencia: null
+          Referencia: null          
         }
       ]
     });
@@ -483,7 +484,7 @@ class Pagos extends Component {
         IdRegistroVenta,
         pago.IdTipoPago,
         Number(pago.Monto),
-        "PAGADO",
+        (pago.IdTipoPago === PAGO_CREDITO) ? 'PENDIENTE' : 'PAGADO',
         pago.Referencia
       ];
     });

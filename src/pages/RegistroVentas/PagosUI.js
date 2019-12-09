@@ -9,6 +9,7 @@ import Mastercard from "./images/mastercard.png";
 import Visa from "./images/visa.png";
 import American from "./images/american.png";
 import OtrosPagos from "./images/otros.png";
+import Credito from "./images/credito.png";
 
 function listProductosCarrito(data) {
   return data.map(item => {
@@ -193,6 +194,15 @@ const PagosUI = props => {
                   className="btn btn-outline-warning"
                   onClick={props.handleTipoPago(5)}
                   data-toggle="tooltip" data-placement="bottom" title="Otros métodos de pago"
+                />
+              </div>
+              <div className="pagos__methods">
+                <input
+                  type="image"
+                  src={Credito}
+                  className="btn btn-outline-danger"
+                  onClick={props.handleTipoPago(6)}
+                  data-toggle="tooltip" data-placement="bottom" title="Crédito"
                 />
               </div>
               {/* <div className="pagos__methods">

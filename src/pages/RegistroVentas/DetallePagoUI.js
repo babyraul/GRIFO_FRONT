@@ -1,11 +1,12 @@
 import React from "react";
 import "./styles/DetallePago.css";
-import { EFECTIVO, MASTER, VISA, AMERICAN, OTROS } from "../../Global";
+import { EFECTIVO, MASTER, VISA, AMERICAN, OTROS, PAGO_CREDITO } from "../../Global";
 import EfectivoImg from "./images/efectivo.png";
 import Mastercard from "./images/mastercard.png";
 import Visa from "./images/visa.png";
 import American from "./images/american.png";
 import OtrosPagos from "./images/otros.png";
+import Credito from "./images/credito.png";
 
 const DetallePagoUI = props => {
   return (
@@ -46,6 +47,13 @@ const DetallePagoUI = props => {
                type="image"
                src={OtrosPagos}
                className="btn btn-outline-warning item__detalle__pago--img"               
+             />
+            )}
+            {props.IdTipoPago === PAGO_CREDITO && (
+               <input
+               type="image"
+               src={Credito}
+               className="btn btn-outline-danger item__detalle__pago--img"               
              />
             )}
             <input
