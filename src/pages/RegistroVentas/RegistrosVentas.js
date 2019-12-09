@@ -25,20 +25,17 @@ class RegistrosVentas extends Component {
     this.getRUC = this.getRUC.bind(this);
     this.downloadPLE = this.downloadPLE.bind(this);
     this.handleMonthPickerChange = this.handleMonthPickerChange.bind(this);
-    
   }
- componentDidMount() {
+  componentDidMount() {
     const Fecha = new Date();
     this.getReportePLE(Fecha.getMonth(), Fecha.getFullYear());
     this.setState({
       Mes: Fecha.getMonth(),
       Year: Fecha.getFullYear()
     });
-    
-      this.getVentas();
-      this.getRUC();
-      
-   
+
+    this.getVentas();
+    this.getRUC();
   }
 
   async getVentas() {
@@ -156,15 +153,14 @@ class RegistrosVentas extends Component {
     this.getReportePLE(selectedMonth, selectedYear);
   }
 
-
   handleVerVenta(IdRegistroVentas) {
     return () => {
       this.props.history.push(`/detalleregistroventas/${IdRegistroVentas}`);
     };
   }
   handleSavePDF() {
-  const mmPageSize = [700, 450];
-  const ptPageSize = mmPageSize.map(coord => coord * 2.83465);
+    const mmPageSize = [700, 450];
+    const ptPageSize = mmPageSize.map(coord => coord * 2.83465);
 
     let doc = new jsPDF({
       orientation: "landscape",
@@ -178,46 +174,121 @@ class RegistrosVentas extends Component {
     doc.text("REPORTE DE VENTAS", 115, 10);
     doc.autoTable({
       body: this.state.reportePLE,
-      theme:'grid',
+      theme: "grid",
       columnStyles: {
         text: {
-            columnWidth: 'wrap',
-            overflow: 'linebreak',
-            halign: 'right',
-            valign: 'middle',
-          },
-            CodigoUnicoOperacion: {
-              columnWidth: 25,
-              halign: 'right',              
-              valign: 'middle',
-              overflow: 'linebreak',           
-            },
-            FechaEmision: {
-              columnWidth: 30,
-              halign: 'right',              
-              valign: 'middle',
-              overflow: 'linebreak',           
-            },
-            FechaVencimiento: {
-              columnWidth: 30,
-              halign: 'right',              
-              valign: 'middle',
-              overflow: 'linebreak',           
-            },
-            Serie: {
-              columnWidth: 20,
-              halign: 'right'           
-          },
+          columnWidth: "wrap",
+          overflow: "linebreak",
+          halign: "right",
+          valign: "middle"
         },
+        CodigoUnicoOperacion: {
+          columnWidth: 25,
+          halign: "right",
+          valign: "middle",
+          overflow: "linebreak"
+        },
+        FechaEmision: {
+          columnWidth: 25,
+          halign: "right",
+          valign: "middle",
+          overflow: "linebreak"
+        },
+        FechaVencimiento: {
+          columnWidth: 28,
+          halign: "right",
+          valign: "middle",
+          overflow: "linebreak"
+        },
+        TipoComprobante: {
+          columnWidth: 20,
+          halign: "right"
+        },
+        Serie: {
+          columnWidth: 20,
+          halign: "right"
+        },
+        NumeroComprobante: {
+          columnWidth: 20,
+          halign: "right"
+        },
+        TipoDocumentoCliente: {
+          columnWidth: 20,
+          halign: "right"
+        },
+        NroTipoDocumentoCliente: {
+          columnWidth: 30,
+          halign: "right"
+        },
+        RazonSocial: {
+          columnWidth: 80,
+          halign: "right"
+        },
+        Exportacion: {
+          columnWidth: 30,
+          halign: "right"
+        },
+        Gravadas: {
+          columnWidth: 30,
+          halign: "right"
+        },
+        Exoneradas: {
+          columnWidth: 30,
+          halign: "right"
+        },
+        Inafectas: {
+          columnWidth: 30,
+          halign: "right"
+        },
+        ISC: {
+          columnWidth: 30,
+          halign: "right"
+        },
+        IGV: {
+          columnWidth: 30,
+          halign: "right"
+        },
+        ICBPER: {
+          columnWidth: 30,
+          halign: "right"
+        },
+        Total: {
+          columnWidth: 30,
+          halign: "right"
+        },
+        TipoCambio: {
+          columnWidth: 30,
+          halign: "right"
+        },
+        FechaComprobanteModificado: {
+          columnWidth: 30,
+          halign: "right"
+        },
+        CodigoTipoComprobanteModificado: {
+          columnWidth: 20,
+          halign: "right"
+        },
+        SerieComprobanteModificado: {
+          columnWidth: 20,
+          halign: "right"
+        },
+        NumeroComprobanteModificado: {
+          columnWidth: 30,
+          halign: "right"
+        },
+      },
       columns: [
         { header: "CUO", dataKey: "CodigoUnicoOperacion" },
-        { header: "FECHA DE EMISIÓN", dataKey: "FechaEmision" },
-        { header: "FECHA DE VENCIMIENTO", dataKey: "FechaVencimiento" },
-        { header: "TIPO COMPROBANTE", dataKey: "TipoComprobante" },
+        { header: "EMISIÓN", dataKey: "FechaEmision" },
+        { header: "VENCIMIENTO", dataKey: "FechaVencimiento" },
+        { header: "TIPO COMPROB.", dataKey: "TipoComprobante" },
         { header: "SERIE", dataKey: "Serie" },
         { header: "NÚMERO", dataKey: "NumeroComprobante" },
-        { header: "TIPO DOC. CLIENTE", dataKey: "TipoDocumentoCliente" },
-        { header: "NRO. TIPO DOCUMENTO CLIENTE", dataKey: "NroTipoDocumentoCliente" },
+        { header: "TIPO CLIENTE", dataKey: "TipoDocumentoCliente" },
+        {
+          header: "NRO. DOCUMENTO",
+          dataKey: "NroTipoDocumentoCliente"
+        },
         { header: "RAZÓN SOCIAL", dataKey: "RazonSocial" },
         { header: "EXPORTACIÓN", dataKey: "Exportacion" },
         { header: "GRAVADAS", dataKey: "Gravadas" },
@@ -228,10 +299,22 @@ class RegistrosVentas extends Component {
         { header: "ICBPER", dataKey: "ICBPER" },
         { header: "TOTAL", dataKey: "Total" },
         { header: "TIPO CAMBIO", dataKey: "TipoCambio" },
-        { header: "FECHA COMPROBANTE MODIFICADO", dataKey: "FechaComprobanteModificado" },
-        { header: "CODIGO TIPO COMPROBANTE MODIFICADO", dataKey: "CodigoTipoComprobanteModificado" },
-        { header: "SERIE COMPROBANTE MODIFICADO", dataKey: "SerieComprobanteModificado" },
-        { header: "NUMERO COMPROBANTE MODIFICADO", dataKey: "NumeroComprobanteModificado" }
+        {
+          header: "FECHA COMPROBANTE MODIFICADO",
+          dataKey: "FechaComprobanteModificado"
+        },
+        {
+          header: "CODIGO",
+          dataKey: "CodigoTipoComprobanteModificado"
+        },
+        {
+          header: "SERIE",
+          dataKey: "SerieComprobanteModificado"
+        },
+        {
+          header: "NUMERO",
+          dataKey: "NumeroComprobanteModificado"
+        }
       ]
     });
     doc.setFontSize(10);
@@ -256,7 +339,7 @@ class RegistrosVentas extends Component {
             handleVerVenta={this.handleVerVenta}
             pdfViewer={this.handleSavePDF}
             txtPLE={this.exportTxtPLE}
-            handleMonthPickerChange={this.handleMonthPickerChange}        
+            handleMonthPickerChange={this.handleMonthPickerChange}
           />
         </div>
       </>
