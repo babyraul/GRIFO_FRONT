@@ -22,6 +22,16 @@ export function notificationStock0(item) {
   }).show();
 }
 
+export function notificationCantidadNegativa() {
+  new Noty({
+    type: "error",
+    theme: "bootstrap-v4",
+    layout: "topCenter",
+    text: `INGRESAR UN CANTIDAD MAYOR A 0`,
+    timeout: 2000
+  }).show();
+}
+
 export function notificationFacturaRUC() {
   new Noty({
     type: "warning",
