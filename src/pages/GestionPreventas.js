@@ -92,9 +92,9 @@ class GestionPreventas extends Component {
       .catch(error => this.setState({ error, isLoading: false }));
     await this.getPreventas(this.state.FechaPreventas);
   }
-  handleCalendar(FechaPreventas) {
-    this.setState({ FechaPreventas })
-    this.getPreventas(FechaPreventas)
+  handleCalendar(e) {
+    this.setState({ FechaPreventas: e.target.value })
+    this.getPreventas(e.target.value)
   }
 
   handleSavePDF() {
