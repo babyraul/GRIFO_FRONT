@@ -245,7 +245,6 @@ class PreVentaEdit extends React.Component{
         this.setState({
             totalMonto: items.reduce(montoTotal,0)
         },()=>this.ActualizarPreventaMontoInDB())
-        
     }
 
     ActualizarPreventaMontoInDB() {
@@ -500,16 +499,15 @@ class PreVentaEdit extends React.Component{
      * ***********************************************/
 
     onChangeAll = inputObj => {
-        console.log(inputObj)
+        //console.log(typeof inputObj.Cantidad)
         //ESCRIBIR EN CANTIDAD DEL ITEM
         if (inputObj.Cantidad && this.state.inputName=="Cantidad") {
             const listaItems= this.state.detallePreventa.detalleItem
             const key=listaItems.indexOf(this.state.item)
-            
             if (listaItems[key]) {
                 const variacionStock = inputObj.Cantidad - listaItems[key].Cantidad
                 listaItems[key].Cantidad=parseFloat(inputObj.Cantidad)
-                listaItems[key].Monto=listaItems[key].Cantidad*listaItems[key].Precio
+                listaItems[key].Monto=listaItems[key].Cantidad*listaItems[key].PrecioVenta
                 this.setState(this.state.detallePreventa)
 
                 this.ActualizarDetallePreventa(listaItems[key])
@@ -541,7 +539,7 @@ class PreVentaEdit extends React.Component{
     };
 
     setActiveInput = (item,inputName) => {
-    //console.log(inputName)
+    //console.log(typeof item.Cantidad)
         this.setState({
             inputName: inputName,
             item:item
