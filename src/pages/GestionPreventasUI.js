@@ -9,6 +9,12 @@ import moment from "moment";
 const ExcelFile = ReactExport.ExcelFile;
 const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
 
+const styleCalendar = {
+  border: '0.5px solid #acacac',
+  borderRadius: '25px',
+  outline: 'none'
+};
+
 function getDataExportExcel(dataSet) {
   return [
     {
@@ -115,6 +121,7 @@ const GestionPreventasUI = props => {
               onChange={props.handleCalendar}
               value={props.FechaPreventas}
               className="mr-1 mt-1"
+              style={styleCalendar}
             />
           </div>
           <div className="">
