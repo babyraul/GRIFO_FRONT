@@ -11,9 +11,9 @@ import DetalleProductoCarrito from './DetalleProductoCarrito'
 import ListaProductos from './ListaProductos'
 import BuscarClientePorDoc from './BuscarClientePorDoc'
 import {notificationPrecioCosto, notificationStock0,
-        notificationFacturaRUC, notificationBoletaValeDNI,
-        notificationClienteNoExiste,
-        notificationStockSinComprobante} from './PreVentaNotify'
+        notificationFacturaRUC, notificationClienteNoExiste,
+        notificationStockSinComprobante, notificationCantidadNegativa} 
+        from './PreVentaNotify'
 import {FindPrecioMenor,FindPrecioEspecial,
         FindPrecioFamiliar,GetPrecioCosto,
         FindPrecioPorMayor} from './PreciosPreventa'
@@ -36,7 +36,6 @@ class PreVentaEdit extends React.Component{
             //*****************/
             loading: true,
             error: null,
-            IdTurno:null,
             buscar:"",
             IdCliente:"",
             IdEmpresa:"",
@@ -65,11 +64,11 @@ class PreVentaEdit extends React.Component{
             Descuento:1,
             Total:1,
             IdModalidadPago:1,
-            TiposDocumentosSunat:[],
             IdTipoDocumentoSunat:"",
             Alias:"",
             ICBPERRestar:0,
             VenderConStock:"",
+            RUSS:"",
             StockMasVendidos:[],
             StockPorCliente:[],
             almacenes: {
@@ -99,11 +98,10 @@ class PreVentaEdit extends React.Component{
     componentDidMount = async () => {
         const IdPreventa = this.props.match.params.IdPreventa;
         this.getConfigVendeConStock();
-        this.verificarTurno()
+        this.getConfigRUSS();
         this.getPreventaById(IdPreventa)
         .then(()=>{
             this.TraerClientePorDoc(this.state.Documento)
-            this.getTiposDocumentoSunat()
             this.getAlmacenes()
             .then(()=>{
                 this.getProductos()
@@ -123,7 +121,8 @@ class PreVentaEdit extends React.Component{
     getConfigVendeConStock = async () => {
         this.setState({ loading: true, error: null });
         try {
-            const response = await fetch(`/api/preVentas/getConfVenderConStock/${9}`);
+            /************* 9 = CONFIG. PERMIIR VENDER SIN STOCK ************* */
+            const response = await fetch(`/api/preVentas/getConfEmpresa/${9}`);
             const data = await response.json();
             this.setState({VenderConStock:data[0].Estado})
         } catch (error) {
@@ -131,22 +130,15 @@ class PreVentaEdit extends React.Component{
         }
     }
 
-    verificarTurno = async() => {
-        this.setState({loading:true, error:null})
+    getConfigRUSS = async () => {
+        this.setState({ loading: true, error: null });
         try {
-            const response = await fetch(`/api/cajas/verificar/Turno`);
-            //console.log(response)
+            /************* 44 = CONFIG. ESTA AFILIADO AL RUSS ************* */
+            const response = await fetch(`/api/preVentas/getConfEmpresa/${44}`);
             const data = await response.json();
-            //console.log(data)
-            this.setState({
-                loading: false,
-                IdTurno:data.Turno?data.Turno[0][0].IdTurnoCaja:null
-            })
-            if (this.state.IdTurno===null) {
-                this.props.history.push(`/AperturarTurnosMovcaja`)
-            }
+            this.setState({RUSS:data[0].Estado})
         } catch (error) {
-            this.setState({loading: false, error: error})
+            this.setState({ loading: false, error: error });
         }
     }
 
@@ -226,6 +218,7 @@ class PreVentaEdit extends React.Component{
                     ...dp,
                     mensaje:"",
                     IdPrecioPlantilla:item.IdPrecioPlantilla,
+                    Simbolo:item.Simbolo,
                     PrecioEspecial:FindPrecioEspecial(this.state.dataProductos.productos,listaItems[i]),
                     PrecioFamiliar:FindPrecioFamiliar(this.state.dataProductos.productos,listaItems[i]),
                     PrecioCosto:GetPrecioCosto(this.state.dataProductos.productos,listaItems[i]),
@@ -237,7 +230,6 @@ class PreVentaEdit extends React.Component{
                     detProd[i].Monto=detProd[i].PrecioVenta*detProd[i].Cantidad
                 }
                 this.state.detallePreventa.detalleItem.push(detProd[i])
-                
             }
         }
         this.setState(this.state.detallePreventa)
@@ -251,7 +243,28 @@ class PreVentaEdit extends React.Component{
         const montoTotal = (total, {Monto}) => total + Monto
         this.setState({
             totalMonto: items.reduce(montoTotal,0)
-        })
+        },()=>this.ActualizarPreventaMontoInDB())
+        
+    }
+
+    ActualizarPreventaMontoInDB() {
+        try {
+            this.RestarImpuestoBolsas()
+            fetch(`/api/preVentas/PreventaUpdateMonto/${this.state.IdPreventa}`,{
+                method:"PUT",
+                body: JSON.stringify({
+                    Total:this.RestarImpuestoBolsas()
+                }),
+                headers: {
+                    Accept: "application/json",
+                    "Content-Type": "application/json"
+                }
+            })
+            .then(res => res.json())
+            .catch(err => console.log(err));
+        } catch (error) {
+            this.setState({ loading: false, error: error });
+        }
     }
 
     getProductos = async () =>{
@@ -403,45 +416,44 @@ class PreVentaEdit extends React.Component{
         return (totalMonto)
     }
 
-    getTiposDocumentoSunat = async () =>{
-        this.setState({ loading: true, error: null });
-        try {
-            const response = await fetch(`/api/preVentas/TipoDocumentoSunat`);
-            const data = await response.json();
-            this.setState({
-                loading: false,
-                TiposDocumentosSunat:data.DocumentosSunat
-            });
-        } catch (error) {
-            this.setState({ loading: false, error: error });
-        }
-    }
-
     getBotonTipoComprobante = (IdTipoDocumentoSunat,NombreDocSunat) => {
-        const DocumentosSunat = this.state.TiposDocumentosSunat
-        const findTipoDoc = DocumentosSunat.filter((doc) => {
-            return (
-                doc.IdTipoDocumentoSunat == IdTipoDocumentoSunat
-            )
-        })
-        if (findTipoDoc.length>0) {
-            return(
-                <React.Fragment>
-                <button
-                    type="button"
-                    className={
-                    this.state.IdTipoDocumentoSunat === IdTipoDocumentoSunat
-                    ? "preventa__tipo--comprobante--item--active"
-                    : "preventa__tipo--comprobante--item"
-                    }
-                    value={this.state.IdTipoDocumentoSunat}
-                    onClick={()=>this.handleTipoComprobante(IdTipoDocumentoSunat)}
-                >
-                {NombreDocSunat}
-                </button>
-                </React.Fragment>
-            )
-        }
+            if (IdTipoDocumentoSunat!=2) {
+                return(
+                    <React.Fragment>
+                    <button
+                        type="button"
+                        className={
+                        this.state.IdTipoDocumentoSunat === IdTipoDocumentoSunat
+                        ? "preventa__tipo--comprobante--item--active"
+                        : "preventa__tipo--comprobante--item"
+                        }
+                        value={this.state.IdTipoDocumentoSunat}
+                        onClick={()=>this.handleTipoComprobante(IdTipoDocumentoSunat)}
+                    >
+                    {NombreDocSunat}
+                    </button>
+                    </React.Fragment>
+                )
+            } else {
+                if (this.state.RUSS==0) {
+                    return(
+                        <React.Fragment>
+                        <button
+                            type="button"
+                            className={
+                            this.state.IdTipoDocumentoSunat === IdTipoDocumentoSunat
+                            ? "preventa__tipo--comprobante--item--active"
+                            : "preventa__tipo--comprobante--item"
+                            }
+                            value={this.state.IdTipoDocumentoSunat}
+                            onClick={()=>this.handleTipoComprobante(IdTipoDocumentoSunat)}
+                        >
+                        {NombreDocSunat}
+                        </button>
+                        </React.Fragment>
+                    )
+                }
+            }
     }
 
     /* ***********************************************
@@ -487,7 +499,7 @@ class PreVentaEdit extends React.Component{
      * ***********************************************/
 
     onChangeAll = inputObj => {
-        
+        console.log(inputObj)
         //ESCRIBIR EN CANTIDAD DEL ITEM
         if (inputObj.Cantidad && this.state.inputName=="Cantidad") {
             const listaItems= this.state.detallePreventa.detalleItem
@@ -528,7 +540,7 @@ class PreVentaEdit extends React.Component{
     };
 
     setActiveInput = (item,inputName) => {
-   
+    //console.log(inputName)
         this.setState({
             inputName: inputName,
             item:item
@@ -558,6 +570,9 @@ class PreVentaEdit extends React.Component{
         },()=>{
             if (this.state.Documento.length==8 || this.state.Documento.length==11) {
                 this.TraerClientePorDoc(this.state.Documento)
+                if (this.state.Documento.length==8) {
+                    this.handleTipoComprobante(4)
+                }
             }
         });
     }
@@ -575,26 +590,31 @@ class PreVentaEdit extends React.Component{
     }
 
     handleTipoComprobante(IdTipoDocumentoSunat) {
-        /******FACTURA SOLO SE PUEDE CON RUC Y BOLETA/VALE CON DNI********* */
+        /******FACTURA SE PUEDE CON RUC, BOLETA/VALE CON AMBOS********* */
         switch (IdTipoDocumentoSunat) {
             case 2:
                 if (this.state.Documento.length===11 && this.state.IdCliente!=0) {
                     this.setState({
-                        IdTipoDocumentoSunat: IdTipoDocumentoSunat
+                        IdTipoDocumentoSunat: IdTipoDocumentoSunat,
+                        filtroTipoStock:1,
+                        checkfiltroTipoStock:true
                     });
                 }else{
                     notificationFacturaRUC()
                 }
-                break;
+            break;
+            case 4:
+                this.setState({
+                    IdTipoDocumentoSunat: IdTipoDocumentoSunat,
+                    filtroTipoStock:1,
+                    checkfiltroTipoStock:true
+                });
+            break;
             default:
-                if (this.state.Documento.length===8 && this.state.IdCliente!=0) {
-                    this.setState({
-                        IdTipoDocumentoSunat: IdTipoDocumentoSunat
-                    });
-                }else{
-                    notificationBoletaValeDNI()
-                }
-                break;
+                this.setState({
+                    IdTipoDocumentoSunat: IdTipoDocumentoSunat
+                });
+            break;
         }
     }
 
@@ -638,7 +658,7 @@ class PreVentaEdit extends React.Component{
                     && findItem.IdTipoStock==3 && findItem.IdPrecioPlantilla==2)
             })
             return (((producto.Stock/producto.TipoCambio)-
-                (findStockComprometidoPreVentaCC.Stock/producto.TipoCambio)).toFixed(2))
+                (findStockComprometidoPreVentaCC.Stock/producto.TipoCambio)))
          }else{
             if (producto.IdTipoStock==2) {
                 const findStockComprometidoPreVentaSC= listaProducto.find( findItem =>{    
@@ -650,9 +670,8 @@ class PreVentaEdit extends React.Component{
                 /**ESTE IF Y SU ELSE ESTA PARA QUITAR UN VEZ TODOS TENGAN TIPOSTOCK=5 */
                 if (findStockComprometidoPreVentaSC) {
                     return (((producto.Stock/producto.TipoCambio)-
-                        (findStockComprometidoPreVentaSC.Stock/producto.TipoCambio)).toFixed(2)) 
-                }else{return ((producto.Stock/producto.TipoCambio).toFixed(2))}
-                
+                        (findStockComprometidoPreVentaSC.Stock/producto.TipoCambio))) 
+                }else{return ((producto.Stock/producto.TipoCambio))}
             }
          }
     }
@@ -678,7 +697,7 @@ class PreVentaEdit extends React.Component{
 
             /*******SI EL ELEMENTO NO EXISTE EN EL ARRAY, LO AGREGA*********/
             if (!findItemArray) {
-                /****NUEVO ARRAY CON CANTIDAD, MONTO  Y OTROS AGREGADO AL ELEMENTO****/
+                /****NUEVO ARRAY CON CANTIDAD, MONTO  Y OTROS AGREGADO AL ELEMENTO****/ 
                 let detProd=this.state.dataDetalle.respuesta.map(dp=>({
                     ...dp,
                     Cantidad:1, 
@@ -772,7 +791,7 @@ class PreVentaEdit extends React.Component{
     /**ACTUALIZA EL STOCK COMPROMETIDO PREVENTA SEGUN LA VARIACION EN LA CANTIDAD */
     /**************************************************************************** */
     ActualizarStockComprometidoPreventa = async( item,variacionStock ) => {
-        console.log(item)
+        //console.log(item)
         const listaProducto=this.state.dataProductos.productos
         let findStockComprometido=""
         if (item.IdTipoStock==1) {
@@ -835,7 +854,8 @@ class PreVentaEdit extends React.Component{
             item.Monto=item.PrecioVenta*item.Cantidad
             notificationPrecioCosto(item)
             item.mensaje=""
-            this.setState(this.state.detallePreventa,this.ActualizarDetallePreventa(item))
+            this.setState(this.state.detallePreventa)
+            this.ActualizarDetallePreventa(item)
             this.montoTotalDetalle(this.state.detallePreventa.detalleItem)
         }else{item.mensaje=""}
         
@@ -849,25 +869,28 @@ class PreVentaEdit extends React.Component{
     
         const {value} = event.target;
 
-        // if (Stock>=value || this.state.VenderConStock==1){
-            const variacionStock = value - listaItems[key].Cantidad
+        const variacionStock = value - listaItems[key].Cantidad
 
-            listaItems[key].Cantidad=value
+        if (value>0) {
+            if (Stock>variacionStock || this.state.VenderConStock==1) {
+                listaItems[key].Cantidad=value
 
-            FindPrecioPorMayor(this.state.dataProductos.productos,item)
-            
-            listaItems[key].Monto=value*listaItems[key].PrecioVenta
+                FindPrecioPorMayor(this.state.dataProductos.productos,item)
+                    
+                listaItems[key].Monto=value*listaItems[key].PrecioVenta
 
-            this.setState(this.state.detallePreventa)
-            this.montoTotalDetalle(listaItems)
-            
-            this.ActualizarDetallePreventa(listaItems[key])
-            this.ActualizarStockComprometidoPreventa(listaItems[key],variacionStock)
-        // }else{
-        //     console.log(value)
-        //     notificationStock0(item)
-        // }
+                this.setState(this.state.detallePreventa)
+                this.montoTotalDetalle(listaItems)
+                    
+                    this.ActualizarDetallePreventa(listaItems[key])
+                    this.ActualizarStockComprometidoPreventa(listaItems[key],variacionStock)
 
+            }else{
+                notificationStock0(item)
+            }
+        }else{
+            notificationCantidadNegativa()
+        }
     };
 
     InputPrecioVentaChange =(event,item)=>{
@@ -883,7 +906,7 @@ class PreVentaEdit extends React.Component{
             listaItems[key].Monto=value*listaItems[key].Cantidad
             this.montoTotalDetalle(listaItems)
         }
-       
+
         this.ActualizarDetallePreventa(listaItems[key])
     }
 
@@ -1065,7 +1088,7 @@ class PreVentaEdit extends React.Component{
                     parent_icon={parent_icon_header}
                     child_icon={child_icon_header}
                     parent="PreVenta"
-                    child="Ver"
+                    child="Editar"
                 />
                 <div className="d-flex justify-content-center">
                   <label>Cargando...</label>
@@ -1076,7 +1099,7 @@ class PreVentaEdit extends React.Component{
               </React.Fragment>
             );
         }
-        if (this.state.dataProductos.productos.length===0 || this.state.IdTurno===null){
+        if (this.state.dataProductos.productos.length===0){
             return(
                 <React.Fragment>
                     <div>
@@ -1122,13 +1145,13 @@ class PreVentaEdit extends React.Component{
                         parent_icon={parent_icon_header}
                         child_icon={child_icon_header}
                         parent="PreVenta"
-                        child="Ver"
+                        child="Editar"
                     />
                     <div className="p-4">
                     <div className="row justify-content-md-center">
                             <div className="col col-lg-12">
                             <div className="row form-group col-12">
-                                <div className="col-6 mr-4">
+                                <div className="col-6">
                                     {/* *************************
                                       ***BUSCAR CLIENTE POR DOC**
                                       ***************************/}
@@ -1159,23 +1182,23 @@ class PreVentaEdit extends React.Component{
                                         PrecioChange = {this.PrecioChange}
                                     />
                                 </div>
-                                {/* <div className="col-3">
-                                    <Keyboard
-                                        keyboardRef={r => (this.keyboard = r)}
-                                        layout={{
-                                            'default': [
-                                                "1 2 3", "4 5 6", "7 8 9", "{bksp} 0 ."
-                                            ]
-                                        }}
-                                        display={{
-                                            '{bksp}': `x`,
-                                        }}
-                                        inputName={this.state.inputName}
-                                        onChangeAll={inputObj => this.onChangeAll(inputObj)}
-                                        //onKeyPress={button => this.onKeyPress(button)}
-                                    />                                   
-                                </div> */}
-                                <div className="col-5">
+                                <div className="col-5 ml-4">
+                                    <div className="collapse" id="collapseTecladoNumeros">
+                                        <Keyboard
+                                            keyboardRef={r => (this.keyboard = r)}
+                                            layout={{
+                                                'default': [
+                                                    "1 2 3", "4 5 6", "7 8 9", "{bksp} 0 ."
+                                                ]
+                                            }}
+                                            display={{
+                                                '{bksp}': `x`,
+                                            }}
+                                            inputName={this.state.inputName}
+                                            onChangeAll={inputObj => this.onChangeAll(inputObj)}
+                                            //onKeyPress={button => this.onKeyPress(button)}
+                                        />                                   
+                                    </div>
                                     <div className="row form-group encabezadoPV">
                                         {/* *******TIPOS DE COMPROBANTES DE PAGO********* */}
                                         <div className="preventa__tipo--comprobante">
@@ -1206,7 +1229,7 @@ class PreVentaEdit extends React.Component{
                                             <button 
                                                 onClick={this.handleOpenModal}
                                                 type="button"
-                                                className="btn btn-warning"
+                                                className="btn btn-warning btn-sm"
                                                 title="Seleccionar Almacén"
                                             >
                                                 <i className="fa fa-warehouse" title="Seleccionar Almacén"></i>
@@ -1299,7 +1322,10 @@ class PreVentaEdit extends React.Component{
                         <div className="totals__containerPreventa">
                             <div className="totals__containerPreventa--item-total">
                                 <p>Total S./</p>
-                                <input type="text" value={this.state.totalMonto.toFixed(2)} readOnly></input>
+                                <input type="text" value={this.state.totalMonto
+                                    .toLocaleString('en-GB', { minimumFractionDigits:2, maximumFractionDigits: 2 })} 
+                                    readOnly>
+                                </input>
                             </div>
                             <div className="totals__containerPreventa--item">
                                 <button
@@ -1331,13 +1357,13 @@ class PreVentaEdit extends React.Component{
                         parent_icon={parent_icon_header}
                         child_icon={child_icon_header}
                         parent="PreVenta"
-                        child="Ver"
+                        child="Editar"
                     />
                     <div className="p-4">
                     <div className="row justify-content-md-center">
-                            <div className="col col-lg-12">
+                        <div className="col col-lg-12">
                             <div className="row form-group col-12">
-                                <div className="col-6 mr-4">
+                                <div className="col-6">
 
                                     {/* *************************
                                       ***BUSCAR CLIENTE POR DOC**
@@ -1369,23 +1395,23 @@ class PreVentaEdit extends React.Component{
                                         PrecioChange = {this.PrecioChange}
                                     />
                                 </div>
-                                {/* <div className="col-3">
-                                    <Keyboard
-                                        keyboardRef={r => (this.keyboard = r)}
-                                        layout={{
-                                            'default': [
-                                                "1 2 3", "4 5 6", "7 8 9", "{bksp} 0 ."
-                                            ]
-                                        }}
-                                        display={{
-                                            '{bksp}': `x`,
-                                        }}
-                                        inputName={this.state.inputName}
-                                        onChangeAll={inputObj => this.onChangeAll(inputObj)}
-                                        //onKeyPress={button => this.onKeyPress(button)}
-                                    />                                   
-                                </div> */}
-                                <div className="col-5">
+                                <div className="col-5 ml-4">
+                                    <div className="collapse" id="collapseTecladoNumeros">
+                                        <Keyboard
+                                            keyboardRef={r => (this.keyboard = r)}
+                                            layout={{
+                                                'default': [
+                                                    "1 2 3", "4 5 6", "7 8 9", "{bksp} 0 ."
+                                                ]
+                                            }}
+                                            display={{
+                                                '{bksp}': `x`,
+                                            }}
+                                            inputName={this.state.inputName}
+                                            onChangeAll={inputObj => this.onChangeAll(inputObj)}
+                                            //onKeyPress={button => this.onKeyPress(button)}
+                                        />                                   
+                                    </div>
                                     <div className="row form-group encabezadoPV">
                                         {/* *******TIPOS DE COMPROBANTES DE PAGO********* */}
                                         <div className="preventa__tipo--comprobante">
@@ -1410,7 +1436,7 @@ class PreVentaEdit extends React.Component{
                                         <button 
                                             onClick={this.handleOpenModal}
                                             type="button"
-                                            className="btn btn-warning"
+                                            className="btn btn-warning btn-sm"
                                             title="Seleccionar Almacén"
                                         >
                                             <i className="fa fa-warehouse" title="Seleccionar Almacén"></i>
@@ -1478,13 +1504,16 @@ class PreVentaEdit extends React.Component{
                                     AlmacenChange={this.AlmacenChange}
                                 />
                             </Modal>}
-                            </div>
-                    </div>     
+                        </div>
+                    </div> 
                     </div>
                     <div className="totals__containerPreventa">
                         <div className="totals__containerPreventa--item-total">
                             <p>Total S./</p>
-                            <input type="text" value={this.state.totalMonto.toFixed(2)} readOnly></input>
+                            <input type="text" value={this.state.totalMonto
+                                .toLocaleString('en-GB', { minimumFractionDigits:2, maximumFractionDigits: 2 })} 
+                                readOnly>
+                            </input>
                         </div>
                         <div className="totals__containerPreventa--item">
                             <button
@@ -1504,7 +1533,7 @@ class PreVentaEdit extends React.Component{
                                     )}
                                 >
                                 Cancelar Preventa
-                                </button>
+                                </button> 
                             }
                             
                         </div>

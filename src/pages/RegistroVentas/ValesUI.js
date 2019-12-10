@@ -2,28 +2,132 @@ import React from "react";
 import "react-table/react-table.css";
 import matchSorter from "match-sorter";
 import ReactTable from "react-table";
+import ReactExport from "react-data-export";
+
+const ExcelFile = ReactExport.ExcelFile;
+const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
+
+function getDataExportExcel(dataSet) {
+  return [
+    {
+      columns: [
+        {
+          title: "Cliente",
+          width: { wpx: 150 }
+        },
+        {
+          title: "Fecha",
+          width: { wpx: 80 }
+        },
+        {
+          title: "Sucursal",
+          width: { wpx: 250 }
+        },
+        {
+          title: "Estado",
+          width: { wpx: 80 }
+        },
+        {
+          title: "Tipo Comprobante",
+          width: { wpx: 150 }
+        },
+        {
+          title: "Serie",
+          width: { wpx: 80 }
+        },
+        {
+          title: "Numero Comprobante",
+          width: { wpx: 140 }
+        },
+        {
+          title: "Moneda",
+          width: { wpx: 80 }
+        },
+        {
+          title: "Total",
+          width: { wpx: 100 }
+        }
+      ],
+
+      data: dataSet.map(row => {
+        return [
+          {
+            value: row.RazonSocial,
+            style: {
+              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+            }
+          },
+          {
+            value: row.FechaEmision,
+            style: {
+              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+            }
+          },
+          {
+            value: row.Sucursal,
+            style: {
+              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+            }
+          },
+          {
+            value: row.Estado,
+            style: {
+              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+            }
+          },
+          {
+            value: row.TipoComprobante,
+            style: {
+              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+            }
+          },
+          {
+            value: row.Serie,
+            style: {
+              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+            }
+          },
+          {
+            value: row.NumeroComprobante,
+            style: {
+              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+            }
+          },
+          {
+            value: row.Abreviatura,
+            style: {
+              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+            }
+          }, 
+          {
+            value: row.Total || 0.00,
+            style: {
+              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+            }
+          },    
+     
+        ];
+      })
+    }
+  ];
+}
+
 
 const ValesUI = props => {
+  const dataExport = getDataExportExcel(props.vales);
   return (
     <>
       <div className="container">
-        <div className="row mb-3" align="right">
-          <div className="col-12">
-            {/* <button
-              className="btn btn-outline-success ml-1 mr-1"
-              // onClick={this.handleOnDeleteVale(
-              //   this.state.Vale.IdVale
-              // )}
-            >
-              {<i class="fas fa-ellipsis-h"></i>}
-            </button> */}
-            <button
-              className="btn btn-outline-danger ml-1 mr-1"
-              // onClick={props.pdfViewer}
-            >
-              {<i className="fas fa-file-pdf"></i>}
-            </button>
-            {/* <ExcelFile
+      <div className="row mb-3" align="right">
+        <div className="col-12">
+        
+          <button
+            className="btn btn-outline-danger ml-1 mr-1"
+            onClick={props.pdfViewer}
+          >
+            {<i className="fas fa-file-pdf"></i>}
+          </button> 
+          <ExcelFile
             element={
               <button 
               className="btn btn-outline-success"
@@ -32,17 +136,16 @@ const ValesUI = props => {
                 <i className="fas fa-file-excel"></i>
               </button>
             }
-            filename="ReportePreventasPendientes"
+            filename="ReporteVales"
           >
             <ExcelSheet
               dataSet={dataExport}
-              name="Preventas"
-            >
-         
+              name="Vales"
+            >         
             </ExcelSheet>
-          </ExcelFile> */}
-          </div>
+          </ExcelFile>
         </div>
+      </div>
         <ReactTable
           id="Vales"
           data={props.vales}
@@ -86,10 +189,28 @@ const ValesUI = props => {
   
                     filterAll: true
                   },
+                  {
+                    Header: "Cliente",
+                    id: "cliente",
+                    accessor: d => d.RazonSocial,
+                    filterMethod: (filter, rows) =>
+                      matchSorter(rows, filter.value, { keys: ["RazonSocial"] }),
+                    filterAll: true,
+                    getProps: (state, rowInfo, column) => {
+                      return {
+                        style: {
+                          background:
+                            rowInfo && rowInfo.row.Estado === "ANULADO"
+                              ? "#ffcccc"
+                              : null
+                        }
+                      };
+                    }
+                  },
                 {
                   Header: "Fecha",
                   id: "fecha",
-                  accessor: d => props.formatDate(d.FechaEmision),
+                  accessor: d => d.FechaEmision,
                   filterMethod: (filter, rows) =>
                     matchSorter(rows, filter.value, { keys: ["FechaEmision"] }),
                   filterAll: true,

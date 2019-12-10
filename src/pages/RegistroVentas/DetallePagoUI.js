@@ -52,6 +52,7 @@ const DetallePagoUI = props => {
               className="item__detalle__pago"
               type="text"
               autoFocus
+              onFocus={props.handleFocus}
               placeholder="Monto"
               value={props.Monto}
               onChange={props.handleMontoPago}

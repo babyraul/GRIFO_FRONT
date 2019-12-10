@@ -104,6 +104,17 @@
   border: none;
   font-size: 40px;
 }
+.pagos__container .totals__container--item-total-pendiente{
+  flex-grow:1;
+  display:flex;
+  justify-content: left;
+  align-items: center;
+}
+.pagos__container .totals__container--item-total-pendiente p{
+  margin-right: 5px;
+}
+
+
 .pagos__container .info__input__container{
     display: flex;
     flex-flow: column;

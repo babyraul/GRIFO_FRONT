@@ -226,11 +226,27 @@ async function printA4(DetallesVenta, Venta) {
       ObservacionesSection.getHeight(observaciones) + 17;
     ObservacionesSection.y = pageHeight - observacionesSectionHeight;
   }
+
+  const LetrasStyle = new Style(9, "bold");
+  const LetrasSection = new Section(doc, 20, 0, LetrasStyle, 60);
+
+  let LetrasSectionHeight;
+  let letras;
+  if (Venta.Letras) {
+    letras = `SON: ${Venta.Letras}`;
+    LetrasSectionHeight = LetrasSection.getHeight(letras) + 5;
+    observacionesSectionHeight
+      ? (LetrasSection.y =
+          pageHeight - observacionesSectionHeight - LetrasSectionHeight)
+      : (LetrasSection.y = pageHeight - LetrasSectionHeight - imgQRmmHeight + 16);
+  }
+
   const maxHeightFooter = Math.max(
     imgQRmmHeight - 4,
     observacionesSectionHeight || 0,
     totalesTitleSectionHeight,
-    totalesMontoHeight
+    totalesMontoHeight,
+    LetrasSectionHeight
   );
   if (finalTable + 3 + maxHeightFooter > pageHeight) {
     doc.addPage();
@@ -242,6 +258,7 @@ async function printA4(DetallesVenta, Venta) {
   doc.setFontType("italic");
   doc.text("Contatrib ERP", pageWidth - 16, pageHeight - 7, "right");
 
+  LetrasSection.write(letras);
   observaciones && ObservacionesSection.write(observaciones);
   totalesTittleSection.write(totalesTitle);
   totalesMontoSection.write(totales);
