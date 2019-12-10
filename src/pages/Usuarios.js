@@ -21,13 +21,33 @@ const Usuarios = () => {
                 return;
             const [usuariosList] = data_tables;
             // Concatenar "Nombres" con "Apellidos" y "RazonSocial" con "Sucursal"
-            const usuarios = usuariosList.map(  ({IdUsuario, IdEmpleado, IdSucursal, Usuario, Estado, Nombres, Apellidos, Sucursal, RazonSocial})  =>  {
-                return {IdUsuario, IdEmpleado, IdSucursal, Usuario, Estado, Empleado: `${Nombres} ${Apellidos}`, Sucursal: `${RazonSocial} - ${Sucursal}` }
+            const usuarios = usuariosList.map(  ({
+                IdUsuario,
+                IdEmpleado,
+                IdSucursal,
+                Usuario,
+                Estado,
+                Roles,
+                Nombres,
+                Apellidos,
+                Sucursal,
+                RazonSocial
+            })  =>  {
+                return {
+                    IdUsuario,
+                    IdEmpleado,
+                    IdSucursal,
+                    Usuario,
+                    Estado,
+                    Roles: [...new Set(JSON.parse(Roles))],
+                    Empleado: `${Nombres} ${Apellidos}`,
+                    Sucursal: `${RazonSocial} - ${Sucursal}`
+                }
             });
             setUsuarios(usuarios);
         }
         getUsuarios();
-    }, []);
+    }, [usuario]);
 
     const desactivarUsuario = async IdUsuario => {
         if (!IdUsuario)
@@ -46,7 +66,7 @@ const Usuarios = () => {
 
     // Configurador de columnas para ReactTable
     const addColumn = (key, NombreMostrar=key) => {
-    return {
+        return {
             Header:     NombreMostrar,
             accessor:   key,
             filterMethod: (filter, rows) =>
@@ -87,7 +107,7 @@ const Usuarios = () => {
             <div className="p-4">
                 <button
                     className="btn btn-outline-primary"
-                    onClick={ ()=>setUsuario({}) }
+                    onClick={ ()=>setUsuario({Roles:[]}) }
                 >
                     Nuevo usuario <i className="fa fa-plus-square"/>
                 </button>
