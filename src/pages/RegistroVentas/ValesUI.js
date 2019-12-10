@@ -225,7 +225,24 @@ const ValesUI = props => {
                     };
                   }
                 },
-
+                {
+                  Header: "Modalidad Pago",
+                  id: "IdModalidadPago",
+                  accessor: d => d.IdModalidadPago,
+                  filterMethod: (filter, rows) =>
+                    matchSorter(rows, filter.value, { keys: ["IdModalidadPago"] }),
+                  filterAll: true,
+                  getProps: (state, rowInfo, column) => {
+                    return {
+                      style: {
+                        background:
+                          rowInfo && rowInfo.row.Estado === "ANULADO"
+                            ? "#ffcccc"
+                            : null
+                      }
+                    };
+                  }
+                },
                 {
                   Header: "Estado",
                   id: "Estado",
