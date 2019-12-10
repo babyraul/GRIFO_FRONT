@@ -109,7 +109,7 @@ class DetalleRegistroVale extends Component {
               type="text"
               name="Nombre"
               autoFocus
-              value={moment(Vale.FechaEmision).format("YYYY-MM-DD")}
+              value={moment(Vale.FechaEmision).format("DD-MM-YYYY")}
               className="form-control col-2"
               required
               readOnly

@@ -3,6 +3,8 @@ import ReactTable from "react-table";
 import "react-table/react-table.css";
 import matchSorter from "match-sorter";
 import ReactExport from "react-data-export";
+import "react-moment";
+import moment from "moment";
 
 import MonthPickerInput from "react-month-picker-input";
 import("react-month-picker-input/dist/react-month-picker-input.css");
@@ -354,7 +356,7 @@ const RegistrosVentasUI = props => {
                 {
                   Header: "Fecha",
                   id: "FechaEmision",
-                  accessor: d => d.FechaEmision,
+                  accessor: d => moment(d.FechaEmision).format("DD-MM-YYYY"),
                   filterMethod: (filter, rows) =>
                     matchSorter(rows, filter.value, { keys: ["FechaEmision"] }),
                   filterAll: true,

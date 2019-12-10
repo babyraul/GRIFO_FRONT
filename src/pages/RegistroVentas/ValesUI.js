@@ -3,6 +3,8 @@ import "react-table/react-table.css";
 import matchSorter from "match-sorter";
 import ReactTable from "react-table";
 import ReactExport from "react-data-export";
+import "react-moment";
+import moment from "moment";
 
 const ExcelFile = ReactExport.ExcelFile;
 const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
@@ -210,7 +212,7 @@ const ValesUI = props => {
                 {
                   Header: "Fecha",
                   id: "fecha",
-                  accessor: d => d.FechaEmision,
+                  accessor: d => moment(d.FechaEmision).format("DD-MM-YYYY"),
                   filterMethod: (filter, rows) =>
                     matchSorter(rows, filter.value, { keys: ["FechaEmision"] }),
                   filterAll: true,
