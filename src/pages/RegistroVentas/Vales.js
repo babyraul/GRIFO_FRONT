@@ -52,6 +52,15 @@ class Vales extends Component {
     doc.text("REPORTE DE VALES", 85, 10);
     doc.autoTable({
       body: this.state.vales,
+      theme: "grid",
+      columnStyles: {
+        Total: {
+          columnWidth: "wrap",
+          overflow: "linebreak",
+          halign: "right",
+          valign: "middle"
+        }
+      },
       columns:[
         {header: 'Fecha', dataKey: 'FechaEmision'},
         {header: 'Tipo Comprobante', dataKey: 'TipoComprobante'},
