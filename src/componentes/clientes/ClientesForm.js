@@ -61,8 +61,8 @@ class ClientesForm extends React.Component{
                                             >
                                                 <option>seleccionar</option>
                                                 {this.props.formValues.IdTipoPersona=="1" && <option value="1">DNI</option>}
-                                                {this.props.formValues.IdTipoPersona=="1" && <option value="2">RUC</option> || this.props.formValues.IdTipoPersona=="2" && <option value="2">RUC</option>}
-                                                {this.props.formValues.IdTipoPersona=="3" && <option value="3">Pasaporte</option>}
+                                                {this.props.formValues.IdTipoPersona=="1" && <option value="6">RUC</option> || this.props.formValues.IdTipoPersona=="2" && <option value="2">RUC</option>}
+                                                {this.props.formValues.IdTipoPersona=="3" && <option value="7">Pasaporte</option>}
                                                 {this.props.formValues.IdTipoPersona=="3" && <option value="4">Carnet de Extranjería</option>}
                                             </select>
                                         </div>
@@ -81,7 +81,7 @@ class ClientesForm extends React.Component{
                                                         >DNI</button>
                                                     }
                                                     {
-                                                        this.props.formValues.IdTipoDocumento=="2" && <button type="submit" className="btn btn-outline-secondary" onClick={this.props.onSubmitRUC} 
+                                                        this.props.formValues.IdTipoDocumento=="6" && <button type="submit" className="btn btn-outline-secondary" onClick={this.props.onSubmitRUC} 
                                                         disabled = {this.props.accion==='Actualizar Cliente'? true:false}
                                                         >RUC</button>
                                                     }
@@ -91,7 +91,7 @@ class ClientesForm extends React.Component{
                                     </div>
 
                                     {
-                                        this.props.formValues.IdTipoDocumento=="2"? 
+                                        this.props.formValues.IdTipoDocumento=="6"? 
                                         <div>   
                                             <div className="form-group">
                                                 <label>Razon Social / Nombre</label>
@@ -135,6 +135,7 @@ class ClientesForm extends React.Component{
                                                 <input onChange={this.props.onChange} className="form-control text-uppercase" type="text" name ="SegundoNombre" 
                                                 value={this.props.formValues.SegundoNombre}
                                                 disabled = {this.props.accion==='Actualizar Cliente'? true:false}
+                                                
                                                 />
                                             </div>
                                         </div>   
@@ -217,27 +218,27 @@ class ClientesForm extends React.Component{
                                         <div className="form-check m-3">
                                             <input onChange={this.props.onChangeCheckBox} className="form-check-input" type="checkbox" name ="BuenContribuyente" 
                                                checked={this.props.formValues.BuenContribuyente} id="BuenContribuyente"/>
-                                            <label className="form-check-label" for="BuenContribuyente">Buen Contribuyente</label>
+                                            <label className="form-check-label" htmlFor="BuenContribuyente">Buen Contribuyente</label>
                                         </div>
                                         <div className="form-check m-3">
                                             <input onChange={this.props.onChangeCheckBox} className="form-check-input" type="checkbox" name ="AgentePercepcion" 
                                                 checked={this.props.formValues.AgentePercepcion} id="AgentePercepcion"/>
-                                            <label className="form-check-label" for="AgentePercepcion">Agente Percepción</label>
+                                            <label className="form-check-label" htmlFor="AgentePercepcion">Agente Percepción</label>
                                         </div>
                                         <div className="form-check m-3">
                                             <input onChange={this.props.onChangeCheckBox} className="form-check-input" type="checkbox" name ="AgenteRetencion" 
                                                 checked={this.props.formValues.AgenteRetencion} id="AgenteRetencion"/>
-                                            <label className="form-check-label" for="AgenteRetencion">Agente Retención</label>
+                                            <label className="form-check-label" htmlFor="AgenteRetencion">Agente Retención</label>
                                         </div>
                                         <div className="form-check m-3">
                                             <input onChange={this.props.onChangeCheckBox} className="form-check-input" type="checkbox" name ="Prico" 
                                                 checked={this.props.formValues.Prico} id="Prico"/>
-                                            <label className="form-check-label" for="Prico">Prico</label>
+                                            <label className="form-check-label" htmlFor="Prico">Prico</label>
                                         </div>
                                         <div className="form-check m-3">
                                             <input onChange={this.props.onChangeCheckBox} className="form-check-input" type="checkbox" name ="DAOT" 
                                                 checked={this.props.formValues.DAOT} id="DAOT"/>
-                                            <label className="form-check-label" for="DAOT">DAOT</label>
+                                            <label className="form-check-label" htmlFor="DAOT">DAOT</label>
                                         </div>
                                     </div>
                                     <div className="form-group row">
