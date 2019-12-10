@@ -5,6 +5,7 @@ import matchSorter from "match-sorter";
 import ReactExport from "react-data-export";
 import "react-moment";
 import moment from "moment";
+import Calendar from 'react-calendar';
 
 const ExcelFile = ReactExport.ExcelFile;
 const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
@@ -110,7 +111,13 @@ const GestionPreventasUI = (props) => {
     <>
       <div className="container">    
       <div className="row mb-3" align="right">
-        <div className="col-12">         
+        <div className="col-12">  
+        <div>
+        <Calendar
+          onChange={props.handleCalendar}
+          value={props.FechaPreventas}
+        /> 
+        </div>      
           <button
             className="btn btn-outline-danger ml-1 mr-1"
             onClick={props.pdfViewer}
