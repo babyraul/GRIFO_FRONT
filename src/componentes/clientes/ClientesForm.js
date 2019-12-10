@@ -218,27 +218,27 @@ class ClientesForm extends React.Component{
                                         <div className="form-check m-3">
                                             <input onChange={this.props.onChangeCheckBox} className="form-check-input" type="checkbox" name ="BuenContribuyente" 
                                                checked={this.props.formValues.BuenContribuyente} id="BuenContribuyente"/>
-                                            <label className="form-check-label" for="BuenContribuyente">Buen Contribuyente</label>
+                                            <label className="form-check-label" htmlFor="BuenContribuyente">Buen Contribuyente</label>
                                         </div>
                                         <div className="form-check m-3">
                                             <input onChange={this.props.onChangeCheckBox} className="form-check-input" type="checkbox" name ="AgentePercepcion" 
                                                 checked={this.props.formValues.AgentePercepcion} id="AgentePercepcion"/>
-                                            <label className="form-check-label" for="AgentePercepcion">Agente Percepción</label>
+                                            <label className="form-check-label" htmlFor="AgentePercepcion">Agente Percepción</label>
                                         </div>
                                         <div className="form-check m-3">
                                             <input onChange={this.props.onChangeCheckBox} className="form-check-input" type="checkbox" name ="AgenteRetencion" 
                                                 checked={this.props.formValues.AgenteRetencion} id="AgenteRetencion"/>
-                                            <label className="form-check-label" for="AgenteRetencion">Agente Retención</label>
+                                            <label className="form-check-label" htmlFor="AgenteRetencion">Agente Retención</label>
                                         </div>
                                         <div className="form-check m-3">
                                             <input onChange={this.props.onChangeCheckBox} className="form-check-input" type="checkbox" name ="Prico" 
                                                 checked={this.props.formValues.Prico} id="Prico"/>
-                                            <label className="form-check-label" for="Prico">Prico</label>
+                                            <label className="form-check-label" htmlFor="Prico">Prico</label>
                                         </div>
                                         <div className="form-check m-3">
                                             <input onChange={this.props.onChangeCheckBox} className="form-check-input" type="checkbox" name ="DAOT" 
                                                 checked={this.props.formValues.DAOT} id="DAOT"/>
-                                            <label className="form-check-label" for="DAOT">DAOT</label>
+                                            <label className="form-check-label" htmlFor="DAOT">DAOT</label>
                                         </div>
                                     </div>
                                     <div className="form-group row">
