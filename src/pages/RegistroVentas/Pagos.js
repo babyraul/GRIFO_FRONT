@@ -11,7 +11,8 @@ import {
   BOLETA,
   FACTURA,
   VALE,
-  PAGO_CREDITO
+  PAGO_CREDITO,
+  CREDITO
 } from "../../Global";
 import jsPDF from "jspdf";
 import { Redirect } from "react-router-dom";
@@ -352,8 +353,7 @@ class Pagos extends Component {
     });
     try {
       if (
-        this.state.TotalPagado < this.state.Total &&
-        this.state.preventa.IdModalidadPago === CONTADO
+        this.state.TotalPagado < this.state.Total
       ) {
         swal("ERROR", "Monto Pagado menor al Monto a Pagar", "error");
       } else {
@@ -378,6 +378,7 @@ class Pagos extends Component {
         IdTipoComprobante: this.state.TipoComprobante,
         DescuentoTotal: this.state.Descuento || 0.00,
         Vuelto: this.state.Vuelto || 0.00,
+        ModalidadPago: this.state.Pagos.some(({IdTipoPago})=>IdTipoPago === PAGO_CREDITO) ? CREDITO : CONTADO,
         Observacion: this.state.Observaciones
       }),
       headers: {
