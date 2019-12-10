@@ -139,7 +139,7 @@ const RolPermisosMenuItem = ({
                     const {newState} = RolPermisosState[IdPermiso]
                     return (
                         <div key={IdPermiso} className={`d-flex justify-content-between ${index==0 ? "" : "border-top" /* No aplicar borde en el primer permiso */}`} >
-                            <span className={isMenuDisabled ? "disabled" : ''}>{Nombre}</span>
+                            <span className={isMenuDisabled ? "disabled" : ''} title={IdPermiso}>{Nombre}</span>
                             {renderCheckbox(
                                 newState,
                                 isMenuDisabled,
