@@ -580,17 +580,17 @@ class AperturarTurnosMovcaja extends React.Component{
                 } 
                 else if(obj.TotalPorTipoPagoCredito != null && obj.TotalPorTipoPagoCreditoVales == null){ //Hay ventas credito en registro Ventas
                     this.setState({
-                        MontoFinalCreditoSistema: obj.TotalPorTipoPagoCredito
+                        MontoFinalCreditoSistema: parseFloat(obj.TotalPorTipoPagoCredito)
                     })
                 } 
                 else if(obj.TotalPorTipoPagoCredito == null && obj.TotalPorTipoPagoCreditoVales != null){ //Hay ventas credito en Vales
                     this.setState({
-                        MontoFinalCreditoSistema: obj.TotalPorTipoPagoCreditoVales
+                        MontoFinalCreditoSistema: parseFloat(obj.TotalPorTipoPagoCreditoVales)
                     })
                 }
                 else { // Hay credito en RV y Vales; Se debe coger el obj.Total y meterlo a MontoFinalCreditoSistema}
                     this.setState({
-                        MontoFinalCreditoSistema: obj.TOTAL
+                        MontoFinalCreditoSistema: parseFloat(obj.TOTAL)
                     })
                 }
             })
@@ -990,7 +990,7 @@ class AperturarTurnosMovcaja extends React.Component{
                                         (parseInt(this.state.monedas1) * 1) +
                                         (parseFloat(this.state.monedas05 * 0.5)) +
                                         (parseFloat(this.state.monedas02 * 0.2)) +
-                                        (parseFloat(this.state.monedas01 * 0.1))).toFixed(2)
+                                        (parseFloat(this.state.monedas01 * 0.1))).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2})
         })
     }
 
@@ -1227,39 +1227,68 @@ class AperturarTurnosMovcaja extends React.Component{
         doc.setDrawColor(0, 0, 0); 
         doc.line(4, MontosSection.y, 76, MontosSection.y);
 
-        const TipoMontoStyle = new Style(9, "normal", 1);
-        const TipoMontoSection = new Section(
+        const TipoMontoNumberStyle = new Style(9, "normal", 1, 'right');
+        const TipoMontoNumberSection = new Section(
             doc,
             4,
             MontosSection.y + 4,
-            TipoMontoStyle,
+            TipoMontoNumberStyle,
             MontosSection.width
         );
-        let TOTAL = this.state.MontoVentasContadoTotalSistema + this.state.MontoFinalCreditoSistema
-        TipoMontoSection.write(`Ventas Efectivo                  ${this.state.dataPdf[0][0][0].Simbolo} ${(this.state.MontoVentasEfectivoSistema).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2})}`, TipoMontoStyle);
-        TipoMontoSection.write(`T. MasterCard                     ${this.state.dataPdf[0][0][0].Simbolo} ${(this.state.MontoFinalTarjetaMasterCardSistema).toFixed(2)}`, TipoMontoStyle);
-        TipoMontoSection.write(`T. Visa                                 ${this.state.dataPdf[0][0][0].Simbolo} ${(this.state.MontoFinalTarjetaVisaSistema).toFixed(2)}`, TipoMontoStyle);
-        TipoMontoSection.write(`T. American                         ${this.state.dataPdf[0][0][0].Simbolo} ${(this.state.MontoFinalTarjetaAmericanSistema).toFixed(2)}`, TipoMontoStyle);
-        TipoMontoSection.write(`Otra Tarjeta                         ${this.state.dataPdf[0][0][0].Simbolo} ${(this.state.MontoFinalOtraTarjetaSistema).toFixed(2)}`, TipoMontoStyle);
-        TipoMontoSection.write(` `, TipoMontoStyle); 
-        TipoMontoSection.write(`Ventas Contado                   ${this.state.dataPdf[0][0][0].Simbolo} ${(this.state.MontoVentasContadoTotalSistema).toFixed(2)}`, TipoMontoStyle);
-        TipoMontoSection.write(`Ventas Crédito                   ${this.state.dataPdf[0][0][0].Simbolo} ${(this.state.MontoFinalCreditoSistema).toFixed(2)} `, TipoMontoStyle);
-        TipoMontoSection.write(` `, TipoMontoStyle);
-        TipoMontoSection.write(`TOTAL VENTAS               ${this.state.dataPdf[0][0][0].Simbolo} ${(TOTAL).toFixed(2)} `, TipoMontoStyle);
+
+        const TipoMontoTextoStyle = new Style(9, "normal", 1, 'left');
+        const TipoMontoTextoSection = new Section(
+            doc,
+            4,
+            MontosSection.y + 4,
+            TipoMontoTextoStyle,
+            MontosSection.width
+        );
+
+        let TOTAL = parseFloat(this.state.MontoVentasContadoTotalSistema + this.state.MontoFinalCreditoSistema)
+        TipoMontoTextoSection.write(`Ventas Efectivo            ${this.state.dataPdf[0][0][0].Simbolo}`, TipoMontoTextoStyle);
+        TipoMontoNumberSection.write(`${(this.state.MontoVentasEfectivoSistema).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2})}`, TipoMontoNumberStyle);
+        
+        TipoMontoTextoSection.write(`T. MasterCard              ${this.state.dataPdf[0][0][0].Simbolo}`, TipoMontoTextoStyle);
+        TipoMontoNumberSection.write(`${(this.state.MontoFinalTarjetaMasterCardSistema).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2})}`, TipoMontoNumberStyle);
+        
+        TipoMontoTextoSection.write(`T. Visa                          ${this.state.dataPdf[0][0][0].Simbolo}`, TipoMontoTextoStyle);
+        TipoMontoNumberSection.write(`${(this.state.MontoFinalTarjetaVisaSistema).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2})}`, TipoMontoNumberStyle);
+        
+        TipoMontoTextoSection.write(`T. American                  ${this.state.dataPdf[0][0][0].Simbolo}`, TipoMontoTextoStyle);
+        TipoMontoNumberSection.write(`${(this.state.MontoFinalTarjetaAmericanSistema).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2})}`, TipoMontoNumberStyle);
+
+        TipoMontoTextoSection.write(`Otra Tarjeta                  ${this.state.dataPdf[0][0][0].Simbolo}`, TipoMontoTextoStyle);
+        TipoMontoNumberSection.write(`${(this.state.MontoFinalOtraTarjetaSistema).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2})}`, TipoMontoNumberStyle);
+
+        TipoMontoTextoSection.write(` `, TipoMontoTextoStyle); 
+        TipoMontoNumberSection.write(` `, TipoMontoNumberStyle); 
+
+        TipoMontoTextoSection.write(`Ventas Contado           ${this.state.dataPdf[0][0][0].Simbolo}`, TipoMontoTextoStyle);
+        TipoMontoNumberSection.write(`${(this.state.MontoVentasContadoTotalSistema).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2})}`, TipoMontoNumberStyle);
+
+        TipoMontoTextoSection.write(`Ventas Crédito             ${this.state.dataPdf[0][0][0].Simbolo}`, TipoMontoTextoStyle);
+        TipoMontoNumberSection.write(`${(this.state.MontoFinalCreditoSistema).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2})}`, TipoMontoNumberStyle);
+
+        TipoMontoTextoSection.write(` `, TipoMontoTextoStyle); 
+        TipoMontoNumberSection.write(` `, TipoMontoNumberStyle); 
+
+        TipoMontoTextoSection.write(`TOTAL VENTAS          ${this.state.dataPdf[0][0][0].Simbolo}`, TipoMontoTextoStyle);
+        TipoMontoNumberSection.write(`${(TOTAL).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2})}`, TipoMontoNumberStyle);
 
         // doc.setDrawColor(0, 0, 0); 
-        // doc.line(4, TipoMontoSection.y, 76, TipoMontoSection.y);
+        // doc.line(4, TipoMontoNumberSection.y, 76, TipoMontoNumberSection.y);
 
         const TotalStyle = new Style(9, "normal", 1);
         const TotalSection = new Section(
             doc,
             4,
-            TipoMontoSection.y + 1,
+            TipoMontoNumberSection.y + 1,
             TotalStyle,
-            TipoMontoSection.width
+            TipoMontoNumberSection.width
         );
 
-        //TotalSection.write(`T. CONTADO                           ${(this.state.MontoFinalTotal).toFixed(2)}`, TotalStyle);
+        //TotalSection.write(`T. CONTADO                           ${(this.state.MontoFinalTotal).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2})}`, TotalStyle);
        
         doc.setDrawColor(0, 0, 0); 
         doc.line(4, TotalSection.y, 76, TotalSection.y);
@@ -1278,45 +1307,56 @@ class AperturarTurnosMovcaja extends React.Component{
         doc.setDrawColor(0, 0, 0);
         doc.line(4, EfectivoEnCajaSection.y, 76, EfectivoEnCajaSection.y);
 
-        const DatosStyle = new Style(9, "normal", 1);
-        const DatosSection = new Section(
+        const DatosTextoStyle = new Style(9, "normal", 1, "left");
+        const DatosTextoSection = new Section(
             doc,
             4,
             EfectivoEnCajaSection.y + 4,
-            DatosStyle,
+            DatosTextoStyle,
             EfectivoEnCajaSection.width
         );
 
-        DatosSection.write(`Monto Inicial                    ${this.state.dataPdf[0][0][0].Simbolo} ${(this.state.MontoInicial).toFixed(2)}`, DatosStyle);
-        DatosSection.write(`Entradas                             ${this.state.dataPdf[0][0][0].Simbolo} ${(this.state.MontoEntradas).toFixed(2)}`, DatosStyle);
-        DatosSection.write(`Salidas                              ${this.state.dataPdf[0][0][0].Simbolo} ${(this.state.MontoSalidas).toFixed(2)}`, DatosStyle);
-        //DatosSection.write(` `,DatosStyle);
-        //DatosSection.write(`Efectivo                              ${this.state.dataPdf[0][0][0].Simbolo}${(this.state.MontoFinalEfectivoSistema).toFixed(2)}`, DatosStyle);
+        const DatosNumberStyle = new Style(9, "normal", 1, "right");
+        const DatosNumberSection = new Section(
+            doc,
+            4,
+            EfectivoEnCajaSection.y + 4,
+            DatosNumberStyle,
+            EfectivoEnCajaSection.width
+        );
+
+        DatosTextoSection.write(`Monto Inicial                 ${this.state.dataPdf[0][0][0].Simbolo}`, DatosTextoStyle);
+        DatosNumberSection.write(`${(this.state.MontoInicial).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2})}`, DatosNumberStyle);
+        
+        DatosTextoSection.write(`Entradas                       ${this.state.dataPdf[0][0][0].Simbolo}`, DatosTextoStyle);
+        DatosNumberSection.write(`${(this.state.MontoEntradas).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2})}`, DatosNumberStyle);
+
+        DatosTextoSection.write(`Salidas                          ${this.state.dataPdf[0][0][0].Simbolo}`, DatosTextoStyle);
+        DatosNumberSection.write(`${(this.state.MontoSalidas).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2})}`, DatosNumberStyle);
+
+        
+
+        //DatosTextoSection.write(`Efectivo                              ${this.state.dataPdf[0][0][0].Simbolo}${(this.state.MontoFinalEfectivoSistema).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2})}`, DatosStyle);
+        //DatosNumberSection.write(`Efectivo                              ${this.state.dataPdf[0][0][0].Simbolo}${(this.state.MontoFinalEfectivoSistema).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2})}`, DatosStyle);
         
         // doc.setDrawColor(0, 0, 0);
         // doc.line(4, DatosSection.y, 76, DatosSection.y);
+        DatosTextoSection.write(` `,DatosTextoStyle);
+        DatosNumberSection.write(` `,DatosNumberStyle);
 
-        const TotalEfectivoStyle = new Style(9, "normal", 1);
-        const TotalEfectivoSection = new Section(
-            doc,
-            4,
-            DatosSection.y + 1,
-            TotalEfectivoStyle,
-            DatosSection.width
-        );
-        TotalEfectivoSection.write(` `, TotalEfectivoStyle);
-        TotalEfectivoSection.write(`EN CAJA                        ${this.state.dataPdf[0][0][0].Simbolo} ${(this.state.MontoFinalEfectivoSistema).toFixed(2)}`, TotalEfectivoStyle);
+        DatosTextoSection.write(`EN CAJA                      ${this.state.dataPdf[0][0][0].Simbolo}`, DatosTextoStyle);
+        DatosNumberSection.write(`${(this.state.MontoFinalEfectivoSistema).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2})}`, DatosNumberStyle);
 
         doc.setDrawColor(0, 0, 0); 
-        doc.line(4, TotalEfectivoSection.y, 76, TotalEfectivoSection.y);
+        doc.line(4, DatosNumberSection.y, 76, DatosNumberSection.y);
 
         const MFisicoTitleStyle = new Style(10, "bold", 1);
         const MFisicoTitleSection = new Section(
             doc,
             24,
-            TotalEfectivoSection.y + 4,
+            DatosNumberSection.y + 4,
             MFisicoTitleStyle,
-            TotalEfectivoSection.width
+            DatosNumberSection.width
         );
 
         MFisicoTitleSection.write("   FISICO CAJA");
@@ -1324,31 +1364,49 @@ class AperturarTurnosMovcaja extends React.Component{
         doc.setDrawColor(0, 0, 0);
         doc.line(4, MFisicoTitleSection.y, 76, MFisicoTitleSection.y);
 
-        const MFisicoStyle = new Style(9, "normal", 1);
-        const MFisicoSection = new Section(
+        const MFisicoTextoStyle = new Style(9, "normal", 1,"left");
+        const MFisicoTextoSection = new Section(
             doc,
             4,
             MFisicoTitleSection.y + 4,
-            MFisicoStyle,
+            MFisicoTextoStyle,
             MFisicoTitleSection.width
         );
 
-        MFisicoSection.write(`Arqueo                                  ${this.state.dataPdf[0][0][0].Simbolo} ${this.state.MontoFinalEfectivoFisico}`, MFisicoStyle);
-        MFisicoSection.write(`T. Mastercard                       ${this.state.dataPdf[0][0][0].Simbolo} ${this.state.MontoFinalTarjetaMasterCardFisico}`, MFisicoStyle);
-        MFisicoSection.write(`T. Visa                                  ${this.state.dataPdf[0][0][0].Simbolo} ${this.state.MontoFinalTarjetaVisaFisico}`, MFisicoStyle);
-        MFisicoSection.write(`T. American                          ${this.state.dataPdf[0][0][0].Simbolo} ${this.state.MontoFinalTarjetaAmericanFisico}`, MFisicoStyle);
-        MFisicoSection.write(`Otra Tarjeta                          ${this.state.dataPdf[0][0][0].Simbolo} ${this.state.MontoFinalOtraTarjetaFisico}`, MFisicoStyle);
+        const MFisicoNumberStyle = new Style(9, "normal", 1,"right");
+        const MFisicoNumberSection = new Section(
+            doc,
+            4,
+            MFisicoTitleSection.y + 4,
+            MFisicoNumberStyle,
+            MFisicoTitleSection.width
+        );
+
+        MFisicoTextoSection.write(`Arqueo                         ${this.state.dataPdf[0][0][0].Simbolo}`, MFisicoTextoStyle);
+        MFisicoNumberSection.write(`${this.state.MontoFinalEfectivoFisico.toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2})}`, MFisicoNumberStyle);
+
+        MFisicoTextoSection.write(`T. Mastercard              ${this.state.dataPdf[0][0][0].Simbolo}`, MFisicoTextoStyle);
+        MFisicoNumberSection.write(`${this.state.MontoFinalTarjetaMasterCardFisico.toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2})}`, MFisicoNumberStyle);
+
+        MFisicoTextoSection.write(`T. Visa                         ${this.state.dataPdf[0][0][0].Simbolo}`, MFisicoTextoStyle);
+        MFisicoNumberSection.write(`${this.state.MontoFinalTarjetaVisaFisico.toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2})}`, MFisicoNumberStyle);
+
+        MFisicoTextoSection.write(`T. American                 ${this.state.dataPdf[0][0][0].Simbolo}`, MFisicoTextoStyle);
+        MFisicoNumberSection.write(`${this.state.MontoFinalTarjetaAmericanFisico.toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2})}`, MFisicoNumberStyle);
+
+        MFisicoTextoSection.write(`Otra Tarjeta                 ${this.state.dataPdf[0][0][0].Simbolo}`, MFisicoTextoStyle);
+        MFisicoNumberSection.write(`${this.state.MontoFinalOtraTarjetaFisico.toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2})}`, MFisicoNumberStyle);
 
         doc.setDrawColor(0, 0, 0);
-        doc.line(4, MFisicoSection.y, 76, MFisicoSection.y);
+        doc.line(4, MFisicoNumberSection.y, 76, MFisicoNumberSection.y);
 
         const DiferenciaTitleStyle = new Style(10, "bold", 1);
         const DiferenciaTitleSection = new Section(
             doc,
             23,
-            MFisicoSection.y + 4,
+            MFisicoNumberSection.y + 4,
             DiferenciaTitleStyle,
-            MFisicoSection.width
+            MFisicoNumberSection.width
         );
 
         DiferenciaTitleSection.write("     DIFERENCIA ");
@@ -1356,31 +1414,48 @@ class AperturarTurnosMovcaja extends React.Component{
         doc.setDrawColor(0, 0, 0);
         doc.line(4, DiferenciaTitleSection.y, 76, DiferenciaTitleSection.y);
 
-        const DiferenciaStyle = new Style(9, "normal", 1);
-        const DiferenciaSection = new Section(
+        const DiferenciaTextoStyle = new Style(9, "normal", 1,"left");
+        const DiferenciaTextoSection = new Section(
             doc,
             4,
             DiferenciaTitleSection.y + 4,
-            DiferenciaStyle,
+            DiferenciaTextoStyle,
+            DiferenciaTitleSection.width
+        );
+        const DiferenciaNumberStyle = new Style(9, "normal", 1,"right");
+        const DiferenciaNumberSection = new Section(
+            doc,
+            4,
+            DiferenciaTitleSection.y + 4,
+            DiferenciaNumberStyle,
             DiferenciaTitleSection.width
         );
 
-        DiferenciaSection.write(`Efectivo                                ${this.state.dataPdf[0][0][0].Simbolo} ${this.state.MontoFinalEfectivoSistema - this.state.MontoFinalEfectivoFisico}`, DiferenciaStyle);
-        DiferenciaSection.write(`T. Mastercard                       ${this.state.dataPdf[0][0][0].Simbolo} ${this.state.MontoFinalTarjetaMasterCardSistema - this.state.MontoFinalTarjetaMasterCardFisico}`, DiferenciaStyle);
-        DiferenciaSection.write(`T. Visa                                  ${this.state.dataPdf[0][0][0].Simbolo} ${this.state.MontoFinalTarjetaVisaSistema - this.state.MontoFinalTarjetaVisaFisico}`, DiferenciaStyle);
-        DiferenciaSection.write(`T. American                          ${this.state.dataPdf[0][0][0].Simbolo} ${this.state.MontoFinalTarjetaAmericanSistema - this.state.MontoFinalTarjetaAmericanFisico}`, DiferenciaStyle);
-        DiferenciaSection.write(`Otra Tarjeta                          ${this.state.dataPdf[0][0][0].Simbolo} ${this.state.MontoFinalOtraTarjetaSistema - this.state.MontoFinalOtraTarjetaFisico}`, DiferenciaStyle);
+        DiferenciaTextoSection.write(`Efectivo                      ${this.state.dataPdf[0][0][0].Simbolo}`, DiferenciaTextoStyle);
+        DiferenciaNumberSection.write(`${(this.state.MontoFinalEfectivoSistema - this.state.MontoFinalEfectivoFisico).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2})}`, DiferenciaNumberStyle);
+
+        DiferenciaTextoSection.write(`T. Mastercard             ${this.state.dataPdf[0][0][0].Simbolo}`, DiferenciaTextoStyle);
+        DiferenciaNumberSection.write(`${(this.state.MontoFinalTarjetaMasterCardSistema - this.state.MontoFinalTarjetaMasterCardFisico).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2})}`, DiferenciaNumberStyle);
+
+        DiferenciaTextoSection.write(`T. Visa                        ${this.state.dataPdf[0][0][0].Simbolo}`, DiferenciaTextoStyle);
+        DiferenciaNumberSection.write(`${(this.state.MontoFinalTarjetaVisaSistema - this.state.MontoFinalTarjetaVisaFisico).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2})}`, DiferenciaNumberStyle);
+
+        DiferenciaTextoSection.write(`T. American                ${this.state.dataPdf[0][0][0].Simbolo}`, DiferenciaTextoStyle);
+        DiferenciaNumberSection.write(`${(this.state.MontoFinalTarjetaAmericanSistema - this.state.MontoFinalTarjetaAmericanFisico).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2})}`, DiferenciaNumberStyle);
+
+        DiferenciaTextoSection.write(`Otra Tarjeta                ${this.state.dataPdf[0][0][0].Simbolo}`, DiferenciaTextoStyle);
+        DiferenciaNumberSection.write(`${(this.state.MontoFinalOtraTarjetaSistema - this.state.MontoFinalOtraTarjetaFisico).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2})}`, DiferenciaNumberStyle);
 
         doc.setDrawColor(0, 0, 0);
-        doc.line(4, DiferenciaSection.y, 76, DiferenciaSection.y);
+        doc.line(4, DiferenciaNumberSection.y, 76, DiferenciaNumberSection.y);
 
         const CorrelativosTitleStyle = new Style(10, "bold", 1);
         const CorrelativosTitleSection = new Section(
             doc,
             20,
-            DiferenciaSection.y + 4,
+            DiferenciaNumberSection.y + 4,
             CorrelativosTitleStyle,
-            DiferenciaSection.width
+            DiferenciaNumberSection.width
         );
 
         CorrelativosTitleSection.write("   COMPROBANTES ");
@@ -1396,8 +1471,6 @@ class AperturarTurnosMovcaja extends React.Component{
             CorrelativosStyle,
             CorrelativosTitleSection.width
         );
-
-
 
         if(this.state.dataPdf[0][1].length != 0){
             this.state.dataPdf[0][1].map((obj) => {
@@ -1695,35 +1768,35 @@ class TurnoCierre extends React.Component{ //Va todo el formulario de cierre de 
                                 <tbody>
                                     <tr>
                                         <td align="center"><img src={EfectivoLogo}/>Efectivo</td>
-                                        <td align="center">{this.props.state.MontoFinalEfectivoSistema.toFixed(2)}</td>
+                                        <td align="center">S/. {this.props.state.MontoFinalEfectivoSistema.toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2})}</td>
                                         <td>
                                             <input disabled={!this.props.state.ArqueoShow} onChange={this.props.handleChange} type="number" placeholder="Monto Físico" name="MontoFinalEfectivoFisico" value={this.props.state.MontoFinalEfectivoFisico}></input>
                                         </td>
                                     </tr>
                                     <tr>
                                         <td align="center"><img src={MasterCardLogo}/>Tarjeta MasterCard  </td>
-                                        <td align="center">{this.props.state.MontoFinalTarjetaMasterCardSistema}</td>
+                                        <td align="center">S/. {this.props.state.MontoFinalTarjetaMasterCardSistema.toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2})}</td>
                                         <td>
                                             <input onChange={this.props.handleChange} type="number" placeholder="MasterCard" name="MontoFinalTarjetaMasterCardFisico"  defaultValue={this.props.state.MontoFinalTarjetaMasterCardFisico}></input>
                                         </td>
                                     </tr>
                                     <tr>
                                         <td align="center"><img src={VisaLogo}/>Tarjeta Visa </td>
-                                        <td align="center">{this.props.state.MontoFinalTarjetaVisaSistema}</td>
+                                        <td align="center">S/. {this.props.state.MontoFinalTarjetaVisaSistema.toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2})}</td>
                                         <td>
                                             <input onChange={this.props.handleChange} type="number" placeholder="Visa" name="MontoFinalTarjetaVisaFisico"  defaultValue={this.props.state.MontoFinalTarjetaVisaFisico}></input>
                                         </td>
                                     </tr>
                                     <tr>
                                         <td align="center"><img src={AmericanLogo}/>Tarjeta American Express </td>
-                                        <td align="center">{this.props.state.MontoFinalTarjetaAmericanSistema}</td>
+                                        <td align="center">S/. {this.props.state.MontoFinalTarjetaAmericanSistema.toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2})}</td>
                                         <td>
                                             <input onChange={this.props.handleChange} type="number" placeholder="American Express" name="MontoFinalTarjetaAmericanFisico"  defaultValue={this.props.state.MontoFinalTarjetaAmericanFisico}></input>
                                         </td>
                                     </tr>
                                     <tr>
                                         <td align="center"><img src={otrasTarjetas}/>Otra Tarjeta </td>
-                                        <td align="center">{this.props.state.MontoFinalOtraTarjetaSistema}</td>
+                                        <td align="center">S/. {this.props.state.MontoFinalOtraTarjetaSistema.toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2})}</td>
                                         <td>
                                             <input onChange={this.props.handleChange} type="number" placeholder="Otra Tarjeta" name="MontoFinalOtraTarjetaFisico"  defaultValue={this.props.state.MontoFinalOtraTarjetaFisico}></input>
                                         </td>
@@ -1731,13 +1804,13 @@ class TurnoCierre extends React.Component{ //Va todo el formulario de cierre de 
                                 </tbody>
                             </table>  
                             <div className="col-3"></div>
-                            <label>Monto Final Total Sistema:  {(parseFloat(this.props.state.MontoFinalTotal)).toFixed(2)} </label> 
+                            <label>Monto Final Total Sistema:  {(parseFloat(this.props.state.MontoFinalTotal)).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2})} </label> 
                             <div className="col-3"></div>
                                 <label>Monto Final Total Físico:  {( parseFloat(this.props.state.MontoFinalEfectivoFisico) +
                                                             parseFloat(this.props.state.MontoFinalTarjetaMasterCardFisico) +
                                                             parseFloat(this.props.state.MontoFinalTarjetaVisaFisico) +
                                                             parseFloat(this.props.state.MontoFinalTarjetaAmericanFisico) +
-                                                            parseFloat(this.props.state.MontoFinalOtraTarjetaFisico)).toFixed(2)} </label>      
+                                                            parseFloat(this.props.state.MontoFinalOtraTarjetaFisico)).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2})} </label>      
                             <div className="col-3"></div>
                             <div className="row form-group col-12">
                                 <div className="col-6"></div>
