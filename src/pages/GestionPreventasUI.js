@@ -215,7 +215,7 @@ const GestionPreventasUI = props => {
                 {
                   Header: "Total",
                   id: "Total",
-                  accessor: d => d.Total,
+                  accessor: d => d.Total.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2}),
                   filterMethod: (filter, rows) =>
                     matchSorter(rows, filter.value, {
                       keys: ["Total"]

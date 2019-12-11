@@ -166,7 +166,7 @@ class DetalleRegistroVenta extends Component {
               type="text"
               name="Nombre"
               autoFocus
-              value={venta.Total}
+              value={venta.Total && venta.Total.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2})}
               className="form-control col-2"
               required
               readOnly
@@ -176,7 +176,7 @@ class DetalleRegistroVenta extends Component {
               type="text"
               name="Nombre"
               autoFocus
-              value={venta.DescuentoTotal}
+              value={venta.DescuentoTotal && venta.DescuentoTotal.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2})}
               className="form-control col-2"
               required
               readOnly
@@ -186,7 +186,7 @@ class DetalleRegistroVenta extends Component {
               type="text"
               name="Nombre"
               autoFocus
-              value={venta.Vuelto}
+              value={venta.Vuelto && venta.Vuelto.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2})}
               className="form-control col-2"
               required
               readOnly
@@ -199,7 +199,7 @@ class DetalleRegistroVenta extends Component {
               type="text"
               name="Nombre"
               autoFocus
-              value={venta.Gravadas}
+              value={venta.Gravadas && venta.Gravadas.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2})}
               className="form-control col-2"
               required
               readOnly
@@ -211,7 +211,7 @@ class DetalleRegistroVenta extends Component {
               type="text"
               name="Nombre"
               autoFocus
-              value={venta.Inafectas}
+              value={venta.Inafectas && venta.Inafectas.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2})}
               className="form-control col-2"
               required
               readOnly
@@ -223,7 +223,7 @@ class DetalleRegistroVenta extends Component {
               type="text"
               name="Nombre"
               autoFocus
-              value={venta.Exoneradas}
+              value={venta.Exoneradas && venta.Exoneradas.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2})}
               className="form-control col-2"
               required
               readOnly
@@ -236,7 +236,7 @@ class DetalleRegistroVenta extends Component {
               type="text"
               name="Nombre"
               autoFocus
-              value={venta.IGV}
+              value={venta.IGV && venta.IGV.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2})}
               className="form-control col-2"
               required
               readOnly
@@ -248,7 +248,7 @@ class DetalleRegistroVenta extends Component {
               type="text"
               name="Nombre"
               autoFocus
-              value={venta.ICBPER}
+              value={venta.ICBPER && venta.ICBPER.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2})}
               className="form-control col-2"
               required
               readOnly
@@ -275,7 +275,7 @@ class DetalleRegistroVenta extends Component {
                 {
                   Header: "Monto",
                   id: "Monto",
-                  accessor: d => d.Monto,
+                  accessor: d => d.Monto.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2}),
                   filterMethod: (filter, rows) =>
                     matchSorter(rows, filter.value, { keys: ["Monto"] }),
                   filterAll: true
@@ -377,7 +377,7 @@ class DetalleRegistroVenta extends Component {
                 {
                   Header: "Precio",
                   id: "PrecioVenta",
-                  accessor: d => d.PrecioVenta,
+                  accessor: d => d.PrecioVenta.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2}),
                   filterMethod: (filter, rows) =>
                     matchSorter(rows, filter.value, {
                       keys: ["PrecioVenta"]
@@ -387,7 +387,7 @@ class DetalleRegistroVenta extends Component {
                 {
                   Header: "Importe",
                   id: "Importe",
-                  accessor: d => d.Importe,
+                  accessor: d => d.Importe.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2}),
                   filterMethod: (filter, rows) =>
                     matchSorter(rows, filter.value, {
                       keys: ["Importe"]
