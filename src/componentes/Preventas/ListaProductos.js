@@ -4,7 +4,7 @@ class ListaProductos extends React.Component {
   render() {
     return (
       <React.Fragment>
-        <table className="table table-hover">
+        <table className="table table-hover" style={{border:"2px solid #C2C2C2",borderTop:"0px"}}>
           <thead>
             <tr>
               <th>Producto/Presentación</th>

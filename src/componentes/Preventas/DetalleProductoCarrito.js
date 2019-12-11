@@ -5,7 +5,7 @@ class DetalleProductoCarrito extends React.Component {
     return (
       <React.Fragment>
         <div id="tableDetProdPreventa">
-          <table className="table table-hover">
+          <table className="table table-hover" style={{border:"2px solid #C2C2C2"}}>
             <thead>
               <tr>
                 <th>
@@ -83,58 +83,49 @@ class DetalleProductoCarrito extends React.Component {
                           </div>
                         </div>
                       </div>
-                      <div className="row form-group col-12">
-                          <input
-                            type="number"
-                            style={{
-                              backgroundColor: "#BBBBBB",
-                              textAlign: "end"
-                            }}
-                            step="any"
-                            min="1"
-                            max="999999.999999"
-                            name="Cantidad"
-                            className="inputCantidadDet col-5"
-                            value={DetItem.Cantidad}
-                            onChange={e =>
-                              this.props.InputCantidadDetalleChange(e, DetItem)
-                            }
-                            autoFocus
-                            onFocus={() => {
-                              this.props.setActiveInput(DetItem, "Cantidad");
-                            }} //cuando esta focus
-                          />
-                          <input
-                            type="number"
-                            style={{
-                              backgroundColor: "#2E60FA",
-                              color: "white",
-                              textAlign: "end"
-                            }}
-                            step="any"
-                            min="0"
-                            max="999999.999999"
-                            value={DetItem.PrecioVenta
-                              /*.toLocaleString('en-GB', { minimumFractionDigits:2, maximumFractionDigits: 2 })*/
-                            }
-                            onChange={e =>
-                              this.props.InputPrecioVentaChange(e, DetItem)
-                            }
-                            name="PrecioVenta"
-                            className="inputPrecioVentaDet col-7"
-                            onFocus={() =>
-                              this.props.setActiveInput(DetItem, "PrecioVenta")
-                            }
-                            onBlur={()=>this.props.FindPrecioCosto(DetItem)}
-                          />
+                      <div className="container">
+                        <div className="row">
+                          <div className="row form-group col-12">
+                            <div>
+                              <input
+                                type="number"
+                                style={{ backgroundColor: "#BBBBBB" }}
+                                step="any"
+                                min="1"
+                                max="999999.999999"
+                                name="Cantidad"
+                                className="inputCantidadDet col-5"
+                                value={DetItem.Cantidad}
+                                onChange={e => this.props.InputCantidadDetalleChange(e, DetItem)}
+                                autoFocus
+                                onFocus={() => this.props.setActiveInput(DetItem, "Cantidad")} //cuando esta focus
+                              />
+                              <input
+                                type="number"
+                                style={{ backgroundColor: "#2E60FA", color: "white" }}
+                                step="any"
+                                min="0"
+                                max="999999.999999"
+                                value={DetItem.PrecioVenta
+                                  /*.toLocaleString('en-GB', { minimumFractionDigits:2, maximumFractionDigits: 2 })*/
+                                }
+                                onChange={e => this.props.InputPrecioVentaChange(e, DetItem)}
+                                name="PrecioVenta"
+                                className="inputPrecioVentaDet col-7"
+                                onFocus={()=> this.props.setActiveInput(DetItem, "PrecioVenta")}
+                                onBlur={()=>this.props.FindPrecioCosto(DetItem)}
+                              />
+                            </div>
+                          </div>
+                        </div>
                       </div>
                     </td>
                     <td style={{ padding: 0 }}>
                       <td style={{ padding: 0 }}>
                         {DetItem.Simbolo}
                       </td>
-                      <td className="col-12" style={{ padding: 0 }}>
-                        <div className="totalDetItem" style={{ textAlign: "end" }}>
+                      <td className="col-11" style={{ padding: 0 }}>
+                        <div className="totalDetItem mr-1" style={{ textAlign: "end" }}>
                           {DetItem.Monto.toLocaleString('en-GB', { minimumFractionDigits:2, maximumFractionDigits: 2 })}
                         </div>
                       </td>
