@@ -33,7 +33,10 @@ function getDetallesPago(
   Pagos,
   updateMontoPago,
   updateReferenciaPago,
-  handleFocus
+  handleFocus,
+  handleSelectPlazosCredito,
+  IdPlazoCredito,
+  plazosCredito
 ) {
   return Pagos.map((pago, index) => {
     return (
@@ -48,6 +51,9 @@ function getDetallesPago(
         handleReferenciaPago={function(event) {
           updateReferenciaPago(index, event.target.value);
         }}
+        handleSelectPlazosCredito={handleSelectPlazosCredito}
+        IdPlazoCredito={IdPlazoCredito}
+        plazosCredito={plazosCredito}
       />
     );
   });
@@ -151,7 +157,10 @@ const PagosUI = props => {
                   props.Pagos,
                   props.updateMontoPago,
                   props.updateReferenciaPago,
-                  props.handleFocus
+                  props.handleFocus,
+                  props.handleSelectPlazosCredito,
+                  props.IdPlazoCredito,
+                  props.plazosCredito
                 )}
               </div>
             </div>

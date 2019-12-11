@@ -47,7 +47,9 @@ class Pagos extends Component {
       TotalPagado: 0.0,
       Observaciones: null,
       Redirect: null,
-      TipoModalidadPago: "CONTADO"
+      TipoModalidadPago: "CONTADO",
+      plazosCredito: null,
+      IdPlazoCredito: 1
     };
 
     this.handleTipoPago = this.handleTipoPago.bind(this);
@@ -68,6 +70,8 @@ class Pagos extends Component {
     this.handleFocus = this.handleFocus.bind(this);
     this.getVale = this.getVale.bind(this);
     this.verificarTurno = this.verificarTurno.bind(this);
+    this.getPlazosCredito = this.getPlazosCredito.bind(this);
+    this.handleSelectPlazosCredito = this.handleSelectPlazosCredito.bind(this);
   }
 
   verificarTurno = async () => {
@@ -96,6 +100,7 @@ class Pagos extends Component {
       await this.getPreventa(IdPreventa);
       await this.getDetallePreventa(IdPreventa);
       await this.getTotales(this.state.detallePreventa);
+      await this.getPlazosCredito()
     }
   }
 
@@ -297,6 +302,26 @@ class Pagos extends Component {
       ]
     });
   }
+
+  async getPlazosCredito() {
+    try {
+      const response = await fetch("/api/pagos/plazoscredito");
+      const plazosCredito = await response.json();
+      this.setState({
+        plazosCredito: plazosCredito.respuesta,
+        isLoading: false
+      });
+    } catch (error) {
+      this.setState({ error, isLoading: false });
+    }
+  }
+
+  handleSelectPlazosCredito(e){
+    this.setState({
+      IdPlazoCredito: e.target.value
+    });
+  }
+
   handleFocus(event) {
     event.target.select();
     this.setTotalPagado(this.state.Pagos);
@@ -627,6 +652,7 @@ class Pagos extends Component {
         setRedirect={this.setRedirect}
         handlePrintTicket={this.handlePrintTicket}
         handleFocus={this.handleFocus}
+        handleSelectPlazosCredito={this.handleSelectPlazosCredito}
       />
     );
   }

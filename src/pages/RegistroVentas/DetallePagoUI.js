@@ -1,12 +1,38 @@
 import React from "react";
 import "./styles/DetallePago.css";
-import { EFECTIVO, MASTER, VISA, AMERICAN, OTROS, PAGO_CREDITO } from "../../Global";
+import {
+  EFECTIVO,
+  MASTER,
+  VISA,
+  AMERICAN,
+  OTROS,
+  PAGO_CREDITO
+} from "../../Global";
 import EfectivoImg from "./images/efectivo.png";
 import Mastercard from "./images/mastercard.png";
 import Visa from "./images/visa.png";
 import American from "./images/american.png";
 import OtrosPagos from "./images/otros.png";
 import Credito from "./images/credito.png";
+
+function listPlazosCredito(IdPlazoCredito, plazosCredito, handleSelectPlazosCredito) {
+  return (
+    <select
+      name="IdPlazoCredito"
+      onChange={handleSelectPlazosCredito}
+      className="custom-select"
+      value={IdPlazoCredito}      
+    >
+      {plazosCredito && plazosCredito.map(plazo => {
+        return (
+          <option key={plazo.IdPlazoCredito} value={plazo.IdPlazoCredito}>
+            {plazo.Descripcion}
+          </option>
+        );
+      })}
+    </select>
+  );
+}
 
 const DetallePagoUI = props => {
   return (
@@ -15,46 +41,49 @@ const DetallePagoUI = props => {
         <div class="detalle__pago">
           <div class="items__detalle__pago">
             {props.IdTipoPago === EFECTIVO && (
-               <input
-               type="image"
-               src={EfectivoImg}
-               className="btn btn-outline-success item__detalle__pago--img"               
-             />
+              <input
+                type="image"
+                src={EfectivoImg}
+                className="btn btn-outline-success item__detalle__pago--img"
+              />
             )}
             {props.IdTipoPago === MASTER && (
-               <input
-               type="image"
-               src={Mastercard}
-               className="btn btn-outline-danger item__detalle__pago--img"               
-             />
+              <input
+                type="image"
+                src={Mastercard}
+                className="btn btn-outline-danger item__detalle__pago--img"
+              />
             )}
             {props.IdTipoPago === VISA && (
-               <input
-               type="image"
-               src={Visa}
-               className="btn btn-outline-primary item__detalle__pago--img"               
-             />
+              <input
+                type="image"
+                src={Visa}
+                className="btn btn-outline-primary item__detalle__pago--img"
+              />
             )}
             {props.IdTipoPago === AMERICAN && (
-               <input
-               type="image"
-               src={American}
-               className="btn btn-outline-info item__detalle__pago--img"               
-             />
+              <input
+                type="image"
+                src={American}
+                className="btn btn-outline-info item__detalle__pago--img"
+              />
             )}
             {props.IdTipoPago === OTROS && (
-               <input
-               type="image"
-               src={OtrosPagos}
-               className="btn btn-outline-warning item__detalle__pago--img"               
-             />
+              <input
+                type="image"
+                src={OtrosPagos}
+                className="btn btn-outline-warning item__detalle__pago--img"
+              />
             )}
             {props.IdTipoPago === PAGO_CREDITO && (
-               <input
-               type="image"
-               src={Credito}
-               className="btn btn-outline-danger item__detalle__pago--img"               
-             />
+              <div>
+                <input
+                  type="image"
+                  src={Credito}
+                  className="btn btn-outline-danger item__detalle__pago--img"
+                />
+              
+              </div>
             )}
             <input
               className="item__detalle__pago"
@@ -62,17 +91,28 @@ const DetallePagoUI = props => {
               autoFocus
               onFocus={props.handleFocus}
               placeholder="Monto"
-              value={props.Monto.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2})}
+              value={props.Monto.toLocaleString("en", {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+              })}
               onChange={props.handleMontoPago}
             ></input>
-            <input
-              type="text"
-              className="item__detalle__pago"
-              placeholder="Ref."
-              value={props.Referencia}
-              value={props.Referencia}
-              onChange={props.handleReferenciaPago}
-            ></input>
+            
+            {(props.IdTipoPago !== PAGO_CREDITO) ? (
+              <input
+                type="text"
+                className="item__detalle__pago"
+                placeholder="Ref."
+                value={props.Referencia}
+                value={props.Referencia}
+                onChange={props.handleReferenciaPago}
+              ></input>
+            ):
+           (<div>
+             {listPlazosCredito(props.IdPlazoCredito, props.plazosCredito, props.handleSelectPlazosCredito)} 
+           </div>
+             ) 
+          }
           </div>
         </div>
       </div>
