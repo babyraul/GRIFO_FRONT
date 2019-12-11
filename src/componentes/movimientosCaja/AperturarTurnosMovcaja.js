@@ -281,7 +281,7 @@ class AperturarTurnosMovcaja extends React.Component{
 
                     Saldo:parseFloat(data.Turno[0][0].MontoFinalEfectivoSistema)
                 })
-                //console.log("supervisor para movimientos ",data.Turno[2][0])
+                //console.log("AAAAAAA",data.Turno[0])
                 //Verificar con un if si lo que retorna es el turno entero o null para mostrar Aperturar o Cerrar
                 if (data.Turno[1][0].Estado == 1) {
                     this.setState({
@@ -558,6 +558,7 @@ class AperturarTurnosMovcaja extends React.Component{
     getMontoFinalSistema = async(e) => {
         //Se debe traer el monto final.
         this.setState({loading:true, error:null})
+        console.log('MFV 1 : ',this.state.MontoVentasSistema, ' - ',)
         try {
             
             const response = await fetch(`/api/cajas/cierre/montosfinales/`);
@@ -566,7 +567,7 @@ class AperturarTurnosMovcaja extends React.Component{
                 loading: false,
                 dataM: data, //Se guardan los montos de los reg de venta
             })
-            console.log("1 ",this.state.MontoVentasContadoTotalSistema)
+            console.log("1 ",data)
             let posicion = -1;
             if(data[0][0].length == 0 && data[0][1].length == 0)
             {
@@ -593,7 +594,8 @@ class AperturarTurnosMovcaja extends React.Component{
                         this.setState({
                             MontoFinalEfectivoSistema: this.state.MontoFinalEfectivoSistema + parseFloat(obj.TotalPorTipoPago),
                             MontoFinalEfectivoSistemaTemp: this.state.MontoFinalEfectivoSistema + parseFloat(obj.TotalPorTipoPago),
-                            MontoVentasContadoTotalSistema: this.state.MontoVentasContadoTotalSistema + parseFloat(obj.TotalPorTipoPago)
+                            MontoVentasContadoTotalSistema: this.state.MontoVentasContadoTotalSistema + parseFloat(obj.TotalPorTipoPago),
+                            MontoVentasSistema: this.state.MontoVentasSistema + parseFloat(obj.TotalPorTipoPago)
                         })
                     }
                     if(obj.IdTipoPago == 2){
@@ -622,9 +624,10 @@ class AperturarTurnosMovcaja extends React.Component{
                     }
                     console.log("2 ",this.state.MontoVentasContadoTotalSistema)
                 })
-                this.setState({
-                    MontoVentasSistema: data[0][0][0].TotalPorTipoPago,
-                })
+                // this.setState({
+                //     MontoVentasSistema: data[0][0][0].TotalPorTipoPago,
+                // })
+                console.log('MFV SV: ',this.state.MontoVentasSistema, ' - ',data[0][0][0].TotalPorTipoPago)
             }else if(data[0][0].length == 0 && data[0][1].length != 0){
                 data[0][1].map((obj) => {
                     console.log(obj)
@@ -633,7 +636,8 @@ class AperturarTurnosMovcaja extends React.Component{
                         this.setState({
                             MontoFinalEfectivoSistema: this.state.MontoFinalEfectivoSistema + parseFloat(data[0][1][posicion].TotalPorTipoPagoVales),
                             MontoFinalEfectivoSistemaTemp: this.state.MontoFinalEfectivoSistema + parseFloat(data[0][1][posicion].TotalPorTipoPagoVales),
-                            MontoVentasContadoTotalSistema: this.state.MontoVentasContadoTotalSistema + parseFloat(data[0][1][posicion].TotalPorTipoPagoVales)
+                            MontoVentasContadoTotalSistema: this.state.MontoVentasContadoTotalSistema + parseFloat(data[0][1][posicion].TotalPorTipoPagoVales),
+                            MontoVentasSistema: this.state.MontoVentasSistema + parseFloat(data[0][1][posicion].TotalPorTipoPagoVales)
                         })
                     }
                     if(obj.IdTipoPago == 2){
@@ -662,10 +666,11 @@ class AperturarTurnosMovcaja extends React.Component{
                     }
                     console.log("3 ",this.state.MontoVentasContadoTotalSistema)
                 })
-                this.setState({
-                    MontoVentasSistema: data[0][1][0].TotalPorTipoPagoVales,
+                // this.setState({
+                //     MontoVentasSistema: data[0][1][0].TotalPorTipoPagoVales,
                     
-                })
+                // })
+                console.log('MFV SRV: ',this.state.MontoVentasSistema, ' - ',data[0][1][0].TotalPorTipoPagoVales)
             }else{
                 let interruptor,numb, numa;
                 for (let k = 1; k<6; k++){
@@ -681,7 +686,8 @@ class AperturarTurnosMovcaja extends React.Component{
                                     this.setState({
                                         MontoFinalEfectivoSistema: this.state.MontoFinalEfectivoSistema + parseFloat(data[0][0][i].TotalPorTipoPago + data[0][1][j].TotalPorTipoPagoVales),
                                         MontoFinalEfectivoSistemaTemp: this.state.MontoFinalEfectivoSistema +  parseFloat(data[0][0][i].TotalPorTipoPago + data[0][1][j].TotalPorTipoPagoVales),
-                                        MontoVentasContadoTotalSistema: this.state.MontoVentasContadoTotalSistema + parseFloat(data[0][0][i].TotalPorTipoPago + data[0][1][j].TotalPorTipoPagoVales)
+                                        MontoVentasContadoTotalSistema: this.state.MontoVentasContadoTotalSistema + parseFloat(data[0][0][i].TotalPorTipoPago + data[0][1][j].TotalPorTipoPagoVales),
+                                        MontoVentasSistema: this.state.MontoVentasSistema + parseFloat(data[0][0][i].TotalPorTipoPago + data[0][1][j].TotalPorTipoPagoVales)
                                     })
                                 }
                                 if(k == 2){
@@ -719,7 +725,8 @@ class AperturarTurnosMovcaja extends React.Component{
                                         this.setState({
                                             MontoFinalEfectivoSistema: this.state.MontoFinalEfectivoSistema + parseFloat(data[0][0][i].TotalPorTipoPago),
                                             MontoFinalEfectivoSistemaTemp: this.state.MontoFinalEfectivoSistema +  parseFloat(data[0][0][i].TotalPorTipoPago),
-                                            MontoVentasContadoTotalSistema: this.state.MontoVentasContadoTotalSistema + parseFloat(data[0][0][i].TotalPorTipoPago)
+                                            MontoVentasContadoTotalSistema: this.state.MontoVentasContadoTotalSistema + parseFloat(data[0][0][i].TotalPorTipoPago),
+                                            MontoVentasSistema: this.state.MontoVentasSistema + parseFloat(data[0][0][i].TotalPorTipoPago)
                                         })
                                     }
                                     if(k == 2){
@@ -758,7 +765,8 @@ class AperturarTurnosMovcaja extends React.Component{
                                         this.setState({
                                             MontoFinalEfectivoSistema: this.state.MontoFinalEfectivoSistema + parseFloat(data[0][1][j].TotalPorTipoPagoVales),
                                             MontoFinalEfectivoSistemaTemp: this.state.MontoFinalEfectivoSistema +  parseFloat(data[0][1][j].TotalPorTipoPagoVales),
-                                            MontoVentasContadoTotalSistema: this.state.MontoVentasContadoTotalSistema + parseFloat(data[0][1][j].TotalPorTipoPagoVales) 
+                                            MontoVentasContadoTotalSistema: this.state.MontoVentasContadoTotalSistema + parseFloat(data[0][1][j].TotalPorTipoPagoVales),
+                                            MontoVentasSistema: this.state.MontoVentasSistema + parseFloat(data[0][1][j].TotalPorTipoPagoVales)
                                         })
                                     }
                                     if(k == 2){
@@ -796,10 +804,11 @@ class AperturarTurnosMovcaja extends React.Component{
                             break;
                     }
                 }
-                this.setState({
-                    MontoVentasSistema: data[0][0][0].TotalPorTipoPago + data[0][1][0].TotalPorTipoPagoVales,
+                // this.setState({
+                //     MontoVentasSistema: data[0][0][0].TotalPorTipoPago + data[0][1][0].TotalPorTipoPagoVales, //Error es que no siempre la posicion 010 es la de ventas efectivo ya que si no existe por defecto sera otra.
                     
-                })
+                // })
+                console.log('MFV RV+V: ',this.state.MontoVentasSistema, ' = ',data[0][0][0].TotalPorTipoPago, ' + ',data[0][1][0].TotalPorTipoPagoVales)
                 
             }
 
@@ -1018,7 +1027,8 @@ class AperturarTurnosMovcaja extends React.Component{
                     if(obj.IdTipoPago == 1){
                         this.setState({
                             MontoFinalEfectivoSistema: this.state.MontoFinalEfectivoSistema - parseFloat(this.state.dataM[0][0][posicion].TotalPorTipoPago),
-                            MontoFinalEfectivoSistemaTemp: this.state.MontoFinalEfectivoSistema - parseFloat(this.state.dataM[0][0][posicion].TotalPorTipoPago)
+                            MontoFinalEfectivoSistemaTemp: this.state.MontoFinalEfectivoSistema - parseFloat(this.state.dataM[0][0][posicion].TotalPorTipoPago),
+                            MontoVentasSistema: this.state.MontoVentasSistema - parseFloat(this.state.dataM[0][0][posicion].TotalPorTipoPago)
                         })
                     }
                     if(obj.IdTipoPago == 2){
@@ -1042,16 +1052,17 @@ class AperturarTurnosMovcaja extends React.Component{
                         })
                     }
                 })
-                this.setState({
-                    MontoVentasSistema: this.state.dataM[0][0][0].TotalPorTipoPago
-                })
+                // this.setState({
+                //     MontoVentasSistema: this.state.dataM[0][0][0].TotalPorTipoPago
+                // })
             }else if(this.state.dataM[0][0].length == 0 && this.state.dataM[0][1].length != 0){
                 this.state.dataM[0][1].map((obj) => {
                     posicion ++;
                     if(obj.IdTipoPago == 1){
                         this.setState({
                             MontoFinalEfectivoSistema: this.state.MontoFinalEfectivoSistema - parseFloat(this.state.dataM[0][1][posicion].TotalPorTipoPagoVales),
-                            MontoFinalEfectivoSistemaTemp: this.state.MontoFinalEfectivoSistema - parseFloat(this.state.dataM[0][1][posicion].TotalPorTipoPagoVales)
+                            MontoFinalEfectivoSistemaTemp: this.state.MontoFinalEfectivoSistema - parseFloat(this.state.dataM[0][1][posicion].TotalPorTipoPagoVales),
+                            MontoVentasSistema: this.state.MontoVentasSistema - parseFloat(this.state.dataM[0][1][posicion].TotalPorTipoPagoVales)
                         })
                     }
                     if(obj.IdTipoPago == 2){
@@ -1075,9 +1086,9 @@ class AperturarTurnosMovcaja extends React.Component{
                         })
                     }
                 })
-                this.setState({
-                    MontoVentasSistema: this.state.dataM[0][1][0].TotalPorTipoPagoVales
-                })
+                // this.setState({
+                //     MontoVentasSistema: this.state.dataM[0][1][0].TotalPorTipoPagoVales
+                // })
             }else{
     let interruptor,numb, numa;
     for (let k = 1; k<6; k++){
@@ -1092,7 +1103,8 @@ class AperturarTurnosMovcaja extends React.Component{
                     if(k == 1){
                         this.setState({
                             MontoFinalEfectivoSistema: this.state.MontoFinalEfectivoSistema - parseFloat(this.state.dataM[0][0][i].TotalPorTipoPago + this.state.dataM[0][1][j].TotalPorTipoPagoVales),
-                            MontoFinalEfectivoSistemaTemp: this.state.MontoFinalEfectivoSistema -  parseFloat(this.state.dataM[0][0][i].TotalPorTipoPago + this.state.dataM[0][1][j].TotalPorTipoPagoVales)
+                            MontoFinalEfectivoSistemaTemp: this.state.MontoFinalEfectivoSistema -  parseFloat(this.state.dataM[0][0][i].TotalPorTipoPago + this.state.dataM[0][1][j].TotalPorTipoPagoVales),
+                            MontoVentasSistema: this.state.MontoVentasSistema - parseFloat(this.state.dataM[0][0][i].TotalPorTipoPago + this.state.dataM[0][1][j].TotalPorTipoPagoVales),
                         })
                     }
                     if(k == 2){
@@ -1124,7 +1136,8 @@ class AperturarTurnosMovcaja extends React.Component{
                                 if(k == 1){
                                     this.setState({
                                         MontoFinalEfectivoSistema: this.state.MontoFinalEfectivoSistema - parseFloat(this.state.dataM[0][0][i].TotalPorTipoPago),
-                                        MontoFinalEfectivoSistemaTemp: this.state.MontoFinalEfectivoSistema -  parseFloat(this.state.dataM[0][0][i].TotalPorTipoPago)
+                                        MontoFinalEfectivoSistemaTemp: this.state.MontoFinalEfectivoSistema -  parseFloat(this.state.dataM[0][0][i].TotalPorTipoPago),
+                                        MontoVentasSistema: this.state.MontoVentasSistema - parseFloat(this.state.dataM[0][0][i].TotalPorTipoPago),
                                     })
                                 }
                                 if(k == 2){
@@ -1158,7 +1171,8 @@ class AperturarTurnosMovcaja extends React.Component{
                                     if(k == 1){
                                         this.setState({
                                             MontoFinalEfectivoSistema: this.state.MontoFinalEfectivoSistema - parseFloat(this.state.dataM[0][1][j].TotalPorTipoPagoVales),
-                                            MontoFinalEfectivoSistemaTemp: this.state.MontoFinalEfectivoSistema - parseFloat(this.state.dataM[0][1][j].TotalPorTipoPagoVales)
+                                            MontoFinalEfectivoSistemaTemp: this.state.MontoFinalEfectivoSistema - parseFloat(this.state.dataM[0][1][j].TotalPorTipoPagoVales),
+                                            MontoVentasSistema: this.state.MontoVentasSistema - parseFloat(this.state.dataM[0][1][j].TotalPorTipoPagoVales),
                                         })
                                     }
                                     if(k == 2){
@@ -1201,6 +1215,7 @@ class AperturarTurnosMovcaja extends React.Component{
                           MontoVentasContadoTotalSistema: 0
     })
     console.log('Cerrar Modal: MF: ',this.state.MontoFinalTotal,' = ',
+                'MFES: ', this.state.MontoFinalEfectivoSistema ,' + ',
                 'MFES: ', this.state.MontoFinalEfectivoSistema ,' + ',
                 'MFTMC: ',this.state.MontoFinalTarjetaMasterCardSistema ,' + ',
                 'MFTV: ',this.state.MontoFinalTarjetaVisaSistema, ' + ',
@@ -1503,11 +1518,11 @@ class AperturarTurnosMovcaja extends React.Component{
             MFisicoTitleSection.width
         );
 
-        MFisicoSection.write(`Arqueo                                      ${this.state.dataPdf[0][0][0].Simbolo} ${(this.state.MontoFinalEfectivoFisico).toFixed(2)}`, MFisicoStyle);
-        MFisicoSection.write(`T. Mastercard                           ${this.state.dataPdf[0][0][0].Simbolo} ${(this.state.MontoFinalTarjetaMasterCardFisico).toFixed(2)}`, MFisicoStyle);
-        MFisicoSection.write(`T. Visa                                      ${this.state.dataPdf[0][0][0].Simbolo} ${(this.state.MontoFinalTarjetaVisaFisico).toFixed(2)}`, MFisicoStyle);
-        MFisicoSection.write(`T. American                              ${this.state.dataPdf[0][0][0].Simbolo} ${(this.state.MontoFinalTarjetaAmericanFisico).toFixed(2)}`, MFisicoStyle);
-        MFisicoSection.write(`Otra Tarjeta                              ${this.state.dataPdf[0][0][0].Simbolo} ${(this.state.MontoFinalOtraTarjetaFisico).toFixed(2)}`, MFisicoStyle);
+        MFisicoSection.write(`Arqueo                                  ${this.state.dataPdf[0][0][0].Simbolo} ${this.state.MontoFinalEfectivoFisico}`, MFisicoStyle);
+        MFisicoSection.write(`T. Mastercard                       ${this.state.dataPdf[0][0][0].Simbolo} ${this.state.MontoFinalTarjetaMasterCardFisico}`, MFisicoStyle);
+        MFisicoSection.write(`T. Visa                                  ${this.state.dataPdf[0][0][0].Simbolo} ${this.state.MontoFinalTarjetaVisaFisico}`, MFisicoStyle);
+        MFisicoSection.write(`T. American                          ${this.state.dataPdf[0][0][0].Simbolo} ${this.state.MontoFinalTarjetaAmericanFisico}`, MFisicoStyle);
+        MFisicoSection.write(`Otra Tarjeta                          ${this.state.dataPdf[0][0][0].Simbolo} ${this.state.MontoFinalOtraTarjetaFisico}`, MFisicoStyle);
 
         doc.setDrawColor(0, 0, 0);
         doc.line(4, MFisicoSection.y, 76, MFisicoSection.y);
@@ -1535,11 +1550,11 @@ class AperturarTurnosMovcaja extends React.Component{
             DiferenciaTitleSection.width
         );
 
-        DiferenciaSection.write(`Efectivo                                ${this.state.dataPdf[0][0][0].Simbolo} ${this.state.MontoFinalEfectivoSistema.toFixed(2) - this.state.MontoFinalEfectivoFisico.toFixed(2)}`, DiferenciaStyle);
-        DiferenciaSection.write(`T. Mastercard                       ${this.state.dataPdf[0][0][0].Simbolo} ${this.state.MontoFinalTarjetaMasterCardSistema.toFixed(2) - this.state.MontoFinalTarjetaMasterCardFisico.toFixed(2)}`, DiferenciaStyle);
-        DiferenciaSection.write(`T. Visa                                  ${this.state.dataPdf[0][0][0].Simbolo} ${this.state.MontoFinalTarjetaVisaSistema.toFixed(2) - this.state.MontoFinalTarjetaVisaFisico.toFixed(2)}`, DiferenciaStyle);
-        DiferenciaSection.write(`T. American                          ${this.state.dataPdf[0][0][0].Simbolo} ${this.state.MontoFinalTarjetaAmericanSistema.toFixed(2) - this.state.MontoFinalTarjetaAmericanFisico.toFixed(2)}`, DiferenciaStyle);
-        DiferenciaSection.write(`Otra Tarjeta                          ${this.state.dataPdf[0][0][0].Simbolo} ${this.state.MontoFinalOtraTarjetaSistema.toFixed(2) - this.state.MontoFinalOtraTarjetaFisico.toFixed(2)}`, DiferenciaStyle);
+        DiferenciaSection.write(`Efectivo                                ${this.state.dataPdf[0][0][0].Simbolo} ${this.state.MontoFinalEfectivoSistema - this.state.MontoFinalEfectivoFisico}`, DiferenciaStyle);
+        DiferenciaSection.write(`T. Mastercard                       ${this.state.dataPdf[0][0][0].Simbolo} ${this.state.MontoFinalTarjetaMasterCardSistema - this.state.MontoFinalTarjetaMasterCardFisico}`, DiferenciaStyle);
+        DiferenciaSection.write(`T. Visa                                  ${this.state.dataPdf[0][0][0].Simbolo} ${this.state.MontoFinalTarjetaVisaSistema - this.state.MontoFinalTarjetaVisaFisico}`, DiferenciaStyle);
+        DiferenciaSection.write(`T. American                          ${this.state.dataPdf[0][0][0].Simbolo} ${this.state.MontoFinalTarjetaAmericanSistema - this.state.MontoFinalTarjetaAmericanFisico}`, DiferenciaStyle);
+        DiferenciaSection.write(`Otra Tarjeta                          ${this.state.dataPdf[0][0][0].Simbolo} ${this.state.MontoFinalOtraTarjetaSistema - this.state.MontoFinalOtraTarjetaFisico}`, DiferenciaStyle);
 
         doc.setDrawColor(0, 0, 0);
         doc.line(4, DiferenciaSection.y, 76, DiferenciaSection.y);
@@ -1553,8 +1568,8 @@ class AperturarTurnosMovcaja extends React.Component{
             DiferenciaSection.width
         );
 
-        CorrelativosTitleSection.write("     COMPROBANTES ");
-
+        CorrelativosTitleSection.write("   COMPROBANTES ");
+        
         doc.setDrawColor(0, 0, 0);
         doc.line(4, CorrelativosTitleSection.y, 76, CorrelativosTitleSection.y);
 
@@ -1567,12 +1582,20 @@ class AperturarTurnosMovcaja extends React.Component{
             CorrelativosTitleSection.width
         );
 
-        CorrelativosSection.write(`Efectivo                                ${this.state.dataPdf[0][0][0].Simbolo} ${this.state.MontoFinalEfectivoSistema.toFixed(2) - this.state.MontoFinalEfectivoFisico.toFixed(2)}`, CorrelativosStyle);
-        CorrelativosSection.write(`T. Mastercard                       ${this.state.dataPdf[0][0][0].Simbolo} ${this.state.MontoFinalTarjetaMasterCardSistema.toFixed(2) - this.state.MontoFinalTarjetaMasterCardFisico.toFixed(2)}`, CorrelativosStyle);
-        CorrelativosSection.write(`T. Visa                                  ${this.state.dataPdf[0][0][0].Simbolo} ${this.state.MontoFinalTarjetaVisaSistema.toFixed(2) - this.state.MontoFinalTarjetaVisaFisico.toFixed(2)}`, CorrelativosStyle);
-        CorrelativosSection.write(`T. American                          ${this.state.dataPdf[0][0][0].Simbolo} ${this.state.MontoFinalTarjetaAmericanSistema.toFixed(2) - this.state.MontoFinalTarjetaAmericanFisico.toFixed(2)}`, CorrelativosStyle);
-        CorrelativosSection.write(`Otra Tarjeta                          ${this.state.dataPdf[0][0][0].Simbolo} ${this.state.MontoFinalOtraTarjetaSistema.toFixed(2) - this.state.MontoFinalOtraTarjetaFisico.toFixed(2)}`, CorrelativosStyle);
 
+
+        if(this.state.dataPdf[0][1].length != 0){
+            this.state.dataPdf[0][1].map((obj) => {
+              CorrelativosSection.write(`${obj.Descripcion}`, CorrelativosStyle);
+              CorrelativosSection.write(`                     ${obj.Serie} ${obj.Primero} - ${obj.Ultimo}`, CorrelativosStyle);
+            })
+        }
+        if(this.state.dataPdf[0][2].length != 0){
+            this.state.dataPdf[0][2].map((obj) => {
+                CorrelativosSection.write(`${obj.Descripcion}`, CorrelativosStyle);
+                CorrelativosSection.write(`                     ${obj.Serie} ${obj.Primero} - ${obj.Ultimo}`, CorrelativosStyle);
+              })
+            }
 
 
         // const TotalEfectivo2Style = new Style(9, "normal", 1);
