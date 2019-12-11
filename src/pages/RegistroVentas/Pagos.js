@@ -12,11 +12,22 @@ import {
   FACTURA,
   VALE,
   PAGO_CREDITO,
-  CREDITO
+  CREDITO, 
+  QUINCEDIAS,
+  TREINTADIAS,
+  CUARENTAYCINCODIAS,
+  SESENTADIAS,
+  NOVENTADIAS,
+  CIENTOVEINTEDIAS,
+  CIENTOCINCUENTADIAS,
+  CIENTOOCHENTADIAS
 } from "../../Global";
 import jsPDF from "jspdf";
 import { Redirect } from "react-router-dom";
 import printTicket from "./Ticket";
+
+import "react-moment";
+import moment from "moment";
 
 class Pagos extends Component {
   constructor(props) {
@@ -49,7 +60,8 @@ class Pagos extends Component {
       Redirect: null,
       TipoModalidadPago: "CONTADO",
       plazosCredito: null,
-      IdPlazoCredito: 1
+      IdPlazoCredito: 1,
+      FechaPagoCredito: new Date(new Date().setDate(new Date().getDate() + 15))
     };
 
     this.handleTipoPago = this.handleTipoPago.bind(this);
@@ -100,7 +112,7 @@ class Pagos extends Component {
       await this.getPreventa(IdPreventa);
       await this.getDetallePreventa(IdPreventa);
       await this.getTotales(this.state.detallePreventa);
-      await this.getPlazosCredito()
+      await this.getPlazosCredito();
     }
   }
 
@@ -316,9 +328,41 @@ class Pagos extends Component {
     }
   }
 
-  handleSelectPlazosCredito(e){
+  handleSelectPlazosCredito(e) {
     this.setState({
       IdPlazoCredito: e.target.value
+    });
+    let diasCredito = 0;
+    switch (Number(e.target.value)) {
+      case QUINCEDIAS:
+          diasCredito = 15
+        break;
+      case TREINTADIAS:
+          diasCredito = 30
+        break;
+      case CUARENTAYCINCODIAS:
+          diasCredito = 45
+        break;
+      case SESENTADIAS:
+          diasCredito = 60
+        break;
+      case NOVENTADIAS:
+          diasCredito = 90
+        break;
+      case CIENTOVEINTEDIAS:
+          diasCredito = 120
+        break;
+      case CIENTOCINCUENTADIAS:
+          diasCredito = 150
+        break;
+      case CIENTOOCHENTADIAS:
+          diasCredito = 180
+        break;
+    }
+    const Fecha = new Date()
+    Fecha.setDate(Fecha.getDate() + diasCredito)
+    this.setState({
+      FechaPagoCredito: Fecha
     });
   }
 
