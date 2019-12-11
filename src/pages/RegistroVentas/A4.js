@@ -118,7 +118,9 @@ async function printA4(DetallesVenta, Venta) {
       bottom: 10
     },
     columnStyles: {
-      NombreProducto: { columnWidth: 60 }
+      NombreProducto: { columnWidth: 60 },
+      PrecioVenta:{halign:'right'},
+      Importe:{halign:'right'},
     },
     styles: {
       overflow: "linebreak",
@@ -169,7 +171,7 @@ async function printA4(DetallesVenta, Venta) {
 
   /** TOTALES**/
 
-  const totalesStyle = new Style(10, "bold");
+  const totalesStyle = new Style(10, "bold", 1.15, 'right');
   const totalesTittleSection = new Section(doc, 130, 0, totalesStyle, 40);
 
   let totalesTitle = ["DESCUENTO:", "TOTAL:", "VUELTO:"];
