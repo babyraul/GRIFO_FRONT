@@ -101,7 +101,7 @@ const RolPermisosMenuItem = ({
                     (children.length>0) && `Activar todos los menús dentro de "${Nombre}"`
                 )}
                 <a className="d-flex align-self-stretch align-items-center w-100 ml-1" {...collapseAttributes} >
-                    <span className={isMenuDisabled ? "disabled" : ''} >{Nombre}</span>
+                    <span className={isMenuDisabled ? "disabled" : ''} title={IdMenu}>{Nombre}</span>
                 </a>
             </div>
             <div className="d-flex justify-content-around menu-state-width">
@@ -139,7 +139,7 @@ const RolPermisosMenuItem = ({
                     const {newState} = RolPermisosState[IdPermiso]
                     return (
                         <div key={IdPermiso} className={`d-flex justify-content-between ${index==0 ? "" : "border-top" /* No aplicar borde en el primer permiso */}`} >
-                            <span className={isMenuDisabled ? "disabled" : ''}>{Nombre}</span>
+                            <span className={isMenuDisabled ? "disabled" : ''} title={IdPermiso}>{Nombre}</span>
                             {renderCheckbox(
                                 newState,
                                 isMenuDisabled,

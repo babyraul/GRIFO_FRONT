@@ -224,6 +224,7 @@ class PreVentaEdit extends React.Component{
                     PrecioCosto:GetPrecioCosto(this.state.dataProductos.productos,listaItems[i]),
                     PrecioMenor:FindPrecioMenor(this.state.dataProductos.productos,listaItems[i])
                 }))
+                //console.log(detProd)
                 if (detProd[i].IdAfectacionIgv==19) {
                     detProd[i].PrecioReferencial=detProd[i].PrecioReferencial+0.1
                     detProd[i].PrecioVenta=detProd[i].PrecioVenta+0.1
@@ -244,7 +245,6 @@ class PreVentaEdit extends React.Component{
         this.setState({
             totalMonto: items.reduce(montoTotal,0)
         },()=>this.ActualizarPreventaMontoInDB())
-        
     }
 
     ActualizarPreventaMontoInDB() {
@@ -499,23 +499,35 @@ class PreVentaEdit extends React.Component{
      * ***********************************************/
 
     onChangeAll = inputObj => {
-        console.log(inputObj)
+        //console.log(typeof inputObj.Cantidad)
         //ESCRIBIR EN CANTIDAD DEL ITEM
+        const Stock=this.StockDisponible(this.state.item)
+
         if (inputObj.Cantidad && this.state.inputName=="Cantidad") {
             const listaItems= this.state.detallePreventa.detalleItem
             const key=listaItems.indexOf(this.state.item)
             
             if (listaItems[key]) {
-                const variacionStock = inputObj.Cantidad - listaItems[key].Cantidad
-                listaItems[key].Cantidad=parseFloat(inputObj.Cantidad)
-                listaItems[key].Monto=listaItems[key].Cantidad*listaItems[key].Precio
-                this.setState(this.state.detallePreventa)
 
-                this.ActualizarDetallePreventa(listaItems[key])
-                this.ActualizarStockComprometidoPreventa(listaItems[key],variacionStock)
+                const variacionStock = inputObj.Cantidad - listaItems[key].Cantidad
+
+                if (parseFloat(inputObj.Cantidad)>0) {
+                    if (Stock>variacionStock || this.state.VenderConStock==1) {
+
+                        listaItems[key].Cantidad=parseFloat(inputObj.Cantidad)
+                        listaItems[key].Monto=listaItems[key].Cantidad*listaItems[key].PrecioVenta
+                        this.setState(this.state.detallePreventa)
+                        this.ActualizarDetallePreventa(listaItems[key])
+                        this.ActualizarStockComprometidoPreventa(listaItems[key],variacionStock)
+
+                    } else { 
+                        notificationStock0(this.state.item) 
+                    }
+                }else{ 
+                    notificationCantidadNegativa() 
+                }
             }
             this.montoTotalDetalle(listaItems)
-            
         }
         if (inputObj.PrecioVenta && this.state.inputName=="PrecioVenta") {
             const listaItems= this.state.detallePreventa.detalleItem
@@ -540,7 +552,7 @@ class PreVentaEdit extends React.Component{
     };
 
     setActiveInput = (item,inputName) => {
-    //console.log(inputName)
+    //console.log(typeof item.Cantidad)
         this.setState({
             inputName: inputName,
             item:item

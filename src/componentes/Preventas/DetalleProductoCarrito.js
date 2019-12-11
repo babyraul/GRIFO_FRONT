@@ -46,7 +46,9 @@ class DetalleProductoCarrito extends React.Component {
                     <td style={{ padding: 0 }}>
                       <div className="col-12">
                         <div style={{ fontSize: "14px" }} className="row form-group">
-                          <div>{DetItem.NombreProducto} {DetItem.NombrePresentacion}</div>
+                          <div>{DetItem.NombreProducto}
+                            {DetItem.NombrePresentacion==="PRINCIPAL"?"":` - ${DetItem.NombrePresentacion}`}
+                          </div>
                           <div className="collapse ml-auto mr-4" id="collapseExample">
                             <button
                               type="button"
