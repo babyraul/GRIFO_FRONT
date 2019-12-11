@@ -174,7 +174,7 @@ class ClientesListaContainer extends React.Component{
                                                 id:"NombreCliente",
                                                 // accessor: "NombreCliente",
                                                 headerClassName:'card-header bg-dark text-white',
-                                                width:'55%',
+                                                width:'50%',
                                                 accessor: d => d.NombreCliente,
                                                 filterMethod: (filter, rows) =>
                                                     matchSorter(rows, filter.value, { keys: ["NombreCliente"] }),
@@ -191,7 +191,7 @@ class ClientesListaContainer extends React.Component{
                                             {
                                                 Header: "Dirección",
                                                 id:"Direccion",
-                                                width:'30%',
+                                                width:'40%',
                                                 headerClassName:'card-header bg-dark text-white',
                                                 accessor: d => d.Direccion,
                                                 filterMethod: (filter, rows) =>
@@ -281,7 +281,7 @@ class ClientesListaContainer extends React.Component{
                                 pageText= 'Página'
                                 ofText= 'de'
                                 rowsText= 'filas'    
-                                width='100%'                    
+                                // width='100%'                    
                                 pageSizeOptions= {[5, 10, 20, 25, 50, 100]}
                                 
                                 />
