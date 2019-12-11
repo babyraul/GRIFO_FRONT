@@ -100,7 +100,7 @@
 #tableDetProdPreventa {
   overflow: auto;
   height: 350px; /*alto*/
-  /*width: 50%; ancho*/
+  /* width: 500px; */
   /* margin-left: auto; */
   border-radius: 5px;
 }

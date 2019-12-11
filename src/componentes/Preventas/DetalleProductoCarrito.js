@@ -124,8 +124,8 @@ class DetalleProductoCarrito extends React.Component {
                       <td style={{ padding: 0 }}>
                         {DetItem.Simbolo}
                       </td>
-                      <td className="col-12" style={{ padding: 0 }}>
-                        <div className="totalDetItem" style={{ textAlign: "end" }}>
+                      <td className="col-11" style={{ padding: 0 }}>
+                        <div className="totalDetItem mr-1" style={{ textAlign: "end" }}>
                           {DetItem.Monto.toLocaleString('en-GB', { minimumFractionDigits:2, maximumFractionDigits: 2 })}
                         </div>
                       </td>
