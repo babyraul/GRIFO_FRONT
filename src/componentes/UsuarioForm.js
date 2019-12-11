@@ -3,17 +3,21 @@ import SelectSearch from "react-select-search";
 import "../pages/styles/SelectSearch.css";
 import apiFetch from "../helpers/apiFetch"
 import Notify from "./Notify"
+import useRoles from '../helpers/useRoles';
+import CheckboxToggle from './CheckboxToggle';
 
 const UsuarioForm = ({ Usuario, closeModal }) => {
 
 	const [usuario, setUsuario] = 					useState( Usuario.Usuario || "");
 	const [password, setPassword] = 				useState( Usuario.password || "");
 	const [passwordConfirm, setPasswordConfirm] = 	useState( Usuario.passwordConfirm || "");
+	const [roles, setRoles] = 						useState( Usuario.Roles || []);
 	const [IdSucursal, setIdSucursal] = 			useState( Usuario.IdSucursal || null);
 	const [IdEmpleado, setIdEmpleado] = 			useState( Usuario.IdEmpleado || null);
 
 	const [sucursales, setSucursales] = useState(null);
 	const [empleados, setEmpleados] = useState(null);
+	const AllRoles = useRoles();
 
 
 	/**********************************************
@@ -66,6 +70,52 @@ const UsuarioForm = ({ Usuario, closeModal }) => {
 		getEmpleados();
 	}, [sucursales, IdSucursal])
 
+	const createHandleRol = IdRol => {
+		return event => {
+			const isAdding = event.target.checked === true // agregar o remover.
+			const newRoles = [...roles];
+			if (isAdding) {
+				newRoles.push(IdRol);
+			} else {
+				const IdRolIndex = newRoles.indexOf(IdRol)
+				newRoles.splice(IdRolIndex, 1) // quitar IdRol de la lista
+			}
+			setRoles(newRoles);
+		}
+	}
+
+
+	/**
+	 * Se va a comparar el estado original y el estado cambiado, para resumir los cambios.
+	 * Ambos estados (`roles` y `Usuario.Roles`) son una lista de IdRoles, por ejemplo:
+	 * ```
+	 * [1,2,5,8,9,...]
+	 * ```
+	 *
+	 * @returns {Object<Array<Number>>} La lista de IdRol que se van a agregar y los que se van a borrar. El formato es:
+	 * ```
+	 * {
+	 *   addList: [IdRol1,IdRol3,...],
+	 *   removeList: [IdRol2,IdRol4,...]
+	 * }
+	 * // Ej:
+	 * {
+	 *   addList: [1,3,6,...],
+	 *   removeList: [2,4,9,...]
+	 * }
+	 * ```
+	 */
+	const getRolesChanges = () => {
+		const addList = []
+		const removeList = Usuario.Roles // Estado original sin los cambios hechos.
+		roles.forEach( IdRol => {
+			const IdRolIndex = removeList.indexOf(IdRol);
+			(IdRolIndex === -1) // Si el `IdRol` no estaba en el estado original
+				? addList.push(Number(IdRol))  // Agregar IdRol al `addList`
+				: removeList.splice(IdRolIndex, 1)   // De lo contrario (no hubo cambio), Eliminar IdRol del `removeList`
+		})
+		return {addList, removeList};
+	}
 
 	const handleSubmit = async e => {
 		e.preventDefault();
@@ -75,11 +125,14 @@ const UsuarioForm = ({ Usuario, closeModal }) => {
 		const postUrl = Usuario.IdUsuario
 						? `/api/usuarios/${Usuario.IdUsuario}`	// Editar usuario
 						: "/api/usuarios"						// Nuevo usuario
-		const estado = Usuario.IdUsuario
-						? "_estado_usuario_update"
-						: "_estado_usuario_insert"
-		const data = {usuario, password, IdSucursal, IdEmpleado};
-		const {error} = await apiFetch(postUrl, [estado], {
+
+		const Roles = getRolesChanges();
+		const estadosChequear = [ Usuario.IdUsuario ? "_estado_usuario_update" : "_estado_usuario_insert" ];
+		if (Roles.addList.length > 0)     estadosChequear.push("_estado_usuarioRoles_insert");
+		if (Roles.removeList.length > 0)  estadosChequear.push("_estado_usuarioRoles_delete");
+
+		const data = {usuario, password, IdSucursal, IdEmpleado, Roles};
+		const {error} = await apiFetch(postUrl, estadosChequear, {
 			method: "POST",
             headers: { 'Content-Type': 'application/json' },
 			body: JSON.stringify(data)
@@ -96,6 +149,20 @@ const UsuarioForm = ({ Usuario, closeModal }) => {
                 <div className="form-group"> <input value={usuario} 		onChange={ e=>setUsuario(e.target.value) } 			name="username"			type="text" 	placeholder="Usuario" autoComplete="username" autoFocus/> </div>
                 <div className="form-group"> <input value={password} 		onChange={ e=>setPassword(e.target.value) } 		name="password" 		type="password"	placeholder="Contraseña"			autoComplete="new-password" /> </div>
                 <div className="form-group"> <input value={passwordConfirm} onChange={ e=>setPasswordConfirm(e.target.value) }	name="passwordConfirm"	type="password"	placeholder="Confirmar contraseña" 	autoComplete="new-password"/> </div>
+
+				{AllRoles && AllRoles.map( rol => {
+					const {IdRol, Nombre} = rol
+					const checked = roles.some(_IdRol => _IdRol === IdRol)
+					return (
+						<div key={IdRol} className="d-flex menu-nombre-width">
+							<CheckboxToggle
+									checked={checked}
+									onChange={createHandleRol(IdRol)}
+							/>
+							<span className="align-self-stretch" >{Nombre}</span>
+						</div>
+					)
+				})}
 
 				{ sucursales && <SelectSearch value={IdSucursal} onChange={ e=>setIdSucursal(e.value) } options={sucursales} name="IdSucursal" placeholder="Sucursal" />}
 				{ empleados  && <SelectSearch value={IdEmpleado} onChange={ e=>setIdEmpleado(e.value) } options={empleados}  name="IdEmpleado" placeholder="Empleado" />}
