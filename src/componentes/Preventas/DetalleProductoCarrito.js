@@ -83,50 +83,41 @@ class DetalleProductoCarrito extends React.Component {
                           </div>
                         </div>
                       </div>
-                      <div className="row form-group col-12">
-                          <input
-                            type="number"
-                            style={{
-                              backgroundColor: "#BBBBBB",
-                              textAlign: "end"
-                            }}
-                            step="any"
-                            min="1"
-                            max="999999.999999"
-                            name="Cantidad"
-                            className="inputCantidadDet col-5"
-                            value={DetItem.Cantidad}
-                            onChange={e =>
-                              this.props.InputCantidadDetalleChange(e, DetItem)
-                            }
-                            autoFocus
-                            onFocus={() => {
-                              this.props.setActiveInput(DetItem, "Cantidad");
-                            }} //cuando esta focus
-                          />
-                          <input
-                            type="number"
-                            style={{
-                              backgroundColor: "#2E60FA",
-                              color: "white",
-                              textAlign: "end"
-                            }}
-                            step="any"
-                            min="0"
-                            max="999999.999999"
-                            value={DetItem.PrecioVenta
-                              /*.toLocaleString('en-GB', { minimumFractionDigits:2, maximumFractionDigits: 2 })*/
-                            }
-                            onChange={e =>
-                              this.props.InputPrecioVentaChange(e, DetItem)
-                            }
-                            name="PrecioVenta"
-                            className="inputPrecioVentaDet col-7"
-                            onFocus={() =>
-                              this.props.setActiveInput(DetItem, "PrecioVenta")
-                            }
-                            onBlur={()=>this.props.FindPrecioCosto(DetItem)}
-                          />
+                      <div className="container">
+                        <div className="row">
+                          <div className="row form-group col-12">
+                            <div>
+                              <input
+                                type="number"
+                                style={{ backgroundColor: "#BBBBBB" }}
+                                step="any"
+                                min="1"
+                                max="999999.999999"
+                                name="Cantidad"
+                                className="inputCantidadDet col-5"
+                                value={DetItem.Cantidad}
+                                onChange={e => this.props.InputCantidadDetalleChange(e, DetItem)}
+                                autoFocus
+                                onFocus={() => this.props.setActiveInput(DetItem, "Cantidad")} //cuando esta focus
+                              />
+                              <input
+                                type="number"
+                                style={{ backgroundColor: "#2E60FA", color: "white" }}
+                                step="any"
+                                min="0"
+                                max="999999.999999"
+                                value={DetItem.PrecioVenta
+                                  /*.toLocaleString('en-GB', { minimumFractionDigits:2, maximumFractionDigits: 2 })*/
+                                }
+                                onChange={e => this.props.InputPrecioVentaChange(e, DetItem)}
+                                name="PrecioVenta"
+                                className="inputPrecioVentaDet col-7"
+                                onFocus={()=> this.props.setActiveInput(DetItem, "PrecioVenta")}
+                                onBlur={()=>this.props.FindPrecioCosto(DetItem)}
+                              />
+                            </div>
+                          </div>
+                        </div>
                       </div>
                     </td>
                     <td style={{ padding: 0 }}>
