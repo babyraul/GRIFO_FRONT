@@ -62,7 +62,7 @@ const DetallePagoUI = props => {
               autoFocus
               onFocus={props.handleFocus}
               placeholder="Monto"
-              value={props.Monto}
+              value={props.Monto.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2})}
               onChange={props.handleMontoPago}
             ></input>
             <input

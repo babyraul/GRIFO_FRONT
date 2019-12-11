@@ -21,6 +21,20 @@ async function printTicket(DetallesVenta, Venta) {
   // --disable-print-preview
   // window.print();
 
+  const DetalleVentaFormateado = DetallesVenta.map(producto => {
+    return {
+      ...producto,
+      PrecioVenta: producto.PrecioVenta.toLocaleString("en", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      }),
+      Importe: producto.Importe.toLocaleString("en", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      })
+    };
+  });
+
   const mmPageSize = [80, 3276];
   const ptPageSize = mmPageSize.map(coord => coord * 2.83465);
 
@@ -33,104 +47,95 @@ async function printTicket(DetallesVenta, Venta) {
   let nombreArchivo = Venta.Serie + "-" + Venta.NumeroComprobante;
 
   const pageHeight =
-  doc.internal.pageSize.height || doc.internal.pageSize.getHeight();
+    doc.internal.pageSize.height || doc.internal.pageSize.getHeight();
   const pageWidth =
-  doc.internal.pageSize.width || doc.internal.pageSize.getWidth();
- 
+    doc.internal.pageSize.width || doc.internal.pageSize.getWidth();
 
   const logoP = loadImage("/00000000001.png");
   const logo = await logoP;
   doc.addImage(logo, "PNG", 13, 10, 55, 0);
- 
+
   doc.setDrawColor(0, 0, 0);
- doc.line(4, 25, 76, 25);
+  doc.line(4, 25, 76, 25);
 
   const ComprobanteStyle = new Style(10, "bold", 1);
- 
-  const ComprobanteSection = new Section(
-    doc,
-    24,
-    30,
-    ComprobanteStyle,
-   55
-  );
- 
+
+  const ComprobanteSection = new Section(doc, 24, 30, ComprobanteStyle, 55);
+
   const ComprobanteSection2 = new Section(
-   doc,
-   28,
-   ComprobanteSection.y + 4,
-   ComprobanteStyle,
-   ComprobanteSection.width
- );
- 
+    doc,
+    28,
+    ComprobanteSection.y + 4,
+    ComprobanteStyle,
+    ComprobanteSection.width
+  );
+
   ComprobanteSection.write(Venta.TipoComprobante.toUpperCase());
- 
-  ComprobanteSection2.write(Venta.Serie.toUpperCase() + " - " + Venta.NumeroComprobante);
+
+  ComprobanteSection2.write(
+    Venta.Serie.toUpperCase() + " - " + Venta.NumeroComprobante
+  );
 
   doc.setDrawColor(0, 0, 0);
- doc.line(4, ComprobanteSection.y + 2.5, 76, ComprobanteSection.y + 2.5);
+  doc.line(4, ComprobanteSection.y + 2.5, 76, ComprobanteSection.y + 2.5);
 
- /** Empresa Info**/
+  /** Empresa Info**/
 
- 
- const EmpresaTittleStyle = new Style(9, "normal", 1);
- const EmpresaTittleSection = new Section(
-   doc,
-   4,
-   ComprobanteSection2.y + 3.2,
-   EmpresaTittleStyle,
-   ComprobanteSection.width
- );
+  const EmpresaTittleStyle = new Style(9, "normal", 1);
+  const EmpresaTittleSection = new Section(
+    doc,
+    4,
+    ComprobanteSection2.y + 3.2,
+    EmpresaTittleStyle,
+    ComprobanteSection.width
+  );
 
- EmpresaTittleSection.write(Venta.Ruc, EmpresaTittleStyle);
- EmpresaTittleSection.write(Venta.Empresa.toUpperCase(), EmpresaTittleStyle);
- 
+  EmpresaTittleSection.write(Venta.Ruc, EmpresaTittleStyle);
+  EmpresaTittleSection.write(Venta.Empresa.toUpperCase(), EmpresaTittleStyle);
 
- const EmpresaDataStyle = new Style(7, "normal", 1);
- const EmpresaDataSection = new Section(
-   doc,
-   EmpresaTittleSection.x,
-   EmpresaTittleSection.y,
-   EmpresaDataStyle,
-   EmpresaTittleSection.width
- );
- EmpresaDataSection.write(Venta.Direccion.toUpperCase());
- EmpresaDataSection.write(Venta.Sucursal.toUpperCase());
+  const EmpresaDataStyle = new Style(7, "normal", 1);
+  const EmpresaDataSection = new Section(
+    doc,
+    EmpresaTittleSection.x,
+    EmpresaTittleSection.y,
+    EmpresaDataStyle,
+    EmpresaTittleSection.width
+  );
+  EmpresaDataSection.write(Venta.Direccion.toUpperCase());
+  EmpresaDataSection.write(Venta.Sucursal.toUpperCase());
 
+  /** Cliente */
 
- /** Cliente */
+  const clienteStyle = new Style(8, "normal", 1);
+  const clienteSection = new Section(
+    doc,
+    EmpresaDataSection.x,
+    EmpresaDataSection.y + 4,
+    clienteStyle,
+    EmpresaDataSection.width
+  );
 
- const clienteStyle = new Style(8, "normal", 1);
- const clienteSection = new Section(
-   doc,
-   EmpresaDataSection.x,
-   EmpresaDataSection.y + 4,
-   clienteStyle,
-   EmpresaDataSection.width
- );
+  clienteSection.write(`FECHA DE EMISIÓN: ${Venta.FechaEmision}`);
 
- clienteSection.write(`FECHA DE EMISIÓN: ${Venta.FechaEmision}`);
- 
- clienteSection.write(
-   `NOMBRE CLIENTE / RAZÓN SOCIAL: ${Venta.RazonSocial}`,
-   clienteStyle
- );
- clienteSection.write(`DNI / RUC: ${Venta.NroTipoDocumento}`);
- if (Venta.ClienteDireccion) {
-  clienteSection.write(`DIRECCIÓN: ${Venta.ClienteDireccion}`);
-}
+  clienteSection.write(
+    `NOMBRE CLIENTE / RAZÓN SOCIAL: ${Venta.RazonSocial}`,
+    clienteStyle
+  );
+  clienteSection.write(`DNI / RUC: ${Venta.NroTipoDocumento}`);
+  if (Venta.ClienteDireccion) {
+    clienteSection.write(`DIRECCIÓN: ${Venta.ClienteDireccion}`);
+  }
 
- doc.setDrawColor(0, 0, 0);
- doc.line(4, clienteSection.y, 76, clienteSection.y);
+  doc.setDrawColor(0, 0, 0);
+  doc.line(4, clienteSection.y, 76, clienteSection.y);
 
-
- doc.setDrawColor(0, 0, 0);
- doc.line(4, clienteSection.y + 5.5, 76, clienteSection.y + 5.5);
+  doc.setDrawColor(0, 0, 0);
+  doc.line(4, clienteSection.y + 5.5, 76, clienteSection.y + 5.5);
 
   /** */
 
   doc.autoTable({
-    body: DetallesVenta,
+    body: DetalleVentaFormateado,
     bodyStyles: {
       fontSize: 7,
       fontStyle: "bold"
@@ -147,7 +152,7 @@ async function printTicket(DetallesVenta, Venta) {
     columnStyles: {
       NombreProducto: { columnWidth: 41 },
       Cantidad: { columnWidth: 16 },
-      PrecioVenta: { columnWidth: 15 }
+      PrecioVenta: { columnWidth: 15, halign: "right" }
     },
     styles: {
       overflow: "linebreak",
@@ -169,14 +174,10 @@ async function printTicket(DetallesVenta, Venta) {
   doc.setDrawColor(0, 0, 0);
   doc.line(4, finalTable, 76, finalTable);
 
-  const totalesStyle = new Style(8, "bold");
-  const totalesTittleSection = new Section(doc, 27, 0, totalesStyle, 40);
-  
-  let totalesTitle = [
-    "DESCUENTO:",
-    "TOTAL:",
-    "VUELTO:"
-  ];
+  const totalesStyle = new Style(8, "bold", 1.15, "right");
+  const totalesTittleSection = new Section(doc, 23, 0, totalesStyle, 25);
+
+  let totalesTitle = ["DESCUENTO:", "TOTAL:", "VUELTO:"];
 
   if (Venta.IdTipoDocumentoSunat !== VALE) {
     const ImpuestosTitle = [
@@ -184,33 +185,64 @@ async function printTicket(DetallesVenta, Venta) {
       "EXONERADAS:",
       "INAFECTAS:",
       "IGV:",
-      "ICBPER:",
+      "ICBPER:"
     ];
 
-    totalesTitle = [...ImpuestosTitle, ...totalesTitle]
+    totalesTitle = [...ImpuestosTitle, ...totalesTitle];
   }
-   
+
   totalesTittleSection.y = finalTable + 4;
 
   totalesTittleSection.write(totalesTitle);
 
-  const totalesMontoSection = new Section(doc, 50, 0, totalesStyle, 40);
-  let gravadas = Venta.Gravadas || "0.00";
-  let exoneradas = Venta.Exoneradas || "0.00";
-  let inafectas = Venta.Inafectas || "0.00";
-  let igv = Venta.IGV || "0.00";
-  let icbper = Venta.ICBPER || "0.00";
-  let total = Venta.Total || "0.00";
-  let vuelto = Venta.Vuelto || "0.00";
-  let descuento = Venta.DescuentoTotal || "0.00";
+  const totalesMontoSection = new Section(doc, 50, 0, totalesStyle, 25);
+  let gravadas =
+    Venta.Gravadas.toLocaleString("en", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    }) || "0.00";
+  let exoneradas =
+    Venta.Exoneradas.toLocaleString("en", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    }) || "0.00";
+  let inafectas =
+    Venta.Inafectas.toLocaleString("en", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    }) || "0.00";
+  let igv =
+    Venta.IGV.toLocaleString("en", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    }) || "0.00";
+  let icbper =
+    Venta.ICBPER.toLocaleString("en", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    }) || "0.00";
+  let total =
+    Venta.Total.toLocaleString("en", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    }) || "0.00";
+  let vuelto =
+    Venta.Vuelto.toLocaleString("en", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    }) || "0.00";
+  let descuento =
+    Venta.DescuentoTotal.toLocaleString("en", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    }) || "0.00";
 
   let totales = [
-
     `${Venta.Simbolo} ${descuento}`,
     `${Venta.Simbolo} ${total}`,
     `${Venta.Simbolo} ${vuelto}`
   ];
-  
+
   if (Venta.IdTipoDocumentoSunat !== VALE) {
     const Impuestos = [
       `${Venta.Simbolo} ${gravadas}`,
@@ -220,8 +252,7 @@ async function printTicket(DetallesVenta, Venta) {
       `${Venta.Simbolo} ${icbper}`
     ];
 
-    totales = [...Impuestos, ...totales]
-
+    totales = [...Impuestos, ...totales];
   }
 
   totalesMontoSection.y = finalTable + 4;
@@ -236,7 +267,7 @@ async function printTicket(DetallesVenta, Venta) {
     LetrasStyle,
     72
   );
- 
+
   LetrasSection.write(`SON: ${Venta.Letras}`);
 
   doc.setDrawColor(0, 0, 0);
@@ -252,66 +283,67 @@ async function printTicket(DetallesVenta, Venta) {
   );
   doc.setDrawColor(0, 0, 0);
   doc.line(4, LetrasSection.y, 76, LetrasSection.y);
- 
-  Venta.Alias &&  AliasSection.write(`ALIAS: ${Venta.Alias.toUpperCase()}`);
-  
-if (Venta.IdTipoDocumentoSunat !== VALE) {
-  let QR = await QRCode.toDataURL(
-    Venta.Ruc +
-      "|" +
-      Venta.CodigoTipoComprobante +
-      "|" +
-      Venta.Serie +
-      "|" +
-      Venta.NumeroComprobante +
-      "|" +
-      Venta.IGV +
-      "|" +
-      Venta.Total +
-      "|" +
-      Venta.FechaEmision +
-      "|" +
-      Venta.CodigoDocumentoCliente +
-      "|" +
-      Venta.NroTipoDocumento +
-      "|"
-  );
-  const imgQR = await loadImage(QR);
 
-  doc.addImage(imgQR, "PNG", 18, AliasSection.y + 1);
+  Venta.Alias && AliasSection.write(`ALIAS: ${Venta.Alias.toUpperCase()}`);
 
-  const FirmaStyle = new Style(6, "normal", 1);
-  const FirmaSection = new Section(
-    doc,
-    10,
-    LetrasSection.y + 55,
-    FirmaStyle,
-    60
-  );
-  const FirmaSection1 = new Section(
-    doc,
-    5,
-    LetrasSection.y + 58,
-    FirmaStyle,
-   72
-  );
+  if (Venta.IdTipoDocumentoSunat !== VALE) {
+    let QR = await QRCode.toDataURL(
+      Venta.Ruc +
+        "|" +
+        Venta.CodigoTipoComprobante +
+        "|" +
+        Venta.Serie +
+        "|" +
+        Venta.NumeroComprobante +
+        "|" +
+        Venta.IGV +
+        "|" +
+        Venta.Total +
+        "|" +
+        Venta.FechaEmision +
+        "|" +
+        Venta.CodigoDocumentoCliente +
+        "|" +
+        Venta.NroTipoDocumento +
+        "|"
+    );
+    const imgQR = await loadImage(QR);
 
- const FirmaSection2 = new Section(
-    doc,
-    13,
-    LetrasSection.y + 61,
-    FirmaStyle,
-    60
-  );
- 
-  FirmaSection.write(`REPRESENTACIÓN IMPRESA DE LA ${Venta.TipoComprobante.toUpperCase()}.`);
+    doc.addImage(imgQR, "PNG", 18, AliasSection.y + 1);
 
-  FirmaSection1.write(`PARA CONSULTAR EL DOCUMENTO VISITA WWW.CONTATRIB.COM`);
-  
-  FirmaSection2.write(`AUTOTIZADO MEDIANTE R.S. Nº 155-2017-SUNAT`);
-   
+    const FirmaStyle = new Style(6, "normal", 1);
+    const FirmaSection = new Section(
+      doc,
+      10,
+      LetrasSection.y + 55,
+      FirmaStyle,
+      60
+    );
+    const FirmaSection1 = new Section(
+      doc,
+      5,
+      LetrasSection.y + 58,
+      FirmaStyle,
+      72
+    );
+
+    const FirmaSection2 = new Section(
+      doc,
+      13,
+      LetrasSection.y + 61,
+      FirmaStyle,
+      60
+    );
+
+    FirmaSection.write(
+      `REPRESENTACIÓN IMPRESA DE LA ${Venta.TipoComprobante.toUpperCase()}.`
+    );
+
+    FirmaSection1.write(`PARA CONSULTAR EL DOCUMENTO VISITA WWW.CONTATRIB.COM`);
+
+    FirmaSection2.write(`AUTOTIZADO MEDIANTE R.S. Nº 155-2017-SUNAT`);
   }
-  const finalTicket = AliasSection.y + 1.5
+  const finalTicket = AliasSection.y + 1.5;
   if (Venta.IdTipoDocumentoSunat === VALE) {
     const NoValidoStyle = new Style(9, "bold", 1);
 
@@ -322,9 +354,8 @@ if (Venta.IdTipoDocumentoSunat !== VALE) {
       NoValidoStyle,
       60
     );
-   
+
     NoValidoSection.write(`NO ES UN COMPROBANTE DE PAGO`);
-  
   }
 
   doc.autoPrint();

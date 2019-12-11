@@ -3,6 +3,8 @@ import ReactTable from "react-table";
 import "react-table/react-table.css";
 import matchSorter from "match-sorter";
 import ReactExport from "react-data-export";
+import "react-moment";
+import moment from "moment";
 
 import MonthPickerInput from "react-month-picker-input";
 import("react-month-picker-input/dist/react-month-picker-input.css");
@@ -354,7 +356,7 @@ const RegistrosVentasUI = props => {
                 {
                   Header: "Fecha",
                   id: "FechaEmision",
-                  accessor: d => d.FechaEmision,
+                  accessor: d => moment(d.FechaEmision).format("DD-MM-YYYY"),
                   filterMethod: (filter, rows) =>
                     matchSorter(rows, filter.value, { keys: ["FechaEmision"] }),
                   filterAll: true,
@@ -375,6 +377,24 @@ const RegistrosVentasUI = props => {
                   accessor: d => d.Sucursal,
                   filterMethod: (filter, rows) =>
                     matchSorter(rows, filter.value, { keys: ["Sucursal"] }),
+                  filterAll: true,
+                  getProps: (state, rowInfo, column) => {
+                    return {
+                      style: {
+                        background:
+                          rowInfo && rowInfo.row.Estado === "ANULADA"
+                            ? "#ffcccc"
+                            : null
+                      }
+                    };
+                  }
+                },
+                {
+                  Header: "Modalidad Pago",
+                  id: "IdModalidadPago",
+                  accessor: d => d.IdModalidadPago,
+                  filterMethod: (filter, rows) =>
+                    matchSorter(rows, filter.value, { keys: ["IdModalidadPago"] }),
                   filterAll: true,
                   getProps: (state, rowInfo, column) => {
                     return {
@@ -490,7 +510,7 @@ const RegistrosVentasUI = props => {
                 {
                   Header: "Total",
                   id: "Total",
-                  accessor: d => d.Total,
+                  accessor: d => d.Total.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2}),
                   filterMethod: (filter, rows) =>
                     matchSorter(rows, filter.value, {
                       keys: ["Total"]
@@ -510,7 +530,7 @@ const RegistrosVentasUI = props => {
                 {
                   Header: "Gravadas",
                   id: "Gravadas",
-                  accessor: d => d.Gravadas,
+                  accessor: d => d.Gravadas.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2}),
                   filterMethod: (filter, rows) =>
                     matchSorter(rows, filter.value, {
                       keys: ["Gravadas"]
@@ -530,7 +550,7 @@ const RegistrosVentasUI = props => {
                 {
                   Header: "Exoneradas",
                   id: "Exoneradas",
-                  accessor: d => d.Exoneradas,
+                  accessor: d => d.Exoneradas.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2}),
                   filterMethod: (filter, rows) =>
                     matchSorter(rows, filter.value, {
                       keys: ["Exoneradas"]
@@ -550,7 +570,7 @@ const RegistrosVentasUI = props => {
                 {
                   Header: "Inafectas",
                   id: "Inafectas",
-                  accessor: d => d.Inafectas,
+                  accessor: d => d.Inafectas.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2}),
                   filterMethod: (filter, rows) =>
                     matchSorter(rows, filter.value, {
                       keys: ["Inafectas"]
@@ -570,7 +590,7 @@ const RegistrosVentasUI = props => {
                 {
                   Header: "IGV",
                   id: "IGV",
-                  accessor: d => d.IGV,
+                  accessor: d => d.IGV.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2}),
                   filterMethod: (filter, rows) =>
                     matchSorter(rows, filter.value, {
                       keys: ["IGV"]
@@ -590,7 +610,7 @@ const RegistrosVentasUI = props => {
                 {
                   Header: "ICBPER",
                   id: "ICBPER",
-                  accessor: d => d.ICBPER,
+                  accessor: d => d.ICBPER.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2}),
                   filterMethod: (filter, rows) =>
                     matchSorter(rows, filter.value, {
                       keys: ["ICBPER"]
@@ -610,7 +630,7 @@ const RegistrosVentasUI = props => {
                 {
                   Header: "Descuento",
                   id: "DescuentoTotal",
-                  accessor: d => d.DescuentoTotal,
+                  accessor: d => d.DescuentoTotal.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2}),
                   filterMethod: (filter, rows) =>
                     matchSorter(rows, filter.value, {
                       keys: ["DescuentoTotal"]

@@ -3,6 +3,8 @@ import "react-table/react-table.css";
 import matchSorter from "match-sorter";
 import ReactTable from "react-table";
 import ReactExport from "react-data-export";
+import "react-moment";
+import moment from "moment";
 
 const ExcelFile = ReactExport.ExcelFile;
 const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
@@ -210,7 +212,7 @@ const ValesUI = props => {
                 {
                   Header: "Fecha",
                   id: "fecha",
-                  accessor: d => d.FechaEmision,
+                  accessor: d => moment(d.FechaEmision).format("DD-MM-YYYY"),
                   filterMethod: (filter, rows) =>
                     matchSorter(rows, filter.value, { keys: ["FechaEmision"] }),
                   filterAll: true,
@@ -225,7 +227,24 @@ const ValesUI = props => {
                     };
                   }
                 },
-
+                {
+                  Header: "Modalidad Pago",
+                  id: "IdModalidadPago",
+                  accessor: d => d.IdModalidadPago,
+                  filterMethod: (filter, rows) =>
+                    matchSorter(rows, filter.value, { keys: ["IdModalidadPago"] }),
+                  filterAll: true,
+                  getProps: (state, rowInfo, column) => {
+                    return {
+                      style: {
+                        background:
+                          rowInfo && rowInfo.row.Estado === "ANULADO"
+                            ? "#ffcccc"
+                            : null
+                      }
+                    };
+                  }
+                },
                 {
                   Header: "Estado",
                   id: "Estado",
@@ -348,7 +367,7 @@ const ValesUI = props => {
                 {
                   Header: "Total",
                   id: "Total",
-                  accessor: d => d.Total,
+                  accessor: d => d.Total.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2}),
                   filterMethod: (filter, rows) =>
                     matchSorter(rows, filter.value, {
                       keys: ["Total"]
