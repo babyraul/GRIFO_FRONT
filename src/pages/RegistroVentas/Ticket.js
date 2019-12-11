@@ -21,6 +21,14 @@ async function printTicket(DetallesVenta, Venta) {
   // --disable-print-preview
   // window.print();
 
+  const DetalleVentaFormateado = DetallesVenta.map((producto)=> {
+    return {
+      ...producto,
+      PrecioVenta: producto.PrecioVenta.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2}),
+      Importe: producto.Importe.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2})
+    }
+  })
+
   const mmPageSize = [80, 3276];
   const ptPageSize = mmPageSize.map(coord => coord * 2.83465);
 
@@ -130,7 +138,7 @@ async function printTicket(DetallesVenta, Venta) {
   /** */
 
   doc.autoTable({
-    body: DetallesVenta,
+    body: DetalleVentaFormateado,
     bodyStyles: {
       fontSize: 7,
       fontStyle: "bold"
@@ -195,14 +203,14 @@ async function printTicket(DetallesVenta, Venta) {
   totalesTittleSection.write(totalesTitle);
 
   const totalesMontoSection = new Section(doc, 50, 0, totalesStyle, 40);
-  let gravadas = Venta.Gravadas || "0.00";
-  let exoneradas = Venta.Exoneradas || "0.00";
-  let inafectas = Venta.Inafectas || "0.00";
-  let igv = Venta.IGV || "0.00";
-  let icbper = Venta.ICBPER || "0.00";
-  let total = Venta.Total || "0.00";
-  let vuelto = Venta.Vuelto || "0.00";
-  let descuento = Venta.DescuentoTotal || "0.00";
+  let gravadas = Venta.Gravadas.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2}) || "0.00";
+  let exoneradas = Venta.Exoneradas.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2}) || "0.00";
+  let inafectas = Venta.Inafectas.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2}) || "0.00";
+  let igv = Venta.IGV.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2}) || "0.00";
+  let icbper = Venta.ICBPER.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2}) || "0.00";
+  let total = Venta.Total.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2}) || "0.00";
+  let vuelto = Venta.Vuelto.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2}) || "0.00";
+  let descuento = Venta.DescuentoTotal.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2}) || "0.00";
 
   let totales = [
 
