@@ -5,7 +5,7 @@ class DetalleProductoCarrito extends React.Component {
     return (
       <React.Fragment>
         <div id="tableDetProdPreventa">
-          <table className="table table-hover">
+          <table className="table table-hover" style={{border:"2px solid #C2C2C2"}}>
             <thead>
               <tr>
                 <th>

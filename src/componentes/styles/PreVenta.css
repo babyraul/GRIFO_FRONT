@@ -99,6 +99,7 @@
   height: 350px; /*alto*/
   /*width: 50%; ancho*/
   /* margin-left: auto; */
+  border-radius: 5px;
 }
 
 /*#tableDetProdPreventa th{
