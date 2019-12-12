@@ -1159,7 +1159,7 @@ class PreVentaEdit extends React.Component{
                         parent="PreVenta"
                         child="Editar"
                     />
-                    <div className="p-4">
+                    <div className="">
                     <div className="row justify-content-md-center">
                             <div className="col col-lg-12">
                             <div className="row form-group col-12">
@@ -1250,13 +1250,13 @@ class PreVentaEdit extends React.Component{
                                     <div className="row form-group encabezadoPV">
                                         {/* PESTAÑAS LISTAS DE PRODUCTOS */}
                                         <ul className="nav nav-pills" id="pills-tab" role="tablist">
-                                            <li className="nav-item">
+                                            <li className="nav-item" style={{border:"2px solid #3E8FF0",borderRadius:"6px"}}>
                                                 <a className="nav-link active" id="pills-general-tab" data-toggle="pill" href="#pills-general" role="tab" aria-controls="pills-general" aria-selected="true">General</a>
                                             </li>
-                                            <li className="nav-item">
+                                            <li className="nav-item" style={{border:"2px solid #3E8FF0",borderRadius:"6px"}}>
                                                 <a className="nav-link" id="pills-cliente-tab" data-toggle="pill" href="#pills-cliente" role="tab" aria-controls="pills-cliente" aria-selected="false">Por Cliente</a>
                                             </li>
-                                            <li className="nav-item">
+                                            <li className="nav-item" style={{border:"2px solid #3E8FF0",borderRadius:"6px"}}>
                                                 <a className="nav-link" id="pills-vendidos-tab" data-toggle="pill" href="#pills-vendidos" role="tab" aria-controls="pills-vendidos" aria-selected="false">+ Vendidos</a>
                                             </li>
                                         </ul>
@@ -1371,7 +1371,7 @@ class PreVentaEdit extends React.Component{
                         parent="PreVenta"
                         child="Editar"
                     />
-                    <div className="p-4">
+                    <div className="">
                     <div className="row justify-content-md-center">
                         <div className="col col-lg-12">
                             <div className="row form-group col-12">
@@ -1457,13 +1457,13 @@ class PreVentaEdit extends React.Component{
                                     <div className="row form-group encabezadoPV">
                                         {/* PESTAÑAS LISTAS DE PRODUCTOS */}
                                         <ul className="nav nav-pills" id="pills-tab" role="tablist">
-                                            <li className="nav-item">
+                                            <li className="nav-item" style={{border:"2px solid #3E8FF0",borderRadius:"6px"}}>
                                                 <a className="nav-link active" id="pills-general-tab" data-toggle="pill" href="#pills-general" role="tab" aria-controls="pills-general" aria-selected="true">General</a>
                                             </li>
-                                            <li className="nav-item">
+                                            <li className="nav-item" style={{border:"2px solid #3E8FF0",borderRadius:"6px"}}>
                                                 <a className="nav-link" id="pills-cliente-tab" data-toggle="pill" href="#pills-cliente" role="tab" aria-controls="pills-cliente" aria-selected="false">Por Cliente</a>
                                             </li>
-                                            <li className="nav-item">
+                                            <li className="nav-item" style={{border:"2px solid #3E8FF0",borderRadius:"6px"}}>
                                                 <a className="nav-link" id="pills-vendidos-tab" data-toggle="pill" href="#pills-vendidos" role="tab" aria-controls="pills-vendidos" aria-selected="false">+ Vendidos</a>
                                             </li>
                                         </ul>

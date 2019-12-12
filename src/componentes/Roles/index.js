@@ -1,30 +1,14 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import ReactTable from "react-table";
 import matchSorter from 'match-sorter';
 import "react-table/react-table.css";
-import apiFetch from "../../helpers/apiFetch"
 import Form from "./Form";
+import useRoles from '../../helpers/useRoles';
 
 const Roles = () => {
 
-    const [roles, setRoles] = useState(null);
-    // rol que se va a mostrar en el formulario. Si está null el modal se mantendrá cerrado, de lo contrario abre
     const [Rol, setRol] = useState(null);
-
-    // Obtener roles cuando se cargue el componente
-    useEffect( () => {
-        if (Rol) return;
-        const getRoles = async () => {
-            const {data_tables, error} = await apiFetch("/api/roles", ["_estado_roles_list"]);
-            if (error) return;
-            const [rolesList] = data_tables;
-            const roles = rolesList.map(  ({IdRol, Nombre, Empresas})  =>  {
-                return { IdRol, Nombre, Empresas: JSON.parse(Empresas) }
-            });
-            setRoles(roles);
-        }
-        getRoles();
-    }, [Rol]);
+    const roles = useRoles(null, [Rol]);
 
     const columns = [
         {

@@ -52,7 +52,10 @@
   border-left: 0px;
   border-right: 0px;
   padding-right: 10px;
+  text-align: right;
 }
+
+.inputCantidadDet{width: 150px;}
 
 .DocClientePreventa{
   padding: 4px 4px 4px 12px;
@@ -97,8 +100,9 @@
 #tableDetProdPreventa {
   overflow: auto;
   height: 350px; /*alto*/
-  /*width: 50%; ancho*/
+  /* width: 500px; */
   /* margin-left: auto; */
+  border-radius: 5px;
 }
 
 /*#tableDetProdPreventa th{
