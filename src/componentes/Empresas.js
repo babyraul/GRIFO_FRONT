@@ -125,9 +125,10 @@ class Empresas extends React.Component{
       }
 
     handleChange = (e) => {
+        const {name,value}= e.target
         this.setState({
-            buscar: e.target.value
-        });
+            [name]:value
+        })
     }
     EstadoChange = (e) => {
         this.setState({

@@ -306,7 +306,7 @@ newEmpresa = (e) =>{
         .then(responseData => {
             const [[table_data], [header]] = responseData;
             let error = false;
-            if (header._estadoInsertarEmpresa) error = header._estadoInsertarEmpresa;
+            if (header._estado) error = header._estado; //Si en el back se usa el dbquery porque chequea estados -> no con el poolquery
             else if (header._estadoInsertarEmpresa !== true)
               error = header._estadoInsertarEmpresa;
             if (error) {

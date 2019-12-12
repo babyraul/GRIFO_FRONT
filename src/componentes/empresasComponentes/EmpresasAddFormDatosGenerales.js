@@ -152,7 +152,7 @@ class EmpresasAddFormDatosGenerales extends React.Component {
 
                     <div className="row form-group col-12 ">
                     <label className="col-3">Fecha de Inscripción </label>
-                        <input  name="FechaDeInscripcion" className="empresa_input form-control col-3" defaultValue={this.props.state.FechaDeInscripcion} type="date"  />
+                        <input  name="FechaDeInscripcion" className="empresa_input form-control col-3" onChange={this.props.handleChange} defaultValue={this.props.state.FechaDeInscripcion} type="date"  />
                         <label className="col-3">Fecha Constitución </label>
                         <input  name="FechaDeConstitucion" className="empresa_input form-control col-3" onChange={this.props.handleChange} value={this.props.state.FechaDeConstitucion} type="date"/>
                     </div>
@@ -163,9 +163,9 @@ class EmpresasAddFormDatosGenerales extends React.Component {
                     </div>
                     <div className="row form-group col-12 ">
                         <label className="col-3">Sistema de Contabilidad </label>
-                        <input  name="SistemaContabilidad" className="empresa_input form-control col-3" value={this.props.state.SistemaContabilidad} type="text" />
+                        <input  name="SistemaContabilidad" className="empresa_input form-control col-3" onChange={this.props.handleChange} value={this.props.state.SistemaContabilidad} type="text" />
                         <label className="col-3">Sistema de Emisión </label>
-                        <input  name="SistemaEmision" className="empresa_input form-control col-3" value={this.props.state.SistemaEmision} type="text" />
+                        <input  name="SistemaEmision" className="empresa_input form-control col-3" onChange={this.props.handleChange} value={this.props.state.SistemaEmision} type="text" />
                     </div>                       
                     <div className="row form-group col-12">
                         <label className="col-3">Tipo Plan Sunat</label>
