@@ -60,8 +60,7 @@ class Pagos extends Component {
       Redirect: null,
       TipoModalidadPago: "CONTADO",
       plazosCredito: null,
-      IdPlazoCredito: 1,
-      FechaPagoCredito: new Date(new Date().setDate(new Date().getDate() + 15))
+      IdPlazoCredito: 1
     };
 
     this.handleTipoPago = this.handleTipoPago.bind(this);
@@ -83,7 +82,7 @@ class Pagos extends Component {
     this.getVale = this.getVale.bind(this);
     this.verificarTurno = this.verificarTurno.bind(this);
     this.getPlazosCredito = this.getPlazosCredito.bind(this);
-    this.handleSelectPlazosCredito = this.handleSelectPlazosCredito.bind(this);
+    this.updateFechaPago = this.updateFechaPago.bind(this);
   }
 
   verificarTurno = async () => {
@@ -309,7 +308,9 @@ class Pagos extends Component {
         {
           IdTipoPago,
           Monto: this.state.Total - this.state.TotalPagado,
-          Referencia: null
+          Referencia: null,
+          FechaPago: (IdTipoPago === 6) && new Date(new Date().setDate(new Date().getDate() + 15)),
+          IdPlazoCredito: (IdTipoPago === 6) && 1 
         }
       ]
     });
@@ -328,12 +329,11 @@ class Pagos extends Component {
     }
   }
 
-  handleSelectPlazosCredito(e) {
-    this.setState({
-      IdPlazoCredito: e.target.value
-    });
+  async updateFechaPago(Index, PlazoCredito) {
+    let Pagos = [...this.state.Pagos];
+
     let diasCredito = 0;
-    switch (Number(e.target.value)) {
+    switch (Number(PlazoCredito)) {
       case QUINCEDIAS:
           diasCredito = 15
         break;
@@ -360,10 +360,12 @@ class Pagos extends Component {
         break;
     }
     const Fecha = new Date()
-    Fecha.setDate(Fecha.getDate() + diasCredito)
+    Fecha.setDate(Fecha.getDate() + diasCredito)    
+    Pagos[Index].FechaPago = await Fecha;  
+    Pagos[Index].IdPlazoCredito = PlazoCredito;
     this.setState({
-      FechaPagoCredito: Fecha
-    });
+      Pagos: Pagos
+    });    
   }
 
   handleFocus(event) {
@@ -696,7 +698,7 @@ class Pagos extends Component {
         setRedirect={this.setRedirect}
         handlePrintTicket={this.handlePrintTicket}
         handleFocus={this.handleFocus}
-        handleSelectPlazosCredito={this.handleSelectPlazosCredito}
+        updateFechaPago={this.updateFechaPago}
       />
     );
   }
