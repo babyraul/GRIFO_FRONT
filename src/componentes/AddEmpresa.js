@@ -17,6 +17,7 @@ import { validarInputsEmpresa } from "./empresasComponentes/EmpresasValidator.js
 import { notificationAdd,notificationError } from './empresasComponentes/EmpresasNotify.js'
 import PageLoading from './PageLoading.js';
 import './styles/tabla.css';
+import apiFetch from '../helpers/apiFetch.js';
 
 
 class AddEmpresa extends React.Component{
@@ -263,9 +264,10 @@ newEmpresa = (e) =>{
       val.length>1 && (valido=false)
     })
     //console.log(this.state)
+
     if(valido){
         //notificationAdd()
-        fetch('/api/empresas/',{
+        apiFetch('/api/empresas/',["_estadoInsertarEmpresa"] ,{
             method:'POST',
             body:JSON.stringify({
                 Ruc: this.state.Ruc,
@@ -302,16 +304,9 @@ newEmpresa = (e) =>{
                 'Content-Type':'application/json'
             }
         })
-        .then(res=>res.json())
-        .then(responseData => {
-            const [[table_data], [header]] = responseData;
-            let error = false;
-            if (header._estado) error = header._estado; //Si en el back se usa el dbquery porque chequea estados -> no con el poolquery
-            else if (header._estadoInsertarEmpresa !== true)
-              error = header._estadoInsertarEmpresa;
-            if (error) {
-              swal("ERROR", error, "error");
-            } else {
+        .then(({data_tables, error}) => { //data tanles arreglo de tablas
+            const [table_data] = data_tables;
+            if (!error) {
               const [{ IdEmpresa }] = table_data;
               this.setState({ IdEmpresaNew: IdEmpresa });
               this.props.history.push("/empresas/");
