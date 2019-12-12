@@ -561,7 +561,8 @@ class Pagos extends Component {
         pago.IdTipoPago,
         Number(pago.Monto),
         pago.IdTipoPago === PAGO_CREDITO ? "PENDIENTE" : "PAGADO",
-        pago.Referencia
+        pago.Referencia,
+        moment(pago.FechaPago).format("YYYY-MM-DD")
       ];
     });
     if (this.state.TipoComprobante !== VALE) {
