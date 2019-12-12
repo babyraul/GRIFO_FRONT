@@ -1082,10 +1082,10 @@ class PreVentaAdd extends React.Component{
                         child="Nueva"
                     />
                     <div className="p-4">
-                    <div className="row justify-content-md-center">
-                            <div className="col col-lg-12">
-                            <div className="row form-group col-12">
-                                <div className="col-6 mr-4">
+                    <div className="row">
+                        <div className="col-12">
+                            <div className="row form-group ml-1">
+                                <div className="col-6">
 
                                     {/* *************************
                                       ***BUSCAR CLIENTE POR DOC**
@@ -1166,7 +1166,7 @@ class PreVentaAdd extends React.Component{
                                     </div>
                                     <div className="row form-group encabezadoPV">
                                         {/* PESTAÑAS LISTAS DE PRODUCTOS */}
-                                        <ul className="nav nav-pills" id="pills-tab" role="tablist">
+                                        <ul className="nav nav-pills" id="pills-tab" role="tablist" style={{borderBottom:"2px solid #C2C2C2"}}>
                                             <li className="nav-item" style={{border:"2px solid #3E8FF0",borderRadius:"6px"}}>
                                                 <a className="nav-link active" id="pills-general-tab" data-toggle="pill" href="#pills-general" role="tab" aria-controls="pills-general" aria-selected="true">General</a>
                                             </li>
@@ -1281,10 +1281,10 @@ class PreVentaAdd extends React.Component{
                         child="Nueva"
                     />
                     <div className="p-4">
-                    <div className="row justify-content-md-center">
-                            <div className="col col-lg-12">
-                            <div className="row form-group col-12">
-                                <div className="col-6 mr-4">
+                    <div className="row">
+                        <div className="col-12">
+                            <div className="row form-group ml-1">
+                                <div className="col-6">
 
                                     {/* *************************
                                       ***BUSCAR CLIENTE POR DOC**
@@ -1365,7 +1365,7 @@ class PreVentaAdd extends React.Component{
                                     </div>
                                     <div className="row form-group encabezadoPV">
                                         {/* PESTAÑAS LISTAS DE PRODUCTOS */}
-                                        <ul className="nav nav-pills" id="pills-tab" role="tablist">
+                                        <ul className="nav nav-pills" id="pills-tab" role="tablist" style={{borderBottom:"2px solid #C2C2C2"}}>
                                             <li className="nav-item" style={{border:"2px solid #3E8FF0",borderRadius:"6px"}}>
                                                 <a className="nav-link active" id="pills-general-tab" data-toggle="pill" href="#pills-general" role="tab" aria-controls="pills-general" aria-selected="true">General</a>
                                             </li>

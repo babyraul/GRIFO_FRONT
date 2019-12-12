@@ -100,7 +100,7 @@
 #tableDetProdPreventa {
   overflow: auto;
   height: 350px; /*alto*/
-  /* width: 500px; */
+  max-width: 500px;
   /* margin-left: auto; */
   border-radius: 5px;
 }
@@ -133,6 +133,8 @@
   flex-basis: 50%;
   margin-bottom: 10px;
 }
+
+/* .preventa{display: flex;} */
 
 .totals__containerPreventa{
   display: flex;
