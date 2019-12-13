@@ -158,8 +158,9 @@ class EmpresasAddFormDatosGenerales extends React.Component {
                     </div>
 
                     <div className="row form-group col-12">
-                        <label className="col-5 checkbox-inline"><input type="checkbox"  name="Retenedor" value={this.props.state.Retenedor} defaultChecked={this.props.state.checkRetenedor} onClick={this.props.RetenedorChange}/> Agente Retenedor</label>
-                        <label className="col-5 checkbox-inline"><input type="checkbox" name="Percepcion" value={this.props.state.Percepcion} defaultChecked={this.props.state.checkPercepcion} onClick={this.props.PercepcionChange}/> Agente Percepcion</label>
+                        <label className="col-3 checkbox-inline"><input type="checkbox" name="Retenedor" value={this.props.state.Retenedor} defaultChecked={this.props.state.checkRetenedor} onClick={this.props.RetenedorChange}/> Agente Retenedor</label>
+                        <label className="col-3 checkbox-inline"><input type="checkbox" name="Percepcion" value={this.props.state.Percepcion} defaultChecked={this.props.state.checkPercepcion} onClick={this.props.PercepcionChange}/> Agente Percepcion</label>
+                        <label className="col-3 checkbox-inline"><input type="checkbox" name="EsRuss" value={this.props.state.EsRuss} defaultChecked={this.props.state.checkEsRuss} onClick={this.props.EsRussChange}/> Es Russ</label>
                     </div>
                     <div className="row form-group col-12 ">
                         <label className="col-3">Sistema de Contabilidad </label>

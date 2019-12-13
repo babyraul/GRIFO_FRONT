@@ -49,6 +49,7 @@ constructor(){
             // Firma: null,
             Retenedor:"Inactivo",
             Percepcion:"Inactivo",
+            EsRuss:"Inactivo",
             IdPlanSunat:1,
             IdMoneda:1,
             ContribuyenteCondicion: null, 
@@ -89,6 +90,7 @@ constructor(){
 
             checkRetenedor:false,
             checkPercepcion:false,
+            checkEsRuss:false,
             
             ubigeoReg:[],
             ubigeoProv:[],
@@ -106,6 +108,7 @@ constructor(){
         this.newEmpresa=this.newEmpresa.bind(this)
         this.handleChange=this.handleChange.bind(this)
         this.RegionChange=this.RegionChange.bind(this)
+        this.EsRussChange = this.EsRussChange.bind(this);
         this.getUbigeo= this.getUbigeo.bind(this)
         this.getPlanesSunat= this.getPlanesSunat.bind(this)
         this.ProvinciaChange=this.ProvinciaChange.bind(this)
@@ -256,7 +259,14 @@ PercepcionChange = () =>{
         this.setState({Percepcion: "Activo",checkPercepcion: true})
     }
 }
-
+EsRussChange = () =>{
+    if(this.state.EsRuss === "Activo"){
+      this.setState({ EsRuss:"Inactivo", checkEsRuss:false })
+    } else {
+        this.setState({ EsRuss:"Activo",  checkEsRuss:true })
+    }
+    console.log("EsRussChange: ",this.state.EsRuss)
+  }
 newEmpresa = (e) =>{
     
     let valido = true
@@ -290,6 +300,7 @@ newEmpresa = (e) =>{
                 // Firma:this.state.Firma,
                 Retenedor:this.state.Retenedor,
                 Percepcion:this.state.Percepcion,
+                EsRuss:this.state.EsRuss,
                 IdPlanSunat:this.state.IdPlanSunat,
                 ContribuyenteCondicion:this.state.ContribuyenteCondicion, 
                 ContribuyenteEstado:this.state.ContribuyenteEstado, 
@@ -304,7 +315,7 @@ newEmpresa = (e) =>{
                 'Content-Type':'application/json'
             }
         })
-        .then(({data_tables, error}) => { //data tanles arreglo de tablas
+        .then(({data_tables, error}) => { //data tables arreglo de tablas
             const [table_data] = data_tables;
             if (!error) {
               const [{ IdEmpresa }] = table_data;
@@ -598,6 +609,7 @@ render = () =>{
                                     getUbigeo = {this.getUbigeo}
                                     RetenedorChange = {this.RetenedorChange}
                                     PercepcionChange = {this.PercepcionChange}
+                                    EsRussChange = {this.EsRussChange}
                                     MonedaChange = {this.MonedaChange}
                                     getMoneda = {this.getMoneda}
                                 />

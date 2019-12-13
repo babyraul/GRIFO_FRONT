@@ -15,6 +15,7 @@ import EmpresasAddFormDatosLogoFirmas from "./empresasComponentes/EmpresasAddFor
 import PageLoading from './PageLoading.js';
 import './styles/tabla.css';
 import { isThisQuarter } from 'date-fns';
+import apiFetch from '../helpers/apiFetch';
 class EmpresasEdit extends React.Component {
     constructor() {
       super();
@@ -25,33 +26,35 @@ class EmpresasEdit extends React.Component {
 
         IdEmpresa:'',
         Ruc:'',
-        RazonSocial: '',
-        Direccion: '',
-        Telefono:'',
-        Logo:'',
-        Firma:'',
-        TelefonoDos:'',
-        TelefonoTres:"",
-        IdUbigeo:'',
-        NombreComercial:'',
-        PaginaWeb:'',
-        IdMoneda:'',
-        CorreoElectronico:'',
-        CorreoElectronicoDos:'',
-        CorreoElectronicoTres:"",
-        Sector:'',
-        FechaDeConstitucion:'',
-        RepresentanteLegal:'',
-        Retenedor:"",
-        Percepcion:"",
-        IdPlanSunat:"",
-        ContribuyenteCondicion:'', 
-        ContribuyenteEstado:'', 
-        FechaDeInscripcion:'', 
-        SistemaContabilidad:'', 
-        SistemaEmision:'',
-        UsuarioSolPrincipal:'',
-        ClaveSolPrincipal:'',
+        RazonSocial: null,
+        Direccion: null,
+        Telefono:null,
+        Logo:null,
+        Firma:null,
+        TelefonoDos:null,
+        TelefonoTres:null,
+        IdUbigeo:null,
+        NombreComercial:null,
+        PaginaWeb:null,
+        IdMoneda:null,
+        CorreoElectronico:null,
+        CorreoElectronicoDos:null,
+        CorreoElectronicoTres:null,
+        Sector:null,
+        FechaDeConstitucion:null,
+        RepresentanteLegal:null,
+        Retenedor:null,
+        Percepcion:null,
+        EsRuss:null,
+        IdPlanSunat:null,
+        ContribuyenteCondicion:null, 
+        ContribuyenteEstado:null, 
+        FechaDeInscripcion:null, 
+        SistemaContabilidad:null, 
+        SistemaEmision:null,
+        UsuarioSolPrincipal:null,
+        ClaveSolPrincipal:null,
+        
 
         Errores: {
           Ruc: "",
@@ -80,6 +83,8 @@ class EmpresasEdit extends React.Component {
 
         checkRetenedor:true,
         checkPercepcion:true,
+        checkEsRuss:true,
+
         Moneda:[],
         planSun:[],
         ubigeoReg:[],
@@ -96,6 +101,7 @@ class EmpresasEdit extends React.Component {
       this.getEmpresaById = this.getEmpresaById.bind(this);
       this.getPlanesSunat= this.getPlanesSunat.bind(this);
       this.retenedorPercepcion = this.retenedorPercepcion.bind(this);
+      this.EsRussChange = this.EsRussChange.bind(this);
       this.editEmpresa = this.editEmpresa.bind(this);
       this.getUbigeoById = this.getUbigeoById.bind(this);
       this.RegionChange=this.RegionChange.bind(this)
@@ -302,10 +308,11 @@ class EmpresasEdit extends React.Component {
       fetch(`/api/empresas/edit/${id}`)
         .then(res => res.json())
         .then(async data => {
+          console.log("Empresa: ",data)
             this.getUbigeo(data[0].IdUbigeo)
             this.getMoneda()
             this.getPlanesSunat(data[0].IdPlanSunat)
-            this.retenedorPercepcion(data[0].Retenedor,data[0].Percepcion);
+            this.retenedorPercepcion(data[0].Retenedor,data[0].Percepcion,data[0].EsRuss); //Se evalua tmb si es russ o no
             
           this.setState({
             IdEmpresa:id,
@@ -344,7 +351,7 @@ class EmpresasEdit extends React.Component {
         });
     }
 
-    retenedorPercepcion = (Retenedor,Percepcion) => {
+    retenedorPercepcion = (Retenedor,Percepcion,EsRuss) => {
          if(Retenedor === "Activo" && Percepcion === "Activo"){
              this.setState({
                 checkRetenedor: true,
@@ -366,6 +373,15 @@ class EmpresasEdit extends React.Component {
                 checkRetenedor: false,
                 checkPercepcion: false
             })
+        }
+        if(EsRuss === "Activo"){
+          this.setState({
+            checkEsRuss: true,
+          })
+        } else{
+          this.setState({
+            checkEsRuss: false,
+          })
         }
     }
 
@@ -449,11 +465,20 @@ class EmpresasEdit extends React.Component {
 }
 
 PercepcionChange = () =>{
-    if(this.state.Percepcion === "Activo"){
-        this.setState({Percepcion: "Inactivo", checkPercepcion: false })
-    }else{
-        this.setState({Percepcion: "Activo", checkPercepcion: true})
-    }
+  if(this.state.Percepcion === "Activo"){
+      this.setState({Percepcion: "Inactivo", checkPercepcion: false })
+  }else{
+      this.setState({Percepcion: "Activo", checkPercepcion: true})
+  }
+}
+
+EsRussChange = () =>{
+  if(this.state.EsRuss === "Activo"){
+    this.setState({ EsRuss:"Inactivo", checkEsRuss:false })
+  } else {
+      this.setState({ EsRuss:"Activo",  checkEsRuss:true })
+  }
+  console.log("EsRussChange: ",this.state.EsRuss)
 }
 MonedaChange = (event) => {
   this.setState({IdMoneda: event.target.value })
@@ -524,7 +549,8 @@ DistritoChange = (event)=>{
 //     }
 // }
     editEmpresa = (e)=>{
-        fetch(`/api/empresas/${this.state.IdEmpresa}`,{
+      console.log(this.state)
+        apiFetch(`/api/empresas/${this.state.IdEmpresa}`,["_estadoEditarEmpresa"] ,{
             method:'PUT',
             body: JSON.stringify({
               Ruc:this.state.Ruc,
@@ -548,6 +574,7 @@ DistritoChange = (event)=>{
               // Firma:this.state.Firma,
               Retenedor:this.state.Retenedor,
               Percepcion:this.state.Percepcion,
+              EsRuss:this.state.EsRuss,
               IdPlanSunat:this.state.IdPlanSunat,
               ContribuyenteCondicion:this.state.ContribuyenteCondicion, 
               ContribuyenteEstado:this.state.ContribuyenteEstado, 
@@ -561,10 +588,17 @@ DistritoChange = (event)=>{
               'Content-Type': 'application/json'
             }
         })
-        .then(res => res.json())
-        .then(data => console.log(data))
-        .catch(err => console.log(err))
-        fetch('/api/empresas/Logos/Subir',{
+      .then(({data_tables, error}) => { //data tables arreglo de tablas
+        console.log("error: ",error)
+          const [table_data] = data_tables;
+          if (!error) {
+            console.log("if")
+            this.props.history.push("/empresas/");
+          }
+      })
+      .catch(err => console.log(err))
+
+      fetch('/api/empresas/Logos/Subir',{
           method:'POST',
           body:this.state.pruebaLogo
       })
@@ -579,7 +613,7 @@ DistritoChange = (event)=>{
       .catch(err=>console.log(err))
         e.preventDefault()
         //console.log(this.state)
-        this.props.history.push('/empresas');
+        //this.props.history.push('/empresas');
     }
 handleChange = (event)=>{
     const {name,value}= event.target
@@ -648,6 +682,7 @@ render =() => {
                                     getUbigeo = {this.getUbigeo}
                                     RetenedorChange = {this.RetenedorChange}
                                     PercepcionChange = {this.PercepcionChange}
+                                    EsRussChange = {this.EsRussChange}
                                     MonedaChange = {this.MonedaChange}
                                     getMoneda = {this.getMoneda}
                                 />
