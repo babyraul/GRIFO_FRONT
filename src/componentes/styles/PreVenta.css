@@ -10,18 +10,21 @@
   top: 0;
   background: white;
   border:0px;
+  z-index: 1;
 }
 #tableProdPreventa2 th{
   position: sticky;
   top: 0;
   background: white;
   border:0px;
+  z-index: 1;
 }
 #tableProdPreventa3 th{
   position: sticky;
   top: 0;
   background: white;
   border:0px;
+  z-index: 1;
 }
 
 .generar__boton{

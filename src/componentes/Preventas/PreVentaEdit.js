@@ -1242,7 +1242,7 @@ class PreVentaEdit extends React.Component{
                                             <button 
                                                 onClick={this.handleOpenModal}
                                                 type="button"
-                                                className="btn btn-warning btn-sm"
+                                                className="btn btn-outline-info btn-sm"
                                                 title="Seleccionar Almacén"
                                             >
                                                 <i className="fa fa-warehouse" title="Seleccionar Almacén"></i>
@@ -1450,7 +1450,7 @@ class PreVentaEdit extends React.Component{
                                         <button 
                                             onClick={this.handleOpenModal}
                                             type="button"
-                                            className="btn btn-warning btn-sm"
+                                            className="btn btn-outline-info btn-sm"
                                             title="Seleccionar Almacén"
                                         >
                                             <i className="fa fa-warehouse" title="Seleccionar Almacén"></i>

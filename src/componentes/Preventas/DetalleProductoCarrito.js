@@ -11,7 +11,7 @@ class DetalleProductoCarrito extends React.Component {
                 <th>
                   Producto/Cantidad
                     <button title="mostrar/ocultar opciones"
-                      className="btn btn-primary btn-sm mr-1 ml-1"
+                      className="btn btn-outline-primary btn-sm mr-1 ml-1"
                       data-toggle="collapse"
                       data-target="#collapseExample"
                       aria-expanded="false"
@@ -21,15 +21,15 @@ class DetalleProductoCarrito extends React.Component {
                         title="mostrar/ocultar opciones"
                       ></i>  
                     </button>
-                  /Precio
+                  /Precios
                     <button title="mostrar/ocultar Precios"
-                      className="btn btn-warning btn-sm ml-1"
+                      className="btn btn-outline-success btn-sm ml-1"
                       data-toggle="collapse"
                       data-target="#collapsePrecios"
                       aria-expanded="false"
                       aria-controls="collapsePrecios">
                       <i
-                        className="fa fa-coins"
+                        className="fa fa-money-bill-wave-alt"
                         title="mostrar/ocultar Precios"
                       ></i>
                     </button>
@@ -139,13 +139,13 @@ class DetalleProductoCarrito extends React.Component {
                           onChange={(e) => this.props.PrecioChange(e,DetItem)}
                         >
                           <option value={DetItem.PrecioMenor}>
-                            Precio Menor/Lista
+                            Menor/Lista
                           </option>
                           <option value={DetItem.PrecioFamiliar}>
-                            Precio Familiar
+                            Familiar
                           </option>
                           <option value={DetItem.PrecioEspecial}>
-                            Precio Especial
+                            Especial
                           </option>
                         </select>
                       </div>
