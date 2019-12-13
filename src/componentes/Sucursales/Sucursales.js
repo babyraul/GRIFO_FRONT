@@ -159,7 +159,7 @@ class Sucursales extends React.Component{
                                 );
                             })}
                             </select>
-                            <Link to="/sucursales/add/" className="btn btn-primary" title="Nueva Sede" >
+                            <Link to="/sucursales/add/" className="btn btn-outline-primary" title="Nueva Sede" >
                                 Nuevo<i className="ml-1 fa fa-plus-square" title="Nueva Sede"></i>
                             </Link>
                         </div>
@@ -225,7 +225,7 @@ class Sucursales extends React.Component{
                                     );
                                 })}
                                 </select>
-                                <Link to="/sucursales/add/" className="btn btn-primary" title="Nueva Sede" >
+                                <Link to="/sucursales/add/" className="btn btn-outline-primary" title="Nueva Sede" >
                                     Nuevo<i className="ml-1 fa fa-plus-square" title="Nueva Sede"></i>
                                 </Link>
                             </div>
@@ -280,7 +280,7 @@ class Sucursales extends React.Component{
                             );
                         })}
                         </select>
-                        <Link to="/sucursales/add/" className="btn btn-primary" title="Nueva Sede" >
+                        <Link to="/sucursales/add/" className="btn btn-outline-primary" title="Nueva Sede" >
                             Nuevo<i className="ml-1 fa fa-plus-square" title="Nueva Sede"></i>
                         </Link>
                         </div>
@@ -368,7 +368,7 @@ class Sucursales extends React.Component{
                                                   to={
                                                     "/sucursales/edit/" + original.original.IdSucursal
                                                   }
-                                                  className="btn btn-primary" title="Editar"
+                                                  className="btn btn-outline-primary" title="Editar"
                                                 >
                                                   <i className="fa fa-edit" title="Editar"></i>
                                                 </Link>

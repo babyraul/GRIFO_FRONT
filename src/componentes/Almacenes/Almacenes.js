@@ -157,7 +157,7 @@ class Almacenes extends React.Component {
                 </select>
                 <Link
                   to="/almacenes/add/"
-                  className="btn btn-primary" title="Nuevo Almacén"
+                  className="btn btn-outline-primary" title="Nuevo Almacén"
                 >
                   Nuevo<i className="ml-1 fa fa-plus-square" title="Nuevo Almacén"></i>
                 </Link>
@@ -233,7 +233,7 @@ class Almacenes extends React.Component {
                   </select>
                   <Link
                     to="/almacenes/add/"
-                    className="btn btn-primary" title="Nuevo Almacén"
+                    className="btn btn-outline-primary" title="Nuevo Almacén"
                   >
                     Nuevo<i className="ml-1 fa fa-plus-square" title="Nuevo Almacén"></i>
                   </Link>
@@ -293,7 +293,7 @@ class Almacenes extends React.Component {
                 </select>
                 <Link
                   to="/almacenes/add/"
-                  className="btn btn-primary" title="Nuevo Almacén"
+                  className="btn btn-outline-primary" title="Nuevo Almacén"
                 >
                   Nuevo<i className="ml-1 fa fa-plus-square" title="Nuevo Almacén"></i>
                 </Link>
@@ -411,7 +411,7 @@ class Almacenes extends React.Component {
                               to={
                                 "/almacenes/edit/" + original.original.IdAlmacen
                               }
-                              className="btnsAlmcen btn btn-primary" title="Editar"
+                              className="btnsAlmcen btn btn-outline-primary" title="Editar"
                             >
                               <i className="fa fa-edit" title="Editar"></i>
                             </Link>

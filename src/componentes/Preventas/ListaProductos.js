@@ -4,7 +4,7 @@ class ListaProductos extends React.Component {
   render() {
     return (
       <React.Fragment>
-        <table className="table table-hover" style={{border:"2px solid #C2C2C2",borderTop:"0px"}}>
+        <table className="table table-hover" style={{/*border:"2px solid #C2C2C2",*/borderTop:"0px"}}>
           <thead>
             <tr>
               <th>Producto/Presentación</th>
@@ -20,7 +20,7 @@ class ListaProductos extends React.Component {
                  * *****************Y GRIS EN EL STOCK****************    */
                 (this.props.StockDisponible(producto) > producto.StockMinimo) ? 
                     (
-                        <tr key="{producto.IdStock}" onClick={() => this.props.AddProductoInList(producto)}>
+                        <tr key="{producto.IdStock}" onClick={() => this.props.AddProductoInList(producto)} className="prodPreventaTr">
                             <td style={{ fontSize: "14px" }}>
                                 {producto.NombreProducto} {producto.NombrePresentacion}
                             </td>

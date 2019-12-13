@@ -6,14 +6,14 @@ class BuscarClientePorDoc extends React.Component {
       <React.Fragment>
         <div className="mb-2">Datos del Cliente: 
           <button
-            className="btn btn-primary ml-1"
+            className="btn btn-outline-primary ml-1"
             onClick={this.props.handleClickNuevo}
             title="Nuevo Cliente"
           >
-            <i className="fa fa-plus" title="Nuevo Cliente"></i>
+            <i className="fa fa-user-plus" title="Nuevo Cliente"></i>
           </button>
           <button title="mostrar/ocultar Teclado Numerico"
-            className="btn btn-primary ml-2"
+            className="btn btn-outline-primary ml-2"
             data-toggle="collapse"
             data-target="#collapseTecladoNumeros"
             aria-expanded="false"
