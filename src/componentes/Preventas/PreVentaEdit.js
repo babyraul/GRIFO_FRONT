@@ -1242,7 +1242,7 @@ class PreVentaEdit extends React.Component{
                                             <button 
                                                 onClick={this.handleOpenModal}
                                                 type="button"
-                                                className="btn btn-warning btn-sm"
+                                                className="btn btn-outline-info btn-sm"
                                                 title="Seleccionar Almacén"
                                             >
                                                 <i className="fa fa-warehouse" title="Seleccionar Almacén"></i>
@@ -1250,7 +1250,7 @@ class PreVentaEdit extends React.Component{
                                     </div>
                                     <div className="row form-group encabezadoPV">
                                         {/* PESTAÑAS LISTAS DE PRODUCTOS */}
-                                        <ul className="nav nav-pills" id="pills-tab" role="tablist" style={{borderBottom:"2px solid #C2C2C2"}}>
+                                        <ul className="nav nav-pills" id="pills-tab" role="tablist">
                                             <li className="nav-item" style={{border:"2px solid #3E8FF0",borderRadius:"6px"}}>
                                                 <a className="nav-link active" id="pills-general-tab" data-toggle="pill" href="#pills-general" role="tab" aria-controls="pills-general" aria-selected="true">General</a>
                                             </li>
@@ -1450,7 +1450,7 @@ class PreVentaEdit extends React.Component{
                                         <button 
                                             onClick={this.handleOpenModal}
                                             type="button"
-                                            className="btn btn-warning btn-sm"
+                                            className="btn btn-outline-info btn-sm"
                                             title="Seleccionar Almacén"
                                         >
                                             <i className="fa fa-warehouse" title="Seleccionar Almacén"></i>
@@ -1458,7 +1458,7 @@ class PreVentaEdit extends React.Component{
                                     </div>
                                     <div className="row form-group encabezadoPV">
                                         {/* PESTAÑAS LISTAS DE PRODUCTOS */}
-                                        <ul className="nav nav-pills" id="pills-tab" role="tablist" style={{borderBottom:"2px solid #C2C2C2"}}>
+                                        <ul className="nav nav-pills" id="pills-tab" role="tablist">
                                             <li className="nav-item" style={{border:"2px solid #3E8FF0",borderRadius:"6px"}}>
                                                 <a className="nav-link active" id="pills-general-tab" data-toggle="pill" href="#pills-general" role="tab" aria-controls="pills-general" aria-selected="true">General</a>
                                             </li>
