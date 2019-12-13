@@ -5,7 +5,7 @@ class DetalleProductoCarrito extends React.Component {
     return (
       <React.Fragment>
         <div id="tableDetProdPreventa">
-          <table className="table table-hover" style={{border:"2px solid #C2C2C2"}}>
+          <table className="table table-hover" /*style={{border:"2px solid #C2C2C2"}}*/>
             <thead>
               <tr>
                 <th>
@@ -107,7 +107,7 @@ class DetalleProductoCarrito extends React.Component {
                                 min="0"
                                 max="999999.999999"
                                 value={DetItem.PrecioVenta
-                                  /*.toLocaleString('en-GB', { minimumFractionDigits:2, maximumFractionDigits: 2 })*/
+                                  //.toLocaleString(undefined, { maximumFractionDigits: 2 })
                                 }
                                 onChange={e => this.props.InputPrecioVentaChange(e, DetItem)}
                                 name="PrecioVenta"
