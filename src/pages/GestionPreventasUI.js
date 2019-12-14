@@ -9,6 +9,11 @@ import moment from "moment";
 const ExcelFile = ReactExport.ExcelFile;
 const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
 
+const styleCalendar = {
+  border: '0.5px solid #acacac',
+  borderRadius: '25px',
+  outline: 'none'
+};
 
 function getDataExportExcel(dataSet) {
   return [
@@ -104,39 +109,42 @@ function getDataExportExcel(dataSet) {
   ];
 }
 
-const GestionPreventasUI = (props) => {
+const GestionPreventasUI = props => {
   const dataExport = getDataExportExcel(props.preventas);
   return (
     <>
-      <div className="container">    
-      <div className="row mb-3" align="right">
-        <div className="col-12">         
-          <button
-            className="btn btn-outline-danger ml-1 mr-1"
-            onClick={props.pdfViewer}
-          >
-            {<i className="fas fa-file-pdf"></i>}
-          </button>
-          <ExcelFile
-            element={
-              <button 
-              className="btn btn-outline-success"
-              
-              >
-                <i className="fas fa-file-excel"></i>
-              </button>
-            }
-            filename="ReportePreventasPendientes"
-          >
-            <ExcelSheet
-              dataSet={dataExport}
-              name="Preventas"
+      <div className="container">
+        <div className="d-flex justify-content-end mb-3" align="right">
+          <div className="">
+            <input
+              type="date"
+              onChange={props.handleCalendar}
+              value={props.FechaPreventas}
+              className="mr-1 mt-1"
+              style={styleCalendar}
+            />
+          </div>
+          <div className="">
+            <button
+              className="btn btn-outline-danger ml-1 mr-1"
+              onClick={props.pdfViewer}
             >
-         
-            </ExcelSheet>
-          </ExcelFile>
+              {<i className="fas fa-file-pdf"></i>}
+            </button>
+          </div>
+          <div className="">
+            <ExcelFile
+              element={
+                <button className="btn btn-outline-success">
+                  <i className="fas fa-file-excel"></i>
+                </button>
+              }
+              filename="ReportePreventasPendientes"
+            >
+              <ExcelSheet dataSet={dataExport} name="Preventas"></ExcelSheet>
+            </ExcelFile>
+          </div>
         </div>
-      </div>    
         <ReactTable
           id="carrito"
           data={props.preventas}
@@ -148,13 +156,13 @@ const GestionPreventasUI = (props) => {
             {
               columns: [
                 {
-                    Header: "Fecha",
-                    id: "fecha",
-                    accessor: d => moment(d.FechaEmision).format("YYYY-MM-DD"),
-                    filterMethod: (filter, rows) =>
-                      matchSorter(rows, filter.value, { keys: ["FechaEmision"] }),
-                    filterAll: true
-                  },
+                  Header: "Fecha",
+                  id: "fecha",
+                  accessor: d => moment(d.FechaEmision).format("DD-MM-YYYY"),
+                  filterMethod: (filter, rows) =>
+                    matchSorter(rows, filter.value, { keys: ["FechaEmision"] }),
+                  filterAll: true
+                },
                 {
                   Header: "Código",
                   id: "Codigo",
@@ -163,7 +171,7 @@ const GestionPreventasUI = (props) => {
                     matchSorter(rows, filter.value, { keys: ["Codigo"] }),
                   filterAll: true
                 },
-                
+
                 {
                   Header: "Alias",
                   id: "Alias",
@@ -207,7 +215,7 @@ const GestionPreventasUI = (props) => {
                 {
                   Header: "Total",
                   id: "Total",
-                  accessor: d => d.Total,
+                  accessor: d => d.Total.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2}),
                   filterMethod: (filter, rows) =>
                     matchSorter(rows, filter.value, {
                       keys: ["Total"]
@@ -237,16 +245,20 @@ const GestionPreventasUI = (props) => {
                       <div align="center">
                         <button
                           className="btn btn-outline-primary"
-                          onClick={props.handleProcesaPreventa(f.original.IdPreventa)}
+                          onClick={props.handleProcesaPreventa(
+                            f.original.IdPreventa
+                          )}
                         >
-                          { <i className="fas fa-cash-register"></i>}
-                        </button>                       
+                          {<i className="fas fa-cash-register"></i>}
+                        </button>
                         <button
                           // IdPreventa={f.value}
                           value={f.original.IdPreventa}
                           type="button"
                           className="btn btn-outline-danger ml-3"
-                          onClick={props.handleOnDeletePreventa(f.original.IdPreventa)}
+                          onClick={props.handleOnDeletePreventa(
+                            f.original.IdPreventa
+                          )}
                         >
                           {<i className="fas fa-trash-alt"></i>}
                         </button>
@@ -258,7 +270,7 @@ const GestionPreventasUI = (props) => {
                 }
               ]
             }
-          ]}    
+          ]}
           defaultPageSize={10}
           className="-striped -highlight"
           previousText="Anterior"

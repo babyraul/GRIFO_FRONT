@@ -20,14 +20,14 @@ class GestionPreventas extends Component {
     this.handleProcesaPreventa = this.handleProcesaPreventa.bind(this);
     this.handleOnDeletePreventa = this.handleOnDeletePreventa.bind(this);
     this.handleSavePDF = this.handleSavePDF.bind(this);
+    this.handleCalendar = this.handleCalendar.bind(this);
   }
   componentDidMount() {
     this.getPreventas(this.state.FechaPreventas);
   }
-  
-  getPreventas(FechaPreventas) {
 
-    var FechaPreventas =  moment(FechaPreventas).format("YYYY-MM-DD");
+  getPreventas(FechaPreventas) {
+    var FechaPreventas = moment(FechaPreventas).format("YYYY-MM-DD");
 
     fetch(`/api/gestionpreventas/preventas/list/${FechaPreventas}`)
       .then(response => response.json())
@@ -40,12 +40,11 @@ class GestionPreventas extends Component {
       .catch(error => this.setState({ error, isLoading: false }));
   }
 
-   handleProcesaPreventa(IdPreventa) {
+  handleProcesaPreventa(IdPreventa) {
     return () => {
-       this.props.history.push(`/pagos/${IdPreventa}`)
-      }
+      this.props.history.push(`/pagos/${IdPreventa}`);
+    };
   }
-
 
   handleOnDeletePreventa(IdPreventa) {
     return async () => {
@@ -61,10 +60,8 @@ class GestionPreventas extends Component {
       if (willDelete) {
         await this.deletePreventa(IdPreventa);
       }
-
     };
   }
-
 
   async deletePreventa(IdPreventa) {
     await fetch(`/api/gestionpreventas/delete/${IdPreventa}`, {
@@ -95,6 +92,10 @@ class GestionPreventas extends Component {
       .catch(error => this.setState({ error, isLoading: false }));
     await this.getPreventas(this.state.FechaPreventas);
   }
+  handleCalendar(e) {
+    this.setState({ FechaPreventas: e.target.value })
+    this.getPreventas(e.target.value)
+  }
 
   handleSavePDF() {
     let doc = new jsPDF({
@@ -108,15 +109,15 @@ class GestionPreventas extends Component {
     doc.text("REPORTE DE PREVENTAS PENDIENTES", 105, 10);
     doc.autoTable({
       body: this.state.preventas,
-      columns:[
-        {header: 'FECHA', dataKey: 'FechaEmision'},
-        {header: 'CÓDIGO', dataKey: 'Codigo'},
-        {header: 'ALIAS', dataKey: 'Alias'},
-        {header: 'NÚMERO DOCUMENTO', dataKey: 'NroTipoDocumento'},
-        {header: 'RAZÓN SOCIAL', dataKey: 'RazonSocial'},
-        {header: 'MONEDA', dataKey: 'Abreviatura'},
-        {header: 'TOTAL', dataKey: 'Total'},
-        {header: 'TIPO COMPROBANTE', dataKey: 'TipoComprobante'}
+      columns: [
+        { header: "FECHA", dataKey: "FechaEmision" },
+        { header: "CÓDIGO", dataKey: "Codigo" },
+        { header: "ALIAS", dataKey: "Alias" },
+        { header: "NÚMERO DOCUMENTO", dataKey: "NroTipoDocumento" },
+        { header: "RAZÓN SOCIAL", dataKey: "RazonSocial" },
+        { header: "MONEDA", dataKey: "Abreviatura" },
+        { header: "TOTAL", dataKey: "Total" },
+        { header: "TIPO COMPROBANTE", dataKey: "TipoComprobante" }
       ]
     });
     doc.setFontSize(10);
@@ -138,8 +139,9 @@ class GestionPreventas extends Component {
         <GestionPreventasUI
           {...this.state}
           handleProcesaPreventa={this.handleProcesaPreventa}
-          handleOnDeletePreventa={this.handleOnDeletePreventa}         
+          handleOnDeletePreventa={this.handleOnDeletePreventa}
           pdfViewer={this.handleSavePDF}
+          handleCalendar={this.handleCalendar}
         />
       </div>
     );

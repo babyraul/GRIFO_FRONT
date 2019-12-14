@@ -10,7 +10,9 @@ import {
   DNI,
   BOLETA,
   FACTURA,
-  VALE
+  VALE,
+  PAGO_CREDITO,
+  CREDITO
 } from "../../Global";
 import jsPDF from "jspdf";
 import { Redirect } from "react-router-dom";
@@ -44,7 +46,8 @@ class Pagos extends Component {
       IGVs: [],
       TotalPagado: 0.0,
       Observaciones: null,
-      Redirect: null
+      Redirect: null,
+      TipoModalidadPago: "CONTADO"
     };
 
     this.handleTipoPago = this.handleTipoPago.bind(this);
@@ -67,34 +70,32 @@ class Pagos extends Component {
     this.verificarTurno = this.verificarTurno.bind(this);
   }
 
-  verificarTurno = async() => {
-    this.setState({loading:true, error:null})
+  verificarTurno = async () => {
+    this.setState({ loading: true, error: null });
     try {
-        const response = await fetch(`/api/cajas/verificar/Turno`);
-        //console.log(response)
-        const data = await response.json();
-        //console.log(data)
-        this.setState({
-            loading: false,
-            IdTurno:data.Turno?data.Turno[0][0].IdTurnoCaja:null
-        })
-        if (this.state.IdTurno===null) {
-            this.props.history.push(`/AperturarTurnosMovcaja`)
-        }
+      const response = await fetch(`/api/cajas/verificar/Turno`);
+      //console.log(response)
+      const data = await response.json();
+      //console.log(data)
+      this.setState({
+        loading: false,
+        IdTurno: data.Turno ? data.Turno[0][0].IdTurnoCaja : null
+      });
+      if (this.state.IdTurno === null) {
+        this.props.history.push(`/AperturarTurnosMovcaja`);
+      }
     } catch (error) {
-        this.setState({loading: false, error: error})
+      this.setState({ loading: false, error: error });
     }
-}
-
+  };
 
   async componentDidMount() {
-
     await this.verificarTurno();
-    if (this.state.IdTurno!==null){
-    const IdPreventa = this.state.IdPreventa;
-    await this.getPreventa(IdPreventa);
-    await this.getDetallePreventa(IdPreventa);
-    await this.getTotales(this.state.detallePreventa);
+    if (this.state.IdTurno !== null) {
+      const IdPreventa = this.state.IdPreventa;
+      await this.getPreventa(IdPreventa);
+      await this.getDetallePreventa(IdPreventa);
+      await this.getTotales(this.state.detallePreventa);
     }
   }
 
@@ -296,10 +297,17 @@ class Pagos extends Component {
       ]
     });
   }
- handleFocus(event) { 
-   event.target.select()
-    this.setTotalPagado(this.state.Pagos)
-  };
+  handleFocus(event) {
+    event.target.select();
+    this.setTotalPagado(this.state.Pagos);
+    this.setState({
+      TipoModalidadPago: this.state.Pagos.some(
+        ({ IdTipoPago }) => IdTipoPago === PAGO_CREDITO
+      )
+        ? "CRÉDITO"
+        : "CONTADO"
+    });
+  }
 
   async updateMontoPago(Index, Monto) {
     let Pagos = [...this.state.Pagos];
@@ -350,10 +358,7 @@ class Pagos extends Component {
       error: null
     });
     try {
-      if (
-        this.state.TotalPagado < this.state.Total &&
-        this.state.preventa.IdModalidadPago === CONTADO
-      ) {
+      if (this.state.TotalPagado < this.state.Total) {
         swal("ERROR", "Monto Pagado menor al Monto a Pagar", "error");
       } else {
         this.registrarVenta();
@@ -375,8 +380,13 @@ class Pagos extends Component {
       body: JSON.stringify({
         IdPreventa: this.state.preventa.IdPreventa,
         IdTipoComprobante: this.state.TipoComprobante,
-        DescuentoTotal: this.state.Descuento || 0.00,
-        Vuelto: this.state.Vuelto || 0.00,
+        DescuentoTotal: this.state.Descuento || 0.0,
+        Vuelto: this.state.Vuelto || 0.0,
+        ModalidadPago: this.state.Pagos.some(
+          ({ IdTipoPago }) => IdTipoPago === PAGO_CREDITO
+        )
+          ? CREDITO
+          : CONTADO,
         Observacion: this.state.Observaciones
       }),
       headers: {
@@ -398,15 +408,14 @@ class Pagos extends Component {
           const [{ IdRegistroVenta }] = table_data;
 
           this.setState({ IdRegistroVenta: IdRegistroVenta });
-          
-          
+
           await Promise.all([
             this.registrarPago(IdRegistroVenta),
-            this.state.TipoComprobante !== VALE ?
-            (this.getVenta(IdRegistroVenta),
-            this.getDetalleVenta(IdRegistroVenta)) :
-            (this.getVale(IdRegistroVenta),
-            this.getDetalleVale(IdRegistroVenta) )          
+            this.state.TipoComprobante !== VALE
+              ? (this.getVenta(IdRegistroVenta),
+                this.getDetalleVenta(IdRegistroVenta))
+              : (this.getVale(IdRegistroVenta),
+                this.getDetalleVale(IdRegistroVenta))
           ]);
 
           //this.props.history.push('/gestionpreventas')
@@ -448,9 +457,7 @@ class Pagos extends Component {
       .catch(error => this.setState({ error, isLoading: false }));
   }
 
-
   async getVale(IdVale) {
-    
     await fetch(`/api/vales/get/${IdVale}`)
       .then(response => response.json())
       .then(
@@ -464,7 +471,7 @@ class Pagos extends Component {
 
       .catch(error => this.setState({ error, isLoading: false }));
   }
-  async getDetalleVale(IdVale) {    
+  async getDetalleVale(IdVale) {
     await fetch(`/api/vales/detalles/${IdVale}`)
       .then(response => response.json())
       .then(DetallesVenta =>
@@ -476,76 +483,72 @@ class Pagos extends Component {
       .catch(error => this.setState({ error, isLoading: false }));
   }
 
-  
-  registrarPago(IdRegistroVenta) {    
+  registrarPago(IdRegistroVenta) {
     const DetallesPagos = this.state.Pagos.map(pago => {
       return [
         IdRegistroVenta,
         pago.IdTipoPago,
         Number(pago.Monto),
-        "PAGADO",
+        pago.IdTipoPago === PAGO_CREDITO ? "PENDIENTE" : "PAGADO",
         pago.Referencia
       ];
     });
-    if(this.state.TipoComprobante !== VALE){  
-    fetch("/api/pagos/new", {
-      method: "POST",
-      body: JSON.stringify({
-        DetallesPagos
-      }),
-      headers: {
-        Accept: "application/json",
-        "Content-Type": "application/json"
-      }
-    })
-      .then(this.setState({ isLoading: false }))
-      .then(response => response.json())
-      .then(responseData => {
-        const [[table_data], [header]] = responseData;
-        let error = false;
-        if (header._estado) error = header._estado;
-        else if (header._estadoRegistroVentas !== true)
-          error = header._estadoRegistroVentas;
-        if (error) {
-          swal("ERROR", error, "error");
+    if (this.state.TipoComprobante !== VALE) {
+      fetch("/api/pagos/new", {
+        method: "POST",
+        body: JSON.stringify({
+          DetallesPagos
+        }),
+        headers: {
+          Accept: "application/json",
+          "Content-Type": "application/json"
         }
       })
-      .catch(error => {
-        console.log(error);
-        this.setState({ error, isLoading: false });
-      });
-  }else{
-
-    fetch("/api/pagos/vale/new", {
-      method: "POST",
-      body: JSON.stringify({
-        DetallesPagos
-      }),
-      headers: {
-        Accept: "application/json",
-        "Content-Type": "application/json"
-      }
-    })
-      .then(this.setState({ isLoading: false }))
-      .then(response => response.json())
-      .then(responseData => {
-        const [[table_data], [header]] = responseData;
-        let error = false;
-        if (header._estado) error = header._estado;
-        else if (header._estadoRegistroVentas !== true)
-          error = header._estadoRegistroVentas;
-        if (error) {
-          swal("ERROR", error, "error");
+        .then(this.setState({ isLoading: false }))
+        .then(response => response.json())
+        .then(responseData => {
+          const [[table_data], [header]] = responseData;
+          let error = false;
+          if (header._estado) error = header._estado;
+          else if (header._estadoRegistroVentas !== true)
+            error = header._estadoRegistroVentas;
+          if (error) {
+            swal("ERROR", error, "error");
+          }
+        })
+        .catch(error => {
+          console.log(error);
+          this.setState({ error, isLoading: false });
+        });
+    } else {
+      fetch("/api/pagos/vale/new", {
+        method: "POST",
+        body: JSON.stringify({
+          DetallesPagos
+        }),
+        headers: {
+          Accept: "application/json",
+          "Content-Type": "application/json"
         }
       })
-      .catch(error => {
-        console.log(error);
-        this.setState({ error, isLoading: false });
-      });
-
+        .then(this.setState({ isLoading: false }))
+        .then(response => response.json())
+        .then(responseData => {
+          const [[table_data], [header]] = responseData;
+          let error = false;
+          if (header._estado) error = header._estado;
+          else if (header._estadoRegistroVentas !== true)
+            error = header._estadoRegistroVentas;
+          if (error) {
+            swal("ERROR", error, "error");
+          }
+        })
+        .catch(error => {
+          console.log(error);
+          this.setState({ error, isLoading: false });
+        });
+    }
   }
-
-}
   async handleSavePDF() {
     let doc = await new jsPDF({});
     var pageHeight =
@@ -609,23 +612,22 @@ class Pagos extends Component {
       );
     }
     return (
-      
-        <PagosUI
-          {...this.state}
-          handleTipoPago={this.handleTipoPago}
-          updateMontoPago={this.updateMontoPago}
-          updateReferenciaPago={this.updateReferenciaPago}
-          handleTipoComprobante={this.handleTipoComprobante}
-          handleVuelto={this.handleVuelto}
-          handleDescuento={this.handleDescuento}
-          handlePagar={this.handlePagar}
-          handleDescuentoOnKeyUp={this.handleDescuentoOnKeyUp}
-          handleSavePDF={this.handleSavePDF}
-          handleObservaciones={this.handleObservaciones}
-          setRedirect={this.setRedirect}
-          handlePrintTicket={this.handlePrintTicket}
-          handleFocus={this.handleFocus}
-        />
+      <PagosUI
+        {...this.state}
+        handleTipoPago={this.handleTipoPago}
+        updateMontoPago={this.updateMontoPago}
+        updateReferenciaPago={this.updateReferenciaPago}
+        handleTipoComprobante={this.handleTipoComprobante}
+        handleVuelto={this.handleVuelto}
+        handleDescuento={this.handleDescuento}
+        handlePagar={this.handlePagar}
+        handleDescuentoOnKeyUp={this.handleDescuentoOnKeyUp}
+        handleSavePDF={this.handleSavePDF}
+        handleObservaciones={this.handleObservaciones}
+        setRedirect={this.setRedirect}
+        handlePrintTicket={this.handlePrintTicket}
+        handleFocus={this.handleFocus}
+      />
     );
   }
 }
