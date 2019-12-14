@@ -61,7 +61,7 @@ class PreVentaEdit extends React.Component{
             IdMoneda:1,
             TasaIGV:"",
             TasaICBPER:"",
-            Descuento:1,
+            Descuento:0,
             Total:1,
             IdModalidadPago:1,
             IdTipoDocumentoSunat:"",
@@ -74,7 +74,8 @@ class PreVentaEdit extends React.Component{
             almacenes: {
                 results: []
             },
-            statusModal:false
+            statusModal:false,
+            tipoLista:1
         }
         this.getProductos = this.getProductos.bind(this);
         this.handleChange = this.handleChange.bind(this);
@@ -111,7 +112,7 @@ class PreVentaEdit extends React.Component{
                 })
             })
         })
-        this.intervalo=setInterval(this.getProductos,1000)
+        this.intervalo=setInterval(this.getProductos,3000)
     };
 
     componentWillUnmount(){
@@ -416,6 +417,26 @@ class PreVentaEdit extends React.Component{
         return (totalMonto)
     }
 
+    BotonTipoLista = (tipoLista,NombreTipoLista) => {
+        return(
+            <React.Fragment>
+                <button
+                        type="button"
+                        className={
+                        this.state.tipoLista === tipoLista
+                        ? "preventa__tipo--comprobante--item--active"
+                        : "preventa__tipo--comprobante--item"
+                        }
+                        value={this.state.tipoLista}
+                        onClick={()=>this.handleTipoLista(tipoLista)}
+                >
+                {NombreTipoLista}
+                </button>
+            </React.Fragment>
+        )
+        
+    }
+
     getBotonTipoComprobante = (IdTipoDocumentoSunat,NombreDocSunat) => {
             if (IdTipoDocumentoSunat!=2) {
                 return(
@@ -599,6 +620,12 @@ class PreVentaEdit extends React.Component{
         this.setState({
             buscar: e.target.value
         });
+    }
+
+    handleTipoLista(tipoLista){
+        this.setState({
+            tipoLista:tipoLista
+        })
     }
 
     handleTipoComprobante(IdTipoDocumentoSunat) {
@@ -981,7 +1008,8 @@ class PreVentaEdit extends React.Component{
     }
 
     ActualizarDetallePreventa = async(item) => {
-        //console.log(item.IdDetallePreventa)
+        // console.log("id",item.IdDetallePreventa)
+        // console.log(item)
         try {
             await fetch(`/api/preVentas/editDet/${item.IdDetallePreventa}`,{
                 method:"PUT",
@@ -1001,7 +1029,7 @@ class PreVentaEdit extends React.Component{
                 }
             }).then(res => res.json())
             .then(data => console.log(data))
-            .catch(err => console.log(err))
+            .catch(err => {console.log(err);this.ActualizarDetallePreventa(item)})
         } catch (error) {
             this.setState({
                 loading: false,
@@ -1120,33 +1148,44 @@ class PreVentaEdit extends React.Component{
                 </React.Fragment>
             )
         }else{
-            const filtrarProductos = this.state.dataProductos.productos.filter((Listproductos) => {
-                return (
-                    Listproductos.NombreProducto.concat(Listproductos.NombrePresentacion)
-                    .concat(Listproductos.CodigoBarra).concat(Listproductos.Codigo)
-                    .toLowerCase().includes(this.state.buscar.toLowerCase()) &&
-                    Listproductos.IdTipoStock==this.state.filtroTipoStock && Listproductos.IdPrecioPlantilla==2
-                    && Listproductos.IdAlmacen == this.state.IdAlmacen
-                )
-            });//console.log(filtrarProductos)
-            const productosMasVendidos = this.state.StockMasVendidos.filter((Listproductos) => {
-                return (
-                    Listproductos.NombreProducto.concat(Listproductos.NombrePresentacion)
-                    .concat(Listproductos.CodigoBarra).concat(Listproductos.Codigo)
-                    .toLowerCase().includes(this.state.buscar.toLowerCase()) &&
-                    Listproductos.IdTipoStock==this.state.filtroTipoStock && Listproductos.IdPrecioPlantilla==2
-                    && Listproductos.IdAlmacen == this.state.IdAlmacen
-                )
-            })
-            const productosPorCliente = this.state.StockPorCliente.filter((Listproductos) => {
-                return (
-                    Listproductos.NombreProducto.concat(Listproductos.NombrePresentacion)
-                    .concat(Listproductos.CodigoBarra).concat(Listproductos.Codigo)
-                    .toLowerCase().includes(this.state.buscar.toLowerCase()) &&
-                    Listproductos.IdTipoStock==this.state.filtroTipoStock && Listproductos.IdPrecioPlantilla==2
-                    && Listproductos.IdAlmacen == this.state.IdAlmacen
-                )
-            })
+            let filtrarProductos
+            switch (this.state.tipoLista) {
+                case 1:
+                    filtrarProductos = this.state.dataProductos.productos.filter((Listproductos) => {
+                        return (
+                            Listproductos.NombreProducto.concat(Listproductos.NombrePresentacion)
+                            .concat(Listproductos.CodigoBarra).concat(Listproductos.Codigo)
+                            .toLowerCase().includes(this.state.buscar.toLowerCase()) &&
+                            Listproductos.IdTipoStock==this.state.filtroTipoStock && Listproductos.IdPrecioPlantilla==2
+                            && Listproductos.IdAlmacen == this.state.IdAlmacen
+                        )
+                    })
+                    break;
+                    
+                case 2:
+                    filtrarProductos = this.state.StockPorCliente.filter((Listproductos) => {
+                        return (
+                            Listproductos.NombreProducto.concat(Listproductos.NombrePresentacion)
+                            .concat(Listproductos.CodigoBarra).concat(Listproductos.Codigo)
+                            .toLowerCase().includes(this.state.buscar.toLowerCase()) &&
+                            Listproductos.IdTipoStock==this.state.filtroTipoStock && Listproductos.IdPrecioPlantilla==2
+                            && Listproductos.IdAlmacen == this.state.IdAlmacen
+                        )
+                    })
+                    break;
+                default:
+                    filtrarProductos = this.state.StockMasVendidos.filter((Listproductos) => {
+                        return (
+                            Listproductos.NombreProducto.concat(Listproductos.NombrePresentacion)
+                            .concat(Listproductos.CodigoBarra).concat(Listproductos.Codigo)
+                            .toLowerCase().includes(this.state.buscar.toLowerCase()) &&
+                            Listproductos.IdTipoStock==this.state.filtroTipoStock && Listproductos.IdPrecioPlantilla==2
+                            && Listproductos.IdAlmacen == this.state.IdAlmacen
+                        )
+                    })
+                    break;
+            }
+            
             if(this.state.error){
                 return `Error: ${this.state.error.message}!!`;
             }
@@ -1160,9 +1199,9 @@ class PreVentaEdit extends React.Component{
                         child="Editar"
                     />
                     <div className="">
-                    <div className="row justify-content-md-center">
-                            <div className="col col-lg-12">
-                            <div className="row form-group col-12">
+                    <div className="row">
+                        <div className="col-12">
+                            <div className="row form-group ml-1">
                                 <div className="col-6">
                                     {/* *************************
                                       ***BUSCAR CLIENTE POR DOC**
@@ -1241,76 +1280,34 @@ class PreVentaEdit extends React.Component{
                                             <button 
                                                 onClick={this.handleOpenModal}
                                                 type="button"
-                                                className="btn btn-warning btn-sm"
+                                                className="btn btn-outline-info btn-sm"
                                                 title="Seleccionar Almacén"
                                             >
                                                 <i className="fa fa-warehouse" title="Seleccionar Almacén"></i>
                                             </button>
                                     </div>
                                     <div className="row form-group encabezadoPV">
-                                        {/* PESTAÑAS LISTAS DE PRODUCTOS */}
-                                        <ul className="nav nav-pills" id="pills-tab" role="tablist">
-                                            <li className="nav-item" style={{border:"2px solid #3E8FF0",borderRadius:"6px"}}>
-                                                <a className="nav-link active" id="pills-general-tab" data-toggle="pill" href="#pills-general" role="tab" aria-controls="pills-general" aria-selected="true">General</a>
-                                            </li>
-                                            <li className="nav-item" style={{border:"2px solid #3E8FF0",borderRadius:"6px"}}>
-                                                <a className="nav-link" id="pills-cliente-tab" data-toggle="pill" href="#pills-cliente" role="tab" aria-controls="pills-cliente" aria-selected="false">Por Cliente</a>
-                                            </li>
-                                            <li className="nav-item" style={{border:"2px solid #3E8FF0",borderRadius:"6px"}}>
-                                                <a className="nav-link" id="pills-vendidos-tab" data-toggle="pill" href="#pills-vendidos" role="tab" aria-controls="pills-vendidos" aria-selected="false">+ Vendidos</a>
-                                            </li>
-                                        </ul>
+                                        {/* PESTAÑAS LISTAS DE PRODUCTOS CON BOTONES*/}
                                         {/* **************************** */}
-                                        <div className="tab-content mt-1s" id="pills-tabContent">
-                                            <div className="tab-pane fade show active" id="pills-general" role="tabpanel" aria-labelledby="pills-general-tab">
-                                                <div id="tableProdPreventa">
-                                                    <table className="table table-hover">
-                                                        <thead>
-                                                            <tr>
-                                                                <th>Producto</th>
-                                                                <th>Precio</th>
-                                                                <th>Stock</th>
-                                                            </tr>
-                                                        </thead>
-                                                        <tbody>
-                                                        No hay coincidencias
-                                                        </tbody>
-                                                    </table>
-                                                </div>      
-                                            </div>
-                                            <div className="tab-pane fade" id="pills-cliente" role="tabpanel" aria-labelledby="pills-cliente-tab">
-                                                <div id="tableProdPreventa2">
-                                                    <table className="table table-hover">
-                                                    <thead>
-                                                            <tr>
-                                                                <th>Producto</th>
-                                                                <th>Precio</th>
-                                                                <th>Stock</th>
-                                                            </tr>
-                                                        </thead>
-                                                        <tbody>
-                                                        No hay coincidencias
-                                                        </tbody>
-                                                    </table>
-                                                </div>                 
-                                            </div>
-                                            <div className="tab-pane fade" id="pills-vendidos" role="tabpanel" aria-labelledby="pills-vendidos-tab">
-                                                <div id="tableProdPreventa3">
-                                                    <table className="table table-hover">
-                                                    <thead>
-                                                        <tr>
-                                                            <th>Producto</th>
-                                                            <th>Precio</th>
-                                                            <th>Stock</th>
-                                                        </tr>
-                                                    </thead>
-                                                    <tbody>
-                                                        No hay coincidencias
-                                                    </tbody>
-                                                    </table>
-                                                </div>
-                                            </div>
+                                        <div>
+                                            { this.BotonTipoLista(1,"General") }
+                                            { this.BotonTipoLista(2,"Cliente") }
+                                            { this.BotonTipoLista(3,"+Vendido") }
                                         </div>
+                                        <div id="tableProdPreventa">
+                                            <table className="table table-hover">
+                                                <thead>
+                                                    <tr>
+                                                        <th>Producto</th>
+                                                        <th>Precio</th>
+                                                        <th>Stock</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                No hay coincidencias
+                                                </tbody>
+                                            </table>
+                                        </div>   
                                     </div> 
                                     </div> 
                                 </div>
@@ -1331,7 +1328,9 @@ class PreVentaEdit extends React.Component{
                                 />
                             </Modal>}
                             </div>
-                        <div className="totals__containerPreventa">
+                        
+                    </div>  
+                    <div className="totals__containerPreventa">
                             <div className="totals__containerPreventa--item-total">
                                 <p>Total S./</p>
                                 <input type="text" value={this.state.totalMonto
@@ -1357,7 +1356,6 @@ class PreVentaEdit extends React.Component{
                                 </button>
                             </div>
                         </div> 
-                    </div>  
                     </div>
                  
                     </React.Fragment>
@@ -1371,10 +1369,10 @@ class PreVentaEdit extends React.Component{
                         parent="PreVenta"
                         child="Editar"
                     />
-                    <div className="">
-                    <div className="row justify-content-md-center">
-                        <div className="col col-lg-12">
-                            <div className="row form-group col-12">
+                    <div className="preventa">
+                    <div className="row">
+                        <div className="col-12">
+                            <div className="row form-group ml-1">
                                 <div className="col-6">
 
                                     {/* *************************
@@ -1448,55 +1446,27 @@ class PreVentaEdit extends React.Component{
                                         <button 
                                             onClick={this.handleOpenModal}
                                             type="button"
-                                            className="btn btn-warning btn-sm"
+                                            className="btn btn-outline-info btn-sm"
                                             title="Seleccionar Almacén"
                                         >
                                             <i className="fa fa-warehouse" title="Seleccionar Almacén"></i>
                                         </button>
                                     </div>
                                     <div className="row form-group encabezadoPV">
-                                        {/* PESTAÑAS LISTAS DE PRODUCTOS */}
-                                        <ul className="nav nav-pills" id="pills-tab" role="tablist">
-                                            <li className="nav-item" style={{border:"2px solid #3E8FF0",borderRadius:"6px"}}>
-                                                <a className="nav-link active" id="pills-general-tab" data-toggle="pill" href="#pills-general" role="tab" aria-controls="pills-general" aria-selected="true">General</a>
-                                            </li>
-                                            <li className="nav-item" style={{border:"2px solid #3E8FF0",borderRadius:"6px"}}>
-                                                <a className="nav-link" id="pills-cliente-tab" data-toggle="pill" href="#pills-cliente" role="tab" aria-controls="pills-cliente" aria-selected="false">Por Cliente</a>
-                                            </li>
-                                            <li className="nav-item" style={{border:"2px solid #3E8FF0",borderRadius:"6px"}}>
-                                                <a className="nav-link" id="pills-vendidos-tab" data-toggle="pill" href="#pills-vendidos" role="tab" aria-controls="pills-vendidos" aria-selected="false">+ Vendidos</a>
-                                            </li>
-                                        </ul>
+                                        {/* PESTAÑAS LISTAS DE PRODUCTOS CON BOTONES*/}
                                         {/* **************************** */}
-                                        <div className="tab-content mt-1s" id="pills-tabContent">
-                                            <div className="tab-pane fade show active" id="pills-general" role="tabpanel" aria-labelledby="pills-general-tab">
-                                                <div id="tableProdPreventa">
-                                                    <ListaProductos
-                                                        listaProductos={filtrarProductos}
-                                                        AddProductoInList={this.AddProductoInList}
-                                                        StockDisponible={this.StockDisponible}
-                                                    />
-                                                </div>      
-                                            </div>
-                                            <div className="tab-pane fade" id="pills-cliente" role="tabpanel" aria-labelledby="pills-cliente-tab">
-                                                <div id="tableProdPreventa2">
-                                                    <ListaProductos
-                                                        listaProductos={productosPorCliente}
-                                                        AddProductoInList={this.AddProductoInList}
-                                                        StockDisponible={this.StockDisponible}
-                                                    />
-                                                </div>                 
-                                            </div>
-                                            <div className="tab-pane fade" id="pills-vendidos" role="tabpanel" aria-labelledby="pills-vendidos-tab">
-                                                <div id="tableProdPreventa3">
-                                                    <ListaProductos
-                                                        listaProductos={productosMasVendidos}
-                                                        AddProductoInList={this.AddProductoInList}
-                                                        StockDisponible={this.StockDisponible}
-                                                    />
-                                                </div>
-                                            </div>
+                                        <div>
+                                            { this.BotonTipoLista(1,"General") }
+                                            { this.BotonTipoLista(2,"Cliente") }
+                                            { this.BotonTipoLista(3,"+Vendido") }
                                         </div>
+                                        <div id="tableProdPreventa">
+                                            <ListaProductos
+                                                listaProductos={filtrarProductos}
+                                                AddProductoInList={this.AddProductoInList}
+                                                StockDisponible={this.StockDisponible}
+                                            />
+                                        </div> 
                                     </div> 
                                     </div> 
                                 </div>

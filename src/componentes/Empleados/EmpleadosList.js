@@ -86,7 +86,7 @@ class EmpleadosList extends React.Component {
                     return (
                       <Link
                         to={`${this.props.link}` + original.original.IdEmpleado}
-                        className="btn btn-primary"
+                        className="btn btn-outline-primary"
                         title="Editar"
                       >
                         <i className="fa fa-edit" title="Editar"></i>

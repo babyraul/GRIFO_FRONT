@@ -102,7 +102,7 @@ class Empleados extends React.Component{
                                 <option value="inactivo">Inactivos</option>
                                 <option value="suspendido">Suspendidos</option>
                             </select>
-                            <Link to="/empleados/add/" className=" btn btn-primary" title="Nuevo Empleado">
+                            <Link to="/empleados/add/" className=" btn btn-outline-primary" title="Nuevo Empleado">
                                 Nuevo<i className="ml-1 fa fa-user-plus" title="Nuevo Empleado"></i>
                             </Link>
                             </div>
@@ -142,7 +142,7 @@ class Empleados extends React.Component{
                                     <option value="inactivo">Inactivos</option>
                                     <option value="suspendido">Suspendidos</option>
                                 </select>
-                                <Link to="/empleados/add/" className=" btn btn-primary" title="Nuevo Empleado">
+                                <Link to="/empleados/add/" className=" btn btn-outline-primary" title="Nuevo Empleado">
                                     Nuevo<i className="ml-1 fa fa-user-plus" title="Nuevo Empleado"></i>
                                 </Link>
                                 </div>
@@ -172,7 +172,7 @@ class Empleados extends React.Component{
                                 <option value="inactivo">Inactivos</option>
                                 <option value="suspendido">Suspendidos</option>
                             </select>
-                            <Link to="/empleados/add/" className=" btn btn-primary" title="Nuevo Empleado">
+                            <Link to="/empleados/add/" className=" btn btn-outline-primary" title="Nuevo Empleado">
                                 Nuevo<i className="ml-1 fa fa-user-plus" title="Nuevo Empleado"></i>
                             </Link>
                         </div>         
