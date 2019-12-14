@@ -132,11 +132,14 @@ class EmpresasEdit extends React.Component {
           const response = await fetch(`/api/empresas/Logos/traer/${this.state.Ruc}`);
           const data = response
           console.log("getLogos ",data)
-
+        if(data.statusText == "Not Found"){
+          console.log("no hay logo")
+        }else{
           this.setState({
             loading: false,
             Logo: data.url
           })
+        }
       }catch(error){
           this.setState({loading: false, error: error})
       }
@@ -148,10 +151,14 @@ class EmpresasEdit extends React.Component {
           const response = await fetch(`/api/empresas/Firmas/traer/${this.state.Ruc}`);
           const data = response
           console.log("getFirmas ",data)
+          if(data.statusText == "Not Found"){
+            console.log("no hay Firma")
+          }else{
           this.setState({
             loading: false,
             Firma: data.url
           })
+        }
       }catch(error){
           this.setState({loading: false, error: error})
       }
@@ -164,7 +171,7 @@ class EmpresasEdit extends React.Component {
       var archivoRuta = logoInput.value;
       var extPermitidas = /(.png|.jpg|.jpeg|.PNG|.JPG|.JPEG)$/i;
       if (!extPermitidas.exec(archivoRuta)){
-          alert('Sube una imagen');
+          alert('Ingrese una imagen con alguno de los siguientes formatos: .jpeg/.jpg/.png.');
           logoInput.value='';
           //document.getElementById('visorLogo').innerHTML = ''; //Visualizar el logo
           return false;
@@ -192,7 +199,7 @@ class EmpresasEdit extends React.Component {
       var archivoRuta = FirmaInput.value;
       var extPermitidas = /(.png|.jpg|.jpeg|.PNG|.JPG|.JPEG)$/i;
       if (!extPermitidas.exec(archivoRuta)){
-          alert('Sube una imagen');
+          alert('Ingrese una imagen con alguno de los siguientes formatos: .jpeg/.jpg/.png.');
           FirmaInput.value='';
           //document.getElementById('visorFirma').innerHTML = ''; //Visualizar el Firma
           return false;
