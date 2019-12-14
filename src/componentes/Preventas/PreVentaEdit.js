@@ -111,11 +111,11 @@ class PreVentaEdit extends React.Component{
                 })
             })
         })
-        this.intervalo=setInterval(this.getProductos,1000)
+        //this.intervalo=setInterval(this.getProductos,1000)
     };
 
     componentWillUnmount(){
-        clearInterval(this.intervalo)
+        //clearInterval(this.intervalo)
     }
 
     getConfigVendeConStock = async () => {
