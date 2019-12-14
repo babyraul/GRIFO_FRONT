@@ -64,7 +64,7 @@ class PreVentaAdd extends React.Component{
             TipoCambio:1,
             TasaIGV:IGV,
             TasaICBPER:ICBPER,
-            Descuento:1,
+            Descuento:0,
             Total:1,
             IdModalidadPago:1,
             IdTipoDocumentoSunat:4,
@@ -790,9 +790,10 @@ class PreVentaAdd extends React.Component{
     }
 
     ActualizarPreventaMontoInDB() {
+        //console.log(this.state.newPreventaId)
         try {
             this.RestarImpuestoBolsas()
-            fetch(`/api/preVentas/PreventaUpdateMonto/${this.state.IdPreventa}`,{
+            fetch(`/api/preVentas/PreventaUpdateMonto/${this.state.newPreventaId}`,{
                 method:"PUT",
                 body: JSON.stringify({
                     Total:this.RestarImpuestoBolsas()
@@ -873,7 +874,7 @@ class PreVentaAdd extends React.Component{
                     this.setState({
                         newPreventaId:data
                     })
-                    //console.log(this.state.newPreventaId)
+                    console.log(this.state.newPreventaId)
                 })
                 .catch(err => console.log(err));
             

@@ -61,7 +61,7 @@ class PreVentaEdit extends React.Component{
             IdMoneda:1,
             TasaIGV:"",
             TasaICBPER:"",
-            Descuento:1,
+            Descuento:0,
             Total:1,
             IdModalidadPago:1,
             IdTipoDocumentoSunat:"",
@@ -111,11 +111,11 @@ class PreVentaEdit extends React.Component{
                 })
             })
         })
-        this.intervalo=setInterval(this.getProductos,1000)
+        //this.intervalo=setInterval(this.getProductos,1000)
     };
 
     componentWillUnmount(){
-        clearInterval(this.intervalo)
+        //clearInterval(this.intervalo)
     }
 
     getConfigVendeConStock = async () => {
