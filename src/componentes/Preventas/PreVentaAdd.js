@@ -64,7 +64,7 @@ class PreVentaAdd extends React.Component{
             TipoCambio:1,
             TasaIGV:IGV,
             TasaICBPER:ICBPER,
-            Descuento:1,
+            Descuento:0,
             Total:1,
             IdModalidadPago:1,
             IdTipoDocumentoSunat:4,
