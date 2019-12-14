@@ -74,7 +74,8 @@ class PreVentaAdd extends React.Component{
             RUSS:"",
             StockMasVendidos:[],
             StockPorCliente:[],
-            statusModal:false
+            statusModal:false,
+            tipoLista:1
         }
         this.getProductos = this.getProductos.bind(this);
         this.handleChange = this.handleChange.bind(this);
