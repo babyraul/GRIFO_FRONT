@@ -264,7 +264,6 @@ const PagosUI = props => {
                     })
                   }
                   onChange={props.handleDescuento}
-                  onKeyUp={props.handleDescuentoOnKeyUp}
                 />
               </div>
 

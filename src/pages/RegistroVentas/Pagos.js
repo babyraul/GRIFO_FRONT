@@ -73,7 +73,6 @@ class Pagos extends Component {
     this.getTotales = this.getTotales.bind(this);
     this.setTotalPagado = this.setTotalPagado.bind(this);
     this.getVuelto = this.getVuelto.bind(this);
-    this.handleDescuentoOnKeyUp = this.handleDescuentoOnKeyUp.bind(this);
     this.handleSavePDF = this.handleSavePDF.bind(this);
     this.handleObservaciones = this.handleObservaciones.bind(this);
     this.setRedirect = this.setRedirect.bind(this);
@@ -133,7 +132,7 @@ class Pagos extends Component {
 
   async getVuelto() {
     if (this.state.TotalPagado > this.state.Total) {
-      let vuelto = (await this.state.TotalPagado) - this.state.Total;
+      let vuelto = this.state.TotalPagado - this.state.Total;
       this.setState({
         Vuelto: round(vuelto, 2)
       });
@@ -145,120 +144,38 @@ class Pagos extends Component {
   }
 
   async getTotales(Items) {
-    //ICBPER
-    let icbper = await Items.map(item => {
-      if (item.IdAfectacionIgv === 19) {
-        return item.Cantidad * ICBPER;
-      } else {
-        return 0.0;
-      }
-    });
 
-    await this.setState({
-      ICBPERArray: icbper
-    });
+    let TotalICBPER = 0;
+    let TotalIGV = 0;
+    let TotalImporte = 0;
+    let TotalExoneradas = 0;
+    let TotalInafectas = 0;
 
-    let reducer_icbper = (totalicbper, icbper) => totalicbper + icbper;
+    Items.forEach( item => {
+      if (item.IdAfectacionIgv === 19)                              TotalICBPER += (item.Cantidad * ICBPER);
+      if (item.IdAfectacionIgv <= 8 || item.IdAfectacionIgv === 19) TotalImporte    += (item.PrecioVenta * item.Cantidad);
+      if (item.IdAfectacionIgv <= 8 || item.IdAfectacionIgv === 19) TotalIGV    += (item.PrecioVenta * item.Cantidad * IGV);
+      if (item.IdAfectacionIgv >= 9 && item.IdAfectacionIgv <= 10) TotalExoneradas += (item.Cantidad * item.PrecioVenta);
+      if (item.IdAfectacionIgv >= 11 && item.IdAfectacionIgv <= 17) TotalInafectas += (item.Cantidad * item.PrecioVenta);
+    });
+    
+    const TotalGravadas = TotalImporte - TotalIGV;
+
+    const subtotales =  TotalICBPER + TotalIGV + TotalGravadas + TotalExoneradas + TotalInafectas
+
+    const Total = round(subtotales - this.state.Descuento, 2);
 
     this.setState({
-      TotalICBPER: round(icbper.reduce(reducer_icbper), 2)
+      Total: Total,
+      Subtotales: subtotales,
+      TotalInafectas: TotalInafectas,
+      TotalExoneradas: TotalExoneradas,
+      TotalGravadas: TotalGravadas,
+      TotalIGV: TotalIGV,
+      TotalICBPER: TotalICBPER
     });
 
-    //IGV
-    let igv = await Items.map(item => {
-      if (item.IdAfectacionIgv <= 8 || item.IdAfectacionIgv === 19) {
-        return item.PrecioVenta * item.Cantidad * IGV;
-      } else {
-        return 0.0;
-      }
-    });
-
-    await this.setState({
-      IGVs: igv
-    });
-
-    let reducer_igv = (totaliigv, igv) => totaliigv + igv;
-
-    this.setState({
-      TotalIGV: round(igv.reduce(reducer_igv), 2)
-    });
-
-    //Gravadas
-    let gravadas = await Items.map(item => {
-      if (item.IdAfectacionIgv <= 8 || item.IdAfectacionIgv === 19) {
-        return item.Cantidad * item.PrecioVenta;
-      } else {
-        return 0.0;
-      }
-    });
-
-    this.setState({
-      Gravadas: gravadas
-    });
-
-    let reducer_gravadas = (totalgravadas, gravadas) =>
-      totalgravadas + gravadas;
-
-    this.setState({
-      TotalGravadas: round(
-        gravadas.reduce(reducer_gravadas) - this.state.TotalIGV,
-        2
-      )
-    });
-
-    //Exoneradas
-    let exoneradas = await Items.map(item => {
-      if (item.IdAfectacionIgv >= 9 && item.IdAfectacionIgv <= 10) {
-        return item.Cantidad * item.PrecioVenta;
-      } else {
-        return 0.0;
-      }
-    });
-
-    await this.setState({
-      Exoneradas: exoneradas
-    });
-
-    let reducer_exoneradas = (totalexoneradas, exoneradas) =>
-      totalexoneradas + exoneradas;
-
-    this.setState({
-      TotalExoneradas: round(exoneradas.reduce(reducer_exoneradas), 2)
-    });
-
-    //Inafectas
-    let inafectas = await Items.map(item => {
-      if (item.IdAfectacionIgv >= 11 && item.IdAfectacionIgv <= 17) {
-        return item.Cantidad * item.PrecioVenta;
-      } else {
-        return 0.0;
-      }
-    });
-
-    await this.setState({
-      Inafectas: inafectas
-    });
-
-    let reducer_inafectas = (totalinafectas, inafectas) =>
-      totalinafectas + inafectas;
-
-    this.setState({
-      TotalInafectas: round(inafectas.reduce(reducer_inafectas), 2)
-    });
-
-    //Total
-    const subtotales = await Items.map(item => {
-      return item.Cantidad * item.PrecioVenta;
-    });
-
-    await this.setState({
-      Subtotales: subtotales
-    });
-    let reducer = (total, subtotales) => total + subtotales;
-
-    this.setState({
-      Total: round(subtotales.reduce(reducer) + this.state.TotalICBPER, 2)
-    });
+    return 
   }
 
   async getPreventa(IdPreventa) {
@@ -406,20 +323,15 @@ class Pagos extends Component {
     this.setState({
       Descuento: e.target.value
     });
+    
     await this.getTotales(this.state.detallePreventa);
+    await this.getVuelto();
   }
+
   async handleObservaciones(e) {
     this.setState({
       Observaciones: e.target.value
     });
-  }
-
-  async handleDescuentoOnKeyUp(e) {
-    let total = this.state.Total;
-    this.setState({
-      Total: round(total - e.target.value, 2)
-    });
-    await this.getVuelto();
   }
 
   handlePagar(e) {
@@ -693,7 +605,6 @@ class Pagos extends Component {
         handleVuelto={this.handleVuelto}
         handleDescuento={this.handleDescuento}
         handlePagar={this.handlePagar}
-        handleDescuentoOnKeyUp={this.handleDescuentoOnKeyUp}
         handleSavePDF={this.handleSavePDF}
         handleObservaciones={this.handleObservaciones}
         setRedirect={this.setRedirect}
