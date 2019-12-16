@@ -347,7 +347,12 @@ const PagosUI = props => {
               </strong>
             </p>
             <p>
-              Redondeo <strong>0.00</strong>
+              Gratuitas <strong>
+              {props.Gratuitas.toLocaleString("en", {
+                  minimumFractionDigits: 2,
+                  maximumFractionDigits: 2
+                })}
+              </strong>
             </p>
           </div>
           <div className="totals__container--item-total">

@@ -60,7 +60,8 @@ class Pagos extends Component {
       Redirect: null,
       TipoModalidadPago: "CONTADO",
       plazosCredito: null,
-      IdPlazoCredito: 1
+      IdPlazoCredito: 1,
+      Gratuitas: 0.0
     };
 
     this.handleTipoPago = this.handleTipoPago.bind(this);
@@ -146,24 +147,40 @@ class Pagos extends Component {
   async getTotales(Items) {
 
     let TotalICBPER = 0;
-    let TotalIGV = 0;
-    let TotalImporte = 0;
+    let TotalImporteGravadas = 0;
     let TotalExoneradas = 0;
     let TotalInafectas = 0;
+    let TotalGratuitas = 0;
 
     Items.forEach( item => {
       if (item.IdAfectacionIgv === 19)                              TotalICBPER += (item.Cantidad * ICBPER);
-      if (item.IdAfectacionIgv <= 8 || item.IdAfectacionIgv === 19) TotalImporte    += (item.PrecioVenta * item.Cantidad);
-      if (item.IdAfectacionIgv <= 8 || item.IdAfectacionIgv === 19) TotalIGV    += (item.PrecioVenta * item.Cantidad * IGV);
-      if (item.IdAfectacionIgv >= 9 && item.IdAfectacionIgv <= 10) TotalExoneradas += (item.Cantidad * item.PrecioVenta);
-      if (item.IdAfectacionIgv >= 11 && item.IdAfectacionIgv <= 17) TotalInafectas += (item.Cantidad * item.PrecioVenta);
+      if (item.IdGrupoClasificacionIgv === 1 && item.Gratuito === 0) TotalImporteGravadas    += (item.PrecioVenta * item.Cantidad);
+      if (item.IdGrupoClasificacionIgv === 1 && item.Gratuito === 1) TotalGratuitas  += (item.PrecioVenta * item.Cantidad)/(1 + IGV);
+      if (item.IdGrupoClasificacionIgv === 2 && item.Gratuito === 1) TotalGratuitas    += (item.PrecioVenta * item.Cantidad);
+      if (item.IdGrupoClasificacionIgv === 3 && item.Gratuito === 1) TotalGratuitas    += (item.PrecioVenta * item.Cantidad);
+      if (item.IdGrupoClasificacionIgv === 2 && item.Gratuito === 0) TotalExoneradas += (item.Cantidad * item.PrecioVenta);
+      if (item.IdGrupoClasificacionIgv === 3 && item.Gratuito === 0) TotalInafectas += (item.Cantidad * item.PrecioVenta);
     });
-    
-    const TotalGravadas = TotalImporte - TotalIGV;
 
-    const subtotales =  TotalICBPER + TotalIGV + TotalGravadas + TotalExoneradas + TotalInafectas
+    let TotalGravadas = TotalImporteGravadas / (1 + IGV);    
+    let TotalIGV = TotalImporteGravadas - TotalGravadas;    
 
-    const Total = round(subtotales - this.state.Descuento, 2);
+    const subtotales =  TotalICBPER + TotalIGV + TotalGravadas + TotalExoneradas + TotalInafectas 
+
+    const Total = round(subtotales - Number
+      (this.state.Descuento), 2);
+
+
+      let TotalDescuentoPorcentaje = 0;
+
+      if (this.state.Descuento > 0){
+        TotalDescuentoPorcentaje = this.state.Descuento / (TotalIGV + TotalGravadas + TotalExoneradas + TotalInafectas)
+        TotalGravadas = TotalGravadas / (1 + TotalDescuentoPorcentaje)
+        TotalInafectas = TotalInafectas / (1 + TotalDescuentoPorcentaje)
+        TotalExoneradas = TotalExoneradas / (1 + TotalDescuentoPorcentaje)
+        TotalIGV = TotalIGV / (1 + TotalDescuentoPorcentaje)
+      }
+
 
     this.setState({
       Total: Total,
@@ -172,7 +189,8 @@ class Pagos extends Component {
       TotalExoneradas: TotalExoneradas,
       TotalGravadas: TotalGravadas,
       TotalIGV: TotalIGV,
-      TotalICBPER: TotalICBPER
+      TotalICBPER: TotalICBPER,
+      Gratuitas: TotalGratuitas
     });
 
     return 
