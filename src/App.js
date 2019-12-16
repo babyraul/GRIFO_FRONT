@@ -100,13 +100,13 @@ function App() {
             <RouterConLogin exact path="/almacenes" component={Almacenes} />
             <RouterConLogin exact path="/almacenes/edit/:IdAlmacen" component={AlmacenEdit} />
             <RouterConLogin exact path="/almacenes/add" component={AlmacenAdd} />
-            <Route exact path="/empresas" component={Empresas} />
-            <Route exact path="/empresas/edit/:id" component={EmpresasEdit} />
-            <Route exact path="/empresas/ed/:id" component={EmpresasEdit} />
-            <Route exact path="/empresas/add" component={EmpresasAdd} />
-            <Route exact path="/empresas/precios" component={EmpresasPrecios} />
-            <Route exact path="/empresas/config/:id" component={EmpresasConfig} />
-            <Route exact path="/empresas/configFacEl/:id" component={EmpresasConfigFacEl} />
+            <RouterConLogin exact path="/empresas" component={Empresas} />
+            <RouterConLogin exact path="/empresas/edit/:id" component={EmpresasEdit} />
+            <RouterConLogin exact path="/empresas/ed/:id" component={EmpresasEdit} />
+            <RouterConLogin exact path="/empresas/add" component={EmpresasAdd} />
+            <RouterConLogin exact path="/empresas/precios" component={EmpresasPrecios} />
+            <RouterConLogin exact path="/empresas/config/:id" component={EmpresasConfig} />
+            <RouterConLogin exact path="/empresas/configFacEl/:id" component={EmpresasConfigFacEl} />
             <Route exact path="/listaclientes" component={ClientesListaContainer} />
             <Route exact path="/nuevocliente" component={ClientesNuevo} />
             <Route exact path="/cliente/:idcliente/editar" component={ClientesEditar} />
@@ -116,8 +116,8 @@ function App() {
             <RouterConLogin exact path="/productos" component={Productos} />
             <RouterConLogin exact path="/productos/new" component={NewProduct} />
             <RouterConLogin exact path="/presentaciones/:IdProducto" component={Presentaciones} />
-            <Route exact path="/AperturarTurnosMovcaja/" component={AperturarTurnosMovcaja} />
-            <Route exact path="/TurnosDetalle/" component={turnosDetalle} />
+            <RouterConLogin exact path="/AperturarTurnosMovcaja/" component={AperturarTurnosMovcaja} />
+            <RouterConLogin exact path="/TurnosDetalle/" component={turnosDetalle} />
             <RouterConLogin exact path="/productos/edit/:IdProducto" component={NewProduct} />
             {/* <RouterConLogin exact path="/presentaciones/:IdProducto" component={Presentaciones} /> */}
             <RouterConLogin exact path="/preVentas/add" component={PreVentaAdd} />

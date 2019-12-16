@@ -152,20 +152,21 @@ class EmpresasAddFormDatosGenerales extends React.Component {
 
                     <div className="row form-group col-12 ">
                     <label className="col-3">Fecha de Inscripción </label>
-                        <input  name="FechaDeInscripcion" className="empresa_input form-control col-3" defaultValue={this.props.state.FechaDeInscripcion} type="date"  />
+                        <input  name="FechaDeInscripcion" className="empresa_input form-control col-3" onChange={this.props.handleChange} defaultValue={this.props.state.FechaDeInscripcion} type="date"  />
                         <label className="col-3">Fecha Constitución </label>
                         <input  name="FechaDeConstitucion" className="empresa_input form-control col-3" onChange={this.props.handleChange} value={this.props.state.FechaDeConstitucion} type="date"/>
                     </div>
 
                     <div className="row form-group col-12">
-                        <label className="col-5 checkbox-inline"><input type="checkbox"  name="Retenedor" value={this.props.state.Retenedor} defaultChecked={this.props.state.checkRetenedor} onClick={this.props.RetenedorChange}/> Agente Retenedor</label>
-                        <label className="col-5 checkbox-inline"><input type="checkbox" name="Percepcion" value={this.props.state.Percepcion} defaultChecked={this.props.state.checkPercepcion} onClick={this.props.PercepcionChange}/> Agente Percepcion</label>
+                        <label className="col-3 checkbox-inline"><input type="checkbox" name="Retenedor" value={this.props.state.Retenedor} defaultChecked={this.props.state.checkRetenedor} onClick={this.props.RetenedorChange}/> Agente Retenedor</label>
+                        <label className="col-3 checkbox-inline"><input type="checkbox" name="Percepcion" value={this.props.state.Percepcion} defaultChecked={this.props.state.checkPercepcion} onClick={this.props.PercepcionChange}/> Agente Percepcion</label>
+                        <label className="col-3 checkbox-inline"><input type="checkbox" name="EsRuss" value={this.props.state.EsRuss} defaultChecked={this.props.state.checkEsRuss} onClick={this.props.EsRussChange}/> Es Russ</label>
                     </div>
                     <div className="row form-group col-12 ">
                         <label className="col-3">Sistema de Contabilidad </label>
-                        <input  name="SistemaContabilidad" className="empresa_input form-control col-3" value={this.props.state.SistemaContabilidad} type="text" />
+                        <input  name="SistemaContabilidad" className="empresa_input form-control col-3" onChange={this.props.handleChange} value={this.props.state.SistemaContabilidad} type="text" />
                         <label className="col-3">Sistema de Emisión </label>
-                        <input  name="SistemaEmision" className="empresa_input form-control col-3" value={this.props.state.SistemaEmision} type="text" />
+                        <input  name="SistemaEmision" className="empresa_input form-control col-3" onChange={this.props.handleChange} value={this.props.state.SistemaEmision} type="text" />
                     </div>                       
                     <div className="row form-group col-12">
                         <label className="col-3">Tipo Plan Sunat</label>

@@ -18,6 +18,9 @@ function loadImage(url) {
       img.crossOrigin = "anonymous";
       // img.style.height = "40px";
       // img.style.width = "40px";
+
+      //Creo que acá debo llamar al getLogo e insertar el url en img.src
+
       img.src = url;
       console.log(img);
     });

@@ -9,6 +9,7 @@ import Mastercard from "./images/mastercard.png";
 import Visa from "./images/visa.png";
 import American from "./images/american.png";
 import OtrosPagos from "./images/otros.png";
+import Credito from "./images/credito.png";
 
 function listProductosCarrito(data) {
   return data.map(item => {
@@ -19,8 +20,8 @@ function listProductosCarrito(data) {
             <p>{item.Cantidad}</p>
             <p>{item.NombreProducto}</p>
             <p>{item.NombrePresentacion}</p>
-            <p>{item.PrecioVenta}</p>
-            <p>{item.PrecioVenta * item.Cantidad}</p>
+            <p>{item.PrecioVenta.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2})}</p>
+            <p>{(item.PrecioVenta * item.Cantidad).toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2})}</p>
           </card>
         </div>
       </>
@@ -28,7 +29,12 @@ function listProductosCarrito(data) {
   });
 }
 
-function getDetallesPago(Pagos, updateMontoPago, updateReferenciaPago,handleFocus) {
+function getDetallesPago(
+  Pagos,
+  updateMontoPago,
+  updateReferenciaPago,
+  handleFocus
+) {
   return Pagos.map((pago, index) => {
     return (
       <DetallePago
@@ -91,7 +97,7 @@ const PagosUI = props => {
           {/* <div className="calculadora">{/* AQUÍ IRÁ LA CALCULADORA</div> */}
 
           <div className="encabezado">
-            <div className="mt-3">Pagos</div>
+            <div className="mt-3">PAGOS - {props.TipoModalidadPago}</div>
             <div className="pagos__tipo--comprobante">
               <button
                 type="button"
@@ -156,7 +162,9 @@ const PagosUI = props => {
                   src={EfectivoImg}
                   className="btn btn-outline-success"
                   onClick={props.handleTipoPago(1)}
-                  data-toggle="tooltip" data-placement="bottom" title="Efectivo"
+                  data-toggle="tooltip"
+                  data-placement="bottom"
+                  title="Efectivo"
                 />
               </div>
               <div className="pagos__methods">
@@ -165,7 +173,9 @@ const PagosUI = props => {
                   src={Mastercard}
                   className="btn btn-outline-danger"
                   onClick={props.handleTipoPago(2)}
-                  data-toggle="tooltip" data-placement="bottom" title="Mastercard"
+                  data-toggle="tooltip"
+                  data-placement="bottom"
+                  title="Mastercard"
                 />
               </div>
               <div className="pagos__methods">
@@ -174,7 +184,9 @@ const PagosUI = props => {
                   src={Visa}
                   className="btn btn-outline-primary"
                   onClick={props.handleTipoPago(3)}
-                  data-toggle="tooltip" data-placement="bottom" title="Visa"
+                  data-toggle="tooltip"
+                  data-placement="bottom"
+                  title="Visa"
                 />
               </div>
               <div className="pagos__methods">
@@ -183,7 +195,9 @@ const PagosUI = props => {
                   src={American}
                   className="btn btn-outline-info"
                   onClick={props.handleTipoPago(4)}
-                  data-toggle="tooltip" data-placement="bottom" title="American Express"
+                  data-toggle="tooltip"
+                  data-placement="bottom"
+                  title="American Express"
                 />
               </div>
               <div className="pagos__methods">
@@ -192,7 +206,20 @@ const PagosUI = props => {
                   src={OtrosPagos}
                   className="btn btn-outline-warning"
                   onClick={props.handleTipoPago(5)}
-                  data-toggle="tooltip" data-placement="bottom" title="Otros métodos de pago"
+                  data-toggle="tooltip"
+                  data-placement="bottom"
+                  title="Otros métodos de pago"
+                />
+              </div>
+              <div className="pagos__methods">
+                <input
+                  type="image"
+                  src={Credito}
+                  className="btn btn-outline-danger"
+                  onClick={props.handleTipoPago(6)}
+                  data-toggle="tooltip"
+                  data-placement="bottom"
+                  title="Crédito"
                 />
               </div>
               {/* <div className="pagos__methods">
@@ -208,7 +235,7 @@ const PagosUI = props => {
                   className="input"
                   aria-label="Soles"
                   placeholder="0.00"
-                  value={props.Descuento}
+                  value={props.Descuento && props.Descuento.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2})}
                   onChange={props.handleDescuento}
                   onKeyUp={props.handleDescuentoOnKeyUp}
                 />
@@ -221,7 +248,7 @@ const PagosUI = props => {
                   aria-label="Soles"
                   placeholder="0.00"
                   readOnly
-                  value={props.Vuelto}
+                  value={props.Vuelto && props.Vuelto.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2})}
                 />
               </div>
               <div className="input__container">
@@ -241,21 +268,21 @@ const PagosUI = props => {
         <div className="totals__container">
           <div className="totals__container--item">
             <p value={props.TotalGravadas}>
-              Gravado <strong>{props.TotalGravadas}</strong>
+              Gravado <strong>{props.TotalGravadas.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2})}</strong>
             </p>
             <p value={props.TotalInafectas}>
-              Inafecto <strong>{props.TotalInafectas}</strong>
+              Inafecto <strong>{props.TotalInafectas.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2})}</strong>
             </p>
             <p value={props.TotalExoneradas}>
-              Exonerado <strong>{props.TotalExoneradas}</strong>
+              Exonerado <strong>{props.TotalExoneradas.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2})}</strong>
             </p>
           </div>
           <div className="totals__container--item">
             <p value={props.TotalICBPER}>
-              ICBPER <strong>{props.TotalICBPER}</strong>
+              ICBPER <strong>{props.TotalICBPER.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2})}</strong>
             </p>
             <p value={props.TotalIGV}>
-              IGV <strong>{props.TotalIGV}</strong>
+              IGV <strong>{props.TotalIGV.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2})}</strong>
             </p>
             <p>
               Redondeo <strong>0.00</strong>
@@ -263,43 +290,46 @@ const PagosUI = props => {
           </div>
           <div className="totals__container--item-total">
             <p>Total S./</p>
-            <input type="text" value={props.Total} readOnly></input>            
-          </div>         
-          
-          <div className="totals__container--item">
-          <div className="totals__container--item-total-pendiente">
-            <p>Pendiente: <strong>{round(props.Total - props.TotalPagado,2)}</strong></p>                        
+            <input type="text" value={props.Total.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2})} readOnly></input>
           </div>
-          <div>
-            <LinkButton
-              to="/gestionpreventas"
-              className="btn btn-outline-primary mr-3"
-            >
-              <i class="fas fa-chevron-circle-left"></i>
-            </LinkButton>
-            <button
-              type="submit"
-              className="pagos__boton btn btn-primary"
-              onClick={props.handlePagar}
-            >
-              Pagar
-            </button>
-            {props.Venta && (
-              <>
-                <button
-                  className="btn btn-outline-info ml-1 ml-5"
-                  onClick={props.handlePrintTicket}
-                >
-                  80 <i className="fas fa-print"></i>
-                </button>
-                <button
-                  onClick={() => printA4(props.DetallesVenta, props.Venta)}
-                  className="btn btn-outline-primary ml-1"
-                >
-                  A4 <i class="fas fa-print"></i>
-                </button>
-              </>
-            )}
+
+          <div className="totals__container--item">
+            <div className="totals__container--item-total-pendiente">
+              <p>
+                Pendiente:{" "}
+                <strong>{round(props.Total - props.TotalPagado, 2).toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2})}</strong>
+              </p>
+            </div>
+            <div>
+              <LinkButton
+                to="/gestionpreventas"
+                className="btn btn-outline-primary mr-3"
+              >
+                <i class="fas fa-chevron-circle-left"></i>
+              </LinkButton>
+              <button
+                type="submit"
+                className="pagos__boton btn btn-primary"
+                onClick={props.handlePagar}
+              >
+                Pagar
+              </button>
+              {props.Venta && (
+                <>
+                  <button
+                    className="btn btn-outline-info ml-1 ml-5"
+                    onClick={props.handlePrintTicket}
+                  >
+                    80 <i className="fas fa-print"></i>
+                  </button>
+                  <button
+                    onClick={() => printA4(props.DetallesVenta, props.Venta)}
+                    className="btn btn-outline-primary ml-1"
+                  >
+                    A4 <i class="fas fa-print"></i>
+                  </button>
+                </>
+              )}
             </div>
           </div>
         </div>

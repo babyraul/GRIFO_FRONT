@@ -191,8 +191,8 @@ function listPrecios(
       <>
         <tr key={precio.IdPrecio}>
           <td>{precio.Nombre}</td>
-          <td>{precio.Precio}</td>
-          {AfectacionProducto && <td>{precio.PrecioIGV}</td>}
+          <td>{precio.Precio.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2})}</td>
+          {AfectacionProducto && <td>{parseFloat(precio.PrecioIGV).toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2})}</td>}
           <td>{precio.Abreviatura}</td>
           <td>{precio.Cantidad}</td>
           <td>
@@ -381,7 +381,7 @@ function VerDetallesPresentacionUI(props) {
                       <input
                         name="Precio"
                         onChange={props.handlePrecio}
-                        value={props.precio.Precio}
+                        value={props.precio.Precio && props.precio.Precio.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2})}
                         className="form-control"
                         required
                         type="text"
@@ -397,7 +397,7 @@ function VerDetallesPresentacionUI(props) {
                         <input
                           name="PrecioIGV"
                           onChange={props.handlePrecioIGV}
-                          value={props.PrecioIGV}
+                          value={props.PrecioIGV && props.PrecioIGV.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2})}
                           className="form-control"
                           required
                           type="text"

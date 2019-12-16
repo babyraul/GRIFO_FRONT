@@ -1,8 +1,9 @@
 export class Style {
-    constructor(size, type, lineHeightFactor = 1.15) {
+    constructor(size, type, lineHeightFactor = 1.15, align='left') {
       this.size = size;
       this.type = type;
       this.lineHeightFactor = lineHeightFactor;
+      this.align = align;
     }
   }
   
@@ -36,7 +37,7 @@ export class Style {
       const textList = typeof data === "string" ? [data] : data;
       textList.forEach(text => {
         if (text === null) return;
-        const { size, type, lineHeightFactor } = this.style;
+        const { size, type, lineHeightFactor, align } = this.style;
         this.doc.setFontSize(size);
         this.doc.setFontType(type);
         this.doc.setLineHeightFactor(lineHeightFactor);
@@ -44,7 +45,8 @@ export class Style {
         const wrappedText = this.width
           ? this.doc.splitTextToSize(text, this.width)
           : [text];
-        this.doc.text(wrappedText, this.x, this.y);
+        const startX = align === 'right' ? this.x + this.width : this.x
+        this.doc.text(wrappedText, startX, this.y, align);
         this.y += lineHeight * wrappedText.length;
       });
     }

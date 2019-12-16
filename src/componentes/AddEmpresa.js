@@ -17,6 +17,7 @@ import { validarInputsEmpresa } from "./empresasComponentes/EmpresasValidator.js
 import { notificationAdd,notificationError } from './empresasComponentes/EmpresasNotify.js'
 import PageLoading from './PageLoading.js';
 import './styles/tabla.css';
+import apiFetch from '../helpers/apiFetch.js';
 
 
 class AddEmpresa extends React.Component{
@@ -48,6 +49,7 @@ constructor(){
             // Firma: null,
             Retenedor:"Inactivo",
             Percepcion:"Inactivo",
+            EsRuss:"Inactivo",
             IdPlanSunat:1,
             IdMoneda:1,
             ContribuyenteCondicion: null, 
@@ -88,6 +90,7 @@ constructor(){
 
             checkRetenedor:false,
             checkPercepcion:false,
+            checkEsRuss:false,
             
             ubigeoReg:[],
             ubigeoProv:[],
@@ -105,6 +108,7 @@ constructor(){
         this.newEmpresa=this.newEmpresa.bind(this)
         this.handleChange=this.handleChange.bind(this)
         this.RegionChange=this.RegionChange.bind(this)
+        this.EsRussChange = this.EsRussChange.bind(this);
         this.getUbigeo= this.getUbigeo.bind(this)
         this.getPlanesSunat= this.getPlanesSunat.bind(this)
         this.ProvinciaChange=this.ProvinciaChange.bind(this)
@@ -130,24 +134,37 @@ SubirLogo = (e) => {
     var archivoRuta = logoInput.value;
     var extPermitidas = /(.png|.jpg|.jpeg|.PNG|.JPG|.JPEG)$/i;
     if (!extPermitidas.exec(archivoRuta)){
-        alert('Sube una imagen');
+        alert('Ingrese una imagen con alguno de los siguientes formatos: .jpeg/.jpg/.png.');
         logoInput.value='';
         //document.getElementById('visorLogo').innerHTML = ''; //Visualizar el logo
         return false;
-    }else{
-        if(logoInput.files && logoInput.files[0]){
+    }else if(logoInput.files && logoInput.files[0]){
             var visor = new FileReader();
             visor.onload = (e) => {
-                //console.log(e.target.result)
-                document.getElementById('visorLogo').innerHTML = '<img name="Logo" src="' + e.target.result+'" >';
+                var image = new Image();
+                image.src = e.target.result;
+                image.onload = function() { //Mantener el function ya que con = () => se cae, hacer la prueba de bandera con function ()
+                    console.log("img ------ ",this.width);
+                    //Acá se necesita hacer la validacion del tamaño de la imagen y evitar que se guarde. //si cumple el tamaño insertarlo en visorLogo
+                    if(this.width == 320 && this.height == 65){
+                        document.getElementById('visorLogo').innerHTML = '<img name="Logo" src="' + e.target.result+'" >';//El que permite visaulizar el logo subido
+                    } else {
+                        alert('La imagen debe ser tener 320 de ancho y 65 de alto');
+                        logoInput.value='';
+                        return false;
+                    }
+
+                };
+                
             }
+            //bandera para ver si se hace el readAsDataURL o no se ejecuta primero el readAsDataURl y el append y luego el onload. ver el orden
+            
             visor.readAsDataURL(logoInput.files[0]);
            //console.log(visor.result);
-        }
     }
 
-    //console.log("LogoInput: ",logoInput.value)
-    this.state.pruebaLogo.append("Logo",e.target.files[0],`${this.state.Ruc}.jpeg`);
+    //Bandera para saber si se hace el append o no
+    this.state.pruebaLogo.append("Logo",e.target.files[0],`${this.state.Ruc}.jpeg`); //El que guarda y esta listo para enviarse al back
     console.log(this.state.pruebaLogo)
 }
 
@@ -157,7 +174,7 @@ SubirFirma = (e) => {
     var archivoRuta = FirmaInput.value;
     var extPermitidas = /(.png|.jpg|.jpeg|.PNG|.JPG|.JPEG)$/i;
     if (!extPermitidas.exec(archivoRuta)){
-        alert('Sube una imagen');
+        alert('Ingrese una imagen con alguno de los siguientes formatos: .jpeg/.jpg/.png.');
         FirmaInput.value='';
         //document.getElementById('visorFirma').innerHTML = ''; //Visualizar el Firma
         return false;
@@ -255,7 +272,14 @@ PercepcionChange = () =>{
         this.setState({Percepcion: "Activo",checkPercepcion: true})
     }
 }
-
+EsRussChange = () =>{
+    if(this.state.EsRuss === "Activo"){
+      this.setState({ EsRuss:"Inactivo", checkEsRuss:false })
+    } else {
+        this.setState({ EsRuss:"Activo",  checkEsRuss:true })
+    }
+    console.log("EsRussChange: ",this.state.EsRuss)
+  }
 newEmpresa = (e) =>{
     
     let valido = true
@@ -263,9 +287,10 @@ newEmpresa = (e) =>{
       val.length>1 && (valido=false)
     })
     //console.log(this.state)
+
     if(valido){
         //notificationAdd()
-        fetch('/api/empresas/',{
+        apiFetch('/api/empresas/',["_estadoInsertarEmpresa"] ,{
             method:'POST',
             body:JSON.stringify({
                 Ruc: this.state.Ruc,
@@ -288,6 +313,7 @@ newEmpresa = (e) =>{
                 // Firma:this.state.Firma,
                 Retenedor:this.state.Retenedor,
                 Percepcion:this.state.Percepcion,
+                EsRuss:this.state.EsRuss,
                 IdPlanSunat:this.state.IdPlanSunat,
                 ContribuyenteCondicion:this.state.ContribuyenteCondicion, 
                 ContribuyenteEstado:this.state.ContribuyenteEstado, 
@@ -302,16 +328,9 @@ newEmpresa = (e) =>{
                 'Content-Type':'application/json'
             }
         })
-        .then(res=>res.json())
-        .then(responseData => {
-            const [[table_data], [header]] = responseData;
-            let error = false;
-            if (header._estadoInsertarEmpresa) error = header._estadoInsertarEmpresa;
-            else if (header._estadoInsertarEmpresa !== true)
-              error = header._estadoInsertarEmpresa;
-            if (error) {
-              swal("ERROR", error, "error");
-            } else {
+        .then(({data_tables, error}) => { //data tables arreglo de tablas
+            const [table_data] = data_tables;
+            if (!error) {
               const [{ IdEmpresa }] = table_data;
               this.setState({ IdEmpresaNew: IdEmpresa });
               this.props.history.push("/empresas/");
@@ -603,6 +622,7 @@ render = () =>{
                                     getUbigeo = {this.getUbigeo}
                                     RetenedorChange = {this.RetenedorChange}
                                     PercepcionChange = {this.PercepcionChange}
+                                    EsRussChange = {this.EsRussChange}
                                     MonedaChange = {this.MonedaChange}
                                     getMoneda = {this.getMoneda}
                                 />
