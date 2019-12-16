@@ -12,7 +12,7 @@ import {
   FACTURA,
   VALE,
   PAGO_CREDITO,
-  CREDITO, 
+  CREDITO,
   QUINCEDIAS,
   TREINTADIAS,
   CUARENTAYCINCODIAS,
@@ -145,42 +145,47 @@ class Pagos extends Component {
   }
 
   async getTotales(Items) {
-
     let TotalICBPER = 0;
     let TotalImporteGravadas = 0;
     let TotalExoneradas = 0;
     let TotalInafectas = 0;
     let TotalGratuitas = 0;
 
-    Items.forEach( item => {
-      if (item.IdAfectacionIgv === 19)                              TotalICBPER += (item.Cantidad * ICBPER);
-      if (item.IdGrupoClasificacionIgv === 1 && item.Gratuito === 0) TotalImporteGravadas    += (item.PrecioVenta * item.Cantidad);
-      if (item.IdGrupoClasificacionIgv === 1 && item.Gratuito === 1) TotalGratuitas  += (item.PrecioVenta * item.Cantidad)/(1 + IGV);
-      if (item.IdGrupoClasificacionIgv === 2 && item.Gratuito === 1) TotalGratuitas    += (item.PrecioVenta * item.Cantidad);
-      if (item.IdGrupoClasificacionIgv === 3 && item.Gratuito === 1) TotalGratuitas    += (item.PrecioVenta * item.Cantidad);
-      if (item.IdGrupoClasificacionIgv === 2 && item.Gratuito === 0) TotalExoneradas += (item.Cantidad * item.PrecioVenta);
-      if (item.IdGrupoClasificacionIgv === 3 && item.Gratuito === 0) TotalInafectas += (item.Cantidad * item.PrecioVenta);
+    Items.forEach(item => {
+      if (item.IdAfectacionIgv === 19) TotalICBPER += item.Cantidad * ICBPER;
+      if (item.IdGrupoClasificacionIgv === 1 && item.Gratuito === 0)
+        TotalImporteGravadas += item.PrecioVenta * item.Cantidad;
+      if (item.IdGrupoClasificacionIgv === 1 && item.Gratuito === 1)
+        TotalGratuitas += (item.PrecioVenta * item.Cantidad) / (1 + IGV);
+      if (item.IdGrupoClasificacionIgv === 2 && item.Gratuito === 1)
+        TotalGratuitas += item.PrecioVenta * item.Cantidad;
+      if (item.IdGrupoClasificacionIgv === 3 && item.Gratuito === 1)
+        TotalGratuitas += item.PrecioVenta * item.Cantidad;
+      if (item.IdGrupoClasificacionIgv === 2 && item.Gratuito === 0)
+        TotalExoneradas += item.Cantidad * item.PrecioVenta;
+      if (item.IdGrupoClasificacionIgv === 3 && item.Gratuito === 0)
+        TotalInafectas += item.Cantidad * item.PrecioVenta;
     });
 
-    let TotalGravadas = TotalImporteGravadas / (1 + IGV);    
-    let TotalIGV = TotalImporteGravadas - TotalGravadas;    
+    let TotalGravadas = TotalImporteGravadas / (1 + IGV);
+    let TotalIGV = TotalImporteGravadas - TotalGravadas;
 
-    const subtotales =  TotalICBPER + TotalIGV + TotalGravadas + TotalExoneradas + TotalInafectas 
+    const subtotales =
+      TotalICBPER + TotalIGV + TotalGravadas + TotalExoneradas + TotalInafectas;
 
-    const Total = round(subtotales - Number
-      (this.state.Descuento), 2);
+    const Total = round(subtotales - Number(this.state.Descuento), 2);
 
+    let TotalDescuentoPorcentaje = 0;
 
-      let TotalDescuentoPorcentaje = 0;
-
-      if (this.state.Descuento > 0){
-        TotalDescuentoPorcentaje = this.state.Descuento / (TotalIGV + TotalGravadas + TotalExoneradas + TotalInafectas)
-        TotalGravadas = TotalGravadas / (1 + TotalDescuentoPorcentaje)
-        TotalInafectas = TotalInafectas / (1 + TotalDescuentoPorcentaje)
-        TotalExoneradas = TotalExoneradas / (1 + TotalDescuentoPorcentaje)
-        TotalIGV = TotalIGV / (1 + TotalDescuentoPorcentaje)
-      }
-
+    if (this.state.Descuento > 0) {
+      TotalDescuentoPorcentaje =
+        this.state.Descuento /
+        (TotalIGV + TotalGravadas + TotalExoneradas + TotalInafectas);
+      TotalGravadas = TotalGravadas / (1 + TotalDescuentoPorcentaje);
+      TotalInafectas = TotalInafectas / (1 + TotalDescuentoPorcentaje);
+      TotalExoneradas = TotalExoneradas / (1 + TotalDescuentoPorcentaje);
+      TotalIGV = TotalIGV / (1 + TotalDescuentoPorcentaje);
+    }
 
     this.setState({
       Total: Total,
@@ -193,7 +198,7 @@ class Pagos extends Component {
       Gratuitas: TotalGratuitas
     });
 
-    return 
+    return;
   }
 
   async getPreventa(IdPreventa) {
@@ -244,8 +249,12 @@ class Pagos extends Component {
           IdTipoPago,
           Monto: this.state.Total - this.state.TotalPagado,
           Referencia: null,
-          FechaPago: (IdTipoPago === 6) && new Date(new Date().setDate(new Date().getDate() + 15)),
-          IdPlazoCredito: (IdTipoPago === 6) && 1 
+          FechaPago:
+            (IdTipoPago === PAGO_CREDITO) ?
+            (new Date(new Date().setDate(new Date().getDate() + 15))):
+            (new Date(new Date().setDate(new Date().getDate())))
+            ,
+          IdPlazoCredito: IdTipoPago === PAGO_CREDITO && 1
         }
       ]
     });
@@ -270,37 +279,37 @@ class Pagos extends Component {
     let diasCredito = 0;
     switch (Number(PlazoCredito)) {
       case QUINCEDIAS:
-          diasCredito = 15
+        diasCredito = 15;
         break;
       case TREINTADIAS:
-          diasCredito = 30
+        diasCredito = 30;
         break;
       case CUARENTAYCINCODIAS:
-          diasCredito = 45
+        diasCredito = 45;
         break;
       case SESENTADIAS:
-          diasCredito = 60
+        diasCredito = 60;
         break;
       case NOVENTADIAS:
-          diasCredito = 90
+        diasCredito = 90;
         break;
       case CIENTOVEINTEDIAS:
-          diasCredito = 120
+        diasCredito = 120;
         break;
       case CIENTOCINCUENTADIAS:
-          diasCredito = 150
+        diasCredito = 150;
         break;
       case CIENTOOCHENTADIAS:
-          diasCredito = 180
+        diasCredito = 180;
         break;
     }
-    const Fecha = new Date()
-    Fecha.setDate(Fecha.getDate() + diasCredito)    
-    Pagos[Index].FechaPago = await Fecha;  
+    const Fecha = new Date();
+    Fecha.setDate(Fecha.getDate() + diasCredito);
+    Pagos[Index].FechaPago = await Fecha;
     Pagos[Index].IdPlazoCredito = PlazoCredito;
     this.setState({
       Pagos: Pagos
-    });    
+    });
   }
 
   handleFocus(event) {
@@ -341,7 +350,7 @@ class Pagos extends Component {
     this.setState({
       Descuento: e.target.value
     });
-    
+
     await this.getTotales(this.state.detallePreventa);
     await this.getVuelto();
   }
@@ -492,7 +501,7 @@ class Pagos extends Component {
         Number(pago.Monto),
         pago.IdTipoPago === PAGO_CREDITO ? "PENDIENTE" : "PAGADO",
         pago.Referencia,
-        moment(pago.FechaPago).format("YYYY-MM-DD")
+        pago.FechaPago && moment(pago.FechaPago).format("YYYY-MM-DD")
       ];
     });
     if (this.state.TipoComprobante !== VALE) {
