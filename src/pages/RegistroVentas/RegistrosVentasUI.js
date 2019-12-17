@@ -519,6 +519,7 @@ const RegistrosVentasUI = props => {
                   getProps: (state, rowInfo, column) => {
                     return {
                       style: {
+                        textAlign:"right",
                         background:
                           rowInfo && rowInfo.row.Estado === "ANULADA"
                             ? "#ffcccc"
@@ -539,6 +540,7 @@ const RegistrosVentasUI = props => {
                   getProps: (state, rowInfo, column) => {
                     return {
                       style: {
+                        textAlign:"right",
                         background:
                           rowInfo && rowInfo.row.Estado === "ANULADA"
                             ? "#ffcccc"
@@ -559,6 +561,7 @@ const RegistrosVentasUI = props => {
                   getProps: (state, rowInfo, column) => {
                     return {
                       style: {
+                        textAlign:"right",
                         background:
                           rowInfo && rowInfo.row.Estado === "ANULADA"
                             ? "#ffcccc"
@@ -579,6 +582,7 @@ const RegistrosVentasUI = props => {
                   getProps: (state, rowInfo, column) => {
                     return {
                       style: {
+                        textAlign:"right",
                         background:
                           rowInfo && rowInfo.row.Estado === "ANULADA"
                             ? "#ffcccc"
@@ -599,6 +603,7 @@ const RegistrosVentasUI = props => {
                   getProps: (state, rowInfo, column) => {
                     return {
                       style: {
+                        textAlign:"right",
                         background:
                           rowInfo && rowInfo.row.Estado === "ANULADA"
                             ? "#ffcccc"
@@ -619,6 +624,7 @@ const RegistrosVentasUI = props => {
                   getProps: (state, rowInfo, column) => {
                     return {
                       style: {
+                        textAlign:"right",
                         background:
                           rowInfo && rowInfo.row.Estado === "ANULADA"
                             ? "#ffcccc"
@@ -639,6 +645,7 @@ const RegistrosVentasUI = props => {
                   getProps: (state, rowInfo, column) => {
                     return {
                       style: {
+                        textAlign:"right",
                         background:
                           rowInfo && rowInfo.row.Estado === "ANULADA"
                             ? "#ffcccc"
