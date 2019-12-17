@@ -384,10 +384,12 @@ class EmpresasEdit extends React.Component {
         if(EsRuss === "Activo"){
           this.setState({
             checkEsRuss: true,
+            EsRuss:'Activo'
           })
         } else{
           this.setState({
             checkEsRuss: false,
+            EsRuss:'Inactivo'
           })
         }
     }
