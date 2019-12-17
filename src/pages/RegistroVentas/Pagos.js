@@ -252,8 +252,7 @@ class Pagos extends Component {
           FechaPago:
             (IdTipoPago === PAGO_CREDITO) ?
             (new Date(new Date().setDate(new Date().getDate() + 15))):
-            (new Date(new Date().setDate(new Date().getDate())))
-            ,
+            (new Date(new Date().setDate(new Date().getDate()))),
           IdPlazoCredito: IdTipoPago === PAGO_CREDITO && 1
         }
       ]
