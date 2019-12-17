@@ -152,7 +152,8 @@ class PreventasList extends React.Component{
                                                   d.Total.toLocaleString('en-GB', { minimumFractionDigits:2, maximumFractionDigits: 2 })),
                                                 filterMethod: (filter, rows) =>
                                                   matchSorter(rows, filter.value, { keys: ["Total"] }),
-                                                filterAll: true
+                                                filterAll: true,
+                                                style:{textAlign:"right"}
                                             },
                                             {
                                                 Header: "Pago",
