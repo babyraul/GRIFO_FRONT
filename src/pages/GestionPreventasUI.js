@@ -220,6 +220,9 @@ const GestionPreventasUI = props => {
                     matchSorter(rows, filter.value, {
                       keys: ["Total"]
                     }),
+                    style:{
+                      textAlign:"right"
+                    },
                   filterAll: true
                 },
                 {

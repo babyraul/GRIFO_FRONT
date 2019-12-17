@@ -393,6 +393,9 @@ class DetalleRegistroVale extends Component {
                     matchSorter(rows, filter.value, {
                       keys: ["PrecioVenta"]
                     }),
+                    style:{
+                      textAlign:"right"
+                    },
                   filterAll: true
                 },
                 {
@@ -403,6 +406,9 @@ class DetalleRegistroVale extends Component {
                     matchSorter(rows, filter.value, {
                       keys: ["Importe"]
                     }),
+                    style:{
+                      textAlign:"right"
+                    },
                   filterAll: true
                 }
               ]
