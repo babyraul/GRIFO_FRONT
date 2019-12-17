@@ -2,6 +2,8 @@ import jsPDF from "jspdf";
 import QRCode from "qrcode";
 import { Style, Section } from "./ClasesImpresion";
 import { VALE } from "../../Global";
+import "react-moment";
+import moment from "moment";
 
 function loadImage(url) {
   return new Promise(resolve => {
@@ -26,7 +28,7 @@ async function printA4(DetallesVenta, Venta) {
     return {
       ...producto,
       PrecioVenta: producto.PrecioVenta.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2}),
-      Importe: producto.Importe.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2})
+      Importe: producto.Importe.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2}),
     }
   })
 
@@ -95,7 +97,7 @@ async function printA4(DetallesVenta, Venta) {
     EmpresaTittleSection.x - 20
   );
 
-  clienteSection.write(`FECHA DE EMISIÓN: ${Venta.FechaEmision}`);
+  clienteSection.write(`FECHA DE EMISIÓN: ${moment(Venta.FechaEmision).format("DD-MM-YYYY")}`);
   clienteSection.write(`DNI / RUC: ${Venta.NroTipoDocumento}`);
   clienteSection.write(
     `NOMBRE / RAZÓN SOCIAL: ${Venta.RazonSocial}`,
@@ -159,7 +161,7 @@ async function printA4(DetallesVenta, Venta) {
       "|" +
       Venta.Total +
       "|" +
-      Venta.FechaEmision +
+      moment(Venta.FechaEmision).format("DD-MM-YYYY") +
       "|" +
       Venta.CodigoDocumentoCliente +
       "|" +

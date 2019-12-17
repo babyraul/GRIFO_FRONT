@@ -376,6 +376,7 @@ const ValesUI = props => {
                   getProps: (state, rowInfo, column) => {
                     return {
                       style: {
+                        textAlign:"right",
                         background:
                           rowInfo && rowInfo.row.Estado === "ANULADO"
                             ? "#ffcccc"

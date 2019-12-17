@@ -32,6 +32,17 @@ export const PASAPORTE = 7;
 export const GENERICO = 99;
 export const CEDULA_DIPLOMATICA_IDENTIDAD = 'A';
 
+//PLAZOS DE CRÉDITOS
+export const QUINCEDIAS = 1;
+export const TREINTADIAS = 2;
+export const CUARENTAYCINCODIAS = 3;
+export const SESENTADIAS = 4;
+export const NOVENTADIAS = 5;
+export const CIENTOVEINTEDIAS = 6;
+export const CIENTOCINCUENTADIAS = 7;
+export const CIENTOOCHENTADIAS = 8;
+
+
 
 //Ajuste de decimales -- documentacion: https://developer.mozilla.org/es/docs/Web/JavaScript/Referencia/Objetos_globales/Math/floor
 export const decimalAdjust = function (type, value, exp) {

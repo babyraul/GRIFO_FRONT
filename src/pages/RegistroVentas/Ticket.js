@@ -2,6 +2,8 @@ import jsPDF from "jspdf";
 import QRCode from "qrcode";
 import { Style, Section } from "./ClasesImpresion";
 import { VALE } from "../../Global";
+import "react-moment";
+import moment from "moment";
 
 function loadImage(url) {
   return new Promise(resolve => {
@@ -115,7 +117,7 @@ async function printTicket(DetallesVenta, Venta) {
     EmpresaDataSection.width
   );
 
-  clienteSection.write(`FECHA DE EMISIÓN: ${Venta.FechaEmision}`);
+  clienteSection.write(`FECHA DE EMISIÓN: ${moment(Venta.FechaEmision).format("DD-MM-YYYY")}`);
 
   clienteSection.write(
     `NOMBRE CLIENTE / RAZÓN SOCIAL: ${Venta.RazonSocial}`,
@@ -300,7 +302,7 @@ async function printTicket(DetallesVenta, Venta) {
         "|" +
         Venta.Total +
         "|" +
-        Venta.FechaEmision +
+        moment(Venta.FechaEmision).format("DD-MM-YYYY") +
         "|" +
         Venta.CodigoDocumentoCliente +
         "|" +

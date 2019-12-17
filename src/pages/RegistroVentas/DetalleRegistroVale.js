@@ -298,6 +298,16 @@ class DetalleRegistroVale extends Component {
                       keys: ["Referencia"]
                     }),
                   filterAll: true
+                },
+                {
+                  Header: "Fecha de Pago",
+                  id: "FechaPago",
+                  accessor: d => d.FechaPago,
+                  filterMethod: (filter, rows) =>
+                    matchSorter(rows, filter.value, {
+                      keys: ["FechaPago"]
+                    }),
+                  filterAll: true
                 }
               ]
             }
@@ -377,12 +387,15 @@ class DetalleRegistroVale extends Component {
                 },
                 {
                   Header: "Precio",
-                  id: "PrecioVale",
-                  accessor: d => d.PrecioVale && d.PrecioVale.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2}),
+                  id: "PrecioVenta",
+                  accessor: d => d.PrecioVenta && d.PrecioVenta.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2}),
                   filterMethod: (filter, rows) =>
                     matchSorter(rows, filter.value, {
-                      keys: ["PrecioVale"]
+                      keys: ["PrecioVenta"]
                     }),
+                    style:{
+                      textAlign:"right"
+                    },
                   filterAll: true
                 },
                 {
@@ -393,6 +406,9 @@ class DetalleRegistroVale extends Component {
                     matchSorter(rows, filter.value, {
                       keys: ["Importe"]
                     }),
+                    style:{
+                      textAlign:"right"
+                    },
                   filterAll: true
                 }
               ]

@@ -276,6 +276,9 @@ class DetalleRegistroVenta extends Component {
                   Header: "Monto",
                   id: "Monto",
                   accessor: d => d.Monto.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2}),
+                  style:{
+                    textAlign:"right"
+                  },
                   filterMethod: (filter, rows) =>
                     matchSorter(rows, filter.value, { keys: ["Monto"] }),
                   filterAll: true
@@ -295,6 +298,16 @@ class DetalleRegistroVenta extends Component {
                   filterMethod: (filter, rows) =>
                     matchSorter(rows, filter.value, {
                       keys: ["Referencia"]
+                    }),
+                  filterAll: true
+                },
+                {
+                  Header: "FechaPago",
+                  id: "FechaPago",
+                  accessor: d => d.FechaPago,
+                  filterMethod: (filter, rows) =>
+                    matchSorter(rows, filter.value, {
+                      keys: ["FechaPago"]
                     }),
                   filterAll: true
                 }
@@ -382,6 +395,9 @@ class DetalleRegistroVenta extends Component {
                     matchSorter(rows, filter.value, {
                       keys: ["PrecioVenta"]
                     }),
+                    style:{
+                      textAlign:"right"
+                    },
                   filterAll: true
                 },
                 {
@@ -392,6 +408,9 @@ class DetalleRegistroVenta extends Component {
                     matchSorter(rows, filter.value, {
                       keys: ["Importe"]
                     }),
+                    style:{
+                      textAlign:"right"
+                    },
                   filterAll: true
                 }
               ]

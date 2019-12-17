@@ -16,7 +16,8 @@ class RegistrosVentas extends Component {
       Mes: null,
       Year: null,
       Ruc: null,
-      reportePLE: null
+      reportePLE: null,
+      xmlresponse: null
     };
     this.getVentas = this.getVentas.bind(this);
     this.handleVerVenta = this.handleVerVenta.bind(this);
@@ -25,6 +26,7 @@ class RegistrosVentas extends Component {
     this.getRUC = this.getRUC.bind(this);
     this.downloadPLE = this.downloadPLE.bind(this);
     this.handleMonthPickerChange = this.handleMonthPickerChange.bind(this);
+    this.handleEnviarVenta = this.handleEnviarVenta.bind(this);
   }
   componentDidMount() {
     const Fecha = new Date();
@@ -157,6 +159,23 @@ class RegistrosVentas extends Component {
     return () => {
       this.props.history.push(`/detalleregistroventas/${IdRegistroVentas}`);
     };
+  }
+
+  async handleEnviarVenta(IdRegistroVentas) {
+    return () => {
+      this.sendxml(IdRegistroVentas);
+    };
+  }
+
+ async sendxml(IdRegistroVentas){
+    try {
+      const response = await fetch(`http://172.16.16.206:5000/api/configFactElectronica/ce/${IdRegistroVentas}`);
+      const xmlresponse = await response.json();
+      this.setState({ xmlresponse: xmlresponse.respuesta, isLoading: false });
+      return xmlresponse;
+    } catch (error) {
+      this.setState({ error, isLoading: false });
+    }
   }
   handleSavePDF() {
     const mmPageSize = [700, 450];
@@ -340,6 +359,7 @@ class RegistrosVentas extends Component {
             pdfViewer={this.handleSavePDF}
             txtPLE={this.exportTxtPLE}
             handleMonthPickerChange={this.handleMonthPickerChange}
+            handleEnviarVenta={this.handleEnviarVenta}
           />
         </div>
       </>

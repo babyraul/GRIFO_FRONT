@@ -12,11 +12,22 @@ import {
   FACTURA,
   VALE,
   PAGO_CREDITO,
-  CREDITO
+  CREDITO,
+  QUINCEDIAS,
+  TREINTADIAS,
+  CUARENTAYCINCODIAS,
+  SESENTADIAS,
+  NOVENTADIAS,
+  CIENTOVEINTEDIAS,
+  CIENTOCINCUENTADIAS,
+  CIENTOOCHENTADIAS
 } from "../../Global";
 import jsPDF from "jspdf";
 import { Redirect } from "react-router-dom";
 import printTicket from "./Ticket";
+
+import "react-moment";
+import moment from "moment";
 
 class Pagos extends Component {
   constructor(props) {
@@ -47,7 +58,10 @@ class Pagos extends Component {
       TotalPagado: 0.0,
       Observaciones: null,
       Redirect: null,
-      TipoModalidadPago: "CONTADO"
+      TipoModalidadPago: "CONTADO",
+      plazosCredito: null,
+      IdPlazoCredito: 1,
+      Gratuitas: 0.0
     };
 
     this.handleTipoPago = this.handleTipoPago.bind(this);
@@ -60,7 +74,6 @@ class Pagos extends Component {
     this.getTotales = this.getTotales.bind(this);
     this.setTotalPagado = this.setTotalPagado.bind(this);
     this.getVuelto = this.getVuelto.bind(this);
-    this.handleDescuentoOnKeyUp = this.handleDescuentoOnKeyUp.bind(this);
     this.handleSavePDF = this.handleSavePDF.bind(this);
     this.handleObservaciones = this.handleObservaciones.bind(this);
     this.setRedirect = this.setRedirect.bind(this);
@@ -68,6 +81,8 @@ class Pagos extends Component {
     this.handleFocus = this.handleFocus.bind(this);
     this.getVale = this.getVale.bind(this);
     this.verificarTurno = this.verificarTurno.bind(this);
+    this.getPlazosCredito = this.getPlazosCredito.bind(this);
+    this.updateFechaPago = this.updateFechaPago.bind(this);
   }
 
   verificarTurno = async () => {
@@ -96,6 +111,7 @@ class Pagos extends Component {
       await this.getPreventa(IdPreventa);
       await this.getDetallePreventa(IdPreventa);
       await this.getTotales(this.state.detallePreventa);
+      await this.getPlazosCredito();
     }
   }
 
@@ -117,7 +133,7 @@ class Pagos extends Component {
 
   async getVuelto() {
     if (this.state.TotalPagado > this.state.Total) {
-      let vuelto = (await this.state.TotalPagado) - this.state.Total;
+      let vuelto = this.state.TotalPagado - this.state.Total;
       this.setState({
         Vuelto: round(vuelto, 2)
       });
@@ -129,120 +145,60 @@ class Pagos extends Component {
   }
 
   async getTotales(Items) {
-    //ICBPER
-    let icbper = await Items.map(item => {
-      if (item.IdAfectacionIgv === 19) {
-        return item.Cantidad * ICBPER;
-      } else {
-        return 0.0;
-      }
+    let TotalICBPER = 0;
+    let TotalImporteGravadas = 0;
+    let TotalExoneradas = 0;
+    let TotalInafectas = 0;
+    let TotalGratuitas = 0;
+
+    Items.forEach(item => {
+      if (item.IdAfectacionIgv === 19) TotalICBPER += item.Cantidad * ICBPER;
+      if (item.IdGrupoClasificacionIgv === 1 && item.Gratuito === 0)
+        TotalImporteGravadas += item.PrecioVenta * item.Cantidad;
+      if (item.IdGrupoClasificacionIgv === 1 && item.Gratuito === 1)
+        TotalGratuitas += (item.PrecioVenta * item.Cantidad) / (1 + IGV);
+      if (item.IdGrupoClasificacionIgv === 2 && item.Gratuito === 1)
+        TotalGratuitas += item.PrecioVenta * item.Cantidad;
+      if (item.IdGrupoClasificacionIgv === 3 && item.Gratuito === 1)
+        TotalGratuitas += item.PrecioVenta * item.Cantidad;
+      if (item.IdGrupoClasificacionIgv === 2 && item.Gratuito === 0)
+        TotalExoneradas += item.Cantidad * item.PrecioVenta;
+      if (item.IdGrupoClasificacionIgv === 3 && item.Gratuito === 0)
+        TotalInafectas += item.Cantidad * item.PrecioVenta;
     });
 
-    await this.setState({
-      ICBPERArray: icbper
-    });
+    let TotalGravadas = TotalImporteGravadas / (1 + IGV);
+    let TotalIGV = TotalImporteGravadas - TotalGravadas;
 
-    let reducer_icbper = (totalicbper, icbper) => totalicbper + icbper;
+    const subtotales =
+      TotalICBPER + TotalIGV + TotalGravadas + TotalExoneradas + TotalInafectas;
+
+    const Total = round(subtotales - Number(this.state.Descuento), 2);
+
+    let TotalDescuentoPorcentaje = 0;
+
+    if (this.state.Descuento > 0) {
+      TotalDescuentoPorcentaje =
+        this.state.Descuento /
+        (TotalIGV + TotalGravadas + TotalExoneradas + TotalInafectas);
+      TotalGravadas = TotalGravadas / (1 + TotalDescuentoPorcentaje);
+      TotalInafectas = TotalInafectas / (1 + TotalDescuentoPorcentaje);
+      TotalExoneradas = TotalExoneradas / (1 + TotalDescuentoPorcentaje);
+      TotalIGV = TotalIGV / (1 + TotalDescuentoPorcentaje);
+    }
 
     this.setState({
-      TotalICBPER: round(icbper.reduce(reducer_icbper), 2)
+      Total: Total,
+      Subtotales: subtotales,
+      TotalInafectas: TotalInafectas,
+      TotalExoneradas: TotalExoneradas,
+      TotalGravadas: TotalGravadas,
+      TotalIGV: TotalIGV,
+      TotalICBPER: TotalICBPER,
+      Gratuitas: TotalGratuitas
     });
 
-    //IGV
-    let igv = await Items.map(item => {
-      if (item.IdAfectacionIgv <= 8 || item.IdAfectacionIgv === 19) {
-        return item.PrecioVenta * item.Cantidad * IGV;
-      } else {
-        return 0.0;
-      }
-    });
-
-    await this.setState({
-      IGVs: igv
-    });
-
-    let reducer_igv = (totaliigv, igv) => totaliigv + igv;
-
-    this.setState({
-      TotalIGV: round(igv.reduce(reducer_igv), 2)
-    });
-
-    //Gravadas
-    let gravadas = await Items.map(item => {
-      if (item.IdAfectacionIgv <= 8 || item.IdAfectacionIgv === 19) {
-        return item.Cantidad * item.PrecioVenta;
-      } else {
-        return 0.0;
-      }
-    });
-
-    this.setState({
-      Gravadas: gravadas
-    });
-
-    let reducer_gravadas = (totalgravadas, gravadas) =>
-      totalgravadas + gravadas;
-
-    this.setState({
-      TotalGravadas: round(
-        gravadas.reduce(reducer_gravadas) - this.state.TotalIGV,
-        2
-      )
-    });
-
-    //Exoneradas
-    let exoneradas = await Items.map(item => {
-      if (item.IdAfectacionIgv >= 9 && item.IdAfectacionIgv <= 10) {
-        return item.Cantidad * item.PrecioVenta;
-      } else {
-        return 0.0;
-      }
-    });
-
-    await this.setState({
-      Exoneradas: exoneradas
-    });
-
-    let reducer_exoneradas = (totalexoneradas, exoneradas) =>
-      totalexoneradas + exoneradas;
-
-    this.setState({
-      TotalExoneradas: round(exoneradas.reduce(reducer_exoneradas), 2)
-    });
-
-    //Inafectas
-    let inafectas = await Items.map(item => {
-      if (item.IdAfectacionIgv >= 11 && item.IdAfectacionIgv <= 17) {
-        return item.Cantidad * item.PrecioVenta;
-      } else {
-        return 0.0;
-      }
-    });
-
-    await this.setState({
-      Inafectas: inafectas
-    });
-
-    let reducer_inafectas = (totalinafectas, inafectas) =>
-      totalinafectas + inafectas;
-
-    this.setState({
-      TotalInafectas: round(inafectas.reduce(reducer_inafectas), 2)
-    });
-
-    //Total
-    const subtotales = await Items.map(item => {
-      return item.Cantidad * item.PrecioVenta;
-    });
-
-    await this.setState({
-      Subtotales: subtotales
-    });
-    let reducer = (total, subtotales) => total + subtotales;
-
-    this.setState({
-      Total: round(subtotales.reduce(reducer) + this.state.TotalICBPER, 2)
-    });
+    return;
   }
 
   async getPreventa(IdPreventa) {
@@ -292,11 +248,69 @@ class Pagos extends Component {
         {
           IdTipoPago,
           Monto: this.state.Total - this.state.TotalPagado,
-          Referencia: null
+          Referencia: null,
+          FechaPago:
+            (IdTipoPago === PAGO_CREDITO) ?
+            (new Date(new Date().setDate(new Date().getDate() + 15))):
+            (new Date(new Date().setDate(new Date().getDate()))),
+          IdPlazoCredito: IdTipoPago === PAGO_CREDITO && 1
         }
       ]
     });
   }
+
+  async getPlazosCredito() {
+    try {
+      const response = await fetch("/api/pagos/plazoscredito");
+      const plazosCredito = await response.json();
+      this.setState({
+        plazosCredito: plazosCredito.respuesta,
+        isLoading: false
+      });
+    } catch (error) {
+      this.setState({ error, isLoading: false });
+    }
+  }
+
+  async updateFechaPago(Index, PlazoCredito) {
+    let Pagos = [...this.state.Pagos];
+
+    let diasCredito = 0;
+    switch (Number(PlazoCredito)) {
+      case QUINCEDIAS:
+        diasCredito = 15;
+        break;
+      case TREINTADIAS:
+        diasCredito = 30;
+        break;
+      case CUARENTAYCINCODIAS:
+        diasCredito = 45;
+        break;
+      case SESENTADIAS:
+        diasCredito = 60;
+        break;
+      case NOVENTADIAS:
+        diasCredito = 90;
+        break;
+      case CIENTOVEINTEDIAS:
+        diasCredito = 120;
+        break;
+      case CIENTOCINCUENTADIAS:
+        diasCredito = 150;
+        break;
+      case CIENTOOCHENTADIAS:
+        diasCredito = 180;
+        break;
+    }
+    const Fecha = new Date();
+    Fecha.setDate(Fecha.getDate() + diasCredito);
+    Pagos[Index].FechaPago = await Fecha;
+    Pagos[Index].IdPlazoCredito = PlazoCredito;
+    this.setState({
+      Pagos: Pagos
+    });
+  }
+
   handleFocus(event) {
     event.target.select();
     this.setTotalPagado(this.state.Pagos);
@@ -335,20 +349,15 @@ class Pagos extends Component {
     this.setState({
       Descuento: e.target.value
     });
+
     await this.getTotales(this.state.detallePreventa);
+    await this.getVuelto();
   }
+
   async handleObservaciones(e) {
     this.setState({
       Observaciones: e.target.value
     });
-  }
-
-  async handleDescuentoOnKeyUp(e) {
-    let total = this.state.Total;
-    this.setState({
-      Total: round(total - e.target.value, 2)
-    });
-    await this.getVuelto();
   }
 
   handlePagar(e) {
@@ -490,7 +499,8 @@ class Pagos extends Component {
         pago.IdTipoPago,
         Number(pago.Monto),
         pago.IdTipoPago === PAGO_CREDITO ? "PENDIENTE" : "PAGADO",
-        pago.Referencia
+        pago.Referencia,
+        pago.FechaPago && moment(pago.FechaPago).format("YYYY-MM-DD")
       ];
     });
     if (this.state.TipoComprobante !== VALE) {
@@ -621,12 +631,12 @@ class Pagos extends Component {
         handleVuelto={this.handleVuelto}
         handleDescuento={this.handleDescuento}
         handlePagar={this.handlePagar}
-        handleDescuentoOnKeyUp={this.handleDescuentoOnKeyUp}
         handleSavePDF={this.handleSavePDF}
         handleObservaciones={this.handleObservaciones}
         setRedirect={this.setRedirect}
         handlePrintTicket={this.handlePrintTicket}
         handleFocus={this.handleFocus}
+        updateFechaPago={this.updateFechaPago}
       />
     );
   }

@@ -20,8 +20,18 @@ function listProductosCarrito(data) {
             <p>{item.Cantidad}</p>
             <p>{item.NombreProducto}</p>
             <p>{item.NombrePresentacion}</p>
-            <p>{item.PrecioVenta.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2})}</p>
-            <p>{(item.PrecioVenta * item.Cantidad).toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2})}</p>
+            <p>
+              {item.PrecioVenta.toLocaleString("en", {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+              })}
+            </p>
+            <p>
+              {(item.PrecioVenta * item.Cantidad).toLocaleString("en", {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+              })}
+            </p>
           </card>
         </div>
       </>
@@ -33,7 +43,10 @@ function getDetallesPago(
   Pagos,
   updateMontoPago,
   updateReferenciaPago,
-  handleFocus
+  handleFocus,
+  updateFechaPago,
+  IdPlazoCredito,
+  plazosCredito
 ) {
   return Pagos.map((pago, index) => {
     return (
@@ -48,6 +61,11 @@ function getDetallesPago(
         handleReferenciaPago={function(event) {
           updateReferenciaPago(index, event.target.value);
         }}
+        handleSelectPlazosCredito={async function(event) {
+          await updateFechaPago(index, event.target.value);
+        }}
+        IdPlazoCredito={pago.IdPlazoCredito}
+        plazosCredito={plazosCredito}
       />
     );
   });
@@ -151,7 +169,10 @@ const PagosUI = props => {
                   props.Pagos,
                   props.updateMontoPago,
                   props.updateReferenciaPago,
-                  props.handleFocus
+                  props.handleFocus,
+                  props.updateFechaPago,
+                  props.IdPlazoCredito,
+                  props.plazosCredito
                 )}
               </div>
             </div>
@@ -235,9 +256,14 @@ const PagosUI = props => {
                   className="input"
                   aria-label="Soles"
                   placeholder="0.00"
-                  value={props.Descuento && props.Descuento.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2})}
+                  value={
+                    props.Descuento &&
+                    props.Descuento.toLocaleString("en", {
+                      minimumFractionDigits: 2,
+                      maximumFractionDigits: 2
+                    })
+                  }
                   onChange={props.handleDescuento}
-                  onKeyUp={props.handleDescuentoOnKeyUp}
                 />
               </div>
 
@@ -248,7 +274,13 @@ const PagosUI = props => {
                   aria-label="Soles"
                   placeholder="0.00"
                   readOnly
-                  value={props.Vuelto && props.Vuelto.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2})}
+                  value={
+                    props.Vuelto &&
+                    props.Vuelto.toLocaleString("en", {
+                      minimumFractionDigits: 2,
+                      maximumFractionDigits: 2
+                    })
+                  }
                 />
               </div>
               <div className="input__container">
@@ -268,36 +300,86 @@ const PagosUI = props => {
         <div className="totals__container">
           <div className="totals__container--item">
             <p value={props.TotalGravadas}>
-              Gravado <strong>{props.TotalGravadas.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2})}</strong>
+              Gravado{" "}
+              <strong>
+                {props.TotalGravadas.toLocaleString("en", {
+                  minimumFractionDigits: 2,
+                  maximumFractionDigits: 2
+                })}
+              </strong>
             </p>
             <p value={props.TotalInafectas}>
-              Inafecto <strong>{props.TotalInafectas.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2})}</strong>
+              Inafecto{" "}
+              <strong>
+                {props.TotalInafectas.toLocaleString("en", {
+                  minimumFractionDigits: 2,
+                  maximumFractionDigits: 2
+                })}
+              </strong>
             </p>
             <p value={props.TotalExoneradas}>
-              Exonerado <strong>{props.TotalExoneradas.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2})}</strong>
+              Exonerado{" "}
+              <strong>
+                {props.TotalExoneradas.toLocaleString("en", {
+                  minimumFractionDigits: 2,
+                  maximumFractionDigits: 2
+                })}
+              </strong>
             </p>
           </div>
           <div className="totals__container--item">
             <p value={props.TotalICBPER}>
-              ICBPER <strong>{props.TotalICBPER.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2})}</strong>
+              ICBPER{" "}
+              <strong>
+                {props.TotalICBPER.toLocaleString("en", {
+                  minimumFractionDigits: 2,
+                  maximumFractionDigits: 2
+                })}
+              </strong>
             </p>
             <p value={props.TotalIGV}>
-              IGV <strong>{props.TotalIGV.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2})}</strong>
+              IGV{" "}
+              <strong>
+                {props.TotalIGV.toLocaleString("en", {
+                  minimumFractionDigits: 2,
+                  maximumFractionDigits: 2
+                })}
+              </strong>
             </p>
             <p>
-              Redondeo <strong>0.00</strong>
+              Gratuitas <strong>
+              {props.Gratuitas.toLocaleString("en", {
+                  minimumFractionDigits: 2,
+                  maximumFractionDigits: 2
+                })}
+              </strong>
             </p>
           </div>
           <div className="totals__container--item-total">
             <p>Total S./</p>
-            <input type="text" value={props.Total.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2})} readOnly></input>
+            <input
+              type="text"
+              value={props.Total.toLocaleString("en", {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+              })}
+              readOnly
+            ></input>
           </div>
 
           <div className="totals__container--item">
             <div className="totals__container--item-total-pendiente">
               <p>
                 Pendiente:{" "}
-                <strong>{round(props.Total - props.TotalPagado, 2).toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2})}</strong>
+                <strong>
+                  {round(
+                    props.Total - props.TotalPagado,
+                    2
+                  ).toLocaleString("en", {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                  })}
+                </strong>
               </p>
             </div>
             <div>
