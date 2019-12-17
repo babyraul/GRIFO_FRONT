@@ -12,6 +12,7 @@ import MasterCardLogo from "../images/TarjetasLogo/MasterCardLogoPequeño.png";
 import AmericanLogo from "../images/TarjetasLogo/AmericanExpressLogoPequeño.png";
 import EfectivoLogo from "../images/TarjetasLogo/LogoEfectivo.png";
 import otrasTarjetas from "../images/TarjetasLogo/otrasTarjetas.png";
+import credito from "../../pages/RegistroVentas/images/credito.png"; //C:\Users\Programador_3\Backend\contatrib-front-react\src\pages\RegistroVentas\images\credito.png
 //Billetes
 import Doscientos from "../images/TarjetasLogo/200Pequeño.png";
 import Cien from "../images/TarjetasLogo/100Pequeño.png";
@@ -165,6 +166,11 @@ class AperturarTurnosMovcaja extends React.Component{
         //Confirmacion Supervisor para montos
         this.confirmacionSupervisor = this.confirmacionSupervisor.bind(this)
         this.loadImage = this.loadImage.bind(this)
+        //Numero a letras
+        this.NumeroALetras = this.NumeroALetras.bind(this)
+        this.Unidades = this.Unidades.bind(this)
+        this.Decenas = this.Decenas.bind(this)
+        this.Centenas = this.Centenas.bind(this)
     }
 
     componentDidMount(){
@@ -990,7 +996,7 @@ class AperturarTurnosMovcaja extends React.Component{
                                         (parseInt(this.state.monedas1) * 1) +
                                         (parseFloat(this.state.monedas05 * 0.5)) +
                                         (parseFloat(this.state.monedas02 * 0.2)) +
-                                        (parseFloat(this.state.monedas01 * 0.1))).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2})
+                                        (parseFloat(this.state.monedas01 * 0.1)))
         })
     }
 
@@ -1116,8 +1122,171 @@ class AperturarTurnosMovcaja extends React.Component{
         //console.log(hoy)
         return hoy;
     }
+    Unidades(num){
+ 
+        switch(num)
+        {
+          case 1: return "UN";
+          case 2: return "DOS";
+          case 3: return "TRES";
+          case 4: return "CUATRO";
+          case 5: return "CINCO";
+          case 6: return "SEIS";
+          case 7: return "SIETE";
+          case 8: return "OCHO";
+          case 9: return "NUEVE";
+        }
+       
+        return "";
+      }
+       
+       Decenas(num){
+       
+        var decena = Math.floor(num/10);
+        var unidad = num - (decena * 10);
+       
+        switch(decena)
+        {
+          case 1:
+            switch(unidad)
+            {
+              case 0: return "DIEZ";
+              case 1: return "ONCE";
+              case 2: return "DOCE";
+              case 3: return "TRECE";
+              case 4: return "CATORCE";
+              case 5: return "QUINCE";
+              default: return "DIECI" + this.Unidades(unidad);
+            }
+          case 2:
+            switch(unidad)
+            {
+              case 0: return "VEINTE";
+              default: return "VEINTI" + this.Unidades(unidad);
+            }
+          case 3: return this.DecenasY("TREINTA", unidad);
+          case 4: return this.DecenasY("CUARENTA", unidad);
+          case 5: return this.DecenasY("CINCUENTA", unidad);
+          case 6: return this.DecenasY("SESENTA", unidad);
+          case 7: return this.DecenasY("SETENTA", unidad);
+          case 8: return this.DecenasY("OCHENTA", unidad);
+          case 9: return this.DecenasY("NOVENTA", unidad);
+          case 0: return this.Unidades(unidad);
+        }
+      }//Unidades()
+       
+       DecenasY(strSin, numUnidades){
+        if (numUnidades > 0)
+          return strSin + " Y " + this.Unidades(numUnidades)
+       
+        return strSin;
+      }//DecenasY()
+       
+       Centenas(num){
+       
+        var centenas = Math.floor(num / 100);
+        var decenas = num - (centenas * 100);
+       
+        switch(centenas)
+        {
+          case 1:
+            if (decenas > 0)
+              return "CIENTO " + this.Decenas(decenas);
+            return "CIEN";
+          case 2: return "DOSCIENTOS " + this.Decenas(decenas);
+          case 3: return "TRESCIENTOS " + this.Decenas(decenas);
+          case 4: return "CUATROCIENTOS " + this.Decenas(decenas);
+          case 5: return "QUINIENTOS " + this.Decenas(decenas);
+          case 6: return "SEISCIENTOS " + this.Decenas(decenas);
+          case 7: return "SETECIENTOS " + this.Decenas(decenas);
+          case 8: return "OCHOCIENTOS " + this.Decenas(decenas);
+          case 9: return "NOVECIENTOS " + this.Decenas(decenas);
+        }
+       
+        return this.Decenas(decenas);
+      }//Centenas()
+       
+       Seccion(num, divisor, strSingular, strPlural){
+        var cientos = Math.floor(num / divisor)
+        var resto = num - (cientos * divisor)
+       
+        var letras = "";
+       
+        if (cientos > 0)
+          if (cientos > 1)
+            letras = this.Centenas(cientos) + " " + strPlural;
+          else
+            letras = strSingular;
+       
+        if (resto > 0)
+          letras += "";
+       
+        return letras;
+      }//Seccion()
+       
+       Miles(num){
+        var divisor = 1000;
+        var cientos = Math.floor(num / divisor)
+        var resto = num - (cientos * divisor)
+       
+        var strMiles = this.Seccion(num, divisor, "MIL", "MIL");
+        var strCentenas = this.Centenas(resto);
+       
+        if(strMiles == "")
+          return strCentenas;
+       
+        return strMiles + " " + strCentenas;
+       
+        //return Seccion(num, divisor, "UN MIL", "MIL") + " " + Centenas(resto);
+      }//Miles()
+       
+       Millones(num){
+        var divisor = 1000000;
+        var cientos = Math.floor(num / divisor)
+        var resto = num - (cientos * divisor)
+       
+        var strMillones = this.Seccion(num, divisor, "UN MILLON", "MILLONES");
+        var strMiles = this.Miles(resto);
+       
+        if(strMillones == "")
+          return strMiles;
+       
+        return strMillones + " " + strMiles;
+       
+        //return Seccion(num, divisor, "UN MILLON", "MILLONES") + " " + Miles(resto);
+      }//Millones()
+       
+       NumeroALetras(num){
+        var data = {
+          numero: num,
+          enteros: Math.floor(num),
+          centavos: (((Math.round(num * 100)) - (Math.floor(num) * 100))),
+          letrasCentavos: "",
+        };
+        //Revisar en caso no salgan los soles  centimos correctamente : https://www.lawebdelprogramador.com/codigo/JavaScript/5192-Conversor-de-numeros-a-letras.html
+        if(data.centavos == undefined || data.centavos==false) {
+            data.letrasMonedaPlural="SOLES";
+            data.letrasMonedaSingular="SOL";
+            
+          
+        }else{
+            data.letrasMonedaPlural="CENTIMOS";
+            data.letrasMonedaSingular="CENTIMO";
+        }
+       
+        if (data.centavos > 0)
+          data.letrasCentavos = "CON " + this.NumeroALetras(data.centavos,true);
+       
+        if(data.enteros == 0)
+          return "CERO " + data.letrasMonedaPlural + " " + data.letrasCentavos;
+        if (data.enteros == 1)
+          return this.Millones(data.enteros) + " " + data.letrasMonedaSingular + " " + data.letrasCentavos;
+        else
+          return this.Millones(data.enteros) + " " + data.letrasMonedaPlural + " " + data.letrasCentavos;
+      }//NumeroALetras()
 
     handleSavePDF = async() => {
+
         await this.TraerInfoPDF();
         /* Info Tamaño Ticket */
         const mmPageSize = [80, 3276];
@@ -1276,10 +1445,9 @@ class AperturarTurnosMovcaja extends React.Component{
         TipoMontoTextoSection.write(`TOTAL VENTAS          ${this.state.dataPdf[0][0][0].Simbolo}`, TipoMontoTextoStyle);
         TipoMontoNumberSection.write(`${(TOTAL).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2})}`, TipoMontoNumberStyle);
 
-        // doc.setDrawColor(0, 0, 0); 
-        // doc.line(4, TipoMontoNumberSection.y, 76, TipoMontoNumberSection.y);
+        // TipoMontoNumberSection.write(`Son          ${this.state.dataPdf[0][0][0].Simbolo} ${this.numeroALetras(TOTAL)}`, TipoMontoNumberSection); 
 
-        const TotalStyle = new Style(9, "normal", 1);
+        const TotalStyle = new Style(8, "normal", 1);
         const TotalSection = new Section(
             doc,
             4,
@@ -1290,8 +1458,13 @@ class AperturarTurnosMovcaja extends React.Component{
 
         //TotalSection.write(`T. CONTADO                           ${(this.state.MontoFinalTotal).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2})}`, TotalStyle);
        
-        doc.setDrawColor(0, 0, 0); 
-        doc.line(4, TotalSection.y, 76, TotalSection.y);
+        // doc.setDrawColor(0, 0, 0); 
+        // doc.line(4, TotalSection.y, 76, TotalSection.y);
+
+        TotalSection.write(`SON ${this.NumeroALetras(TOTAL)}`, TotalStyle); 
+
+        // doc.setDrawColor(0, 0, 0); 
+        // doc.line(4, TotalSection.y, 76, TotalSection.y);
 
         const EfectivoEnCajaStyle = new Style(10, "bold", 1);
         const EfectivoEnCajaSection = new Section(
@@ -1800,6 +1973,13 @@ class TurnoCierre extends React.Component{ //Va todo el formulario de cierre de 
                                         <td>
                                             <input onChange={this.props.handleChange} type="number" placeholder="Otra Tarjeta" name="MontoFinalOtraTarjetaFisico"  defaultValue={this.props.state.MontoFinalOtraTarjetaFisico}></input>
                                         </td>
+                                    </tr>
+                                    <tr>
+                                        <td align="center"><img src={credito}/>Ventas a Crèdito </td>
+                                        <td align="center">S/. {this.props.state.MontoFinalCreditoSistema.toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2})}</td>
+                                        {/* <td>
+                                            <input onChange={this.props.handleChange} type="number" placeholder="Otra Tarjeta" name="MontoFinalOtraTarjetaFisico"  defaultValue={this.props.state.MontoFinalOtraTarjetaFisico}></input>
+                                        </td> */}
                                     </tr>
                                 </tbody>
                             </table>  
