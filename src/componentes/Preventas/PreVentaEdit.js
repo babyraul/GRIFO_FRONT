@@ -134,10 +134,8 @@ class PreVentaEdit extends React.Component{
     getRUSS = async () => {
         this.setState({ loading: true, error: null });
         try {
-            /************* 44 = CONFIG. ESTA AFILIADO AL RUSS ************* */
             const response = await fetch(`/api/empresas/getEmpresaByUser`);
             const data = await response.json();
-            console.log(data[0].EsRuss)
             this.setState({RUSS:data[0].EsRuss})
         } catch (error) {
             this.setState({ loading: false, error: error });

@@ -271,7 +271,6 @@ class PreVentaAdd extends React.Component{
     getRUSS = async () => {
         this.setState({ loading: true, error: null });
         try {
-            /************* 44 = CONFIG. ESTA AFILIADO AL RUSS ************* */
             const response = await fetch(`/api/empresas/getEmpresaByUser`);
             const data = await response.json();
             console.log(data[0].EsRuss)
@@ -1026,7 +1025,7 @@ class PreVentaAdd extends React.Component{
                     }
                 })
                 .then(res => res.json())
-                .then(() => window.location.reload(true))
+                .then(() => /*window.location.reload(true)*/this.props.history.push(`/pagos/${IdPreventa}`))
                 .catch(err => console.log(err));
                 
             } catch (error) {
