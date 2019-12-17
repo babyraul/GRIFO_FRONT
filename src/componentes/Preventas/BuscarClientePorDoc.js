@@ -33,7 +33,10 @@ class BuscarClientePorDoc extends React.Component {
           placeholder="DNI/RUC"
           required
           onFocus={() => this.props.setActiveInputDoc("Documento")}
-        />{this.props.dataCliente.RazonSocial}
+        />{ (this.props.dataCliente.IdTipoDocumento===1) ? 
+            this.props.dataCliente.ApellidoPaterno
+              .concat(` ${this.props.dataCliente.ApellidoMaterno} ${this.props.dataCliente.PrimerNombre}`)
+            : this.props.dataCliente.RazonSocial }
         
         <div className="mt-1">
           <input
