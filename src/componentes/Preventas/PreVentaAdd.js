@@ -97,6 +97,7 @@ class PreVentaAdd extends React.Component{
     }
     
     componentDidMount = async () => {
+        this.getRUSS();
         this.getAlmacenes()
         .then(()=>{
             this.getProductos()
@@ -157,7 +158,7 @@ class PreVentaAdd extends React.Component{
                 </React.Fragment>
             )
         } else {
-            if (this.state.RUSS==0) {
+            if (this.state.RUSS=="Inactivo") {
                 return(
                     <React.Fragment>
                     <button
@@ -267,13 +268,13 @@ class PreVentaAdd extends React.Component{
         }
     }
 
-    getConfigRUSS = async () => {
+    getRUSS = async () => {
         this.setState({ loading: true, error: null });
         try {
-            /************* 44 = CONFIG. ESTA AFILIADO AL RUSS ************* */
-            const response = await fetch(`/api/preVentas/getConfEmpresa/${44}`);
+            const response = await fetch(`/api/empresas/getEmpresaByUser`);
             const data = await response.json();
-            this.setState({RUSS:data[0].Estado})
+            console.log(data[0].EsRuss)
+            this.setState({RUSS:data[0].EsRuss})
         } catch (error) {
             this.setState({ loading: false, error: error });
         }
@@ -1024,7 +1025,7 @@ class PreVentaAdd extends React.Component{
                     }
                 })
                 .then(res => res.json())
-                .then(() => window.location.reload(true))
+                .then(() => /*window.location.reload(true)*/this.props.history.push(`/pagos/${IdPreventa}`))
                 .catch(err => console.log(err));
                 
             } catch (error) {

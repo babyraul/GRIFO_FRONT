@@ -99,7 +99,7 @@ class PreVentaEdit extends React.Component{
     componentDidMount = async () => {
         const IdPreventa = this.props.match.params.IdPreventa;
         this.getConfigVendeConStock();
-        this.getConfigRUSS();
+        this.getRUSS();
         this.getPreventaById(IdPreventa)
         .then(()=>{
             this.TraerClientePorDoc(this.state.Documento)
@@ -131,13 +131,12 @@ class PreVentaEdit extends React.Component{
         }
     }
 
-    getConfigRUSS = async () => {
+    getRUSS = async () => {
         this.setState({ loading: true, error: null });
         try {
-            /************* 44 = CONFIG. ESTA AFILIADO AL RUSS ************* */
-            const response = await fetch(`/api/preVentas/getConfEmpresa/${44}`);
+            const response = await fetch(`/api/empresas/getEmpresaByUser`);
             const data = await response.json();
-            this.setState({RUSS:data[0].Estado})
+            this.setState({RUSS:data[0].EsRuss})
         } catch (error) {
             this.setState({ loading: false, error: error });
         }
@@ -456,7 +455,7 @@ class PreVentaEdit extends React.Component{
                     </React.Fragment>
                 )
             } else {
-                if (this.state.RUSS==0) {
+                if (this.state.RUSS=="Inactivo") {
                     return(
                         <React.Fragment>
                         <button
