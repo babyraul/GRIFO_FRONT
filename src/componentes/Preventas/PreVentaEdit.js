@@ -21,7 +21,7 @@ import parent_icon_header from "../../componentes/images/icons8-barcode-52.png";
 import child_icon_header from "../../componentes/images/icons8-clipboard-52.png";
 import swal from "sweetalert";
 import PreventaAlmacenes from "./PreventaAlmacenes"
-import { RUC, BOLETA, VALE, FACTURA } from "../../Global.js";
+import { RUC, BOLETA, VALE, FACTURA, ICBPER } from "../../Global.js";
 
 class PreVentaEdit extends React.Component{
     constructor(){
@@ -109,6 +109,7 @@ class PreVentaEdit extends React.Component{
             .then(()=>{
                 this.getProductos()
                 .then(()=>{
+                    this.getProductosPorCliente()
                     this.getProductosMasVendidos()
                     this.getDetallePreventa(IdPreventa)
                 })
@@ -240,8 +241,8 @@ class PreVentaEdit extends React.Component{
                 }))
                 //console.log(detProd)
                 if (detProd[i].IdAfectacionIgv==19) {
-                    detProd[i].PrecioReferencial=detProd[i].PrecioReferencial+0.1
-                    detProd[i].PrecioVenta=detProd[i].PrecioVenta+0.1
+                    detProd[i].PrecioReferencial=detProd[i].PrecioReferencial+ICBPER
+                    detProd[i].PrecioVenta=detProd[i].PrecioVenta+ICBPER
                     detProd[i].Monto=detProd[i].PrecioVenta*detProd[i].Cantidad
                 }
                 this.state.detallePreventa.detalleItem.push(detProd[i])
@@ -678,7 +679,7 @@ class PreVentaEdit extends React.Component{
         if(this.state.filtroTipoStock === 1){
             /**SOLO SE QUITARÁ EL CHECK PARA MOSTRAR STOCK SIN COMPROBNTE*
              * **********CUANDO EL TIPO DE COMPROBANTE SEA VALE********* */
-            if (this.state.IdTipoDocumentoSunat === 1 ) {
+            if (this.state.IdTipoDocumentoSunat === VALE ) {
                 this.setState({[name]: 2,checkfiltroTipoStock: checked })
             }else{notificationStockSinComprobante()}
         }else{
@@ -1086,7 +1087,7 @@ class PreVentaEdit extends React.Component{
         console.log(this.state.Total,"asdasd",this.state.totalMonto)
         if (this.state.IdCliente!=0) {
             if (this.state.dataCliente.NroTipoDocumento=="99999999" 
-                && this.state.IdTipoDocumentoSunat===4 && this.state.totalMonto>=700) {
+                && this.state.IdTipoDocumentoSunat===BOLETA && this.RestarImpuestoBolsas()>=700) {
                 notificationBoletaVarios()
             }else{
                 try {
@@ -1203,7 +1204,7 @@ class PreVentaEdit extends React.Component{
                     filtrarProductos = this.state.dataProductos.productos.filter((Listproductos) => {
                         return (
                             Listproductos.NombreProducto.concat(Listproductos.NombrePresentacion)
-                            .concat(Listproductos.CodigoBarra).concat(Listproductos.Codigo)
+                            .concat(Listproductos.CodigoBarras).concat(Listproductos.Codigo)
                             .toLowerCase().includes(this.state.buscar.toLowerCase()) &&
                             Listproductos.IdTipoStock==this.state.filtroTipoStock && Listproductos.IdPrecioPlantilla==2
                             && Listproductos.IdAlmacen == this.state.IdAlmacen
@@ -1215,7 +1216,7 @@ class PreVentaEdit extends React.Component{
                     filtrarProductos = this.state.StockPorCliente.filter((Listproductos) => {
                         return (
                             Listproductos.NombreProducto.concat(Listproductos.NombrePresentacion)
-                            .concat(Listproductos.CodigoBarra).concat(Listproductos.Codigo)
+                            .concat(Listproductos.CodigoBarras).concat(Listproductos.Codigo)
                             .toLowerCase().includes(this.state.buscar.toLowerCase()) &&
                             Listproductos.IdTipoStock==this.state.filtroTipoStock && Listproductos.IdPrecioPlantilla==2
                             && Listproductos.IdAlmacen == this.state.IdAlmacen
@@ -1226,7 +1227,7 @@ class PreVentaEdit extends React.Component{
                     filtrarProductos = this.state.StockMasVendidos.filter((Listproductos) => {
                         return (
                             Listproductos.NombreProducto.concat(Listproductos.NombrePresentacion)
-                            .concat(Listproductos.CodigoBarra).concat(Listproductos.Codigo)
+                            .concat(Listproductos.CodigoBarras).concat(Listproductos.Codigo)
                             .toLowerCase().includes(this.state.buscar.toLowerCase()) &&
                             Listproductos.IdTipoStock==this.state.filtroTipoStock && Listproductos.IdPrecioPlantilla==2
                             && Listproductos.IdAlmacen == this.state.IdAlmacen

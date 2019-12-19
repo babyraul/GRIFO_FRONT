@@ -116,7 +116,7 @@ class PreVentaAdd extends React.Component{
             await this.TraerClientePorDoc(this.state.Documento),
         ]).then(()=>this.NewPreVenta())
         
-        this.intervalo=setInterval(this.getProductos,1000)
+        this.intervalo=setInterval(this.getProductos,3000)
     };
 
     componentWillUnmount(){
@@ -377,7 +377,7 @@ class PreVentaAdd extends React.Component{
         if(this.state.filtroTipoStock === 1){
             /**SOLO SE QUITARÁ EL CHECK PARA MOSTRAR STOCK SIN COMPROBNTE*
              * **********CUANDO EL TIPO DE COMPROBANTE SEA VALE********* */
-            if (this.state.IdTipoDocumentoSunat === 1 ) {
+            if (this.state.IdTipoDocumentoSunat === VALE ) {
                 this.setState({[name]: 2,checkfiltroTipoStock: checked })
             }else{notificationStockSinComprobante()}
         }else{
@@ -1120,7 +1120,7 @@ class PreVentaAdd extends React.Component{
                     filtrarProductos = this.state.dataProductos.productos.filter((Listproductos) => {
                         return (
                             Listproductos.NombreProducto.concat(Listproductos.NombrePresentacion)
-                            .concat(Listproductos.CodigoBarra).concat(Listproductos.Codigo)
+                            .concat(Listproductos.CodigoBarras).concat(Listproductos.Codigo)
                             .toLowerCase().includes(this.state.buscar.toLowerCase()) &&
                             Listproductos.IdTipoStock==this.state.filtroTipoStock && Listproductos.IdPrecioPlantilla==2
                             && Listproductos.IdAlmacen == this.state.IdAlmacen
@@ -1132,7 +1132,7 @@ class PreVentaAdd extends React.Component{
                     filtrarProductos = this.state.StockPorCliente.filter((Listproductos) => {
                         return (
                             Listproductos.NombreProducto.concat(Listproductos.NombrePresentacion)
-                            .concat(Listproductos.CodigoBarra).concat(Listproductos.Codigo)
+                            .concat(Listproductos.CodigoBarras).concat(Listproductos.Codigo)
                             .toLowerCase().includes(this.state.buscar.toLowerCase()) &&
                             Listproductos.IdTipoStock==this.state.filtroTipoStock && Listproductos.IdPrecioPlantilla==2
                             && Listproductos.IdAlmacen == this.state.IdAlmacen
@@ -1143,7 +1143,7 @@ class PreVentaAdd extends React.Component{
                     filtrarProductos = this.state.StockMasVendidos.filter((Listproductos) => {
                         return (
                             Listproductos.NombreProducto.concat(Listproductos.NombrePresentacion)
-                            .concat(Listproductos.CodigoBarra).concat(Listproductos.Codigo)
+                            .concat(Listproductos.CodigoBarras).concat(Listproductos.Codigo)
                             .toLowerCase().includes(this.state.buscar.toLowerCase()) &&
                             Listproductos.IdTipoStock==this.state.filtroTipoStock && Listproductos.IdPrecioPlantilla==2
                             && Listproductos.IdAlmacen == this.state.IdAlmacen
