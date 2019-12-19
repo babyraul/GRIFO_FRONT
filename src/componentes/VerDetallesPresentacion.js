@@ -16,7 +16,8 @@ class VerDetallesPresentacion extends Component {
         IdLote: null,
         IdUnidad: null,
         Medida: null,
-        IdPresentacion: null
+        IdPresentacion: null,
+        CodigoBarras: null
       },
       precios: [],
       lotes: [],
@@ -90,6 +91,7 @@ class VerDetallesPresentacion extends Component {
       this
     );
     this.handlePrecioIGVChange = this.handlePrecioIGVChange.bind(this);
+    this.handleCodigoBarras = this.handleCodigoBarras.bind(this);
   }
   componentDidMount() {
     const IdPresentacion = this.props.IdPresentacion;
@@ -351,6 +353,13 @@ class VerDetallesPresentacion extends Component {
     presentacion.Nombre = e.target.value;
     this.setState({ presentacion: presentacion });
   }
+
+  handleCodigoBarras(e) {
+    let presentacion = { ...this.state.presentacion };
+    presentacion.CodigoBarras = e.target.value;
+    this.setState({ presentacion: presentacion });
+  }
+
   handleDescripcionChange(e) {
     let presentacion = { ...this.state.presentacion };
     presentacion.Descripcion = e.target.value;
@@ -537,7 +546,8 @@ class VerDetallesPresentacion extends Component {
           Nombre: this.state.presentacion.Nombre,
           Descripcion: this.state.presentacion.Descripcion,
           IdLote: this.state.presentacion.IdLote,
-          TipoCambio: this.state.presentacion.Medida
+          TipoCambio: this.state.presentacion.Medida,
+          CodigoBarras: this.state.presentacion.CodigoBarras
         }),
         headers: {
           Accept: "application/json",
@@ -896,6 +906,7 @@ class VerDetallesPresentacion extends Component {
         //PrecioIGV={this.state.PrecioIGV}
         handlePrecioIGV={this.handlePrecioIGVChange}
         //AfectacionProducto={this.state.AfectacionProducto}
+        handleCodigoBarras={this.handleCodigoBarras}
       />
     );
   }

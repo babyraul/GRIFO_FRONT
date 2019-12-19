@@ -100,7 +100,8 @@ function getPresentacionData(
   handleLote,
   handleUnidad,
   handleMedida,
-  mensajedeactualizacion
+  mensajedeactualizacion,
+  handleCodigoBarras
 ) {
   return (
     <>
@@ -126,6 +127,16 @@ function getPresentacionData(
               value={presentacion.Descripcion}
               className="form-control"
               rows="3"
+              type="text"
+            />
+          </div>
+          <div className="form-group">
+            <label>Código Barras</label>
+            <input
+              name="Descripcion"
+              onChange={handleCodigoBarras}
+              value={presentacion.CodigoBarras}
+              className="form-control"
               type="text"
             />
           </div>
@@ -284,7 +295,8 @@ function VerDetallesPresentacionUI(props) {
                 props.handleLote,
                 props.handleUnidad,
                 props.handleMedida,
-                props.mensajedeactualizacion
+                props.mensajedeactualizacion,
+                props.handleCodigoBarras
               )}
             </form>
           </div>
