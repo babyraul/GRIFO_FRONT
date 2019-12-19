@@ -3,7 +3,12 @@ export const IGV = 0.18
 export const ICBPER = 0.10;
 
 //Tipos de PrecioPlantilla
-export const PRECIO_COSTO = 1
+export const PRECIO_COSTO = 1;
+export const PRECIO_MENOR = 2;
+export const PRECIO_MAYOR = 3;
+export const PRECIO_VALE = 4;
+export const PRECIO_FAMILIAR = 5;
+export const PRECIO_ESPECIAL = 6;
 
 //TIPOS COMPROBANTE
 export const FACTURA = 2;
