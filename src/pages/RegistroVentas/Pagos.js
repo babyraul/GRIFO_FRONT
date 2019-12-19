@@ -59,8 +59,7 @@ class Pagos extends Component {
       Observaciones: null,
       Redirect: null,
       TipoModalidadPago: "CONTADO",
-      plazosCredito: null,
-      IdPlazoCredito: 1,
+      PlazoCredito: 1,
       Gratuitas: 0.0
     };
 
@@ -153,16 +152,22 @@ class Pagos extends Component {
 
     Items.forEach(item => {
       if (item.IdAfectacionIgv === 19) TotalICBPER += item.Cantidad * ICBPER;
+
       if (item.IdGrupoClasificacionIgv === 1 && item.Gratuito === 0)
         TotalImporteGravadas += item.PrecioVenta * item.Cantidad;
+
       if (item.IdGrupoClasificacionIgv === 1 && item.Gratuito === 1)
         TotalGratuitas += (item.PrecioVenta * item.Cantidad) / (1 + IGV);
+
       if (item.IdGrupoClasificacionIgv === 2 && item.Gratuito === 1)
         TotalGratuitas += item.PrecioVenta * item.Cantidad;
+
       if (item.IdGrupoClasificacionIgv === 3 && item.Gratuito === 1)
         TotalGratuitas += item.PrecioVenta * item.Cantidad;
+
       if (item.IdGrupoClasificacionIgv === 2 && item.Gratuito === 0)
         TotalExoneradas += item.Cantidad * item.PrecioVenta;
+
       if (item.IdGrupoClasificacionIgv === 3 && item.Gratuito === 0)
         TotalInafectas += item.Cantidad * item.PrecioVenta;
     });
@@ -251,9 +256,9 @@ class Pagos extends Component {
           Referencia: null,
           FechaPago:
             (IdTipoPago === PAGO_CREDITO) ?
-            (new Date(new Date().setDate(new Date().getDate() + 15))):
+            (new Date(new Date().setDate(new Date().getDate()))):
             (new Date(new Date().setDate(new Date().getDate()))),
-          IdPlazoCredito: IdTipoPago === PAGO_CREDITO && 1
+          PlazoCredito: IdTipoPago === PAGO_CREDITO && 1
         }
       ]
     });
@@ -275,37 +280,10 @@ class Pagos extends Component {
   async updateFechaPago(Index, PlazoCredito) {
     let Pagos = [...this.state.Pagos];
 
-    let diasCredito = 0;
-    switch (Number(PlazoCredito)) {
-      case QUINCEDIAS:
-        diasCredito = 15;
-        break;
-      case TREINTADIAS:
-        diasCredito = 30;
-        break;
-      case CUARENTAYCINCODIAS:
-        diasCredito = 45;
-        break;
-      case SESENTADIAS:
-        diasCredito = 60;
-        break;
-      case NOVENTADIAS:
-        diasCredito = 90;
-        break;
-      case CIENTOVEINTEDIAS:
-        diasCredito = 120;
-        break;
-      case CIENTOCINCUENTADIAS:
-        diasCredito = 150;
-        break;
-      case CIENTOOCHENTADIAS:
-        diasCredito = 180;
-        break;
-    }
     const Fecha = new Date();
-    Fecha.setDate(Fecha.getDate() + diasCredito);
+    Fecha.setDate(Fecha.getDate() + Number(PlazoCredito));
     Pagos[Index].FechaPago = await Fecha;
-    Pagos[Index].IdPlazoCredito = PlazoCredito;
+    Pagos[Index].PlazoCredito = Number(PlazoCredito);
     this.setState({
       Pagos: Pagos
     });
