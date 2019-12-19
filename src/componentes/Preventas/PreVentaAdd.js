@@ -1,7 +1,6 @@
 import React from "react";
 import "react-moment";
 import PageLoading from "../PageLoading.js";
-import {Link} from 'react-router-dom'
 import '../styles/PreVenta.css';
 import Keyboard from "react-simple-keyboard";
 import ModalCliente from '../clientes/ClienteModal';
@@ -13,7 +12,8 @@ import ListaProductos from './ListaProductos'
 import BuscarClientePorDoc from './BuscarClientePorDoc'
 import {notificationPrecioCosto, notificationStock0,
         notificationFacturaRUC, notificationClienteNoExiste,
-        notificationStockSinComprobante, notificationCantidadNegativa} 
+        notificationStockSinComprobante, notificationCantidadNegativa,
+        notificationConfigBoletaRUC} 
         from './PreVentaNotify'
 import {FindPrecioMenor,FindPrecioEspecial,
         FindPrecioFamiliar,GetPrecioCosto,
@@ -21,7 +21,9 @@ import {FindPrecioMenor,FindPrecioEspecial,
 import Header from "../../componentes/Header";
 import parent_icon_header from "../../componentes/images/icons8-barcode-52.png";
 import child_icon_header from "../../componentes/images/icons8-clipboard-52.png";
+import swal from "sweetalert";
 import PreventaAlmacenes from "./PreventaAlmacenes"
+import { RUC, BOLETA, VALE, FACTURA } from "../../Global.js";
 
 class PreVentaAdd extends React.Component{
     constructor(){
@@ -71,6 +73,7 @@ class PreVentaAdd extends React.Component{
             Alias:"",
             ICBPERRestar:0,
             VenderConStock:"",
+            BoletaRuc:"",
             RUSS:"",
             StockMasVendidos:[],
             StockPorCliente:[],
@@ -106,6 +109,7 @@ class PreVentaAdd extends React.Component{
             });
         })
         this.getConfigVendeConStock();
+        this.getConfigBoletasRuc();
         /**PRIMERO SE EJECUTAN LAS FUNCIONES DEL PROMISE 
          * *****Y LUEGO CONTINUA AL NEWPREVENTA******** */
         await Promise.all([
@@ -140,6 +144,7 @@ class PreVentaAdd extends React.Component{
     }
 
     getBotonTipoComprobante = (IdTipoDocumentoSunat,NombreDocSunat) => {
+        /********LOS BOTONES DE BOLETA Y FACTURA SE MUESTRAN NORMAL**** */
         if (IdTipoDocumentoSunat!=2) {
             return(
                 <React.Fragment>
@@ -158,6 +163,7 @@ class PreVentaAdd extends React.Component{
                 </React.Fragment>
             )
         } else {
+            /******PARA EL BOTON FACTURA, SI NO ES RUSS LO MUESTRA, SINO NO MUESTRA NADA**** */
             if (this.state.RUSS=="Inactivo") {
                 return(
                     <React.Fragment>
@@ -263,6 +269,18 @@ class PreVentaAdd extends React.Component{
             const response = await fetch(`/api/preVentas/getConfEmpresa/${9}`);
             const data = await response.json();
             this.setState({VenderConStock:data[0].Estado})
+        } catch (error) {
+            this.setState({ loading: false, error: error });
+        }
+    }
+
+    getConfigBoletasRuc = async () => {
+        this.setState({ loading: true, error: null });
+        try {
+            /************* 45 = CONFIG. PERMIIR VENDER BOLETA CON RUC ************* */
+            const response = await fetch(`/api/preVentas/getConfEmpresa/${45}`);
+            const data = await response.json();
+            this.setState({BoletaRuc:data[0].Estado})
         } catch (error) {
             this.setState({ loading: false, error: error });
         }
@@ -1004,6 +1022,34 @@ class PreVentaAdd extends React.Component{
         }
     }
 
+    async handleGenerarPreventa(IdPreventa){
+        //console.log(this.state.BoletaRuc)
+        if (this.state.BoletaRuc===1) {
+            if (this.state.dataCliente.IdTipoDocumento===RUC && this.state.IdTipoDocumentoSunat===BOLETA) {
+                    const willGenerar = await swal({
+                        title: "¿Está seguro?",
+                        text: "¿Generar una Boleta con RUC?",
+                        icon: "warning",
+                        buttons: true,
+                        dangerMode: true,
+                        closeOnClickOutside: false
+                    });
+                    if (willGenerar) {
+                        this.GenerarPreVenta(IdPreventa)
+                    }
+            } else {
+                this.GenerarPreVenta(IdPreventa)
+            }
+        } else {
+            if (this.state.dataCliente.IdTipoDocumento===RUC && this.state.IdTipoDocumentoSunat===BOLETA) {
+                notificationConfigBoletaRUC()
+            } else {
+                this.GenerarPreVenta(IdPreventa)
+            }
+        }
+        
+    }
+
     GenerarPreVenta = IdPreventa => {
 
         this.setState({ loading: true, error: null });
@@ -1174,9 +1220,9 @@ class PreVentaAdd extends React.Component{
                                     <div className="row form-group encabezadoPV">
                                         {/* *******TIPOS DE COMPROBANTES DE PAGO********* */}
                                         <div className="preventa__tipo--comprobante">
-                                            { this.getBotonTipoComprobante(2,"Factura") }
-                                            { this.getBotonTipoComprobante(4,"Boleta") }
-                                            { this.getBotonTipoComprobante(1,"Vale") }
+                                            { this.getBotonTipoComprobante(FACTURA,"Factura") }
+                                            { this.getBotonTipoComprobante(BOLETA,"Boleta") }
+                                            { this.getBotonTipoComprobante(VALE,"Vale") }
                                         </div>
                                         {/* ***************************** */}
                                     
@@ -1255,7 +1301,7 @@ class PreVentaAdd extends React.Component{
                             <div className="totals__containerPreventa--item">
                                 <button
                                     className="pagos__boton btn btn-primary"
-                                onClick={()=>this.GenerarPreVenta(this.state.newPreventaId)}
+                                onClick={()=>this.handleGenerarPreventa(this.state.newPreventaId)}
                                 >
                                 Generar
                                 </button>
@@ -1331,9 +1377,9 @@ class PreVentaAdd extends React.Component{
                                     <div className="row form-group encabezadoPV">
                                         {/* *******TIPOS DE COMPROBANTES DE PAGO********* */}
                                         <div className="preventa__tipo--comprobante">
-                                            { this.getBotonTipoComprobante(2,"Factura") }
-                                            { this.getBotonTipoComprobante(4,"Boleta") }
-                                            { this.getBotonTipoComprobante(1,"Vale") }
+                                            { this.getBotonTipoComprobante(FACTURA,"Factura") }
+                                            { this.getBotonTipoComprobante(BOLETA,"Boleta") }
+                                            { this.getBotonTipoComprobante(VALE,"Vale") }
                                         </div>
                                         {/* ***************************** */}
                                     
@@ -1407,7 +1453,7 @@ class PreVentaAdd extends React.Component{
                         <div className="totals__containerPreventa--item">
                             <button
                                 className="generar__boton btn btn-primary"
-                            onClick={()=>this.GenerarPreVenta(this.state.newPreventaId)}
+                            onClick={()=>this.handleGenerarPreventa(this.state.newPreventaId)}
                             >
                             Generar
                             </button>

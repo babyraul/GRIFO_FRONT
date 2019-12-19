@@ -162,6 +162,7 @@ class RegistrosVentas extends Component {
   }
 
   async handleEnviarVenta(IdRegistroVentas) {
+    console.log("g");
     return () => {
       this.sendxml(IdRegistroVentas);
     };
