@@ -52,12 +52,32 @@ export function notificationClienteNoExiste() {
   }).show();
 }
 
+export function notificationConfigBoletaRUC() {
+  new Noty({
+    type: "warning",
+    theme: "bootstrap-v4",
+    layout: "topCenter",
+    text: `SU CONFIGURACIÓN DE EMPRESA NO LE PERMITE GENERAR BOLETAS CON RUC`,
+    timeout: 2000
+  }).show();
+}
+
 export function notificationStockSinComprobante() {
   new Noty({
     type: "warning",
     theme: "bootstrap-v4",
     layout: "topCenter",
     text: `STOCK SOLO DISPONIBLE CON VALE`,
+    timeout: 2000
+  }).show();
+}
+
+export function notificationBoletaVarios() {
+  new Noty({
+    type: "warning",
+    theme: "bootstrap-v4",
+    layout: "topCenter",
+    text: `INGRESAR DNI DEL CLIENTE PARA ESTE MONTO`,
     timeout: 2000
   }).show();
 }
