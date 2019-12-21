@@ -42,6 +42,12 @@ export const CIENTOVEINTEDIAS = 6;
 export const CIENTOCINCUENTADIAS = 7;
 export const CIENTOOCHENTADIAS = 8;
 
+//IdGrupoAfectacionIGV
+export const GRAVADA = 1;
+export const EXONERADA = 2;
+export const INAFECTA = 3;
+export const EXPORTACION = 4;
+
 
 
 //Ajuste de decimales -- documentacion: https://developer.mozilla.org/es/docs/Web/JavaScript/Referencia/Objetos_globales/Math/floor
