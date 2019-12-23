@@ -27,7 +27,8 @@ class Presentaciones extends Component {
       error: null,
       respuestaDeletePresentacion: null,
       mensajedeanewpresentacion: null, 
-      IdProducto: null
+      IdProducto: null,
+      CodigoBarras: null
     };
 
     this.handleNombreChange = this.handleNombreChange.bind(this);
@@ -46,6 +47,7 @@ class Presentaciones extends Component {
       this
     );
     this.handleSavePDF = this.handleSavePDF.bind(this);
+    this.handleCodigoBarras = this.handleCodigoBarras.bind(this);
   }
 
   componentDidMount() {
@@ -65,6 +67,9 @@ class Presentaciones extends Component {
   }
   handleDescripcionChange(e) {
     this.setState({ descripcion: e.target.value });
+  }
+  handleCodigoBarras(e){
+    this.setState({ CodigoBarras: e.target.value })
   }
 
   handleTipoCambioChange(e) {
@@ -117,7 +122,8 @@ class Presentaciones extends Component {
         IdUnidad: this.state.idunidad,
         Nombre: this.state.nombre,
         Descripcion: this.state.descripcion,
-        TipoCambio: this.state.tipodecambio
+        TipoCambio: this.state.tipodecambio,
+        CodigoBarras: this.state.CodigoBarras
       }),
       headers: {
         Accept: "application/json",
@@ -199,7 +205,8 @@ class Presentaciones extends Component {
       idunidad: "",
       nombre: "",
       descripcion: "",
-      tipodecambio: ""
+      tipodecambio: "",
+      CodigoBarras: ""
     });
   }
   async deletePresentacion(IdPresentacion) {
@@ -318,6 +325,9 @@ class Presentaciones extends Component {
           IdEmpresa={this.state.idempresa}
           handleOnDeletePresentacion={this.handleOnDeletePresentacion}
           pdfViewer={this.handleSavePDF}
+          escribirCodigoBarras = {this.handleCodigoBarras}
+          CodigoBarras= {this.CodigoBarras}
+
         />
       </div>
     );
