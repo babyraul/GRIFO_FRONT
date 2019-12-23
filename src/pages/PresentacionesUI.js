@@ -137,6 +137,20 @@ const PresentacionesUI = props => {
                           />
                         </div>
                         <div className="form-group">
+                        <label>Código de Barras</label>
+                          <input
+                            name="CodigoBarras"
+                            autoFocus
+                            value={props.CodigoBarras}
+                            onChange={props.escribirCodigoBarras}
+                            className="form-control"
+                            type="text"
+                            required
+                            placeholder="Escribe el Codigo de Barras de la Presentación"
+                            aria-describedby="basic-addon3"
+                          />
+                        </div>
+                        <div className="form-group">
                           <label>Descripción</label>
                           <textarea
                             name="Descripcion"
