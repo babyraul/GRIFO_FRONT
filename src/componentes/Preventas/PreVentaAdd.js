@@ -13,7 +13,7 @@ import BuscarClientePorDoc from './BuscarClientePorDoc'
 import {notificationPrecioCosto, notificationStock0,
         notificationFacturaRUC, notificationClienteNoExiste,
         notificationStockSinComprobante, notificationCantidadNegativa,
-        notificationConfigBoletaRUC} 
+        notificationConfigBoletaRUC, notificationBoletaVarios} 
         from './PreVentaNotify'
 import {FindPrecioMenor,FindPrecioEspecial,
         FindPrecioFamiliar,GetPrecioCosto,
@@ -1050,35 +1050,40 @@ class PreVentaAdd extends React.Component{
         
     }
 
-    GenerarPreVenta = IdPreventa => {
+    GenerarPreVenta = async(IdPreventa) => {
 
         this.setState({ loading: true, error: null });
         if (this.state.IdCliente!=0) {
-            try {
-                this.RestarImpuestoBolsas()
-                fetch(`/api/preVentas/GenerarPreVenta/${IdPreventa}`,{
-                    method:"PUT",
-                    body: JSON.stringify({
-                        Estado:"GENERADO",
-                        IdCliente:this.state.IdCliente,
-                        Total:this.RestarImpuestoBolsas(),
-                        Alias:this.state.Alias,
-                        IdTipoDocumentoSunat:this.state.IdTipoDocumentoSunat
-                    }),
-                    headers: {
-                        Accept: "application/json",
-                        "Content-Type": "application/json"
-                    }
-                })
-                .then(res => res.json())
-                .then(() => /*window.location.reload(true)*/this.props.history.push(`/pagos/${IdPreventa}`))
-                .catch(err => console.log(err));
-                
-            } catch (error) {
-                this.setState({
-                    loading: false,
-                    error: error
-                });
+            if (this.state.dataCliente.NroTipoDocumento=="99999999" 
+                && this.state.IdTipoDocumentoSunat===BOLETA && this.state.totalMonto>=700) {
+                notificationBoletaVarios()
+            }else{
+                try {
+                    this.RestarImpuestoBolsas()
+                    fetch(`/api/preVentas/GenerarPreVenta/${IdPreventa}`,{
+                        method:"PUT",
+                        body: JSON.stringify({
+                            Estado:"GENERADO",
+                            IdCliente:this.state.IdCliente,
+                            Total:this.RestarImpuestoBolsas(),
+                            Alias:this.state.Alias,
+                            IdTipoDocumentoSunat:this.state.IdTipoDocumentoSunat
+                        }),
+                        headers: {
+                            Accept: "application/json",
+                            "Content-Type": "application/json"
+                        }
+                    })
+                    .then(res => res.json())
+                    .then(() => /*window.location.reload(true)*/this.props.history.push(`/pagos/${IdPreventa}`))
+                    .catch(err => console.log(err));
+                    
+                } catch (error) {
+                    this.setState({
+                        loading: false,
+                        error: error
+                    });
+                }
             }
         }else{
             notificationClienteNoExiste()
