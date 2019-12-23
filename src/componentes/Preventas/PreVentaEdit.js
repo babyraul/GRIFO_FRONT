@@ -275,7 +275,7 @@ class PreVentaEdit extends React.Component{
                     "Content-Type": "application/json"
                 }
             })
-            .then(res => res.json())
+            .then(res => res.json()/*,console.log(this.state.totalMonto)*/)
             .catch(err => console.log(err));
         } catch (error) {
             this.setState({ loading: false, error: error });
@@ -1084,10 +1084,10 @@ class PreVentaEdit extends React.Component{
 
     GenerarPreVenta = async(IdPreventa) => {
         this.setState({ loading: true, error: null });
-        console.log(this.state.Total,"asdasd",this.state.totalMonto)
+        //console.log(this.state.Total,"asdasd",this.state.totalMonto)
         if (this.state.IdCliente!=0) {
             if (this.state.dataCliente.NroTipoDocumento=="99999999" 
-                && this.state.IdTipoDocumentoSunat===BOLETA && this.RestarImpuestoBolsas()>=700) {
+                && this.state.IdTipoDocumentoSunat===BOLETA && this.state.totalMonto>=700) {
                 notificationBoletaVarios()
             }else{
                 try {
