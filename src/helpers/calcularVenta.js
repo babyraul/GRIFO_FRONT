@@ -169,13 +169,16 @@ export const calcularVentaNormalizada = Venta => {
  *     TasaICBPER: 0.10,
  *     Items: [
  *         {
- *             ValorUnitario: 2,
- *             // PrecioSinIGV,         // alternativa al `ValorUnitario`
- *             // PrecioSinICBPER,      // alternativa al `ValorUnitario`
- *             // PrecioVenta,          // alternativa al `ValorUnitario`
+ *             ValorUnitario: 10,
+ *             // PrecioSinIGV: 10,           // alternativa al `ValorUnitario`
+ *             // PrecioSinICBPER: 11.8,      // alternativa al `ValorUnitario`
+ *             // PrecioVenta: 11.9,          // alternativa al `ValorUnitario`
  *             Cantidad: 40,
+ *             // TasaISC: 0.0,
  *             IdGrupoClasificacionIgv: GRAVADA,
  *             Descuento: 5,
+ *             Gratuito: true,
+ *             Icbper: true,
  *         },
  *     ]
  * }
@@ -184,9 +187,9 @@ export const calcularVentaNormalizada = Venta => {
  * @param {Object} Venta - Venta que se va a totalizar
  */
 export const calcularVenta = Venta => {
-    /**************
-     * Normalizar *
-     **************/
+    /********************
+     * Normalizar Items *
+     ********************/
     Venta.Items = Venta.Items.map(item => {
 
         // TasaISC = 0, si no tiene un valor
