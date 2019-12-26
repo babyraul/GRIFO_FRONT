@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import apiFetch from "../../helpers/apiFetch"
 import convertMenuListToMenuTree from '../../helpers/convertMenuListToMenuTree';
 import Notify from '../Notify';
+import CheckboxToggle from '../CheckboxToggle';
 
 const MenuEmpresas = ({Empresa}) => {
 
@@ -110,16 +111,11 @@ const MenuEmpresas = ({Empresa}) => {
                     const menuItem = (
                         <div className="d-flex justify-content-between align-items-center">
                             <div className="d-flex align-items-center">
-                                ・
-                                {menuEmpresa.Nombre}
-                            </div>
-                            <div>
-                                <input
-                                    type="checkbox"
-                                    name={menuEmpresa.IdMenu}
+                                <CheckboxToggle
                                     checked={menuEmpresas[menuEmpresa.IdMenu].newState}
                                     onChange={handleCheckboxDecorator(menuEmpresa.IdMenu)}
                                 />
+                                {menuEmpresa.Nombre}
                             </div>
                         </div>
                     )
