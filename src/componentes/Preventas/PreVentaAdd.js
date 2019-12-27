@@ -13,7 +13,7 @@ import BuscarClientePorDoc from './BuscarClientePorDoc'
 import {notificationPrecioCosto, notificationStock0,
         notificationFacturaRUC, notificationClienteNoExiste,
         notificationStockSinComprobante, notificationCantidadNegativa,
-        notificationConfigBoletaRUC} 
+        notificationConfigBoletaRUC, notificationBoletaVarios} 
         from './PreVentaNotify'
 import {FindPrecioMenor,FindPrecioEspecial,
         FindPrecioFamiliar,GetPrecioCosto,
@@ -428,7 +428,7 @@ class PreVentaAdd extends React.Component{
                     if (Stock>variacionStock || this.state.VenderConStock==1) {
 
                         listaItems[key].Cantidad=parseFloat(inputObj.Cantidad)
-                        listaItems[key].Monto=listaItems[key].Cantidad*listaItems[key].PrecioVenta
+                        listaItems[key].Total=listaItems[key].Cantidad*listaItems[key].PrecioVenta
                         this.setState(this.state.detallePreventa)
                         this.ActualizarDetallePreventa(listaItems[key])
                         this.ActualizarStockComprometidoPreventa(listaItems[key],variacionStock)
@@ -448,7 +448,7 @@ class PreVentaAdd extends React.Component{
             
             if (listaItems[key]) {
                 listaItems[key].PrecioVenta=parseFloat(inputObj.PrecioVenta)
-                listaItems[key].Monto=listaItems[key].PrecioVenta*listaItems[key].Cantidad
+                listaItems[key].Total=listaItems[key].PrecioVenta*listaItems[key].Cantidad
                 this.FindPrecioCosto(this.state.item)
                 this.setState(this.state.detallePreventa)
                 this.ActualizarDetallePreventa(listaItems[key])
@@ -549,7 +549,7 @@ class PreVentaAdd extends React.Component{
                     ...dp,
                     Cantidad:1, 
                     PrecioVenta:dp.Precio, 
-                    Monto:dp.Precio,
+                    Total:dp.Precio,
                     mensaje:"",
                     IdDetallePreventa:"",
                     PrecioEspecial:FindPrecioEspecial(this.state.dataProductos.productos,item),
@@ -565,7 +565,7 @@ class PreVentaAdd extends React.Component{
                 
             }else{//SI YA EXISTE, AUMENTA EN CANTIDAD 1
                 findItemArray.Cantidad++
-                findItemArray.Monto=findItemArray.Cantidad*findItemArray.PrecioVenta
+                findItemArray.Total=findItemArray.Cantidad*findItemArray.PrecioVenta
                 this.setState(this.state.detallePreventa)
                 this.montoTotalDetalle(this.state.detallePreventa.detalleItem) 
                 this.ActualizarDetallePreventa(findItemArray)
@@ -600,7 +600,7 @@ class PreVentaAdd extends React.Component{
 
             FindPrecioPorMayor(this.state.dataProductos.productos,item)
 
-            listaItems[key].Monto=listaItems[key].Cantidad*listaItems[key].Precio
+            listaItems[key].Total=listaItems[key].Cantidad*listaItems[key].Precio
             this.setState(this.state.detallePreventa)
             this.montoTotalDetalle(listaItems)
             this.ActualizarDetallePreventa(item)
@@ -621,7 +621,7 @@ class PreVentaAdd extends React.Component{
 
             FindPrecioPorMayor(this.state.dataProductos.productos,item)
 
-            listaItems[key].Monto=listaItems[key].Cantidad*listaItems[key].Precio
+            listaItems[key].Total=listaItems[key].Cantidad*listaItems[key].Precio
             this.setState(this.state.detallePreventa)
             this.montoTotalDetalle(listaItems)
 
@@ -689,7 +689,7 @@ class PreVentaAdd extends React.Component{
 
                 FindPrecioPorMayor(this.state.dataProductos.productos,item)
                     
-                listaItems[key].Monto=value*listaItems[key].PrecioVenta
+                listaItems[key].Total=value*listaItems[key].PrecioVenta
 
                 this.setState(this.state.detallePreventa)
                 this.montoTotalDetalle(listaItems)
@@ -716,7 +716,7 @@ class PreVentaAdd extends React.Component{
                     IdStock:item.IdStock,
                     IdPresentacion:item.IdPresentacion,
                     Cantidad:item.Cantidad,
-                    Monto:this.RestadICBPERMonto(item.IdAfectacionIgv,item.Cantidad,item.Monto),
+                    Monto:this.RestadICBPERMonto(item.IdAfectacionIgv,item.Cantidad,item.Total),
                     PrecioVenta:this.RestarICBPER(item.IdAfectacionIgv,item.PrecioVenta),
                     Precio:item.Precio
                     
@@ -785,7 +785,7 @@ class PreVentaAdd extends React.Component{
         listaItems[key].PrecioVenta=value
 
         this.setState(this.state.detallePreventa)
-        listaItems[key].Monto=value*listaItems[key].Cantidad
+        listaItems[key].Total=value*listaItems[key].Cantidad
         this.montoTotalDetalle(listaItems)
 
         this.ActualizarDetallePreventa(listaItems[key])
@@ -801,7 +801,7 @@ class PreVentaAdd extends React.Component{
 
         this.setState(this.state.detallePreventa)
         if (item.mensaje=="") {
-            listaItems[key].Monto=value*listaItems[key].Cantidad
+            listaItems[key].Total=value*listaItems[key].Cantidad
             this.montoTotalDetalle(listaItems)
         }
        
@@ -814,7 +814,7 @@ class PreVentaAdd extends React.Component{
         if (item.PrecioVenta < item.PrecioCosto) {
             item.mensaje=`PRECIO INGRESADO ${item.PrecioVenta} ES MENOR AL PRECIO DE COSTO DEL PRODUCTO ${item.PrecioCosto}`
             item.PrecioVenta=item.PrecioCosto
-            item.Monto=item.PrecioVenta*item.Cantidad
+            item.Total=item.PrecioVenta*item.Cantidad
             notificationPrecioCosto(item)
             item.mensaje=""
             this.setState(this.state.detallePreventa)
@@ -827,7 +827,7 @@ class PreVentaAdd extends React.Component{
     montoTotalDetalle=(items)=>{
 
         /*******SACAR EL MONTO TOTAL SIN USAR FOR***********/
-        const montoTotal = (total, {Monto}) => total + Monto
+        const montoTotal = (total, {Total}) => total + Total
         
         this.setState({
             totalMonto: items.reduce(montoTotal,0)
@@ -940,7 +940,7 @@ class PreVentaAdd extends React.Component{
                     body: JSON.stringify({
                         IdPreventa:this.state.newPreventaId,
                         Cantidad:item.Cantidad,
-                        Monto:this.RestadICBPERMonto(item.IdAfectacionIgv,item.Cantidad,item.Monto),
+                        Total:this.RestadICBPERMonto(item.IdAfectacionIgv,item.Cantidad,item.Total),
                         IdStock:item.IdStock,
                         IdPresentacion:item.IdPresentacion,
                         IdAfectacionIgv:item.IdAfectacionIgv,
@@ -1050,35 +1050,40 @@ class PreVentaAdd extends React.Component{
         
     }
 
-    GenerarPreVenta = IdPreventa => {
+    GenerarPreVenta = async(IdPreventa) => {
 
         this.setState({ loading: true, error: null });
         if (this.state.IdCliente!=0) {
-            try {
-                this.RestarImpuestoBolsas()
-                fetch(`/api/preVentas/GenerarPreVenta/${IdPreventa}`,{
-                    method:"PUT",
-                    body: JSON.stringify({
-                        Estado:"GENERADO",
-                        IdCliente:this.state.IdCliente,
-                        Total:this.RestarImpuestoBolsas(),
-                        Alias:this.state.Alias,
-                        IdTipoDocumentoSunat:this.state.IdTipoDocumentoSunat
-                    }),
-                    headers: {
-                        Accept: "application/json",
-                        "Content-Type": "application/json"
-                    }
-                })
-                .then(res => res.json())
-                .then(() => /*window.location.reload(true)*/this.props.history.push(`/pagos/${IdPreventa}`))
-                .catch(err => console.log(err));
-                
-            } catch (error) {
-                this.setState({
-                    loading: false,
-                    error: error
-                });
+            if (this.state.dataCliente.NroTipoDocumento=="99999999" 
+                && this.state.IdTipoDocumentoSunat===BOLETA && this.state.totalMonto>=700) {
+                notificationBoletaVarios()
+            }else{
+                try {
+                    this.RestarImpuestoBolsas()
+                    fetch(`/api/preVentas/GenerarPreVenta/${IdPreventa}`,{
+                        method:"PUT",
+                        body: JSON.stringify({
+                            Estado:"GENERADO",
+                            IdCliente:this.state.IdCliente,
+                            Total:this.RestarImpuestoBolsas(),
+                            Alias:this.state.Alias,
+                            IdTipoDocumentoSunat:this.state.IdTipoDocumentoSunat
+                        }),
+                        headers: {
+                            Accept: "application/json",
+                            "Content-Type": "application/json"
+                        }
+                    })
+                    .then(res => res.json())
+                    .then(() => /*window.location.reload(true)*/this.props.history.push(`/pagos/${IdPreventa}`))
+                    .catch(err => console.log(err));
+                    
+                } catch (error) {
+                    this.setState({
+                        loading: false,
+                        error: error
+                    });
+                }
             }
         }else{
             notificationClienteNoExiste()
