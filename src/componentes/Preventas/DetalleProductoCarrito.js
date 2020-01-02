@@ -126,7 +126,7 @@ class DetalleProductoCarrito extends React.Component {
                       </td>
                       <td className="col-11" style={{ padding: 0 }}>
                         <div className="totalDetItem mr-1" style={{ textAlign: "end" }}>
-                          {DetItem.Monto.toLocaleString('en-GB', { minimumFractionDigits:2, maximumFractionDigits: 2 })}
+                          {DetItem.Total.toLocaleString('en-GB', { minimumFractionDigits:2, maximumFractionDigits: 2 })}
                         </div>
                       </td>
                       <div className="collapse" id="collapsePrecios">

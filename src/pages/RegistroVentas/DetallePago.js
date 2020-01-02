@@ -17,7 +17,7 @@ class DetallePago extends Component {
                     handleReferenciaPago={this.props.handleReferenciaPago}
                     handleFocus={this.props.handleFocus}
                     handleSelectPlazosCredito={this.props.handleSelectPlazosCredito}
-                    IdPlazoCredito={this.props.IdPlazoCredito}
+                    PlazoCredito={this.props.PlazoCredito}
                     plazosCredito={this.props.plazosCredito}
                 />
             </div>

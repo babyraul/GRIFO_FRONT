@@ -64,8 +64,7 @@ function getDetallesPago(
         handleSelectPlazosCredito={async function(event) {
           await updateFechaPago(index, event.target.value);
         }}
-        IdPlazoCredito={pago.IdPlazoCredito}
-        plazosCredito={plazosCredito}
+        PlazoCredito={pago.PlazoCredito}
       />
     );
   });

@@ -161,15 +161,15 @@ class RegistrosVentas extends Component {
     };
   }
 
-  async handleEnviarVenta(IdRegistroVentas) {
+  handleEnviarVenta(IdRegistroVentas) {
     return () => {
-      this.sendxml(IdRegistroVentas);
+       this.sendxml(IdRegistroVentas);
     };
   }
 
  async sendxml(IdRegistroVentas){
     try {
-      const response = await fetch(`http://172.16.16.206:5000/api/configFactElectronica/ce/${IdRegistroVentas}`);
+      const response = await fetch(`/api/configFactElectronica/ce/${IdRegistroVentas}`);
       const xmlresponse = await response.json();
       this.setState({ xmlresponse: xmlresponse.respuesta, isLoading: false });
       return xmlresponse;
@@ -177,6 +177,7 @@ class RegistrosVentas extends Component {
       this.setState({ error, isLoading: false });
     }
   }
+
   handleSavePDF() {
     const mmPageSize = [700, 450];
     const ptPageSize = mmPageSize.map(coord => coord * 2.83465);

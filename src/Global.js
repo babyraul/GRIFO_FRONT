@@ -3,7 +3,12 @@ export const IGV = 0.18
 export const ICBPER = 0.10;
 
 //Tipos de PrecioPlantilla
-export const PRECIO_COSTO = 1
+export const PRECIO_COSTO = 1;
+export const PRECIO_MENOR = 2;
+export const PRECIO_MAYOR = 3;
+export const PRECIO_VALE = 4;
+export const PRECIO_FAMILIAR = 5;
+export const PRECIO_ESPECIAL = 6;
 
 //TIPOS COMPROBANTE
 export const FACTURA = 2;
@@ -41,6 +46,12 @@ export const NOVENTADIAS = 5;
 export const CIENTOVEINTEDIAS = 6;
 export const CIENTOCINCUENTADIAS = 7;
 export const CIENTOOCHENTADIAS = 8;
+
+//IdGrupoAfectacionIGV
+export const GRAVADA = 1;
+export const EXONERADA = 2;
+export const INAFECTA = 3;
+export const EXPORTACION = 4;
 
 
 

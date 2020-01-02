@@ -1,7 +1,6 @@
 import React from "react";
 import "react-moment";
 import PageLoading from "../PageLoading.js";
-import {Link} from 'react-router-dom'
 import '../styles/PreVenta.css';
 import Keyboard from "react-simple-keyboard";
 import ModalCliente from '../clientes/ClienteModal';
@@ -13,7 +12,8 @@ import ListaProductos from './ListaProductos'
 import BuscarClientePorDoc from './BuscarClientePorDoc'
 import {notificationPrecioCosto, notificationStock0,
         notificationFacturaRUC, notificationClienteNoExiste,
-        notificationStockSinComprobante, notificationCantidadNegativa} 
+        notificationStockSinComprobante, notificationCantidadNegativa,
+        notificationConfigBoletaRUC, notificationBoletaVarios} 
         from './PreVentaNotify'
 import {FindPrecioMenor,FindPrecioEspecial,
         FindPrecioFamiliar,GetPrecioCosto,
@@ -21,7 +21,9 @@ import {FindPrecioMenor,FindPrecioEspecial,
 import Header from "../../componentes/Header";
 import parent_icon_header from "../../componentes/images/icons8-barcode-52.png";
 import child_icon_header from "../../componentes/images/icons8-clipboard-52.png";
+import swal from "sweetalert";
 import PreventaAlmacenes from "./PreventaAlmacenes"
+import { RUC, BOLETA, VALE, FACTURA } from "../../Global.js";
 
 class PreVentaAdd extends React.Component{
     constructor(){
@@ -71,6 +73,7 @@ class PreVentaAdd extends React.Component{
             Alias:"",
             ICBPERRestar:0,
             VenderConStock:"",
+            BoletaRuc:"",
             RUSS:"",
             StockMasVendidos:[],
             StockPorCliente:[],
@@ -106,13 +109,14 @@ class PreVentaAdd extends React.Component{
             });
         })
         this.getConfigVendeConStock();
+        this.getConfigBoletasRuc();
         /**PRIMERO SE EJECUTAN LAS FUNCIONES DEL PROMISE 
          * *****Y LUEGO CONTINUA AL NEWPREVENTA******** */
         await Promise.all([
             await this.TraerClientePorDoc(this.state.Documento),
         ]).then(()=>this.NewPreVenta())
         
-        this.intervalo=setInterval(this.getProductos,1000)
+        this.intervalo=setInterval(this.getProductos,3000)
     };
 
     componentWillUnmount(){
@@ -140,6 +144,7 @@ class PreVentaAdd extends React.Component{
     }
 
     getBotonTipoComprobante = (IdTipoDocumentoSunat,NombreDocSunat) => {
+        /********LOS BOTONES DE BOLETA Y FACTURA SE MUESTRAN NORMAL**** */
         if (IdTipoDocumentoSunat!=2) {
             return(
                 <React.Fragment>
@@ -158,6 +163,7 @@ class PreVentaAdd extends React.Component{
                 </React.Fragment>
             )
         } else {
+            /******PARA EL BOTON FACTURA, SI NO ES RUSS LO MUESTRA, SINO NO MUESTRA NADA**** */
             if (this.state.RUSS=="Inactivo") {
                 return(
                     <React.Fragment>
@@ -268,6 +274,18 @@ class PreVentaAdd extends React.Component{
         }
     }
 
+    getConfigBoletasRuc = async () => {
+        this.setState({ loading: true, error: null });
+        try {
+            /************* 45 = CONFIG. PERMIIR VENDER BOLETA CON RUC ************* */
+            const response = await fetch(`/api/preVentas/getConfEmpresa/${45}`);
+            const data = await response.json();
+            this.setState({BoletaRuc:data[0].Estado})
+        } catch (error) {
+            this.setState({ loading: false, error: error });
+        }
+    }
+
     getRUSS = async () => {
         this.setState({ loading: true, error: null });
         try {
@@ -359,7 +377,7 @@ class PreVentaAdd extends React.Component{
         if(this.state.filtroTipoStock === 1){
             /**SOLO SE QUITARÁ EL CHECK PARA MOSTRAR STOCK SIN COMPROBNTE*
              * **********CUANDO EL TIPO DE COMPROBANTE SEA VALE********* */
-            if (this.state.IdTipoDocumentoSunat === 1 ) {
+            if (this.state.IdTipoDocumentoSunat === VALE ) {
                 this.setState({[name]: 2,checkfiltroTipoStock: checked })
             }else{notificationStockSinComprobante()}
         }else{
@@ -410,7 +428,7 @@ class PreVentaAdd extends React.Component{
                     if (Stock>variacionStock || this.state.VenderConStock==1) {
 
                         listaItems[key].Cantidad=parseFloat(inputObj.Cantidad)
-                        listaItems[key].Monto=listaItems[key].Cantidad*listaItems[key].PrecioVenta
+                        listaItems[key].Total=listaItems[key].Cantidad*listaItems[key].PrecioVenta
                         this.setState(this.state.detallePreventa)
                         this.ActualizarDetallePreventa(listaItems[key])
                         this.ActualizarStockComprometidoPreventa(listaItems[key],variacionStock)
@@ -430,7 +448,7 @@ class PreVentaAdd extends React.Component{
             
             if (listaItems[key]) {
                 listaItems[key].PrecioVenta=parseFloat(inputObj.PrecioVenta)
-                listaItems[key].Monto=listaItems[key].PrecioVenta*listaItems[key].Cantidad
+                listaItems[key].Total=listaItems[key].PrecioVenta*listaItems[key].Cantidad
                 this.FindPrecioCosto(this.state.item)
                 this.setState(this.state.detallePreventa)
                 this.ActualizarDetallePreventa(listaItems[key])
@@ -531,7 +549,7 @@ class PreVentaAdd extends React.Component{
                     ...dp,
                     Cantidad:1, 
                     PrecioVenta:dp.Precio, 
-                    Monto:dp.Precio,
+                    Total:dp.Precio,
                     mensaje:"",
                     IdDetallePreventa:"",
                     PrecioEspecial:FindPrecioEspecial(this.state.dataProductos.productos,item),
@@ -547,7 +565,7 @@ class PreVentaAdd extends React.Component{
                 
             }else{//SI YA EXISTE, AUMENTA EN CANTIDAD 1
                 findItemArray.Cantidad++
-                findItemArray.Monto=findItemArray.Cantidad*findItemArray.PrecioVenta
+                findItemArray.Total=findItemArray.Cantidad*findItemArray.PrecioVenta
                 this.setState(this.state.detallePreventa)
                 this.montoTotalDetalle(this.state.detallePreventa.detalleItem) 
                 this.ActualizarDetallePreventa(findItemArray)
@@ -582,7 +600,7 @@ class PreVentaAdd extends React.Component{
 
             FindPrecioPorMayor(this.state.dataProductos.productos,item)
 
-            listaItems[key].Monto=listaItems[key].Cantidad*listaItems[key].Precio
+            listaItems[key].Total=listaItems[key].Cantidad*listaItems[key].Precio
             this.setState(this.state.detallePreventa)
             this.montoTotalDetalle(listaItems)
             this.ActualizarDetallePreventa(item)
@@ -603,7 +621,7 @@ class PreVentaAdd extends React.Component{
 
             FindPrecioPorMayor(this.state.dataProductos.productos,item)
 
-            listaItems[key].Monto=listaItems[key].Cantidad*listaItems[key].Precio
+            listaItems[key].Total=listaItems[key].Cantidad*listaItems[key].Precio
             this.setState(this.state.detallePreventa)
             this.montoTotalDetalle(listaItems)
 
@@ -671,7 +689,7 @@ class PreVentaAdd extends React.Component{
 
                 FindPrecioPorMayor(this.state.dataProductos.productos,item)
                     
-                listaItems[key].Monto=value*listaItems[key].PrecioVenta
+                listaItems[key].Total=value*listaItems[key].PrecioVenta
 
                 this.setState(this.state.detallePreventa)
                 this.montoTotalDetalle(listaItems)
@@ -698,7 +716,7 @@ class PreVentaAdd extends React.Component{
                     IdStock:item.IdStock,
                     IdPresentacion:item.IdPresentacion,
                     Cantidad:item.Cantidad,
-                    Monto:this.RestadICBPERMonto(item.IdAfectacionIgv,item.Cantidad,item.Monto),
+                    Monto:this.RestadICBPERMonto(item.IdAfectacionIgv,item.Cantidad,item.Total),
                     PrecioVenta:this.RestarICBPER(item.IdAfectacionIgv,item.PrecioVenta),
                     Precio:item.Precio
                     
@@ -767,7 +785,7 @@ class PreVentaAdd extends React.Component{
         listaItems[key].PrecioVenta=value
 
         this.setState(this.state.detallePreventa)
-        listaItems[key].Monto=value*listaItems[key].Cantidad
+        listaItems[key].Total=value*listaItems[key].Cantidad
         this.montoTotalDetalle(listaItems)
 
         this.ActualizarDetallePreventa(listaItems[key])
@@ -783,7 +801,7 @@ class PreVentaAdd extends React.Component{
 
         this.setState(this.state.detallePreventa)
         if (item.mensaje=="") {
-            listaItems[key].Monto=value*listaItems[key].Cantidad
+            listaItems[key].Total=value*listaItems[key].Cantidad
             this.montoTotalDetalle(listaItems)
         }
        
@@ -796,7 +814,7 @@ class PreVentaAdd extends React.Component{
         if (item.PrecioVenta < item.PrecioCosto) {
             item.mensaje=`PRECIO INGRESADO ${item.PrecioVenta} ES MENOR AL PRECIO DE COSTO DEL PRODUCTO ${item.PrecioCosto}`
             item.PrecioVenta=item.PrecioCosto
-            item.Monto=item.PrecioVenta*item.Cantidad
+            item.Total=item.PrecioVenta*item.Cantidad
             notificationPrecioCosto(item)
             item.mensaje=""
             this.setState(this.state.detallePreventa)
@@ -809,7 +827,7 @@ class PreVentaAdd extends React.Component{
     montoTotalDetalle=(items)=>{
 
         /*******SACAR EL MONTO TOTAL SIN USAR FOR***********/
-        const montoTotal = (total, {Monto}) => total + Monto
+        const montoTotal = (total, {Total}) => total + Total
         
         this.setState({
             totalMonto: items.reduce(montoTotal,0)
@@ -922,7 +940,7 @@ class PreVentaAdd extends React.Component{
                     body: JSON.stringify({
                         IdPreventa:this.state.newPreventaId,
                         Cantidad:item.Cantidad,
-                        Monto:this.RestadICBPERMonto(item.IdAfectacionIgv,item.Cantidad,item.Monto),
+                        Total:this.RestadICBPERMonto(item.IdAfectacionIgv,item.Cantidad,item.Total),
                         IdStock:item.IdStock,
                         IdPresentacion:item.IdPresentacion,
                         IdAfectacionIgv:item.IdAfectacionIgv,
@@ -1004,35 +1022,68 @@ class PreVentaAdd extends React.Component{
         }
     }
 
-    GenerarPreVenta = IdPreventa => {
+    async handleGenerarPreventa(IdPreventa){
+        //console.log(this.state.BoletaRuc)
+        if (this.state.BoletaRuc===1) {
+            if (this.state.dataCliente.IdTipoDocumento===RUC && this.state.IdTipoDocumentoSunat===BOLETA) {
+                    const willGenerar = await swal({
+                        title: "¿Está seguro?",
+                        text: "¿Generar una Boleta con RUC?",
+                        icon: "warning",
+                        buttons: true,
+                        dangerMode: true,
+                        closeOnClickOutside: false
+                    });
+                    if (willGenerar) {
+                        this.GenerarPreVenta(IdPreventa)
+                    }
+            } else {
+                this.GenerarPreVenta(IdPreventa)
+            }
+        } else {
+            if (this.state.dataCliente.IdTipoDocumento===RUC && this.state.IdTipoDocumentoSunat===BOLETA) {
+                notificationConfigBoletaRUC()
+            } else {
+                this.GenerarPreVenta(IdPreventa)
+            }
+        }
+        
+    }
+
+    GenerarPreVenta = async(IdPreventa) => {
 
         this.setState({ loading: true, error: null });
         if (this.state.IdCliente!=0) {
-            try {
-                this.RestarImpuestoBolsas()
-                fetch(`/api/preVentas/GenerarPreVenta/${IdPreventa}`,{
-                    method:"PUT",
-                    body: JSON.stringify({
-                        Estado:"GENERADO",
-                        IdCliente:this.state.IdCliente,
-                        Total:this.RestarImpuestoBolsas(),
-                        Alias:this.state.Alias,
-                        IdTipoDocumentoSunat:this.state.IdTipoDocumentoSunat
-                    }),
-                    headers: {
-                        Accept: "application/json",
-                        "Content-Type": "application/json"
-                    }
-                })
-                .then(res => res.json())
-                .then(() => /*window.location.reload(true)*/this.props.history.push(`/pagos/${IdPreventa}`))
-                .catch(err => console.log(err));
-                
-            } catch (error) {
-                this.setState({
-                    loading: false,
-                    error: error
-                });
+            if (this.state.dataCliente.NroTipoDocumento=="99999999" 
+                && this.state.IdTipoDocumentoSunat===BOLETA && this.state.totalMonto>=700) {
+                notificationBoletaVarios()
+            }else{
+                try {
+                    this.RestarImpuestoBolsas()
+                    fetch(`/api/preVentas/GenerarPreVenta/${IdPreventa}`,{
+                        method:"PUT",
+                        body: JSON.stringify({
+                            Estado:"GENERADO",
+                            IdCliente:this.state.IdCliente,
+                            Total:this.RestarImpuestoBolsas(),
+                            Alias:this.state.Alias,
+                            IdTipoDocumentoSunat:this.state.IdTipoDocumentoSunat
+                        }),
+                        headers: {
+                            Accept: "application/json",
+                            "Content-Type": "application/json"
+                        }
+                    })
+                    .then(res => res.json())
+                    .then(() => /*window.location.reload(true)*/this.props.history.push(`/pagos/${IdPreventa}`))
+                    .catch(err => console.log(err));
+                    
+                } catch (error) {
+                    this.setState({
+                        loading: false,
+                        error: error
+                    });
+                }
             }
         }else{
             notificationClienteNoExiste()
@@ -1074,7 +1125,7 @@ class PreVentaAdd extends React.Component{
                     filtrarProductos = this.state.dataProductos.productos.filter((Listproductos) => {
                         return (
                             Listproductos.NombreProducto.concat(Listproductos.NombrePresentacion)
-                            .concat(Listproductos.CodigoBarra).concat(Listproductos.Codigo)
+                            .concat(Listproductos.CodigoBarras).concat(Listproductos.Codigo)
                             .toLowerCase().includes(this.state.buscar.toLowerCase()) &&
                             Listproductos.IdTipoStock==this.state.filtroTipoStock && Listproductos.IdPrecioPlantilla==2
                             && Listproductos.IdAlmacen == this.state.IdAlmacen
@@ -1086,7 +1137,7 @@ class PreVentaAdd extends React.Component{
                     filtrarProductos = this.state.StockPorCliente.filter((Listproductos) => {
                         return (
                             Listproductos.NombreProducto.concat(Listproductos.NombrePresentacion)
-                            .concat(Listproductos.CodigoBarra).concat(Listproductos.Codigo)
+                            .concat(Listproductos.CodigoBarras).concat(Listproductos.Codigo)
                             .toLowerCase().includes(this.state.buscar.toLowerCase()) &&
                             Listproductos.IdTipoStock==this.state.filtroTipoStock && Listproductos.IdPrecioPlantilla==2
                             && Listproductos.IdAlmacen == this.state.IdAlmacen
@@ -1097,7 +1148,7 @@ class PreVentaAdd extends React.Component{
                     filtrarProductos = this.state.StockMasVendidos.filter((Listproductos) => {
                         return (
                             Listproductos.NombreProducto.concat(Listproductos.NombrePresentacion)
-                            .concat(Listproductos.CodigoBarra).concat(Listproductos.Codigo)
+                            .concat(Listproductos.CodigoBarras).concat(Listproductos.Codigo)
                             .toLowerCase().includes(this.state.buscar.toLowerCase()) &&
                             Listproductos.IdTipoStock==this.state.filtroTipoStock && Listproductos.IdPrecioPlantilla==2
                             && Listproductos.IdAlmacen == this.state.IdAlmacen
@@ -1174,9 +1225,9 @@ class PreVentaAdd extends React.Component{
                                     <div className="row form-group encabezadoPV">
                                         {/* *******TIPOS DE COMPROBANTES DE PAGO********* */}
                                         <div className="preventa__tipo--comprobante">
-                                            { this.getBotonTipoComprobante(2,"Factura") }
-                                            { this.getBotonTipoComprobante(4,"Boleta") }
-                                            { this.getBotonTipoComprobante(1,"Vale") }
+                                            { this.getBotonTipoComprobante(FACTURA,"Factura") }
+                                            { this.getBotonTipoComprobante(BOLETA,"Boleta") }
+                                            { this.getBotonTipoComprobante(VALE,"Vale") }
                                         </div>
                                         {/* ***************************** */}
                                     
@@ -1255,7 +1306,7 @@ class PreVentaAdd extends React.Component{
                             <div className="totals__containerPreventa--item">
                                 <button
                                     className="pagos__boton btn btn-primary"
-                                onClick={()=>this.GenerarPreVenta(this.state.newPreventaId)}
+                                onClick={()=>this.handleGenerarPreventa(this.state.newPreventaId)}
                                 >
                                 Generar
                                 </button>
@@ -1331,9 +1382,9 @@ class PreVentaAdd extends React.Component{
                                     <div className="row form-group encabezadoPV">
                                         {/* *******TIPOS DE COMPROBANTES DE PAGO********* */}
                                         <div className="preventa__tipo--comprobante">
-                                            { this.getBotonTipoComprobante(2,"Factura") }
-                                            { this.getBotonTipoComprobante(4,"Boleta") }
-                                            { this.getBotonTipoComprobante(1,"Vale") }
+                                            { this.getBotonTipoComprobante(FACTURA,"Factura") }
+                                            { this.getBotonTipoComprobante(BOLETA,"Boleta") }
+                                            { this.getBotonTipoComprobante(VALE,"Vale") }
                                         </div>
                                         {/* ***************************** */}
                                     
@@ -1407,7 +1458,7 @@ class PreVentaAdd extends React.Component{
                         <div className="totals__containerPreventa--item">
                             <button
                                 className="generar__boton btn btn-primary"
-                            onClick={()=>this.GenerarPreVenta(this.state.newPreventaId)}
+                            onClick={()=>this.handleGenerarPreventa(this.state.newPreventaId)}
                             >
                             Generar
                             </button>
