@@ -716,9 +716,10 @@ class PreVentaAdd extends React.Component{
                     IdStock:item.IdStock,
                     IdPresentacion:item.IdPresentacion,
                     Cantidad:item.Cantidad,
-                    Monto:this.RestadICBPERMonto(item.IdAfectacionIgv,item.Cantidad,item.Total),
+                    Total:this.RestadICBPERMonto(item.IdAfectacionIgv,item.Cantidad,item.Total),
                     PrecioVenta:this.RestarICBPER(item.IdAfectacionIgv,item.PrecioVenta),
-                    Precio:item.Precio
+                    Precio:item.Precio,
+                    ValorUnitario:item.ValorUnitario
                     
                 }),
                 headers: {
@@ -783,9 +784,10 @@ class PreVentaAdd extends React.Component{
 
         listaItems[key].Precio=value
         listaItems[key].PrecioVenta=value
-
-        this.setState(this.state.detallePreventa)
         listaItems[key].Total=value*listaItems[key].Cantidad
+        listaItems[key].PrecioReferencial=value
+        this.setState(this.state.detallePreventa)
+        
         this.montoTotalDetalle(listaItems)
 
         this.ActualizarDetallePreventa(listaItems[key])
@@ -948,7 +950,8 @@ class PreVentaAdd extends React.Component{
                         PrecioReferencial:this.RestarICBPER(item.IdAfectacionIgv,item.Precio),
                         PrecioVenta:this.RestarICBPER(item.IdAfectacionIgv,item.PrecioVenta),
                         TipoCambio:item.TipoCambio,
-                        IdAlmacen:item.IdAlmacen
+                        IdAlmacen:item.IdAlmacen,
+                        ValorUnitario:item.ValorUnitario
                     }),
                     headers: {
                         Accept: "application/json",

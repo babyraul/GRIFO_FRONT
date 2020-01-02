@@ -757,7 +757,7 @@ class PreVentaEdit extends React.Component{
                     ...dp,
                     Cantidad:1, 
                     PrecioVenta:dp.Precio, 
-                    Monto:dp.Precio,
+                    Total:dp.Precio,
                     mensaje:"",
                     IdDetallePreventa:"",
                     PrecioReferencial:dp.Precio,
@@ -885,7 +885,9 @@ class PreVentaEdit extends React.Component{
         }
     }
 
+    /**SELECT DE PRECIOS */
     PrecioChange = (e,item) => {
+        console.log(item)
         const listaItems= this.state.detallePreventa.detalleItem
         const key=listaItems.indexOf(item)
 
@@ -893,9 +895,11 @@ class PreVentaEdit extends React.Component{
 
         listaItems[key].Precio=value
         listaItems[key].PrecioVenta=value
-
-        this.setState(this.state.detallePreventa)
         listaItems[key].Total=value*listaItems[key].Cantidad
+        listaItems[key].PrecioReferencial=value
+        //listaItems[key].ValorUnitario=value
+        this.setState(this.state.detallePreventa)
+        
         this.montoTotalDetalle(listaItems)
 
         this.ActualizarDetallePreventa(listaItems[key])
@@ -981,7 +985,8 @@ class PreVentaEdit extends React.Component{
                         PrecioReferencial:this.RestarICBPER(item.IdAfectacionIgv,item.Precio),
                         PrecioVenta:this.RestarICBPER(item.IdAfectacionIgv,item.PrecioVenta),
                         TipoCambio:item.TipoCambio,
-                        IdAlmacen:item.IdAlmacen
+                        IdAlmacen:item.IdAlmacen,
+                        ValorUnitario:item.ValorUnitario
                     }),
                     headers: {
                         Accept: "application/json",
@@ -990,6 +995,7 @@ class PreVentaEdit extends React.Component{
                 }).then(res => res.json())
                 .then(data => {
                     /*TRAE EL NUEVO IDDETALLEPREVENTA, RESULTADO DEL STOREDPROCEDURE*/
+                    //console.log("asddsa",data)
                     item.IdDetallePreventa=data
                     this.setState(this.state.detallePreventa)
                 })
@@ -1036,8 +1042,8 @@ class PreVentaEdit extends React.Component{
                     Cantidad:item.Cantidad,
                     Total:this.RestadICBPERMonto(item.IdAfectacionIgv,item.Cantidad,item.Total),
                     PrecioVenta:this.RestarICBPER(item.IdAfectacionIgv,item.PrecioVenta),
-                    Precio:item.PrecioReferencial
-                    
+                    Precio:item.PrecioReferencial,
+                    ValorUnitario:item.ValorUnitario
                 }),
                 headers: {
                   Accept: "application/json",
