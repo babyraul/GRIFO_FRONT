@@ -1,5 +1,5 @@
 import { GRAVADA, INAFECTA, EXONERADA } from "../Global";
-import { calcularVentaNormalizada } from '../helpers/calcularVenta';
+import { calcularVenta } from '../helpers/calcularVenta';
 
 const VentaDePrueba = {
     TasaIGV: 0.18,
@@ -78,7 +78,7 @@ const VentaDePrueba = {
 }
 
 test('calcula venta correctamente', () => {
-    const VentaTotalizada = calcularVentaNormalizada(VentaDePrueba)
+    const VentaTotalizada = calcularVenta(VentaDePrueba)
     expect(VentaTotalizada).toMatchSnapshot();
 });
 

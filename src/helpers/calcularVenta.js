@@ -15,9 +15,9 @@ import { GRAVADA, INAFECTA, EXONERADA } from "../Global";
  * Y devuelve el mismo item, pero con los siguientes atributos (calculados):
  *   - ValorBruto
  *   - BaseImponible
- *   - IGVMonto
- *   - ISCMonto
- *   - ICBPERMonto
+ *   - IGV
+ *   - ISC
+ *   - ICBPER
  *   - Importe
  * 
  * @param {Object} item - item que se va a calcular
@@ -35,34 +35,33 @@ export const calcularItem = (item, TasaIGV, TasaICBPER) => {
     } = item
     const ValorBruto = ValorUnitario * Cantidad;
     const BaseImponible = ValorBruto - Descuento;
-    const ISCMonto =    (TasaISC > 0)
-                            ? BaseImponible * TasaISC
-                            : 0;
-    const IGVMonto =    (IdGrupoClasificacionIgv === GRAVADA)
-                            ? (BaseImponible + ISCMonto) * TasaIGV
-                            : 0;
-    const ICBPERMonto = (Icbper)
-                            ? Cantidad * TasaICBPER
-                            : 0;
-    const Importe = BaseImponible + ISCMonto + IGVMonto + ICBPERMonto;
+    const ISC =     (TasaISC > 0)
+                        ? BaseImponible * TasaISC
+                        : 0;
+    const IGV =     (IdGrupoClasificacionIgv === GRAVADA)
+                        ? (BaseImponible + ISC) * TasaIGV
+                        : 0;
+    const ICBPER =  (Icbper)
+                        ? Cantidad * TasaICBPER
+                        : 0;
+    const Importe = BaseImponible + ISC + IGV + ICBPER;
 
-    if (Importe < ICBPERMonto) {
-        throw new Error("El Importe no debe ser menor al ICBPERMonto")
+    if (Importe < ICBPER) {
+        throw new Error("El Importe no debe ser menor al ICBPER")
     }
 
     return {
         ...item,
         ValorBruto,
         BaseImponible,
-        IGVMonto,
-        ISCMonto,
-        ICBPERMonto,
+        IGV,
+        ISC,
+        ICBPER,
         Importe,
     }
 }
 
 /**
- * 
  * @param {Object} Venta - Venta ya normalizada que se va a totalizar
  */
 export const calcularVentaNormalizada = Venta => {
@@ -83,12 +82,12 @@ export const calcularVentaNormalizada = Venta => {
             Descuento,
             IdGrupoClasificacionIgv,
             BaseImponible,
-            IGVMonto,
-            ISCMonto,
-            ICBPERMonto,
+            IGV,
+            ISC,
+            ICBPER,
         } = item
 
-        TotalICBPER += ICBPERMonto;
+        TotalICBPER += ICBPER;
 
         if (Gratuito) {
             TotalGratuitas += BaseImponible;
@@ -100,8 +99,8 @@ export const calcularVentaNormalizada = Venta => {
         switch (IdGrupoClasificacionIgv) {
             case GRAVADA:
                 SumatoriaGravadas += BaseImponible;
-                SumatoriaIGV += IGVMonto
-                SumatoriaISC += ISCMonto
+                SumatoriaIGV += IGV
+                SumatoriaISC += ISC
                 break;
             case INAFECTA:
                 SumatoriaInafectas += BaseImponible;
@@ -155,8 +154,8 @@ export const calcularVentaNormalizada = Venta => {
 /**
  * Recibe como parámetro una venta, que puede tener un descuento al monto total, y los items pueden tener el precio en alguna de sus presentaciones:
  *  - ValorUnitario         // sin impuestos
- *  - PrecioSinIGV          // con el impuesto ISC (Si aplica)
- *  - PrecioSinICBPER       // con los impuestos ISC e IGV (Si aplican)
+ *  - PrecioConISC          // con el impuesto ISC (Si aplica)
+ *  - PrecioConIGV       // con los impuestos ISC e IGV (Si aplican)
  *  - PrecioVenta           // con todos los impuestos que apliquen (ISC, IGV y/o ICBPER)
  * 
  * Formato de la venta:
@@ -170,8 +169,8 @@ export const calcularVentaNormalizada = Venta => {
  *     Items: [
  *         {
  *             ValorUnitario: 10,
- *             // PrecioSinIGV: 10,           // alternativa al `ValorUnitario`
- *             // PrecioSinICBPER: 11.8,      // alternativa al `ValorUnitario`
+ *             // PrecioConISC: 10,           // alternativa al `ValorUnitario`
+ *             // PrecioConIGV: 11.8,      // alternativa al `ValorUnitario`
  *             // PrecioVenta: 11.9,          // alternativa al `ValorUnitario`
  *             Cantidad: 40,
  *             // TasaISC: 0.0,
@@ -201,14 +200,14 @@ export const calcularVenta = Venta => {
          * Obtener el ValorUnitario *
          ****************************/
         if (!('ValorUnitario' in item)) {
-            if (!('PrecioSinIGV' in item)) {
-                if (!('PrecioSinICBPER' in item)) {
+            if (!('PrecioConISC' in item)) {
+                if (!('PrecioConIGV' in item)) {
                     if (!('PrecioVenta' in item))       throw new Error("No hay ningún precio para calcular");
-                    item.PrecioSinICBPER = item.PrecioVenta - (item.Icbper) ? Venta.TasaICBPER : 0;
+                    item.PrecioConIGV = item.PrecioVenta - (item.Icbper) ? Venta.TasaICBPER : 0;
                 }
-                item.PrecioSinIGV = item.PrecioSinICBPER / ( 1 + (item.IdGrupoClasificacionIgv === GRAVADA) ? Venta.TasaIGV : 0 );
+                item.PrecioConISC = item.PrecioConIGV / ( 1 + (item.IdGrupoClasificacionIgv === GRAVADA) ? Venta.TasaIGV : 0 );
             }
-            item.ValorUnitario = item.PrecioSinIGV / ( 1 + item.TasaISC );
+            item.ValorUnitario = item.PrecioConISC / ( 1 + item.TasaISC );
         }
 
         return item
