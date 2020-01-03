@@ -324,7 +324,7 @@ class PreVentaAdd extends React.Component{
     /********************************************* */
     AfectaIGV = productos =>{
         for (let i = 0; i < productos.length; i++) {
-            if (productos[i].IdAfectacionIgv<8) {
+            if (productos[i].IdAfectacionIgv<8 && productos[i].Gratuito==0) {
                 productos[i].Precio=productos[i].Precio+(productos[i].Precio*IGV)
                 
             }else{
