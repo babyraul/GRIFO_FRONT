@@ -288,28 +288,28 @@ class PreVentaEdit extends React.Component{
                 case 1: case 2: case 3: case 4: case 5: case 6: case 7:
                     if (items[i].Gratuito==0) {
                         /**ES LO MISMO QUE: a = a + b */
-                        totalGravado = totalGravado + items[i].ValorUnitario * items[i].Cantidad
-                        totalIGV = totalIGV + items[i].ValorUnitario * IGV * items[i].Cantidad
+                        totalGravado +=  items[i].ValorUnitario * items[i].Cantidad
+                        totalIGV += items[i].ValorUnitario * IGV * items[i].Cantidad
                     } else {
-                        totalGratuitas = totalGratuitas + items[i].ValorUnitario * items[i].Cantidad
+                        totalGratuitas += items[i].ValorUnitario * items[i].Cantidad
                     }
                     break;
 
                 case 9: case 10:
                     if (items[i].Gratuito==0) {
                         /**ES LO MISMO QUE: a = a  b */
-                        totalExonerado = totalExonerado + items[i].ValorUnitario * items[i].Cantidad
+                        totalExonerado += items[i].ValorUnitario * items[i].Cantidad
                     } else {
-                        totalGratuitas = totalGratuitas + items[i].ValorUnitario * items[i].Cantidad
+                        totalGratuitas += items[i].ValorUnitario * items[i].Cantidad
                     }
                     break;
                     
                 case 11: case 12: case 13: case 14: case 15: case 16: case 17:
                     if (items[i].Gratuito==0) {
                         /**ES LO MISMO QUE: a = a  b */
-                        totalInafecto = totalInafecto + items[i].ValorUnitario * items[i].Cantidad
+                        totalInafecto += items[i].ValorUnitario * items[i].Cantidad
                     } else {
-                        totalGratuitas = totalGratuitas + items[i].ValorUnitario * items[i].Cantidad
+                        totalGratuitas += items[i].ValorUnitario * items[i].Cantidad
                     }
                     break;
 
