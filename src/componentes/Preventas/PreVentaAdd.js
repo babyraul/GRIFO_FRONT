@@ -324,7 +324,7 @@ class PreVentaAdd extends React.Component{
     /********************************************* */
     AfectaIGV = productos =>{
         for (let i = 0; i < productos.length; i++) {
-            if (productos[i].IdAfectacionIgv<8 && productos[i].Gratuito==0) {
+            if (productos[i].IdAfectacionIgv<8) {
                 productos[i].Precio=productos[i].Precio+(productos[i].Precio*IGV)
                 
             }else{
@@ -723,7 +723,7 @@ class PreVentaAdd extends React.Component{
                     IdPresentacion:item.IdPresentacion,
                     Cantidad:item.Cantidad,
                     Total:this.RestadICBPERMonto(item.IdAfectacionIgv,item.Cantidad,item.Total),
-                    PrecioVenta:this.RestarICBPER(item.IdAfectacionIgv,item.PrecioVenta),
+                    PrecioVenta:item.PrecioVenta,
                     Precio:item.Precio,
                     ValorUnitario:item.ValorUnitario
                     
@@ -848,11 +848,75 @@ class PreVentaAdd extends React.Component{
 
         /*******SACAR EL MONTO TOTAL SIN USAR FOR***********/
         //const montoTotal = (total, {Total}) => total + Total
+
+        this.GetTotalAfectaciones(items)
+
         this.setState({
             totalMonto: items.filter(({Gratuito})=>Gratuito==0)
                 .reduce((total, {Total}) => total + Total,0)
         },()=>this.ActualizarPreventaMontoInDB())
         
+    }
+
+    GetTotalAfectaciones (items) {
+        //console.log(items)
+        let totalGravado = 0
+        let totalInafecto = 0
+        let totalExonerado = 0
+        let totalICBPER = 0
+        let totalIGV = 0
+        let totalGratuitas = 0
+
+        for (let i = 0; i < items.length; i++) {
+            //console.log(items[i])
+            switch (items[i].IdAfectacionIgv) {
+                case 1: case 2: case 3: case 4: case 5: case 6: case 7:
+                    if (items[i].Gratuito==0) {
+                        /**ES LO MISMO QUE: a = a + b */
+                        totalGravado = totalGravado + items[i].ValorUnitario * items[i].Cantidad
+                        totalIGV = totalIGV + items[i].ValorUnitario * IGV * items[i].Cantidad
+                    } else {
+                        totalGratuitas = totalGratuitas + items[i].ValorUnitario * items[i].Cantidad
+                    }
+                    break;
+
+                case 9: case 10:
+                    if (items[i].Gratuito==0) {
+                        /**ES LO MISMO QUE: a = a  b */
+                        totalExonerado = totalExonerado + items[i].ValorUnitario * items[i].Cantidad
+                    } else {
+                        totalGratuitas = totalGratuitas + items[i].ValorUnitario * items[i].Cantidad
+                    }
+                    break;
+                    
+                case 11: case 12: case 13: case 14: case 15: case 16: case 17:
+                    if (items[i].Gratuito==0) {
+                        /**ES LO MISMO QUE: a = a  b */
+                        totalInafecto = totalInafecto + items[i].ValorUnitario * items[i].Cantidad
+                    } else {
+                        totalGratuitas = totalGratuitas + items[i].ValorUnitario * items[i].Cantidad
+                    }
+                    break;
+
+                default:
+                    break;
+            }
+        }
+
+        console.log("gravado",totalGravado)
+        console.log("inafecto",totalInafecto)
+        console.log("exonerado",totalExonerado)
+        console.log("igv",totalIGV)
+        console.log("gratuito",totalGratuitas)
+        console.log(totalGravado+totalExonerado+totalInafecto+totalIGV)
+
+        this.setState({
+            Gravado:totalGravado,
+            Inafecto:totalInafecto,
+            Exonerado:totalExonerado,
+            IGVPreventa:totalIGV,
+            Gratuitas:totalGratuitas
+        })
     }
 
     ActualizarPreventaMontoInDB() {
@@ -965,8 +1029,8 @@ class PreVentaAdd extends React.Component{
                         IdPresentacion:item.IdPresentacion,
                         IdAfectacionIgv:item.IdAfectacionIgv,
                         Descuento:0,
-                        PrecioReferencial:this.RestarICBPER(item.IdAfectacionIgv,item.Precio),
-                        PrecioVenta:this.RestarICBPER(item.IdAfectacionIgv,item.PrecioVenta),
+                        PrecioReferencial:item.Precio,
+                        PrecioVenta:item.PrecioVenta,
                         TipoCambio:item.TipoCambio,
                         IdAlmacen:item.IdAlmacen,
                         ValorUnitario:item.ValorUnitario
@@ -1267,7 +1331,7 @@ class PreVentaAdd extends React.Component{
                                             <button 
                                                 onClick={this.handleOpenModal}
                                                 type="button"
-                                                className="btn btn-warning btn-sm"
+                                                className="btn btn-outline-info btn-sm"
                                                 title="Seleccionar Almacén"
                                             >
                                                 <i className="fa fa-warehouse" title="Seleccionar Almacén"></i>
@@ -1481,7 +1545,7 @@ class PreVentaAdd extends React.Component{
                                             <button 
                                                 onClick={this.handleOpenModal}
                                                 type="button"
-                                                className="btn btn-warning btn-sm"
+                                                className="btn btn-outline-info btn-sm"
                                                 title="Seleccionar Almacén"
                                             >
                                                 <i className="fa fa-warehouse" title="Seleccionar Almacén"></i>
