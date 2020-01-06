@@ -1156,7 +1156,7 @@ class PreVentaEdit extends React.Component{
                     IdStock:item.IdStock,
                     IdPresentacion:item.IdPresentacion,
                     Cantidad:item.Cantidad,
-                    Total:this.RestadICBPERMonto(item.IdAfectacionIgv,item.Cantidad,item.Total),
+                    Total:this.RestadICBPERMonto(item.IdAfectacionIgv,item.Cantidad,item.Total)-item.Descuento,
                     PrecioVenta:item.PrecioVenta,
                     Precio:item.PrecioReferencial,
                     ValorUnitario:item.ValorUnitario,
