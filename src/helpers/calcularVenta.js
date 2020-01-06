@@ -18,7 +18,7 @@ import { GRAVADA, INAFECTA, EXONERADA } from "../Global";
  *   - IGV
  *   - ISC
  *   - ICBPER
- *   - Importe
+ *   - Total
  * 
  * @param {Object} item - item que se va a calcular
  * @param {Number} TasaIGV - La tasa IGV a usar
@@ -44,10 +44,10 @@ export const calcularItem = (item, TasaIGV, TasaICBPER) => {
     const ICBPER =  (Icbper)
                         ? Cantidad * TasaICBPER
                         : 0;
-    const Importe = BaseImponible + ISC + IGV + ICBPER;
+    const Total = BaseImponible + ISC + IGV + ICBPER;
 
-    if (Importe < ICBPER) {
-        throw new Error("El Importe no debe ser menor al ICBPER")
+    if (Total < ICBPER) {
+        throw new Error("El Total no debe ser menor al ICBPER")
     }
 
     return {
@@ -57,7 +57,7 @@ export const calcularItem = (item, TasaIGV, TasaICBPER) => {
         IGV,
         ISC,
         ICBPER,
-        Importe,
+        Total,
     }
 }
 
