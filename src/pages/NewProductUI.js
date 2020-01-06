@@ -169,6 +169,42 @@ const NewProductUI = props => {
                     </div>
                     <div className="row">
                       <div className="col-2">
+                        <label>Tipo de Tributos</label>
+                      </div>
+                        <div class="custom-control custom-radio">
+                          <input
+                            type="radio"
+                            class="custom-control-input"
+                            id="defaultChecked"
+                            name="defaultExampleRadios"
+                            checked
+                          />
+                          <label
+                            class="custom-control-label"
+                            for="defaultChecked"
+                          >
+                           IGV
+                          </label>
+                        </div>
+                      <div className="input-group col-6">
+                        <div class="custom-control custom-radio">
+                          <input
+                            type="radio"
+                            class="custom-control-input"
+                            id="defaultUnchecked"
+                            name="defaultExampleRadios"
+                          />
+                          <label
+                            class="custom-control-label"
+                            for="defaultUnchecked"
+                          >
+                            IVAP
+                          </label>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="row">
+                      <div className="col-2">
                         <label>Tipo de Afectación</label>
                       </div>
                       <div className="col-10">

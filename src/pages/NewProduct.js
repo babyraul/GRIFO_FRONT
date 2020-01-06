@@ -54,7 +54,9 @@ class NewProduct extends Component {
       },
       busquedaPorCommodity: null,
       busquedaPorOsce: null,
-      IdTipoTributo: null
+      Tributos: {
+        IdTipoTributo: null
+      }
     };
 
     this.handleSegmentoChange = this.handleSegmentoChange.bind(this);
@@ -79,6 +81,7 @@ class NewProduct extends Component {
     this.handleOnChangeBusquedaOsce = this.handleOnChangeBusquedaOsce.bind(
       this
     );
+    this.handleAddtributo = this.handleAddtributo.bind(this);
     this.saveTributoProducto = this.saveTributoProducto.bind(this);
   }
 
@@ -107,13 +110,35 @@ class NewProduct extends Component {
     }
   }
 
+  handleAddtributo(IdTipoTributo){
+    return () => this.addTributo(IdTipoTributo);
+  }
+
+
+  addTributo(IdTipoTributo) {
+    this.setState({
+      Tributos: [
+        ...this.state.Tributos,
+        {
+          IdTipoTributo: IdTipoTributo,          
+        }
+      ]
+    });
+  }
+
   async saveTributoProducto(IdProducto){
+
+    const Tributos = this.state.Tributos.map(pago => {
+      return [
+      IdProducto,
+      pago.IdTipoTributo
+      ];
+    });
     try {
       const response = await fetch(`/api/productos/tributos/new`,{
         method: "POST",
         body: JSON.stringify({
-          IdProducto: IdProducto,
-          IdTipoTributo: this.state.IdTipoTributo
+         Tributos
         }),
         headers: {
           Accept: "application/json",
@@ -215,6 +240,10 @@ class NewProduct extends Component {
     producto.IdUnidad = e.value;
     this.setState({ producto: producto });
   }
+  handleTributoChange(e) {   
+    this.setState({ IdTipoTributo: e.value });
+  }
+
   handleTipoExistenciaChange(e) {
     let producto = { ...this.state.producto };
     producto.IdTipoExistencia = e.value;
@@ -463,8 +492,7 @@ class NewProduct extends Component {
         if (error) {
           swal("ERROR", error, "error");
         } else {
-          const [{ IdProducto }] = table_data; 
-          this.saveTributoProducto(IdProducto);
+          const [{ IdProducto }] = table_data;           
           this.setState({ respuestaIdProducto: IdProducto });
           this.props.history.push("/productos");
         }
@@ -512,6 +540,8 @@ class NewProduct extends Component {
         />
         <div className="container">
           <NewProductUI
+           {...this.state}
+           
             segmentos={this.state.segmentos}
             unidades={this.state.unidades}
             tipoexistencia={this.state.tipoexistencia}
@@ -554,6 +584,7 @@ class NewProduct extends Component {
             handleOnChangeBusquedaOsce={this.handleOnChangeBusquedaOsce}
             clasificacionSunat={this.state.clasificacionSunat}
             IdProducto={this.props.match.params.IdProducto}
+            handleAddtributo={this.handleAddtributo}
           />
         </div>
       </div>
