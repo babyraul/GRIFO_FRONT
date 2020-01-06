@@ -10,12 +10,16 @@ import Visa from "./images/visa.png";
 import American from "./images/american.png";
 import OtrosPagos from "./images/otros.png";
 import Credito from "./images/credito.png";
+import ReactTable from "react-table";
+import "react-table/react-table.css";
+import matchSorter from "match-sorter";
 
 function listProductosCarrito(data) {
   return data.map(item => {
     return (
       <>
         <div className="items__carrito">
+          
           <card key={item.IdDetallePreventa} className="item__carrito">
             <p>{item.Cantidad}</p>
             <p>{item.NombreProducto}</p>
@@ -83,14 +87,82 @@ const PagosUI = props => {
               </p>
             </div>
             <div className="preventa__carrito">
-              <card className="titulo__item__carrito">
-                <p>Cantidad</p>
+              {/* <card className="titulo__item__carrito"> */}
+                {/* <p>Cantidad</p>
                 <p>Producto</p>
                 <p>Presentacion</p>
                 <p>Precio</p>
                 <p>Importe</p>
               </card>
-              {listProductosCarrito(props.detallePreventa)}
+              {listProductosCarrito(props.detallePreventa)} */}
+
+<ReactTable
+          id="table-productos-to-xls"
+          data={props.detallePreventa}
+          filterable
+          defaultFilterMethod={(filter, row) =>
+            String(row[filter.id]) === filter.value
+          }
+          columns={[
+            {
+              columns: [
+                {
+                  Header: "Descripción",
+                  id: "NombreProductoConPresentacion",
+                  accessor: d => d.NombreProductoConPresentacion,
+                  filterMethod: (filter, rows) =>
+                    matchSorter(rows, filter.value, { keys: ["NombreProductoConPresentacion"] }),
+                  filterAll: true
+                },
+                {
+                  Header: "Cantidad",
+                  id: "Cantidad",
+                  accessor: d => d.Cantidad,
+                  filterMethod: (filter, rows) =>
+                    matchSorter(rows, filter.value, {
+                      keys: ["Cantidad"]
+                    }),
+                  filterAll: true,
+                  getProps: (state, rowInfo, column) => {
+                    return {
+                      style: {
+                        textAlign:"right"
+                      }
+                    };
+                  }
+                },
+                {
+                  Header: "Precio",
+                  id: "PrecioVenta",
+                  accessor: d => d.PrecioVenta,
+                  filterMethod: (filter, rows) =>
+                    matchSorter(rows, filter.value, {
+                      keys: ["PrecioVenta"]
+                    }),
+                  filterAll: true,
+                  getProps: (state, rowInfo, column) => {
+                    return {
+                      style: {
+                        textAlign:"right"
+                      }
+                    };
+                  }
+                }
+              ]
+            }
+          ]}
+          defaultPageSize={10}
+          className="-striped -highlight"
+          previousText="Anterior"
+          nextText="Siguiente"
+          noDataText="No se encontraron registros"
+          loadingText="Cargando..."
+          ofText="de"
+          rowsText="filas"
+          pageText="Página"
+          pageSizeOptions={[10, 20, 25, 50, 100]}
+        />
+
             </div>
             {/* <Link
               to={"/preVentas/edit/" + original.original.IdPreventa}

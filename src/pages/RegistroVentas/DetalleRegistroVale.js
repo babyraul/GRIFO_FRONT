@@ -290,13 +290,11 @@ class DetalleRegistroVale extends Component {
                   filterAll: true
                 },
                 {
-                  Header: "Referencia",
-                  id: "Referencia",
-                  accessor: d => d.Referencia,
+                  Header: "Estado",
+                  id: "Estado",
+                  accessor: d => d.Estado.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2}),
                   filterMethod: (filter, rows) =>
-                    matchSorter(rows, filter.value, {
-                      keys: ["Referencia"]
-                    }),
+                    matchSorter(rows, filter.value, { keys: ["Estado"] }),
                   filterAll: true
                 },
                 {
@@ -308,7 +306,17 @@ class DetalleRegistroVale extends Component {
                       keys: ["FechaPago"]
                     }),
                   filterAll: true
-                }
+                },
+                {
+                  Header: "Referencia",
+                  id: "Referencia",
+                  accessor: d => d.Referencia,
+                  filterMethod: (filter, rows) =>
+                    matchSorter(rows, filter.value, {
+                      keys: ["Referencia"]
+                    }),
+                  filterAll: true
+                },
               ]
             }
           ]}
