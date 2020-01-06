@@ -741,7 +741,7 @@ class PreVentaAdd extends React.Component{
                     IdStock:item.IdStock,
                     IdPresentacion:item.IdPresentacion,
                     Cantidad:item.Cantidad,
-                    Total:this.RestadICBPERMonto(item.IdAfectacionIgv,item.Cantidad,item.Total)-item.Descuento,
+                    Total:this.RestadICBPERMonto(item.IdAfectacionIgv,item.Cantidad,item.Total),
                     PrecioVenta:item.PrecioVenta,
                     Precio:item.Precio,
                     ValorUnitario:item.ValorUnitario,
@@ -854,7 +854,7 @@ class PreVentaAdd extends React.Component{
         
         const {value } = event.target;
         listaItems[key].Descuento = value
-        listaItems[key].Total = listaItems[key].Total - value
+        listaItems[key].Total = listaItems[key].PrecioVenta*listaItems[key].Cantidad - value
         console.log(value)
         this.setState(this.state.detallePreventa)
         this.montoTotalDetalle(listaItems)
