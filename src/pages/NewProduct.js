@@ -26,7 +26,7 @@ class NewProduct extends Component {
       isLoading: false,
       error: null,
       newproduct: [],
-      respuesta: [],
+      respuestaIdProducto: [],
       producto: {
         IdProducto: null,
         Codigo: null,
@@ -53,7 +53,8 @@ class NewProduct extends Component {
         ProductoOsce: null
       },
       busquedaPorCommodity: null,
-      busquedaPorOsce: null
+      busquedaPorOsce: null,
+      IdTipoTributo: null
     };
 
     this.handleSegmentoChange = this.handleSegmentoChange.bind(this);
@@ -78,6 +79,7 @@ class NewProduct extends Component {
     this.handleOnChangeBusquedaOsce = this.handleOnChangeBusquedaOsce.bind(
       this
     );
+    this.saveTributoProducto = this.saveTributoProducto.bind(this);
   }
 
   async componentDidMount() {
@@ -102,6 +104,27 @@ class NewProduct extends Component {
       await this.getClasificacionSunatByIdOsce(
         this.state.producto.IdProductoOsce
       );
+    }
+  }
+
+  async saveTributoProducto(IdProducto){
+    try {
+      const response = await fetch(`/api/productos/tributos/new`,{
+        method: "POST",
+        body: JSON.stringify({
+          IdProducto: IdProducto,
+          IdTipoTributo: this.state.IdTipoTributo
+        }),
+        headers: {
+          Accept: "application/json",
+          "Content-Type": "application/json"
+        }
+      })
+      const respuesta = await response.json();
+      this.setState({ respuestaTributoProducto: respuesta.respuesta, isLoading: false });
+      return respuesta;
+    } catch (error) {
+      this.setState({ error, isLoading: false });
     }
   }
 
@@ -440,8 +463,9 @@ class NewProduct extends Component {
         if (error) {
           swal("ERROR", error, "error");
         } else {
-          const [{ IdProducto }] = table_data;
-          this.setState({ respuesta: IdProducto });
+          const [{ IdProducto }] = table_data; 
+          this.saveTributoProducto(IdProducto);
+          this.setState({ respuestaIdProducto: IdProducto });
           this.props.history.push("/productos");
         }
       })
