@@ -15,11 +15,24 @@ import jsPDF from "jspdf";
 import { Redirect } from "react-router-dom";
 import printTicket from "./Ticket";
 import ProcesarValesUI from "./ProcesarValesUI";
+//Header
+import Header from "../../componentes/Header";
+import parent_icon_header from "../../componentes/images/icons8-barcode-52.png";
+import child_icon_header from "../../componentes/images/icons8-clipboard-52.png";
 
 class ProcesarVales extends Component {
   constructor(props) {
     super(props);
     this.state = {
+      dataProductos: {
+        productosVale:[]
+    },
+    buscar:"",
+    Documento:"99999999",
+    dataCliente:[],
+    IdCliente:"",
+    Alias:"",
+
       preventa: {},
       detallePreventa: [],
       IdPreventa: this.props.match.params.IdPreventa,
@@ -53,6 +66,7 @@ class ProcesarVales extends Component {
     this.handleTipoComprobante = this.handleTipoComprobante.bind(this);
     this.handleDescuento = this.handleDescuento.bind(this);
     this.handlePagar = this.handlePagar.bind(this);
+    
     this.getVenta = this.getVenta.bind(this);
     this.getTotales = this.getTotales.bind(this);
     this.setTotalPagado = this.setTotalPagado.bind(this);
@@ -62,14 +76,92 @@ class ProcesarVales extends Component {
     this.handleObservaciones = this.handleObservaciones.bind(this);
     this.setRedirect = this.setRedirect.bind(this);
     this.handlePrintTicket = this.handlePrintTicket.bind(this);
+    //Thonyy
+    this.getProductosPorProcesar = this.getProductosPorProcesar.bind(this);
+    this.DocChange = this.DocChange.bind(this);
+    this.stockPorProcesar = this.stockPorProcesar.bind(this);
   }
 
   async componentDidMount() {
+    
+    await Promise.all([
+      await this.TraerClientePorDoc(this.state.Documento),
+  ]).then(()=>this.getProductosPorProcesar())
     // const IdPreventa = this.state.IdPreventa;
     // await this.getPreventa(IdPreventa);
     // await this.getDetallePreventa(IdPreventa);
     // await this.getTotales(this.state.detallePreventa);
   }
+  handleChange = (e) => {
+    this.setState({
+        buscar: e.target.value
+    });
+}
+   getProductosPorProcesar = async() => {
+    this.setState({ loading: true, error: null });
+        try {
+            const response = await fetch(`/api/vales/productosVale`);
+            const data = await response.json();
+            this.setState({
+                dataProductos: data
+            });
+            console.log(data);
+        } catch (error) {
+            this.setState({ loading: false, error: error });
+        }
+  }
+  DocChange = (e) => {
+
+    this.setState({
+        Documento: e.target.value
+    },()=>{
+        if (this.state.Documento.length==8 || this.state.Documento.length==11) {
+            this.TraerClientePorDoc(this.state.Documento)
+            if (this.state.Documento.length==8) {
+                this.handleTipoComprobante(4)
+            }
+        }
+    });
+}
+TraerClientePorDoc = async (DNI) => {
+  try {
+      await fetch(`/api/preVentas/traerCliente/${DNI}`)
+      .then(res => res.json())
+      .then(data => {
+          
+          this.setState({
+          loading:false,
+          /**SI EXISTE EL CLIENTE ES = A DATA[0] Y SI NO, ES 0*/
+          dataCliente:data[0]? data[0] : 0,
+          IdCliente:data[0]? data[0].IdCliente : 0,
+          /**VACIA LA LISTA DE PRODUCTOS POR CLIENTE PARA LUEGO 
+           * VOLVERLA A LLENAR CON EL NUEVO IDCLIENTE A TRAER
+           */
+          });
+      });
+      
+  } catch (error) {
+      this.setState({
+          loading: false,
+          error: error,
+        });
+  }
+}
+
+AliasChange = e => {
+  this.setState({
+      Alias: e.target.value
+  });
+}
+
+stockPorProcesar = () => {
+  console.log("holis ")
+}
+ceroSiNoHayNumero = (e) => {
+  if(e.target.value == null || e.target.value == '')
+    e.target.value = 0
+
+}
 
   async setTotalPagado(Pagos) {
     let pagado = await Pagos.map(pago => {
@@ -533,8 +625,11 @@ class ProcesarVales extends Component {
   async handlePrintTicket() {
     printTicket(this.state.DetallesVenta, this.state.Venta);
   }
+  setActiveInputDoc = () => {
 
+  }
   render() {
+    
     if (this.state.Redirect) {
       return (
         <Redirect
@@ -545,10 +640,33 @@ class ProcesarVales extends Component {
         />
       );
     }
+    let filtrarProductos = this.state.dataProductos.productosVale.filter((Listproductos) => {
+        return (
+            Listproductos.NombreProducto.concat(Listproductos.NombrePresentacion)
+            .concat(Listproductos.CodigoBarras).concat(Listproductos.Codigo)
+            .toLowerCase().includes(this.state.buscar.toLowerCase()) && Listproductos.IdPrecioPlantilla == 4
+        )
+    })
     return (
+      
       <div>
+        <Header
+          parent_icon={parent_icon_header}
+          child_icon={child_icon_header}
+          parent="Vales"
+          child="Procesar"
+        />
         <ProcesarValesUI
           {...this.state}
+          ceroSiNoHayNumero = {this.ceroSiNoHayNumero}
+          stockPorProcesar = {this.stockPorProcesar}
+          DocChange={this.DocChange}
+          setActiveInputDoc={this.setActiveInputDoc}
+          TraerClientePorDoc={this.TraerClientePorDoc}
+         // handleClickNuevo={this.handleClickNuevo}
+          Alias={this.state.Alias}
+          AliasChange={this.AliasChange}
+          handleChange={this.handleChange}
           handleTipoPago={this.handleTipoPago}
           updateMontoPago={this.updateMontoPago}
           updateReferenciaPago={this.updateReferenciaPago}
@@ -561,6 +679,7 @@ class ProcesarVales extends Component {
           handleObservaciones={this.handleObservaciones}
           setRedirect={this.setRedirect}
           handlePrintTicket={this.handlePrintTicket}
+          filtrarProductos={filtrarProductos}
         />
       </div>
     );
