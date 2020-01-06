@@ -22,6 +22,7 @@ import child_icon_header from "../../componentes/images/icons8-clipboard-52.png"
 import swal from "sweetalert";
 import PreventaAlmacenes from "./PreventaAlmacenes"
 import { RUC, BOLETA, VALE, FACTURA, ICBPER, IGV } from "../../Global.js";
+import PreventaModalDescuentos from "./PreventaModalDescuentos.js";
 
 class PreVentaEdit extends React.Component{
     constructor(){
@@ -67,7 +68,6 @@ class PreVentaEdit extends React.Component{
             IdMoneda:1,
             TasaIGV:"",
             TasaICBPER:"",
-            Descuento:0,
             Total:1,
             IdModalidadPago:1,
             IdTipoDocumentoSunat:"",
@@ -82,7 +82,9 @@ class PreVentaEdit extends React.Component{
                 results: []
             },
             statusModal:false,
-            tipoLista:1
+            statusModalDescuento:false,
+            tipoLista:1,
+            ItemDescuento:""
         }
         this.getProductos = this.getProductos.bind(this);
         this.handleChange = this.handleChange.bind(this);
@@ -99,6 +101,8 @@ class PreVentaEdit extends React.Component{
         this.PrecioChange = this.PrecioChange.bind(this)
         this.handleOpenModal = this.handleOpenModal.bind(this)
         this.handleOnCloseModal = this.handleOnCloseModal.bind(this)
+        this.handleOpenModalDescuento = this.handleOpenModalDescuento.bind(this)
+        this.handleOnCloseModalDescuento = this.handleOnCloseModalDescuento.bind(this)
         this.handleKeyUp = this.handleKeyUp.bind(this)
         this.AlmacenChange = this.AlmacenChange.bind(this)
     }
@@ -576,16 +580,30 @@ class PreVentaEdit extends React.Component{
         });
     }
 
+    handleOpenModalDescuento(item){
+        this.setState({
+            statusModalDescuento:true,
+            ItemDescuento:item
+        })
+    }
+
     handleOnCloseModal() {
         this.setState({
           statusModal: false
         });
     }
 
+    handleOnCloseModalDescuento(){
+        this.setState({
+            statusModalDescuento:false
+        })
+    }
+
     handleKeyUp(event) {
         if (event.key === "Escape") {
           this.setState({
-            statusModal: false
+            statusModal: false,
+            statusModalDescuento:false
           });
         }
     }
@@ -1054,6 +1072,19 @@ class PreVentaEdit extends React.Component{
         this.ActualizarDetallePreventa(listaItems[key])
     }
 
+    DescuentoChange =(event,item) => {
+        const listaItems= this.state.detallePreventa.detalleItem
+        const key=listaItems.indexOf(item)
+        
+        const {value } = event.target;
+        listaItems[key].Descuento = value
+        listaItems[key].Total = listaItems[key].Total - value
+        console.log(value)
+        this.setState(this.state.detallePreventa)
+        this.montoTotalDetalle(listaItems)
+        this.ActualizarDetallePreventa(listaItems[key])
+    }
+
     AddDetallePreVenta=async (item)=>{
         this.setState({ loading: true, error: null });
             try {
@@ -1128,7 +1159,8 @@ class PreVentaEdit extends React.Component{
                     Total:this.RestadICBPERMonto(item.IdAfectacionIgv,item.Cantidad,item.Total),
                     PrecioVenta:item.PrecioVenta,
                     Precio:item.PrecioReferencial,
-                    ValorUnitario:item.ValorUnitario
+                    ValorUnitario:item.ValorUnitario,
+                    Descuento:item.Descuento
                 }),
                 headers: {
                   Accept: "application/json",
@@ -1364,7 +1396,7 @@ class PreVentaEdit extends React.Component{
                                     <DetalleProductoCarrito
                                         detallePreventa={this.state.detallePreventa}
                                         InputCantidadDetalleChange={this.InputCantidadDetalleChange}
-                                        // InputMontoChange={this.InputMontoChange}
+                                        handleOpenModalDescuento={this.handleOpenModalDescuento}
                                         InputPrecioVentaChange={this.InputPrecioVentaChange}
                                         setActiveInput={this.setActiveInput}
                                         AgregarCantidadDet={this.AgregarCantidadDet}
@@ -1460,6 +1492,16 @@ class PreVentaEdit extends React.Component{
                                     almacenes={this.state.almacenes.results}
                                     IdAlmacen={this.state.IdAlmacen}
                                     AlmacenChange={this.AlmacenChange}
+                                />
+                            </Modal>}
+                            {<Modal
+                                isOpen={this.state.statusModalDescuento}
+                                onClose={this.handleOnCloseModalDescuento}
+                                handleKeyUp={this.handleKeyUp}
+                            >
+                                <PreventaModalDescuentos
+                                    ItemDescuento={this.state.ItemDescuento}
+                                    DescuentoChange={this.DescuentoChange}
                                 />
                             </Modal>}
                             </div>
@@ -1587,7 +1629,7 @@ class PreVentaEdit extends React.Component{
                                     <DetalleProductoCarrito
                                         detallePreventa={this.state.detallePreventa}
                                         InputCantidadDetalleChange={this.InputCantidadDetalleChange}
-                                        // InputMontoChange={this.InputMontoChange}
+                                        handleOpenModalDescuento={this.handleOpenModalDescuento}
                                         InputPrecioVentaChange={this.InputPrecioVentaChange}
                                         setActiveInput={this.setActiveInput}
                                         AgregarCantidadDet={this.AgregarCantidadDet}
@@ -1676,6 +1718,16 @@ class PreVentaEdit extends React.Component{
                                     almacenes={this.state.almacenes.results}
                                     IdAlmacen={this.state.IdAlmacen}
                                     AlmacenChange={this.AlmacenChange}
+                                />
+                            </Modal>}
+                            {<Modal
+                                isOpen={this.state.statusModalDescuento}
+                                onClose={this.handleOnCloseModalDescuento}
+                                handleKeyUp={this.handleKeyUp}
+                            >
+                                <PreventaModalDescuentos
+                                    ItemDescuento={this.state.ItemDescuento}
+                                    DescuentoChange={this.DescuentoChange}
                                 />
                             </Modal>}
                         </div>
