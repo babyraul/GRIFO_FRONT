@@ -1,5 +1,12 @@
 import { TRIBUTO, IGV, ICBPER, IVAP } from "../Global";
 
+/**
+ * 
+ * @param {Object} item - debe tener alguno de los siguientes precios: {`ValorUnitario`, `PrecioConISC`, `PrecioConIGV`, `PrecioConIVAP`, `PrecioVenta`}
+ * @param {Number} TasaIGV 
+ * @param {Number} TasaICBPER 
+ * @param {Number} TasaIVAP 
+ */
 export const setValorUnitario = (item, TasaIGV=IGV, TasaICBPER=ICBPER, TasaIVAP=IVAP) => {
     if (!('ValorUnitario' in item)) {
         if (!('PrecioConISC' in item)) {
@@ -166,7 +173,9 @@ export const calcularItem = (item, TasaIGV=IGV, TasaICBPER=ICBPER, TasaIVAP=IVAP
 }
 
 /**
- * @param {Object} Venta - Venta ya normalizada que se va a totalizar
+ * Recibe un objeto Venta ya estandarizado con `ValorUnitario`, `PorcentajeDescuento`,
+ * `TasaIGV`, `TasaICBPER`, `TasaIVAP` y por cada item el `Descuento`.
+ * @param {Object} Venta
  */
 export const calcularVentaNormalizada = Venta => {
 
@@ -200,7 +209,7 @@ export const calcularVentaNormalizada = Venta => {
         else if (item.Tributos.includes(TRIBUTO.INAFECTO))  SumatoriaInafectas += item.BaseImponible;
         else if (item.Tributos.includes(TRIBUTO.EXONERADO)) SumatoriaExoneradas += item.BaseImponible;
         else if (item.Tributos.includes(TRIBUTO.EXPORTACION)) throw new Error(`No se ha configurado qué hacer cuando el tributo es "exportación"`);
-        else if (item.Tributos.includes(TRIBUTO.OTROS)) throw new Error(`No se ha configurado qué hacer cuando el tributo es "otros"`);
+        else if (item.Tributos.includes(TRIBUTO.OTROS))       throw new Error(`No se ha configurado qué hacer cuando el tributo es "otros"`);
         else {
             console.error(item);
             throw new Error(`No se reconoce un id de tributo principal en: ${item.Tributos}`);
@@ -211,10 +220,8 @@ export const calcularVentaNormalizada = Venta => {
         SumatoriaIVAP += item.IVAP
     });
 
-    const BasesImponiblesNoGratuitas =  (   SumatoriaGravadas
-                                            + SumatoriaExoneradas
-                                            + SumatoriaInafectas
-                                        );
+    const BasesImponiblesNoGratuitas =  ( SumatoriaGravadas + SumatoriaExoneradas + SumatoriaInafectas );
+
     const DescuentoGlobal = BasesImponiblesNoGratuitas * Venta.PorcentajeDescuento;
     const Descuento = DescuentoGlobal + SumatoriaDescuentos
 
