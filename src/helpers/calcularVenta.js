@@ -123,20 +123,13 @@ export const calcularVentaNormalizada = Venta => {
         /************************
          * TRIBUTOS PRINCIPALES *
          ************************/
-        if (
-            item.Tributos.includes(TRIBUTO.IGV) ||
-            item.Tributos.includes(TRIBUTO.IVAP)
-        ) {
-            SumatoriaGravadas += item.BaseImponible;
-        } else if (item.Tributos.includes(TRIBUTO.INAFECTO)) {
-            SumatoriaInafectas += item.BaseImponible;
-        } else if (item.Tributos.includes(TRIBUTO.EXONERADO)) {
-            SumatoriaExoneradas += item.BaseImponible;
-        } else if (item.Tributos.includes(TRIBUTO.EXPORTACION)) {
-            throw new Error(`No se ha configurado qué hacer cuando el tributo es "exportación"`);
-        } else if (item.Tributos.includes(TRIBUTO.OTROS)) {
-            throw new Error(`No se ha configurado qué hacer cuando el tributo es "otros"`);
-        } else {
+        if      (item.Tributos.includes(TRIBUTO.IGV)
+              || item.Tributos.includes(TRIBUTO.IVAP))      SumatoriaGravadas += item.BaseImponible;
+        else if (item.Tributos.includes(TRIBUTO.INAFECTO))  SumatoriaInafectas += item.BaseImponible;
+        else if (item.Tributos.includes(TRIBUTO.EXONERADO)) SumatoriaExoneradas += item.BaseImponible;
+        else if (item.Tributos.includes(TRIBUTO.EXPORTACION)) throw new Error(`No se ha configurado qué hacer cuando el tributo es "exportación"`);
+        else if (item.Tributos.includes(TRIBUTO.OTROS)) throw new Error(`No se ha configurado qué hacer cuando el tributo es "otros"`);
+        else {
             console.error(item);
             throw new Error(`No se reconoce un id de tributo principal en: ${item.Tributos}`);
         }
