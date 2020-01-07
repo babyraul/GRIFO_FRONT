@@ -578,6 +578,7 @@ class PreVentaAdd extends React.Component{
                     mensaje:"",
                     Descuento:0,
                     IdDetallePreventa:"",
+                    Tributos:[],
                     PrecioEspecial:FindPrecioEspecial(this.state.dataProductos.productos,item),
                     PrecioFamiliar:FindPrecioFamiliar(this.state.dataProductos.productos,item),
                     PrecioCosto:GetPrecioCosto(this.state.dataProductos.productos,item),
@@ -585,6 +586,7 @@ class PreVentaAdd extends React.Component{
                 }))
                 /**SE AGREGA AL STATE SOLO EL ULTIMO ELEMENTO DE DETPROD QUE ES EL ULTIMO AGREGADO** */
                 this.state.detallePreventa.detalleItem.push(detProd[detProd.length-1])
+                this.AddItemConTributo(detProd[detProd.length-1])
                 this.setState(this.state.detallePreventa)
                 this.montoTotalDetalle(this.state.detallePreventa.detalleItem) 
                 this.AddDetallePreVenta(detProd[detProd.length-1])
@@ -599,6 +601,21 @@ class PreVentaAdd extends React.Component{
             }
         }else{
             notificationStock0(item)
+        }
+        //console.log(this.state.detallePreventa.detalleItem)
+    }
+
+    async AddItemConTributo(item){
+
+        try {
+            const response = await fetch(`/api/productos/tributos/get/${item.IdProducto}`);
+            const tributos = await response.json();
+            item.Tributos.push(tributos.Tributos)
+            this.setState({
+                loading: false
+            });
+        } catch (error) {
+            this.setState({ loading: false, error: error });
         }
     }
 
