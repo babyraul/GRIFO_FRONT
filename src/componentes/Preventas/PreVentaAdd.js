@@ -854,7 +854,7 @@ class PreVentaAdd extends React.Component{
         
         const {value } = event.target;
         listaItems[key].Descuento = value
-        listaItems[key].Total = listaItems[key].Total - value
+        listaItems[key].Total = listaItems[key].PrecioVenta*listaItems[key].Cantidad - value
         console.log(value)
         this.setState(this.state.detallePreventa)
         this.montoTotalDetalle(listaItems)
