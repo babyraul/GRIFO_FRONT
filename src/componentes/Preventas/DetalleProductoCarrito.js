@@ -111,10 +111,19 @@ class DetalleProductoCarrito extends React.Component {
                                 }
                                 onChange={e => this.props.InputPrecioVentaChange(e, DetItem)}
                                 name="PrecioVenta"
-                                className="inputPrecioVentaDet col-7"
+                                className="inputPrecioVentaDet col-5"
                                 onFocus={()=> this.props.setActiveInput(DetItem, "PrecioVenta")}
                                 onBlur={()=>this.props.FindPrecioCosto(DetItem)}
                               />
+                              <button
+                                className="btn btn-outline-info btn-sm ml-1"
+                                onClick={()=>this.props.handleOpenModalDescuento(DetItem)}
+                              >
+                                <i
+                                className="fa fa-arrow-down"
+                                title="Descuento"
+                                ></i>  
+                              </button>
                             </div>
                           </div>
                         </div>
@@ -126,7 +135,8 @@ class DetalleProductoCarrito extends React.Component {
                       </td>
                       <td className="col-11" style={{ padding: 0 }}>
                         <div className="totalDetItem mr-1" style={{ textAlign: "end" }}>
-                          {DetItem.Monto.toLocaleString('en-GB', { minimumFractionDigits:2, maximumFractionDigits: 2 })}
+                          {(DetItem.Cantidad*DetItem.PrecioVenta - DetItem.Descuento)
+                          .toLocaleString('en-GB', { minimumFractionDigits:2, maximumFractionDigits: 2 })}
                         </div>
                       </td>
                       <div className="collapse" id="collapsePrecios">

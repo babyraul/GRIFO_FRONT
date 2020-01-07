@@ -55,28 +55,29 @@ export const INAFECTA = 3;
 export const EXPORTACION = 4;
 
 //TRIBUTOS 
-export const TRIBUTO_IGV = 1
-export const TRIBUTO_IVAP = 2
-export const TRIBUTO_ISC = 3
-export const TRIBUTO_ICBPER = 4
-export const TRIBUTO_EXPORTACION = 5
-export const TRIBUTO_GRATUITO = 6
-export const TRIBUTO_EXONERADO = 7
-export const TRIBUTO_INAFECTO = 8
-export const TRIBUTO_OTROS = 9
-
+export const TRIBUTO = {
+    IGV: 1,
+    IVAP: 2,
+    ISC: 3,
+    ICBPER: 4,
+    EXPORTACION: 5,
+    GRATUITO: 6,
+    EXONERADO: 7,
+    INAFECTO: 8,
+    OTROS: 9,
+}
 
 //Ajuste de decimales -- documentacion: https://developer.mozilla.org/es/docs/Web/JavaScript/Referencia/Objetos_globales/Math/floor
 export const decimalAdjust = function (type, value, exp) {
     // Si el exp no está definido o es cero...
     if (typeof exp === "undefined" || +exp === 0) {
-      return Math[type](value);
+        return Math[type](value);
     }
     value = +value;
     exp = +exp;
     // Si el valor no es un número o el exp no es un entero...
     if (isNaN(value) || !(typeof exp === "number" && exp % 1 === 0)) {
-      return NaN;
+        return NaN;
     }
     // Shift
     value = value.toString().split("e");
@@ -84,7 +85,7 @@ export const decimalAdjust = function (type, value, exp) {
     // Shift back
     value = value.toString().split("e");
     return +(value[0] + "e" + (value[1] ? +value[1] + exp : exp));
-  }
+}
 
   /** Redondeo decimal
    * Numero, numero de redondeo--- ejemplo round(15.33656, 2)
