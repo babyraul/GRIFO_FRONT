@@ -103,7 +103,6 @@ function App() {
             <RouterConLogin exact path="/almacenes/add" component={AlmacenAdd} />
             <RouterConLogin exact path="/empresas" component={Empresas} />
             <RouterConLogin exact path="/empresas/edit/:id" component={EmpresasEdit} />
-            <RouterConLogin exact path="/empresas/ed/:id" component={EmpresasEdit} />
             <RouterConLogin exact path="/empresas/add" component={EmpresasAdd} />
             <RouterConLogin exact path="/empresas/precios" component={EmpresasPrecios} />
             <RouterConLogin exact path="/empresas/config/:id" component={EmpresasConfig} />

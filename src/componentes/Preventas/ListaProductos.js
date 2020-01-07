@@ -13,7 +13,7 @@ class ListaProductos extends React.Component {
             </tr>
           </thead>
           <tbody>
-            {this.props.listaProductos.slice(0,100).map(producto => {
+            {this.props.listaProductos.slice(0,20).map(producto => {
               return (
                 /* ***SI EL STOCK DISPONIBLE ES MAYOR AL STOCK MINIMO,*****
                  * ******LA CELDA SE MUESTRA BLANCA EN EL NOMBRE **********

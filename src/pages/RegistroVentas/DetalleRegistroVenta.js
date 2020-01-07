@@ -292,22 +292,32 @@ class DetalleRegistroVenta extends Component {
                   filterAll: true
                 },
                 {
-                  Header: "Referencia",
-                  id: "Referencia",
-                  accessor: d => d.Referencia,
-                  filterMethod: (filter, rows) =>
-                    matchSorter(rows, filter.value, {
-                      keys: ["Referencia"]
-                    }),
-                  filterAll: true
-                },
-                {
                   Header: "FechaPago",
                   id: "FechaPago",
                   accessor: d => d.FechaPago,
                   filterMethod: (filter, rows) =>
                     matchSorter(rows, filter.value, {
                       keys: ["FechaPago"]
+                    }),
+                  filterAll: true
+                },
+                {
+                  Header: "Estado",
+                  id: "Estado",
+                  accessor: d => d.Estado,
+                  filterMethod: (filter, rows) =>
+                    matchSorter(rows, filter.value, {
+                      keys: ["Estado"]
+                    }),
+                  filterAll: true
+                },
+                {
+                  Header: "Referencia",
+                  id: "Referencia",
+                  accessor: d => d.Referencia,
+                  filterMethod: (filter, rows) =>
+                    matchSorter(rows, filter.value, {
+                      keys: ["Referencia"]
                     }),
                   filterAll: true
                 }

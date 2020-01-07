@@ -109,7 +109,14 @@ const DetallePagoUI = props => {
               ></input>
             ):
            (<div>
-             {listPlazosCredito(props.IdPlazoCredito, props.plazosCredito, props.handleSelectPlazosCredito)} 
+               <input
+                type="text"
+                className="item__detalle__pago"
+                placeholder="Días de crédito."
+                value={props.PlazoCredito}
+                onChange={props.handleSelectPlazosCredito}
+              ></input>
+             
            </div>
              ) 
           }

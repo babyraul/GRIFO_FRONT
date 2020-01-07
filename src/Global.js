@@ -1,9 +1,15 @@
 //Impuestos
 export const IGV = 0.18
-export const ICBPER = 0.10;
+export const ICBPER = 0.20;
+export const IVAP = 0.04;
 
 //Tipos de PrecioPlantilla
-export const PRECIO_COSTO = 1
+export const PRECIO_COSTO = 1;
+export const PRECIO_MENOR = 2;
+export const PRECIO_MAYOR = 3;
+export const PRECIO_VALE = 4;
+export const PRECIO_FAMILIAR = 5;
+export const PRECIO_ESPECIAL = 6;
 
 //TIPOS COMPROBANTE
 export const FACTURA = 2;
@@ -42,19 +48,36 @@ export const CIENTOVEINTEDIAS = 6;
 export const CIENTOCINCUENTADIAS = 7;
 export const CIENTOOCHENTADIAS = 8;
 
+//IdGrupoAfectacionIGV
+export const GRAVADA = 1;
+export const EXONERADA = 2;
+export const INAFECTA = 3;
+export const EXPORTACION = 4;
 
+//TRIBUTOS 
+export const TRIBUTO = {
+    IGV: 1,
+    IVAP: 2,
+    ISC: 3,
+    ICBPER: 4,
+    EXPORTACION: 5,
+    GRATUITO: 6,
+    EXONERADO: 7,
+    INAFECTO: 8,
+    OTROS: 9,
+}
 
 //Ajuste de decimales -- documentacion: https://developer.mozilla.org/es/docs/Web/JavaScript/Referencia/Objetos_globales/Math/floor
 export const decimalAdjust = function (type, value, exp) {
     // Si el exp no está definido o es cero...
     if (typeof exp === "undefined" || +exp === 0) {
-      return Math[type](value);
+        return Math[type](value);
     }
     value = +value;
     exp = +exp;
     // Si el valor no es un número o el exp no es un entero...
     if (isNaN(value) || !(typeof exp === "number" && exp % 1 === 0)) {
-      return NaN;
+        return NaN;
     }
     // Shift
     value = value.toString().split("e");
@@ -62,7 +85,7 @@ export const decimalAdjust = function (type, value, exp) {
     // Shift back
     value = value.toString().split("e");
     return +(value[0] + "e" + (value[1] ? +value[1] + exp : exp));
-  }
+}
 
   /** Redondeo decimal
    * Numero, numero de redondeo--- ejemplo round(15.33656, 2)
