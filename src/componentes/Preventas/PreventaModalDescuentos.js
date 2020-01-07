@@ -14,7 +14,7 @@ class PreventaModalDescuentos extends React.Component{
                 }   
                 <div className="row form-group col-12">
                     
-                    <label>Descuento</label>
+                    <label className="mr-1">Descuento</label>
                     <input
                         type="number"
                         //style={{ backgroundColor: "#2E60FA", color: "white" }}

@@ -889,7 +889,7 @@ class PreVentaEdit extends React.Component{
         try {
             const response = await fetch(`/api/productos/tributos/get/${item.IdProducto}`);
             const tributos = await response.json();
-            item.Tributos.push(tributos.Tributos)
+            tributos.Tributos.map(tributo=>{item.Tributos.push(tributo.IdTipoTributo)})
             this.setState({
                 loading: false
             });
