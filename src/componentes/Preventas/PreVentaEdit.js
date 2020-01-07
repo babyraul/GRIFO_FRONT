@@ -53,6 +53,7 @@ class PreVentaEdit extends React.Component{
             detallePreventa:{
                 detalleItem:[]
             },
+            itemsConTributo:[],
             dataCliente:[],
             modalClienteIsOpen:false,
             totalMonto:0,
@@ -244,6 +245,7 @@ class PreVentaEdit extends React.Component{
                     mensaje:"",
                     IdPrecioPlantilla:item.IdPrecioPlantilla,
                     Simbolo:item.Simbolo,
+                    Tributos:[],
                     PrecioEspecial:FindPrecioEspecial(this.state.dataProductos.productos,listaItems[i]),
                     PrecioFamiliar:FindPrecioFamiliar(this.state.dataProductos.productos,listaItems[i]),
                     PrecioCosto:GetPrecioCosto(this.state.dataProductos.productos,listaItems[i]),
@@ -256,8 +258,10 @@ class PreVentaEdit extends React.Component{
                     detProd[i].Total=detProd[i].PrecioVenta*detProd[i].Cantidad
                 }
                 this.state.detallePreventa.detalleItem.push(detProd[i])
-            }
+                this.AddTributosAlItem(detProd[i])
+            } 
         }
+        
         this.setState(this.state.detallePreventa)
         //console.log(this.state.detallePreventa)
         this.montoTotalDetalle(this.state.detallePreventa.detalleItem) 
@@ -322,12 +326,12 @@ class PreVentaEdit extends React.Component{
             }
         }
 
-        console.log("gravado",totalGravado)
+        /*console.log("gravado",totalGravado)
         console.log("inafecto",totalInafecto)
         console.log("exonerado",totalExonerado)
         console.log("igv",totalIGV)
         console.log("gratuito",totalGratuitas)
-        console.log(totalGravado+totalExonerado+totalInafecto+totalIGV)
+        console.log(totalGravado+totalExonerado+totalInafecto+totalIGV)*/
 
         this.setState({
             Gravado:totalGravado,
@@ -849,8 +853,10 @@ class PreVentaEdit extends React.Component{
                     PrecioVenta:dp.Precio, 
                     Total:dp.Precio,
                     mensaje:"",
+                    Descuento:0,
                     IdDetallePreventa:"",
                     PrecioReferencial:dp.Precio,
+                    Tributos:[],
                     PrecioEspecial:FindPrecioEspecial(this.state.dataProductos.productos,item),
                     PrecioFamiliar:FindPrecioFamiliar(this.state.dataProductos.productos,item),
                     PrecioCosto:GetPrecioCosto(this.state.dataProductos.productos,item),
@@ -858,10 +864,11 @@ class PreVentaEdit extends React.Component{
                 }))
                 /**SE AGREGA AL STATE SOLO EL ULTIMO ELEMENTO DE DETPROD QUE ES EL ULTIMO AGREGADO** */
                 this.state.detallePreventa.detalleItem.push(detProd[detProd.length-1])
+                this.AddTributosAlItem(detProd[detProd.length-1])
                 this.setState(this.state.detallePreventa)
                 this.montoTotalDetalle(this.state.detallePreventa.detalleItem) 
                 this.AddDetallePreVenta(detProd[detProd.length-1])
-                
+                               
             }else{//SI YA EXISTE, AUMENTA EN CANTIDAD 1
                 //console.log(findItemArray)
                 findItemArray.Cantidad++
@@ -874,16 +881,31 @@ class PreVentaEdit extends React.Component{
         }else{
             notificationStock0(item)
         }
+        //console.log(this.state.detallePreventa.detalleItem)
+    }
+
+    async AddTributosAlItem(item){
+
+        try {
+            const response = await fetch(`/api/productos/tributos/get/${item.IdProducto}`);
+            const tributos = await response.json();
+            item.Tributos.push(tributos.Tributos)
+            this.setState({
+                loading: false
+            });
+        } catch (error) {
+            this.setState({ loading: false, error: error });
+        }
     }
 
     RemoveProductoInList(item){
         //console.log(item)
         this.state.dataDetalle.respuesta.splice(this.state.dataDetalle.respuesta.indexOf(item),1)
         this.setState(this.state.dataDetalle)
-        //console.log(this.state.dataDetalle.respuesta)
+
         this.state.detallePreventa.detalleItem.splice(this.state.detallePreventa.detalleItem.indexOf(item),1)
         this.setState(this.state.dataDetalle)
-        //console.log(this.state.detallePreventa.detalleItem)
+
         this.montoTotalDetalle(this.state.detallePreventa.detalleItem)
         this.RemoveDetallePreVenta(item)
         this.ActualizarStockComprometidoPreventa(item,0-item.Cantidad)
@@ -1079,7 +1101,6 @@ class PreVentaEdit extends React.Component{
         const {value } = event.target;
         listaItems[key].Descuento = value
         listaItems[key].Total = listaItems[key].PrecioVenta*listaItems[key].Cantidad - value
-        console.log(value)
         this.setState(this.state.detallePreventa)
         this.montoTotalDetalle(listaItems)
         this.ActualizarDetallePreventa(listaItems[key])
