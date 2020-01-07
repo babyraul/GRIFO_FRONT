@@ -118,6 +118,7 @@ class DetalleProductoCarrito extends React.Component {
                               <button
                                 className="btn btn-outline-info btn-sm ml-1"
                                 onClick={()=>this.props.handleOpenModalDescuento(DetItem)}
+                                title="Descuento"
                               >
                                 <i
                                 className="fa fa-arrow-down"

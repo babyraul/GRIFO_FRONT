@@ -849,6 +849,7 @@ class PreVentaEdit extends React.Component{
                     PrecioVenta:dp.Precio, 
                     Total:dp.Precio,
                     mensaje:"",
+                    Descuento:0,
                     IdDetallePreventa:"",
                     PrecioReferencial:dp.Precio,
                     PrecioEspecial:FindPrecioEspecial(this.state.dataProductos.productos,item),
@@ -1079,7 +1080,6 @@ class PreVentaEdit extends React.Component{
         const {value } = event.target;
         listaItems[key].Descuento = value
         listaItems[key].Total = listaItems[key].PrecioVenta*listaItems[key].Cantidad - value
-        console.log(value)
         this.setState(this.state.detallePreventa)
         this.montoTotalDetalle(listaItems)
         this.ActualizarDetallePreventa(listaItems[key])
