@@ -1,0 +1,688 @@
+import React from "react";
+import ReactTable from "react-table";
+import "react-table/react-table.css";
+import matchSorter from "match-sorter";
+import ReactExport from "react-data-export";
+import "react-moment";
+import moment from "moment";
+
+import MonthPickerInput from "react-month-picker-input";
+import("react-month-picker-input/dist/react-month-picker-input.css");
+
+const ExcelFile = ReactExport.ExcelFile;
+const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
+
+function getDataExportExcel(dataSet) {
+  return [
+    {
+      columns: [
+        {
+          title: "CodigoUnicoOperacion",
+          width: { wpx: 90 }
+        },
+        {
+          title: "FechaEmision",
+          width: { wpx: 100 }
+        },
+        {
+          title: "FechaVencimiento",
+          width: { wpx: 100 }
+        },
+        {
+          title: "TipoComprobante",
+          width: { wpx: 100 }
+        },
+        {
+          title: "Serie",
+          width: { wpx: 60 }
+        },
+        {
+          title: "Numero Comprobante",
+          width: { wpx: 100 }
+        },
+        {
+          title: "TipoDocumentoCliente",
+          width: { wpx: 100 }
+        },
+        {
+          title: "NroTipoDocumentoCliente",
+          width: { wpx: 120 }
+        },
+        {
+          title: "RazonSocial",
+          width: { wpx: 200 }
+        },
+        {
+          title: "Exportacion",
+          width: { wpx: 100 }
+        },
+        {
+          title: "Gravadas",
+          width: { wpx: 100 }
+        },
+        {
+          title: "Exoneradas",
+          width: { wpx: 100 }
+        },
+        {
+          title: "Inafectas",
+          width: { wpx: 100 }
+        },
+        {
+          title: "ISC",
+          width: { wpx: 100 }
+        },
+        {
+          title: "IGV",
+          width: { wpx: 100 }
+        },
+        {
+          title: "ICBPER",
+          width: { wpx: 100 }
+        },
+        {
+          title: "Total",
+          width: { wpx: 100 }
+        },
+        {
+          title: "TipoCambio",
+          width: { wpx: 100 }
+        },
+        {
+          title: "FechaComprobanteModificado",
+          width: { wpx: 100 }
+        },
+        {
+          title: "CodigoTipoComprobanteModificado",
+          width: { wpx: 100 }
+        },
+        {
+          title: "SerieComprobanteModificado",
+          width: { wpx: 100 }
+        },
+        {
+          title: "NumeroComprobanteModificado",
+          width: { wpx: 100 }
+        }
+      ],
+
+      data: dataSet.map(row => {
+        return [
+          {
+            value: row.CodigoUnicoOperacion,
+            style: {
+              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+            }
+          },
+          {
+            value: row.FechaEmision,
+            style: {
+              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+            }
+          },
+          {
+            value: row.FechaVencimiento,
+            style: {
+              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+            }
+          },
+          {
+            value: row.TipoComprobante,
+            style: {
+              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+            }
+          },
+          {
+            value: row.Serie,
+            style: {
+              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+            }
+          },
+          {
+            value: row.NumeroComprobante,
+            style: {
+              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+            }
+          },
+          {
+            value: row.TipoDocumentoCliente,
+            style: {
+              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+            }
+          },
+          {
+            value: row.NroTipoDocumentoCliente,
+            style: {
+              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+            }
+          },
+          {
+            value: row.RazonSocial,
+            style: {
+              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+            }
+          },
+          {
+            value: row.Exportacion || 0.0,
+            style: {
+              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+            }
+          },
+          {
+            value: row.Gravadas || 0.0,
+            style: {
+              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+            }
+          },
+          {
+            value: row.Exoneradas || 0.0,
+            style: {
+              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+            }
+          },
+          {
+            value: row.Inafectas || 0.0,
+            style: {
+              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+            }
+          },
+          {
+            value: row.ISC || 0.0,
+            style: {
+              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+            }
+          },
+          {
+            value: row.IGV || 0.0,
+            style: {
+              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+            }
+          },
+          {
+            value: row.ICBPER || 0.0,
+            style: {
+              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+            }
+          },
+          {
+            value: row.Total || 0.0,
+            style: {
+              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+            }
+          },
+          {
+            value: row.TipoCambio,
+            style: {
+              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+            }
+          },
+          {
+            value: row.FechaComprobanteModificado,
+            style: {
+              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+            }
+          },
+          {
+            value: row.CodigoTipoComprobanteModificado,
+            style: {
+              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+            }
+          },
+          {
+            value: row.SerieComprobanteModificado,
+            style: {
+              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+            }
+          },
+          {
+            value: row.NumeroComprobanteModificado,
+            style: {
+              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+            }
+          }
+        ];
+      })
+    }
+  ];
+}
+const RegistrosVentasUI = props => {
+  if (props.reportePLE) {
+    var dataExport = getDataExportExcel(props.reportePLE);
+  }
+
+  return (
+    <>
+      <div className="container">
+        <div className="d-flex justify-content-end">
+          <div className="p-1">
+            <MonthPickerInput
+              year={props.Year}
+              month={props.Mes}
+              onChange={props.handleMonthPickerChange}
+              closeOnSelect="true"
+              lang="es"
+              mode="calendarOnly"
+            />
+          </div>
+          <div className="p-1">
+            <button className="btn btn-outline-warning" onClick={props.txtPLE}>
+              {<i class="fas fa-file-export"></i>}
+            </button>
+          </div>
+          <div className="p-1">
+            <button
+              className="btn btn-outline-danger ml-1 mr-1"
+              onClick={props.pdfViewer}
+            >
+              {<i className="fas fa-file-pdf"></i>}
+            </button>
+          </div>
+
+          <div className="p-1">
+            <ExcelFile
+              element={
+                <button
+                  className="btn btn-outline-success"                  
+                >
+                  <i className="fas fa-file-excel"></i>
+                </button>
+              }
+              filename="ReporteVentas"
+            >
+              <ExcelSheet dataSet={dataExport} name="Ventas"></ExcelSheet>
+            </ExcelFile>
+          </div>
+        </div>
+        <ReactTable
+          id="ventas"
+          data={props.ventas}
+          filterable
+          defaultFilterMethod={(filter, row) =>
+            String(row[filter.id]) === filter.value
+          }
+          columns={[
+            {
+              columns: [
+                {
+                  Header: "Opciones",
+                  id: "IdRegistroVenta",
+                  accessor: d => d.IdRegistroVenta,
+                  filterMethod: (filter, rows) =>
+                    matchSorter(rows, filter.value, {
+                      keys: ["IdRegistroVenta"]
+                    }),
+                  Cell: f => {
+                    return (
+                      <div align="center">
+                        <button
+                          className="btn btn-outline-primary"
+                          onClick={props.handleVerVenta(
+                            f.original.IdRegistroVenta
+                          )}
+                        >
+                          {<i class="fas fa-money-check"></i>}
+                        </button>
+
+                        <button
+                          className="btn btn-outline-success"
+                          onClick={props.handleEnviarVenta(
+                            f.original.IdRegistroVenta
+                          )}
+                        >
+                          {<i class="fas fa-file-import"></i>}
+                        </button>
+                        
+                        {/* <button
+                            IdRegistroVenta={f.value}
+                            value={f.original.IdRegistroVenta}
+                            type="button"
+                            className="btn btn-outline-danger ml-3"
+                          //   onClick={props.handleAnularVenta(f.original.IdRegistroVenta)}
+                          >
+                            {<i className="fas fa-trash-alt"></i>}
+                          </button> */}
+                      </div>
+                    );
+                  }
+                },
+
+                {
+                  Header: "Cliente",
+                  id: "RazonSocial",
+                  accessor: d => d.RazonSocial,
+                  filterMethod: (filter, rows) =>
+                    matchSorter(rows, filter.value, { keys: ["RazonSocial"] }),
+                  filterAll: true,
+                  getProps: (state, rowInfo, column) => {
+                    return {
+                      style: {
+                        background:
+                          rowInfo && rowInfo.row.Estado === "ANULADA"
+                            ? "#ffcccc"
+                            : null
+                      }
+                    };
+                  }
+                },
+                {
+                  Header: "Fecha",
+                  id: "FechaEmision",
+                  accessor: d => moment(d.FechaEmision).format("DD-MM-YYYY"),
+                  filterMethod: (filter, rows) =>
+                    matchSorter(rows, filter.value, { keys: ["FechaEmision"] }),
+                  filterAll: true,
+                  getProps: (state, rowInfo, column) => {
+                    return {
+                      style: {
+                        background:
+                          rowInfo && rowInfo.row.Estado === "ANULADA"
+                            ? "#ffcccc"
+                            : null
+                      }
+                    };
+                  }
+                },
+                {
+                  Header: "Sucursal",
+                  id: "Sucursal",
+                  accessor: d => d.Sucursal,
+                  filterMethod: (filter, rows) =>
+                    matchSorter(rows, filter.value, { keys: ["Sucursal"] }),
+                  filterAll: true,
+                  getProps: (state, rowInfo, column) => {
+                    return {
+                      style: {
+                        background:
+                          rowInfo && rowInfo.row.Estado === "ANULADA"
+                            ? "#ffcccc"
+                            : null
+                      }
+                    };
+                  }
+                },
+                {
+                  Header: "Modalidad Pago",
+                  id: "IdModalidadPago",
+                  accessor: d => d.IdModalidadPago,
+                  filterMethod: (filter, rows) =>
+                    matchSorter(rows, filter.value, { keys: ["IdModalidadPago"] }),
+                  filterAll: true,
+                  getProps: (state, rowInfo, column) => {
+                    return {
+                      style: {
+                        background:
+                          rowInfo && rowInfo.row.Estado === "ANULADA"
+                            ? "#ffcccc"
+                            : null
+                      }
+                    };
+                  }
+                },
+                {
+                  Header: "Estado",
+                  id: "Estado",
+                  accessor: d => d.Estado,
+                  filterMethod: (filter, rows) =>
+                    matchSorter(rows, filter.value, {
+                      keys: ["Estado"]
+                    }),
+                  filterAll: true,
+                  getProps: (state, rowInfo, column) => {
+                    return {
+                      style: {
+                        background:
+                          rowInfo && rowInfo.row.Estado === "ANULADA"
+                            ? "#ffcccc"
+                            : null
+                      }
+                    };
+                  }
+                },
+                {
+                  Header: "Tipo Comprobante",
+                  id: "TipoComprobante",
+                  accessor: d => d.TipoComprobante,
+                  filterMethod: (filter, rows) =>
+                    matchSorter(rows, filter.value, {
+                      keys: ["TipoComprobante"]
+                    }),
+                  filterAll: true,
+                  getProps: (state, rowInfo, column) => {
+                    return {
+                      style: {
+                        background:
+                          rowInfo && rowInfo.row.Estado === "ANULADA"
+                            ? "#ffcccc"
+                            : null
+                      }
+                    };
+                  }
+                },
+                {
+                  Header: "Serie",
+                  id: "Serie",
+                  accessor: d => d.Serie,
+                  filterMethod: (filter, rows) =>
+                    matchSorter(rows, filter.value, {
+                      keys: ["Serie"]
+                    }),
+                  filterAll: true,
+                  getProps: (state, rowInfo, column) => {
+                    return {
+                      style: {
+                        background:
+                          rowInfo && rowInfo.row.Estado === "ANULADA"
+                            ? "#ffcccc"
+                            : null
+                      }
+                    };
+                  }
+                },
+                {
+                  Header: "Numero Comprobante",
+                  id: "NumeroComprobante",
+                  accessor: d => d.NumeroComprobante,
+                  filterMethod: (filter, rows) =>
+                    matchSorter(rows, filter.value, {
+                      keys: ["NumeroComprobante"]
+                    }),
+                  filterAll: true,
+                  getProps: (state, rowInfo, column) => {
+                    return {
+                      style: {
+                        background:
+                          rowInfo && rowInfo.row.Estado === "ANULADA"
+                            ? "#ffcccc"
+                            : null
+                      }
+                    };
+                  }
+                },
+                {
+                  Header: "Moneda",
+                  id: "Abreviatura",
+                  accessor: d => d.Abreviatura,
+                  filterMethod: (filter, rows) =>
+                    matchSorter(rows, filter.value, {
+                      keys: ["Abreviatura"]
+                    }),
+                  filterAll: true,
+                  getProps: (state, rowInfo, column) => {
+                    return {
+                      style: {
+                        background:
+                          rowInfo && rowInfo.row.Estado === "ANULADA"
+                            ? "#ffcccc"
+                            : null
+                      }
+                    };
+                  }
+                },
+                {
+                  Header: "Total",
+                  id: "Total",
+                  accessor: d => d.Total.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2}),
+                  filterMethod: (filter, rows) =>
+                    matchSorter(rows, filter.value, {
+                      keys: ["Total"]
+                    }),
+                  filterAll: true,
+                  getProps: (state, rowInfo, column) => {
+                    return {
+                      style: {
+                        textAlign:"right",
+                        background:
+                          rowInfo && rowInfo.row.Estado === "ANULADA"
+                            ? "#ffcccc"
+                            : null
+                      }
+                    };
+                  }
+                },
+                {
+                  Header: "Gravadas",
+                  id: "Gravadas",
+                  accessor: d => d.Gravadas.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2}),
+                  filterMethod: (filter, rows) =>
+                    matchSorter(rows, filter.value, {
+                      keys: ["Gravadas"]
+                    }),
+                  filterAll: true,
+                  getProps: (state, rowInfo, column) => {
+                    return {
+                      style: {
+                        textAlign:"right",
+                        background:
+                          rowInfo && rowInfo.row.Estado === "ANULADA"
+                            ? "#ffcccc"
+                            : null
+                      }
+                    };
+                  }
+                },
+                {
+                  Header: "Exoneradas",
+                  id: "Exoneradas",
+                  accessor: d => d.Exoneradas.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2}),
+                  filterMethod: (filter, rows) =>
+                    matchSorter(rows, filter.value, {
+                      keys: ["Exoneradas"]
+                    }),
+                  filterAll: true,
+                  getProps: (state, rowInfo, column) => {
+                    return {
+                      style: {
+                        textAlign:"right",
+                        background:
+                          rowInfo && rowInfo.row.Estado === "ANULADA"
+                            ? "#ffcccc"
+                            : null
+                      }
+                    };
+                  }
+                },
+                {
+                  Header: "Inafectas",
+                  id: "Inafectas",
+                  accessor: d => d.Inafectas.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2}),
+                  filterMethod: (filter, rows) =>
+                    matchSorter(rows, filter.value, {
+                      keys: ["Inafectas"]
+                    }),
+                  filterAll: true,
+                  getProps: (state, rowInfo, column) => {
+                    return {
+                      style: {
+                        textAlign:"right",
+                        background:
+                          rowInfo && rowInfo.row.Estado === "ANULADA"
+                            ? "#ffcccc"
+                            : null
+                      }
+                    };
+                  }
+                },
+                {
+                  Header: "IGV",
+                  id: "IGV",
+                  accessor: d => d.IGV.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2}),
+                  filterMethod: (filter, rows) =>
+                    matchSorter(rows, filter.value, {
+                      keys: ["IGV"]
+                    }),
+                  filterAll: true,
+                  getProps: (state, rowInfo, column) => {
+                    return {
+                      style: {
+                        textAlign:"right",
+                        background:
+                          rowInfo && rowInfo.row.Estado === "ANULADA"
+                            ? "#ffcccc"
+                            : null
+                      }
+                    };
+                  }
+                },
+                {
+                  Header: "ICBPER",
+                  id: "ICBPER",
+                  accessor: d => d.ICBPER.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2}),
+                  filterMethod: (filter, rows) =>
+                    matchSorter(rows, filter.value, {
+                      keys: ["ICBPER"]
+                    }),
+                  filterAll: true,
+                  getProps: (state, rowInfo, column) => {
+                    return {
+                      style: {
+                        textAlign:"right",
+                        background:
+                          rowInfo && rowInfo.row.Estado === "ANULADA"
+                            ? "#ffcccc"
+                            : null
+                      }
+                    };
+                  }
+                },
+                {
+                  Header: "Descuento",
+                  id: "DescuentoTotal",
+                  accessor: d => d.DescuentoTotal.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2}),
+                  filterMethod: (filter, rows) =>
+                    matchSorter(rows, filter.value, {
+                      keys: ["DescuentoTotal"]
+                    }),
+                  filterAll: true,
+                  getProps: (state, rowInfo, column) => {
+                    return {
+                      style: {
+                        textAlign:"right",
+                        background:
+                          rowInfo && rowInfo.row.Estado === "ANULADA"
+                            ? "#ffcccc"
+                            : null
+                      }
+                    };
+                  }
+                },
+
+              ]
+            }
+          ]}
+          defaultPageSize={6}
+          className="-striped -highlight"
+          previousText="Anterior"
+          nextText="Siguiente"
+          noDataText="No se encontraron registros"
+          loadingText="Cargando..."
+          ofText="de"
+          rowsText="filas"
+          pageText="Página"
+          pageSizeOptions={[10, 20, 25, 50, 100]}
+        />
+      </div>
+    </>
+  );
+};
+
+export default RegistrosVentasUI;
