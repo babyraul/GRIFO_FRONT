@@ -49,6 +49,7 @@ export const setValorUnitario = (item, TasaIGV=IGV, TasaICBPER=ICBPER, TasaIVAP=
  * @param {Object} item - item que se va a calcular
  * @param {Number} TasaIGV - La tasa IGV a usar
  * @param {Number} TasaICBPER - La tasa ICBPER a usar
+ * @param {Number} TasaIVAP - La tasa IVAP a usar
  */
 export const calcularItem = (item, TasaIGV=IGV, TasaICBPER=ICBPER, TasaIVAP=IVAP) => {
     const {
@@ -240,7 +241,7 @@ export const calcularVenta = Venta => {
         /****************************
          * Obtener el ValorUnitario *
          ****************************/
-        setValorUnitario(item, Venta.TasaIGV, Venta.TasaICBPER);
+        setValorUnitario(item, Venta.TasaIGV, Venta.TasaICBPER, Venta.TasaIVAP);
 
         return item
     })
