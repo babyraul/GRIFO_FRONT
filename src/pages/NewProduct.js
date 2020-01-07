@@ -84,6 +84,8 @@ class NewProduct extends Component {
     // this.handleAddtributo = this.handleAddtributo.bind(this);
     this.saveTributoProducto = this.saveTributoProducto.bind(this);
     this.handleOptionTributoChange = this.handleOptionTributoChange.bind(this);
+    this.handleICBPERChange = this.handleICBPERChange.bind(this);
+    this.handleISCChange = this.handleISCChange.bind(this);
   }
 
   async componentDidMount() {
@@ -117,9 +119,40 @@ class NewProduct extends Component {
     this.setState({
       tributoSeleccionado: e.target.value
     });
-    if (this.props.match.params.IdProducto){
-      await this.deleteTributoProducto(this.props.match.params.IdProducto)
-      await this.saveTributoProducto(this.props.match.params.IdProducto)
+    if (this.props.match.params.IdProducto) {
+      await this.deleteTributoProducto(this.props.match.params.IdProducto);
+      this.setState({
+        ICBPER: false,
+        ISC: false
+      });
+      await this.saveTributoProducto(this.props.match.params.IdProducto);
+    }
+    this.setState({
+      ICBPER: false,
+      ISC: false
+    });
+  }
+  async handleICBPERChange(e) {
+    if (e.target.checked) {
+      this.setState({
+        ICBPER: true
+      });
+    } else {
+      this.setState({
+        ICBPER: false
+      });
+    }
+  }
+
+  async handleISCChange(e) {
+    if (e.target.checked) {
+      this.setState({
+        ISC: true
+      });
+    } else {
+      this.setState({
+        ISC: false
+      });
     }
   }
 
@@ -131,31 +164,33 @@ class NewProduct extends Component {
         );
         const TributosGuardadosProducto = await response.json();
 
-        if (TributosGuardadosProducto.length > 0 || TributosGuardadosProducto.respuesta) {
-          const TributosProductos = TributosGuardadosProducto.respuesta.map(
-            tributo => {
-              return [
-                {
-                  tributoSeleccionado:
-                    tributo.IdTipoTributo !== TRIBUTO.ICBPER &&
-                    TRIBUTO.ISC &&
-                    tributo.IdTipoTributo,
-                  ISC: tributo.IdTipoTributo === TRIBUTO.ISC && true,
-                  ICBPER: tributo.IdTipoTributo === TRIBUTO.ICBPER && true
-                }
-              ];
-            }
+        console.log(TributosGuardadosProducto)
+        if (
+          TributosGuardadosProducto.length > 0 ||
+          TributosGuardadosProducto.respuesta
+        ) {
+
+          const esICBPER = TributosGuardadosProducto.respuesta.some(
+            tributo => tributo.IdTipoTributo === TRIBUTO.ICBPER
           );
-          console.log(TributosProductos[0][0].tributoSeleccionado);
+
+          const esISC = TributosGuardadosProducto.respuesta.some(
+            tributo => tributo.IdTipoTributo === TRIBUTO.ISC
+          );
+
+          const tributoSeleccionado = TributosGuardadosProducto.respuesta.find(
+            tributo => (tributo.IdTipoTributo !== TRIBUTO.ISC) && (tributo.IdTipoTributo !== TRIBUTO.ICBPER)
+          );
+
+
+console.log(esICBPER,esISC,tributoSeleccionado)
 
           this.setState({
             TributosGuardadosProducto: TributosGuardadosProducto.respuesta,
+            tributoSeleccionado: String(tributoSeleccionado.IdTipoTributo),
+            ISC: esISC,
+            ICBPER: esICBPER,
             isLoading: false
-          });
-          this.setState({
-            tributoSeleccionado: String(TributosProductos[0][0].tributoSeleccionado),
-            ISC: TributosProductos[0][0].ISC,
-            ICBPER: TributosProductos[0][0].ICBPER
           });
         }
         return TributosGuardadosProducto;
@@ -210,27 +245,31 @@ class NewProduct extends Component {
     }
   }
 
-
-  async deleteTributoProducto(IdProducto) {   
+  async deleteTributoProducto(IdProducto) {
     try {
-      const response = await fetch(`/api/productos/tributos/delete/${IdProducto}`, {
-        method: "POST",
-        body: JSON.stringify({
-          IdProducto: IdProducto
-        }),
-        headers: {
-          Accept: "application/json",
-          "Content-Type": "application/json"
+      const response = await fetch(
+        `/api/productos/tributos/delete/${IdProducto}`,
+        {
+          method: "POST",
+          body: JSON.stringify({
+            IdProducto: IdProducto
+          }),
+          headers: {
+            Accept: "application/json",
+            "Content-Type": "application/json"
+          }
         }
-      })
+      );
       const respuestaDelete = await response.json();
-      this.setState({ respuestaDelete: respuestaDelete.respuesta, isLoading: false });
+      this.setState({
+        respuestaDelete: respuestaDelete.respuesta,
+        isLoading: false
+      });
       return respuestaDelete;
     } catch (error) {
       this.setState({ error, isLoading: false });
     }
   }
-
 
   handleFamiliaChange(e) {
     let producto = { ...this.state.producto };
@@ -666,6 +705,8 @@ class NewProduct extends Component {
             IdProducto={this.props.match.params.IdProducto}
             handleAddtributo={this.handleAddtributo}
             handleOptionTributoChange={this.handleOptionTributoChange}
+            handleICBPERChange={this.handleICBPERChange}
+            handleISCChange={this.handleISCChange}
           />
         </div>
       </div>

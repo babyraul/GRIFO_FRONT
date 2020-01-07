@@ -178,14 +178,16 @@ const NewProductUI = props => {
                             type="radio"
                             className="custom-control-input"
                             value={TRIBUTO.IGV}
-                            id={'tributo'+TRIBUTO.IGV}
+                            id={"tributo" + TRIBUTO.IGV}
                             name="groupOfDefaultRadios"
-                            checked = {props.tributoSeleccionado === String(TRIBUTO.IGV)}
+                            checked={
+                              props.tributoSeleccionado === String(TRIBUTO.IGV)
+                            }
                             onClick={props.handleOptionTributoChange}
-                            />
+                          />
                           <label
                             className="custom-control-label"
-                            htmlFor={'tributo'+TRIBUTO.IGV}
+                            htmlFor={"tributo" + TRIBUTO.IGV}
                           >
                             IGV
                           </label>
@@ -196,14 +198,16 @@ const NewProductUI = props => {
                             type="radio"
                             className="custom-control-input"
                             value={TRIBUTO.IVAP}
-                            id={'tributo'+TRIBUTO.IVAP}
+                            id={"tributo" + TRIBUTO.IVAP}
                             name="groupOfDefaultRadios"
-                            checked = {props.tributoSeleccionado === String(TRIBUTO.IVAP)}
+                            checked={
+                              props.tributoSeleccionado === String(TRIBUTO.IVAP)
+                            }
                             onClick={props.handleOptionTributoChange}
-                            />
+                          />
                           <label
                             className="custom-control-label"
-                            htmlFor={'tributo'+TRIBUTO.IVAP}
+                            htmlFor={"tributo" + TRIBUTO.IVAP}
                           >
                             IVAP
                           </label>
@@ -213,14 +217,17 @@ const NewProductUI = props => {
                             type="radio"
                             className="custom-control-input"
                             value={TRIBUTO.EXONERADO}
-                            id={'tributo'+TRIBUTO.EXONERADO}
+                            id={"tributo" + TRIBUTO.EXONERADO}
                             name="groupOfDefaultRadios"
-                            checked = {props.tributoSeleccionado === String(TRIBUTO.EXONERADO)}
+                            checked={
+                              props.tributoSeleccionado ===
+                              String(TRIBUTO.EXONERADO)
+                            }
                             onClick={props.handleOptionTributoChange}
-                            />
+                          />
                           <label
                             className="custom-control-label"
-                            htmlFor={'tributo'+TRIBUTO.EXONERADO}
+                            htmlFor={"tributo" + TRIBUTO.EXONERADO}
                           >
                             EXO
                           </label>
@@ -230,14 +237,17 @@ const NewProductUI = props => {
                             type="radio"
                             className="custom-control-input"
                             value={TRIBUTO.INAFECTO}
-                            id={'tributo'+TRIBUTO.INAFECTO}
+                            id={"tributo" + TRIBUTO.INAFECTO}
                             name="groupOfDefaultRadios"
-                            checked = {props.tributoSeleccionado === String(TRIBUTO.INAFECTO)}
+                            checked={
+                              props.tributoSeleccionado ===
+                              String(TRIBUTO.INAFECTO)
+                            }
                             onClick={props.handleOptionTributoChange}
-                            />
+                          />
                           <label
                             className="custom-control-label"
-                            htmlFor={'tributo'+TRIBUTO.INAFECTO}
+                            htmlFor={"tributo" + TRIBUTO.INAFECTO}
                           >
                             INA
                           </label>
@@ -247,14 +257,17 @@ const NewProductUI = props => {
                             type="radio"
                             className="custom-control-input"
                             value={TRIBUTO.EXPORTACION}
-                            id={'tributo'+TRIBUTO.EXPORTACION}
+                            id={"tributo" + TRIBUTO.EXPORTACION}
                             name="groupOfDefaultRadios"
-                            checked = {props.tributoSeleccionado === String(TRIBUTO.EXPORTACION)}
+                            checked={
+                              props.tributoSeleccionado ===
+                              String(TRIBUTO.EXPORTACION)
+                            }
                             onClick={props.handleOptionTributoChange}
-                            />
+                          />
                           <label
                             className="custom-control-label"
-                            htmlFor={'tributo'+TRIBUTO.EXPORTACION}
+                            htmlFor={"tributo" + TRIBUTO.EXPORTACION}
                           >
                             EXP
                           </label>
@@ -264,20 +277,66 @@ const NewProductUI = props => {
                             type="radio"
                             className="custom-control-input"
                             value={TRIBUTO.OTROS}
-                            id={'tributo'+TRIBUTO.OTROS}
+                            id={"tributo" + TRIBUTO.OTROS}
                             name="groupOfDefaultRadios"
-                            checked = {props.tributoSeleccionado === String(TRIBUTO.OTROS)}
+                            checked={
+                              props.tributoSeleccionado ===
+                              String(TRIBUTO.OTROS)
+                            }
                             onClick={props.handleOptionTributoChange}
-                            />
+                          />
                           <label
                             className="custom-control-label"
-                            htmlFor={'tributo'+TRIBUTO.OTROS}
+                            htmlFor={"tributo" + TRIBUTO.OTROS}
                           >
                             OTROS
                           </label>
                         </div>
                       </div>
                     </div>
+                    {props.tributoSeleccionado === String(TRIBUTO.IGV) && (
+                      <div className="row">
+                        <div className="col-2">
+                          <label>Otros Tributos</label>
+                        </div>
+                        <div className="input-group col-6">
+                          <div className="custom-control custom-checkbox  mr-3">
+                            <input
+                              type="checkbox"
+                              className="custom-control-input"
+                              value={TRIBUTO.ICBPER}
+                              id={"tributo" + TRIBUTO.ICBPER}
+                              name="groupOfDefaultRadios"
+                              checked={props.ICBPER === true}
+                              onClick={props.handleICBPERChange}
+                            />
+                            <label
+                              className="custom-control-label"
+                              htmlFor={"tributo" + TRIBUTO.ICBPER}
+                            >
+                              ICBPER
+                            </label>
+                          </div>
+                          <div className="custom-control custom-checkbox ">
+                            <input
+                              type="checkbox"
+                              className="custom-control-input"
+                              value={TRIBUTO.ISC}
+                              id={"tributo" + TRIBUTO.ISC}
+                              name="groupOfDefaultRadios"
+                              checked={props.ISC === true}
+                              onClick={props.handleISCChange}
+                            />
+                            <label
+                              className="custom-control-label"
+                              htmlFor={"tributo" + TRIBUTO.ISC}
+                            >
+                              ISC
+                            </label>
+                          </div>
+                        </div>
+                      </div>
+                    )}
                     <div className="row">
                       <div className="col-2">
                         <label>Tipo de Afectación</label>
