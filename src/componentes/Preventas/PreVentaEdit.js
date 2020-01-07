@@ -258,7 +258,7 @@ class PreVentaEdit extends React.Component{
                     detProd[i].Total=detProd[i].PrecioVenta*detProd[i].Cantidad
                 }
                 this.state.detallePreventa.detalleItem.push(detProd[i])
-                this.AddItemConTributo(detProd[i])
+                this.AddTributosAlItem(detProd[i])
             } 
         }
         
@@ -864,7 +864,7 @@ class PreVentaEdit extends React.Component{
                 }))
                 /**SE AGREGA AL STATE SOLO EL ULTIMO ELEMENTO DE DETPROD QUE ES EL ULTIMO AGREGADO** */
                 this.state.detallePreventa.detalleItem.push(detProd[detProd.length-1])
-                this.AddItemConTributo(detProd[detProd.length-1])
+                this.AddTributosAlItem(detProd[detProd.length-1])
                 this.setState(this.state.detallePreventa)
                 this.montoTotalDetalle(this.state.detallePreventa.detalleItem) 
                 this.AddDetallePreVenta(detProd[detProd.length-1])
@@ -884,7 +884,7 @@ class PreVentaEdit extends React.Component{
         //console.log(this.state.detallePreventa.detalleItem)
     }
 
-    async AddItemConTributo(item){
+    async AddTributosAlItem(item){
 
         try {
             const response = await fetch(`/api/productos/tributos/get/${item.IdProducto}`);
