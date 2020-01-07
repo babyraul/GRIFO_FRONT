@@ -26,6 +26,29 @@ export const setValorUnitario = (item, TasaIGV=IGV, TasaICBPER=ICBPER, TasaIVAP=
     }
     return item.ValorUnitario;
 }
+
+/**
+ *  
+ * @param {Object} item - atributos necesarios: { DescuentoDI, Tributos }, opcionales: { TasaISC }
+ * @param {Number} TasaIGV 
+ * @param {Number} TasaICBPER 
+ * @param {Number} TasaIVAP 
+ */
+export const getDescuento = (item, TasaIGV=IGV, TasaICBPER=ICBPER, TasaIVAP=IVAP) => {
+    const {
+        DescuentoDI,
+        TasaISC,
+        Tributos
+    } = item;
+    
+    const DescuentoSinICBPER =  DescuentoDI -        (Tributos.includes(TRIBUTO.ICBPER) ? TasaICBPER     : 0)
+    const DescuentoSinIVAP =    DescuentoSinICBPER / (Tributos.includes(TRIBUTO.IVAP)   ? (1 + TasaIVAP) : 1)
+    const DescuentoSinIGV =     DescuentoSinIVAP /   (Tributos.includes(TRIBUTO.IGV)    ? (1 + TasaIGV)  : 1)
+    const Descuento =           DescuentoSinIGV /    (Tributos.includes(TRIBUTO.ISC)    ? (1 + TasaISC)  : 1)
+
+    return Descuento;
+}
+
 /**
  * Esta función recibe un item del formato:
  * ```js
@@ -208,6 +231,7 @@ export const calcularVentaNormalizada = Venta => {
  *             Cantidad: 40,
  *             // TasaISC: 0.0,            // cuando el producto está afectado por ISC
  *             Descuento: 5,
+ *             // DescuentoDI: 5.9,
  *             Gratuito: true,
  *             Tributos: [TRIBUTO.IGV,TRIBUTO.ICBPER]
  *         },
@@ -235,8 +259,14 @@ export const calcularVenta = Venta => {
         if (item.Tributos.includes(TRIBUTO.ISC) && !item.TasaISC ) {
             throw new Error(`El producto está afecto al ISC, pero no posee una TasaISC válida: ${item.TasaISC}`)
         }
-        // Descuento = 0, si no tiene un valor
-        item.Descuento = item.Descuento || 0
+
+        /************************
+         * Obtener el Descuento *
+         ************************/
+        if (!('Descuento' in item)) {
+            if (!('DescuentoDI' in item))   item.Descuento = 0;
+            else                            item.Descuento = getDescuento(item);
+        }
 
         /****************************
          * Obtener el ValorUnitario *
