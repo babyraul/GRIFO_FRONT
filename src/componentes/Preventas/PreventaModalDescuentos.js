@@ -5,7 +5,16 @@ class PreventaModalDescuentos extends React.Component{
         return(
             <React.Fragment>
                 <div className="row form-group col-12">
-                    <label>Descuento</label>
+                    {this.props.ItemDescuento.NombreProducto}
+                </div>    
+                {this.props.ItemDescuento.NombrePresentacion == "PRINCIPAL"? null :
+                <div className="row form-group col-12">
+                    {this.props.ItemDescuento.NombrePresentacion}
+                </div>
+                }   
+                <div className="row form-group col-12">
+                    
+                    <label className="mr-1">Descuento</label>
                     <input
                         type="number"
                         //style={{ backgroundColor: "#2E60FA", color: "white" }}

@@ -1,78 +1,75 @@
-import { GRAVADA, INAFECTA, EXONERADA } from "../Global";
+import { TRIBUTO } from "../Global";
 import { calcularVenta } from '../helpers/calcularVenta';
 
 const VentaDePrueba = {
     TasaIGV: 0.18,
     TasaICBPER: 0.10,
+    TasaIVAP: 0.04,
     Items: [
         {
             ValorUnitario: 2,
             Cantidad: 40,
-            IdGrupoClasificacionIgv: GRAVADA,
             Descuento: 5,
+            Tributos: [TRIBUTO.IGV],
         },
         {
             ValorUnitario: 3,
             Cantidad: 10,
-            IdGrupoClasificacionIgv: EXONERADA,
+            Tributos: [TRIBUTO.EXONERADO],
         },
         {
             ValorUnitario: 1.5,
             Cantidad: 20,
-            IdGrupoClasificacionIgv: INAFECTA,
             Descuento: 2,
+            Tributos: [TRIBUTO.INAFECTO],
         },
         {
             ValorUnitario: 2,
             Cantidad: 100,
-            IdGrupoClasificacionIgv: GRAVADA,
-            TasaISC: 0.10
+            TasaISC: 0.10,
+            Tributos: [TRIBUTO.IGV, TRIBUTO.ISC],
         },
         {
             Gratuito: true,
-            IdGrupoClasificacionIgv: GRAVADA,
             ValorUnitario: 3,
             Cantidad: 50,
+            Tributos: [TRIBUTO.IGV],
         },
         {
-            IdGrupoClasificacionIgv: EXONERADA,
             Gratuito: true,
             ValorUnitario: 2,
             Cantidad: 60,
+            Tributos: [TRIBUTO.EXONERADO],
         },
         {
             TasaISC: 0.05,
-            IdGrupoClasificacionIgv: GRAVADA,
             Gratuito: true,
             ValorUnitario: 4,
             Cantidad: 70,
+            Tributos: [TRIBUTO.IGV, TRIBUTO.ISC],
         },
         {
-            IdGrupoClasificacionIgv: GRAVADA,
-            Icbper: true,
             ValorUnitario: 3,
             Cantidad: 100,
+            Tributos: [TRIBUTO.IGV, TRIBUTO.ICBPER],
         },
         {
-            IdGrupoClasificacionIgv: INAFECTA,
-            Icbper: true,
             ValorUnitario: 2,
             Cantidad: 70,
             Descuento: 3,
+            Tributos: [TRIBUTO.INAFECTO, TRIBUTO.ICBPER],
         },
         {
             TasaISC: 0.04,
-            IdGrupoClasificacionIgv: GRAVADA,
-            Icbper: true,
             ValorUnitario: 4,
             Cantidad: 30,
             Descuento: 2,
+            Tributos: [TRIBUTO.IGV, TRIBUTO.ISC, TRIBUTO.ICBPER],
         },
         {
-            IdGrupoClasificacionIgv: GRAVADA,
-            Icbper: true,
             ValorUnitario: 0.05,
             Cantidad: 4,
+            Tributos: [TRIBUTO.IGV, TRIBUTO.ICBPER],
         },
     ]
 }
