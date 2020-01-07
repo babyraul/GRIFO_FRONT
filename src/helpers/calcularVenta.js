@@ -1,6 +1,6 @@
-import { TRIBUTO } from "../Global";
+import { TRIBUTO, IGV, ICBPER, IVAP } from "../Global";
 
-export const setValorUnitario = (item, TasaIGV, TasaICBPER) => {
+export const setValorUnitario = (item, TasaIGV=IGV, TasaICBPER=ICBPER, TasaIVAP=IVAP) => {
     if (!('ValorUnitario' in item)) {
         if (!('PrecioConISC' in item)) {
             if (!('PrecioConIGV' in item)) {
@@ -39,7 +39,7 @@ export const setValorUnitario = (item, TasaIGV, TasaICBPER) => {
  * @param {Number} TasaIGV - La tasa IGV a usar
  * @param {Number} TasaICBPER - La tasa ICBPER a usar
  */
-export const calcularItem = (item, TasaIGV, TasaICBPER, TasaIVAP) => {
+export const calcularItem = (item, TasaIGV=IGV, TasaICBPER=ICBPER, TasaIVAP=IVAP) => {
     const {
         ValorUnitario,
         Cantidad,
@@ -208,6 +208,15 @@ export const calcularVentaNormalizada = Venta => {
  * @param {Object} Venta - Venta que se va a totalizar
  */
 export const calcularVenta = Venta => {
+
+    /************************
+     * Normalizar Impuestos *
+     ************************/
+    // Si no existe la tasa, asignar el valor actual
+    Venta.TasaIGV = Venta.TasaIGV || IGV;
+    Venta.TasaICBPER = Venta.TasaICBPER || ICBPER;
+    Venta.TasaIVAP = Venta.TasaIVAP || IVAP;
+
     /********************
      * Normalizar Items *
      ********************/
