@@ -1,4 +1,4 @@
-import { TRIBUTO, IGV, ICBPER, IVAP } from "../Global";
+import { TRIBUTO, IGV, ICBPER, IVAP, round } from "../Global";
 
 /**
  * 
@@ -160,6 +160,10 @@ export const calcularItem = (item, TasaIGV=IGV, TasaICBPER=ICBPER, TasaIVAP=IVAP
     if (ICBPER < 0)         throw new Error(`ICBPER es negativo: ${ICBPER}`);
 
     item = setPreciosYDescuentoDI(item, TasaIGV, TasaICBPER, TasaIVAP)
+
+    const TotalPV = (item.PrecioVenta * Cantidad - item.DescuentoDI);
+    if (round(TotalPV,6) !== round(Total,6))  throw new Error(`No concuerda el "Total":${Total} con el "TotalPV":${TotalPV}`)
+
     return {
         ...item,
         ValorBruto,
