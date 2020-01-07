@@ -6,7 +6,8 @@ import NewProductUI from "./NewProductUI";
 import PageError from "../componentes/PageError";
 import PageLoading from "../componentes/PageLoading";
 import swal from "sweetalert";
-import "./styles/NewProduct.css"
+import "./styles/NewProduct.css";
+import { TRIBUTO } from "../Global";
 
 class NewProduct extends Component {
   constructor(props) {
@@ -54,9 +55,8 @@ class NewProduct extends Component {
       },
       busquedaPorCommodity: null,
       busquedaPorOsce: null,
-      Tributos: {
-        IdTipoTributo: null
-      }
+      Tributos: [],
+      tributoSeleccionado: null
     };
 
     this.handleSegmentoChange = this.handleSegmentoChange.bind(this);
@@ -81,8 +81,9 @@ class NewProduct extends Component {
     this.handleOnChangeBusquedaOsce = this.handleOnChangeBusquedaOsce.bind(
       this
     );
-    this.handleAddtributo = this.handleAddtributo.bind(this);
+    // this.handleAddtributo = this.handleAddtributo.bind(this);
     this.saveTributoProducto = this.saveTributoProducto.bind(this);
+    this.handleOptionTributoChange = this.handleOptionTributoChange.bind(this);
   }
 
   async componentDidMount() {
@@ -97,6 +98,7 @@ class NewProduct extends Component {
 
     if (this.props.match.params.IdProducto) {
       await this.getProducto();
+      await this.getTributosPorProducto();
     }
     if (this.state.producto.IdCommodity) {
       await this.getClasificacionSunatByIdCommodity(
@@ -110,48 +112,125 @@ class NewProduct extends Component {
     }
   }
 
-  handleAddtributo(IdTipoTributo){
-    return () => this.addTributo(IdTipoTributo);
-  }
-
-
-  addTributo(IdTipoTributo) {
+  async handleOptionTributoChange(e) {
+    console.log(e.target.value);
     this.setState({
-      Tributos: [
-        ...this.state.Tributos,
-        {
-          IdTipoTributo: IdTipoTributo,          
-        }
-      ]
+      tributoSeleccionado: e.target.value
     });
+    if (this.props.match.params.IdProducto){
+      await this.deleteTributoProducto(this.props.match.params.IdProducto)
+      await this.saveTributoProducto(this.props.match.params.IdProducto)
+    }
   }
 
-  async saveTributoProducto(IdProducto){
+  async getTributosPorProducto() {
+    if (this.props.match.params.IdProducto) {
+      try {
+        const response = await fetch(
+          `/api/productos/tributos/${this.props.match.params.IdProducto}`
+        );
+        const TributosGuardadosProducto = await response.json();
 
-    const Tributos = this.state.Tributos.map(pago => {
-      return [
-      IdProducto,
-      pago.IdTipoTributo
-      ];
+        if (TributosGuardadosProducto.length > 0 || TributosGuardadosProducto.respuesta) {
+          const TributosProductos = TributosGuardadosProducto.respuesta.map(
+            tributo => {
+              return [
+                {
+                  tributoSeleccionado:
+                    tributo.IdTipoTributo !== TRIBUTO.ICBPER &&
+                    TRIBUTO.ISC &&
+                    tributo.IdTipoTributo,
+                  ISC: tributo.IdTipoTributo === TRIBUTO.ISC && true,
+                  ICBPER: tributo.IdTipoTributo === TRIBUTO.ICBPER && true
+                }
+              ];
+            }
+          );
+          console.log(TributosProductos[0][0].tributoSeleccionado);
+
+          this.setState({
+            TributosGuardadosProducto: TributosGuardadosProducto.respuesta,
+            isLoading: false
+          });
+          this.setState({
+            tributoSeleccionado: String(TributosProductos[0][0].tributoSeleccionado),
+            ISC: TributosProductos[0][0].ISC,
+            ICBPER: TributosProductos[0][0].ICBPER
+          });
+        }
+        return TributosGuardadosProducto;
+      } catch (error) {
+        this.setState({ error, isLoading: false });
+      }
+    }
+  }
+
+  // handleAddtributo(IdTipoTributo){
+  //   return () => this.addTributo(IdTipoTributo);
+  // }
+
+  // addTributo(IdTipoTributo) {
+  //   this.setState({
+  //     Tributos: [
+  //       ...this.state.Tributos,
+  //       {
+  //         IdTipoTributo: IdTipoTributo,
+  //       }
+  //     ]
+  //   });
+  // }
+
+  async saveTributoProducto(IdProducto) {
+    const Tributos = [{ IdTributo: this.state.tributoSeleccionado }];
+    if (this.state.ICBPER) Tributos.push({ IdTributo: TRIBUTO.ICBPER });
+    if (this.state.ISC) Tributos.push({ IdTributo: TRIBUTO.ISC });
+
+    const TributosProductos = Tributos.map(tributo => {
+      return [IdProducto, Number(tributo.IdTributo)];
     });
     try {
-      const response = await fetch(`/api/productos/tributos/new`,{
+      const response = await fetch(`/api/productos/tributos/new`, {
         method: "POST",
         body: JSON.stringify({
-         Tributos
+          TributosProductos
+        }),
+        headers: {
+          Accept: "application/json",
+          "Content-Type": "application/json"
+        }
+      });
+      const respuesta = await response.json();
+      this.setState({
+        respuestaTributoProducto: respuesta.respuesta,
+        isLoading: false
+      });
+      return respuesta;
+    } catch (error) {
+      this.setState({ error, isLoading: false });
+    }
+  }
+
+
+  async deleteTributoProducto(IdProducto) {   
+    try {
+      const response = await fetch(`/api/productos/tributos/delete/${IdProducto}`, {
+        method: "POST",
+        body: JSON.stringify({
+          IdProducto: IdProducto
         }),
         headers: {
           Accept: "application/json",
           "Content-Type": "application/json"
         }
       })
-      const respuesta = await response.json();
-      this.setState({ respuestaTributoProducto: respuesta.respuesta, isLoading: false });
-      return respuesta;
+      const respuestaDelete = await response.json();
+      this.setState({ respuestaDelete: respuestaDelete.respuesta, isLoading: false });
+      return respuestaDelete;
     } catch (error) {
       this.setState({ error, isLoading: false });
     }
   }
+
 
   handleFamiliaChange(e) {
     let producto = { ...this.state.producto };
@@ -240,7 +319,7 @@ class NewProduct extends Component {
     producto.IdUnidad = e.value;
     this.setState({ producto: producto });
   }
-  handleTributoChange(e) {   
+  handleTributoChange(e) {
     this.setState({ IdTipoTributo: e.value });
   }
 
@@ -362,7 +441,7 @@ class NewProduct extends Component {
       )
       .catch(error => this.setState({ error, isLoading: false }));
   }
-  handleOnChangeBusquedaOsce(e) {    
+  handleOnChangeBusquedaOsce(e) {
     this.setState({ busquedaPorOsce: e.target.value });
   }
 
@@ -393,7 +472,6 @@ class NewProduct extends Component {
     }
   }
 
- 
   async getClasificacionSunatByOsce(busquedaPorOsce) {
     await fetch(`/api/productos/clasificacionsunat/osce/${busquedaPorOsce}`)
       .then(response => response.json())
@@ -492,8 +570,9 @@ class NewProduct extends Component {
         if (error) {
           swal("ERROR", error, "error");
         } else {
-          const [{ IdProducto }] = table_data;           
+          const [{ IdProducto }] = table_data;
           this.setState({ respuestaIdProducto: IdProducto });
+          this.saveTributoProducto(IdProducto);
           this.props.history.push("/productos");
         }
       })
@@ -540,8 +619,7 @@ class NewProduct extends Component {
         />
         <div className="container">
           <NewProductUI
-           {...this.state}
-           
+            {...this.state}
             segmentos={this.state.segmentos}
             unidades={this.state.unidades}
             tipoexistencia={this.state.tipoexistencia}
@@ -578,13 +656,16 @@ class NewProduct extends Component {
             handleStockMinimo={this.handleStockMinimo}
             busquedaPorCommodity={this.state.busquedaPorCommodity}
             buscarPorCommodity={this.buscarPorCommodity}
-            handleOnChangeBusquedaCommodity={this.handleOnChangeBusquedaCommodity}
+            handleOnChangeBusquedaCommodity={
+              this.handleOnChangeBusquedaCommodity
+            }
             busquedaPorOsce={this.state.busquedaPorOsce}
             buscarPorOsce={this.buscarPorOsce}
             handleOnChangeBusquedaOsce={this.handleOnChangeBusquedaOsce}
             clasificacionSunat={this.state.clasificacionSunat}
             IdProducto={this.props.match.params.IdProducto}
             handleAddtributo={this.handleAddtributo}
+            handleOptionTributoChange={this.handleOptionTributoChange}
           />
         </div>
       </div>

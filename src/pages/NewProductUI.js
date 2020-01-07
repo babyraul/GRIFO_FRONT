@@ -5,6 +5,7 @@ import { Link } from "react-router-dom";
 import "./styles/NewProduct.css";
 import LinkButton from "../componentes/LinkButton";
 import Presentaciones from "./Presentaciones";
+import { TRIBUTO } from "../Global";
 
 function listCommodities(commodities) {
   return commodities.map(commodity => {
@@ -171,34 +172,108 @@ const NewProductUI = props => {
                       <div className="col-2">
                         <label>Tipo de Tributos</label>
                       </div>
-                        <div class="custom-control custom-radio">
+                      <div className="input-group col-6">
+                        <div className="custom-control custom-radio  mr-3">
                           <input
                             type="radio"
-                            class="custom-control-input"
-                            id="defaultChecked"
-                            name="defaultExampleRadios"
-                            checked
-                          />
+                            className="custom-control-input"
+                            value={TRIBUTO.IGV}
+                            id={'tributo'+TRIBUTO.IGV}
+                            name="groupOfDefaultRadios"
+                            checked = {props.tributoSeleccionado === String(TRIBUTO.IGV)}
+                            onClick={props.handleOptionTributoChange}
+                            />
                           <label
-                            class="custom-control-label"
-                            for="defaultChecked"
+                            className="custom-control-label"
+                            htmlFor={'tributo'+TRIBUTO.IGV}
                           >
-                           IGV
+                            IGV
                           </label>
                         </div>
-                      <div className="input-group col-6">
-                        <div class="custom-control custom-radio">
+
+                        <div className="custom-control custom-radio mr-3">
                           <input
                             type="radio"
-                            class="custom-control-input"
-                            id="defaultUnchecked"
-                            name="defaultExampleRadios"
-                          />
+                            className="custom-control-input"
+                            value={TRIBUTO.IVAP}
+                            id={'tributo'+TRIBUTO.IVAP}
+                            name="groupOfDefaultRadios"
+                            checked = {props.tributoSeleccionado === String(TRIBUTO.IVAP)}
+                            onClick={props.handleOptionTributoChange}
+                            />
                           <label
-                            class="custom-control-label"
-                            for="defaultUnchecked"
+                            className="custom-control-label"
+                            htmlFor={'tributo'+TRIBUTO.IVAP}
                           >
                             IVAP
+                          </label>
+                        </div>
+                        <div className="custom-control custom-radio mr-3">
+                          <input
+                            type="radio"
+                            className="custom-control-input"
+                            value={TRIBUTO.EXONERADO}
+                            id={'tributo'+TRIBUTO.EXONERADO}
+                            name="groupOfDefaultRadios"
+                            checked = {props.tributoSeleccionado === String(TRIBUTO.EXONERADO)}
+                            onClick={props.handleOptionTributoChange}
+                            />
+                          <label
+                            className="custom-control-label"
+                            htmlFor={'tributo'+TRIBUTO.EXONERADO}
+                          >
+                            EXO
+                          </label>
+                        </div>
+                        <div className="custom-control custom-radio mr-3">
+                          <input
+                            type="radio"
+                            className="custom-control-input"
+                            value={TRIBUTO.INAFECTO}
+                            id={'tributo'+TRIBUTO.INAFECTO}
+                            name="groupOfDefaultRadios"
+                            checked = {props.tributoSeleccionado === String(TRIBUTO.INAFECTO)}
+                            onClick={props.handleOptionTributoChange}
+                            />
+                          <label
+                            className="custom-control-label"
+                            htmlFor={'tributo'+TRIBUTO.INAFECTO}
+                          >
+                            INA
+                          </label>
+                        </div>
+                        <div className="custom-control custom-radio mr-3">
+                          <input
+                            type="radio"
+                            className="custom-control-input"
+                            value={TRIBUTO.EXPORTACION}
+                            id={'tributo'+TRIBUTO.EXPORTACION}
+                            name="groupOfDefaultRadios"
+                            checked = {props.tributoSeleccionado === String(TRIBUTO.EXPORTACION)}
+                            onClick={props.handleOptionTributoChange}
+                            />
+                          <label
+                            className="custom-control-label"
+                            htmlFor={'tributo'+TRIBUTO.EXPORTACION}
+                          >
+                            EXP
+                          </label>
+                        </div>
+                        <div className="custom-control custom-radio">
+                          <input
+                            type="radio"
+                            className="custom-control-input"
+                            value={TRIBUTO.OTROS}
+                            id={'tributo'+TRIBUTO.OTROS}
+                            name="groupOfDefaultRadios"
+                            checked = {props.tributoSeleccionado === String(TRIBUTO.OTROS)}
+                            onClick={props.handleOptionTributoChange}
+                            />
+                          <label
+                            className="custom-control-label"
+                            htmlFor={'tributo'+TRIBUTO.OTROS}
+                          >
+                            OTROS
                           </label>
                         </div>
                       </div>
