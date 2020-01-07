@@ -74,9 +74,12 @@ export const calcularItem = (item, TasaIGV=IGV, TasaICBPER=ICBPER, TasaIVAP=IVAP
                         : 0;
     const Total = BaseImponible + ISC + IGV + IVAP + ICBPER;
 
-    if (Total < ICBPER) {
-        throw new Error("El Total no debe ser menor al ICBPER")
-    }
+
+    if (BaseImponible < 0)  throw new Error(`BaseImponible es negativa: ${BaseImponible}`);
+    if (ISC  < 0)           throw new Error(`ISC es negativo: ${ISC}`);
+    if (IGV  < 0)           throw new Error(`IGV es negativo: ${IGV}`);
+    if (IVAP < 0)           throw new Error(`IVAP es negativo: ${IVAP}`);
+    if (ICBPER < 0)         throw new Error(`ICBPER es negativo: ${ICBPER}`);
 
     return {
         ...item,
@@ -186,11 +189,11 @@ export const calcularVentaNormalizada = Venta => {
 
 /**
  * Recibe como parámetro una venta, que puede tener un descuento al monto total, y los items pueden tener el precio en alguna de sus presentaciones:
- *  - ValorUnitario         // sin impuestos
- *  - PrecioConISC          // con el impuesto ISC (Si aplica)
+ *  - ValorUnitario      // sin impuestos
+ *  - PrecioConISC       // con el impuesto ISC (Si aplica)
  *  - PrecioConIGV       // con los impuestos ISC e IGV (Si aplican)
  *  - PrecioConIVAP      // con los impuestos ISC, IGV e IVAP (Si aplican)
- *  - PrecioVenta           // con todos los impuestos que apliquen (ISC, IGV y/o ICBPER)
+ *  - PrecioVenta        // con todos los impuestos que apliquen (ISC, IGV y/o ICBPER)
  * 
  * Formato de la venta:
  * 
@@ -204,12 +207,12 @@ export const calcularVentaNormalizada = Venta => {
  *     Items: [
  *         {
  *             ValorUnitario: 10,
- *             // PrecioConISC: 10,           // alternativa al `ValorUnitario`
+ *             // PrecioConISC: 10,        // alternativa al `ValorUnitario`
  *             // PrecioConIGV: 11.8,      // alternativa al `ValorUnitario`
  *             // PrecioConIVAP: 11.8,     // alternativa al `ValorUnitario`
- *             // PrecioVenta: 11.9,          // alternativa al `ValorUnitario`
+ *             // PrecioVenta: 11.9,       // alternativa al `ValorUnitario`
  *             Cantidad: 40,
- *             // TasaISC: 0.0,
+ *             // TasaISC: 0.0,            // cuando el producto está afectado por ISC
  *             Descuento: 5,
  *             Gratuito: true,
  *             Tributos: [TRIBUTO.IGV,TRIBUTO.ICBPER]
