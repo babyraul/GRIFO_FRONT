@@ -4,14 +4,25 @@ export const setValorUnitario = (item, TasaIGV=IGV, TasaICBPER=ICBPER, TasaIVAP=
     if (!('ValorUnitario' in item)) {
         if (!('PrecioConISC' in item)) {
             if (!('PrecioConIGV' in item)) {
-                if (!('PrecioVenta' in item)) {
-                    throw new Error("No hay ningún precio para calcular");
+                if (!('PrecioConIVAP' in item)) {
+                    if (!('PrecioVenta' in item)) {
+                        throw new Error("No hay ningún precio para calcular");
+                    }
+                    item.PrecioConIVAP =    item.Tributos.includes(TRIBUTO.ICBPER)
+                                                ? item.PrecioVenta - TasaICBPER
+                                                : item.PrecioVenta
                 }
-                item.PrecioConIGV = item.PrecioVenta - (item.Tributos.includes(TRIBUTO.ICBPER) ? TasaICBPER : 0 );
+                item.PrecioConIGV =     item.Tributos.includes(TRIBUTO.IVAP)
+                                            ? item.PrecioConIVAP / ( 1 + TasaIVAP)
+                                            : item.PrecioConIVAP
             }
-            item.PrecioConISC = item.PrecioConIGV / ( 1 + item.Tributos.includes(TRIBUTO.IGV) ? TasaIGV : 0 );
+            item.PrecioConISC =     item.Tributos.includes(TRIBUTO.IGV)
+                                        ? item.PrecioConIGV / ( 1 + TasaIGV)
+                                        : item.PrecioConIGV
         }
-        item.ValorUnitario = item.PrecioConISC / ( 1 + item.Tributos.includes(TRIBUTO.ISC) ? item.TasaISC : 0 );
+        item.ValorUnitario =    item.Tributos.includes(TRIBUTO.ISC)
+                                    ? item.PrecioConISC / ( 1 + item.TasaISC)
+                                    : item.PrecioConISC
     }
     return item.ValorUnitario;
 }
@@ -178,6 +189,7 @@ export const calcularVentaNormalizada = Venta => {
  *  - ValorUnitario         // sin impuestos
  *  - PrecioConISC          // con el impuesto ISC (Si aplica)
  *  - PrecioConIGV       // con los impuestos ISC e IGV (Si aplican)
+ *  - PrecioConIVAP      // con los impuestos ISC, IGV e IVAP (Si aplican)
  *  - PrecioVenta           // con todos los impuestos que apliquen (ISC, IGV y/o ICBPER)
  * 
  * Formato de la venta:
@@ -194,6 +206,7 @@ export const calcularVentaNormalizada = Venta => {
  *             ValorUnitario: 10,
  *             // PrecioConISC: 10,           // alternativa al `ValorUnitario`
  *             // PrecioConIGV: 11.8,      // alternativa al `ValorUnitario`
+ *             // PrecioConIVAP: 11.8,     // alternativa al `ValorUnitario`
  *             // PrecioVenta: 11.9,          // alternativa al `ValorUnitario`
  *             Cantidad: 40,
  *             // TasaISC: 0.0,
