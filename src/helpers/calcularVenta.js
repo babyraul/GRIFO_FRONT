@@ -29,6 +29,48 @@ export const setValorUnitario = (item, TasaIGV=IGV, TasaICBPER=ICBPER, TasaIVAP=
 
 /**
  *  
+ * @param {Object} item - atributos necesarios: { ValorUnitario, Descuento, Tributos }, opcionales: { TasaISC }
+ * @param {Number} TasaIGV 
+ * @param {Number} TasaICBPER 
+ * @param {Number} TasaIVAP 
+ */
+export const setPreciosYDescuentoDI = (item, TasaIGV=IGV, TasaICBPER=ICBPER, TasaIVAP=IVAP) => {
+    const {
+        ValorUnitario,
+        Descuento,
+        TasaISC,
+        Tributos
+    } = item;
+
+    const PrecioConISC =    Tributos.includes(TRIBUTO.ISC)
+                                ? ValorUnitario * (1 + TasaISC)
+                                : ValorUnitario
+    const PrecioConIGV =    Tributos.includes(TRIBUTO.IGV)
+                                ? PrecioConISC * (1 + TasaIGV)
+                                : PrecioConISC
+    const PrecioConIVAP =   Tributos.includes(TRIBUTO.IVAP)
+                                ? PrecioConIGV * (1 + TasaIVAP)
+                                : PrecioConIGV
+    const PrecioVenta =     Tributos.includes(TRIBUTO.ICBPER)
+                                ? PrecioConIVAP + TasaICBPER
+                                : PrecioConIVAP
+    const DescuentoDI = Descuento
+                        * (Tributos.includes(TRIBUTO.ISC) ? (1 + TasaISC) : 1)
+                        * (Tributos.includes(TRIBUTO.IGV) ? (1 + TasaIGV) : 1)
+                        * (Tributos.includes(TRIBUTO.IVAP) ? (1 + TasaIVAP) : 1)
+
+    return {
+        ...item,
+        PrecioConISC,
+        PrecioConIGV,
+        PrecioConIVAP,
+        PrecioVenta,
+        DescuentoDI,
+    }
+}
+
+/**
+ *  
  * @param {Object} item - atributos necesarios: { DescuentoDI, Tributos }, opcionales: { TasaISC }
  * @param {Number} TasaIGV 
  * @param {Number} TasaICBPER 
@@ -61,7 +103,12 @@ export const getDescuento = (item, TasaIGV=IGV, TasaICBPER=ICBPER, TasaIVAP=IVAP
  * }
  * ```
  * Y devuelve el mismo item, pero con los siguientes atributos (calculados):
+ *   - PrecioConISC
+ *   - PrecioConIGV
+ *   - PrecioConIVAP
+ *   - PrecioVenta
  *   - ValorBruto
+ *   - DescuentoDI
  *   - BaseImponible
  *   - IGV
  *   - ISC
@@ -105,6 +152,7 @@ export const calcularItem = (item, TasaIGV=IGV, TasaICBPER=ICBPER, TasaIVAP=IVAP
     if (IVAP < 0)           throw new Error(`IVAP es negativo: ${IVAP}`);
     if (ICBPER < 0)         throw new Error(`ICBPER es negativo: ${ICBPER}`);
 
+    item = setPreciosYDescuentoDI(item, TasaIGV, TasaICBPER, TasaIVAP)
     return {
         ...item,
         ValorBruto,
