@@ -1,12 +1,26 @@
-import { GRAVADA, INAFECTA, EXONERADA } from "../Global";
+import { TRIBUTO } from "../Global";
 
+export const setValorUnitario = (item, TasaIGV, TasaICBPER) => {
+    if (!('ValorUnitario' in item)) {
+        if (!('PrecioConISC' in item)) {
+            if (!('PrecioConIGV' in item)) {
+                if (!('PrecioVenta' in item)) {
+                    throw new Error("No hay ningún precio para calcular");
+                }
+                item.PrecioConIGV = item.PrecioVenta - (item.Tributos.includes(TRIBUTO.ICBPER) ? TasaICBPER : 0 );
+            }
+            item.PrecioConISC = item.PrecioConIGV / ( 1 + item.Tributos.includes(TRIBUTO.IGV) ? TasaIGV : 0 );
+        }
+        item.ValorUnitario = item.PrecioConISC / ( 1 + item.Tributos.includes(TRIBUTO.ISC) ? item.TasaISC : 0 );
+    }
+    return item.ValorUnitario;
+}
 /**
  * Esta función recibe un item del formato:
  * ```js
  * {
  *     TasaISC: 0.04,
- *     IdGrupoClasificacionIgv: GRAVADA,
- *     Icbper: true,
+ *     Tributos: [TRIBUTO.IGV, TRIBUTO.ICBPER, TRIBUTO.ISC],
  *     ValorUnitario: 4,
  *     Cantidad: 30,
  *     Descuento: 2,
@@ -18,33 +32,36 @@ import { GRAVADA, INAFECTA, EXONERADA } from "../Global";
  *   - IGV
  *   - ISC
  *   - ICBPER
+ *   - IVAP
  *   - Total
  * 
  * @param {Object} item - item que se va a calcular
  * @param {Number} TasaIGV - La tasa IGV a usar
  * @param {Number} TasaICBPER - La tasa ICBPER a usar
  */
-export const calcularItem = (item, TasaIGV, TasaICBPER) => {
+export const calcularItem = (item, TasaIGV, TasaICBPER, TasaIVAP) => {
     const {
         ValorUnitario,
         Cantidad,
-        IdGrupoClasificacionIgv,
+        Tributos,
         Descuento,
-        Icbper,
         TasaISC,
     } = item
     const ValorBruto = ValorUnitario * Cantidad;
     const BaseImponible = ValorBruto - Descuento;
-    const ISC =     (TasaISC > 0)
+    const ISC =     (Tributos.includes(TRIBUTO.ISC))
                         ? BaseImponible * TasaISC
                         : 0;
-    const IGV =     (IdGrupoClasificacionIgv === GRAVADA)
+    const IGV =     (Tributos.includes(TRIBUTO.IGV))
                         ? (BaseImponible + ISC) * TasaIGV
                         : 0;
-    const ICBPER =  (Icbper)
+    const IVAP =    (Tributos.includes(TRIBUTO.IVAP))
+                        ? (BaseImponible + ISC + IGV) * TasaIVAP
+                        : 0;
+    const ICBPER =  (Tributos.includes(TRIBUTO.ICBPER))
                         ? Cantidad * TasaICBPER
                         : 0;
-    const Total = BaseImponible + ISC + IGV + ICBPER;
+    const Total = BaseImponible + ISC + IGV + IVAP + ICBPER;
 
     if (Total < ICBPER) {
         throw new Error("El Total no debe ser menor al ICBPER")
@@ -57,6 +74,7 @@ export const calcularItem = (item, TasaIGV, TasaICBPER) => {
         IGV,
         ISC,
         ICBPER,
+        IVAP,
         Total,
     }
 }
@@ -66,51 +84,52 @@ export const calcularItem = (item, TasaIGV, TasaICBPER) => {
  */
 export const calcularVentaNormalizada = Venta => {
 
-    const Items = Venta.Items.map(item=>calcularItem(item, Venta.TasaIGV, Venta.TasaICBPER));
+    const Items = Venta.Items.map(item=>calcularItem(item, Venta.TasaIGV, Venta.TasaICBPER, Venta.TasaIVAP));
 
     let SumatoriaGravadas = 0;
     let SumatoriaExoneradas = 0;
     let SumatoriaInafectas = 0;
     let SumatoriaDescuentos = 0;
-    let SumatoriaIGV = 0;
     let SumatoriaISC = 0;
-    let TotalGratuitas = 0;
-    let TotalICBPER = 0;
+    let SumatoriaIGV = 0;
+    let SumatoriaIVAP = 0;
+    let Gratuitas = 0;
+    let ICBPER = 0;
     Items.forEach(item => {
-        const {
-            Gratuito,
-            Descuento,
-            IdGrupoClasificacionIgv,
-            BaseImponible,
-            IGV,
-            ISC,
-            ICBPER,
-        } = item
 
-        TotalICBPER += ICBPER;
+        ICBPER += item.ICBPER;
 
-        if (Gratuito) {
-            TotalGratuitas += BaseImponible;
+        if (item.Gratuito) {
+            Gratuitas += item.BaseImponible;
             return;
         }
 
-        SumatoriaDescuentos += Descuento;
+        SumatoriaDescuentos += item.Descuento;
 
-        switch (IdGrupoClasificacionIgv) {
-            case GRAVADA:
-                SumatoriaGravadas += BaseImponible;
-                SumatoriaIGV += IGV
-                SumatoriaISC += ISC
-                break;
-            case INAFECTA:
-                SumatoriaInafectas += BaseImponible;
-                break;
-            case EXONERADA:
-                SumatoriaExoneradas += BaseImponible;
-                break;
-            default:
-                throw new Error(`Desconocido IdGrupoClasificacionIgv:${IdGrupoClasificacionIgv}`);
+        /************************
+         * TRIBUTOS PRINCIPALES *
+         ************************/
+        if (
+            item.Tributos.includes(TRIBUTO.IGV) ||
+            item.Tributos.includes(TRIBUTO.IVAP)
+        ) {
+            SumatoriaGravadas += item.BaseImponible;
+        } else if (item.Tributos.includes(TRIBUTO.INAFECTO)) {
+            SumatoriaInafectas += item.BaseImponible;
+        } else if (item.Tributos.includes(TRIBUTO.EXONERADO)) {
+            SumatoriaExoneradas += item.BaseImponible;
+        } else if (item.Tributos.includes(TRIBUTO.EXPORTACION)) {
+            throw new Error(`No se ha configurado qué hacer cuando el tributo es "exportación"`);
+        } else if (item.Tributos.includes(TRIBUTO.OTROS)) {
+            throw new Error(`No se ha configurado qué hacer cuando el tributo es "otros"`);
+        } else {
+            console.error(item);
+            throw new Error(`No se reconoce un id de tributo principal en: ${item.Tributos}`);
         }
+
+        SumatoriaIGV += item.IGV
+        SumatoriaISC += item.ISC
+        SumatoriaIVAP += item.IVAP
     });
 
     const BasesImponiblesNoGratuitas =  (   SumatoriaGravadas
@@ -118,35 +137,38 @@ export const calcularVentaNormalizada = Venta => {
                                             + SumatoriaInafectas
                                         );
     const DescuentoGlobal = BasesImponiblesNoGratuitas * Venta.PorcentajeDescuento;
-    const TotalDescuentos = DescuentoGlobal + SumatoriaDescuentos
+    const Descuento = DescuentoGlobal + SumatoriaDescuentos
 
-    const TotalGravadas = SumatoriaGravadas * (1-Venta.PorcentajeDescuento)
-    const TotalExoneradas = SumatoriaExoneradas * (1-Venta.PorcentajeDescuento)
-    const TotalInafectas = SumatoriaInafectas * (1-Venta.PorcentajeDescuento)
-    const TotalIGV = SumatoriaIGV * (1-Venta.PorcentajeDescuento)
-    const TotalISC = SumatoriaISC * (1-Venta.PorcentajeDescuento)
+    const Gravadas = SumatoriaGravadas * (1-Venta.PorcentajeDescuento)
+    const Exoneradas = SumatoriaExoneradas * (1-Venta.PorcentajeDescuento)
+    const Inafectas = SumatoriaInafectas * (1-Venta.PorcentajeDescuento)
+    const ISC = SumatoriaISC * (1-Venta.PorcentajeDescuento)
+    const IGV = SumatoriaIGV * (1-Venta.PorcentajeDescuento)
+    const IVAP = SumatoriaIVAP * (1-Venta.PorcentajeDescuento)
 
     const Total = (
-        TotalGravadas
-        + TotalExoneradas
-        + TotalInafectas
-        + TotalIGV
-        + TotalISC
-        + TotalICBPER
+        Gravadas
+        + Exoneradas
+        + Inafectas
+        + ISC
+        + IGV
+        + IVAP
+        + ICBPER
     );
 
     return {
         ...Venta,
         Items,
         DescuentoGlobal,
-        TotalDescuentos,
-        TotalGravadas,
-        TotalExoneradas,
-        TotalInafectas,
-        TotalGratuitas,
-        TotalIGV,
-        TotalISC,
-        TotalICBPER,
+        Descuento,
+        Gravadas,
+        Exoneradas,
+        Inafectas,
+        Gratuitas,
+        ISC,
+        IGV,
+        IVAP,
+        ICBPER,
         Total,
     }
 }
@@ -166,6 +188,7 @@ export const calcularVentaNormalizada = Venta => {
  *     // PorcentajeDescuento: 0.10,  // alternativa al `Descuento` como monto
  *     TasaIGV: 0.18,
  *     TasaICBPER: 0.10,
+ *     TasaIVAP: 0.04,
  *     Items: [
  *         {
  *             ValorUnitario: 10,
@@ -174,10 +197,9 @@ export const calcularVentaNormalizada = Venta => {
  *             // PrecioVenta: 11.9,          // alternativa al `ValorUnitario`
  *             Cantidad: 40,
  *             // TasaISC: 0.0,
- *             IdGrupoClasificacionIgv: GRAVADA,
  *             Descuento: 5,
  *             Gratuito: true,
- *             Icbper: true,
+ *             Tributos: [TRIBUTO.IGV,TRIBUTO.ICBPER]
  *         },
  *     ]
  * }
@@ -191,24 +213,16 @@ export const calcularVenta = Venta => {
      ********************/
     Venta.Items = Venta.Items.map(item => {
 
-        // TasaISC = 0, si no tiene un valor
-        item.TasaISC = item.TasaISC || 0
+        if (item.Tributos.includes(TRIBUTO.ISC) && !item.TasaISC ) {
+            throw new Error(`El producto está afecto al ISC, pero no posee una TasaISC válida: ${item.TasaISC}`)
+        }
         // Descuento = 0, si no tiene un valor
         item.Descuento = item.Descuento || 0
 
         /****************************
          * Obtener el ValorUnitario *
          ****************************/
-        if (!('ValorUnitario' in item)) {
-            if (!('PrecioConISC' in item)) {
-                if (!('PrecioConIGV' in item)) {
-                    if (!('PrecioVenta' in item))       throw new Error("No hay ningún precio para calcular");
-                    item.PrecioConIGV = item.PrecioVenta - (item.Icbper) ? Venta.TasaICBPER : 0;
-                }
-                item.PrecioConISC = item.PrecioConIGV / ( 1 + (item.IdGrupoClasificacionIgv === GRAVADA) ? Venta.TasaIGV : 0 );
-            }
-            item.ValorUnitario = item.PrecioConISC / ( 1 + item.TasaISC );
-        }
+        setValorUnitario(item, Venta.TasaIGV, Venta.TasaICBPER);
 
         return item
     })
