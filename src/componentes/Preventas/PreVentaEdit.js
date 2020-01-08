@@ -23,6 +23,7 @@ import swal from "sweetalert";
 import PreventaAlmacenes from "./PreventaAlmacenes"
 import { RUC, BOLETA, VALE, FACTURA, ICBPER, IGV } from "../../Global.js";
 import PreventaModalDescuentos from "./PreventaModalDescuentos.js";
+import { calcularVenta } from "../../helpers/calcularVenta.js";
 
 class PreVentaEdit extends React.Component{
     constructor(){
@@ -258,7 +259,7 @@ class PreVentaEdit extends React.Component{
                     detProd[i].Total=detProd[i].PrecioVenta*detProd[i].Cantidad
                 }
                 this.state.detallePreventa.detalleItem.push(detProd[i])
-                this.AddTributosAlItem(detProd[i])
+                await this.AddTributosAlItem(detProd[i])
             } 
         }
         
@@ -278,6 +279,12 @@ class PreVentaEdit extends React.Component{
             totalMonto: items.filter(({Gratuito})=>Gratuito==0)
                 .reduce((total, {Total}) => total + Total,0)
         },()=>this.ActualizarPreventaMontoInDB())
+        console.log(this.state.detallePreventa.detalleItem)
+        const Preventa ={
+            Items:this.state.detallePreventa.detalleItem
+        }
+        
+        console.log(calcularVenta(Preventa))
 
     }
 
@@ -864,7 +871,7 @@ class PreVentaEdit extends React.Component{
                 }))
                 /**SE AGREGA AL STATE SOLO EL ULTIMO ELEMENTO DE DETPROD QUE ES EL ULTIMO AGREGADO** */
                 this.state.detallePreventa.detalleItem.push(detProd[detProd.length-1])
-                this.AddTributosAlItem(detProd[detProd.length-1])
+                await this.AddTributosAlItem(detProd[detProd.length-1])
                 this.setState(this.state.detallePreventa)
                 this.montoTotalDetalle(this.state.detallePreventa.detalleItem) 
                 this.AddDetallePreVenta(detProd[detProd.length-1])
@@ -890,6 +897,8 @@ class PreVentaEdit extends React.Component{
             const response = await fetch(`/api/productos/tributos/get/${item.IdProducto}`);
             const tributos = await response.json();
             tributos.Tributos.map(tributo=>{item.Tributos.push(tributo.IdTipoTributo)})
+            console.log(item.Tributos);
+            
             this.setState({
                 loading: false
             });
