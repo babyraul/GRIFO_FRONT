@@ -7,7 +7,8 @@ import { TRIBUTO, IGV, ICBPER, IVAP, round } from "../Global";
  * @param {Number} TasaICBPER 
  * @param {Number} TasaIVAP 
  */
-export const setValorUnitario = (item, TasaIGV=IGV, TasaICBPER=ICBPER, TasaIVAP=IVAP) => {
+export const setValorUnitario = (_item, TasaIGV=IGV, TasaICBPER=ICBPER, TasaIVAP=IVAP) => {
+    const item = {..._item};
     if (!('ValorUnitario' in item)) {
         if (!('PrecioConISC' in item)) {
             if (!('PrecioConIGV' in item)) {
@@ -128,7 +129,8 @@ export const getDescuento = (item, TasaIGV=IGV, TasaICBPER=ICBPER, TasaIVAP=IVAP
  * @param {Number} TasaICBPER - La tasa ICBPER a usar
  * @param {Number} TasaIVAP - La tasa IVAP a usar
  */
-export const calcularItem = (item, TasaIGV=IGV, TasaICBPER=ICBPER, TasaIVAP=IVAP) => {
+export const calcularItem = (_item, TasaIGV=IGV, TasaICBPER=ICBPER, TasaIVAP=IVAP) => {
+    let item = {..._item};
     const {
         ValorUnitario,
         Cantidad,
@@ -302,8 +304,8 @@ export const calcularVentaNormalizada = Venta => {
  * 
  * @param {Object} Venta - Venta que se va a totalizar
  */
-export const calcularVenta = Venta => {
-
+export const calcularVenta = _Venta => {
+    const Venta = {..._Venta};
     /************************
      * Normalizar Impuestos *
      ************************/
@@ -315,7 +317,8 @@ export const calcularVenta = Venta => {
     /********************
      * Normalizar Items *
      ********************/
-    Venta.Items = Venta.Items.map(item => {
+    Venta.Items = Venta.Items.map(_item => {
+        const item = {..._item};
 
         if (item.Tributos.includes(TRIBUTO.ISC) && !item.TasaISC ) {
             throw new Error(`El producto está afecto al ISC, pero no posee una TasaISC válida: ${item.TasaISC}`)
@@ -334,7 +337,7 @@ export const calcularVenta = Venta => {
         /****************************
          * Obtener el ValorUnitario *
          ****************************/
-        setValorUnitario(item, Venta.TasaIGV, Venta.TasaICBPER, Venta.TasaIVAP);
+        item.ValorUnitario = setValorUnitario(item, Venta.TasaIGV, Venta.TasaICBPER, Venta.TasaIVAP);
 
         return item
     })
