@@ -548,7 +548,7 @@ class PreVentaAdd extends React.Component{
         this.setState(this.state.StockPorCliente)
     }
 
-    AddProductoInList =(item)=>{
+    AddProductoInList =async(item)=>{
 
         //VER SI HAY STOCK DISPONIBLE  
         const Stock=this.StockDisponible(item)
@@ -586,7 +586,7 @@ class PreVentaAdd extends React.Component{
                 }))
                 /**SE AGREGA AL STATE SOLO EL ULTIMO ELEMENTO DE DETPROD QUE ES EL ULTIMO AGREGADO** */
                 this.state.detallePreventa.detalleItem.push(detProd[detProd.length-1])
-                this.AddTributosAlItem(detProd[detProd.length-1])
+                await this.AddTributosAlItem(detProd[detProd.length-1])
                 this.setState(this.state.detallePreventa)
                 this.montoTotalDetalle(this.state.detallePreventa.detalleItem) 
                 this.AddDetallePreVenta(detProd[detProd.length-1])
@@ -610,7 +610,7 @@ class PreVentaAdd extends React.Component{
         try {
             const response = await fetch(`/api/productos/tributos/get/${item.IdProducto}`);
             const tributos = await response.json();
-            item.Tributos.push(tributos.Tributos)
+            tributos.Tributos.map(tributo=>{item.Tributos.push(tributo.IdTipoTributo)})
             this.setState({
                 loading: false
             });
