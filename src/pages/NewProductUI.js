@@ -36,6 +36,76 @@ function listTipoExistencias(tipoexistencias) {
   });
 }
 
+function filtroAfectacionesIGV(afectaciones){
+
+  let afectacionesFiltradas = afectaciones.filter(
+    afectacion =>
+      (afectacion.IdAfectacionIgv <= 7) &&  (afectacion.IdAfectacionIgv !== 3) 
+  );
+
+  return afectacionesFiltradas
+}
+
+function filtroAfectacionesIVAP(afectaciones){
+
+  let afectacionesFiltradas = afectaciones.filter(
+    afectacion =>
+      afectacion.IdAfectacionIgv === 8 
+  );
+
+  return afectacionesFiltradas
+}
+
+function filtroAfectacionesEXO(afectaciones){
+
+  let afectacionesFiltradas = afectaciones.filter(
+    afectacion =>
+      (afectacion.IdAfectacionIgv === 9)
+  );
+
+  return afectacionesFiltradas
+}
+
+function filtroAfectacionesINA(afectaciones){
+
+  let afectacionesFiltradas = afectaciones.filter(
+    afectacion =>
+      (afectacion.IdAfectacionIgv >= 11) && (afectacion.IdAfectacionIgv <=17) && (afectacion.IdAfectacionIgv !== 12)
+  );
+
+  return afectacionesFiltradas
+}
+
+function filtroAfectacionesEXP(afectaciones){
+
+  let afectacionesFiltradas = afectaciones.filter(
+    afectacion =>
+      (afectacion.IdAfectacionIgv === 18)
+  );
+
+  return afectacionesFiltradas
+}
+function filtroAfectacionesISC(afectaciones){
+
+  let afectacionesFiltradas = afectaciones.filter(
+    afectacion =>
+      (afectacion.IdAfectacionIgv === 1)
+  );
+
+  return afectacionesFiltradas
+}
+
+function filtroAfectacionesOTROS(afectaciones){
+
+  let afectacionesFiltradas = afectaciones.filter(
+    afectacion =>
+      (afectacion.IdAfectacionIgv !== 3) && (afectacion.IdAfectacionIgv !== 10) && (afectacion.IdAfectacionIgv !== 12) 
+  );
+
+  return afectacionesFiltradas
+}
+
+
 function listTipoAfectaciones(afectaciones) {
   return afectaciones.map(afectacion => {
     return {
@@ -342,15 +412,91 @@ const NewProductUI = props => {
                         <label>Tipo de Afectación</label>
                       </div>
                       <div className="col-10">
+                        
+                       {(((props.tributoSeleccionado === String(TRIBUTO.IGV)) && (props.ISC === false)) && ((props.tributoSeleccionado === String(TRIBUTO.IGV)) && (props.ICBPER === false))) && (
                         <SelectSearch
                           name="IdAfectacionIgv"
                           value={props.producto.IdAfectacionIgv}
                           onChange={props.seleccionarafectacion}
-                          options={listTipoAfectaciones(props.tipoafectacion)}
+                          options={listTipoAfectaciones(filtroAfectacionesIGV(props.tipoafectacion))}
                           className="select-search-box"
                           placeholder="Selecciona"
                           required
                         />
+                       )} 
+
+                       {props.tributoSeleccionado === String(TRIBUTO.IVAP) && (
+                        <SelectSearch
+                          name="IdAfectacionIgv"
+                          value={props.producto.IdAfectacionIgv}
+                          onChange={props.seleccionarafectacion}
+                          options={listTipoAfectaciones(filtroAfectacionesIVAP(props.tipoafectacion))}
+                          className="select-search-box"
+                          placeholder="Selecciona"
+                          required
+                        />
+                       )}
+                       
+                       {(((props.tributoSeleccionado === String(TRIBUTO.IGV)) && (props.ISC === true)) || ((props.tributoSeleccionado === String(TRIBUTO.IGV)) && (props.ICBPER === true)))&& (
+                        <SelectSearch
+                          name="IdAfectacionIgv"
+                          value={props.producto.IdAfectacionIgv}
+                          onChange={props.seleccionarafectacion}
+                          options={listTipoAfectaciones(filtroAfectacionesISC(props.tipoafectacion))}
+                          className="select-search-box"
+                          placeholder="Selecciona"
+                          required
+                        />
+                       )}
+
+                       {props.tributoSeleccionado === String(TRIBUTO.EXPORTACION) && (
+                        <SelectSearch
+                          name="IdAfectacionIgv"
+                          value={props.producto.IdAfectacionIgv}
+                          onChange={props.seleccionarafectacion}
+                          options={listTipoAfectaciones(filtroAfectacionesEXP(props.tipoafectacion))}
+                          className="select-search-box"
+                          placeholder="Selecciona"
+                          required
+                        />
+                       )}
+
+                       {props.tributoSeleccionado === String(TRIBUTO.EXONERADO) && (
+                        <SelectSearch
+                          name="IdAfectacionIgv"
+                          value={props.producto.IdAfectacionIgv}
+                          onChange={props.seleccionarafectacion}
+                          options={listTipoAfectaciones(filtroAfectacionesEXO(props.tipoafectacion))}
+                          className="select-search-box"
+                          placeholder="Selecciona"
+                          required
+                        />
+                       )}
+
+                       {props.tributoSeleccionado === String(TRIBUTO.INAFECTO) && (
+                        <SelectSearch
+                          name="IdAfectacionIgv"
+                          value={props.producto.IdAfectacionIgv}
+                          onChange={props.seleccionarafectacion}
+                          options={listTipoAfectaciones(filtroAfectacionesINA(props.tipoafectacion))}
+                          className="select-search-box"
+                          placeholder="Selecciona"
+                          required
+                        />
+                       )}
+
+                       {props.tributoSeleccionado === String(TRIBUTO.OTROS) && (
+                        <SelectSearch
+                          name="IdAfectacionIgv"
+                          value={props.producto.IdAfectacionIgv}
+                          onChange={props.seleccionarafectacion}
+                          options={listTipoAfectaciones(filtroAfectacionesOTROS(props.tipoafectacion))}
+                          className="select-search-box"
+                          placeholder="Selecciona"
+                          required
+                        />
+                       )}
+                        
                       </div>
                     </div>
                   </div>
