@@ -2,7 +2,7 @@ import React from "react";
 import DetallePago from "./DetallePago";
 import printA4 from "./A4";
 import "./styles/Pagos.css";
-import { FACTURA, BOLETA, VALE, RUC, DNI, round } from "../../Global";
+import { FACTURA, BOLETA, VALE, RUC, DNI, round, EFECTIVO, MASTER, VISA, AMERICAN, OTROS, PAGO_CREDITO } from "../../Global";
 import LinkButton from "../../componentes/LinkButton";
 import EfectivoImg from "./images/efectivo.png";
 import Mastercard from "./images/mastercard.png";
@@ -253,7 +253,7 @@ const PagosUI = props => {
                   type="image"
                   src={EfectivoImg}
                   className="btn btn-outline-success"
-                  onClick={props.handleTipoPago(1)}
+                  onClick={props.handleTipoPago(EFECTIVO)}
                   data-toggle="tooltip"
                   data-placement="bottom"
                   title="Efectivo"
@@ -264,7 +264,7 @@ const PagosUI = props => {
                   type="image"
                   src={Mastercard}
                   className="btn btn-outline-danger"
-                  onClick={props.handleTipoPago(2)}
+                  onClick={props.handleTipoPago(MASTER)}
                   data-toggle="tooltip"
                   data-placement="bottom"
                   title="Mastercard"
@@ -275,7 +275,7 @@ const PagosUI = props => {
                   type="image"
                   src={Visa}
                   className="btn btn-outline-primary"
-                  onClick={props.handleTipoPago(3)}
+                  onClick={props.handleTipoPago(VISA)}
                   data-toggle="tooltip"
                   data-placement="bottom"
                   title="Visa"
@@ -286,7 +286,7 @@ const PagosUI = props => {
                   type="image"
                   src={American}
                   className="btn btn-outline-info"
-                  onClick={props.handleTipoPago(4)}
+                  onClick={props.handleTipoPago(AMERICAN)}
                   data-toggle="tooltip"
                   data-placement="bottom"
                   title="American Express"
@@ -297,7 +297,7 @@ const PagosUI = props => {
                   type="image"
                   src={OtrosPagos}
                   className="btn btn-outline-warning"
-                  onClick={props.handleTipoPago(5)}
+                  onClick={props.handleTipoPago(OTROS)}
                   data-toggle="tooltip"
                   data-placement="bottom"
                   title="Otros métodos de pago"
@@ -308,7 +308,7 @@ const PagosUI = props => {
                   type="image"
                   src={Credito}
                   className="btn btn-outline-danger"
-                  onClick={props.handleTipoPago(6)}
+                  onClick={props.handleTipoPago(PAGO_CREDITO)}
                   data-toggle="tooltip"
                   data-placement="bottom"
                   title="Crédito"
