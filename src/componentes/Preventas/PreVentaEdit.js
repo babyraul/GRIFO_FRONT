@@ -1104,8 +1104,6 @@ class PreVentaEdit extends React.Component{
         this.setState(this.state.detallePreventa)
         if (item.mensaje=="") {
             listaItems[key].Total=value*listaItems[key].Cantidad
-            listaItems[key].ValorUnitario=value
-            listaItems[key].ValorUnitario=this.GetValorUnitario(listaItems[key],value)
             this.montoTotalDetalle(listaItems)
         }
 
