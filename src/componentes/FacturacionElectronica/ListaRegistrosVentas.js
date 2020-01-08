@@ -17,7 +17,8 @@ class RegistrosVentas extends Component {
       Year: null,
       Ruc: null,
       reportePLE: null,
-      xmlresponse: null
+      xmlresponse: null,
+      objCE: null,
     };
     this.getVentas = this.getVentas.bind(this);
     this.handleVerVenta = this.handleVerVenta.bind(this);
@@ -41,7 +42,7 @@ class RegistrosVentas extends Component {
   }
 
   async getVentas() {
-    await fetch("/api/ventas/lista")
+    await fetch("/api/ventas/listaCE")
       .then(response => response.json())
       .then(ventas =>
         this.setState({ ventas: ventas.respuesta, isLoading: false })
@@ -164,6 +165,7 @@ class RegistrosVentas extends Component {
   handleEnviarVenta(IdRegistroVentas) {
     return () => {
       this.sendxml(IdRegistroVentas);
+      this.getVentas();
     };
   }
 

@@ -347,6 +347,62 @@ const RegistrosVentasUI = props => {
                 },
 
                 {
+                  Header: "EstadoCE",
+                  id: "EstadoCE",
+                  accessor: d => d.EstadoCE,
+                  filterMethod: (filter, rows) =>
+                    matchSorter(rows, filter.value, { keys: ["EstadoCE"] }),
+                  filterAll: true,
+                  getProps: (state, rowInfo, column) => {
+                    return {
+                      style: {
+                        background:
+                          rowInfo && rowInfo.row.Estado === "ANULADA"
+                            ? "#ffcccc"
+                            : null
+                      }
+                    };
+                  }
+                },
+                {
+                  Header: "CodigoCE",
+                  id: "CodigoCE",
+                  accessor: d => d.CodigoCE,
+                  filterMethod: (filter, rows) =>
+                    matchSorter(rows, filter.value, { keys: ["CodigoCE"] }),
+                  filterAll: true,
+                  getProps: (state, rowInfo, column) => {
+                    return {
+                      style: {
+                        background:
+                          rowInfo && rowInfo.row.Estado === "ANULADA"
+                            ? "#ffcccc"
+                            : null
+                      }
+                    };
+                  }
+                },
+
+                {
+                  Header: "DescripcionCE",
+                  id: "DescripcionCE",
+                  accessor: d => d.DescripcionCE,
+                  filterMethod: (filter, rows) =>
+                    matchSorter(rows, filter.value, { keys: ["DescripcionCE"] }),
+                  filterAll: true,
+                  getProps: (state, rowInfo, column) => {
+                    return {
+                      style: {
+                        background:
+                          rowInfo && rowInfo.row.Estado === "ANULADA"
+                            ? "#ffcccc"
+                            : null
+                      }
+                    };
+                  }
+                },
+
+                {
                   Header: "Cliente",
                   id: "RazonSocial",
                   accessor: d => d.RazonSocial,
@@ -669,7 +725,7 @@ const RegistrosVentasUI = props => {
               ]
             }
           ]}
-          defaultPageSize={6}
+          defaultPageSize={20}
           className="-striped -highlight"
           previousText="Anterior"
           nextText="Siguiente"
