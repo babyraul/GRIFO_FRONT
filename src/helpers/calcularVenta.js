@@ -354,4 +354,4 @@ export const calcularVenta = Venta => {
     return calcularVentaNormalizada(Venta);
 }
 
-export default calcularVentaNormalizada;
+export default calcularVenta;
