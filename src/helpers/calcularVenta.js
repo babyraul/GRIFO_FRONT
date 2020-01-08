@@ -213,7 +213,9 @@ export const calcularVentaNormalizada = Venta => {
         else if (item.Tributos.includes(TRIBUTO.INAFECTO))  SumatoriaInafectas += item.BaseImponible;
         else if (item.Tributos.includes(TRIBUTO.EXONERADO)) SumatoriaExoneradas += item.BaseImponible;
         else if (item.Tributos.includes(TRIBUTO.EXPORTACION)) throw new Error(`No se ha configurado qué hacer cuando el tributo es "exportación"`);
+        else if (item.Tributos.includes(TRIBUTO.GRATUITO))    throw new Error(`No se ha configurado qué hacer cuando el tributo es "gratuito"`);
         else if (item.Tributos.includes(TRIBUTO.OTROS))       throw new Error(`No se ha configurado qué hacer cuando el tributo es "otros"`);
+        else if (item.Tributos.length === 0)                  throw new Error(`El item no tiene tributos"`);
         else {
             console.error(item);
             throw new Error(`No se reconoce un id de tributo principal en: ${item.Tributos}`);
@@ -352,4 +354,4 @@ export const calcularVenta = Venta => {
     return calcularVentaNormalizada(Venta);
 }
 
-export default calcularVentaNormalizada;
+export default calcularVenta;
