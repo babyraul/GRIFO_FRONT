@@ -64,6 +64,8 @@ class PreVentaEdit extends React.Component{
             Exonerado:0,
             IGVPreventa:0,
             Gratuitas:0,
+            IVAP:0,
+            ISC:0,
             IdPreventa:"",
             IdAlmacen:null,
             Codigo:"ABC",
@@ -247,12 +249,12 @@ class PreVentaEdit extends React.Component{
                     IdPrecioPlantilla:item.IdPrecioPlantilla,
                     Simbolo:item.Simbolo,
                     Tributos:[],
+                    TasaISC:item.TasaISC,
                     PrecioEspecial:FindPrecioEspecial(this.state.dataProductos.productos,listaItems[i]),
                     PrecioFamiliar:FindPrecioFamiliar(this.state.dataProductos.productos,listaItems[i]),
                     PrecioCosto:GetPrecioCosto(this.state.dataProductos.productos,listaItems[i]),
                     PrecioMenor:FindPrecioMenor(this.state.dataProductos.productos,listaItems[i])
                 }))
-                //console.log(detProd)
                 if (detProd[i].IdAfectacionIgv==19) {
                     detProd[i].PrecioReferencial=detProd[i].PrecioReferencial+ICBPER
                     detProd[i].PrecioVenta=detProd[i].PrecioVenta+ICBPER
@@ -269,22 +271,29 @@ class PreVentaEdit extends React.Component{
     }
 
     montoTotalDetalle=(items)=>{
-
-        /*******SACAR EL MONTO TOTAL SIN USAR FOR***********/
-        //const montoTotal = (total, {Total}) => total + Total
-
-        this.GetTotalAfectaciones(items)
-
-        this.setState({
-            totalMonto: items.filter(({Gratuito})=>Gratuito==0)
-                .reduce((total, {Total}) => total + Total,0)
-        },()=>this.ActualizarPreventaMontoInDB())
-        console.log(this.state.detallePreventa.detalleItem)
+        console.log(items)
         const Preventa ={
-            Items:this.state.detallePreventa.detalleItem
+            Items:items
         }
         
-        console.log(calcularVenta(Preventa))
+        const ventaCalculada = calcularVenta(Preventa)
+        
+        console.log(ventaCalculada)
+
+        this.setState({
+            Gravado:ventaCalculada.Gravadas.toLocaleString("en", {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+                }),
+            Inafecto:ventaCalculada.Inafectas,
+            Exonerado:ventaCalculada.Exoneradas,
+            IGVPreventa:ventaCalculada.IGV,
+            Gratuitas:ventaCalculada.Gratuitas,
+            totalMonto:ventaCalculada.Total,
+            ICBPERPreventa:ventaCalculada.ICBPER,
+            IVAP:ventaCalculada.IVAP,
+            ISC:ventaCalculada.ISC
+        })
 
     }
 
@@ -897,7 +906,7 @@ class PreVentaEdit extends React.Component{
             const response = await fetch(`/api/productos/tributos/get/${item.IdProducto}`);
             const tributos = await response.json();
             tributos.Tributos.map(tributo=>{item.Tributos.push(tributo.IdTipoTributo)})
-            console.log(item.Tributos);
+            //console.log(item.Tributos);
             
             this.setState({
                 loading: false
@@ -1095,8 +1104,6 @@ class PreVentaEdit extends React.Component{
         this.setState(this.state.detallePreventa)
         if (item.mensaje=="") {
             listaItems[key].Total=value*listaItems[key].Cantidad
-            listaItems[key].ValorUnitario=value
-            listaItems[key].ValorUnitario=this.GetValorUnitario(listaItems[key],value)
             this.montoTotalDetalle(listaItems)
         }
 
@@ -1566,6 +1573,15 @@ class PreVentaEdit extends React.Component{
                                 })}
                             </strong>
                             </p>
+                            <p>
+                            IVAP:{" "}
+                            <strong>
+                                {this.state.IVAP.toLocaleString("en", {
+                                minimumFractionDigits: 2,
+                                maximumFractionDigits: 2
+                                })}
+                            </strong>
+                            </p>
                         </div>
                         <div className="totals__containerPreventa--item">
                             <p value={this.state.ICBPERPreventa}>
@@ -1589,6 +1605,15 @@ class PreVentaEdit extends React.Component{
                             <p>
                             Gratuitas <strong>
                             {this.state.Gratuitas.toLocaleString("en", {
+                                minimumFractionDigits: 2,
+                                maximumFractionDigits: 2
+                                })}
+                            </strong>
+                            </p>
+                            <p>
+                            ISC:{" "}
+                            <strong>
+                                {this.state.ISC.toLocaleString("en", {
                                 minimumFractionDigits: 2,
                                 maximumFractionDigits: 2
                                 })}
@@ -1792,6 +1817,15 @@ class PreVentaEdit extends React.Component{
                                 })}
                             </strong>
                             </p>
+                            <p>
+                            IVAP:{" "}
+                            <strong>
+                                {this.state.IVAP.toLocaleString("en", {
+                                minimumFractionDigits: 2,
+                                maximumFractionDigits: 2
+                                })}
+                            </strong>
+                            </p>
                         </div>
                         <div className="totals__containerPreventa--item">
                             <p value={this.state.ICBPERPreventa}>
@@ -1815,6 +1849,15 @@ class PreVentaEdit extends React.Component{
                             <p>
                             Gratuitas <strong>
                             {this.state.Gratuitas.toLocaleString("en", {
+                                minimumFractionDigits: 2,
+                                maximumFractionDigits: 2
+                                })}
+                            </strong>
+                            </p>
+                            <p>
+                            ISC:{" "}
+                            <strong>
+                                {this.state.ISC.toLocaleString("en", {
                                 minimumFractionDigits: 2,
                                 maximumFractionDigits: 2
                                 })}

@@ -25,6 +25,7 @@ import swal from "sweetalert";
 import PreventaAlmacenes from "./PreventaAlmacenes"
 import { RUC, BOLETA, VALE, FACTURA } from "../../Global.js";
 import PreventaModalDescuentos from "./PreventaModalDescuentos.js";
+import { calcularVenta } from "../../helpers/calcularVenta.js";
 
 class PreVentaAdd extends React.Component{
     constructor(){
@@ -63,6 +64,8 @@ class PreVentaAdd extends React.Component{
             Exonerado:0,
             IGVPreventa:0,
             Gratuitas:0,
+            IVAP:0,
+            ISC:0,
             newPreventaId:"",
             IdAlmacen:null,
             almacenes:{
@@ -899,13 +902,36 @@ class PreVentaAdd extends React.Component{
         /*******SACAR EL MONTO TOTAL SIN USAR FOR***********/
         //const montoTotal = (total, {Total}) => total + Total
 
-        this.GetTotalAfectaciones(items)
+        // this.GetTotalAfectaciones(items)
+
+        // this.setState({
+        //     totalMonto: items.filter(({Gratuito})=>Gratuito==0)
+        //         .reduce((total, {Total}) => total + Total,0)
+        // },()=>this.ActualizarPreventaMontoInDB())
+        
+        console.log(items)
+        const Preventa ={
+            Items:items
+        }
+
+        const ventaCalculada = calcularVenta(Preventa)
+        
+        console.log(ventaCalculada)
 
         this.setState({
-            totalMonto: items.filter(({Gratuito})=>Gratuito==0)
-                .reduce((total, {Total}) => total + Total,0)
-        },()=>this.ActualizarPreventaMontoInDB())
-        
+            Gravado:ventaCalculada.Gravadas.toLocaleString("en", {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+                }),
+            Inafecto:ventaCalculada.Inafectas,
+            Exonerado:ventaCalculada.Exoneradas,
+            IGVPreventa:ventaCalculada.IGV,
+            Gratuitas:ventaCalculada.Gratuitas,
+            totalMonto:ventaCalculada.Total,
+            ICBPERPreventa:ventaCalculada.ICBPER,
+            IVAP:ventaCalculada.IVAP,
+            ISC:ventaCalculada.ISC
+        })
     }
 
     GetTotalAfectaciones (items) {
@@ -1468,6 +1494,15 @@ class PreVentaAdd extends React.Component{
                                     })}
                                 </strong>
                                 </p>
+                                <p>
+                                IVAP:{" "}
+                                <strong>
+                                    {this.state.IVAP.toLocaleString("en", {
+                                    minimumFractionDigits: 2,
+                                    maximumFractionDigits: 2
+                                    })}
+                                </strong>
+                                </p>
                             </div>
                             <div className="totals__containerPreventa--item">
                                 <p value={this.state.ICBPERPreventa}>
@@ -1491,6 +1526,15 @@ class PreVentaAdd extends React.Component{
                                 <p>
                                 Gratuitas <strong>
                                 {this.state.Gratuitas.toLocaleString("en", {
+                                    minimumFractionDigits: 2,
+                                    maximumFractionDigits: 2
+                                    })}
+                                </strong>
+                                </p>
+                                <p>
+                                ISC:{" "}
+                                <strong>
+                                    {this.state.ISC.toLocaleString("en", {
                                     minimumFractionDigits: 2,
                                     maximumFractionDigits: 2
                                     })}
@@ -1687,6 +1731,15 @@ class PreVentaAdd extends React.Component{
                                 })}
                             </strong>
                             </p>
+                            <p>
+                            IVAP:{" "}
+                            <strong>
+                                {this.state.IVAP.toLocaleString("en", {
+                                minimumFractionDigits: 2,
+                                maximumFractionDigits: 2
+                                })}
+                            </strong>
+                            </p>
                         </div>
                         <div className="totals__containerPreventa--item">
                             <p value={this.state.ICBPERPreventa}>
@@ -1710,6 +1763,15 @@ class PreVentaAdd extends React.Component{
                             <p>
                             Gratuitas <strong>
                             {this.state.Gratuitas.toLocaleString("en", {
+                                minimumFractionDigits: 2,
+                                maximumFractionDigits: 2
+                                })}
+                            </strong>
+                            </p>
+                            <p>
+                            ISC:{" "}
+                            <strong>
+                                {this.state.ISC.toLocaleString("en", {
                                 minimumFractionDigits: 2,
                                 maximumFractionDigits: 2
                                 })}
