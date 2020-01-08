@@ -7,7 +7,7 @@ import PageError from "../componentes/PageError";
 import PageLoading from "../componentes/PageLoading";
 import swal from "sweetalert";
 import "./styles/NewProduct.css";
-import { TRIBUTO } from "../Global";
+import { TRIBUTO, round } from "../Global";
 
 class NewProduct extends Component {
   constructor(props) {
@@ -42,7 +42,8 @@ class NewProduct extends Component {
         IdTipoExistencia: null,
         StockMinimo: null,
         IdUnidad: null,
-        Nombre: null
+        Nombre: null,
+        TasaISC: null
       },
       clasificacionSunat: {
         Segmento: null,
@@ -86,6 +87,7 @@ class NewProduct extends Component {
     this.handleOptionTributoChange = this.handleOptionTributoChange.bind(this);
     this.handleICBPERChange = this.handleICBPERChange.bind(this);
     this.handleISCChange = this.handleISCChange.bind(this);
+    this.handleOnChangeTasaISC = this.handleOnChangeTasaISC.bind(this);
   }
 
   async componentDidMount() {
@@ -113,7 +115,11 @@ class NewProduct extends Component {
       );
     }
   }
-
+  async handleOnChangeTasaISC(e){
+    let producto = { ...this.state.producto };
+    producto.TasaISC = round(Number(e.target.value) / 100, 2);
+    this.setState({ producto: producto });
+  }
   async handleOptionTributoChange(e) {
     console.log(e.target.value);
     this.setState({
@@ -579,6 +585,11 @@ console.log(esICBPER,esISC,tributoSeleccionado)
   //New Product
 
   addNewProduct() {
+
+    if (this.state.tributoSeleccionado !== String(TRIBUTO.IGV)){
+      this.state.producto.TasaISC = 0
+    }
+
     fetch("/api/productos/new", {
       method: "POST",
       body: JSON.stringify({
@@ -591,7 +602,8 @@ console.log(esICBPER,esISC,tributoSeleccionado)
         Descripcion: this.state.producto.Descripcion,
         IdAfectacionIgv: this.state.producto.IdAfectacionIgv,
         IdTipoExistencia: this.state.producto.IdTipoExistencia,
-        StockMinimo: this.state.producto.StockMinimo
+        StockMinimo: this.state.producto.StockMinimo,
+        TasaISC: this.state.producto.TasaISC && this.state.producto.TasaISC
       }),
       headers: {
         Accept: "application/json",
@@ -707,6 +719,7 @@ console.log(esICBPER,esISC,tributoSeleccionado)
             handleOptionTributoChange={this.handleOptionTributoChange}
             handleICBPERChange={this.handleICBPERChange}
             handleISCChange={this.handleISCChange}
+            handleOnChangeTasaISC={this.handleOnChangeTasaISC}
           />
         </div>
       </div>
