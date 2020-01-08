@@ -11,6 +11,7 @@ import American from "./images/american.png";
 import OtrosPagos from "./images/otros.png";
 import Vales from "./Vales";
 import BuscarClientePorDoc from "../../componentes/Preventas/BuscarClientePorDoc";
+import "../../componentes/styles/tabla.css"
 
 function listProductosCarrito(data) {
   console.log(data)
@@ -68,9 +69,10 @@ const ProcesarValesUI = props => {
 
         </div>
 <div className="preventa__carrito">
-              
-              <input type="text" placeholder="Buscar Producto" value={props.buscar}
-                                                onChange={props.handleChange} autoFocus/>
+              <div>
+                <input type="text" id="buscarEmpresa" placeholder="Producto" value={props.buscar} onChange={props.handleChange} autoFocus/>
+              </div>
+              <label></label>
               <table className="table table-hover" style={{/*border:"2px solid #C2C2C2",*/borderTop:"0px"}}>
           <thead className="text-center bg-primary text-white col-12">
             <tr>
@@ -78,6 +80,8 @@ const ProcesarValesUI = props => {
               <th>Precio</th>
               <th>Stock</th>
               <th>Por Procesar</th>
+              <th>Precio/Und.</th>
+              <th>SubTotal</th>
             </tr>
           </thead>
           <tbody>
@@ -88,16 +92,12 @@ const ProcesarValesUI = props => {
                                 {productoVale.NombreProducto} {productoVale.NombrePresentacion}
                             </td>
                             <td>
-                              <td>
                                 <label>{productoVale.Simbolo}</label>
-                              </td>
-                              <td className="col-12">
                                 <div>
                                   {productoVale.Precio
                                     .toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2})
                                   }
                                 </div>
-                              </td>
                             </td>
                             <td>
                                 <div>
@@ -106,7 +106,31 @@ const ProcesarValesUI = props => {
                             </td>
                             <td>
                                 <div>
-                                <input type="number" min="0" max={productoVale.Stock} placeholder="Cant." className="" onChange={props.stockPorProcesar} name={"porProcesar".concat(productoVale.IdProducto,"-",productoVale.IdPresentacion)} onBlur={props.ceroSiNoHayNumero} defaultValue='0'/> {/* value={this.state.buscar} onChange={this.handleChange} */}
+                                  <input type="number" 
+                                  min="0" max={productoVale.Stock} 
+                                  value={productoVale.porProcesar} 
+                                  placeholder="Cant." 
+                                  name={"porProcesar-".concat(productoVale.IdProducto,"-",productoVale.IdPresentacion,"-",productoVale.IdStock)} 
+                                  onChange={e => props.porProcesarChange(e, productoVale)} 
+                                  onBlur={e => props.ceroSiNoHayNumeroPorProcesar(e, productoVale)} /> {/* value={this.state.buscar} onChange={this.handleChange} */}
+                                </div>
+                            </td>
+                            <td>
+                                <div>
+                                  <input type="number" 
+                                  disabled={productoVale.añadirProcesar} //Analizar mejor como se activaría el precio cuando se cambia la cantidad de vales a procesar
+                                              //Se puede hacer con una funcion igual que abajo
+                                  min="0" 
+                                  value={productoVale.precioUnidad} //Value 0 
+                                  placeholder="Precio" 
+                                  name={"precioUnidad-".concat(productoVale.IdProducto,"-",productoVale.IdPresentacion,"-",productoVale.IdStock)} 
+                                  onChange={e => props.precioUnidadChange(e, productoVale)}
+                                  onBlur={e => props.ceroSiNoHayNumeroPrecioUnidad(e, productoVale)} /> {/* value={this.state.buscar} onChange={this.handleChange} */}
+                                </div>
+                            </td>
+                            <td>
+                                <div>
+                                <label>{productoVale.SubTotal}</label>
                                 </div>
                             </td>
                         </tr>
@@ -116,6 +140,7 @@ const ProcesarValesUI = props => {
             )}
           </tbody>
         </table>
+        
             </div>
         <div className="totals__container">
           <div className="totals__container--item">
@@ -146,15 +171,11 @@ const ProcesarValesUI = props => {
           </div>
 
           <div className="totals__container--item">
-            <LinkButton
-              to="/vales"
-              className="btn btn-outline-primary mr-3"
-            >
-              <i class="fas fa-chevron-circle-left"></i>
-            </LinkButton>
+            
+            <button className="btn btn-outline-primary" type="submit" onClick={() => props.getProductosPorProcesar}>Confirmar Stock <i className="fas fa-sync"></i></button> {/* props.confirmarStockParaProcesar */}
             <button
               type="submit"
-              className="pagos__boton btn btn-primary"
+              className="pagos__boton btn btn-dark"
               onClick={props.handlePagar}
             >
               Procesar
