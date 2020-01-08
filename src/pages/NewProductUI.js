@@ -172,7 +172,6 @@ const NewProductUI = props => {
                     value={props.producto.CodigoBarra}
                     onChange={props.escribircodigobarras}
                     className="form-control col-4"
-                    required
                   />
                   <label className="col-2">Stock Mínimo</label>
                   <input
