@@ -63,6 +63,7 @@ class PreVentaAdd extends React.Component{
             Exonerado:0,
             IGVPreventa:0,
             Gratuitas:0,
+            IVAP:0,
             newPreventaId:"",
             IdAlmacen:null,
             almacenes:{
@@ -1468,6 +1469,15 @@ class PreVentaAdd extends React.Component{
                                     })}
                                 </strong>
                                 </p>
+                                <p>
+                                IVAP:{" "}
+                                <strong>
+                                    {this.state.IVAP.toLocaleString("en", {
+                                    minimumFractionDigits: 2,
+                                    maximumFractionDigits: 2
+                                    })}
+                                </strong>
+                                </p>
                             </div>
                             <div className="totals__containerPreventa--item">
                                 <p value={this.state.ICBPERPreventa}>
@@ -1682,6 +1692,15 @@ class PreVentaAdd extends React.Component{
                             Exonerado{" "}
                             <strong>
                                 {this.state.Exonerado.toLocaleString("en", {
+                                minimumFractionDigits: 2,
+                                maximumFractionDigits: 2
+                                })}
+                            </strong>
+                            </p>
+                            <p>
+                            IVAP:{" "}
+                            <strong>
+                                {this.state.IVAP.toLocaleString("en", {
                                 minimumFractionDigits: 2,
                                 maximumFractionDigits: 2
                                 })}

@@ -64,6 +64,7 @@ class PreVentaEdit extends React.Component{
             Exonerado:0,
             IGVPreventa:0,
             Gratuitas:0,
+            IVAP:0,
             IdPreventa:"",
             IdAlmacen:null,
             Codigo:"ABC",
@@ -279,6 +280,7 @@ class PreVentaEdit extends React.Component{
             totalMonto: items.filter(({Gratuito})=>Gratuito==0)
                 .reduce((total, {Total}) => total + Total,0)
         },()=>this.ActualizarPreventaMontoInDB())
+
         console.log(this.state.detallePreventa.detalleItem)
         const Preventa ={
             Items:this.state.detallePreventa.detalleItem
@@ -1566,6 +1568,15 @@ class PreVentaEdit extends React.Component{
                                 })}
                             </strong>
                             </p>
+                            <p>
+                            IVAP:{" "}
+                            <strong>
+                                {this.state.IVAP.toLocaleString("en", {
+                                minimumFractionDigits: 2,
+                                maximumFractionDigits: 2
+                                })}
+                            </strong>
+                            </p>
                         </div>
                         <div className="totals__containerPreventa--item">
                             <p value={this.state.ICBPERPreventa}>
@@ -1787,6 +1798,15 @@ class PreVentaEdit extends React.Component{
                             Exonerado{" "}
                             <strong>
                                 {this.state.Exonerado.toLocaleString("en", {
+                                minimumFractionDigits: 2,
+                                maximumFractionDigits: 2
+                                })}
+                            </strong>
+                            </p>
+                            <p>
+                            IVAP:{" "}
+                            <strong>
+                                {this.state.IVAP.toLocaleString("en", {
                                 minimumFractionDigits: 2,
                                 maximumFractionDigits: 2
                                 })}
