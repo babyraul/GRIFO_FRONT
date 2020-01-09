@@ -12,6 +12,48 @@ export function FindPrecioMenor(listaProducto,item){
     }
 }
 
+export function FindPrecioUnitario(listaProducto,item,precioSelected){
+
+    let findItemPrecioUnitario=0
+
+    switch (precioSelected) {
+        case "Menor/Lista":
+            findItemPrecioUnitario= listaProducto.find( findItem =>{    
+                return (findItem.IdStock == item.IdStock && findItem.IdPresentacion == item.IdPresentacion
+                    && findItem.IdPrecioPlantilla === PRECIO_MENOR)
+            })
+            if (findItemPrecioUnitario && findItemPrecioUnitario.ValorUnitario) {
+               return (findItemPrecioUnitario.ValorUnitario) 
+            }else{
+                return 0
+            }
+        
+        case "Familiar":
+            findItemPrecioUnitario = listaProducto.find( findItem =>{    
+                return (findItem.IdStock == item.IdStock && findItem.IdPresentacion == item.IdPresentacion
+                    && findItem.IdPrecioPlantilla === PRECIO_FAMILIAR)
+            })
+            if (findItemPrecioUnitario && findItemPrecioUnitario.ValorUnitario) {
+               return (findItemPrecioUnitario.ValorUnitario) 
+            }else{
+                return 0
+            }
+        case "Especial":
+            findItemPrecioUnitario = listaProducto.find( findItem =>{    
+                return (findItem.IdStock == item.IdStock && findItem.IdPresentacion == item.IdPresentacion
+                    && findItem.IdPrecioPlantilla === PRECIO_ESPECIAL)
+            })
+            if (findItemPrecioUnitario && findItemPrecioUnitario.ValorUnitario) {
+               return (findItemPrecioUnitario.ValorUnitario) 
+            }else{
+                return 0
+            }
+    }
+
+    return(findItemPrecioUnitario)
+    
+}
+
 export function FindPrecioEspecial(listaProducto,item){
     const findItemPrecioEspecial= listaProducto.find( findItem =>{    
         return (findItem.IdStock == item.IdStock && findItem.IdPresentacion == item.IdPresentacion
