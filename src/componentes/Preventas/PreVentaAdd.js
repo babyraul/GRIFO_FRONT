@@ -17,7 +17,8 @@ import {notificationPrecioCosto, notificationStock0,
         from './PreVentaNotify'
 import {FindPrecioMenor,FindPrecioEspecial,
         FindPrecioFamiliar,GetPrecioCosto,
-        FindPrecioPorMayor} from './PreciosPreventa'
+        FindPrecioPorMayor,
+        FindPrecioUnitario} from './PreciosPreventa'
 import Header from "../../componentes/Header";
 import parent_icon_header from "../../componentes/images/icons8-barcode-52.png";
 import child_icon_header from "../../componentes/images/icons8-clipboard-52.png";
@@ -25,6 +26,7 @@ import swal from "sweetalert";
 import PreventaAlmacenes from "./PreventaAlmacenes"
 import { RUC, BOLETA, VALE, FACTURA } from "../../Global.js";
 import PreventaModalDescuentos from "./PreventaModalDescuentos.js";
+import { calcularVenta, setPreciosYDescuentoDI } from "../../helpers/calcularVenta.js";
 
 class PreVentaAdd extends React.Component{
     constructor(){
@@ -63,6 +65,8 @@ class PreVentaAdd extends React.Component{
             Exonerado:0,
             IGVPreventa:0,
             Gratuitas:0,
+            IVAP:0,
+            ISC:0,
             newPreventaId:"",
             IdAlmacen:null,
             almacenes:{
@@ -332,7 +336,7 @@ class PreVentaAdd extends React.Component{
                 loading: false,
                 dataProductos: productos
             });
-            this.AfectaIGV(this.state.dataProductos.productos)
+            this.TributosInProductos(this.state.dataProductos.productos)
         } catch (error) {
             this.setState({ loading: false, error: error });
         }
@@ -341,16 +345,12 @@ class PreVentaAdd extends React.Component{
     /********************************************* */
     /**CALCULAR EL PRECIO CON IGV SI CORRESPONDE** */
     /********************************************* */
-    AfectaIGV = productos =>{
+    TributosInProductos = productos =>{
         for (let i = 0; i < productos.length; i++) {
-            if (productos[i].IdAfectacionIgv<8) {
-                productos[i].Precio=productos[i].Precio+(productos[i].Precio*IGV)
-                
-            }else{
-                if (productos[i].IdAfectacionIgv==19) {
-                    productos[i].Precio=productos[i].Precio+(productos[i].Precio*IGV)+ICBPER
-                }
-            }
+            productos[i].Tributos = JSON.parse(productos[i].Tributos)
+            const itemCalculado = setPreciosYDescuentoDI(productos[i])
+            productos[i].Precio = itemCalculado.PrecioVenta
+            productos[i].Gratuito = parseInt(productos[i].Gratuito) 
         }
         this.setState(this.state.dataProductos)
     }
@@ -548,7 +548,7 @@ class PreVentaAdd extends React.Component{
         this.setState(this.state.StockPorCliente)
     }
 
-    AddProductoInList =(item)=>{
+    AddProductoInList =async(item)=>{
 
         //VER SI HAY STOCK DISPONIBLE  
         const Stock=this.StockDisponible(item)
@@ -576,9 +576,8 @@ class PreVentaAdd extends React.Component{
                     PrecioVenta:dp.Precio, 
                     Total:dp.Precio,
                     mensaje:"",
-                    Descuento:0,
                     IdDetallePreventa:"",
-                    Tributos:[],
+                    Tributos:dp.Tributos,
                     PrecioEspecial:FindPrecioEspecial(this.state.dataProductos.productos,item),
                     PrecioFamiliar:FindPrecioFamiliar(this.state.dataProductos.productos,item),
                     PrecioCosto:GetPrecioCosto(this.state.dataProductos.productos,item),
@@ -586,7 +585,6 @@ class PreVentaAdd extends React.Component{
                 }))
                 /**SE AGREGA AL STATE SOLO EL ULTIMO ELEMENTO DE DETPROD QUE ES EL ULTIMO AGREGADO** */
                 this.state.detallePreventa.detalleItem.push(detProd[detProd.length-1])
-                this.AddTributosAlItem(detProd[detProd.length-1])
                 this.setState(this.state.detallePreventa)
                 this.montoTotalDetalle(this.state.detallePreventa.detalleItem) 
                 this.AddDetallePreVenta(detProd[detProd.length-1])
@@ -603,20 +601,6 @@ class PreVentaAdd extends React.Component{
             notificationStock0(item)
         }
         //console.log(this.state.detallePreventa.detalleItem)
-    }
-
-    async AddTributosAlItem(item){
-
-        try {
-            const response = await fetch(`/api/productos/tributos/get/${item.IdProducto}`);
-            const tributos = await response.json();
-            item.Tributos.push(tributos.Tributos)
-            this.setState({
-                loading: false
-            });
-        } catch (error) {
-            this.setState({ loading: false, error: error });
-        }
     }
 
     RemoveProductoInList(item){
@@ -825,28 +809,17 @@ class PreVentaAdd extends React.Component{
         const key=listaItems.indexOf(item)
 
         const {value } = e.target;
-
-        listaItems[key].Precio=value
-        listaItems[key].PrecioVenta=value
-        listaItems[key].Total=value*listaItems[key].Cantidad
-        listaItems[key].PrecioReferencial=value
-        listaItems[key].ValorUnitario=this.GetValorUnitario(listaItems[key],value)
+        const precioSelected = e.nativeEvent.target[e.nativeEvent.target.selectedIndex].text
+        listaItems[key].Precio= parseFloat(value) 
+        listaItems[key].PrecioVenta= parseFloat(value) 
+        listaItems[key].Total= value*listaItems[key].Cantidad
+        listaItems[key].PrecioReferencial= parseFloat(value) 
+        listaItems[key].ValorUnitario = FindPrecioUnitario(this.state.dataProductos.productos,item,precioSelected)
         this.setState(this.state.detallePreventa)
         
         this.montoTotalDetalle(listaItems)
 
         this.ActualizarDetallePreventa(listaItems[key])
-    }
-
-    GetValorUnitario = (item,value) => {
-        /** EL VALOR DEL PRECIO SIN IGV **/
-        if (item.IdAfectacionIgv<8 && item.Gratuito==0) {
-            return (value*100)/(100+(IGV*100))
-        }else{
-            if (item.IdAfectacionIgv==19) {
-                return ((value*100)/(100+(IGV*100)))-ICBPER
-            }else { return value }
-        }
     }
 
     InputPrecioVentaChange =(event,item)=>{
@@ -856,7 +829,7 @@ class PreVentaAdd extends React.Component{
         const {value } = event.target;
 
         listaItems[key].PrecioVenta=value
-        listaItems[key].ValorUnitario=this.GetValorUnitario(listaItems[key],value)
+        //listaItems[key].ValorUnitario=this.GetValorUnitario(listaItems[key],value)
         this.setState(this.state.detallePreventa)
         if (item.mensaje=="") {
             listaItems[key].Total=value*listaItems[key].Cantidad
@@ -871,7 +844,9 @@ class PreVentaAdd extends React.Component{
         const key=listaItems.indexOf(item)
         
         const {value } = event.target;
-        listaItems[key].Descuento = value
+        if (value<0 || value=="") {
+            listaItems[key].Descuento = 0
+        }else{listaItems[key].Descuento = value}
         listaItems[key].Total = listaItems[key].PrecioVenta*listaItems[key].Cantidad - value
         this.setState(this.state.detallePreventa)
         this.montoTotalDetalle(listaItems)
@@ -895,78 +870,70 @@ class PreVentaAdd extends React.Component{
     }
 
     montoTotalDetalle=(items)=>{
-
-        /*******SACAR EL MONTO TOTAL SIN USAR FOR***********/
-        //const montoTotal = (total, {Total}) => total + Total
-
-        this.GetTotalAfectaciones(items)
-
-        this.setState({
-            totalMonto: items.filter(({Gratuito})=>Gratuito==0)
-                .reduce((total, {Total}) => total + Total,0)
-        },()=>this.ActualizarPreventaMontoInDB())
         
-    }
-
-    GetTotalAfectaciones (items) {
-        //console.log(items)
-        let totalGravado = 0
-        let totalInafecto = 0
-        let totalExonerado = 0
-        let totalICBPER = 0
-        let totalIGV = 0
-        let totalGratuitas = 0
-
-        for (let i = 0; i < items.length; i++) {
-            //console.log(items[i])
-            switch (items[i].IdAfectacionIgv) {
-                case 1: case 2: case 3: case 4: case 5: case 6: case 7:
-                    if (items[i].Gratuito==0) {
-                        /**ES LO MISMO QUE: a = a + b */
-                        totalGravado +=  items[i].ValorUnitario * items[i].Cantidad
-                        totalIGV += items[i].ValorUnitario * IGV * items[i].Cantidad
-                    } else {
-                        totalGratuitas += items[i].ValorUnitario * items[i].Cantidad
-                    }
-                    break;
-
-                case 9: case 10:
-                    if (items[i].Gratuito==0) {
-                        /**ES LO MISMO QUE: a = a  b */
-                        totalExonerado += items[i].ValorUnitario * items[i].Cantidad
-                    } else {
-                        totalGratuitas += items[i].ValorUnitario * items[i].Cantidad
-                    }
-                    break;
-                    
-                case 11: case 12: case 13: case 14: case 15: case 16: case 17:
-                    if (items[i].Gratuito==0) {
-                        /**ES LO MISMO QUE: a = a  b */
-                        totalInafecto += items[i].ValorUnitario * items[i].Cantidad
-                    } else {
-                        totalGratuitas += items[i].ValorUnitario * items[i].Cantidad
-                    }
-                    break;
-
-                default:
-                    break;
-            }
+        const lista = items.map(item=>{
+            const {
+                PrecioVenta,
+                Tributos,
+                TasaISC,
+                Cantidad,
+                Gratuito,
+                Descuento} = item
+            return({
+                PrecioVenta,
+                Tributos,
+                TasaISC,
+                Cantidad,
+                Gratuito,
+                DescuentoDI:Descuento
+            })
+        })
+        
+        const Preventa ={
+            Items:lista
         }
-
-        console.log("gravado",totalGravado)
-        console.log("inafecto",totalInafecto)
-        console.log("exonerado",totalExonerado)
-        console.log("igv",totalIGV)
-        console.log("gratuito",totalGratuitas)
-        console.log(totalGravado+totalExonerado+totalInafecto+totalIGV)
+        // debugger
+        const ventaCalculada = calcularVenta(Preventa)
+        // debugger
 
         this.setState({
-            Gravado:totalGravado,
-            Inafecto:totalInafecto,
-            Exonerado:totalExonerado,
-            IGVPreventa:totalIGV,
-            Gratuitas:totalGratuitas
-        })
+            Gravado:ventaCalculada.Gravadas.toLocaleString("en", {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+                }),
+            Inafecto:ventaCalculada.Inafectas.toLocaleString("en", {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+                }),
+            Exonerado:ventaCalculada.Exoneradas.toLocaleString("en", {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+                }),
+            IGVPreventa:ventaCalculada.IGV.toLocaleString("en", {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+                }),
+            Gratuitas:ventaCalculada.Gratuitas.toLocaleString("en", {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+                }),
+            totalMonto:ventaCalculada.Total.toLocaleString("en", {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+                }),
+            ICBPERPreventa:ventaCalculada.ICBPER.toLocaleString("en", {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+                }),
+            IVAP:ventaCalculada.IVAP.toLocaleString("en", {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+                }),
+            ISC:ventaCalculada.ISC.toLocaleString("en", {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+                })
+        },()=>this.ActualizarPreventaMontoInDB())
     }
 
     ActualizarPreventaMontoInDB() {
@@ -1468,6 +1435,15 @@ class PreVentaAdd extends React.Component{
                                     })}
                                 </strong>
                                 </p>
+                                <p>
+                                IVAP:{" "}
+                                <strong>
+                                    {this.state.IVAP.toLocaleString("en", {
+                                    minimumFractionDigits: 2,
+                                    maximumFractionDigits: 2
+                                    })}
+                                </strong>
+                                </p>
                             </div>
                             <div className="totals__containerPreventa--item">
                                 <p value={this.state.ICBPERPreventa}>
@@ -1491,6 +1467,15 @@ class PreVentaAdd extends React.Component{
                                 <p>
                                 Gratuitas <strong>
                                 {this.state.Gratuitas.toLocaleString("en", {
+                                    minimumFractionDigits: 2,
+                                    maximumFractionDigits: 2
+                                    })}
+                                </strong>
+                                </p>
+                                <p>
+                                ISC:{" "}
+                                <strong>
+                                    {this.state.ISC.toLocaleString("en", {
                                     minimumFractionDigits: 2,
                                     maximumFractionDigits: 2
                                     })}
@@ -1687,6 +1672,15 @@ class PreVentaAdd extends React.Component{
                                 })}
                             </strong>
                             </p>
+                            <p>
+                            IVAP:{" "}
+                            <strong>
+                                {this.state.IVAP.toLocaleString("en", {
+                                minimumFractionDigits: 2,
+                                maximumFractionDigits: 2
+                                })}
+                            </strong>
+                            </p>
                         </div>
                         <div className="totals__containerPreventa--item">
                             <p value={this.state.ICBPERPreventa}>
@@ -1710,6 +1704,15 @@ class PreVentaAdd extends React.Component{
                             <p>
                             Gratuitas <strong>
                             {this.state.Gratuitas.toLocaleString("en", {
+                                minimumFractionDigits: 2,
+                                maximumFractionDigits: 2
+                                })}
+                            </strong>
+                            </p>
+                            <p>
+                            ISC:{" "}
+                            <strong>
+                                {this.state.ISC.toLocaleString("en", {
                                 minimumFractionDigits: 2,
                                 maximumFractionDigits: 2
                                 })}

@@ -6,7 +6,8 @@ import NewProductUI from "./NewProductUI";
 import PageError from "../componentes/PageError";
 import PageLoading from "../componentes/PageLoading";
 import swal from "sweetalert";
-import "./styles/NewProduct.css"
+import "./styles/NewProduct.css";
+import { TRIBUTO, round } from "../Global";
 
 class NewProduct extends Component {
   constructor(props) {
@@ -41,7 +42,8 @@ class NewProduct extends Component {
         IdTipoExistencia: null,
         StockMinimo: null,
         IdUnidad: null,
-        Nombre: null
+        Nombre: null,
+        TasaISC: null
       },
       clasificacionSunat: {
         Segmento: null,
@@ -54,7 +56,8 @@ class NewProduct extends Component {
       },
       busquedaPorCommodity: null,
       busquedaPorOsce: null,
-      IdTipoTributo: null
+      Tributos: [],
+      tributoSeleccionado: null
     };
 
     this.handleSegmentoChange = this.handleSegmentoChange.bind(this);
@@ -79,7 +82,12 @@ class NewProduct extends Component {
     this.handleOnChangeBusquedaOsce = this.handleOnChangeBusquedaOsce.bind(
       this
     );
+    // this.handleAddtributo = this.handleAddtributo.bind(this);
     this.saveTributoProducto = this.saveTributoProducto.bind(this);
+    this.handleOptionTributoChange = this.handleOptionTributoChange.bind(this);
+    this.handleICBPERChange = this.handleICBPERChange.bind(this);
+    this.handleISCChange = this.handleISCChange.bind(this);
+    this.handleOnChangeTasaISC = this.handleOnChangeTasaISC.bind(this);
   }
 
   async componentDidMount() {
@@ -94,6 +102,7 @@ class NewProduct extends Component {
 
     if (this.props.match.params.IdProducto) {
       await this.getProducto();
+      await this.getTributosPorProducto();
     }
     if (this.state.producto.IdCommodity) {
       await this.getClasificacionSunatByIdCommodity(
@@ -106,23 +115,163 @@ class NewProduct extends Component {
       );
     }
   }
+  async handleOnChangeTasaISC(e){
+    let producto = { ...this.state.producto };
+    producto.TasaISC = round(Number(e.target.value) / 100, 2);
+    this.setState({ producto: producto });
+  }
+  async handleOptionTributoChange(e) {
+    console.log(e.target.value);
+    this.setState({
+      tributoSeleccionado: e.target.value
+    });
+    if (this.props.match.params.IdProducto) {
+      await this.deleteTributoProducto(this.props.match.params.IdProducto);
+      this.setState({
+        ICBPER: false,
+        ISC: false
+      });
+      await this.saveTributoProducto(this.props.match.params.IdProducto);
+    }
+    this.setState({
+      ICBPER: false,
+      ISC: false
+    });
+  }
+  async handleICBPERChange(e) {
+    if (e.target.checked) {
+      this.setState({
+        ICBPER: true
+      });
+    } else {
+      this.setState({
+        ICBPER: false
+      });
+    }
+  }
 
-  async saveTributoProducto(IdProducto){
+  async handleISCChange(e) {
+    if (e.target.checked) {
+      this.setState({
+        ISC: true
+      });
+    } else {
+      this.setState({
+        ISC: false
+      });
+    }
+  }
+
+  async getTributosPorProducto() {
+    if (this.props.match.params.IdProducto) {
+      try {
+        const response = await fetch(
+          `/api/productos/tributos/${this.props.match.params.IdProducto}`
+        );
+        const TributosGuardadosProducto = await response.json();
+
+        console.log(TributosGuardadosProducto)
+        if (
+          TributosGuardadosProducto.length > 0 ||
+          TributosGuardadosProducto.respuesta
+        ) {
+
+          const esICBPER = TributosGuardadosProducto.respuesta.some(
+            tributo => tributo.IdTipoTributo === TRIBUTO.ICBPER
+          );
+
+          const esISC = TributosGuardadosProducto.respuesta.some(
+            tributo => tributo.IdTipoTributo === TRIBUTO.ISC
+          );
+
+          const tributoSeleccionado = TributosGuardadosProducto.respuesta.find(
+            tributo => (tributo.IdTipoTributo !== TRIBUTO.ISC) && (tributo.IdTipoTributo !== TRIBUTO.ICBPER)
+          );
+
+
+console.log(esICBPER,esISC,tributoSeleccionado)
+
+          this.setState({
+            TributosGuardadosProducto: TributosGuardadosProducto.respuesta,
+            tributoSeleccionado: String(tributoSeleccionado.IdTipoTributo),
+            ISC: esISC,
+            ICBPER: esICBPER,
+            isLoading: false
+          });
+        }
+        return TributosGuardadosProducto;
+      } catch (error) {
+        this.setState({ error, isLoading: false });
+      }
+    }
+  }
+
+  // handleAddtributo(IdTipoTributo){
+  //   return () => this.addTributo(IdTipoTributo);
+  // }
+
+  // addTributo(IdTipoTributo) {
+  //   this.setState({
+  //     Tributos: [
+  //       ...this.state.Tributos,
+  //       {
+  //         IdTipoTributo: IdTipoTributo,
+  //       }
+  //     ]
+  //   });
+  // }
+
+  async saveTributoProducto(IdProducto) {
+    const Tributos = [{ IdTributo: this.state.tributoSeleccionado }];
+    if (this.state.ICBPER) Tributos.push({ IdTributo: TRIBUTO.ICBPER });
+    if (this.state.ISC) Tributos.push({ IdTributo: TRIBUTO.ISC });
+
+    const TributosProductos = Tributos.map(tributo => {
+      return [IdProducto, Number(tributo.IdTributo)];
+    });
     try {
-      const response = await fetch(`/api/productos/tributos/new`,{
+      const response = await fetch(`/api/productos/tributos/new`, {
         method: "POST",
         body: JSON.stringify({
-          IdProducto: IdProducto,
-          IdTipoTributo: this.state.IdTipoTributo
+          TributosProductos
         }),
         headers: {
           Accept: "application/json",
           "Content-Type": "application/json"
         }
-      })
+      });
       const respuesta = await response.json();
-      this.setState({ respuestaTributoProducto: respuesta.respuesta, isLoading: false });
+      this.setState({
+        respuestaTributoProducto: respuesta.respuesta,
+        isLoading: false
+      });
       return respuesta;
+    } catch (error) {
+      this.setState({ error, isLoading: false });
+    }
+  }
+
+  async deleteTributoProducto(IdProducto) {
+    try {
+      const response = await fetch(
+        `/api/productos/tributos/delete/${IdProducto}`,
+        {
+          method: "POST",
+          body: JSON.stringify({
+            IdProducto: IdProducto
+          }),
+          headers: {
+            Accept: "application/json",
+            "Content-Type": "application/json"
+          }
+        }
+      );
+      const respuestaDelete = await response.json();
+      this.setState({
+        respuestaDelete: respuestaDelete.respuesta,
+        isLoading: false
+      });
+      return respuestaDelete;
     } catch (error) {
       this.setState({ error, isLoading: false });
     }
@@ -215,6 +364,10 @@ class NewProduct extends Component {
     producto.IdUnidad = e.value;
     this.setState({ producto: producto });
   }
+  handleTributoChange(e) {
+    this.setState({ IdTipoTributo: e.value });
+  }
+
   handleTipoExistenciaChange(e) {
     let producto = { ...this.state.producto };
     producto.IdTipoExistencia = e.value;
@@ -333,7 +486,7 @@ class NewProduct extends Component {
       )
       .catch(error => this.setState({ error, isLoading: false }));
   }
-  handleOnChangeBusquedaOsce(e) {    
+  handleOnChangeBusquedaOsce(e) {
     this.setState({ busquedaPorOsce: e.target.value });
   }
 
@@ -364,7 +517,6 @@ class NewProduct extends Component {
     }
   }
 
- 
   async getClasificacionSunatByOsce(busquedaPorOsce) {
     await fetch(`/api/productos/clasificacionsunat/osce/${busquedaPorOsce}`)
       .then(response => response.json())
@@ -433,6 +585,11 @@ class NewProduct extends Component {
   //New Product
 
   addNewProduct() {
+
+    if (this.state.tributoSeleccionado !== String(TRIBUTO.IGV)){
+      this.state.producto.TasaISC = 0
+    }
+
     fetch("/api/productos/new", {
       method: "POST",
       body: JSON.stringify({
@@ -445,7 +602,8 @@ class NewProduct extends Component {
         Descripcion: this.state.producto.Descripcion,
         IdAfectacionIgv: this.state.producto.IdAfectacionIgv,
         IdTipoExistencia: this.state.producto.IdTipoExistencia,
-        StockMinimo: this.state.producto.StockMinimo
+        StockMinimo: this.state.producto.StockMinimo,
+        TasaISC: this.state.producto.TasaISC && this.state.producto.TasaISC
       }),
       headers: {
         Accept: "application/json",
@@ -463,9 +621,9 @@ class NewProduct extends Component {
         if (error) {
           swal("ERROR", error, "error");
         } else {
-          const [{ IdProducto }] = table_data; 
-          this.saveTributoProducto(IdProducto);
+          const [{ IdProducto }] = table_data;
           this.setState({ respuestaIdProducto: IdProducto });
+          this.saveTributoProducto(IdProducto);
           this.props.history.push("/productos");
         }
       })
@@ -512,6 +670,7 @@ class NewProduct extends Component {
         />
         <div className="container">
           <NewProductUI
+            {...this.state}
             segmentos={this.state.segmentos}
             unidades={this.state.unidades}
             tipoexistencia={this.state.tipoexistencia}
@@ -548,12 +707,19 @@ class NewProduct extends Component {
             handleStockMinimo={this.handleStockMinimo}
             busquedaPorCommodity={this.state.busquedaPorCommodity}
             buscarPorCommodity={this.buscarPorCommodity}
-            handleOnChangeBusquedaCommodity={this.handleOnChangeBusquedaCommodity}
+            handleOnChangeBusquedaCommodity={
+              this.handleOnChangeBusquedaCommodity
+            }
             busquedaPorOsce={this.state.busquedaPorOsce}
             buscarPorOsce={this.buscarPorOsce}
             handleOnChangeBusquedaOsce={this.handleOnChangeBusquedaOsce}
             clasificacionSunat={this.state.clasificacionSunat}
             IdProducto={this.props.match.params.IdProducto}
+            handleAddtributo={this.handleAddtributo}
+            handleOptionTributoChange={this.handleOptionTributoChange}
+            handleICBPERChange={this.handleICBPERChange}
+            handleISCChange={this.handleISCChange}
+            handleOnChangeTasaISC={this.handleOnChangeTasaISC}
           />
         </div>
       </div>
