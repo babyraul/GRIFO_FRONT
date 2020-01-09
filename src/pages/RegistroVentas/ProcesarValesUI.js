@@ -13,33 +13,23 @@ import Vales from "./Vales";
 import BuscarClientePorDoc from "../../componentes/Preventas/BuscarClientePorDoc";
 import "../../componentes/styles/tabla.css"
 
-function listProductosCarrito(data) {
-  console.log(data)
-    return (
-      <React.Fragment>
-      
-      </React.Fragment>
-    );
-    
-}
-
-function getDetallesPago(Pagos, updateMontoPago, updateReferenciaPago) {
-  return Pagos.map((pago, index) => {
-    return (
-      <DetallePago
-        IdTipoPago={pago.IdTipoPago}
-        Monto={pago.Monto}
-        Referencia={pago.Referencia}
-        handleMontoPago={async function(event) {
-          await updateMontoPago(index, event.target.value);
-        }}
-        handleReferenciaPago={function(event) {
-          updateReferenciaPago(index, event.target.value);
-        }}
-      />
-    );
-  });
-}
+// function getDetallesPago(Pagos, updateMontoPago, updateReferenciaPago) {
+//   return Pagos.map((pago, index) => {
+//     return (
+//       <DetallePago
+//         IdTipoPago={pago.IdTipoPago}
+//         Monto={pago.Monto}
+//         Referencia={pago.Referencia}
+//         handleMontoPago={async function(event) {
+//           await updateMontoPago(index, event.target.value);
+//         }}
+//         handleReferenciaPago={function(event) {
+//           updateReferenciaPago(index, event.target.value);
+//         }}
+//       />
+//     );
+//   });
+// }
 const ProcesarValesUI = props => {
   return (
     <>
@@ -85,7 +75,7 @@ const ProcesarValesUI = props => {
             </tr>
           </thead>
           <tbody>
-            {props.filtrarProductos.slice(0,10).map(productoVale=>{
+            {props.dataProductosMostrar.productosVale.slice(0,10).map(productoVale=>{
               return(
                 <tr>
                             <td>
@@ -172,8 +162,9 @@ const ProcesarValesUI = props => {
 
           <div className="totals__container--item">
             
-            <button className="btn btn-outline-primary" type="submit" onClick={() => props.getProductosPorProcesar}>Confirmar Stock <i className="fas fa-sync"></i></button> {/* props.confirmarStockParaProcesar */}
-            <button
+            <button className="btn btn-outline-primary" type="submit" onClick={props.confirmarStock}>Confirmar Stock <i className="fas fa-sync"></i></button> {/* props.confirmarStockParaProcesar */}
+        
+        {/* <button
               type="submit"
               className="pagos__boton btn btn-dark"
               onClick={props.handlePagar}
@@ -195,7 +186,7 @@ const ProcesarValesUI = props => {
                   A4 <i class="fas fa-print"></i>
                 </button>
               </>
-            )}
+            )} */}
           </div>
         </div>
       </div>

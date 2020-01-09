@@ -30,6 +30,9 @@ class ProcesarVales extends Component {
     dataProductosMostrar: {
       productosVale:[]
   },
+  datastockproductosVales:{
+    stockproductosVale:[]
+  },
     buscar:"",
     Documento:"99999999",
     dataCliente:[],
@@ -79,6 +82,7 @@ class ProcesarVales extends Component {
     this.handleObservaciones = this.handleObservaciones.bind(this);
     this.setRedirect = this.setRedirect.bind(this);
     this.handlePrintTicket = this.handlePrintTicket.bind(this);
+
     //Thonyy
     this.getProductosPorProcesar = this.getProductosPorProcesar.bind(this);
     this.DocChange = this.DocChange.bind(this);
@@ -89,10 +93,11 @@ class ProcesarVales extends Component {
     this.ceroSiNoHayNumeroPorProcesar = this.ceroSiNoHayNumeroPorProcesar.bind(this)
     this.ceroSiNoHayNumeroPrecioUnidad = this.ceroSiNoHayNumeroPrecioUnidad.bind(this)
     this.activar = this.activar.bind(this)
+    this.confirmarStock = this.confirmarStock.bind(this)
+    this.actualizarStock = this.actualizarStock.bind(this)
   }
 
   async componentDidMount() {
-    
     await Promise.all([
       await this.TraerClientePorDoc(this.state.Documento),
   ]).then(()=>this.getProductosPorProcesar())
@@ -114,12 +119,75 @@ class ProcesarVales extends Component {
             this.setState({
                 dataProductos: data
             });
-            // console.log(data);
-            this.AgregarCamposList(data.productosVale)
+            console.log(data);
+            await this.AgregarCamposList(data.productosVale)
         } catch (error) {
             this.setState({ loading: false, error: error });
         }
   }
+
+  confirmarStock = async() => {
+    this.setState({ loading: true, error: null });
+    try {
+        const response = await fetch(`/api/vales/confirmarStockVales`);
+        const data = await response.json();
+        this.setState({
+          datastockproductosVales: data
+        });
+        console.log(this.state.datastockproductosVales); //El que va a tener los nuevos stocks
+        this.actualizarStock()
+    } catch (error) {
+        this.setState({ loading: false, error: error });
+    }
+  }
+  actualizarStock = () => {
+    this.state.dataProductosMostrar.productosVale.map(item => {
+      if(item.porProcesar > 0){
+        //console.log(item.NombreProducto," - ",item.NombrePresentacion)
+        this.state.datastockproductosVales.stockproductosVale.map(item2 => {
+          if(item.IdProducto == item2.IdProducto 
+            && item.IdPresentacion == item2.IdPresentacion 
+            && item.IdPrecioPlantilla == item2.IdPrecioPlantilla
+            && item.IdStock == item2.IdStock
+            && item.IdAlmacen == item2.IdAlmacen){
+             console.log(item.IdStock, " - ", item2.IdStock)
+          }
+        })
+      }
+    })
+
+  }
+  AgregarCamposList = async(listaItems) => {
+    for (let i = 0; i < listaItems.length; i++) {
+      // console.log("producto ",i)
+      const item = this.state.dataProductos.productosVale.find( findProducto =>{
+          return(
+              findProducto.IdStock == listaItems[i].IdStock && 
+              findProducto.IdPresentacion == listaItems[i].IdPresentacion &&
+              findProducto.IdPrecioPlantilla == 4
+          )
+      })
+      if (item) {
+          let detProd= this.state.dataProductos.productosVale.map(dp=>({     
+              ...dp,
+              porProcesar:0,
+              precioUnidad:dp.Precio,
+              SubTotal:0,
+              añadirProcesar:true //Este va a evaluar si se procesa el producto o no. (disabled => true)
+          }))
+          
+           this.state.dataProductosMostrar.productosVale.push(detProd[i])
+      }
+  }
+
+  this.setState(
+    this.state.dataProductosMostrar
+  )
+
+// console.log(this.state.dataProductosMostrar.productosVale)
+}
+
+
   DocChange = (e) => {
 
     this.setState({
@@ -149,7 +217,6 @@ TraerClientePorDoc = async (DNI) => {
            */
           });
       });
-      
   } catch (error) {
       this.setState({
           loading: false,
@@ -163,34 +230,11 @@ AliasChange = e => {
       Alias: e.target.value
   });
 }
-AgregarCamposList = async(listaItems) => {
-    for (let i = 0; i < listaItems.length; i++) {
-      // console.log("producto ",i)
-      const item = this.state.dataProductos.productosVale.find( findProducto =>{
-          return(
-              findProducto.IdStock == listaItems[i].IdStock && 
-              findProducto.IdPresentacion == listaItems[i].IdPresentacion &&
-              findProducto.IdPrecioPlantilla == 4
-          )
-      })
-      if (item) {
-          let detProd=this.state.dataProductos.productosVale.map(dp=>({     
-              ...dp,
-              porProcesar:0,
-              precioUnidad:dp.Precio,
-              SubTotal:0,
-              añadirProcesar:true //Este va a evaluar si se procesa el producto o no. (disabled => true)
-          }))
-          
-           this.state.dataProductosMostrar.productosVale.push(detProd[i])
-      }
-  }
-// console.log(this.state.dataProductosMostrar.productosVale)
-}
+
 calcularTotal = () => {
   let temp = 0; //Arreglar la suma del total
   this.state.dataProductosMostrar.productosVale.map(item => {
-    if(item.SubTotal != 0){
+    if(item.SubTotal != 0){ //En caso que un producto se pueda seleccionar con precio 0.
       console.log(item)
       temp = item.SubTotal + temp
     }
@@ -210,7 +254,6 @@ porProcesarChange = (event,item) => {
   listaItems[key].Stock = this.state.dataProductos.productosVale[key].Stock - event.target.value //dataProducto no va a cambiar porque se ha hecho una copia que es dataProductosMostrar
   this.setState( this.state.dataProductosMostrar )
   
-  // console.log(event.target)
   
 }
 precioUnidadChange = (event,item) => {
@@ -222,11 +265,8 @@ precioUnidadChange = (event,item) => {
   this.setState( 
     this.state.dataProductosMostrar,
     )
-    
   // console.log(event.target)
 }
-
-
 
 ceroSiNoHayNumeroPorProcesar = (e,item) => { // ON BLUR del campo (porProcesar)
   const listaItems= this.state.dataProductosMostrar.productosVale
@@ -242,7 +282,6 @@ ceroSiNoHayNumeroPorProcesar = (e,item) => { // ON BLUR del campo (porProcesar)
     listaItems[key].SubTotal = 0
   } else { //si cumple y esta listo para push a la lista para procesar
     listaItems[key].añadirProcesar = false
-    
   }
   this.calcularTotal();
   this.setState( this.state.dataProductosMostrar)
@@ -298,11 +337,6 @@ activar = (e,item) => {
 //   // }
 
 // };
-
-
-
-
-
 
   async setTotalPagado(Pagos) {
     let pagado = await Pagos.map(pago => {
@@ -805,6 +839,7 @@ activar = (e,item) => {
           porProcesarChange = {this.porProcesarChange}
           precioUnidadChange = {this.precioUnidadChange}
           DocChange={this.DocChange}
+          confirmarStock={this.confirmarStock}
           // InputCantidadPorProcesarChange = {this.InputCantidadPorProcesarChange}
           setActiveInputDoc={this.setActiveInputDoc}
           TraerClientePorDoc={this.TraerClientePorDoc}
