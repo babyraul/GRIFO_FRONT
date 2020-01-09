@@ -28,6 +28,7 @@ import printTicket from "./Ticket";
 
 import "react-moment";
 import moment from "moment";
+import calcularVenta from "../../helpers/calcularVenta";
 
 class Pagos extends Component {
   constructor(props) {
@@ -80,7 +81,7 @@ class Pagos extends Component {
     this.handleFocus = this.handleFocus.bind(this);
     this.getVale = this.getVale.bind(this);
     this.verificarTurno = this.verificarTurno.bind(this);
-    this.getPlazosCredito = this.getPlazosCredito.bind(this);
+    //this.getPlazosCredito = this.getPlazosCredito.bind(this);
     this.updateFechaPago = this.updateFechaPago.bind(this);
   }
 
@@ -110,7 +111,7 @@ class Pagos extends Component {
       await this.getPreventa(IdPreventa);
       await this.getDetallePreventa(IdPreventa);
       await this.getTotales(this.state.detallePreventa);
-      await this.getPlazosCredito();
+      //await this.getPlazosCredito();
     }
   }
 
@@ -255,27 +256,27 @@ class Pagos extends Component {
           Monto: this.state.Total - this.state.TotalPagado,
           Referencia: null,
           FechaPago:
-            (IdTipoPago === PAGO_CREDITO) ?
-            (new Date(new Date().setDate(new Date().getDate()))):
-            (new Date(new Date().setDate(new Date().getDate()))),
+            IdTipoPago === PAGO_CREDITO
+              ? new Date(new Date().setDate(new Date().getDate()))
+              : new Date(new Date().setDate(new Date().getDate())),
           PlazoCredito: IdTipoPago === PAGO_CREDITO && 1
         }
       ]
     });
   }
 
-  async getPlazosCredito() {
-    try {
-      const response = await fetch("/api/pagos/plazoscredito");
-      const plazosCredito = await response.json();
-      this.setState({
-        plazosCredito: plazosCredito.respuesta,
-        isLoading: false
-      });
-    } catch (error) {
-      this.setState({ error, isLoading: false });
-    }
-  }
+  // async getPlazosCredito() {
+  //   try {
+  //     const response = await fetch("/api/pagos/plazoscredito");
+  //     const plazosCredito = await response.json();
+  //     this.setState({
+  //       plazosCredito: plazosCredito.respuesta,
+  //       isLoading: false
+  //     });
+  //   } catch (error) {
+  //     this.setState({ error, isLoading: false });
+  //   }
+  // }
 
   async updateFechaPago(Index, PlazoCredito) {
     let Pagos = [...this.state.Pagos];
@@ -338,6 +339,52 @@ class Pagos extends Component {
     });
   }
 
+  // async getTributosPorProducto(IdProducto) {    
+  //     try {
+  //       const response = await fetch(
+  //         `/api/productos/tributos/${IdProducto}`
+  //       );
+  //       const TributosPorProducto = await response.json();
+  //       console.log(TributosPorProducto.respuesta)
+  //       return TributosPorProducto.respuesta;
+
+  //     } catch (error) {
+  //       this.setState({ error, isLoading: false });
+  //     }    
+  // }
+
+  async calcularVenta() {
+    const Descuento = this.state.Descuento;
+    const TasaIGV = this.state.preventa.TasaIGV;
+    const TasaICBPER = this.state.preventa.TasaICBPER;
+    const TasaIVAP = this.state.preventa.TasaIVAP;
+
+    let datosParaCalculo = {
+      Descuento,
+      TasaIGV,
+      TasaICBPER,
+      TasaIVAP,
+      Items: this.state.detallePreventa.map(detalle => {
+        
+        return{
+            ValorUnitario: detalle.ValorUnitario,
+            Cantidad: detalle.Cantidad,
+            Descuento: detalle.Descuento, 
+            Tributos: JSON.parse(detalle.Tributos),
+            TasaISC: detalle.TasaIsc
+        }
+      
+      })
+    };
+
+    //console.log(datosParaCalculo)
+
+    const venta = calcularVenta(datosParaCalculo)
+    
+    console.log(venta)
+    return venta;
+  }
+
   handlePagar(e) {
     e.preventDefault();
     this.setState({
@@ -348,7 +395,10 @@ class Pagos extends Component {
       if (this.state.TotalPagado < this.state.Total) {
         swal("ERROR", "Monto Pagado menor al Monto a Pagar", "error");
       } else {
-        this.registrarVenta();
+        swal("EN REPARACIÓN", "ESTAMOS REALIZANDO ALGUNOS CAMBIOS", "error");
+        ;
+        this.calcularVenta()
+        //this.registrarVenta(this.calcularVenta());
       }
 
       this.setState({
@@ -361,7 +411,7 @@ class Pagos extends Component {
       });
     }
   }
-  async registrarVenta() {
+  async registrarVenta(ventaCalculada) {
     await fetch("/api/ventas/new", {
       method: "POST",
       body: JSON.stringify({
