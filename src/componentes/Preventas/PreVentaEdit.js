@@ -273,9 +273,9 @@ class PreVentaEdit extends React.Component{
     montoTotalDetalle=(items)=>{
         console.log(items)
 
-        for (let i = 0; i < items.length; i++) {
-            delete items[i].ValorUnitario; 
-        }
+        // for (let i = 0; i < items.length; i++) {
+        //     delete items[i].ValorUnitario; 
+        // }
         
         console.log(this.state.detallePreventa.detalleItem)
         const Preventa ={
@@ -973,10 +973,10 @@ class PreVentaEdit extends React.Component{
         const {value } = e.target;
         const precioSelected = e.nativeEvent.target[e.nativeEvent.target.selectedIndex].text
         //console.log(precioSelected)
-        listaItems[key].Precio=value
-        listaItems[key].PrecioVenta=value
-        listaItems[key].Total=value*listaItems[key].Cantidad
-        listaItems[key].PrecioReferencial=value
+        listaItems[key].Precio= parseFloat(value) 
+        listaItems[key].PrecioVenta= parseFloat(value) 
+        listaItems[key].Total= value*listaItems[key].Cantidad
+        listaItems[key].PrecioReferencial= parseFloat(value) 
         listaItems[key].ValorUnitario = FindPrecioUnitario(this.state.dataProductos.productos,item,precioSelected)
         this.setState(this.state.detallePreventa)
         
