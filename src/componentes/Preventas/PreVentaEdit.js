@@ -21,9 +21,9 @@ import parent_icon_header from "../../componentes/images/icons8-barcode-52.png";
 import child_icon_header from "../../componentes/images/icons8-clipboard-52.png";
 import swal from "sweetalert";
 import PreventaAlmacenes from "./PreventaAlmacenes"
-import { RUC, BOLETA, VALE, FACTURA, ICBPER, IGV } from "../../Global.js";
+import { RUC, BOLETA, VALE, FACTURA, ICBPER, IGV, IVAP } from "../../Global.js";
 import PreventaModalDescuentos from "./PreventaModalDescuentos.js";
-import { calcularVenta } from "../../helpers/calcularVenta.js";
+import { calcularVenta, setPreciosYDescuentoDI} from "../../helpers/calcularVenta.js";
 
 class PreVentaEdit extends React.Component{
     constructor(){
@@ -448,6 +448,8 @@ class PreVentaEdit extends React.Component{
     TributosInProductos = async(productos) =>{
         for (let i = 0; i < productos.length; i++) {
             productos[i].Tributos = JSON.parse(productos[i].Tributos)
+            const itemCalculado = setPreciosYDescuentoDI(productos[i])
+            productos[i].Precio = itemCalculado.PrecioVenta
         }
         this.setState(this.state.dataProductos)
     }
@@ -826,7 +828,6 @@ class PreVentaEdit extends React.Component{
                     PrecioVenta:dp.Precio, 
                     Total:dp.Precio,
                     mensaje:"",
-                    Descuento:0,
                     IdDetallePreventa:"",
                     PrecioReferencial:dp.Precio,
                     Tributos:dp.Tributos,
