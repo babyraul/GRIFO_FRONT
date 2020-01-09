@@ -372,7 +372,12 @@ class Pagos extends Component {
             Cantidad: detalle.Cantidad,
             Descuento: detalle.Descuento, 
             Tributos: JSON.parse(detalle.Tributos),
-            TasaISC: detalle.TasaIsc
+            TasaISC: detalle.TasaIsc,
+            IdStock: detalle.IdStock,
+            PrecioReferencial: detalle.PrecioReferencial,
+            IdAfectacionIgv: detalle.IdAfectacionIgv,
+            IdPresentacion: detalle.IdPresentacion,
+            TipoCambio: detalle.TipoCambio
         }
       
       })
@@ -396,10 +401,9 @@ class Pagos extends Component {
       if (this.state.TotalPagado < this.state.Total) {
         swal("ERROR", "Monto Pagado menor al Monto a Pagar", "error");
       } else {
-        swal("EN REPARACIÓN", "ESTAMOS REALIZANDO ALGUNOS CAMBIOS", "error");
-        ;
+        
         const ventacalculada = await this.calcularVenta()
-        console.log(ventacalculada)
+        
         this.registrarVenta(ventacalculada);
       }
 
@@ -470,9 +474,11 @@ class Pagos extends Component {
           await Promise.all([
             this.registrarPago(IdRegistroVenta),
             this.state.TipoComprobante !== VALE
-              ? (this.getVenta(IdRegistroVenta),
+            ? (this.getVenta(IdRegistroVenta),
+                this.saveDetalleVenta(ventaCalculada, IdRegistroVenta),
                 this.getDetalleVenta(IdRegistroVenta))
               : (this.getVale(IdRegistroVenta),
+                this.saveDetalleVale(ventaCalculada, IdRegistroVenta),
                 this.getDetalleVale(IdRegistroVenta))
           ]);
 
@@ -484,6 +490,102 @@ class Pagos extends Component {
         this.setState({ error, isLoading: false });
       });
   }
+
+  async saveDetalleVenta(detallesCalculados, IdRegistroVenta) {
+       
+    const Items = detallesCalculados.Items.map(tributo => {
+      return [
+        IdRegistroVenta,
+        tributo.IdStock,
+        tributo.Cantidad,
+        tributo.PrecioReferencial,
+        tributo.PrecioVenta,
+        tributo.IdAfectacionIgv,
+        tributo.IdPresentacion,
+        tributo.Total,
+        tributo.Descuento,
+        tributo.TipoCambio,
+        tributo.ISC,
+        tributo.IGV,
+        tributo.ICBPER,
+        tributo.IVAP,
+        tributo.TasaISC,
+        tributo.ValorUnitario
+      ];
+    });
+
+  console.log(Items)
+
+    try {
+      const response = await fetch(`/api/ventas/detalles/new`, {
+        method: "POST",
+        body: JSON.stringify({
+          Items
+        }),
+        headers: {
+          Accept: "application/json",
+          "Content-Type": "application/json"
+        }
+      });
+      const respuesta = await response.json();
+      this.setState({
+        respuestaDetallesVenta: respuesta.respuesta,
+        isLoading: false
+      });
+      return respuesta;
+    } catch (error) {
+      this.setState({ error, isLoading: false });
+    }
+  }
+
+
+  async saveDetalleVale(detallesCalculados, IdVale) {
+       
+    const Items = detallesCalculados.Items.map(tributo => {
+      return [
+        IdVale,
+        tributo.IdStock,
+        tributo.Cantidad,
+        tributo.PrecioReferencial,
+        tributo.PrecioVenta,
+        tributo.IdAfectacionIgv,
+        tributo.IdPresentacion,
+        tributo.Total,
+        tributo.Descuento,
+        tributo.TipoCambio,
+        tributo.ISC,
+        tributo.IGV,
+        tributo.ICBPER,
+        tributo.IVAP,
+        tributo.TasaISC,
+        tributo.ValorUnitario
+      ];
+    });
+
+  console.log(Items)
+
+    try {
+      const response = await fetch(`/api/ventas/detalles/vales/new`, {
+        method: "POST",
+        body: JSON.stringify({
+          Items
+        }),
+        headers: {
+          Accept: "application/json",
+          "Content-Type": "application/json"
+        }
+      });
+      const respuesta = await response.json();
+      this.setState({
+        respuestaDetallesVenta: respuesta.respuesta,
+        isLoading: false
+      });
+      return respuesta;
+    } catch (error) {
+      this.setState({ error, isLoading: false });
+    }
+  }
+  
 
   async getVenta(IdRegistroVenta) {
     var IdRegistroVenta = this.state.IdRegistroVenta;
