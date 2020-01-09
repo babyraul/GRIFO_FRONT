@@ -348,8 +348,8 @@ export const calcularVenta = _Venta => {
     if (!('PorcentajeDescuento' in Venta)) {
         Venta.PorcentajeDescuento = 0
         if (Venta.Descuento) {
-            const {Total, TotalICBPER} = calcularVentaNormalizada(Venta);
-            Venta.PorcentajeDescuento = Venta.Descuento / (Total - TotalICBPER)
+            const {Total, ICBPER} = calcularVentaNormalizada(Venta);
+            Venta.PorcentajeDescuento = Venta.Descuento / (Total - ICBPER)
         }
     }
 
