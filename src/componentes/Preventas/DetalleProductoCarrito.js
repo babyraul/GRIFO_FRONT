@@ -136,7 +136,7 @@ class DetalleProductoCarrito extends React.Component {
                       </td>
                       <td className="col-11" style={{ padding: 0 }}>
                         <div className="totalDetItem mr-1" style={{ textAlign: "end" }}>
-                          {(DetItem.Cantidad*DetItem.PrecioVenta - DetItem.Descuento)
+                          {(DetItem.Total)
                           .toLocaleString('en-GB', { minimumFractionDigits:2, maximumFractionDigits: 2 })}
                         </div>
                       </td>
