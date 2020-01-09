@@ -20,7 +20,8 @@ import {
   NOVENTADIAS,
   CIENTOVEINTEDIAS,
   CIENTOCINCUENTADIAS,
-  CIENTOOCHENTADIAS
+  CIENTOOCHENTADIAS,
+  IVAP
 } from "../../Global";
 import jsPDF from "jspdf";
 import { Redirect } from "react-router-dom";
@@ -357,7 +358,7 @@ class Pagos extends Component {
     const Descuento = this.state.Descuento;
     const TasaIGV = this.state.preventa.TasaIGV;
     const TasaICBPER = this.state.preventa.TasaICBPER;
-    const TasaIVAP = this.state.preventa.TasaIVAP;
+    const TasaIVAP = IVAP;
 
     let datosParaCalculo = {
       Descuento,
@@ -385,7 +386,7 @@ class Pagos extends Component {
     return venta;
   }
 
-  handlePagar(e) {
+  async handlePagar(e) {
     e.preventDefault();
     this.setState({
       loading: true,
@@ -397,8 +398,9 @@ class Pagos extends Component {
       } else {
         swal("EN REPARACIÓN", "ESTAMOS REALIZANDO ALGUNOS CAMBIOS", "error");
         ;
-        this.calcularVenta()
-        //this.registrarVenta(this.calcularVenta());
+        const ventacalculada = await this.calcularVenta()
+        console.log(ventacalculada)
+        this.registrarVenta(ventacalculada);
       }
 
       this.setState({
@@ -415,16 +417,35 @@ class Pagos extends Component {
     await fetch("/api/ventas/new", {
       method: "POST",
       body: JSON.stringify({
-        IdPreventa: this.state.preventa.IdPreventa,
-        IdTipoComprobante: this.state.TipoComprobante,
-        DescuentoTotal: this.state.Descuento || 0.0,
-        Vuelto: this.state.Vuelto || 0.0,
-        ModalidadPago: this.state.Pagos.some(
+        IdCliente: this.state.preventa.IdCliente,
+        IdTipoOperacion: this.state.preventa.IdPreventa,
+        TipoTabla: 'Preventas',
+        Estado: this.state.preventa.Estado,
+        IdModalidadPago: this.state.Pagos.some(
           ({ IdTipoPago }) => IdTipoPago === PAGO_CREDITO
         )
           ? CREDITO
           : CONTADO,
-        Observacion: this.state.Observaciones
+        IdTipoComprobante: this.state.TipoComprobante,
+        IdMoneda: this.state.preventa.IdMoneda,
+        TipoCambio: this.state.preventa.TipoCambio,
+        TasaIGV: this.state.preventa.TasaIGV,
+        TasaICBPER: this.state.preventa.TasaICBPER,
+        DescuentoTotal: ventaCalculada.Descuento,
+        Gravadas: ventaCalculada.Gravadas,
+        Exoneradas: ventaCalculada.Exoneradas,
+        Inafectas: ventaCalculada.Inafectas,
+        ICBPER: ventaCalculada.ICBPER,
+        Exportacion: 0.0,
+        Total: ventaCalculada.Total,
+        Vuelto: this.state.Vuelto || 0.0,  
+        Observacion: this.state.Observaciones,
+        IGV: ventaCalculada.IGV, 
+        ISC: ventaCalculada.ISC,
+        Gratuitas: 0.0,
+        PorcentajeDescuento: ventaCalculada.PorcentajeDescuento,
+        IVAP: ventaCalculada.IVAP,
+        TasaIVAP: ventaCalculada.TasaIVAP,
       }),
       headers: {
         Accept: "application/json",
