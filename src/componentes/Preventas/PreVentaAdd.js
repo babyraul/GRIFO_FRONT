@@ -871,14 +871,30 @@ class PreVentaAdd extends React.Component{
 
     montoTotalDetalle=(items)=>{
         
-        //console.log(items)
-        const Preventa ={
-            Items:items
-        }
-
-        const ventaCalculada = calcularVenta(Preventa)
+        const lista = items.map(item=>{
+            const {
+                PrecioVenta,
+                Tributos,
+                TasaISC,
+                Cantidad,
+                Gratuito,
+                Descuento} = item
+            return({
+                PrecioVenta,
+                Tributos,
+                TasaISC,
+                Cantidad,
+                Gratuito,
+                DescuentoDI:Descuento
+            })
+        })
         
-        //console.log(ventaCalculada)
+        const Preventa ={
+            Items:lista
+        }
+        // debugger
+        const ventaCalculada = calcularVenta(Preventa)
+        // debugger
 
         this.setState({
             Gravado:ventaCalculada.Gravadas.toLocaleString("en", {

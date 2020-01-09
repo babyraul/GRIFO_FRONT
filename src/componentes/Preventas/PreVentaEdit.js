@@ -220,7 +220,7 @@ class PreVentaEdit extends React.Component{
           try {
             const response = await fetch(`/api/gestionPreventas/detallepreventa/${IdPreventa}`);
             const data = await response.json();
-            console.log(data)
+            //console.log(data)
             this.setState({
               loading: false,
               dataDetalle: data
@@ -266,25 +266,36 @@ class PreVentaEdit extends React.Component{
         }
         
         this.setState(this.state.detallePreventa)
-        console.log(this.state.detallePreventa)
+        //console.log(this.state.detallePreventa)
         this.montoTotalDetalle(this.state.detallePreventa.detalleItem) 
     }
 
     montoTotalDetalle=(items)=>{
-        console.log(items)
 
-        // for (let i = 0; i < items.length; i++) {
-        //     delete items[i].ValorUnitario; 
-        // }
+        const lista = items.map(item=>{
+            const {
+                PrecioVenta,
+                Tributos,
+                TasaISC,
+                Cantidad,
+                Gratuito,
+                Descuento} = item
+            return({
+                PrecioVenta,
+                Tributos,
+                TasaISC,
+                Cantidad,
+                Gratuito,
+                DescuentoDI:Descuento
+            })
+        })
         
-        console.log(this.state.detallePreventa.detalleItem)
         const Preventa ={
-            Items:items
+            Items:lista
         }
-        
+        // debugger
         const ventaCalculada = calcularVenta(Preventa)
-        //debugger
-        //console.log(ventaCalculada)
+        // debugger
 
         this.setState({
             Gravado:ventaCalculada.Gravadas.toLocaleString("en", {
@@ -1044,9 +1055,9 @@ class PreVentaEdit extends React.Component{
             listaItems[key].Total=value*listaItems[key].Cantidad - listaItems[key].Descuento
             //debugger
             this.setState(this.state.detallePreventa)
-            
+            this.montoTotalDetalle(listaItems)
         }
-this.montoTotalDetalle(listaItems)
+        
         this.ActualizarDetallePreventa(listaItems[key])
     }
 
