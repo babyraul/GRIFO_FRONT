@@ -26,7 +26,7 @@ import swal from "sweetalert";
 import PreventaAlmacenes from "./PreventaAlmacenes"
 import { RUC, BOLETA, VALE, FACTURA } from "../../Global.js";
 import PreventaModalDescuentos from "./PreventaModalDescuentos.js";
-import { calcularVenta } from "../../helpers/calcularVenta.js";
+import { calcularVenta, setPreciosYDescuentoDI } from "../../helpers/calcularVenta.js";
 
 class PreVentaAdd extends React.Component{
     constructor(){
@@ -348,6 +348,8 @@ class PreVentaAdd extends React.Component{
     TributosInProductos = productos =>{
         for (let i = 0; i < productos.length; i++) {
             productos[i].Tributos = JSON.parse(productos[i].Tributos)
+            const itemCalculado = setPreciosYDescuentoDI(productos[i])
+            productos[i].Precio = itemCalculado.PrecioVenta
         }
         this.setState(this.state.dataProductos)
     }
@@ -573,7 +575,6 @@ class PreVentaAdd extends React.Component{
                     PrecioVenta:dp.Precio, 
                     Total:dp.Precio,
                     mensaje:"",
-                    Descuento:0,
                     IdDetallePreventa:"",
                     Tributos:dp.Tributos,
                     PrecioEspecial:FindPrecioEspecial(this.state.dataProductos.productos,item),
