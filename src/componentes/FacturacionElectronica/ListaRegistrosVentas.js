@@ -19,6 +19,7 @@ class RegistrosVentas extends Component {
       reportePLE: null,
       xmlresponse: null,
       objCE: null,
+      xml:null,
     };
     this.getVentas = this.getVentas.bind(this);
     this.handleVerVenta = this.handleVerVenta.bind(this);
@@ -168,7 +169,16 @@ class RegistrosVentas extends Component {
       this.getVentas();
     };
   }
+  
+  handleDescargarXML(nameFile) {
+    this.setState({
+      xml: nameFile,
+    });
+  }
 
+  // downloadxml(nameFile){
+  //   return `<a href="http://localhost:5000/api/facturador/descargas/xml/${nameFile}">Visit W3Schools</a>`;
+  // }
  async sendxml(IdRegistroVentas){
     try {
       // console.log("Before1");
@@ -359,14 +369,16 @@ class RegistrosVentas extends Component {
           parent="Ventas"
           child="Facturación Eletrónica"
         />
+
         <div>
           <RegistrosVentasUI
-            {...this.state}
+            {...this.state }
             handleVerVenta={this.handleVerVenta}
             pdfViewer={this.handleSavePDF}
             txtPLE={this.exportTxtPLE}
             handleMonthPickerChange={this.handleMonthPickerChange}
             handleEnviarVenta={this.handleEnviarVenta}
+            handleDescargarXML={this.handleDescargarXML}
           />
         </div>
       </>

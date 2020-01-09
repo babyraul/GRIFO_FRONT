@@ -252,7 +252,7 @@ const RegistrosVentasUI = props => {
 
   return (
     <>
-      <div className="container">
+      <div className="m-5">
         <div className="d-flex justify-content-end">
           <div className="p-1">
             <MonthPickerInput
@@ -266,7 +266,7 @@ const RegistrosVentasUI = props => {
           </div>
           <div className="p-1">
             <button className="btn btn-outline-warning" onClick={props.txtPLE}>
-              {<i class="fas fa-file-export"></i>}
+              {<i className="fas fa-file-export"></i>}
             </button>
           </div>
           <div className="p-1">
@@ -304,8 +304,9 @@ const RegistrosVentasUI = props => {
             {
               columns: [
                 {
-                  Header: "Opciones",
+                  Header: "Opcioness",
                   id: "IdRegistroVenta",
+                  width: 200,
                   accessor: d => d.IdRegistroVenta,
                   filterMethod: (filter, rows) =>
                     matchSorter(rows, filter.value, {
@@ -314,33 +315,61 @@ const RegistrosVentasUI = props => {
                   Cell: f => {
                     return (
                       <div align="center">
-                        <button
+                        {/* <button
                           className="btn btn-outline-primary"
                           onClick={props.handleVerVenta(
                             f.original.IdRegistroVenta
                           )}
                         >
                           {<i class="fas fa-money-check"></i>}
-                        </button>
+                        </button> */}
 
                         <button
-                          className="btn btn-outline-success"
+                          className="btn btn-primary"
+                          title="Enviar a Operador"
                           onClick={props.handleEnviarVenta(
                             f.original.IdRegistroVenta
                           )}
                         >
-                          {<i class="fas fa-file-import"></i>}
+                          {<i className="fas fa-file-import"></i>}
                         </button>
                         
                         {/* <button
-                            IdRegistroVenta={f.value}
-                            value={f.original.IdRegistroVenta}
-                            type="button"
-                            className="btn btn-outline-danger ml-3"
-                          //   onClick={props.handleAnularVenta(f.original.IdRegistroVenta)}
+                          className="btn btn-outline-success ml-1"
+                          title="Enviar a Operador"
+                          type="submit" 
+                          formaction={`http://localhost:5000/api/facturador/descargas/xml/${f.original.Ruc}-${f.original.CodigoTipoComprobante}-${f.original.Serie}-${f.original.NumeroComprobante}`}
+                        >
+                          {<i className="fas fa-download"></i>}
+                        </button> */}
+
+                        <a 
+                          className="btn btn-outline-success ml-1 "
+                          target ="_blank"
+                          href={`http://localhost:5000/api/facturador/descargas/xml/${f.original.Ruc}-${f.original.CodigoTipoComprobante}-${f.original.Serie}-${f.original.NumeroComprobante}`}
+                          title = "Descargar XML"
+                        >
+                          <i className="fas fa-download"></i>
+                        </a>
+
+                        <a 
+                          className="btn btn-outline-info ml-1"
+                          target ="_blank"
+                          href={`http://localhost:5000/api/facturador/descargas/cdr/${f.original.Ruc}-${f.original.CodigoTipoComprobante}-${f.original.Serie}-${f.original.NumeroComprobante}`}
+                          title = "Descargar CDR"
+                        >
+                          <i className="fas fa-file-archive"></i>
+                        </a>
+                          
+                          <button
+                            className="btn btn-outline-danger ml-1"
+                            title="Descargar PDF"
+                            // onClick={props.handleDescargarXML(
+                            //   f.original.IdRegistroVenta
+                            // )}
                           >
-                            {<i className="fas fa-trash-alt"></i>}
-                          </button> */}
+                            {<i className="fas fa-file-pdf"></i>}
+                          </button>
                       </div>
                     );
                   }
@@ -438,62 +467,62 @@ const RegistrosVentasUI = props => {
                     };
                   }
                 },
-                {
-                  Header: "Sucursal",
-                  id: "Sucursal",
-                  accessor: d => d.Sucursal,
-                  filterMethod: (filter, rows) =>
-                    matchSorter(rows, filter.value, { keys: ["Sucursal"] }),
-                  filterAll: true,
-                  getProps: (state, rowInfo, column) => {
-                    return {
-                      style: {
-                        background:
-                          rowInfo && rowInfo.row.Estado === "ANULADA"
-                            ? "#ffcccc"
-                            : null
-                      }
-                    };
-                  }
-                },
-                {
-                  Header: "Modalidad Pago",
-                  id: "IdModalidadPago",
-                  accessor: d => d.IdModalidadPago,
-                  filterMethod: (filter, rows) =>
-                    matchSorter(rows, filter.value, { keys: ["IdModalidadPago"] }),
-                  filterAll: true,
-                  getProps: (state, rowInfo, column) => {
-                    return {
-                      style: {
-                        background:
-                          rowInfo && rowInfo.row.Estado === "ANULADA"
-                            ? "#ffcccc"
-                            : null
-                      }
-                    };
-                  }
-                },
-                {
-                  Header: "Estado",
-                  id: "Estado",
-                  accessor: d => d.Estado,
-                  filterMethod: (filter, rows) =>
-                    matchSorter(rows, filter.value, {
-                      keys: ["Estado"]
-                    }),
-                  filterAll: true,
-                  getProps: (state, rowInfo, column) => {
-                    return {
-                      style: {
-                        background:
-                          rowInfo && rowInfo.row.Estado === "ANULADA"
-                            ? "#ffcccc"
-                            : null
-                      }
-                    };
-                  }
-                },
+                // {
+                //   Header: "Sucursal",
+                //   id: "Sucursal",
+                //   accessor: d => d.Sucursal,
+                //   filterMethod: (filter, rows) =>
+                //     matchSorter(rows, filter.value, { keys: ["Sucursal"] }),
+                //   filterAll: true,
+                //   getProps: (state, rowInfo, column) => {
+                //     return {
+                //       style: {
+                //         background:
+                //           rowInfo && rowInfo.row.Estado === "ANULADA"
+                //             ? "#ffcccc"
+                //             : null
+                //       }
+                //     };
+                //   }
+                // },
+                // {
+                //   Header: "Modalidad Pago",
+                //   id: "IdModalidadPago",
+                //   accessor: d => d.IdModalidadPago,
+                //   filterMethod: (filter, rows) =>
+                //     matchSorter(rows, filter.value, { keys: ["IdModalidadPago"] }),
+                //   filterAll: true,
+                //   getProps: (state, rowInfo, column) => {
+                //     return {
+                //       style: {
+                //         background:
+                //           rowInfo && rowInfo.row.Estado === "ANULADA"
+                //             ? "#ffcccc"
+                //             : null
+                //       }
+                //     };
+                //   }
+                // },
+                // {
+                //   Header: "Estado",
+                //   id: "Estado",
+                //   accessor: d => d.Estado,
+                //   filterMethod: (filter, rows) =>
+                //     matchSorter(rows, filter.value, {
+                //       keys: ["Estado"]
+                //     }),
+                //   filterAll: true,
+                //   getProps: (state, rowInfo, column) => {
+                //     return {
+                //       style: {
+                //         background:
+                //           rowInfo && rowInfo.row.Estado === "ANULADA"
+                //             ? "#ffcccc"
+                //             : null
+                //       }
+                //     };
+                //   }
+                // },
                 {
                   Header: "Tipo Comprobante",
                   id: "TipoComprobante",
@@ -535,7 +564,7 @@ const RegistrosVentasUI = props => {
                   }
                 },
                 {
-                  Header: "Numero Comprobante",
+                  Header: "Nro Comprobante",
                   id: "NumeroComprobante",
                   accessor: d => d.NumeroComprobante,
                   filterMethod: (filter, rows) =>
@@ -554,26 +583,26 @@ const RegistrosVentasUI = props => {
                     };
                   }
                 },
-                {
-                  Header: "Moneda",
-                  id: "Abreviatura",
-                  accessor: d => d.Abreviatura,
-                  filterMethod: (filter, rows) =>
-                    matchSorter(rows, filter.value, {
-                      keys: ["Abreviatura"]
-                    }),
-                  filterAll: true,
-                  getProps: (state, rowInfo, column) => {
-                    return {
-                      style: {
-                        background:
-                          rowInfo && rowInfo.row.Estado === "ANULADA"
-                            ? "#ffcccc"
-                            : null
-                      }
-                    };
-                  }
-                },
+                // {
+                //   Header: "Moneda",
+                //   id: "Abreviatura",
+                //   accessor: d => d.Abreviatura,
+                //   filterMethod: (filter, rows) =>
+                //     matchSorter(rows, filter.value, {
+                //       keys: ["Abreviatura"]
+                //     }),
+                //   filterAll: true,
+                //   getProps: (state, rowInfo, column) => {
+                //     return {
+                //       style: {
+                //         background:
+                //           rowInfo && rowInfo.row.Estado === "ANULADA"
+                //             ? "#ffcccc"
+                //             : null
+                //       }
+                //     };
+                //   }
+                // },
                 {
                   Header: "Total",
                   id: "Total",
@@ -735,6 +764,16 @@ const RegistrosVentasUI = props => {
           rowsText="filas"
           pageText="Página"
           pageSizeOptions={[10, 20, 25, 50, 100]}
+          // SubComponent={row => {
+          //   return (
+          //     <div>
+          //       You can put any component you want here, even another React Table! You
+          //       even have access to the row-level data if you need! Spark-charts,
+          //       drill-throughs, infographics... the possibilities are endless!
+          //     </div>
+          //   )
+          // }}
+          
         />
       </div>
     </>
