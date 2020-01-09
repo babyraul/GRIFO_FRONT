@@ -26,7 +26,7 @@ import swal from "sweetalert";
 import PreventaAlmacenes from "./PreventaAlmacenes"
 import { RUC, BOLETA, VALE, FACTURA } from "../../Global.js";
 import PreventaModalDescuentos from "./PreventaModalDescuentos.js";
-import { calcularVenta } from "../../helpers/calcularVenta.js";
+import { calcularVenta, setPreciosYDescuentoDI } from "../../helpers/calcularVenta.js";
 
 class PreVentaAdd extends React.Component{
     constructor(){
@@ -348,6 +348,9 @@ class PreVentaAdd extends React.Component{
     TributosInProductos = productos =>{
         for (let i = 0; i < productos.length; i++) {
             productos[i].Tributos = JSON.parse(productos[i].Tributos)
+            const itemCalculado = setPreciosYDescuentoDI(productos[i])
+            productos[i].Precio = itemCalculado.PrecioVenta
+            productos[i].Gratuito = parseInt(productos[i].Gratuito) 
         }
         this.setState(this.state.dataProductos)
     }
@@ -573,7 +576,6 @@ class PreVentaAdd extends React.Component{
                     PrecioVenta:dp.Precio, 
                     Total:dp.Precio,
                     mensaje:"",
-                    Descuento:0,
                     IdDetallePreventa:"",
                     Tributos:dp.Tributos,
                     PrecioEspecial:FindPrecioEspecial(this.state.dataProductos.productos,item),
@@ -808,10 +810,10 @@ class PreVentaAdd extends React.Component{
 
         const {value } = e.target;
         const precioSelected = e.nativeEvent.target[e.nativeEvent.target.selectedIndex].text
-        listaItems[key].Precio=value
-        listaItems[key].PrecioVenta=value
-        listaItems[key].Total=value*listaItems[key].Cantidad
-        listaItems[key].PrecioReferencial=value
+        listaItems[key].Precio= parseFloat(value) 
+        listaItems[key].PrecioVenta= parseFloat(value) 
+        listaItems[key].Total= value*listaItems[key].Cantidad
+        listaItems[key].PrecioReferencial= parseFloat(value) 
         listaItems[key].ValorUnitario = FindPrecioUnitario(this.state.dataProductos.productos,item,precioSelected)
         this.setState(this.state.detallePreventa)
         
