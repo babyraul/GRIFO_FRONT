@@ -350,6 +350,7 @@ class PreVentaAdd extends React.Component{
             productos[i].Tributos = JSON.parse(productos[i].Tributos)
             const itemCalculado = setPreciosYDescuentoDI(productos[i])
             productos[i].Precio = itemCalculado.PrecioVenta
+            productos[i].Gratuito = parseInt(productos[i].Gratuito) 
         }
         this.setState(this.state.dataProductos)
     }
@@ -809,10 +810,10 @@ class PreVentaAdd extends React.Component{
 
         const {value } = e.target;
         const precioSelected = e.nativeEvent.target[e.nativeEvent.target.selectedIndex].text
-        listaItems[key].Precio=value
-        listaItems[key].PrecioVenta=value
-        listaItems[key].Total=value*listaItems[key].Cantidad
-        listaItems[key].PrecioReferencial=value
+        listaItems[key].Precio= parseFloat(value) 
+        listaItems[key].PrecioVenta= parseFloat(value) 
+        listaItems[key].Total= value*listaItems[key].Cantidad
+        listaItems[key].PrecioReferencial= parseFloat(value) 
         listaItems[key].ValorUnitario = FindPrecioUnitario(this.state.dataProductos.productos,item,precioSelected)
         this.setState(this.state.detallePreventa)
         
@@ -870,14 +871,30 @@ class PreVentaAdd extends React.Component{
 
     montoTotalDetalle=(items)=>{
         
-        //console.log(items)
-        const Preventa ={
-            Items:items
-        }
-
-        const ventaCalculada = calcularVenta(Preventa)
+        const lista = items.map(item=>{
+            const {
+                PrecioVenta,
+                Tributos,
+                TasaISC,
+                Cantidad,
+                Gratuito,
+                Descuento} = item
+            return({
+                PrecioVenta,
+                Tributos,
+                TasaISC,
+                Cantidad,
+                Gratuito,
+                DescuentoDI:Descuento
+            })
+        })
         
-        //console.log(ventaCalculada)
+        const Preventa ={
+            Items:lista
+        }
+        // debugger
+        const ventaCalculada = calcularVenta(Preventa)
+        // debugger
 
         this.setState({
             Gravado:ventaCalculada.Gravadas.toLocaleString("en", {

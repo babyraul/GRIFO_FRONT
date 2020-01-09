@@ -220,7 +220,7 @@ class PreVentaEdit extends React.Component{
           try {
             const response = await fetch(`/api/gestionPreventas/detallepreventa/${IdPreventa}`);
             const data = await response.json();
-            console.log(data)
+            //console.log(data)
             this.setState({
               loading: false,
               dataDetalle: data
@@ -266,19 +266,36 @@ class PreVentaEdit extends React.Component{
         }
         
         this.setState(this.state.detallePreventa)
-        console.log(this.state.detallePreventa)
+        //console.log(this.state.detallePreventa)
         this.montoTotalDetalle(this.state.detallePreventa.detalleItem) 
     }
 
     montoTotalDetalle=(items)=>{
-        console.log(items)
+
+        const lista = items.map(item=>{
+            const {
+                PrecioVenta,
+                Tributos,
+                TasaISC,
+                Cantidad,
+                Gratuito,
+                Descuento} = item
+            return({
+                PrecioVenta,
+                Tributos,
+                TasaISC,
+                Cantidad,
+                Gratuito,
+                DescuentoDI:Descuento
+            })
+        })
+        
         const Preventa ={
-            Items:items
+            Items:lista
         }
-        
+        // debugger
         const ventaCalculada = calcularVenta(Preventa)
-        
-        console.log(ventaCalculada)
+        // debugger
 
         this.setState({
             Gravado:ventaCalculada.Gravadas.toLocaleString("en", {
@@ -450,6 +467,7 @@ class PreVentaEdit extends React.Component{
             productos[i].Tributos = JSON.parse(productos[i].Tributos)
             const itemCalculado = setPreciosYDescuentoDI(productos[i])
             productos[i].Precio = itemCalculado.PrecioVenta
+            productos[i].Gratuito = parseInt(productos[i].Gratuito) 
         }
         this.setState(this.state.dataProductos)
     }
@@ -966,10 +984,10 @@ class PreVentaEdit extends React.Component{
         const {value } = e.target;
         const precioSelected = e.nativeEvent.target[e.nativeEvent.target.selectedIndex].text
         //console.log(precioSelected)
-        listaItems[key].Precio=value
-        listaItems[key].PrecioVenta=value
-        listaItems[key].Total=value*listaItems[key].Cantidad
-        listaItems[key].PrecioReferencial=value
+        listaItems[key].Precio= parseFloat(value) 
+        listaItems[key].PrecioVenta= parseFloat(value) 
+        listaItems[key].Total= value*listaItems[key].Cantidad
+        listaItems[key].PrecioReferencial= parseFloat(value) 
         listaItems[key].ValorUnitario = FindPrecioUnitario(this.state.dataProductos.productos,item,precioSelected)
         this.setState(this.state.detallePreventa)
         
@@ -1031,15 +1049,15 @@ class PreVentaEdit extends React.Component{
         
         const {value } = event.target;
 
-        listaItems[key].PrecioVenta=value
+        listaItems[key].PrecioVenta = parseFloat(value)
 
-        
         if (item.mensaje=="") {
             listaItems[key].Total=value*listaItems[key].Cantidad - listaItems[key].Descuento
+            //debugger
             this.setState(this.state.detallePreventa)
             this.montoTotalDetalle(listaItems)
         }
-
+        
         this.ActualizarDetallePreventa(listaItems[key])
     }
 
