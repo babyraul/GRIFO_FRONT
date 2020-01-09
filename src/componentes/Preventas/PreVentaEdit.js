@@ -272,13 +272,19 @@ class PreVentaEdit extends React.Component{
 
     montoTotalDetalle=(items)=>{
         console.log(items)
+
+        for (let i = 0; i < items.length; i++) {
+            delete items[i].ValorUnitario; 
+        }
+        
+        console.log(this.state.detallePreventa.detalleItem)
         const Preventa ={
             Items:items
         }
         
         const ventaCalculada = calcularVenta(Preventa)
-        
-        console.log(ventaCalculada)
+        //debugger
+        //console.log(ventaCalculada)
 
         this.setState({
             Gravado:ventaCalculada.Gravadas.toLocaleString("en", {
@@ -450,6 +456,7 @@ class PreVentaEdit extends React.Component{
             productos[i].Tributos = JSON.parse(productos[i].Tributos)
             const itemCalculado = setPreciosYDescuentoDI(productos[i])
             productos[i].Precio = itemCalculado.PrecioVenta
+            productos[i].Gratuito = parseInt(productos[i].Gratuito) 
         }
         this.setState(this.state.dataProductos)
     }
@@ -1031,15 +1038,15 @@ class PreVentaEdit extends React.Component{
         
         const {value } = event.target;
 
-        listaItems[key].PrecioVenta=value
+        listaItems[key].PrecioVenta = parseFloat(value)
 
-        
         if (item.mensaje=="") {
             listaItems[key].Total=value*listaItems[key].Cantidad - listaItems[key].Descuento
+            //debugger
             this.setState(this.state.detallePreventa)
-            this.montoTotalDetalle(listaItems)
+            
         }
-
+this.montoTotalDetalle(listaItems)
         this.ActualizarDetallePreventa(listaItems[key])
     }
 
