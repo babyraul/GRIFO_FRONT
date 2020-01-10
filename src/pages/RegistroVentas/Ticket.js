@@ -163,7 +163,7 @@ async function printTicket(DetallesVenta, Venta) {
       halign: "left"
     },
     columns: [
-      { header: "PRODUCTO", dataKey: "NombreProducto" },
+      { header: "DESCRIPCIÓN", dataKey: "NombreProducto" },
       { header: "CANTIDAD", dataKey: "Cantidad" },
       { header: "PRECIO", dataKey: "PrecioVenta" }
     ],
@@ -179,15 +179,18 @@ async function printTicket(DetallesVenta, Venta) {
   const totalesStyle = new Style(8, "bold", 1.15, "right");
   const totalesTittleSection = new Section(doc, 23, 0, totalesStyle, 25);
 
-  let totalesTitle = ["DESCUENTO:", "TOTAL:", "VUELTO:"];
+  let totalesTitle = ["DESCUENTO:  "  + `${Venta.Simbolo}`, "TOTAL:  "  + `${Venta.Simbolo}`, "VUELTO:  "  + `${Venta.Simbolo}`];
 
   if (Venta.IdTipoDocumentoSunat !== VALE) {
     const ImpuestosTitle = [
-      "GRAVADAS:",
-      "EXONERADAS:",
-      "INAFECTAS:",
-      "IGV:",
-      "ICBPER:"
+      "GRAVADO:  " + `${Venta.Simbolo}`,
+      "EXONERADO:  " + `${Venta.Simbolo}`,
+      "INAFECTO:  " + `${Venta.Simbolo}`,
+      "GRATUITO:  " + `${Venta.Simbolo}`,
+      "IGV:  " + `${Venta.Simbolo}`,
+      "ICBPER:  " + `${Venta.Simbolo}`,
+      "ISC:  " + `${Venta.Simbolo}`,
+      "IVAP:  " + `${Venta.Simbolo}`
     ];
 
     totalesTitle = [...ImpuestosTitle, ...totalesTitle];
@@ -213,6 +216,11 @@ async function printTicket(DetallesVenta, Venta) {
       minimumFractionDigits: 2,
       maximumFractionDigits: 2
     }) || "0.00";
+    let gratuitas =
+      Venta.Gratuitas.toLocaleString("en", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      }) || "0.00";
   let igv =
     Venta.IGV.toLocaleString("en", {
       minimumFractionDigits: 2,
@@ -223,6 +231,16 @@ async function printTicket(DetallesVenta, Venta) {
       minimumFractionDigits: 2,
       maximumFractionDigits: 2
     }) || "0.00";
+    let isc =
+      Venta.ISC.toLocaleString("en", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      }) || "0.00";
+      let ivap =
+        Venta.IVAP.toLocaleString("en", {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2
+        }) || "0.00";
   let total =
     Venta.Total.toLocaleString("en", {
       minimumFractionDigits: 2,
@@ -239,19 +257,24 @@ async function printTicket(DetallesVenta, Venta) {
       maximumFractionDigits: 2
     }) || "0.00";
 
+   
   let totales = [
-    `${Venta.Simbolo} ${descuento}`,
-    `${Venta.Simbolo} ${total}`,
-    `${Venta.Simbolo} ${vuelto}`
+    `${descuento}`,
+    `${total}`,
+    `${vuelto}`
   ];
 
   if (Venta.IdTipoDocumentoSunat !== VALE) {
-    const Impuestos = [
-      `${Venta.Simbolo} ${gravadas}`,
-      `${Venta.Simbolo} ${exoneradas}`,
-      `${Venta.Simbolo} ${inafectas}`,
-      `${Venta.Simbolo} ${igv}`,
-      `${Venta.Simbolo} ${icbper}`
+
+     const Impuestos = [
+      `${gravadas}`,
+      `${exoneradas}`,
+      `${inafectas}`,
+      `${gratuitas}`,
+      `${igv}`,
+      `${icbper}`,
+      `${isc}`,
+      `${ivap}`
     ];
 
     totales = [...Impuestos, ...totales];

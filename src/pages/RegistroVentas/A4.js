@@ -135,7 +135,7 @@ async function printA4(DetallesVenta, Venta) {
     columns: [
       { header: "ITEM", dataKey: "Indice" },
       { header: "CÓDIGO", dataKey: "Codigo" },
-      { header: "PRODUCTO", dataKey: "NombreProducto" },
+      { header: "DESCRIPCIÓN", dataKey: "NombreProducto" },
       { header: "CANTIDAD", dataKey: "Cantidad" },
       { header: "MEDIDA", dataKey: "Unidad" },
       { header: "PRECIO", dataKey: "PrecioVenta" },
@@ -176,15 +176,18 @@ async function printA4(DetallesVenta, Venta) {
   const totalesStyle = new Style(10, "bold", 1.15, 'right');
   const totalesTittleSection = new Section(doc, 130, 0, totalesStyle, 40);
 
-  let totalesTitle = ["DESCUENTO:", "TOTAL:", "VUELTO:"];
+  let totalesTitle = ["DESCUENTO:  " + `${Venta.Simbolo}`, "TOTAL:  " + `${Venta.Simbolo}`, "VUELTO:  " + `${Venta.Simbolo}`];
 
   if (Venta.IdTipoDocumentoSunat !== VALE) {
     const ImpuestosTitle = [
-      "GRAVADAS:",
-      "EXONERADAS:",
-      "INAFECTAS:",
-      "IGV:",
-      "ICBPER:"
+      "GRAVADO:  " + `${Venta.Simbolo}`,
+      "EXONERADO:  " + `${Venta.Simbolo}`,
+      "INAFECTO:  " + `${Venta.Simbolo}`,
+      "GRATUITO:  " + `${Venta.Simbolo}`,
+      "IGV:  " + `${Venta.Simbolo}`,
+      "ICBPER:  " + `${Venta.Simbolo}`,
+      "ISC:  " + `${Venta.Simbolo}`,
+      "IVAP:  " + `${Venta.Simbolo}`
     ];
 
     totalesTitle = [...ImpuestosTitle, ...totalesTitle];
@@ -197,8 +200,11 @@ async function printA4(DetallesVenta, Venta) {
   let gravadas = Venta.Gravadas.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2}) || "0.00";
   let exoneradas = Venta.Exoneradas.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2}) || "0.00";
   let inafectas = Venta.Inafectas.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2}) || "0.00";
+  let gratuitas = Venta.Gratuitas.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2}) || "0.00";
   let igv = Venta.IGV.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2}) || "0.00";
   let icbper = Venta.ICBPER.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2}) || "0.00";
+  let isc = Venta.ISC.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2}) || "0.00";
+  let ivap = Venta.IVAP.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2}) || "0.00";
   let total = Venta.Total.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2}) || "0.00";
   let vuelto = Venta.Vuelto.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2}) || "0.00";
   let descuento = Venta.DescuentoTotal.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2}) || "0.00";
@@ -206,18 +212,21 @@ async function printA4(DetallesVenta, Venta) {
   const totalesMontoSection = new Section(doc, 160, 0, totalesStyle, 40);
 
   let totales = [
-    `${Venta.Simbolo} ${descuento}`,
-    `${Venta.Simbolo} ${total}`,
-    `${Venta.Simbolo} ${vuelto}`
+    `${descuento}`,
+    `${total}`,
+    `${vuelto}`
   ];
 
   if (Venta.IdTipoDocumentoSunat !== VALE) {
     const Impuestos = [
-      `${Venta.Simbolo} ${gravadas}`,
-      `${Venta.Simbolo} ${exoneradas}`,
-      `${Venta.Simbolo} ${inafectas}`,
-      `${Venta.Simbolo} ${igv}`,
-      `${Venta.Simbolo} ${icbper}`
+      `${gravadas}`,
+      `${exoneradas}`,
+      `${inafectas}`,
+      `${gratuitas}`,
+      `${igv}`,
+      `${icbper}`,
+      `${isc}`,
+      `${ivap}`
     ];
 
     totales = [...Impuestos, ...totales];

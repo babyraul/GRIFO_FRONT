@@ -5,6 +5,7 @@ import parent_icon_header from "../../componentes/images/icons8-barcode-52.png";
 import child_icon_header from "../../componentes/images/icons8-clipboard-52.png";
 import jsPDF from "jspdf";
 import swal from "sweetalert";
+import printA4 from "../../pages/RegistroVentas/A4";
 
 class RegistrosVentas extends Component {
   constructor(props) {
@@ -20,10 +21,12 @@ class RegistrosVentas extends Component {
       xmlresponse: null,
       objCE: null,
       xml:null,
+      Venta: [],
+      DetallesVenta: [],
     };
     this.getVentas = this.getVentas.bind(this);
     this.handleVerVenta = this.handleVerVenta.bind(this);
-    this.handleSavePDF = this.handleSavePDF.bind(this);
+    this.handleDescargarPDF = this.handleDescargarPDF.bind(this);
     this.exportTxtPLE = this.exportTxtPLE.bind(this);
     this.getRUC = this.getRUC.bind(this);
     this.downloadPLE = this.downloadPLE.bind(this);
@@ -40,13 +43,21 @@ class RegistrosVentas extends Component {
 
     this.getVentas();
     this.getRUC();
-  }
 
+    this.intervalId = setInterval(this.getVentas(),5000);
+  }
+  
+  componentWillUnmount(){
+      clearInterval(this.intervalId);
+  }
+  
   async getVentas() {
     await fetch("/api/ventas/listaCE")
       .then(response => response.json())
-      .then(ventas =>
+      .then(ventas =>{
+        console.log(ventas)
         this.setState({ ventas: ventas.respuesta, isLoading: false })
+        }
       )
       .catch(error => this.setState({ error, isLoading: false }));
   }
@@ -194,171 +205,49 @@ class RegistrosVentas extends Component {
       this.setState({ error, isLoading: false });
     }
   }
-  handleSavePDF() {
-    const mmPageSize = [700, 450];
-    const ptPageSize = mmPageSize.map(coord => coord * 2.83465);
 
-    let doc = new jsPDF({
-      orientation: "landscape",
-      format: ptPageSize
-    });
-    var pageHeight =
-      doc.internal.pageSize.height || doc.internal.pageSize.getHeight();
-    var pageWidth =
-      doc.internal.pageSize.width || doc.internal.pageSize.getWidth();
-    doc.setFontSize(14);
-    doc.text("REPORTE DE VENTAS", 115, 10);
-    doc.autoTable({
-      body: this.state.reportePLE,
-      theme: "grid",
-      columnStyles: {
-        text: {
-          columnWidth: "wrap",
-          overflow: "linebreak",
-          halign: "right",
-          valign: "middle"
-        },
-        CodigoUnicoOperacion: {
-          columnWidth: 25,
-          halign: "right",
-          valign: "middle",
-          overflow: "linebreak"
-        },
-        FechaEmision: {
-          columnWidth: 25,
-          halign: "right",
-          valign: "middle",
-          overflow: "linebreak"
-        },
-        FechaVencimiento: {
-          columnWidth: 28,
-          halign: "right",
-          valign: "middle",
-          overflow: "linebreak"
-        },
-        TipoComprobante: {
-          columnWidth: 20,
-          halign: "right"
-        },
-        Serie: {
-          columnWidth: 20,
-          halign: "right"
-        },
-        NumeroComprobante: {
-          columnWidth: 20,
-          halign: "right"
-        },
-        TipoDocumentoCliente: {
-          columnWidth: 20,
-          halign: "right"
-        },
-        NroTipoDocumentoCliente: {
-          columnWidth: 30,
-          halign: "right"
-        },
-        RazonSocial: {
-          columnWidth: 80,
-          halign: "right"
-        },
-        Exportacion: {
-          columnWidth: 30,
-          halign: "right"
-        },
-        Gravadas: {
-          columnWidth: 30,
-          halign: "right"
-        },
-        Exoneradas: {
-          columnWidth: 30,
-          halign: "right"
-        },
-        Inafectas: {
-          columnWidth: 30,
-          halign: "right"
-        },
-        ISC: {
-          columnWidth: 30,
-          halign: "right"
-        },
-        IGV: {
-          columnWidth: 30,
-          halign: "right"
-        },
-        ICBPER: {
-          columnWidth: 30,
-          halign: "right"
-        },
-        Total: {
-          columnWidth: 30,
-          halign: "right"
-        },
-        TipoCambio: {
-          columnWidth: 30,
-          halign: "right"
-        },
-        FechaComprobanteModificado: {
-          columnWidth: 30,
-          halign: "right"
-        },
-        CodigoTipoComprobanteModificado: {
-          columnWidth: 20,
-          halign: "right"
-        },
-        SerieComprobanteModificado: {
-          columnWidth: 20,
-          halign: "right"
-        },
-        NumeroComprobanteModificado: {
-          columnWidth: 30,
-          halign: "right"
-        },
-      },
-      columns: [
-        { header: "CUO", dataKey: "CodigoUnicoOperacion" },
-        { header: "EMISIÓN", dataKey: "FechaEmision" },
-        { header: "VENCIMIENTO", dataKey: "FechaVencimiento" },
-        { header: "TIPO COMPROB.", dataKey: "TipoComprobante" },
-        { header: "SERIE", dataKey: "Serie" },
-        { header: "NÚMERO", dataKey: "NumeroComprobante" },
-        { header: "TIPO CLIENTE", dataKey: "TipoDocumentoCliente" },
-        {
-          header: "NRO. DOCUMENTO",
-          dataKey: "NroTipoDocumentoCliente"
-        },
-        { header: "RAZÓN SOCIAL", dataKey: "RazonSocial" },
-        { header: "EXPORTACIÓN", dataKey: "Exportacion" },
-        { header: "GRAVADAS", dataKey: "Gravadas" },
-        { header: "EXONERADAS", dataKey: "Exoneradas" },
-        { header: "INAFECTAS", dataKey: "Inafectas" },
-        { header: "ISC", dataKey: "ISC" },
-        { header: "IGV", dataKey: "IGV" },
-        { header: "ICBPER", dataKey: "ICBPER" },
-        { header: "TOTAL", dataKey: "Total" },
-        { header: "TIPO CAMBIO", dataKey: "TipoCambio" },
-        {
-          header: "FECHA COMPROBANTE MODIFICADO",
-          dataKey: "FechaComprobanteModificado"
-        },
-        {
-          header: "CODIGO",
-          dataKey: "CodigoTipoComprobanteModificado"
-        },
-        {
-          header: "SERIE",
-          dataKey: "SerieComprobanteModificado"
-        },
-        {
-          header: "NUMERO",
-          dataKey: "NumeroComprobanteModificado"
-        }
-      ]
-    });
-    doc.setFontSize(10);
-    doc.setFontType("italic");
-    doc.text("Contatrib ERP", pageWidth - 7, pageHeight - 7, "right");
+  //CREAR ARCHIVO PDF
+  async getVenta(IdRegistroVenta) {
+    // var IdRegistroVenta = this.props.match.params.IdRegistroVenta;
 
-    doc.save("reporte_ventas.pdf");
+    await fetch(`/api/ventas/get/${IdRegistroVenta}`)
+      .then(response => response.json())
+      .then(Venta =>
+        this.setState({
+          Venta: Venta.respuesta[0],
+          isLoading: false
+        })
+      )
+      .catch(error => this.setState({ error, isLoading: false }));
   }
+
+  async getDetalleVenta(IdRegistroVenta) {
+    // var IdRegistroVenta = this.props.match.params.IdRegistroVenta;
+
+    await fetch(`/api/ventas/detalles/${IdRegistroVenta}`)
+      .then(response => response.json())
+      .then(DetallesVenta =>
+        this.setState({
+          DetallesVenta: DetallesVenta.respuesta,
+          isLoading: false
+        })
+      )
+      .catch(error => this.setState({ error, isLoading: false }));
+  }
+
+  handleDescargarPDF(IdRegistroVenta) {
+    return async ()=>{
+      console.log("handleDescargarPDF: ", IdRegistroVenta);  
+      await this.DescargarPDF(IdRegistroVenta);
+    }
+  }
+  async DescargarPDF(IdRegistroVenta){
+    await this.getVenta(IdRegistroVenta);
+    await this.getDetalleVenta(IdRegistroVenta);
+    await printA4(this.state.DetallesVenta, this.state.Venta);
+  }
+
+  
 
   render() {
     return (
@@ -379,6 +268,7 @@ class RegistrosVentas extends Component {
             handleMonthPickerChange={this.handleMonthPickerChange}
             handleEnviarVenta={this.handleEnviarVenta}
             handleDescargarXML={this.handleDescargarXML}
+            handleDescargarPDF={this.handleDescargarPDF}
           />
         </div>
       </>

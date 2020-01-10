@@ -232,6 +232,18 @@ class DetalleRegistroVale extends Component {
             />
           </div>
           <div className="form-group row">
+            <label className="col-2">Gratuitas</label>
+            <input
+              type="text"
+              name="Nombre"
+              autoFocus
+              value={Vale.Gratuitas && Vale.Gratuitas.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2})}
+              className="form-control col-2"
+              required
+              readOnly
+            />
+          </div>
+          <div className="form-group row">
             <label className="col-2">IGV</label>
             <input
               type="text"
@@ -250,6 +262,30 @@ class DetalleRegistroVale extends Component {
               name="Nombre"
               autoFocus
               value={Vale.ICBPER && Vale.ICBPER.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2})}
+              className="form-control col-2"
+              required
+              readOnly
+            />
+          </div>
+          <div className="form-group row">
+            <label className="col-2">ISC</label>
+            <input
+              type="text"
+              name="Nombre"
+              autoFocus
+              value={Vale.ISC && Vale.ISC.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2})}
+              className="form-control col-2"
+              required
+              readOnly
+            />
+          </div>
+          <div className="form-group row">
+            <label className="col-2">IVAP</label>
+            <input
+              type="text"
+              name="Nombre"
+              autoFocus
+              value={Vale.IVAP && Vale.IVAP.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2})}
               className="form-control col-2"
               required
               readOnly
@@ -463,14 +499,14 @@ class DetalleRegistroVale extends Component {
 
         <div className="detalles__venta">
           <div className="opciones__venta">
-            <button
+            {/* <button
               className="btn btn-outline-success ml-1 mr-1"
               // onClick={this.handleOnDeleteVale(
               //   this.state.Vale.IdVale
               // )}
             >
               Procesar {<i class="fas fa-ellipsis-h"></i>}
-            </button>
+            </button> */}
             {this.state.Vale.Estado !== "ANULADO" && (
               <button
                 className="btn btn-outline-danger ml-1 mr-1"
