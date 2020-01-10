@@ -264,15 +264,17 @@ const RegistrosVentasUI = props => {
               mode="calendarOnly"
             />
           </div>
-          <div className="p-1">
-            <button className="btn btn-outline-warning" onClick={props.txtPLE}>
+          {/* <div className="p-1">
+            <button className="btn btn-outline-warning" 
+            onClick={props.txtPLE}>
               {<i className="fas fa-file-export"></i>}
             </button>
-          </div>
+          </div> */}
           <div className="p-1">
             <button
               className="btn btn-outline-danger ml-1 mr-1"
               onClick={props.pdfViewer}
+              title="Exportar a PDF"
             >
               {<i className="fas fa-file-pdf"></i>}
             </button>
@@ -282,7 +284,8 @@ const RegistrosVentasUI = props => {
             <ExcelFile
               element={
                 <button
-                  className="btn btn-outline-success"                  
+                  className="btn btn-outline-success"  
+                  title="Exportar a Excel"                
                 >
                   <i className="fas fa-file-excel"></i>
                 </button>
@@ -358,15 +361,15 @@ const RegistrosVentasUI = props => {
                           href={`http://localhost:5000/api/facturador/descargas/cdr/${f.original.Ruc}-${f.original.CodigoTipoComprobante}-${f.original.Serie}-${f.original.NumeroComprobante}`}
                           title = "Descargar CDR"
                         >
-                          <i className="fas fa-file-archive"></i>
+                          <i className="fas fa-file-archive"></i> 
                         </a>
                           
                           <button
                             className="btn btn-outline-danger ml-1"
                             title="Descargar PDF"
-                            // onClick={props.handleDescargarXML(
-                            //   f.original.IdRegistroVenta
-                            // )}
+                            onClick={
+                              props.handleDescargarPDF(f.original.IdRegistroVenta)
+                            }
                           >
                             {<i className="fas fa-file-pdf"></i>}
                           </button>
