@@ -153,7 +153,7 @@ class Pagos extends Component {
 
 
     this.setState({
-      Total: ventaCalculada.Total,
+      Total: round(ventaCalculada.Total, 2),
       TotalInafectas: ventaCalculada.Inafectas,
       TotalExoneradas: ventaCalculada.Exoneradas,
       TotalGravadas: ventaCalculada.Gravadas,
