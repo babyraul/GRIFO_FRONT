@@ -84,15 +84,14 @@ export const setPreciosYDescuentoDI = (item, TasaIGV=TasaIGVGlobal, TasaICBPER=T
  * @param {Number} TasaICBPER 
  * @param {Number} TasaIVAP 
  */
-export const getDescuento = (item, TasaIGV=TasaIGVGlobal, TasaICBPER=TasaICBPERGlobal, TasaIVAP=TasaIVAPGlobal) => {
+export const getDescuento = (item, TasaIGV=TasaIGVGlobal, TasaIVAP=TasaIVAPGlobal) => {
     const {
         DescuentoDI,
         TasaISC,
         Tributos
     } = item;
     
-    const DescuentoSinICBPER =  DescuentoDI -        (Tributos.includes(TRIBUTO.ICBPER) ? TasaICBPER     : 0)
-    const DescuentoSinIVAP =    DescuentoSinICBPER / (Tributos.includes(TRIBUTO.IVAP)   ? (1 + TasaIVAP) : 1)
+    const DescuentoSinIVAP =    DescuentoDI /        (Tributos.includes(TRIBUTO.IVAP)   ? (1 + TasaIVAP) : 1)
     const DescuentoSinIGV =     DescuentoSinIVAP /   (Tributos.includes(TRIBUTO.IGV)    ? (1 + TasaIGV)  : 1)
     const Descuento =           DescuentoSinIGV /    (Tributos.includes(TRIBUTO.ISC)    ? (1 + TasaISC)  : 1)
 
@@ -289,9 +288,9 @@ export const calcularVentaNormalizada = Venta => {
  * {
  *     Descuento: 123,
  *     // PorcentajeDescuento: 0.10,  // alternativa al `Descuento` como monto
- *     TasaIGV: 0.18,
- *     TasaICBPER: 0.10,
- *     TasaIVAP: 0.04,
+ *     TasaIGV: 0.18,       // OPCIONAL: por defecto es la tasa actual que viene de `Globals.js`
+ *     TasaICBPER: 0.10,    // OPCIONAL: por defecto es la tasa actual que viene de `Globals.js`
+ *     TasaIVAP: 0.04,      // OPCIONAL: por defecto es la tasa actual que viene de `Globals.js`
  *     Items: [
  *         {
  *             ValorUnitario: 10,
@@ -301,7 +300,7 @@ export const calcularVentaNormalizada = Venta => {
  *             // PrecioVenta: 11.9,       // alternativa al `ValorUnitario`
  *             Cantidad: 40,
  *             // TasaISC: 0.0,            // cuando el producto está afectado por ISC
- *             Descuento: 5,
+ *             Descuento: 5,               // OPCIONAL: por defecto es 0
  *             // DescuentoDI: 5.9,
  *             Gratuito: true,
  *             Tributos: [TRIBUTO.IGV,TRIBUTO.ICBPER]
@@ -321,7 +320,7 @@ export const calcularVenta = _Venta => {
     Venta.TasaIGV = Venta.TasaIGV || TasaIGVGlobal;
     Venta.TasaICBPER = Venta.TasaICBPER || TasaICBPERGlobal;
     Venta.TasaIVAP = Venta.TasaIVAP || TasaIVAPGlobal;
-
+    
     /********************
      * Normalizar Items *
      ********************/
@@ -337,7 +336,7 @@ export const calcularVenta = _Venta => {
          ************************/
         if (!('Descuento' in item)) {
             if (!('DescuentoDI' in item))   item.Descuento = 0;
-            else                            item.Descuento = getDescuento(item);
+            else                            item.Descuento = getDescuento(item, Venta.TasaIGV, Venta.TasaIVAP);
         } else {
             item.Descuento = item.Descuento || 0;
         }
