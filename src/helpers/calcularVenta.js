@@ -320,7 +320,7 @@ export const calcularVenta = _Venta => {
     Venta.TasaIGV = Venta.TasaIGV || TasaIGVGlobal;
     Venta.TasaICBPER = Venta.TasaICBPER || TasaICBPERGlobal;
     Venta.TasaIVAP = Venta.TasaIVAP || TasaIVAPGlobal;
-
+    
     /********************
      * Normalizar Items *
      ********************/
