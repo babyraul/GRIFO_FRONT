@@ -164,9 +164,9 @@ class RegistrosVentas extends Component {
   }
 
   handleEnviarVenta(IdRegistroVentas) {
-    return () => {
-      this.sendxml(IdRegistroVentas);
-      this.getVentas();
+    return async () => {
+      await this.sendxml(IdRegistroVentas);
+      await this.getVentas();
     };
   }
   

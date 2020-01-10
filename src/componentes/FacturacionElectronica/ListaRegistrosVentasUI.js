@@ -393,43 +393,43 @@ const RegistrosVentasUI = props => {
                     };
                   }
                 },
-                {
-                  Header: "CodigoCE",
-                  id: "CodigoCE",
-                  accessor: d => d.CodigoCE,
-                  filterMethod: (filter, rows) =>
-                    matchSorter(rows, filter.value, { keys: ["CodigoCE"] }),
-                  filterAll: true,
-                  getProps: (state, rowInfo, column) => {
-                    return {
-                      style: {
-                        background:
-                          rowInfo && rowInfo.row.Estado === "ANULADA"
-                            ? "#ffcccc"
-                            : null
-                      }
-                    };
-                  }
-                },
+                // {
+                //   Header: "CodigoCE",
+                //   id: "CodigoCE",
+                //   accessor: d => d.CodigoCE,
+                //   filterMethod: (filter, rows) =>
+                //     matchSorter(rows, filter.value, { keys: ["CodigoCE"] }),
+                //   filterAll: true,
+                //   getProps: (state, rowInfo, column) => {
+                //     return {
+                //       style: {
+                //         background:
+                //           rowInfo && rowInfo.row.Estado === "ANULADA"
+                //             ? "#ffcccc"
+                //             : null
+                //       }
+                //     };
+                //   }
+                // },
 
-                {
-                  Header: "DescripcionCE",
-                  id: "DescripcionCE",
-                  accessor: d => d.DescripcionCE,
-                  filterMethod: (filter, rows) =>
-                    matchSorter(rows, filter.value, { keys: ["DescripcionCE"] }),
-                  filterAll: true,
-                  getProps: (state, rowInfo, column) => {
-                    return {
-                      style: {
-                        background:
-                          rowInfo && rowInfo.row.Estado === "ANULADA"
-                            ? "#ffcccc"
-                            : null
-                      }
-                    };
-                  }
-                },
+                // {
+                //   Header: "DescripcionCE",
+                //   id: "DescripcionCE",
+                //   accessor: d => d.DescripcionCE,
+                //   filterMethod: (filter, rows) =>
+                //     matchSorter(rows, filter.value, { keys: ["DescripcionCE"] }),
+                //   filterAll: true,
+                //   getProps: (state, rowInfo, column) => {
+                //     return {
+                //       style: {
+                //         background:
+                //           rowInfo && rowInfo.row.Estado === "ANULADA"
+                //             ? "#ffcccc"
+                //             : null
+                //       }
+                //     };
+                //   }
+                // },
 
                 {
                   Header: "Cliente",
@@ -606,7 +606,7 @@ const RegistrosVentasUI = props => {
                 {
                   Header: "Total",
                   id: "Total",
-                  accessor: d => d.Total.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2}),
+                  accessor: d => d.Total.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2})? d.Total.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2}) : 0.0,
                   filterMethod: (filter, rows) =>
                     matchSorter(rows, filter.value, {
                       keys: ["Total"]
@@ -754,7 +754,7 @@ const RegistrosVentasUI = props => {
               ]
             }
           ]}
-          defaultPageSize={20}
+          defaultPageSize={12}
           className="-striped -highlight"
           previousText="Anterior"
           nextText="Siguiente"
@@ -764,15 +764,17 @@ const RegistrosVentasUI = props => {
           rowsText="filas"
           pageText="Página"
           pageSizeOptions={[10, 20, 25, 50, 100]}
-          // SubComponent={row => {
-          //   return (
-          //     <div>
-          //       You can put any component you want here, even another React Table! You
-          //       even have access to the row-level data if you need! Spark-charts,
-          //       drill-throughs, infographics... the possibilities are endless!
-          //     </div>
-          //   )
-          // }}
+          SubComponent={row => {
+            if(row.original.EstadoCE && row.original.EstadoCE != 'Pendiente'){
+              return (
+                <div className="alert alert-danger p-3" width="70%">
+                  {row.original.EstadoCE ? `Código: ${row.original.CodigoCE} :::::: Descripción: ${row.original.DescripcionCE} `:``}
+                </div>
+              )
+            }else{
+              return null
+            }
+          }}
           
         />
       </div>
