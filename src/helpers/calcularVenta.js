@@ -164,7 +164,13 @@ export const calcularItem = (_item, TasaIGV=IGV, TasaICBPER=ICBPER, TasaIVAP=IVA
     item = setPreciosYDescuentoDI(item, TasaIGV, TasaICBPER, TasaIVAP)
 
     const TotalPV = (item.PrecioVenta * Cantidad - item.DescuentoDI);
-    if (round(TotalPV,6) !== round(Total,6))  throw new Error(`No concuerda el "Total":${Total} con el "TotalPV":${TotalPV}`)
+    const diffTotal = Math.abs(TotalPV - Total);
+    if (diffTotal >= 0.000001) {
+        console.warn(`Hay una diferencia entre el "Total":${Total} y el "TotalPV":${TotalPV}`)
+        if ( diffTotal >= 0.001) {
+            throw new Error(`No concuerda el "Total" con el "TotalPV" por "${diffTotal}" de diferencia`)
+        }
+    }
 
     return {
         ...item,
