@@ -76,6 +76,7 @@ import DetalleRegistroVenta from './pages/RegistroVentas/DetalleRegistroVenta';
 import Vales from './pages/RegistroVentas/Vales';
 import DetalleRegistroVale from './pages/RegistroVentas/DetalleRegistroVale';
 import ProcesarVales from './pages/RegistroVentas/ProcesarVales';
+import FacturacionElectronica from './componentes/FacturacionElectronica/ListaRegistrosVentas';
 
 
 function App() {
@@ -130,6 +131,7 @@ function App() {
             <RouterConLogin exact path="/vales" component={Vales} />
             <RouterConLogin exact path="/vales/get/:IdVale" component={DetalleRegistroVale} />
             <RouterConLogin exact path="/procesarvales" component={ProcesarVales} />
+            <RouterConLogin exact path="/facturacionelectronica" component={FacturacionElectronica} />
 
             {/*****************************
               *           RUTAS           *
