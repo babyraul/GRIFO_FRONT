@@ -1,4 +1,4 @@
-import { TRIBUTO, IGV, ICBPER, IVAP, round } from "../Global";
+import { TRIBUTO, IGV as TasaIGVGlobal, ICBPER as TasaICBPERGlobal, IVAP as TasaIVAPGlobal } from "../Global";
 
 /**
  * 
@@ -7,7 +7,7 @@ import { TRIBUTO, IGV, ICBPER, IVAP, round } from "../Global";
  * @param {Number} TasaICBPER 
  * @param {Number} TasaIVAP 
  */
-export const setValorUnitario = (_item, TasaIGV=IGV, TasaICBPER=ICBPER, TasaIVAP=IVAP) => {
+export const setValorUnitario = (_item, TasaIGV=TasaIGVGlobal, TasaICBPER=TasaICBPERGlobal, TasaIVAP=TasaIVAPGlobal) => {
     const item = {..._item};
     if (!('ValorUnitario' in item)) {
         if (!('PrecioConISC' in item)) {
@@ -42,7 +42,7 @@ export const setValorUnitario = (_item, TasaIGV=IGV, TasaICBPER=ICBPER, TasaIVAP
  * @param {Number} TasaICBPER 
  * @param {Number} TasaIVAP 
  */
-export const setPreciosYDescuentoDI = (item, TasaIGV=IGV, TasaICBPER=ICBPER, TasaIVAP=IVAP) => {
+export const setPreciosYDescuentoDI = (item, TasaIGV=TasaIGVGlobal, TasaICBPER=TasaICBPERGlobal, TasaIVAP=TasaIVAPGlobal) => {
     const {
         ValorUnitario,
         Descuento,
@@ -84,7 +84,7 @@ export const setPreciosYDescuentoDI = (item, TasaIGV=IGV, TasaICBPER=ICBPER, Tas
  * @param {Number} TasaICBPER 
  * @param {Number} TasaIVAP 
  */
-export const getDescuento = (item, TasaIGV=IGV, TasaICBPER=ICBPER, TasaIVAP=IVAP) => {
+export const getDescuento = (item, TasaIGV=TasaIGVGlobal, TasaICBPER=TasaICBPERGlobal, TasaIVAP=TasaIVAPGlobal) => {
     const {
         DescuentoDI,
         TasaISC,
@@ -129,7 +129,7 @@ export const getDescuento = (item, TasaIGV=IGV, TasaICBPER=ICBPER, TasaIVAP=IVAP
  * @param {Number} TasaICBPER - La tasa ICBPER a usar
  * @param {Number} TasaIVAP - La tasa IVAP a usar
  */
-export const calcularItem = (_item, TasaIGV=IGV, TasaICBPER=ICBPER, TasaIVAP=IVAP) => {
+export const calcularItem = (_item, TasaIGV=TasaIGVGlobal, TasaICBPER=TasaICBPERGlobal, TasaIVAP=TasaIVAPGlobal) => {
     let item = {..._item};
     const {
         ValorUnitario,
@@ -164,7 +164,15 @@ export const calcularItem = (_item, TasaIGV=IGV, TasaICBPER=ICBPER, TasaIVAP=IVA
     item = setPreciosYDescuentoDI(item, TasaIGV, TasaICBPER, TasaIVAP)
 
     const TotalPV = (item.PrecioVenta * Cantidad - item.DescuentoDI);
-    if (round(TotalPV,6) !== round(Total,6))  throw new Error(`No concuerda el "Total":${Total} con el "TotalPV":${TotalPV}`)
+    const diffTotales = Math.abs(TotalPV - Total);
+    if (diffTotales >= 0.000001) {
+        console.error(`Hay una diferencia entre el "Total":${Total} y el "TotalPV":${TotalPV} de "${diffTotales}". Esto no deberia ocurrir,
+                       hay que chequear la función calcularVenta(), antes de que genere una diferencia significativa y deje de funcionar`)
+        console.error('Este es el item que generó la diferencia:',item)
+        if (diffTotales >= 0.001) {
+            throw new Error(`Error de cálculo. No concuerdan el "Total" con el "TotalPV" por "${diffTotales}" de diferencia`)
+        }
+    }
 
     return {
         ...item,
@@ -310,9 +318,9 @@ export const calcularVenta = _Venta => {
      * Normalizar Impuestos *
      ************************/
     // Si no existe la tasa, asignar el valor actual
-    Venta.TasaIGV = Venta.TasaIGV || IGV;
-    Venta.TasaICBPER = Venta.TasaICBPER || ICBPER;
-    Venta.TasaIVAP = Venta.TasaIVAP || IVAP;
+    Venta.TasaIGV = Venta.TasaIGV || TasaIGVGlobal;
+    Venta.TasaICBPER = Venta.TasaICBPER || TasaICBPERGlobal;
+    Venta.TasaIVAP = Venta.TasaIVAP || TasaIVAPGlobal;
 
     /********************
      * Normalizar Items *

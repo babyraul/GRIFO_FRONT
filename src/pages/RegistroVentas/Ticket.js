@@ -163,7 +163,7 @@ async function printTicket(DetallesVenta, Venta) {
       halign: "left"
     },
     columns: [
-      { header: "PRODUCTO", dataKey: "NombreProducto" },
+      { header: "DESCRIPCIÓN", dataKey: "NombreProducto" },
       { header: "CANTIDAD", dataKey: "Cantidad" },
       { header: "PRECIO", dataKey: "PrecioVenta" }
     ],
