@@ -42,7 +42,12 @@ class DetalleProductoCarrito extends React.Component {
             <tbody>
               {this.props.detallePreventa.detalleItem.map(DetItem => {
                 return (
-                  <tr key="{DetItem.IdStock}">
+                  <tr key={
+                      ""+DetItem.IdStock+DetItem.IdTipoStock+DetItem.IdProducto+
+                      DetItem.IdPresentacion+DetItem.IdPrecioPlantilla+DetItem.IdPrecio+
+                      DetItem.IdAlmacen
+                      // ""
+                      }>
                     <td style={{ padding: 0 }}>
                       <div className="col-12">
                         <div style={{ fontSize: "14px" }} className="row form-group">
@@ -111,10 +116,20 @@ class DetalleProductoCarrito extends React.Component {
                                 }
                                 onChange={e => this.props.InputPrecioVentaChange(e, DetItem)}
                                 name="PrecioVenta"
-                                className="inputPrecioVentaDet col-7"
+                                className="inputPrecioVentaDet col-5"
                                 onFocus={()=> this.props.setActiveInput(DetItem, "PrecioVenta")}
                                 onBlur={()=>this.props.FindPrecioCosto(DetItem)}
                               />
+                              <button
+                                className="btn btn-outline-info btn-sm ml-1"
+                                onClick={()=>this.props.handleOpenModalDescuento(DetItem)}
+                                title="Descuento"
+                              >
+                                <i
+                                className="fa fa-arrow-down"
+                                title="Descuento"
+                                ></i>  
+                              </button>
                             </div>
                           </div>
                         </div>
@@ -126,7 +141,8 @@ class DetalleProductoCarrito extends React.Component {
                       </td>
                       <td className="col-11" style={{ padding: 0 }}>
                         <div className="totalDetItem mr-1" style={{ textAlign: "end" }}>
-                          {DetItem.Total.toLocaleString('en-GB', { minimumFractionDigits:2, maximumFractionDigits: 2 })}
+                          {(DetItem.Total)
+                          .toLocaleString('en-GB', { minimumFractionDigits:2, maximumFractionDigits: 2 })}
                         </div>
                       </td>
                       <div className="collapse" id="collapsePrecios">

@@ -231,6 +231,19 @@ class DetalleRegistroVenta extends Component {
             
           </div>
           <div className="form-group row">
+            <label className="col-2">Gratuitas</label>
+            <input
+              type="text"
+              name="Nombre"
+              autoFocus
+              value={venta.Gratuitas && venta.Gratuitas.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2})}
+              className="form-control col-2"
+              required
+              readOnly
+            />
+            
+          </div>
+          <div className="form-group row">
             <label className="col-2">IGV</label>
             <input
               type="text"
@@ -249,6 +262,30 @@ class DetalleRegistroVenta extends Component {
               name="Nombre"
               autoFocus
               value={venta.ICBPER && venta.ICBPER.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2})}
+              className="form-control col-2"
+              required
+              readOnly
+            />
+          </div>
+            <div className="form-group row">
+            <label className="col-2">ISC</label>
+            <input
+              type="text"
+              name="Nombre"
+              autoFocus
+              value={venta.ISC && venta.ISC.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2})}
+              className="form-control col-2"
+              required
+              readOnly
+            />
+          </div>
+            <div className="form-group row">
+            <label className="col-2">IVAP</label>
+            <input
+              type="text"
+              name="Nombre"
+              autoFocus
+              value={venta.IVAP && venta.IVAP.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2})}
               className="form-control col-2"
               required
               readOnly
@@ -292,22 +329,32 @@ class DetalleRegistroVenta extends Component {
                   filterAll: true
                 },
                 {
-                  Header: "Referencia",
-                  id: "Referencia",
-                  accessor: d => d.Referencia,
-                  filterMethod: (filter, rows) =>
-                    matchSorter(rows, filter.value, {
-                      keys: ["Referencia"]
-                    }),
-                  filterAll: true
-                },
-                {
                   Header: "FechaPago",
                   id: "FechaPago",
                   accessor: d => d.FechaPago,
                   filterMethod: (filter, rows) =>
                     matchSorter(rows, filter.value, {
                       keys: ["FechaPago"]
+                    }),
+                  filterAll: true
+                },
+                {
+                  Header: "Estado",
+                  id: "Estado",
+                  accessor: d => d.Estado,
+                  filterMethod: (filter, rows) =>
+                    matchSorter(rows, filter.value, {
+                      keys: ["Estado"]
+                    }),
+                  filterAll: true
+                },
+                {
+                  Header: "Referencia",
+                  id: "Referencia",
+                  accessor: d => d.Referencia,
+                  filterMethod: (filter, rows) =>
+                    matchSorter(rows, filter.value, {
+                      keys: ["Referencia"]
                     }),
                   filterAll: true
                 }
@@ -448,7 +495,7 @@ class DetalleRegistroVenta extends Component {
           parent="Venta"
           child={
             `Detalles: ` +
-            this.state.Venta.Serie +
+            String(this.state.Venta.Serie).toUpperCase() +
             " - " +
             this.state.Venta.NumeroComprobante +
             " - " +

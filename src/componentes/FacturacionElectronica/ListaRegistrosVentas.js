@@ -1,0 +1,279 @@
+import React, { Component } from "react";
+import RegistrosVentasUI from "./ListaRegistrosVentasUI";
+import Header from "../../componentes/Header";
+import parent_icon_header from "../../componentes/images/icons8-barcode-52.png";
+import child_icon_header from "../../componentes/images/icons8-clipboard-52.png";
+import jsPDF from "jspdf";
+import swal from "sweetalert";
+import printA4 from "../../pages/RegistroVentas/A4";
+
+class RegistrosVentas extends Component {
+  constructor(props) {
+    super(props);
+    this.state = {
+      ventas: [],
+      IdRegistroVentas: null,
+      ple: null,
+      Mes: null,
+      Year: null,
+      Ruc: null,
+      reportePLE: null,
+      xmlresponse: null,
+      objCE: null,
+      xml:null,
+      Venta: [],
+      DetallesVenta: [],
+    };
+    this.getVentas = this.getVentas.bind(this);
+    this.handleVerVenta = this.handleVerVenta.bind(this);
+    this.handleDescargarPDF = this.handleDescargarPDF.bind(this);
+    this.exportTxtPLE = this.exportTxtPLE.bind(this);
+    this.getRUC = this.getRUC.bind(this);
+    this.downloadPLE = this.downloadPLE.bind(this);
+    this.handleMonthPickerChange = this.handleMonthPickerChange.bind(this);
+    this.handleEnviarVenta = this.handleEnviarVenta.bind(this);
+  }
+  componentDidMount() {
+    const Fecha = new Date();
+    this.getReportePLE(Fecha.getMonth(), Fecha.getFullYear());
+    this.setState({
+      Mes: Fecha.getMonth(),
+      Year: Fecha.getFullYear()
+    });
+
+    this.getVentas();
+    this.getRUC();
+
+    this.intervalId = setInterval(this.getVentas(),5000);
+  }
+  
+  componentWillUnmount(){
+      clearInterval(this.intervalId);
+  }
+  
+  async getVentas() {
+    await fetch("/api/ventas/listaCE")
+      .then(response => response.json())
+      .then(ventas =>{
+        console.log(ventas)
+        this.setState({ ventas: ventas.respuesta, isLoading: false })
+        }
+      )
+      .catch(error => this.setState({ error, isLoading: false }));
+  }
+
+  async getPLE(Mes, Year) {
+    try {
+      const response = await fetch(`/api/ventas/ple/${Mes}/${Year}`);
+      const ple = await response.json();
+      this.setState({ ple: ple.respuesta, isLoading: false });
+      return ple;
+    } catch (error) {
+      this.setState({ error, isLoading: false });
+    }
+  }
+
+  async getReportePLE(Mes, Year) {
+    try {
+      const response = await fetch(
+        `/api/ventas/ple/reporte/${Mes + 1}/${Year}`
+      );
+      const reportePLE = await response.json();
+      this.setState({ reportePLE: reportePLE.respuesta, isLoading: false });
+      return reportePLE;
+    } catch (error) {
+      this.setState({ error, isLoading: false });
+    }
+  }
+
+  async getRUC() {
+    try {
+      const response = await fetch(`/api/ventas/ruc`);
+      const Ruc = await response.json();
+      this.setState({ Ruc: Ruc.respuesta[0].Ruc, isLoading: false });
+    } catch (error) {
+      this.setState({ error, isLoading: false });
+    }
+  }
+
+  downloadPLE(filename, text) {
+    var element = document.createElement("a");
+    element.setAttribute(
+      "href",
+      "data:text/plain;charset=utf-8," + encodeURIComponent(text)
+    );
+    element.setAttribute("download", filename);
+
+    element.style.display = "none";
+    document.body.appendChild(element);
+
+    element.click();
+
+    document.body.removeChild(element);
+  }
+
+  async exportTxtPLE() {
+    const Mes = this.state.Mes + 1;
+    const Year = this.state.Year;
+
+    const ple = await this.getPLE(Mes, Year);
+
+    if (ple.respuesta.length > 0) {
+      const pleFixed = ple.respuesta.map(ple => ple.PLE).join("\n");
+
+      /** CREANDO EL NOMBRE DEL ARCHIVO CON LA NOMENCLATURA EXIGIDA EN LA SUNAT **************/
+      /** DOCUMENTACIÓN SE ENCUENTRA EN PAGINA DE SUNAT: NOMENCLATURA DE LIBROS ELECTRÓNICOS**/
+
+      const IDFIJO = "LE";
+      const RUC = this.state.Ruc;
+      const YEAR = this.state.Year;
+      let MES = (this.state.Mes + 1).toString();
+      MES = MES.padStart(2, "0");
+      console.log(MES);
+      const DIA = "00";
+      const IDLIBRO = "140100";
+      const CODOPORTUNIDAD = "00";
+      const IDOPERACIONES = 1;
+      const IDCONTENIDO = 1;
+      const MONEDA = 1;
+      const IDPLEFIJO = 1;
+
+      const nomenclaturaPLE =
+        IDFIJO +
+        RUC +
+        YEAR +
+        MES +
+        DIA +
+        IDLIBRO +
+        CODOPORTUNIDAD +
+        IDOPERACIONES +
+        IDCONTENIDO +
+        MONEDA +
+        IDPLEFIJO;
+
+      this.downloadPLE(nomenclaturaPLE, pleFixed);
+    } else {
+      swal(
+        "ERROR",
+        "NO EXISTE REGISTRO DE VENTAS EN LA FECHA SELECCIONADA",
+        "error"
+      );
+    }
+  }
+  handleMonthPickerChange(maskedValue, selectedYear, selectedMonth) {
+    this.setState({
+      Year: selectedYear,
+      Mes: selectedMonth
+    });
+    this.getReportePLE(selectedMonth, selectedYear);
+  }
+
+  handleVerVenta(IdRegistroVentas) {
+    return () => {
+      this.props.history.push(`/detalleregistroventas/${IdRegistroVentas}`);
+    };
+  }
+
+  handleEnviarVenta(IdRegistroVentas) {
+    return async () => {
+      await this.sendxml(IdRegistroVentas);
+      await this.getVentas();
+    };
+  }
+  
+  handleDescargarXML(nameFile) {
+    this.setState({
+      xml: nameFile,
+    });
+  }
+
+  // downloadxml(nameFile){
+  //   return `<a href="http://localhost:5000/api/facturador/descargas/xml/${nameFile}">Visit W3Schools</a>`;
+  // }
+ async sendxml(IdRegistroVentas){
+    try {
+      // console.log("Before1");
+      
+      const response = await fetch(`/api/configFactElectronica/ce/${IdRegistroVentas}`);
+      // console.log("Before2");
+      const xmlresponse = await response.json();
+      this.setState({ xmlresponse: xmlresponse.respuesta, isLoading: false });
+      // console.log("Respuesta: ", xmlresponse.respuesta);
+      console.log(xmlresponse);
+      return xmlresponse;
+    } catch (error) {
+      this.setState({ error, isLoading: false });
+    }
+  }
+
+  //CREAR ARCHIVO PDF
+  async getVenta(IdRegistroVenta) {
+    // var IdRegistroVenta = this.props.match.params.IdRegistroVenta;
+
+    await fetch(`/api/ventas/get/${IdRegistroVenta}`)
+      .then(response => response.json())
+      .then(Venta =>
+        this.setState({
+          Venta: Venta.respuesta[0],
+          isLoading: false
+        })
+      )
+      .catch(error => this.setState({ error, isLoading: false }));
+  }
+
+  async getDetalleVenta(IdRegistroVenta) {
+    // var IdRegistroVenta = this.props.match.params.IdRegistroVenta;
+
+    await fetch(`/api/ventas/detalles/${IdRegistroVenta}`)
+      .then(response => response.json())
+      .then(DetallesVenta =>
+        this.setState({
+          DetallesVenta: DetallesVenta.respuesta,
+          isLoading: false
+        })
+      )
+      .catch(error => this.setState({ error, isLoading: false }));
+  }
+
+  handleDescargarPDF(IdRegistroVenta) {
+    return async ()=>{
+      console.log("handleDescargarPDF: ", IdRegistroVenta);  
+      await this.DescargarPDF(IdRegistroVenta);
+    }
+  }
+  async DescargarPDF(IdRegistroVenta){
+    await this.getVenta(IdRegistroVenta);
+    await this.getDetalleVenta(IdRegistroVenta);
+    await printA4(this.state.DetallesVenta, this.state.Venta);
+  }
+
+  
+
+  render() {
+    return (
+      <>
+        <Header
+          parent_icon={parent_icon_header}
+          child_icon={child_icon_header}
+          parent="Ventas"
+          child="Facturación Eletrónica"
+        />
+
+        <div>
+          <RegistrosVentasUI
+            {...this.state }
+            handleVerVenta={this.handleVerVenta}
+            pdfViewer={this.handleSavePDF}
+            txtPLE={this.exportTxtPLE}
+            handleMonthPickerChange={this.handleMonthPickerChange}
+            handleEnviarVenta={this.handleEnviarVenta}
+            handleDescargarXML={this.handleDescargarXML}
+            handleDescargarPDF={this.handleDescargarPDF}
+          />
+        </div>
+      </>
+    );
+  }
+}
+
+export default RegistrosVentas;

@@ -5,6 +5,7 @@ import { Link } from "react-router-dom";
 import "./styles/NewProduct.css";
 import LinkButton from "../componentes/LinkButton";
 import Presentaciones from "./Presentaciones";
+import { TRIBUTO, round } from "../Global";
 
 function listCommodities(commodities) {
   return commodities.map(commodity => {
@@ -33,6 +34,68 @@ function listTipoExistencias(tipoexistencias) {
       value: tipoexistencia.IdTipoExistencia
     };
   });
+}
+
+function filtroAfectacionesIGV(afectaciones) {
+  let afectacionesFiltradas = afectaciones.filter(
+    afectacion =>
+      afectacion.IdAfectacionIgv <= 7 && afectacion.IdAfectacionIgv !== 3
+  );
+
+  return afectacionesFiltradas;
+}
+
+function filtroAfectacionesIVAP(afectaciones) {
+  let afectacionesFiltradas = afectaciones.filter(
+    afectacion => afectacion.IdAfectacionIgv === 8
+  );
+
+  return afectacionesFiltradas;
+}
+
+function filtroAfectacionesEXO(afectaciones) {
+  let afectacionesFiltradas = afectaciones.filter(
+    afectacion => afectacion.IdAfectacionIgv === 9
+  );
+
+  return afectacionesFiltradas;
+}
+
+function filtroAfectacionesINA(afectaciones) {
+  let afectacionesFiltradas = afectaciones.filter(
+    afectacion =>
+      afectacion.IdAfectacionIgv >= 11 &&
+      afectacion.IdAfectacionIgv <= 17 &&
+      afectacion.IdAfectacionIgv !== 12
+  );
+
+  return afectacionesFiltradas;
+}
+
+function filtroAfectacionesEXP(afectaciones) {
+  let afectacionesFiltradas = afectaciones.filter(
+    afectacion => afectacion.IdAfectacionIgv === 18
+  );
+
+  return afectacionesFiltradas;
+}
+function filtroAfectacionesISC(afectaciones) {
+  let afectacionesFiltradas = afectaciones.filter(
+    afectacion => afectacion.IdAfectacionIgv === 1
+  );
+
+  return afectacionesFiltradas;
+}
+
+function filtroAfectacionesOTROS(afectaciones) {
+  let afectacionesFiltradas = afectaciones.filter(
+    afectacion =>
+      afectacion.IdAfectacionIgv !== 3 &&
+      afectacion.IdAfectacionIgv !== 10 &&
+      afectacion.IdAfectacionIgv !== 12
+  );
+
+  return afectacionesFiltradas;
 }
 
 function listTipoAfectaciones(afectaciones) {
@@ -109,7 +172,6 @@ const NewProductUI = props => {
                     value={props.producto.CodigoBarra}
                     onChange={props.escribircodigobarras}
                     className="form-control col-4"
-                    required
                   />
                   <label className="col-2">Stock Mínimo</label>
                   <input
@@ -169,18 +231,295 @@ const NewProductUI = props => {
                     </div>
                     <div className="row">
                       <div className="col-2">
+                        <label>Tipo de Tributos</label>
+                      </div>
+                      <div className="input-group col-6">
+                        <div className="custom-control custom-radio  mr-3">
+                          <input
+                            type="radio"
+                            className="custom-control-input"
+                            value={TRIBUTO.IGV}
+                            id={"tributo" + TRIBUTO.IGV}
+                            name="groupOfDefaultRadios"
+                            checked={
+                              props.tributoSeleccionado === String(TRIBUTO.IGV)
+                            }
+                            onClick={props.handleOptionTributoChange}
+                          />
+                          <label
+                            className="custom-control-label"
+                            htmlFor={"tributo" + TRIBUTO.IGV}
+                          >
+                            IGV
+                          </label>
+                        </div>
+
+                        <div className="custom-control custom-radio mr-3">
+                          <input
+                            type="radio"
+                            className="custom-control-input"
+                            value={TRIBUTO.IVAP}
+                            id={"tributo" + TRIBUTO.IVAP}
+                            name="groupOfDefaultRadios"
+                            checked={
+                              props.tributoSeleccionado === String(TRIBUTO.IVAP)
+                            }
+                            onClick={props.handleOptionTributoChange}
+                          />
+                          <label
+                            className="custom-control-label"
+                            htmlFor={"tributo" + TRIBUTO.IVAP}
+                          >
+                            IVAP
+                          </label>
+                        </div>
+                        <div className="custom-control custom-radio mr-3">
+                          <input
+                            type="radio"
+                            className="custom-control-input"
+                            value={TRIBUTO.EXONERADO}
+                            id={"tributo" + TRIBUTO.EXONERADO}
+                            name="groupOfDefaultRadios"
+                            checked={
+                              props.tributoSeleccionado ===
+                              String(TRIBUTO.EXONERADO)
+                            }
+                            onClick={props.handleOptionTributoChange}
+                          />
+                          <label
+                            className="custom-control-label"
+                            htmlFor={"tributo" + TRIBUTO.EXONERADO}
+                          >
+                            EXO
+                          </label>
+                        </div>
+                        <div className="custom-control custom-radio mr-3">
+                          <input
+                            type="radio"
+                            className="custom-control-input"
+                            value={TRIBUTO.INAFECTO}
+                            id={"tributo" + TRIBUTO.INAFECTO}
+                            name="groupOfDefaultRadios"
+                            checked={
+                              props.tributoSeleccionado ===
+                              String(TRIBUTO.INAFECTO)
+                            }
+                            onClick={props.handleOptionTributoChange}
+                          />
+                          <label
+                            className="custom-control-label"
+                            htmlFor={"tributo" + TRIBUTO.INAFECTO}
+                          >
+                            INA
+                          </label>
+                        </div>
+                        {/* <div className="custom-control custom-radio mr-3">
+                          <input
+                            type="radio"
+                            className="custom-control-input"
+                            value={TRIBUTO.EXPORTACION}
+                            id={"tributo" + TRIBUTO.EXPORTACION}
+                            name="groupOfDefaultRadios"
+                            checked={
+                              props.tributoSeleccionado ===
+                              String(TRIBUTO.EXPORTACION)
+                            }
+                            onClick={props.handleOptionTributoChange}
+                          />
+                          <label
+                            className="custom-control-label"
+                            htmlFor={"tributo" + TRIBUTO.EXPORTACION}
+                          >
+                            EXP
+                          </label>
+                        </div> */}
+                        {/* <div className="custom-control custom-radio">
+                          <input
+                            type="radio"
+                            className="custom-control-input"
+                            value={TRIBUTO.OTROS}
+                            id={"tributo" + TRIBUTO.OTROS}
+                            name="groupOfDefaultRadios"
+                            checked={
+                              props.tributoSeleccionado ===
+                              String(TRIBUTO.OTROS)
+                            }
+                            onClick={props.handleOptionTributoChange}
+                          />
+                          <label
+                            className="custom-control-label"
+                            htmlFor={"tributo" + TRIBUTO.OTROS}
+                          >
+                            OTROS
+                          </label>
+                        </div> */}
+                      </div>
+                    </div>
+                    {props.tributoSeleccionado === String(TRIBUTO.IGV) && (
+                      <div className="row">
+                        <div className="col-2">
+                          <label>Otros Tributos</label>
+                        </div>
+                        <div className="input-group col-6">
+                          <div className="custom-control custom-checkbox  mr-3">
+                            <input
+                              type="checkbox"
+                              className="custom-control-input"
+                              value={TRIBUTO.ICBPER}
+                              id={"tributo" + TRIBUTO.ICBPER}
+                              name="groupOfDefaultRadios"
+                              checked={props.ICBPER === true}
+                              onClick={props.handleICBPERChange}
+                            />
+                            <label
+                              className="custom-control-label"
+                              htmlFor={"tributo" + TRIBUTO.ICBPER}
+                            >
+                              ICBPER
+                            </label>
+                          </div>
+                          <div className="custom-control custom-checkbox mr-3">
+                            <input
+                              type="checkbox"
+                              className="custom-control-input"
+                              value={TRIBUTO.ISC}
+                              id={"tributo" + TRIBUTO.ISC}
+                              name="groupOfDefaultRadios"
+                              checked={props.ISC === true}
+                              onClick={props.handleISCChange}
+                            />
+                            <label
+                              className="custom-control-label"
+                              htmlFor={"tributo" + TRIBUTO.ISC}
+                            >
+                              ISC
+                            </label>
+                          </div>
+                          {props.ISC === true && (
+                            <input
+                              type="number"
+                              value={round(props.producto.TasaISC * 100,0)}
+                              onChange={props.handleOnChangeTasaISC}
+                              className=""
+                              placeholder="% Tasa ISC"
+                              required
+                            ></input>
+                          )}
+                        </div>
+                      </div>
+                    )}
+                    <div className="row">
+                      <div className="col-2">
                         <label>Tipo de Afectación</label>
                       </div>
                       <div className="col-10">
-                        <SelectSearch
-                          name="IdAfectacionIgv"
-                          value={props.producto.IdAfectacionIgv}
-                          onChange={props.seleccionarafectacion}
-                          options={listTipoAfectaciones(props.tipoafectacion)}
-                          className="select-search-box"
-                          placeholder="Selecciona"
-                          required
-                        />
+                        {props.tributoSeleccionado === String(TRIBUTO.IGV) &&
+                          props.ISC === false &&
+                          props.tributoSeleccionado === String(TRIBUTO.IGV) &&
+                            props.ICBPER === false && (
+                            <SelectSearch
+                              name="IdAfectacionIgv"
+                              value={props.producto.IdAfectacionIgv}
+                              onChange={props.seleccionarafectacion}
+                              options={listTipoAfectaciones(
+                                filtroAfectacionesIGV(props.tipoafectacion)
+                              )}
+                              className="select-search-box"
+                              placeholder="Selecciona"
+                              required
+                            />
+                          )}
+
+                        {props.tributoSeleccionado === String(TRIBUTO.IVAP) && (
+                          <SelectSearch
+                            name="IdAfectacionIgv"
+                            value={props.producto.IdAfectacionIgv}
+                            onChange={props.seleccionarafectacion}
+                            options={listTipoAfectaciones(
+                              filtroAfectacionesIVAP(props.tipoafectacion)
+                            )}
+                            className="select-search-box"
+                            placeholder="Selecciona"
+                            required
+                          />
+                        )}
+
+                        {((props.tributoSeleccionado === String(TRIBUTO.IGV) &&
+                          props.ISC === true) ||
+                          (props.tributoSeleccionado === String(TRIBUTO.IGV) &&
+                            props.ICBPER === true)) && (
+                          <SelectSearch
+                            name="IdAfectacionIgv"
+                            value={props.producto.IdAfectacionIgv}
+                            onChange={props.seleccionarafectacion}
+                            options={listTipoAfectaciones(
+                              filtroAfectacionesISC(props.tipoafectacion)
+                            )}
+                            className="select-search-box"
+                            placeholder="Selecciona"
+                            required
+                          />
+                        )}
+
+                        {props.tributoSeleccionado ===
+                          String(TRIBUTO.EXPORTACION) && (
+                          <SelectSearch
+                            name="IdAfectacionIgv"
+                            value={props.producto.IdAfectacionIgv}
+                            onChange={props.seleccionarafectacion}
+                            options={listTipoAfectaciones(
+                              filtroAfectacionesEXP(props.tipoafectacion)
+                            )}
+                            className="select-search-box"
+                            placeholder="Selecciona"
+                            required
+                          />
+                        )}
+
+                        {props.tributoSeleccionado ===
+                          String(TRIBUTO.EXONERADO) && (
+                          <SelectSearch
+                            name="IdAfectacionIgv"
+                            value={props.producto.IdAfectacionIgv}
+                            onChange={props.seleccionarafectacion}
+                            options={listTipoAfectaciones(
+                              filtroAfectacionesEXO(props.tipoafectacion)
+                            )}
+                            className="select-search-box"
+                            placeholder="Selecciona"
+                            required
+                          />
+                        )}
+
+                        {props.tributoSeleccionado ===
+                          String(TRIBUTO.INAFECTO) && (
+                          <SelectSearch
+                            name="IdAfectacionIgv"
+                            value={props.producto.IdAfectacionIgv}
+                            onChange={props.seleccionarafectacion}
+                            options={listTipoAfectaciones(
+                              filtroAfectacionesINA(props.tipoafectacion)
+                            )}
+                            className="select-search-box"
+                            placeholder="Selecciona"
+                            required
+                          />
+                        )}
+
+                        {props.tributoSeleccionado ===
+                          String(TRIBUTO.OTROS) && (
+                          <SelectSearch
+                            name="IdAfectacionIgv"
+                            value={props.producto.IdAfectacionIgv}
+                            onChange={props.seleccionarafectacion}
+                            options={listTipoAfectaciones(
+                              filtroAfectacionesOTROS(props.tipoafectacion)
+                            )}
+                            className="select-search-box"
+                            placeholder="Selecciona"
+                            required
+                          />
+                        )}
                       </div>
                     </div>
                   </div>
