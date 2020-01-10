@@ -171,7 +171,21 @@ const VentasDePruebas = [
             TipoCambio: 1
           }
         ]
-      }
+      },{
+        Items: [
+            {
+                PrecioVenta: 1.2,
+                DescuentoDI: 0,
+                Cantidad: 3,
+                Tributos: [TRIBUTO.IGV, TRIBUTO.ICBPER],
+            },{
+                PrecioVenta: 1.2,
+                DescuentoDI: 1,
+                Cantidad: 3,
+                Tributos: [TRIBUTO.IGV, TRIBUTO.ICBPER],
+            },
+        ]
+    }
 ]
 
 test('calcula venta correctamente', () => {
