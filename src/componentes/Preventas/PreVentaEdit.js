@@ -1203,7 +1203,7 @@ class PreVentaEdit extends React.Component{
                         body: JSON.stringify({
                             Estado:"GENERADO",
                             IdCliente:this.state.IdCliente,
-                            Total:this.this.state.totalMonto,
+                            Total:this.state.totalMonto,
                             Alias:this.state.Alias,
                             IdTipoDocumentoSunat:this.state.IdTipoDocumentoSunat
                         }),
@@ -1520,9 +1520,9 @@ class PreVentaEdit extends React.Component{
                             </strong>
                             </p>
                             <p>
-                            IVAP:{" "}
+                            Gratuitas:{" "}
                             <strong>
-                                {this.state.IVAP.toLocaleString("en", {
+                                {this.state.Gratuitas.toLocaleString("en", {
                                 minimumFractionDigits: 2,
                                 maximumFractionDigits: 2
                                 })}
@@ -1549,8 +1549,8 @@ class PreVentaEdit extends React.Component{
                             </strong>
                             </p>
                             <p>
-                            Gratuitas <strong>
-                            {this.state.Gratuitas.toLocaleString("en", {
+                            IVAP <strong>
+                            {this.state.IVAP.toLocaleString("en", {
                                 minimumFractionDigits: 2,
                                 maximumFractionDigits: 2
                                 })}
@@ -1764,9 +1764,9 @@ class PreVentaEdit extends React.Component{
                             </strong>
                             </p>
                             <p>
-                            IVAP:{" "}
+                            Gratuitas:{" "}
                             <strong>
-                                {this.state.IVAP.toLocaleString("en", {
+                                {this.state.Gratuitas.toLocaleString("en", {
                                 minimumFractionDigits: 2,
                                 maximumFractionDigits: 2
                                 })}
@@ -1793,8 +1793,8 @@ class PreVentaEdit extends React.Component{
                             </strong>
                             </p>
                             <p>
-                            Gratuitas <strong>
-                            {this.state.Gratuitas.toLocaleString("en", {
+                            IVAP <strong>
+                            {this.state.IVAP.toLocaleString("en", {
                                 minimumFractionDigits: 2,
                                 maximumFractionDigits: 2
                                 })}
