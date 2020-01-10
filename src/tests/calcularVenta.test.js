@@ -92,7 +92,86 @@ const VentasDePruebas = [
                 Tributos: [TRIBUTO.IGV],
             },
         ]
-    }
+    },{
+        Descuento: 0,
+        TasaIGV: 0.18,
+        TasaICBPER: 0.2,
+        TasaIVAP: 0.04,
+        Items: [
+          {
+            ValorUnitario: 70,
+            Cantidad: 1,
+            Descuento: 0,
+            Tributos: [
+              1,
+              3
+            ],
+            TasaISC: 0.15,
+            IdStock: 4292,
+            PrecioReferencial: 94.99,
+            IdAfectacionIgv: 1,
+            IdPresentacion: 362,
+            TipoCambio: 1
+          },
+          {
+            ValorUnitario: 169.491525,
+            Cantidad: 1,
+            Descuento: 0,
+            Tributos: [
+              4,
+              1
+            ],
+            TasaISC: null,
+            IdStock: 12370,
+            PrecioReferencial: 200.199999,
+            IdAfectacionIgv: 1,
+            IdPresentacion: 1516,
+            TipoCambio: 1
+          },
+          {
+            ValorUnitario: 5,
+            Cantidad: 1,
+            Descuento: 0,
+            Tributos: [
+              8
+            ],
+            TasaISC: 0,
+            IdStock: 12762,
+            PrecioReferencial: 5,
+            IdAfectacionIgv: 11,
+            IdPresentacion: 1573,
+            TipoCambio: 1
+          },
+          {
+            ValorUnitario: 14,
+            Cantidad: 1,
+            Descuento: 0,
+            Tributos: [
+              7
+            ],
+            TasaISC: 0,
+            IdStock: 12748,
+            PrecioReferencial: 14,
+            IdAfectacionIgv: 1,
+            IdPresentacion: 1571,
+            TipoCambio: 1
+          },
+          {
+            ValorUnitario: 8.474576,
+            Cantidad: 1,
+            Descuento: 0,
+            Tributos: [
+              1
+            ],
+            TasaISC: null,
+            IdStock: 4320,
+            PrecioReferencial: 10,
+            IdAfectacionIgv: 1,
+            IdPresentacion: 366,
+            TipoCambio: 1
+          }
+        ]
+      }
 ]
 
 test('calcula venta correctamente', () => {
