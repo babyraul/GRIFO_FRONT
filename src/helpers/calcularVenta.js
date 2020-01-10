@@ -7,7 +7,8 @@ import { TRIBUTO, IGV, ICBPER, IVAP, round } from "../Global";
  * @param {Number} TasaICBPER 
  * @param {Number} TasaIVAP 
  */
-export const setValorUnitario = (item, TasaIGV=IGV, TasaICBPER=ICBPER, TasaIVAP=IVAP) => {
+export const setValorUnitario = (_item, TasaIGV=IGV, TasaICBPER=ICBPER, TasaIVAP=IVAP) => {
+    const item = {..._item};
     if (!('ValorUnitario' in item)) {
         if (!('PrecioConISC' in item)) {
             if (!('PrecioConIGV' in item)) {
@@ -128,7 +129,8 @@ export const getDescuento = (item, TasaIGV=IGV, TasaICBPER=ICBPER, TasaIVAP=IVAP
  * @param {Number} TasaICBPER - La tasa ICBPER a usar
  * @param {Number} TasaIVAP - La tasa IVAP a usar
  */
-export const calcularItem = (item, TasaIGV=IGV, TasaICBPER=ICBPER, TasaIVAP=IVAP) => {
+export const calcularItem = (_item, TasaIGV=IGV, TasaICBPER=ICBPER, TasaIVAP=IVAP) => {
+    let item = {..._item};
     const {
         ValorUnitario,
         Cantidad,
@@ -213,7 +215,9 @@ export const calcularVentaNormalizada = Venta => {
         else if (item.Tributos.includes(TRIBUTO.INAFECTO))  SumatoriaInafectas += item.BaseImponible;
         else if (item.Tributos.includes(TRIBUTO.EXONERADO)) SumatoriaExoneradas += item.BaseImponible;
         else if (item.Tributos.includes(TRIBUTO.EXPORTACION)) throw new Error(`No se ha configurado qué hacer cuando el tributo es "exportación"`);
+        else if (item.Tributos.includes(TRIBUTO.GRATUITO))    throw new Error(`No se ha configurado qué hacer cuando el tributo es "gratuito"`);
         else if (item.Tributos.includes(TRIBUTO.OTROS))       throw new Error(`No se ha configurado qué hacer cuando el tributo es "otros"`);
+        else if (item.Tributos.length === 0)                  throw new Error(`El item no tiene tributos"`);
         else {
             console.error(item);
             throw new Error(`No se reconoce un id de tributo principal en: ${item.Tributos}`);
@@ -300,8 +304,8 @@ export const calcularVentaNormalizada = Venta => {
  * 
  * @param {Object} Venta - Venta que se va a totalizar
  */
-export const calcularVenta = Venta => {
-
+export const calcularVenta = _Venta => {
+    const Venta = {..._Venta};
     /************************
      * Normalizar Impuestos *
      ************************/
@@ -313,7 +317,8 @@ export const calcularVenta = Venta => {
     /********************
      * Normalizar Items *
      ********************/
-    Venta.Items = Venta.Items.map(item => {
+    Venta.Items = Venta.Items.map(_item => {
+        const item = {..._item};
 
         if (item.Tributos.includes(TRIBUTO.ISC) && !item.TasaISC ) {
             throw new Error(`El producto está afecto al ISC, pero no posee una TasaISC válida: ${item.TasaISC}`)
@@ -325,12 +330,14 @@ export const calcularVenta = Venta => {
         if (!('Descuento' in item)) {
             if (!('DescuentoDI' in item))   item.Descuento = 0;
             else                            item.Descuento = getDescuento(item);
+        } else {
+            item.Descuento = item.Descuento || 0;
         }
 
         /****************************
          * Obtener el ValorUnitario *
          ****************************/
-        setValorUnitario(item, Venta.TasaIGV, Venta.TasaICBPER, Venta.TasaIVAP);
+        item.ValorUnitario = setValorUnitario(item, Venta.TasaIGV, Venta.TasaICBPER, Venta.TasaIVAP);
 
         return item
     })
@@ -341,8 +348,8 @@ export const calcularVenta = Venta => {
     if (!('PorcentajeDescuento' in Venta)) {
         Venta.PorcentajeDescuento = 0
         if (Venta.Descuento) {
-            const {Total, TotalICBPER} = calcularVentaNormalizada(Venta);
-            Venta.PorcentajeDescuento = Venta.Descuento / (Total - TotalICBPER)
+            const {Total, ICBPER} = calcularVentaNormalizada(Venta);
+            Venta.PorcentajeDescuento = Venta.Descuento / (Total - ICBPER)
         }
     }
 
@@ -352,4 +359,4 @@ export const calcularVenta = Venta => {
     return calcularVentaNormalizada(Venta);
 }
 
-export default calcularVentaNormalizada;
+export default calcularVenta;
