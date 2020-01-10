@@ -677,6 +677,10 @@ class PreVentaEdit extends React.Component{
 
     setActiveInput = (item,inputName) => {
     //console.log(typeof item.Cantidad)
+    item.PrecioVenta = item.PrecioVenta.toLocaleString("en", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+        })
         this.setState({
             inputName: inputName,
             item:item
@@ -997,7 +1001,11 @@ class PreVentaEdit extends React.Component{
     }
 
     FindPrecioCosto = item =>{
-
+        
+        item.PrecioVenta = item.PrecioVenta.toLocaleString("en", {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+            })
         if (item.PrecioVenta < item.PrecioCosto) {
             item.mensaje=`PRECIO INGRESADO ${item.PrecioVenta} ES MENOR AL PRECIO DE COSTO DEL PRODUCTO ${item.PrecioCosto}`
             item.PrecioVenta=item.PrecioCosto

@@ -20,7 +20,11 @@ class ListaProductos extends React.Component {
                  * *****************Y GRIS EN EL STOCK****************    */
                 (this.props.StockDisponible(producto) > producto.StockMinimo) ? 
                     (
-                        <tr onClick={() => this.props.AddProductoInList(producto)} className="prodPreventaTr">
+                        <tr onClick={() => this.props.AddProductoInList(producto)} className="prodPreventaTr"
+                          key={""+producto.IdStock+producto.IdTipoStock+producto.IdProducto+
+                          producto.IdPresentacion+producto.IdPrecioPlantilla+producto.IdPrecio+
+                          producto.IdAlmacen}
+                          >
                             <td style={{ fontSize: "14px" }}>
                                 {producto.NombreProducto} {producto.NombrePresentacion}
                             </td>
