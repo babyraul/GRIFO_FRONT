@@ -135,7 +135,7 @@ async function printA4(DetallesVenta, Venta) {
     columns: [
       { header: "ITEM", dataKey: "Indice" },
       { header: "CÓDIGO", dataKey: "Codigo" },
-      { header: "PRODUCTO", dataKey: "NombreProducto" },
+      { header: "DESCRIPCIÓN", dataKey: "NombreProducto" },
       { header: "CANTIDAD", dataKey: "Cantidad" },
       { header: "MEDIDA", dataKey: "Unidad" },
       { header: "PRECIO", dataKey: "PrecioVenta" },
