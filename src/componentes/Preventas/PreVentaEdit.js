@@ -1203,7 +1203,7 @@ class PreVentaEdit extends React.Component{
                         body: JSON.stringify({
                             Estado:"GENERADO",
                             IdCliente:this.state.IdCliente,
-                            Total:this.this.state.totalMonto,
+                            Total:this.state.totalMonto,
                             Alias:this.state.Alias,
                             IdTipoDocumentoSunat:this.state.IdTipoDocumentoSunat
                         }),
