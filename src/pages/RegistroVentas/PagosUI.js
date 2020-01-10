@@ -328,11 +328,7 @@ const PagosUI = props => {
                   aria-label="Soles"
                   placeholder="0.00"
                   value={
-                    props.Descuento &&
-                    props.Descuento.toLocaleString("en", {
-                      minimumFractionDigits: 2,
-                      maximumFractionDigits: 2
-                    })
+                    props.Descuento
                   }
                   onChange={props.handleDescuento}
                 />
@@ -397,6 +393,15 @@ const PagosUI = props => {
                 })}
               </strong>
             </p>
+            <p value={props.Gratuitas}>
+            Gratuito{" "}
+              <strong>
+                {props.TotalExoneradas.toLocaleString("en", {
+                  minimumFractionDigits: 2,
+                  maximumFractionDigits: 2
+                })}
+              </strong>
+            </p>
           </div>
           <div className="totals__container--item">
             <p value={props.TotalICBPER}>
@@ -418,8 +423,16 @@ const PagosUI = props => {
               </strong>
             </p>
             <p>
-              Gratuitas <strong>
-              {props.Gratuitas.toLocaleString("en", {
+              ISC <strong>
+              {props.ISC.toLocaleString("en", {
+                  minimumFractionDigits: 2,
+                  maximumFractionDigits: 2
+                })}
+              </strong>
+            </p>
+            <p>
+              IVAP <strong>
+              {props.IVAP.toLocaleString("en", {
                   minimumFractionDigits: 2,
                   maximumFractionDigits: 2
                 })}
