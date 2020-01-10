@@ -1429,9 +1429,9 @@ class PreVentaAdd extends React.Component{
                                 </strong>
                                 </p>
                                 <p>
-                                IVAP:{" "}
+                                Gratuitas:{" "}
                                 <strong>
-                                    {this.state.IVAP.toLocaleString("en", {
+                                    {this.state.Gratuitas.toLocaleString("en", {
                                     minimumFractionDigits: 2,
                                     maximumFractionDigits: 2
                                     })}
@@ -1458,8 +1458,8 @@ class PreVentaAdd extends React.Component{
                                 </strong>
                                 </p>
                                 <p>
-                                Gratuitas <strong>
-                                {this.state.Gratuitas.toLocaleString("en", {
+                                IVAP <strong>
+                                {this.state.IVAP.toLocaleString("en", {
                                     minimumFractionDigits: 2,
                                     maximumFractionDigits: 2
                                     })}
@@ -1666,9 +1666,9 @@ class PreVentaAdd extends React.Component{
                             </strong>
                             </p>
                             <p>
-                            IVAP:{" "}
+                            Gratuitas:{" "}
                             <strong>
-                                {this.state.IVAP.toLocaleString("en", {
+                                {this.state.Gratuitas.toLocaleString("en", {
                                 minimumFractionDigits: 2,
                                 maximumFractionDigits: 2
                                 })}
@@ -1695,8 +1695,8 @@ class PreVentaAdd extends React.Component{
                             </strong>
                             </p>
                             <p>
-                            Gratuitas <strong>
-                            {this.state.Gratuitas.toLocaleString("en", {
+                            IVAP <strong>
+                            {this.state.IVAP.toLocaleString("en", {
                                 minimumFractionDigits: 2,
                                 maximumFractionDigits: 2
                                 })}
