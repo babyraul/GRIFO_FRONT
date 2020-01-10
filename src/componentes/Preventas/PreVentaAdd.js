@@ -26,7 +26,7 @@ import swal from "sweetalert";
 import PreventaAlmacenes from "./PreventaAlmacenes"
 import { RUC, BOLETA, VALE, FACTURA } from "../../Global.js";
 import PreventaModalDescuentos from "./PreventaModalDescuentos.js";
-import { calcularVenta, setPreciosYDescuentoDI } from "../../helpers/calcularVenta.js";
+import { calcularVenta, setPreciosYDescuentoDI, setValorUnitario } from "../../helpers/calcularVenta.js";
 
 class PreVentaAdd extends React.Component{
     constructor(){
@@ -718,7 +718,10 @@ class PreVentaAdd extends React.Component{
                 listaItems[key].Cantidad=value
 
                 FindPrecioPorMayor(this.state.dataProductos.productos,item)
-                    
+                listaItems[key].PrecioVenta=listaItems[key].PrecioVenta.toLocaleString("en", {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                    })  
                 listaItems[key].Total=value*listaItems[key].PrecioVenta
 
                 this.setState(this.state.detallePreventa)
@@ -832,7 +835,25 @@ class PreVentaAdd extends React.Component{
         const {value } = event.target;
 
         listaItems[key].PrecioVenta=value
-        //listaItems[key].ValorUnitario=this.GetValorUnitario(listaItems[key],value)
+        const {
+            PrecioVenta,
+            Tributos,
+            TasaISC,
+            Cantidad,
+            Gratuito,
+            Descuento} = item
+
+        const itemcalculo = {
+            PrecioVenta,
+            Tributos,
+            TasaISC,
+            Cantidad,
+            Gratuito,
+            Descuento}
+        
+        const newValorUnitario = setValorUnitario(itemcalculo)
+
+        listaItems[key].ValorUnitario = newValorUnitario
         this.setState(this.state.detallePreventa)
         if (item.mensaje=="") {
             listaItems[key].Total=value*listaItems[key].Cantidad
