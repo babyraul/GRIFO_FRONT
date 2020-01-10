@@ -1154,13 +1154,12 @@ class PreVentaAdd extends React.Component{
                 notificationBoletaVarios()
             }else{
                 try {
-                    this.RestarImpuestoBolsas()
                     fetch(`/api/preVentas/GenerarPreVenta/${IdPreventa}`,{
                         method:"PUT",
                         body: JSON.stringify({
                             Estado:"GENERADO",
                             IdCliente:this.state.IdCliente,
-                            Total:this.RestarImpuestoBolsas(),
+                            Total:this.state.totalMonto,
                             Alias:this.state.Alias,
                             IdTipoDocumentoSunat:this.state.IdTipoDocumentoSunat
                         }),
@@ -1429,9 +1428,9 @@ class PreVentaAdd extends React.Component{
                                 </strong>
                                 </p>
                                 <p>
-                                IVAP:{" "}
+                                Gratuitas:{" "}
                                 <strong>
-                                    {this.state.IVAP.toLocaleString("en", {
+                                    {this.state.Gratuitas.toLocaleString("en", {
                                     minimumFractionDigits: 2,
                                     maximumFractionDigits: 2
                                     })}
@@ -1458,8 +1457,8 @@ class PreVentaAdd extends React.Component{
                                 </strong>
                                 </p>
                                 <p>
-                                Gratuitas <strong>
-                                {this.state.Gratuitas.toLocaleString("en", {
+                                IVAP <strong>
+                                {this.state.IVAP.toLocaleString("en", {
                                     minimumFractionDigits: 2,
                                     maximumFractionDigits: 2
                                     })}
@@ -1666,9 +1665,9 @@ class PreVentaAdd extends React.Component{
                             </strong>
                             </p>
                             <p>
-                            IVAP:{" "}
+                            Gratuitas:{" "}
                             <strong>
-                                {this.state.IVAP.toLocaleString("en", {
+                                {this.state.Gratuitas.toLocaleString("en", {
                                 minimumFractionDigits: 2,
                                 maximumFractionDigits: 2
                                 })}
@@ -1695,8 +1694,8 @@ class PreVentaAdd extends React.Component{
                             </strong>
                             </p>
                             <p>
-                            Gratuitas <strong>
-                            {this.state.Gratuitas.toLocaleString("en", {
+                            IVAP <strong>
+                            {this.state.IVAP.toLocaleString("en", {
                                 minimumFractionDigits: 2,
                                 maximumFractionDigits: 2
                                 })}
