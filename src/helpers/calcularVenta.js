@@ -336,7 +336,7 @@ export const calcularVenta = _Venta => {
          ************************/
         if (!('Descuento' in item)) {
             if (!('DescuentoDI' in item))   item.Descuento = 0;
-            else                            item.Descuento = getDescuento(item);
+            else                            item.Descuento = getDescuento(item, Venta.TasaIGV, Venta.TasaIVAP);
         } else {
             item.Descuento = item.Descuento || 0;
         }
