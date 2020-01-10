@@ -69,13 +69,14 @@ const ProcesarValesUI = props => {
               <th>Producto/Presentación</th>
               <th>Precio</th>
               <th>Stock</th>
+              <th>Tipo de Cambio</th>
               <th>Por Procesar</th>
               <th>Precio/Und.</th>
               <th>SubTotal</th>
             </tr>
           </thead>
           <tbody>
-            {props.dataProductosMostrar.productosVale.slice(0,10).map(productoVale=>{
+            {props.filtrarProductos.slice(0,10).map(productoVale=>{
               return(
                 <tr>
                             <td>
@@ -92,6 +93,11 @@ const ProcesarValesUI = props => {
                             <td>
                                 <div>
                                 {productoVale.Stock}
+                                </div>
+                            </td>
+                            <td>
+                                <div>
+                                {productoVale.TipoCambio}
                                 </div>
                             </td>
                             <td>
@@ -120,7 +126,8 @@ const ProcesarValesUI = props => {
                             </td>
                             <td>
                                 <div>
-                                <label>{productoVale.SubTotal}</label>
+                                <label>{productoVale.Simbolo}</label>
+                                <label>{productoVale.SubTotal.toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2})}</label>
                                 </div>
                             </td>
                         </tr>
@@ -133,7 +140,7 @@ const ProcesarValesUI = props => {
         
             </div>
         <div className="totals__container">
-          <div className="totals__container--item">
+          {/* <div className="totals__container--item">
             <p value={props.TotalGravadas}>
               Gravado <strong>{props.TotalGravadas}</strong>
             </p>
@@ -154,10 +161,10 @@ const ProcesarValesUI = props => {
             <p>
               Redondeo <strong>0.00</strong>
             </p>
-          </div>
+          </div> */}
           <div className="totals__container--item-total">
             <p>Total S./</p>
-            <input type="text" value={props.Total} readOnly></input>
+            <input type="text" value={props.Total.toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2})} readOnly></input>
           </div>
 
           <div className="totals__container--item">

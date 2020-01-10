@@ -39,6 +39,7 @@ class ProcesarVales extends Component {
     IdCliente:"",
     Alias:"",
     Total: 0.0,
+    habilitarProcesar:true,
 
       preventa: {},
       detallePreventa: [],
@@ -95,6 +96,7 @@ class ProcesarVales extends Component {
     this.activar = this.activar.bind(this)
     this.confirmarStock = this.confirmarStock.bind(this)
     this.actualizarStock = this.actualizarStock.bind(this)
+    this.cambiarStockPorPresentacion = this.cambiarStockPorPresentacion.bind(this)
   }
 
   async componentDidMount() {
@@ -134,29 +136,51 @@ class ProcesarVales extends Component {
         this.setState({
           datastockproductosVales: data
         });
-        console.log(this.state.datastockproductosVales); //El que va a tener los nuevos stocks
+        //console.log(this.state.datastockproductosVales); //El que va a tener los nuevos stocks
         this.actualizarStock()
     } catch (error) {
         this.setState({ loading: false, error: error });
     }
   }
   actualizarStock = () => {
-    this.state.dataProductosMostrar.productosVale.map(item => {
-      if(item.porProcesar > 0){
+    let posicion = -1
+    const listaItems= this.state.dataProductos.productosVale
+
+    this.state.dataProductosMostrar.productosVale.map(item => { //Recorre la lista de productos que se muestra
+      posicion = posicion + 1 //Para seleccionar los productos de la lista que no se muestra per oque es la base para los calculos
+      if(item.porProcesar >= 0){ //Se va a actualizar el stock de todos los productos
         //console.log(item.NombreProducto," - ",item.NombrePresentacion)
-        this.state.datastockproductosVales.stockproductosVale.map(item2 => {
-          if(item.IdProducto == item2.IdProducto 
-            && item.IdPresentacion == item2.IdPresentacion 
-            && item.IdPrecioPlantilla == item2.IdPrecioPlantilla
-            && item.IdStock == item2.IdStock
-            && item.IdAlmacen == item2.IdAlmacen){
-             console.log(item.IdStock, " - ", item2.IdStock)
+        this.state.datastockproductosVales.stockproductosVale.map(item2 => { //Recorre la lista de los nuevos stock por productos
+          if(this.state.dataProductos.productosVale[posicion].IdProducto == item2.IdProducto //Se hace la comparacion del stock nuevo con el stock de la lista no visible (que se usa para hacer los calculos)
+            && this.state.dataProductos.productosVale[posicion].IdPresentacion == item2.IdPresentacion 
+            && this.state.dataProductos.productosVale[posicion].IdPrecioPlantilla == item2.IdPrecioPlantilla
+            && this.state.dataProductos.productosVale[posicion].IdStock == item2.IdStock
+            && this.state.dataProductos.productosVale[posicion].IdAlmacen == item2.IdAlmacen){
+
+                if(this.state.dataProductos.productosVale[posicion].Stock == item2.Stock){ //Evaluar si ha cambiado el stock en la lista no visible o no
+                  //si no ha cambiado, mostrar el boton "Procesar" 
+                  
+                  this.setState({ 
+                    habilitarProcesar: false //Hidden=false
+                  })
+                } else { 
+                  //si cambió, se actualiza el nuevo stock y se debe evaluar nuevamente si la cantidad por procesar es menor al nuevo stock,
+                  console.log(item2)
+                  console.log(listaItems[posicion].Stock, " -> ", item2.Stock)
+                  listaItems[posicion].Stock = item2.Stock / this.state.dataProductosMostrar.productosVale[posicion].TipoCambio //se cambia en la lista no visible para recalcular todo los tipo de cambio
+                  this.state.dataProductosMostrar.productosVale[posicion].Stock = (item2.Stock / this.state.dataProductosMostrar.productosVale[posicion].TipoCambio) - (this.state.dataProductosMostrar.productosVale[posicion].porProcesar * this.state.dataProductosMostrar.productosVale[posicion].TipoCambio)
+                  this.setState( this.state.dataProductos )
+
+                }
           }
         })
       }
     })
-
+    this.setState({
+      habilitarProcesar: false //Hidden=false
+    })
   }
+  
   AgregarCamposList = async(listaItems) => {
     for (let i = 0; i < listaItems.length; i++) {
       // console.log("producto ",i)
@@ -170,6 +194,7 @@ class ProcesarVales extends Component {
       if (item) {
           let detProd= this.state.dataProductos.productosVale.map(dp=>({     
               ...dp,
+              Stock:dp.Stock / dp.TipoCambio, //Aca se hace la conversion por tipo de cambio solo que se va a mostrar en pantalla
               porProcesar:0,
               precioUnidad:dp.Precio,
               SubTotal:0,
@@ -235,7 +260,7 @@ calcularTotal = () => {
   let temp = 0; //Arreglar la suma del total
   this.state.dataProductosMostrar.productosVale.map(item => {
     if(item.SubTotal != 0){ //En caso que un producto se pueda seleccionar con precio 0.
-      console.log(item)
+      //console.log(item)
       temp = item.SubTotal + temp
     }
   })
@@ -249,9 +274,9 @@ porProcesarChange = (event,item) => {
   const listaItems= this.state.dataProductosMostrar.productosVale
   const key=listaItems.indexOf(item)
   // console.log("key: ",key," - event.target: ",event.target.value)
-  listaItems[key].porProcesar = event.target.value
+  listaItems[key].porProcesar = event.target.value 
   listaItems[key].SubTotal = event.target.value * listaItems[key].precioUnidad
-  listaItems[key].Stock = this.state.dataProductos.productosVale[key].Stock - event.target.value //dataProducto no va a cambiar porque se ha hecho una copia que es dataProductosMostrar
+  listaItems[key].Stock = (this.state.dataProductos.productosVale[key].Stock / this.state.dataProductos.productosVale[key].TipoCambio) - (event.target.value) //dataProducto no va a cambiar porque se ha hecho una copia que es dataProductosMostrar
   this.setState( this.state.dataProductosMostrar )
   
   
@@ -278,13 +303,26 @@ ceroSiNoHayNumeroPorProcesar = (e,item) => { // ON BLUR del campo (porProcesar)
     listaItems[key].porProcesar = 0
     listaItems[key].precioUnidad = this.state.dataProductos.productosVale[key].Precio
     listaItems[key].añadirProcesar = true 
-    listaItems[key].Stock = this.state.dataProductos.productosVale[key].Stock
+    listaItems[key].Stock = (this.state.dataProductos.productosVale[key].Stock / this.state.dataProductos.productosVale[key].TipoCambio) 
     listaItems[key].SubTotal = 0
   } else { //si cumple y esta listo para push a la lista para procesar
+    this.cambiarStockPorPresentacion(e.target.value,listaItems[key].TipoCambio , item)
     listaItems[key].añadirProcesar = false
   }
   this.calcularTotal();
   this.setState( this.state.dataProductosMostrar)
+}
+
+cambiarStockPorPresentacion = (porProcesar, tipoCambio, item) => {
+  //Evaluar si el tipo de cambio es menor o mayor, si es menor lo que ya esta, si es amayor falta
+
+  console.log(porProcesar, " ", item)
+  this.state.dataProductosMostrar.productosVale.map(producto => {
+    if(producto.IdProducto == item.IdProducto && producto.IdStock == item.IdStock && producto.IdTipoStock == 4 && item.IdPrecioPlantilla == 4 && producto.IdAlmacen == item.IdAlmacen && producto.IdPresentacion != item.IdPresentacion && producto.IdPresentacion < item.IdPresentacion){
+      producto.Stock = (producto.Stock / producto.TipoCambio) - (porProcesar * tipoCambio)
+    }
+    this.setState(  this.state.dataProductosMostrar )
+  })
 }
 
 ceroSiNoHayNumeroPrecioUnidad = (e,item) => { // ON BLUR del campo (precioUnidad)
