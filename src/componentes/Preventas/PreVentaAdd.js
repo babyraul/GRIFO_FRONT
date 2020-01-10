@@ -1154,13 +1154,12 @@ class PreVentaAdd extends React.Component{
                 notificationBoletaVarios()
             }else{
                 try {
-                    this.RestarImpuestoBolsas()
                     fetch(`/api/preVentas/GenerarPreVenta/${IdPreventa}`,{
                         method:"PUT",
                         body: JSON.stringify({
                             Estado:"GENERADO",
                             IdCliente:this.state.IdCliente,
-                            Total:this.RestarImpuestoBolsas(),
+                            Total:this.state.totalMonto,
                             Alias:this.state.Alias,
                             IdTipoDocumentoSunat:this.state.IdTipoDocumentoSunat
                         }),
