@@ -21,7 +21,7 @@ import parent_icon_header from "../../componentes/images/icons8-barcode-52.png";
 import child_icon_header from "../../componentes/images/icons8-clipboard-52.png";
 import swal from "sweetalert";
 import PreventaAlmacenes from "./PreventaAlmacenes"
-import { RUC, BOLETA, VALE, FACTURA, ICBPER, IGV, IVAP } from "../../Global.js";
+import { RUC, BOLETA, VALE, FACTURA } from "../../Global.js";
 import PreventaModalDescuentos from "./PreventaModalDescuentos.js";
 import { calcularVenta, setPreciosYDescuentoDI, setValorUnitario} from "../../helpers/calcularVenta.js";
 
@@ -76,7 +76,6 @@ class PreVentaEdit extends React.Component{
             IdModalidadPago:1,
             IdTipoDocumentoSunat:"",
             Alias:"",
-            ICBPERRestar:0,
             VenderConStock:"",
             BoletaRuc:"",
             RUSS:"",
@@ -256,11 +255,6 @@ class PreVentaEdit extends React.Component{
                     PrecioCosto:GetPrecioCosto(this.state.dataProductos.productos,listaItems[i]),
                     PrecioMenor:FindPrecioMenor(this.state.dataProductos.productos,listaItems[i])
                 }))
-                if (detProd[i].IdAfectacionIgv==19) {
-                    detProd[i].PrecioReferencial=detProd[i].PrecioReferencial+ICBPER
-                    detProd[i].PrecioVenta=detProd[i].PrecioVenta+ICBPER
-                    detProd[i].Total=detProd[i].PrecioVenta*detProd[i].Cantidad
-                }
                 this.state.detallePreventa.detalleItem.push(detProd[i])
             } 
         }
@@ -297,7 +291,7 @@ class PreVentaEdit extends React.Component{
         }
         // debugger
         const ventaCalculada = calcularVenta(Preventa)
-        //debugger
+        // debugger
 
         this.setState({
             Gravado:ventaCalculada.Gravadas.toLocaleString("en", {
@@ -342,7 +336,6 @@ class PreVentaEdit extends React.Component{
 
     ActualizarPreventaMontoInDB() {
         try {
-            //this.RestarImpuestoBolsas()
             fetch(`/api/preVentas/PreventaUpdateMonto/${this.state.IdPreventa}`,{
                 method:"PUT",
                 body: JSON.stringify({
@@ -474,38 +467,6 @@ class PreVentaEdit extends React.Component{
         this.setState(this.state.dataProductos)
     }
 
-    RestarICBPER = (IdAfectacionIgv,precio) => {
-
-        if (IdAfectacionIgv==19) {
-            return(precio-this.state.TasaICBPER)
-            
-        }else{
-            return(precio)
-        }
-    }
-
-    RestadICBPERMonto = (IdAfectacionIgv,cantidad,monto) => {
-        if (IdAfectacionIgv==19) {
-            return(monto-(cantidad*this.state.TasaICBPER))
-            
-        }else{
-            return(monto)
-        }
-    }
-
-    RestarImpuestoBolsas = () => {
-        const listaItems= this.state.detallePreventa.detalleItem
-        let totalMonto=this.state.totalMonto
-
-        for (let i = 0; i < listaItems.length; i++) {
-            if (listaItems[i].IdAfectacionIgv==19) {
-                totalMonto=totalMonto-(listaItems[i].Cantidad*this.state.TasaICBPER)
-            }
-        }
-        this.setState({totalMonto:totalMonto})
-        return (totalMonto)
-    }
-
     BotonTipoLista = (tipoLista,NombreTipoLista) => {
         return(
             <React.Fragment>
@@ -599,7 +560,7 @@ class PreVentaEdit extends React.Component{
     }
 
     handleKeyUp(event) {
-        if (event.key === "Escape") {
+        if (event.key === "Escape" || event.key === "Enter") {
           this.setState({
             statusModal: false,
             statusModalDescuento:false
@@ -1116,7 +1077,7 @@ class PreVentaEdit extends React.Component{
                     body: JSON.stringify({
                         IdPreventa:this.state.IdPreventa,
                         Cantidad:item.Cantidad,
-                        Total:this.RestadICBPERMonto(item.IdAfectacionIgv,item.Cantidad,item.Total),
+                        Total:item.Total,
                         IdStock:item.IdStock,
                         IdPresentacion:item.IdPresentacion,
                         IdAfectacionIgv:item.IdAfectacionIgv,
@@ -1179,7 +1140,7 @@ class PreVentaEdit extends React.Component{
                     IdStock:item.IdStock,
                     IdPresentacion:item.IdPresentacion,
                     Cantidad:item.Cantidad,
-                    Total:this.RestadICBPERMonto(item.IdAfectacionIgv,item.Cantidad,item.Total),
+                    Total:item.Total,
                     PrecioVenta:item.PrecioVenta,
                     Precio:item.PrecioReferencial,
                     ValorUnitario:item.ValorUnitario,
@@ -1237,7 +1198,6 @@ class PreVentaEdit extends React.Component{
                 notificationBoletaVarios()
             }else{
                 try {
-                    //this.RestarImpuestoBolsas()
                     await fetch(`/api/preVentas/GenerarPreVenta/${IdPreventa}`,{
                         method:"PUT",
                         body: JSON.stringify({
