@@ -84,15 +84,14 @@ export const setPreciosYDescuentoDI = (item, TasaIGV=TasaIGVGlobal, TasaICBPER=T
  * @param {Number} TasaICBPER 
  * @param {Number} TasaIVAP 
  */
-export const getDescuento = (item, TasaIGV=TasaIGVGlobal, TasaICBPER=TasaICBPERGlobal, TasaIVAP=TasaIVAPGlobal) => {
+export const getDescuento = (item, TasaIGV=TasaIGVGlobal, TasaIVAP=TasaIVAPGlobal) => {
     const {
         DescuentoDI,
         TasaISC,
         Tributos
     } = item;
     
-    const DescuentoSinICBPER =  DescuentoDI -        (Tributos.includes(TRIBUTO.ICBPER) ? TasaICBPER     : 0)
-    const DescuentoSinIVAP =    DescuentoSinICBPER / (Tributos.includes(TRIBUTO.IVAP)   ? (1 + TasaIVAP) : 1)
+    const DescuentoSinIVAP =    DescuentoDI /        (Tributos.includes(TRIBUTO.IVAP)   ? (1 + TasaIVAP) : 1)
     const DescuentoSinIGV =     DescuentoSinIVAP /   (Tributos.includes(TRIBUTO.IGV)    ? (1 + TasaIGV)  : 1)
     const Descuento =           DescuentoSinIGV /    (Tributos.includes(TRIBUTO.ISC)    ? (1 + TasaISC)  : 1)
 
