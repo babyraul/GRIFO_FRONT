@@ -42,7 +42,12 @@ class DetalleProductoCarrito extends React.Component {
             <tbody>
               {this.props.detallePreventa.detalleItem.map(DetItem => {
                 return (
-                  <tr key="{DetItem.IdStock}">
+                  <tr key={
+                      ""+DetItem.IdStock+DetItem.IdTipoStock+DetItem.IdProducto+
+                      DetItem.IdPresentacion+DetItem.IdPrecioPlantilla+DetItem.IdPrecio+
+                      DetItem.IdAlmacen
+                      // ""
+                      }>
                     <td style={{ padding: 0 }}>
                       <div className="col-12">
                         <div style={{ fontSize: "14px" }} className="row form-group">

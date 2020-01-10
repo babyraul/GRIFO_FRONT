@@ -62,7 +62,9 @@ class Pagos extends Component {
       Redirect: null,
       TipoModalidadPago: "CONTADO",
       PlazoCredito: 1,
-      Gratuitas: 0.0
+      Gratuitas: 0.0,
+      ISC: 0.0,
+      IVAP: 0.0
     };
 
     this.handleTipoPago = this.handleTipoPago.bind(this);
@@ -145,64 +147,20 @@ class Pagos extends Component {
     }
   }
 
-  async getTotales(Items) {
-    let TotalICBPER = 0;
-    let TotalImporteGravadas = 0;
-    let TotalExoneradas = 0;
-    let TotalInafectas = 0;
-    let TotalGratuitas = 0;
+  async getTotales() {
 
-    Items.forEach(item => {
-      if (item.IdAfectacionIgv === 19) TotalICBPER += item.Cantidad * ICBPER;
+   const ventaCalculada= await this.calcularVenta()
 
-      if (item.IdGrupoClasificacionIgv === 1 && item.Gratuito === 0)
-        TotalImporteGravadas += item.PrecioVenta * item.Cantidad;
-
-      if (item.IdGrupoClasificacionIgv === 1 && item.Gratuito === 1)
-        TotalGratuitas += (item.PrecioVenta * item.Cantidad) / (1 + IGV);
-
-      if (item.IdGrupoClasificacionIgv === 2 && item.Gratuito === 1)
-        TotalGratuitas += item.PrecioVenta * item.Cantidad;
-
-      if (item.IdGrupoClasificacionIgv === 3 && item.Gratuito === 1)
-        TotalGratuitas += item.PrecioVenta * item.Cantidad;
-
-      if (item.IdGrupoClasificacionIgv === 2 && item.Gratuito === 0)
-        TotalExoneradas += item.Cantidad * item.PrecioVenta;
-
-      if (item.IdGrupoClasificacionIgv === 3 && item.Gratuito === 0)
-        TotalInafectas += item.Cantidad * item.PrecioVenta;
-    });
-
-    let TotalGravadas = TotalImporteGravadas / (1 + IGV);
-    let TotalIGV = TotalImporteGravadas - TotalGravadas;
-
-    const subtotales =
-      TotalICBPER + TotalIGV + TotalGravadas + TotalExoneradas + TotalInafectas;
-
-    const Total = round(subtotales - Number(this.state.Descuento), 2);
-
-    let TotalDescuentoPorcentaje = 0;
-
-    if (this.state.Descuento > 0) {
-      TotalDescuentoPorcentaje =
-        this.state.Descuento /
-        (TotalIGV + TotalGravadas + TotalExoneradas + TotalInafectas);
-      TotalGravadas = TotalGravadas / (1 + TotalDescuentoPorcentaje);
-      TotalInafectas = TotalInafectas / (1 + TotalDescuentoPorcentaje);
-      TotalExoneradas = TotalExoneradas / (1 + TotalDescuentoPorcentaje);
-      TotalIGV = TotalIGV / (1 + TotalDescuentoPorcentaje);
-    }
 
     this.setState({
-      Total: Total,
-      Subtotales: subtotales,
-      TotalInafectas: TotalInafectas,
-      TotalExoneradas: TotalExoneradas,
-      TotalGravadas: TotalGravadas,
-      TotalIGV: TotalIGV,
-      TotalICBPER: TotalICBPER,
-      Gratuitas: TotalGratuitas
+      Total: ventaCalculada.Total,
+      TotalInafectas: ventaCalculada.Inafectas,
+      TotalExoneradas: ventaCalculada.Exoneradas,
+      TotalGravadas: ventaCalculada.Gravadas,
+      TotalIGV: ventaCalculada.IGV,
+      TotalICBPER: ventaCalculada.ICBPER,
+      ISC: ventaCalculada.ISC,
+      IVAP: ventaCalculada.IVAP
     });
 
     return;
@@ -355,7 +313,7 @@ class Pagos extends Component {
   // }
 
   async calcularVenta() {
-    const Descuento = this.state.Descuento;
+    const Descuento = Number(this.state.Descuento);
     const TasaIGV = this.state.preventa.TasaIGV;
     const TasaICBPER = this.state.preventa.TasaICBPER;
     const TasaIVAP = IVAP;
@@ -383,8 +341,7 @@ class Pagos extends Component {
       })
     };
 
-    //console.log(datosParaCalculo)
-
+    console.log(datosParaCalculo)
     const venta = calcularVenta(datosParaCalculo)
     
     console.log(venta)
