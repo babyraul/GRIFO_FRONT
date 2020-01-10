@@ -289,9 +289,9 @@ export const calcularVentaNormalizada = Venta => {
  * {
  *     Descuento: 123,
  *     // PorcentajeDescuento: 0.10,  // alternativa al `Descuento` como monto
- *     TasaIGV: 0.18,
- *     TasaICBPER: 0.10,
- *     TasaIVAP: 0.04,
+ *     TasaIGV: 0.18,       // OPCIONAL: por defecto es la tasa actual que viene de `Globals.js`
+ *     TasaICBPER: 0.10,    // OPCIONAL: por defecto es la tasa actual que viene de `Globals.js`
+ *     TasaIVAP: 0.04,      // OPCIONAL: por defecto es la tasa actual que viene de `Globals.js`
  *     Items: [
  *         {
  *             ValorUnitario: 10,
@@ -301,7 +301,7 @@ export const calcularVentaNormalizada = Venta => {
  *             // PrecioVenta: 11.9,       // alternativa al `ValorUnitario`
  *             Cantidad: 40,
  *             // TasaISC: 0.0,            // cuando el producto está afectado por ISC
- *             Descuento: 5,
+ *             Descuento: 5,               // OPCIONAL: por defecto es 0
  *             // DescuentoDI: 5.9,
  *             Gratuito: true,
  *             Tributos: [TRIBUTO.IGV,TRIBUTO.ICBPER]
