@@ -323,14 +323,14 @@ const RegistrosVentasUI = props => {
                           {<i class="fas fa-money-check"></i>}
                         </button>
 
-                        <button
+                        {/* <button
                           className="btn btn-outline-success"
                           onClick={props.handleEnviarVenta(
                             f.original.IdRegistroVenta
                           )}
                         >
                           {<i class="fas fa-file-import"></i>}
-                        </button>
+                        </button> */}
                         
                         {/* <button
                             IdRegistroVenta={f.value}
