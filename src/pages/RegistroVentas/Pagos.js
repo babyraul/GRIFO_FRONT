@@ -119,7 +119,7 @@ class Pagos extends Component {
   }
 
   async setTotalPagado(Pagos) {
-    if (Pagos.lengh > 0) {
+    if (Pagos.length > 0) {
       let pagado = await Pagos.map(pago => {
         if (pago.Monto > 0) {
           return round(pago.Monto, 2);
@@ -136,7 +136,7 @@ class Pagos extends Component {
     }
   }
 
-  async getVuelto() {
+   getVuelto() {
     if (this.state.TotalPagado > this.state.Total) {
       let vuelto = this.state.TotalPagado - this.state.Total;
       this.setState({
@@ -160,7 +160,7 @@ class Pagos extends Component {
       TotalIGV: ventaCalculada.IGV,
       TotalICBPER: ventaCalculada.ICBPER,
       ISC: ventaCalculada.ISC,
-      IVAP: ventaCalculada.IVAP
+      IVAP: ventaCalculada.IVAP     
     });
 
     return;
@@ -249,9 +249,9 @@ class Pagos extends Component {
     });
   }
 
-  handleFocus(event) {
+  async handleFocus(event) {
     event.target.select();
-    this.setTotalPagado(this.state.Pagos);
+    await this.setTotalPagado(this.state.Pagos);
     this.setState({
       TipoModalidadPago: this.state.Pagos.some(
         ({ IdTipoPago }) => IdTipoPago === PAGO_CREDITO
@@ -739,7 +739,6 @@ class Pagos extends Component {
         updateMontoPago={this.updateMontoPago}
         updateReferenciaPago={this.updateReferenciaPago}
         handleTipoComprobante={this.handleTipoComprobante}
-        handleVuelto={this.handleVuelto}
         handleDescuento={this.handleDescuento}
         handlePagar={this.handlePagar}
         handleSavePDF={this.handleSavePDF}
