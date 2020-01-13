@@ -113,28 +113,30 @@ class Pagos extends Component {
       const IdPreventa = this.state.IdPreventa;
       await this.getPreventa(IdPreventa);
       await this.getDetallePreventa(IdPreventa);
-      await this.getTotales(this.state.detallePreventa);
+      await this.getTotales(this.state.Descuento);
       //await this.getPlazosCredito();
     }
   }
 
   async setTotalPagado(Pagos) {
-    let pagado = await Pagos.map(pago => {
-      if (pago.Monto > 0) {
-        return round(pago.Monto, 2);
-      } else {
-        return 0.0;
-      }
-    });
+    if (Pagos.length > 0) {
+      let pagado = await Pagos.map(pago => {
+        if (pago.Monto > 0) {
+          return round(pago.Monto, 2);
+        } else {
+          return 0.0;
+        }
+      });
 
-    let reducer_pagos = (totalpagos, pagado) => totalpagos + pagado;
+      let reducer_pagos = (totalpagos, pagado) => totalpagos + pagado;
 
-    this.setState({
-      TotalPagado: round(pagado.reduce(reducer_pagos), 2)
-    });
+      this.setState({
+        TotalPagado: round(pagado.reduce(reducer_pagos), 2)
+      });
+    }
   }
 
-  async getVuelto() {
+   getVuelto() {
     if (this.state.TotalPagado > this.state.Total) {
       let vuelto = this.state.TotalPagado - this.state.Total;
       this.setState({
@@ -147,10 +149,8 @@ class Pagos extends Component {
     }
   }
 
-  async getTotales() {
-
-   const ventaCalculada= await this.calcularVenta()
-
+  async getTotales(Descuento) {
+    const ventaCalculada = await this.calcularVenta(Descuento);
 
     this.setState({
       Total: round(ventaCalculada.Total, 2),
@@ -160,7 +160,7 @@ class Pagos extends Component {
       TotalIGV: ventaCalculada.IGV,
       TotalICBPER: ventaCalculada.ICBPER,
       ISC: ventaCalculada.ISC,
-      IVAP: ventaCalculada.IVAP
+      IVAP: ventaCalculada.IVAP     
     });
 
     return;
@@ -249,9 +249,9 @@ class Pagos extends Component {
     });
   }
 
-  handleFocus(event) {
+  async handleFocus(event) {
     event.target.select();
-    this.setTotalPagado(this.state.Pagos);
+    await this.setTotalPagado(this.state.Pagos);
     this.setState({
       TipoModalidadPago: this.state.Pagos.some(
         ({ IdTipoPago }) => IdTipoPago === PAGO_CREDITO
@@ -285,10 +285,13 @@ class Pagos extends Component {
   }
   async handleDescuento(e) {
     this.setState({
-      Descuento: e.target.value
+      Descuento: Number(e.target.value)
     });
 
-    await this.getTotales(this.state.detallePreventa);
+    await this.getTotales(e.target.value);
+  
+    await this.setTotalPagado(this.state.Pagos);
+
     await this.getVuelto();
   }
 
@@ -298,7 +301,7 @@ class Pagos extends Component {
     });
   }
 
-  // async getTributosPorProducto(IdProducto) {    
+  // async getTributosPorProducto(IdProducto) {
   //     try {
   //       const response = await fetch(
   //         `/api/productos/tributos/${IdProducto}`
@@ -309,11 +312,11 @@ class Pagos extends Component {
 
   //     } catch (error) {
   //       this.setState({ error, isLoading: false });
-  //     }    
+  //     }
   // }
 
-  async calcularVenta() {
-    const Descuento = Number(this.state.Descuento);
+  async calcularVenta(Descuento) {
+    
     const TasaIGV = this.state.preventa.TasaIGV;
     const TasaICBPER = this.state.preventa.TasaICBPER;
     const TasaIVAP = IVAP;
@@ -324,27 +327,25 @@ class Pagos extends Component {
       TasaICBPER,
       TasaIVAP,
       Items: this.state.detallePreventa.map(detalle => {
-        
-        return{
-            ValorUnitario: detalle.ValorUnitario,
-            Cantidad: detalle.Cantidad,
-            Descuento: detalle.Descuento, 
-            Tributos: JSON.parse(detalle.Tributos),
-            TasaISC: detalle.TasaIsc,
-            IdStock: detalle.IdStock,
-            PrecioReferencial: detalle.PrecioReferencial,
-            IdAfectacionIgv: detalle.IdAfectacionIgv,
-            IdPresentacion: detalle.IdPresentacion,
-            TipoCambio: detalle.TipoCambio
-        }
-      
+        return {
+          ValorUnitario: detalle.ValorUnitario,
+          Cantidad: detalle.Cantidad,
+          Descuento: detalle.Descuento,
+          Tributos: JSON.parse(detalle.Tributos),
+          TasaISC: detalle.TasaIsc,
+          IdStock: detalle.IdStock,
+          PrecioReferencial: detalle.PrecioReferencial,
+          IdAfectacionIgv: detalle.IdAfectacionIgv,
+          IdPresentacion: detalle.IdPresentacion,
+          TipoCambio: detalle.TipoCambio
+        };
       })
     };
 
-    console.log(datosParaCalculo)
-    const venta = calcularVenta(datosParaCalculo)
-    
-    console.log(venta)
+    console.log(datosParaCalculo);
+    const venta = calcularVenta(datosParaCalculo);
+
+    console.log(venta);
     return venta;
   }
 
@@ -358,9 +359,8 @@ class Pagos extends Component {
       if (this.state.TotalPagado < this.state.Total) {
         swal("ERROR", "Monto Pagado menor al Monto a Pagar", "error");
       } else {
-        
-        const ventacalculada = await this.calcularVenta()
-        
+        const ventacalculada = await this.calcularVenta(this.state.Descuento);
+
         this.registrarVenta(ventacalculada);
       }
 
@@ -380,7 +380,7 @@ class Pagos extends Component {
       body: JSON.stringify({
         IdCliente: this.state.preventa.IdCliente,
         IdTipoOperacion: this.state.preventa.IdPreventa,
-        TipoTabla: 'Preventas',
+        TipoTabla: "Preventas",
         Estado: this.state.preventa.Estado,
         IdModalidadPago: this.state.Pagos.some(
           ({ IdTipoPago }) => IdTipoPago === PAGO_CREDITO
@@ -399,14 +399,14 @@ class Pagos extends Component {
         ICBPER: ventaCalculada.ICBPER,
         Exportacion: 0.0,
         Total: ventaCalculada.Total,
-        Vuelto: this.state.Vuelto || 0.0,  
+        Vuelto: this.state.Vuelto || 0.0,
         Observacion: this.state.Observaciones,
-        IGV: ventaCalculada.IGV, 
+        IGV: ventaCalculada.IGV,
         ISC: ventaCalculada.ISC,
         Gratuitas: 0.0,
         PorcentajeDescuento: ventaCalculada.PorcentajeDescuento,
         IVAP: ventaCalculada.IVAP,
-        TasaIVAP: ventaCalculada.TasaIVAP,
+        TasaIVAP: ventaCalculada.TasaIVAP
       }),
       headers: {
         Accept: "application/json",
@@ -428,16 +428,23 @@ class Pagos extends Component {
 
           this.setState({ IdRegistroVenta: IdRegistroVenta });
 
-          await Promise.all([
-            this.registrarPago(IdRegistroVenta),
-            this.state.TipoComprobante !== VALE
-            ? (this.getVenta(IdRegistroVenta),
-                this.saveDetalleVenta(ventaCalculada, IdRegistroVenta),
-                this.getDetalleVenta(IdRegistroVenta))
-              : (this.getVale(IdRegistroVenta),
-                this.saveDetalleVale(ventaCalculada, IdRegistroVenta),
-                this.getDetalleVale(IdRegistroVenta))
-          ]);
+          this.registrarPago(IdRegistroVenta);
+
+          if (this.state.TipoComprobante !== VALE) {
+            await this.saveDetalleVenta(ventaCalculada, IdRegistroVenta);
+
+            Promise.all([
+              this.getVenta(IdRegistroVenta),
+              this.getDetalleVenta(IdRegistroVenta)
+            ]);
+          } else {
+            await this.saveDetalleVale(ventaCalculada, IdRegistroVenta);
+
+            Promise.all([
+              this.getVale(IdRegistroVenta),
+              this.getDetalleVale(IdRegistroVenta)
+            ]);
+          }
 
           //this.props.history.push('/gestionpreventas')
         }
@@ -449,7 +456,6 @@ class Pagos extends Component {
   }
 
   async saveDetalleVenta(detallesCalculados, IdRegistroVenta) {
-       
     const Items = detallesCalculados.Items.map(tributo => {
       return [
         IdRegistroVenta,
@@ -471,7 +477,7 @@ class Pagos extends Component {
       ];
     });
 
-  console.log(Items)
+    console.log(Items);
 
     try {
       const response = await fetch(`/api/ventas/detalles/new`, {
@@ -495,9 +501,7 @@ class Pagos extends Component {
     }
   }
 
-
   async saveDetalleVale(detallesCalculados, IdVale) {
-       
     const Items = detallesCalculados.Items.map(tributo => {
       return [
         IdVale,
@@ -519,7 +523,7 @@ class Pagos extends Component {
       ];
     });
 
-  console.log(Items)
+    console.log(Items);
 
     try {
       const response = await fetch(`/api/ventas/detalles/vales/new`, {
@@ -542,7 +546,6 @@ class Pagos extends Component {
       this.setState({ error, isLoading: false });
     }
   }
-  
 
   async getVenta(IdRegistroVenta) {
     var IdRegistroVenta = this.state.IdRegistroVenta;
@@ -736,7 +739,6 @@ class Pagos extends Component {
         updateMontoPago={this.updateMontoPago}
         updateReferenciaPago={this.updateReferenciaPago}
         handleTipoComprobante={this.handleTipoComprobante}
-        handleVuelto={this.handleVuelto}
         handleDescuento={this.handleDescuento}
         handlePagar={this.handlePagar}
         handleSavePDF={this.handleSavePDF}

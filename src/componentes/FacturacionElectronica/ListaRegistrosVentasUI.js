@@ -349,7 +349,7 @@ const RegistrosVentasUI = props => {
                         <a 
                           className="btn btn-outline-success ml-1 "
                           target ="_blank"
-                          href={`http://localhost:5000/api/facturador/descargas/xml/${f.original.Ruc}-${f.original.CodigoTipoComprobante}-${f.original.Serie}-${f.original.NumeroComprobante}`}
+                          href={`http://172.16.16.41:5000/api/facturador/descargas/xml/${f.original.Ruc}-${f.original.CodigoTipoComprobante}-${f.original.Serie}-${f.original.NumeroComprobante}`}
                           title = "Descargar XML"
                         >
                           <i className="fas fa-download"></i>
@@ -358,7 +358,7 @@ const RegistrosVentasUI = props => {
                         <a 
                           className="btn btn-outline-info ml-1"
                           target ="_blank"
-                          href={`http://localhost:5000/api/facturador/descargas/cdr/${f.original.Ruc}-${f.original.CodigoTipoComprobante}-${f.original.Serie}-${f.original.NumeroComprobante}`}
+                          href={`http://172.16.16.41:5000/api/facturador/descargas/cdr/${f.original.Ruc}-${f.original.CodigoTipoComprobante}-${f.original.Serie}-${f.original.NumeroComprobante}`}
                           title = "Descargar CDR"
                         >
                           <i className="fas fa-file-archive"></i> 
