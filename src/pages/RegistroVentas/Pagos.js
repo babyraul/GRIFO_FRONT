@@ -119,19 +119,21 @@ class Pagos extends Component {
   }
 
   async setTotalPagado(Pagos) {
-    let pagado = await Pagos.map(pago => {
-      if (pago.Monto > 0) {
-        return round(pago.Monto, 2);
-      } else {
-        return 0.0;
-      }
-    });
+    if (Pagos.lengh > 0) {
+      let pagado = await Pagos.map(pago => {
+        if (pago.Monto > 0) {
+          return round(pago.Monto, 2);
+        } else {
+          return 0.0;
+        }
+      });
 
-    let reducer_pagos = (totalpagos, pagado) => totalpagos + pagado;
+      let reducer_pagos = (totalpagos, pagado) => totalpagos + pagado;
 
-    this.setState({
-      TotalPagado: round(pagado.reduce(reducer_pagos), 2)
-    });
+      this.setState({
+        TotalPagado: round(pagado.reduce(reducer_pagos), 2)
+      });
+    }
   }
 
   async getVuelto() {
