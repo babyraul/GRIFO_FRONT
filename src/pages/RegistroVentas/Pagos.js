@@ -113,7 +113,7 @@ class Pagos extends Component {
       const IdPreventa = this.state.IdPreventa;
       await this.getPreventa(IdPreventa);
       await this.getDetallePreventa(IdPreventa);
-      await this.getTotales(this.state.detallePreventa);
+      await this.getTotales(this.state.Descuento);
       //await this.getPlazosCredito();
     }
   }
@@ -147,8 +147,8 @@ class Pagos extends Component {
     }
   }
 
-  async getTotales() {
-    const ventaCalculada = await this.calcularVenta();
+  async getTotales(Descuento) {
+    const ventaCalculada = await this.calcularVenta(Descuento);
 
     this.setState({
       Total: round(ventaCalculada.Total, 2),
@@ -283,10 +283,13 @@ class Pagos extends Component {
   }
   async handleDescuento(e) {
     this.setState({
-      Descuento: e.target.value
+      Descuento: Number(e.target.value)
     });
 
-    await this.getTotales(this.state.detallePreventa);
+    await this.getTotales(e.target.value);
+  
+    await this.setTotalPagado(this.state.Pagos);
+
     await this.getVuelto();
   }
 
@@ -310,8 +313,8 @@ class Pagos extends Component {
   //     }
   // }
 
-  async calcularVenta() {
-    const Descuento = Number(this.state.Descuento);
+  async calcularVenta(Descuento) {
+    
     const TasaIGV = this.state.preventa.TasaIGV;
     const TasaICBPER = this.state.preventa.TasaICBPER;
     const TasaIVAP = IVAP;
@@ -354,7 +357,7 @@ class Pagos extends Component {
       if (this.state.TotalPagado < this.state.Total) {
         swal("ERROR", "Monto Pagado menor al Monto a Pagar", "error");
       } else {
-        const ventacalculada = await this.calcularVenta();
+        const ventacalculada = await this.calcularVenta(this.state.Descuento);
 
         this.registrarVenta(ventacalculada);
       }
