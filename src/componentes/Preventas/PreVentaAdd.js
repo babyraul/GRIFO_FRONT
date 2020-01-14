@@ -245,7 +245,7 @@ class PreVentaAdd extends React.Component{
     }
 
     handleKeyUp(event) {
-        if (event.key === "Escape") {
+        if (event.key === "Escape" || event.key === "Enter") {
           this.setState({
             statusModal: false,
             statusModalDescuento:false
