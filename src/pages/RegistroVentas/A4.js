@@ -139,6 +139,7 @@ async function printA4(DetallesVenta, Venta) {
       { header: "CANTIDAD", dataKey: "Cantidad" },
       { header: "MEDIDA", dataKey: "Unidad" },
       { header: "PRECIO", dataKey: "PrecioVenta" },
+      { header: "DESCUENTO", dataKey: "Descuento" },
       { header: "IMPORTE", dataKey: "Importe" }
     ],
     theme: "plain"
