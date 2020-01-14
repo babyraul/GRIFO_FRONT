@@ -113,28 +113,30 @@ class Pagos extends Component {
       const IdPreventa = this.state.IdPreventa;
       await this.getPreventa(IdPreventa);
       await this.getDetallePreventa(IdPreventa);
-      await this.getTotales(this.state.detallePreventa);
+      await this.getTotales(this.state.Descuento);
       //await this.getPlazosCredito();
     }
   }
 
   async setTotalPagado(Pagos) {
-    let pagado = await Pagos.map(pago => {
-      if (pago.Monto > 0) {
-        return round(pago.Monto, 2);
-      } else {
-        return 0.0;
-      }
-    });
+    if (Pagos.length > 0) {
+      let pagado = await Pagos.map(pago => {
+        if (pago.Monto > 0) {
+          return round(pago.Monto, 2);
+        } else {
+          return 0.0;
+        }
+      });
 
-    let reducer_pagos = (totalpagos, pagado) => totalpagos + pagado;
+      let reducer_pagos = (totalpagos, pagado) => totalpagos + pagado;
 
-    this.setState({
-      TotalPagado: round(pagado.reduce(reducer_pagos), 2)
-    });
+      this.setState({
+        TotalPagado: round(pagado.reduce(reducer_pagos), 2)
+      });
+    }
   }
 
-  async getVuelto() {
+   getVuelto() {
     if (this.state.TotalPagado > this.state.Total) {
       let vuelto = this.state.TotalPagado - this.state.Total;
       this.setState({
@@ -147,8 +149,8 @@ class Pagos extends Component {
     }
   }
 
-  async getTotales() {
-    const ventaCalculada = await this.calcularVenta();
+  async getTotales(Descuento) {
+    const ventaCalculada = await this.calcularVenta(Descuento);
 
     this.setState({
       Total: round(ventaCalculada.Total, 2),
@@ -158,7 +160,7 @@ class Pagos extends Component {
       TotalIGV: ventaCalculada.IGV,
       TotalICBPER: ventaCalculada.ICBPER,
       ISC: ventaCalculada.ISC,
-      IVAP: ventaCalculada.IVAP
+      IVAP: ventaCalculada.IVAP     
     });
 
     return;
@@ -247,9 +249,9 @@ class Pagos extends Component {
     });
   }
 
-  handleFocus(event) {
+  async handleFocus(event) {
     event.target.select();
-    this.setTotalPagado(this.state.Pagos);
+    await this.setTotalPagado(this.state.Pagos);
     this.setState({
       TipoModalidadPago: this.state.Pagos.some(
         ({ IdTipoPago }) => IdTipoPago === PAGO_CREDITO
@@ -283,10 +285,13 @@ class Pagos extends Component {
   }
   async handleDescuento(e) {
     this.setState({
-      Descuento: e.target.value
+      Descuento: Number(e.target.value)
     });
 
-    await this.getTotales(this.state.detallePreventa);
+    await this.getTotales(e.target.value);
+  
+    await this.setTotalPagado(this.state.Pagos);
+
     await this.getVuelto();
   }
 
@@ -310,8 +315,8 @@ class Pagos extends Component {
   //     }
   // }
 
-  async calcularVenta() {
-    const Descuento = Number(this.state.Descuento);
+  async calcularVenta(Descuento) {
+    
     const TasaIGV = this.state.preventa.TasaIGV;
     const TasaICBPER = this.state.preventa.TasaICBPER;
     const TasaIVAP = IVAP;
@@ -354,7 +359,7 @@ class Pagos extends Component {
       if (this.state.TotalPagado < this.state.Total) {
         swal("ERROR", "Monto Pagado menor al Monto a Pagar", "error");
       } else {
-        const ventacalculada = await this.calcularVenta();
+        const ventacalculada = await this.calcularVenta(this.state.Descuento);
 
         this.registrarVenta(ventacalculada);
       }
@@ -734,7 +739,6 @@ class Pagos extends Component {
         updateMontoPago={this.updateMontoPago}
         updateReferenciaPago={this.updateReferenciaPago}
         handleTipoComprobante={this.handleTipoComprobante}
-        handleVuelto={this.handleVuelto}
         handleDescuento={this.handleDescuento}
         handlePagar={this.handlePagar}
         handleSavePDF={this.handleSavePDF}
