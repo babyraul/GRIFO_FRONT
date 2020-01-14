@@ -81,3 +81,13 @@ export function notificationBoletaVarios() {
     timeout: 2000
   }).show();
 }
+
+export function notificationDescuentoMayorTotal() {
+  new Noty({
+    type: "warning",
+    theme: "bootstrap-v4",
+    layout: "topCenter",
+    text: `VERIFICAR QUE EL DESCUENTO NO SEA MAYOR AL MONTO TOTAL DEL ITEM`,
+    timeout: 2000
+  }).show();
+}
