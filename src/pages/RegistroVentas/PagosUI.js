@@ -396,7 +396,7 @@ const PagosUI = props => {
             <p value={props.Gratuitas}>
             Gratuito{" "}
               <strong>
-                {props.TotalExoneradas.toLocaleString("en", {
+                {props.Gratuitas.toLocaleString("en", {
                   minimumFractionDigits: 2,
                   maximumFractionDigits: 2
                 })}
