@@ -990,7 +990,7 @@ class PreVentaEdit extends React.Component{
 
         const variacionStock = value - listaItems[key].Cantidad
 
-        if (value>0) {
+        if (value>-0.1) {
             if (Stock>variacionStock || this.state.VenderConStock==1) {
                 if (listaItems[key].Descuento <= (value * listaItems[key].PrecioVenta - listaItems[key].Descuento)) {
                     
