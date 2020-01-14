@@ -29,6 +29,7 @@ async function printA4(DetallesVenta, Venta) {
       ...producto,
       PrecioVenta: producto.PrecioVenta.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2}),
       Importe: producto.Importe.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2}),
+      Descuento: producto.Descuento.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2})
     }
   })
 
