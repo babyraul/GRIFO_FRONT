@@ -714,20 +714,25 @@ class PreVentaAdd extends React.Component{
 
         if (value>0) {
             if (Stock>variacionStock || this.state.VenderConStock==1) {
-                listaItems[key].Cantidad=value
-
-                FindPrecioPorMayor(this.state.dataProductos.productos,item)
-                listaItems[key].PrecioVenta=listaItems[key].PrecioVenta.toLocaleString("en", {
-                    minimumFractionDigits: 2,
-                    maximumFractionDigits: 2
-                    })  
-                listaItems[key].Total=value*listaItems[key].PrecioVenta
-
-                this.setState(this.state.detallePreventa)
-                this.montoTotalDetalle(listaItems)
+                if (listaItems[key].Descuento <= (value * listaItems[key].PrecioVenta - listaItems[key].Descuento)) {
                     
+                    listaItems[key].Cantidad=value
+
+                    FindPrecioPorMayor(this.state.dataProductos.productos,item)
+                    listaItems[key].PrecioVenta=listaItems[key].PrecioVenta.toLocaleString("en", {
+                        minimumFractionDigits: 2,
+                        maximumFractionDigits: 2
+                        })    
+                    listaItems[key].Total=value*listaItems[key].PrecioVenta - listaItems[key].Descuento
+
+                    this.setState(this.state.detallePreventa)
+                    this.montoTotalDetalle(listaItems)
+                        
                     this.ActualizarDetallePreventa(listaItems[key])
                     this.ActualizarStockComprometidoPreventa(listaItems[key],variacionStock)
+                }else{
+                    notificationDescuentoMayorTotal()
+                }
 
             }else{
                 notificationStock0(item)
@@ -853,9 +858,10 @@ class PreVentaAdd extends React.Component{
         const newValorUnitario = setValorUnitario(itemcalculo)
 
         listaItems[key].ValorUnitario = newValorUnitario
-        this.setState(this.state.detallePreventa)
+        
         if (item.mensaje=="") {
-            listaItems[key].Total=value*listaItems[key].Cantidad
+            listaItems[key].Total=value*listaItems[key].Cantidad- listaItems[key].Descuento
+            this.setState(this.state.detallePreventa)
             this.montoTotalDetalle(listaItems)
         }
        
