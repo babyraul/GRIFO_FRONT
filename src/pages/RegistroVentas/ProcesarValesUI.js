@@ -1,15 +1,15 @@
 import React from "react";
-import DetallePago from "./DetallePago";
-import printA4 from "./A4";
+// import DetallePago from "./DetallePago";
+// import printA4 from "./A4";
 import "./styles/Pagos.css";
-import { FACTURA, BOLETA, VALE, RUC, DNI } from "../../Global";
-import LinkButton from "../../componentes/LinkButton";
-import EfectivoImg from "./images/efectivo.png";
-import Mastercard from "./images/mastercard.png";
-import Visa from "./images/visa.png";
-import American from "./images/american.png";
-import OtrosPagos from "./images/otros.png";
-import Vales from "./Vales";
+// import { FACTURA, BOLETA, VALE, RUC, DNI } from "../../Global";
+// import LinkButton from "../../componentes/LinkButton";
+// import EfectivoImg from "./images/efectivo.png";
+// import Mastercard from "./images/mastercard.png";
+// import Visa from "./images/visa.png";
+// import American from "./images/american.png";
+// import OtrosPagos from "./images/otros.png";
+// import Vales from "./Vales";
 import BuscarClientePorDoc from "../../componentes/Preventas/BuscarClientePorDoc";
 import "../../componentes/styles/tabla.css"
 
@@ -76,65 +76,7 @@ const ProcesarValesUI = props => {
             </tr>
           </thead>
           <tbody>
-            {props.filtrarProductos.slice(0,10).map(productoVale=>{
-              return(
-                <tr>
-                            <td>
-                                {productoVale.NombreProducto} {productoVale.NombrePresentacion}
-                            </td>
-                            <td>
-                                <label>{productoVale.Simbolo}</label>
-                                <div>
-                                  {productoVale.Precio
-                                    .toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2})
-                                  }
-                                </div>
-                            </td>
-                            <td>
-                                <div>
-                                {productoVale.Stock}
-                                </div>
-                            </td>
-                            <td>
-                                <div>
-                                {productoVale.TipoCambio}
-                                </div>
-                            </td>
-                            <td>
-                                <div>
-                                  <input type="number" 
-                                  min="0" max={productoVale.Stock} 
-                                  value={productoVale.porProcesar} 
-                                  placeholder="Cant." 
-                                  name={"porProcesar-".concat(productoVale.IdProducto,"-",productoVale.IdPresentacion,"-",productoVale.IdStock)} 
-                                  onChange={e => props.porProcesarChange(e, productoVale)} 
-                                  onBlur={e => props.ceroSiNoHayNumeroPorProcesar(e, productoVale)} /> {/* value={this.state.buscar} onChange={this.handleChange} */}
-                                </div>
-                            </td>
-                            <td>
-                                <div>
-                                  <input type="number" 
-                                  disabled={productoVale.añadirProcesar} //Analizar mejor como se activaría el precio cuando se cambia la cantidad de vales a procesar
-                                              //Se puede hacer con una funcion igual que abajo
-                                  min="0" 
-                                  value={productoVale.precioUnidad} //Value 0 
-                                  placeholder="Precio" 
-                                  name={"precioUnidad-".concat(productoVale.IdProducto,"-",productoVale.IdPresentacion,"-",productoVale.IdStock)} 
-                                  onChange={e => props.precioUnidadChange(e, productoVale)}
-                                  onBlur={e => props.ceroSiNoHayNumeroPrecioUnidad(e, productoVale)} /> {/* value={this.state.buscar} onChange={this.handleChange} */}
-                                </div>
-                            </td>
-                            <td>
-                                <div>
-                                <label>{productoVale.Simbolo}</label>
-                                <label>{productoVale.SubTotal.toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2})}</label>
-                                </div>
-                            </td>
-                        </tr>
-              )
-            }
-
-            )}
+            
           </tbody>
         </table>
         

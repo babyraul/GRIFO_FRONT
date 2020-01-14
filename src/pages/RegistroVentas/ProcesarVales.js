@@ -11,14 +11,26 @@ import {
   FACTURA,
   VALE
 } from "../../Global";
+
+import {notificationFacturaRUC} from '../../componentes/Preventas/PreVentaNotify'
+
 import jsPDF from "jspdf";
 import { Redirect } from "react-router-dom";
 import printTicket from "./Ticket";
+import BuscarClientePorDoc from '../../componentes/Preventas/BuscarClientePorDoc'
+import DetalleProductoCarrito from '../../componentes/Preventas/DetalleProductoCarrito'
+import ModalCliente from '../../componentes/clientes/ClienteModal';
+import ClienteNuevo from '../../componentes/clientes/ClientesNuevo';
+
 import ProcesarValesUI from "./ProcesarValesUI";
+import ListaProductos from '../../componentes/Preventas/ListaProductos'
+import { setPreciosYDescuentoDI, setValorUnitario } from "../../helpers/calcularVenta.js";
+
 //Header
 import Header from "../../componentes/Header";
 import parent_icon_header from "../../componentes/images/icons8-barcode-52.png";
 import child_icon_header from "../../componentes/images/icons8-clipboard-52.png";
+import ProcesarValesListCarrito from "./ProcesarValesListCarrito";
 
 class ProcesarVales extends Component {
   constructor(props) {
@@ -27,6 +39,9 @@ class ProcesarVales extends Component {
       dataProductos: {
         productosVale:[]
     },
+    dataProductosPreMostrar: {
+      productosVale:[]
+  },
     dataProductosMostrar: {
       productosVale:[]
   },
@@ -40,6 +55,15 @@ class ProcesarVales extends Component {
     Alias:"",
     Total: 0.0,
     habilitarProcesar:true,
+    IdAlmacen:null,
+    almacenes:{
+      resuts:[]
+    },
+    RUSS:"",
+    filtroTipoStock:4,
+    tipoLista:1,
+    IdTipoDocumentoSunat:4,
+    modalClienteIsOpen:false,
 
       preventa: {},
       detallePreventa: [],
@@ -87,6 +111,7 @@ class ProcesarVales extends Component {
     //Thonyy
     this.getProductosPorProcesar = this.getProductosPorProcesar.bind(this);
     this.DocChange = this.DocChange.bind(this);
+    this.AddProductoInList = this.AddProductoInList.bind(this)
     this.porProcesarChange = this.porProcesarChange.bind(this);
     this.precioUnidadChange = this.precioUnidadChange.bind(this);
     // this.InputCantidadPorProcesarChange = this.InputCantidadPorProcesarChange.bind(this)
@@ -100,14 +125,158 @@ class ProcesarVales extends Component {
   }
 
   async componentDidMount() {
+    this.getRUSS();
+    this.getAlmacenes()
+        .then(()=>{
+            this.getProductosPorProcesar();
+        })
+    //this.getConfigBoletasRuc();
     await Promise.all([
-      await this.TraerClientePorDoc(this.state.Documento),
-  ]).then(()=>this.getProductosPorProcesar())
+        await this.TraerClientePorDoc(this.state.Documento),
+    ])
     // const IdPreventa = this.state.IdPreventa;
     // await this.getPreventa(IdPreventa);
     // await this.getDetallePreventa(IdPreventa);
     // await this.getTotales(this.state.detallePreventa);
   }
+
+  getRUSS = async () => {
+    this.setState({ loading: true, error: null });
+    try {
+        const response = await fetch(`/api/empresas/getEmpresaByUser`);
+        const data = await response.json();
+        console.log(data[0].EsRuss)
+        this.setState({RUSS:data[0].EsRuss})
+    } catch (error) {
+        this.setState({ loading: false, error: error });
+    }
+}
+
+async getAlmacenes(){
+  this.setState({ loading: true, error: null });
+  try {
+      const response = await fetch("/api/almacenes/AlmacenBySucursal");
+      const data = await response.json();
+      this.setState({
+          loading: false,
+          almacenes: data,
+          IdAlmacen: data.results[0].IdAlmacen
+      });
+  } catch (error) {
+      this.setState({ loading: false, error: error });
+  }
+}
+
+getBotonTipoComprobante = (IdTipoDocumentoSunat,NombreDocSunat) => {
+  /********LOS BOTONES DE BOLETA Y FACTURA SE MUESTRAN NORMAL**** */
+  if (IdTipoDocumentoSunat!=2) {
+      return(
+          <React.Fragment>
+          <button
+              type="button"
+              className={
+              this.state.IdTipoDocumentoSunat === IdTipoDocumentoSunat
+              ? "preventa__tipo--comprobante--item--active"
+              : "preventa__tipo--comprobante--item"
+              }
+              value={this.state.IdTipoDocumentoSunat}
+              onClick={()=>this.handleTipoComprobante(IdTipoDocumentoSunat)}
+          >
+          {NombreDocSunat}
+          </button>
+          </React.Fragment>
+      )
+  } else {
+      /******PARA EL BOTON FACTURA, SI NO ES RUSS LO MUESTRA, SINO NO MUESTRA NADA**** */
+      if (this.state.RUSS=="Inactivo") {
+          return(
+              <React.Fragment>
+              <button
+                  type="button"
+                  className={
+                  this.state.IdTipoDocumentoSunat === IdTipoDocumentoSunat
+                  ? "preventa__tipo--comprobante--item--active"
+                  : "preventa__tipo--comprobante--item"
+                  }
+                  value={this.state.IdTipoDocumentoSunat}
+                  onClick={()=>this.handleTipoComprobante(IdTipoDocumentoSunat)}
+              >
+              {NombreDocSunat}
+              </button>
+              </React.Fragment>
+          )
+      }
+  }
+}
+
+BotonTipoLista = (tipoLista,NombreTipoLista) => {
+  return(
+      <React.Fragment>
+          <button
+              type="button"
+              className={
+              this.state.tipoLista === tipoLista
+              ? "preventa__tipo--comprobante--item--active"
+              : "preventa__tipo--comprobante--item"
+              }
+              value={this.state.tipoLista}
+              onClick={()=>this.handleTipoLista(tipoLista)}
+          >
+              {NombreTipoLista}
+          </button>
+      </React.Fragment>
+  )
+  
+}
+
+AddProductoInList =async(item)=>{
+
+  //VER SI HAY STOCK DISPONIBLE  
+  const Stock=this.StockDisponible(item)
+  if (Stock>=1) {
+      this.state.dataProductosPreMostrar.productosVale.push(item)
+      this.setState(this.state.dataProductosPreMostrar)
+
+      const listaItems= this.state.dataProductosMostrar.productosVale
+
+      //ENCONTRAR EL ELEMENTO EN EL ARRAY DEL DETALLE
+      const findItemArray= listaItems.find( findItem =>{
+                      /**SI EL IDSTOCK E IDPRESENTACION SON IGUALES ENTONCES YA EXISTE 
+                       * EN EL ARRAY Y RETORNA ESE ITEM********************************/
+      return(findItem.IdStock == item.IdStock && findItem.IdPresentacion == item.IdPresentacion
+          )
+      })
+      /*******SI EL ELEMENTO NO EXISTE EN EL ARRAY, LO AGREGA*********/
+            if (!findItemArray) {
+                /****NUEVO ARRAY CON CANTIDAD, MONTO  Y OTROS AGREGADO AL ELEMENTO****/
+                let detProd=this.state.dataProductosPreMostrar.productosVale.map(dp=>({
+                  ...dp,
+                  Stock:dp.Stock / dp.TipoCambio, //Aca se hace la conversion por tipo de cambio solo que se va a mostrar en pantalla
+                  porProcesar:0,
+                  precioUnidad:dp.Precio,
+                  // SubTotal:0,
+                  // añadirProcesar:true, //Este va a evaluar si se procesa el producto o no. (disabled => true)
+                }))
+                /**SE AGREGA AL STATE SOLO EL ULTIMO ELEMENTO DE DETPROD QUE ES EL ULTIMO AGREGADO** */
+                this.state.dataProductosMostrar.productosVale.push(detProd[detProd.length-1])
+                this.setState(this.state.dataProductosMostrar)
+                // this.montoTotalDetalle(this.state.dataProductosMostrar.productosVale) 
+                //this.AddDetallePreVenta(detProd[detProd.length-1])
+                
+            }else{//SI YA EXISTE, AUMENTA EN CANTIDAD 1
+                findItemArray.Cantidad++
+                findItemArray.Total=findItemArray.Cantidad*findItemArray.PrecioVenta
+                this.setState(this.state.dataProductosMostrar)
+                //this.montoTotalDetalle(this.state.dataProductosMostrar.productosVale) 
+                // this.ActualizarDetallePreventa(findItemArray)
+                // this.ActualizarStockComprometidoPreventa(item,1)
+            }
+      console.log("aaaaaaaaaa", this.state.dataProductosMostrar)
+  }else{
+      //notificationStock0(item)
+  }
+}
+
   handleChange = (e) => {
     this.setState({
         buscar: e.target.value
@@ -121,12 +290,27 @@ class ProcesarVales extends Component {
             this.setState({
                 dataProductos: data
             });
-            console.log(data);
-            await this.AgregarCamposList(data.productosVale)
+            //await this.AgregarCamposList(data.productosVale)
+            this.TributosInProductos(data.productosVale)
         } catch (error) {
             this.setState({ loading: false, error: error });
         }
   }
+
+  /********************************************* */
+    /**CALCULAR EL PRECIO CON IGV SI CORRESPONDE** */
+    /********************************************* */
+    TributosInProductos = productos =>{
+      for (let i = 0; i < productos.length; i++) {
+          productos[i].Tributos = JSON.parse(productos[i].Tributos)
+          const itemCalculado = setPreciosYDescuentoDI(productos[i])
+          productos[i].Precio = itemCalculado.PrecioVenta
+          productos[i].Gratuito = parseInt(productos[i].Gratuito) 
+      }
+      console.log(productos)
+      this.setState(this.state.dataProductos)
+  }
+
 
   confirmarStock = async() => {
     this.setState({ loading: true, error: null });
@@ -343,6 +527,16 @@ ceroSiNoHayNumeroPrecioUnidad = (e,item) => { // ON BLUR del campo (precioUnidad
 activar = (e,item) => {
   return true
 }
+handleCloseModal = () => {
+  this.setState({modalClienteIsOpen:false})
+}
+StockDisponible=producto=>{
+  // console.log(producto.Stock)
+  return (producto.Stock)
+  
+  
+}
+
 // InputCantidadPorProcesarChange = (event,item) => {
 //   // const Stock=this.StockDisponible(item)
 //   console.log("holis")
@@ -592,10 +786,32 @@ activar = (e,item) => {
     });
   }
 
-  handleTipoComprobante(TipoComprobante) {
-    this.setState({
-      TipoComprobante: TipoComprobante
-    });
+  handleTipoComprobante(IdTipoDocumentoSunat) {
+      switch (IdTipoDocumentoSunat) {
+        case 2:
+            if (this.state.Documento.length===11 && this.state.IdCliente!=0) {
+                this.setState({
+                    IdTipoDocumentoSunat: IdTipoDocumentoSunat,
+                    filtroTipoStock:4,
+                    checkfiltroTipoStock:true
+                });
+            }else{
+                notificationFacturaRUC()
+            }
+        break;
+        case 4:
+            this.setState({
+                IdTipoDocumentoSunat: IdTipoDocumentoSunat,
+                filtroTipoStock:4,
+                checkfiltroTipoStock:true
+            });
+        break;
+        default:
+            this.setState({
+                IdTipoDocumentoSunat: IdTipoDocumentoSunat
+            });
+        break;
+    }
   }
   async handleDescuento(e) {
     this.setState({
@@ -603,6 +819,13 @@ activar = (e,item) => {
     });
     await this.getTotales(this.state.detallePreventa);
   }
+
+  handleTipoLista(tipoLista){
+    this.setState({
+        tipoLista:tipoLista
+    })
+}
+
   async handleObservaciones(e) {
     this.setState({
       Observaciones: e.target.value
@@ -853,13 +1076,28 @@ activar = (e,item) => {
         />
       );
     }
-    let filtrarProductos = this.state.dataProductosMostrar.productosVale.filter((Listproductos) => {
+
+    let filtrarProductos = this.state.dataProductos.productosVale.filter((Listproductos) => {
+      //Aca va el if para traert precio vale y si no existe, traer el precio menor
+      if (Listproductos.IdPrecioPlantilla == 4){
         return (
             Listproductos.NombreProducto.concat(Listproductos.NombrePresentacion)
             .concat(Listproductos.CodigoBarras).concat(Listproductos.Codigo)
-            .toLowerCase().includes(this.state.buscar.toLowerCase()) && Listproductos.IdPrecioPlantilla == 4
+            .toLowerCase().includes(this.state.buscar.toLowerCase()) &&
+            Listproductos.IdTipoStock == 4 && Listproductos.IdAlmacen == this.state.IdAlmacen && Listproductos.IdPrecioPlantilla == 4
+          
         )
-    })
+      } else if (Listproductos.IdPrecioPlantilla == 2){
+        return (
+          Listproductos.NombreProducto.concat(Listproductos.NombrePresentacion)
+          .concat(Listproductos.CodigoBarras).concat(Listproductos.Codigo)
+          .toLowerCase().includes(this.state.buscar.toLowerCase()) &&
+          Listproductos.IdTipoStock == 4 && Listproductos.IdAlmacen == this.state.IdAlmacen && Listproductos.IdPrecioPlantilla == 2
+        
+        )
+      }
+  })
+console.log("filtrarProductos", filtrarProductos) 
     return (
       
       <div>
@@ -869,7 +1107,110 @@ activar = (e,item) => {
           parent="Vales"
           child="Procesar"
         />
-        <ProcesarValesUI
+        <div className="p-4">
+                    <div className="row">
+                        <div className="col-12">
+                            <div className="row form-group ml-1">
+                                <div className="col-6">
+                                  {/* *************************
+                                      ***BUSCAR CLIENTE POR DOC**
+                                      ***************************/}
+                                    <BuscarClientePorDoc
+                                        DocChange={this.DocChange}
+                                        Documento={this.state.Documento}
+                                        setActiveInputDoc={this.setActiveInputDoc}
+                                        TraerClientePorDoc={this.TraerClientePorDoc}
+                                        dataCliente={this.state.dataCliente}
+                                        handleClickNuevo={this.handleClickNuevo}
+                                        Alias={this.state.Alias}
+                                        AliasChange={this.AliasChange}
+                                    /> 
+
+                                    <ProcesarValesListCarrito
+                                        detallePreventa={this.state.detallePreventa} //
+                                        InputCantidadDetalleChange={this.InputCantidadDetalleChange}
+                                        handleOpenModalDescuento={this.handleOpenModalDescuento}//
+                                        InputPrecioVentaChange={this.InputPrecioVentaChange}
+                                        setActiveInput={this.setActiveInput}
+                                        AgregarCantidadDet={this.AgregarCantidadDet}
+                                        RestarCantidadDet={this.RestarCantidadDet}
+                                        RemoveProductoInList={this.RemoveProductoInList}
+                                        FindPrecioCosto = {this.FindPrecioCosto}
+                                        PrecioChange = {this.PrecioChange}
+                                    />  
+                                </div>
+                                <div className="col-5">
+                                    {/* <div className="collapse" id="collapseTecladoNumeros">
+                                        {/* <Keyboard
+                                            keyboardRef={r => (this.keyboard = r)}
+                                            layout={{
+                                                'default': [
+                                                    "1 2 3", "4 5 6", "7 8 9", "{bksp} 0 ."
+                                                ]
+                                            }}
+                                            display={{
+                                                '{bksp}': `x`,
+                                            }}
+                                            inputName={this.state.inputName}
+                                            onChangeAll={inputObj => this.onChangeAll(inputObj)}
+                                            //onKeyPress={button => this.onKeyPress(button)}
+                                    </div> */}
+                                    <div className="row form-group encabezadoPV">
+                                        {/* *******TIPOS DE COMPROBANTES DE PAGO********* */}
+                                        <div className="preventa__tipo--comprobante">
+                                            { this.getBotonTipoComprobante(FACTURA,"Factura") }
+                                            { this.getBotonTipoComprobante(BOLETA,"Boleta") }
+                                        </div>
+                                        {/* ***************************** */}
+                                    
+                                    <div className="row form-group">
+                                        <input type="text" placeholder="Buscar Producto" className="PreVBuscarProducto mr-2" value={this.state.buscar}
+                                                onChange={this.handleChange} autoFocus/>
+                                            {/* <button 
+                                                onClick={this.handleOpenModal}
+                                                type="button"
+                                                className="btn btn-outline-info btn-sm"
+                                                title="Seleccionar Almacén"
+                                            >
+                                                <i className="fa fa-warehouse" title="Seleccionar Almacén"></i>
+                                            </button> */}
+                                    </div>
+                                    <div className="row form-group encabezadoPV">
+                                        {/* PESTAÑAS LISTAS DE PRODUCTOS CON BOTONES*/}
+                                        {/* **************************** */}
+                                        <div>
+                                            { this.BotonTipoLista(1,"General") }
+                                        </div>
+                                        <div id="tableProdPreventa">
+                                            <table className="table table-hover">
+                                                <ListaProductos
+                                                    listaProductos={filtrarProductos}
+                                                    AddProductoInList={this.AddProductoInList}
+                                                    StockDisponible={this.StockDisponible}
+                                                />
+                                            </table>
+                                            {<ModalCliente  isOpen={this.state.modalClienteIsOpen} onClose={this.handleCloseModal}
+                                                title="NUEVO CLIENTE" >
+                                                <ClienteNuevo onClose={this.handleCloseModal} /*listaClientes={this.listaClientes}*//>
+                                            </ModalCliente>}
+                                        </div>   
+                                    </div> 
+                                  </div> 
+                                </div>
+                                </div>
+                                </div></div>
+                                </div>
+
+                                
+        {/* <div>
+            <input type="text" id="buscarEmpresa" placeholder="Producto" value={this.state.buscar} onChange={this.handleChange} autoFocus/>
+        </div>
+        <div id="tableProdPreventa">*/}
+          
+         {/*</div>  */}
+
+
+        {/* <ProcesarValesUI
           {...this.state}
           activar = {this.activar}
           ceroSiNoHayNumeroPrecioUnidad = {this.ceroSiNoHayNumeroPrecioUnidad}
@@ -899,7 +1240,7 @@ activar = (e,item) => {
           setRedirect={this.setRedirect}
           handlePrintTicket={this.handlePrintTicket}
           filtrarProductos={filtrarProductos}
-        />
+        /> */}
       </div>
     );
   }
