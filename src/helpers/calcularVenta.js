@@ -14,6 +14,7 @@ export const setValorUnitario = (_item, TasaIGV=TasaIGVGlobal, TasaICBPER=TasaIC
             if (!('PrecioConIGV' in item)) {
                 if (!('PrecioConIVAP' in item)) {
                     if (!('PrecioVenta' in item)) {
+                        console.warn(item);
                         throw new Error("No hay ningún precio para calcular");
                     }
                     item.PrecioConIVAP =    item.Tributos.includes(TRIBUTO.ICBPER)
@@ -153,12 +154,11 @@ export const calcularItem = (_item, TasaIGV=TasaIGVGlobal, TasaICBPER=TasaICBPER
                         : 0;
     const Total = BaseImponible + ISC + IGV + IVAP + ICBPER;
 
-
-    if (BaseImponible < 0)  throw new Error(`BaseImponible es negativa: ${BaseImponible}`);
-    if (ISC  < 0)           throw new Error(`ISC es negativo: ${ISC}`);
-    if (IGV  < 0)           throw new Error(`IGV es negativo: ${IGV}`);
-    if (IVAP < 0)           throw new Error(`IVAP es negativo: ${IVAP}`);
-    if (ICBPER < 0)         throw new Error(`ICBPER es negativo: ${ICBPER}`);
+    if (BaseImponible < 0)  { console.warn(item); throw new Error(`BaseImponible es negativa: ${BaseImponible}`); }
+    if (ISC  < 0)           { console.warn(item); throw new Error(`ISC es negativo: ${ISC}`); }
+    if (IGV  < 0)           { console.warn(item); throw new Error(`IGV es negativo: ${IGV}`); }
+    if (IVAP < 0)           { console.warn(item); throw new Error(`IVAP es negativo: ${IVAP}`); }
+    if (ICBPER < 0)         { console.warn(item); throw new Error(`ICBPER es negativo: ${ICBPER}`); }
 
     item = setPreciosYDescuento(item, TasaIGV, TasaICBPER, TasaIVAP)
 
@@ -167,7 +167,7 @@ export const calcularItem = (_item, TasaIGV=TasaIGVGlobal, TasaICBPER=TasaICBPER
     if (diffTotales >= 0.000001) {
         console.error(`Hay una diferencia entre el "Total":${Total} y el "TotalPV":${TotalPV} de "${diffTotales}". Esto no deberia ocurrir,
                        hay que chequear la función calcularVenta(), antes de que genere una diferencia significativa y deje de funcionar`)
-        console.error('Este es el item que generó la diferencia:',item)
+        console.warn('Este es el item que generó la diferencia:',item)
         if (diffTotales >= 0.001) {
             throw new Error(`Error de cálculo. No concuerdan el "Total" con el "TotalPV" por "${diffTotales}" de diferencia`)
         }
@@ -221,12 +221,12 @@ export const calcularVentaNormalizada = Venta => {
               || item.Tributos.includes(TRIBUTO.IVAP))      SumatoriaGravadas += item.BaseImponible;
         else if (item.Tributos.includes(TRIBUTO.INAFECTO))  SumatoriaInafectas += item.BaseImponible;
         else if (item.Tributos.includes(TRIBUTO.EXONERADO)) SumatoriaExoneradas += item.BaseImponible;
-        else if (item.Tributos.includes(TRIBUTO.EXPORTACION)) throw new Error(`No se ha configurado qué hacer cuando el tributo es "exportación"`);
-        else if (item.Tributos.includes(TRIBUTO.GRATUITO))    throw new Error(`No se ha configurado qué hacer cuando el tributo es "gratuito"`);
-        else if (item.Tributos.includes(TRIBUTO.OTROS))       throw new Error(`No se ha configurado qué hacer cuando el tributo es "otros"`);
-        else if (item.Tributos.length === 0)                  throw new Error(`El item no tiene tributos"`);
+        else if (item.Tributos.includes(TRIBUTO.EXPORTACION)) { console.warn(item); throw new Error(`No se ha configurado qué hacer cuando el tributo es "exportación"`); }
+        else if (item.Tributos.includes(TRIBUTO.GRATUITO))    { console.warn(item); throw new Error(`No se ha configurado qué hacer cuando el tributo es "gratuito"`); }
+        else if (item.Tributos.includes(TRIBUTO.OTROS))       { console.warn(item); throw new Error(`No se ha configurado qué hacer cuando el tributo es "otros"`); }
+        else if (item.Tributos.length === 0)                  { console.warn(item); throw new Error(`El item no tiene tributos"`); }
         else {
-            console.error(item);
+            console.warn(item);
             throw new Error(`No se reconoce un id de tributo principal en: ${item.Tributos}`);
         }
 
@@ -328,6 +328,7 @@ export const calcularVenta = _Venta => {
         const item = {..._item};
 
         if (item.Tributos.includes(TRIBUTO.ISC) && !item.TasaISC ) {
+            console.warn(item);
             throw new Error(`El producto está afecto al ISC, pero no posee una TasaISC válida: ${item.TasaISC}`)
         }
 
