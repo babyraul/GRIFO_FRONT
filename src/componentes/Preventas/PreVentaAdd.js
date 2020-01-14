@@ -26,7 +26,7 @@ import swal from "sweetalert";
 import PreventaAlmacenes from "./PreventaAlmacenes"
 import { RUC, BOLETA, VALE, FACTURA } from "../../Global.js";
 import PreventaModalDescuentos from "./PreventaModalDescuentos.js";
-import { calcularVenta, setPreciosYDescuentoDI, setValorUnitario } from "../../helpers/calcularVenta.js";
+import { calcularVenta, setPreciosYDescuento, setValorUnitario } from "../../helpers/calcularVenta.js";
 
 class PreVentaAdd extends React.Component{
     constructor(){
@@ -245,7 +245,7 @@ class PreVentaAdd extends React.Component{
     }
 
     handleKeyUp(event) {
-        if (event.key === "Escape") {
+        if (event.key === "Escape" || event.key === "Enter") {
           this.setState({
             statusModal: false,
             statusModalDescuento:false
@@ -347,7 +347,7 @@ class PreVentaAdd extends React.Component{
     TributosInProductos = productos =>{
         for (let i = 0; i < productos.length; i++) {
             productos[i].Tributos = JSON.parse(productos[i].Tributos)
-            const itemCalculado = setPreciosYDescuentoDI(productos[i])
+            const itemCalculado = setPreciosYDescuento(productos[i])
             productos[i].Precio = itemCalculado.PrecioVenta
             productos[i].Gratuito = parseInt(productos[i].Gratuito) 
         }
@@ -911,7 +911,7 @@ class PreVentaAdd extends React.Component{
                 TasaISC,
                 Cantidad,
                 Gratuito,
-                DescuentoDI:Descuento
+                Descuento
             })
         })
         
