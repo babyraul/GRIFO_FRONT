@@ -921,7 +921,6 @@ class PreVentaAdd extends React.Component{
         // debugger
         const ventaCalculada = calcularVenta(Preventa)
         // debugger
-
         this.setState({
             Gravado:ventaCalculada.Gravadas.toLocaleString("en", {
                 minimumFractionDigits: 2,
@@ -943,10 +942,7 @@ class PreVentaAdd extends React.Component{
                 minimumFractionDigits: 2,
                 maximumFractionDigits: 2
                 }),
-            totalMonto:ventaCalculada.Total.toLocaleString("en", {
-                minimumFractionDigits: 2,
-                maximumFractionDigits: 2
-                }),
+            totalMonto:ventaCalculada.Total,
             ICBPERPreventa:ventaCalculada.ICBPER.toLocaleString("en", {
                 minimumFractionDigits: 2,
                 maximumFractionDigits: 2
@@ -1146,7 +1142,6 @@ class PreVentaAdd extends React.Component{
     }
 
     GenerarPreVenta = async(IdPreventa) => {
-
         this.setState({ loading: true, error: null });
         if (this.state.IdCliente!=0) {
             if (this.state.dataCliente.NroTipoDocumento=="99999999" 
