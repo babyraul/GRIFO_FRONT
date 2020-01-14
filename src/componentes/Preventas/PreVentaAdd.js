@@ -13,7 +13,7 @@ import BuscarClientePorDoc from './BuscarClientePorDoc'
 import {notificationPrecioCosto, notificationStock0,
         notificationFacturaRUC, notificationClienteNoExiste,
         notificationStockSinComprobante, notificationCantidadNegativa,
-        notificationConfigBoletaRUC, notificationBoletaVarios} 
+        notificationConfigBoletaRUC, notificationBoletaVarios, notificationDescuentoMayorTotal} 
         from './PreVentaNotify'
 import {FindPrecioMenor,FindPrecioEspecial,
         FindPrecioFamiliar,GetPrecioCosto,
@@ -26,7 +26,7 @@ import swal from "sweetalert";
 import PreventaAlmacenes from "./PreventaAlmacenes"
 import { RUC, BOLETA, VALE, FACTURA } from "../../Global.js";
 import PreventaModalDescuentos from "./PreventaModalDescuentos.js";
-import { calcularVenta, setPreciosYDescuentoDI, setValorUnitario } from "../../helpers/calcularVenta.js";
+import { calcularVenta, setPreciosYDescuento, setValorUnitario } from "../../helpers/calcularVenta.js";
 
 class PreVentaAdd extends React.Component{
     constructor(){
@@ -245,7 +245,7 @@ class PreVentaAdd extends React.Component{
     }
 
     handleKeyUp(event) {
-        if (event.key === "Escape") {
+        if (event.key === "Escape" || event.key === "Enter") {
           this.setState({
             statusModal: false,
             statusModalDescuento:false
@@ -347,7 +347,7 @@ class PreVentaAdd extends React.Component{
     TributosInProductos = productos =>{
         for (let i = 0; i < productos.length; i++) {
             productos[i].Tributos = JSON.parse(productos[i].Tributos)
-            const itemCalculado = setPreciosYDescuentoDI(productos[i])
+            const itemCalculado = setPreciosYDescuento(productos[i])
             productos[i].Precio = itemCalculado.PrecioVenta
             productos[i].Gratuito = parseInt(productos[i].Gratuito) 
         }
@@ -867,13 +867,24 @@ class PreVentaAdd extends React.Component{
         const key=listaItems.indexOf(item)
         
         const {value } = event.target;
+
+        const variacionDescuento = value - listaItems[key].Descuento
+
         if (value<0 || value=="") {
             listaItems[key].Descuento = 0
-        }else{listaItems[key].Descuento = value}
-        listaItems[key].Total = listaItems[key].PrecioVenta*listaItems[key].Cantidad - value
-        this.setState(this.state.detallePreventa)
-        this.montoTotalDetalle(listaItems)
-        this.ActualizarDetallePreventa(listaItems[key])
+        }else{
+            if (variacionDescuento <= listaItems[key].Total) {
+                listaItems[key].Descuento = value
+                listaItems[key].Total = listaItems[key].PrecioVenta*listaItems[key].Cantidad - value
+                this.setState(this.state.detallePreventa)
+                this.montoTotalDetalle(listaItems)
+                this.ActualizarDetallePreventa(listaItems[key])
+            }else{ 
+                notificationDescuentoMayorTotal()
+                
+            }
+            
+        }
     }
 
 
@@ -911,7 +922,7 @@ class PreVentaAdd extends React.Component{
                 TasaISC,
                 Cantidad,
                 Gratuito,
-                DescuentoDI:Descuento
+                Descuento
             })
         })
         

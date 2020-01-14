@@ -456,24 +456,25 @@ class Pagos extends Component {
   }
 
   async saveDetalleVenta(detallesCalculados, IdRegistroVenta) {
-    const Items = detallesCalculados.Items.map(tributo => {
+    const Items = detallesCalculados.Items.map(detalle => {
       return [
         IdRegistroVenta,
-        tributo.IdStock,
-        tributo.Cantidad,
-        tributo.PrecioReferencial,
-        tributo.PrecioVenta,
-        tributo.IdAfectacionIgv,
-        tributo.IdPresentacion,
-        tributo.Total,
-        tributo.Descuento,
-        tributo.TipoCambio,
-        tributo.ISC,
-        tributo.IGV,
-        tributo.ICBPER,
-        tributo.IVAP,
-        tributo.TasaISC,
-        tributo.ValorUnitario
+        detalle.IdStock,
+        detalle.Cantidad,
+        detalle.PrecioReferencial,
+        detalle.PrecioVenta,
+        detalle.IdAfectacionIgv,
+        detalle.IdPresentacion,
+        detalle.Total,
+        detalle.Descuento,
+        detalle.TipoCambio,
+        detalle.ISC,
+        detalle.IGV,
+        detalle.ICBPER,
+        detalle.IVAP,
+        detalle.TasaISC,
+        detalle.ValorUnitario,
+        detalle.DescuentoSI
       ];
     });
 
@@ -502,24 +503,25 @@ class Pagos extends Component {
   }
 
   async saveDetalleVale(detallesCalculados, IdVale) {
-    const Items = detallesCalculados.Items.map(tributo => {
+    const Items = detallesCalculados.Items.map(detalle => {
       return [
         IdVale,
-        tributo.IdStock,
-        tributo.Cantidad,
-        tributo.PrecioReferencial,
-        tributo.PrecioVenta,
-        tributo.IdAfectacionIgv,
-        tributo.IdPresentacion,
-        tributo.Total,
-        tributo.Descuento,
-        tributo.TipoCambio,
-        tributo.ISC,
-        tributo.IGV,
-        tributo.ICBPER,
-        tributo.IVAP,
-        tributo.TasaISC,
-        tributo.ValorUnitario
+        detalle.IdStock,
+        detalle.Cantidad,
+        detalle.PrecioReferencial,
+        detalle.PrecioVenta,
+        detalle.IdAfectacionIgv,
+        detalle.IdPresentacion,
+        detalle.Total,
+        detalle.Descuento,
+        detalle.TipoCambio,
+        detalle.ISC,
+        detalle.IGV,
+        detalle.ICBPER,
+        detalle.IVAP,
+        detalle.TasaISC,
+        detalle.ValorUnitario,
+        detalle.DescuentoSI
       ];
     });
 

@@ -10,7 +10,7 @@ const VentasDePruebas = [
             {
                 ValorUnitario: 2,
                 Cantidad: 40,
-                Descuento: 5,
+                DescuentoSI: 5,
                 Tributos: [TRIBUTO.IGV],
             },
             {
@@ -21,7 +21,7 @@ const VentasDePruebas = [
             {
                 ValorUnitario: 1.5,
                 Cantidad: 20,
-                Descuento: 2,
+                DescuentoSI: 2,
                 Tributos: [TRIBUTO.INAFECTO],
             },
             {
@@ -57,14 +57,14 @@ const VentasDePruebas = [
             {
                 ValorUnitario: 2,
                 Cantidad: 70,
-                Descuento: 3,
+                DescuentoSI: 3,
                 Tributos: [TRIBUTO.INAFECTO, TRIBUTO.ICBPER],
             },
             {
                 TasaISC: 0.04,
                 ValorUnitario: 4,
                 Cantidad: 30,
-                Descuento: 2,
+                DescuentoSI: 2,
                 Tributos: [TRIBUTO.IGV, TRIBUTO.ISC, TRIBUTO.ICBPER],
             },
             {
@@ -79,7 +79,7 @@ const VentasDePruebas = [
             {
                 ValorUnitario: 2,
                 Cantidad: 40,
-                Descuento: 5,
+                DescuentoSI: 5,
                 Tributos: [TRIBUTO.IGV],
             },
         ]
@@ -101,7 +101,7 @@ const VentasDePruebas = [
           {
             ValorUnitario: 70,
             Cantidad: 1,
-            Descuento: 0,
+            DescuentoSI: 0,
             Tributos: [
               1,
               3
@@ -116,7 +116,7 @@ const VentasDePruebas = [
           {
             ValorUnitario: 169.491525,
             Cantidad: 1,
-            Descuento: 0,
+            DescuentoSI: 0,
             Tributos: [
               4,
               1
@@ -131,7 +131,7 @@ const VentasDePruebas = [
           {
             ValorUnitario: 5,
             Cantidad: 1,
-            Descuento: 0,
+            DescuentoSI: 0,
             Tributos: [
               8
             ],
@@ -145,7 +145,7 @@ const VentasDePruebas = [
           {
             ValorUnitario: 14,
             Cantidad: 1,
-            Descuento: 0,
+            DescuentoSI: 0,
             Tributos: [
               7
             ],
@@ -159,7 +159,7 @@ const VentasDePruebas = [
           {
             ValorUnitario: 8.474576,
             Cantidad: 1,
-            Descuento: 0,
+            DescuentoSI: 0,
             Tributos: [
               1
             ],
@@ -175,12 +175,12 @@ const VentasDePruebas = [
         Items: [
             {
                 PrecioVenta: 1.2,
-                DescuentoDI: 0,
+                Descuento: 0,
                 Cantidad: 3,
                 Tributos: [TRIBUTO.IGV, TRIBUTO.ICBPER],
             },{
                 PrecioVenta: 1.2,
-                DescuentoDI: 1,
+                Descuento: 1,
                 Cantidad: 3,
                 Tributos: [TRIBUTO.IGV, TRIBUTO.ICBPER],
             },
