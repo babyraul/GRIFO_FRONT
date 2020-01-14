@@ -96,7 +96,7 @@ class DetalleProductoCarrito extends React.Component {
                                 type="number"
                                 style={{ backgroundColor: "#BBBBBB" }}
                                 step="any"
-                                min="1"
+                                min="0"
                                 max="999999.999999"
                                 name="Cantidad"
                                 className="inputCantidadDet col-5"
