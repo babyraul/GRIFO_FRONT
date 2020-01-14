@@ -314,10 +314,7 @@ class PreVentaEdit extends React.Component{
                 minimumFractionDigits: 2,
                 maximumFractionDigits: 2
                 }),
-            totalMonto:ventaCalculada.Total.toLocaleString("en", {
-                minimumFractionDigits: 2,
-                maximumFractionDigits: 2
-                }),
+            totalMonto:ventaCalculada.Total,
             ICBPERPreventa:ventaCalculada.ICBPER.toLocaleString("en", {
                 minimumFractionDigits: 2,
                 maximumFractionDigits: 2
