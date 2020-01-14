@@ -330,6 +330,7 @@ const RegistrosVentasUI = props => {
                         <button
                           className="btn btn-primary"
                           title="Enviar a Operador"
+                          disabled={f.original.EstadoCE==="Aceptado" && "true"}
                           onClick={props.handleEnviarVenta(
                             f.original.IdRegistroVenta
                           )}
@@ -348,6 +349,7 @@ const RegistrosVentasUI = props => {
 
                         <a 
                           className="btn btn-outline-success ml-1 "
+                          disabled ="true"
                           target ="_blank"
                           href={`http://172.16.16.41:5000/api/facturador/descargas/xml/${f.original.Ruc}-${f.original.CodigoTipoComprobante}-${f.original.Serie}-${f.original.NumeroComprobante}`}
                           title = "Descargar XML"
