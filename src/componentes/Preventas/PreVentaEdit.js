@@ -12,7 +12,8 @@ import BuscarClientePorDoc from './BuscarClientePorDoc'
 import {notificationPrecioCosto, notificationStock0,
         notificationFacturaRUC, notificationClienteNoExiste,
         notificationStockSinComprobante, notificationCantidadNegativa,
-        notificationBoletaVarios, notificationConfigBoletaRUC} from './PreVentaNotify'
+        notificationBoletaVarios, notificationConfigBoletaRUC,
+        notificationDescuentoMayorTotal} from './PreVentaNotify'
 import {FindPrecioMenor, FindPrecioEspecial,
         FindPrecioFamiliar, GetPrecioCosto,
         FindPrecioPorMayor, FindPrecioUnitario} from './PreciosPreventa'
@@ -1056,14 +1057,24 @@ class PreVentaEdit extends React.Component{
         const key=listaItems.indexOf(item)
         
         const {value } = event.target;
+
+        const variacionDescuento = value - listaItems[key].Descuento
+        //console.log(variacionDescuento)
         if (value<0 || value=="") {
             listaItems[key].Descuento = 0
-        }else{listaItems[key].Descuento = value}
-        
-        listaItems[key].Total = listaItems[key].PrecioVenta*listaItems[key].Cantidad - value
-        this.setState(this.state.detallePreventa)
-        this.montoTotalDetalle(listaItems)
-        this.ActualizarDetallePreventa(listaItems[key])
+        }else{
+            if (variacionDescuento <= listaItems[key].Total) {
+                listaItems[key].Descuento = value
+                listaItems[key].Total = listaItems[key].PrecioVenta*listaItems[key].Cantidad - value
+                this.setState(this.state.detallePreventa)
+                this.montoTotalDetalle(listaItems)
+                this.ActualizarDetallePreventa(listaItems[key])
+            }else{ 
+                notificationDescuentoMayorTotal()
+                
+            }
+            
+        }
     }
 
     AddDetallePreVenta=async (item)=>{
