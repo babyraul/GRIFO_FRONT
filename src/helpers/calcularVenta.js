@@ -37,15 +37,15 @@ export const setValorUnitario = (_item, TasaIGV=TasaIGVGlobal, TasaICBPER=TasaIC
 
 /**
  *  
- * @param {Object} item - atributos necesarios: { ValorUnitario, Descuento, Tributos }, opcionales: { TasaISC }
+ * @param {Object} item - atributos necesarios: { ValorUnitario, DescuentoSI, Tributos }, opcionales: { TasaISC }
  * @param {Number} TasaIGV 
  * @param {Number} TasaICBPER 
  * @param {Number} TasaIVAP 
  */
-export const setPreciosYDescuentoDI = (item, TasaIGV=TasaIGVGlobal, TasaICBPER=TasaICBPERGlobal, TasaIVAP=TasaIVAPGlobal) => {
+export const setPreciosYDescuento = (item, TasaIGV=TasaIGVGlobal, TasaICBPER=TasaICBPERGlobal, TasaIVAP=TasaIVAPGlobal) => {
     const {
         ValorUnitario,
-        Descuento,
+        DescuentoSI,
         TasaISC,
         Tributos
     } = item;
@@ -62,7 +62,7 @@ export const setPreciosYDescuentoDI = (item, TasaIGV=TasaIGVGlobal, TasaICBPER=T
     const PrecioVenta =     Tributos.includes(TRIBUTO.ICBPER)
                                 ? PrecioConIVAP + TasaICBPER
                                 : PrecioConIVAP
-    const DescuentoDI = Descuento
+    const Descuento = DescuentoSI
                         * (Tributos.includes(TRIBUTO.ISC) ? (1 + TasaISC) : 1)
                         * (Tributos.includes(TRIBUTO.IGV) ? (1 + TasaIGV) : 1)
                         * (Tributos.includes(TRIBUTO.IVAP) ? (1 + TasaIVAP) : 1)
@@ -73,29 +73,29 @@ export const setPreciosYDescuentoDI = (item, TasaIGV=TasaIGVGlobal, TasaICBPER=T
         PrecioConIGV,
         PrecioConIVAP,
         PrecioVenta,
-        DescuentoDI,
+        Descuento,
     }
 }
 
 /**
  *  
- * @param {Object} item - atributos necesarios: { DescuentoDI, Tributos }, opcionales: { TasaISC }
+ * @param {Object} item - atributos necesarios: { Descuento, Tributos }, opcionales: { TasaISC }
  * @param {Number} TasaIGV 
  * @param {Number} TasaICBPER 
  * @param {Number} TasaIVAP 
  */
-export const getDescuento = (item, TasaIGV=TasaIGVGlobal, TasaIVAP=TasaIVAPGlobal) => {
+export const getDescuentoSI = (item, TasaIGV=TasaIGVGlobal, TasaIVAP=TasaIVAPGlobal) => {
     const {
-        DescuentoDI,
+        Descuento,
         TasaISC,
         Tributos
     } = item;
     
-    const DescuentoSinIVAP =    DescuentoDI /        (Tributos.includes(TRIBUTO.IVAP)   ? (1 + TasaIVAP) : 1)
+    const DescuentoSinIVAP =    Descuento /        (Tributos.includes(TRIBUTO.IVAP)   ? (1 + TasaIVAP) : 1)
     const DescuentoSinIGV =     DescuentoSinIVAP /   (Tributos.includes(TRIBUTO.IGV)    ? (1 + TasaIGV)  : 1)
-    const Descuento =           DescuentoSinIGV /    (Tributos.includes(TRIBUTO.ISC)    ? (1 + TasaISC)  : 1)
+    const DescuentoSI =           DescuentoSinIGV /    (Tributos.includes(TRIBUTO.ISC)    ? (1 + TasaISC)  : 1)
 
-    return Descuento;
+    return DescuentoSI;
 }
 
 /**
@@ -106,7 +106,7 @@ export const getDescuento = (item, TasaIGV=TasaIGVGlobal, TasaIVAP=TasaIVAPGloba
  *     Tributos: [TRIBUTO.IGV, TRIBUTO.ICBPER, TRIBUTO.ISC],
  *     ValorUnitario: 4,
  *     Cantidad: 30,
- *     Descuento: 2,
+ *     DescuentoSI: 2,
  * }
  * ```
  * Y devuelve el mismo item, pero con los siguientes atributos (calculados):
@@ -115,7 +115,7 @@ export const getDescuento = (item, TasaIGV=TasaIGVGlobal, TasaIVAP=TasaIVAPGloba
  *   - PrecioConIVAP
  *   - PrecioVenta
  *   - ValorBruto
- *   - DescuentoDI
+ *   - Descuento
  *   - BaseImponible
  *   - IGV
  *   - ISC
@@ -134,11 +134,11 @@ export const calcularItem = (_item, TasaIGV=TasaIGVGlobal, TasaICBPER=TasaICBPER
         ValorUnitario,
         Cantidad,
         Tributos,
-        Descuento,
+        DescuentoSI,
         TasaISC,
     } = item
     const ValorBruto = ValorUnitario * Cantidad;
-    const BaseImponible = ValorBruto - Descuento;
+    const BaseImponible = ValorBruto - DescuentoSI;
     const ISC =     (Tributos.includes(TRIBUTO.ISC))
                         ? BaseImponible * TasaISC
                         : 0;
@@ -160,9 +160,9 @@ export const calcularItem = (_item, TasaIGV=TasaIGVGlobal, TasaICBPER=TasaICBPER
     if (IVAP < 0)           throw new Error(`IVAP es negativo: ${IVAP}`);
     if (ICBPER < 0)         throw new Error(`ICBPER es negativo: ${ICBPER}`);
 
-    item = setPreciosYDescuentoDI(item, TasaIGV, TasaICBPER, TasaIVAP)
+    item = setPreciosYDescuento(item, TasaIGV, TasaICBPER, TasaIVAP)
 
-    const TotalPV = (item.PrecioVenta * Cantidad - item.DescuentoDI);
+    const TotalPV = (item.PrecioVenta * Cantidad - item.Descuento);
     const diffTotales = Math.abs(TotalPV - Total);
     if (diffTotales >= 0.000001) {
         console.error(`Hay una diferencia entre el "Total":${Total} y el "TotalPV":${TotalPV} de "${diffTotales}". Esto no deberia ocurrir,
@@ -187,7 +187,7 @@ export const calcularItem = (_item, TasaIGV=TasaIGVGlobal, TasaICBPER=TasaICBPER
 
 /**
  * Recibe un objeto Venta ya estandarizado con `ValorUnitario`, `PorcentajeDescuento`,
- * `TasaIGV`, `TasaICBPER`, `TasaIVAP` y por cada item el `Descuento`.
+ * `TasaIGV`, `TasaICBPER`, `TasaIVAP` y por cada item el `DescuentoSI`.
  * @param {Object} Venta
  */
 export const calcularVentaNormalizada = Venta => {
@@ -212,7 +212,7 @@ export const calcularVentaNormalizada = Venta => {
             return;
         }
 
-        SumatoriaDescuentos += item.Descuento;
+        SumatoriaDescuentos += item.DescuentoSI;
 
         /************************
          * TRIBUTOS PRINCIPALES *
@@ -300,8 +300,8 @@ export const calcularVentaNormalizada = Venta => {
  *             // PrecioVenta: 11.9,       // alternativa al `ValorUnitario`
  *             Cantidad: 40,
  *             // TasaISC: 0.0,            // cuando el producto está afectado por ISC
- *             Descuento: 5,               // OPCIONAL: por defecto es 0
- *             // DescuentoDI: 5.9,
+ *             DescuentoSI: 5,               // OPCIONAL: por defecto es 0
+ *             // Descuento: 5.9,
  *             Gratuito: true,
  *             Tributos: [TRIBUTO.IGV,TRIBUTO.ICBPER]
  *         },
@@ -334,11 +334,11 @@ export const calcularVenta = _Venta => {
         /************************
          * Obtener el Descuento *
          ************************/
-        if (!('Descuento' in item)) {
-            if (!('DescuentoDI' in item))   item.Descuento = 0;
-            else                            item.Descuento = getDescuento(item, Venta.TasaIGV, Venta.TasaIVAP);
+        if (!('DescuentoSI' in item)) {
+            if (!('Descuento' in item))   item.DescuentoSI = 0;
+            else                            item.DescuentoSI = getDescuentoSI(item, Venta.TasaIGV, Venta.TasaIVAP);
         } else {
-            item.Descuento = item.Descuento || 0;
+            item.DescuentoSI = item.DescuentoSI || 0;
         }
 
         /****************************
