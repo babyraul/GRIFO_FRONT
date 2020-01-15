@@ -255,7 +255,8 @@ class PreVentaEdit extends React.Component{
                     PrecioEspecial:FindPrecioEspecial(this.state.dataProductos.productos,listaItems[i]),
                     PrecioFamiliar:FindPrecioFamiliar(this.state.dataProductos.productos,listaItems[i]),
                     PrecioCosto:GetPrecioCosto(this.state.dataProductos.productos,listaItems[i]),
-                    PrecioMenor:FindPrecioMenor(this.state.dataProductos.productos,listaItems[i])
+                    PrecioMenor:FindPrecioMenor(this.state.dataProductos.productos,listaItems[i]),
+                    checked:listaItems[i].Gratuito==1?true:false
                 }))
                 this.state.detallePreventa.detalleItem.push(detProd[i])
             } 
@@ -463,6 +464,7 @@ class PreVentaEdit extends React.Component{
             productos[i].Tributos = JSON.parse(productos[i].Tributos)
             const itemCalculado = setPreciosYDescuento(productos[i])
             productos[i].Precio = itemCalculado.PrecioVenta
+            productos[i].Gratuito = parseInt(productos[i].Gratuito)
         }
         this.setState(this.state.dataProductos)
     }
@@ -763,6 +765,7 @@ class PreVentaEdit extends React.Component{
             this.setState(this.state.detallePreventa)
             this.ActualizarDetallePreventa(item)
         }
+        this.montoTotalDetalle(this.state.detallePreventa.detalleItem)
     }
 
     getAfectacionIdGratuita = async(item) =>{
@@ -1022,6 +1025,7 @@ class PreVentaEdit extends React.Component{
     }
 
     InputCantidadDetalleChange = (event,item) => {
+        console.log(item)
         const Stock=this.StockDisponible(item)
 
         const listaItems= this.state.detallePreventa.detalleItem
