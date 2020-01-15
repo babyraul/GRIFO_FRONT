@@ -182,16 +182,16 @@ async function printTicket(DetallesVenta, Venta) {
   let totalesTitle = ["DESCUENTO:  "  + `${Venta.Simbolo}`, "TOTAL:  "  + `${Venta.Simbolo}`, "VUELTO:  "  + `${Venta.Simbolo}`];
 
   if (Venta.IdTipoDocumentoSunat !== VALE) {
-    const ImpuestosTitle = [
-      "GRAVADO:  " + `${Venta.Simbolo}`,
-      "EXONERADO:  " + `${Venta.Simbolo}`,
-      "INAFECTO:  " + `${Venta.Simbolo}`,
-      "GRATUITO:  " + `${Venta.Simbolo}`,
-      "IGV:  " + `${Venta.Simbolo}`,
-      "ICBPER:  " + `${Venta.Simbolo}`,
-      "ISC:  " + `${Venta.Simbolo}`,
-      "IVAP:  " + `${Venta.Simbolo}`
-    ];
+    let ImpuestosTitle = [];
+
+    if (Venta.Gravadas > 0) ImpuestosTitle.push("GRAVADO:  " + `${Venta.Simbolo}`)
+    if (Venta.Exoneradas > 0) ImpuestosTitle.push( "EXONERADO:  " + `${Venta.Simbolo}`)
+    if (Venta.Inafectas > 0) ImpuestosTitle.push("INAFECTO:  " + `${Venta.Simbolo}`)
+    if (Venta.Gratuitas > 0) ImpuestosTitle.push("GRATUITO:  " + `${Venta.Simbolo}`)
+    if (Venta.IGV > 0) ImpuestosTitle.push("IGV:  " + `${Venta.Simbolo}`)
+    if (Venta.ICBPER > 0) ImpuestosTitle.push("ICBPER:  " + `${Venta.Simbolo}`)
+    if (Venta.ISC > 0) ImpuestosTitle.push("ISC:  " + `${Venta.Simbolo}`)
+    if (Venta.IVAP > 0) ImpuestosTitle.push("IVAP:  " + `${Venta.Simbolo}`)
 
     totalesTitle = [...ImpuestosTitle, ...totalesTitle];
   }
@@ -266,16 +266,17 @@ async function printTicket(DetallesVenta, Venta) {
 
   if (Venta.IdTipoDocumentoSunat !== VALE) {
 
-     const Impuestos = [
-      `${gravadas}`,
-      `${exoneradas}`,
-      `${inafectas}`,
-      `${gratuitas}`,
-      `${igv}`,
-      `${icbper}`,
-      `${isc}`,
-      `${ivap}`
-    ];
+    let Impuestos = [];
+
+    if (Venta.Gravadas > 0)  Impuestos.push(gravadas)
+    if (Venta.Exoneradas > 0)  Impuestos.push(exoneradas)
+    if (Venta.Inafectas > 0)  Impuestos.push(inafectas)
+    if (Venta.Gratuitas > 0)  Impuestos.push(gratuitas)
+    if (Venta.IGV > 0)  Impuestos.push(igv)
+    if (Venta.ICBPER > 0)  Impuestos.push(icbper)
+    if (Venta.ISC > 0)  Impuestos.push(isc)
+    if (Venta.IVAP > 0)  Impuestos.push(ivap)
+   
 
     totales = [...Impuestos, ...totales];
   }
