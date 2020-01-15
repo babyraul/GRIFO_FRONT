@@ -990,22 +990,28 @@ class PreVentaEdit extends React.Component{
 
         const variacionStock = value - listaItems[key].Cantidad
 
-        if (value>0) {
+        if (value>-0.1) {
             if (Stock>variacionStock || this.state.VenderConStock==1) {
-                listaItems[key].Cantidad=value
-
-                FindPrecioPorMayor(this.state.dataProductos.productos,item)
-                listaItems[key].PrecioVenta=listaItems[key].PrecioVenta.toLocaleString("en", {
-                    minimumFractionDigits: 2,
-                    maximumFractionDigits: 2
-                    })    
-                listaItems[key].Total=value*listaItems[key].PrecioVenta
-
-                this.setState(this.state.detallePreventa)
-                this.montoTotalDetalle(listaItems)
+                if (listaItems[key].Descuento <= (value * listaItems[key].PrecioVenta - listaItems[key].Descuento)) {
                     
+                    listaItems[key].Cantidad=value
+
+                    FindPrecioPorMayor(this.state.dataProductos.productos,item)
+                    listaItems[key].PrecioVenta=listaItems[key].PrecioVenta.toLocaleString("en", {
+                        minimumFractionDigits: 2,
+                        maximumFractionDigits: 2
+                        })    
+                    listaItems[key].Total=value*listaItems[key].PrecioVenta - listaItems[key].Descuento
+
+                    this.setState(this.state.detallePreventa)
+                    this.montoTotalDetalle(listaItems)
+                        
                     this.ActualizarDetallePreventa(listaItems[key])
                     this.ActualizarStockComprometidoPreventa(listaItems[key],variacionStock)
+                }else{
+                    notificationDescuentoMayorTotal()
+                }
+                
 
             }else{
                 notificationStock0(item)

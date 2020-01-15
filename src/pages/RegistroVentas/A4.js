@@ -29,6 +29,7 @@ async function printA4(DetallesVenta, Venta) {
       ...producto,
       PrecioVenta: producto.PrecioVenta.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2}),
       Importe: producto.Importe.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2}),
+      Descuento: producto.Descuento.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2})
     }
   })
 
@@ -106,6 +107,7 @@ async function printA4(DetallesVenta, Venta) {
   if (Venta.ClienteDireccion) {
     clienteSection.write(`DIRECCIÓN: ${Venta.ClienteDireccion}`);
   }
+
   /** */
   const startYTabla = Math.max(EmpresaDataSection.y, clienteSection.y);
   doc.setFontSize(8);
@@ -180,16 +182,16 @@ async function printA4(DetallesVenta, Venta) {
   let totalesTitle = ["DESCUENTO:  " + `${Venta.Simbolo}`, "TOTAL:  " + `${Venta.Simbolo}`, "VUELTO:  " + `${Venta.Simbolo}`];
 
   if (Venta.IdTipoDocumentoSunat !== VALE) {
-    const ImpuestosTitle = [
-      "GRAVADO:  " + `${Venta.Simbolo}`,
-      "EXONERADO:  " + `${Venta.Simbolo}`,
-      "INAFECTO:  " + `${Venta.Simbolo}`,
-      "GRATUITO:  " + `${Venta.Simbolo}`,
-      "IGV:  " + `${Venta.Simbolo}`,
-      "ICBPER:  " + `${Venta.Simbolo}`,
-      "ISC:  " + `${Venta.Simbolo}`,
-      "IVAP:  " + `${Venta.Simbolo}`
-    ];
+    const ImpuestosTitle = [];
+
+    if (Venta.Gravadas > 0) ImpuestosTitle.push("GRAVADO:  " + `${Venta.Simbolo}`)
+    if (Venta.Exoneradas > 0) ImpuestosTitle.push( "EXONERADO:  " + `${Venta.Simbolo}`)
+    if (Venta.Inafectas > 0) ImpuestosTitle.push("INAFECTO:  " + `${Venta.Simbolo}`)
+    if (Venta.Gratuitas > 0) ImpuestosTitle.push("GRATUITO:  " + `${Venta.Simbolo}`)
+    if (Venta.IGV > 0) ImpuestosTitle.push("IGV:  " + `${Venta.Simbolo}`)
+    if (Venta.ICBPER > 0) ImpuestosTitle.push("ICBPER:  " + `${Venta.Simbolo}`)
+    if (Venta.ISC > 0) ImpuestosTitle.push("ISC:  " + `${Venta.Simbolo}`)
+    if (Venta.IVAP > 0) ImpuestosTitle.push("IVAP:  " + `${Venta.Simbolo}`)
 
     totalesTitle = [...ImpuestosTitle, ...totalesTitle];
   }
@@ -198,17 +200,17 @@ async function printA4(DetallesVenta, Venta) {
     totalesTittleSection.getHeight(totalesTitle) + 17;
   totalesTittleSection.y = pageHeight - totalesTitleSectionHeight;
 
-  let gravadas = Venta.Gravadas.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2}) || "0.00";
-  let exoneradas = Venta.Exoneradas.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2}) || "0.00";
-  let inafectas = Venta.Inafectas.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2}) || "0.00";
-  let gratuitas = Venta.Gratuitas.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2}) || "0.00";
-  let igv = Venta.IGV.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2}) || "0.00";
-  let icbper = Venta.ICBPER.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2}) || "0.00";
-  let isc = Venta.ISC.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2}) || "0.00";
-  let ivap = Venta.IVAP.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2}) || "0.00";
-  let total = Venta.Total.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2}) || "0.00";
-  let vuelto = Venta.Vuelto.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2}) || "0.00";
-  let descuento = Venta.DescuentoTotal.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2}) || "0.00";
+  const gravadas = Venta.Gravadas.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2}) || "0.00";
+  const exoneradas = Venta.Exoneradas.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2}) || "0.00";
+  const inafectas = Venta.Inafectas.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2}) || "0.00";
+  const gratuitas = Venta.Gratuitas.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2}) || "0.00";
+  const igv = Venta.IGV.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2}) || "0.00";
+  const icbper = Venta.ICBPER.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2}) || "0.00";
+  const isc = Venta.ISC.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2}) || "0.00";
+  const ivap = Venta.IVAP.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2}) || "0.00";
+  const total = Venta.Total.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2}) || "0.00";
+  const vuelto = Venta.Vuelto.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2}) || "0.00";
+  const descuento = Venta.DescuentoTotal.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2}) || "0.00";
 
   const totalesMontoSection = new Section(doc, 160, 0, totalesStyle, 40);
 
@@ -219,16 +221,17 @@ async function printA4(DetallesVenta, Venta) {
   ];
 
   if (Venta.IdTipoDocumentoSunat !== VALE) {
-    const Impuestos = [
-      `${gravadas}`,
-      `${exoneradas}`,
-      `${inafectas}`,
-      `${gratuitas}`,
-      `${igv}`,
-      `${icbper}`,
-      `${isc}`,
-      `${ivap}`
-    ];
+    let Impuestos = [];
+
+    if (Venta.Gravadas > 0)  Impuestos.push(gravadas)
+    if (Venta.Exoneradas > 0)  Impuestos.push(exoneradas)
+    if (Venta.Inafectas > 0)  Impuestos.push(inafectas)
+    if (Venta.Gratuitas > 0)  Impuestos.push(gratuitas)
+    if (Venta.IGV > 0)  Impuestos.push(igv)
+    if (Venta.ICBPER > 0)  Impuestos.push(icbper)
+    if (Venta.ISC > 0)  Impuestos.push(isc)
+    if (Venta.IVAP > 0)  Impuestos.push(ivap)
+   
 
     totales = [...Impuestos, ...totales];
   }
