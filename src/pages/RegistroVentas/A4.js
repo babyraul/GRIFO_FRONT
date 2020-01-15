@@ -179,7 +179,11 @@ async function printA4(DetallesVenta, Venta) {
   const totalesStyle = new Style(10, "bold", 1.15, 'right');
   const totalesTittleSection = new Section(doc, 130, 0, totalesStyle, 40);
 
-  let totalesTitle = ["DESCUENTO:  " + `${Venta.Simbolo}`, "TOTAL:  " + `${Venta.Simbolo}`, "VUELTO:  " + `${Venta.Simbolo}`];
+  let totalesTitle = ["TOTAL:  "  + `${Venta.Simbolo}`];
+
+  if (Venta.DescuentoTotal > 0)  totalesTitle.push("DESCUENTO:  " + `${Venta.Simbolo}`)
+  if (Venta.Vuelto > 0)  totalesTitle.push("VUELTO:  "  + `${Venta.Simbolo}`)
+
 
   if (Venta.IdTipoDocumentoSunat !== VALE) {
     const ImpuestosTitle = [];
@@ -214,11 +218,12 @@ async function printA4(DetallesVenta, Venta) {
 
   const totalesMontoSection = new Section(doc, 160, 0, totalesStyle, 40);
 
-  let totales = [
-    `${descuento}`,
-    `${total}`,
-    `${vuelto}`
+  let totales = [    
+    `${total}`
   ];
+
+  if (Venta.DescuentoTotal > 0) totales.push(descuento)
+  if (Venta.Vuelto > 0) totales.push(vuelto)
 
   if (Venta.IdTipoDocumentoSunat !== VALE) {
     let Impuestos = [];

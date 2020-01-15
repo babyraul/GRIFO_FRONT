@@ -179,7 +179,11 @@ async function printTicket(DetallesVenta, Venta) {
   const totalesStyle = new Style(8, "bold", 1.15, "right");
   const totalesTittleSection = new Section(doc, 23, 0, totalesStyle, 25);
 
-  let totalesTitle = ["DESCUENTO:  "  + `${Venta.Simbolo}`, "TOTAL:  "  + `${Venta.Simbolo}`, "VUELTO:  "  + `${Venta.Simbolo}`];
+  let totalesTitle = ["TOTAL:  "  + `${Venta.Simbolo}`];
+
+  if (Venta.DescuentoTotal > 0)  totalesTitle.push("DESCUENTO:  " + `${Venta.Simbolo}`)
+  if (Venta.Vuelto > 0)  totalesTitle.push("VUELTO:  "  + `${Venta.Simbolo}`)
+
 
   if (Venta.IdTipoDocumentoSunat !== VALE) {
     let ImpuestosTitle = [];
@@ -258,11 +262,12 @@ async function printTicket(DetallesVenta, Venta) {
     }) || "0.00";
 
    
-  let totales = [
-    `${descuento}`,
-    `${total}`,
-    `${vuelto}`
+  let totales = [    
+    `${total}`
   ];
+
+  if (Venta.DescuentoTotal > 0) totales.push(descuento)
+  if (Venta.Vuelto > 0) totales.push(vuelto)
 
   if (Venta.IdTipoDocumentoSunat !== VALE) {
 
