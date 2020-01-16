@@ -91,7 +91,7 @@ class ProcesarValesListCarrito extends React.Component {
                                 max="999999.999999"
                                 name="porProcesar"
                                 className="inputCantidadDet col-5"
-                                value={DetItem.porProcesar}
+                                value={DetItem.Cantidad}
                                  onChange={e => this.props.InputCantidadDetalleChange(e, DetItem)}
                                 autoFocus
                                 // onFocus={() => this.props.setActiveInput(DetItem, "Cantidad")} //cuando esta focus
@@ -104,9 +104,9 @@ class ProcesarValesListCarrito extends React.Component {
                                 max="999999.999999" 
                                 name="precioUnidad"
                                 className="inputPrecioVentaDet col-5"
-                                value={DetItem.precioUnidad.toLocaleString('en-GB', { maximumFractionDigits: 2 })
+                                value={DetItem.PrecioVenta.toLocaleString('en-GB', { maximumFractionDigits: 2 })
                                 }
-                                // onChange={e => this.props.InputPrecioVentaChange(e, DetItem)}
+                                onChange={e => this.props.InputPrecioVentaChange(e, DetItem)}
                                
                                 // onFocus={()=> this.props.setActiveInput(DetItem, "PrecioVenta")}
                                 // onBlur={()=>this.props.FindPrecioCosto(DetItem)}
