@@ -24,7 +24,7 @@ import ClienteNuevo from '../../componentes/clientes/ClientesNuevo';
 
 import ProcesarValesUI from "./ProcesarValesUI";
 import ListaProductos from '../../componentes/Preventas/ListaProductos'
-import { setPreciosYDescuentoDI, setValorUnitario } from "../../helpers/calcularVenta.js";
+import { setPreciosYDescuento, setValorUnitario } from "../../helpers/calcularVenta.js";
 
 //Header
 import Header from "../../componentes/Header";
@@ -64,6 +64,7 @@ class ProcesarVales extends Component {
     tipoLista:1,
     IdTipoDocumentoSunat:4,
     modalClienteIsOpen:false,
+    VenderConStock:1,
 
       preventa: {},
       detallePreventa: [],
@@ -237,7 +238,7 @@ AddProductoInList =async(item)=>{
       this.state.dataProductosPreMostrar.productosVale.push(item)
       this.setState(this.state.dataProductosPreMostrar)
 
-      const listaItems= this.state.dataProductosMostrar.productosVale
+      const listaItems= this.state.dataProductosMostrar.productosVale //this.state.detallePreventa.detalleItem
 
       //ENCONTRAR EL ELEMENTO EN EL ARRAY DEL DETALLE
       const findItemArray= listaItems.find( findItem =>{
@@ -248,15 +249,19 @@ AddProductoInList =async(item)=>{
       })
       /*******SI EL ELEMENTO NO EXISTE EN EL ARRAY, LO AGREGA*********/
             if (!findItemArray) {
+              
                 /****NUEVO ARRAY CON CANTIDAD, MONTO  Y OTROS AGREGADO AL ELEMENTO****/
+                // console.log("this.state.dataProductosPreMostrar.productosVale ", this.state.dataProductosPreMostrar.productosVale)
                 let detProd=this.state.dataProductosPreMostrar.productosVale.map(dp=>({
                   ...dp,
                   Stock:dp.Stock / dp.TipoCambio, //Aca se hace la conversion por tipo de cambio solo que se va a mostrar en pantalla
-                  porProcesar:0,
-                  precioUnidad:dp.Precio,
+                  porProcesar:1,
+                  precioUnidad:dp.Precio, 
+                  Total:dp.Precio,
                   // SubTotal:0,
                   // añadirProcesar:true, //Este va a evaluar si se procesa el producto o no. (disabled => true)
-                }))
+                }
+                ))
                 /**SE AGREGA AL STATE SOLO EL ULTIMO ELEMENTO DE DETPROD QUE ES EL ULTIMO AGREGADO** */
                 this.state.dataProductosMostrar.productosVale.push(detProd[detProd.length-1])
                 this.setState(this.state.dataProductosMostrar)
@@ -264,18 +269,109 @@ AddProductoInList =async(item)=>{
                 //this.AddDetallePreVenta(detProd[detProd.length-1])
                 
             }else{//SI YA EXISTE, AUMENTA EN CANTIDAD 1
-                findItemArray.Cantidad++
-                findItemArray.Total=findItemArray.Cantidad*findItemArray.PrecioVenta
+                findItemArray.porProcesar++
+                findItemArray.Total=findItemArray.porProcesar*findItemArray.precioUnidad
                 this.setState(this.state.dataProductosMostrar)
                 //this.montoTotalDetalle(this.state.dataProductosMostrar.productosVale) 
                 // this.ActualizarDetallePreventa(findItemArray)
                 // this.ActualizarStockComprometidoPreventa(item,1)
             }
-      console.log("aaaaaaaaaa", this.state.dataProductosMostrar)
+      // console.log("aaaaaaaaaa", this.state.dataProductosMostrar)
   }else{
       //notificationStock0(item)
   }
 }
+
+RemoveProductoInList(item){
+        
+  // this.state.dataDetalle.item.splice(this.state.dataDetalle.item.indexOf(item),1)
+  // this.setState(this.state.dataDetalle)
+
+  // this.state.detallePreventa.detalleItem.splice(this.state.detallePreventa.detalleItem.indexOf(item),1)
+  // this.setState(this.state.dataDetalle)
+  // this.montoTotalDetalle(this.state.detallePreventa.detalleItem)
+  // this.RemoveDetallePreVenta(item)
+  // this.ActualizarStockComprometidoPreventa(item,0-item.Cantidad)
+}
+
+AgregarCantidadDet(item){
+
+  // const Stock=this.StockDisponible(item)
+
+  // if (Stock>=1 || this.state.VenderConStock==1){
+  //     const listaItems= this.state.detallePreventa.detalleItem
+  //     const key=listaItems.indexOf(item)
+
+  //     listaItems[key].Cantidad++
+
+  //     FindPrecioPorMayor(this.state.dataProductos.productos,item)
+
+  //     listaItems[key].Total=listaItems[key].Cantidad*listaItems[key].Precio
+  //     this.setState(this.state.detallePreventa)
+  //     this.montoTotalDetalle(listaItems)
+  //     this.ActualizarDetallePreventa(item)
+  //     this.ActualizarStockComprometidoPreventa(item,1)
+
+  // }else{
+  //     notificationStock0(item)
+  // }
+  
+}
+
+RestarCantidadDet(item){
+  // const listaItems= this.state.detallePreventa.detalleItem
+  // const key=listaItems.indexOf(item)
+
+  // if (listaItems[key].Cantidad>1) {
+  //     listaItems[key].Cantidad--
+
+  //     FindPrecioPorMayor(this.state.dataProductos.productos,item)
+
+  //     listaItems[key].Total=listaItems[key].Cantidad*listaItems[key].Precio
+  //     this.setState(this.state.detallePreventa)
+  //     this.montoTotalDetalle(listaItems)
+
+  //     this.ActualizarDetallePreventa(item)
+  //     this.ActualizarStockComprometidoPreventa(item,-1)
+  // }
+  
+}
+
+InputCantidadDetalleChange = (event,item) => {
+  const Stock=this.StockDisponible(item)
+
+  const listaItems= this.state.dataProductosMostrar.productosVale
+  const key=listaItems.indexOf(item)
+
+  const {value} = event.target;
+
+  const variacionStock = value - listaItems[key].porProcesar
+
+  if (value>0) {
+      if (Stock>variacionStock || this.state.VenderConStock==1) {
+          listaItems[key].porProcesar=value
+
+          // FindPrecioPorMayor(this.state.dataProductos.productos,item)
+          listaItems[key].precioUnidad=listaItems[key].precioUnidad.toLocaleString("en", {
+              minimumFractionDigits: 2,
+              maximumFractionDigits: 2
+              })  
+          listaItems[key].Total=value*listaItems[key].precioUnidad
+
+          this.setState(this.state.detallePreventa)
+          // this.montoTotalDetalle(listaItems)
+              
+          //     this.ActualizarDetallePreventa(listaItems[key])
+          //     this.ActualizarStockComprometidoPreventa(listaItems[key],variacionStock)
+
+      }else{
+          // notificationStock0(item)
+      }
+  }else{
+      // notificationCantidadNegativa()
+  }
+
+};
 
   handleChange = (e) => {
     this.setState({
@@ -287,11 +383,13 @@ AddProductoInList =async(item)=>{
         try {
             const response = await fetch(`/api/vales/productosVale`);
             const data = await response.json();
+            console.log(data)
             this.setState({
                 dataProductos: data
             });
-            //await this.AgregarCamposList(data.productosVale)
-            this.TributosInProductos(data.productosVale)
+            
+            // this.AgregarCamposList(data.productosVale)
+            //this.TributosInProductos(data.productosVale)
         } catch (error) {
             this.setState({ loading: false, error: error });
         }
@@ -303,11 +401,11 @@ AddProductoInList =async(item)=>{
     TributosInProductos = productos =>{
       for (let i = 0; i < productos.length; i++) {
           productos[i].Tributos = JSON.parse(productos[i].Tributos)
-          const itemCalculado = setPreciosYDescuentoDI(productos[i])
+          const itemCalculado = setPreciosYDescuento(productos[i])
           productos[i].Precio = itemCalculado.PrecioVenta
           productos[i].Gratuito = parseInt(productos[i].Gratuito) 
       }
-      console.log(productos)
+      // console.log(productos)
       this.setState(this.state.dataProductos)
   }
 
@@ -349,8 +447,8 @@ AddProductoInList =async(item)=>{
                   })
                 } else { 
                   //si cambió, se actualiza el nuevo stock y se debe evaluar nuevamente si la cantidad por procesar es menor al nuevo stock,
-                  console.log(item2)
-                  console.log(listaItems[posicion].Stock, " -> ", item2.Stock)
+                  // console.log(item2)
+                  // console.log(listaItems[posicion].Stock, " -> ", item2.Stock)
                   listaItems[posicion].Stock = item2.Stock / this.state.dataProductosMostrar.productosVale[posicion].TipoCambio //se cambia en la lista no visible para recalcular todo los tipo de cambio
                   this.state.dataProductosMostrar.productosVale[posicion].Stock = (item2.Stock / this.state.dataProductosMostrar.productosVale[posicion].TipoCambio) - (this.state.dataProductosMostrar.productosVale[posicion].porProcesar * this.state.dataProductosMostrar.productosVale[posicion].TipoCambio)
                   this.setState( this.state.dataProductos )
@@ -365,33 +463,69 @@ AddProductoInList =async(item)=>{
     })
   }
   
-  AgregarCamposList = async(listaItems) => {
-    for (let i = 0; i < listaItems.length; i++) {
-      // console.log("producto ",i)
-      const item = this.state.dataProductos.productosVale.find( findProducto =>{
-          return(
-              findProducto.IdStock == listaItems[i].IdStock && 
-              findProducto.IdPresentacion == listaItems[i].IdPresentacion &&
-              findProducto.IdPrecioPlantilla == 4
-          )
-      })
-      if (item) {
-          let detProd= this.state.dataProductos.productosVale.map(dp=>({     
-              ...dp,
-              Stock:dp.Stock / dp.TipoCambio, //Aca se hace la conversion por tipo de cambio solo que se va a mostrar en pantalla
-              porProcesar:0,
-              precioUnidad:dp.Precio,
-              SubTotal:0,
-              añadirProcesar:true //Este va a evaluar si se procesa el producto o no. (disabled => true)
-          }))
-          
-           this.state.dataProductosMostrar.productosVale.push(detProd[i])
-      }
-  }
+  AgregarCamposList = async(filtrarProductos, item) => {
+    // let posicion = -1
+    // let testeo = listaItems.map(dp=>({
+    //   ...dp,
+    //   mostrarenLista:true, //Aca se hace la conversion por tipo de cambio solo que se va a mostrar en pantalla
+    // }))
 
-  this.setState(
-    this.state.dataProductosMostrar
-  )
+    // listaItems.map(obj => {
+    //   listaItems.map(obj2 => {
+    //     if(obj.IdProducto == obj2.IdProducto && obj.IdPrecioPlantilla == obj2.IdPrecioPlantilla && obj.IdPrecioPlantilla == 4 && obj.IdPresentacion == obj2.IdPresentacion && obj.IdTipoStock == obj2.IdTipoStock && obj.IdAlmacen == obj2.IdAlmacen){
+    //       testeo.push(obj)
+    //       return
+    //       // {console.log(obj, obj2, true)}
+    //     }else if (obj.IdProducto == obj2.IdProducto && obj.IdPrecioPlantilla != obj2.IdPrecioPlantilla && obj.IdPresentacion == obj2.IdPresentacion && obj.IdTipoStock == obj2.IdTipoStock && obj.IdAlmacen == obj2.IdAlmacen)
+    //       {console.log(false)
+    //         return
+    //     }else{
+    //       return
+    //     }
+    //   })  
+    // })
+    //  console.log(testeo)
+  /*
+  let detProd=this.state.dataProductosPreMostrar.productosVale.map(dp=>({
+                  ...dp,
+                  Stock:dp.Stock / dp.TipoCambio, //Aca se hace la conversion por tipo de cambio solo que se va a mostrar en pantalla
+                  porProcesar:1,
+                  precioUnidad:dp.Precio, 
+                  Total:dp.Precio,
+                  // SubTotal:0,
+                  // añadirProcesar:true, //Este va a evaluar si se procesa el producto o no. (disabled => true)
+                }
+                ))
+  
+  */
+    
+
+  //   for (let i = 0; i < listaItems.length; i++) {
+  //     // console.log("producto ",i)
+  //     const item = this.state.dataProductos.productosVale.find( findProducto =>{
+  //         return(
+  //             findProducto.IdStock == listaItems[i].IdStock && 
+  //             findProducto.IdPresentacion == listaItems[i].IdPresentacion &&
+  //             findProducto.IdPrecioPlantilla == 4
+  //         )
+  //     })
+  //     if (item) {
+  //         let detProd= this.state.dataProductos.productosVale.map(dp=>({     
+  //             ...dp,
+  //             Stock:dp.Stock / dp.TipoCambio, //Aca se hace la conversion por tipo de cambio solo que se va a mostrar en pantalla
+  //             porProcesar:0,
+  //             precioUnidad:dp.Precio,
+  //             SubTotal:0,
+  //             añadirProcesar:true //Este va a evaluar si se procesa el producto o no. (disabled => true)
+  //         }))
+          
+  //          this.state.dataProductosMostrar.productosVale.push(detProd[i])
+  //     }
+  // }
+
+  // this.setState(
+  //   this.state.dataProductosMostrar
+  // )
 
 // console.log(this.state.dataProductosMostrar.productosVale)
 }
@@ -1079,25 +1213,24 @@ StockDisponible=producto=>{
 
     let filtrarProductos = this.state.dataProductos.productosVale.filter((Listproductos) => {
       //Aca va el if para traert precio vale y si no existe, traer el precio menor
-      if (Listproductos.IdPrecioPlantilla == 4){
+      // if (Listproductos.IdPrecioPlantilla == 4){
         return (
             Listproductos.NombreProducto.concat(Listproductos.NombrePresentacion)
             .concat(Listproductos.CodigoBarras).concat(Listproductos.Codigo)
-            .toLowerCase().includes(this.state.buscar.toLowerCase()) &&
-            Listproductos.IdTipoStock == 4 && Listproductos.IdAlmacen == this.state.IdAlmacen && Listproductos.IdPrecioPlantilla == 4
-          
+            .toLowerCase().includes(this.state.buscar.toLowerCase()) 
+            //Listproductos.IdPrecioPlantilla == 4 //Listproductos.IdTipoStock == 4 &&Listproductos.IdAlmacen == this.state.IdAlmacen && Listproductos.IdPrecioPlantilla == 4 
         )
-      } else if (Listproductos.IdPrecioPlantilla == 2){
-        return (
-          Listproductos.NombreProducto.concat(Listproductos.NombrePresentacion)
-          .concat(Listproductos.CodigoBarras).concat(Listproductos.Codigo)
-          .toLowerCase().includes(this.state.buscar.toLowerCase()) &&
-          Listproductos.IdTipoStock == 4 && Listproductos.IdAlmacen == this.state.IdAlmacen && Listproductos.IdPrecioPlantilla == 2
-        
-        )
-      }
+      // } 
+      // else {
+      //   return (
+      //     Listproductos.NombreProducto.concat(Listproductos.NombrePresentacion)
+      //     .concat(Listproductos.CodigoBarras).concat(Listproductos.Codigo)
+      //     .toLowerCase().includes(this.state.buscar.toLowerCase()) &&
+      //     Listproductos.IdPrecioPlantilla == 4 //Listproductos.IdTipoStock == 4 && Listproductos.IdAlmacen == this.state.IdAlmacen && Listproductos.IdPrecioPlantilla == 2
+      //   )
+      // }
   })
-console.log("filtrarProductos", filtrarProductos) 
+ console.log("filtrarProductos", filtrarProductos) 
     return (
       
       <div>
@@ -1127,7 +1260,7 @@ console.log("filtrarProductos", filtrarProductos)
                                     /> 
 
                                     <ProcesarValesListCarrito
-                                        detallePreventa={this.state.detallePreventa} //
+                                        dataProductosMostrar={this.state.dataProductosMostrar} //
                                         InputCantidadDetalleChange={this.InputCantidadDetalleChange}
                                         handleOpenModalDescuento={this.handleOpenModalDescuento}//
                                         InputPrecioVentaChange={this.InputPrecioVentaChange}

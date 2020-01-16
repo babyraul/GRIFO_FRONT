@@ -22,17 +22,7 @@ class ProcesarValesListCarrito extends React.Component {
                       ></i>  
                     </button>
                   /Precios
-                    <button title="mostrar/ocultar Precios"
-                      className="btn btn-outline-success btn-sm ml-1"
-                      data-toggle="collapse"
-                      data-target="#collapsePrecios"
-                      aria-expanded="false"
-                      aria-controls="collapsePrecios">
-                      <i
-                        className="fa fa-money-bill-wave-alt"
-                        title="mostrar/ocultar Precios"
-                      ></i>
-                    </button>
+                    
                 </th>
                 <th>
                   Total
@@ -40,7 +30,7 @@ class ProcesarValesListCarrito extends React.Component {
               </tr>
             </thead>
             <tbody>
-              {this.props.detallePreventa.detalleItem.map(DetItem => {
+              {this.props.dataProductosMostrar.productosVale.map(DetItem => {
                 return (
                   <tr key={
                       ""+DetItem.IdStock+DetItem.IdTipoStock+DetItem.IdProducto+
@@ -92,44 +82,36 @@ class ProcesarValesListCarrito extends React.Component {
                         <div className="row">
                           <div className="row form-group col-12">
                             <div>
+
                               <input
                                 type="number"
                                 style={{ backgroundColor: "#BBBBBB" }}
                                 step="any"
                                 min="1"
                                 max="999999.999999"
-                                name="Cantidad"
+                                name="porProcesar"
                                 className="inputCantidadDet col-5"
-                                value={DetItem.Cantidad}
-                                onChange={e => this.props.InputCantidadDetalleChange(e, DetItem)}
+                                value={DetItem.porProcesar}
+                                 onChange={e => this.props.InputCantidadDetalleChange(e, DetItem)}
                                 autoFocus
-                                onFocus={() => this.props.setActiveInput(DetItem, "Cantidad")} //cuando esta focus
+                                // onFocus={() => this.props.setActiveInput(DetItem, "Cantidad")} //cuando esta focus
                               />
                               <input
                                 type="number"
                                 style={{ backgroundColor: "#2E60FA", color: "white" }}
                                 step="any"
                                 min="0"
-                                max="999999.999999"
-                                value={DetItem.PrecioVenta
-                                  //.toLocaleString(undefined, { maximumFractionDigits: 2 })
-                                }
-                                onChange={e => this.props.InputPrecioVentaChange(e, DetItem)}
-                                name="PrecioVenta"
+                                max="999999.999999" 
+                                name="precioUnidad"
                                 className="inputPrecioVentaDet col-5"
-                                onFocus={()=> this.props.setActiveInput(DetItem, "PrecioVenta")}
-                                onBlur={()=>this.props.FindPrecioCosto(DetItem)}
+                                value={DetItem.precioUnidad.toLocaleString('en-GB', { maximumFractionDigits: 2 })
+                                }
+                                // onChange={e => this.props.InputPrecioVentaChange(e, DetItem)}
+                               
+                                // onFocus={()=> this.props.setActiveInput(DetItem, "PrecioVenta")}
+                                // onBlur={()=>this.props.FindPrecioCosto(DetItem)}
                               />
-                              <button
-                                className="btn btn-outline-info btn-sm ml-1"
-                                onClick={()=>this.props.handleOpenModalDescuento(DetItem)}
-                                title="Descuento"
-                              >
-                                <i
-                                className="fa fa-arrow-down"
-                                title="Descuento"
-                                ></i>  
-                              </button>
+                              
                             </div>
                           </div>
                         </div>
@@ -141,30 +123,10 @@ class ProcesarValesListCarrito extends React.Component {
                       </td>
                       <td className="col-11" style={{ padding: 0 }}>
                         <div className="totalDetItem mr-1" style={{ textAlign: "end" }}>
-                          {(DetItem.Total)
-                          .toLocaleString('en-GB', { minimumFractionDigits:2, maximumFractionDigits: 2 })}
+                          {(DetItem.Total).toLocaleString('en-GB', { minimumFractionDigits:2, maximumFractionDigits: 2 })}
                         </div>
                       </td>
-                      <div className="collapse" id="collapsePrecios">
-                        <select
-                          required
-                          className="btn btn-outline-dark dropdown-toggle mt-1"
-                          aria-haspopup="true"
-                          name="clase"
-                          value={DetItem.Precio}
-                          onChange={(e) => this.props.PrecioChange(e,DetItem)}
-                        >
-                          <option value={DetItem.PrecioMenor}>
-                            Menor/Lista
-                          </option>
-                          <option value={DetItem.PrecioFamiliar}>
-                            Familiar
-                          </option>
-                          <option value={DetItem.PrecioEspecial}>
-                            Especial
-                          </option>
-                        </select>
-                      </div>
+                      
                     </td>
                   </tr>
                 );
