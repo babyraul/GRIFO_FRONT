@@ -176,7 +176,9 @@ class ClientesNuevo extends React.Component{
             console.log(rpta);
             console.log(this.state.respuestaInsert);
             if(this.state.respuestaInsert=='Insertado') {
-                this.props.listaClientes();
+                if(this.props.sw){
+                    this.props.listaClientes();
+                }
                 this.props.onClose();
             }
             
@@ -448,7 +450,9 @@ TraerClientePorRUC_API = async (ruc) =>{
 
     handleSubmitVolver= async (e) => {
         e.preventDefault();
-        this.props.history.push('/listaclientes');
+        if(this.props.sw){
+            this.props.history.push('/listaclientes');
+        }
     };
 
     handleSubmitDNI= async (e) => {

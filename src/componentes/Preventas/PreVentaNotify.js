@@ -91,3 +91,13 @@ export function notificationDescuentoMayorTotal() {
     timeout: 2000
   }).show();
 }
+
+export function notificationDescuentoGratuito() {
+  new Noty({
+    type: "warning",
+    theme: "bootstrap-v4",
+    layout: "topCenter",
+    text: `NO SE PUEDE ASIGNAR UN DESCUENTO A UN ITEM GRATUITO`,
+    timeout: 2000
+  }).show();
+}

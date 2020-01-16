@@ -1,13 +1,14 @@
 import React from 'react'
 import ReactDOM from 'react-dom'
 import '../styles/Modal.css'
+// import "../../componentes/styles/Modal.css";
 
 function ClienteModal (props) {
     if(!props.isOpen){
         return null
     }
     return ReactDOM.createPortal(
-        <div className="Modal">
+        <div className="Modal" tabIndex='-1'>
                 <div className="Modal__container">
                     <div className="modal-header">
                         <h5 className="modal-title">{props.title}</h5>

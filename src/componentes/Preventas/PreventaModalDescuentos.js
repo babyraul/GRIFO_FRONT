@@ -26,6 +26,17 @@ class PreventaModalDescuentos extends React.Component{
                         autoFocus
                     />
                 </div>
+                <div className="row form-group col-12">
+                <label className="mr-2 mt-1">Gratuito</label>
+                    <input
+                        type="checkbox"
+                        name="gratis"
+                        className="gratis mt-2 mr-2"
+                        onChange={e => this.props.onChangeCheckBoxGratuito(e, this.props.ItemDescuento)}
+                        value={this.props.ItemDescuento.Gratuito}
+                        checked={this.props.ItemDescuento.checked}
+                    />
+                </div>
             </React.Fragment>
         )
     }
