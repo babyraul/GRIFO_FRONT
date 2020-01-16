@@ -312,28 +312,32 @@ InputPrecioVentaChange =(event,item)=>{
 montoTotalDetalle=(items)=>{
         
   const lista = items.map(item=>{
-      const {
-          PrecioVenta,
-          Tributos,
-          TasaISC,
-          Cantidad,
-          Gratuito,
-          Descuento} = item
-      return({
-          PrecioVenta,
-          Tributos,
-          TasaISC,
-          Cantidad,
-          Gratuito,
-          Descuento
-      })
+    const {
+      ValorUnitario,
+      PrecioVenta,
+      Tributos,
+      TasaISC,
+      Cantidad,
+      Gratuito,
+      Descuento,
+      IdAfectacionIgv} = item
+  return({
+      ValorUnitario,
+      PrecioVenta,
+      Tributos,
+      TasaISC,
+      Cantidad,
+      Gratuito,
+      Descuento,
+      IdAfectacionIgv
+  })
   })
   
-  const Preventa ={
+  const PreProcesarVales ={
       Items:lista
   }
   // debugger
-  const ventaCalculada = calcularVenta(Preventa)
+  const ventaCalculada = calcularVenta(PreProcesarVales)
   // debugger
   this.setState({
       Gravado:ventaCalculada.Gravadas.toLocaleString("en", {
@@ -450,20 +454,80 @@ AddProductoInList =async(item)=>{
                 /**SE AGREGA AL STATE SOLO EL ULTIMO ELEMENTO DE DETPROD QUE ES EL ULTIMO AGREGADO** */
                 this.state.dataProductosMostrar.productosVale.push(detProd[detProd.length-1])
                 this.setState(this.state.dataProductosMostrar)
-                // this.montoTotalDetalle(this.state.dataProductosMostrar.productosVale) 
+                this.montoTotalDetalle(this.state.dataProductosMostrar.productosVale) 
                 this.AddDetallePreProcesarVales(detProd[detProd.length-1])
                 
             }else{//SI YA EXISTE, AUMENTA EN CANTIDAD 1
                 findItemArray.Cantidad++
                 findItemArray.Total=findItemArray.Cantidad*findItemArray.PrecioVenta
                 this.setState(this.state.dataProductosMostrar)
-                //this.montoTotalDetalle(this.state.dataProductosMostrar.productosVale) 
-                // this.ActualizarDetallePreventa(findItemArray)
-                // this.ActualizarStockComprometidoPreventa(item,1)
+                this.montoTotalDetalle(this.state.dataProductosMostrar.productosVale) 
+                 this.ActualizarDetallePreProcesarVales(findItemArray)
+                 this.ActualizarStockValePreProcesarVale(item,1)
             }
       // console.log("aaaaaaaaaa", this.state.dataProductosMostrar)
   }else{
       //notificationStock0(item)
+  }
+}
+
+ActualizarStockValePreProcesarVale = ( item,variacionStock ) => {
+  const listaProducto=this.state.dataProductosMostrar.productosVale
+  let findStockComprometido=""
+      findStockComprometido = listaProducto.find( findItem =>{    
+          return(findItem.IdProducto == item.IdProducto && findItem.IdPresentacion == item.IdPresentacion
+              && findItem.IdAlmacen == item.IdAlmacen
+              && findItem.IdPrecioPlantilla == item.IdPrecioPlantilla)
+      })    
+  try {
+      fetch(`/api/vales/editStockValePreProcesarVales/${findStockComprometido.IdStock}`,{
+          method:"PUT",
+          body: JSON.stringify({
+              variacionStock:variacionStock*item.TipoCambio
+          }),
+          headers: {
+            Accept: "application/json",
+            "Content-Type": "application/json"
+          }
+      })
+  } catch (error) {
+      this.setState({
+          loading: false,
+          error: error,
+      });
+  }
+}
+
+ActualizarDetallePreProcesarVales = async(item) => {
+
+  try {
+      await fetch(`/api/vales/editDet/${item.IdDetallePreProcesarVale}`,{
+          method:"PUT",
+          body: JSON.stringify({
+              IdPreProcesarVale:this.state.newPreProcesarValeId,
+              IdStock:item.IdStock,
+              IdPresentacion:item.IdPresentacion,
+              Cantidad:item.Cantidad,
+              Total:item.Total,
+              PrecioVenta:item.PrecioVenta,
+              Precio:item.Precio,
+              ValorUnitario:item.ValorUnitario,
+              Descuento:item.Descuento,
+              Gratuito:item.Gratuito,
+              IdAfectacionIgv:item.IdAfectacionIgv
+          }),
+          headers: {
+            Accept: "application/json",
+            "Content-Type": "application/json"
+          }
+      }).then(res => res.json())
+      .then(data => console.log(data))
+      .catch(err => {console.log(err);this.ActualizarDetallePreProcesarVales(item)})
+  } catch (error) {
+      this.setState({
+          loading: false,
+          error: error,
+      });
   }
 }
 
