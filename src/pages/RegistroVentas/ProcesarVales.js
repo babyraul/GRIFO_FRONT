@@ -463,7 +463,7 @@ AddProductoInList =async(item)=>{
                 this.setState(this.state.dataProductosMostrar)
                 this.montoTotalDetalle(this.state.dataProductosMostrar.productosVale) 
                  this.ActualizarDetallePreProcesarVales(findItemArray)
-                 this.ActualizarStockValePreProcesarVale(item,1)
+                 this.ActualizarStockValePreProcesarVale(item,-1)
             }
       // console.log("aaaaaaaaaa", this.state.dataProductosMostrar)
   }else{
@@ -567,7 +567,7 @@ AddDetallePreProcesarVales=(item)=>{
               error: error
           });
       }   
-  // this.ActualizarStockComprometidoPreventa(item,1)
+   this.ActualizarStockValePreProcesarVale(item,-1)
   
 }
 
