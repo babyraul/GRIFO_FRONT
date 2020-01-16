@@ -83,6 +83,7 @@ class ClientesListaContainer extends React.Component{
     handleClickNuevo = (e)=>{
         this.setState({
             modalIsOpen:true,
+            swPrincipal:1,
             itemcliente:{
                 ... this.state.itemcliente,
                 idcliente: null,
@@ -120,7 +121,7 @@ class ClientesListaContainer extends React.Component{
                         </div>
                         <Modal  isOpen={this.state.modalIsOpen} onClose={this.handleCloseModal}
                                         title="NUEVO CLIENTE" >
-                                        <ClienteNuevo onClose={this.handleCloseModal} listaClientes={this.listaClientes}/>
+                                        <ClienteNuevo onClose={this.handleCloseModal} listaClientes={this.listaClientes} sw="1"/>
                         </Modal>
                     </div>
             );

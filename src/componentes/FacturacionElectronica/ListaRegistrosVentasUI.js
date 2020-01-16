@@ -330,6 +330,7 @@ const RegistrosVentasUI = props => {
                         <button
                           className="btn btn-primary"
                           title="Enviar a Operador"
+                          disabled={f.original.EstadoCE==="Aceptado" && "true"}
                           onClick={props.handleEnviarVenta(
                             f.original.IdRegistroVenta
                           )}
@@ -348,6 +349,7 @@ const RegistrosVentasUI = props => {
 
                         <a 
                           className="btn btn-outline-success ml-1 "
+                          disabled ="true"
                           target ="_blank"
                           href={`http://172.16.16.41:5000/api/facturador/descargas/xml/${f.original.Ruc}-${f.original.CodigoTipoComprobante}-${f.original.Serie}-${f.original.NumeroComprobante}`}
                           title = "Descargar XML"
@@ -757,7 +759,7 @@ const RegistrosVentasUI = props => {
               ]
             }
           ]}
-          defaultPageSize={12}
+          defaultPageSize={7}
           className="-striped -highlight"
           previousText="Anterior"
           nextText="Siguiente"
@@ -769,11 +771,19 @@ const RegistrosVentasUI = props => {
           pageSizeOptions={[10, 20, 25, 50, 100]}
           SubComponent={row => {
             if(row.original.EstadoCE && row.original.EstadoCE != 'Pendiente'){
-              return (
-                <div className="alert alert-danger p-3" width="70%">
-                  {row.original.EstadoCE ? `Código: ${row.original.CodigoCE} :::::: Descripción: ${row.original.DescripcionCE} `:``}
-                </div>
-              )
+              if(row.original.EstadoCE === 'Aceptado'){
+                return (
+                  <div className="alert alert-success p-3" width="70%">
+                    {row.original.EstadoCE ? `Código: ${row.original.CodigoCE} :::::: Descripción: ${row.original.DescripcionCE} `:``}
+                  </div>
+                )
+              }else{
+                return (
+                  <div className="alert alert-danger p-3" width="70%">
+                    {row.original.EstadoCE ? `Código: ${row.original.CodigoCE} :::::: Descripción: ${row.original.DescripcionCE} `:``}
+                  </div>
+                )
+              }
             }else{
               return null
             }
