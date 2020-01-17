@@ -5,6 +5,21 @@ import { VALE } from "../../Global";
 import "react-moment";
 import moment from "moment";
 
+
+const loadLogoImage = async(url) => {
+  const response = await fetch(`/api/empresas/Logos/traer/${url}`);
+  const data = response
+  return new Promise(resolve => {
+    let img = new Image();
+    img.onload = () => resolve(img);
+    img.crossOrigin = "anonymous";
+    // img.style.height = "40px";
+    // img.style.width = "40px";
+    console.log("getLogos ",data)
+    img.src = data.url
+  });
+}
+
 function loadImage(url) {
   return new Promise(resolve => {
     let img = new Image();
@@ -37,7 +52,8 @@ async function printA4(DetallesVenta, Venta) {
 
   let nombreArchivo = Venta.Serie + "-" + Venta.NumeroComprobante;
 
-  const logoP = loadImage("/00000000001.png");
+  const logoP = loadLogoImage(Venta.Ruc);
+
   const logo = await logoP;
   doc.addImage(logo, "JPEG", 20, 10, 80, 20);
 
@@ -285,9 +301,9 @@ async function printA4(DetallesVenta, Venta) {
   if (Venta.IdTipoDocumentoSunat !== VALE) {
     doc.addImage(imgQR, "PNG", 82, pageHeight - imgQRmmHeight);
   }
-  doc.setFontSize(10);
+  doc.setFontSize(8);
   doc.setFontType("italic");
-  doc.text("Contatrib ERP", pageWidth - 16, pageHeight - 7, "right");
+  doc.text("PARA CONSULTAR EL DOCUMENTO VISITA WWW.MIFACTURAPERU.COM", pageWidth - 16, pageHeight - 7, "right");
 
   LetrasSection.write(letras);
   observaciones && ObservacionesSection.write(observaciones);
