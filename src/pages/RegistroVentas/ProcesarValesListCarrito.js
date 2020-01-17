@@ -89,7 +89,7 @@ class ProcesarValesListCarrito extends React.Component {
                                 step="any"
                                 min="1"
                                 max="999999.999999"
-                                name="porProcesar"
+                                name="Cantidad"
                                 className="inputCantidadDet col-5"
                                 value={DetItem.Cantidad}
                                  onChange={e => this.props.InputCantidadDetalleChange(e, DetItem)}
@@ -102,7 +102,7 @@ class ProcesarValesListCarrito extends React.Component {
                                 step="any"
                                 min="0"
                                 max="999999.999999" 
-                                name="precioUnidad"
+                                name="PrecioVenta"
                                 className="inputPrecioVentaDet col-5"
                                 value={DetItem.PrecioVenta.toLocaleString('en-GB', { maximumFractionDigits: 2 })
                                 }

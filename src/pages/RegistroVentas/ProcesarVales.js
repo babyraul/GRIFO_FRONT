@@ -12,7 +12,7 @@ import {
   VALE
 } from "../../Global";
 
-import {notificationFacturaRUC, notificationStock0} from '../../componentes/Preventas/PreVentaNotify'
+import {notificationFacturaRUC,notificationClienteNoExiste, notificationStock0, notificationCantidadNegativa} from '../../componentes/Preventas/PreVentaNotify'
 
 import jsPDF from "jspdf";
 import { Redirect } from "react-router-dom";
@@ -77,7 +77,14 @@ class ProcesarVales extends Component {
     VenderConStock:1,
     newPreProcesarValeId:"",
     totalMonto:0,
-    
+    Gravado:0,
+            Inafecto:0,
+            ICBPERPreventa:0,
+            Exonerado:0,
+            IGVPreventa:0,
+            Gratuitas:0,
+            IVAP:0,
+            ISC:0,
 
 
 
@@ -664,6 +671,7 @@ RestarCantidadDet(item){
 }
 
 InputCantidadDetalleChange = (event,item) => {
+  console.log(event.target)
   const Stock=this.StockDisponible(item)
 
   const listaItems= this.state.dataProductosMostrar.productosVale
@@ -673,8 +681,8 @@ InputCantidadDetalleChange = (event,item) => {
 
   const variacionStock = value - listaItems[key].Cantidad
 
-  if (value>0) {
-      if (Stock>variacionStock || this.state.VenderConStock==1) {
+  if (value>-0.1) {
+      if (Stock>variacionStock) {
           listaItems[key].Cantidad=value
 
           // FindPrecioPorMayor(this.state.dataProductos.productos,item)
@@ -685,15 +693,15 @@ InputCantidadDetalleChange = (event,item) => {
           listaItems[key].Total=value*listaItems[key].PrecioVenta
 
           this.setState(this.state.detallePreventa)
-          // this.montoTotalDetalle(listaItems)
-          //     this.ActualizarDetallePreventa(listaItems[key])
-          //     this.ActualizarStockComprometidoPreventa(listaItems[key],variacionStock)
+          this.montoTotalDetalle(listaItems)
+              this.ActualizarDetallePreProcesarVales(listaItems[key])
+              this.ActualizarStockValePreProcesarVale(listaItems[key],0-variacionStock)
 
       }else{
-          // notificationStock0(item)
+          notificationStock0(item)
       }
   }else{
-      // notificationCantidadNegativa()
+      notificationCantidadNegativa()
   }
 
 };
@@ -1657,6 +1665,99 @@ StockDisponible=producto=>{
                                   </div> 
                                 </div>
                                 </div>
+                                <div className="totals__containerPreventa">
+                        <div className="totals__containerPreventa--item">
+                            <p value={this.state.Gravado}>
+                            Gravado{" "}
+                            <strong>
+                                {this.state.Gravado.toLocaleString("en", {
+                                minimumFractionDigits: 2,
+                                maximumFractionDigits: 2
+                                })}
+                            </strong>
+                            </p>
+                            <p value={this.state.Inafecto}>
+                            Inafecto{" "}
+                            <strong>
+                                {this.state.Inafecto.toLocaleString("en", {
+                                minimumFractionDigits: 2,
+                                maximumFractionDigits: 2
+                                })}
+                            </strong>
+                            </p>
+                            <p value={this.state.Exonerado}>
+                            Exonerado{" "}
+                            <strong>
+                                {this.state.Exonerado.toLocaleString("en", {
+                                minimumFractionDigits: 2,
+                                maximumFractionDigits: 2
+                                })}
+                            </strong>
+                            </p>
+                            <p>
+                            Gratuitas:{" "}
+                            <strong>
+                                {this.state.Gratuitas.toLocaleString("en", {
+                                minimumFractionDigits: 2,
+                                maximumFractionDigits: 2
+                                })}
+                            </strong>
+                            </p>
+                        </div>
+                        <div className="totals__containerPreventa--item">
+                            <p value={this.state.ICBPERPreventa}>
+                            ICBPER{" "}
+                            <strong>
+                                {this.state.ICBPERPreventa.toLocaleString("en", {
+                                minimumFractionDigits: 2,
+                                maximumFractionDigits: 2
+                                })}
+                            </strong>
+                            </p>
+                            <p value={this.state.IGVPreventa}>
+                            IGV{" "}
+                            <strong>
+                                {this.state.IGVPreventa.toLocaleString("en", {
+                                minimumFractionDigits: 2,
+                                maximumFractionDigits: 2
+                                })}
+                            </strong>
+                            </p>
+                            <p>
+                            IVAP <strong>
+                            {this.state.IVAP.toLocaleString("en", {
+                                minimumFractionDigits: 2,
+                                maximumFractionDigits: 2
+                                })}
+                            </strong>
+                            </p>
+                            <p>
+                            ISC:{" "}
+                            <strong>
+                                {this.state.ISC.toLocaleString("en", {
+                                minimumFractionDigits: 2,
+                                maximumFractionDigits: 2
+                                })}
+                            </strong>
+                            </p>
+                        </div>
+                        <div className="totals__containerPreventa--item-total">
+                            <p>Total S./</p>
+                            <input type="text" 
+                                value={this.state.totalMonto.toLocaleString('en-GB', { minimumFractionDigits:2, maximumFractionDigits: 2 })} 
+                                readOnly
+                            >
+                            </input>
+                        </div>
+                        <div className="totals__containerPreventa--item">
+                            <button
+                                className="generar__boton btn btn-primary"
+                            // onClick={()=>this.handleGenerarPreventa(this.state.newPreventaId)}
+                            >
+                            Procesar
+                            </button>
+                        </div>
+                    </div> 
                                 </div></div>
                                 </div>
 
