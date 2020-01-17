@@ -155,9 +155,22 @@ class ProcesarVales extends Component {
     // await this.getPreventa(IdPreventa);
     // await this.getDetallePreventa(IdPreventa);
     // await this.getTotales(this.state.detallePreventa);
-    this.intervalo=setInterval(this.getProductos,3000)
+    this.intervalo=setInterval(this.getProductosPorProcesar,3000)
   }
-
+//   getProductosVale = async () =>{
+//     this.setState({ loading: true, error: null });
+//     try {
+//         const response = await fetch(`/api/vales/productosVale`);
+//         const productos = await response.json();
+//         this.setState({
+//             loading: false,
+//             dataProductos: productos
+//         });
+//         this.TributosInProductos(this.state.dataProductos.productos)
+//     } catch (error) {
+//         this.setState({ loading: false, error: error });
+//     }
+// }
   componentWillUnmount(){
     clearInterval(this.intervalo)
 }
