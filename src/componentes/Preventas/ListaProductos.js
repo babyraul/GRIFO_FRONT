@@ -56,7 +56,7 @@ class ListaProductos extends React.Component {
                                 {producto.NombreProducto} {producto.NombrePresentacion}
                             </td>
                             <td bgcolor="#2E60FA" style={{ padding: 0 }}>
-                              <td>
+                            <td>
                                 <label style={{ color: "white"}}>{producto.Simbolo}</label>
                               </td>
                               <td className="col-12">

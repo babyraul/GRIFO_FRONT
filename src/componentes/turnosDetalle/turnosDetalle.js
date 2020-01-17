@@ -10,21 +10,7 @@ import child_icon_header from "../../componentes/images/icons8-clipboard-52.png"
 //Pdf
 import jsPDF from "jspdf";
 import { Style, Section } from "../../pages/RegistroVentas/ClasesImpresion.js";
-
-function loadImage(url) {
-    return new Promise(resolve => {
-      let img = new Image();
-      img.onload = () => resolve(img);
-      img.crossOrigin = "anonymous";
-      // img.style.height = "40px";
-      // img.style.width = "40px";
-
-      //Creo que acá debo llamar al getLogo e insertar el url en img.src
-
-      img.src = url;
-      console.log(img);
-    });
-  }
+import moment from 'moment';
 
 class turnosDetalle extends React.Component{
     constructor(){
@@ -66,6 +52,7 @@ class turnosDetalle extends React.Component{
         this.handleChangeUsuario = this.handleChangeUsuario.bind(this);
         this.handleSavePDF = this.handleSavePDF.bind(this);
         this.ToDay = this.ToDay.bind(this)
+        this.loadImage = this.loadImage.bind(this)
     }
 
     componentDidMount(){
@@ -73,6 +60,20 @@ class turnosDetalle extends React.Component{
         this.obtenerUsuarios();
         this.ToDay();
     }
+
+    loadImage = async(url) => {
+        const response = await fetch(`/api/empresas/Logos/traer/${url}`);
+        const data = response
+        return new Promise(resolve => {
+          let img = new Image();
+          img.onload = () => resolve(img);
+          img.crossOrigin = "anonymous";
+          // img.style.height = "40px";
+          // img.style.width = "40px";
+          console.log("getLogos ",data)
+          img.src = data.url
+        });
+      }
 
     obtenerCajas = async() => {
         this.setState({loading:true, error:null})
@@ -128,10 +129,18 @@ class turnosDetalle extends React.Component{
                 loading: false,
                 data: data
             })
-            console.log(data)
+            await this.FormateoDeDatos(this.state.data.movCajas)
+            console.log("despues formateo: ", this.state.data.movCajas)
         }catch(error){
             this.setState({loading: false, error: error})
         }
+    }
+
+    FormateoDeDatos = async (movimientos) => {
+        for (let i = 0; i < movimientos.length; i++) {
+            movimientos[i].Monto = 'S/.'+ movimientos[i].Monto.toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2})
+        }
+        this.setState(this.state.data)
     }
 
     handleOpenModal = () => {
@@ -253,7 +262,7 @@ class turnosDetalle extends React.Component{
 
         console.log(this.state.dataTur)
 
-        const logoP = loadImage(`/Logos/${this.state.dataTur.turnos[0].Ruc}.jpeg`); //Cambiar por Files/Logos ${this.state.dataTur.turnos[0].Ruc}
+        const logoP = this.loadImage(this.state.dataTur.turnos[0].Ruc); //Cambiar por Files/Logos
         const logo = await logoP;
         doc.addImage(logo, "JPEG", 9, 9, 45, 0);
 
@@ -266,7 +275,7 @@ class turnosDetalle extends React.Component{
 
         doc.setFontSize(11);
         doc.text(`Usuario: ${this.state.data.movCajas[0].Usuario} `, 9, 34);
-        doc.text(`Fecha: ${turnDetalle[0].FechaInicio}`, pageWidth - 57, 34);
+        doc.text(`Fecha: ${moment(turnDetalle[0].FechaInicio).format("DD-MM-YYYY")}`, pageWidth - 57, 34);
         doc.text(`Observación: ${turnDetalle[0].Observacion}`, 9, 40);
 
         doc.setFontSize(13);
@@ -304,7 +313,7 @@ class turnosDetalle extends React.Component{
             PageBreak: "avoid",
             columns: [
                 {header: 'FECHA', dataKey: 'FechaHora'},
-                {header: 'MONTO', dataKey: 'Monto'},
+                {header: 'MONTO', dataKey: `Monto`},
                 {header: 'TIPO', dataKey: 'Tipo'},
                 {header: 'OBSERVACION', dataKey: 'Observacion'},
                 {header: 'SALDO', dataKey: 'Saldo'},
@@ -379,7 +388,7 @@ class turnosDetalle extends React.Component{
                                             </div>
                                             <div className="col-6">
                                                 <div className="row form-group col-12">
-                                                    <div className="col-9">
+                                                    <div className="col-11">
                                                         <ListMovimientos 
                                                         state = {this.state}
                                                         handleClickNuevo = {this.handleClickNuevo}
