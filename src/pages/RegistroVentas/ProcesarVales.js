@@ -12,7 +12,7 @@ import {
   VALE
 } from "../../Global";
 
-import {notificationFacturaRUC} from '../../componentes/Preventas/PreVentaNotify'
+import {notificationFacturaRUC, notificationStock0} from '../../componentes/Preventas/PreVentaNotify'
 
 import jsPDF from "jspdf";
 import { Redirect } from "react-router-dom";
@@ -131,6 +131,9 @@ class ProcesarVales extends Component {
     this.AddProductoInList = this.AddProductoInList.bind(this)
     this.porProcesarChange = this.porProcesarChange.bind(this);
     this.precioUnidadChange = this.precioUnidadChange.bind(this);
+    this.RestarCantidadDet = this.RestarCantidadDet.bind(this);
+    this.AgregarCantidadDet = this.AgregarCantidadDet.bind(this);
+    this.RemoveProductoInList = this.RemoveProductoInList.bind(this);
     // this.InputCantidadPorProcesarChange = this.InputCantidadPorProcesarChange.bind(this)
     this.AgregarCamposList = this.AgregarCamposList.bind(this)
     this.ceroSiNoHayNumeroPorProcesar = this.ceroSiNoHayNumeroPorProcesar.bind(this)
@@ -485,13 +488,14 @@ AddProductoInList =async(item)=>{
 }
 
 ActualizarStockValePreProcesarVale = ( item,variacionStock ) => {
-  const listaProducto=this.state.dataProductosMostrar.productosVale
+  const listaProducto=this.state.dataProductos.productosVale
   let findStockComprometido=""
       findStockComprometido = listaProducto.find( findItem =>{    
           return(findItem.IdProducto == item.IdProducto && findItem.IdPresentacion == item.IdPresentacion
               && findItem.IdAlmacen == item.IdAlmacen
               && findItem.IdPrecioPlantilla == item.IdPrecioPlantilla)
-      })    
+      }) 
+      console.log(findStockComprometido)   
   try {
       fetch(`/api/vales/editStockValePreProcesarVales/${findStockComprometido.IdStock}`,{
           method:"PUT",
@@ -584,58 +588,78 @@ AddDetallePreProcesarVales=(item)=>{
   
 }
 
-RemoveProductoInList(item){
-        
-  // this.state.dataDetalle.item.splice(this.state.dataDetalle.item.indexOf(item),1)
-  // this.setState(this.state.dataDetalle)
+RemoveDetallePreProcesarVale = item => {
+  this.setState({ loading: true, error: null });
 
-  // this.state.detallePreventa.detalleItem.splice(this.state.detallePreventa.detalleItem.indexOf(item),1)
-  // this.setState(this.state.dataDetalle)
-  // this.montoTotalDetalle(this.state.detallePreventa.detalleItem)
-  // this.RemoveDetallePreVenta(item)
-  // this.ActualizarStockComprometidoPreventa(item,0-item.Cantidad)
+  try {
+      fetch(`/api/vales/deleteDetPreProcesarVale/${item.IdDetallePreProcesarVale}`,{
+          method:"DELETE",
+          headers: {
+              Accept: "application/json",
+              "Content-Type": "application/json"
+          }
+      })
+  } catch (error) {
+      this.setState({
+          loading: false,
+          error: error
+      });
+  }
+}
+
+RemoveProductoInList(item){
+  this.state.dataProductosPreMostrar.productosVale.splice(this.state.dataProductosPreMostrar.productosVale.indexOf(item),1)
+  this.setState(this.state.dataProductosPreMostrar)
+
+  this.state.dataProductosMostrar.productosVale.splice(this.state.dataProductosMostrar.productosVale.indexOf(item),1)
+  this.setState(this.state.dataProductosPreMostrar)
+  this.montoTotalDetalle(this.state.dataProductosMostrar.productosVale)
+
+  this.RemoveDetallePreProcesarVale(item)
+  
+  this.ActualizarStockValePreProcesarVale(item,item.Cantidad)
 }
 
 AgregarCantidadDet(item){
 
-  // const Stock=this.StockDisponible(item)
+  const Stock=this.StockDisponible(item)
 
-  // if (Stock>=1 || this.state.VenderConStock==1){
-  //     const listaItems= this.state.detallePreventa.detalleItem
-  //     const key=listaItems.indexOf(item)
+  if (Stock>=1 ){
+      const listaItems= this.state.dataProductosMostrar.productosVale
+      const key=listaItems.indexOf(item)
 
-  //     listaItems[key].Cantidad++
+      listaItems[key].Cantidad++
 
-  //     FindPrecioPorMayor(this.state.dataProductos.productos,item)
+      // FindPrecioPorMayor(this.state.dataProductos.productos,item)
 
-  //     listaItems[key].Total=listaItems[key].Cantidad*listaItems[key].Precio
-  //     this.setState(this.state.detallePreventa)
-  //     this.montoTotalDetalle(listaItems)
-  //     this.ActualizarDetallePreventa(item)
-  //     this.ActualizarStockComprometidoPreventa(item,1)
+      listaItems[key].Total=listaItems[key].Cantidad*listaItems[key].Precio
+      this.setState(this.state.detallePreventa)
+      this.montoTotalDetalle(listaItems)
+      this.ActualizarDetallePreProcesarVales(item)
+      this.ActualizarStockValePreProcesarVale(item,-1)
 
-  // }else{
-  //     notificationStock0(item)
-  // }
+  }else{
+      notificationStock0(item)
+  }
   
 }
 
 RestarCantidadDet(item){
-  // const listaItems= this.state.detallePreventa.detalleItem
-  // const key=listaItems.indexOf(item)
+  const listaItems= this.state.dataProductosMostrar.productosVale
+  const key=listaItems.indexOf(item)
 
-  // if (listaItems[key].Cantidad>1) {
-  //     listaItems[key].Cantidad--
+  if (listaItems[key].Cantidad>1) {
+      listaItems[key].Cantidad--
 
-  //     FindPrecioPorMayor(this.state.dataProductos.productos,item)
+      // FindPrecioPorMayor(this.state.dataProductos.productos,item)
 
-  //     listaItems[key].Total=listaItems[key].Cantidad*listaItems[key].Precio
-  //     this.setState(this.state.detallePreventa)
-  //     this.montoTotalDetalle(listaItems)
+      listaItems[key].Total=listaItems[key].Cantidad*listaItems[key].Precio
+      this.setState(this.state.dataProductosMostrar)
+      this.montoTotalDetalle(listaItems)
 
-  //     this.ActualizarDetallePreventa(item)
-  //     this.ActualizarStockComprometidoPreventa(item,-1)
-  // }
+      this.ActualizarDetallePreProcesarVales(item)
+      this.ActualizarStockValePreProcesarVale(item,1)
+  }
   
 }
 
