@@ -12,6 +12,7 @@ import {Link} from 'react-router-dom';
 import PageLoading from './PageLoading.js';
 //Pdf
 import jsPDF from "jspdf";
+import apiFetch from '../helpers/apiFetch';
 
 class Empresas extends React.Component{
 
