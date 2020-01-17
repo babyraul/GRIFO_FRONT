@@ -245,6 +245,29 @@ function getDataExportExcel(dataSet) {
     }
   ];
 }
+
+function getCEAnulacion(row) {
+  return {
+    cabecera:
+    {
+      IdRegistroVenta: row.IdRegistroVenta,
+      NombreArchivo: "",
+      FechaGeneracionDocumento: "",
+      FechaComunicacion: "",
+      RUC: "",
+      RazonSocial: "",
+      TipoDocumento: "",
+    },
+    items: [
+      {
+        TipoComprobante: row.CodTipoComprobante,
+        Serie: row.Serie,
+        NroComprobante: row.NumeroComprobante,
+        Motivo: "CANCELACION",
+      }
+    ]
+  }
+}
 const RegistrosVentasUI = props => {
   if (props.reportePLE) {
     var dataExport = getDataExportExcel(props.reportePLE);
@@ -284,8 +307,8 @@ const RegistrosVentasUI = props => {
             <ExcelFile
               element={
                 <button
-                  className="btn btn-outline-success"  
-                  title="Exportar a Excel"                
+                  className="btn btn-outline-success"
+                  title="Exportar a Excel"
                 >
                   <i className="fas fa-file-excel"></i>
                 </button>
@@ -309,7 +332,7 @@ const RegistrosVentasUI = props => {
                 {
                   Header: "Opcioness",
                   id: "IdRegistroVenta",
-                  width: 200,
+                  width: 250,
                   accessor: d => d.IdRegistroVenta,
                   filterMethod: (filter, rows) =>
                     matchSorter(rows, filter.value, {
@@ -327,17 +350,18 @@ const RegistrosVentasUI = props => {
                           {<i class="fas fa-money-check"></i>}
                         </button> */}
 
+
                         <button
                           className="btn btn-primary"
                           title="Enviar a Operador"
-                          disabled={f.original.EstadoCE==="Aceptado" && "true"}
+                          disabled={f.original.EstadoCE === "Aceptado" && "true"}
                           onClick={props.handleEnviarVenta(
                             f.original.IdRegistroVenta
                           )}
                         >
                           {<i className="fas fa-file-import"></i>}
                         </button>
-                        
+
                         {/* <button
                           className="btn btn-outline-success ml-1"
                           title="Enviar a Operador"
@@ -347,34 +371,46 @@ const RegistrosVentasUI = props => {
                           {<i className="fas fa-download"></i>}
                         </button> */}
 
-                        <a 
+                        <a
                           className="btn btn-outline-success ml-1 "
-                          disabled ="true"
-                          target ="_blank"
+                          disabled="true"
+                          target="_blank"
                           href={`http://172.16.16.41:5000/api/facturador/descargas/xml/${f.original.Ruc}-${f.original.CodigoTipoComprobante}-${f.original.Serie}-${f.original.NumeroComprobante}`}
-                          title = "Descargar XML"
+                          title="Descargar XML"
                         >
                           <i className="fas fa-download"></i>
                         </a>
 
-                        <a 
+                        <a
                           className="btn btn-outline-info ml-1"
-                          target ="_blank"
+                          target="_blank"
                           href={`http://172.16.16.41:5000/api/facturador/descargas/cdr/${f.original.Ruc}-${f.original.CodigoTipoComprobante}-${f.original.Serie}-${f.original.NumeroComprobante}`}
-                          title = "Descargar CDR"
+                          title="Descargar CDR"
                         >
-                          <i className="fas fa-file-archive"></i> 
+                          <i className="fas fa-file-archive"></i>
                         </a>
-                          
-                          <button
-                            className="btn btn-outline-danger ml-1"
-                            title="Descargar PDF"
-                            onClick={
-                              props.handleDescargarPDF(f.original.IdRegistroVenta)
-                            }
-                          >
-                            {<i className="fas fa-file-pdf"></i>}
-                          </button>
+
+                        <button
+                          className="btn btn-outline-danger ml-1"
+                          title="Descargar PDF"
+                          onClick={
+                            props.handleDescargarPDF(f.original.IdRegistroVenta)
+                          }
+                        >
+                          {<i className="fas fa-file-pdf"></i>}
+                        </button>
+
+                        <button
+                          className="btn btn-danger ml-1"
+                          title="Anular Comprobante"
+                          disabled={f.original.EstadoCE === "Anulado" && "true"}
+                          onClick={props.handleEnviarAnulacion(
+                            getCEAnulacion(f.original)
+                          )}
+                        >
+                          {<i className="fas fa-folder-minus"></i>}
+                        </button>
+
                       </div>
                     );
                   }
@@ -398,43 +434,6 @@ const RegistrosVentasUI = props => {
                     };
                   }
                 },
-                // {
-                //   Header: "CodigoCE",
-                //   id: "CodigoCE",
-                //   accessor: d => d.CodigoCE,
-                //   filterMethod: (filter, rows) =>
-                //     matchSorter(rows, filter.value, { keys: ["CodigoCE"] }),
-                //   filterAll: true,
-                //   getProps: (state, rowInfo, column) => {
-                //     return {
-                //       style: {
-                //         background:
-                //           rowInfo && rowInfo.row.Estado === "ANULADA"
-                //             ? "#ffcccc"
-                //             : null
-                //       }
-                //     };
-                //   }
-                // },
-
-                // {
-                //   Header: "DescripcionCE",
-                //   id: "DescripcionCE",
-                //   accessor: d => d.DescripcionCE,
-                //   filterMethod: (filter, rows) =>
-                //     matchSorter(rows, filter.value, { keys: ["DescripcionCE"] }),
-                //   filterAll: true,
-                //   getProps: (state, rowInfo, column) => {
-                //     return {
-                //       style: {
-                //         background:
-                //           rowInfo && rowInfo.row.Estado === "ANULADA"
-                //             ? "#ffcccc"
-                //             : null
-                //       }
-                //     };
-                //   }
-                // },
 
                 {
                   Header: "Cliente",
@@ -508,26 +507,27 @@ const RegistrosVentasUI = props => {
                 //     };
                 //   }
                 // },
-                // {
-                //   Header: "Estado",
-                //   id: "Estado",
-                //   accessor: d => d.Estado,
-                //   filterMethod: (filter, rows) =>
-                //     matchSorter(rows, filter.value, {
-                //       keys: ["Estado"]
-                //     }),
-                //   filterAll: true,
-                //   getProps: (state, rowInfo, column) => {
-                //     return {
-                //       style: {
-                //         background:
-                //           rowInfo && rowInfo.row.Estado === "ANULADA"
-                //             ? "#ffcccc"
-                //             : null
-                //       }
-                //     };
-                //   }
-                // },
+                {
+                  Header: "CodTipoComprobante",
+                  id: "CodTipoComprobante",
+                  accessor: d => d.CodTipoComprobante,
+                  filterMethod: (filter, rows) =>
+                    matchSorter(rows, filter.value, {
+                      keys: ["CodTipoComprobante"]
+
+                    }),
+                  filterAll: true,
+                  getProps: (state, rowInfo, column) => {
+                    return {
+                      style: {
+                        background:
+                          rowInfo && rowInfo.row.Estado === "ANULADA"
+                            ? "#ffcccc"
+                            : null
+                      }
+                    };
+                  }
+                },
                 {
                   Header: "Tipo Comprobante",
                   id: "TipoComprobante",
@@ -611,7 +611,7 @@ const RegistrosVentasUI = props => {
                 {
                   Header: "Total",
                   id: "Total",
-                  accessor: d => d.Total.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2})? d.Total.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2}) : 0.0,
+                  accessor: d => d.Total.toLocaleString("en", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) ? d.Total.toLocaleString("en", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : 0.0,
                   filterMethod: (filter, rows) =>
                     matchSorter(rows, filter.value, {
                       keys: ["Total"]
@@ -620,7 +620,7 @@ const RegistrosVentasUI = props => {
                   getProps: (state, rowInfo, column) => {
                     return {
                       style: {
-                        textAlign:"right",
+                        textAlign: "right",
                         background:
                           rowInfo && rowInfo.row.Estado === "ANULADA"
                             ? "#ffcccc"
@@ -632,7 +632,7 @@ const RegistrosVentasUI = props => {
                 {
                   Header: "Gravadas",
                   id: "Gravadas",
-                  accessor: d => d.Gravadas.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2}),
+                  accessor: d => d.Gravadas.toLocaleString("en", { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
                   filterMethod: (filter, rows) =>
                     matchSorter(rows, filter.value, {
                       keys: ["Gravadas"]
@@ -641,7 +641,7 @@ const RegistrosVentasUI = props => {
                   getProps: (state, rowInfo, column) => {
                     return {
                       style: {
-                        textAlign:"right",
+                        textAlign: "right",
                         background:
                           rowInfo && rowInfo.row.Estado === "ANULADA"
                             ? "#ffcccc"
@@ -653,7 +653,7 @@ const RegistrosVentasUI = props => {
                 {
                   Header: "Exoneradas",
                   id: "Exoneradas",
-                  accessor: d => d.Exoneradas.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2}),
+                  accessor: d => d.Exoneradas.toLocaleString("en", { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
                   filterMethod: (filter, rows) =>
                     matchSorter(rows, filter.value, {
                       keys: ["Exoneradas"]
@@ -662,7 +662,7 @@ const RegistrosVentasUI = props => {
                   getProps: (state, rowInfo, column) => {
                     return {
                       style: {
-                        textAlign:"right",
+                        textAlign: "right",
                         background:
                           rowInfo && rowInfo.row.Estado === "ANULADA"
                             ? "#ffcccc"
@@ -674,7 +674,7 @@ const RegistrosVentasUI = props => {
                 {
                   Header: "Inafectas",
                   id: "Inafectas",
-                  accessor: d => d.Inafectas.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2}),
+                  accessor: d => d.Inafectas.toLocaleString("en", { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
                   filterMethod: (filter, rows) =>
                     matchSorter(rows, filter.value, {
                       keys: ["Inafectas"]
@@ -683,7 +683,7 @@ const RegistrosVentasUI = props => {
                   getProps: (state, rowInfo, column) => {
                     return {
                       style: {
-                        textAlign:"right",
+                        textAlign: "right",
                         background:
                           rowInfo && rowInfo.row.Estado === "ANULADA"
                             ? "#ffcccc"
@@ -695,7 +695,7 @@ const RegistrosVentasUI = props => {
                 {
                   Header: "IGV",
                   id: "IGV",
-                  accessor: d => d.IGV.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2}),
+                  accessor: d => d.IGV.toLocaleString("en", { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
                   filterMethod: (filter, rows) =>
                     matchSorter(rows, filter.value, {
                       keys: ["IGV"]
@@ -704,7 +704,7 @@ const RegistrosVentasUI = props => {
                   getProps: (state, rowInfo, column) => {
                     return {
                       style: {
-                        textAlign:"right",
+                        textAlign: "right",
                         background:
                           rowInfo && rowInfo.row.Estado === "ANULADA"
                             ? "#ffcccc"
@@ -716,7 +716,7 @@ const RegistrosVentasUI = props => {
                 {
                   Header: "ICBPER",
                   id: "ICBPER",
-                  accessor: d => d.ICBPER.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2}),
+                  accessor: d => d.ICBPER.toLocaleString("en", { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
                   filterMethod: (filter, rows) =>
                     matchSorter(rows, filter.value, {
                       keys: ["ICBPER"]
@@ -725,7 +725,7 @@ const RegistrosVentasUI = props => {
                   getProps: (state, rowInfo, column) => {
                     return {
                       style: {
-                        textAlign:"right",
+                        textAlign: "right",
                         background:
                           rowInfo && rowInfo.row.Estado === "ANULADA"
                             ? "#ffcccc"
@@ -737,7 +737,7 @@ const RegistrosVentasUI = props => {
                 {
                   Header: "Descuento",
                   id: "DescuentoTotal",
-                  accessor: d => d.DescuentoTotal.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2}),
+                  accessor: d => d.DescuentoTotal.toLocaleString("en", { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
                   filterMethod: (filter, rows) =>
                     matchSorter(rows, filter.value, {
                       keys: ["DescuentoTotal"]
@@ -746,7 +746,7 @@ const RegistrosVentasUI = props => {
                   getProps: (state, rowInfo, column) => {
                     return {
                       style: {
-                        textAlign:"right",
+                        textAlign: "right",
                         background:
                           rowInfo && rowInfo.row.Estado === "ANULADA"
                             ? "#ffcccc"
@@ -770,25 +770,25 @@ const RegistrosVentasUI = props => {
           pageText="Página"
           pageSizeOptions={[10, 20, 25, 50, 100]}
           SubComponent={row => {
-            if(row.original.EstadoCE && row.original.EstadoCE != 'Pendiente'){
-              if(row.original.EstadoCE === 'Aceptado'){
+            if (row.original.EstadoCE && row.original.EstadoCE != 'Pendiente') {
+              if (row.original.EstadoCE === 'Aceptado') {
                 return (
                   <div className="alert alert-success p-3" width="70%">
-                    {row.original.EstadoCE ? `Código: ${row.original.CodigoCE} :::::: Descripción: ${row.original.DescripcionCE} `:``}
+                    {row.original.EstadoCE ? `Código: ${row.original.CodigoCE} :::::: Descripción: ${row.original.DescripcionCE} ` : ``}
                   </div>
                 )
-              }else{
+              } else {
                 return (
                   <div className="alert alert-danger p-3" width="70%">
-                    {row.original.EstadoCE ? `Código: ${row.original.CodigoCE} :::::: Descripción: ${row.original.DescripcionCE} `:``}
+                    {row.original.EstadoCE ? `Código: ${row.original.CodigoCE} :::::: Descripción: ${row.original.DescripcionCE} ` : ``}
                   </div>
                 )
               }
-            }else{
+            } else {
               return null
             }
           }}
-          
+
         />
       </div>
     </>
