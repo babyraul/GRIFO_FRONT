@@ -1256,19 +1256,17 @@ class AperturarTurnosMovcaja extends React.Component{
         //return Seccion(num, divisor, "UN MILLON", "MILLONES") + " " + Miles(resto);
       }//Millones()
        
-       NumeroALetras(num){
+       NumeroALetras(num,centavos){
         var data = {
           numero: num,
           enteros: Math.floor(num),
           centavos: (((Math.round(num * 100)) - (Math.floor(num) * 100))),
           letrasCentavos: "",
         };
-        //Revisar en caso no salgan los soles  centimos correctamente : https://www.lawebdelprogramador.com/codigo/JavaScript/5192-Conversor-de-numeros-a-letras.html
-        if(data.centavos == undefined || data.centavos==false) {
+        //Revisar en caso no salgan los soles  centimos correctamente: https://www.lawebdelprogramador.com/codigo/JavaScript/5192-Conversor-de-numeros-a-letras.html
+        if(centavos == undefined || centavos==false) {
             data.letrasMonedaPlural="SOLES";
             data.letrasMonedaSingular="SOL";
-            
-          
         }else{
             data.letrasMonedaPlural="CENTIMOS";
             data.letrasMonedaSingular="CENTIMO";

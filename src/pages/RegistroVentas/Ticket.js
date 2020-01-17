@@ -5,13 +5,27 @@ import { VALE } from "../../Global";
 import "react-moment";
 import moment from "moment";
 
-function loadImage(url) {
+const loadLogoImage = async(url) => {
+  const response = await fetch(`/api/empresas/Logos/traer/${url}`);
+  const data = response
   return new Promise(resolve => {
     let img = new Image();
     img.onload = () => resolve(img);
     img.crossOrigin = "anonymous";
     // img.style.height = "40px";
     // img.style.width = "40px";
+    console.log("getLogos ",data)
+    img.src = data.url
+  });
+}
+
+function loadImage(url) {
+  return new Promise(resolve => {
+    let img = new Image();
+    img.onload = () => resolve(img);
+    img.crossOrigin = "anonymous";
+    //img.style.height = "20px";
+    //img.style.width = "40px";
     img.src = url;
     console.log(img);
   });
@@ -53,7 +67,7 @@ async function printTicket(DetallesVenta, Venta) {
   const pageWidth =
     doc.internal.pageSize.width || doc.internal.pageSize.getWidth();
 
-  const logoP = loadImage("/00000000001.png");
+  const logoP = loadLogoImage(Venta.Ruc);
   const logo = await logoP;
   doc.addImage(logo, "PNG", 13, 10, 55, 0);
 
@@ -345,14 +359,14 @@ async function printTicket(DetallesVenta, Venta) {
     const FirmaStyle = new Style(6, "normal", 1);
     const FirmaSection = new Section(
       doc,
-      10,
+      12,
       LetrasSection.y + 55,
       FirmaStyle,
       60
     );
     const FirmaSection1 = new Section(
       doc,
-      5,
+      18,
       LetrasSection.y + 58,
       FirmaStyle,
       72
@@ -360,7 +374,15 @@ async function printTicket(DetallesVenta, Venta) {
 
     const FirmaSection2 = new Section(
       doc,
-      13,
+      15,
+      LetrasSection.y + 64,
+      FirmaStyle,
+      60
+    );
+
+    const FirmaSection3 = new Section(
+      doc,
+      24,
       LetrasSection.y + 61,
       FirmaStyle,
       60
@@ -370,10 +392,13 @@ async function printTicket(DetallesVenta, Venta) {
       `REPRESENTACIÓN IMPRESA DE LA ${Venta.TipoComprobante.toUpperCase()}.`
     );
 
-    FirmaSection1.write(`PARA CONSULTAR EL DOCUMENTO VISITA WWW.CONTATRIB.COM`);
+    FirmaSection1.write(`PARA CONSULTAR EL DOCUMENTO VISITA`);
 
     FirmaSection2.write(`AUTOTIZADO MEDIANTE R.S. Nº 155-2017-SUNAT`);
+
+    FirmaSection3.write(`WWW.MIFACTURAPERU.COM`);
   }
+
   const finalTicket = AliasSection.y + 1.5;
   if (Venta.IdTipoDocumentoSunat === VALE) {
     const NoValidoStyle = new Style(9, "bold", 1);
@@ -388,6 +413,10 @@ async function printTicket(DetallesVenta, Venta) {
 
     NoValidoSection.write(`NO ES UN COMPROBANTE DE PAGO`);
   }
+  const logom = loadImage("/mifacturaperu.png"); 
+  const logoMFP = await logom;
+
+  doc.addImage(logoMFP, "PNG", 32, LetrasSection.y + 67, 17, 20);  
 
   doc.autoPrint();
   window.open(doc.output("bloburl"), "_blank");

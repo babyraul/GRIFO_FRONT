@@ -350,6 +350,7 @@ class PreVentaAdd extends React.Component{
             productos[i].Tributos = JSON.parse(productos[i].Tributos)
             const itemCalculado = setPreciosYDescuento(productos[i])
             productos[i].Precio = itemCalculado.PrecioVenta
+            productos[i].Gratuito = parseInt(productos[i].Gratuito)
         }
         this.setState(this.state.dataProductos)
     }
@@ -431,6 +432,7 @@ class PreVentaAdd extends React.Component{
             this.setState(this.state.detallePreventa)
             this.ActualizarDetallePreventa(item)
         }
+        this.montoTotalDetalle(this.state.detallePreventa.detalleItem)
     }
 
     getAfectacionIdGratuita = async(item) =>{
