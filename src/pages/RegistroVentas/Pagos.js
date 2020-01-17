@@ -337,7 +337,8 @@ class Pagos extends Component {
           PrecioReferencial: detalle.PrecioReferencial,
           IdAfectacionIgv: detalle.IdAfectacionIgv,
           IdPresentacion: detalle.IdPresentacion,
-          TipoCambio: detalle.TipoCambio
+          TipoCambio: detalle.TipoCambio,
+          Gratuito: detalle.Gratuito
         };
       })
     };
@@ -403,7 +404,7 @@ class Pagos extends Component {
         Observacion: this.state.Observaciones,
         IGV: ventaCalculada.IGV,
         ISC: ventaCalculada.ISC,
-        Gratuitas: 0.0,
+        Gratuitas: ventaCalculada.Gratuitas,
         PorcentajeDescuento: ventaCalculada.PorcentajeDescuento,
         IVAP: ventaCalculada.IVAP,
         TasaIVAP: ventaCalculada.TasaIVAP
