@@ -103,21 +103,21 @@ class DetalleProductoCarrito extends React.Component {
                                 value={DetItem.Cantidad}
                                 onChange={e => this.props.InputCantidadDetalleChange(e, DetItem)}
                                 autoFocus
-                                onFocus={() => this.props.setActiveInput(DetItem, "Cantidad")} //cuando esta focus
+                                //onClick={()=>this.setSelectionRange(0, this.value.length)}
+                                onFocus={e => this.props.setActiveInput(e,DetItem, "Cantidad")} //cuando esta focus
                               />
                               <input
                                 type="number"
                                 style={{ backgroundColor: "#2E60FA", color: "white" }}
                                 step="any"
                                 min="0"
-                                max="9999999.999999"
                                 value={DetItem.PrecioVenta
                                   //.toLocaleString(undefined, { maximumFractionDigits: 2 })
                                 }
                                 onChange={e => this.props.InputPrecioVentaChange(e, DetItem)}
                                 name="PrecioVenta"
                                 className="inputPrecioVentaDet col-5"
-                                onFocus={()=> this.props.setActiveInput(DetItem, "PrecioVenta")}
+                                onFocus={e=> this.props.setActiveInput(e,DetItem, "PrecioVenta")}
                                 onBlur={()=>this.props.FindPrecioCosto(DetItem)}
                               />
                               <button

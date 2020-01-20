@@ -336,7 +336,7 @@ class PreVentaAdd extends React.Component{
                 loading: false,
                 dataProductos: productos
             });
-            this.TributosInProductos(this.state.dataProductos.productos)
+            await this.TributosInProductos(this.state.dataProductos.productos)
         } catch (error) {
             this.setState({ loading: false, error: error });
         }
@@ -345,7 +345,7 @@ class PreVentaAdd extends React.Component{
     /********************************************* */
     /**CALCULAR EL PRECIO CON IGV SI CORRESPONDE** */
     /********************************************* */
-    TributosInProductos = productos =>{
+    TributosInProductos = async(productos) =>{
         for (let i = 0; i < productos.length; i++) {
             productos[i].Tributos = JSON.parse(productos[i].Tributos)
             const itemCalculado = setPreciosYDescuento(productos[i])
@@ -528,11 +528,12 @@ class PreVentaAdd extends React.Component{
 
     };
 
-    setActiveInput = (item,inputName) => {
+    setActiveInput = (e,item,inputName) => {
         /*item.PrecioVenta = item.PrecioVenta.toLocaleString("en", {
             minimumFractionDigits: 2,
             maximumFractionDigits: 2
             })*/
+        e.target.select()
         this.setState({
             inputName: inputName,
             item:item
@@ -615,7 +616,7 @@ class PreVentaAdd extends React.Component{
                 let detProd=this.state.dataDetalle.item.map(dp=>({
                     ...dp,
                     Cantidad:1, 
-                    PrecioVenta:dp.Precio, 
+                    PrecioVenta:Math.round(dp.Precio * 100) / 100, 
                     Total:dp.Precio,
                     mensaje:"",
                     IdDetallePreventa:"",
@@ -760,10 +761,10 @@ class PreVentaAdd extends React.Component{
                     listaItems[key].Cantidad=value
 
                     FindPrecioPorMayor(this.state.dataProductos.productos,item)
-                    listaItems[key].PrecioVenta=listaItems[key].PrecioVenta.toLocaleString("en", {
-                        minimumFractionDigits: 2,
-                        maximumFractionDigits: 2
-                        })    
+                    // listaItems[key].PrecioVenta=listaItems[key].PrecioVenta.toLocaleString("en", {
+                    //     minimumFractionDigits: 2,
+                    //     maximumFractionDigits: 2
+                    //     })    
                     listaItems[key].Total=value*listaItems[key].PrecioVenta - listaItems[key].Descuento
 
                     this.setState(this.state.detallePreventa)
@@ -881,35 +882,39 @@ class PreVentaAdd extends React.Component{
         const key=listaItems.indexOf(item)
         
         const {value } = event.target;
+        if (value>=0){
+            listaItems[key].PrecioVenta=parseFloat(value)
+            const {
+                PrecioVenta,
+                Tributos,
+                TasaISC,
+                Cantidad,
+                Gratuito,
+                Descuento} = item
 
-        listaItems[key].PrecioVenta=value
-        const {
-            PrecioVenta,
-            Tributos,
-            TasaISC,
-            Cantidad,
-            Gratuito,
-            Descuento} = item
+            const itemcalculo = {
+                PrecioVenta,
+                Tributos,
+                TasaISC,
+                Cantidad,
+                Gratuito,
+                Descuento}
+            
+            const newValorUnitario = setValorUnitario(itemcalculo)
 
-        const itemcalculo = {
-            PrecioVenta,
-            Tributos,
-            TasaISC,
-            Cantidad,
-            Gratuito,
-            Descuento}
+            listaItems[key].ValorUnitario = newValorUnitario
+            
+            if (item.mensaje=="") {
+                listaItems[key].Total=value*listaItems[key].Cantidad- listaItems[key].Descuento
+                this.setState(this.state.detallePreventa)
+                this.montoTotalDetalle(listaItems)
+            }
         
-        const newValorUnitario = setValorUnitario(itemcalculo)
-
-        listaItems[key].ValorUnitario = newValorUnitario
-        
-        if (item.mensaje=="") {
-            listaItems[key].Total=value*listaItems[key].Cantidad- listaItems[key].Descuento
-            this.setState(this.state.detallePreventa)
-            this.montoTotalDetalle(listaItems)
+            this.ActualizarDetallePreventa(listaItems[key])
+        }else{
+            listaItems[key].PrecioVenta=parseFloat(value*-1)
         }
-       
-        this.ActualizarDetallePreventa(listaItems[key])
+        
     }
 
     DescuentoChange =(event,item) => {
