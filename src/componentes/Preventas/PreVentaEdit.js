@@ -852,7 +852,7 @@ class PreVentaEdit extends React.Component{
                 let detProd=this.state.dataDetalle.respuesta.map(dp=>({
                     ...dp,
                     Cantidad:1, 
-                    PrecioVenta:dp.Precio, 
+                    PrecioVenta:Math.round(dp.Precio * 100) / 100, 
                     Total:dp.Precio,
                     mensaje:"",
                     IdDetallePreventa:"",

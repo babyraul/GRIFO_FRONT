@@ -117,7 +117,7 @@ class DetalleProductoCarrito extends React.Component {
                                 onChange={e => this.props.InputPrecioVentaChange(e, DetItem)}
                                 name="PrecioVenta"
                                 className="inputPrecioVentaDet col-5"
-                                onFocus={()=> this.props.setActiveInput(DetItem, "PrecioVenta")}
+                                onFocus={e=> this.props.setActiveInput(e,DetItem, "PrecioVenta")}
                                 onBlur={()=>this.props.FindPrecioCosto(DetItem)}
                               />
                               <button
