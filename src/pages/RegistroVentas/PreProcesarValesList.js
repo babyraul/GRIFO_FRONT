@@ -23,11 +23,11 @@ class PreProcesarValesList extends React.Component{
 
     componentDidMount = () => {
         this.getPreProcesarVales()
-        this.intervalo=setInterval(this.getPreProcesarVales,3000)
+        // this.intervalo=setInterval(this.getPreProcesarVales,3000) //Si deseo que me cargue a cada rato la lista se descomenta esta y la del componentWillUnmount
     }
 
     componentWillUnmount(){
-        clearInterval(this.intervalo)
+        // clearInterval(this.intervalo)
     }
 
     getPreProcesarVales = async () => {
@@ -39,6 +39,7 @@ class PreProcesarValesList extends React.Component{
                 loading: false,
                 datapreProcesarVales: preProcesarVales
             });
+            console.log(preProcesarVales)
         } catch (error) {
             this.setState({ loading: false, error: error });
         }
@@ -188,17 +189,17 @@ class PreProcesarValesList extends React.Component{
                                             {
                                                 Header: "Acción",
                                                 filterable:false,
-                                                headerClassName: "card-header bg-dark text-white",
+                                                headerClassName: "card-header ",
                                                 width:80,
                                                 Cell: original => {
                                                   return (
-                                                    <Link
-                                                      to={
-                                                        "/preProcesarVales/edit/" + original.original.IdPreventa
-                                                      }
-                                                      className="btnsAlmcen btn btn-primary" title="Ir a la PreVenta"
-                                                    >
-                                                      <i className="far fa-eye" title="Ir a la PreVenta"></i>
+                                                    <Link title="Editar Vale para Procesar" className="btn btn-outline-info ml-1 mr-1" 
+                                                    to={
+                                                      "/procesarvales/edit/" + original.original.IdPreProcesarVale
+                                                    }>
+
+                                                      <i class="fas fa-eye "></i>
+                                                      
                                                     </Link>
                                                   );
                                                 }
