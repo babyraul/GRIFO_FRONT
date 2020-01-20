@@ -110,8 +110,8 @@ class PreProcesarValesList extends React.Component{
                     <Header
                         parent_icon={parent_icon_header}
                         child_icon={child_icon_header}
-                        parent="PreProcesarVales"
-                        child="No Generadas"
+                        parent="Procesar Vales"
+                        child="No Generados"
                     />
                     <div className="p-5">
                         <div className="row">
@@ -193,12 +193,12 @@ class PreProcesarValesList extends React.Component{
                                                 width:80,
                                                 Cell: original => {
                                                   return (
-                                                    <Link title="Editar Vale para Procesar" className="btn btn-outline-info ml-1 mr-1" 
+                                                    <Link className="btn btn-outline-info ml-1 mr-1" 
                                                     to={
                                                       "/procesarvales/edit/" + original.original.IdPreProcesarVale
                                                     }>
 
-                                                      <i class="fas fa-eye "></i>
+                                                      <i class="fas fa-eye " title="Editar Vale para Procesar"></i>
                                                       
                                                     </Link>
                                                   );

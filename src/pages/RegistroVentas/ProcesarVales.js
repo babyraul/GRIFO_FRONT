@@ -722,7 +722,7 @@ InputCantidadDetalleChange = (event,item) => {
             });
             
             // this.AgregarCamposList(data.productosVale)
-            this.TributosInProductos(data.productosVale)
+            await this.TributosInProductos(data.productosVale)
         } catch (error) {
             this.setState({ loading: false, error: error });
         }
@@ -893,12 +893,35 @@ TraerClientePorDoc = async (DNI) => {
            */
           });
       });
+      //Mandar a guardar este Id a la base
+      this.saveClienteInProcesarVale();
   } catch (error) {
       this.setState({
           loading: false,
           error: error,
         });
   }
+}
+saveClienteInProcesarVale = async() => {
+  try {
+    await fetch(`/api/vales/saveCliente/${this.state.newPreProcesarValeId}`, {
+      method:"PUT",
+      body: JSON.stringify({
+          IdCliente:this.state.IdCliente
+      }),
+      headers: {
+        Accept: "application/json",
+        "Content-Type": "application/json"
+      }
+    })
+    .then(res => res.json())
+    .catch(err => console.log(err));
+} catch (error) {
+    this.setState({
+        loading: false,
+        error: error,
+      });
+}
 }
 
 AliasChange = e => {
