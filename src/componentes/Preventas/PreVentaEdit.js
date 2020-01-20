@@ -640,12 +640,13 @@ class PreVentaEdit extends React.Component{
 
     };
 
-    setActiveInput = (item,inputName) => {
+    setActiveInput = (e,item,inputName) => {
     //console.log(typeof item.Cantidad)
     /*item.PrecioVenta = item.PrecioVenta.toLocaleString("en", {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2
         })*/
+        e.target.select()
         this.setState({
             inputName: inputName,
             item:item

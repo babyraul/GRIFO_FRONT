@@ -336,7 +336,7 @@ class PreVentaAdd extends React.Component{
                 loading: false,
                 dataProductos: productos
             });
-            this.TributosInProductos(this.state.dataProductos.productos)
+            await this.TributosInProductos(this.state.dataProductos.productos)
         } catch (error) {
             this.setState({ loading: false, error: error });
         }
@@ -345,7 +345,7 @@ class PreVentaAdd extends React.Component{
     /********************************************* */
     /**CALCULAR EL PRECIO CON IGV SI CORRESPONDE** */
     /********************************************* */
-    TributosInProductos = productos =>{
+    TributosInProductos = async(productos) =>{
         for (let i = 0; i < productos.length; i++) {
             productos[i].Tributos = JSON.parse(productos[i].Tributos)
             const itemCalculado = setPreciosYDescuento(productos[i])
@@ -528,11 +528,12 @@ class PreVentaAdd extends React.Component{
 
     };
 
-    setActiveInput = (item,inputName) => {
+    setActiveInput = (e,item,inputName) => {
         /*item.PrecioVenta = item.PrecioVenta.toLocaleString("en", {
             minimumFractionDigits: 2,
             maximumFractionDigits: 2
             })*/
+        e.target.select()
         this.setState({
             inputName: inputName,
             item:item

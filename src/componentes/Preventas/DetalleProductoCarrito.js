@@ -103,7 +103,8 @@ class DetalleProductoCarrito extends React.Component {
                                 value={DetItem.Cantidad}
                                 onChange={e => this.props.InputCantidadDetalleChange(e, DetItem)}
                                 autoFocus
-                                onFocus={() => this.props.setActiveInput(DetItem, "Cantidad")} //cuando esta focus
+                                //onClick={()=>this.setSelectionRange(0, this.value.length)}
+                                onFocus={e => this.props.setActiveInput(e,DetItem, "Cantidad")} //cuando esta focus
                               />
                               <input
                                 type="number"
