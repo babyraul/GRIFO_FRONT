@@ -215,7 +215,7 @@
 /***************************
 **PARA EL TECLADO NUMERICO**
 ****************************/
-body,html{margin:0;padding:0}
+/* body,html{margin:0;padding:0} */
 .simple-keyboard{
   font-family:HelveticaNeue-Light,
   Helvetica Neue Light,

@@ -110,7 +110,7 @@ class DetalleProductoCarrito extends React.Component {
                                 style={{ backgroundColor: "#2E60FA", color: "white" }}
                                 step="any"
                                 min="0"
-                                max="999999.999999"
+                                max="9999999.999999"
                                 value={DetItem.PrecioVenta
                                   //.toLocaleString(undefined, { maximumFractionDigits: 2 })
                                 }
