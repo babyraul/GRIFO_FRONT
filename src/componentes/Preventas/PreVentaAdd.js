@@ -320,7 +320,7 @@ class PreVentaAdd extends React.Component{
         try {
             const response = await fetch(`/api/empresas/getEmpresaByUser`);
             const data = await response.json();
-            console.log(data[0].EsRuss)
+            //console.log(data[0].EsRuss)
             this.setState({RUSS:data[0].EsRuss})
         } catch (error) {
             this.setState({ loading: false, error: error });
@@ -529,10 +529,10 @@ class PreVentaAdd extends React.Component{
     };
 
     setActiveInput = (item,inputName) => {
-        item.PrecioVenta = item.PrecioVenta.toLocaleString("en", {
+        /*item.PrecioVenta = item.PrecioVenta.toLocaleString("en", {
             minimumFractionDigits: 2,
             maximumFractionDigits: 2
-            })
+            })*/
         this.setState({
             inputName: inputName,
             item:item
@@ -946,10 +946,10 @@ class PreVentaAdd extends React.Component{
 
 
     FindPrecioCosto = item =>{
-        item.PrecioVenta = item.PrecioVenta.toLocaleString("en", {
+        /*item.PrecioVenta = item.PrecioVenta.toLocaleString("en", {
             minimumFractionDigits: 2,
             maximumFractionDigits: 2
-            })
+            })*/
         if (item.PrecioVenta < item.PrecioCosto) {
             item.mensaje=`PRECIO INGRESADO ${item.PrecioVenta} ES MENOR AL PRECIO DE COSTO DEL PRODUCTO ${item.PrecioCosto}`
             item.PrecioVenta=item.PrecioCosto
@@ -1114,7 +1114,7 @@ class PreVentaAdd extends React.Component{
                     this.setState({
                         newPreventaId:data
                     })
-                    console.log(this.state.newPreventaId)
+                    //console.log(this.state.newPreventaId)
                 })
                 .catch(err => console.log(err));
             
