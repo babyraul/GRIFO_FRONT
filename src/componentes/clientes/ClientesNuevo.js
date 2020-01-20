@@ -1,77 +1,77 @@
 import React from 'react';
-import {Link} from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import PageLoading from './PageLoading';
 import ClienteForm from "./ClientesForm";
 import { async } from 'q';
 import cheerio from "cheerio";
 
-class ClientesNuevo extends React.Component{
-    constructor(){
+class ClientesNuevo extends React.Component {
+    constructor() {
         super();
-        this.state={
+        this.state = {
             loading: false,
             error: null,
-            msjerror:"",
-            form:{
-                IdCliente:"1",
-                IdTipoCliente:"1",
-                IdTipoPersona:"2",
-                IdTipoDocumento:"2",
-                NroTipoDocumento:"",
-                RazonSocial:"",
-                NombreComercial:"",
-                ApellidoPaterno:"",
-                ApellidoMaterno:"",
-                PrimerNombre:"",
-                SegundoNombre:"",
-                Direccion:"",
-                Telefono:"",
-                Celular:"",
-                CorreoElectronico:"",
-                PersonaContacto:"",
-                BuenContribuyente:false,
-                AgentePercepcion:false,
-                AgenteRetencion:false,
-                Prico:false,
-                DAOT:false,
-                CIIU:null,
-                IdTipoMoneda:null,
-                LineaCredito:null,
-                FormaPago:null,
-                EstadoSunat:null,
-                Situacion:null,
-                Ubigeo:"",
-                Region:"",
-                Provincia:"",
-                Distrito:"",
-                IdEmpresa:"1",
-                Estado:"Activo",
+            msjerror: "",
+            form: {
+                IdCliente: "1",
+                IdTipoCliente: "1",
+                IdTipoPersona: "2",
+                IdTipoDocumento: "2",
+                NroTipoDocumento: "",
+                RazonSocial: "",
+                NombreComercial: "",
+                ApellidoPaterno: "",
+                ApellidoMaterno: "",
+                PrimerNombre: "",
+                SegundoNombre: "",
+                Direccion: "",
+                Telefono: "",
+                Celular: "",
+                CorreoElectronico: "",
+                PersonaContacto: "",
+                BuenContribuyente: false,
+                AgentePercepcion: false,
+                AgenteRetencion: false,
+                Prico: false,
+                DAOT: false,
+                CIIU: null,
+                IdTipoMoneda: null,
+                LineaCredito: null,
+                FormaPago: null,
+                EstadoSunat: null,
+                Situacion: null,
+                Ubigeo: "",
+                Region: "",
+                Provincia: "",
+                Distrito: "",
+                IdEmpresa: "1",
+                Estado: "Activo",
             },
-            data:{
-                results:[]
+            data: {
+                results: []
             },
-            dataMoneda:{
-                results:[]
+            dataMoneda: {
+                results: []
             },
-            respuestaInsert:undefined,
-            datareg:[],
-            dataprov:[],
-            datadist:[],
+            respuestaInsert: undefined,
+            datareg: [],
+            dataprov: [],
+            datadist: [],
         };
     }
 
-    componentDidMount(){
+    componentDidMount() {
         this.listaUbigeos();
         this.listaMonedas();
         //setInterval(this.listaClientes,5000);
 
     }
 
-/* ******************************************************************
-        FUNCION: OBTIENE LA LISTA DE UBIGEOS
-* ******************************************************************/
-    listaUbigeos = async () =>{
-        this.setState({loading:true, error:null});
+    /* ******************************************************************
+            FUNCION: OBTIENE LA LISTA DE UBIGEOS
+    * ******************************************************************/
+    listaUbigeos = async () => {
+        this.setState({ loading: true, error: null });
         try {
             const response = await fetch(`/api/clientes/ubigeos/`);
             const data = await response.json();
@@ -80,14 +80,14 @@ class ClientesNuevo extends React.Component{
                 data: data,
             });
 
-            const dataR = await this.state.data.results.filter((item)=>{
-                return item.CodProvincia==="00"
+            const dataR = await this.state.data.results.filter((item) => {
+                return item.CodProvincia === "00"
             });
             this.setState({
                 datareg: dataR,
-           });
+            });
 
-        }catch(error){
+        } catch (error) {
             this.setState({
                 loading: false,
                 error: error,
@@ -95,11 +95,11 @@ class ClientesNuevo extends React.Component{
         }
     };
 
-/* ******************************************************************
-        FUNCION: OBTIENE LA LISTA DE MONEDAS
-* ******************************************************************/
-    listaMonedas = async () =>{
-        this.setState({loading:true, error:null});
+    /* ******************************************************************
+            FUNCION: OBTIENE LA LISTA DE MONEDAS
+    * ******************************************************************/
+    listaMonedas = async () => {
+        this.setState({ loading: true, error: null });
         try {
             const response = await fetch(`/api/clientes/monedas/`);
             const dataMoneda = await response.json();
@@ -109,7 +109,7 @@ class ClientesNuevo extends React.Component{
 
             });
 
-        }catch(error){
+        } catch (error) {
             this.setState({
                 loading: false,
                 error: error,
@@ -118,12 +118,12 @@ class ClientesNuevo extends React.Component{
     };
 
 
-/* ******************************************************************
-        FUNCION: CREA UN NUEVO CLIENTE
-* ******************************************************************/
-    crearCliente = async ()=>{ 
-        this.setState({loading:true, error:null});
-        try{
+    /* ******************************************************************
+            FUNCION: CREA UN NUEVO CLIENTE
+    * ******************************************************************/
+    crearCliente = async () => {
+        this.setState({ loading: true, error: null });
+        try {
             const config = {
                 method: 'POST',
                 headers: {
@@ -132,39 +132,39 @@ class ClientesNuevo extends React.Component{
                 },
                 body: JSON.stringify({
                     IdCliente: "1",
-                    IdTipoCliente: this.state.form.IdTipoCliente, 
-                    IdTipoPersona: this.state.form.IdTipoPersona, 
-                    IdTipoDocumento: this.state.form.IdTipoDocumento, 
-                    NroTipoDocumento: this.state.form.NroTipoDocumento, 
-                    RazonSocial: this.state.form.RazonSocial, 
+                    IdTipoCliente: this.state.form.IdTipoCliente,
+                    IdTipoPersona: this.state.form.IdTipoPersona,
+                    IdTipoDocumento: this.state.form.IdTipoDocumento,
+                    NroTipoDocumento: this.state.form.NroTipoDocumento,
+                    RazonSocial: this.state.form.RazonSocial,
                     NombreComercial: this.state.form.NombreComercial,
-                    ApellidoPaterno:this.state.form.ApellidoPaterno,
-                    ApellidoMaterno:this.state.form.ApellidoMaterno,
-                    PrimerNombre:this.state.form.PrimerNombre,
-                    SegundoNombre:this.state.form.SegundoNombre,
-                    Ubigeo:this.state.form.Ubigeo,
+                    ApellidoPaterno: this.state.form.ApellidoPaterno,
+                    ApellidoMaterno: this.state.form.ApellidoMaterno,
+                    PrimerNombre: this.state.form.PrimerNombre,
+                    SegundoNombre: this.state.form.SegundoNombre,
+                    Ubigeo: this.state.form.Ubigeo,
                     Direccion: this.state.form.Direccion,
-                    Telefono:this.state.form.Telefono,
+                    Telefono: this.state.form.Telefono,
                     Celular: this.state.form.Celular,
-                    CorreoElectronico:this.state.form.CorreoElectronico,
-                    PersonaContacto:this.state.form.PersonaContacto,
-                    BuenContribuyente: this.state.form.BuenContribuyente? 'Si' : 'No',
-                    AgentePercepcion: this.state.form.AgentePercepcion? 'Si' : 'No',
-                    AgenteRetencion: this.state.form.AgenteRetencion? 'Si' : 'No',
-                    Prico: this.state.form.Prico? 'Si' : 'No',
-                    DAOT: this.state.form.DAOT? 'Si' : 'No',
+                    CorreoElectronico: this.state.form.CorreoElectronico,
+                    PersonaContacto: this.state.form.PersonaContacto,
+                    BuenContribuyente: this.state.form.BuenContribuyente ? 'Si' : 'No',
+                    AgentePercepcion: this.state.form.AgentePercepcion ? 'Si' : 'No',
+                    AgenteRetencion: this.state.form.AgenteRetencion ? 'Si' : 'No',
+                    Prico: this.state.form.Prico ? 'Si' : 'No',
+                    DAOT: this.state.form.DAOT ? 'Si' : 'No',
                     CIIU: this.state.form.CIIU,
-                    IdTipoMoneda: this.state.form.IdTipoMoneda? this.state.form.IdTipoMoneda:null,
+                    IdTipoMoneda: this.state.form.IdTipoMoneda ? this.state.form.IdTipoMoneda : null,
                     LineaCredito: this.state.form.LineaCredito,
-                    FormaPago: this.state.form.FormaPago? this.state.form.FormaPago:null,
-                    EstadoSunat: this.state.form.EstadoSunat? this.state.form.EstadoSunat:null,
-                    Situacion: this.state.form.Situacion? this.state.form.Situacion:null,
+                    FormaPago: this.state.form.FormaPago ? this.state.form.FormaPago : null,
+                    EstadoSunat: this.state.form.EstadoSunat ? this.state.form.EstadoSunat : null,
+                    Situacion: this.state.form.Situacion ? this.state.form.Situacion : null,
                     IdEmpresa: 1,
                     Estado: this.state.form.Estado,
                 })
             };
             console.log(config);
-            const response = await fetch(`/api/clientes`, config) ;
+            const response = await fetch(`/api/clientes`, config);
             const rpta = await response.json();
             this.setState({
                 loading: false,
@@ -175,15 +175,15 @@ class ClientesNuevo extends React.Component{
             console.log("Hola");
             console.log(rpta);
             console.log(this.state.respuestaInsert);
-            if(this.state.respuestaInsert=='Insertado') {
-                if(this.props.sw){
+            if (this.state.respuestaInsert == 'Insertado') {
+                if (this.props.sw) {
                     this.props.listaClientes();
                 }
                 this.props.onClose();
             }
-            
-            
-        }catch (error){
+
+
+        } catch (error) {
             this.setState({
                 loading: false,
                 error: error,
@@ -191,12 +191,12 @@ class ClientesNuevo extends React.Component{
         }
     };
 
-/* ******************************************************************
-        FUNCION: CONTROLA EVENTOS CHANGE
-* ******************************************************************/
-    handleChange = (e)=>{
+    /* ******************************************************************
+            FUNCION: CONTROLA EVENTOS CHANGE
+    * ******************************************************************/
+    handleChange = (e) => {
         this.setState({
-            form:{
+            form: {
                 ... this.state.form,
                 [e.target.name]: e.target.value,
 
@@ -204,12 +204,12 @@ class ClientesNuevo extends React.Component{
         });
     }
 
-/* ******************************************************************
-        FUNCION: CONTROLA EVENTOS CHECKED
-* ******************************************************************/
-    handleChangeCheckBox = (e)=>{
+    /* ******************************************************************
+            FUNCION: CONTROLA EVENTOS CHECKED
+    * ******************************************************************/
+    handleChangeCheckBox = (e) => {
         this.setState({
-            form:{
+            form: {
                 ... this.state.form,
                 [e.target.name]: e.target.checked
 
@@ -217,86 +217,86 @@ class ClientesNuevo extends React.Component{
         });
     }
 
-/* ******************************************************************
-        FUNCION: CONTROLA EVENTO CHANGE DE REGIONES
-* ******************************************************************/
-    handleChangeRegion = (e)=>{
-        const dataP = this.state.data.results.filter((item)=>{
-            return item.CodRegion===e.target.value && item.CodDistrito==="00" && item.CodProvincia!="00"
+    /* ******************************************************************
+            FUNCION: CONTROLA EVENTO CHANGE DE REGIONES
+    * ******************************************************************/
+    handleChangeRegion = (e) => {
+        const dataP = this.state.data.results.filter((item) => {
+            return item.CodRegion === e.target.value && item.CodDistrito === "00" && item.CodProvincia != "00"
         });
         // console.log(dataP);
         this.setState({
             dataprov: dataP,
-            form:{
+            form: {
                 ... this.state.form,
                 Ubigeo: e.target.value,
                 Region: e.target.value,
                 Provincia: null,
             },
-            datadist:[],
+            datadist: [],
         });
         //console.log(this.state);
     };
 
-/* ******************************************************************
-        FUNCION: CONTROLA EVENTO CHANGE DE PROVINCIAS
-* ******************************************************************/
-    handleChangeProvincia = (e)=>{
-        const dataD = this.state.data.results.filter((item)=>{
-            return item.CodRegion===this.state.form.Region && item.CodProvincia===e.target.value && item.CodDistrito!="00"
+    /* ******************************************************************
+            FUNCION: CONTROLA EVENTO CHANGE DE PROVINCIAS
+    * ******************************************************************/
+    handleChangeProvincia = (e) => {
+        const dataD = this.state.data.results.filter((item) => {
+            return item.CodRegion === this.state.form.Region && item.CodProvincia === e.target.value && item.CodDistrito != "00"
         });
         this.setState({
             datadist: dataD,
-            form:{
+            form: {
                 ... this.state.form,
                 Ubigeo: `${this.state.form.Region}${e.target.value}`,
                 Provincia: e.target.value,
                 Distrito: null,
-            },                    
-            
+            },
+
         });
-    
+
     };
 
-/* ******************************************************************
-        FUNCION: CONTROLA EVENTO CHANGE DE DISTRITOS
-* ******************************************************************/
-    handleChangeDistrito = (e)=>{
+    /* ******************************************************************
+            FUNCION: CONTROLA EVENTO CHANGE DE DISTRITOS
+    * ******************************************************************/
+    handleChangeDistrito = (e) => {
         this.setState({
-            form:{
+            form: {
                 ... this.state.form,
                 [e.target.name]: e.target.value,
                 Ubigeo: `${this.state.form.Region}${this.state.form.Provincia}${e.target.value}`,
 
             },
         });
-    
-    };
- 
 
-/* ******************************************************************
-        FUNCION: API TRAE LOS DATOS DE UNA PERSONA POR DNI
-* ******************************************************************/
-    TraerClientePorDNIAnt = async (dni) =>{
+    };
+
+
+    /* ******************************************************************
+            FUNCION: API TRAE LOS DATOS DE UNA PERSONA POR DNI
+    * ******************************************************************/
+    TraerClientePorDNIAnt = async (dni) => {
         try {
-            const prefijo=`https://cors-anywhere.herokuapp.com/`
+            const prefijo = `https://cors-anywhere.herokuapp.com/`
             const response = await fetch(`${prefijo}http://aplicaciones007.jne.gob.pe/srop_publico/Consulta/Afiliado/GetNombresCiudadano?DNI=${dni}`);
             const persona = await response.text();
             console.log(persona);
             const partes = persona.split("|");
             const nombres = partes[2].split(" ");
             this.setState({
-                form:{
+                form: {
                     ... this.state.form,
-                    ApellidoPaterno: partes[0]? partes[0]:'---',
+                    ApellidoPaterno: partes[0] ? partes[0] : '---',
                     ApellidoMaterno: partes[1],
                     PrimerNombre: nombres[0] ? nombres[0] : '',
                     SegundoNombre: nombres[1] ? nombres[1] : '',
                 },
             });
 
-        }catch(error){
-          console.log(`Error --- >${error}`);
+        } catch (error) {
+            console.log(`Error --- >${error}`);
         }
     };
     /* ******************************************************************
@@ -323,7 +323,7 @@ class ClientesNuevo extends React.Component{
             this.setState({
                 form: {
                     ... this.state.form,
-                    ApellidoPaterno: vPaterno? vPaterno : '---',
+                    ApellidoPaterno: vPaterno ? vPaterno : '---',
                     ApellidoMaterno: vMaterno ? vMaterno : '---',
                     PrimerNombre: nombres[0] ? nombres[0] : '',
                     SegundoNombre: nombres[1] ? nombres[1] : '',
@@ -335,184 +335,184 @@ class ClientesNuevo extends React.Component{
         }
     };
 
-/* ******************************************************************
-        FUNCION: API TRAE LOS DATOS DE UNA PERSONA POR DNI
-* ******************************************************************/
-    TraerClientePorRUC = async (ruc) =>{
-    try {
-        const prefijo=`https://cors-anywhere.herokuapp.com/`
-        const response = await fetch(`${prefijo}https://api.sunat.cloud/ruc/${ruc}`,{mode: 'cors'});
-        const cliente = await response.json();
-        console.log(cliente);
-        this.setState({
-            form:{
-                ... this.state.form,
-                NroTipoDocumento: cliente.ruc,
-                RazonSocial: cliente.razon_social,
-                NombreComercial: cliente.nombre_comercial,
-                EstadoSunat: cliente.contribuyente_estado=='ACTIVO'? 'Activo':'',
-                Situacion: cliente.contribuyente_condicion=='HABIDO'? 'Habido':'',
-                Direccion: cliente.domicilio_fiscal
+    /* ******************************************************************
+            FUNCION: API TRAE LOS DATOS DE UNA PERSONA POR DNI
+    * ******************************************************************/
+    TraerClientePorRUC = async (ruc) => {
+        try {
+            const prefijo = `https://cors-anywhere.herokuapp.com/`
+            const response = await fetch(`${prefijo}https://api.sunat.cloud/ruc/${ruc}`, { mode: 'cors' });
+            const cliente = await response.json();
+            console.log(cliente);
+            this.setState({
+                form: {
+                    ... this.state.form,
+                    NroTipoDocumento: cliente.ruc,
+                    RazonSocial: cliente.razon_social,
+                    NombreComercial: cliente.nombre_comercial,
+                    EstadoSunat: cliente.contribuyente_estado == 'ACTIVO' ? 'Activo' : '',
+                    Situacion: cliente.contribuyente_condicion == 'HABIDO' ? 'Habido' : '',
+                    Direccion: cliente.domicilio_fiscal
 
-            },
-        });
+                },
+            });
 
-    }catch(error){
-      console.log(`Error --- >${error}`);
-    }
-};
+        } catch (error) {
+            console.log(`Error --- >${error}`);
+        }
+    };
 
-/* ******************************************************************
-        FUNCION: API TRAE LOS DATOS DE UN CONTRIBUYENTE POR RUC O DNI
-* ******************************************************************/
-TraerClientePorRUC_API = async (ruc) =>{
-    try {
-        // const prefijo=`https://cors-anywhere.herokuapp.com/`
-        // const response = await fetch(`${prefijo}http://190.117.160.67:3000/contribuyente/ruc/${ruc}`,{mode: 'cors'});
-        const response = await fetch(`http://apisunat.ddns.net:3000/contribuyente/ruc/${ruc}`);
-        const cliente = await response.json();
-        //console.log(cliente.body[0]);
-        
-            if(cliente.body[0]){
+    /* ******************************************************************
+            FUNCION: API TRAE LOS DATOS DE UN CONTRIBUYENTE POR RUC O DNI
+    * ******************************************************************/
+    TraerClientePorRUC_API = async (ruc) => {
+        try {
+            // const prefijo=`https://cors-anywhere.herokuapp.com/`
+            // const response = await fetch(`${prefijo}http://190.117.160.67:3000/contribuyente/ruc/${ruc}`,{mode: 'cors'});
+            const response = await fetch(`http://172.16.16.208:4000/contribuyente/ruc/${ruc}`);
+            const cliente = await response.json();
+            //console.log(cliente.body[0]);
+
+            if (cliente.body[0]) {
 
                 this.setState({
-                    form:{
+                    form: {
                         ... this.state.form,
                         NroTipoDocumento: cliente.body[0].RUC,
                         RazonSocial: cliente.body[0].RAZON_SOCIAL,
                         NombreComercial: cliente.body[0].RAZON_SOCIAL,
-                        EstadoSunat: cliente.body[0].ESTADO=='ACTIVO'? 'Activo':'',
-                        Situacion: cliente.body[0].CONDICION_DOMICILIO=='HABIDO'? 'Habido':'',
+                        EstadoSunat: cliente.body[0].ESTADO == 'ACTIVO' ? 'Activo' : '',
+                        Situacion: cliente.body[0].CONDICION_DOMICILIO == 'HABIDO' ? 'Habido' : '',
                         Direccion: cliente.body[0].DIRECCION,
                         Ubigeo: cliente.body[0].UBIGEO
 
-                        },
-                    });
-
-                
-                await this.CargarProvincias(cliente.body[0].UBIGEO.toString().substr(0,2)); 
-                await this.CargarDistritos(cliente.body[0].UBIGEO.toString().substr(2,2)); 
-                this.setState({
-                    form:{
-                        ... this.state.form,
-                        Region: this.state.form.Ubigeo.toString().substr(0,2),
-                        Provincia: this.state.form.Ubigeo.toString().substr(2,2),
-                        Distrito: this.state.form.Ubigeo.toString().substr(4,2),
                     },
                 });
-            }else{
+
+
+                await this.CargarProvincias(cliente.body[0].UBIGEO.toString().substr(0, 2));
+                await this.CargarDistritos(cliente.body[0].UBIGEO.toString().substr(2, 2));
                 this.setState({
-                    msjerror:"Usuario No Existe en BD SUNAT"
+                    form: {
+                        ... this.state.form,
+                        Region: this.state.form.Ubigeo.toString().substr(0, 2),
+                        Provincia: this.state.form.Ubigeo.toString().substr(2, 2),
+                        Distrito: this.state.form.Ubigeo.toString().substr(4, 2),
+                    },
+                });
+            } else {
+                this.setState({
+                    msjerror: "Usuario No Existe en BD SUNAT"
                 })
             }
 
-        }catch(error){
+        } catch (error) {
             console.log(`Error --- >${error}`);
         }
     };
-    
-    CargarProvincias = async (codreg)=>{
-        const dataP = await this.state.data.results.filter((item)=>{
-            return item.CodRegion===codreg && item.CodDistrito==="00" && item.CodProvincia!="00"
+
+    CargarProvincias = async (codreg) => {
+        const dataP = await this.state.data.results.filter((item) => {
+            return item.CodRegion === codreg && item.CodDistrito === "00" && item.CodProvincia != "00"
         });
         // console.log(dataP);
         this.setState({
             dataprov: dataP,
-            form:{
+            form: {
                 ... this.state.form,
                 Region: codreg,
                 Provincia: null
             },
-            datadist:[],
+            datadist: [],
         });
         //console.log(this.state);
     };
 
-    CargarDistritos = async (codprov)=>{
-        const dataD = await this.state.data.results.filter((item)=>{
-            return item.CodRegion===this.state.form.Region && item.CodProvincia===codprov && item.CodDistrito!="00"
+    CargarDistritos = async (codprov) => {
+        const dataD = await this.state.data.results.filter((item) => {
+            return item.CodRegion === this.state.form.Region && item.CodProvincia === codprov && item.CodDistrito != "00"
         });
         this.setState({
             datadist: dataD,
-            form:{
+            form: {
                 ... this.state.form,
                 Provincia: codprov,
                 Distrito: null
-            },                    
-            
+            },
+
         });
     };
 
-    handleSubmit= async (e) => {
+    handleSubmit = async (e) => {
         e.preventDefault();
         this.crearCliente();
     };
 
-    handleSubmitVolver= async (e) => {
+    handleSubmitVolver = async (e) => {
         e.preventDefault();
-        if(this.props.sw){
+        if (this.props.sw) {
             this.props.history.push('/listaclientes');
         }
     };
 
-    handleSubmitDNI= async (e) => {
+    handleSubmitDNI = async (e) => {
         e.preventDefault();
         this.TraerClientePorDNI(this.state.form.NroTipoDocumento);
     };
 
-    handleSubmitRUC= async (e) => {
+    handleSubmitRUC = async (e) => {
         e.preventDefault();
         // this.TraerClientePorRUC(this.state.form.NroTipoDocumento);
         this.setState({
-            error:null,
-            msjerror:""
+            error: null,
+            msjerror: ""
         });
         this.TraerClientePorRUC_API(this.state.form.NroTipoDocumento);
     };
 
-    render(){
+    render() {
         /* SI HUBO ERROR AL CARGAR LA DATA MOSTRAMOS EL ERROR */
         /* ================================================== */
-        if(this.state.error){
+        if (this.state.error) {
             return `Error: ${this.state.error.message}`;
         }
 
         /* MOSTRAMOS UN PRE-LOAD AL CARGAR LA DATA */
         /* ================================================== */
-        if(this.state.loading === true && this.state.data=== undefined){
-            return <PageLoading/>;
+        if (this.state.loading === true && this.state.data === undefined) {
+            return <PageLoading />;
         }
 
         // const listaregiones= this.state.data.results.filter((item)=>{
         //     return item.CodProvincia==="00"
         // });
 
-        return(
+        return (
             // <div className="container">
             //     <div className="card">
             //         <div className="card-header bg-dark text-white text-center">Nuevo Cliente</div>
             //         <div className="card-body">
-                        <ClienteForm 
-                            onClose={this.props.onClose}
-                            onChange={this.handleChange}
-                            onChangeCheckBox={this.handleChangeCheckBox}
-                            onChangeRegion={this.handleChangeRegion}
-                            onChangeProvincia={this.handleChangeProvincia}
-                            onChangeDistrito={this.handleChangeDistrito}
-                            onSubmit={this.handleSubmit}
-                            onSubmitVolver={this.handleSubmitVolver}
-                            onSubmitDNI={this.handleSubmitDNI}
-                            onSubmitRUC={this.handleSubmitRUC}
-                            formValues={this.state.form}
-                            error={this.state.error}
-                            datareg={this.state.datareg}
-                            dataprov={this.state.dataprov}
-                            datadist={this.state.datadist}
-                            dataMoneda={this.state.dataMoneda}
-                            respuestaInsert={this.state.respuestaInsert}
-                            accion="Registrar Cliente"
-                            msjerror={this.state.msjerror}
-                        />
+            <ClienteForm
+                onClose={this.props.onClose}
+                onChange={this.handleChange}
+                onChangeCheckBox={this.handleChangeCheckBox}
+                onChangeRegion={this.handleChangeRegion}
+                onChangeProvincia={this.handleChangeProvincia}
+                onChangeDistrito={this.handleChangeDistrito}
+                onSubmit={this.handleSubmit}
+                onSubmitVolver={this.handleSubmitVolver}
+                onSubmitDNI={this.handleSubmitDNI}
+                onSubmitRUC={this.handleSubmitRUC}
+                formValues={this.state.form}
+                error={this.state.error}
+                datareg={this.state.datareg}
+                dataprov={this.state.dataprov}
+                datadist={this.state.datadist}
+                dataMoneda={this.state.dataMoneda}
+                respuestaInsert={this.state.respuestaInsert}
+                accion="Registrar Cliente"
+                msjerror={this.state.msjerror}
+            />
             //         </div>
             //         <div className="card-footer text-muted text-center">
             //                 <p className="card-text">Notas de Ayuda...</p>
