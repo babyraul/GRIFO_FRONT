@@ -5,6 +5,21 @@ import { VALE } from "../../Global";
 import "react-moment";
 import moment from "moment";
 
+
+const loadLogoImage = async(url) => {
+  const response = await fetch(`/api/empresas/Logos/traer/${url}`);
+  const data = response
+  return new Promise(resolve => {
+    let img = new Image();
+    img.onload = () => resolve(img);
+    img.crossOrigin = "anonymous";
+    // img.style.height = "40px";
+    // img.style.width = "40px";
+    console.log("getLogos ",data)
+    img.src = data.url
+  });
+}
+
 function loadImage(url) {
   return new Promise(resolve => {
     let img = new Image();
@@ -37,7 +52,8 @@ async function printA4(DetallesVenta, Venta) {
 
   let nombreArchivo = Venta.Serie + "-" + Venta.NumeroComprobante;
 
-  const logoP = loadImage("/00000000001.png");
+  const logoP = loadLogoImage(Venta.Ruc);
+
   const logo = await logoP;
   doc.addImage(logo, "JPEG", 20, 10, 80, 20);
 
@@ -179,7 +195,11 @@ async function printA4(DetallesVenta, Venta) {
   const totalesStyle = new Style(10, "bold", 1.15, 'right');
   const totalesTittleSection = new Section(doc, 130, 0, totalesStyle, 40);
 
-  let totalesTitle = ["DESCUENTO:  " + `${Venta.Simbolo}`, "TOTAL:  " + `${Venta.Simbolo}`, "VUELTO:  " + `${Venta.Simbolo}`];
+  let totalesTitle = ["TOTAL:  "  + `${Venta.Simbolo}`];
+
+  if (Venta.DescuentoTotal > 0)  totalesTitle.push("DESCUENTO:  " + `${Venta.Simbolo}`)
+  if (Venta.Vuelto > 0)  totalesTitle.push("VUELTO:  "  + `${Venta.Simbolo}`)
+
 
   if (Venta.IdTipoDocumentoSunat !== VALE) {
     const ImpuestosTitle = [];
@@ -214,11 +234,12 @@ async function printA4(DetallesVenta, Venta) {
 
   const totalesMontoSection = new Section(doc, 160, 0, totalesStyle, 40);
 
-  let totales = [
-    `${descuento}`,
-    `${total}`,
-    `${vuelto}`
+  let totales = [    
+    `${total}`
   ];
+
+  if (Venta.DescuentoTotal > 0) totales.push(descuento)
+  if (Venta.Vuelto > 0) totales.push(vuelto)
 
   if (Venta.IdTipoDocumentoSunat !== VALE) {
     let Impuestos = [];
@@ -280,9 +301,9 @@ async function printA4(DetallesVenta, Venta) {
   if (Venta.IdTipoDocumentoSunat !== VALE) {
     doc.addImage(imgQR, "PNG", 82, pageHeight - imgQRmmHeight);
   }
-  doc.setFontSize(10);
+  doc.setFontSize(8);
   doc.setFontType("italic");
-  doc.text("Contatrib ERP", pageWidth - 16, pageHeight - 7, "right");
+  doc.text("PARA CONSULTAR EL DOCUMENTO VISITA WWW.MIFACTURAPERU.COM", pageWidth - 16, pageHeight - 7, "right");
 
   LetrasSection.write(letras);
   observaciones && ObservacionesSection.write(observaciones);

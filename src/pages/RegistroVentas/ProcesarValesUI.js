@@ -1,132 +1,54 @@
 import React from "react";
-import DetallePago from "./DetallePago";
-import printA4 from "./A4";
+// import DetallePago from "./DetallePago";
+// import printA4 from "./A4";
 import "./styles/Pagos.css";
-import { FACTURA, BOLETA, VALE, RUC, DNI } from "../../Global";
-import LinkButton from "../../componentes/LinkButton";
-import EfectivoImg from "./images/efectivo.png";
-import Mastercard from "./images/mastercard.png";
-import Visa from "./images/visa.png";
-import American from "./images/american.png";
-import OtrosPagos from "./images/otros.png";
-import Vales from "./Vales";
+// import { FACTURA, BOLETA, VALE, RUC, DNI } from "../../Global";
+// import LinkButton from "../../componentes/LinkButton";
+// import EfectivoImg from "./images/efectivo.png";
+// import Mastercard from "./images/mastercard.png";
+// import Visa from "./images/visa.png";
+// import American from "./images/american.png";
+// import OtrosPagos from "./images/otros.png";
+// import Vales from "./Vales";
+import BuscarClientePorDoc from "../../componentes/Preventas/BuscarClientePorDoc";
+import "../../componentes/styles/tabla.css"
 
-function listProductosCarrito(data) {
-  return data.map(item => {
-    return (
-      <>
-        <div className="items__carrito">
-          <card key={item.IdDetallePreventa} className="item__carrito">
-            <p>{item.Cantidad}</p>
-            <p>{item.NombreProducto}</p>
-            <p>{item.NombrePresentacion}</p>
-            <p>{item.PrecioVenta}</p>
-            <p>{item.PrecioVenta * item.Cantidad}</p>
-          </card>
-        </div>
-      </>
-    );
-  });
-}
-
-function getDetallesPago(Pagos, updateMontoPago, updateReferenciaPago) {
-  return Pagos.map((pago, index) => {
-    return (
-      <DetallePago
-        IdTipoPago={pago.IdTipoPago}
-        Monto={pago.Monto}
-        Referencia={pago.Referencia}
-        handleMontoPago={async function(event) {
-          await updateMontoPago(index, event.target.value);
-        }}
-        handleReferenciaPago={function(event) {
-          updateReferenciaPago(index, event.target.value);
-        }}
-      />
-    );
-  });
-}
+// function getDetallesPago(Pagos, updateMontoPago, updateReferenciaPago) {
+//   return Pagos.map((pago, index) => {
+//     return (
+//       <DetallePago
+//         IdTipoPago={pago.IdTipoPago}
+//         Monto={pago.Monto}
+//         Referencia={pago.Referencia}
+//         handleMontoPago={async function(event) {
+//           await updateMontoPago(index, event.target.value);
+//         }}
+//         handleReferenciaPago={function(event) {
+//           updateReferenciaPago(index, event.target.value);
+//         }}
+//       />
+//     );
+//   });
+// }
 const ProcesarValesUI = props => {
   return (
     <>
       <div className="pagos__container">
-        <div className="pagos">
-
-          <div className="encabezado">
-            <div className="mt-3">Procesar Vales</div>
-            <div className="pagos__tipo--comprobante">
-              <button
-                type="button"
-                className={
-                  props.TipoComprobante === FACTURA &&
-                  props.preventa.TipoDocumentoCliente === RUC
-                    ? "pagos__tipo--comprobante--item--active"
-                    : "pagos__tipo--comprobante--item"
-                }
-                value={props.TipoComprobante}
-                onClick={function() {
-                  props.handleTipoComprobante(2);
-                }}
-              >
-                Factura
-              </button>
-              <button
-                type="button"
-                className={
-                  props.TipoComprobante === BOLETA &&
-                  props.preventa.TipoDocumentoCliente === DNI
-                    ? "pagos__tipo--comprobante--item--active"
-                    : "pagos__tipo--comprobante--item"
-                }
-                value={props.TipoComprobante}
-                onClick={function() {
-                  props.handleTipoComprobante(4);
-                }}
-              >
-                Boleta
-              </button>
-            </div>
-            <div className="detalles__pago">
-              <div className="detalles__pago__item">
-              <Vales />
-              </div>
-            </div>
-            <div className="pagos__methods--container">
-              
-            </div>
-            <div className="info__input__container">
-             
-              <div className="input__container">
-                <label>Observaciones</label>
-                <input
-                  className="input"
-                  aria-label="Observaciones"
-                  placeholder=""
-                  value={props.Observaciones}
-                  onChange={props.handleObservaciones}
-                />
-              </div>
-            </div>
-          </div>
-
-          <div className="preventa__container_data">
-            <div className="preventa__cliente">
-              <h6>{props.preventa.Alias}</h6>
-              <p>
-                {props.preventa.NroTipoDocumento + " "}
-                {props.preventa.RazonSocial}
-              </p>
-            </div>
-            <div className="preventa__carrito">
-              <card className="titulo__item__carrito">
-                <p>Cantidad</p>
-                <p>Producto</p>
-                <p>Presentacion</p>
-                <p>Precio</p>
-                <p>Importe</p>
-              </card>
-              {listProductosCarrito(props.detallePreventa)}
-            </div>
+        <div >
+            {/* *************************
+              ***BUSCAR CLIENTE POR DOC**
+              ***************************/}
+            <BuscarClientePorDoc
+                DocChange={props.DocChange}
+                Documento={props.Documento}
+                setActiveInputDoc={props.setActiveInputDoc}
+                TraerClientePorDoc={props.TraerClientePorDoc}
+                dataCliente={props.dataCliente}
+               // handleClickNuevo={this.handleClickNuevo}
+                Alias={props.Alias}
+                AliasChange={props.AliasChange}
+            />
+            
             {/* <Link
               to={"/preVentas/edit/" + original.original.IdPreventa}
               className="btn btn-outline-primary"
@@ -135,11 +57,32 @@ const ProcesarValesUI = props => {
              <i className="fa fa-edit"></i>
             </Link> */}
 
-          </div>
         </div>
-
+<div className="preventa__carrito">
+              <div>
+                <input type="text" id="buscarEmpresa" placeholder="Producto" value={props.buscar} onChange={props.handleChange} autoFocus/>
+              </div>
+              <label></label>
+              <table className="table table-hover" style={{/*border:"2px solid #C2C2C2",*/borderTop:"0px"}}>
+          <thead className="text-center bg-primary text-white col-12">
+            <tr>
+              <th>Producto/Presentación</th>
+              <th>Precio</th>
+              <th>Stock</th>
+              <th>Tipo de Cambio</th>
+              <th>Por Procesar</th>
+              <th>Precio/Und.</th>
+              <th>SubTotal</th>
+            </tr>
+          </thead>
+          <tbody>
+            
+          </tbody>
+        </table>
+        
+            </div>
         <div className="totals__container">
-          <div className="totals__container--item">
+          {/* <div className="totals__container--item">
             <p value={props.TotalGravadas}>
               Gravado <strong>{props.TotalGravadas}</strong>
             </p>
@@ -160,22 +103,19 @@ const ProcesarValesUI = props => {
             <p>
               Redondeo <strong>0.00</strong>
             </p>
-          </div>
+          </div> */}
           <div className="totals__container--item-total">
             <p>Total S./</p>
-            <input type="text" value={props.Total} readOnly></input>
+            <input type="text" value={props.Total.toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2})} readOnly></input>
           </div>
 
           <div className="totals__container--item">
-            <LinkButton
-              to="/vales"
-              className="btn btn-outline-primary mr-3"
-            >
-              <i class="fas fa-chevron-circle-left"></i>
-            </LinkButton>
-            <button
+            
+            <button className="btn btn-outline-primary" type="submit" onClick={props.confirmarStock}>Confirmar Stock <i className="fas fa-sync"></i></button> {/* props.confirmarStockParaProcesar */}
+        
+        {/* <button
               type="submit"
-              className="pagos__boton btn btn-primary"
+              className="pagos__boton btn btn-dark"
               onClick={props.handlePagar}
             >
               Procesar
@@ -195,7 +135,7 @@ const ProcesarValesUI = props => {
                   A4 <i class="fas fa-print"></i>
                 </button>
               </>
-            )}
+            )} */}
           </div>
         </div>
       </div>

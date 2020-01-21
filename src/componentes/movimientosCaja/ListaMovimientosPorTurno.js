@@ -1,6 +1,7 @@
 import React from 'react';
 //FormatoFecha
 import Moment from 'react-moment';
+import 'moment/locale/es';
 //Modal detalle movimientos
 import MovimientosDetalle from "./MovimientosDetalle.js";
 //Modales
@@ -14,7 +15,7 @@ class ListMovimientos extends React.Component{
                 <table id="tableListMov" className="fixed_header table table-hover text-center">
                     <thead className="text-center bg-primary text-white">
                         <tr>
-                            <th width="25px">Día</th>
+                            <th >Día</th>
                             <th >Hora</th>
                             <th >Tipo</th>
                             <th >Monto</th>
@@ -27,7 +28,7 @@ class ListMovimientos extends React.Component{
                         if(this.props.state.btnVerDetallesMov === false){
                             return(
                                 <tr key={obj.IdMovimientoCaja}>
-                                    <td>{obj.FechaHora}</td>
+                                    <td><Moment locale="es" format="DD-MMM-YYYY">{obj.FechaHora}</Moment></td>
                                     <td><Moment languaje="es-ES" format="h:mm:ss a">{obj.FechaHora}</Moment></td>
                                     <td>{obj.Tipo}</td>
                                     <td>{obj.Monto}</td>
@@ -35,8 +36,8 @@ class ListMovimientos extends React.Component{
                         } else {
                             return( 
                                 <tr key={obj.IdMovimientoCaja}>
-                                    <td><Moment languaje="es-ES" format="MMM Do YY">{obj.FechaHora}</Moment></td>
-                                    <td><Moment languaje="es-ES" format="h:mm:ss a">{obj.FechaHora}</Moment></td>
+                                    <td><Moment locale="es" format="DD-MMM-YYYY">{obj.FechaHora}</Moment></td>
+                                    <td><Moment locale="es-ES" format="h:mm:ss a">{obj.FechaHora}</Moment></td>
                                     <td>{obj.Tipo}</td>
                                     <td>{obj.Monto}</td>
                                     <td>
