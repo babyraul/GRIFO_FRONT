@@ -38,7 +38,7 @@ const ProfileView = withRouter(({Usuario, Nombres, history}) => {
       </button>
       <div className="dropdown">
         <button className="link-button" id="dropdownMenuLink" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-          <img className="opciones mx-2" src={opciones} alt="Opciones" />
+          <img className="mx-2" src={opciones} alt="Opciones" />
         </button>
 
         <div className="dropdown-menu dropdown-menu-right" aria-labelledby="dropdownMenuLink">
