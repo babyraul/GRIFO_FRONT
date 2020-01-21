@@ -20,7 +20,7 @@ class RegistrosVentas extends Component {
       reportePLE: null,
       xmlresponse: null,
       objCE: null,
-      xml:null,
+      xml: null,
       Venta: [],
       DetallesVenta: [],
     };
@@ -32,6 +32,7 @@ class RegistrosVentas extends Component {
     this.downloadPLE = this.downloadPLE.bind(this);
     this.handleMonthPickerChange = this.handleMonthPickerChange.bind(this);
     this.handleEnviarVenta = this.handleEnviarVenta.bind(this);
+    this.handleEnviarAnulacion = this.handleEnviarAnulacion.bind(this);
   }
   componentDidMount() {
     const Fecha = new Date();
@@ -44,20 +45,20 @@ class RegistrosVentas extends Component {
     this.getVentas();
     this.getRUC();
 
-    this.intervalId = setInterval(this.getVentas(),5000);
+    this.intervalId = setInterval(this.getVentas(), 5000);
   }
-  
-  componentWillUnmount(){
-      clearInterval(this.intervalId);
+
+  componentWillUnmount() {
+    clearInterval(this.intervalId);
   }
-  
+
   async getVentas() {
     await fetch("/api/ventas/listaCE")
       .then(response => response.json())
-      .then(ventas =>{
+      .then(ventas => {
         console.log(ventas)
         this.setState({ ventas: ventas.respuesta, isLoading: false })
-        }
+      }
       )
       .catch(error => this.setState({ error, isLoading: false }));
   }
@@ -180,7 +181,7 @@ class RegistrosVentas extends Component {
       await this.getVentas();
     };
   }
-  
+
   handleDescargarXML(nameFile) {
     this.setState({
       xml: nameFile,
@@ -190,14 +191,46 @@ class RegistrosVentas extends Component {
   // downloadxml(nameFile){
   //   return `<a href="http://localhost:5000/api/facturador/descargas/xml/${nameFile}">Visit W3Schools</a>`;
   // }
- async sendxml(IdRegistroVentas){
+  async sendxml(IdRegistroVentas) {
     try {
       // console.log("Before1");
-      
+
       const response = await fetch(`/api/configFactElectronica/ce/${IdRegistroVentas}`);
       // console.log("Before2");
       const xmlresponse = await response.json();
       this.setState({ xmlresponse: xmlresponse.respuesta, isLoading: false });
+      // console.log("Respuesta: ", xmlresponse.respuesta);
+      console.log(xmlresponse);
+      return xmlresponse;
+    } catch (error) {
+      this.setState({ error, isLoading: false });
+    }
+  }
+
+  // ANULACION DE COMPROBANTE
+  handleEnviarAnulacion(objAnular) {
+    return async () => {
+      await this.sendxmlanulacion(objAnular);
+      await this.getVentas();
+    };
+  }
+
+  async sendxmlanulacion(comprobante) {
+    try {
+      const config = {
+        method: 'POST',
+        headers: {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(comprobante)
+      };
+      console.log(config);
+      // debugger;
+      const response = await fetch(`/api/configFactElectronica/ce/baja`, config);
+
+      const xmlresponse = await response.json();
+      // this.setState({ xmlresponse: xmlresponse.respuesta, isLoading: false });
       // console.log("Respuesta: ", xmlresponse.respuesta);
       console.log(xmlresponse);
       return xmlresponse;
@@ -236,18 +269,18 @@ class RegistrosVentas extends Component {
   }
 
   handleDescargarPDF(IdRegistroVenta) {
-    return async ()=>{
-      console.log("handleDescargarPDF: ", IdRegistroVenta);  
+    return async () => {
+      console.log("handleDescargarPDF: ", IdRegistroVenta);
       await this.DescargarPDF(IdRegistroVenta);
     }
   }
-  async DescargarPDF(IdRegistroVenta){
+  async DescargarPDF(IdRegistroVenta) {
     await this.getVenta(IdRegistroVenta);
     await this.getDetalleVenta(IdRegistroVenta);
     await printA4(this.state.DetallesVenta, this.state.Venta);
   }
 
-  
+
 
   render() {
     return (
@@ -261,7 +294,7 @@ class RegistrosVentas extends Component {
 
         <div>
           <RegistrosVentasUI
-            {...this.state }
+            {...this.state}
             handleVerVenta={this.handleVerVenta}
             pdfViewer={this.handleSavePDF}
             txtPLE={this.exportTxtPLE}
@@ -269,6 +302,7 @@ class RegistrosVentas extends Component {
             handleEnviarVenta={this.handleEnviarVenta}
             handleDescargarXML={this.handleDescargarXML}
             handleDescargarPDF={this.handleDescargarPDF}
+            handleEnviarAnulacion={this.handleEnviarAnulacion}
           />
         </div>
       </>

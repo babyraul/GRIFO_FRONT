@@ -86,6 +86,7 @@ class Pagos extends Component {
     this.verificarTurno = this.verificarTurno.bind(this);
     //this.getPlazosCredito = this.getPlazosCredito.bind(this);
     this.updateFechaPago = this.updateFechaPago.bind(this);
+    this.handleEnviarVenta = this.handleEnviarVenta.bind(this);
   }
 
   verificarTurno = async () => {
@@ -375,6 +376,23 @@ class Pagos extends Component {
       });
     }
   }
+
+  async handleEnviarVenta(IdRegistroVentas) {
+       await  this.sendxml(IdRegistroVentas);
+    
+  }
+
+ async sendxml(IdRegistroVentas){
+    try {
+      const response = await fetch(`/api/configFactElectronica/ce/${IdRegistroVentas}`);
+      const xmlresponse = await response.json();
+      this.setState({ xmlresponse: xmlresponse.respuesta, isLoading: false });
+      return xmlresponse;
+    } catch (error) {
+      this.setState({ error, isLoading: false });
+    }
+  }
+  
   async registrarVenta(ventaCalculada) {
     await fetch("/api/ventas/new", {
       method: "POST",
@@ -436,7 +454,8 @@ class Pagos extends Component {
 
             Promise.all([
               this.getVenta(IdRegistroVenta),
-              this.getDetalleVenta(IdRegistroVenta)
+              this.getDetalleVenta(IdRegistroVenta),
+              this.handleEnviarVenta(IdRegistroVenta)
             ]);
           } else {
             await this.saveDetalleVale(ventaCalculada, IdRegistroVenta);
