@@ -13,7 +13,8 @@ import {notificationPrecioCosto, notificationStock0,
         notificationFacturaRUC, notificationClienteNoExiste,
         notificationStockSinComprobante, notificationCantidadNegativa,
         notificationBoletaVarios, notificationConfigBoletaRUC,
-        notificationDescuentoMayorTotal, notificationDescuentoGratuito} from './PreVentaNotify'
+        notificationDescuentoMayorTotal, notificationDescuentoGratuito,
+        notificationPrecioMenorAICBPER } from './PreVentaNotify'
 import {FindPrecioMenor, FindPrecioEspecial,
         FindPrecioFamiliar, GetPrecioCosto,
         FindPrecioPorMayor, FindPrecioUnitario} from './PreciosPreventa'
@@ -22,7 +23,7 @@ import parent_icon_header from "../../componentes/images/icons8-barcode-52.png";
 import child_icon_header from "../../componentes/images/icons8-clipboard-52.png";
 import swal from "sweetalert";
 import PreventaAlmacenes from "./PreventaAlmacenes"
-import { RUC, BOLETA, VALE, FACTURA } from "../../Global.js";
+import { RUC, BOLETA, VALE, FACTURA, TRIBUTO, ICBPER } from "../../Global.js";
 import PreventaModalDescuentos from "./PreventaModalDescuentos.js";
 import { calcularVenta, setPreciosYDescuento, setValorUnitario} from "../../helpers/calcularVenta.js";
 
@@ -1074,41 +1075,75 @@ class PreVentaEdit extends React.Component{
         const key=listaItems.indexOf(item)
         
         const {value } = event.target;
+        if (listaItems[key].Tributos.includes(TRIBUTO.ICBPER)) {
+            if (value>=ICBPER) {
+                listaItems[key].PrecioVenta = parseFloat(value)
+                const {
+                    PrecioVenta,
+                    Tributos,
+                    TasaISC,
+                    Cantidad,
+                    Gratuito,
+                    Descuento} = item
 
-        if (value>=0) {
-            listaItems[key].PrecioVenta = parseFloat(value)
-            const {
-                PrecioVenta,
-                Tributos,
-                TasaISC,
-                Cantidad,
-                Gratuito,
-                Descuento} = item
+                const itemcalculo = {
+                    PrecioVenta,
+                    Tributos,
+                    TasaISC,
+                    Cantidad,
+                    Gratuito,
+                    Descuento}
+                // debugger
+                const newValorUnitario = setValorUnitario(itemcalculo)
+                // debugger
+                listaItems[key].ValorUnitario = newValorUnitario
 
-            const itemcalculo = {
-                PrecioVenta,
-                Tributos,
-                TasaISC,
-                Cantidad,
-                Gratuito,
-                Descuento}
-            
-            const newValorUnitario = setValorUnitario(itemcalculo)
-
-            listaItems[key].ValorUnitario = newValorUnitario
-
-            if (item.mensaje=="") {
-                listaItems[key].Total=value*listaItems[key].Cantidad - listaItems[key].Descuento
+                if (item.mensaje=="") {
+                    listaItems[key].Total=value*listaItems[key].Cantidad - listaItems[key].Descuento
+                    //debugger
+                    this.setState(this.state.detallePreventa)
+                    this.montoTotalDetalle(listaItems)
+                }
                 //debugger
-                this.setState(this.state.detallePreventa)
-                this.montoTotalDetalle(listaItems)
+                this.ActualizarDetallePreventa(listaItems[key])
+            }else{
+                notificationPrecioMenorAICBPER()
             }
-            //debugger
-            this.ActualizarDetallePreventa(listaItems[key])
         }else{
-            listaItems[key].PrecioVenta=parseFloat(value*-1)
+            if (value>=0) {
+                listaItems[key].PrecioVenta = parseFloat(value)
+                const {
+                    PrecioVenta,
+                    Tributos,
+                    TasaISC,
+                    Cantidad,
+                    Gratuito,
+                    Descuento} = item
+
+                const itemcalculo = {
+                    PrecioVenta,
+                    Tributos,
+                    TasaISC,
+                    Cantidad,
+                    Gratuito,
+                    Descuento}
+                // debugger
+                const newValorUnitario = setValorUnitario(itemcalculo)
+                // debugger
+                listaItems[key].ValorUnitario = newValorUnitario
+
+                if (item.mensaje=="") {
+                    listaItems[key].Total=value*listaItems[key].Cantidad - listaItems[key].Descuento
+                    //debugger
+                    this.setState(this.state.detallePreventa)
+                    this.montoTotalDetalle(listaItems)
+                }
+                //debugger
+                this.ActualizarDetallePreventa(listaItems[key])
+            }else{
+                listaItems[key].PrecioVenta=parseFloat(value*-1)
+            }
         }
-        
     }
 
     DescuentoChange =(event,item) => {
