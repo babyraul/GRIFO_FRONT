@@ -75,6 +75,9 @@ class PreProcesarValesEdit extends React.Component{
         this.handleChange = this.handleChange.bind(this);
     this.AddProductoInList = this.AddProductoInList.bind(this)
     this.RemoveProductoInList = this.RemoveProductoInList.bind(this)
+    this.AgregarCantidadDet = this.AgregarCantidadDet.bind(this)
+    this.RestarCantidadDet = this.RestarCantidadDet.bind(this)
+
     }
 
     componentDidMount = async () => {
@@ -591,6 +594,50 @@ ActualizarStockValePreProcesarVale = ( item,variacionStock ) => {
         
         this.ActualizarStockValePreProcesarVale(item,item.Cantidad)
       }
+
+      
+AgregarCantidadDet(item){
+
+    const Stock=this.StockDisponible(item)
+  
+    if (Stock>=1 ){
+        const listaItems= this.state.detallePreProcesarVale.productosVale
+        const key=listaItems.indexOf(item)
+  
+        listaItems[key].Cantidad++
+  
+        // FindPrecioPorMayor(this.state.dataProductos.productos,item)
+  
+        listaItems[key].Total=listaItems[key].Cantidad*listaItems[key].PrecioVenta
+        this.setState(this.state.detallePreProcesarVale)
+        this.montoTotalDetalle(listaItems)
+        this.ActualizarDetallePreProcesarVales(item)
+        this.ActualizarStockValePreProcesarVale(item,-1)
+  
+    }else{
+        notificationStock0(item)
+    }
+    
+  }
+
+  RestarCantidadDet(item){
+    const listaItems= this.state.detallePreProcesarVale.productosVale
+    const key=listaItems.indexOf(item)
+  
+    if (listaItems[key].Cantidad>1) {
+        listaItems[key].Cantidad--
+  
+        // FindPrecioPorMayor(this.state.dataProductos.productos,item)
+  
+        listaItems[key].Total=listaItems[key].Cantidad*listaItems[key].PrecioVenta
+        this.setState(this.state.detallePreProcesarVale)
+        this.montoTotalDetalle(listaItems)
+  
+        this.ActualizarDetallePreProcesarVales(item)
+        this.ActualizarStockValePreProcesarVale(item,1)
+    }
+    
+  }
 
       RemoveDetallePreProcesarVale = item => {
         this.setState({ loading: true, error: null });
