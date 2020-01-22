@@ -397,9 +397,17 @@ async function printTicket(DetallesVenta, Venta) {
     FirmaSection2.write(`AUTOTIZADO MEDIANTE R.S. Nº 155-2017-SUNAT`);
 
     FirmaSection3.write(`WWW.MIFACTURAPERU.COM`);
+
+  const logom = loadImage("/mifacturaperu.png"); 
+  const logoMFP = await logom;
+
+  doc.addImage(logoMFP, "PNG", 32, LetrasSection.y + 67, 17, 20); 
+  
   }
 
   const finalTicket = AliasSection.y + 1.5;
+
+
   if (Venta.IdTipoDocumentoSunat === VALE) {
     const NoValidoStyle = new Style(9, "bold", 1);
 
@@ -412,11 +420,7 @@ async function printTicket(DetallesVenta, Venta) {
     );
 
     NoValidoSection.write(`NO ES UN COMPROBANTE DE PAGO`);
-  }
-  const logom = loadImage("/mifacturaperu.png"); 
-  const logoMFP = await logom;
-
-  doc.addImage(logoMFP, "PNG", 32, LetrasSection.y + 67, 17, 20);  
+  } 
 
   doc.autoPrint();
   window.open(doc.output("bloburl"), "_blank");
