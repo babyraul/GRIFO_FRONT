@@ -302,34 +302,38 @@ InputPrecioVentaChange =(event,item)=>{
   const key=listaItems.indexOf(item)
   
   const {value } = event.target;
+  if (value>=0){
+    listaItems[key].PrecioVenta=parseFloat(value)
+    const {
+        PrecioVenta,
+        Tributos,
+        TasaISC,
+        Cantidad,
+        Gratuito,
+        Descuento} = item
 
-  listaItems[key].PrecioVenta=value
-  const {
-      PrecioVenta,
-      Tributos,
-      TasaISC,
-      Cantidad,
-      Gratuito,
-      Descuento} = item
+    const itemcalculo = {
+        PrecioVenta,
+        Tributos,
+        TasaISC,
+        Cantidad,
+        Gratuito,
+        Descuento}
+    
+    const newValorUnitario = setValorUnitario(itemcalculo)
 
-  const itemcalculo = {
-      PrecioVenta,
-      Tributos,
-      TasaISC,
-      Cantidad,
-      Gratuito,
-      Descuento}
-  
-  const newValorUnitario = setValorUnitario(itemcalculo)
-
-  listaItems[key].ValorUnitario = newValorUnitario
-  this.setState(this.state.dataProductosMostrar)
-  if (item.mensaje=="") {
-      listaItems[key].Total=value*listaItems[key].Cantidad
-      this.montoTotalDetalle(listaItems)
+    listaItems[key].ValorUnitario = newValorUnitario
+    
+    if (item.mensaje=="") {
+        listaItems[key].Total=value*listaItems[key].Cantidad
+        this.setState(this.state.dataProductosMostrar)
+        this.montoTotalDetalle(listaItems)
+    }
+    this.ActualizarDetallePreProcesarVales(listaItems[key])
   }
- 
-  //this.ActualizarDetallePreventa(listaItems[key])
+  else{
+      listaItems[key].PrecioVenta=parseFloat(value*-1)
+    }
 }
 
 montoTotalDetalle=(items)=>{

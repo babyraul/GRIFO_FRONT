@@ -658,6 +658,82 @@ AgregarCantidadDet(item){
         }
       }
 
+      InputCantidadDetalleChange = (event,item) => {
+        // console.log(event.target)
+        const Stock=this.StockDisponible(item)
+      
+        const listaItems= this.state.detallePreProcesarVale.productosVale
+        const key=listaItems.indexOf(item)
+      
+        const {value} = event.target;
+      
+        const variacionStock = value - listaItems[key].Cantidad
+      
+        if (value>-0.1) {
+            if (Stock>variacionStock) {
+                listaItems[key].Cantidad=value
+      
+                // FindPrecioPorMayor(this.state.dataProductos.productos,item)
+                // listaItems[key].PrecioVenta=listaItems[key].PrecioVenta.toLocaleString("en", {
+                //     minimumFractionDigits: 2,
+                //     maximumFractionDigits: 2
+                //     })  
+                listaItems[key].Total=value*listaItems[key].PrecioVenta
+      
+                this.setState(this.state.detallePreProcesarVale)
+                this.montoTotalDetalle(listaItems)
+                    this.ActualizarDetallePreProcesarVales(listaItems[key])
+                    this.ActualizarStockValePreProcesarVale(listaItems[key],0-variacionStock)
+      
+            }else{
+                notificationStock0(item)
+            }
+        }else{
+            notificationCantidadNegativa()
+        }
+      
+      };
+
+      InputPrecioVentaChange =(event,item)=>{
+        const listaItems= this.state.detallePreProcesarVale.productosVale
+        const key=listaItems.indexOf(item)
+        
+        const {value } = event.target;
+
+        if (value>=0){
+          listaItems[key].PrecioVenta=parseFloat(value)
+          const {
+              PrecioVenta,
+              Tributos,
+              TasaISC,
+              Cantidad,
+              Gratuito,
+              Descuento} = item
+      
+          const itemcalculo = {
+              PrecioVenta,
+              Tributos,
+              TasaISC,
+              Cantidad,
+              Gratuito,
+              Descuento}
+          
+          const newValorUnitario = setValorUnitario(itemcalculo)
+      
+          listaItems[key].ValorUnitario = newValorUnitario
+          
+          if (item.mensaje=="") {
+              listaItems[key].Total=value*listaItems[key].Cantidad
+              this.setState(this.state.detallePreProcesarVale)
+              this.montoTotalDetalle(listaItems)
+          }
+          this.ActualizarDetallePreProcesarVales(listaItems[key])
+        }
+        else{
+            listaItems[key].PrecioVenta=parseFloat(value*-1)
+          }
+      }
+
     handleTipoComprobante(IdTipoDocumentoSunat) {
         /******FACTURA SE PUEDE CON RUC, BOLETA/VALE CON AMBOS********* */
         switch (IdTipoDocumentoSunat) {
