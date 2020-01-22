@@ -74,6 +74,7 @@ class PreProcesarValesEdit extends React.Component{
         this.getProductosPorProcesar = this.getProductosPorProcesar.bind(this);
         this.handleChange = this.handleChange.bind(this);
     this.AddProductoInList = this.AddProductoInList.bind(this)
+    this.RemoveProductoInList = this.RemoveProductoInList.bind(this)
     }
 
     componentDidMount = async () => {
@@ -92,7 +93,11 @@ class PreProcesarValesEdit extends React.Component{
                 })
             })
         })
+        this.intervalo=setInterval(this.getProductosPorProcesar,3000)
     };
+    componentWillUnmount(){
+        clearInterval(this.intervalo)
+    }
 
     getProductosPorProcesar = async() => {
         this.setState({ loading: true, error: null });
@@ -573,6 +578,38 @@ ActualizarStockValePreProcesarVale = ( item,variacionStock ) => {
     StockDisponible=producto=>{
         return (producto.Stock / producto.TipoCambio)
     }
+    
+    RemoveProductoInList(item){
+        this.state.dataProductosPreMostrar.respuesta.splice(this.state.dataProductosPreMostrar.respuesta.indexOf(item),1)
+        this.setState(this.state.dataProductosPreMostrar)
+      
+        this.state.detallePreProcesarVale.productosVale.splice(this.state.detallePreProcesarVale.productosVale.indexOf(item),1)
+        this.setState(this.state.dataProductosPreMostrar)
+        this.montoTotalDetalle(this.state.detallePreProcesarVale.productosVale)
+      
+        this.RemoveDetallePreProcesarVale(item)
+        
+        this.ActualizarStockValePreProcesarVale(item,item.Cantidad)
+      }
+
+      RemoveDetallePreProcesarVale = item => {
+        this.setState({ loading: true, error: null });
+      
+        try {
+            fetch(`/api/vales/deleteDetPreProcesarVale/${item.IdDetallePreProcesarVales}`,{
+                method:"DELETE",
+                headers: {
+                    Accept: "application/json",
+                    "Content-Type": "application/json"
+                }
+            })
+        } catch (error) {
+            this.setState({
+                loading: false,
+                error: error
+            });
+        }
+      }
 
     handleTipoComprobante(IdTipoDocumentoSunat) {
         /******FACTURA SE PUEDE CON RUC, BOLETA/VALE CON AMBOS********* */
