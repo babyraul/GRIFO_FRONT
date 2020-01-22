@@ -45,9 +45,9 @@ class ProcesarVales extends Component {
     dataProductosMostrar: {
       productosVale:[]
   },
-  datastockproductosVales:{
-    stockproductosVale:[]
-  },
+  // datastockproductosVales:{
+  //   stockproductosVale:[]
+  // },
     buscar:"",
     Documento:"99999999",
     dataCliente:[],
@@ -467,10 +467,11 @@ AddProductoInList =async(item)=>{
                   ...dp,
                   // Stock:dp.Stock / dp.TipoCambio, //Aca se hace la conversion por tipo de cambio solo que se va a mostrar en pantalla porProcesar
                   Cantidad:1,
-                  PrecioVenta:dp.Precio, 
+                  PrecioVenta:Math.round(dp.Precio * 100) / 100,  
                   Total:dp.Precio,
                   mensaje:"",
                   IdDetallePreProcesarVale:"",
+                  Tributos:dp.Tributos,
                   // SubTotal:0,
                   // añadirProcesar:true, //Este va a evaluar si se procesa el producto o no. (disabled => true)
                 }))

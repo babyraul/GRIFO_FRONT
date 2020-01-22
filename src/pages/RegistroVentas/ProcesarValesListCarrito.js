@@ -2,6 +2,7 @@ import React from "react";
 
 class ProcesarValesListCarrito extends React.Component {
   render() {
+    console.log(this.props)
     return (
       <React.Fragment>
         <div id="tableDetProdPreventa">
@@ -87,7 +88,7 @@ class ProcesarValesListCarrito extends React.Component {
                                 type="number"
                                 style={{ backgroundColor: "#BBBBBB" }}
                                 step="any"
-                                min="1"
+                                min="0"
                                 max="999999.999999"
                                 name="Cantidad"
                                 className="inputCantidadDet col-5"
@@ -101,10 +102,9 @@ class ProcesarValesListCarrito extends React.Component {
                                 style={{ backgroundColor: "#2E60FA", color: "white" }}
                                 step="any"
                                 min="0"
-                                max="999999.999999" 
                                 name="PrecioVenta"
                                 className="inputPrecioVentaDet col-5"
-                                value={DetItem.PrecioVenta.toLocaleString('en-GB', { maximumFractionDigits: 2 })
+                                value={DetItem.PrecioVenta
                                 }
                                 onChange={e => this.props.InputPrecioVentaChange(e, DetItem)}
                                
