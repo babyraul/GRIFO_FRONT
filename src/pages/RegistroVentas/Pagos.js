@@ -161,7 +161,8 @@ class Pagos extends Component {
       TotalIGV: ventaCalculada.IGV,
       TotalICBPER: ventaCalculada.ICBPER,
       ISC: ventaCalculada.ISC,
-      IVAP: ventaCalculada.IVAP     
+      IVAP: ventaCalculada.IVAP ,
+      Gratuitas: ventaCalculada.Gratuitas
     });
 
     return;
@@ -494,7 +495,8 @@ class Pagos extends Component {
         detalle.IVAP,
         detalle.TasaISC,
         detalle.ValorUnitario,
-        detalle.DescuentoSI
+        detalle.DescuentoSI,
+        detalle.Gratuito
       ];
     });
 
@@ -541,7 +543,8 @@ class Pagos extends Component {
         detalle.IVAP,
         detalle.TasaISC,
         detalle.ValorUnitario,
-        detalle.DescuentoSI
+        detalle.DescuentoSI,
+        detalle.Gratuito
       ];
     });
 
@@ -570,8 +573,6 @@ class Pagos extends Component {
   }
 
   async getVenta(IdRegistroVenta) {
-    var IdRegistroVenta = this.state.IdRegistroVenta;
-
     await fetch(`/api/ventas/get/${IdRegistroVenta}`)
       .then(response => response.json())
       .then(
@@ -585,8 +586,7 @@ class Pagos extends Component {
 
       .catch(error => this.setState({ error, isLoading: false }));
   }
-  async getDetalleVenta(IdRegistroVenta) {
-    var IdRegistroVenta = this.state.IdRegistroVenta;
+  async getDetalleVenta(IdRegistroVenta) {    
 
     await fetch(`/api/ventas/detalles/${IdRegistroVenta}`)
       .then(response => response.json())
