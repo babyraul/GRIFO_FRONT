@@ -107,7 +107,7 @@ class PreProcesarValesEdit extends React.Component{
             try {
                 const response = await fetch(`/api/vales/productosVale`);
                 const data = await response.json();
-                console.log("getProductosPorProcesar ", data)
+                // console.log("getProductosPorProcesar ", data)
                 this.setState({
                     dataProductos: data
                 });
@@ -199,7 +199,7 @@ class PreProcesarValesEdit extends React.Component{
               );
               
               const preProcesarVale = await response.json();
-               console.log("preProcesarVale ", preProcesarVale)
+            //    console.log("preProcesarVale ", preProcesarVale)
               this.setState({
                 IdPreProcesarVale: preProcesarVale.respuesta[0].IdPreProcesarVale,
                 Total:preProcesarVale.respuesta[0].Total,
@@ -658,6 +658,48 @@ AgregarCantidadDet(item){
         }
       }
 
+      handleOnDeletePreProcesarVales(listaDetalle,IdPreProcesarVale) {
+        return async () => {
+          const willDelete = await swal({
+            title: "¿Está seguro?",
+            text: "¿Borrar de Vales no Generados?",
+            icon: "warning",
+            buttons: true,
+            dangerMode: true,
+            closeOnClickOutside: false
+          });
+    
+          if (willDelete) {
+            await this.CancelarPreProcesarVales(listaDetalle)
+                .then(()=>{this.DeletePreProcesarVales(IdPreProcesarVale)})
+          }
+        };
+      }
+
+      CancelarPreProcesarVales = async (listaDetalle) =>{
+        for (let i = 0; i < listaDetalle.length; i++) {
+            this.ActualizarStockValePreProcesarVale(listaDetalle[i],listaDetalle[i].Cantidad)
+        }
+    }
+
+    DeletePreProcesarVales = async (IdPreProcesarVale) => {
+        try {
+            fetch(`/api/vales/deletePreProcesarVales/${IdPreProcesarVale}`,{
+                method:"DELETE",
+                headers: {
+                    Accept: "application/json",
+                    "Content-Type": "application/json"
+                }
+            })
+            .then(()=>this.props.history.push(`/procesarvales/PreProcesarValesList`))
+        } catch (error) {
+            this.setState({
+                loading: false,
+                error: error
+            });
+        }
+    }
+
       InputCantidadDetalleChange = (event,item) => {
         // console.log(event.target)
         const Stock=this.StockDisponible(item)
@@ -1027,21 +1069,21 @@ AgregarCantidadDet(item){
                         <div className="totals__containerPreventa--item">
                             <button
                                 className="generar__boton btn btn-primary"
-                                onClick={()=>this.handleGenerarPreventa(this.state.IdPreventa)}
+                                // onClick={()=>this.handleGenerarPreventa(this.state.IdPreProcesarVale)}
                             >
-                            Generar
+                            Procesar
                             </button>
                             {   /****SI EXISTE LOCATION.FROM, REGRESA NULL** */
                                 this.props.location.from ? null:
                                 /**Y SI NO EXISTE, REGRESA EL BOTON** */
                                 <button
                                 className="cancelar__boton btn btn-danger ml-2"
-                                // onClick={this.handleOnDeletePreventa(
-                                //     this.state.detallePreventa.productosVale,
-                                //     this.state.IdPreventa
-                                //     )}
+                                onClick={this.handleOnDeletePreProcesarVales(
+                                    this.state.detallePreProcesarVale.productosVale,
+                                    this.state.IdPreProcesarVale
+                                    )}
                                 >
-                                Cancelar Preventa
+                                Eliminar
                                 </button> 
                             }
                             
