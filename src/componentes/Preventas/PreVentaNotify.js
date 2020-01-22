@@ -101,3 +101,13 @@ export function notificationDescuentoGratuito() {
     timeout: 2000
   }).show();
 }
+
+export function notificationPrecioMenorAICBPER() {
+  new Noty({
+    type: "warning",
+    theme: "bootstrap-v4",
+    layout: "topCenter",
+    text: `EL PRECIO DE VENTA NO PUEDE SER MENOR AL IMPUESTO POR ICBPER`,
+    timeout: 2000
+  }).show();
+}
