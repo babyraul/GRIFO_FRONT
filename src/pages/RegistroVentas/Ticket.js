@@ -69,14 +69,14 @@ async function printTicket(DetallesVenta, Venta) {
 
   const logoP = loadLogoImage(Venta.Ruc);
   const logo = await logoP;
-  doc.addImage(logo, "PNG", 13, 10, 55, 0);
+  doc.addImage(logo, "PNG", 20, 1, 40, 40);
 
   doc.setDrawColor(0, 0, 0);
-  doc.line(4, 25, 76, 25);
+  doc.line(4, 30, 76, 30);
 
   const ComprobanteStyle = new Style(10, "bold", 1);
 
-  const ComprobanteSection = new Section(doc, 24, 30, ComprobanteStyle, 55);
+  const ComprobanteSection = new Section(doc, 24, 35, ComprobanteStyle, 55);
 
   const ComprobanteSection2 = new Section(
     doc,
