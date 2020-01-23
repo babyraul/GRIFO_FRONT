@@ -129,7 +129,7 @@ class GestionPreventas extends Component {
 
   render() {
     return (
-      <div>
+      <div id="gestionPreventas">
         <Header
           parent_icon={parent_icon_header}
           child_icon={child_icon_header}
