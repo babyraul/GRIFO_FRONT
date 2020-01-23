@@ -67,6 +67,7 @@ class PreProcesarValesEdit extends React.Component{
             DetallesVenta: [],
 
             Estado:"",
+            IdMoneda:1,
             Gravado:0,
             Inafecto:0,
             ICBPERPreProcesarVale:0,
@@ -152,7 +153,7 @@ class PreProcesarValesEdit extends React.Component{
             loading: false,
             dataProductosPreMostrar: data
           });
-          //console.log(this.state.dataProductosPreMostrar.respuesta)
+          console.log(this.state.dataProductosPreMostrar.respuesta)
           this.MostrarListaDetalle(this.state.dataProductosPreMostrar.respuesta)
         } catch (error) {
           this.setState({ loading: false, error: error });
@@ -606,7 +607,7 @@ ActualizarStockValePreProcesarVale = ( item,variacionStock ) => {
                             IdCliente:this.state.IdCliente,
                             Total:this.state.totalMonto,
                             Alias:this.state.Alias,
-                            IdTipoDocumentoSunat:this.state.IdTipoDocumentoSunat
+                            IdTipoDocumentoSunat:this.state.IdTipoDocumentoSunat,
                         }),
                         headers: {
                             Accept: "application/json",
@@ -614,11 +615,15 @@ ActualizarStockValePreProcesarVale = ( item,variacionStock ) => {
                         }
                     })
                     .then(res => res.json())
-                    .then(async() => {
-
-                        const ventacalculada = await this.calcularVenta(this.state.detallePreProcesarVale.productosVale) //Descuento = Input Descuento
+                    .then(async(respuesta) => {
+                        this.setState({
+                            Estado:"GENERADO"
+                        })
+                        console.log(respuesta)
+                        const ventacalculada = await this.calcularVenta(respuesta) //Descuento = Input Descuento
+                        // console.log(ventacalculada)
                         this.registrarVenta(ventacalculada)
-                        this.props.history.push(`/procesarvales/PreProcesarValesList`)
+                        
                     }) // /pagos/${IdPreProcesarVale}
                     .catch(err => console.log(err));
                     
@@ -635,6 +640,7 @@ ActualizarStockValePreProcesarVale = ( item,variacionStock ) => {
     }
 
     async registrarVenta(ventaCalculada) {
+        console.log(this.state.IdTipoDocumentoSunat)
         await fetch("/api/ventas/new", {
           method: "POST",
           body: JSON.stringify({
@@ -643,7 +649,7 @@ ActualizarStockValePreProcesarVale = ( item,variacionStock ) => {
             TipoTabla: "PreProcesarVales",
             Estado: this.state.Estado,
             IdModalidadPago: CONTADO,
-            IdTipoComprobante: this.state.TipoComprobante,
+            IdTipoComprobante: this.state.IdTipoDocumentoSunat,
             IdMoneda: this.state.IdMoneda,
             TipoCambio: this.state.TipoCambio,
             TasaIGV: this.state.TasaIGV,
@@ -742,8 +748,10 @@ ActualizarStockValePreProcesarVale = ( item,variacionStock ) => {
               DetallesVenta: DetallesVenta.respuesta,
               isLoading: false
             })
+            
           )
           .catch(error => this.setState({ error, isLoading: false }));
+          this.props.history.push(`/procesarvales/PreProcesarValesList`)
       }
 
       async saveDetalleVenta(ventaCalculada, IdRegistroVenta) {
@@ -794,7 +802,7 @@ ActualizarStockValePreProcesarVale = ( item,variacionStock ) => {
         }
       }
 
- calcularVenta = async(items) => {
+ calcularVenta = async(respuesta) => {
     
     // const TasaIGV = this.state.TasaIGV;
     // const TasaICBPER = this.state.TasaICBPER;
@@ -824,48 +832,34 @@ ActualizarStockValePreProcesarVale = ( item,variacionStock ) => {
 
     // console.log(datosParaCalculo);
     // const venta = calcularVenta(datosParaCalculo);
-        const TasaIGV = this.state.TasaIGV;
-        const TasaICBPER = this.state.TasaICBPER;
+        const TasaIGV = respuesta.TasaIGV;
+        const TasaICBPER = respuesta.TasaICBPER;
         const TasaIVAP = IVAP;
         const Descuento = 0;
-    const lista = items.map(item=>{
-        
-        const {
-            ValorUnitario,
-            Cantidad,
-            Descuento,
-            Tributos,
-            TasaISC,
-            IdStock,
-            PrecioReferencial,
-            IdAfectacionIgv,
-            IdPresentacion,
-            TipoCambio,
-            Gratuito,} = item
-        return({
-            ValorUnitario,
-            Cantidad,
-            Descuento,
-            Tributos,
-            TasaISC,
-            IdStock,
-            PrecioReferencial,
-            IdAfectacionIgv,
-            IdPresentacion,
-            TipoCambio,
-            Gratuito,
-        })
-    })
     
-    const PreProcesarVale ={
+    const datosParaCalculo ={
         Descuento,
         TasaIGV,
         TasaICBPER,
         TasaIVAP,
-        Items:lista
+        Items: this.state.dataProductosPreMostrar.respuesta.map(detalle=>{
+            return{
+                ValorUnitario: detalle.ValorUnitario,
+                Cantidad: detalle.Cantidad,
+                Descuento: detalle.Descuento,
+                Tributos: JSON.parse(detalle.Tributos),
+                TasaISC: detalle.TasaIsc,
+                IdStock: detalle.IdStock,
+                PrecioReferencial: detalle.PrecioReferencial,
+                IdAfectacionIgv: detalle.IdAfectacionIgv,
+                IdPresentacion: detalle.IdPresentacion,
+                TipoCambio: detalle.TipoCambio,
+                Gratuito: detalle.Gratuito
+            } 
+        })
     }
     // debugger
-    const venta = calcularVenta(PreProcesarVale)
+    const venta = calcularVenta(datosParaCalculo)
 
     console.log("revisar - ",venta);
     return venta;
