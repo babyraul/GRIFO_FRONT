@@ -15,7 +15,9 @@ class Kardex extends React.Component{
             data:[],
             isLoading: false,
             error: null,
-            IdProducto: ""
+            IdProducto: "",
+            FechaInicio:"",
+            FechaFin:""
         }
     }
 
@@ -40,8 +42,34 @@ class Kardex extends React.Component{
     }
 
     handleProductoChange(e){
-        console.log(e.value)
+        //console.log(e.value)
         this.setState({ IdProducto: e.value });
+    }
+    
+    FechaChange(e) {
+        const { name,value } = e.target;
+        console.log(value)
+        this.setState({
+            [name]: value
+        });
+    }
+
+    async GetKardex(){
+        this.setState({ loading: true, error: null });
+        try {
+            const response = await fetch(
+                `/api/kardex/getProductoKardex/IdProducto=${this.state.IdProducto}&FechaInicio=${this.state.FechaInicio}&FechaFin=${this.state.FechaFin}`
+            ).then(res => res.json())
+            .then(data => console.log(data))
+            .catch(err => console.log("asd",err));
+            const items = await response.json();
+            console.log(items)
+        } catch (error) {
+            this.setState({
+                loading: false,
+                error: error,
+              });
+            }
     }
 
     render(){
@@ -56,6 +84,26 @@ class Kardex extends React.Component{
                     placeholder="Seleccionar Producto"
                     //required
                 />
+                
+                <label>Fecha Inicio</label>
+                <input
+                    className="FechaInicio"
+                    name="FechaInicio"
+                    onChange={(e)=>this.FechaChange(e)}
+                    type="date"
+                    value={this.state.FechaInicio}
+                    //required
+                />
+                <label>Fecha Fin</label>
+                <input
+                    className="FechaFin"
+                    name="FechaFin"
+                    onChange={(e)=>this.FechaChange(e)}
+                    type="date"
+                    value={this.state.FechaFin}
+                    //required
+                />
+                <button onClick={()=>this.GetKardex()}>Cargar</button>
                 
             </React.Fragment>
         )
