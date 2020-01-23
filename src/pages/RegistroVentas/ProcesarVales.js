@@ -7,7 +7,12 @@ import {
 } from "../../Global";
 
 import { RUC, BOLETA, VALE, FACTURA } from "../../Global.js";
-import {notificationFacturaRUC,notificationClienteNoExiste, notificationStock0, notificationPrecioMenorAICBPER, notificationCantidadNegativa} from '../../componentes/Preventas/PreVentaNotify'
+import {notificationPrecioCosto, notificationStock0,
+  notificationFacturaRUC, notificationClienteNoExiste,
+  notificationStockSinComprobante, notificationCantidadNegativa,
+  notificationConfigBoletaRUC, notificationBoletaVarios, 
+  notificationDescuentoMayorTotal, notificationDescuentoGratuito,
+  notificationPrecioMenorAICBPER} from '../../componentes/Preventas/PreVentaNotify'
 
 import jsPDF from "jspdf";
 import { Redirect } from "react-router-dom";
@@ -1092,70 +1097,65 @@ StockDisponible=producto=>{
   return (producto.Stock / producto.TipoCambio) 
 }
 
-async handleGenerarPreventa(IdPreProcesarVale){
-  //console.log(this.state.BoletaRuc)
-  // if (this.state.BoletaRuc===1) {
-  //     if (this.state.dataCliente.IdTipoDocumento===RUC && this.state.IdTipoDocumentoSunat===BOLETA) {
-  //             const willGenerar = await swal({
-  //                 title: "¿Está seguro?",
-  //                 text: "¿Generar una Boleta con RUC?",
-  //                 icon: "warning",
-  //                 buttons: true,
-  //                 dangerMode: true,
-  //                 closeOnClickOutside: false
-  //             });
-  //             if (willGenerar) {
-  //                 this.GenerarPreVenta(IdPreProcesarVale)
-  //             }
-  //     } else {
-  //         this.GenerarPreVenta(IdPreProcesarVale)
-  //     }
-  // } else {
-  //     if (this.state.dataCliente.IdTipoDocumento===RUC && this.state.IdTipoDocumentoSunat===BOLETA) {
-  //         notificationConfigBoletaRUC()
-  //     } else {
-  //         this.GenerarPreVenta(IdPreProcesarVale)
-  //     }
-  // }
+async handleGenerarPreProcesarVales(IdPreProcesarVale){
+      if (this.state.dataCliente.IdTipoDocumento===RUC && this.state.IdTipoDocumentoSunat===BOLETA) {
+              const willGenerar = await swal({
+                  title: "¿Está seguro?",
+                  text: "¿Generar una Boleta con RUC?",
+                  icon: "warning",
+                  buttons: true,
+                  dangerMode: true,
+                  closeOnClickOutside: false
+              });
+              if (willGenerar) {
+                  this.GenerarPreProcesarVales(IdPreProcesarVale)
+              }
+      } else {
+          this.GenerarPreProcesarVales(IdPreProcesarVale)
+      }
   
 }
 
-GenerarPreVenta = async(IdPreProcesarVale) => {
-  // this.setState({ loading: true, error: null });
-  // if (this.state.IdCliente!=0) {
-  //     if (this.state.dataCliente.NroTipoDocumento=="99999999" 
-  //         && this.state.IdTipoDocumentoSunat===BOLETA && this.state.totalMonto>=700) {
-  //         notificationBoletaVarios()
-  //     }else{
-  //         try {
-  //             fetch(`/api/preVentas/GenerarPreVenta/${IdPreProcesarVale}`,{
-  //                 method:"PUT",
-  //                 body: JSON.stringify({
-  //                     Estado:"GENERADO",
-  //                     IdCliente:this.state.IdCliente,
-  //                     Total:this.state.totalMonto,
-  //                     Alias:this.state.Alias,
-  //                     IdTipoDocumentoSunat:this.state.IdTipoDocumentoSunat
-  //                 }),
-  //                 headers: {
-  //                     Accept: "application/json",
-  //                     "Content-Type": "application/json"
-  //                 }
-  //             })
-  //             .then(res => res.json())
-  //             .then(() => /*window.location.reload(true)*/this.props.history.push(`/pagos/${IdPreProcesarVale}`))
-  //             .catch(err => console.log(err));
+GenerarPreProcesarVales = async(IdPreProcesarVale) => {
+  this.setState({ loading: true, error: null });
+  if (this.state.IdCliente!=0) {
+      if (this.state.dataCliente.NroTipoDocumento=="99999999" 
+          && this.state.IdTipoDocumentoSunat===BOLETA && this.state.totalMonto>=700) {
+          notificationBoletaVarios()
+      }else{
+          try {
+              fetch(`/api/vales/GenerarPreProcesarVale/${IdPreProcesarVale}`,{
+                  method:"PUT",
+                  body: JSON.stringify({
+                      Estado:"GENERADO",
+                      IdCliente:this.state.IdCliente,
+                      Total:this.state.totalMonto,
+                      Alias:this.state.Alias,
+                      IdTipoDocumentoSunat:this.state.IdTipoDocumentoSunat
+                  }),
+                  headers: {
+                      Accept: "application/json",
+                      "Content-Type": "application/json"
+                  }
+              })
+              .then(res => res.json())
+              .then(() => {
+
+              //  this.registrarVenta(ventacalculada);
+               
+              this.props.history.push(`/procesarvales/PreProcesarValesList`)}) // /pagos/${IdPreProcesarVale}
+              .catch(err => console.log(err));
               
-  //         } catch (error) {
-  //             this.setState({
-  //                 loading: false,
-  //                 error: error
-  //             });
-  //         }
-  //     }
-  // }else{
-  //     notificationClienteNoExiste()
-  // }
+          } catch (error) {
+              this.setState({
+                  loading: false,
+                  error: error
+              });
+          }
+      }
+  }else{
+      notificationClienteNoExiste()
+  }
 }
 
 // InputCantidadPorProcesarChange = (event,item) => {
@@ -1682,9 +1682,9 @@ GenerarPreVenta = async(IdPreProcesarVale) => {
 //   async handlePrintTicket() {
 //     printTicket(this.state.DetallesVenta, this.state.Venta);
 //   }
-//   setActiveInputDoc = () => {
+  setActiveInputDoc = () => {
 
-//   }
+  }
   render() {
     
     if (this.state.Redirect) {
@@ -1905,7 +1905,7 @@ GenerarPreVenta = async(IdPreProcesarVale) => {
                         <div className="totals__containerPreventa--item">
                             <button
                                 className="generar__boton btn btn-primary"
-                            // onClick={()=>this.handleGenerarPreventa(this.state.newPreventaId)}
+                            onClick={()=>this.handleGenerarPreProcesarVales(this.state.newPreventaId)}
                             >
                             Procesar
                             </button>

@@ -11,10 +11,16 @@ import {
   BOLETA,
   FACTURA,
   TRIBUTO,
-  VALE
+  VALE,
+  IVAP
 } from "../../Global";
 
-import {notificationFacturaRUC,notificationClienteNoExiste, notificationStock0, notificationPrecioMenorAICBPER, notificationCantidadNegativa} from '../../componentes/Preventas/PreVentaNotify'
+import {notificationPrecioCosto, notificationStock0,
+    notificationFacturaRUC, notificationClienteNoExiste,
+    notificationStockSinComprobante, notificationCantidadNegativa,
+    notificationConfigBoletaRUC, notificationBoletaVarios, 
+    notificationDescuentoMayorTotal, notificationDescuentoGratuito,
+    notificationPrecioMenorAICBPER} from '../../componentes/Preventas/PreVentaNotify'
 
 import jsPDF from "jspdf";
 import { Redirect } from "react-router-dom";
@@ -55,6 +61,11 @@ class PreProcesarValesEdit extends React.Component{
             detallePreProcesarVale:{
                 productosVale:[]
             },
+
+            IdRegistroVenta: null,
+            Venta : null,
+            DetallesVenta: [],
+
             Estado:"",
             Gravado:0,
             Inafecto:0,
@@ -559,6 +570,308 @@ ActualizarStockValePreProcesarVale = ( item,variacionStock ) => {
 
     }
 
+    async handleGenerarPreProcesarVales(IdPreProcesarVale){
+        
+            if (this.state.dataCliente.IdTipoDocumento==RUC && this.state.IdTipoDocumentoSunat==BOLETA) {
+                    const willGenerar = await swal({
+                        title: "¿Está seguro?",
+                        text: "¿Generar una Boleta con RUC?",
+                        icon: "warning",
+                        buttons: true,
+                        dangerMode: true,
+                        closeOnClickOutside: false
+                    });
+                    if (willGenerar) {
+                        this.GenerarPreProcesarVales(IdPreProcesarVale)
+                    }
+            } else {
+                this.GenerarPreProcesarVales(IdPreProcesarVale)
+            }
+        
+    }
+
+    GenerarPreProcesarVales = async(IdPreProcesarVale) => {
+        console.log(IdPreProcesarVale)
+        this.setState({ loading: true, error: null });
+        if (this.state.IdCliente!=0) {
+            if (this.state.dataCliente.NroTipoDocumento=="99999999" 
+                && this.state.IdTipoDocumentoSunat==BOLETA && this.state.totalMonto>=700) {
+                notificationBoletaVarios()
+            }else{
+                try {
+                    await fetch(`/api/vales/GenerarPreProcesarVale/${IdPreProcesarVale}`,{
+                        method:"PUT",
+                        body: JSON.stringify({
+                            Estado:"GENERADO",
+                            IdCliente:this.state.IdCliente,
+                            Total:this.state.totalMonto,
+                            Alias:this.state.Alias,
+                            IdTipoDocumentoSunat:this.state.IdTipoDocumentoSunat
+                        }),
+                        headers: {
+                            Accept: "application/json",
+                            "Content-Type": "application/json"
+                        }
+                    })
+                    .then(res => res.json())
+                    .then(async() => {
+
+                        const ventacalculada = await this.calcularVenta(this.state.detallePreProcesarVale.productosVale) //Descuento = Input Descuento
+                        this.registrarVenta(ventacalculada)
+                        this.props.history.push(`/procesarvales/PreProcesarValesList`)
+                    }) // /pagos/${IdPreProcesarVale}
+                    .catch(err => console.log(err));
+                    
+                } catch (error) {
+                    this.setState({
+                        loading: false,
+                        error: error
+                    });
+                }
+            }
+        }else{
+            notificationClienteNoExiste()
+        }
+    }
+
+    async registrarVenta(ventaCalculada) {
+        await fetch("/api/ventas/new", {
+          method: "POST",
+          body: JSON.stringify({
+            IdCliente: this.state.IdCliente,
+            IdTipoOperacion: this.state.IdPreProcesarVale,
+            TipoTabla: "PreProcesarVales",
+            Estado: this.state.Estado,
+            IdModalidadPago: CONTADO,
+            IdTipoComprobante: this.state.TipoComprobante,
+            IdMoneda: this.state.IdMoneda,
+            TipoCambio: this.state.TipoCambio,
+            TasaIGV: this.state.TasaIGV,
+            TasaICBPER: this.state.TasaICBPER,
+            DescuentoTotal: ventaCalculada.Descuento,
+            Gravadas: ventaCalculada.Gravadas,
+            Exoneradas: ventaCalculada.Exoneradas,
+            Inafectas: ventaCalculada.Inafectas,
+            ICBPER: ventaCalculada.ICBPER,
+            Exportacion: 0.0,
+            Total: ventaCalculada.Total,
+            Vuelto: 0.0,
+            Observacion: "",
+            IGV: ventaCalculada.IGV,
+            ISC: ventaCalculada.ISC,
+            Gratuitas: ventaCalculada.Gratuitas,
+            PorcentajeDescuento: ventaCalculada.PorcentajeDescuento,
+            IVAP: ventaCalculada.IVAP,
+            TasaIVAP: ventaCalculada.TasaIVAP
+          }),
+          headers: {
+            Accept: "application/json",
+            "Content-Type": "application/json"
+          }
+        })
+          .then(this.setState({ isLoading: false }))
+          .then(response => response.json())
+          .then(async responseData => {
+            const [[table_data], [header]] = responseData;
+            let error = false;
+            if (header._estado) error = header._estado;
+            else if (header._estadoRegistroVentas !== true)
+              error = header._estadoRegistroVentas;
+            if (error) {
+              swal("ERROR", error, "error");
+            } else {
+              const [{ IdRegistroVenta }] = table_data;
+    
+              this.setState({ IdRegistroVenta: IdRegistroVenta });
+    
+            //   this.registrarPago(IdRegistroVenta);
+    
+                await this.saveDetalleVenta(ventaCalculada, IdRegistroVenta);
+    
+                Promise.all([
+                  this.getVenta(IdRegistroVenta),
+                  this.getDetalleVenta(IdRegistroVenta),
+                //   this.handleEnviarVenta(IdRegistroVenta)
+                ]);
+    
+              //this.props.history.push('/gestionpreventas')
+            }
+          })
+          .catch(error => {
+            console.log(error);
+            this.setState({ error, isLoading: false });
+          });
+      }
+
+//       async handleEnviarVenta(IdRegistroVentas) {
+//         await  this.sendxml(IdRegistroVentas);
+     
+//    }
+
+//    async sendxml(IdRegistroVentas){
+//     try {
+//       const response = await fetch(`/api/configFactElectronica/ce/${IdRegistroVentas}`);
+//       const xmlresponse = await response.json();
+//       this.setState({ xmlresponse: xmlresponse.respuesta, isLoading: false });
+//       return xmlresponse;
+//     } catch (error) {
+//       this.setState({ error, isLoading: false });
+//     }
+//   }
+
+      async getVenta(IdRegistroVenta) {
+        await fetch(`/api/ventas/get/${IdRegistroVenta}`)
+          .then(response => response.json())
+          .then(
+            Venta =>
+              this.setState({
+                Venta: Venta.respuesta[0],
+                isLoading: false
+              }),
+            swal("¡CORRECTO!", "Venta Registrada", "success")
+          )
+    
+          .catch(error => this.setState({ error, isLoading: false }));
+      }
+      async getDetalleVenta(IdRegistroVenta) {    
+    
+        await fetch(`/api/ventas/detalles/${IdRegistroVenta}`)
+          .then(response => response.json())
+          .then(DetallesVenta =>
+            this.setState({
+              DetallesVenta: DetallesVenta.respuesta,
+              isLoading: false
+            })
+          )
+          .catch(error => this.setState({ error, isLoading: false }));
+      }
+
+      async saveDetalleVenta(ventaCalculada, IdRegistroVenta) {
+        const Items = ventaCalculada.Items.map(detalle => {
+          return [
+            IdRegistroVenta,
+            detalle.IdStock,
+            detalle.Cantidad,
+            detalle.PrecioReferencial,
+            detalle.PrecioVenta,
+            detalle.IdAfectacionIgv,
+            detalle.IdPresentacion,
+            detalle.Total,
+            detalle.Descuento,
+            detalle.TipoCambio,
+            detalle.ISC,
+            detalle.IGV,
+            detalle.ICBPER,
+            detalle.IVAP,
+            detalle.TasaISC,
+            detalle.ValorUnitario,
+            detalle.DescuentoSI,
+            detalle.Gratuito
+          ];
+        });
+    
+        console.log("saveDetalleVenta - ",Items);
+    
+        try {
+          const response = await fetch(`/api/ventas/detalles/new`, {
+            method: "POST",
+            body: JSON.stringify({
+              Items
+            }),
+            headers: {
+              Accept: "application/json",
+              "Content-Type": "application/json"
+            }
+          });
+          const respuesta = await response.json();
+          this.setState({
+            respuestaDetallesVenta: respuesta.respuesta,
+            isLoading: false
+          });
+          return respuesta;
+        } catch (error) {
+          this.setState({ error, isLoading: false });
+        }
+      }
+
+ calcularVenta = async(items) => {
+    
+    // const TasaIGV = this.state.TasaIGV;
+    // const TasaICBPER = this.state.TasaICBPER;
+    // const TasaIVAP = this.state.IVAP;
+
+    // let datosParaCalculo = {
+    //   Descuento,
+    //   TasaIGV,
+    //   TasaICBPER,
+    //   TasaIVAP,
+    //   Items:this.state.detallePreProcesarVale.productosVale.map(item => {
+    //     return {
+    //       ValorUnitario: item.ValorUnitario,
+    //       Cantidad: item.Cantidad,
+    //       Descuento: item.Descuento,
+    //       Tributos: JSON.parse(item.Tributos),
+    //       TasaISC: item.TasaIsc,
+    //       IdStock: item.IdStock,
+    //       PrecioReferencial: item.PrecioReferencial,
+    //       IdAfectacionIgv: item.IdAfectacionIgv,
+    //       IdPresentacion: item.IdPresentacion,
+    //       TipoCambio: item.TipoCambio,
+    //       Gratuito: item.Gratuito
+    //     };
+    //   })
+    // };
+
+    // console.log(datosParaCalculo);
+    // const venta = calcularVenta(datosParaCalculo);
+        const TasaIGV = this.state.TasaIGV;
+        const TasaICBPER = this.state.TasaICBPER;
+        const TasaIVAP = IVAP;
+        const Descuento = 0;
+    const lista = items.map(item=>{
+        
+        const {
+            ValorUnitario,
+            Cantidad,
+            Descuento,
+            Tributos,
+            TasaISC,
+            IdStock,
+            PrecioReferencial,
+            IdAfectacionIgv,
+            IdPresentacion,
+            TipoCambio,
+            Gratuito,} = item
+        return({
+            ValorUnitario,
+            Cantidad,
+            Descuento,
+            Tributos,
+            TasaISC,
+            IdStock,
+            PrecioReferencial,
+            IdAfectacionIgv,
+            IdPresentacion,
+            TipoCambio,
+            Gratuito,
+        })
+    })
+    
+    const PreProcesarVale ={
+        Descuento,
+        TasaIGV,
+        TasaICBPER,
+        TasaIVAP,
+        Items:lista
+    }
+    // debugger
+    const venta = calcularVenta(PreProcesarVale)
+
+    console.log("revisar - ",venta);
+    return venta;
+  }
+  
+  
     ActualizarPreProcesarValesMontoInDB() {
         //console.log(this.state.newPreProcesarValeId)
         try {
@@ -841,6 +1154,11 @@ AgregarCantidadDet(item){
         }
     }
 
+    
+    setActiveInputDoc = (inputName) => {
+        
+    }
+
     render () {
         if (this.state.loading === true && this.state.dataProductos === undefined) {
             return (
@@ -1105,7 +1423,7 @@ AgregarCantidadDet(item){
                         <div className="totals__containerPreventa--item">
                             <button
                                 className="generar__boton btn btn-primary"
-                                // onClick={()=>this.handleGenerarPreventa(this.state.IdPreProcesarVale)}
+                                onClick={()=>this.handleGenerarPreProcesarVales(this.state.IdPreProcesarVale)}
                             >
                             Procesar
                             </button>
