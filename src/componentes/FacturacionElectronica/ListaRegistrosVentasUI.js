@@ -340,7 +340,7 @@ const RegistrosVentasUI = props => {
                     }),
                   Cell: f => {
                     return (
-                      <div align="center">
+                      <div align="left">
                         {/* <button
                           className="btn btn-outline-primary"
                           onClick={props.handleVerVenta(
@@ -375,7 +375,7 @@ const RegistrosVentasUI = props => {
                           className="btn btn-outline-success ml-1 "
                           disabled="true"
                           target="_blank"
-                          href={`http://172.16.16.208:5000/api/facturador/descargas/xml/${f.original.Ruc}-${f.original.CodigoTipoComprobante}-${f.original.Serie}-${f.original.NumeroComprobante}`}
+                          href={`${process.env.REACT_APP_API_FACTURADOR_URL}/descargas/xml/${f.original.Ruc}-${f.original.CodigoTipoComprobante}-${f.original.Serie}-${f.original.NumeroComprobante}`}
                           title="Descargar XML"
                         >
                           <i className="fas fa-download"></i>
@@ -384,7 +384,7 @@ const RegistrosVentasUI = props => {
                         <a
                           className="btn btn-outline-info ml-1"
                           target="_blank"
-                          href={`http://172.16.16.208:5000/api/facturador/descargas/cdr/${f.original.Ruc}-${f.original.CodigoTipoComprobante}-${f.original.Serie}-${f.original.NumeroComprobante}`}
+                          href={`${process.env.REACT_APP_API_FACTURADOR_URL}/descargas/cdr/${f.original.Ruc}-${f.original.CodigoTipoComprobante}-${f.original.Serie}-${f.original.NumeroComprobante}`}
                           title="Descargar CDR"
                         >
                           <i className="fas fa-file-archive"></i>
@@ -392,18 +392,19 @@ const RegistrosVentasUI = props => {
 
                         <button
                           className="btn btn-outline-danger ml-1"
-                          title="Descargar PDF"
+                          title="Descargar PDFssssss"
                           onClick={
                             props.handleDescargarPDF(f.original.IdRegistroVenta)
                           }
                         >
                           {<i className="fas fa-file-pdf"></i>}
                         </button>
-
+                        
                         <button
                           className="btn btn-danger ml-1"
-                          title="Anular Comprobante"
+                          title="Anular Comprobanteeeeeeeeeeee"
                           disabled={f.original.EstadoCE === "Anulado" && "true"}
+                          hidden={f.original.EstadoCE === "Aceptado"? "" : "hidden"}
                           onClick={props.handleEnviarAnulacion(
                             getCEAnulacion(f.original)
                           )}
