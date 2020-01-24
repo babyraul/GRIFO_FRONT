@@ -12,12 +12,18 @@ class Kardex extends React.Component{
     constructor(){
         super()
         this.state={
-            data:[],
+            dataProductos:[],
             isLoading: false,
             error: null,
             IdProducto: "",
             FechaInicio:"",
-            FechaFin:""
+            FechaFin:"",
+            data:{
+                items:[]
+            },
+            lista:{
+                items:[]
+            }
         }
     }
 
@@ -29,7 +35,7 @@ class Kardex extends React.Component{
     async getProductos() {
         await fetch("/api/productos")
           .then(response => response.json())
-          .then(data => this.setState({ data: data.productos, isLoading: false }))
+          .then(data => this.setState({ dataProductos: data.productos, isLoading: false }))
           .catch(error => this.setState({ error, isLoading: false }));
         //console.log(this.state.data)
     }
@@ -59,17 +65,40 @@ class Kardex extends React.Component{
         try {
             const response = await fetch(
                 `/api/kardex/getProductoKardex/IdProducto=${this.state.IdProducto}&FechaInicio=${this.state.FechaInicio}&FechaFin=${this.state.FechaFin}`
-            ).then(res => res.json())
+            )/*.then(res => res.json())
             .then(data => console.log(data))
-            .catch(err => console.log("asd",err));
+            .catch(err => console.log(err));*/
             const items = await response.json();
-            console.log(items)
+            // console.log(items)
+            this.setState({
+                data:items
+            })
+            await this.MostrarListaSalidas(this.state.data.items)
+
         } catch (error) {
             this.setState({
                 loading: false,
                 error: error,
               });
             }
+    }
+
+    MostrarListaSalidas = async(items) => {
+        console.log(items)
+        let lista = items.map(item=>({
+            ...item,
+            CantidadEntrada:0,
+            CostoUnitarioEntrada:0,
+            CostoTotalEntrada:0,
+            CostoUnitarioSalida:0,
+            CostoTotalSalida:0,
+            CantidadSaldo:0,
+            CostoUnitarioSaldo:0,
+            CostoTotalSaldo:0
+        }))
+        this.state.lista.items.push(lista)
+        this.setState(this.state.lista)
+        // debugger
     }
 
     render(){
@@ -79,10 +108,10 @@ class Kardex extends React.Component{
                     name="IdProducto"
                     value={this.state.IdProducto}
                     onChange={(e)=>this.handleProductoChange(e)}
-                    options={this.ListaProductos(this.state.data)}
+                    options={this.ListaProductos(this.state.dataProductos)}
                     className="select-search-box"
                     placeholder="Seleccionar Producto"
-                    //required
+                    required
                 />
                 
                 <label>Fecha Inicio</label>
@@ -92,7 +121,7 @@ class Kardex extends React.Component{
                     onChange={(e)=>this.FechaChange(e)}
                     type="date"
                     value={this.state.FechaInicio}
-                    //required
+                    required
                 />
                 <label>Fecha Fin</label>
                 <input
@@ -101,7 +130,7 @@ class Kardex extends React.Component{
                     onChange={(e)=>this.FechaChange(e)}
                     type="date"
                     value={this.state.FechaFin}
-                    //required
+                    required
                 />
                 <button onClick={()=>this.GetKardex()}>Cargar</button>
                 
