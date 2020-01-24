@@ -436,7 +436,7 @@ TraerEmpresaPorRUC_API = async (ruc) =>{
     try {
         // const prefijo=`https://cors-anywhere.herokuapp.com/`
         // const response = await fetch(`${prefijo}http://190.117.160.67:3000/contribuyente/ruc/${ruc}`,{mode: 'cors'});
-        const response = await fetch(`http://apisunat.ddns.net:3000/contribuyente/ruc/${ruc}`);
+        const response = await fetch(`http://172.16.16.208:4000/contribuyente/ruc/${ruc}`);
         const empresa = await response.json();
         console.log(empresa);
         // form:{
