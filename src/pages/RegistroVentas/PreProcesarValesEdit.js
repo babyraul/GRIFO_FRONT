@@ -67,6 +67,7 @@ class PreProcesarValesEdit extends React.Component{
             DetallesVenta: [],
 
             Estado:"",
+            BoletaRuc:"",
             IdMoneda:1,
             Gravado:0,
             Inafecto:0,
@@ -95,6 +96,7 @@ class PreProcesarValesEdit extends React.Component{
 
     componentDidMount = async () => {
         const IdPreProcesarVale = this.props.match.params.IdPreProcesarVales;
+        this.getConfigBoletasRuc();
         this.getRUSS();
         this.getPreProcesarValesById(IdPreProcesarVale)
         .then(()=>{
@@ -114,83 +116,16 @@ class PreProcesarValesEdit extends React.Component{
     componentWillUnmount(){
         clearInterval(this.intervalo)
     }
-
-    getProductosPorProcesar = async() => {
+    getConfigBoletasRuc = async () => {
         this.setState({ loading: true, error: null });
-            try {
-                const response = await fetch(`/api/vales/productosVale`);
-                const productos = await response.json();
-                // console.log("getProductosPorProcesar ", data)
-                this.setState({
-                    dataProductos: productos
-                });
-                
-                // this.AgregarCamposList(data.productosVale)
-                await this.TributosInProductos(this.state.dataProductos.productosVale)
-            } catch (error) {
-                this.setState({ loading: false, error: error });
-            }
-      }
-
-      TributosInProductos = async(productos) =>{
-        for (let i = 0; i < productos.length; i++) {
-            productos[i].Tributos = JSON.parse(productos[i].Tributos)
-            const itemCalculado = setPreciosYDescuento(productos[i])
-            productos[i].Precio = itemCalculado.PrecioVenta
-            productos[i].Gratuito = parseInt(productos[i].Gratuito)
-        }
-        this.setState(this.state.dataProductos)
-        // console.log(this.state.dataProductos)
-    }
-
-      async getDetallePreProcesarVales(IdPreProcesarVale) {
-
         try {
-          const response = await fetch(`/api/gestionPreProcesarVales/detallepreProcesarVale/${IdPreProcesarVale}`);
-          const data = await response.json();
-        //   console.log(data)
-          this.setState({
-            loading: false,
-            dataProductosPreMostrar: data
-          });
-          console.log(this.state.dataProductosPreMostrar.respuesta)
-          this.MostrarListaDetalle(this.state.dataProductosPreMostrar.respuesta)
+            /************* 45 = CONFIG. PERMIIR VENDER BOLETA CON RUC ************* */
+            const response = await fetch(`/api/preVentas/getConfEmpresa/${45}`);
+            const data = await response.json();
+            this.setState({BoletaRuc:data[0].Estado})
         } catch (error) {
-          this.setState({ loading: false, error: error });
+            this.setState({ loading: false, error: error });
         }
-        
-  }
-
-  MostrarListaDetalle = async(listaItems) =>{
-        // console.log("listaItems ", listaItems, "this.state.dataProductos.productos", this.state.dataProductos.productosVale)
-        for (let i = 0; i < listaItems.length; i++) {
-            const item = this.state.dataProductos.productosVale.find( findProducto =>{
-                return(
-                    findProducto.IdStock == listaItems[i].IdStock && 
-                    findProducto.IdPresentacion == listaItems[i].IdPresentacion
-                )
-            })
-            if (item) {
-                let detProd=this.state.dataProductosPreMostrar.respuesta.map(dp=>({
-                    ...dp,
-                    mensaje:"",
-                    IdPrecioPlantilla:item.IdPrecioPlantilla,
-                    Simbolo:item.Simbolo,
-                    Tributos:JSON.parse(listaItems[i].Tributos),
-                    TasaISC:item.TasaISC,
-                    // PrecioEspecial:FindPrecioEspecial(this.state.dataProductos.productos,listaItems[i]),
-                    // PrecioFamiliar:FindPrecioFamiliar(this.state.dataProductos.productos,listaItems[i]),
-                    // PrecioCosto:GetPrecioCosto(this.state.dataProductos.productos,listaItems[i]),
-                    // PrecioMenor:FindPrecioMenor(this.state.dataProductos.productos,listaItems[i]),
-                    // checked:listaItems[i].Gratuito==1?true:false
-                }))
-                this.state.detallePreProcesarVale.productosVale.push(detProd[i])
-            } 
-        }
-        
-        this.setState(this.state.detallePreProcesarVale)
-        //console.log(this.state.detallePreProcesarVale)
-        this.montoTotalDetalle(this.state.detallePreProcesarVale.productosVale) 
     }
 
     getRUSS = async () => {
@@ -235,25 +170,6 @@ class PreProcesarValesEdit extends React.Component{
         
     }
 
-    handleChange = (e) => {
-        this.setState({
-            buscar: e.target.value
-        });
-    }
-    
-    DocChange = (e) => {
-        this.setState({
-            Documento: e.target.value
-        },()=>{
-            if (this.state.Documento.length==8 || this.state.Documento.length==11) {
-                this.TraerClientePorDoc(this.state.Documento)
-                if (this.state.Documento.length==8) {
-                    this.handleTipoComprobante(4)
-                }
-            }
-        });
-    }
-
     TraerClientePorDoc = async (DNI) => {
         try {
             await fetch(`/api/preVentas/traerCliente/${DNI}`)
@@ -280,6 +196,111 @@ class PreProcesarValesEdit extends React.Component{
               });
         }
     }
+
+    getProductosPorProcesar = async() => {
+        this.setState({ loading: true, error: null });
+            try {
+                const response = await fetch(`/api/vales/productosVale`);
+                const productos = await response.json();
+                // console.log("getProductosPorProcesar ", data)
+                this.setState({
+                    dataProductos: productos
+                });
+                
+                // this.AgregarCamposList(data.productosVale)
+                await this.TributosInProductos(this.state.dataProductos.productosVale)
+            } catch (error) {
+                this.setState({ loading: false, error: error });
+            }
+      }
+
+      async getDetallePreProcesarVales(IdPreProcesarVale) {
+
+        try {
+          const response = await fetch(`/api/gestionPreProcesarVales/detallepreProcesarVale/${IdPreProcesarVale}`);
+          const data = await response.json();
+        //   console.log(data)
+          this.setState({
+            loading: false,
+            dataProductosPreMostrar: data
+          });
+          console.log(this.state.dataProductosPreMostrar.respuesta)
+          this.MostrarListaDetalle(this.state.dataProductosPreMostrar.respuesta)
+        } catch (error) {
+          this.setState({ loading: false, error: error });
+        }
+        
+  }
+
+      TributosInProductos = async(productos) =>{
+        for (let i = 0; i < productos.length; i++) {
+            productos[i].Tributos = JSON.parse(productos[i].Tributos)
+            const itemCalculado = setPreciosYDescuento(productos[i])
+            productos[i].Precio = itemCalculado.PrecioVenta
+            productos[i].Gratuito = parseInt(productos[i].Gratuito)
+        }
+        this.setState(this.state.dataProductos)
+        // console.log(this.state.dataProductos)
+    }
+
+      
+
+  MostrarListaDetalle = async(listaItems) =>{
+        // console.log("listaItems ", listaItems, "this.state.dataProductos.productos", this.state.dataProductos.productosVale)
+        for (let i = 0; i < listaItems.length; i++) {
+            const item = this.state.dataProductos.productosVale.find( findProducto =>{
+                return(
+                    findProducto.IdStock == listaItems[i].IdStock && 
+                    findProducto.IdPresentacion == listaItems[i].IdPresentacion
+                )
+            })
+            if (item) {
+                let detProd=this.state.dataProductosPreMostrar.respuesta.map(dp=>({
+                    ...dp,
+                    mensaje:"",
+                    IdPrecioPlantilla:item.IdPrecioPlantilla,
+                    Simbolo:item.Simbolo,
+                    Tributos:JSON.parse(listaItems[i].Tributos),
+                    TasaISC:item.TasaISC,
+                    // PrecioEspecial:FindPrecioEspecial(this.state.dataProductos.productos,listaItems[i]),
+                    // PrecioFamiliar:FindPrecioFamiliar(this.state.dataProductos.productos,listaItems[i]),
+                    // PrecioCosto:GetPrecioCosto(this.state.dataProductos.productos,listaItems[i]),
+                    // PrecioMenor:FindPrecioMenor(this.state.dataProductos.productos,listaItems[i]),
+                    // checked:listaItems[i].Gratuito==1?true:false
+                }))
+                this.state.detallePreProcesarVale.productosVale.push(detProd[i])
+            } 
+        }
+        
+        this.setState(this.state.detallePreProcesarVale)
+        //console.log(this.state.detallePreProcesarVale)
+        this.montoTotalDetalle(this.state.detallePreProcesarVale.productosVale) 
+    }
+
+    
+
+    
+
+    handleChange = (e) => {
+        this.setState({
+            buscar: e.target.value
+        });
+    }
+    
+    DocChange = (e) => {
+        this.setState({
+            Documento: e.target.value
+        },()=>{
+            if (this.state.Documento.length==8 || this.state.Documento.length==11) {
+                this.TraerClientePorDoc(this.state.Documento)
+                if (this.state.Documento.length==8) {
+                    this.handleTipoComprobante(4)
+                }
+            }
+        });
+    }
+
+    
 
     getBotonTipoComprobante1 = (IdTipoDocumentoSunat,NombreDocSunat) => {
         /********LOS BOTONES DE BOLETA Y FACTURA SE MUESTRAN NORMAL**** */
@@ -572,7 +593,8 @@ ActualizarStockValePreProcesarVale = ( item,variacionStock ) => {
     }
 
     async handleGenerarPreProcesarVales(IdPreProcesarVale){
-        
+
+        if (this.state.BoletaRuc==1) {
             if (this.state.dataCliente.IdTipoDocumento==RUC && this.state.IdTipoDocumentoSunat==BOLETA) {
                     const willGenerar = await swal({
                         title: "¿Está seguro?",
@@ -588,6 +610,13 @@ ActualizarStockValePreProcesarVale = ( item,variacionStock ) => {
             } else {
                 this.GenerarPreProcesarVales(IdPreProcesarVale)
             }
+        } else {
+            if (this.state.dataCliente.IdTipoDocumento==RUC && this.state.IdTipoDocumentoSunat==BOLETA) {
+                notificationConfigBoletaRUC()
+            } else {
+                this.GenerarPreProcesarVales(IdPreProcesarVale)
+            }
+        }
         
     }
 
