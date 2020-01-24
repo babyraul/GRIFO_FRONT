@@ -1171,10 +1171,10 @@ GenerarPreProcesarVales = async(IdPreProcesarVale) => {
                   this.setState({
                       Estado:"GENERADO"
                   })
-                  console.log(respuesta)
+                  // console.log(respuesta)
                   const ventacalculada = await this.calcularVenta(respuesta) //Descuento = Input Descuento
-                  // console.log(ventacalculada)
-                  // this.registrarVenta(ventacalculada)
+                  // console.log("ventacalculada ", ventacalculada)
+                  this.registrarVenta(ventacalculada)
                   
               }) // /pagos/${IdPreProcesarVale}
               .catch(err => console.log(err));
@@ -1368,27 +1368,28 @@ calcularVenta = async(respuesta) => {
 
   // console.log(datosParaCalculo);
   // const venta = calcularVenta(datosParaCalculo);
-  // aquiii
-      const TasaIGV = respuesta.TasaIGV;
-      const TasaICBPER = respuesta.TasaICBPER;
+  // aquiii  
+      const TasaIGV = respuesta.respuesta[0].TasaIGV;
+      const TasaICBPER = respuesta.respuesta[0].TasaICBPER;
       const TasaIVAP = IVAP;
       const Descuento = 0;
-  
+      console.log("this.state.dataProductosMostrar.productosVale ", this.state.dataProductosMostrar.productosVale)
+
   const datosParaCalculo ={
       Descuento,
       TasaIGV,
       TasaICBPER,
       TasaIVAP,
-      Items: this.state.dataProductosPreMostrar.productosVale.map(detalle=>{
-        console.log( detalle)
+      Items: this.state.dataProductosMostrar.productosVale.map(detalle=>{
+        // console.log({...detalle})
           return{
               ValorUnitario: detalle.ValorUnitario,
               Cantidad: detalle.Cantidad,
               Descuento: detalle.Descuento,
               Tributos: detalle.Tributos,
-              TasaISC: detalle.TasaIsc,
+              TasaISC: detalle.TasaISC,
               IdStock: detalle.IdStock,
-              PrecioReferencial: detalle.PrecioReferencial,
+              // PrecioReferencial: detalle.PrecioReferencial,
               IdAfectacionIgv: detalle.IdAfectacionIgv,
               IdPresentacion: detalle.IdPresentacion,
               TipoCambio: detalle.TipoCambio,
@@ -1397,7 +1398,9 @@ calcularVenta = async(respuesta) => {
       })
   }
   // debugger
+  // console.log("antes calcularVenta - ",datosParaCalculo);
   const venta = calcularVenta(datosParaCalculo)
+  // console.log("despues calcularVenta - ",venta);
 //   const lista = this.state.dataProductosPreMostrar.productosVale.map(item=>{
 //     const {
 //         ValorUnitario,
@@ -1434,8 +1437,8 @@ calcularVenta = async(respuesta) => {
 // // debugger
 // const ventaCalculada = calcularVenta(Preventa)
 
-  console.log("revisar - ",venta);
-  // return ventaCalculada;
+  
+  return venta;
 }
 
 // InputCantidadPorProcesarChange = (event,item) => {
