@@ -1,88 +1,112 @@
-import React from 'react';
-import LinkButton from '../componentes/LinkButton'
-import { withRouter } from 'react-router-dom'
+import React from "react";
+import LinkButton from "../componentes/LinkButton";
+import { withRouter } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
-import { borrar_sesion } from "../redux/actions"
+import { borrar_sesion } from "../redux/actions";
 
-import './styles/Navbar.css';
-import logo from "./images/logo_ecobedo_medina1.png";
+import "./styles/Navbar.css";
+import logo from "./images/mifacturaperublanco.png";
 import opciones from "./images/icons8-menú-en-círculos-1002.png";
 import menu_hamburguesa from "./images/icons8-menu-100.png";
 
-
-const ProfileView = withRouter(({Usuario, Nombres, history}) => {
-
+const ProfileView = withRouter(({ Usuario, Nombres, history }) => {
   const dispatch = useDispatch();
 
   const handleLogOut = async () => {
-    const respuesta = await fetch("/api/auth/logout", {method: "POST"})
+    const respuesta = await fetch("/api/auth/logout", { method: "POST" });
 
     switch (respuesta.status) {
-      case 401:   console.log("No existe sesión"); break;
-      case 200:   break;
-      default:    console.log("Hubo un error al cerrar sesión. Status:"+respuesta.status)
+      case 401:
+        console.log("No existe sesión");
+        break;
+      case 200:
+        break;
+      default:
+        console.log(
+          "Hubo un error al cerrar sesión. Status:" + respuesta.status
+        );
     }
-    dispatch( borrar_sesion() );
+    dispatch(borrar_sesion());
     history.push("/login");
-  }
+  };
 
   return (
     <>
-      <span className="mx-2 text-right" src="">
+      <span className="navbar_titulo" src="">
         <strong>{Usuario}</strong>
         <br />
         {`${Nombres}`}
       </span>
-      <button className="link-button">
+      {/* <button className="link-button">
         <div className="circulo mx-2" />
-      </button>
+      </button> */}
       <div className="dropdown">
-        <button className="link-button" id="dropdownMenuLink" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+        <button
+          className="link-button"
+          id="dropdownMenuLink"
+          data-toggle="dropdown"
+          aria-haspopup="true"
+          aria-expanded="false"
+        >
           <img className="mx-2" src={opciones} alt="Opciones" />
         </button>
 
-        <div className="dropdown-menu dropdown-menu-right" aria-labelledby="dropdownMenuLink">
-          <button className="dropdown-item" onClick={handleLogOut}>Cerrar Sesión</button>
+        <div
+          className="dropdown-menu dropdown-menu-right"
+          aria-labelledby="dropdownMenuLink"
+        >
+          <button className="dropdown-item" onClick={handleLogOut}>
+            Cerrar Sesión
+          </button>
         </div>
       </div>
     </>
-  )
-})
+  );
+});
 
 const LoginButton = () => {
   return (
     <LinkButton to="/login" className="btn btn-primary mr-3" type="button">
       Iniciar Sesión
     </LinkButton>
-  )
-}
+  );
+};
 
 const Navbar = () => {
-
-  const {isLoggedIn, Usuario, Nombres} = useSelector(state => state.sesion);
+  const { isLoggedIn, Usuario, Nombres } = useSelector(state => state.sesion);
 
   return (
-    <div className="navbar py-2 px-4 d-flex justify-content-between align-items-center">
-      <div className="d-flex align-items-center">
-        <button role="button" className="link-button ml-5" href="#Menu" data-toggle="collapse" aria-expanded="true">
-          <img
-            className="menu_hamburguesa"
-            src={menu_hamburguesa}
-            alt="MenuHamburguesa"
-          />
-        </button>
-        <div className="mx-4">
-          <img className="" src={logo} alt="LogoEM" />
+    <>
+      <div className="navbar__container">
+        <div className="navbar___logo">
+          <button
+            role="button"
+            className="link-button"
+            href="#Menu"
+            data-toggle="collapse"
+            aria-expanded="true"
+          >
+            <img
+              className="menu_hamburguesa"
+              src={menu_hamburguesa}
+              alt="MenuHamburguesa"
+            />
+          </button>
+          <img className="navar___log--img" src={logo} alt="LogoMFP" />
+        </div>
+        <div className="navbar___content">
+          <div className="navbar___título"></div>
+          <div className="navbar__login">
+            {isLoggedIn ? (
+              <ProfileView Usuario={Usuario} Nombres={Nombres} />
+            ) : (
+              <LoginButton />
+            )}
+          </div>
         </div>
       </div>
-      <div className="d-flex align-items-center">
-        { isLoggedIn
-          ? <ProfileView Usuario={Usuario} Nombres={Nombres}/>
-          : <LoginButton/>
-        }
-      </div>
-    </div>
+    </>
   );
-}
+};
 
 export default Navbar;
