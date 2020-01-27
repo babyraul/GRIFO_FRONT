@@ -23,11 +23,11 @@ class PreProcesarValesList extends React.Component{
 
     componentDidMount = () => {
         this.getPreProcesarVales()
-        // this.intervalo=setInterval(this.getPreProcesarVales,3000) //Si deseo que me cargue a cada rato la lista se descomenta esta y la del componentWillUnmount
+        this.intervalo=setInterval(this.getPreProcesarVales,3000) //Si deseo que me cargue a cada rato la lista se descomenta esta y la del componentWillUnmount
     }
 
     componentWillUnmount(){
-        // clearInterval(this.intervalo)
+        clearInterval(this.intervalo)
     }
 
     getPreProcesarVales = async () => {

@@ -6,6 +6,8 @@ import parent_icon_header from "../../componentes/images/icons8-barcode-52.png";
 import child_icon_header from "../../componentes/images/icons8-clipboard-52.png";
 import SelectSearch from "react-select-search";
 import "../../pages/styles/SelectSearch.css";
+import "react-moment";
+import moment from "moment";
 
 class Kardex extends React.Component{
     constructor(){
@@ -69,7 +71,6 @@ class Kardex extends React.Component{
             .catch(err => console.log(err));*/
             const items = await response.json();
             // console.log(items)
-
             this.setState({
                 data:items
             })
@@ -158,8 +159,8 @@ class Kardex extends React.Component{
                         <tbody>
                             {this.state.lista.items.map(item=>{
                                 return(
-                                    <tr key={item.IdRegistroVenta}>
-                                        <td>{item.FechaEmision}</td>
+                                    <tr key={""+item.TipoOperacion+item.NumeroComprobante}>
+                                        <td>{moment(item.FechaEmision).format("DD/MM/YYYY")}</td>
                                         <td>{item.TipoDocumento}</td>
                                         <td>{item.Serie}</td>
                                         <td>{item.NumeroComprobante}</td>
