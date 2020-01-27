@@ -6,7 +6,6 @@ import parent_icon_header from "../../componentes/images/icons8-barcode-52.png";
 import child_icon_header from "../../componentes/images/icons8-clipboard-52.png";
 import SelectSearch from "react-select-search";
 import "../../pages/styles/SelectSearch.css";
-import ListaProductos from "../Preventas/ListaProductos.js";
 
 class Kardex extends React.Component{
     constructor(){
@@ -70,6 +69,7 @@ class Kardex extends React.Component{
             .catch(err => console.log(err));*/
             const items = await response.json();
             // console.log(items)
+
             this.setState({
                 data:items
             })
@@ -84,7 +84,7 @@ class Kardex extends React.Component{
     }
 
     MostrarListaSalidas = async(items) => {
-        console.log(items)
+        this.state.lista.items=[]
         let lista = items.map(item=>({
             ...item,
             CantidadEntrada:0,
@@ -96,9 +96,11 @@ class Kardex extends React.Component{
             CostoUnitarioSaldo:0,
             CostoTotalSaldo:0
         }))
-        this.state.lista.items.push(lista)
+        
+        this.state.lista.items=(lista)
         this.setState(this.state.lista)
         // debugger
+        console.log(this.state.lista.items)
     }
 
     render(){
@@ -133,7 +135,50 @@ class Kardex extends React.Component{
                     required
                 />
                 <button onClick={()=>this.GetKardex()}>Cargar</button>
-                
+                <div id="tableKardex">
+                    <table className="table">
+                        <thead>
+                            <tr>
+                                <th bgcolor="#BDBDBD">Fecha</th>
+                                <th bgcolor="#BDBDBD">Tipo Documento</th>
+                                <th bgcolor="#BDBDBD">Serie</th>
+                                <th bgcolor="#BDBDBD">Número</th>
+                                <th bgcolor="#BDBDBD">Tipo Operación</th>
+                                <th bgcolor="#D3F6CE">Cantidad Entradas</th>
+                                <th bgcolor="#D3F6CE">Costo Unitario Entradas</th>
+                                <th bgcolor="#D3F6CE">Costo Total Entradas</th>
+                                <th bgcolor="#F6CECE">Cantidad Salidas</th>
+                                <th bgcolor="#F6CECE">Costo Unitario Salidas</th>
+                                <th bgcolor="#F6CECE">Costo Total Salidas</th>
+                                <th bgcolor="#CECEF6">Cantidad Saldo</th>
+                                <th bgcolor="#CECEF6">Costo Unitario Saldo</th>
+                                <th bgcolor="#CECEF6">Costo Total Saldo</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {this.state.lista.items.map(item=>{
+                                return(
+                                    <tr key={item.IdRegistroVenta}>
+                                        <td>{item.FechaEmision}</td>
+                                        <td>{item.TipoDocumento}</td>
+                                        <td>{item.Serie}</td>
+                                        <td>{item.NumeroComprobante}</td>
+                                        <td>{item.TipoOperacion}</td>
+                                        <td>{item.CantidadEntrada}</td>
+                                        <td>{item.CostoUnitarioEntrada}</td>
+                                        <td>{item.CostoTotalEntrada}</td>
+                                        <td>{item.CantidadSalida}</td>
+                                        <td>{item.CostoUnitarioSalida}</td>
+                                        <td>{item.CostoTotalSalida}</td>
+                                        <td>{item.CantidadSaldo}</td>
+                                        <td>{item.CostoUnitarioSaldo}</td>
+                                        <td>{item.CostoTotalSaldo}</td> 
+                                    </tr>
+                                )
+                            })}
+                        </tbody>
+                    </table>
+                </div>
             </React.Fragment>
         )
     }
