@@ -10,7 +10,7 @@
 
 .vh-height-overflow {
     overflow: auto;
-    height: calc(100vh - 76px);
+    height: calc(100vh - 70px);
 }
 
 .visible{
