@@ -79,7 +79,7 @@ import ProcesarVales from './pages/RegistroVentas/ProcesarVales';
 import PreProcesarValesList from './pages/RegistroVentas/PreProcesarValesList.js';
 import PreProcesarValesEdit from './pages/RegistroVentas/PreProcesarValesEdit.js';
 import FacturacionElectronica from './componentes/FacturacionElectronica/ListaRegistrosVentas';
-
+import Kardex from './componentes/Kardex/Kardex';
 
 function App() {
   return (
@@ -136,7 +136,7 @@ function App() {
             <RouterConLogin exact path="/procesarvales/PreProcesarValesList" component={PreProcesarValesList} />
             <RouterConLogin exact path="/procesarvales/edit/:IdPreProcesarVales" component={PreProcesarValesEdit} />
             <RouterConLogin exact path="/facturacionelectronica" component={FacturacionElectronica} />
-
+            <RouterConLogin exact path="/kardex" component={Kardex} />
             {/*****************************
               *           RUTAS           *
               *****************************/}

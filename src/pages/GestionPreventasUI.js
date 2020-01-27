@@ -115,7 +115,7 @@ const GestionPreventasUI = props => {
     <>
       <div className="container">
         <div className="d-flex justify-content-end mb-3" align="right">
-          <div className="">
+          <div  style={{position:"relative"}}>
             <input
               type="date"
               onChange={props.handleCalendar}
