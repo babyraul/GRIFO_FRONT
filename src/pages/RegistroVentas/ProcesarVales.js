@@ -773,7 +773,7 @@ InputCantidadDetalleChange = (event,item) => {
         try {
             const response = await fetch(`/api/vales/productosVale`);
             const data = await response.json();
-            // console.log(data)
+            console.log(data)
             this.setState({
               loading: false,
                 dataProductos: data
@@ -1171,10 +1171,10 @@ GenerarPreProcesarVales = async(IdPreProcesarVale) => {
                   this.setState({
                       Estado:"GENERADO"
                   })
-                  console.log(respuesta)
+                  // console.log(respuesta)
                   const ventacalculada = await this.calcularVenta(respuesta) //Descuento = Input Descuento
-                  // console.log(ventacalculada)
-                  // this.registrarVenta(ventacalculada)
+                  // console.log("ventacalculada ", ventacalculada)
+                  this.registrarVenta(ventacalculada)
                   
               }) // /pagos/${IdPreProcesarVale}
               .catch(err => console.log(err));
@@ -1249,7 +1249,7 @@ async registrarVenta(ventaCalculada) {
           Promise.all([
             this.getVenta(IdRegistroVenta),
             this.getDetalleVenta(IdRegistroVenta),
-          //   this.handleEnviarVenta(IdRegistroVenta)
+            this.handleEnviarVenta(IdRegistroVenta)
           ]);
 
         //this.props.history.push('/gestionpreventas')
@@ -1259,6 +1259,24 @@ async registrarVenta(ventaCalculada) {
       console.log(error);
       this.setState({ error, isLoading: false });
     });
+}
+
+async handleEnviarVenta(IdRegistroVentas) {
+  await  this.sendxml(IdRegistroVentas);
+
+}
+
+async sendxml(IdRegistroVentas){
+  console.log(IdRegistroVentas)
+try {
+ const response = await fetch(`/api/configFactElectronica/ce/${IdRegistroVentas}`);
+ const xmlresponse = await response.json();
+ console.log(xmlresponse)
+ this.setState({ xmlresponse: xmlresponse.respuesta, isLoading: false });
+ return xmlresponse;
+} catch (error) {
+ this.setState({ error, isLoading: false });
+}
 }
 
 async getVenta(IdRegistroVenta) {
@@ -1368,27 +1386,28 @@ calcularVenta = async(respuesta) => {
 
   // console.log(datosParaCalculo);
   // const venta = calcularVenta(datosParaCalculo);
-  // aquiii
-      const TasaIGV = respuesta.TasaIGV;
-      const TasaICBPER = respuesta.TasaICBPER;
+  // aquiii  
+      const TasaIGV = respuesta.respuesta[0].TasaIGV;
+      const TasaICBPER = respuesta.respuesta[0].TasaICBPER;
       const TasaIVAP = IVAP;
       const Descuento = 0;
-  
+      console.log("this.state.dataProductosMostrar.productosVale ", this.state.dataProductosMostrar.productosVale)
+
   const datosParaCalculo ={
       Descuento,
       TasaIGV,
       TasaICBPER,
       TasaIVAP,
-      Items: this.state.dataProductosPreMostrar.productosVale.map(detalle=>{
-        console.log( detalle)
+      Items: this.state.dataProductosMostrar.productosVale.map(detalle=>{
+        // console.log({...detalle})
           return{
               ValorUnitario: detalle.ValorUnitario,
               Cantidad: detalle.Cantidad,
               Descuento: detalle.Descuento,
               Tributos: detalle.Tributos,
-              TasaISC: detalle.TasaIsc,
+              TasaISC: detalle.TasaISC,
               IdStock: detalle.IdStock,
-              PrecioReferencial: detalle.PrecioReferencial,
+              // PrecioReferencial: detalle.PrecioReferencial,
               IdAfectacionIgv: detalle.IdAfectacionIgv,
               IdPresentacion: detalle.IdPresentacion,
               TipoCambio: detalle.TipoCambio,
@@ -1397,7 +1416,9 @@ calcularVenta = async(respuesta) => {
       })
   }
   // debugger
+  // console.log("antes calcularVenta - ",datosParaCalculo);
   const venta = calcularVenta(datosParaCalculo)
+  // console.log("despues calcularVenta - ",venta);
 //   const lista = this.state.dataProductosPreMostrar.productosVale.map(item=>{
 //     const {
 //         ValorUnitario,
@@ -1434,8 +1455,8 @@ calcularVenta = async(respuesta) => {
 // // debugger
 // const ventaCalculada = calcularVenta(Preventa)
 
-  console.log("revisar - ",venta);
-  // return ventaCalculada;
+  
+  return venta;
 }
 
 // InputCantidadPorProcesarChange = (event,item) => {
@@ -1997,7 +2018,7 @@ calcularVenta = async(respuesta) => {
       //   )
       // }
   })
-//  console.log("filtrarProductos", filtrarProductos) 
+ console.log("filtrarProductos", filtrarProductos) 
     return (
       
       <div>
@@ -2037,7 +2058,8 @@ calcularVenta = async(respuesta) => {
                                         RemoveProductoInList={this.RemoveProductoInList}
                                         FindPrecioCosto = {this.FindPrecioCosto}
                                         PrecioChange = {this.PrecioChange}
-                                    />  
+                                    /> 
+                                     
                                 </div>
                                 <div className="col-5">
                                     {/* <div className="collapse" id="collapseTecladoNumeros">
@@ -2079,7 +2101,7 @@ calcularVenta = async(respuesta) => {
                                         {/* PESTAÑAS LISTAS DE PRODUCTOS CON BOTONES*/}
                                         {/* **************************** */}
                                         <div>
-                                            { this.BotonTipoLista(1,"General") }
+                                            {/* { this.BotonTipoLista(1,"General") } */}
                                         </div>
                                         <div id="tableProdPreventa">
                                             <table className="table table-hover">

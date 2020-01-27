@@ -34,9 +34,7 @@ class ListaProductos extends React.Component {
                               </td>
                               <td className="col-12">
                                 <div style={{ color: "white", textAlign: "end" }}>
-                                  {producto.Precio
-                                    .toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2})
-                                  }
+                                  {Math.round(producto.Precio * 100) / 100}
                                 </div>
                               </td>
                             </td>
@@ -61,9 +59,7 @@ class ListaProductos extends React.Component {
                               </td>
                               <td className="col-12">
                                 <div style={{ color: "white", textAlign: "end" }}>
-                                  {producto.Precio
-                                    .toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2})
-                                  }
+                                {Math.round(producto.Precio * 100) / 100}
                                 </div>
                               </td>
                             </td>
