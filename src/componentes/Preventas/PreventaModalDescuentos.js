@@ -27,8 +27,9 @@ class PreventaModalDescuentos extends React.Component{
                     />
                 </div>
                 <div className="row form-group col-12">
-                <label className="mr-2 mt-1">Gratuito</label>
+                <label className="mr-2 mt-1" htmlFor="customCheckDescuento">Gratuito</label>
                     <input
+                        id="customCheckDescuento"
                         type="checkbox"
                         name="gratis"
                         className="gratis mt-2 mr-2"
