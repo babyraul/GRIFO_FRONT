@@ -1,27 +1,14 @@
-import React, { useState , useEffect} from 'react';
+import React from 'react';
 import MenuItem from './MenuItem';
 import "./styles/Menu.css";
-import convertMenuListToMenuTree from '../helpers/convertMenuListToMenuTree';
 
-function Menu() {
+function Menu({menu}) {
 
-	const [menu, setMenu] = useState([]);
-
-	// Al montarse el componente, obtener menú de la api y convertirlo en un objecto jerárquico
-	useEffect( () => {
-
-    const getMenu = async () => {
-      const response = await fetch("/api/menus") //api.getMenuList();
-      const menuList = await response.json();
-      let menuTree = convertMenuListToMenuTree(menuList);
-      setMenu(menuTree);
-    }
-
-    getMenu();
-    
-	}, [])
-
-	let renderMenuItem = menuItem => {
+  /**
+   * Funcion recursiva que renderiza cada menú
+   * @param {*} menuItem
+   */
+	const renderMenuItem = menuItem => {
 		return (
       <MenuItem key={menuItem.IdMenu} Nombre={menuItem.Nombre} Ruta={menuItem.Ruta}>
         { menuItem.children.map( item => renderMenuItem(item) ) }
