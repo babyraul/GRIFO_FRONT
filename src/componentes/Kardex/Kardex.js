@@ -6,18 +6,23 @@ import parent_icon_header from "../../componentes/images/icons8-barcode-52.png";
 import child_icon_header from "../../componentes/images/icons8-clipboard-52.png";
 import SelectSearch from "react-select-search";
 import "../../pages/styles/SelectSearch.css";
-import ListaProductos from "../Preventas/ListaProductos.js";
 
 class Kardex extends React.Component{
     constructor(){
         super()
         this.state={
-            data:[],
+            dataProductos:[],
             isLoading: false,
             error: null,
             IdProducto: "",
             FechaInicio:"",
-            FechaFin:""
+            FechaFin:"",
+            data:{
+                items:[]
+            },
+            lista:{
+                items:[]
+            }
         }
     }
 
@@ -29,7 +34,7 @@ class Kardex extends React.Component{
     async getProductos() {
         await fetch("/api/productos")
           .then(response => response.json())
-          .then(data => this.setState({ data: data.productos, isLoading: false }))
+          .then(data => this.setState({ dataProductos: data.productos, isLoading: false }))
           .catch(error => this.setState({ error, isLoading: false }));
         //console.log(this.state.data)
     }
@@ -59,17 +64,43 @@ class Kardex extends React.Component{
         try {
             const response = await fetch(
                 `/api/kardex/getProductoKardex/IdProducto=${this.state.IdProducto}&FechaInicio=${this.state.FechaInicio}&FechaFin=${this.state.FechaFin}`
-            ).then(res => res.json())
+            )/*.then(res => res.json())
             .then(data => console.log(data))
-            .catch(err => console.log("asd",err));
+            .catch(err => console.log(err));*/
             const items = await response.json();
-            console.log(items)
+            // console.log(items)
+
+            this.setState({
+                data:items
+            })
+            await this.MostrarListaSalidas(this.state.data.items)
+
         } catch (error) {
             this.setState({
                 loading: false,
                 error: error,
               });
             }
+    }
+
+    MostrarListaSalidas = async(items) => {
+        this.state.lista.items=[]
+        let lista = items.map(item=>({
+            ...item,
+            CantidadEntrada:0,
+            CostoUnitarioEntrada:0,
+            CostoTotalEntrada:0,
+            CostoUnitarioSalida:0,
+            CostoTotalSalida:0,
+            CantidadSaldo:0,
+            CostoUnitarioSaldo:0,
+            CostoTotalSaldo:0
+        }))
+        
+        this.state.lista.items=(lista)
+        this.setState(this.state.lista)
+        // debugger
+        console.log(this.state.lista.items)
     }
 
     render(){
@@ -79,10 +110,10 @@ class Kardex extends React.Component{
                     name="IdProducto"
                     value={this.state.IdProducto}
                     onChange={(e)=>this.handleProductoChange(e)}
-                    options={this.ListaProductos(this.state.data)}
+                    options={this.ListaProductos(this.state.dataProductos)}
                     className="select-search-box"
                     placeholder="Seleccionar Producto"
-                    //required
+                    required
                 />
                 
                 <label>Fecha Inicio</label>
@@ -92,7 +123,7 @@ class Kardex extends React.Component{
                     onChange={(e)=>this.FechaChange(e)}
                     type="date"
                     value={this.state.FechaInicio}
-                    //required
+                    required
                 />
                 <label>Fecha Fin</label>
                 <input
@@ -101,10 +132,53 @@ class Kardex extends React.Component{
                     onChange={(e)=>this.FechaChange(e)}
                     type="date"
                     value={this.state.FechaFin}
-                    //required
+                    required
                 />
                 <button onClick={()=>this.GetKardex()}>Cargar</button>
-                
+                <div id="tableKardex">
+                    <table className="table">
+                        <thead>
+                            <tr>
+                                <th bgcolor="#BDBDBD">Fecha</th>
+                                <th bgcolor="#BDBDBD">Tipo Documento</th>
+                                <th bgcolor="#BDBDBD">Serie</th>
+                                <th bgcolor="#BDBDBD">Número</th>
+                                <th bgcolor="#BDBDBD">Tipo Operación</th>
+                                <th bgcolor="#D3F6CE">Cantidad Entradas</th>
+                                <th bgcolor="#D3F6CE">Costo Unitario Entradas</th>
+                                <th bgcolor="#D3F6CE">Costo Total Entradas</th>
+                                <th bgcolor="#F6CECE">Cantidad Salidas</th>
+                                <th bgcolor="#F6CECE">Costo Unitario Salidas</th>
+                                <th bgcolor="#F6CECE">Costo Total Salidas</th>
+                                <th bgcolor="#CECEF6">Cantidad Saldo</th>
+                                <th bgcolor="#CECEF6">Costo Unitario Saldo</th>
+                                <th bgcolor="#CECEF6">Costo Total Saldo</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {this.state.lista.items.map(item=>{
+                                return(
+                                    <tr key={item.IdRegistroVenta}>
+                                        <td>{item.FechaEmision}</td>
+                                        <td>{item.TipoDocumento}</td>
+                                        <td>{item.Serie}</td>
+                                        <td>{item.NumeroComprobante}</td>
+                                        <td>{item.TipoOperacion}</td>
+                                        <td>{item.CantidadEntrada}</td>
+                                        <td>{item.CostoUnitarioEntrada}</td>
+                                        <td>{item.CostoTotalEntrada}</td>
+                                        <td>{item.CantidadSalida}</td>
+                                        <td>{item.CostoUnitarioSalida}</td>
+                                        <td>{item.CostoTotalSalida}</td>
+                                        <td>{item.CantidadSaldo}</td>
+                                        <td>{item.CostoUnitarioSaldo}</td>
+                                        <td>{item.CostoTotalSaldo}</td> 
+                                    </tr>
+                                )
+                            })}
+                        </tbody>
+                    </table>
+                </div>
             </React.Fragment>
         )
     }

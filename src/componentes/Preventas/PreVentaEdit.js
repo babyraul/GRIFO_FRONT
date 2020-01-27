@@ -1453,7 +1453,7 @@ class PreVentaEdit extends React.Component{
                     })
                     break;
             }
-            
+            // console.log(filtrarProductos)
             if(this.state.error){
                 return `Error: ${this.state.error.message}!!`;
             }
