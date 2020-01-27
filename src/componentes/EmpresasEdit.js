@@ -165,60 +165,63 @@ class EmpresasEdit extends React.Component {
     }
 
     SubirLogo = (e) => {
-      //let prueba = new FormData();
-      //Validaciones
       var logoInput = document.getElementById('logoInput');
-      var archivoRuta = logoInput.value;
-      var extPermitidas = /(.png|.jpg|.jpeg|.PNG|.JPG|.JPEG)$/i;
-      if (!extPermitidas.exec(archivoRuta)){
-          alert('Ingrese una imagen con alguno de los siguientes formatos: .jpeg/.jpg/.png.');
-          logoInput.value='';
-          //document.getElementById('visorLogo').innerHTML = ''; //Visualizar el logo
-          return false;
-      }else{
-          if(logoInput.files && logoInput.files[0]){
-              var visor = new FileReader();
-              visor.onload = (e) => {
-                this.setState({
-                  Logo: e.target.result
-                })
-                //document.getElementById('visorLogo').innerHTML = '<img name="Logo" src="' + e.target.result+'" >';
-              }
-              visor.readAsDataURL(logoInput.files[0]);
-              console.log(visor.result);
-          }
-      }
-  
-      console.log("LogoInput: ",logoInput.value)
-      this.state.pruebaLogo.append("Logo",e.target.files[0],`${this.state.Ruc}.jpeg`);
+    var archivoRuta = logoInput.value;
+    var extPermitidas = /(.png|.jpg|.jpeg|.PNG|.JPG|.JPEG)$/i;
+    if (!extPermitidas.exec(archivoRuta)){
+        alert('Ingrese una imagen con alguno de los siguientes formatos: .jpeg/.jpg/.png.');
+        logoInput.value='';
+        //document.getElementById('visorLogo').innerHTML = ''; //Visualizar el logo
+        return false;
+    }else if(logoInput.files && logoInput.files[0]){
+            var visor = new FileReader();
+            visor.onload = (e) => {
+                var image = new Image();
+                image.src = e.target.result;
+                image.onload = function() { //Mantener el function ya que con = () => se cae, hacer la prueba de bandera con function ()
+                    console.log("img ------ ",this.width);
+                    //Acá se necesita hacer la validacion del tamaño de la imagen y evitar que se guarde. //si cumple el tamaño insertarlo en visorLogo
+                    if(this.width >= 220 && this.width <= 500){
+                        document.getElementById('visorLogo').innerHTML = '<img name="Logo" src="' + e.target.result+'" >';//El que permite visaulizar el logo subido
+                    } else {
+                        alert('La imagen debe ser tener un ancho entre 220 y 500');
+                        logoInput.value='';
+                        return false;
+                    }};}//bandera para ver si se hace el readAsDataURL o no se ejecuta primero el readAsDataURl y el append y luego el onload. ver el orden
+            visor.readAsDataURL(logoInput.files[0]);//console.log(visor.result);
+    } //Bandera para saber si se hace el append o no
+    this.state.pruebaLogo.append("Logo",e.target.files[0],`${this.state.Ruc}.jpeg`); //El que guarda y esta listo para enviarse al back
+    console.log(this.state.pruebaLogo)
   }
   
   SubirFirma = (e) => {
-      console.log(e.target.result)
-      var FirmaInput = document.getElementById('FirmaInput');
-      var archivoRuta = FirmaInput.value;
-      var extPermitidas = /(.png|.jpg|.jpeg|.PNG|.JPG|.JPEG)$/i;
-      if (!extPermitidas.exec(archivoRuta)){
-          alert('Ingrese una imagen con alguno de los siguientes formatos: .jpeg/.jpg/.png.');
-          FirmaInput.value='';
-          //document.getElementById('visorFirma').innerHTML = ''; //Visualizar el Firma
-          return false;
-      }else{
-          if(FirmaInput.files && FirmaInput.files[0]){
-              var visor = new FileReader();
-              visor.onload = (e) => {
-                this.setState({
-                  Firma: e.target.result
-                })
-                  //document.getElementById('visorFirma').innerHTML = '<img name="Firma" src="' + e.target.result+'" >';
-              }
-              visor.readAsDataURL(FirmaInput.files[0]);
-              console.log(visor.result);
-          }
-      }
-  
-      console.log("FirmaInput: ",FirmaInput.value)
-      this.state.pruebaFirma.append("Firma",e.target.files[0],`${this.state.Ruc}.jpeg`);
+    var FirmaInput = document.getElementById('FirmaInput');
+    var archivoRuta = FirmaInput.value;
+    var extPermitidas = /(.png|.jpg|.jpeg|.PNG|.JPG|.JPEG)$/i;
+    if (!extPermitidas.exec(archivoRuta)){
+        alert('Ingrese una imagen con alguno de los siguientes formatos: .jpeg/.jpg/.png.');
+        FirmaInput.value='';
+        //document.getElementById('visorFirma').innerHTML = ''; //Visualizar el Firma
+        return false;
+    }else if(FirmaInput.files && FirmaInput.files[0]){
+            var visor = new FileReader();
+            visor.onload = (e) => {
+                var image = new Image();
+                image.src = e.target.result;
+                image.onload = function() { //Mantener el function ya que con = () => se cae, hacer la prueba de bandera con function ()
+                    console.log("img ------ ",this.width);
+                    if(this.width >= 220 && this.width <= 500){
+                        document.getElementById('visorFirma').innerHTML = '<img name="Firma" src="' + e.target.result+'" >';
+                    } else {
+                        alert('La imagen debe ser tener un ancho entre 220 y 500');
+                        FirmaInput.value='';
+                        return false;
+                    }};}
+                
+            visor.readAsDataURL(FirmaInput.files[0]);
+    }
+    console.log("FirmaInput: ",FirmaInput.value)
+    this.state.pruebaFirma.append("Firma",e.target.files[0],`${this.state.Ruc}.jpeg`);
   }
   //   componentWillMount = () => {
   //     firebase.auth().onAuthStateChanged(user => {
