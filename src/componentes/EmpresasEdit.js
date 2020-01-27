@@ -1,7 +1,7 @@
 import React from 'react';
 import "react-moment";
 import moment from "moment";
-import logo from "./images/logo_ecobedo_medina1.png";
+
 //Header
 import Header from "../componentes/Header";
 import parent_icon_header from "../componentes/images/icons8-barcode-52.png";
