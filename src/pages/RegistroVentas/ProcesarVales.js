@@ -773,7 +773,7 @@ InputCantidadDetalleChange = (event,item) => {
         try {
             const response = await fetch(`/api/vales/productosVale`);
             const data = await response.json();
-            // console.log(data)
+            console.log(data)
             this.setState({
               loading: false,
                 dataProductos: data
@@ -1249,7 +1249,7 @@ async registrarVenta(ventaCalculada) {
           Promise.all([
             this.getVenta(IdRegistroVenta),
             this.getDetalleVenta(IdRegistroVenta),
-          //   this.handleEnviarVenta(IdRegistroVenta)
+            this.handleEnviarVenta(IdRegistroVenta)
           ]);
 
         //this.props.history.push('/gestionpreventas')
@@ -1259,6 +1259,24 @@ async registrarVenta(ventaCalculada) {
       console.log(error);
       this.setState({ error, isLoading: false });
     });
+}
+
+async handleEnviarVenta(IdRegistroVentas) {
+  await  this.sendxml(IdRegistroVentas);
+
+}
+
+async sendxml(IdRegistroVentas){
+  console.log(IdRegistroVentas)
+try {
+ const response = await fetch(`/api/configFactElectronica/ce/${IdRegistroVentas}`);
+ const xmlresponse = await response.json();
+ console.log(xmlresponse)
+ this.setState({ xmlresponse: xmlresponse.respuesta, isLoading: false });
+ return xmlresponse;
+} catch (error) {
+ this.setState({ error, isLoading: false });
+}
 }
 
 async getVenta(IdRegistroVenta) {
@@ -2000,7 +2018,7 @@ calcularVenta = async(respuesta) => {
       //   )
       // }
   })
-//  console.log("filtrarProductos", filtrarProductos) 
+ console.log("filtrarProductos", filtrarProductos) 
     return (
       
       <div>
@@ -2040,7 +2058,8 @@ calcularVenta = async(respuesta) => {
                                         RemoveProductoInList={this.RemoveProductoInList}
                                         FindPrecioCosto = {this.FindPrecioCosto}
                                         PrecioChange = {this.PrecioChange}
-                                    />  
+                                    /> 
+                                     
                                 </div>
                                 <div className="col-5">
                                     {/* <div className="collapse" id="collapseTecladoNumeros">
