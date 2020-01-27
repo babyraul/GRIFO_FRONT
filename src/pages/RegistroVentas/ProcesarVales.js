@@ -2101,7 +2101,7 @@ calcularVenta = async(respuesta) => {
                                         {/* PESTAÑAS LISTAS DE PRODUCTOS CON BOTONES*/}
                                         {/* **************************** */}
                                         <div>
-                                            { this.BotonTipoLista(1,"General") }
+                                            {/* { this.BotonTipoLista(1,"General") } */}
                                         </div>
                                         <div id="tableProdPreventa">
                                             <table className="table table-hover">
