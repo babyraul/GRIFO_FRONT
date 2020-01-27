@@ -1,5 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import "./styles/Menu.css";
 
 function MenuItem({ children, Ruta, Nombre }) {
 
@@ -21,7 +22,7 @@ function MenuItem({ children, Ruta, Nombre }) {
   
   return (
     <>
-      <div className="d-flex align-items-center">
+      <div className="menu__nombre d-flex align-items-center">
         ・
         {itemLink}
       </div>

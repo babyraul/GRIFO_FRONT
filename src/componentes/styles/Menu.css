@@ -1,9 +1,11 @@
 #Menu {
     width: auto;
-    background-color: #c8c8c8;
+    background-color: #35605A;
     /* background: black; */
-    color: #707070;
+    color: #ffffff;
     transition: none;
+     box-shadow: 5px 7px 10px 0 rgba(0, 0, 0, 0.16);
+     color: #ffffff;
 }
 
 .vh-height-overflow {
@@ -14,27 +16,23 @@
 .visible{
     display:block;
 }
+
 .no-visible{
     display:none;
 }
 
-.nivel_01{
+.menu__nombre{
+    color: white;
     text-decoration: none;
-    font-size: 12px;
-    line-height: 34px;
-    padding: 0 10px;
-    margin: 0px;
-    background-color: black;
-    color: beige;
+}
+.menu__nombre a{
+    color: #01A59C;
+    text-decoration: none;
+}
+.menu__nombre  :hover{
+    background-color: #01A59C;
+    color: #ffffff;
+    padding: 3px;
 }
 
-.nivel_02{
-    color: black;
-    /* background-color:; */
-    text-decoration: none;
-    font-size: 11px;
-    line-height: 27px;
-    display: block;
-    padding: 0 15px;
-    color: aqua;
-}
+
