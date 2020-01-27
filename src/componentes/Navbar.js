@@ -1,6 +1,6 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import LinkButton from "../componentes/LinkButton";
-import { withRouter } from "react-router-dom";
+import { withRouter, useLocation } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
 import { borrar_sesion } from "../redux/actions";
 
@@ -72,8 +72,16 @@ const LoginButton = () => {
   );
 };
 
-const Navbar = () => {
+const Navbar = ({menuList}) => {
+  const [titulo, setTitulo] = useState("")
   const { isLoggedIn, Usuario, Nombres } = useSelector(state => state.sesion);
+  const {pathname} = useLocation();
+
+  useEffect( () => {
+    if (menuList === null) return
+    const menuActive = menuList.find(menu => pathname.startsWith(menu.Ruta));
+    if (menuActive) setTitulo(menuActive.Nombre)
+  }, [menuList, pathname])
 
   return (
     <>
@@ -95,7 +103,9 @@ const Navbar = () => {
           <img className="navar___log--img" src={logo} alt="LogoMFP" />
         </div>
         <div className="navbar___content">
-          <div className="navbar___título"></div>
+          <div className="navbar___título">
+            {titulo}
+          </div>
           <div className="navbar__login">
             {isLoggedIn ? (
               <ProfileView Usuario={Usuario} Nombres={Nombres} />
