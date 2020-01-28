@@ -111,7 +111,16 @@ class ProcesarValesListCarrito extends React.Component {
                                 // onFocus={()=> this.props.setActiveInput(DetItem, "PrecioVenta")}
                                 // onBlur={()=>this.props.FindPrecioCosto(DetItem)}
                               />
-                              
+                              <button
+                                className="btn btn-outline-info btn-sm ml-1"
+                                onClick={()=>this.props.handleOpenModalDescuento(DetItem)}
+                                title="Descuento y Gratuito"
+                              >
+                                <i
+                                className="fa fa-arrow-down"
+                                title="Descuento y Gratuito"
+                                ></i>  
+                              </button>
                             </div>
                           </div>
                         </div>
