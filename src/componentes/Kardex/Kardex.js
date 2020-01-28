@@ -19,7 +19,7 @@ class Kardex extends React.Component{
             IdProducto: "",
             FechaInicio:"",
             FechaFin:"",
-            data:{
+            dataVentas:{
                 items:[]
             },
             lista:{
@@ -72,9 +72,9 @@ class Kardex extends React.Component{
             const items = await response.json();
             // console.log(items)
             this.setState({
-                data:items
+                dataVentas:items
             })
-            await this.MostrarListaSalidas(this.state.data.items)
+            await this.MostrarListaSalidas(this.state.dataVentas.items)
 
         } catch (error) {
             this.setState({
@@ -101,10 +101,53 @@ class Kardex extends React.Component{
         this.state.lista.items=(lista)
         this.setState(this.state.lista)
         // debugger
+        console.log(this.state.FechaInicio)
+        const inicial = {
+            FechaEmision:this.state.FechaInicio,
+            TipoDocumento:4,
+            Serie:"b001",
+            NumeroComprobante:"0000000",
+            TipoOperacion:2,
+            CantidadEntrada:100,
+            CostoUnitarioEntrada:100,
+            CostoTotalEntrada:0,
+            CantidadSalida:0,
+            CostoUnitarioSalida:0,
+            CostoTotalSalida:0,
+            CantidadSaldo:0,
+            CostoUnitarioSaldo:0,
+            CostoTotalSaldo:0
+        }
+        this.state.lista.items.splice(0,0,inicial)
+        //this.setState(this.state.lista)
+        //console.log(this.state.lista.items)
+        this.calculoCostos(this.state.lista.items)
+        this.setState(this.state.lista)
         console.log(this.state.lista.items)
     }
 
+    calculoCostos(items){
+        let ultimoCosto=0
+        items[0].CostoTotalEntrada = items[0].CantidadEntrada * items[0].CostoUnitarioEntrada
+        items[0].CantidadSaldo += items[0].CantidadEntrada
+        items[0].CostoTotalSaldo = items[0].CostoTotalEntrada
+        items[0].CostoUnitarioSaldo = items[0].CostoTotalSaldo / items[0].CantidadSaldo
+        ultimoCosto = items[0].CostoUnitarioSaldo
+
+        for (let i = 1; i < items.length; i++) {
+            
+            if (items[i].TipoOperacion === 1) {
+                items[i].CostoUnitarioSalida = ultimoCosto
+                items[i].CostoTotalSalida = items[i].CantidadSalida * items[i].CostoUnitarioSalida
+                items[i].CantidadSaldo = items[i-1].CantidadSaldo - items[i].CantidadSalida
+                items[i].CostoTotalSaldo = items[i-1].CostoTotalSaldo - items[i].CostoTotalSalida
+                items[i].CostoUnitarioSaldo = items[i].CostoTotalSaldo / items[i].CantidadSaldo
+            }
+        }
+    }
+
     render(){
+        const kardex = this.state.lista.items
         return(
             <React.Fragment>
                 <SelectSearch
@@ -157,23 +200,23 @@ class Kardex extends React.Component{
                             </tr>
                         </thead>
                         <tbody>
-                            {this.state.lista.items.map(item=>{
+                            {kardex.map(item=>{
                                 return(
-                                    <tr key={""+item.TipoOperacion+item.NumeroComprobante}>
+                                    <tr key={"123"}>
                                         <td>{moment(item.FechaEmision).format("DD/MM/YYYY")}</td>
                                         <td>{item.TipoDocumento}</td>
                                         <td>{item.Serie}</td>
                                         <td>{item.NumeroComprobante}</td>
                                         <td>{item.TipoOperacion}</td>
-                                        <td>{item.CantidadEntrada}</td>
-                                        <td>{item.CostoUnitarioEntrada}</td>
-                                        <td>{item.CostoTotalEntrada}</td>
-                                        <td>{item.CantidadSalida}</td>
-                                        <td>{item.CostoUnitarioSalida}</td>
-                                        <td>{item.CostoTotalSalida}</td>
-                                        <td>{item.CantidadSaldo}</td>
-                                        <td>{item.CostoUnitarioSaldo}</td>
-                                        <td>{item.CostoTotalSaldo}</td> 
+                                        <td>{item.CantidadEntrada.toFixed(6)}</td>
+                                        <td>{item.CostoUnitarioEntrada.toFixed(6)}</td>
+                                        <td>{item.CostoTotalEntrada.toFixed(6)}</td>
+                                        <td>{item.CantidadSalida.toFixed(6)}</td>
+                                        <td>{item.CostoUnitarioSalida.toFixed(6)}</td>
+                                        <td>{item.CostoTotalSalida.toFixed(6)}</td>
+                                        <td>{item.CantidadSaldo.toFixed(6)}</td>
+                                        <td>{item.CostoUnitarioSaldo.toFixed(6)}</td>
+                                        <td>{item.CostoTotalSaldo.toFixed(6)}</td> 
                                     </tr>
                                 )
                             })}
