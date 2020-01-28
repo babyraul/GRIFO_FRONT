@@ -686,12 +686,12 @@ class PreVentaEdit extends React.Component{
         });
     }
 
-    AsignarValorDoc(numero,dataCliente){
+    AsignarValorDoc(dataCliente){
+        console.log(dataCliente)
         this.setState({
-            Documento:numero,
-            dataCliente:dataCliente,
-            IdCliente:dataCliente.IdCliente
+            Documento:dataCliente.NroTipoDocumento
         })
+        this.TraerClientePorDoc(dataCliente.NroTipoDocumento)
     }
 
     AliasChange = e => {
