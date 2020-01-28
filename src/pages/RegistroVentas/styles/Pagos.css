@@ -30,11 +30,13 @@
   height: 60px;
   margin-top: 5px;
   color: white;
+
+  transition: flex 0.5s;
 }
 
 .pagos__container .pagos__tipo--comprobante--item:hover {
   background-color: #01a59c;
-  flex-grow: 3;
+  flex-grow: 1.2;
   transition: flex 0.5s;
   color: white;
   cursor: pointer;
@@ -42,10 +44,8 @@
 
 .pagos__container .pagos__tipo--comprobante--item--active {
   background-color: #01a59c;
+  flex-grow: 1.2;
   color: white;
-  flex-grow: 3;
-  color: white;
-  transition: flex 0.5s;
   cursor: pointer;
   text-align: center;
   border: none;
@@ -81,22 +81,22 @@
 
 .pagos__container .totals__container--item {
   display: flex;
-  flex-grow: 1;
-  margin-left: 2px;
-  justify-content: center;
+  justify-content: space-around;
   align-items: center;
+  flex-basis: 30%;
 }
 .pagos__container .totals__container--item p {
   margin-right: 10px;
   margin-bottom: 0;
 }
+
 .pagos__container .totals__container--item-total {
   background-color: #01a59c;
   align-items: center;
   display: flex;
 }
 .pagos__container .totals__container--item-total span {
-  flex-basis: 30%;
+  flex-basis: 40%;
   text-align: center;
   font-weight: bold;
   outline: none;
@@ -175,6 +175,7 @@
   backdrop-filter: blur(30px);
   box-shadow: 0 12px 24px 0 rgba(3, 75, 47, 0.6);
   background-color: #034b2f;
+  font-size: 40px;
 }
 .pagos__container .preventa__container_data {
   flex-basis: 40%;

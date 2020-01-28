@@ -91,12 +91,14 @@ const PagosUI = props => {
     <>
       <div className="pagos__container">
         <div className="pagos">
-        <LinkButton
+          <div>
+            <LinkButton
               to="/gestionpreventas"
               className="btn btn-outline-primary mr-3"
             >
               <i class="fas fa-chevron-circle-left"></i>
             </LinkButton>
+          </div>
           <div className="preventa__container_data">
             <div className="preventa__cliente">
               <input
@@ -386,73 +388,84 @@ const PagosUI = props => {
         <div className="totals__container">
           <div className="totals__container--item">
             <p value={props.TotalGravadas}>
-             
               <strong>
-               {props.TotalGravadas > 0 &&  "Gravado " +props.TotalGravadas.toLocaleString("en", {
-                  minimumFractionDigits: 2,
-                  maximumFractionDigits: 2
-                })}
-                
+                {props.TotalGravadas > 0 &&
+                  "Gravado " +
+                    props.TotalGravadas.toLocaleString("en", {
+                      minimumFractionDigits: 2,
+                      maximumFractionDigits: 2
+                    })}
               </strong>
             </p>
             <p value={props.TotalInafectas}>
-              
               <strong>
-                { props.TotalInafectas > 0 && "Inafecto " + props.TotalInafectas.toLocaleString("en", {
-                  minimumFractionDigits: 2,
-                  maximumFractionDigits: 2
-                })}
+                {props.TotalInafectas > 0 &&
+                  "Inafecto " +
+                    props.TotalInafectas.toLocaleString("en", {
+                      minimumFractionDigits: 2,
+                      maximumFractionDigits: 2
+                    })}
               </strong>
             </p>
             <p value={props.TotalExoneradas}>
-             
               <strong>
-                {props.TotalExoneradas > 0 && "Exonerado " + props.TotalExoneradas.toLocaleString("en", {
-                  minimumFractionDigits: 2,
-                  maximumFractionDigits: 2
-                })}
+                {props.TotalExoneradas > 0 &&
+                  "Exonerado " +
+                    props.TotalExoneradas.toLocaleString("en", {
+                      minimumFractionDigits: 2,
+                      maximumFractionDigits: 2
+                    })}
               </strong>
             </p>
-            <p value={props.Gratuitas}>              
+            <p value={props.Gratuitas}>
               <strong>
-                {props.Gratuitas > 0 && "Gratuito " +props.Gratuitas.toLocaleString("en", {
-                  minimumFractionDigits: 2,
-                  maximumFractionDigits: 2
-                })}
+                {props.Gratuitas > 0 &&
+                  "Gratuito " +
+                    props.Gratuitas.toLocaleString("en", {
+                      minimumFractionDigits: 2,
+                      maximumFractionDigits: 2
+                    })}
               </strong>
             </p>
-          </div>
-          <div className="totals__container--item">
+
             <p value={props.TotalICBPER}>
               <strong>
-                {props.TotalICBPER > 0 && "ICBPER " + props.TotalICBPER.toLocaleString("en", {
-                  minimumFractionDigits: 2,
-                  maximumFractionDigits: 2
-                })}
+                {props.TotalICBPER > 0 &&
+                  "ICBPER " +
+                    props.TotalICBPER.toLocaleString("en", {
+                      minimumFractionDigits: 2,
+                      maximumFractionDigits: 2
+                    })}
               </strong>
             </p>
             <p value={props.TotalIGV}>
               <strong>
-                {props.TotalIGV > 0 && "IGV " + props.TotalIGV.toLocaleString("en", {
-                  minimumFractionDigits: 2,
-                  maximumFractionDigits: 2
-                })}
+                {props.TotalIGV > 0 &&
+                  "IGV " +
+                    props.TotalIGV.toLocaleString("en", {
+                      minimumFractionDigits: 2,
+                      maximumFractionDigits: 2
+                    })}
               </strong>
             </p>
             <p>
               <strong>
-                {props.ISC > 0 && "ISC " + props.ISC.toLocaleString("en", {
-                  minimumFractionDigits: 2,
-                  maximumFractionDigits: 2
-                })}
+                {props.ISC > 0 &&
+                  "ISC " +
+                    props.ISC.toLocaleString("en", {
+                      minimumFractionDigits: 2,
+                      maximumFractionDigits: 2
+                    })}
               </strong>
             </p>
             <p>
               <strong>
-                {props.IVAP > 0 && "IVAP " + props.IVAP.toLocaleString("en", {
-                  minimumFractionDigits: 2,
-                  maximumFractionDigits: 2
-                })}
+                {props.IVAP > 0 &&
+                  "IVAP " +
+                    props.IVAP.toLocaleString("en", {
+                      minimumFractionDigits: 2,
+                      maximumFractionDigits: 2
+                    })}
               </strong>
             </p>
           </div>
@@ -460,28 +473,27 @@ const PagosUI = props => {
           <div className="totals__container--item-total">
             <span>
               {props.Total.toLocaleString("en", {
-              minimumFractionDigits: 2,
-              maximumFractionDigits: 2
-            })}
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+              })}
             </span>
           </div>
 
           <div className="totals__container--item">
             <p>
-              
               <strong>
-                {round(props.Total - props.TotalPagado, 2) >0 && "Pendiente " + round(props.Total - props.TotalPagado, 2).toLocaleString(
-                  "en",
-                  {
-                    minimumFractionDigits: 2,
-                    maximumFractionDigits: 2
-                  }
-                )}
+                {round(props.Total - props.TotalPagado, 2) > 0 &&
+                  "Pendiente " +
+                    round(props.Total - props.TotalPagado, 2).toLocaleString(
+                      "en",
+                      {
+                        minimumFractionDigits: 2,
+                        maximumFractionDigits: 2
+                      }
+                    )}
               </strong>
             </p>
-          </div>
-          <div>
-          
+
             <button
               type="submit"
               className="btn btn-success pagos__boton"
