@@ -32,9 +32,9 @@ class EmpresasAddFormDatosGenerales extends React.Component {
                     </div>
                 </div>
                 <div className="row form-group col-12 ">
-                        <label className="col-3">Representante Legal </label>
+                        <label className="col-3">*Representante Legal </label>
                         <input  name="RepresentanteLegal" className="empresa_input form-control col-4" defaultValue={this.props.state.RepresentanteLegal} onChange={this.props.handleChange} type="text" />
-                        <label className="col-2">Sector </label>
+                        <label className="col-2">*Sector </label>
                         <select  id="Sector" className="btn btn-outline-dark dropdown-toggle col-3" name="Sector" onChange={this.props.handleChange} value={this.props.state.Sector} aria-haspopup="true" aria-expanded="false" >
                             <option value="Comercial" defaultValue>Comercial</option>
                             <option value="Servicios" >Servicios</option>
@@ -46,7 +46,7 @@ class EmpresasAddFormDatosGenerales extends React.Component {
                         </div>
                     </div>
                     <div className="row form-group col-12 ">
-                        <label className="col-3" >Teléfonos </label>
+                        <label className="col-3" >*Teléfono de Encargado </label>
                             <input 
                             
                             className="empresa_input form-control col-3" 
@@ -84,7 +84,7 @@ class EmpresasAddFormDatosGenerales extends React.Component {
                         </div>
                     </div>
 
-                    <div className="row form-group col-12 ">
+                    {/* <div className="row form-group col-12 ">
                         <label className="col-3">Ubigeo</label>
                         <select  className="btn btn-outline-dark dropdown-toggle col-3" aria-haspopup="true" aria-expanded="false" name="region" value={this.props.state.valueRegion} onChange={this.props.RegionChange} >{
                             this.props.state.ubigeoReg.map((obj) => {
@@ -104,7 +104,7 @@ class EmpresasAddFormDatosGenerales extends React.Component {
                                 return <option key={obj.IdUbigeo} value={obj.IdUbigeo}>{obj.NombreUbigeo}</option>
                             })
                         }</select>
-                    </div>
+                    </div> */}
                                             
                     <div className="row form-group col-12 ">
                     <label className="col-3"> Página Web </label>
@@ -115,7 +115,7 @@ class EmpresasAddFormDatosGenerales extends React.Component {
                             value={this.props.state.PaginaWeb}
                             placeholder="Página Web"
                             type="url"/>
-                        <label className="col-2">Moneda</label>
+                        <label className="col-2">*Moneda</label>
                         <select  className="btn btn-outline-dark dropdown-toggle col-3 Moneda" aria-haspopup="true" name="Moneda" value={this.props.state.IdMoneda} onChange={this.props.MonedaChange} >{
                             this.props.state.dataM.results.map((obj) => {
                                 return <option key={obj.IdMoneda} value={obj.IdMoneda}>{obj.Nombre}</option> 
@@ -129,7 +129,7 @@ class EmpresasAddFormDatosGenerales extends React.Component {
                     </div>
                     
                     <div className="row form-group col-12 ">
-                    <label className="col-3">Correo Electrónico </label>
+                    <label className="col-3">*Correo Electrónico </label>
                        <input name="CorreoElectronico" className="empresa_input form-control col-3" onChange={this.props.handleChange} value={this.props.state.CorreoElectronico} type="email" />
                        <input name="CorreoElectronicoDos" className="empresa_input form-control col-3" onChange={this.props.handleChange} value={this.props.state.CorreoElectronicoDos} type="email" placeholder="Opcional"/>
                        <input name="CorreoElectronicoTres" className="empresa_input form-control col-3" onChange={this.props.handleChange} value={this.props.state.CorreoElectronicoTres} type="email" placeholder="Opcional" />
@@ -151,9 +151,9 @@ class EmpresasAddFormDatosGenerales extends React.Component {
                     </div>
 
                     <div className="row form-group col-12 ">
-                    <label className="col-3">Fecha de Inscripción </label>
+                    <label className="col-3">*Fecha de Inscripción </label>
                         <input  name="FechaDeInscripcion" className="empresa_input form-control col-3" onChange={this.props.handleChange} defaultValue={this.props.state.FechaDeInscripcion} type="date"  />
-                        <label className="col-3">Fecha Constitución </label>
+                        <label className="col-3">*Fecha Constitución </label>
                         <input  name="FechaDeConstitucion" className="empresa_input form-control col-3" onChange={this.props.handleChange} value={this.props.state.FechaDeConstitucion} type="date"/>
                     </div>
 
@@ -176,9 +176,9 @@ class EmpresasAddFormDatosGenerales extends React.Component {
                             })}</select>
                     </div>
                     <div className="row form-group col-12 ">
-                        <label className="col-3">Usuario Sol Principal</label>
+                        <label className="col-3">*Usuario Sol Principal</label>
                         <input  name="UsuarioSolPrincipal" className="empresa_input form-control col-3" value={this.props.state.UsuarioSolPrincipal} onChange={this.props.handleChange} type="text" />
-                        <label className="col-3">Clave Sol Principal</label>
+                        <label className="col-3">*Clave Sol Principal</label>
                         <input  name="ClaveSolPrincipal" className="empresa_input form-control col-3" value={this.props.state.ClaveSolPrincipal} onChange={this.props.handleChange} type="text" />
                     </div> 
             </React.Fragment>
