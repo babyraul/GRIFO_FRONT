@@ -8,6 +8,8 @@ import {
   IVAP
 } from "../../Global";
 
+import Modal from "../../componentes/Modal.js";
+
 import { RUC, BOLETA, VALE, FACTURA } from "../../Global.js";
 import {notificationPrecioCosto, notificationStock0,
   notificationFacturaRUC, notificationClienteNoExiste,
@@ -15,7 +17,7 @@ import {notificationPrecioCosto, notificationStock0,
   notificationConfigBoletaRUC, notificationBoletaVarios, 
   notificationDescuentoMayorTotal, notificationDescuentoGratuito,
   notificationPrecioMenorAICBPER} from '../../componentes/Preventas/PreVentaNotify'
-
+  import PreProcesarValesModalDescuentos from "./PreProcesarValesModalDescuentos.js";
 import jsPDF from "jspdf";
 import { Redirect } from "react-router-dom";
 import printTicket from "./Ticket";
@@ -38,13 +40,13 @@ class ProcesarVales extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      dataProductos: {
+      dataProductos: { //dataProducto.productosVale
         productosVale:[]
     },
-    dataProductosPreMostrar: {
+    dataProductosPreMostrar: { //dataDetalle.item
       productosVale:[]
   },
-    dataProductosMostrar: {
+    dataProductosMostrar: { //detallePreventa.detalleItem
       productosVale:[]
   },
   // datastockproductosVales:{
@@ -83,15 +85,17 @@ class ProcesarVales extends Component {
     newPreProcesarValeId:"",
     totalMonto:0,
     Gravado:0,
-            Inafecto:0,
-            ICBPERPreventa:0,
-            Exonerado:0,
-            IGVPreventa:0,
-            Gratuitas:0,
-            IVAP:0,
-            ISC:0,
-
-
+    Inafecto:0,
+    ICBPERPreventa:0,
+    Exonerado:0,
+    IGVPreventa:0,
+    Gratuitas:0,
+    IVAP:0,
+    ISC:0,
+    statusModalDescuento:false,
+    ItemDescuento:"",
+    DescuentoTotal: null,
+    Observacion:null,
 
 
       preventa: {},
@@ -116,7 +120,7 @@ class ProcesarVales extends Component {
       TotalIGV: 0.0,
       IGVs: [],
       TotalPagado: 0.0,
-      Observaciones: null,
+      // Observaciones: null,
       Redirect: null
     };
 
@@ -154,6 +158,7 @@ class ProcesarVales extends Component {
     this.confirmarStock = this.confirmarStock.bind(this)
     this.actualizarStock = this.actualizarStock.bind(this)
     this.cambiarStockPorPresentacion = this.cambiarStockPorPresentacion.bind(this)
+    this.onChangeCheckBoxGratuito = this.onChangeCheckBoxGratuito.bind(this)
   }
 
   componentDidMount = async () => {
@@ -189,6 +194,52 @@ class ProcesarVales extends Component {
   componentWillUnmount(){
     clearInterval(this.intervalo)
 }
+
+onChangeCheckBoxGratuito = (e,item) => {
+  const { checked } = e.target;
+  item.checked = checked
+  item.Gratuito = checked ? 1:0
+  
+  if (checked) {
+      this.getAfectacionIdGratuita(item)
+  }else{
+      const itemInicial = this.state.dataProductos.productosVale.find( findItem => {
+          return(
+              findItem.IdProducto == item.IdProducto 
+              && findItem.IdStock == item.IdStock
+              && findItem.IdPresentacion == item.IdPresentacion
+              // && findItem.IdAlmacen == item.IdAlmacen
+              && findItem.IdTipoStock == item.IdTipoStock 
+              && findItem.IdPrecioPlantilla == item.IdPrecioPlantilla
+          )
+      })
+      item.IdAfectacionIgv = itemInicial.IdAfectacionIgv
+      this.setState(this.state.dataProductosMostrar)
+      // console.log(this.state.dataProductosMostrar)
+      this.ActualizarDetallePreProcesarVales(item)
+  }
+  // console.log(item)
+  this.montoTotalDetalle(this.state.dataProductosMostrar.productosVale)
+}
+
+getAfectacionIdGratuita = async(item) =>{
+  this.setState({ loading: true, error: null });
+  try {
+    // console.log(item.IdGrupoClasificacionIgv)
+      const response = await fetch(`/api/vales/getIdAfectacionIgvByGrupoIgv/${item.IdGrupoClasificacionIgv}`);
+      const IdAfectacionIgv = await response.json();
+      // console.log(IdAfectacionIgv.IdAfectacionIgv.IdAfectacionIgv)
+      item.Descuento = 0
+      item.IdAfectacionIgv = IdAfectacionIgv.IdAfectacionIgv.IdAfectacionIgv
+      this.setState(this.state.dataProductosMostrar)
+      // console.log(this.state.dataProductosMostrar) 
+      this.ActualizarDetallePreProcesarVales(item)
+  } catch (error) {
+    // console.log(error)
+    this.setState({ loading: false, error: error });
+  }
+}
+
 getConfigBoletasRuc = async () => {
   this.setState({ loading: true, error: null });
   try {
@@ -506,7 +557,7 @@ AddProductoInList =async(item)=>{
       this.state.dataProductosPreMostrar.productosVale.push(item)
       this.setState(this.state.dataProductosPreMostrar)
 
-      const listaItems= this.state.dataProductosMostrar.productosVale //this.state.detallePreventa.detalleItem
+      const listaItems= this.state.dataProductosMostrar.productosVale 
 
       //ENCONTRAR EL ELEMENTO EN EL ARRAY DEL DETALLE
       const findItemArray= listaItems.find( findItem =>{
@@ -528,6 +579,7 @@ AddProductoInList =async(item)=>{
                   mensaje:"",
                   IdDetallePreProcesarVale:"",
                   Tributos:dp.Tributos,
+                  checked:0
                   // SubTotal:0,
                   // añadirProcesar:true, //Este va a evaluar si se procesa el producto o no. (disabled => true)
                 }))
@@ -773,7 +825,7 @@ InputCantidadDetalleChange = (event,item) => {
         try {
             const response = await fetch(`/api/vales/productosVale`);
             const data = await response.json();
-            console.log(data)
+            // console.log(data)
             this.setState({
               loading: false,
                 dataProductos: data
@@ -1355,43 +1407,35 @@ async saveDetalleVenta(ventaCalculada, IdRegistroVenta) {
     this.setState({ error, isLoading: false });
   }
 }
+handleDescuento = async(e) => {
+  this.setState({
+    DescuentoTotal: Number(e.target.value)
+  });
+  // const ventacalculada = await this.calcularVenta(respuesta) //Descuento = Input Descuento
+  // this.setState({
+  //   Total: round(ventaCalculada.Total, 2),
+  //   TotalInafectas: ventaCalculada.Inafectas,
+  //   TotalExoneradas: ventaCalculada.Exoneradas,
+  //   TotalGravadas: ventaCalculada.Gravadas,
+  //   TotalIGV: ventaCalculada.IGV,
+  //   TotalICBPER: ventaCalculada.ICBPER,
+  //   ISC: ventaCalculada.ISC,
+  //   IVAP: ventaCalculada.IVAP ,
+  //   Gratuitas: ventaCalculada.Gratuitas
+  // });              
+
+
+
+}
 
 calcularVenta = async(respuesta) => {
-    
-  // const TasaIGV = this.state.TasaIGV;
-  // const TasaICBPER = this.state.TasaICBPER;
-  // const TasaIVAP = this.state.IVAP;
 
-  // let datosParaCalculo = {
-  //   Descuento,
-  //   TasaIGV,
-  //   TasaICBPER,
-  //   TasaIVAP,
-  //   Items:this.state.detallePreProcesarVale.productosVale.map(item => {
-  //     return {
-  //       ValorUnitario: item.ValorUnitario,
-  //       Cantidad: item.Cantidad,
-  //       Descuento: item.Descuento,
-  //       Tributos: JSON.parse(item.Tributos),
-  //       TasaISC: item.TasaIsc,
-  //       IdStock: item.IdStock,
-  //       PrecioReferencial: item.PrecioReferencial,
-  //       IdAfectacionIgv: item.IdAfectacionIgv,
-  //       IdPresentacion: item.IdPresentacion,
-  //       TipoCambio: item.TipoCambio,
-  //       Gratuito: item.Gratuito
-  //     };
-  //   })
-  // };
-
-  // console.log(datosParaCalculo);
-  // const venta = calcularVenta(datosParaCalculo);
   // aquiii  
       const TasaIGV = respuesta.respuesta[0].TasaIGV;
       const TasaICBPER = respuesta.respuesta[0].TasaICBPER;
       const TasaIVAP = IVAP;
-      const Descuento = 0;
-      console.log("this.state.dataProductosMostrar.productosVale ", this.state.dataProductosMostrar.productosVale)
+      const Descuento = this.state.DescuentoTotal;
+      // console.log("this.state.dataProductosMostrar.productosVale ", this.state.dataProductosMostrar.productosVale)
 
   const datosParaCalculo ={
       Descuento,
@@ -1415,577 +1459,44 @@ calcularVenta = async(respuesta) => {
           } 
       })
   }
-  // debugger
-  // console.log("antes calcularVenta - ",datosParaCalculo);
   const venta = calcularVenta(datosParaCalculo)
-  // console.log("despues calcularVenta - ",venta);
-//   const lista = this.state.dataProductosPreMostrar.productosVale.map(item=>{
-//     const {
-//         ValorUnitario,
-//         PrecioVenta,
-//         Tributos,
-//         TasaISC,
-//         IdStock,
-//         PrecioReferencial,
-//         IdPresentacion,
-//         Cantidad,
-//         Gratuito,
-//         Descuento,
-//         TipoCambio,
-//         IdAfectacionIgv} = item
-//     return({
-//         ValorUnitario,
-//         PrecioVenta,
-//         Tributos,
-//         TasaISC,
-//         IdStock,
-//         PrecioReferencial,
-//         Cantidad,
-//         IdPresentacion,
-//         Gratuito,
-//         TipoCambio,
-//         Descuento,
-//         IdAfectacionIgv
-//     })
-// })
-
-// const Preventa ={
-//     Items:lista
-// }
-// // debugger
-// const ventaCalculada = calcularVenta(Preventa)
-
   
   return venta;
 }
 
-// InputCantidadPorProcesarChange = (event,item) => {
-//   // const Stock=this.StockDisponible(item)
-//   console.log("holis")
-//   const listaItems= this.state.dataProductos.productosVale
-//   const key=listaItems.indexOf(item)
-//   console.log("key: ",key," - event.target: ",event.target)
-//   // const {value} = event.target;
-
-//   // const variacionStock = value - listaItems[key].Cantidad
-
-//   // if (value>0) {
-//   //     if (Stock>variacionStock || this.state.VenderConStock==1) {
-//   //         listaItems[key].Cantidad=value
-
-//   //         FindPrecioPorMayor(this.state.dataProductos.productos,item)
-              
-//   //         listaItems[key].Total=value*listaItems[key].PrecioVenta
-
-//   //         this.setState(this.state.detallePreventa)
-//   //         this.montoTotalDetalle(listaItems)
-              
-//   //             this.ActualizarDetallePreventa(listaItems[key])
-//   //             this.ActualizarStockComprometidoPreventa(listaItems[key],variacionStock)
-
-//   //     }else{
-//   //         notificationStock0(item)
-//   //     }
-//   // }else{
-//   //     notificationCantidadNegativa()
-//   // }
-
-// };
-
-//   async setTotalPagado(Pagos) {
-//     let pagado = await Pagos.map(pago => {
-//       if (pago.Monto > 0) {
-//         return round(pago.Monto, 2);
-//       } else {
-//         return 0.0;
-//       }
-//     });
-
-//     let reducer_pagos = (totalpagos, pagado) => totalpagos + pagado;
-
-//     this.setState({
-//       TotalPagado: round(pagado.reduce(reducer_pagos), 2)
-//     });
-//   }
-
-//   async getVuelto() {
-//     if (this.state.TotalPagado > this.state.Total) {
-//       let vuelto = (await this.state.TotalPagado) - this.state.Total;
-//       this.setState({
-//         Vuelto: round(vuelto, 2)
-//       });
-//     } else {
-//       this.setState({
-//         Vuelto: 0.0
-//       });
-//     }
-//   }
-
-//   async getTotales(Items) {
-//     //ICBPER
-//     let icbper = await Items.map(item => {
-//       if (item.IdAfectacionIgv === 19) {
-//         return item.Cantidad * ICBPER;
-//       } else {
-//         return 0.0;
-//       }
-//     });
-
-//     await this.setState({
-//       ICBPERArray: icbper
-//     });
-
-//     let reducer_icbper = (totalicbper, icbper) => totalicbper + icbper;
-
-//     this.setState({
-//       TotalICBPER: round(icbper.reduce(reducer_icbper), 2)
-//     });
-
-//     //IGV
-//     let igv = await Items.map(item => {
-//       if (item.IdAfectacionIgv <= 8 || item.IdAfectacionIgv === 19) {
-//         return item.PrecioVenta * item.Cantidad * IGV;
-//       } else {
-//         return 0.0;
-//       }
-//     });
-
-//     await this.setState({
-//       IGVs: igv
-//     });
-
-//     let reducer_igv = (totaliigv, igv) => totaliigv + igv;
-
-//     this.setState({
-//       TotalIGV: round(igv.reduce(reducer_igv), 2)
-//     });
-
-//     //Gravadas
-//     let gravadas = await Items.map(item => {
-//       if (item.IdAfectacionIgv <= 8 || item.IdAfectacionIgv === 19) {
-//         return item.Cantidad * item.PrecioVenta;
-//       } else {
-//         return 0.0;
-//       }
-//     });
-
-//     this.setState({
-//       Gravadas: gravadas
-//     });
-
-//     let reducer_gravadas = (totalgravadas, gravadas) =>
-//       totalgravadas + gravadas;
-
-//     this.setState({
-//       TotalGravadas: round(
-//         gravadas.reduce(reducer_gravadas) - this.state.TotalIGV,
-//         2
-//       )
-//     });
-
-//     //Exoneradas
-//     let exoneradas = await Items.map(item => {
-//       if (item.IdAfectacionIgv >= 9 && item.IdAfectacionIgv <= 10) {
-//         return item.Cantidad * item.PrecioVenta;
-//       } else {
-//         return 0.0;
-//       }
-//     });
-
-//     await this.setState({
-//       Exoneradas: exoneradas
-//     });
-
-//     let reducer_exoneradas = (totalexoneradas, exoneradas) =>
-//       totalexoneradas + exoneradas;
-
-//     this.setState({
-//       TotalExoneradas: round(exoneradas.reduce(reducer_exoneradas), 2)
-//     });
-
-//     //Inafectas
-//     let inafectas = await Items.map(item => {
-//       if (item.IdAfectacionIgv >= 11 && item.IdAfectacionIgv <= 17) {
-//         return item.Cantidad * item.PrecioVenta;
-//       } else {
-//         return 0.0;
-//       }
-//     });
-
-//     await this.setState({
-//       Inafectas: inafectas
-//     });
-
-//     let reducer_inafectas = (totalinafectas, inafectas) =>
-//       totalinafectas + inafectas;
-
-//     this.setState({
-//       TotalInafectas: round(inafectas.reduce(reducer_inafectas), 2)
-//     });
-
-//     //Total
-//     const subtotales = await Items.map(item => {
-//       return item.Cantidad * item.PrecioVenta;
-//     });
-
-//     await this.setState({
-//       Subtotales: subtotales
-//     });
-//     let reducer = (total, subtotales) => total + subtotales;
-
-//     this.setState({
-//       Total: round(subtotales.reduce(reducer) + this.state.TotalICBPER, 2)
-//     });
-//   }
-
-//   async getPreventa(IdPreventa) {
-//     try {
-//       const response = await fetch(
-//         `/api/gestionPreventas/preventa/${IdPreventa}`
-//       );
-//       const preventa = await response.json();
-//       this.setState({
-//         preventa: preventa.respuesta[0],
-//         isLoading: false,
-//         TipoComprobante:
-//           preventa.respuesta[0].TipoDocumentoCliente === RUC
-//             ? 2
-//             : preventa.respuesta[0].TipoDocumentoCliente === DNI &&
-//               preventa.respuesta[0].IdTipoDocumentoSunat === FACTURA
-//             ? BOLETA
-//             : preventa.respuesta[0].TipoDocumentoCliente === DNI &&
-//               preventa.respuesta[0].IdTipoDocumentoSunat !== FACTURA
-//             ? preventa.respuesta[0].IdTipoDocumentoSunat
-//             : null
-//       });
-//     } catch (error) {
-//       this.setState({ error, isLoading: false });
-//     }
-//   }
-
-//   async getDetallePreventa(IdPreventa) {
-//     await fetch(`/api/gestionPreventas/detallepreventa/${IdPreventa}`)
-//       .then(response => response.json())
-//       .then(detallePreventa =>
-//         this.setState({
-//           detallePreventa: detallePreventa.respuesta,
-//           isLoading: false
-//         })
-//       )
-//       .catch(error => this.setState({ error, isLoading: false }));
-//   }
-//   handleTipoPago(IdTipoPago) {
-//     return () => this.addDetallePago(IdTipoPago);
-//   }
-
-//   addDetallePago(IdTipoPago) {
-//     this.setState({
-//       Pagos: [
-//         ...this.state.Pagos,
-//         {
-//           IdTipoPago,
-//           Monto: null,
-//           Referencia: null
-//         }
-//       ]
-//     });
-//   }
-
-//   async updateMontoPago(Index, Monto) {
-//     let Pagos = [...this.state.Pagos];
-//     Pagos[Index].Monto = await Monto;
-//     this.setState({
-//       Pagos: Pagos
-//     });
-//     await this.setTotalPagado(this.state.Pagos);
-//     await this.getVuelto();
-//   }
-//   updateReferenciaPago(Index, Referencia) {
-//     let Pagos = [...this.state.Pagos];
-//     Pagos[Index].Referencia = Referencia;
-//     this.setState({
-//       Pagos: Pagos
-//     });
-//   }
-
-//   handleTipoComprobante(IdTipoDocumentoSunat) {
-//       switch (IdTipoDocumentoSunat) {
-//         case 2:
-//             if (this.state.Documento.length===11 && this.state.IdCliente!=0) {
-//                 this.setState({
-//                     IdTipoDocumentoSunat: IdTipoDocumentoSunat,
-//                     filtroTipoStock:4,
-//                     checkfiltroTipoStock:true
-//                 });
-//             }else{
-//                 notificationFacturaRUC()
-//             }
-//         break;
-//         case 4:
-//             this.setState({
-//                 IdTipoDocumentoSunat: IdTipoDocumentoSunat,
-//                 filtroTipoStock:4,
-//                 checkfiltroTipoStock:true
-//             });
-//         break;
-//         default:
-//             this.setState({
-//                 IdTipoDocumentoSunat: IdTipoDocumentoSunat
-//             });
-//         break;
-//     }
-//   }
-//   async handleDescuento(e) {
-//     this.setState({
-//       Descuento: e.target.value
-//     });
-//     await this.getTotales(this.state.detallePreventa);
-//   }
-
-//   handleTipoLista(tipoLista){
-//     this.setState({
-//         tipoLista:tipoLista
-//     })
-// }
-
-//   async handleObservaciones(e) {
-//     this.setState({
-//       Observaciones: e.target.value
-//     });
-//   }
-
-//   async handleDescuentoOnKeyUp(e) {
-//     let total = this.state.Total;
-//     this.setState({
-//       Total: round(total - e.target.value, 2)
-//     });
-//     await this.getVuelto();
-//   }
-
-//   handlePagar(e) {
-//     e.preventDefault();
-//     this.setState({
-//       loading: true,
-//       error: null
-//     });
-//     try {
-//       if (
-//         this.state.TotalPagado < this.state.Total &&
-//         this.state.preventa.IdModalidadPago === CONTADO
-//       ) {
-//         swal("ERROR", "Monto Pagado menor al Monto a Pagar", "error");
-//       } else {
-//         this.registrarVenta();
-//       }
-
-//       this.setState({
-//         loading: false
-//       });
-//     } catch (error) {
-//       this.setState({
-//         loading: false,
-//         error: error
-//       });
-//     }
-//   }
-//   async registrarVenta() {
-//     await fetch("/api/ventas/new", {
-//       method: "POST",
-//       body: JSON.stringify({
-//         IdPreventa: this.state.preventa.IdPreventa,
-//         IdTipoComprobante: this.state.TipoComprobante,
-//         DescuentoTotal: this.state.Descuento || 0.00,
-//         Vuelto: this.state.Vuelto || 0.00,
-//         Observacion: this.state.Observaciones
-//       }),
-//       headers: {
-//         Accept: "application/json",
-//         "Content-Type": "application/json"
-//       }
-//     })
-//       .then(this.setState({ isLoading: false }))
-//       .then(response => response.json())
-//       .then(async responseData => {
-//         const [[table_data], [header]] = responseData;
-//         let error = false;
-//         if (header._estado) error = header._estado;
-//         else if (header._estadoRegistroVentas !== true)
-//           error = header._estadoRegistroVentas;
-//         if (error) {
-//           swal("ERROR", error, "error");
-//         } else {
-//           const [{ IdRegistroVenta }] = table_data;
-
-//           this.setState({ IdRegistroVenta: IdRegistroVenta });
-//           await Promise.all([
-//             this.registrarPago(IdRegistroVenta),
-//             this.getVenta(IdRegistroVenta),
-//             this.getDetalleVenta(IdRegistroVenta)
-//           ]);
-
-//           //this.props.history.push('/gestionpreventas')
-//         }
-//       })
-//       .catch(error => {
-//         console.log(error);
-//         this.setState({ error, isLoading: false });
-//       });
-//   }
-
-//   async getVenta(IdRegistroVenta) {
-//     var IdRegistroVenta = this.state.IdRegistroVenta;
-
-//     await fetch(`/api/ventas/get/${IdRegistroVenta}`)
-//       .then(response => response.json())
-//       .then(
-//         Venta =>
-//           this.setState({
-//             Venta: Venta.respuesta[0],
-//             isLoading: false
-//           }),
-//         swal("¡CORRECTO!", "Venta Registrada", "success")
-//       )
-
-//       .catch(error => this.setState({ error, isLoading: false }));
-//   }
-//   async getDetalleVenta(IdRegistroVenta) {
-//     var IdRegistroVenta = this.state.IdRegistroVenta;
-
-//     await fetch(`/api/ventas/detalles/${IdRegistroVenta}`)
-//       .then(response => response.json())
-//       .then(DetallesVenta =>
-//         this.setState({
-//           DetallesVenta: DetallesVenta.respuesta,
-//           isLoading: false
-//         })
-//       )
-//       .catch(error => this.setState({ error, isLoading: false }));
-//   }
-
-  
-//   registrarPago(IdRegistroVenta) {
-    
-//     const DetallesPagos = this.state.Pagos.map(pago => {
-//       return [
-//         IdRegistroVenta,
-//         pago.IdTipoPago,
-//         Number(pago.Monto),
-//         "PAGADO",
-//         pago.Referencia
-//       ];
-//     });
-//     if(this.state.TipoComprobante !== VALE){  
-//     fetch("/api/pagos/new", {
-//       method: "POST",
-//       body: JSON.stringify({
-//         DetallesPagos
-//       }),
-//       headers: {
-//         Accept: "application/json",
-//         "Content-Type": "application/json"
-//       }
-//     })
-//       .then(this.setState({ isLoading: false }))
-//       .then(response => response.json())
-//       .then(responseData => {
-//         const [[table_data], [header]] = responseData;
-//         let error = false;
-//         if (header._estado) error = header._estado;
-//         else if (header._estadoRegistroVentas !== true)
-//           error = header._estadoRegistroVentas;
-//         if (error) {
-//           swal("ERROR", error, "error");
-//         }
-//       })
-//       .catch(error => {
-//         console.log(error);
-//         this.setState({ error, isLoading: false });
-//       });
-//   }else{
-
-//     fetch("/api/pagos/vale/new", {
-//       method: "POST",
-//       body: JSON.stringify({
-//         DetallesPagos
-//       }),
-//       headers: {
-//         Accept: "application/json",
-//         "Content-Type": "application/json"
-//       }
-//     })
-//       .then(this.setState({ isLoading: false }))
-//       .then(response => response.json())
-//       .then(responseData => {
-//         const [[table_data], [header]] = responseData;
-//         let error = false;
-//         if (header._estado) error = header._estado;
-//         else if (header._estadoRegistroVentas !== true)
-//           error = header._estadoRegistroVentas;
-//         if (error) {
-//           swal("ERROR", error, "error");
-//         }
-//       })
-//       .catch(error => {
-//         console.log(error);
-//         this.setState({ error, isLoading: false });
-//       });
-
-//   }
-
-// }
-//   async handleSavePDF() {
-//     let doc = await new jsPDF({});
-//     var pageHeight =
-//       doc.internal.pageSize.height || doc.internal.pageSize.getHeight();
-//     var pageWidth =
-//       doc.internal.pageSize.width || doc.internal.pageSize.getWidth();
-//     doc.setFontSize(14);
-//     doc.text(
-//       this.state.Venta.TipoComprobante +
-//         " " +
-//         this.state.Venta.Serie +
-//         "-" +
-//         this.state.Venta.NumeroComprobante,
-//       90,
-//       10
-//     );
-//     doc.text(this.state.Venta.RazonSocial, 70, 20);
-//     doc.autoTable({
-//       body: this.state.DetallesVenta,
-//       startY: 120,
-//       columns: [
-//         { header: "CANTIDAD", dataKey: "Cantidad" },
-//         { header: "PRODUCTO", dataKey: "NombreProducto" },
-//         { header: "PRESENTACIÓN", dataKey: "NombrePresentacion" },
-//         { header: "PRECIO", dataKey: "PrecioVenta" },
-//         { header: "IMPORTE", dataKey: "Importe" }
-//       ],
-//       theme: "plain"
-//     });
-//     doc.setFontSize(10);
-//     doc.setFontType("italic");
-//     doc.text("Contatrib ERP", pageWidth - 7, pageHeight - 7, "right");
-
-//     doc.autoPrint();
-//     window.open(doc.output("bloburl"), "_blank");
-
-//     doc.save(
-//       this.state.Venta.Serie + "-" + this.state.Venta.NumeroComprobante + ".pdf"
-//     );
-//   }
-
-//   setRedirect(ruta) {
-//     this.setState({
-//       Redirect: ruta
-//     });
-//   }
-
-//   async handlePrintTicket() {
-//     printTicket(this.state.DetallesVenta, this.state.Venta);
-//   }
   setActiveInputDoc = () => {
 
   }
+
+  handleObservaciones = (e) => {
+    this.setState({
+      Observaciones: e.target.value
+    });
+  }
+
+  handleOpenModalDescuento = (item) =>{
+    this.setState({
+        statusModalDescuento:true,
+        ItemDescuento:item
+    })
+}
+  handleOnCloseModalDescuento = () =>{
+    this.setState({
+        statusModalDescuento:false
+    })
+}
+
+handleClickNuevo = ()=>{
+  this.setState({
+      modalClienteIsOpen:true,
+      itemcliente:{
+          ... this.state.itemcliente,
+          idcliente: null,
+      }
+  })
+  
+}
+
   render() {
     
     if (this.state.Redirect) {
@@ -2018,7 +1529,7 @@ calcularVenta = async(respuesta) => {
       //   )
       // }
   })
- console.log("filtrarProductos", filtrarProductos) 
+//  console.log("filtrarProductos", filtrarProductos) 
     return (
       
       <div>
@@ -2059,6 +1570,30 @@ calcularVenta = async(respuesta) => {
                                         FindPrecioCosto = {this.FindPrecioCosto}
                                         PrecioChange = {this.PrecioChange}
                                     /> 
+
+                                    {/* <div className="input__container">
+                                      <label>Descuento</label>
+                                      <input
+                                        className="input"
+                                        aria-label="Soles"
+                                        placeholder="0.00"
+                                        value={
+                                          this.state.DescuentoTotal
+                                        }
+                                        onChange={this.handleDescuento}
+                                      />
+                                    </div>
+
+                                    <div className="input__container">
+                                      <label>Observaciones</label>
+                                      <input
+                                        className="input"
+                                        aria-label="Observaciones"
+                                        placeholder=""
+                                        value={this.state.Observaciones}
+                                        onChange={this.handleObservaciones}
+                                      />
+                                    </div> */}
                                      
                                 </div>
                                 <div className="col-5">
@@ -2074,7 +1609,6 @@ calcularVenta = async(respuesta) => {
                                                 '{bksp}': `x`,
                                             }}
                                             inputName={this.state.inputName}
-                                            onChangeAll={inputObj => this.onChangeAll(inputObj)}
                                             //onKeyPress={button => this.onKeyPress(button)}
                                     </div> */}
                                     <div className="row form-group encabezadoPV">
@@ -2113,8 +1647,21 @@ calcularVenta = async(respuesta) => {
                                             </table>
                                             {<ModalCliente  isOpen={this.state.modalClienteIsOpen} onClose={this.handleCloseModal}
                                                 title="NUEVO CLIENTE" >
-                                                <ClienteNuevo onClose={this.handleCloseModal} /*listaClientes={this.listaClientes}*//>
+                                                <ClienteNuevo onClose={this.handleCloseModal} 
+                                                              NumeroDocumento={this.state.Documento}              
+                                                />
                                             </ModalCliente>}
+                                            {<Modal
+                                              isOpen={this.state.statusModalDescuento}
+                                              onClose={this.handleOnCloseModalDescuento}
+                                              handleKeyUp={this.handleKeyUp}
+                                          >
+                                              <PreProcesarValesModalDescuentos
+                                                  ItemDescuento={this.state.ItemDescuento}
+                                                  DescuentoChange={this.DescuentoChange}
+                                                  onChangeCheckBoxGratuito={this.onChangeCheckBoxGratuito}
+                                              />
+                                             </Modal>}
                                         </div>   
                                     </div> 
                                   </div> 
@@ -2215,47 +1762,6 @@ calcularVenta = async(respuesta) => {
                     </div> 
                                 </div></div>
                                 </div>
-
-                                
-        {/* <div>
-            <input type="text" id="buscarEmpresa" placeholder="Producto" value={this.state.buscar} onChange={this.handleChange} autoFocus/>
-        </div>
-        <div id="tableProdPreventa">*/}
-          
-         {/*</div>  */}
-
-
-        {/* <ProcesarValesUI
-          {...this.state}
-          activar = {this.activar}
-          ceroSiNoHayNumeroPrecioUnidad = {this.ceroSiNoHayNumeroPrecioUnidad}
-          ceroSiNoHayNumeroPorProcesar = {this.ceroSiNoHayNumeroPorProcesar}
-          porProcesarChange = {this.porProcesarChange}
-          precioUnidadChange = {this.precioUnidadChange}
-          DocChange={this.DocChange}
-          confirmarStock={this.confirmarStock}
-          // InputCantidadPorProcesarChange = {this.InputCantidadPorProcesarChange}
-          setActiveInputDoc={this.setActiveInputDoc}
-          TraerClientePorDoc={this.TraerClientePorDoc}
-          getProductosPorProcesar = {this.getProductosPorProcesar}
-         // handleClickNuevo={this.handleClickNuevo}
-          Alias={this.state.Alias}
-          AliasChange={this.AliasChange}
-          handleChange={this.handleChange}
-          handleTipoPago={this.handleTipoPago}
-          updateMontoPago={this.updateMontoPago}
-          updateReferenciaPago={this.updateReferenciaPago}
-          handleTipoComprobante={this.handleTipoComprobante}
-          handleVuelto={this.handleVuelto}
-          handleDescuento={this.handleDescuento}
-          handlePagar={this.handlePagar}
-          handleDescuentoOnKeyUp={this.handleDescuentoOnKeyUp}
-          handleSavePDF={this.handleSavePDF}
-          handleObservaciones={this.handleObservaciones}
-          setRedirect={this.setRedirect}
-          handlePrintTicket={this.handlePrintTicket}
-          filtrarProductos={filtrarProductos}
-        /> */}
       </div>
     );
   }

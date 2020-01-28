@@ -181,7 +181,7 @@ class EmpresasEdit extends React.Component {
                 image.onload = function() { //Mantener el function ya que con = () => se cae, hacer la prueba de bandera con function ()
                     console.log("img ------ ",this.width);
                     //Acá se necesita hacer la validacion del tamaño de la imagen y evitar que se guarde. //si cumple el tamaño insertarlo en visorLogo
-                    if(this.width >= 220 && this.width <= 500){
+                    if(this.width >= 100 && this.width <= 500){
                         document.getElementById('visorLogo').innerHTML = '<img name="Logo" src="' + e.target.result+'" >';//El que permite visaulizar el logo subido
                     } else {
                         alert('La imagen debe ser tener un ancho entre 220 y 500');
@@ -210,7 +210,7 @@ class EmpresasEdit extends React.Component {
                 image.src = e.target.result;
                 image.onload = function() { //Mantener el function ya que con = () => se cae, hacer la prueba de bandera con function ()
                     console.log("img ------ ",this.width);
-                    if(this.width >= 220 && this.width <= 500){
+                    if(this.width >= 100 && this.width <= 500){
                         document.getElementById('visorFirma').innerHTML = '<img name="Firma" src="' + e.target.result+'" >';
                     } else {
                         alert('La imagen debe ser tener un ancho entre 220 y 500');
