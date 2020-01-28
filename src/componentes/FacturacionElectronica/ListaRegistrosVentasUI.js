@@ -268,6 +268,13 @@ function getCEAnulacion(row) {
     ]
   }
 }
+
+function getCEEmail(row) {
+  return (
+    row
+  )
+}
+
 const RegistrosVentasUI = props => {
   if (props.reportePLE) {
     var dataExport = getDataExportExcel(props.reportePLE);
@@ -332,7 +339,7 @@ const RegistrosVentasUI = props => {
                 {
                   Header: "Opcioness",
                   id: "IdRegistroVenta",
-                  width: 250,
+                  width: 280,
                   accessor: d => d.IdRegistroVenta,
                   filterMethod: (filter, rows) =>
                     matchSorter(rows, filter.value, {
@@ -392,7 +399,7 @@ const RegistrosVentasUI = props => {
 
                         <button
                           className="btn btn-outline-danger ml-1"
-                          title="Descargar PDFssssss"
+                          title="Descargar PDF"
                           onClick={
                             props.handleDescargarPDF(f.original.IdRegistroVenta)
                           }
@@ -401,8 +408,18 @@ const RegistrosVentasUI = props => {
                         </button>
                         
                         <button
+                          className="btn btn-info ml-1"
+                          title="Enviar Correo"
+                          onClick={props.handleEnviarCorreo(
+                            f.original
+                          )}
+                        >
+                          {<i className="fas fa-envelope-open-text"></i>}
+                        </button>
+
+                        <button
                           className="btn btn-danger ml-1"
-                          title="Anular Comprobanteeeeeeeeeeee"
+                          title="Anular Comprobante"
                           disabled={f.original.EstadoCE === "Anulado" && "true"}
                           hidden={f.original.EstadoCE === "Aceptado"? "" : "hidden"}
                           onClick={props.handleEnviarAnulacion(
@@ -490,33 +507,12 @@ const RegistrosVentasUI = props => {
                 //     };
                 //   }
                 // },
-                // {
-                //   Header: "Modalidad Pago",
-                //   id: "IdModalidadPago",
-                //   accessor: d => d.IdModalidadPago,
-                //   filterMethod: (filter, rows) =>
-                //     matchSorter(rows, filter.value, { keys: ["IdModalidadPago"] }),
-                //   filterAll: true,
-                //   getProps: (state, rowInfo, column) => {
-                //     return {
-                //       style: {
-                //         background:
-                //           rowInfo && rowInfo.row.Estado === "ANULADA"
-                //             ? "#ffcccc"
-                //             : null
-                //       }
-                //     };
-                //   }
-                // },
                 {
-                  Header: "CodTipoComprobante",
-                  id: "CodTipoComprobante",
-                  accessor: d => d.CodTipoComprobante,
+                  Header: "RUC",
+                  id: "Ruc",
+                  accessor: d => d.Ruc,
                   filterMethod: (filter, rows) =>
-                    matchSorter(rows, filter.value, {
-                      keys: ["CodTipoComprobante"]
-
-                    }),
+                    matchSorter(rows, filter.value, { keys: ["Ruc"] }),
                   filterAll: true,
                   getProps: (state, rowInfo, column) => {
                     return {
@@ -529,6 +525,27 @@ const RegistrosVentasUI = props => {
                     };
                   }
                 },
+                // {
+                //   Header: "CodTipoComprobante",
+                //   id: "CodTipoComprobante",
+                //   accessor: d => d.CodTipoComprobante,
+                //   filterMethod: (filter, rows) =>
+                //     matchSorter(rows, filter.value, {
+                //       keys: ["CodTipoComprobante"]
+
+                //     }),
+                //   filterAll: true,
+                //   getProps: (state, rowInfo, column) => {
+                //     return {
+                //       style: {
+                //         background:
+                //           rowInfo && rowInfo.row.Estado === "ANULADA"
+                //             ? "#ffcccc"
+                //             : null
+                //       }
+                //     };
+                //   }
+                // },
                 {
                   Header: "Tipo Comprobante",
                   id: "TipoComprobante",

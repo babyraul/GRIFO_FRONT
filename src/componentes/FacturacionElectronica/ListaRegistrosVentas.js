@@ -6,6 +6,7 @@ import child_icon_header from "../../componentes/images/icons8-clipboard-52.png"
 import jsPDF from "jspdf";
 import swal from "sweetalert";
 import printA4 from "../../pages/RegistroVentas/A4";
+import createObjMail1 from "./Email/Email";
 
 class RegistrosVentas extends Component {
   constructor(props) {
@@ -33,6 +34,7 @@ class RegistrosVentas extends Component {
     this.handleMonthPickerChange = this.handleMonthPickerChange.bind(this);
     this.handleEnviarVenta = this.handleEnviarVenta.bind(this);
     this.handleEnviarAnulacion = this.handleEnviarAnulacion.bind(this);
+    this.handleEnviarCorreo = this.handleEnviarCorreo.bind(this);
   }
   componentDidMount() {
     const Fecha = new Date();
@@ -56,7 +58,7 @@ class RegistrosVentas extends Component {
     await fetch("/api/ventas/listaCE")
       .then(response => response.json())
       .then(ventas => {
-        console.log(ventas)
+        // console.log(ventas)
         this.setState({ ventas: ventas.respuesta, isLoading: false })
       }
       )
@@ -200,8 +202,41 @@ class RegistrosVentas extends Component {
       const xmlresponse = await response.json();
       this.setState({ xmlresponse: xmlresponse.respuesta, isLoading: false });
       // console.log("Respuesta: ", xmlresponse.respuesta);
-      console.log(xmlresponse);
+      // console.log(xmlresponse);
       return xmlresponse;
+    } catch (error) {
+      this.setState({ error, isLoading: false });
+    }
+  }
+
+  // ENVIAR CORREO
+  handleEnviarCorreo(data){
+    return async () => {
+      await this.sendemail(data);
+      await this.getVentas();
+    };
+  }
+
+  async sendemail(data) {
+    try {
+        console.log("Data",data)
+        
+        var dataEmail = await createObjMail1(data);
+
+        const config = {
+        method: 'POST',
+        headers: {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json', 
+        },
+        body: JSON.stringify(dataEmail)
+      };
+      console.log(`${process.env.REACT_APP_API_FACTURADOR_URL}/sendemail`);
+      // debugger;
+      const response = await fetch(`${process.env.REACT_APP_API_FACTURADOR_URL}/sendemail`, config);
+
+      console.log("responseeee: ",response.json());
+      return response;
     } catch (error) {
       this.setState({ error, isLoading: false });
     }
@@ -303,6 +338,7 @@ class RegistrosVentas extends Component {
             handleDescargarXML={this.handleDescargarXML}
             handleDescargarPDF={this.handleDescargarPDF}
             handleEnviarAnulacion={this.handleEnviarAnulacion}
+            handleEnviarCorreo={this.handleEnviarCorreo}
           />
         </div>
       </>
