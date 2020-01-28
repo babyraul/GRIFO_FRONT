@@ -111,6 +111,7 @@ class PreVentaEdit extends React.Component{
         this.handleKeyUp = this.handleKeyUp.bind(this)
         this.AlmacenChange = this.AlmacenChange.bind(this)
         this.onChangeCheckBoxGratuito = this.onChangeCheckBoxGratuito.bind(this)
+        this.AsignarValorDoc = this.AsignarValorDoc.bind(this)
     }
 
     componentDidMount = async () => {
@@ -682,6 +683,12 @@ class PreVentaEdit extends React.Component{
                 }
             }
         });
+    }
+
+    AsignarValorDoc(numero){
+        this.setState({
+            Documento:numero
+        })
     }
 
     AliasChange = e => {
@@ -1578,6 +1585,7 @@ class PreVentaEdit extends React.Component{
                                 title="NUEVO CLIENTE" >
                                 <ClienteNuevo onClose={this.handleCloseModal} 
                                     NumeroDocumento={this.state.Documento}
+                                    AsignarValorDoc = {this.AsignarValorDoc}
                                 />
                             </ModalCliente>}
                             {<Modal
@@ -1825,6 +1833,7 @@ class PreVentaEdit extends React.Component{
                                 title="NUEVO CLIENTE" >
                                 <ClienteNuevo onClose={this.handleCloseModal} 
                                     NumeroDocumento={this.state.Documento}
+                                    AsignarValorDoc = {this.AsignarValorDoc}
                                 />
                             </ModalCliente>}
                             {<Modal
