@@ -1200,7 +1200,7 @@ AgregarCantidadDet(item){
                 )
             })
             item.IdAfectacionIgv = itemInicial.IdAfectacionIgv
-            
+
             this.setState(this.state.detallePreProcesarVale)
             this.ActualizarDetallePreProcesarVales(item)
         }
@@ -1382,6 +1382,12 @@ AgregarCantidadDet(item){
                                                 AddProductoInList={this.AddProductoInList}
                                                 StockDisponible={this.StockDisponible}
                                             />
+                                            {<ModalCliente  isOpen={this.state.modalClienteIsOpen} onClose={this.handleCloseModal}
+                                                title="NUEVO CLIENTE" >
+                                                <ClienteNuevo onClose={this.handleCloseModal} 
+                                                              NumeroDocumento={this.state.Documento}              
+                                                />
+                                            </ModalCliente>}
                                             {<Modal
                                                     isOpen={this.state.statusModalDescuento}
                                                     onClose={this.handleOnCloseModalDescuento}

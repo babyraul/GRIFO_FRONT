@@ -94,8 +94,8 @@ class ProcesarVales extends Component {
     ISC:0,
     statusModalDescuento:false,
     ItemDescuento:"",
-
-
+    DescuentoTotal: null,
+    Observacion:null,
 
 
       preventa: {},
@@ -120,7 +120,7 @@ class ProcesarVales extends Component {
       TotalIGV: 0.0,
       IGVs: [],
       TotalPagado: 0.0,
-      Observaciones: null,
+      // Observaciones: null,
       Redirect: null
     };
 
@@ -215,7 +215,7 @@ onChangeCheckBoxGratuito = (e,item) => {
       })
       item.IdAfectacionIgv = itemInicial.IdAfectacionIgv
       this.setState(this.state.dataProductosMostrar)
-      console.log(this.state.dataProductosMostrar)
+      // console.log(this.state.dataProductosMostrar)
       this.ActualizarDetallePreProcesarVales(item)
   }
   // console.log(item)
@@ -225,7 +225,7 @@ onChangeCheckBoxGratuito = (e,item) => {
 getAfectacionIdGratuita = async(item) =>{
   this.setState({ loading: true, error: null });
   try {
-    console.log(item.IdGrupoClasificacionIgv)
+    // console.log(item.IdGrupoClasificacionIgv)
       const response = await fetch(`/api/vales/getIdAfectacionIgvByGrupoIgv/${item.IdGrupoClasificacionIgv}`);
       const IdAfectacionIgv = await response.json();
       // console.log(IdAfectacionIgv.IdAfectacionIgv.IdAfectacionIgv)
@@ -235,7 +235,7 @@ getAfectacionIdGratuita = async(item) =>{
       // console.log(this.state.dataProductosMostrar) 
       this.ActualizarDetallePreProcesarVales(item)
   } catch (error) {
-    console.log(error)
+    // console.log(error)
     this.setState({ loading: false, error: error });
   }
 }
@@ -1407,6 +1407,26 @@ async saveDetalleVenta(ventaCalculada, IdRegistroVenta) {
     this.setState({ error, isLoading: false });
   }
 }
+handleDescuento = async(e) => {
+  this.setState({
+    DescuentoTotal: Number(e.target.value)
+  });
+  // const ventacalculada = await this.calcularVenta(respuesta) //Descuento = Input Descuento
+  // this.setState({
+  //   Total: round(ventaCalculada.Total, 2),
+  //   TotalInafectas: ventaCalculada.Inafectas,
+  //   TotalExoneradas: ventaCalculada.Exoneradas,
+  //   TotalGravadas: ventaCalculada.Gravadas,
+  //   TotalIGV: ventaCalculada.IGV,
+  //   TotalICBPER: ventaCalculada.ICBPER,
+  //   ISC: ventaCalculada.ISC,
+  //   IVAP: ventaCalculada.IVAP ,
+  //   Gratuitas: ventaCalculada.Gratuitas
+  // });              
+
+
+
+}
 
 calcularVenta = async(respuesta) => {
 
@@ -1414,8 +1434,8 @@ calcularVenta = async(respuesta) => {
       const TasaIGV = respuesta.respuesta[0].TasaIGV;
       const TasaICBPER = respuesta.respuesta[0].TasaICBPER;
       const TasaIVAP = IVAP;
-      const Descuento = 0;
-      console.log("this.state.dataProductosMostrar.productosVale ", this.state.dataProductosMostrar.productosVale)
+      const Descuento = this.state.DescuentoTotal;
+      // console.log("this.state.dataProductosMostrar.productosVale ", this.state.dataProductosMostrar.productosVale)
 
   const datosParaCalculo ={
       Descuento,
@@ -1447,6 +1467,13 @@ calcularVenta = async(respuesta) => {
   setActiveInputDoc = () => {
 
   }
+
+  handleObservaciones = (e) => {
+    this.setState({
+      Observaciones: e.target.value
+    });
+  }
+
   handleOpenModalDescuento = (item) =>{
     this.setState({
         statusModalDescuento:true,
@@ -1458,6 +1485,18 @@ calcularVenta = async(respuesta) => {
         statusModalDescuento:false
     })
 }
+
+handleClickNuevo = ()=>{
+  this.setState({
+      modalClienteIsOpen:true,
+      itemcliente:{
+          ... this.state.itemcliente,
+          idcliente: null,
+      }
+  })
+  
+}
+
   render() {
     
     if (this.state.Redirect) {
@@ -1531,6 +1570,30 @@ calcularVenta = async(respuesta) => {
                                         FindPrecioCosto = {this.FindPrecioCosto}
                                         PrecioChange = {this.PrecioChange}
                                     /> 
+
+                                    {/* <div className="input__container">
+                                      <label>Descuento</label>
+                                      <input
+                                        className="input"
+                                        aria-label="Soles"
+                                        placeholder="0.00"
+                                        value={
+                                          this.state.DescuentoTotal
+                                        }
+                                        onChange={this.handleDescuento}
+                                      />
+                                    </div>
+
+                                    <div className="input__container">
+                                      <label>Observaciones</label>
+                                      <input
+                                        className="input"
+                                        aria-label="Observaciones"
+                                        placeholder=""
+                                        value={this.state.Observaciones}
+                                        onChange={this.handleObservaciones}
+                                      />
+                                    </div> */}
                                      
                                 </div>
                                 <div className="col-5">
@@ -1584,7 +1647,9 @@ calcularVenta = async(respuesta) => {
                                             </table>
                                             {<ModalCliente  isOpen={this.state.modalClienteIsOpen} onClose={this.handleCloseModal}
                                                 title="NUEVO CLIENTE" >
-                                                <ClienteNuevo onClose={this.handleCloseModal} /*listaClientes={this.listaClientes}*//>
+                                                <ClienteNuevo onClose={this.handleCloseModal} 
+                                                              NumeroDocumento={this.state.Documento}              
+                                                />
                                             </ModalCliente>}
                                             {<Modal
                                               isOpen={this.state.statusModalDescuento}
