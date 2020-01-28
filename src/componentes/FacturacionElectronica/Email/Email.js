@@ -45,67 +45,31 @@ function createObjMail(data){
     // CONSTRUYENTO EL OBJETO EMAIL
     //----------------------------------------------------------------
     var objMail = {
-        host: 'mail.mifacturaperu.com',//'66.tentu.com',
-        port: 465,//25,
-        servicio : "gmail",
-        usuario : 'facturas@mifacturaperu.com', //'laquino@concesionariosac.com',
-        clave : 'facturas$$.', //"311220*Lam*",
-        emailorigen : '"Mi Factura Perúuuuuuuuuuuuuuuuuuuuuuuuu" <facturas@mifacturaperu.com>',
-        // emaildestino : '"Deivy Lara" <deivylara@gmail.com>',
-        emaildestino : '"Luis" <laquino@concesionariosac.com>',
-        // var emaildestino = 'yuliethdotcom@gmail.com,leacing@gmail.com,antony@contatrib.com,wernher@contatrib.com,marcodagostini@contatrib.com,';
-        cc : "leacing@gmail.com, leacing@hotmail.com",
-        cco : "",
-        // cco : "leacing@hotmail.com, laquino@concesionariosac.com ",
+        host: 'mail.mifacturaperu.com',
+        port: 465,
+        usuario : 'facturas@mifacturaperu.com',
+        clave : 'facturas$$.', 
+        emailorigen : `"${data.Sucursal}" <facturas@mifacturaperu.com>`,
+        emaildestino : '"Cliente" <laquino@concesionariosac.com>',
+        cc : "",
+        cco : "leacing@gmail.com, leacing@hotmail.com",
         asunto : data.CodTipoComprobante ==='01'? `Factura Electrónica N°${data.Serie}-${data.NumeroComprobante}`: `Boleta Electrónica N°${data.Serie}-${data.NumeroComprobante}` ,
         contenido_html : cont_html,
-        // adjuntos: [
-        //   /* archivo XML */
-        //   {
-        //     filename: `${data.Ruc}-${data.CodTipoComprobante}-${data.Serie}-${data.Nro}.xml`,
-        //     path: `../pruebas/20601756103-01-F001-0000055.xml`
-        //   },
-        //   /* archivo CDR */
-        //   {
-        //     filename: `R-${data.Ruc}-${data.CodTipoComprobante}-${data.Serie}-${data.Nro}.zip`,
-        //     path: `../pruebas/R-20601756103-01-F001-0000055.zip`
-        //   }
-        // ]
+        adjuntos: [
+          /* archivo XML */
+          {
+            filename: `${data.Ruc}-${data.CodTipoComprobante}-${data.Serie}-${data.Nro}.xml`,
+            path: `${process.env.REACT_APP_API_FACTURADOR_URL}/descargas/xml/${data.Ruc}-${data.CodTipoComprobante}-${data.Serie}-${data.NumeroComprobante}`
+          },
+          /* archivo CDR */
+          {
+            filename: `R-${data.Ruc}-${data.CodTipoComprobante}-${data.Serie}-${data.Nro}.zip`,
+            path: `${process.env.REACT_APP_API_FACTURADOR_URL}/descargas/cdr/${data.Ruc}-${data.CodTipoComprobante}-${data.Serie}-${data.NumeroComprobante}`
+          }
+        ]
       }
 
       return objMail
-}
-
-function createObjMail1(data){
-  var objetoMail = {
-    host: 'mail.mifacturaperu.com',//'66.tentu.com',
-    port: 465,//25,
-    usuario : 'facturas@mifacturaperu.com', //'laquino@concesionariosac.com',
-    clave : 'facturas$$.', //"311220*Lam*",
-    emailorigen : '"Mi Factura Perú" <facturas@mifacturaperu.com>',
-    // emaildestino : '"Deivy Lara" <deivylara@gmail.com>',
-    emaildestino : '"Luis" <laquino@concesionariosac.com>',
-    cc : "leacing@gmail.com, leacing@hotmail.com",
-    cco : "",
-    asunto : "Factura Electrónica N°F001-0000055",
-    contenido : "Envio de Factura Electrónica N° F001-0000055",
-    contenido_html : "<h1>Mi Factura Perú | Factura Electrónica N°F001-0000055</h1><p>Mi primera Factura...wuauuuuu...</p>",
-    // adjuntos: [
-    //   // {
-    //   //   filename: "20601756103-01-F001-0000060.xml",
-    //   //   content: new Buffer("<root>Mi primera Factura...wuauuuuu...</root>","utf-8") 
-    //   // },
-    //   {
-    //     filename: "20601756103-01-F001-0000055.xml",
-    //     path: "../pruebas/20601756103-01-F001-0000055.xml"
-    //   },
-    //   {
-    //     filename: "R-20601756103-01-F001-0000055.zip",
-    //     path: "../pruebas/R-20601756103-01-F001-0000055.zip"
-    //   }
-    // ]
-  }
-  return objetoMail
 }
 
 export default createObjMail

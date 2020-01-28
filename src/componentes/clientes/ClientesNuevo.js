@@ -452,6 +452,8 @@ class ClientesNuevo extends React.Component {
         e.preventDefault();
         if (this.props.sw) {
             this.props.history.push('/listaclientes');
+        }else{
+            this.props.NroDocumento = this.state.form.NroTipoDocumento;
         }
     };
 

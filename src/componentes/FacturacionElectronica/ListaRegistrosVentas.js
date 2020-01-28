@@ -234,9 +234,10 @@ class RegistrosVentas extends Component {
       console.log(`${process.env.REACT_APP_API_FACTURADOR_URL}/sendemail`);
       // debugger;
       const response = await fetch(`${process.env.REACT_APP_API_FACTURADOR_URL}/sendemail`, config);
-
-      console.log("responseeee: ",response.json());
-      return response;
+      const rpta = await response.json();
+      console.log("responseeee: ",rpta);
+      return rpta;
+      
     } catch (error) {
       this.setState({ error, isLoading: false });
     }
