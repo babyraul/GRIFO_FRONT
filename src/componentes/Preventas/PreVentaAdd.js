@@ -1485,7 +1485,9 @@ class PreVentaAdd extends React.Component{
                             </div>
                             {<ModalCliente  isOpen={this.state.modalClienteIsOpen} onClose={this.handleCloseModal}
                                 title="NUEVO CLIENTE" >
-                                <ClienteNuevo onClose={this.handleCloseModal} /*listaClientes={this.listaClientes}*//>
+                                <ClienteNuevo onClose={this.handleCloseModal} 
+                                    NumeroDocumento={this.state.Documento}
+                                />
                             </ModalCliente>}
                             {<Modal
                                 isOpen={this.state.statusModal}
@@ -1721,7 +1723,9 @@ class PreVentaAdd extends React.Component{
                             </div>
                             {<ModalCliente  isOpen={this.state.modalClienteIsOpen} onClose={this.handleCloseModal}
                                 title="NUEVO CLIENTE" >
-                                <ClienteNuevo onClose={this.handleCloseModal} listaClientes=""/>
+                                <ClienteNuevo onClose={this.handleCloseModal} 
+                                    NumeroDocumento={this.state.Documento}
+                                />
                             </ModalCliente>}
                             {<Modal
                                 isOpen={this.state.statusModal}
