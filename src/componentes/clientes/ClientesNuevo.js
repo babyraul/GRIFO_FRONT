@@ -172,12 +172,14 @@ class ClientesNuevo extends React.Component {
             });
             /* LUEGO DE REALIZAR EL REGISTRO REGRESAMOS A LA PAGINA DONDE LISTA LOS CLIENTES */
             /* ============================================================================= */
-            console.log("Hola");
-            console.log(rpta);
-            console.log(this.state.respuestaInsert);
+            // console.log("Hola");
+            // console.log(rpta);
+            // console.log(this.state.respuestaInsert);
             if (this.state.respuestaInsert == 'Insertado') {
                 if (this.props.sw) {
                     this.props.listaClientes();
+                }else{
+                    this.props.AsignarValorDoc(this.state.form);
                 }
                 this.props.onClose();
             }
@@ -452,8 +454,6 @@ class ClientesNuevo extends React.Component {
         e.preventDefault();
         if (this.props.sw) {
             this.props.history.push('/listaclientes');
-        }else{
-            this.props.NroDocumento = this.state.form.NroTipoDocumento;
         }
     };
 
