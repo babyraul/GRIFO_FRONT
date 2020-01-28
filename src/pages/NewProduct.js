@@ -662,12 +662,12 @@ console.log(esICBPER,esISC,tributoSeleccionado)
     }
     return (
       <div className="new__product__container">
-        <Header
+        {/* <Header
           parent_icon={parent_icon_header}
           child_icon={child_icon_header}
           parent="Productos"
           child="Detalles"
-        />
+        /> */}
         <div className="container">
           <NewProductUI
             {...this.state}
