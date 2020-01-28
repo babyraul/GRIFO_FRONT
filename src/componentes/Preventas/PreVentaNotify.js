@@ -111,3 +111,13 @@ export function notificationPrecioMenorAICBPER() {
     timeout: 2000
   }).show();
 }
+
+export function notificationProdValeInDetalle() {
+  new Noty({
+    type: "warning",
+    theme: "bootstrap-v4",
+    layout: "topCenter",
+    text: `HAY PRODUCTOS DIPONIBLES SÓLO CON VALE EN LA LISTA`,
+    timeout: 2000
+  }).show();
+}

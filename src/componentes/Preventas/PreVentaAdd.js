@@ -15,7 +15,7 @@ import {notificationPrecioCosto, notificationStock0,
         notificationStockSinComprobante, notificationCantidadNegativa,
         notificationConfigBoletaRUC, notificationBoletaVarios, 
         notificationDescuentoMayorTotal, notificationDescuentoGratuito,
-        notificationPrecioMenorAICBPER} 
+        notificationPrecioMenorAICBPER, notificationProdValeInDetalle} 
         from './PreVentaNotify'
 import {FindPrecioMenor,FindPrecioEspecial,
         FindPrecioFamiliar,GetPrecioCosto,
@@ -372,24 +372,38 @@ class PreVentaAdd extends React.Component{
 
     handleTipoComprobante(IdTipoDocumentoSunat) {
         /******FACTURA SE PUEDE CON RUC, BOLETA/VALE CON AMBOS********* */
+        let prodVale = this.state.detallePreventa.detalleItem.filter((detalle) => {
+            return(
+                detalle.IdTipoStock==2
+            )
+        })
         switch (IdTipoDocumentoSunat) {
             case 2:
-                if (this.state.Documento.length===11 && this.state.IdCliente!=0) {
+                if (prodVale.length>0) {
+                    notificationProdValeInDetalle()
+                } else {
+                    if (this.state.Documento.length===11 && this.state.IdCliente!=0) {
+                        this.setState({
+                            IdTipoDocumentoSunat: IdTipoDocumentoSunat,
+                            filtroTipoStock:1,
+                            checkfiltroTipoStock:true
+                        });
+                    }else{
+                        notificationFacturaRUC()
+                    }
+                }
+            break;
+            case 4:
+
+                if (prodVale.length>0) {
+                    notificationProdValeInDetalle()
+                } else {
                     this.setState({
                         IdTipoDocumentoSunat: IdTipoDocumentoSunat,
                         filtroTipoStock:1,
                         checkfiltroTipoStock:true
                     });
-                }else{
-                    notificationFacturaRUC()
                 }
-            break;
-            case 4:
-                this.setState({
-                    IdTipoDocumentoSunat: IdTipoDocumentoSunat,
-                    filtroTipoStock:1,
-                    checkfiltroTipoStock:true
-                });
             break;
             default:
                 this.setState({
