@@ -470,7 +470,8 @@ class PreVentaAdd extends React.Component{
     AsignarValorDoc(numero,dataCliente){
         this.setState({
             Documento:numero,
-            dataCliente:dataCliente
+            dataCliente:dataCliente,
+            IdCliente:dataCliente.IdCliente
         })
     }
 
