@@ -1,8 +1,7 @@
 .navbar__container {
   display: flex;
   width: 100%;
-  height: 70px;
-  margin-bottom: 30px;
+  height: 70px;  
 }
 
 .navbar___logo {
@@ -14,7 +13,6 @@
   display: flex;
   justify-content: space-around;
   align-items: center;
-  margin-bottom: 30px;
 }
 .navar___log--img {
   width: 165px;
