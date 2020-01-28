@@ -268,6 +268,13 @@ function getCEAnulacion(row) {
     ]
   }
 }
+
+function getCEEmail(row) {
+  return (
+    row
+  )
+}
+
 const RegistrosVentasUI = props => {
   if (props.reportePLE) {
     var dataExport = getDataExportExcel(props.reportePLE);
@@ -332,7 +339,7 @@ const RegistrosVentasUI = props => {
                 {
                   Header: "Opcioness",
                   id: "IdRegistroVenta",
-                  width: 250,
+                  width: 280,
                   accessor: d => d.IdRegistroVenta,
                   filterMethod: (filter, rows) =>
                     matchSorter(rows, filter.value, {
@@ -340,7 +347,7 @@ const RegistrosVentasUI = props => {
                     }),
                   Cell: f => {
                     return (
-                      <div align="center">
+                      <div align="left">
                         {/* <button
                           className="btn btn-outline-primary"
                           onClick={props.handleVerVenta(
@@ -375,7 +382,7 @@ const RegistrosVentasUI = props => {
                           className="btn btn-outline-success ml-1 "
                           disabled="true"
                           target="_blank"
-                          href={`http://172.16.16.208:5000/api/facturador/descargas/xml/${f.original.Ruc}-${f.original.CodigoTipoComprobante}-${f.original.Serie}-${f.original.NumeroComprobante}`}
+                          href={`${process.env.REACT_APP_API_FACTURADOR_URL}/descargas/xml/${f.original.Ruc}-${f.original.CodigoTipoComprobante}-${f.original.Serie}-${f.original.NumeroComprobante}`}
                           title="Descargar XML"
                         >
                           <i className="fas fa-download"></i>
@@ -384,7 +391,7 @@ const RegistrosVentasUI = props => {
                         <a
                           className="btn btn-outline-info ml-1"
                           target="_blank"
-                          href={`http://172.16.16.208:5000/api/facturador/descargas/cdr/${f.original.Ruc}-${f.original.CodigoTipoComprobante}-${f.original.Serie}-${f.original.NumeroComprobante}`}
+                          href={`${process.env.REACT_APP_API_FACTURADOR_URL}/descargas/cdr/${f.original.Ruc}-${f.original.CodigoTipoComprobante}-${f.original.Serie}-${f.original.NumeroComprobante}`}
                           title="Descargar CDR"
                         >
                           <i className="fas fa-file-archive"></i>
@@ -399,11 +406,22 @@ const RegistrosVentasUI = props => {
                         >
                           {<i className="fas fa-file-pdf"></i>}
                         </button>
+                        
+                        <button
+                          className="btn btn-info ml-1"
+                          title="Enviar Correo"
+                          onClick={props.handleEnviarCorreo(
+                            f.original
+                          )}
+                        >
+                          {<i className="fas fa-envelope-open-text"></i>}
+                        </button>
 
                         <button
                           className="btn btn-danger ml-1"
                           title="Anular Comprobante"
                           disabled={f.original.EstadoCE === "Anulado" && "true"}
+                          hidden={f.original.EstadoCE === "Aceptado"? "" : "hidden"}
                           onClick={props.handleEnviarAnulacion(
                             getCEAnulacion(f.original)
                           )}
@@ -489,33 +507,12 @@ const RegistrosVentasUI = props => {
                 //     };
                 //   }
                 // },
-                // {
-                //   Header: "Modalidad Pago",
-                //   id: "IdModalidadPago",
-                //   accessor: d => d.IdModalidadPago,
-                //   filterMethod: (filter, rows) =>
-                //     matchSorter(rows, filter.value, { keys: ["IdModalidadPago"] }),
-                //   filterAll: true,
-                //   getProps: (state, rowInfo, column) => {
-                //     return {
-                //       style: {
-                //         background:
-                //           rowInfo && rowInfo.row.Estado === "ANULADA"
-                //             ? "#ffcccc"
-                //             : null
-                //       }
-                //     };
-                //   }
-                // },
                 {
-                  Header: "CodTipoComprobante",
-                  id: "CodTipoComprobante",
-                  accessor: d => d.CodTipoComprobante,
+                  Header: "RUC",
+                  id: "Ruc",
+                  accessor: d => d.Ruc,
                   filterMethod: (filter, rows) =>
-                    matchSorter(rows, filter.value, {
-                      keys: ["CodTipoComprobante"]
-
-                    }),
+                    matchSorter(rows, filter.value, { keys: ["Ruc"] }),
                   filterAll: true,
                   getProps: (state, rowInfo, column) => {
                     return {
@@ -528,6 +525,27 @@ const RegistrosVentasUI = props => {
                     };
                   }
                 },
+                // {
+                //   Header: "CodTipoComprobante",
+                //   id: "CodTipoComprobante",
+                //   accessor: d => d.CodTipoComprobante,
+                //   filterMethod: (filter, rows) =>
+                //     matchSorter(rows, filter.value, {
+                //       keys: ["CodTipoComprobante"]
+
+                //     }),
+                //   filterAll: true,
+                //   getProps: (state, rowInfo, column) => {
+                //     return {
+                //       style: {
+                //         background:
+                //           rowInfo && rowInfo.row.Estado === "ANULADA"
+                //             ? "#ffcccc"
+                //             : null
+                //       }
+                //     };
+                //   }
+                // },
                 {
                   Header: "Tipo Comprobante",
                   id: "TipoComprobante",

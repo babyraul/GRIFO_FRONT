@@ -1,0 +1,54 @@
+ /* :: Importaciones */
+ @import url('https://fonts.googleapis.com/css?family=Lato&display=swap');
+
+
+  /* :: Variables */
+:root{
+    --color-principal: #365f77;
+    --box:0 0 2px #e1dddd;
+    --box-hover: 0 0 30px #e1dddd;
+    --text-pie: 12px;
+  }
+
+/* :: Configuraciones */
+
+html,body{
+    padding:0px;
+    margin:0px;
+    font-size: var(--normal);
+    font-family: 'Lato', sans-serif;
+  }
+
+
+  .email{
+    background-color: white;
+    padding: 15px;
+    margin-left: 50px;
+    box-shadow: var(--box);
+    background-position: center top;
+    width: 80%;
+    /* text-align: center; */
+  }
+
+  .content{
+    padding: 10px;
+    margin-top: -300px;
+  }
+  .main_button{
+    background-color: var(--color-principal);
+    /* width: 100%; */
+    padding: 10px;
+    font-size: 17px;
+    color:white;
+    border: 0;
+    cursor: pointer;
+  }
+  .main_button:hover{
+    background-color: #3ea8e6;
+    color: white;
+    border-radius: 2px;
+  }
+.logo{
+    width: 10%;
+    padding: 0px;
+}

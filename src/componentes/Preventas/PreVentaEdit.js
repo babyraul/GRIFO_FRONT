@@ -14,7 +14,7 @@ import {notificationPrecioCosto, notificationStock0,
         notificationStockSinComprobante, notificationCantidadNegativa,
         notificationBoletaVarios, notificationConfigBoletaRUC,
         notificationDescuentoMayorTotal, notificationDescuentoGratuito,
-        notificationPrecioMenorAICBPER } from './PreVentaNotify'
+        notificationPrecioMenorAICBPER, notificationProdValeInDetalle} from './PreVentaNotify'
 import {FindPrecioMenor, FindPrecioEspecial,
         FindPrecioFamiliar, GetPrecioCosto,
         FindPrecioPorMayor, FindPrecioUnitario} from './PreciosPreventa'
@@ -111,6 +111,7 @@ class PreVentaEdit extends React.Component{
         this.handleKeyUp = this.handleKeyUp.bind(this)
         this.AlmacenChange = this.AlmacenChange.bind(this)
         this.onChangeCheckBoxGratuito = this.onChangeCheckBoxGratuito.bind(this)
+        this.AsignarValorDoc = this.AsignarValorDoc.bind(this)
     }
 
     componentDidMount = async () => {
@@ -249,6 +250,7 @@ class PreVentaEdit extends React.Component{
                 let detProd=this.state.dataDetalle.respuesta.map(dp=>({
                     ...dp,
                     mensaje:"",
+                    IdTipoStock:dp.IdTipoStock,
                     IdPrecioPlantilla:item.IdPrecioPlantilla,
                     Simbolo:item.Simbolo,
                     Tributos:JSON.parse(listaItems[i].Tributos),
@@ -684,6 +686,14 @@ class PreVentaEdit extends React.Component{
         });
     }
 
+    AsignarValorDoc(dataCliente){
+        console.log(dataCliente)
+        this.setState({
+            Documento:dataCliente.NroTipoDocumento
+        })
+        this.TraerClientePorDoc(dataCliente.NroTipoDocumento)
+    }
+
     AliasChange = e => {
         this.setState({
             Alias: e.target.value
@@ -704,24 +714,40 @@ class PreVentaEdit extends React.Component{
 
     handleTipoComprobante(IdTipoDocumentoSunat) {
         /******FACTURA SE PUEDE CON RUC, BOLETA/VALE CON AMBOS********* */
+        let prodVale = this.state.detallePreventa.detalleItem.filter((detalle) => {
+            return(
+                detalle.IdTipoStock==2
+            )
+        })
+        console.log(prodVale)
         switch (IdTipoDocumentoSunat) {
             case 2:
-                if (this.state.Documento.length===11 && this.state.IdCliente!=0) {
+                if (prodVale.length>0) {
+                    notificationProdValeInDetalle()
+                } else {
+                    if (this.state.Documento.length===11 && this.state.IdCliente!=0) {
+                        this.setState({
+                            IdTipoDocumentoSunat: IdTipoDocumentoSunat,
+                            filtroTipoStock:1,
+                            checkfiltroTipoStock:true
+                        });
+                    }else{
+                        notificationFacturaRUC()
+                    }
+                }
+                
+            break;
+            case 4:
+                if (prodVale.length>0) {
+                    notificationProdValeInDetalle()
+                } else {
                     this.setState({
                         IdTipoDocumentoSunat: IdTipoDocumentoSunat,
                         filtroTipoStock:1,
                         checkfiltroTipoStock:true
                     });
-                }else{
-                    notificationFacturaRUC()
                 }
-            break;
-            case 4:
-                this.setState({
-                    IdTipoDocumentoSunat: IdTipoDocumentoSunat,
-                    filtroTipoStock:1,
-                    checkfiltroTipoStock:true
-                });
+                
             break;
             default:
                 this.setState({
@@ -1578,6 +1604,7 @@ class PreVentaEdit extends React.Component{
                                 title="NUEVO CLIENTE" >
                                 <ClienteNuevo onClose={this.handleCloseModal} 
                                     NumeroDocumento={this.state.Documento}
+                                    AsignarValorDoc = {this.AsignarValorDoc}
                                 />
                             </ModalCliente>}
                             {<Modal
@@ -1825,6 +1852,7 @@ class PreVentaEdit extends React.Component{
                                 title="NUEVO CLIENTE" >
                                 <ClienteNuevo onClose={this.handleCloseModal} 
                                     NumeroDocumento={this.state.Documento}
+                                    AsignarValorDoc = {this.AsignarValorDoc}
                                 />
                             </ModalCliente>}
                             {<Modal
