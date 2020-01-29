@@ -432,7 +432,7 @@ hallarUbigeo = async(codigoUbigeo) => {
         this.setState({
             loading: false,
             ubigeo: data[0][0].NombreUbigeo,
-            ubigeoNombrecodigo: data[0][0].NombreUbigeo.concat(" - ", data[0][0].Ubigeo),
+            ubigeoNombrecodigo: data[0][0].NombreUbigeo.concat(" - ", data[0][0].Ubigeo).toUpperCase(),
             IdUbigeo: data[0][0].IdUbigeo
         })
     }catch(err){
