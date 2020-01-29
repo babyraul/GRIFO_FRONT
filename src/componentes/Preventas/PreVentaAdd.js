@@ -482,7 +482,6 @@ class PreVentaAdd extends React.Component{
     }
 
     AsignarValorDoc(dataCliente){
-        console.log(dataCliente)
         this.setState({
             Documento:dataCliente.NroTipoDocumento
         })
@@ -493,7 +492,6 @@ class PreVentaAdd extends React.Component{
         this.setState({
             Alias: e.target.value
         });
-        
     }
 
     /* ***********************************************
