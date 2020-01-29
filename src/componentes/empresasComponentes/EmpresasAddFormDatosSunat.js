@@ -74,7 +74,7 @@ class EmpresasAddFormDatosSunat extends React.Component {
 
                 <div className="row form-group col-12 ">
                     <label className="col-3">Ubigeo </label>
-                    <input required name="Ubigeo" disabled className="empresa_input form-control col-9" value={this.props.state.ubigeo} type="text" />
+                    <input required name="Ubigeo" disabled className="empresa_input form-control col-9" value={this.props.state.ubigeoNombrecodigo} type="text" />
                 </div>      
                 
             </div>

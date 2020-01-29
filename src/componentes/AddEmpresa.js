@@ -59,7 +59,7 @@ constructor(){
             SistemaEmision: null,
             UsuarioSolPrincipal: null,
             ClaveSolPrincipal: null,
-
+            ubigeoNombrecodigo:null,
             IdEmpresaNew:'',
 
             Errores: {
@@ -432,6 +432,7 @@ hallarUbigeo = async(codigoUbigeo) => {
         this.setState({
             loading: false,
             ubigeo: data[0][0].NombreUbigeo,
+            ubigeoNombrecodigo: data[0][0].NombreUbigeo.concat(" - ", data[0][0].Ubigeo),
             IdUbigeo: data[0][0].IdUbigeo
         })
     }catch(err){
