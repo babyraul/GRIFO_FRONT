@@ -6,7 +6,8 @@ import child_icon_header from "../../componentes/images/icons8-clipboard-52.png"
 import jsPDF from "jspdf";
 import swal from "sweetalert";
 import printA4 from "../../pages/RegistroVentas/A4";
-import createObjMail1 from "./Email/Email";
+
+import createObjMail from "./Email/Email";
 
 class RegistrosVentas extends Component {
   constructor(props) {
@@ -219,9 +220,12 @@ class RegistrosVentas extends Component {
 
   async sendemail(data) {
     try {
-        console.log("Data",data)
-        
-        var dataEmail = await createObjMail1(data);
+        console.log("Data",data);
+        // debugger;
+        await this.getVenta(data.IdRegistroVenta);
+        await this.getDetalleVenta(data.IdRegistroVenta);
+
+        var dataEmail = await createObjMail(data,this.state.Venta, this.state.DetallesVenta);
 
         const config = {
         method: 'POST',
@@ -237,7 +241,7 @@ class RegistrosVentas extends Component {
       const rpta = await response.json();
       console.log("responseeee: ",rpta);
       return rpta;
-      
+
     } catch (error) {
       this.setState({ error, isLoading: false });
     }

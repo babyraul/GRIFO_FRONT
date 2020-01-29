@@ -32,12 +32,11 @@ function loadImage(url) {
   });
 }
 
-async function printA4(DetallesVenta, Venta) {
+export async function crearDocPDF(DetallesVenta, Venta) {
   // chrome://restart
   // --kiosk-printing
   // --disable-print-preview
   //window.print();
-
 
   const DetalleVentaFormateado = DetallesVenta.map((producto)=> {
     return {
@@ -50,7 +49,7 @@ async function printA4(DetallesVenta, Venta) {
 
   let doc = new jsPDF({});
 
-  let nombreArchivo = Venta.Serie + "-" + Venta.NumeroComprobante;
+
 
   const logoP = loadLogoImage(Venta.Ruc);
 
@@ -318,6 +317,16 @@ async function printA4(DetallesVenta, Venta) {
     const NoValidoSection = new Section(doc, 12, finalA4, NoValidoStyle, 80);
     NoValidoSection.write("NO ES UN COMPROBANTE DE PAGO");
   }
+
+  return doc;
+
+}
+
+const printA4 = async (DetallesVenta, Venta)=> {
+  
+  const doc = await crearDocPDF(DetallesVenta, Venta)
+
+  const nombreArchivo = Venta.Serie + "-" + Venta.NumeroComprobante;
 
   doc.autoPrint();
   window.open(doc.output("bloburl"), "_blank");

@@ -1,8 +1,19 @@
 import React from 'react';
 import "./stylusemail.css";
 import { modules } from "react-data-export";
+import {crearDocPDF} from "../../../pages/RegistroVentas/A4";
 
-function createObjMail(data){
+
+ const createObjMail = async (data, regventa, detalle) => {
+
+      // crear PDF
+      
+      const doc = await crearDocPDF(detalle, regventa);
+      const pdfBuffer = Buffer.from(doc.output('arraybuffer')).toString('base64');
+      // const pdfBloburl=await doc.output("bloburl")
+    
+      // debugger;
+      console.log("pdbBuffer: ",pdfBuffer)
 
       var nombreComprobante="";
     
@@ -69,6 +80,12 @@ function createObjMail(data){
         asunto : data.CodTipoComprobante ==='01'? `Factura Electrónica N° ${data.Serie}-${data.NumeroComprobante}`: `Boleta Electrónica N° ${data.Serie}-${data.NumeroComprobante}` ,
         contenido_html : cont_html,
         adjuntos: [
+          /* archivo PDF */
+          // {
+          //   filename: `${data.Ruc}-${data.CodTipoComprobante}-${data.Serie}-${data.NumeroComprobante}.pdf`,
+          //   content: pdfBuffer,
+          //   encoding: 'base64'
+          // },
           /* archivo XML */
           {
             filename: `${data.Ruc}-${data.CodTipoComprobante}-${data.Serie}-${data.NumeroComprobante}.xml`,
