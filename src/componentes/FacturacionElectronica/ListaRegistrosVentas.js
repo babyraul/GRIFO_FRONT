@@ -6,6 +6,7 @@ import child_icon_header from "../../componentes/images/icons8-clipboard-52.png"
 import jsPDF from "jspdf";
 import swal from "sweetalert";
 import printA4 from "../../pages/RegistroVentas/A4";
+import {crearDocPDF} from "../../pages/RegistroVentas/A4";
 
 import createObjMail from "./Email/Email";
 
@@ -225,25 +226,36 @@ class RegistrosVentas extends Component {
         await this.getVenta(data.IdRegistroVenta);
         await this.getDetalleVenta(data.IdRegistroVenta);
 
-        var dataEmail = await createObjMail(data,this.state.Venta, this.state.DetallesVenta);
+        var doc = await crearDocPDF(this.state.DetallesVenta,this.state.Venta);
+        var blob = doc.output('blob');
 
+        var dataEmail = {
+          data: data,
+          blob: blob
+        }
         const config = {
-        method: 'POST',
-        headers: {
-          'Accept': 'application/json',
-          'Content-Type': 'application/json', 
+              method: 'POST',
+              headers: {
+                'Accept': 'application/json',
+                'Content-Type': 'application/json', 
         },
+        // body: blob
         body: JSON.stringify(dataEmail)
       };
-      console.log(`${process.env.REACT_APP_API_FACTURADOR_URL}/sendemail`);
+      // console.log(`${process.env.REACT_APP_API_FACTURADOR_URL}/sendemail`);
       // debugger;
       const response = await fetch(`${process.env.REACT_APP_API_FACTURADOR_URL}/sendemail`, config);
-      const rpta = await response.json();
-      console.log("responseeee: ",rpta);
-      return rpta;
+      // debugger;
+      const rpta = await response.ok;
+
+      if(rpta) {
+        console.log("correo enviado...")
+        return 'OK';
+      }
 
     } catch (error) {
       this.setState({ error, isLoading: false });
+      return "NO";
     }
   }
 

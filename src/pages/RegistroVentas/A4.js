@@ -15,7 +15,7 @@ const loadLogoImage = async(url) => {
     img.crossOrigin = "anonymous";
     // img.style.height = "40px";
     // img.style.width = "40px";
-    console.log("getLogos ",data)
+    // console.log("getLogos ",data)
     img.src = data.url
   });
 }
@@ -28,7 +28,7 @@ function loadImage(url) {
     // img.style.height = "40px";
     // img.style.width = "40px";
     img.src = url;
-    console.log(img);
+    // console.log(img);
   });
 }
 
