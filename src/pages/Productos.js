@@ -149,7 +149,7 @@ class Productos extends React.Component {
       return <PageError error={this.state.error} />;
     }
     return (
-      <div>
+      <div id="productosContainer">
         {/* <Header
           parent_icon={parent_icon_header}
           child_icon={child_icon_header}
