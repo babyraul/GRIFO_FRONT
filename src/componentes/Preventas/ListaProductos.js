@@ -49,7 +49,11 @@ class ListaProductos extends React.Component {
                     ) : 
                   /* ******SI ES MENOR, LAS CELDAS SE MUESTRAN ROJIZAS ******* */
                     (
-                        <tr onClick={() => this.props.AddProductoInList(producto)}>
+                        <tr onClick={() => this.props.AddProductoInList(producto)} className="prodPreventaTr"
+                          key={""+producto.IdStock+producto.IdTipoStock+producto.IdProducto+
+                          producto.IdPresentacion+producto.IdPrecioPlantilla+producto.IdPrecio+
+                          producto.IdAlmacen}
+                        >
                             <td style={{ fontSize: "14px" }} bgcolor="#FFCCCC">
                                 {producto.NombreProducto} {producto.NombrePresentacion}
                             </td>
