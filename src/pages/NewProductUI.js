@@ -122,10 +122,10 @@ const NewProductUI = props => {
           type="button"
           onClick={props.handleCancelar}
         ></BotonCancelar>
-        <ul className="nav nav-tabs mt-1" id="pills-tab" role="tablist">
+        <ul className="nav nav-tabs mt-1"  id="pills-tab" role="tablist">
           <li className="nav-item">
             <a 
-            className="nav-link active"
+            className="nav-link active text-secondary"
               id="pills-producto-tab"
               data-toggle="pill"
               href="#pills-producto"
@@ -140,7 +140,7 @@ const NewProductUI = props => {
           {props.IdProducto && (
             <li className="nav-item">
               <a 
-            className="nav-link"
+                className="nav-link text-secondary"
                 id="pills-presentaciones-tab"
                 data-toggle="pill"
                 href="#pills-presentaciones"
