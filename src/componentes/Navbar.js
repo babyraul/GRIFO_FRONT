@@ -103,7 +103,7 @@ const Navbar = ({menuList}) => {
           <img className="navar___log--img" src={logo} alt="LogoMFP" />
         </div>
         <div className="navbar___content">
-          <div className="navbar___título">
+          <div className="navbar___titulo">
             {titulo}
           </div>
           <div className="navbar__login">
