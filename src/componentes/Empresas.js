@@ -59,7 +59,7 @@ class Empresas extends React.Component{
                 loading: false,
                 data: data
             })
-            console.log(data.empresas)
+            // console.log(data.empresas)
         }catch(error){
             this.setState({loading: false, error: error})
         }

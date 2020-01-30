@@ -240,11 +240,11 @@ getUbigeo = async () => {
             IdUbigeo: data.ubigeos[0].IdUbigeo, 
             valueDistrito: data.ubigeos[0].IdUbigeo
         })
-        await Promise.all([
-            this.traerUbigeoPorRegion(), 
-            this.traerUbigeoPorProvincia(data[0].CodRegion), 
-            this.traerUbigeoPorDistrito(data[0].CodRegion,data[0].CodProvincia)
-       ])
+    //     await Promise.all([
+    //         this.traerUbigeoPorRegion(), 
+    //         this.traerUbigeoPorProvincia(data[0].CodRegion), 
+    //         this.traerUbigeoPorDistrito(data[0].CodRegion,data[0].CodProvincia)
+    //    ])
     }catch(error){
         this.setState({loading: false, error: error})
     }
