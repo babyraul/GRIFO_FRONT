@@ -6,12 +6,19 @@ import "./styles/NewProduct.css";
 import LinkButton from "../componentes/LinkButton";
 import Presentaciones from "./Presentaciones";
 import { TRIBUTO, round } from "../Global";
+import {
+  BotonGuardarLetras,
+  BotonCancelar,
+  TabsButtons,
+  BotonBuscar
+} from "../componentes/Plantillas/Botones";
 
 function listCommodities(commodities) {
   return commodities.map(commodity => {
     return { name: commodity.Descripcion, value: commodity.IdCommodity };
   });
 }
+
 function listProductosOsce(osces) {
   return osces.map(osce => {
     return {
@@ -111,10 +118,14 @@ const NewProductUI = props => {
   return (
     <>
       <div className="container">
-        <ul className="nav nav-pills mb-3" id="pills-tab" role="tablist">
+        <BotonCancelar
+          type="button"
+          onClick={props.handleCancelar}
+        ></BotonCancelar>
+        <ul className="nav nav-tabs mt-1" id="pills-tab" role="tablist">
           <li className="nav-item">
-            <a
-              className="nav-link active"
+            <a 
+            className="nav-link active"
               id="pills-producto-tab"
               data-toggle="pill"
               href="#pills-producto"
@@ -122,14 +133,14 @@ const NewProductUI = props => {
               aria-controls="pills-producto"
               aria-selected="true"
             >
-              Detalles
+              Detalles del Producto
             </a>
           </li>
 
           {props.IdProducto && (
             <li className="nav-item">
-              <a
-                className="nav-link"
+              <a 
+            className="nav-link"
                 id="pills-presentaciones-tab"
                 data-toggle="pill"
                 href="#pills-presentaciones"
@@ -151,6 +162,9 @@ const NewProductUI = props => {
             aria-labelledby="pills-producto-tab"
           >
             <form onSubmit={props.envionewproducto}>
+              <div align="right">
+                <BotonGuardarLetras type="submit"></BotonGuardarLetras>
+              </div>
               <div>
                 <div className="form-group row">
                   <label className="col-2">Nombre</label>
@@ -398,7 +412,7 @@ const NewProductUI = props => {
                           {props.ISC === true && (
                             <input
                               type="number"
-                              value={round(props.producto.TasaISC * 100,0)}
+                              value={round(props.producto.TasaISC * 100, 0)}
                               onChange={props.handleOnChangeTasaISC}
                               className=""
                               placeholder="% Tasa ISC"
@@ -416,7 +430,7 @@ const NewProductUI = props => {
                         {props.tributoSeleccionado === String(TRIBUTO.IGV) &&
                           props.ISC === false &&
                           props.tributoSeleccionado === String(TRIBUTO.IGV) &&
-                            props.ICBPER === false && (
+                          props.ICBPER === false && (
                             <SelectSearch
                               name="IdAfectacionIgv"
                               value={props.producto.IdAfectacionIgv}
@@ -540,13 +554,11 @@ const NewProductUI = props => {
                       ></input>
                     </div>
                     <div className="col-1" align="left">
-                      <button
+                      <BotonBuscar
                         type="button"
                         onClick={props.buscarPorCommodity}
-                        className="btn btn-outline-primary"
-                      >
-                        Busca
-                      </button>
+                      >                        
+                      </BotonBuscar>
                     </div>
                     <div className="col-6">
                       <SelectSearch
@@ -574,13 +586,11 @@ const NewProductUI = props => {
                       ></input>
                     </div>
                     <div className="col-1" align="left">
-                      <button
+                    <BotonBuscar
                         type="button"
-                        className="btn btn-outline-primary"
                         onClick={props.buscarPorOsce}
                       >
-                        Busca
-                      </button>
+                      </BotonBuscar>
                     </div>
                     <div className="col-6">
                       <SelectSearch
@@ -669,18 +679,6 @@ const NewProductUI = props => {
                     </div>
                   </div>
                 </div>
-              </div>
-              <div align="right">
-                <LinkButton
-                  className="btn btn-secondary mr-1"
-                  to="/productos"
-                  onClick={props.closeModal}
-                >
-                  Cancelar
-                </LinkButton>
-                <button type="submit" className="btn btn-primary">
-                  Guardar
-                </button>
               </div>
             </form>
           </div>
