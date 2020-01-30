@@ -126,42 +126,42 @@ const PresentacionesUI = props => {
                     id="multiCollapseExample1"
                   >
                     <div className="card-body">
-                      <div className="container">
+                      <div className="container ml-5 mr-5">
                         <label>Nueva Presentación</label>
-                        <div className="form-group">
+                        <div className="form-group mr-5">
                           <input
                             name="Nombre"
                             autoFocus
                             value={props.Nombre}
                             onChange={props.escribirnombre}
-                            className="form-control"
+                            className="input__linea"
                             type="text"
                             required
                             placeholder="Escribe el nombre de la Presentación"
                             aria-describedby="basic-addon3"
                           />
                         </div>
-                        <div className="form-group">
+                        <div className="form-group mr-5">
                         <label>Código de Barras</label>
                           <input
                             name="CodigoBarras"
                             autoFocus
                             value={props.CodigoBarras}
                             onChange={props.escribirCodigoBarras}
-                            className="form-control"
+                            className="input__linea"
                             type="text"
                             required
                             placeholder="Escribe el Codigo de Barras de la Presentación"
                             aria-describedby="basic-addon3"
                           />
                         </div>
-                        <div className="form-group">
+                        <div className="form-group mr-5">
                           <label>Descripción</label>
                           <textarea
                             name="Descripcion"
                             value={props.Descripcion}
                             onChange={props.escribirdescripcion}
-                            className="form-control"
+                            className="input__linea"
                             rows="3"
                             type="text"
                           />
@@ -201,13 +201,13 @@ const PresentacionesUI = props => {
                           </div>
                         </div>
 
-                        <div className="form-group">
+                        <div className="form-group mr-5">
                           <label>Tipo de Cambio</label>
                           <input
                             name="TipoCambio"
                             value={props.TipoCambio}
                             onChange={props.escribirtipodecambio}
-                            className="form-control"
+                            className="input__linea"
                             placeholder="Escribe la conversión según la unidad de medida del producto"
                             aria-describedby="basic-addon3"
                             required

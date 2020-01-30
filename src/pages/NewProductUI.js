@@ -165,50 +165,54 @@ const NewProductUI = props => {
               <div align="right">
                 <BotonGuardarLetras type="submit"></BotonGuardarLetras>
               </div>
-              <div>
-                <div className="form-group row">
-                  <label className="col-2">Nombre</label>
+
+              <div className="mr-5 ml-5">              
+              <div className="mr-5 ml-5">
+                <div className="form-group">
+                  <label className="">Nombre</label>
                   <input
                     type="text"
                     name="Nombre"
                     autoFocus
                     value={props.producto.Nombre}
                     onChange={props.escribirnombre}
-                    className="form-control col-10"
+                    className="input__linea"
                     required
                   />
                 </div>
-                <div className="form-group row">
-                  <label className="col-2">Código de Barras</label>
+                <div className="form-group">
+                  <label className="">Código de Barras</label>
                   <input
                     type="text"
                     name="CodigoBarra"
                     value={props.producto.CodigoBarra}
                     onChange={props.escribircodigobarras}
-                    className="form-control col-4"
+                    className="input__linea"
                   />
-                  <label className="col-2">Stock Mínimo</label>
+                  </div>
+                  <div className="form-group">
+                  <label className="">Stock Mínimo</label>
                   <input
                     type="text"
                     name="StockMinimo"
                     value={props.producto.StockMinimo}
                     onChange={props.handleStockMinimo}
-                    className="form-control col-4"
+                    className="input__linea"
                     required
                   />
                 </div>
-                <div className="form-group row">
+                <div className="form-group">
                   <label className="col-2">Descripción</label>
                   <textarea
                     name="Descripcion"
                     value={props.producto.Descripcion}
                     onChange={props.escribirdescripcion}
-                    className="form-control col-10"
+                    className="input__linea"
                     rows="3"
                   />
                 </div>
               </div>
-              <div>
+              <div className="mr-5 ml-5">
                 <div className="form-group">
                   <div>
                     <div className="row">
@@ -539,7 +543,7 @@ const NewProductUI = props => {
                   </div>
                 </div>
               </div>
-              <div>
+              <div className="mr-5 ml-5">
                 <div className="form-group mr-5">
                   <div className="row">
                     <div className="col-2">
@@ -550,7 +554,7 @@ const NewProductUI = props => {
                         type="text"
                         value={props.busquedaPorCommodity}
                         onChange={props.handleOnChangeBusquedaCommodity}
-                        className="form-control"
+                        className="input__linea"
                       ></input>
                     </div>
                     <div className="col-1" align="left">
@@ -582,7 +586,7 @@ const NewProductUI = props => {
                         type="text"
                         value={props.busquedaOsce}
                         onChange={props.handleOnChangeBusquedaOsce}
-                        className="form-control"
+                        className="input__linea"
                       ></input>
                     </div>
                     <div className="col-1" align="left">
@@ -679,6 +683,7 @@ const NewProductUI = props => {
                     </div>
                   </div>
                 </div>
+              </div>
               </div>
             </form>
           </div>
