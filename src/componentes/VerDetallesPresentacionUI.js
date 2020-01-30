@@ -2,6 +2,10 @@ import React from "react";
 import "./styles/VerDetallesPresentaciones.css";
 import ReactExport from "react-data-export";
 
+import {
+  BotonGenericoLetrasVerdeClaro
+} from "../componentes/Plantillas/Botones";
+
 const ExcelFile = ReactExport.ExcelFile;
 const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
 const ExcelColumn = ReactExport.ExcelFile.ExcelColumn;
@@ -181,9 +185,9 @@ function getPresentacionData(
             <div></div>
           )}
           <div className="card-body" align="right">
-            <button type="submit" className="btn btn-primary">
+            <BotonGenericoLetrasVerdeClaro type="submit" title="Actualizar Presentación">
               Actualizar
-            </button>
+            </BotonGenericoLetrasVerdeClaro>
           </div>
         </div>
       </div>
@@ -209,7 +213,7 @@ function listPrecios(
           <td>
             <button
               type="button"
-              className="btn btn-outline-primary  mr-3 pr-2"
+              className="boton__outline-pequeno--y  mr-3 pr-2"
               onClick={onClick(precio.IdPrecio, IdPresentacion)}
               data-toggle="collapse"
               href="#multiCollapseExample2"
@@ -221,10 +225,10 @@ function listPrecios(
             </button>
             <button
               type="button"
-              className="btn btn-outline-danger"
+              className="boton__outline-pequeno--r"
               onClick={onDelete(precio.IdPrecio)}
             >
-              <i className="fa fa-trash"></i>
+             <i class="fas fa-trash-alt"></i>
             </button>
           </td>
         </tr>
@@ -236,7 +240,7 @@ function listPrecios(
 function VerDetallesPresentacionUI(props) {
   return (
     <>
-      <ul className="nav nav-pills mb-3" id="pills-tab" role="tablist">
+      <ul className="nav nav-tabs mb-3" id="pills-tab" role="tablist">
         <li className="nav-item">
           <a
             className="nav-link active"
@@ -308,9 +312,21 @@ function VerDetallesPresentacionUI(props) {
           >
             <div className="card-body">
               <div align="right" className="mb-1 mr-3">
+                <button
+                   className="boton__Rojo"
+                   title="Descargar PDF"
+                  onClick={props.pdfViewer(
+                    props.nombreProducto,
+                    props.presentacion.Nombre
+                  )}
+                >
+                  {<i className="fas fa-file-pdf"></i>}
+                </button>
                 <ExcelFile
                   element={
-                    <button type="button" className="btn btn-outline-success">
+                    <button type="button" 
+                    className="boton__verdeOscuro"
+                    title="Descargar datos en EXCEL">
                       <i className="fas fa-file-excel"></i>
                     </button>
                   }
@@ -331,15 +347,6 @@ function VerDetallesPresentacionUI(props) {
                     <ExcelColumn label="Moneda" value="Abreviatura" />
                   </ExcelSheet>
                 </ExcelFile>
-                <button
-                  className="btn btn-outline-danger ml-1"
-                  onClick={props.pdfViewer(
-                    props.nombreProducto,
-                    props.presentacion.Nombre
-                  )}
-                >
-                  {<i className="fas fa-file-pdf"></i>}
-                </button>
               </div>
               <table id="precios-to-xls" className="table table-hover">
                 <thead>
@@ -481,11 +488,11 @@ function VerDetallesPresentacionUI(props) {
                     </div>
                   )}
                   <div align="right">
-                    <input
+                    <BotonGenericoLetrasVerdeClaro
                       type="submit"
-                      className="btn btn-primary  mt-3 mr-3 mb-3"
                       value="Actualizar"
-                    />
+                      title="Actualizar Precio"
+                    >Actualizar</BotonGenericoLetrasVerdeClaro>
                   </div>
                 </div>
               </form>

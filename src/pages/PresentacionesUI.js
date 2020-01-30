@@ -18,14 +18,14 @@ function listPresentaciones(data, onClick, onDelete) {
         <td>
           <button
             type="button"
-            className="btn btn-outline-primary  mr-3 pr-2"
+            className="boton__outline-pequeno--y  mr-3 pr-2"
             onClick={onClick(presentacion.IdPresentacion)}
           >
             <i className="fa fa-edit"></i>
           </button>
           <button
             type="button"
-            className="btn btn-outline-danger"
+            className="boton__outline-pequeno--r"
             onClick={onDelete(presentacion.IdPresentacion)}
           >
             <i class="fas fa-trash-alt"></i>
@@ -68,26 +68,38 @@ const PresentacionesUI = props => {
                 <div className="col-6">
                   <h4>{GetNombreProducto(data)}</h4>
                 </div>
-                <div className="col-4" align="right">
+                {/* <div className="col-4" align="right">
                   <p>
-                    <a
-                      className="btn btn-primary"
+                   
+                  </p>
+                </div> */}
+                <div className="col-6" align="right">
+                <button
+                      className="boton__verdeClaro"
                       data-toggle="collapse"
                       href="#multiCollapseExample1"
                       role="button"
                       aria-expanded="false"
                       aria-controls="multiCollapseExample1"
+                      title="Añadir Nueva Presentación"
+                      type="button"
                     >
-                      <i class="fa fa-plus-square"></i>
-                    </a>
-                  </p>
-                </div>
-                <div className="col-2">
+                      <i class="fas fa-plus"></i>
+                    </button>
+                  <button
+                  type="button"
+                  className="boton__Rojo"
+                  title="Descargar PDF"
+                    onClick={props.pdfViewer(GetNombreProducto(data))}
+                  >
+                    {<i class="fas fa-file-pdf"></i>}
+                  </button>
                   <ExcelFile
                     element={
                     <button 
                     type="button"
-                    className="btn btn-outline-success">
+                    className="boton__verdeOscuro"
+                    title="Descargar datos en EXCEL">
                         <i class="fas fa-file-excel"></i>
                       </button>
                     }
@@ -104,13 +116,6 @@ const PresentacionesUI = props => {
                       />
                     </ExcelSheet>
                   </ExcelFile>
-                  <button
-                  type="button"
-                    className="btn btn-outline-danger ml-1"
-                    onClick={props.pdfViewer(GetNombreProducto(data))}
-                  >
-                    {<i class="fas fa-file-pdf"></i>}
-                  </button>
                 </div>
               </div>
 
@@ -203,7 +208,7 @@ const PresentacionesUI = props => {
                             value={props.TipoCambio}
                             onChange={props.escribirtipodecambio}
                             className="form-control"
-                            placeholder="Escribe la conversión según la unidad de medida"
+                            placeholder="Escribe la conversión según la unidad de medida del producto"
                             aria-describedby="basic-addon3"
                             required
                             type="text"
