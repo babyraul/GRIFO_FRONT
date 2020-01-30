@@ -50,7 +50,7 @@ class VerDetallesPresentacion extends Component {
       NuevasObservaciones: null,
       NuevoPorcentaje: null,
       NuevaIdMoneda: 1,
-      NuevaCantidad: null,
+      NuevaCantidad: 0,
       PrecioIGV: null,
       NuevoPrecioIGV: null,
       AfectacionProducto: null
@@ -507,7 +507,8 @@ class VerDetallesPresentacion extends Component {
       NuevasObservaciones: "",
       NuevaIdMoneda: 1, //Puesto Soles por Defecto para inicializar el Formulario
       NuevoPorcentaje: "",
-      NuevaCantidad: ""
+      NuevaCantidad: "",
+      NuevoPrecioIGV: ""
     });
   }
 
