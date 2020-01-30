@@ -202,7 +202,7 @@ const NewProductUI = props => {
                   />
                 </div>
                 <div className="form-group">
-                  <label className="col-2">Descripción</label>
+                  <label className="">Descripción</label>
                   <textarea
                     name="Descripcion"
                     value={props.producto.Descripcion}
@@ -427,14 +427,15 @@ const NewProductUI = props => {
                       </div>
                     )}
                     <div className="row">
-                      <div className="col-2">
-                        <label>Tipo de Afectación</label>
-                      </div>
                       <div className="col-10">
                         {props.tributoSeleccionado === String(TRIBUTO.IGV) &&
                           props.ISC === false &&
                           props.tributoSeleccionado === String(TRIBUTO.IGV) &&
                           props.ICBPER === false && (
+                            <>
+                      <div className="col-2">
+                        <label>Tipo de Afectación</label>
+                      </div>
                             <SelectSearch
                               name="IdAfectacionIgv"
                               value={props.producto.IdAfectacionIgv}
@@ -446,6 +447,7 @@ const NewProductUI = props => {
                               placeholder="Selecciona"
                               required
                             />
+                            </>
                           )}
 
                         {props.tributoSeleccionado === String(TRIBUTO.IVAP) && (
@@ -545,26 +547,30 @@ const NewProductUI = props => {
               </div>
               <div className="mr-5 ml-5">
                 <div className="form-group mr-5">
-                  <div className="row">
-                    <div className="col-2">
+                  <div className="row">   
+
+                    <div className="col-10">
+                    {/* <div className="col-2"> */}
                       <label>Commodity</label>
-                    </div>
-                    <div className="col-3">
+                    {/* </div> */}
                       <input
                         type="text"
                         value={props.busquedaPorCommodity}
                         onChange={props.handleOnChangeBusquedaCommodity}
                         className="input__linea"
+                        placeholder="Escriba la descripción del para buscar"
                       ></input>
                     </div>
-                    <div className="col-1" align="left">
+                    <div className="col-2" align="left">
                       <BotonBuscar
                         type="button"
                         onClick={props.buscarPorCommodity}
                       >                        
                       </BotonBuscar>
-                    </div>
-                    <div className="col-6">
+                    </div>                  
+                  </div>
+                  <div>
+                      <div className="col-6">
                       <SelectSearch
                         name="IdCommodity"
                         value={props.producto.IdCommodity}
@@ -577,11 +583,9 @@ const NewProductUI = props => {
                     </div>
                   </div>
                   <div className="row">
-                    <div className="col-2">
+                    <div className="col-10">
                       <label>Osce</label>
-                    </div>
-
-                    <div className="col-3">
+                  
                       <input
                         type="text"
                         value={props.busquedaOsce}
@@ -589,14 +593,15 @@ const NewProductUI = props => {
                         className="input__linea"
                       ></input>
                     </div>
-                    <div className="col-1" align="left">
+                    <div className="col-2" align="left">
                     <BotonBuscar
                         type="button"
                         onClick={props.buscarPorOsce}
                       >
                       </BotonBuscar>
                     </div>
-                    <div className="col-6">
+                      </div>
+                    <div className="">
                       <SelectSearch
                         name="IdProductoOsce"
                         value={props.producto.IdProductoOsce}
@@ -606,7 +611,6 @@ const NewProductUI = props => {
                         placeholder="Selecciona"
                       />
                     </div>
-                  </div>
                   <div className="row">
                     <div className="col-2">
                       <label>Segmento</label>
