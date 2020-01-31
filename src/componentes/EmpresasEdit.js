@@ -8,6 +8,7 @@ import parent_icon_header from "../componentes/images/icons8-barcode-52.png";
 import child_icon_header from "../componentes/images/icons8-clipboard-52.png";
 //Firebase
 // import firebase from "firebase";
+import { notificationAdd,notificationError } from './empresasComponentes/EmpresasNotify.js'
 
 import { validarInputsEmpresa } from "./empresasComponentes/EmpresasValidator.js";
 import EmpresasAddFormDatosGenerales from "./empresasComponentes/EmpresasAddFormDatosGenerales.js"
@@ -69,7 +70,9 @@ class EmpresasEdit extends React.Component {
           CorreoElectronicoDos:"",
           CorreoElectronicoTres:"",
           Sector: "",
-          RepresentanteLegal: ""
+          RepresentanteLegal: "",
+          FechaDeInscripcion:"",
+          FechaDeConstitucion:""
         },
         dataP:{
             planesSunat:[]
@@ -561,7 +564,14 @@ DistritoChange = (event)=>{
 //     }
 // }
     editEmpresa = (e)=>{
-      console.log(this.state)
+      
+      let valido = true
+    Object.values(this.state.Errores).forEach(val=>{
+      val.length>1 && (valido=false)
+    })
+    //console.log(this.state)
+
+    if(valido){
         apiFetch(`/api/empresas/${this.state.IdEmpresa}`,["_estadoEditarEmpresa"] ,{
             method:'PUT',
             body: JSON.stringify({
@@ -626,7 +636,11 @@ DistritoChange = (event)=>{
         e.preventDefault()
         //console.log(this.state)
         //this.props.history.push('/empresas');
+      } else {
+        notificationError()
     }
+    e.preventDefault()
+  }
 handleChange = (event)=>{
     const {name,value}= event.target
     let Errores = this.state.Errores;

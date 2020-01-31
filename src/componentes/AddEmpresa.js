@@ -514,8 +514,8 @@ handleSubmit = (e) => {
 
 handleChange = (event) =>{
     const {name,value}= event.target
-    console.log(this.state.Ruc)
-    console.log(event.target.name, " - ", event.target.value)
+    // console.log(this.state.Ruc)
+    // console.log(event.target.name, " - ", event.target.value)
     let Errores = this.state.Errores;
     validarInputsEmpresa(Errores, name, value);
     this.setState({ 
