@@ -14,7 +14,6 @@ import ReactExport from "react-data-export";
 
 const ExcelFile = ReactExport.ExcelFile;
 const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
-const ExcelColumn = ReactExport.ExcelFile.ExcelColumn
 
 class Kardex extends React.Component{
     constructor(){
@@ -265,12 +264,24 @@ class Kardex extends React.Component{
                     }],
                     ["ESTABLECIMIENTO:","","",{
                         value:`${this.state.Codigo}`
-                    }]
+                    }],
+                    ["CÓDIGO DE LA EXISTENCIA:","","",{
+                        value:`${this.state.CodigoExistencia}`
+                    }],
+                    ["TIPO:"],
+                    ["DESCRIPCIÓN","","",{
+                        value:`${this.state.Descripcion}`
+                    }],
+                    ["CÓDIGO DE LA UNIDAD DE MEDIDA:","","",{
+                        value:`${this.state.CodigoUnidad}`
+                    }],
+                    ["MÉTODO DE EVALUACIÓN:"]
                 ]
             },
             {
                 // xSteps: 1, // Will start putting cell with 1 empty cell on left most
                 // ySteps: 5, //will put space of 5 rows,
+                ySteps:1,
                 columns:[
                     {
                         title: "FECHA"/*`${this.state.nombreProducto}` <- si se puede */,
