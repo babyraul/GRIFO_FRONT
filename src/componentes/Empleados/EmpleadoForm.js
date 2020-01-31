@@ -155,6 +155,11 @@ class EmpleadoForm extends React.Component {
                 value={this.props.state.FechaIngreso}
                 required
               />
+              <div className="labelValidEmpleado">
+                {this.props.state.Errores.FechaIngreso.length > 0 && (
+                  <span>{this.props.state.Errores.FechaIngreso}</span>
+                )}
+              </div>
             </div>
           </div>
           <div align="center">
