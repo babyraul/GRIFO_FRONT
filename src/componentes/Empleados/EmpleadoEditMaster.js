@@ -32,7 +32,8 @@ class EmpleadoEditMaster extends React.Component {
             Apellidos: "",
             Telefono: "",
             Celular: "",
-            Correo: ""
+            Correo: "",
+            FechaIngreso:""
           },
           dataEmpresas: []
         };

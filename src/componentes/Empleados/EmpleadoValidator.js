@@ -4,6 +4,9 @@ import {NombresRegex,
   TelefonoRegex,
   CelularRegex,
   CorreoRegex} from "./EmpleadosRegexValidator"
+import moment from "moment";
+
+const hoy = moment(new Date()).format("YYYY-MM-DD")
 
 export function validarInputsEmpleado(Errores,name,value) {
 
@@ -39,6 +42,11 @@ export function validarInputsEmpleado(Errores,name,value) {
       ? ''
       : '*Formato de correo inválido'
       break;
+    case 'FechaIngreso':
+        Errores.FechaIngreso= value<=hoy
+        ? ''
+        : '*El día no puede pasar la fecha actual'
+        break; 
     default:
       break;
   }

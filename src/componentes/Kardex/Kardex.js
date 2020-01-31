@@ -561,7 +561,6 @@ class Kardex extends React.Component{
                     dataSet={dataExport}
                     name="kardexFile"
                     >
-                        <ExcelColumn/>
                     </ExcelSheet>
                 </ExcelFile>
                 {this.tabla()}
