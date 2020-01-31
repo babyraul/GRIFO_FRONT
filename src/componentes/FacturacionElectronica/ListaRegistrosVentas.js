@@ -3,10 +3,11 @@ import RegistrosVentasUI from "./ListaRegistrosVentasUI";
 import Header from "../../componentes/Header";
 import parent_icon_header from "../../componentes/images/icons8-barcode-52.png";
 import child_icon_header from "../../componentes/images/icons8-clipboard-52.png";
-import jsPDF from "jspdf";
 import swal from "sweetalert";
 import printA4 from "../../pages/RegistroVentas/A4";
-import createObjMail1 from "./Email/Email";
+import {crearDocPDF} from "../../pages/RegistroVentas/A4";
+
+
 
 class RegistrosVentas extends Component {
   constructor(props) {
@@ -212,34 +213,48 @@ class RegistrosVentas extends Component {
   // ENVIAR CORREO
   handleEnviarCorreo(data){
     return async () => {
-      await this.sendemail(data);
+      let rpta = await this.sendemail(data);
       await this.getVentas();
+      if(rpta){
+        swal({
+          title: 'El correo fue enviado con éxito...! ',
+          text: `Cuenta destino: ${data.CorreoElectronico}`,
+          icon:'success'
+        })
+      }
     };
   }
 
   async sendemail(data) {
     try {
-        console.log("Data",data)
+        console.log("Data",data);
         
-        var dataEmail = await createObjMail1(data);
+        await this.getVenta(data.IdRegistroVenta);
+        await this.getDetalleVenta(data.IdRegistroVenta);
+        // debugger;
+        var doc = await crearDocPDF(this.state.DetallesVenta,this.state.Venta);
+        var blob = doc.output('blob');
 
-        const config = {
-        method: 'POST',
-        headers: {
-          'Accept': 'application/json',
-          'Content-Type': 'application/json', 
-        },
-        body: JSON.stringify(dataEmail)
-      };
-      console.log(`${process.env.REACT_APP_API_FACTURADOR_URL}/sendemail`);
-      // debugger;
-      const response = await fetch(`${process.env.REACT_APP_API_FACTURADOR_URL}/sendemail`, config);
-      const rpta = await response.json();
-      console.log("responseeee: ",rpta);
-      return rpta;
-      
+        // enviar blob
+        let form=new FormData();
+        form.append('pdf',blob,'mi.pdf');
+        form.append('data',JSON.stringify(data));
+        let config = {
+          method:'POST',
+          body: form
+        }
+        const res = await fetch(`${process.env.REACT_APP_API_FACTURADOR_URL}/sendemail`, config);
+
+        const rpta = res.ok;
+
+        if(rpta) {
+          console.log("correo enviado safisfactoriamente...")
+          return true;
+        }
+
     } catch (error) {
       this.setState({ error, isLoading: false });
+      return false;
     }
   }
 
