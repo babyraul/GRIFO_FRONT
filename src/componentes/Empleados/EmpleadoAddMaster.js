@@ -30,7 +30,8 @@ class EmpleadoAddMaster extends React.Component {
         Apellidos: "",
         Telefono: "",
         Celular: "",
-        Correo: ""
+        Correo: "",
+        FechaIngreso:""
       },
       dataEmpresas: []
     };
@@ -156,7 +157,7 @@ class EmpleadoAddMaster extends React.Component {
           .then(res => res.json())
           .then(data => console.log(data))
           .catch(err => console.log(err));
-        this.props.history.push("/empleados");
+        this.props.history.push("/empleados/master");
       } catch (error) {
         this.setState({
           loading: false,

@@ -210,7 +210,7 @@ class Almacenes extends React.Component {
             <div className="p-5">
               <form className="mb-3">
                 <div className="row form-group col-12">
-                  <label className="labelAlmacen mr-3">Empresa</label>
+                  <label className="labelAlmacen mr-3">Buscar por Empresa</label>
                   <select
                     required
                     className="btn btn-outline-dark dropdown-toggle col-xs-2 mr-4"
@@ -231,12 +231,6 @@ class Almacenes extends React.Component {
                       );
                     })}
                   </select>
-                  <Link
-                    to="/almacenes/add/"
-                    className="btn btn-outline-primary" title="Nuevo Almacén"
-                  >
-                    Nuevo<i className="ml-1 fa fa-plus-square" title="Nuevo Almacén"></i>
-                  </Link>
                 </div>
                 <div className="row form-group col-12">
                   <label className="labelAlmacen mr-3">Estado</label>
@@ -248,7 +242,12 @@ class Almacenes extends React.Component {
                     <option value="Activo">Activos</option>
                     <option value="Inactivo">Inactivos</option>
                   </select>
-                  
+                  <Link
+                    to="/almacenes/add/"
+                    className="btn btn-outline-primary" title="Nuevo Almacén"
+                  >
+                    Nuevo<i className="ml-1 fa fa-plus-square" title="Nuevo Almacén"></i>
+                  </Link>
                 </div>
               </form>
               <div>
@@ -270,7 +269,7 @@ class Almacenes extends React.Component {
           <div className="p-5">
             <form className="mb-3">
               <div className="row form-group col-12">
-                <label className="labelAlmacen mr-3">Empresa</label>
+                <label className="labelAlmacen mr-3">Buscar por Empresa</label>
                 <select
                   required
                   className="btn btn-outline-dark dropdown-toggle col-xs-2 mr-4"
@@ -291,12 +290,6 @@ class Almacenes extends React.Component {
                     );
                   })}
                 </select>
-                <Link
-                  to="/almacenes/add/"
-                  className="btn btn-outline-primary" title="Nuevo Almacén"
-                >
-                  Nuevo<i className="ml-1 fa fa-plus-square" title="Nuevo Almacén"></i>
-                </Link>
               </div>
               <div className="row form-group col-12">
                 <label className="labelAlmacen mr-3">Estado</label>
@@ -308,7 +301,12 @@ class Almacenes extends React.Component {
                   <option value="Activo">Activos</option>
                   <option value="Inactivo">Inactivos</option>
                 </select>
-                
+                <Link
+                  to="/almacenes/add/"
+                  className="btn btn-outline-primary" title="Nuevo Almacén"
+                >
+                  Nuevo<i className="ml-1 fa fa-plus-square" title="Nuevo Almacén"></i>
+                </Link>
               </div>
             </form>
 

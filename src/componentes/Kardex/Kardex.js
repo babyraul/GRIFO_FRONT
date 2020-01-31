@@ -10,9 +10,11 @@ import "react-moment";
 import moment from "moment";
 import { BOLETA } from "../../Global.js";
 import ReactExport from "react-data-export";
+//import ReactHTMLTableToExcel from 'react-html-table-to-excel'; 
 
 const ExcelFile = ReactExport.ExcelFile;
 const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
+const ExcelColumn = ReactExport.ExcelFile.ExcelColumn
 
 class Kardex extends React.Component{
     constructor(){
@@ -31,8 +33,14 @@ class Kardex extends React.Component{
             lista:{
                 items:[]
             },
+            RUC:"",
+            RazonSocial:"",
+            Codigo:"",
             stockInicial:0,
-            costoInicial:0
+            costoInicial:0,
+            CodigoExistencia:"",
+            CodigoUnidad:"",
+            Descripcion:""
         }
         this.handleChange = this.handleChange.bind(this)
         this.handleProductoChange = this.handleProductoChange.bind(this)
@@ -41,6 +49,7 @@ class Kardex extends React.Component{
     componentDidMount(){
         this.getProductos();
         this.setState({ isLoading: true });
+        this.getDataEmpresa()
     }
 
     async getProductos() {
@@ -51,6 +60,29 @@ class Kardex extends React.Component{
         //console.log(this.state.data)
     }
 
+    async getProductosById(IdProducto){
+        this.setState({ loading: true, error: null });
+        try {
+          await fetch(`/api/kardex/InfoProducto/${IdProducto}`)
+          .then(res => res.json())
+          .then(data => {
+            console.log(data)
+            this.setState({
+                loading:false,
+                CodigoExistencia:data[0].CodigoExistencia,
+                CodigoUnidad:data[0].CodigoUnidad,
+                Descripcion:data[0].Descripcion
+            })
+          });
+        } catch (error) {
+          this.setState({
+            loading: false,
+            error: error,
+          });
+        }
+        //console.log()
+    }
+
     ListaProductos(productos){
         return productos.map(producto => {
             //console.log(producto)
@@ -58,13 +90,38 @@ class Kardex extends React.Component{
         });
     }
 
+    async getDataEmpresa() {
+        //console.log(IdSucursal);
+        this.setState({ loading: true, error: null });
+        try {
+          await fetch(`/api/kardex/InfoEmpresa`)
+          .then(res => res.json())
+          .then(data => {
+            console.log(data)
+            this.setState({
+                loading:false,
+                RUC:data[0].Ruc,
+                RazonSocial:data[0].RazonSocial,
+                Codigo:data[0].Codigo
+            })
+          });
+        } catch (error) {
+          this.setState({
+            loading: false,
+            error: error,
+          });
+        }
+    }
+
     handleProductoChange(e){
         //console.log(e.value)
         // console.log(e.name)
+
         this.setState({ 
             IdProducto: e.value,
             nombreProducto: e.name
         });
+        this.getProductosById(e.value)
     }
     
     handleChange(e) {
@@ -76,6 +133,7 @@ class Kardex extends React.Component{
     }
 
     async GetKardex(){
+        //console.log(this.state.dataEmpresa[0].Ruc)
         this.setState({ loading: true, error: null });
         try {
             const response = await fetch(
@@ -141,6 +199,7 @@ class Kardex extends React.Component{
             this.setState(this.state.lista)
         }
         console.log(this.state.lista.items)
+        this.tabla()
     }
 
     calculoCostos(items){
@@ -165,19 +224,65 @@ class Kardex extends React.Component{
 
     getDataExportExcel(data){
         return[
+            // {
+            //     columns: ["Name", "Salary", "Sex"],
+            //     data: [
+            //         ["Johnson", 30000, "Male"],
+            //         ["Monika", 355000, "Female"],
+            //         ["Konstantina", 20000, "Female"],
+            //         ["John", 250000, "Male"],
+            //         ["Josef", 450500, "Male"],
+            //     ]
+            // },
+            // {
+            //     xSteps: 1, // Will start putting cell with 1 empty cell on left most
+            //     ySteps: 5, //will put space of 5 rows,
+            //     columns: ["Name", "Department"],
+            //     data: [
+            //         ["Johnson", "Finance"],
+            //         ["Monika", "IT"],
+            //         ["Konstantina", "IT Billing"],
+            //         ["John", "HR"],
+            //         ["Josef", "Testing"],
+            //     ]
+            // }
             {
+                columns: [
+                    `FORMATO 13.1: "REGISTRO DE INVENTARIO PERMANENTE VALORIZADO - DETALLE DEL INVENTARIO VALORIZADO"`
+                ],
+                data: [
+                    [],
+                    ["PERIODO:", `${moment(this.state.FechaInicio).format("DD/MM/YYYY")} - ${moment(this.state.FechaFin).format("DD/MM/YYYY")}`],
+                    ["RUC:",`${this.state.RUC}`],
+                    //["APELLIDOS Y NOMBRES, DENOMINACIÓN O RAZÓN SOCIAL:","","","",`${this.state.RazonSocial}`],
+                    ["APELLIDOS Y NOMBRES, DENOMINACIÓN O RAZÓN SOCIAL:","","","",
+                        {
+                        value: `${this.state.RazonSocial}`,
+                        style: {
+                        fill: { patternType: "solid", fgColor: { rgb: "FFFFFF" }}
+                        //font:{color:{ rgb: "2E2EFE" }} color de  letra
+                        }
+                    }],
+                    ["ESTABLECIMIENTO:","","",{
+                        value:`${this.state.Codigo}`
+                    }]
+                ]
+            },
+            {
+                // xSteps: 1, // Will start putting cell with 1 empty cell on left most
+                // ySteps: 5, //will put space of 5 rows,
                 columns:[
                     {
-                        title: "FECHA",
+                        title: "FECHA"/*`${this.state.nombreProducto}` <- si se puede */,
                         width: { wpx: 90 }
                     },
                     {
                         title: "TIPO DOCUMENTO",
                         width: { wpx: 50 }
-                    },
+                    }/*,{title: ""}*/,
                     {
                         title: "SERIE",
-                        width: { wpx: 90 }
+                        width: { wpx: 90 },
                     },
                     {
                         title: "NÚMERO",
@@ -229,33 +334,33 @@ class Kardex extends React.Component{
                         {
                             value: moment(row.FechaEmision).format("DD/MM/YYYY"),
                             style: {
-                            fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } },
+                            fill: { patternType: "none", fgColor: { rgb: "F6F8FA" } }
                             //font:{color:{ rgb: "2E2EFE" }} color de  letra
                             }
                         },
                         {
                             value: row.TipoDocumento,
                             style: {
-                              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" }},
+                              fill: { patternType: "none", fgColor: { rgb: "F6F8FA" }},
                               alignment: {horizontal:"center"}
                             }
-                        },
+                        }/*,{}*/,
                         {
                             value: row.Serie,
                             style: {
-                              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+                              fill: { patternType: "none", fgColor: { rgb: "F6F8FA" } }
                             }
                         },
                         {
                             value: row.NumeroComprobante,
                             style: {
-                              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+                              fill: { patternType: "none", fgColor: { rgb: "F6F8FA" } }
                             }
                         },
                         {
                             value: row.TipoOperacion,
                             style: {
-                              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } },
+                              fill: { patternType: "none", fgColor: { rgb: "F6F8FA" } },
                             //   border: {top:{style: "thin", color: "#2E2EFE" }}
                               alignment: {horizontal:"center"}
                             
@@ -264,63 +369,63 @@ class Kardex extends React.Component{
                         {
                             value: row.CantidadEntrada.toFixed(6),
                             style: {
-                              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } },
+                              fill: { patternType: "none", fgColor: { rgb: "F6F8FA" } },
                               alignment:{horizontal:"right"}
                             }
                         },
                         {
                             value: row.CostoUnitarioEntrada.toFixed(6),
                             style: {
-                              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } },
+                              fill: { patternType: "none", fgColor: { rgb: "F6F8FA" } },
                               alignment:{horizontal:"right"}
                             }
                         },
                         {
                             value: row.CostoTotalEntrada.toFixed(6),
                             style: {
-                              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } },
+                              fill: { patternType: "none", fgColor: { rgb: "F6F8FA" } },
                               alignment:{horizontal:"right"}
                             }
                         },
                         {
                             value: row.CantidadSalida.toFixed(6),
                             style: {
-                              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } },
+                              fill: { patternType: "none", fgColor: { rgb: "F6F8FA" } },
                               alignment:{horizontal:"right"}
                             }
                         },
                         {
                             value: row.CostoUnitarioSalida.toFixed(6),
                             style: {
-                              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } },
+                              fill: { patternType: "none", fgColor: { rgb: "F6F8FA" } },
                               alignment:{horizontal:"right"}
                             }
                         },
                         {
                             value: row.CostoTotalSalida.toFixed(6),
                             style: {
-                              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } },
+                              fill: { patternType: "none", fgColor: { rgb: "F6F8FA" } },
                               alignment:{horizontal:"right"}
                             }
                         },
                         {
                             value: row.CantidadSaldo.toFixed(6),
                             style: {
-                              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } },
+                              fill: { patternType: "none", fgColor: { rgb: "F6F8FA" } },
                               alignment:{horizontal:"right"}
                             }
                         },
                         {
                             value: row.CostoUnitarioSaldo.toFixed(6),
                             style: {
-                              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } },
+                              fill: { patternType: "none", fgColor: { rgb: "F6F8FA" } },
                               alignment:{horizontal:"right"}
                             }
                         },
                         {
                             value: row.CostoTotalSaldo.toFixed(6),
                             style: {
-                              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } },
+                              fill: { patternType: "none", fgColor: { rgb: "F6F8FA" } },
                               alignment:{horizontal:"right"}
                             }
                         },
@@ -328,6 +433,59 @@ class Kardex extends React.Component{
                 })
             }
         ]
+    }
+
+    tabla () {
+        const kardex = this.state.lista.items
+        return(
+            <React.Fragment>
+                <div /*className="collapse"*/>
+                    <table id="tableKardex" className="table">
+                        <thead>
+                            <tr>
+                                <th bgcolor="#BDBDBD">Fecha</th>
+                                <th bgcolor="#BDBDBD">Tipo Documento</th>
+                                <th bgcolor="#BDBDBD">Serie</th>
+                                <th bgcolor="#BDBDBD">Número</th>
+                                <th bgcolor="#BDBDBD">Tipo Operación</th>
+                                <th bgcolor="#D3F6CE">Cantidad Entradas</th>
+                                <th bgcolor="#D3F6CE">Costo Unitario Entradas</th>
+                                <th bgcolor="#D3F6CE">Costo Total Entradas</th>
+                                <th bgcolor="#F6CECE">Cantidad Salidas</th>
+                                <th bgcolor="#F6CECE">Costo Unitario Salidas</th>
+                                <th bgcolor="#F6CECE">Costo Total Salidas</th>
+                                <th bgcolor="#CECEF6">Cantidad Saldo</th>
+                                <th bgcolor="#CECEF6">Costo Unitario Saldo</th>
+                                <th bgcolor="#CECEF6">Costo Total Saldo</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {kardex.map(item=>{
+                                return(
+                                    <tr key={"123"}>
+                                        <td>{moment(item.FechaEmision).format("DD/MM/YYYY")}</td>
+                                        <td>{item.TipoDocumento}</td>
+                                        <td>{item.Serie}</td>
+                                        <td>{item.NumeroComprobante}</td>
+                                        <td>{item.TipoOperacion}</td>
+                                        <td>{item.CantidadEntrada.toFixed(6)}</td>
+                                        <td>{item.CostoUnitarioEntrada.toFixed(6)}</td>
+                                        <td>{item.CostoTotalEntrada.toFixed(6)}</td>
+                                        <td>{item.CantidadSalida.toFixed(6)}</td>
+                                        <td>{item.CostoUnitarioSalida.toFixed(6)}</td>
+                                        <td>{item.CostoTotalSalida.toFixed(6)}</td>
+                                        <td>{item.CantidadSaldo.toFixed(6)}</td>
+                                        <td>{item.CostoUnitarioSaldo.toFixed(6)}</td>
+                                        <td>{item.CostoTotalSaldo.toFixed(6)}</td> 
+                                    </tr>
+                                )
+                            })}
+                        </tbody>
+                    </table>
+                </div>
+                
+            </React.Fragment>
+        )
     }
 
     render(){
@@ -382,67 +540,27 @@ class Kardex extends React.Component{
                     required
                 />
                 <button onClick={()=>this.GetKardex()}>Cargar</button>
+                {/* <ReactHTMLTableToExcel  
+                    className="btn btn-info"  
+                    table="tableKardex"  
+                    filename="ReportExcel"  
+                    sheet="Sheet"  
+                    buttonText="Export excel" />   */}
                 <ExcelFile
                     element={
-                    <button 
-                    className="btn btn-outline-success"
-                    
-                    >
-                        <i className="fas fa-file-excel"></i>
-                    </button>
+                        <button className="btn btn-outline-success">
+                            <i className="fas fa-file-excel"></i>
+                        </button>
                     }
                     filename={`${this.state.nombreProducto} / ${this.state.FechaInicio} - ${this.state.FechaFin}`}
                 >
                     <ExcelSheet
-                    dataSet={dataExport}
-                    name="kardexFile"
+                        dataSet={dataExport}
+                        name="kardexFile"
                     >
                     </ExcelSheet>
                 </ExcelFile>
-                <div id="tableKardex">
-                    <table className="table">
-                        <thead>
-                            <tr>
-                                <th bgcolor="#BDBDBD">Fecha</th>
-                                <th bgcolor="#BDBDBD">Tipo Documento</th>
-                                <th bgcolor="#BDBDBD">Serie</th>
-                                <th bgcolor="#BDBDBD">Número</th>
-                                <th bgcolor="#BDBDBD">Tipo Operación</th>
-                                <th bgcolor="#D3F6CE">Cantidad Entradas</th>
-                                <th bgcolor="#D3F6CE">Costo Unitario Entradas</th>
-                                <th bgcolor="#D3F6CE">Costo Total Entradas</th>
-                                <th bgcolor="#F6CECE">Cantidad Salidas</th>
-                                <th bgcolor="#F6CECE">Costo Unitario Salidas</th>
-                                <th bgcolor="#F6CECE">Costo Total Salidas</th>
-                                <th bgcolor="#CECEF6">Cantidad Saldo</th>
-                                <th bgcolor="#CECEF6">Costo Unitario Saldo</th>
-                                <th bgcolor="#CECEF6">Costo Total Saldo</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {kardex.map(item=>{
-                                return(
-                                    <tr key={"123"}>
-                                        <td>{moment(item.FechaEmision).format("DD/MM/YYYY")}</td>
-                                        <td>{item.TipoDocumento}</td>
-                                        <td>{item.Serie}</td>
-                                        <td>{item.NumeroComprobante}</td>
-                                        <td>{item.TipoOperacion}</td>
-                                        <td>{item.CantidadEntrada.toFixed(6)}</td>
-                                        <td>{item.CostoUnitarioEntrada.toFixed(6)}</td>
-                                        <td>{item.CostoTotalEntrada.toFixed(6)}</td>
-                                        <td>{item.CantidadSalida.toFixed(6)}</td>
-                                        <td>{item.CostoUnitarioSalida.toFixed(6)}</td>
-                                        <td>{item.CostoTotalSalida.toFixed(6)}</td>
-                                        <td>{item.CantidadSaldo.toFixed(6)}</td>
-                                        <td>{item.CostoUnitarioSaldo.toFixed(6)}</td>
-                                        <td>{item.CostoTotalSaldo.toFixed(6)}</td> 
-                                    </tr>
-                                )
-                            })}
-                        </tbody>
-                    </table>
-                </div>
+                {this.tabla()}
             </React.Fragment>
         )
     }
