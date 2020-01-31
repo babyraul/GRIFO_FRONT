@@ -98,7 +98,7 @@ class EmpleadoEditMaster extends React.Component {
 
     fecha(FechaIngreso) {
         return moment(FechaIngreso).format("YYYY-MM-DD");
-      }
+    }
 
     handleChange(e) {
         const { name, value } = e.target;

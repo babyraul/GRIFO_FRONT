@@ -210,7 +210,7 @@ class Almacenes extends React.Component {
             <div className="p-5">
               <form className="mb-3">
                 <div className="row form-group col-12">
-                  <label className="labelAlmacen mr-3">Empresa</label>
+                  <label className="labelAlmacen mr-3">Buscar por Empresa</label>
                   <select
                     required
                     className="btn btn-outline-dark dropdown-toggle col-xs-2 mr-4"
@@ -270,7 +270,7 @@ class Almacenes extends React.Component {
           <div className="p-5">
             <form className="mb-3">
               <div className="row form-group col-12">
-                <label className="labelAlmacen mr-3">Empresa</label>
+                <label className="labelAlmacen mr-3">Buscar por Empresa</label>
                 <select
                   required
                   className="btn btn-outline-dark dropdown-toggle col-xs-2 mr-4"
