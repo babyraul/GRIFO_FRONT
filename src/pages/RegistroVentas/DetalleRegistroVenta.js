@@ -100,193 +100,263 @@ class DetalleRegistroVenta extends Component {
   getVentaJSX(venta) {
     if (venta) {
       return (
-        <div className="container">
-          <div className="form-group row">
-            <label className="col-2">Fecha</label>
+        <div className="container mt-5 ml-5 mr-5">
+          <div className="form-group ml-5 mr-5">
+            <label className="">Fecha</label>
             <input
               type="text"
               name="Nombre"
               autoFocus
               value={moment(venta.FechaEmision).format("DD-MM-YYYY")}
-              className="form-control col-2"
+              className="input__linea"
               required
               readOnly
             />
-            <label className="col-2">Moneda</label>
+            </div>
+            <div className="form-group ml-5 mr-5">
+            <label className="">Moneda</label>
             <input
               type="text"
               name="Nombre"
               autoFocus
               value={venta.Abreviatura}
-              className="form-control col-2"
+              className="input__linea"
               required
               readOnly
             />
           </div>
-          <div className="form-group row">
-            <label className="col-2">Cliente RUC</label>
+          <div className="form-group ml-5 mr-5">
+            <label className="">Cliente RUC</label>
             <input
               type="text"
               name="Nombre"
               autoFocus
               value={venta.NroTipoDocumento}
-              className="form-control col-10"
+              className="input__linea"
               required
               readOnly
             />
           </div>
-          <div className="form-group row">
-            <label className="col-2">Razón Social</label>
+          <div className="form-group ml-5 mr-5">
+            <label className="">Razón Social</label>
             <input
               type="text"
               name="Nombre"
               autoFocus
               value={venta.RazonSocial}
-              className="form-control col-10"
+              className="input__linea"
               required
               readOnly
             />
           </div>
-          <div className="form-group row">
-            <label className="col-2">Sucursal</label>
+          <div className="form-group ml-5 mr-5">
+            <label className="">Sucursal</label>
             <input
               type="text"
               name="Nombre"
               autoFocus
               value={venta.Sucursal}
-              className="form-control col-10"
+              className="input__linea"
               required
               readOnly
             />
           </div>
 
-          <div className="form-group row">
-            <label className="col-2">Total</label>
+          <div className="form-group ml-5 mr-5">
+            <label className="">Total</label>
             <input
               type="text"
               name="Nombre"
               autoFocus
-              value={venta.Total && venta.Total.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2})}
-              className="form-control col-2"
-              required
-              readOnly
-            />
-            <label className="col-2">Descuento</label>
-            <input
-              type="text"
-              name="Nombre"
-              autoFocus
-              value={venta.DescuentoTotal && venta.DescuentoTotal.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2})}
-              className="form-control col-2"
-              required
-              readOnly
-            />
-            <label className="col-2">Vuelto</label>
-            <input
-              type="text"
-              name="Nombre"
-              autoFocus
-              value={venta.Vuelto && venta.Vuelto.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2})}
-              className="form-control col-2"
-              required
-              readOnly
-            />
-          </div>
-
-          <div className="form-group row">
-            <label className="col-2">Gravadas</label>
-            <input
-              type="text"
-              name="Nombre"
-              autoFocus
-              value={venta.Gravadas && venta.Gravadas.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2})}
-              className="form-control col-2"
-              required
-              readOnly
-            />
-          </div>
-          <div className="form-group row">
-            <label className="col-2">Inafectas</label>
-            <input
-              type="text"
-              name="Nombre"
-              autoFocus
-              value={venta.Inafectas && venta.Inafectas.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2})}
-              className="form-control col-2"
-              required
-              readOnly
-            />
-          </div>
-          <div className="form-group row">
-            <label className="col-2">Exoneradas</label>
-            <input
-              type="text"
-              name="Nombre"
-              autoFocus
-              value={venta.Exoneradas && venta.Exoneradas.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2})}
-              className="form-control col-2"
-              required
-              readOnly
-            />
-            
-          </div>
-          <div className="form-group row">
-            <label className="col-2">Gratuitas</label>
-            <input
-              type="text"
-              name="Nombre"
-              autoFocus
-              value={venta.Gratuitas && venta.Gratuitas.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2})}
-              className="form-control col-2"
-              required
-              readOnly
-            />
-            
-          </div>
-          <div className="form-group row">
-            <label className="col-2">IGV</label>
-            <input
-              type="text"
-              name="Nombre"
-              autoFocus
-              value={venta.IGV && venta.IGV.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2})}
-              className="form-control col-2"
+              value={
+                venta.Total &&
+                venta.Total.toLocaleString("en", {
+                  minimumFractionDigits: 2,
+                  maximumFractionDigits: 2
+                })
+              }
+              className="input__linea"
               required
               readOnly
             />
             </div>
-            <div className="form-group row">
-            <label className="col-2">ICBPER</label>
+            <div className="form-group ml-5 mr-5">
+            <label className="">Descuento</label>
             <input
               type="text"
               name="Nombre"
               autoFocus
-              value={venta.ICBPER && venta.ICBPER.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2})}
-              className="form-control col-2"
+              value={
+                venta.DescuentoTotal &&
+                venta.DescuentoTotal.toLocaleString("en", {
+                  minimumFractionDigits: 2,
+                  maximumFractionDigits: 2
+                })
+              }
+              className="input__linea"
+              required
+              readOnly
+            />
+            </div>
+            <div className="form-group ml-5 mr-5">
+            <label className="">Vuelto</label>
+            <input
+              type="text"
+              name="Nombre"
+              autoFocus
+              value={
+                venta.Vuelto &&
+                venta.Vuelto.toLocaleString("en", {
+                  minimumFractionDigits: 2,
+                  maximumFractionDigits: 2
+                })
+              }
+              className="input__linea"
               required
               readOnly
             />
           </div>
-            <div className="form-group row">
-            <label className="col-2">ISC</label>
+
+          <div className="form-group ml-5 mr-5">
+            <label className="">Gravadas</label>
             <input
               type="text"
               name="Nombre"
               autoFocus
-              value={venta.ISC && venta.ISC.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2})}
-              className="form-control col-2"
+              value={
+                venta.Gravadas &&
+                venta.Gravadas.toLocaleString("en", {
+                  minimumFractionDigits: 2,
+                  maximumFractionDigits: 2
+                })
+              }
+              className="input__linea"
               required
               readOnly
             />
           </div>
-            <div className="form-group row">
-            <label className="col-2">IVAP</label>
+          <div className="form-group ml-5 mr-5">
+            <label className="">Inafectas</label>
             <input
               type="text"
               name="Nombre"
               autoFocus
-              value={venta.IVAP && venta.IVAP.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2})}
-              className="form-control col-2"
+              value={
+                venta.Inafectas &&
+                venta.Inafectas.toLocaleString("en", {
+                  minimumFractionDigits: 2,
+                  maximumFractionDigits: 2
+                })
+              }
+              className="input__linea"
+              required
+              readOnly
+            />
+          </div>
+          <div className="form-group ml-5 mr-5">
+            <label className="">Exoneradas</label>
+            <input
+              type="text"
+              name="Nombre"
+              autoFocus
+              value={
+                venta.Exoneradas &&
+                venta.Exoneradas.toLocaleString("en", {
+                  minimumFractionDigits: 2,
+                  maximumFractionDigits: 2
+                })
+              }
+              className="input__linea"
+              required
+              readOnly
+            />
+          </div>
+          <div className="form-group ml-5 mr-5">
+            <label className="">Gratuitas</label>
+            <input
+              type="text"
+              name="Nombre"
+              autoFocus
+              value={
+                venta.Gratuitas &&
+                venta.Gratuitas.toLocaleString("en", {
+                  minimumFractionDigits: 2,
+                  maximumFractionDigits: 2
+                })
+              }
+              className="input__linea"
+              required
+              readOnly
+            />
+          </div>
+          <div className="form-group ml-5 mr-5">
+            <label className="">IGV</label>
+            <input
+              type="text"
+              name="Nombre"
+              autoFocus
+              value={
+                venta.IGV &&
+                venta.IGV.toLocaleString("en", {
+                  minimumFractionDigits: 2,
+                  maximumFractionDigits: 2
+                })
+              }
+              className="input__linea"
+              required
+              readOnly
+            />
+          </div>
+          <div className="form-group ml-5 mr-5">
+            <label className="">ICBPER</label>
+            <input
+              type="text"
+              name="Nombre"
+              autoFocus
+              value={
+                venta.ICBPER &&
+                venta.ICBPER.toLocaleString("en", {
+                  minimumFractionDigits: 2,
+                  maximumFractionDigits: 2
+                })
+              }
+              className="input__linea"
+              required
+              readOnly
+            />
+          </div>
+          <div className="form-group ml-5 mr-5">
+            <label className="">ISC</label>
+            <input
+              type="text"
+              name="Nombre"
+              autoFocus
+              value={
+                venta.ISC &&
+                venta.ISC.toLocaleString("en", {
+                  minimumFractionDigits: 2,
+                  maximumFractionDigits: 2
+                })
+              }
+              className="input__linea"
+              required
+              readOnly
+            />
+          </div>
+          <div className="form-group ml-5 mr-5">
+            <label className="">IVAP</label>
+            <input
+              type="text"
+              name="Nombre"
+              autoFocus
+              value={
+                venta.IVAP &&
+                venta.IVAP.toLocaleString("en", {
+                  minimumFractionDigits: 2,
+                  maximumFractionDigits: 2
+                })
+              }
+              className="input__linea"
               required
               readOnly
             />
@@ -298,80 +368,86 @@ class DetalleRegistroVenta extends Component {
 
   getPagosJSX(pagos) {
     if (pagos) {
-      return (
-        <ReactTable
-          id="table-pagos"
-          data={this.state.Pagos}
-          filterable
-          defaultFilterMethod={(filter, row) =>
-            String(row[filter.id]) === filter.value
-          }
-          columns={[
-            {
-              columns: [
-                {
-                  Header: "Monto",
-                  id: "Monto",
-                  accessor: d => d.Monto.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2}),
-                  style:{
-                    textAlign:"right"
-                  },
-                  filterMethod: (filter, rows) =>
-                    matchSorter(rows, filter.value, { keys: ["Monto"] }),
-                  filterAll: true
-                },
-                {
-                  Header: "Tipo Pago",
-                  id: "TipoPago",
-                  accessor: d => d.TipoPago,
-                  filterMethod: (filter, rows) =>
-                    matchSorter(rows, filter.value, { keys: ["TipoPago"] }),
-                  filterAll: true
-                },
-                {
-                  Header: "FechaPago",
-                  id: "FechaPago",
-                  accessor: d => d.FechaPago,
-                  filterMethod: (filter, rows) =>
-                    matchSorter(rows, filter.value, {
-                      keys: ["FechaPago"]
-                    }),
-                  filterAll: true
-                },
-                {
-                  Header: "Estado",
-                  id: "Estado",
-                  accessor: d => d.Estado,
-                  filterMethod: (filter, rows) =>
-                    matchSorter(rows, filter.value, {
-                      keys: ["Estado"]
-                    }),
-                  filterAll: true
-                },
-                {
-                  Header: "Referencia",
-                  id: "Referencia",
-                  accessor: d => d.Referencia,
-                  filterMethod: (filter, rows) =>
-                    matchSorter(rows, filter.value, {
-                      keys: ["Referencia"]
-                    }),
-                  filterAll: true
-                }
-              ]
+      return ( 
+        <div className="mt-5 ml-3 mr-3">
+          <ReactTable
+            id="table-pagos"
+            data={this.state.Pagos}
+            filterable
+            defaultFilterMethod={(filter, row) =>
+              String(row[filter.id]) === filter.value
             }
-          ]}
-          defaultPageSize={10}
-          className="-striped -highlight"
-          previousText="Anterior"
-          nextText="Siguiente"
-          noDataText="No se encontraron registros"
-          loadingText="Cargando..."
-          ofText="de"
-          rowsText="filas"
-          pageText="Página"
-          pageSizeOptions={[10, 20, 25, 50, 100]}
-        />
+            columns={[
+              {
+                columns: [
+                  {
+                    Header: "Monto",
+                    id: "Monto",
+                    accessor: d =>
+                      d.Monto.toLocaleString("en", {
+                        minimumFractionDigits: 2,
+                        maximumFractionDigits: 2
+                      }),
+                    style: {
+                      textAlign: "right"
+                    },
+                    filterMethod: (filter, rows) =>
+                      matchSorter(rows, filter.value, { keys: ["Monto"] }),
+                    filterAll: true
+                  },
+                  {
+                    Header: "Tipo Pago",
+                    id: "TipoPago",
+                    accessor: d => d.TipoPago,
+                    filterMethod: (filter, rows) =>
+                      matchSorter(rows, filter.value, { keys: ["TipoPago"] }),
+                    filterAll: true
+                  },
+                  {
+                    Header: "FechaPago",
+                    id: "FechaPago",
+                    accessor: d => d.FechaPago,
+                    filterMethod: (filter, rows) =>
+                      matchSorter(rows, filter.value, {
+                        keys: ["FechaPago"]
+                      }),
+                    filterAll: true
+                  },
+                  {
+                    Header: "Estado",
+                    id: "Estado",
+                    accessor: d => d.Estado,
+                    filterMethod: (filter, rows) =>
+                      matchSorter(rows, filter.value, {
+                        keys: ["Estado"]
+                      }),
+                    filterAll: true
+                  },
+                  {
+                    Header: "Referencia",
+                    id: "Referencia",
+                    accessor: d => d.Referencia,
+                    filterMethod: (filter, rows) =>
+                      matchSorter(rows, filter.value, {
+                        keys: ["Referencia"]
+                      }),
+                    filterAll: true
+                  }
+                ]
+              }
+            ]}
+            defaultPageSize={10}
+            className="-striped -highlight"
+            previousText="Anterior"
+            nextText="Siguiente"
+            noDataText="No se encontraron registros"
+            loadingText="Cargando..."
+            ofText="de"
+            rowsText="filas"
+            pageText="Página"
+            pageSizeOptions={[10, 20, 25, 50, 100]}
+          />
+        </div>
       );
     }
   }
@@ -406,79 +482,88 @@ class DetalleRegistroVenta extends Component {
   getDetalleVentaJSX(items) {
     if (items) {
       return (
-        <ReactTable
-          id="table-productos-venta"
-          data={this.state.DetallesVenta}
-          filterable
-          defaultFilterMethod={(filter, row) =>
-            String(row[filter.id]) === filter.value
-          }
-          columns={[
-            {
-              columns: [
-                {
-                  Header: "Cantidad",
-                  id: "Cantidad",
-                  accessor: d => d.Cantidad,
-                  filterMethod: (filter, rows) =>
-                    matchSorter(rows, filter.value, { keys: ["Cantidad"] }),
-                  filterAll: true
-                },
-                {
-                  Header: "Nombre Producto",
-                  id: "NombreProducto",
-                  accessor: d => d.NombreProducto,
-                  filterMethod: (filter, rows) =>
-                    matchSorter(rows, filter.value, {
-                      keys: ["NombreProducto"]
-                    }),
-                  filterAll: true
-                },
-                {
-                  Header: "Precio",
-                  id: "PrecioVenta",
-                  accessor: d => d.PrecioVenta.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2}),
-                  filterMethod: (filter, rows) =>
-                    matchSorter(rows, filter.value, {
-                      keys: ["PrecioVenta"]
-                    }),
-                    style:{
-                      textAlign:"right"
-                    },
-                  filterAll: true
-                },
-                {
-                  Header: "Importe",
-                  id: "Importe",
-                  accessor: d => d.Importe.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2}),
-                  filterMethod: (filter, rows) =>
-                    matchSorter(rows, filter.value, {
-                      keys: ["Importe"]
-                    }),
-                    style:{
-                      textAlign:"right"
-                    },
-                  filterAll: true
-                }
-              ]
+        <div className="mt-5 mr-3 ml-3">
+          <ReactTable
+            id="table-productos-venta"
+            data={this.state.DetallesVenta}
+            filterable
+            defaultFilterMethod={(filter, row) =>
+              String(row[filter.id]) === filter.value
             }
-          ]}
-          defaultPageSize={10}
-          className="-striped -highlight"
-          previousText="Anterior"
-          nextText="Siguiente"
-          noDataText="No se encontraron registros"
-          loadingText="Cargando..."
-          ofText="de"
-          rowsText="filas"
-          pageText="Página"
-          pageSizeOptions={[10, 20, 25, 50, 100]}
-        />
+            columns={[
+              {
+                columns: [
+                  {
+                    Header: "Cantidad",
+                    id: "Cantidad",
+                    accessor: d => d.Cantidad,
+                    filterMethod: (filter, rows) =>
+                      matchSorter(rows, filter.value, { keys: ["Cantidad"] }),
+                    filterAll: true
+                  },
+                  {
+                    Header: "Nombre Producto",
+                    id: "NombreProducto",
+                    accessor: d => d.NombreProducto,
+                    filterMethod: (filter, rows) =>
+                      matchSorter(rows, filter.value, {
+                        keys: ["NombreProducto"]
+                      }),
+                    filterAll: true
+                  },
+                  {
+                    Header: "Precio",
+                    id: "PrecioVenta",
+                    accessor: d =>
+                      d.PrecioVenta.toLocaleString("en", {
+                        minimumFractionDigits: 2,
+                        maximumFractionDigits: 2
+                      }),
+                    filterMethod: (filter, rows) =>
+                      matchSorter(rows, filter.value, {
+                        keys: ["PrecioVenta"]
+                      }),
+                    style: {
+                      textAlign: "right"
+                    },
+                    filterAll: true
+                  },
+                  {
+                    Header: "Importe",
+                    id: "Importe",
+                    accessor: d =>
+                      d.Importe.toLocaleString("en", {
+                        minimumFractionDigits: 2,
+                        maximumFractionDigits: 2
+                      }),
+                    filterMethod: (filter, rows) =>
+                      matchSorter(rows, filter.value, {
+                        keys: ["Importe"]
+                      }),
+                    style: {
+                      textAlign: "right"
+                    },
+                    filterAll: true
+                  }
+                ]
+              }
+            ]}
+            defaultPageSize={10}
+            className="-striped -highlight"
+            previousText="Anterior"
+            nextText="Siguiente"
+            noDataText="No se encontraron registros"
+            loadingText="Cargando..."
+            ofText="de"
+            rowsText="filas"
+            pageText="Página"
+            pageSizeOptions={[10, 20, 25, 50, 100]}
+          />
+        </div>
       );
     }
   }
 
-  
   async handleSavePDF() {
     printA4(this.state.DetallesVenta, this.state.Venta);
   }
@@ -489,7 +574,7 @@ class DetalleRegistroVenta extends Component {
   render() {
     return (
       <>
-        <Header
+        {/* <Header
           parent_icon={parent_icon_header}
           child_icon={child_icon_header}
           parent="Venta"
@@ -501,38 +586,38 @@ class DetalleRegistroVenta extends Component {
             " - " +
             this.state.Venta.Estado
           }
-        />
+        /> */}
 
         <div className="detalles__venta">
           <div className="opciones__venta">
-            {this.state.Venta.Estado !== 'ANULADA' &&
+            {this.state.Venta.Estado !== "ANULADA" && (
+              <button
+                className="boton__Rojo--letras ml-1 mr-1"
+                onClick={this.handleOnDeleteVenta(
+                  this.state.Venta.IdRegistroVenta
+                )}
+              >
+                Anular {<i className="fas fa-trash-alt"></i>}
+              </button>
+            )}
             <button
-              className="btn btn-outline-danger ml-1 mr-1"
-              onClick={this.handleOnDeleteVenta(
-                this.state.Venta.IdRegistroVenta
-              )}
-            >
-              Anular {<i className="fas fa-trash-alt"></i>}
-            </button>
-            }
-            <button
-              className="btn btn-outline-success ml-1 mr-1"
+              className="boton__verdeOscuro--letras ml-1 mr-1"
               onClick={this.handleSavePDF}
             >
               A4 {<i className="fas fa-print"></i>}
             </button>
             <button
-              className="btn btn-outline-info ml-1 mr-1"
+              className="boton__verdeClaro--letras ml-1 mr-1"
               onClick={this.handlePrintTicket}
             >
-              80 {<i className="fas fa-print"></i>}
+              Ticket {<i className="fas fa-print"></i>}
             </button>
           </div>
 
-          <ul class="nav nav-pills mb-3" id="pills-tab" role="tablist">
+          <ul class="nav nav-tabs mb-3" id="pills-tab" role="tablist">
             <li class="nav-item">
               <a
-                class="nav-link active"
+                class="nav-link font-weight-bold text-uppercase text-secondary active"
                 id="pills-home-tab"
                 data-toggle="pill"
                 href="#pills-home"
@@ -540,12 +625,18 @@ class DetalleRegistroVenta extends Component {
                 aria-controls="pills-home"
                 aria-selected="true"
               >
-                Detalle de Venta
+                {`Detalle de Venta: ` +
+                  String(this.state.Venta.Serie).toUpperCase() +
+                  " - " +
+                  this.state.Venta.NumeroComprobante +
+                  " - " +
+                  "Estado: " +
+                  this.state.Venta.Estado}
               </a>
             </li>
             <li class="nav-item">
               <a
-                class="nav-link"
+                class="nav-link  text-secondary"
                 id="pills-profile-tab"
                 data-toggle="pill"
                 href="#pills-profile"
@@ -558,7 +649,7 @@ class DetalleRegistroVenta extends Component {
             </li>
             <li class="nav-item">
               <a
-                class="nav-link"
+                class="nav-link  text-secondary"
                 id="pills-contact-tab"
                 data-toggle="pill"
                 href="#pills-contact"

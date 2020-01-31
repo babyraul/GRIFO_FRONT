@@ -37,6 +37,25 @@
     /*color: white;*/       
   }
 
+  .boton__Rojo--letras{
+    width: 100px;
+    height: 45px;
+   
+    border:none;
+    background-color: #dc3545;
+    color: white;
+    font-size: 20px;
+    padding: 0;
+    margin: 10px; 
+  }
+
+  .boton__Rojo--letras :hover{
+  
+    opacity: 0.60;
+    /* background-color: #dc3545; */
+    /*color: white;*/       
+  }
+
 
   .boton__Rojo {
     width: 62px;
@@ -75,7 +94,24 @@
     /* background-color: #034B2F */
     /*color: white;*/       
   }
+  .boton__verdeOscuro--letras {
+    width: 100px;
+    height: 45px;
+ 
+    border:none;
+    background-color: #034B2F;
+    color: white;
+    font-size: 20px;
+    padding: 0;
+    margin: 10px;    
+  }
 
+  .boton__verdeOscuro--letras :hover{
+  
+    opacity: 0.60;
+    /* background-color: #034B2F */
+    /*color: white;*/       
+  }
 
   .boton__cancelar--letras{
     width: 100px;
