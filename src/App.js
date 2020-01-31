@@ -83,6 +83,7 @@ import Kardex from './componentes/Kardex/Kardex';
 import GuiaRemision from './componentes/GuiaRemision/GuiaRemision';
 import Vehiculos from './componentes/Vehiculos/Vehiculos'
 import VehiculosAdd from './componentes/Vehiculos/VehiculosAdd'
+import VehiculosEdit from './componentes/Vehiculos/VehiculosEdit'
 
 function App() {
   return (
@@ -143,6 +144,7 @@ function App() {
             <RouterConLogin exact path="/guiaRemision" component={GuiaRemision} />
             <RouterConLogin exact path="/vehiculos" component={Vehiculos} />
             <RouterConLogin exact path="/vehiculos/add" component={VehiculosAdd} />
+            <RouterConLogin exact path="/vehiculos/edit/:IdVehiculo" component={VehiculosEdit} />
             {/*****************************
               *           RUTAS           *
               *****************************/}

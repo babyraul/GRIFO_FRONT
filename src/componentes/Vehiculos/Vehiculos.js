@@ -157,19 +157,25 @@ class Vehiculos extends React.Component{
                                                         matchSorter(rows, filter.value, { keys: ["NumeroSOAT"] }),
                                                     filterAll: true
                                                 },
-                                                // {
-                                                //     Header: "Editar",
-                                                //     accessor: "Editar",
-                                                //     width:'10%',
-                                                //     filterable: false,
-                                                //     Cell: (f) => {
-                                                //         return (
-                                                //             <div align="center">
-                                                //                 {listEmpresas(f.original.ID, this.props.handleOnClick)}
-                                                //             </div>
-                                                //         );
-                                                //     },
-                                                // },
+                                                {
+                                                    Header: "Editar",
+                                                    filterable: false,
+                                                    headerClassName: "card-header bg-dark text-white",
+                                                    width: 150,
+                                                    Cell: original => {
+                                                      return (
+                                                          <div align="center">
+                                                                <Link
+                                                                    to={`/vehiculos/edit/` + original.original.IdVehiculo}
+                                                                    className="btn btn-outline-primary"
+                                                                    title="Editar"
+                                                                >
+                                                                    <i className="fa fa-edit" title="Editar"></i>
+                                                                </Link>
+                                                            </div>
+                                                        );
+                                                    },
+                                                },
                                                                 ]
                                                             },
                                                         ]}

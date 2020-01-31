@@ -30,6 +30,7 @@ constructor(){
             // uploadValue: 0,
             // uploadValueFirma: 0,
             mostrarLogos: false,
+            RucPre:"",
             Ruc: null,
             RazonSocial:  null,
             Direccion:  null,
@@ -75,7 +76,9 @@ constructor(){
                 CorreoElectronicoDos:"",
                 CorreoElectronicoTres:"",
                 Sector: "",
-                RepresentanteLegal: ""
+                RepresentanteLegal: "",
+                FechaDeInscripcion:"",
+                FechaDeConstitucion:""
             },
 
             data: {
@@ -441,13 +444,14 @@ hallarUbigeo = async(codigoUbigeo) => {
 }
 
 TraerEmpresaPorRUC_API = async (ruc) =>{
+    
     try {
         // const prefijo=`https://cors-anywhere.herokuapp.com/`
         // const response = await fetch(`${prefijo}http://190.117.160.67:3000/contribuyente/ruc/${ruc}`,{mode: 'cors'});
         //http://172.16.16.208:4000/contribuyente/ruc/
         const response = await fetch(`${process.env.REACT_APP_API_CONSULTA_RUC}/${ruc}`);
         const empresa = await response.json();
-        console.log(empresa);
+        // console.log(empresa);
         // form:{
         //     ... this.state.form,
         //     NroTipoDocumento: cliente.body[0].RUC,
@@ -462,7 +466,7 @@ TraerEmpresaPorRUC_API = async (ruc) =>{
         // });
             if(empresa.body[0]){
                 this.setState({
-
+                    Ruc:empresa.body[0].RUC,
                     RazonSocial: empresa.body[0].RAZON_SOCIAL,
                     Direccion: empresa.body[0].DIRECCION,
                     NombreComercial: empresa.body[0].RAZON_SOCIAL,
@@ -471,9 +475,20 @@ TraerEmpresaPorRUC_API = async (ruc) =>{
                     codigoUbigeo:empresa.body[0].UBIGEO,
                     mostrarLogos: true
                 });
+                console.log(this.state.Ruc)
                 this.hallarUbigeo(empresa.body[0].UBIGEO)
             }else{
                 this.setState({
+                    Ruc:"",
+                    RazonSocial:"",
+                    Direccion:"",
+                    NombreComercial:"",
+                    ContribuyenteCondicion: "", 
+                    ContribuyenteEstado: "", 
+                    codigoUbigeo:"",
+                    IdUbigeo:"",
+                    ubigeoNombrecodigo:"",
+                    
                     msjerror:"Ruc No Existe en BD SUNAT",
                     mostrarLogos: false
                 })
@@ -493,13 +508,14 @@ handleSubmit = (e) => {
 
   handleSubmitRUC= async (e) => {
     e.preventDefault();
-    this.TraerEmpresaPorRUC_API(this.state.Ruc);
+    this.TraerEmpresaPorRUC_API(this.state.RucPre);
 };
 
 
 handleChange = (event) =>{
     const {name,value}= event.target
-    
+    console.log(this.state.Ruc)
+    console.log(event.target.name, " - ", event.target.value)
     let Errores = this.state.Errores;
     validarInputsEmpresa(Errores, name, value);
     this.setState({ 

@@ -1,6 +1,6 @@
 import React from 'react';
+import VehiculosForm from './VehiculosForm.js';
 import {Link} from 'react-router-dom';
-
 
 class VehiculosAdd extends React.Component{
 
@@ -15,7 +15,7 @@ class VehiculosAdd extends React.Component{
             NumeroSOAT:"",
             Estado:""
         }
-
+        this.newVehiculo = this.newVehiculo.bind(this)
     }
 
     componentDidMount() {
@@ -64,69 +64,15 @@ class VehiculosAdd extends React.Component{
 
                                 <div className="card-body">
                                     <form onSubmit={this.newVehiculo}>
-                                        {/*  */}
-                                        {/* Placa y modelo */}
-                                        <div className="row form-group col-12">
-                                            <label className="col-2" >Placa</label> 
-                                            <input required
-                                                name="Placa" 
-                                                className="empresa_input form-control col-3" 
-                                                type="text"
-                                                value={this.state.Placa}
-                                                onChange={this.handleChangeUnicos}
-                                            />
-                                            <label className="col-2" >Modelo</label> 
-                                            <input required
-                                                name="Modelo" 
-                                                className="empresa_input form-control col-3" 
-                                                type="text"
-                                                value={this.state.Modelo}
-                                                onChange={this.handleChangeUnicos}
-                                            />
-                                        </div>
-                                        {/* Fechas de Revision y vencimiento de soat */}
-                                        <div className="row form-group col-12">
-                                            <label className="col-2" >Fecha de Revisión Técnica</label> 
-                                            <input required
-                                                name="FechaRevisionTecnica" 
-                                                className="empresa_input form-control col-3" 
-                                                type="date"
-                                                value={this.state.FechaRevisionTecnica}
-                                                onChange={this.handleChangeUnicos}
-                                            />
-                                            <label className="col-2" >Fecha SOAT</label> 
-                                            <input required
-                                                name="FechaSOAT" 
-                                                className="empresa_input form-control col-3" 
-                                                type="date"
-                                                value={this.state.FechaSOAT}
-                                                onChange={this.handleChangeUnicos}
-                                            />
-                                        </div>
-                                        {/* Descripcion del Motivo de translado */}
-                                        <div className="row form-group col-12">
-                                            <label className="col-2" >Empresa Soat</label> 
-                                            <input required
-                                                name="EmpresaSOAT" 
-                                                className="empresa_input form-control col-3" 
-                                                type="text"
-                                                onChange={this.handleChangeUnicos}
-                                                value={this.state.EmpresaSOAT} 
-                                            />
-                                            <label className="col-2" >Numero Soat</label> 
-                                            <input required
-                                                name="NumeroSOAT" 
-                                                className="empresa_input form-control col-3" 
-                                                type="text"
-                                                onChange={this.handleChangeUnicos} 
-                                                value={this.state.NumeroSOAT} 
-                                            />
-                                        </div>
-                                        <div align="center">
-                                            <Link className="btn btn-secondary m-3" to="/vehiculos">
-                                                Volver
-                                            </Link>
-                                            <button className="btn btn-primary" type="submit">Guardar <i className="ml-1 fa fa-save"></i></button>
+                                    <VehiculosForm
+                                        state={this.state}
+                                        handleChangeUnicos={this.handleChangeUnicos}
+                                    />
+                                    <div align="center">
+                                        <Link className="btn btn-secondary m-3" to="/vehiculos">
+                                            Volver
+                                        </Link>
+                                        <button className="btn btn-primary" type="submit">Guardar <i className="ml-1 fa fa-save"></i></button>
                                         </div>
                                     </form>
                                 </div>

@@ -7,7 +7,7 @@ class EmpresasAddFormDatosSunat extends React.Component {
             <div className="row form-group col-12">
                 <label className="col-3" >Ruc</label> 
                 <input required
-                    name="Ruc" 
+                    name="RucPre" 
                     className="empresa_input form-control col-6" 
                     onChange={this.props.handleChange} 
                     type="text" 
