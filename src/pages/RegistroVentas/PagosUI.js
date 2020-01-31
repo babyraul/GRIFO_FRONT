@@ -91,15 +91,29 @@ const PagosUI = props => {
     <>
       <div className="pagos__container">
         <div className="pagos">
-          <div>
+         
+          <div className="preventa__container_data">
+          <div className="mb-3">
+           
             <LinkButton
               to="/gestionpreventas"
-              className="btn btn-outline-primary mr-3"
+              className="boton__outline-pequeno--c"
+              title="Lista de Preventas Pendientes"
             >
-              <i class="fas fa-chevron-circle-left"></i>
+              <i class="fas fa-arrow-left"></i>
             </LinkButton>
+            
+            <button
+              type="button"
+              className="boton__outline-pequeno--y ml-1"
+              title="Editar Preventa"
+              onClick={() =>
+                props.setRedirect("/preVentas/edit/" + props.IdPreventa)
+              }
+            >
+              <i className="fa fa-edit"></i>
+            </button>
           </div>
-          <div className="preventa__container_data">
             <div className="preventa__cliente">
               <input
                 type="image"
@@ -175,7 +189,7 @@ const PagosUI = props => {
                     ]
                   }
                 ]}
-                defaultPageSize={10}
+                defaultPageSize={8}
                 className="-striped -highlight"
                 previousText="Anterior"
                 nextText="Siguiente"
@@ -184,26 +198,10 @@ const PagosUI = props => {
                 ofText="de"
                 rowsText="filas"
                 pageText="Página"
-                pageSizeOptions={[10, 20, 25, 50, 100]}
+                pageSizeOptions={[8, 20, 25, 50, 100]}
               />
             </div>
-            {/* <Link
-              to={"/preVentas/edit/" + original.original.IdPreventa}
-              className="btn btn-outline-primary"
-              title="Ir a la PreVenta"
-            >
-             <i className="fa fa-edit"></i>
-            </Link> */}
 
-            <button
-              type="button"
-              className="btn btn-outline-primary"
-              onClick={() =>
-                props.setRedirect("/preVentas/edit/" + props.IdPreventa)
-              }
-            >
-              <i className="fa fa-edit"></i>
-            </button>
           </div>
 
           {/* <div className="calculadora">{/* AQUÍ IRÁ LA CALCULADORA</div> */}
