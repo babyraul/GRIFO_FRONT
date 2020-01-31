@@ -249,41 +249,23 @@ const RegistrosVentasUI = props => {
   if (props.reportePLE) {
     var dataExport = getDataExportExcel(props.reportePLE);
   }
+  const mystyle = {
+    display: "flex",
+    justifyContent: "space-between",
+    alignItems: "center",
+  };
 
   return (
     <>
-      <div className="container">
-        <div className="d-flex justify-content-end">
-          <div className="p-1">
-            <MonthPickerInput
-              year={props.Year}
-              month={props.Mes}
-              onChange={props.handleMonthPickerChange}
-              closeOnSelect="true"
-              lang="es"
-              mode="calendarOnly"
-            />
-          </div>
-          <div className="p-1">
-            <button className="btn btn-outline-warning" onClick={props.txtPLE}>
-              {<i class="fas fa-file-export"></i>}
-            </button>
-          </div>
-          <div className="p-1">
-            <button
-              className="btn btn-outline-danger ml-1 mr-1"
-              onClick={props.pdfViewer}
-            >
+      <div className="container mt-5">
+        <div className="mb-3" style={mystyle}>
+          <div className="">
+            <button className="boton__Rojo " onClick={props.pdfViewer}>
               {<i className="fas fa-file-pdf"></i>}
             </button>
-          </div>
-
-          <div className="p-1">
             <ExcelFile
               element={
-                <button
-                  className="btn btn-outline-success"                  
-                >
+                <button className="boton__verdeOscuro">
                   <i className="fas fa-file-excel"></i>
                 </button>
               }
@@ -292,6 +274,23 @@ const RegistrosVentasUI = props => {
               <ExcelSheet dataSet={dataExport} name="Ventas"></ExcelSheet>
             </ExcelFile>
           </div>
+          <div className="" style={mystyle}>
+            <div>
+
+            <span>Selecciona un Mes</span>
+            <MonthPickerInput
+              year={props.Year}
+              month={props.Mes}
+              onChange={props.handleMonthPickerChange}
+              closeOnSelect="true"
+              lang="es"
+              mode="calendarOnly"
+            />
+            </div>
+              <button className="boton__pequeno--y ml-3" title="Descarga TXT PLE" onClick={props.txtPLE}>
+                {<i class="fas fa-file-export"></i>}
+              </button>
+            </div>
         </div>
         <ReactTable
           id="ventas"
@@ -315,7 +314,7 @@ const RegistrosVentasUI = props => {
                     return (
                       <div align="center">
                         <button
-                          className="btn btn-outline-primary"
+                          className="boton__outline-pequeno--c"
                           onClick={props.handleVerVenta(
                             f.original.IdRegistroVenta
                           )}
@@ -331,7 +330,7 @@ const RegistrosVentasUI = props => {
                         >
                           {<i class="fas fa-file-import"></i>}
                         </button> */}
-                        
+
                         {/* <button
                             IdRegistroVenta={f.value}
                             value={f.original.IdRegistroVenta}
@@ -404,7 +403,9 @@ const RegistrosVentasUI = props => {
                   id: "IdModalidadPago",
                   accessor: d => d.IdModalidadPago,
                   filterMethod: (filter, rows) =>
-                    matchSorter(rows, filter.value, { keys: ["IdModalidadPago"] }),
+                    matchSorter(rows, filter.value, {
+                      keys: ["IdModalidadPago"]
+                    }),
                   filterAll: true,
                   getProps: (state, rowInfo, column) => {
                     return {
@@ -520,7 +521,11 @@ const RegistrosVentasUI = props => {
                 {
                   Header: "Total",
                   id: "Total",
-                  accessor: d => d.Total.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2}),
+                  accessor: d =>
+                    d.Total.toLocaleString("en", {
+                      minimumFractionDigits: 2,
+                      maximumFractionDigits: 2
+                    }),
                   filterMethod: (filter, rows) =>
                     matchSorter(rows, filter.value, {
                       keys: ["Total"]
@@ -529,7 +534,7 @@ const RegistrosVentasUI = props => {
                   getProps: (state, rowInfo, column) => {
                     return {
                       style: {
-                        textAlign:"right",
+                        textAlign: "right",
                         background:
                           rowInfo && rowInfo.row.Estado === "ANULADA"
                             ? "#ffcccc"
@@ -541,7 +546,11 @@ const RegistrosVentasUI = props => {
                 {
                   Header: "Gravadas",
                   id: "Gravadas",
-                  accessor: d => d.Gravadas.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2}),
+                  accessor: d =>
+                    d.Gravadas.toLocaleString("en", {
+                      minimumFractionDigits: 2,
+                      maximumFractionDigits: 2
+                    }),
                   filterMethod: (filter, rows) =>
                     matchSorter(rows, filter.value, {
                       keys: ["Gravadas"]
@@ -550,7 +559,7 @@ const RegistrosVentasUI = props => {
                   getProps: (state, rowInfo, column) => {
                     return {
                       style: {
-                        textAlign:"right",
+                        textAlign: "right",
                         background:
                           rowInfo && rowInfo.row.Estado === "ANULADA"
                             ? "#ffcccc"
@@ -562,7 +571,11 @@ const RegistrosVentasUI = props => {
                 {
                   Header: "Exoneradas",
                   id: "Exoneradas",
-                  accessor: d => d.Exoneradas.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2}),
+                  accessor: d =>
+                    d.Exoneradas.toLocaleString("en", {
+                      minimumFractionDigits: 2,
+                      maximumFractionDigits: 2
+                    }),
                   filterMethod: (filter, rows) =>
                     matchSorter(rows, filter.value, {
                       keys: ["Exoneradas"]
@@ -571,7 +584,7 @@ const RegistrosVentasUI = props => {
                   getProps: (state, rowInfo, column) => {
                     return {
                       style: {
-                        textAlign:"right",
+                        textAlign: "right",
                         background:
                           rowInfo && rowInfo.row.Estado === "ANULADA"
                             ? "#ffcccc"
@@ -583,7 +596,11 @@ const RegistrosVentasUI = props => {
                 {
                   Header: "Inafectas",
                   id: "Inafectas",
-                  accessor: d => d.Inafectas.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2}),
+                  accessor: d =>
+                    d.Inafectas.toLocaleString("en", {
+                      minimumFractionDigits: 2,
+                      maximumFractionDigits: 2
+                    }),
                   filterMethod: (filter, rows) =>
                     matchSorter(rows, filter.value, {
                       keys: ["Inafectas"]
@@ -592,7 +609,7 @@ const RegistrosVentasUI = props => {
                   getProps: (state, rowInfo, column) => {
                     return {
                       style: {
-                        textAlign:"right",
+                        textAlign: "right",
                         background:
                           rowInfo && rowInfo.row.Estado === "ANULADA"
                             ? "#ffcccc"
@@ -604,7 +621,11 @@ const RegistrosVentasUI = props => {
                 {
                   Header: "IGV",
                   id: "IGV",
-                  accessor: d => d.IGV.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2}),
+                  accessor: d =>
+                    d.IGV.toLocaleString("en", {
+                      minimumFractionDigits: 2,
+                      maximumFractionDigits: 2
+                    }),
                   filterMethod: (filter, rows) =>
                     matchSorter(rows, filter.value, {
                       keys: ["IGV"]
@@ -613,7 +634,7 @@ const RegistrosVentasUI = props => {
                   getProps: (state, rowInfo, column) => {
                     return {
                       style: {
-                        textAlign:"right",
+                        textAlign: "right",
                         background:
                           rowInfo && rowInfo.row.Estado === "ANULADA"
                             ? "#ffcccc"
@@ -625,7 +646,11 @@ const RegistrosVentasUI = props => {
                 {
                   Header: "ICBPER",
                   id: "ICBPER",
-                  accessor: d => d.ICBPER.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2}),
+                  accessor: d =>
+                    d.ICBPER.toLocaleString("en", {
+                      minimumFractionDigits: 2,
+                      maximumFractionDigits: 2
+                    }),
                   filterMethod: (filter, rows) =>
                     matchSorter(rows, filter.value, {
                       keys: ["ICBPER"]
@@ -634,7 +659,7 @@ const RegistrosVentasUI = props => {
                   getProps: (state, rowInfo, column) => {
                     return {
                       style: {
-                        textAlign:"right",
+                        textAlign: "right",
                         background:
                           rowInfo && rowInfo.row.Estado === "ANULADA"
                             ? "#ffcccc"
@@ -646,7 +671,11 @@ const RegistrosVentasUI = props => {
                 {
                   Header: "Descuento",
                   id: "DescuentoTotal",
-                  accessor: d => d.DescuentoTotal.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2}),
+                  accessor: d =>
+                    d.DescuentoTotal.toLocaleString("en", {
+                      minimumFractionDigits: 2,
+                      maximumFractionDigits: 2
+                    }),
                   filterMethod: (filter, rows) =>
                     matchSorter(rows, filter.value, {
                       keys: ["DescuentoTotal"]
@@ -655,7 +684,7 @@ const RegistrosVentasUI = props => {
                   getProps: (state, rowInfo, column) => {
                     return {
                       style: {
-                        textAlign:"right",
+                        textAlign: "right",
                         background:
                           rowInfo && rowInfo.row.Estado === "ANULADA"
                             ? "#ffcccc"

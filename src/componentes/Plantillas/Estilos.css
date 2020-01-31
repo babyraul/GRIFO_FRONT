@@ -159,6 +159,23 @@
     color: white;
   }
 
+
+  .boton__outline-pequeno--c{
+    width: 50px;
+    height: 35px;
+    border: 1px solid #01A59C;
+    background-color: white;
+    color:  #01A59C;
+    font-size: 16px;
+    cursor: pointer;
+  }
+
+  .boton__outline-pequeno--c:hover{
+    border-color: #01A59C;
+    background-color:  #01A59C;
+    color: white;
+  }
+
   .input__linea{
     flex-basis: 70% !important;
   background-color: transparent !important;
