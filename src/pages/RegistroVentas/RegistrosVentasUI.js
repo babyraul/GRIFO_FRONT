@@ -260,7 +260,7 @@ const RegistrosVentasUI = props => {
       <div className="container mt-5">
         <div className="mb-3" style={mystyle}>
           <div className="">
-            <button className="boton__Rojo " onClick={props.pdfViewer}>
+            <button className="boton__Rojo" onClick={props.pdfViewer}>
               {<i className="fas fa-file-pdf"></i>}
             </button>
             <ExcelFile
