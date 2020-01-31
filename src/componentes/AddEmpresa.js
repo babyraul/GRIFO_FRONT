@@ -12,7 +12,7 @@ import child_icon_header from "../componentes/images/icons8-clipboard-52.png";
 import firebase from "firebase";
 //ApiFetch para manejar estados
 import swal from "sweetalert";
-
+import {Link} from 'react-router-dom';
 import { validarInputsEmpresa } from "./empresasComponentes/EmpresasValidator.js";
 import { notificationAdd,notificationError } from './empresasComponentes/EmpresasNotify.js'
 import PageLoading from './PageLoading.js';
@@ -660,6 +660,12 @@ render = () =>{
 
                             </div>
                             
+                        <div align="center">
+                            <Link className="btn btn-secondary m-3" to="/empresas">
+                                Volver
+                            </Link>
+                            <button className="btn btn-primary" type="submit">Guardar <i className="ml-1 fa fa-save"></i></button>
+                        </div>
                         </form>
                         </div>
                 </div>

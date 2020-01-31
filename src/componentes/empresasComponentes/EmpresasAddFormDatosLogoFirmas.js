@@ -1,5 +1,5 @@
 import React from "react";
-import {Link} from 'react-router-dom';
+
 // import firebase from 'firebase';
 
 
@@ -135,12 +135,6 @@ class EmpresasAddFormDatosLogoFirmas extends React.Component {
                     </div>
                 </div>
 
-                        <div align="center">
-                            <Link className="btn btn-secondary m-3" to="/empresas">
-                                Volver
-                            </Link>
-                            <button className="btn btn-primary" type="submit">Guardar <i className="ml-1 fa fa-save"></i></button>
-                        </div>
                     </div>
                 </div>
         );

@@ -1,7 +1,7 @@
 import React from 'react';
 import "react-moment";
 import moment from "moment";
-
+import {Link} from 'react-router-dom';
 //Header
 import Header from "../componentes/Header";
 import parent_icon_header from "../componentes/images/icons8-barcode-52.png";
@@ -714,7 +714,12 @@ render =() => {
                                     />
                                   
                             {/* ################################################ CONFIGURACIONES #######################################################*/}
-                                  
+                            <div align="center">
+                            <Link className="btn btn-secondary m-3" to="/empresas">
+                                Volver
+                            </Link>
+                            <button className="btn btn-primary" type="submit">Guardar <i className="ml-1 fa fa-save"></i></button>
+                        </div>
                         </div> 
                     </form>
                   </div>
