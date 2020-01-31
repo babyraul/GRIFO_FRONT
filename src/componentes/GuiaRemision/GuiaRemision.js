@@ -10,7 +10,7 @@ class GuiaRemision extends React.Component{
             dataMotivos: {
                 Motivos: []
             },
-            
+            IdEmpresa:"",
             Ruc:"",
             RazonSocial:"",
             Sucursal:"",
@@ -99,9 +99,10 @@ class GuiaRemision extends React.Component{
                 Ruc: data[0].Ruc,
                 RazonSocial: data[0].RazonSocial,
                 Sucursal:data[0].Nombre,
-                Direccion: data[0].Direccion
+                Direccion: data[0].Direccion,
+                IdEmpresa:data[0].IdEmpresa
             });
-            // console.log(this.state.dataSucursal[0])
+            console.log(this.state.dataSucursal[0])
         } catch (error) {
             this.setState({
                 loading: false,
@@ -276,7 +277,7 @@ class GuiaRemision extends React.Component{
                                             />
                                             <label className="col-2" >Dirección</label> 
                                             <input required
-                                                name="DireccionSucursal" 
+                                                name="Direccion" 
                                                 className="empresa_input form-control col-5" 
                                                 disabled 
                                                 type="text"
@@ -477,7 +478,7 @@ class GuiaRemision extends React.Component{
                                             <label className="col-2" >Tipo de Documento</label> 
                                             <select onChange={this.handleChangeUnicos} className="btn btn-outline-dark dropdown-toggle col-2" name="DocumentoTransportista" aria-haspopup="true" aria-expanded="false" >
                                                 <option value="DTSoRUC">DT.S/RUC</option>
-                                                <option value="DNI" selected>DNI</option>
+                                                <option defaultValue="DNI" selected>DNI</option>
                                                 <option value="CEXT">C. EXT.</option>
                                                 <option value="PASAPORTE">PASAPORTE</option>
                                                 <option value="DECDIPL">DEC.DIPL.</option>
