@@ -548,18 +548,15 @@ class Kardex extends React.Component{
                     buttonText="Export excel" />   */}
                 <ExcelFile
                     element={
-                    <button 
-                    className="btn btn-outline-success"
-                    
-                    >
-                        <i className="fas fa-file-excel"></i>
-                    </button>
+                        <button className="btn btn-outline-success">
+                            <i className="fas fa-file-excel"></i>
+                        </button>
                     }
                     filename={`${this.state.nombreProducto} / ${this.state.FechaInicio} - ${this.state.FechaFin}`}
                 >
                     <ExcelSheet
-                    dataSet={dataExport}
-                    name="kardexFile"
+                        dataSet={dataExport}
+                        name="kardexFile"
                     >
                     </ExcelSheet>
                 </ExcelFile>
