@@ -165,10 +165,34 @@ class Kardex extends React.Component{
 
     getDataExportExcel(data){
         return[
+            // {
+            //     columns: ["Name", "Salary", "Sex"],
+            //     data: [
+            //         ["Johnson", 30000, "Male"],
+            //         ["Monika", 355000, "Female"],
+            //         ["Konstantina", 20000, "Female"],
+            //         ["John", 250000, "Male"],
+            //         ["Josef", 450500, "Male"],
+            //     ]
+            // },
+            // {
+            //     xSteps: 1, // Will start putting cell with 1 empty cell on left most
+            //     ySteps: 5, //will put space of 5 rows,
+            //     columns: ["Name", "Department"],
+            //     data: [
+            //         ["Johnson", "Finance"],
+            //         ["Monika", "IT"],
+            //         ["Konstantina", "IT Billing"],
+            //         ["John", "HR"],
+            //         ["Josef", "Testing"],
+            //     ]
+            // }
             {
+                // xSteps: 1, // Will start putting cell with 1 empty cell on left most
+                // ySteps: 5, //will put space of 5 rows,
                 columns:[
                     {
-                        title: "FECHA",
+                        title: "FECHA"/*`${this.state.nombreProducto}` <- si se puede */,
                         width: { wpx: 90 }
                     },
                     {
@@ -177,7 +201,7 @@ class Kardex extends React.Component{
                     },
                     {
                         title: "SERIE",
-                        width: { wpx: 90 }
+                        width: { wpx: 90 },
                     },
                     {
                         title: "NÚMERO",
@@ -229,33 +253,33 @@ class Kardex extends React.Component{
                         {
                             value: moment(row.FechaEmision).format("DD/MM/YYYY"),
                             style: {
-                            fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } },
+                            fill: { patternType: "none", fgColor: { rgb: "F6F8FA" } }
                             //font:{color:{ rgb: "2E2EFE" }} color de  letra
                             }
                         },
                         {
                             value: row.TipoDocumento,
                             style: {
-                              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" }},
+                              fill: { patternType: "none", fgColor: { rgb: "F6F8FA" }},
                               alignment: {horizontal:"center"}
                             }
                         },
                         {
                             value: row.Serie,
                             style: {
-                              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+                              fill: { patternType: "none", fgColor: { rgb: "F6F8FA" } }
                             }
                         },
                         {
                             value: row.NumeroComprobante,
                             style: {
-                              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+                              fill: { patternType: "none", fgColor: { rgb: "F6F8FA" } }
                             }
                         },
                         {
                             value: row.TipoOperacion,
                             style: {
-                              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } },
+                              fill: { patternType: "none", fgColor: { rgb: "F6F8FA" } },
                             //   border: {top:{style: "thin", color: "#2E2EFE" }}
                               alignment: {horizontal:"center"}
                             
@@ -264,63 +288,63 @@ class Kardex extends React.Component{
                         {
                             value: row.CantidadEntrada.toFixed(6),
                             style: {
-                              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } },
+                              fill: { patternType: "none", fgColor: { rgb: "F6F8FA" } },
                               alignment:{horizontal:"right"}
                             }
                         },
                         {
                             value: row.CostoUnitarioEntrada.toFixed(6),
                             style: {
-                              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } },
+                              fill: { patternType: "none", fgColor: { rgb: "F6F8FA" } },
                               alignment:{horizontal:"right"}
                             }
                         },
                         {
                             value: row.CostoTotalEntrada.toFixed(6),
                             style: {
-                              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } },
+                              fill: { patternType: "none", fgColor: { rgb: "F6F8FA" } },
                               alignment:{horizontal:"right"}
                             }
                         },
                         {
                             value: row.CantidadSalida.toFixed(6),
                             style: {
-                              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } },
+                              fill: { patternType: "none", fgColor: { rgb: "F6F8FA" } },
                               alignment:{horizontal:"right"}
                             }
                         },
                         {
                             value: row.CostoUnitarioSalida.toFixed(6),
                             style: {
-                              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } },
+                              fill: { patternType: "none", fgColor: { rgb: "F6F8FA" } },
                               alignment:{horizontal:"right"}
                             }
                         },
                         {
                             value: row.CostoTotalSalida.toFixed(6),
                             style: {
-                              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } },
+                              fill: { patternType: "none", fgColor: { rgb: "F6F8FA" } },
                               alignment:{horizontal:"right"}
                             }
                         },
                         {
                             value: row.CantidadSaldo.toFixed(6),
                             style: {
-                              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } },
+                              fill: { patternType: "none", fgColor: { rgb: "F6F8FA" } },
                               alignment:{horizontal:"right"}
                             }
                         },
                         {
                             value: row.CostoUnitarioSaldo.toFixed(6),
                             style: {
-                              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } },
+                              fill: { patternType: "none", fgColor: { rgb: "F6F8FA" } },
                               alignment:{horizontal:"right"}
                             }
                         },
                         {
                             value: row.CostoTotalSaldo.toFixed(6),
                             style: {
-                              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } },
+                              fill: { patternType: "none", fgColor: { rgb: "F6F8FA" } },
                               alignment:{horizontal:"right"}
                             }
                         },
