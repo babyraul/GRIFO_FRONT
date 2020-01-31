@@ -347,12 +347,12 @@ class RegistrosVentas extends Component {
   render() {
     return (
       <>
-        <Header
+        {/* <Header
           parent_icon={parent_icon_header}
           child_icon={child_icon_header}
           parent="Ventas"
           child="Lista"
-        />
+        /> */}
         <div>
           <RegistrosVentasUI
             {...this.state}

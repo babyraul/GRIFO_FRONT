@@ -6,12 +6,19 @@ import "./styles/NewProduct.css";
 import LinkButton from "../componentes/LinkButton";
 import Presentaciones from "./Presentaciones";
 import { TRIBUTO, round } from "../Global";
+import {
+  BotonGuardarLetras,
+  BotonCancelar,
+  TabsButtons,
+  BotonBuscar
+} from "../componentes/Plantillas/Botones";
 
 function listCommodities(commodities) {
   return commodities.map(commodity => {
     return { name: commodity.Descripcion, value: commodity.IdCommodity };
   });
 }
+
 function listProductosOsce(osces) {
   return osces.map(osce => {
     return {
@@ -111,10 +118,14 @@ const NewProductUI = props => {
   return (
     <>
       <div className="container">
-        <ul className="nav nav-pills mb-3" id="pills-tab" role="tablist">
+        <BotonCancelar
+          type="button"
+          onClick={props.handleCancelar}
+        ></BotonCancelar>
+        <ul className="nav nav-tabs mt-1"  id="pills-tab" role="tablist">
           <li className="nav-item">
-            <a
-              className="nav-link active"
+            <a 
+            className="nav-link active text-secondary"
               id="pills-producto-tab"
               data-toggle="pill"
               href="#pills-producto"
@@ -122,14 +133,14 @@ const NewProductUI = props => {
               aria-controls="pills-producto"
               aria-selected="true"
             >
-              Detalles
+              Detalles del Producto
             </a>
           </li>
 
           {props.IdProducto && (
             <li className="nav-item">
-              <a
-                className="nav-link"
+              <a 
+                className="nav-link text-secondary"
                 id="pills-presentaciones-tab"
                 data-toggle="pill"
                 href="#pills-presentaciones"
@@ -151,50 +162,57 @@ const NewProductUI = props => {
             aria-labelledby="pills-producto-tab"
           >
             <form onSubmit={props.envionewproducto}>
-              <div>
-                <div className="form-group row">
-                  <label className="col-2">Nombre</label>
+              <div align="right">
+                <BotonGuardarLetras type="submit"></BotonGuardarLetras>
+              </div>
+
+              <div className="mr-5 ml-5">              
+              <div className="mr-5 ml-5">
+                <div className="form-group">
+                  <label className="">Nombre</label>
                   <input
                     type="text"
                     name="Nombre"
                     autoFocus
                     value={props.producto.Nombre}
                     onChange={props.escribirnombre}
-                    className="form-control col-10"
+                    className="input__linea"
                     required
                   />
                 </div>
-                <div className="form-group row">
-                  <label className="col-2">Código de Barras</label>
+                <div className="form-group">
+                  <label className="">Código de Barras</label>
                   <input
                     type="text"
                     name="CodigoBarra"
                     value={props.producto.CodigoBarra}
                     onChange={props.escribircodigobarras}
-                    className="form-control col-4"
+                    className="input__linea"
                   />
-                  <label className="col-2">Stock Mínimo</label>
+                  </div>
+                  <div className="form-group">
+                  <label className="">Stock Mínimo</label>
                   <input
                     type="text"
                     name="StockMinimo"
                     value={props.producto.StockMinimo}
                     onChange={props.handleStockMinimo}
-                    className="form-control col-4"
+                    className="input__linea"
                     required
                   />
                 </div>
-                <div className="form-group row">
-                  <label className="col-2">Descripción</label>
+                <div className="form-group">
+                  <label className="">Descripción</label>
                   <textarea
                     name="Descripcion"
                     value={props.producto.Descripcion}
                     onChange={props.escribirdescripcion}
-                    className="form-control col-10"
+                    className="input__linea"
                     rows="3"
                   />
                 </div>
               </div>
-              <div>
+              <div className="mr-5 ml-5">
                 <div className="form-group">
                   <div>
                     <div className="row">
@@ -398,7 +416,7 @@ const NewProductUI = props => {
                           {props.ISC === true && (
                             <input
                               type="number"
-                              value={round(props.producto.TasaISC * 100,0)}
+                              value={round(props.producto.TasaISC * 100, 0)}
                               onChange={props.handleOnChangeTasaISC}
                               className=""
                               placeholder="% Tasa ISC"
@@ -409,14 +427,15 @@ const NewProductUI = props => {
                       </div>
                     )}
                     <div className="row">
-                      <div className="col-2">
-                        <label>Tipo de Afectación</label>
-                      </div>
                       <div className="col-10">
                         {props.tributoSeleccionado === String(TRIBUTO.IGV) &&
                           props.ISC === false &&
                           props.tributoSeleccionado === String(TRIBUTO.IGV) &&
-                            props.ICBPER === false && (
+                          props.ICBPER === false && (
+                            <>
+                      <div className="col-2">
+                        <label>Tipo de Afectación</label>
+                      </div>
                             <SelectSearch
                               name="IdAfectacionIgv"
                               value={props.producto.IdAfectacionIgv}
@@ -428,6 +447,7 @@ const NewProductUI = props => {
                               placeholder="Selecciona"
                               required
                             />
+                            </>
                           )}
 
                         {props.tributoSeleccionado === String(TRIBUTO.IVAP) && (
@@ -525,30 +545,32 @@ const NewProductUI = props => {
                   </div>
                 </div>
               </div>
-              <div>
+              <div className="mr-5 ml-5">
                 <div className="form-group mr-5">
-                  <div className="row">
-                    <div className="col-2">
+                  <div className="row">   
+
+                    <div className="col-10">
+                    {/* <div className="col-2"> */}
                       <label>Commodity</label>
-                    </div>
-                    <div className="col-3">
+                    {/* </div> */}
                       <input
                         type="text"
                         value={props.busquedaPorCommodity}
                         onChange={props.handleOnChangeBusquedaCommodity}
-                        className="form-control"
+                        className="input__linea"
+                        placeholder="Escriba la descripción del para buscar"
                       ></input>
                     </div>
-                    <div className="col-1" align="left">
-                      <button
+                    <div className="col-2" align="left">
+                      <BotonBuscar
                         type="button"
                         onClick={props.buscarPorCommodity}
-                        className="btn btn-outline-primary"
-                      >
-                        Busca
-                      </button>
-                    </div>
-                    <div className="col-6">
+                      >                        
+                      </BotonBuscar>
+                    </div>                  
+                  </div>
+                  <div>
+                      <div className="col-6">
                       <SelectSearch
                         name="IdCommodity"
                         value={props.producto.IdCommodity}
@@ -561,28 +583,25 @@ const NewProductUI = props => {
                     </div>
                   </div>
                   <div className="row">
-                    <div className="col-2">
+                    <div className="col-10">
                       <label>Osce</label>
-                    </div>
-
-                    <div className="col-3">
+                  
                       <input
                         type="text"
                         value={props.busquedaOsce}
                         onChange={props.handleOnChangeBusquedaOsce}
-                        className="form-control"
+                        className="input__linea"
                       ></input>
                     </div>
-                    <div className="col-1" align="left">
-                      <button
+                    <div className="col-2" align="left">
+                    <BotonBuscar
                         type="button"
-                        className="btn btn-outline-primary"
                         onClick={props.buscarPorOsce}
                       >
-                        Busca
-                      </button>
+                      </BotonBuscar>
                     </div>
-                    <div className="col-6">
+                      </div>
+                    <div className="">
                       <SelectSearch
                         name="IdProductoOsce"
                         value={props.producto.IdProductoOsce}
@@ -592,7 +611,6 @@ const NewProductUI = props => {
                         placeholder="Selecciona"
                       />
                     </div>
-                  </div>
                   <div className="row">
                     <div className="col-2">
                       <label>Segmento</label>
@@ -670,17 +688,6 @@ const NewProductUI = props => {
                   </div>
                 </div>
               </div>
-              <div align="right">
-                <LinkButton
-                  className="btn btn-secondary mr-1"
-                  to="/productos"
-                  onClick={props.closeModal}
-                >
-                  Cancelar
-                </LinkButton>
-                <button type="submit" className="btn btn-primary">
-                  Guardar
-                </button>
               </div>
             </form>
           </div>

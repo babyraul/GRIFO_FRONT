@@ -8,6 +8,7 @@ import ReactTable from "react-table";
 import "react-table/react-table.css";
 import matchSorter from "match-sorter";
 import ReactExport from "react-data-export";
+import { BotonEditar } from "../componentes/Plantillas/Botones";
 
 const ExcelFile = ReactExport.ExcelFile;
 const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
@@ -104,11 +105,13 @@ function ProductosUI(props) {
     <div className="container">
       <div className="row mb-3" align="right">
         <div className="col-12">
-          <LinkButton to="/productos/new" className="btn btn-outline-primary">
-            <i className="fa fa-plus-square"></i>
+          <LinkButton to="/productos/new" className="boton__verdeClaro"
+          title="Añadir Nuevo Producto">
+          <i class="fas fa-plus"></i>
           </LinkButton>
           <button
-            className="btn btn-outline-danger ml-1 mr-1"
+            className="boton__Rojo"
+            title="Descargar PDF"
             onClick={props.pdfViewer}
           >
             {<i className="fas fa-file-pdf"></i>}
@@ -116,8 +119,8 @@ function ProductosUI(props) {
           <ExcelFile
             element={
               <button 
-              className="btn btn-outline-success"
-              
+              className="boton__verdeOscuro"
+              title="Descargar datos en EXCEL"
               >
                 <i className="fas fa-file-excel"></i>
               </button>
@@ -213,7 +216,7 @@ function ProductosUI(props) {
                       <div align="center">
                         <LinkButton
                           to={`/productos/edit/${f.value}`}
-                          className="btn btn-outline-primary pr-2"
+                          className="boton__outline-pequeno--y"
                           onClick={props.handleOnClickProducto(f.original.id)}
                         >
                           {<i className="fas fa-edit"></i>}
@@ -232,7 +235,7 @@ function ProductosUI(props) {
                           id={f.value}
                           value={f.original.id}
                           type="button"
-                          className="btn btn-outline-danger ml-3"
+                          className="boton__outline-pequeno--r ml-3"
                           onClick={props.handleOnDeleteProducto(f.original.id)}
                         >
                           {<i className="fas fa-trash-alt"></i>}

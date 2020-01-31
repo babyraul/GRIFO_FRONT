@@ -119,12 +119,12 @@ const ValesUI = props => {
   const dataExport = getDataExportExcel(props.vales);
   return (
     <>
-      <div className="container">
+      <div className="container mt-5">
       <div className="row mb-3" align="right">
         <div className="col-12">
         
           <button
-            className="btn btn-outline-danger ml-1 mr-1"
+            className="boton__Rojo"
             onClick={props.pdfViewer}
           >
             {<i className="fas fa-file-pdf"></i>}
@@ -132,7 +132,7 @@ const ValesUI = props => {
           <ExcelFile
             element={
               <button 
-              className="btn btn-outline-success"
+              className="boton__verdeOscuro"
               
               >
                 <i className="fas fa-file-excel"></i>
@@ -172,7 +172,7 @@ const ValesUI = props => {
                         <div align="center">
                           {/* <input type="checkbox" className="mr-1" /> */}
                           <button
-                            className="btn btn-outline-primary"
+                            className="boton__outline-pequeno--c"
                             onClick={props.handleVerVale(f.original.IdVale)}
                           >
                             {<i class="fas fa-money-check"></i>}

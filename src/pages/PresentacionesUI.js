@@ -4,6 +4,7 @@ import "./styles/SelectSearch.css";
 import VerDetallesPresentacion from "../componentes/VerDetallesPresentacion";
 import Modal from "../componentes/Modal";
 import ReactExport from "react-data-export";
+import { BotonGenericoLetrasVerdeClaro } from "../componentes/Plantillas/Botones";
 
 const ExcelFile = ReactExport.ExcelFile;
 const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
@@ -18,14 +19,14 @@ function listPresentaciones(data, onClick, onDelete) {
         <td>
           <button
             type="button"
-            className="btn btn-outline-primary  mr-3 pr-2"
+            className="boton__outline-pequeno--y  mr-3 pr-2"
             onClick={onClick(presentacion.IdPresentacion)}
           >
             <i className="fa fa-edit"></i>
           </button>
           <button
             type="button"
-            className="btn btn-outline-danger"
+            className="boton__outline-pequeno--r"
             onClick={onDelete(presentacion.IdPresentacion)}
           >
             <i class="fas fa-trash-alt"></i>
@@ -68,26 +69,38 @@ const PresentacionesUI = props => {
                 <div className="col-6">
                   <h4>{GetNombreProducto(data)}</h4>
                 </div>
-                <div className="col-4" align="right">
+                {/* <div className="col-4" align="right">
                   <p>
-                    <a
-                      className="btn btn-primary"
+                   
+                  </p>
+                </div> */}
+                <div className="col-6" align="right">
+                <button
+                      className="boton__verdeClaro"
                       data-toggle="collapse"
                       href="#multiCollapseExample1"
                       role="button"
                       aria-expanded="false"
                       aria-controls="multiCollapseExample1"
+                      title="Añadir Nueva Presentación"
+                      type="button"
                     >
-                      <i class="fa fa-plus-square"></i>
-                    </a>
-                  </p>
-                </div>
-                <div className="col-2">
+                      <i class="fas fa-plus"></i>
+                    </button>
+                  <button
+                  type="button"
+                  className="boton__Rojo"
+                  title="Descargar PDF"
+                    onClick={props.pdfViewer(GetNombreProducto(data))}
+                  >
+                    {<i class="fas fa-file-pdf"></i>}
+                  </button>
                   <ExcelFile
                     element={
                     <button 
                     type="button"
-                    className="btn btn-outline-success">
+                    className="boton__verdeOscuro"
+                    title="Descargar datos en EXCEL">
                         <i class="fas fa-file-excel"></i>
                       </button>
                     }
@@ -104,13 +117,6 @@ const PresentacionesUI = props => {
                       />
                     </ExcelSheet>
                   </ExcelFile>
-                  <button
-                  type="button"
-                    className="btn btn-outline-danger ml-1"
-                    onClick={props.pdfViewer(GetNombreProducto(data))}
-                  >
-                    {<i class="fas fa-file-pdf"></i>}
-                  </button>
                 </div>
               </div>
 
@@ -121,42 +127,42 @@ const PresentacionesUI = props => {
                     id="multiCollapseExample1"
                   >
                     <div className="card-body">
-                      <div className="container">
+                      <div className="container ml-5 mr-5">
                         <label>Nueva Presentación</label>
-                        <div className="form-group">
+                        <div className="form-group mr-5">
                           <input
                             name="Nombre"
                             autoFocus
                             value={props.Nombre}
                             onChange={props.escribirnombre}
-                            className="form-control"
+                            className="input__linea"
                             type="text"
                             required
                             placeholder="Escribe el nombre de la Presentación"
                             aria-describedby="basic-addon3"
                           />
                         </div>
-                        <div className="form-group">
+                        <div className="form-group mr-5">
                         <label>Código de Barras</label>
                           <input
                             name="CodigoBarras"
                             autoFocus
                             value={props.CodigoBarras}
                             onChange={props.escribirCodigoBarras}
-                            className="form-control"
+                            className="input__linea"
                             type="text"
                             required
                             placeholder="Escribe el Codigo de Barras de la Presentación"
                             aria-describedby="basic-addon3"
                           />
                         </div>
-                        <div className="form-group">
+                        <div className="form-group mr-5">
                           <label>Descripción</label>
                           <textarea
                             name="Descripcion"
                             value={props.Descripcion}
                             onChange={props.escribirdescripcion}
-                            className="form-control"
+                            className="input__linea"
                             rows="3"
                             type="text"
                           />
@@ -196,14 +202,14 @@ const PresentacionesUI = props => {
                           </div>
                         </div>
 
-                        <div className="form-group">
+                        <div className="form-group mr-5">
                           <label>Tipo de Cambio</label>
                           <input
                             name="TipoCambio"
                             value={props.TipoCambio}
                             onChange={props.escribirtipodecambio}
-                            className="form-control"
-                            placeholder="Escribe la conversión según la unidad de medida"
+                            className="input__linea"
+                            placeholder="Escribe la conversión según la unidad de medida del producto"
                             aria-describedby="basic-addon3"
                             required
                             type="text"
@@ -219,9 +225,9 @@ const PresentacionesUI = props => {
                             ) : (
                               <div></div>
                             )}
-                            <button type="submit" className="btn btn-primary">
+                            <BotonGenericoLetrasVerdeClaro type="submit">
                               Guardar
-                            </button>
+                            </BotonGenericoLetrasVerdeClaro>
                           </div>
                         </div>
                       </div>

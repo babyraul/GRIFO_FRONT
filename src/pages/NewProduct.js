@@ -54,8 +54,8 @@ class NewProduct extends Component {
         IdProductoOsce: null,
         ProductoOsce: null
       },
-      busquedaPorCommodity: null,
-      busquedaPorOsce: null,
+      busquedaPorCommodity: "",
+      busquedaPorOsce: "",
       Tributos: [],
       tributoSeleccionado: null
     };
@@ -88,6 +88,7 @@ class NewProduct extends Component {
     this.handleICBPERChange = this.handleICBPERChange.bind(this);
     this.handleISCChange = this.handleISCChange.bind(this);
     this.handleOnChangeTasaISC = this.handleOnChangeTasaISC.bind(this);
+    this.handleCancelar = this.handleCancelar.bind(this);
   }
 
   async componentDidMount() {
@@ -632,6 +633,9 @@ console.log(esICBPER,esISC,tributoSeleccionado)
         this.setState({ error, isLoading: false });
       });
   }
+  handleCancelar(){
+    this.props.history.push("/productos");
+  }
 
   handleSubmit = async e => {
     e.preventDefault();
@@ -662,12 +666,12 @@ console.log(esICBPER,esISC,tributoSeleccionado)
     }
     return (
       <div className="new__product__container">
-        <Header
+        {/* <Header
           parent_icon={parent_icon_header}
           child_icon={child_icon_header}
           parent="Productos"
           child="Detalles"
-        />
+        /> */}
         <div className="container">
           <NewProductUI
             {...this.state}
@@ -720,6 +724,7 @@ console.log(esICBPER,esISC,tributoSeleccionado)
             handleICBPERChange={this.handleICBPERChange}
             handleISCChange={this.handleISCChange}
             handleOnChangeTasaISC={this.handleOnChangeTasaISC}
+            handleCancelar={this.handleCancelar}
           />
         </div>
       </div>
