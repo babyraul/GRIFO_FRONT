@@ -31,17 +31,17 @@ class RegistrosVentas extends Component {
   componentDidMount() {
     const Fecha = new Date();
     this.getReportePLE(Fecha.getMonth(), Fecha.getFullYear());
+    this.getVentas(Fecha.getMonth(), Fecha.getFullYear());
     this.setState({
       Mes: Fecha.getMonth(),
       Year: Fecha.getFullYear()
     });
-
-    this.getVentas();
+    
     this.getRUC();
   }
 
-  async getVentas() {
-    await fetch("/api/ventas/lista")
+  async getVentas(Mes,Year) {
+    await fetch(`/api/ventas/lista/${Mes + 1}/${Year}`)
       .then(response => response.json())
       .then(ventas =>
         this.setState({ ventas: ventas.respuesta, isLoading: false })
@@ -147,12 +147,13 @@ class RegistrosVentas extends Component {
       );
     }
   }
-  handleMonthPickerChange(maskedValue, selectedYear, selectedMonth) {
+  async handleMonthPickerChange(maskedValue, selectedYear, selectedMonth) {
     this.setState({
       Year: selectedYear,
       Mes: selectedMonth
     });
-    this.getReportePLE(selectedMonth, selectedYear);
+    await this.getReportePLE(selectedMonth, selectedYear);
+    await this.getVentas(selectedMonth, selectedYear);
   }
 
   handleVerVenta(IdRegistroVentas) {
