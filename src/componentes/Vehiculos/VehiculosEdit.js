@@ -2,7 +2,7 @@ import React from 'react';
 import VehiculosForm from './VehiculosForm.js';
 import {Link} from 'react-router-dom';
 
-class VehiculosAdd extends React.Component{
+class VehiculosEdit extends React.Component{
 
     constructor(){
         super()
@@ -105,4 +105,4 @@ class VehiculosAdd extends React.Component{
 
 }
 
-export default VehiculosAdd;
+export default VehiculosEdit;
