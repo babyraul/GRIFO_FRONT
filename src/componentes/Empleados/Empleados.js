@@ -76,7 +76,8 @@ class Empleados extends React.Component{
         doc.text(`RELACION DE EMPLEADOS ${this.state.buscarEstado.toUpperCase()}S`, 100, 10);
         doc.autoTable({
           body: this.state.data.empleados.filter((empleados) => {
-            return empleados.Nombres.concat(empleados.Apellidos).toLowerCase().includes(this.state.buscar.toLowerCase()) && empleados.Estado===this.state.buscarEstado
+            return empleados.Nombres.concat(empleados.Apellidos).toLowerCase()
+                .includes(this.state.buscar.toLowerCase()) && empleados.Estado===this.state.buscarEstado
                 }),
           columns:[
             {header: 'DNI', dataKey: 'DNI'},
