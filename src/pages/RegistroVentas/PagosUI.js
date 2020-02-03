@@ -207,7 +207,7 @@ const PagosUI = props => {
           {/* <div className="calculadora">{/* AQUÍ IRÁ LA CALCULADORA</div> */}
 
           <div className="encabezado">
-            <div className="mt-3">PAGOS - {props.TipoModalidadPago}</div>
+            <div className="mt-1">PAGOS - {props.TipoModalidadPago}</div>
             <div className="pagos__tipo--comprobante">
               <button
                 type="button"
