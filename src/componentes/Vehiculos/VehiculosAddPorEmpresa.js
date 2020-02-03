@@ -73,7 +73,7 @@ class VehiculosAdd extends React.Component{
                                         handleChangeUnicos={this.handleChangeUnicos}
                                     />
                                     <div align="center">
-                                        <Link className="btn btn-secondary m-3" to="/vehiculos">
+                                        <Link className="btn btn-secondary m-3" to="/empresas/vehiculos">
                                             Volver
                                         </Link>
                                         <button className="btn btn-primary" type="submit">Guardar <i className="ml-1 fa fa-save"></i></button>

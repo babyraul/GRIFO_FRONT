@@ -93,7 +93,7 @@ class VehiculosDeEmpresaList extends React.Component {
                       return (
                           <div align="center">
                             <Link
-                                to={`/vehiculos/edit/` + original.original.IdVehiculo}
+                                to={`${this.props.state.return}` + original.original.IdVehiculo}
                                 className="btn btn-outline-primary"
                                 title="Editar"
                             >

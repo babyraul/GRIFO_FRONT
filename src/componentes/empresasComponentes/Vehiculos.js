@@ -22,7 +22,7 @@ class Vehiculos extends React.Component{
             dataEmpresas: [],
             loading: true,
             error:null,
-            return:"/empresas/vehiculos"
+            return:"/vehiculos/editPorEmpresa/"
         }
 
     }

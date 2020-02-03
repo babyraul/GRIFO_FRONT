@@ -3,7 +3,6 @@ import React from 'react';
 import LinkButton from "../../componentes/LinkButton";
 import {Link} from 'react-router-dom';
 import PageLoading from '../PageLoading.js';
-
 import VehiculosDeEmpresaList from './VehiculosDeEmpresaList';
 
 class Vehiculos extends React.Component{
@@ -15,6 +14,7 @@ class Vehiculos extends React.Component{
             dataVehiculos: {
                 Vehiculos:[]
             },
+            return: "/vehiculos/edit/",
             loading: true,
             error:null,
         }
