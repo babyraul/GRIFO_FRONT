@@ -6,7 +6,7 @@ import Header from "../../componentes/Header";
 import parent_icon_header from "../../componentes/images/icons8-barcode-52.png";
 import child_icon_header from "../../componentes/images/icons8-clipboard-52.png";
 import EmpleadosList from './EmpleadosList'
-
+import jsPDF from "jspdf";
 
 class Empleados extends React.Component{
 
@@ -62,6 +62,43 @@ class Empleados extends React.Component{
         });
     }
 
+    handleSavePDF(e) {
+        e.preventDefault();
+        let doc = new jsPDF({
+          orientation: "landscape"
+        });
+        
+        var pageHeight =
+          doc.internal.pageSize.height || doc.internal.pageSize.getHeight();
+        var pageWidth =
+          doc.internal.pageSize.width || doc.internal.pageSize.getWidth();
+        doc.setFontSize(14);
+        doc.text(`RELACION DE EMPLEADOS ${this.state.buscarEstado.toUpperCase()}S`, 100, 10);
+        doc.autoTable({
+          body: this.state.data.empleados.filter((empleados) => {
+            return empleados.Nombres.concat(empleados.Apellidos).toLowerCase().includes(this.state.buscar.toLowerCase()) && empleados.Estado===this.state.buscarEstado
+                }),
+          columns:[
+            {header: 'DNI', dataKey: 'DNI'},
+            {header: 'NOMBRES', dataKey: 'Nombres'},
+            {header: 'APELLIDOS', dataKey: 'Apellidos'},
+            {header: 'TELÉFONO', dataKey: 'Telefono'},
+            {header: 'CELULAR', dataKey: 'Celular'},
+            {header: 'DIRECCIÓN', dataKey: 'Direccion'},
+            {header: 'CORREO ELECTRÓNICO', dataKey: 'Correo'},
+            {header: 'FECHA DE INGRESO', dataKey: `FechaIngreso`}
+          ],
+          styles: {
+            fontSize: 11,
+        },
+        }).setFontSize(11);
+        doc.setFontSize(10);
+        doc.setFontType("italic");
+        doc.text("Contatrib ERP", pageWidth - 7, pageHeight - 7, "right");
+    
+        doc.save("relación_Empleados.pdf");
+    }
+
     render(){
 
         if (this.state.loading === true && this.state.data === undefined) {
@@ -102,9 +139,12 @@ class Empleados extends React.Component{
                                 <option value="inactivo">Inactivos</option>
                                 <option value="suspendido">Suspendidos</option>
                             </select>
-                            <Link to="/empleados/add/" className=" btn btn-outline-primary" title="Nuevo Empleado">
-                                Nuevo<i className="ml-1 fa fa-user-plus" title="Nuevo Empleado"></i>
-                            </Link>
+                                <div align ="right" className="mr-4 mb-2">
+                                    <Link to="/empleados/add/" className=" btn btn-outline-primary" title="Nuevo Empleado">
+                                        Nuevo<i className="ml-1 fa fa-user-plus" title="Nuevo Empleado"></i>
+                                    </Link>
+                                    <button title="Guardar PDF" className="btn btn-outline-danger ml-1 mr-1" onClick={(e)=>this.handleSavePDF(e)}> <i className="fas fa-file-pdf" ></i></button>
+                                </div>
                             </div>
                             
                         </form>
@@ -138,18 +178,21 @@ class Empleados extends React.Component{
                                 <div className="row form-group col-12">
                                     <label className=" mr-3">Estado</label>
                                     <select className="buscarEstado mr-3" onChange={this.EstadoChange}>
-                                    <option value="activo">Activos</option>
-                                    <option value="inactivo">Inactivos</option>
-                                    <option value="suspendido">Suspendidos</option>
-                                </select>
-                                <Link to="/empleados/add/" className=" btn btn-outline-primary" title="Nuevo Empleado">
-                                    Nuevo<i className="ml-1 fa fa-user-plus" title="Nuevo Empleado"></i>
-                                </Link>
+                                        <option value="activo">Activos</option>
+                                        <option value="inactivo">Inactivos</option>
+                                        <option value="suspendido">Suspendidos</option>
+                                    </select>
+                                    <div align ="right" className="mr-4 mb-2">
+                                        <Link to="/empleados/add/" className=" btn btn-outline-primary" title="Nuevo Empleado">
+                                            Nuevo<i className="ml-1 fa fa-user-plus" title="Nuevo Empleado"></i>
+                                        </Link>
+                                        <button title="Guardar PDF" className="btn btn-outline-danger ml-1 mr-1" onClick={(e)=>this.handleSavePDF(e)}> <i className="fas fa-file-pdf" ></i></button>
+                                    </div>
                                 </div>
                                 
                             </form>
-                            <div>
-                                <PageLoading />
+                            <div className="mt-3">
+                                <h3>No hay Resultados</h3>
                             </div>
                         </div>
                     </React.Fragment>
@@ -172,9 +215,12 @@ class Empleados extends React.Component{
                                 <option value="inactivo">Inactivos</option>
                                 <option value="suspendido">Suspendidos</option>
                             </select>
-                            <Link to="/empleados/add/" className=" btn btn-outline-primary" title="Nuevo Empleado">
-                                Nuevo<i className="ml-1 fa fa-user-plus" title="Nuevo Empleado"></i>
-                            </Link>
+                            <div align ="right" className="mr-4 mb-2">
+                                <Link to="/empleados/add/" className=" btn btn-outline-primary" title="Nuevo Empleado">
+                                    Nuevo<i className="ml-1 fa fa-user-plus" title="Nuevo Empleado"></i>
+                                </Link>
+                                <button title="Guardar PDF" className="btn btn-outline-danger ml-1 mr-1" onClick={(e)=>this.handleSavePDF(e)}> <i className="fas fa-file-pdf" ></i></button>
+                            </div>
                         </div>         
                     </form>
 
