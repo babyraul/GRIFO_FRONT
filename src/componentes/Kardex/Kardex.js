@@ -14,7 +14,6 @@ import ReactExport from "react-data-export";
 
 const ExcelFile = ReactExport.ExcelFile;
 const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
-const ExcelColumn = ReactExport.ExcelFile.ExcelColumn
 
 class Kardex extends React.Component{
     constructor(){
@@ -252,25 +251,46 @@ class Kardex extends React.Component{
                 ],
                 data: [
                     [],
-                    ["PERIODO:", `${moment(this.state.FechaInicio).format("DD/MM/YYYY")} - ${moment(this.state.FechaFin).format("DD/MM/YYYY")}`],
-                    ["RUC:",`${this.state.RUC}`],
-                    //["APELLIDOS Y NOMBRES, DENOMINACIÓN O RAZÓN SOCIAL:","","","",`${this.state.RazonSocial}`],
-                    ["APELLIDOS Y NOMBRES, DENOMINACIÓN O RAZÓN SOCIAL:","","","",
+                    [{
+                        value:"PERIODO:",
+                        style:{font:{bold:true}}
+                    }, 
+                        `${moment(this.state.FechaInicio).format("DD/MM/YYYY")} - ${moment(this.state.FechaFin).format("DD/MM/YYYY")}`],
+                    [ { value:"RUC:", style:{font:{bold:true}} } , `${this.state.RUC}` ],
+                    [ { value:"APELLIDOS Y NOMBRES, DENOMINACIÓN O RAZÓN SOCIAL:", style:{font:{bold:true}} },
+                        "","","",
                         {
-                        value: `${this.state.RazonSocial}`,
-                        style: {
-                        fill: { patternType: "solid", fgColor: { rgb: "FFFFFF" }}
+                            value: `${this.state.RazonSocial}`,
+                            style: {
+                                fill: { patternType: "solid", fgColor: { rgb: "FFFFFF" }}
+                            }
                         //font:{color:{ rgb: "2E2EFE" }} color de  letra
                         }
-                    }],
-                    ["ESTABLECIMIENTO:","","",{
-                        value:`${this.state.Codigo}`
-                    }]
+                    ],
+                    [
+                        { value:"ESTABLECIMIENTO:", style:{font:{bold:true}} },"","",
+                        { value:`${this.state.Codigo}` }
+                    ],
+                    [   
+                        { value:"CÓDIGO DE LA EXISTENCIA:", style:{font:{bold:true}} },"","",
+                        { value:`${this.state.CodigoExistencia}` }
+                    ],
+                    [{ value:"TIPO:", style:{font:{bold:true}} }],
+                    [
+                        { value:"DESCRIPCIÓN:", style:{font:{bold:true}} },"","",
+                        { value:`${this.state.Descripcion}` }
+                    ],
+                    [
+                        { value:"CÓDIGO DE LA UNIDAD DE MEDIDA:", style:{font:{bold:true}} },"","",
+                        { value:`${this.state.CodigoUnidad}` }
+                    ],
+                    [{ value:"MÉTODO DE EVALUACIÓN:", style:{font:{bold:true}} }]
                 ]
             },
             {
                 // xSteps: 1, // Will start putting cell with 1 empty cell on left most
                 // ySteps: 5, //will put space of 5 rows,
+                ySteps:1,
                 columns:[
                     {
                         title: "FECHA"/*`${this.state.nombreProducto}` <- si se puede */,

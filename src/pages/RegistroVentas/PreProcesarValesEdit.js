@@ -95,6 +95,7 @@ class PreProcesarValesEdit extends React.Component{
     this.AgregarCantidadDet = this.AgregarCantidadDet.bind(this)
     this.RestarCantidadDet = this.RestarCantidadDet.bind(this)
     this.onChangeCheckBoxGratuito = this.onChangeCheckBoxGratuito.bind(this)
+    this.AsignarValorDoc = this.AsignarValorDoc.bind(this)
     
 
     }
@@ -166,6 +167,7 @@ class PreProcesarValesEdit extends React.Component{
                 loading: false,                
                 IdTipoDocumentoSunat: preProcesarVale.respuesta[0].IdTipoDocumentoSunat
             })
+            this.saveClienteInProcesarVale(this.state.IdCliente)
         } catch (error) {
             this.setState({
                 loading: false,
@@ -193,6 +195,8 @@ class PreProcesarValesEdit extends React.Component{
                 });
                 // this.getProductosPorCliente()
             });
+            
+      this.saveClienteInProcesarVale(this.state.IdCliente)
             // console.log(this.state.dataCliente)
         } catch (error) {
             this.setState({
@@ -201,6 +205,29 @@ class PreProcesarValesEdit extends React.Component{
               });
         }
     }
+
+    saveClienteInProcesarVale = async(cliente) => {
+        console.log(this.state.IdPreProcesarVale)
+        try {
+          await fetch(`/api/vales/saveCliente/${this.state.IdPreProcesarVale}`, {
+            method:"PUT",
+            body: JSON.stringify({
+                IdCliente:cliente
+            }),
+            headers: {
+              Accept: "application/json",
+              "Content-Type": "application/json"
+            }
+          })
+          .then(res => res.json())
+          .catch(err => console.log(err));
+      } catch (error) {
+          this.setState({
+              loading: false,
+              error: error,
+            });
+      }
+      }
 
     getProductosPorProcesar = async() => {
         this.setState({ loading: true, error: null });
@@ -1238,6 +1265,31 @@ AgregarCantidadDet(item){
             statusModalDescuento:false
         })
     }
+
+    AsignarValorDoc(dataCliente){
+        console.log(dataCliente)
+        this.setState({
+            Documento:dataCliente.NroTipoDocumento
+        })
+        this.TraerClientePorDoc(dataCliente.NroTipoDocumento)
+    }
+
+    handleClickNuevo = ()=>{
+        this.setState({
+            modalClienteIsOpen:true,
+            itemcliente:{
+                ... this.state.itemcliente,
+                idcliente: null,
+            }
+        })
+    }
+
+    AliasChange = e => {
+        this.setState({
+            Alias: e.target.value
+        });
+    }
+
     render () {
         if (this.state.loading === true && this.state.dataProductos === undefined) {
             return (
@@ -1385,7 +1437,8 @@ AgregarCantidadDet(item){
                                             {<ModalCliente  isOpen={this.state.modalClienteIsOpen} onClose={this.handleCloseModal}
                                                 title="NUEVO CLIENTE" >
                                                 <ClienteNuevo onClose={this.handleCloseModal} 
-                                                              NumeroDocumento={this.state.Documento}              
+                                                    NumeroDocumento={this.state.Documento}
+                                                    AsignarValorDoc = {this.AsignarValorDoc}
                                                 />
                                             </ModalCliente>}
                                             {<Modal

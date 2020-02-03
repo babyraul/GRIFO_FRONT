@@ -8,6 +8,7 @@ import child_icon_header from "../../componentes/images/icons8-clipboard-52.png"
 import ReactTable from "react-table";
 import "react-table/react-table.css";
 import matchSorter from "match-sorter";
+import jsPDF from "jspdf";
 
 class Almacenes extends React.Component {
   constructor() {
@@ -22,12 +23,14 @@ class Almacenes extends React.Component {
       },
       dataEmpresas: [],
       loading: true,
-      error: null
+      error: null,
+      nombreEmpresa:""
     };
     this.getAlmacenes = this.getAlmacenes.bind(this);
     this.getEmpresas = this.getEmpresas.bind(this);
     this.handleChange = this.handleChange.bind(this);
     this.EstadoChange = this.EstadoChange.bind(this);
+    this.handleSavePDF = this.handleSavePDF.bind(this)
   }
 
   componentDidMount() {
@@ -87,10 +90,54 @@ class Almacenes extends React.Component {
 
   EmpresaChange = e => {
     this.setState({
-      buscarEmpresa: e.target.value
+      buscarEmpresa: e.target.value,
+      nombreEmpresa: e.nativeEvent.target[e.nativeEvent.target.selectedIndex].text
     });
     //console.log(this.state.buscarEmpresa);
   };
+
+  handleSavePDF(e) {
+    e.preventDefault();
+    let doc = new jsPDF({
+      orientation: "landscape"
+    });
+    
+    var pageHeight =
+      doc.internal.pageSize.height || doc.internal.pageSize.getHeight();
+    var pageWidth =
+      doc.internal.pageSize.width || doc.internal.pageSize.getWidth();
+    doc.setFontSize(14);
+    doc.text(`RELACION DE ALMACENES ${this.state.buscarEstado.toUpperCase()}S- ${this.state.nombreEmpresa} -`, 10, 10);
+    doc.autoTable({
+      body: this.state.data.results.filter(almacenes => {
+        return (
+          almacenes.Nombre.toLowerCase().includes(
+            this.state.buscar.toLowerCase()
+          ) &&
+          almacenes.Estado === this.state.buscarEstado &&
+          almacenes.RazonSocial === this.state.buscarEmpresa
+        );
+      }),
+      columns:[
+        {header: 'NOMBRE', dataKey: 'Nombre'},
+        {header: 'NOMBRE DE SUCURSAL', dataKey: 'NombreSucursal'},
+        {header: 'UBIGEO', dataKey: 'NombreUbigeo'},
+        {header: 'DIRECCIÓN', dataKey: 'Direccion'},
+        {header: 'TELÉFONO', dataKey: 'Telefono'},
+        {header: 'CELULAR', dataKey: 'Celular'},
+        {header: 'DIRECCIÓN', dataKey: 'Direccion'},
+        {header: 'CLASE', dataKey: `Clase`}
+      ],
+      styles: {
+        fontSize: 11,
+    },
+    }).setFontSize(11);
+    doc.setFontSize(10);
+    doc.setFontType("italic");
+    doc.text("Contatrib ERP", pageWidth - 7, pageHeight - 7, "right");
+
+    doc.save(`relación_Almacenes_${this.state.nombreEmpresa}.pdf`);
+  }
 
   //para mostrar si es principal 1 = Si , 0 = No
   showPrincipal(principal) {
@@ -161,6 +208,11 @@ class Almacenes extends React.Component {
                 >
                   Nuevo<i className="ml-1 fa fa-plus-square" title="Nuevo Almacén"></i>
                 </Link>
+                <button title="Guardar PDF" 
+                  className="btn btn-outline-danger ml-1 mr-1" 
+                  onClick={this.handleSavePDF}> 
+                  <i className="fas fa-file-pdf" ></i>
+                </button>
               </div>
               <div className="row form-group col-12">
                 <label className="labelAlmacen mr-3">Estado</label>
@@ -248,6 +300,11 @@ class Almacenes extends React.Component {
                   >
                     Nuevo<i className="ml-1 fa fa-plus-square" title="Nuevo Almacén"></i>
                   </Link>
+                  <button title="Guardar PDF" 
+                    className="btn btn-outline-danger ml-1 mr-1" 
+                    onClick={this.handleSavePDF}> 
+                    <i className="fas fa-file-pdf" ></i>
+                  </button>
                 </div>
               </form>
               <div>
@@ -307,6 +364,11 @@ class Almacenes extends React.Component {
                 >
                   Nuevo<i className="ml-1 fa fa-plus-square" title="Nuevo Almacén"></i>
                 </Link>
+                <button title="Guardar PDF" 
+                  className="btn btn-outline-danger ml-1 mr-1" 
+                  onClick={this.handleSavePDF}> 
+                  <i className="fas fa-file-pdf" ></i>
+                </button>
               </div>
             </form>
 

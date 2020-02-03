@@ -40,7 +40,7 @@ class EmpresasFuncionalidadTabla extends React.Component {
                                     </tr>
                                 )
                             } else {
-                                if (obj.IdPrecioPlantilla == 1){
+                                if (obj.IdPrecioPlantilla == 1 || obj.IdPrecioPlantilla == 2){
                                     return(
                                         <tr key={obj.IdPrecioEmpresa}>
                                             <td>{obj.Nombre}</td>

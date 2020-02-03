@@ -34,7 +34,7 @@ function listEmpresas (ID, onClick){
                     {/* <a className="badge badge-light" href={"/empresas/config/"+empresa.ID}> 
                         Funcionalidad
                     </a> */}
-                    <a className="btn btn-outline-info ml-1 mr-1" title="Facturación Electrónica" href={"/empresas/configFacEl/"+ID}><i class="fas fa-file-contract"></i></a>
+                    {/* <a className="btn btn-outline-info ml-1 mr-1" title="Facturación Electrónica" href={"/empresas/configFacEl/"+ID}><i class="fas fa-file-contract"></i></a> */}
                 {/* </td> */}
                 {/* <td>{this.props.EstadoEmpresa(empresa.Estado, empresa.ID, empresa.RazonSocial)}</td> */}
             </div>
