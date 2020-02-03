@@ -87,8 +87,8 @@ const RolPermisosMenuItem = ({
     const collapseAttributes = children.length>0 && {
                                                         role:"button",
                                                         href: `#collapse${IdMenu}`,
-                                                        ["data-toggle"]: "collapse",
-                                                        ["aria-controls"]:`collapse${IdMenu}`
+                                                        "data-toggle": "collapse",
+                                                        "aria-controls":`collapse${IdMenu}`
                                                     }
     return (
         <div className={"d-flex justify-content-between p-1"}>
@@ -138,7 +138,7 @@ const RolPermisosMenuItem = ({
                 {Permisos.map( ({IdPermiso, Nombre}, index) => {
                     const {newState} = RolPermisosState[IdPermiso]
                     return (
-                        <div key={IdPermiso} className={`d-flex justify-content-between ${index==0 ? "" : "border-top" /* No aplicar borde en el primer permiso */}`} >
+                        <div key={IdPermiso} className={`d-flex justify-content-between ${index===0 ? "" : "border-top" /* No aplicar borde en el primer permiso */}`} >
                             <span className={isMenuDisabled ? "disabled" : ''} title={IdPermiso}>{Nombre}</span>
                             {renderCheckbox(
                                 newState,
