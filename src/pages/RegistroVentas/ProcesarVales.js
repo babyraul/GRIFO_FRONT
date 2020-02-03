@@ -159,6 +159,8 @@ class ProcesarVales extends Component {
     this.actualizarStock = this.actualizarStock.bind(this)
     this.cambiarStockPorPresentacion = this.cambiarStockPorPresentacion.bind(this)
     this.onChangeCheckBoxGratuito = this.onChangeCheckBoxGratuito.bind(this)
+    this.AsignarValorDoc = this.AsignarValorDoc.bind(this)
+
   }
 
   componentDidMount = async () => {
@@ -220,6 +222,14 @@ onChangeCheckBoxGratuito = (e,item) => {
   }
   // console.log(item)
   this.montoTotalDetalle(this.state.dataProductosMostrar.productosVale)
+}
+
+AsignarValorDoc(dataCliente){
+  console.log(dataCliente)
+  this.setState({
+      Documento:dataCliente.NroTipoDocumento
+  })
+  this.TraerClientePorDoc(dataCliente.NroTipoDocumento)
 }
 
 getAfectacionIdGratuita = async(item) =>{
@@ -1033,6 +1043,7 @@ TraerClientePorDoc = async (DNI) => {
            */
           });
       });
+      this.saveClienteInProcesarVale(this.state.IdCliente)
       //Mandar a guardar este Id a la base
       // console.log(this.state.newPreProcesarValeId)
       
@@ -1648,7 +1659,8 @@ handleClickNuevo = ()=>{
                                             {<ModalCliente  isOpen={this.state.modalClienteIsOpen} onClose={this.handleCloseModal}
                                                 title="NUEVO CLIENTE" >
                                                 <ClienteNuevo onClose={this.handleCloseModal} 
-                                                              NumeroDocumento={this.state.Documento}              
+                                                    NumeroDocumento={this.state.Documento}
+                                                    AsignarValorDoc = {this.AsignarValorDoc}
                                                 />
                                             </ModalCliente>}
                                             {<Modal

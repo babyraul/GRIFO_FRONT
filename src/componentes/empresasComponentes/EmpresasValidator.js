@@ -1,4 +1,6 @@
 import {validacionesRegexr} from "./EmpresasRegexValidator"
+import moment from "moment";
+const hoy = moment(new Date()).format("YYYY-MM-DD")
   
   export function validarInputsEmpresa(Errores,name,value) {
   
@@ -40,6 +42,16 @@ import {validacionesRegexr} from "./EmpresasRegexValidator"
       case 'RepresentanteLegal':
         Errores.RepresentanteLegal = validacionesRegexr.RepresentanteLegalRegex.test(value) ? '' : '*Representante Legal no válido'
       break;
+      case 'FechaDeInscripcion':
+        Errores.FechaDeInscripcion= value<=hoy
+        ? ''
+        : '*El día no puede pasar la fecha actual'
+        break; 
+        case 'FechaDeConstitucion':
+          Errores.FechaDeConstitucion= value<=hoy
+          ? ''
+          : '*El día no puede pasar la fecha actual'
+          break; 
       default:
         break;
     }

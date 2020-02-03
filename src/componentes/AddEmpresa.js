@@ -12,7 +12,7 @@ import child_icon_header from "../componentes/images/icons8-clipboard-52.png";
 import firebase from "firebase";
 //ApiFetch para manejar estados
 import swal from "sweetalert";
-
+import {Link} from 'react-router-dom';
 import { validarInputsEmpresa } from "./empresasComponentes/EmpresasValidator.js";
 import { notificationAdd,notificationError } from './empresasComponentes/EmpresasNotify.js'
 import PageLoading from './PageLoading.js';
@@ -29,7 +29,8 @@ constructor(){
             // user: null, //User de firebase para el logo
             // uploadValue: 0,
             // uploadValueFirma: 0,
-
+            mostrarLogos: false,
+            RucPre:"",
             Ruc: null,
             RazonSocial:  null,
             Direccion:  null,
@@ -59,7 +60,7 @@ constructor(){
             SistemaEmision: null,
             UsuarioSolPrincipal: null,
             ClaveSolPrincipal: null,
-
+            ubigeoNombrecodigo:null,
             IdEmpresaNew:'',
 
             Errores: {
@@ -75,7 +76,9 @@ constructor(){
                 CorreoElectronicoDos:"",
                 CorreoElectronicoTres:"",
                 Sector: "",
-                RepresentanteLegal: ""
+                RepresentanteLegal: "",
+                FechaDeInscripcion:"",
+                FechaDeConstitucion:""
             },
 
             data: {
@@ -107,15 +110,15 @@ constructor(){
         
         this.newEmpresa=this.newEmpresa.bind(this)
         this.handleChange=this.handleChange.bind(this)
-        this.RegionChange=this.RegionChange.bind(this)
+        // this.RegionChange=this.RegionChange.bind(this)
         this.EsRussChange = this.EsRussChange.bind(this);
         this.getUbigeo= this.getUbigeo.bind(this)
         this.getPlanesSunat= this.getPlanesSunat.bind(this)
-        this.ProvinciaChange=this.ProvinciaChange.bind(this)
-        this.DistritoChange=this.DistritoChange.bind(this)
-        this.traerUbigeoPorRegion=this.traerUbigeoPorRegion.bind(this)
-        this.traerUbigeoPorProvincia=this.traerUbigeoPorProvincia.bind(this)
-        this.traerUbigeoPorDistrito=this.traerUbigeoPorDistrito.bind(this)
+        // this.ProvinciaChange=this.ProvinciaChange.bind(this)
+        // this.DistritoChange=this.DistritoChange.bind(this)
+        // this.traerUbigeoPorRegion=this.traerUbigeoPorRegion.bind(this)
+        // this.traerUbigeoPorProvincia=this.traerUbigeoPorProvincia.bind(this)
+        // this.traerUbigeoPorDistrito=this.traerUbigeoPorDistrito.bind(this)
         this.handleSubmit = this.handleSubmit.bind(this);
         this.getMoneda = this.getMoneda.bind(this);
         // this.handleAuth = this.handleAuth.bind(this);
@@ -240,11 +243,11 @@ getUbigeo = async () => {
             IdUbigeo: data.ubigeos[0].IdUbigeo, 
             valueDistrito: data.ubigeos[0].IdUbigeo
         })
-        await Promise.all([
-            this.traerUbigeoPorRegion(), 
-            this.traerUbigeoPorProvincia(data[0].CodRegion), 
-            this.traerUbigeoPorDistrito(data[0].CodRegion,data[0].CodProvincia)
-       ])
+    //     await Promise.all([
+    //         this.traerUbigeoPorRegion(), 
+    //         this.traerUbigeoPorProvincia(data[0].CodRegion), 
+    //         this.traerUbigeoPorDistrito(data[0].CodRegion,data[0].CodProvincia)
+    //    ])
     }catch(error){
         this.setState({loading: false, error: error})
     }
@@ -351,31 +354,31 @@ newEmpresa = (e) =>{
     
 }
 
-traerUbigeoPorRegion = () =>{
+// traerUbigeoPorRegion = () =>{
 
-    this.state.ubigeoReg = this.state.data.ubigeos.filter((ubigeoR) => {
-        return ubigeoR.CodProvincia === '00' && ubigeoR.CodDistrito === '00'
-    })
+//     this.state.ubigeoReg = this.state.data.ubigeos.filter((ubigeoR) => {
+//         return ubigeoR.CodProvincia === '00' && ubigeoR.CodDistrito === '00'
+//     })
 
-  }
+//   }
 
-traerUbigeoPorProvincia = (idRegion) =>{
+// traerUbigeoPorProvincia = (idRegion) =>{
 
-    this.state.ubigeoProv = this.state.data.ubigeos.filter((ubigeoP) => {
-        return ubigeoP.CodRegion === idRegion && ubigeoP.CodProvincia != '00' && ubigeoP.CodDistrito === '00'
-    })
-    this.setState({valueProvincia: this.state.ubigeoProv[0].CodProvincia})
+//     this.state.ubigeoProv = this.state.data.ubigeos.filter((ubigeoP) => {
+//         return ubigeoP.CodRegion === idRegion && ubigeoP.CodProvincia != '00' && ubigeoP.CodDistrito === '00'
+//     })
+//     this.setState({valueProvincia: this.state.ubigeoProv[0].CodProvincia})
 
-}
+// }
 
-traerUbigeoPorDistrito = (idRegion,idProvincia) => {
+// traerUbigeoPorDistrito = (idRegion,idProvincia) => {
 
-    this.state.ubigeoDis = this.state.data.ubigeos.filter((ubigeoD) => {
-        return ubigeoD.CodRegion ===  idRegion && ubigeoD.CodProvincia === idProvincia && (ubigeoD.Ubigeo != null)
-    })
-    this.setState({valueDistrito: this.state.ubigeoDis[0].IdUbigeo, IdUbigeo: this.state.ubigeoDis[0].IdUbigeo})
+//     this.state.ubigeoDis = this.state.data.ubigeos.filter((ubigeoD) => {
+//         return ubigeoD.CodRegion ===  idRegion && ubigeoD.CodProvincia === idProvincia && (ubigeoD.Ubigeo != null)
+//     })
+//     this.setState({valueDistrito: this.state.ubigeoDis[0].IdUbigeo, IdUbigeo: this.state.ubigeoDis[0].IdUbigeo})
 
-  }
+//   }
 
   PlanChange = (event) => {
     this.setState({IdPlanSunat: event.target.value })
@@ -387,20 +390,20 @@ MonedaChange = (event) => {
     console.log(event.target.value);
 }
 
-RegionChange = (event) => {
-    this.setState({valueRegion: event.target.value })
-    this.traerUbigeoPorProvincia(event.target.value);
-    this.traerUbigeoPorDistrito(event.target.value,this.state.ubigeoProv[0].CodProvincia);
-}
+// RegionChange = (event) => {
+//     this.setState({valueRegion: event.target.value })
+//     this.traerUbigeoPorProvincia(event.target.value);
+//     this.traerUbigeoPorDistrito(event.target.value,this.state.ubigeoProv[0].CodProvincia);
+// }
 
-ProvinciaChange = (event) => {
-    this.setState({valueProvincia: event.target.value,IdUbigeo: event.target.value,valueDistrito: event.target.value  })
-    this.traerUbigeoPorDistrito(this.state.valueRegion, event.target.value );
-}
+// ProvinciaChange = (event) => {
+//     this.setState({valueProvincia: event.target.value,IdUbigeo: event.target.value,valueDistrito: event.target.value  })
+//     this.traerUbigeoPorDistrito(this.state.valueRegion, event.target.value );
+// }
 
-DistritoChange = (event) =>{
-    this.setState({IdUbigeo: event.target.value,valueDistrito: event.target.value })
-}
+// DistritoChange = (event) =>{
+//     this.setState({IdUbigeo: event.target.value,valueDistrito: event.target.value })
+// }
 
 // TraerEmpresaPorRUC = async (ruc) =>{
 //     console.log("traersunat")
@@ -424,14 +427,31 @@ DistritoChange = (event) =>{
 //     }
 // };
 
+hallarUbigeo = async(codigoUbigeo) => {
+    try{
+        const response = await fetch(`/api/ubigeos/ubigeoPorCodigo/${codigoUbigeo}`);
+        const data = await response.json();
+        console.log(data[0][0])
+        this.setState({
+            loading: false,
+            ubigeo: data[0][0].NombreUbigeo,
+            ubigeoNombrecodigo: data[0][0].NombreUbigeo.concat(" - ", data[0][0].Ubigeo).toUpperCase(),
+            IdUbigeo: data[0][0].IdUbigeo
+        })
+    }catch(err){
+        console.log(`Error --- >${err}`);
+    }
+}
+
 TraerEmpresaPorRUC_API = async (ruc) =>{
+    
     try {
         // const prefijo=`https://cors-anywhere.herokuapp.com/`
         // const response = await fetch(`${prefijo}http://190.117.160.67:3000/contribuyente/ruc/${ruc}`,{mode: 'cors'});
         //http://172.16.16.208:4000/contribuyente/ruc/
         const response = await fetch(`${process.env.REACT_APP_API_CONSULTA_RUC}/${ruc}`);
         const empresa = await response.json();
-        console.log(empresa);
+        // console.log(empresa);
         // form:{
         //     ... this.state.form,
         //     NroTipoDocumento: cliente.body[0].RUC,
@@ -446,18 +466,37 @@ TraerEmpresaPorRUC_API = async (ruc) =>{
         // });
             if(empresa.body[0]){
                 this.setState({
+                    Ruc:empresa.body[0].RUC,
                     RazonSocial: empresa.body[0].RAZON_SOCIAL,
                     Direccion: empresa.body[0].DIRECCION,
                     NombreComercial: empresa.body[0].RAZON_SOCIAL,
                     ContribuyenteCondicion: empresa.body[0].CONDICION_DOMICILIO, 
                     ContribuyenteEstado: empresa.body[0].ESTADO, 
+                    codigoUbigeo:empresa.body[0].UBIGEO,
+                    mostrarLogos: true
                 });
+                console.log(this.state.Ruc)
+                this.hallarUbigeo(empresa.body[0].UBIGEO)
             }else{
                 this.setState({
-                    msjerror:"Ruc No Existe en BD SUNAT"
+                    Ruc:"",
+                    RazonSocial:"",
+                    Direccion:"",
+                    NombreComercial:"",
+                    ContribuyenteCondicion: "", 
+                    ContribuyenteEstado: "", 
+                    codigoUbigeo:"",
+                    IdUbigeo:"",
+                    ubigeoNombrecodigo:"",
+                    
+                    msjerror:"Ruc No Existe en BD SUNAT",
+                    mostrarLogos: false
                 })
             }
         }catch(error){
+            this.setState({
+                mostrarLogos: false
+            })
             console.log(`Error --- >${error}`);
         }
     };
@@ -469,13 +508,14 @@ handleSubmit = (e) => {
 
   handleSubmitRUC= async (e) => {
     e.preventDefault();
-    this.TraerEmpresaPorRUC_API(this.state.Ruc);
+    this.TraerEmpresaPorRUC_API(this.state.RucPre);
 };
 
 
 handleChange = (event) =>{
     const {name,value}= event.target
-    
+    // console.log(this.state.Ruc)
+    // console.log(event.target.name, " - ", event.target.value)
     let Errores = this.state.Errores;
     validarInputsEmpresa(Errores, name, value);
     this.setState({ 
@@ -590,7 +630,7 @@ render = () =>{
                                 <li className="nav-item">
                                     <a className="nav-link" id="pills-home-tab" data-toggle="pill" href="#pills-home" role="tab" aria-controls="pills-home" aria-selected="false">Datos Generales</a>
                                 </li>
-                                <li className="nav-item">
+                                <li className="nav-item" hidden={!this.state.mostrarLogos}>
                                     <a className="nav-link" id="pills-profile-tab" data-toggle="pill" href="#pills-profile" role="tab" aria-controls="pills-profile" aria-selected="false">Logo y Firmas</a>
                                 </li>
                             </ul>
@@ -636,6 +676,12 @@ render = () =>{
 
                             </div>
                             
+                        <div align="center">
+                            <Link className="btn btn-secondary m-3" to="/empresas">
+                                Volver
+                            </Link>
+                            <button className="btn btn-primary" type="submit">Guardar <i className="ml-1 fa fa-save"></i></button>
+                        </div>
                         </form>
                         </div>
                 </div>
