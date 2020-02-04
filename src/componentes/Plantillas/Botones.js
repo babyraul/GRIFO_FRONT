@@ -1,71 +1,71 @@
 import React from "react";
 import "./Estilos.css";
 
-export const BotonGuardar = function(props) {
+export const BotonGuardar = function({children, ...props}) {
   return (
     <>
       <button className="boton__verdeClaro" title="Guardar" {...props}>
-        <i class="far fa-save" /> {props.children}
+        <i class="far fa-save" /> {children}
       </button>
     </>
   );
 };
 
-export const BotonGuardarLetras = function(props) {
+export const BotonGuardarLetras = function({children, ...props}) {
   return (
     <>
       <button className="boton__verdeClaro--letras" title="Guardar" {...props}>
-        <span>Guardar</span> {props.children}
+        <span>Guardar</span> {children}
       </button>
     </>
   );
 };
 
-export const BotonGenericoLetras = function(props) {
+export const BotonGenericoLetras = function({children, ...props}) {
   return (
     <>
       <button className="boton__verdeClaro--letras" {...props}>
-         {props.children}
+         {children}
       </button>
     </>
   );
 };
 
-export const BotonCancelarLetras = function(props) {
+export const BotonCancelarLetras = function({children, ...props}) {
     return (
       <>
         <button className="boton__cancelar--letras" title="Cancelar" {...props}>
-          <span>Cancelar</span> {props.children}
+          <span>Cancelar</span> {children}
         </button>
       </>
     );
   };
 
-export const BotonCancelar = function(props) {
+export const BotonCancelar = function({children, ...props}) {
     return (
       <>
         <button className="boton__pequeno--y" title="Cancelar" {...props}>
-        <i class="fas fa-arrow-left"></i> {props.children}
+        <i class="fas fa-arrow-left"></i> {children}
         </button>
       </>
     );
   };
 
-  export const BotonBuscar = function(props) {
+  export const BotonBuscar = function({children, ...props}) {
     return (
       <>
         <button className="boton__pequeno--g" title="Buscar" {...props}>
-        <i class="fas fa-download"></i> {props.children}
+        <i class="fas fa-download"></i> {children}
         </button>
       </>
     );
   };
 
-  export const BotonEditar = function(props) {
+  export const BotonEditar = function({children, ...props}) {
     return (
       <>
         <button className="boton__outline-pequeno--y" title="Editar" {...props}>
-        <i class="fas fa-edit"></i> {props.children}
+        <i class="fas fa-edit"></i> {children}
         </button>
       </>
     );
