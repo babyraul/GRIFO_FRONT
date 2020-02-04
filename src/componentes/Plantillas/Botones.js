@@ -5,7 +5,7 @@ export const BotonGuardar = function({children, ...props}) {
   return (
     <>
       <button className="boton__verdeClaro" title="Guardar" {...props}>
-        <i class="far fa-save" /> {children}
+        <i className="far fa-save" /> {children}
       </button>
     </>
   );
@@ -45,7 +45,7 @@ export const BotonCancelar = function({children, ...props}) {
     return (
       <>
         <button className="boton__pequeno--y" title="Cancelar" {...props}>
-        <i class="fas fa-arrow-left"></i> {children}
+        <i className="fas fa-arrow-left"></i> {children}
         </button>
       </>
     );
@@ -55,7 +55,7 @@ export const BotonCancelar = function({children, ...props}) {
     return (
       <>
         <button className="boton__pequeno--g" title="Buscar" {...props}>
-        <i class="fas fa-download"></i> {children}
+        <i className="fas fa-download"></i> {children}
         </button>
       </>
     );
@@ -65,7 +65,7 @@ export const BotonCancelar = function({children, ...props}) {
     return (
       <>
         <button className="boton__outline-pequeno--y" title="Editar" {...props}>
-        <i class="fas fa-edit"></i> {children}
+        <i className="fas fa-edit"></i> {children}
         </button>
       </>
     );
