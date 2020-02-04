@@ -78,7 +78,7 @@ class TransportistasEditPorEmpresa extends React.Component{
                     <div className="row justify-content-md-center">
                         <div className="col col-lg-12"  >
                             <div className="card cardEmpresas bg-light ">
-                                <div className=" bg-dark text-white text-center card-header">Vehículos para Traslado</div>{/* Dinamico la Serie y número correlativo */}
+                                <div className=" bg-dark text-white text-center card-header">Transportistas</div>{/* Dinamico la Serie y número correlativo */}
 
                                 <div className="card-body">
                                     <form onSubmit={this.EditTransportista}>

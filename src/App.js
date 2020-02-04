@@ -161,8 +161,8 @@ function App() {
             <RouterConLogin exact path="/transportistas" component={Transportistas} />
             <RouterConLogin exact path="/transportistas/add" component={TransportistasAdd} />
             <RouterConLogin exact path="/transportistas/addPorEmpresa/:IdEmpresa" component={TransportistasAddPorEmpresa} />
-            <RouterConLogin exact path="/transportistas/edit/:IdVehiculo" component={TransportistasEdit} />
-            <RouterConLogin exact path="/transportistas/editPorEmpresa/:IdVehiculo" component={TransportistasEditPorEmpresa} />
+            <RouterConLogin exact path="/transportistas/edit/:IdTransportista" component={TransportistasEdit} />
+            <RouterConLogin exact path="/transportistas/editPorEmpresa/:IdTransportista" component={TransportistasEditPorEmpresa} />
             {/*****************************
               *           RUTAS           *
               *****************************/}

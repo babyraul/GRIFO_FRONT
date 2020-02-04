@@ -8,13 +8,12 @@ class TransportistasEdit extends React.Component{
         super()
         this.state={
             IdTransportista:"",
-            Placa:"",
-            Modelo:"",
-            FechaRevisionTecnica:"",
-            FechaSOAT:"",
-            EmpresaSOAT:"",
-            NumeroSOAT:"",
-            Estado:""
+            Empleado:"",
+            Categoria:"",
+            NumeroLicencia:"",
+            Estado:"",
+            DNI:"",
+            Celular:""
         }
         this.getTransportistaById = this.getTransportistaById.bind(this)
     }
@@ -31,13 +30,14 @@ class TransportistasEdit extends React.Component{
         .then(async data => {
           this.setState({
             IdTransportista:data.Transportista[0].IdTransportista,
-            Placa:data.Transportista[0].Placa,
-            Modelo:data.Transportista[0].Modelo,
-            FechaRevisionTecnica:data.Transportista[0].FechaRevisionTecnica,
-            FechaSOAT:data.Transportista[0].FechaSOAT,
-            EmpresaSOAT:data.Transportista[0].EmpresaSOAT,
-            NumeroSOAT:data.Transportista[0].NumeroSOAT,
+            Empleado:data.Transportista[0].Empleado,
+            Categoria:data.Transportista[0].Categoria,
+            NumeroLicencia:data.Transportista[0].NumeroLicencia,
+            Estado:data.Transportista[0].Estado,
+            DNI:data.Transportista[0].DNI,
+            Celular:data.Transportista[0].Celular
           })
+          console.log(data)
         });
 
     }
@@ -53,12 +53,12 @@ class TransportistasEdit extends React.Component{
         fetch(`/api/transportistas/edit/${this.state.IdTransportista}`,{
                 method:'PUT',
                 body:JSON.stringify({
-                    Placa: this.state.Placa,
-                    Modelo: this.state.Modelo,
-                    FechaRevisionTecnica: this.state.FechaRevisionTecnica,
-                    FechaSOAT:this.state.FechaSOAT,
-                    EmpresaSOAT:this.state.EmpresaSOAT,
-                    NumeroSOAT:this.state.NumeroSOAT
+                    Empleado:this.state.Empleado,
+                    Categoria:this.state.Categoria,
+                    NumeroLicencia:this.state.NumeroLicencia,
+                    Estado:this.state.Estado,
+                    DNI:this.state.DNI,
+                    Celular:this.state.Celular
                 }),
                 headers:{
                     'Accept':'application/json',
@@ -78,7 +78,7 @@ class TransportistasEdit extends React.Component{
                     <div className="row justify-content-md-center">
                         <div className="col col-lg-12"  >
                             <div className="card cardEmpresas bg-light ">
-                                <div className=" bg-dark text-white text-center card-header">Vehículos para Traslado</div>{/* Dinamico la Serie y número correlativo */}
+                                <div className=" bg-dark text-white text-center card-header">Transportistas</div>{/* Dinamico la Serie y número correlativo */}
 
                                 <div className="card-body">
                                     <form onSubmit={this.EditTransportista}>

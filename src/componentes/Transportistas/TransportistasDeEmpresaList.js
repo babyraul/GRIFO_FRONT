@@ -11,7 +11,7 @@ class TransportistasDeEmpresaList extends React.Component {
         return (
                 <ReactTable
                 width='100%'  
-                data={this.props.TransportistasFiltrados}
+                data={this.props.transportistasFiltrados}
                 filterable
                 defaultFilterMethod={(filter, row) =>
                 String(row[filter.id]) === filter.value}
@@ -19,69 +19,69 @@ class TransportistasDeEmpresaList extends React.Component {
                     {
                     columns: [
                     {
-                    Header: "Placa",
-                    id:"Placa",
-                    accessor: "Placa",
+                    Header: "Empleado",
+                    id:"Empleado",
+                    accessor: "Empleado",
                     width:'8%',
                     headerClassName:'card-header bg-dark text-white',
-                    accessor: d => d.Placa,
+                    accessor: d => d.Empleado,
                     filterMethod: (filter, rows) =>
-                        matchSorter(rows, filter.value, { keys: ["Placa"] }),
+                        matchSorter(rows, filter.value, { keys: ["Empleado"] }),
                     filterAll: true
                 },
                 {
-                    Header: "Modelo",
-                    id:"Modelo",
-                    accessor: "Modelo",
+                    Header: "Categoria",
+                    id:"Categoria",
+                    accessor: "Categoria",
                     width:'25%',
                     headerClassName:'card-header bg-dark text-white',
-                    accessor: d => d.Modelo,
+                    accessor: d => d.Categoria,
                     filterMethod: (filter, rows) =>
-                        matchSorter(rows, filter.value, { keys: ["Modelo"] }),
+                        matchSorter(rows, filter.value, { keys: ["Categoria"] }),
                     filterAll: true
                 },
                 {
-                    Header: "FechaRevisionTecnica",
-                    id:"FechaRevisionTecnica",
-                    accessor: "FechaRevisionTecnica",
+                    Header: "NumeroLicencia",
+                    id:"NumeroLicencia",
+                    accessor: "NumeroLicencia",
                     width:'10%',
                     headerClassName:'card-header bg-dark text-white',
-                    accessor: d => d.FechaRevisionTecnica,
+                    accessor: d => d.NumeroLicencia,
                     filterMethod: (filter, rows) =>
-                        matchSorter(rows, filter.value, { keys: ["FechaRevisionTecnica"] }),
+                        matchSorter(rows, filter.value, { keys: ["NumeroLicencia"] }),
                     filterAll: true
                 },
                 {
-                    Header: "FechaSOAT",
-                    id:"FechaSOAT",
-                    accessor: "FechaSOAT",
+                    Header: "Estado",
+                    id:"Estado",
+                    accessor: "Estado",
                     width:'8%',
                     headerClassName:'card-header bg-dark text-white',
-                    accessor: d => d.FechaSOAT,
+                    accessor: d => d.Estado,
                     filterMethod: (filter, rows) =>
-                        matchSorter(rows, filter.value, { keys: ["FechaSOAT"] }),
+                        matchSorter(rows, filter.value, { keys: ["Estado"] }),
                     filterAll: true
                 },
                 {
-                    Header: "EmpresaSOAT",
-                    id:"EmpresaSOAT",
-                    accessor: "EmpresaSOAT",
+                    Header: "DNI",
+                    id:"DNI",
+                    accessor: "DNI",
                     width:'8%',
                     headerClassName:'card-header bg-dark text-white',
-                    accessor: d => d.EmpresaSOAT,
+                    accessor: d => d.DNI,
                     filterMethod: (filter, rows) =>
-                        matchSorter(rows, filter.value, { keys: ["EmpresaSOAT"] }),
+                        matchSorter(rows, filter.value, { keys: ["DNI"] }),
                     filterAll: true
                 },
                 {
-                    Header: "NumeroSOAT",
-                    id:"NumeroSOAT",
-                    accessor: "NumeroSOAT",
+                    Header: "Celular",
+                    id:"Celular",
+                    accessor: "Celular",
                     width:150,
                     headerClassName:'card-header bg-dark text-white',
-                    accessor: d => d.NumeroSOAT,
+                    accessor: d => d.Celular,
                     filterMethod: (filter, rows) =>
-                        matchSorter(rows, filter.value, { keys: ["NumeroSOAT"] }),
+                        matchSorter(rows, filter.value, { keys: ["Celular"] }),
                     filterAll: true
                 },
                 {
