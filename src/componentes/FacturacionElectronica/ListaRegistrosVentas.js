@@ -221,6 +221,12 @@ class RegistrosVentas extends Component {
           text: `Cuenta destino: ${data.CorreoElectronico}`,
           icon:'success'
         })
+      }else{
+        swal({
+          title: 'Correo no enviado, intente luego... ',
+          text: `Cuenta destino: ${data.CorreoElectronico}`,
+          icon:'warning'
+        })
       }
     };
   }
