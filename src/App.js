@@ -84,6 +84,7 @@ import GuiaRemision from './componentes/GuiaRemision/GuiaRemision';
 import Vehiculos from './componentes/Vehiculos/Vehiculos'
 import VehiculosAdd from './componentes/Vehiculos/VehiculosAdd'
 import VehiculosEdit from './componentes/Vehiculos/VehiculosEdit'
+import Dashboard from './pages/Dashboard';
 
 function App() {
   return (
@@ -145,6 +146,8 @@ function App() {
             <RouterConLogin exact path="/vehiculos" component={Vehiculos} />
             <RouterConLogin exact path="/vehiculos/add" component={VehiculosAdd} />
             <RouterConLogin exact path="/vehiculos/edit/:IdVehiculo" component={VehiculosEdit} />
+
+            <RouterConLogin exact path="/dashboard" component={Dashboard} />
             {/*****************************
               *           RUTAS           *
               *****************************/}
