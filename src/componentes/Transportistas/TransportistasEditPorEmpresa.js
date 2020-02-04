@@ -7,21 +7,25 @@ class TransportistasEditPorEmpresa extends React.Component{
     constructor(){
         super()
         this.state={
+            IdEmpresa:'',
             IdTransportista:"",
-            Placa:"",
-            Modelo:"",
-            FechaRevisionTecnica:"",
-            FechaSOAT:"",
-            EmpresaSOAT:"",
-            NumeroSOAT:"",
-            Estado:""
+            IdEmpleado:"",
+            dataEmpleados:[],
+            Categoria:"",
+            NumeroLicencia:"",
+            Loading:true,
         }
         this.getTransportistaById = this.getTransportistaById.bind(this)
     }
 
     componentDidMount() {
         const IdTransportista = this.props.match.params.IdTransportista;
-        this.getTransportistaById(IdTransportista);
+        
+        this.getEmpleados(this.props.match.params.IdTransportista)
+        .then(
+              this.getTransportistaById(IdTransportista)
+        )
+        // console.log(this.state.IdEmpleado)
         //setInterval(this.listaClientes,5000);
     }
 
@@ -31,17 +35,33 @@ class TransportistasEditPorEmpresa extends React.Component{
         .then(async data => {
           this.setState({
             IdTransportista:data.Transportista[0].IdTransportista,
-            Placa:data.Transportista[0].Placa,
-            Modelo:data.Transportista[0].Modelo,
-            FechaRevisionTecnica:data.Transportista[0].FechaRevisionTecnica,
-            FechaSOAT:data.Transportista[0].FechaSOAT,
-            EmpresaSOAT:data.Transportista[0].EmpresaSOAT,
-            NumeroSOAT:data.Transportista[0].NumeroSOAT,
+            IdEmpleado:data.Transportista[0].IdEmpleado,
+            Categoria:data.Transportista[0].Categoria,
+            NumeroLicencia:data.Transportista[0].NumeroLicencia,
           })
+        //   this.getEmpleados(data.Transportista[0].IdEmpresa, data.Transportista[0].IdEmpleado)
         });
-
     }
 
+    async getEmpleados(IdTransportista) {
+        console.log(IdTransportista)
+        await fetch(`/api/transportistas/empleadosPorEmpresa/${IdTransportista}`)
+            .then(response => response.json())
+            .then(data => {
+                this.setState({ 
+                    dataEmpleados: data.empleados, 
+                    isLoading: false 
+                }); 
+                console.log(data)
+                }
+            ).catch(error => this.setState({ error, isLoading: false }));
+        //console.log(this.state.data)
+    }
+    
+    handleEmpleadoChange(e){
+        //console.log(e.value) 
+            this.state.IdEmpleado = e.value 
+    }
     handleChangeUnicos = (e) => {
         this.setState({
             [e.target.name]: e.target.value,
@@ -49,16 +69,25 @@ class TransportistasEditPorEmpresa extends React.Component{
         console.log(e.target.name, e.target.value)
     };
 
+    handleEmpleadoChange(e){
+        //console.log(e.value) 
+            this.state.IdEmpleado = e.value 
+    }
+
+    ListaEmpleados = (empleados) =>{
+        return empleados.map(empleado => {
+            //console.log(producto)
+            return { name: empleado.Apellidos.concat(', ',empleado.Nombres), value: empleado.IdEmpleado };
+        });
+    }
+
     EditTransportista = () => {
         fetch(`/api/transportistas/edit/${this.state.IdTransportista}`,{
                 method:'PUT',
                 body:JSON.stringify({
-                    Placa: this.state.Placa,
-                    Modelo: this.state.Modelo,
-                    FechaRevisionTecnica: this.state.FechaRevisionTecnica,
-                    FechaSOAT:this.state.FechaSOAT,
-                    EmpresaSOAT:this.state.EmpresaSOAT,
-                    NumeroSOAT:this.state.NumeroSOAT
+                    Empleado:this.state.Empleado,
+                    Categoria:this.state.Categoria,
+                    NumeroLicencia:this.state.NumeroLicencia,
                 }),
                 headers:{
                     'Accept':'application/json',
@@ -85,6 +114,8 @@ class TransportistasEditPorEmpresa extends React.Component{
                                     <TransportistasForm
                                         state={this.state}
                                         handleChangeUnicos={this.handleChangeUnicos}
+                                        ListaEmpleados={this.ListaEmpleados}
+                                        handleEmpleadoChange={this.handleEmpleadoChange}
                                     />
                                     <div align="center">
                                         <Link className="btn btn-secondary m-3" to="/empresas/transportistas">

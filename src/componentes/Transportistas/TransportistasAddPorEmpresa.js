@@ -8,13 +8,11 @@ class TransportistasAdd extends React.Component{
         super()
         this.state={
             IdEmpresa:'',
-            Placa:"",
-            Modelo:"",
-            FechaRevisionTecnica:"PUBLICO",
-            FechaSOAT:"",
-            EmpresaSOAT:"",
-            NumeroSOAT:"",
-            Estado:""
+            IdEmpleado:"",
+            dataEmpleados:[],
+            Categoria:"A-I",
+            NumeroLicencia:"",
+            Loading:true,
         }
         this.newTransportista = this.newTransportista.bind(this)
     }
@@ -25,6 +23,31 @@ class TransportistasAdd extends React.Component{
         this.setState({
             IdEmpresa: IdEmpresa
         })
+        this.getEmpleados(this.props.match.params.IdEmpresa);
+    }
+
+    async getEmpleados(IdEmpresa) {
+        await fetch(`/api/transportistas/empleadosEmpresa/${IdEmpresa}`)
+          .then(response => response.json())
+          .then(data => {
+              this.setState({ 
+                  dataEmpleados: data.empleados, 
+                  isLoading: false }); 
+                  console.log(data)}
+            ).catch(error => this.setState({ error, isLoading: false }));
+        //console.log(this.state.data)
+    }
+
+    handleEmpleadoChange(e){
+        //console.log(e.value) 
+            this.state.IdEmpleado = e.value 
+    }
+
+    ListaEmpleados = (empleados) =>{
+        return empleados.map(empleado => {
+            //console.log(producto)
+            return { name: empleado.Apellidos.concat(', ',empleado.Nombres), value: empleado.IdEmpleado };
+        });
     }
 
     handleChangeUnicos = (e) => {
@@ -36,15 +59,12 @@ class TransportistasAdd extends React.Component{
 
     newTransportista = () => {
         console.log("Registrado")
-        fetch(`/api/Transportistas/addPorEmpresa/${this.state.IdEmpresa}`,{
+        fetch(`/api/Transportistas/addPorEmpresa/`,{
                 method:'POST',
                 body:JSON.stringify({
-                    Placa: this.state.Placa,
-                    Modelo: this.state.Modelo,
-                    FechaRevisionTecnica: this.state.FechaRevisionTecnica,
-                    FechaSOAT:this.state.FechaSOAT,
-                    EmpresaSOAT:this.state.EmpresaSOAT,
-                    NumeroSOAT:this.state.NumeroSOAT
+                    IdEmpleado: this.state.IdEmpleado,
+                    Categoria: this.state.Categoria,
+                    NumeroLicencia: this.state.NumeroLicencia,
                 }),
                 headers:{
                     'Accept':'application/json',
@@ -71,6 +91,8 @@ class TransportistasAdd extends React.Component{
                                     <TransportistasForm
                                         state={this.state}
                                         handleChangeUnicos={this.handleChangeUnicos}
+                                        ListaEmpleados={this.ListaEmpleados}
+                                        handleEmpleadoChange={this.handleEmpleadoChange}
                                     />
                                     <div align="center">
                                         <Link className="btn btn-secondary m-3" to="/empresas/Transportistas">
