@@ -93,6 +93,7 @@ import TransportistasAdd from './componentes/Transportistas/TransportistasAdd'
 import TransportistasAddPorEmpresa from './componentes/Transportistas/TransportistasAddPorEmpresa'
 import TransportistasEdit from './componentes/Transportistas/TransportistasEdit'
 import TransportistasEditPorEmpresa from './componentes/Transportistas/TransportistasEditPorEmpresa'
+import Dashboard from './pages/Dashboard';
 
 function App() {
   return (
@@ -163,6 +164,8 @@ function App() {
             <RouterConLogin exact path="/transportistas/addPorEmpresa/:IdEmpresa" component={TransportistasAddPorEmpresa} />
             <RouterConLogin exact path="/transportistas/edit/:IdTransportista" component={TransportistasEdit} />
             <RouterConLogin exact path="/transportistas/editPorEmpresa/:IdTransportista" component={TransportistasEditPorEmpresa} />
+
+            <RouterConLogin exact path="/dashboard" component={Dashboard} />
             {/*****************************
               *           RUTAS           *
               *****************************/}

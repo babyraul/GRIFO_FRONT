@@ -79,12 +79,12 @@ class Vales extends Component {
   render() {
     return (
       <>
-        <Header
+        {/* <Header
           parent_icon={parent_icon_header}
           child_icon={child_icon_header}
           parent="Vales"
           child="Gestión"
-        />
+        /> */}
         <ValesUI 
         {...this.state}        
         handleVerVale={this.handleVerVale}

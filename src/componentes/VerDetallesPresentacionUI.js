@@ -2,6 +2,8 @@ import React from "react";
 import "./styles/VerDetallesPresentaciones.css";
 import ReactExport from "react-data-export";
 
+import { BotonGenericoLetrasVerdeClaro } from "../componentes/Plantillas/Botones";
+
 const ExcelFile = ReactExport.ExcelFile;
 const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
 const ExcelColumn = ReactExport.ExcelFile.ExcelColumn;
@@ -106,15 +108,16 @@ function getPresentacionData(
   return (
     <>
       <div>
-        <div className="card-body">
+        <div className="card-body mr-5 ml-5">
           <div className="form-group">
+            <label>Nombre</label>
             <input
               name="Nombre"
               autoFocus
               id="nombreVerPresentacion"
               onChange={handleNombre}
               value={presentacion.Nombre}
-              className="form-control"
+              className="input__linea"
               required
               type="text"
             />
@@ -125,7 +128,7 @@ function getPresentacionData(
               name="Descripcion"
               onChange={handleDescripcion}
               value={presentacion.Descripcion}
-              className="form-control"
+              className="input__linea"
               rows="3"
               type="text"
             />
@@ -136,27 +139,19 @@ function getPresentacionData(
               name="Descripcion"
               onChange={handleCodigoBarras}
               value={presentacion.CodigoBarras}
-              className="form-control"
+              className="input__linea"
               type="text"
             />
           </div>
 
-          <div className="row">
-            <div className="col-2">
-              <label>Lote de Ingreso</label>
-            </div>
-            <div className="col-10">
-              {listLotes(presentacion.IdLote, lotes, handleLote)}
-            </div>
+          <div className="form-group">
+            <label>Lote de Ingreso</label>
+            {listLotes(presentacion.IdLote, lotes, handleLote)}
           </div>
 
-          <div className="row">
-            <div className="col-2">
-              <label>Unidad de Medida</label>
-            </div>
-            <div className="col-10">
-              {listUnidades(presentacion.IdUnidad, unidades, handleUnidad)}
-            </div>
+          <div className="form-group">
+            <label>Unidad de Medida</label>
+            {listUnidades(presentacion.IdUnidad, unidades, handleUnidad)}
           </div>
 
           <div className="form-group">
@@ -165,7 +160,7 @@ function getPresentacionData(
               name="TipoCambio"
               onChange={handleMedida}
               value={presentacion.Medida}
-              className="form-control"
+              className="input__linea"
               aria-describedby="basic-addon3"
               required
               type="text"
@@ -181,9 +176,12 @@ function getPresentacionData(
             <div></div>
           )}
           <div className="card-body" align="right">
-            <button type="submit" className="btn btn-primary">
+            <BotonGenericoLetrasVerdeClaro
+              type="submit"
+              title="Actualizar Presentación"
+            >
               Actualizar
-            </button>
+            </BotonGenericoLetrasVerdeClaro>
           </div>
         </div>
       </div>
@@ -202,14 +200,26 @@ function listPrecios(
       <>
         <tr key={precio.IdPrecio}>
           <td>{precio.Nombre}</td>
-          <td>{precio.Precio.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2})}</td>
-          {AfectacionProducto && <td>{parseFloat(precio.PrecioIGV).toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2})}</td>}
+          <td>
+            {precio.Precio.toLocaleString("en", {
+              minimumFractionDigits: 2,
+              maximumFractionDigits: 2
+            })}
+          </td>
+          {AfectacionProducto && (
+            <td>
+              {parseFloat(precio.PrecioIGV).toLocaleString("en", {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+              })}
+            </td>
+          )}
           <td>{precio.Abreviatura}</td>
           <td>{precio.Cantidad}</td>
           <td>
             <button
               type="button"
-              className="btn btn-outline-primary  mr-3 pr-2"
+              className="boton__outline-pequeno--y  mr-3 pr-2"
               onClick={onClick(precio.IdPrecio, IdPresentacion)}
               data-toggle="collapse"
               href="#multiCollapseExample2"
@@ -221,10 +231,10 @@ function listPrecios(
             </button>
             <button
               type="button"
-              className="btn btn-outline-danger"
+              className="boton__outline-pequeno--r"
               onClick={onDelete(precio.IdPrecio)}
             >
-              <i className="fa fa-trash"></i>
+              <i class="fas fa-trash-alt"></i>
             </button>
           </td>
         </tr>
@@ -236,10 +246,10 @@ function listPrecios(
 function VerDetallesPresentacionUI(props) {
   return (
     <>
-      <ul className="nav nav-pills mb-3" id="pills-tab" role="tablist">
+      <ul className="nav nav-tabs mb-3" id="pills-tab" role="tablist">
         <li className="nav-item">
           <a
-            className="nav-link active"
+            className="nav-link active text-secondary"
             id="pills-present-tab"
             data-toggle="pill"
             href="#pills-present"
@@ -252,7 +262,7 @@ function VerDetallesPresentacionUI(props) {
         </li>
         <li className="nav-item">
           <a
-            className="nav-link"
+            className="nav-link text-secondary"
             id="pills-precios-tab"
             data-toggle="pill"
             href="#pills-precios"
@@ -265,7 +275,7 @@ function VerDetallesPresentacionUI(props) {
         </li>
         <li className="nav-item">
           <a
-            className="nav-link"
+            className="nav-link text-secondary"
             id="pills-nuevo-precio-tab"
             data-toggle="pill"
             href="#pills-nuevo-precio"
@@ -308,9 +318,23 @@ function VerDetallesPresentacionUI(props) {
           >
             <div className="card-body">
               <div align="right" className="mb-1 mr-3">
+                <button
+                  className="boton__Rojo"
+                  title="Descargar PDF"
+                  onClick={props.pdfViewer(
+                    props.nombreProducto,
+                    props.presentacion.Nombre
+                  )}
+                >
+                  {<i className="fas fa-file-pdf"></i>}
+                </button>
                 <ExcelFile
                   element={
-                    <button type="button" className="btn btn-outline-success">
+                    <button
+                      type="button"
+                      className="boton__verdeOscuro"
+                      title="Descargar datos en EXCEL"
+                    >
                       <i className="fas fa-file-excel"></i>
                     </button>
                   }
@@ -331,15 +355,6 @@ function VerDetallesPresentacionUI(props) {
                     <ExcelColumn label="Moneda" value="Abreviatura" />
                   </ExcelSheet>
                 </ExcelFile>
-                <button
-                  className="btn btn-outline-danger ml-1"
-                  onClick={props.pdfViewer(
-                    props.nombreProducto,
-                    props.presentacion.Nombre
-                  )}
-                >
-                  {<i className="fas fa-file-pdf"></i>}
-                </button>
               </div>
               <table id="precios-to-xls" className="table table-hover">
                 <thead>
@@ -367,92 +382,84 @@ function VerDetallesPresentacionUI(props) {
 
               <form onSubmit={props.actualizarPrecio}>
                 <div
-                  className="collapse multi-collapse"
+                  className="collapse multi-collapse mr-5 ml-5"
                   id="multiCollapseExample2"
                 >
-                  <div className="form-group row">
-                    <div className="col-2">
-                      <label>Nombre</label>
-                    </div>
-                    <div className="col-10">
-                      <input
-                        name="NombrePrecio"
-                        onChange={props.handleNombrePrecio}
-                        value={props.precio.NombrePrecio}
-                        className="form-control"
-                        readOnly
-                        type="text"
-                      />
-                    </div>
+                  <div className="form-group">
+                    <label>Nombre</label>
+
+                    <input
+                      name="NombrePrecio"
+                      onChange={props.handleNombrePrecio}
+                      value={props.precio.NombrePrecio}
+                      className="input__linea"
+                      readOnly
+                      type="text"
+                    />
                   </div>
-                  <div className="form-group row mt-3">
-                    <div className="col-2">
-                      <label>Precio sin IGV</label>
-                    </div>
-                    <div className="col-10">
+
+                  <div className="form-group">
+                    <label>Precio sin IGV</label>
+                    <input
+                      name="Precio"
+                      onChange={props.handlePrecio}
+                      value={
+                        props.precio.Precio &&
+                        props.precio.Precio.toLocaleString("en", {
+                          minimumFractionDigits: 2,
+                          maximumFractionDigits: 2
+                        })
+                      }
+                      className="input__linea"
+                      required
+                      type="text"
+                    />
+                  </div>
+                  {props.AfectacionProducto ? (
+                    <div className="form-group">
+                      <label>Precio con IGV</label>
                       <input
-                        name="Precio"
-                        onChange={props.handlePrecio}
-                        value={props.precio.Precio && props.precio.Precio.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2})}
-                        className="form-control"
+                        name="PrecioIGV"
+                        onChange={props.handlePrecioIGV}
+                        value={
+                          props.PrecioIGV &&
+                          props.PrecioIGV.toLocaleString("en", {
+                            minimumFractionDigits: 2,
+                            maximumFractionDigits: 2
+                          })
+                        }
+                        className="input__linea"
                         required
                         type="text"
                       />
                     </div>
-                  </div>
-                  {props.AfectacionProducto ? (
-                    <div className="form-group row mt-3">
-                      <div className="col-2">
-                        <label>Precio con IGV</label>
-                      </div>
-                      <div className="col-10">
-                        <input
-                          name="PrecioIGV"
-                          onChange={props.handlePrecioIGV}
-                          value={props.PrecioIGV && props.PrecioIGV.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2})}
-                          className="form-control"
-                          required
-                          type="text"
-                        />
-                      </div>
-                    </div>
                   ) : (
                     <div></div>
                   )}
-                  <div className="form-group row mt-3">
-                    <div className="col-2">
-                      <label>Porcentaje</label>
-                    </div>
-                    <div className="col-10">
-                      <input
-                        name="PorcentajePrecio"
-                        onChange={props.handlePorcentaje}
-                        value={props.precio.Porcentaje}
-                        className="form-control"
-                        type="text"
-                      />
-                    </div>
+                  <div className="form-group">
+                    <label>Porcentaje</label>
+                    <input
+                      name="PorcentajePrecio"
+                      onChange={props.handlePorcentaje}
+                      value={props.precio.Porcentaje}
+                      className="input__linea"
+                      type="text"
+                    />
                   </div>
 
-                  <div className="form-group row mt-3">
-                    <div className="col-2">
-                      <label>Cantidad</label>
-                    </div>
-                    <div className="col-10">
-                      <input
-                        name="CantidadPrecio"
-                        onChange={props.handleCantidad}
-                        value={props.precio.Cantidad}
-                        className="form-control"
-                        type="text"
-                      />
-                    </div>
+                  <div className="form-group">
+                    <label>Cantidad</label>
+                    <input
+                      name="CantidadPrecio"
+                      onChange={props.handleCantidad}
+                      value={props.precio.Cantidad}
+                      className="input__linea"
+                      type="text"
+                    />
                   </div>
-                  <div className="form-group row">
-                    <div className="col-2">
+                  <div className="form-group">
+                    <div className="">
                       <label>Moneda</label>
-                    </div>
-                    <div className="col-10">
                       {listMonedas(
                         props.precio.IdMoneda,
                         props.monedas,
@@ -460,20 +467,17 @@ function VerDetallesPresentacionUI(props) {
                       )}
                     </div>
                   </div>
-                  <div className="form-group row">
-                    <div className="col-2">
-                      <label>Observaciones</label>
-                    </div>
-                    <div className="col-10">
-                      <textarea
-                        name="Observaciones"
-                        value={props.precio.Observaciones}
-                        onChange={props.handleObservacionesPrecio}
-                        className="form-control"
-                        rows="3"
-                        type="text"
-                      />
-                    </div>
+                  <div className="form-group">
+                    <label>Observaciones</label>
+
+                    <textarea
+                      name="Observaciones"
+                      value={props.precio.Observaciones}
+                      onChange={props.handleObservacionesPrecio}
+                      className="input__linea"
+                      rows="3"
+                      type="text"
+                    />
                   </div>
                   {props.mensajedeactualizacionprecio && (
                     <div className="alert alert-success" role="alert">
@@ -481,34 +485,34 @@ function VerDetallesPresentacionUI(props) {
                     </div>
                   )}
                   <div align="right">
-                    <input
+                    <BotonGenericoLetrasVerdeClaro
                       type="submit"
-                      className="btn btn-primary  mt-3 mr-3 mb-3"
                       value="Actualizar"
-                    />
+                      title="Actualizar Precio"
+                    >
+                      Actualizar
+                    </BotonGenericoLetrasVerdeClaro>
                   </div>
                 </div>
               </form>
             </div>
           </div>
           <div
-            className="tab-pane fade card-body"
+            className="tab-pane fade card-body mr-5 ml-5"
             id="pills-nuevo-precio"
             role="tabpanel"
             aria-labelledby="pills-nuevo-precio-tab"
           >
-            <div className="form-group row">
-              <div className="col-2">
-                <label>Nombre</label>
-              </div>
-              <div className="col-10">
-                {listPreciosInactivos(
-                  props.NuevoNombrePrecio,
-                  props.preciosinactivos,
-                  props.handleNuevoNombrePrecio
-                )}
+            <div className="form-group">
+              <label>Nombre</label>
 
-                {/* <input
+              {listPreciosInactivos(
+                props.NuevoNombrePrecio,
+                props.preciosinactivos,
+                props.handleNuevoNombrePrecio
+              )}
+
+              {/* <input
                   name="NombrePrecio"
                   onChange={props.handleNuevoNombrePrecio}
                   value={props.NuevoNombrePrecio}
@@ -516,97 +520,78 @@ function VerDetallesPresentacionUI(props) {
                   required
                   type="text"
                 />*/}
-              </div>
             </div>
             <form onSubmit={props.handleSubmitNewPrecio}>
-              <div className="form-group row mt-3">
-                <div className="col-2">
-                  <label>Precio sin IGV</label>
-                </div>
-                <div className="col-10">
+              <div className="form-group">
+                <label>Precio sin IGV</label>
+
+                <input
+                  name="NuevoPrecio"
+                  onChange={props.handleNuevoPrecio}
+                  value={props.NuevoPrecio}
+                  className="input__linea"
+                  required
+                  type="text"
+                />
+              </div>
+              {props.AfectacionProducto && (
+                <div className="form-group">
+                  <label>Precio con IGV</label>
+
                   <input
-                    name="NuevoPrecio"
-                    onChange={props.handleNuevoPrecio}
-                    value={props.NuevoPrecio}
-                    className="form-control"
+                    name="NuevoPrecioIGV"
+                    onChange={props.handleNuevoPrecioIGV}
+                    value={props.NuevoPrecioIGV}
+                    className="input__linea"
                     required
                     type="text"
                   />
                 </div>
-              </div>
-              {props.AfectacionProducto && (
-                <div className="form-group row mt-3">
-                  <div className="col-2">
-                    <label>Precio con IGV</label>
-                  </div>
-                  <div className="col-10">
-                    <input
-                      name="NuevoPrecioIGV"
-                      onChange={props.handleNuevoPrecioIGV}
-                      value={props.NuevoPrecioIGV}
-                      className="form-control"
-                      required
-                      type="text"
-                    />
-                  </div>
-                </div>
               )}
 
-              <div className="form-group row mt-3">
-                <div className="col-2">
-                  <label>Porcentaje</label>
-                </div>
-                <div className="col-10">
-                  <input
-                    name="NuevoPorcentajePrecio"
-                    onChange={props.handleNuevoPorcentaje}
-                    value={props.NuevoPorcentaje}
-                    className="form-control"
-                    type="text"
-                  />
-                </div>
+              <div className="form-group">
+                <label>Porcentaje</label>
+
+                <input
+                  name="NuevoPorcentajePrecio"
+                  onChange={props.handleNuevoPorcentaje}
+                  value={props.NuevoPorcentaje}
+                  className="input__linea"
+                  type="text"
+                />
               </div>
 
-              <div className="form-group row mt-3">
-                <div className="col-2">
-                  <label>Cantidad</label>
-                </div>
-                <div className="col-10">
-                  <input
-                    name="CantidadPrecio"
-                    onChange={props.handleNuevaCantidad}
-                    value={props.NuevaCantidad}
-                    className="form-control"
-                    type="text"
-                  />
-                </div>
+              <div className="form-group">
+                <label>Cantidad</label>
+
+                <input
+                  name="CantidadPrecio"
+                  onChange={props.handleNuevaCantidad}
+                  value={props.NuevaCantidad}
+                  className="input__linea"
+                  type="text"
+                />
               </div>
-              <div className="form-group row">
-                <div className="col-2">
-                  <label>Moneda</label>
-                </div>
-                <div className="col-10">
-                  {listMonedas(
-                    props.NuevaIdMoneda,
-                    props.monedas,
-                    props.handleNuevaMoneda
-                  )}
-                </div>
+              <div className="form-group">
+                <label>Moneda</label>
+
+                {listMonedas(
+                  props.NuevaIdMoneda,
+                  props.monedas,
+                  props.handleNuevaMoneda
+                )}
               </div>
-              <div className="form-group row">
-                <div className="col-2">
-                  <label>Observaciones</label>
-                </div>
-                <div className="col-10">
-                  <textarea
-                    name="Observaciones"
-                    value={props.NuevasObservaciones}
-                    onChange={props.handleNuevasObservaciones}
-                    className="form-control"
-                    rows="3"
-                    type="text"
-                  />
-                </div>
+              <div className="form-group">
+                <label>Observaciones</label>
+
+                <textarea
+                  name="Observaciones"
+                  value={props.NuevasObservaciones}
+                  onChange={props.handleNuevasObservaciones}
+                  className="input__linea"
+                  rows="3"
+                  type="text"
+                />
               </div>
               {props.mensajenewprecio ? (
                 <div className="alert alert-success" role="alert">
@@ -616,12 +601,9 @@ function VerDetallesPresentacionUI(props) {
                 <div></div>
               )}
               <div align="right">
-                <button
-                  type="submit"
-                  className="btn btn-primary  mt-3 mb-3 mr-3"
-                >
+                <BotonGenericoLetrasVerdeClaro type="submit">
                   Guardar
-                </button>
+                </BotonGenericoLetrasVerdeClaro>
               </div>
             </form>
           </div>

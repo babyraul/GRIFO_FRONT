@@ -8,6 +8,7 @@ import child_icon_header from "../../componentes/images/icons8-clipboard-52.png"
 import ReactTable from "react-table";
 import "react-table/react-table.css";
 import matchSorter from "match-sorter";
+import jsPDF from "jspdf";
 
 class Sucursales extends React.Component{
 
@@ -23,12 +24,14 @@ class Sucursales extends React.Component{
             loading:true,
             error:null,
             dataEmpresas:[],
+            nombreEmpresa:""
         }
         this.getEmpresas = this.getEmpresas.bind(this)
         this.getSucursales=this.getSucursales.bind(this)
         this.handleChange=this.handleChange.bind(this)
         this.EstadoChange=this.EstadoChange.bind(this)
         this.showPrincipal=this.showPrincipal.bind(this)
+        this.handleSavePDF = this.handleSavePDF.bind(this)
     }
 
     componentDidMount(){
@@ -90,10 +93,50 @@ class Sucursales extends React.Component{
 
     EmpresaChange = e => {
         this.setState({
-          buscarEmpresa: e.target.value
+          buscarEmpresa: e.target.value,
+          nombreEmpresa: e.nativeEvent.target[e.nativeEvent.target.selectedIndex].text
+        });
+    };
+
+    handleSavePDF(e) {
+        e.preventDefault();
+        let doc = new jsPDF({
+          orientation: "landscape"
         });
         
-    };
+        var pageHeight =
+          doc.internal.pageSize.height || doc.internal.pageSize.getHeight();
+        var pageWidth =
+          doc.internal.pageSize.width || doc.internal.pageSize.getWidth();
+        doc.setFontSize(14);
+        doc.text(`RELACION DE SUCURSALES ${this.state.buscarEstado.toUpperCase()}S- ${this.state.nombreEmpresa} -`, 10, 10);
+        doc.autoTable({
+          body: this.state.data.sucursales.filter((sucursales) => {
+            return sucursales.Nombre.concat(sucursales.Codigo).toLowerCase().includes(this.state.buscar.toLowerCase()) 
+                && sucursales.Estado===this.state.buscarEstado &&
+                sucursales.RazonSocial === this.state.buscarEmpresa
+            }),
+          columns:[
+            {header: 'NOMBRE', dataKey: 'Nombre'},
+            {header: 'UBIGEO', dataKey: 'NombreUbigeo'},
+            {header: 'DIRECCIÓN', dataKey: 'Direccion'},
+            {header: 'TELÉFONO', dataKey: 'Telefono'},
+            {header: 'CELULAR', dataKey: 'Celular'},
+            {header: 'DIRECCIÓN', dataKey: 'Direccion'},
+            {header: 'CÓDIGO DE ESTABLECIMIENTO', dataKey: `Codigo`},
+            {header: 'CORREO ELECTRÓNICO', dataKey: 'CorreoElectronico'}
+            
+          ],
+          styles: {
+            fontSize: 11,
+        },
+        }).setFontSize(11);
+        doc.setFontSize(10);
+        doc.setFontType("italic");
+        doc.text("Contatrib ERP", pageWidth - 7, pageHeight - 7, "right");
+    
+        doc.save(`relación_Sucursales_${this.state.nombreEmpresa}.pdf`);
+    }
     
     //para mostrar si es principal 1 = Si , 0 = No
     showPrincipal(principal){
@@ -171,7 +214,14 @@ class Sucursales extends React.Component{
                             <option value="Activo">Activos</option>
                             <option value="Inactivo">Inactivos</option>
                         </select>
-                        
+                        <Link to="/sucursales/add/" className="btn btn-outline-primary" title="Nueva Sede" >
+                            Nuevo<i className="ml-1 fa fa-plus-square" title="Nueva Sede"></i>
+                        </Link>
+                        <button title="Guardar PDF" 
+                            className="btn btn-outline-danger ml-1 mr-1" 
+                            onClick={this.handleSavePDF}> 
+                            <i className="fas fa-file-pdf" ></i>
+                        </button>
                         </div>
                     </form>
                     <div>
@@ -204,7 +254,7 @@ class Sucursales extends React.Component{
                         <div className="p-5">
                         <form className="mb-3">
                             <div className="row form-group col-12">
-                                <label className="labelAlmacen mr-3">Empresa</label>
+                                <label className="labelAlmacen mr-3">Buscar por Empresa</label>
                                 <select
                                 required
                                 className="btn btn-outline-dark dropdown-toggle col-xs-2 mr-4"
@@ -225,9 +275,6 @@ class Sucursales extends React.Component{
                                     );
                                 })}
                                 </select>
-                                <Link to="/sucursales/add/" className="btn btn-outline-primary" title="Nueva Sede" >
-                                    Nuevo<i className="ml-1 fa fa-plus-square" title="Nueva Sede"></i>
-                                </Link>
                             </div>
     
                             <div className="row form-group col-12">
@@ -237,7 +284,14 @@ class Sucursales extends React.Component{
                                 <option value="Activo">Activos</option>
                                 <option value="Inactivo">Inactivos</option>
                             </select>
-                            
+                            <Link to="/sucursales/add/" className="btn btn-outline-primary" title="Nueva Sede" >
+                                Nuevo<i className="ml-1 fa fa-plus-square" title="Nueva Sede"></i>
+                            </Link>
+                            <button title="Guardar PDF" 
+                                className="btn btn-outline-danger ml-1 mr-1" 
+                                onClick={this.handleSavePDF}> 
+                                <i className="fas fa-file-pdf" ></i>
+                            </button>
                             </div>
                         </form>
                         <div>
@@ -259,7 +313,7 @@ class Sucursales extends React.Component{
                     <div className="p-5">
                     <form className="mb-3">
                     <div className="row form-group col-12">
-                        <label className="labelAlmacen mr-3">Empresa</label>
+                        <label className="labelAlmacen mr-3">Buscar por Empresa</label>
                         <select
                         required
                         className="btn btn-outline-dark dropdown-toggle col-xs-2 mr-4"
@@ -280,9 +334,6 @@ class Sucursales extends React.Component{
                             );
                         })}
                         </select>
-                        <Link to="/sucursales/add/" className="btn btn-outline-primary" title="Nueva Sede" >
-                            Nuevo<i className="ml-1 fa fa-plus-square" title="Nueva Sede"></i>
-                        </Link>
                         </div>
                         <div className="row form-group col-12">
                         <label className="labelAlmacen mr-3">Estado</label>
@@ -291,7 +342,14 @@ class Sucursales extends React.Component{
                             <option value="Activo">Activos</option>
                             <option value="Inactivo">Inactivos</option>
                         </select>
-                        
+                        <Link to="/sucursales/add/" className="btn btn-outline-primary" title="Nueva Sede" >
+                            Nuevo<i className="ml-1 fa fa-plus-square" title="Nueva Sede"></i>
+                        </Link>
+                        <button title="Guardar PDF" 
+                            className="btn btn-outline-danger ml-1 mr-1" 
+                            onClick={this.handleSavePDF}> 
+                            <i className="fas fa-file-pdf" ></i>
+                        </button>
                         </div>
                     </form>
 

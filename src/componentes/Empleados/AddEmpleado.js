@@ -30,7 +30,8 @@ class AddEmpleados extends React.Component {
         Apellidos: "",
         Telefono: "",
         Celular: "",
-        Correo: ""
+        Correo: "",
+        FechaIngreso:""
       }
     };
     this.newEmpleado = this.newEmpleado.bind(this);

@@ -410,6 +410,7 @@ const RegistrosVentasUI = props => {
                         <button
                           className="btn btn-info ml-1"
                           title="Enviar Correo"
+                          hidden={f.original.EstadoCE === "Pendiente"? "hidden" : ""}
                           onClick={props.handleEnviarCorreo(
                             f.original
                           )}

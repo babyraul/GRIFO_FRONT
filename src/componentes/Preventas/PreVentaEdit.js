@@ -687,7 +687,6 @@ class PreVentaEdit extends React.Component{
     }
 
     AsignarValorDoc(dataCliente){
-        console.log(dataCliente)
         this.setState({
             Documento:dataCliente.NroTipoDocumento
         })

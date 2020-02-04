@@ -7,21 +7,32 @@ class TransportistasEdit extends React.Component{
     constructor(){
         super()
         this.state={
-            IdTransportista:"",
-            Empleado:"",
+            IdTransportista:'',
+            IdEmpleado:"",
+            dataEmpleados:[],
             Categoria:"",
             NumeroLicencia:"",
-            Estado:"",
-            DNI:"",
-            Celular:""
+            Loading:true,
         }
         this.getTransportistaById = this.getTransportistaById.bind(this)
     }
 
     componentDidMount() {
         const IdTransportista = this.props.match.params.IdTransportista;
-        this.getTransportistaById(IdTransportista);
+        this.getEmpleados()
+        .then(
+              this.getTransportistaById(IdTransportista)
+        )
+        // console.log(this.state.IdEmpleado)
         //setInterval(this.listaClientes,5000);
+    }
+
+    async getEmpleados() {
+        await fetch("/api/transportistas/empleados")
+          .then(response => response.json())
+          .then(data => {this.setState({ dataEmpleados: data.empleados, isLoading: false }); console.log(data)})
+          .catch(error => this.setState({ error, isLoading: false }));
+        //console.log(this.state.data)
     }
 
     getTransportistaById = async(IdTransportista) => {
@@ -30,24 +41,31 @@ class TransportistasEdit extends React.Component{
         .then(async data => {
           this.setState({
             IdTransportista:data.Transportista[0].IdTransportista,
-            Empleado:data.Transportista[0].Empleado,
+            IdEmpleado:data.Transportista[0].IdEmpleado,
             Categoria:data.Transportista[0].Categoria,
             NumeroLicencia:data.Transportista[0].NumeroLicencia,
-            Estado:data.Transportista[0].Estado,
-            DNI:data.Transportista[0].DNI,
-            Celular:data.Transportista[0].Celular
           })
-          console.log(data)
+        //   console.log(data)
         });
 
     }
-
+    handleEmpleadoChange(e){
+        //console.log(e.value) 
+            this.state.IdEmpleado = e.value 
+    }
     handleChangeUnicos = (e) => {
         this.setState({
             [e.target.name]: e.target.value,
         });
         console.log(e.target.name, e.target.value)
     };
+
+    ListaEmpleados = (empleados) =>{
+        return empleados.map(empleado => {
+            //console.log(producto)
+            return { name: empleado.Apellidos.concat(', ',empleado.Nombres), value: empleado.IdEmpleado };
+        });
+    }
 
     EditTransportista = () => {
         fetch(`/api/transportistas/edit/${this.state.IdTransportista}`,{
@@ -56,9 +74,6 @@ class TransportistasEdit extends React.Component{
                     Empleado:this.state.Empleado,
                     Categoria:this.state.Categoria,
                     NumeroLicencia:this.state.NumeroLicencia,
-                    Estado:this.state.Estado,
-                    DNI:this.state.DNI,
-                    Celular:this.state.Celular
                 }),
                 headers:{
                     'Accept':'application/json',
@@ -85,6 +100,8 @@ class TransportistasEdit extends React.Component{
                                     <TransportistasForm
                                         state={this.state}
                                         handleChangeUnicos={this.handleChangeUnicos}
+                                        ListaEmpleados={this.ListaEmpleados}
+                                        handleEmpleadoChange={this.handleEmpleadoChange}
                                     />
                                     <div align="center">
                                         <Link className="btn btn-secondary m-3" to="/transportistas">

@@ -130,12 +130,12 @@ class GestionPreventas extends Component {
   render() {
     return (
       <div id="gestionPreventas">
-        <Header
+        {/* <Header
           parent_icon={parent_icon_header}
           child_icon={child_icon_header}
           parent="Preventas"
           child="Gestión"
-        />
+        /> */}
         <GestionPreventasUI
           {...this.state}
           handleProcesaPreventa={this.handleProcesaPreventa}

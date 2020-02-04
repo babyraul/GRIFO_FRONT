@@ -1,249 +1,258 @@
-.pagos__container{
-    display: flex;
-    flex-flow: column;
-    align-items: center;
-    height: 100%;
+.pagos__container {
+  display: flex;
+  flex-flow: column;
+  align-items: center;
+  height: 100%;
 }
 .pagos__container .pagos {
-    display: flex;
-    justify-content: space-between;
-    width: 80%;
-    margin-top: 2%;
-    flex-grow: 1;
-}
-.pagos__container .encabezado{
   display: flex;
-  flex-flow: column;      
-  justify-content: center; 
-  flex-basis: 50%;
-  margin-bottom: 10px;;
-}
-.pagos__container .pagos__tipo--comprobante{
-    display: flex;
-    margin-bottom: 10px;
-}
-.pagos__container .pagos__tipo--comprobante--item{
-    background-color: #D7D6D6;
-    flex-grow: 1;
-    text-align: center;
-    border: none;
-    height: 45px;
-    margin-top: 5px;
-}
-
-.pagos__container .pagos__tipo--comprobante--item:hover{
-    background-color: #007bff;
-    flex-grow: 3;
-    transition: flex .5s;
-    color: white;
-    cursor: pointer;
-}
-
-.pagos__container .pagos__tipo--comprobante--item--active{
-    background-color: #007bff;
-    color: white;
-    flex-grow: 3;
-    color: white;
-    transition: flex .5s;
-    cursor: pointer;
-    text-align: center;
-    border: none;
-    height: 45px;
-    margin-top: 5px;
-}
-
-.pagos__container .pagos__methods--container{
-    display: flex;
-    margin-top: 10px;
-    margin-bottom: 10px;
-    align-items: center;
-     justify-content: center; 
-    /* width: 45%; */
-    /* position:absolute; */
-    bottom:20%;
-
-}
-
-.pagos__container .pagos__methods{
-  margin-right: 10px;
-
-}
-.pagos__container .totals__container{
-    display: flex;
-    margin-top: 10px;
-    background-color:#D7D6D6;
-    justify-content: space-between;
-    align-items: center;
-    width:100%;
-    padding: 1%;
-    flex-shrink: 0;
-    /* position:absolute; */
-    /* bottom:0; */
-}
-.pagos__container .totals__container--item{
-    flex-grow:1;
-    margin-left: 2px;
-    
-}
-.pagos__container .totals__container--item-total{
-  flex-grow:2;
-  display:flex;
   justify-content: space-between;
+  width: 80%;
+  margin-top: 2%;
+  flex-grow: 1;
+}
+.pagos__container .encabezado {
+  display: flex;
+  flex-flow: column;
+  justify-content: start;
+  flex-basis: 50%;
+  margin-bottom: 10px;
+  margin-left: 20px;;
+}
+.pagos__container .pagos__tipo--comprobante {
+  display: flex;
+  margin-bottom: 10px;
+}
+.pagos__container .pagos__tipo--comprobante--item {
+  background-color: #034b2f;
+  flex-grow: 1;
+  text-align: center;
+  border: none;
+  height: 60px;
+  margin-top: 5px;
+  color: white;
+
+  transition: flex 0.5s;
+}
+
+.pagos__container .pagos__tipo--comprobante--item:hover {
+  background-color: #01a59c;
+  flex-grow: 1.2;
+  transition: flex 0.5s;
+  color: white;
+  cursor: pointer;
+}
+
+.pagos__container .pagos__tipo--comprobante--item--active {
+  background-color: #01a59c;
+  flex-grow: 1.2;
+  color: white;
+  cursor: pointer;
+  text-align: center;
+  border: none;
+  height: 60px;
+  margin-top: 5px;
+}
+
+.pagos__container .pagos__methods--container {
+  display: flex;
+  margin-top: 10px;
+  margin-bottom: 10px;
   align-items: center;
+  justify-content: center;
+  /* width: 45%; */
+  /* position:absolute; */
+  bottom: 20%;
 }
-.pagos__container .totals__container--item-total p{
-  margin-right: 5px;
+
+.pagos__container .pagos__methods {
+  margin-right: 10px;
 }
-.pagos__container .totals__container--item-total input{
-  margin-right: 5px;
-  flex-basis: 75%;
+.pagos__container .totals__container {
+  display: flex;
+  margin-top: 10px;
+  background-color: #b2c3c0;
+  justify-content: space-between;
+  align-items: stretch;
+  width: 100%;
+  flex-shrink: 0;
+  /* position:absolute; */
+  /* bottom:0; */
+}
+
+.pagos__container .totals__container--item {
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  flex-basis: 30%;
+}
+.pagos__container .totals__container--item p {
+  margin-right: 10px;
+  margin-bottom: 0;
+}
+
+.pagos__container .totals__container--item-total {
+  background-color: #01a59c;
+  align-items: center;
+  display: flex;
+}
+.pagos__container .totals__container--item-total span {
+  flex-basis: 40%;
+  text-align: center;
   font-weight: bold;
   outline: none;
-  color:black;
-  background-color: #D7D6D6;
+  color: white;
   border: none;
+  background-color: transparent;
   font-size: 40px;
+  box-shadow: 0 18px 20px 0 rgba(1, 165, 156, 0.57);
+  padding-left: 30px;
+  padding-right: 30px;
 }
-.pagos__container .totals__container--item-total-pendiente{
-  flex-grow:1;
-  display:flex;
+.pagos__container .totals__container--item-total-pendiente {
+  flex-grow: 1;
+  display: flex;
   justify-content: left;
   align-items: center;
 }
-.pagos__container .totals__container--item-total-pendiente p{
+.pagos__container .totals__container--item-total-pendiente p {
   margin-right: 5px;
 }
 
-
-.pagos__container .info__input__container{
-    display: flex;
-    flex-flow: column;
-    width: 100%;
-    bottom:25%;
-    /* position:absolute; */
+.pagos__container .info__input__container {
+  display: flex;
+  flex-flow: column;
+  width: 100%;
+  bottom: 25%;
+  /* position:absolute; */
 }
-.pagos__container .input__container{
-    display: flex;
-    margin-top: 5px;
-    justify-content: space-between;
-    align-items: center;
+.pagos__container .input__container {
+  display: flex;
+  margin-top: 5px;
+  justify-content: space-between;
+  align-items: center;
 }
-.pagos__container .input__container label{
-    margin-left: 7%;
-    font-size: 16px;
+.pagos__container .input__container label {
+  margin-left: 7%;
+  font-size: 16px;
 }
-.pagos__container .input{
-    flex-basis: 70% !important;
-    background-color: transparent !important; 
-    border-top: 0px !important;
-    border-left: 0px !important;
-      border-right: 0px !important; 
-      border-bottom: 2px solid #A4A1A1 !important;
-    font-size: 16px !important;
-    margin-bottom: 5px !important;
-    padding: 0px 20px !important;
-    outline: none !important;
-    height: 40px !important;
-    border-radius: 0 !important;
-    font-weight: bold !important;
-    color: #464646 !important;
-    text-align:right !important;
+.pagos__container .input {
+  flex-basis: 70% !important;
+  background-color: transparent !important;
+  border-top: 0px !important;
+  border-left: 0px !important;
+  border-right: 0px !important;
+  border-bottom: 2px solid #a4a1a1 !important;
+  font-size: 16px !important;
+  margin-bottom: 5px !important;
+  padding: 0px 20px !important;
+  outline: none !important;
+  height: 40px !important;
+  border-radius: 0 !important;
+  font-weight: bold !important;
+  color: #464646 !important;
+  text-align: right !important;
 }
-.pagos__container .input:focus{
-     border-bottom: 2px solid #464646 !important ;
-    
+.pagos__container .input:focus {
+  border-bottom: 2px solid #464646 !important ;
 }
-.pagos__container .detalles__pago{
+.pagos__container .detalles__pago {
   margin-top: 10px;
-  height: 245px;
+  height: 100px;
   display: flex;
   flex-flow: column;
   justify-content: space-between;
   overflow: auto;
 }
 
-.pagos__container .detalles__pago__item{
+.pagos__container .detalles__pago__item {
   flex-grow: 1;
   margin-bottom: 5px;
 }
-.pagos__container .pagos__boton{
-  width: 180px;
-  height: 90px;
-  border-radius: 26px;
-  -webkit-backdrop-filter: blur(3px);
-  backdrop-filter: blur(3px);
-  box-shadow: 3px 3px 4px 0 rgba(0, 0, 0, 0.16);      
-  background-color: #0e66bb;
+.pagos__container .pagos__boton {
+  width: 272.2px;
+  height: 91px;
+  -webkit-backdrop-filter: blur(30px);
+  backdrop-filter: blur(30px);
+  box-shadow: 0 12px 24px 0 rgba(3, 75, 47, 0.6);
+  background-color: #034b2f;
+  font-size: 40px;
 }
-.pagos__container .preventa__container_data{
+.pagos__container .preventa__container_data {
   flex-basis: 40%;
-  display:flex;
+  display: flex;
   flex-flow: column;
   justify-content: flex-start;
   width: 100%;
   height: 100%;
   margin-right: 10px;
 }
-.pagos__container .preventa__cliente{
+.pagos__container .preventa__cliente {
   margin-bottom: 10px;
   flex-basis: 10%;
   display: flex;
+  align-items: center;
+}
+.pagos__container .preventa__cliente--contenido {
+  display: flex;
   flex-flow: column;
 }
-.pagos__container .preventa__cliente p{
-  font-weight: bold;
-  margin-left: 2px;
+
+.pagos__container .preventa__cliente p {
+  margin-left: 10px;
+  margin-bottom: 0px;
 }
 
-.pagos__container .preventa__carrito{
-  height: 450px;
-  overflow: auto; 
+.pagos__container .preventa__carrito {
+  height: 290px;
+  overflow: auto;
   /* border: solid 0.5px #464646;
   border-radius: 40px; */
 }
-.pagos__container #carrito{ 
+.pagos__container #carrito {
 }
-.pagos__container .calculadora{
+.pagos__container .calculadora {
 }
-.pagos__container .items__carrito{
+.pagos__container .items__carrito {
   display: flex;
-  flex-flow: column; 
+  flex-flow: column;
 }
-.pagos__container .item__carrito{
+.pagos__container .item__carrito {
   display: flex;
 }
-.pagos__container .item__carrito p{
+.pagos__container .item__carrito p {
   flex-grow: 1;
   margin-left: 10px;
 }
 
-.pagos__container .titulo__item__carrito{
+.pagos__container .titulo__item__carrito {
   display: flex;
 }
 
-.pagos__container .titulo__item__carrito p{  
+.pagos__container .titulo__item__carrito p {
   flex-grow: 1;
   font-weight: bold;
 }
 
-.detalles__venta{
+.detalles__venta {
   display: flex;
   justify-content: center;
-  flex-flow: column; 
+  flex-flow: column;
   margin: 20px auto;
   width: 70%;
 }
-.detalles__venta .opciones__venta{
+.detalles__venta .opciones__venta {
   display: flex;
   justify-content: flex-end;
   margin-bottom: 10px;
 }
 
-.detalles__venta .form-control:disabled, .form-control[readonly] {
+.detalles__venta .form-control:disabled,
+.form-control[readonly] {
   background-color: white;
-    padding: 4px 4px 4px 12px;
-    border: 2px solid #ccc;
-    border-radius: 30px;
+  padding: 4px 4px 4px 12px;
+  border: 2px solid #ccc;
+  border-radius: 30px;
 }
 
 #gestionPreventas input::-webkit-calendar-picker-indicator {
@@ -251,4 +260,8 @@
   width: 100%;
   height: 100%;
   opacity: 0;
+}
+
+#gestionPreventas{
+  margin-top:20px;
 }

@@ -8,6 +8,13 @@ import SelectSearch from "react-select-search";
 import "../../pages/styles/SelectSearch.css";
 import "react-moment";
 import moment from "moment";
+import { BOLETA } from "../../Global.js";
+import ReactExport from "react-data-export";
+
+//import ReactHTMLTableToExcel from 'react-html-table-to-excel'; 
+
+const ExcelFile = ReactExport.ExcelFile;
+const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
 
 class Kardex extends React.Component{
     constructor(){
@@ -17,6 +24,7 @@ class Kardex extends React.Component{
             isLoading: false,
             error: null,
             IdProducto: "",
+            nombreProducto:"",
             FechaInicio:"",
             FechaFin:"",
             dataVentas:{
@@ -24,13 +32,33 @@ class Kardex extends React.Component{
             },
             lista:{
                 items:[]
-            }
+            },
+            RUC:"",
+            RazonSocial:"",
+            Codigo:"",
+            stockInicial:0,
+            costoInicial:0,
+            CodigoExistencia:"",
+            CodigoUnidad:"",
+            Descripcion:"",
+            TotalCantidadEntradas:0,
+            TotalCostoUnitarioEntradas:0,
+            TotalCostoTotalEntradas:0,
+            TotalCantidadSlidas:0,
+            TotalCostoUnitarioSlidas:0,
+            TotalCostoTotalSlidas:0,
+            TotalCantidadSaldo:0,
+            TotalCostoUnitarioSaldo:0,
+            TotalCostoTotalSaldo:0,
         }
+        this.handleChange = this.handleChange.bind(this)
+        this.handleProductoChange = this.handleProductoChange.bind(this)
     }
 
     componentDidMount(){
         this.getProductos();
         this.setState({ isLoading: true });
+        this.getDataEmpresa()
     }
 
     async getProductos() {
@@ -41,6 +69,29 @@ class Kardex extends React.Component{
         //console.log(this.state.data)
     }
 
+    async getProductosById(IdProducto){
+        this.setState({ loading: true, error: null });
+        try {
+          await fetch(`/api/kardex/InfoProducto/${IdProducto}`)
+          .then(res => res.json())
+          .then(data => {
+            console.log(data)
+            this.setState({
+                loading:false,
+                CodigoExistencia:data[0].CodigoExistencia,
+                CodigoUnidad:data[0].CodigoUnidad,
+                Descripcion:data[0].Descripcion
+            })
+          });
+        } catch (error) {
+          this.setState({
+            loading: false,
+            error: error,
+          });
+        }
+        //console.log()
+    }
+
     ListaProductos(productos){
         return productos.map(producto => {
             //console.log(producto)
@@ -48,20 +99,50 @@ class Kardex extends React.Component{
         });
     }
 
+    async getDataEmpresa() {
+        //console.log(IdSucursal);
+        this.setState({ loading: true, error: null });
+        try {
+          await fetch(`/api/kardex/InfoEmpresa`)
+          .then(res => res.json())
+          .then(data => {
+            console.log(data)
+            this.setState({
+                loading:false,
+                RUC:data[0].Ruc,
+                RazonSocial:data[0].RazonSocial,
+                Codigo:data[0].Codigo
+            })
+          });
+        } catch (error) {
+          this.setState({
+            loading: false,
+            error: error,
+          });
+        }
+    }
+
     handleProductoChange(e){
         //console.log(e.value)
-        this.setState({ IdProducto: e.value });
+        // console.log(e.name)
+
+        this.setState({ 
+            IdProducto: e.value,
+            nombreProducto: e.name
+        });
+        this.getProductosById(e.value)
     }
     
-    FechaChange(e) {
+    handleChange(e) {
         const { name,value } = e.target;
-        console.log(value)
+        //console.log(name,value)
         this.setState({
             [name]: value
         });
     }
 
     async GetKardex(){
+        //console.log(this.state.dataEmpresa[0].Ruc)
         this.setState({ loading: true, error: null });
         try {
             const response = await fetch(
@@ -99,17 +180,17 @@ class Kardex extends React.Component{
         }))
         
         this.state.lista.items=(lista)
-        this.setState(this.state.lista)
+        //this.setState(this.state.lista)
         // debugger
-        console.log(this.state.FechaInicio)
+        //console.log(this.state.FechaInicio)
         const inicial = {
             FechaEmision:this.state.FechaInicio,
-            TipoDocumento:4,
+            TipoDocumento:BOLETA,
             Serie:"b001",
             NumeroComprobante:"0000000",
             TipoOperacion:2,
-            CantidadEntrada:100,
-            CostoUnitarioEntrada:100,
+            CantidadEntrada:Math.round(this.state.stockInicial,-6),
+            CostoUnitarioEntrada:Math.round(this.state.costoInicial,-6),
             CostoTotalEntrada:0,
             CantidadSalida:0,
             CostoUnitarioSalida:0,
@@ -118,12 +199,16 @@ class Kardex extends React.Component{
             CostoUnitarioSaldo:0,
             CostoTotalSaldo:0
         }
-        this.state.lista.items.splice(0,0,inicial)
-        //this.setState(this.state.lista)
-        //console.log(this.state.lista.items)
-        this.calculoCostos(this.state.lista.items)
-        this.setState(this.state.lista)
+        if (inicial.CantidadEntrada == 0 && inicial.CostoTotalEntrada == 0) {
+            this.calculoCostos(this.state.lista.items)
+            this.setState(this.state.lista)
+        } else {
+            this.state.lista.items.splice(0,0,inicial)
+            this.calculoCostos(this.state.lista.items)
+            this.setState(this.state.lista)
+        }
         console.log(this.state.lista.items)
+        this.tabla()
     }
 
     calculoCostos(items){
@@ -146,41 +231,306 @@ class Kardex extends React.Component{
         }
     }
 
-    render(){
+    getDataExportExcel(data){
+        return[
+            // {
+            //     columns: ["Name", "Salary", "Sex"],
+            //     data: [
+            //         ["Johnson", 30000, "Male"],
+            //         ["Monika", 355000, "Female"],
+            //         ["Konstantina", 20000, "Female"],
+            //         ["John", 250000, "Male"],
+            //         ["Josef", 450500, "Male"],
+            //     ]
+            // },
+            // {
+            //     xSteps: 1, // Will start putting cell with 1 empty cell on left most
+            //     ySteps: 5, //will put space of 5 rows,
+            //     columns: ["Name", "Department"],
+            //     data: [
+            //         ["Johnson", "Finance"],
+            //         ["Monika", "IT"],
+            //         ["Konstantina", "IT Billing"],
+            //         ["John", "HR"],
+            //         ["Josef", "Testing"],
+            //     ]
+            // }
+            {
+                columns: [
+                    `FORMATO 13.1: "REGISTRO DE INVENTARIO PERMANENTE VALORIZADO - DETALLE DEL INVENTARIO VALORIZADO"`
+                ],
+                data: [
+                    [],
+                    [{
+                        value:"PERIODO:",
+                        style:{font:{bold:true}}
+                    }, 
+                        `${moment(this.state.FechaInicio).format("DD/MM/YYYY")} - ${moment(this.state.FechaFin).format("DD/MM/YYYY")}`],
+                    [ { value:"RUC:", style:{font:{bold:true}} } , `${this.state.RUC}` ],
+                    [ { value:"APELLIDOS Y NOMBRES, DENOMINACIÓN O RAZÓN SOCIAL:", style:{font:{bold:true}} },
+                        null,null,null,
+                        {
+                            value: `${this.state.RazonSocial}`,
+                            style: {
+                                fill: { patternType: "solid", fgColor: { rgb: "FFFFFF" }}
+                            }
+                        //font:{color:{ rgb: "2E2EFE" }} color de  letra
+                        }
+                    ],
+                    [
+                        { value:"ESTABLECIMIENTO:", style:{font:{bold:true}} },null,null,
+                        { value:`${this.state.Codigo}` }
+                    ],
+                    [   
+                        { value:"CÓDIGO DE LA EXISTENCIA:", style:{font:{bold:true}} },null,null,
+                        { value:`${this.state.CodigoExistencia}` }
+                    ],
+                    [{ value:"TIPO:", style:{font:{bold:true}} }],
+                    [
+                        { value:"DESCRIPCIÓN:", style:{font:{bold:true}} },null,null,
+                        { value:`${this.state.Descripcion}` }
+                    ],
+                    [
+                        { value:"CÓDIGO DE LA UNIDAD DE MEDIDA:", style:{font:{bold:true}} },null,null,
+                        { value:`${this.state.CodigoUnidad}` }
+                    ],
+                    [{ value:"MÉTODO DE EVALUACIÓN:", style:{font:{bold:true}} }]
+                ]
+            },
+            {//ySteps: -1,
+                columns:[],
+                data:
+                [
+                    [
+                        { 
+                            value:"               DOCUMENTO DE TRASLADO, COMPROBANTE DE PAGO, ", 
+                            style:{fill:{patternType: "solid", fgColor: { rgb: "FFFFFF" }},
+                            font:{bold:true} }
+                        },null,null,null,
+                        { 
+                            value:"          TIPO DE ", 
+                            style:{fill:{patternType: "solid", fgColor: { rgb: "FFFFFF" }},
+                            font:{bold:true} }
+                        },
+                        { 
+                            value:"                                          ENTRADAS", 
+                            style:{fill:{patternType: "solid", fgColor: { rgb: "FFFFFF" }},
+                            font:{bold:true} }
+                        },null,null,
+                        { 
+                            value:"                                     SALIDAS", 
+                            style:{fill:{patternType: "solid", fgColor: { rgb: "FFFFFF" }},
+                            font:{bold:true} }
+                        },null,null,
+                        { 
+                            value:"                             SALDO FINAL", 
+                            style:{fill:{patternType: "solid", fgColor: { rgb: "FFFFFF" }},
+                            font:{bold:true} }
+                        }
+                    ],
+                    [
+                        { 
+                            value:"                                DOCUMENTO INTERNO O SIMILAR", 
+                            style:{fill:{patternType: "solid", fgColor: { rgb: "FFFFFF" }},
+                            font:{bold:true} }
+                        },null,null,null,
+                        { 
+                            value:"      OPERACIÓN", 
+                            style:{fill:{patternType: "solid", fgColor: { rgb: "FFFFFF" }},
+                            font:{bold:true} }
+                        },
+                        { 
+                            value:"       CANTIDAD", 
+                            style:{fill:{patternType: "solid", fgColor: { rgb: "FFFFFF" }},
+                            font:{bold:true} }
+                        },
+                        { 
+                            value:"  COSTO UNITARIO", 
+                            style:{fill:{patternType: "solid", fgColor: { rgb: "FFFFFF" }},
+                            font:{bold:true} }
+                        },
+                        { 
+                            value:"   COSTO TOTAL", 
+                            style:{fill:{patternType: "solid", fgColor: { rgb: "FFFFFF" }},
+                            font:{bold:true} }
+                        },
+                        { 
+                            value:"       CANTIDAD", 
+                            style:{fill:{patternType: "solid", fgColor: { rgb: "FFFFFF" }},
+                            font:{bold:true} }
+                        },
+                        { 
+                            value:"  COSTO UNITARIO", 
+                            style:{fill:{patternType: "solid", fgColor: { rgb: "FFFFFF" }},
+                            font:{bold:true} }
+                        },
+                        { 
+                            value:"   COSTO TOTAL", 
+                            style:{fill:{patternType: "solid", fgColor: { rgb: "FFFFFF" }},
+                            font:{bold:true} }
+                        },
+                        { 
+                            value:"       CANTIDAD", 
+                            style:{fill:{patternType: "solid", fgColor: { rgb: "FFFFFF" }},
+                            font:{bold:true} }
+                        },
+                        { 
+                            value:"  COSTO UNITARIO", 
+                            style:{fill:{patternType: "solid", fgColor: { rgb: "FFFFFF" }},
+                            font:{bold:true} }
+                        },
+                        { 
+                            value:"   COSTO TOTAL", 
+                            style:{fill:{patternType: "solid", fgColor: { rgb: "FFFFFF" }},
+                            font:{bold:true} }
+                        }
+                    ],
+                    [
+                        { 
+                            value:"       FECHA", 
+                            style:{fill:{patternType: "solid", fgColor: { rgb: "FFFFFF" }},
+                            font:{bold:true} }
+                        },
+                        { 
+                            value:"      TIPO (TABLA 10)", 
+                            style:{fill:{patternType: "solid", fgColor: { rgb: "FFFFFF" }},
+                            font:{bold:true} }
+                        },
+                        { 
+                            value:"         SERIE", 
+                            style:{fill:{patternType: "solid", fgColor: { rgb: "FFFFFF" }},
+                            font:{bold:true} }
+                        },
+                        { 
+                            value:"       NÚMERO", 
+                            style:{fill:{patternType: "solid", fgColor: { rgb: "FFFFFF" }},
+                            font:{bold:true} }
+                        },
+                        { 
+                            value:"       (TABLA 12)", 
+                            style:{fill:{patternType: "solid", fgColor: { rgb: "FFFFFF" }},
+                            font:{bold:true} }
+                        },
+                    ]
+                ]
+            },
+            {
+                // xSteps: 1, // Will start putting cell with 1 empty cell on left most
+                // ySteps: 5, //will put space of 5 rows,
+                ySteps: -1,
+                columns:[],
+                data: data.map(row => {
+                    return [
+                        {
+                            value: moment(row.FechaEmision).format("DD/MM/YYYY"),
+                            style: {
+                            fill: { patternType: "none", fgColor: { rgb: "F6F8FA" } }
+                            //font:{color:{ rgb: "2E2EFE" }} color de  letra
+                            }
+                        },
+                        {
+                            value: row.TipoDocumento,
+                            style: {
+                              fill: { patternType: "none", fgColor: { rgb: "F6F8FA" }},
+                              alignment: {horizontal:"center"}
+                            }
+                        }/*,{}*/,
+                        {
+                            value: row.Serie,
+                            style: {
+                              fill: { patternType: "none", fgColor: { rgb: "F6F8FA" } }
+                            }
+                        },
+                        {
+                            value: row.NumeroComprobante,
+                            style: {
+                              fill: { patternType: "none", fgColor: { rgb: "F6F8FA" } }
+                            }
+                        },
+                        {
+                            value: row.TipoOperacion,
+                            style: {
+                              fill: { patternType: "none", fgColor: { rgb: "F6F8FA" } },
+                            //   border: {top:{style: "thin", color: "#2E2EFE" }}
+                              alignment: {horizontal:"center"}
+                            
+                            }
+                        },
+                        {
+                            value: row.CantidadEntrada.toFixed(6),
+                            style: {
+                              fill: { patternType: "none", fgColor: { rgb: "F6F8FA" } },
+                              alignment:{horizontal:"right"}
+                            }
+                        },
+                        {
+                            value: row.CostoUnitarioEntrada.toFixed(6),
+                            style: {
+                              fill: { patternType: "none", fgColor: { rgb: "F6F8FA" } },
+                              alignment:{horizontal:"right"}
+                            }
+                        },
+                        {
+                            value: row.CostoTotalEntrada.toFixed(6),
+                            style: {
+                              fill: { patternType: "none", fgColor: { rgb: "F6F8FA" } },
+                              alignment:{horizontal:"right"}
+                            }
+                        },
+                        {
+                            value: row.CantidadSalida.toFixed(6),
+                            style: {
+                              fill: { patternType: "none", fgColor: { rgb: "F6F8FA" } },
+                              alignment:{horizontal:"right"}
+                            }
+                        },
+                        {
+                            value: row.CostoUnitarioSalida.toFixed(6),
+                            style: {
+                              fill: { patternType: "none", fgColor: { rgb: "F6F8FA" } },
+                              alignment:{horizontal:"right"}
+                            }
+                        },
+                        {
+                            value: row.CostoTotalSalida.toFixed(6),
+                            style: {
+                              fill: { patternType: "none", fgColor: { rgb: "F6F8FA" } },
+                              alignment:{horizontal:"right"}
+                            }
+                        },
+                        {
+                            value: row.CantidadSaldo.toFixed(6),
+                            style: {
+                              fill: { patternType: "none", fgColor: { rgb: "F6F8FA" } },
+                              alignment:{horizontal:"right"}
+                            }
+                        },
+                        {
+                            value: row.CostoUnitarioSaldo.toFixed(6),
+                            style: {
+                              fill: { patternType: "none", fgColor: { rgb: "F6F8FA" } },
+                              alignment:{horizontal:"right"}
+                            }
+                        },
+                        {
+                            value: row.CostoTotalSaldo.toFixed(6),
+                            style: {
+                              fill: { patternType: "none", fgColor: { rgb: "F6F8FA" } },
+                              alignment:{horizontal:"right"}
+                            }
+                        },
+                    ]
+                })
+            }
+        ]
+    }
+
+    tabla () {
         const kardex = this.state.lista.items
         return(
             <React.Fragment>
-                <SelectSearch
-                    name="IdProducto"
-                    value={this.state.IdProducto}
-                    onChange={(e)=>this.handleProductoChange(e)}
-                    options={this.ListaProductos(this.state.dataProductos)}
-                    className="select-search-box"
-                    placeholder="Seleccionar Producto"
-                    required
-                />
-                
-                <label>Fecha Inicio</label>
-                <input
-                    className="FechaInicio"
-                    name="FechaInicio"
-                    onChange={(e)=>this.FechaChange(e)}
-                    type="date"
-                    value={this.state.FechaInicio}
-                    required
-                />
-                <label>Fecha Fin</label>
-                <input
-                    className="FechaFin"
-                    name="FechaFin"
-                    onChange={(e)=>this.FechaChange(e)}
-                    type="date"
-                    value={this.state.FechaFin}
-                    required
-                />
-                <button onClick={()=>this.GetKardex()}>Cargar</button>
-                <div id="tableKardex">
-                    <table className="table">
+                <div /*className="collapse"*/>
+                    <table id="tableKardex" className="table">
                         <thead>
                             <tr>
                                 <th bgcolor="#BDBDBD">Fecha</th>
@@ -223,6 +573,78 @@ class Kardex extends React.Component{
                         </tbody>
                     </table>
                 </div>
+                
+            </React.Fragment>
+        )
+    }
+
+    render(){
+        const kardex = this.state.lista.items
+        const dataExport = this.getDataExportExcel(kardex)
+        return(
+            <React.Fragment>
+                <SelectSearch
+                    name="IdProducto"
+                    value={this.state.IdProducto}
+                    onChange={this.handleProductoChange}
+                    //SI NO ESTA EN EL CONSTRUCTOR BIND(THIS) SE PONE (E)=>THIS.HANDLE(E)
+                    options={this.ListaProductos(this.state.dataProductos)}
+                    className="select-search-box"
+                    placeholder="Seleccionar Producto"
+                    required
+                />
+                <label>Stock Inicial</label>
+                <input
+                    name = "stockInicial"
+                    type = "number"
+                    step = "any"
+                    min = "0"
+                    onChange = {this.handleChange}
+                    value = {this.state.stockInicial}
+                />
+                <label>Costo de Entradas</label>
+                <input
+                    name = "costoInicial"
+                    type = "number"
+                    step = "any"
+                    min = "0"
+                    onChange = {this.handleChange}
+                    value = {this.state.costoInicial}
+                />
+                <label>Fecha Inicio</label>
+                <input
+                    className="FechaInicio"
+                    name="FechaInicio"
+                    onChange={this.handleChange}
+                    type="date"
+                    value={this.state.FechaInicio}
+                    required
+                />
+                <label>Fecha Fin</label>
+                <input
+                    className="FechaFin"
+                    name="FechaFin"
+                    onChange={this.handleChange}
+                    type="date"
+                    value={this.state.FechaFin}
+                    required
+                />
+                <button onClick={()=>this.GetKardex()}>Cargar</button>
+                <ExcelFile
+                    element={
+                        <button className="btn btn-outline-success">
+                            <i className="fas fa-file-excel"></i>
+                        </button>
+                    }
+                    filename={`${this.state.nombreProducto} / ${this.state.FechaInicio} - ${this.state.FechaFin}`}
+                >
+                    <ExcelSheet
+                        dataSet={dataExport}
+                        name="kardexFile"
+                    >
+                    </ExcelSheet>
+                </ExcelFile>
+                {this.tabla()}
             </React.Fragment>
         )
     }

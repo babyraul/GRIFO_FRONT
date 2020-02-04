@@ -72,7 +72,7 @@ const Usuarios = () => {
             filterMethod: (filter, rows) =>
                 matchSorter(rows, filter.value, { keys: [key] }),
             filterAll: true,
-            style: { "align-self": "center", "padding-inline": "20px" }
+            style: { alignSelf: "center", paddingInline: "20px" }
         }
     }
 

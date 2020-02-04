@@ -35,13 +35,18 @@ class TransportistasForm extends React.Component{
                     onChange={this.props.handleChangeUnicos}
                 />
                 <label className="col-2" >Categoria</label> 
-                <input required
-                    name="Categoria" 
-                    className="empresa_input form-control col-3" 
-                    type="text"
-                    value={this.props.state.Categoria}
-                    onChange={this.props.handleChangeUnicos}
-                />
+                <select id="Categoria" required className="btn btn-outline-dark dropdown-toggle col-3" name="Categoria" onChange={this.props.handleChangeUnicos} value={this.props.state.Categoria} aria-haspopup="true" aria-expanded="false" >
+                            <option value="A-I" defaultValue>A-I</option>
+                            <option value="A-IIa" >A-IIa</option>
+                            <option value="A-IIb">A-IIb</option>
+                            <option value="A-IIIa">A-IIIa</option>
+                            <option value="A-IIIb">A-IIIb</option>
+                            <option value="A-IIIc">A-IIIc</option>
+                            <option value="B-I">B-I</option>
+                            <option value="B-IIa">B-IIa</option>
+                            <option value="B-IIb">B-IIb</option>
+                            <option value="B-IIc">B-IIc</option>
+                        </select>
                 
             </div>
             
