@@ -4,7 +4,7 @@ import "./styles/SelectSearch.css";
 import VerDetallesPresentacion from "../componentes/VerDetallesPresentacion";
 import Modal from "../componentes/Modal";
 import ReactExport from "react-data-export";
-import { BotonGenericoLetras } from "../componentes/Plantillas/Botones";
+import { BotonLetras } from "../componentes/Plantillas/Botones";
 
 const ExcelFile = ReactExport.ExcelFile;
 const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
@@ -225,9 +225,9 @@ const PresentacionesUI = props => {
                             ) : (
                               <div></div>
                             )}
-                            <BotonGenericoLetras type="submit">
+                            <BotonLetras type="submit">
                               Guardar
-                            </BotonGenericoLetras>
+                            </BotonLetras>
                           </div>
                         </div>
                       </div>
