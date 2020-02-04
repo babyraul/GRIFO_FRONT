@@ -1,70 +1,70 @@
 import React from "react";
 import "./Estilos.css";
 
-export const BotonGuardar = function({children, ...props}) {
+export const BotonGuardar = function({children, className, ...props}) {
   return (
     <>
-      <button className="boton__verdeClaro" title="Guardar" {...props}>
+      <button className={`boton__verdeClaro ${className || ""}`} title="Guardar" {...props}>
         <i className="far fa-save" /> {children}
       </button>
     </>
   );
 };
 
-export const BotonGuardarLetras = function({children, ...props}) {
+export const BotonGuardarLetras = function({children, className, ...props}) {
   return (
     <>
-      <button className="boton__verdeClaro--letras" title="Guardar" {...props}>
+      <button className={`boton__verdeClaro--letras ${className || ""}`} title="Guardar" {...props}>
         <span>Guardar</span> {children}
       </button>
     </>
   );
 };
 
-export const BotonGenericoLetras = function({children, ...props}) {
+export const BotonGenericoLetras = function({children, className, ...props}) {
   return (
     <>
-      <button className="boton__verdeClaro--letras" {...props}>
+      <button className={`boton__verdeClaro--letras ${className || ""}`} {...props}>
          {children}
       </button>
     </>
   );
 };
 
-export const BotonCancelarLetras = function({children, ...props}) {
+export const BotonCancelarLetras = function({children, className, ...props}) {
     return (
       <>
-        <button className="boton__cancelar--letras" title="Cancelar" {...props}>
+        <button className={`boton__cancelar--letras ${className || ""}`} title="Cancelar" {...props}>
           <span>Cancelar</span> {children}
         </button>
       </>
     );
   };
 
-export const BotonCancelar = function({children, ...props}) {
+export const BotonCancelar = function({children, className, ...props}) {
     return (
       <>
-        <button className="boton__pequeno--y" title="Cancelar" {...props}>
+        <button className={`boton__pequeno--y ${className || ""}`} title="Cancelar" {...props}>
         <i className="fas fa-arrow-left"></i> {children}
         </button>
       </>
     );
   };
 
-  export const BotonBuscar = function({children, ...props}) {
+  export const BotonBuscar = function({children, className, ...props}) {
     return (
       <>
-        <button className="boton__pequeno--g" title="Buscar" {...props}>
+        <button className={`boton__pequeno--g ${className || ""}`} title="Buscar" {...props}>
         <i className="fas fa-download"></i> {children}
         </button>
       </>
     );
   };
 
-  export const BotonEditar = function({children, ...props}) {
+  export const BotonEditar = function({children, className, ...props}) {
     return (
       <>
-        <button className="boton__outline-pequeno--y" title="Editar" {...props}>
+        <button className={`boton__outline-pequeno--y ${className || ""}`} title="Editar" {...props}>
         <i className="fas fa-edit"></i> {children}
         </button>
       </>
