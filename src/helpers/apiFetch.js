@@ -24,15 +24,15 @@ const apiFetch = async (url, estadosEsperados=[], fetchOptions={}) => {
     /********************************
      * COMPROBACION DE STATUS CODES *
      ********************************/
-    switch (respuesta.status) {
-        case 401:
-            console.error(`${respuesta.status}: ${respuesta.statusText}`);
-            Notify("Debe iniciar sesión", "error");
-            return {error: respuesta.statusText}
-        case 403:
-            console.error(`${respuesta.status}: ${respuesta.statusText}`);
-            Notify("No tiene permiso", "error");
-            return {error: respuesta.statusText}
+    if (respuesta.status > 400) {
+        switch (respuesta.status) {
+            case 401: Notify("Debe iniciar sesión", "error"); break;
+            case 403: Notify("No tiene permiso", "error"); break;
+            case 500: Notify("Hubo un error en el servidor", "error"); break;
+            default:  Notify(`Error ${respuesta.status}: ${respuesta.statusText}`, "error"); break;
+        }
+        console.error(`${respuesta.status}: ${respuesta.statusText}`, url, fetchOptions);
+        return {error: respuesta.statusText}
     }
 
     let data_tables, headers;
