@@ -10,6 +10,7 @@ import "react-moment";
 import moment from "moment";
 import { BOLETA } from "../../Global.js";
 import ReactExport from "react-data-export";
+
 //import ReactHTMLTableToExcel from 'react-html-table-to-excel'; 
 
 const ExcelFile = ReactExport.ExcelFile;
@@ -39,7 +40,16 @@ class Kardex extends React.Component{
             costoInicial:0,
             CodigoExistencia:"",
             CodigoUnidad:"",
-            Descripcion:""
+            Descripcion:"",
+            TotalCantidadEntradas:0,
+            TotalCostoUnitarioEntradas:0,
+            TotalCostoTotalEntradas:0,
+            TotalCantidadSlidas:0,
+            TotalCostoUnitarioSlidas:0,
+            TotalCostoTotalSlidas:0,
+            TotalCantidadSaldo:0,
+            TotalCostoUnitarioSaldo:0,
+            TotalCostoTotalSaldo:0,
         }
         this.handleChange = this.handleChange.bind(this)
         this.handleProductoChange = this.handleProductoChange.bind(this)
@@ -258,7 +268,7 @@ class Kardex extends React.Component{
                         `${moment(this.state.FechaInicio).format("DD/MM/YYYY")} - ${moment(this.state.FechaFin).format("DD/MM/YYYY")}`],
                     [ { value:"RUC:", style:{font:{bold:true}} } , `${this.state.RUC}` ],
                     [ { value:"APELLIDOS Y NOMBRES, DENOMINACIÓN O RAZÓN SOCIAL:", style:{font:{bold:true}} },
-                        "","","",
+                        null,null,null,
                         {
                             value: `${this.state.RazonSocial}`,
                             style: {
@@ -268,87 +278,147 @@ class Kardex extends React.Component{
                         }
                     ],
                     [
-                        { value:"ESTABLECIMIENTO:", style:{font:{bold:true}} },"","",
+                        { value:"ESTABLECIMIENTO:", style:{font:{bold:true}} },null,null,
                         { value:`${this.state.Codigo}` }
                     ],
                     [   
-                        { value:"CÓDIGO DE LA EXISTENCIA:", style:{font:{bold:true}} },"","",
+                        { value:"CÓDIGO DE LA EXISTENCIA:", style:{font:{bold:true}} },null,null,
                         { value:`${this.state.CodigoExistencia}` }
                     ],
                     [{ value:"TIPO:", style:{font:{bold:true}} }],
                     [
-                        { value:"DESCRIPCIÓN:", style:{font:{bold:true}} },"","",
+                        { value:"DESCRIPCIÓN:", style:{font:{bold:true}} },null,null,
                         { value:`${this.state.Descripcion}` }
                     ],
                     [
-                        { value:"CÓDIGO DE LA UNIDAD DE MEDIDA:", style:{font:{bold:true}} },"","",
+                        { value:"CÓDIGO DE LA UNIDAD DE MEDIDA:", style:{font:{bold:true}} },null,null,
                         { value:`${this.state.CodigoUnidad}` }
                     ],
                     [{ value:"MÉTODO DE EVALUACIÓN:", style:{font:{bold:true}} }]
                 ]
             },
+            {//ySteps: -1,
+                columns:[],
+                data:
+                [
+                    [
+                        { 
+                            value:"               DOCUMENTO DE TRASLADO, COMPROBANTE DE PAGO, ", 
+                            style:{fill:{patternType: "solid", fgColor: { rgb: "FFFFFF" }},
+                            font:{bold:true} }
+                        },null,null,null,
+                        { 
+                            value:"          TIPO DE ", 
+                            style:{fill:{patternType: "solid", fgColor: { rgb: "FFFFFF" }},
+                            font:{bold:true} }
+                        },
+                        { 
+                            value:"                                          ENTRADAS", 
+                            style:{fill:{patternType: "solid", fgColor: { rgb: "FFFFFF" }},
+                            font:{bold:true} }
+                        },null,null,
+                        { 
+                            value:"                                     SALIDAS", 
+                            style:{fill:{patternType: "solid", fgColor: { rgb: "FFFFFF" }},
+                            font:{bold:true} }
+                        },null,null,
+                        { 
+                            value:"                             SALDO FINAL", 
+                            style:{fill:{patternType: "solid", fgColor: { rgb: "FFFFFF" }},
+                            font:{bold:true} }
+                        }
+                    ],
+                    [
+                        { 
+                            value:"                                DOCUMENTO INTERNO O SIMILAR", 
+                            style:{fill:{patternType: "solid", fgColor: { rgb: "FFFFFF" }},
+                            font:{bold:true} }
+                        },null,null,null,
+                        { 
+                            value:"      OPERACIÓN", 
+                            style:{fill:{patternType: "solid", fgColor: { rgb: "FFFFFF" }},
+                            font:{bold:true} }
+                        },
+                        { 
+                            value:"       CANTIDAD", 
+                            style:{fill:{patternType: "solid", fgColor: { rgb: "FFFFFF" }},
+                            font:{bold:true} }
+                        },
+                        { 
+                            value:"  COSTO UNITARIO", 
+                            style:{fill:{patternType: "solid", fgColor: { rgb: "FFFFFF" }},
+                            font:{bold:true} }
+                        },
+                        { 
+                            value:"   COSTO TOTAL", 
+                            style:{fill:{patternType: "solid", fgColor: { rgb: "FFFFFF" }},
+                            font:{bold:true} }
+                        },
+                        { 
+                            value:"       CANTIDAD", 
+                            style:{fill:{patternType: "solid", fgColor: { rgb: "FFFFFF" }},
+                            font:{bold:true} }
+                        },
+                        { 
+                            value:"  COSTO UNITARIO", 
+                            style:{fill:{patternType: "solid", fgColor: { rgb: "FFFFFF" }},
+                            font:{bold:true} }
+                        },
+                        { 
+                            value:"   COSTO TOTAL", 
+                            style:{fill:{patternType: "solid", fgColor: { rgb: "FFFFFF" }},
+                            font:{bold:true} }
+                        },
+                        { 
+                            value:"       CANTIDAD", 
+                            style:{fill:{patternType: "solid", fgColor: { rgb: "FFFFFF" }},
+                            font:{bold:true} }
+                        },
+                        { 
+                            value:"  COSTO UNITARIO", 
+                            style:{fill:{patternType: "solid", fgColor: { rgb: "FFFFFF" }},
+                            font:{bold:true} }
+                        },
+                        { 
+                            value:"   COSTO TOTAL", 
+                            style:{fill:{patternType: "solid", fgColor: { rgb: "FFFFFF" }},
+                            font:{bold:true} }
+                        }
+                    ],
+                    [
+                        { 
+                            value:"       FECHA", 
+                            style:{fill:{patternType: "solid", fgColor: { rgb: "FFFFFF" }},
+                            font:{bold:true} }
+                        },
+                        { 
+                            value:"      TIPO (TABLA 10)", 
+                            style:{fill:{patternType: "solid", fgColor: { rgb: "FFFFFF" }},
+                            font:{bold:true} }
+                        },
+                        { 
+                            value:"         SERIE", 
+                            style:{fill:{patternType: "solid", fgColor: { rgb: "FFFFFF" }},
+                            font:{bold:true} }
+                        },
+                        { 
+                            value:"       NÚMERO", 
+                            style:{fill:{patternType: "solid", fgColor: { rgb: "FFFFFF" }},
+                            font:{bold:true} }
+                        },
+                        { 
+                            value:"       (TABLA 12)", 
+                            style:{fill:{patternType: "solid", fgColor: { rgb: "FFFFFF" }},
+                            font:{bold:true} }
+                        },
+                    ]
+                ]
+            },
             {
                 // xSteps: 1, // Will start putting cell with 1 empty cell on left most
                 // ySteps: 5, //will put space of 5 rows,
-                ySteps:1,
-                columns:[
-                    {
-                        title: "FECHA"/*`${this.state.nombreProducto}` <- si se puede */,
-                        width: { wpx: 90 }
-                    },
-                    {
-                        title: "TIPO DOCUMENTO",
-                        width: { wpx: 50 }
-                    }/*,{title: ""}*/,
-                    {
-                        title: "SERIE",
-                        width: { wpx: 90 },
-                    },
-                    {
-                        title: "NÚMERO",
-                        width: { wpx: 60 }
-                    },
-                    {
-                        title: "TIPO OPERACIÓN",
-                        width: { wpx: 50 }
-                    },
-                    {
-                        title: "CANTIDAD ENTRADAS",
-                        width: { wpx: 150 }
-                    },
-                    {
-                        title: "COSTO UNITARIO ENTRADAS",
-                        width: { wpx: 150 }
-                    },
-                    {
-                        title: "COSTO TOTAL ENTRADAS",
-                        width: { wpx: 150 }
-                    },
-                    {
-                        title: "CANTIDAD SALIDAS",
-                        width: { wpx: 150 }
-                    },
-                    {
-                        title: "COSTO UNITARIO SALIDAS",
-                        width: { wpx: 150 }
-                    },
-                    {
-                        title: "COSTO TOTAL SALIDAS",
-                        width: { wpx: 150 }
-                    },
-                    {
-                        title: "CANTIDAD SALDO",
-                        width: { wpx: 150 }
-                    },
-                    {
-                        title: "COSTO UNITARIO SALDO",
-                        width: { wpx: 150 }
-                    },
-                    {
-                        title: "COSTO TOTAL SALDO",
-                        width: { wpx: 150 }
-                    },
-                ],
+                ySteps: -1,
+                columns:[],
                 data: data.map(row => {
                     return [
                         {
@@ -560,12 +630,6 @@ class Kardex extends React.Component{
                     required
                 />
                 <button onClick={()=>this.GetKardex()}>Cargar</button>
-                {/* <ReactHTMLTableToExcel  
-                    className="btn btn-info"  
-                    table="tableKardex"  
-                    filename="ReportExcel"  
-                    sheet="Sheet"  
-                    buttonText="Export excel" />   */}
                 <ExcelFile
                     element={
                         <button className="btn btn-outline-success">
