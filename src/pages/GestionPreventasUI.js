@@ -120,13 +120,13 @@ const GestionPreventasUI = props => {
               type="date"
               onChange={props.handleCalendar}
               value={props.FechaPreventas}
-              className="mr-1 mt-1"
+              className="input__linea mr-1 mt-1"
               style={styleCalendar}
             />
           </div>
           <div className="">
             <button
-              className="btn btn-outline-danger ml-1 mr-1"
+              className="boton__Rojo"
               onClick={props.pdfViewer}
             >
               {<i className="fas fa-file-pdf"></i>}
@@ -135,7 +135,7 @@ const GestionPreventasUI = props => {
           <div className="">
             <ExcelFile
               element={
-                <button className="btn btn-outline-success">
+                <button className="boton__verdeOscuro">
                   <i className="fas fa-file-excel"></i>
                 </button>
               }
@@ -247,7 +247,7 @@ const GestionPreventasUI = props => {
                     return (
                       <div align="center">
                         <button
-                          className="btn btn-outline-primary"
+                          className="boton__outline-pequeno--c"
                           onClick={props.handleProcesaPreventa(
                             f.original.IdPreventa
                           )}
@@ -258,7 +258,7 @@ const GestionPreventasUI = props => {
                           // IdPreventa={f.value}
                           value={f.original.IdPreventa}
                           type="button"
-                          className="btn btn-outline-danger ml-3"
+                          className="boton__outline-pequeno--r ml-3"
                           onClick={props.handleOnDeletePreventa(
                             f.original.IdPreventa
                           )}
