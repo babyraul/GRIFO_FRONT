@@ -417,6 +417,7 @@ class Kardex extends React.Component{
             {
                 // xSteps: 1, // Will start putting cell with 1 empty cell on left most
                 // ySteps: 5, //will put space of 5 rows,
+                ySteps: -1,
                 columns:[],
                 data: data.map(row => {
                     return [
