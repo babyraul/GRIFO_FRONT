@@ -2,7 +2,7 @@ import React from "react";
 import "./styles/VerDetallesPresentaciones.css";
 import ReactExport from "react-data-export";
 
-import { BotonGenericoLetrasVerdeClaro } from "../componentes/Plantillas/Botones";
+import { BotonGenericoLetras } from "../componentes/Plantillas/Botones";
 
 const ExcelFile = ReactExport.ExcelFile;
 const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
@@ -176,12 +176,12 @@ function getPresentacionData(
             <div></div>
           )}
           <div className="card-body" align="right">
-            <BotonGenericoLetrasVerdeClaro
+            <BotonGenericoLetras
               type="submit"
               title="Actualizar Presentación"
             >
               Actualizar
-            </BotonGenericoLetrasVerdeClaro>
+            </BotonGenericoLetras>
           </div>
         </div>
       </div>
@@ -485,13 +485,13 @@ function VerDetallesPresentacionUI(props) {
                     </div>
                   )}
                   <div align="right">
-                    <BotonGenericoLetrasVerdeClaro
+                    <BotonGenericoLetras
                       type="submit"
                       value="Actualizar"
                       title="Actualizar Precio"
                     >
                       Actualizar
-                    </BotonGenericoLetrasVerdeClaro>
+                    </BotonGenericoLetras>
                   </div>
                 </div>
               </form>
@@ -601,9 +601,9 @@ function VerDetallesPresentacionUI(props) {
                 <div></div>
               )}
               <div align="right">
-                <BotonGenericoLetrasVerdeClaro type="submit">
+                <BotonGenericoLetras type="submit">
                   Guardar
-                </BotonGenericoLetrasVerdeClaro>
+                </BotonGenericoLetras>
               </div>
             </form>
           </div>

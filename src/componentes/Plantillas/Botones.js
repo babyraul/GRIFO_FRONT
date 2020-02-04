@@ -21,7 +21,7 @@ export const BotonGuardarLetras = function(props) {
   );
 };
 
-export const BotonGenericoLetrasVerdeClaro = function(props) {
+export const BotonGenericoLetras = function(props) {
   return (
     <>
       <button className="boton__verdeClaro--letras" {...props}>
