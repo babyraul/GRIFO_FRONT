@@ -30,9 +30,6 @@ class Kardex extends React.Component{
             dataVentas:{
                 items:[]
             },
-            lista:{
-                items:[]
-            },
             RUC:"",
             RazonSocial:"",
             Codigo:"",
@@ -155,7 +152,7 @@ class Kardex extends React.Component{
             this.setState({
                 dataVentas:items
             })
-            await this.MostrarListaSalidas(this.state.dataVentas.items)
+            await this.MostrarListaSalidas()
                 .then(()=>this.calculoTotales())
 
         } catch (error) {
@@ -166,21 +163,11 @@ class Kardex extends React.Component{
             }
     }
 
-    MostrarListaSalidas = async(items) => {
-        this.state.lista.items=[]
-        let lista = items.map(item=>({
-            ...item,
-            CantidadEntrada:0,
-            CostoUnitarioEntrada:0,
-            CostoTotalEntrada:0,
-            CostoUnitarioSalida:0,
-            CostoTotalSalida:0,
-            CantidadSaldo:0,
-            CostoUnitarioSaldo:0,
-            CostoTotalSaldo:0
-        }))
+    MostrarListaSalidas = async() => {
+        /*this.state.lista.items=[]
+        let lista = items
         
-        this.state.lista.items=(lista)
+        this.state.lista.items=(lista)*/
         //this.setState(this.state.lista)
         // debugger
         //console.log(this.state.FechaInicio)
@@ -201,14 +188,14 @@ class Kardex extends React.Component{
             CostoTotalSaldo:0
         }
         if (inicial.CantidadEntrada == 0 && inicial.CostoTotalEntrada == 0) {
-            this.calculoCostos(this.state.lista.items)
-            this.setState(this.state.lista)
+            this.calculoCostos(this.state.dataVentas.items)
+            this.setState(this.state.dataVentas)
         } else {
-            this.state.lista.items.splice(0,0,inicial)
-            this.calculoCostos(this.state.lista.items)
-            this.setState(this.state.lista)
+            this.state.dataVentas.items.splice(0,0,inicial)
+            this.calculoCostos(this.state.dataVentas.items)
+            this.setState(this.state.dataVentas)
         }
-        console.log(this.state.lista.items)
+        console.log(this.state.dataVentas.items)
         this.tabla()
     }
 
@@ -234,7 +221,7 @@ class Kardex extends React.Component{
 
     calculoTotales = () => {
 
-        const lista = this.state.lista.items
+        const lista = this.state.dataVentas.items
 
         const TotalCantidadEntradas = (total,{CantidadEntrada}) => total + CantidadEntrada
         const TotalCostoUnitarioEntradas = (total,{CostoUnitarioEntrada}) => total + CostoUnitarioEntrada
@@ -613,7 +600,7 @@ class Kardex extends React.Component{
     }
 
     tabla () {
-        const kardex = this.state.lista.items
+        const kardex = this.state.dataVentas.items
         return(
             <React.Fragment>
                 <div /*className="collapse"*/>
@@ -666,7 +653,7 @@ class Kardex extends React.Component{
     }
 
     render(){
-        const kardex = this.state.lista.items
+        const kardex = this.state.dataVentas.items
         const dataExport = this.getDataExportExcel(kardex)
         return(
             <React.Fragment>
