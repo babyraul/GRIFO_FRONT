@@ -330,11 +330,11 @@ class Sucursales extends React.Component{
                                     <i className="fas fa-file-excel"></i>
                                 </button>
                             }
-                            filename={`relación_Empleados`}
+                            filename={`relación_Sucursales_${this.state.nombreEmpresa}`}
                         >
                             <ExcelSheet
                                 dataSet={dataExport}
-                                name="EmpleadosFile"
+                                name="SucursalesFile"
                                         >
                             </ExcelSheet>
                         </ExcelFile>
@@ -414,11 +414,11 @@ class Sucursales extends React.Component{
                                         <i className="fas fa-file-excel"></i>
                                     </button>
                                 }
-                                filename={`relación_Empleados`}
+                                filename={`relación_Sucursales_${this.state.nombreEmpresa}`}
                             >
                                 <ExcelSheet
                                     dataSet={dataExport}
-                                    name="EmpleadosFile"
+                                    name="SucursalesFile"
                                             >
                                 </ExcelSheet>
                             </ExcelFile>
@@ -486,11 +486,11 @@ class Sucursales extends React.Component{
                                     <i className="fas fa-file-excel"></i>
                                 </button>
                             }
-                            filename={`relación_Empleados`}
+                            filename={`relación_Sucursales_${this.state.nombreEmpresa}`}
                             >
                             <ExcelSheet
                                 dataSet={dataExport}
-                                name="EmpleadosFile"
+                                name="SucursalesFile"
                             >
                             </ExcelSheet>
                         </ExcelFile>
