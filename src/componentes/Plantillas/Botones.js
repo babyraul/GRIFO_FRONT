@@ -1,72 +1,66 @@
 import React from "react";
 import "./Estilos.css";
+import LinkButton from "../LinkButton";
 
-export const BotonGuardar = function({children, className, ...props}) {
-  return (
-    <>
-      <button className={`boton__verdeClaro ${className || ""}`} title="Guardar" {...props}>
-        <i className="far fa-save" /> {children}
-      </button>
-    </>
-  );
-};
+const botonGenerator = (defaultClasses, defaultChildren=undefined, title=undefined) => {
 
-export const BotonGuardarLetras = function({children, className, ...props}) {
-  return (
-    <>
-      <button className={`boton__verdeClaro--letras ${className || ""}`} title="Guardar" {...props}>
-        <span>Guardar</span> {children}
-      </button>
-    </>
-  );
-};
+  return ({children, className: extraClasses, ...props}) => {
 
-export const BotonLetras = function({children, className, ...props}) {
-  return (
-    <>
-      <button className={`boton__verdeClaro--letras ${className || ""}`} {...props}>
-         {children}
-      </button>
-    </>
-  );
-};
+    // classes
+    const classes = [];
+    if (extraClasses)   classes.push(extraClasses);
+    if (defaultClasses) classes.push(defaultClasses);
+    const className = classes.join(' ');
 
-export const BotonCancelarLetras = function({children, className, ...props}) {
-    return (
-      <>
-        <button className={`boton__cancelar--letras ${className || ""}`} title="Cancelar" {...props}>
-          <span>Cancelar</span> {children}
-        </button>
-      </>
-    );
-  };
+    // button props
+    const buttonProps = {className, title, ...props};
 
-export const BotonCancelar = function({children, className, ...props}) {
-    return (
-      <>
-        <button className={`boton__pequeno--y ${className || ""}`} title="Cancelar" {...props}>
-        <i className="fas fa-arrow-left"></i> {children}
-        </button>
-      </>
-    );
-  };
+    return (props.to)
+      ? (
+          <LinkButton {...buttonProps} >
+            {defaultChildren} {children}
+          </LinkButton>
+        )
+      : (
+          <button {...buttonProps}>
+            {defaultChildren} {children}
+          </button>
+        )
+  }
+}
 
-  export const BotonBuscar = function({children, className, ...props}) {
-    return (
-      <>
-        <button className={`boton__pequeno--g ${className || ""}`} title="Buscar" {...props}>
-        <i className="fas fa-download"></i> {children}
-        </button>
-      </>
-    );
-  };
+export const BotonGuardar = botonGenerator(
+                                            "boton__verdeClaro",
+                                            (<i className="far fa-save" />),
+                                            "Guardar"
+                                          );
+export const BotonGuardarLetras = botonGenerator(
+                                                  "boton__verdeClaro--letras",
+                                                  (<span>Guardar</span>),
+                                                  "Guardar"
+                                                );
 
-  export const BotonEditar = function({children, className, ...props}) {
-    return (
-      <>
-        <button className={`boton__outline-pequeno--y ${className || ""}`} title="Editar" {...props}>
-        <i className="fas fa-edit"></i> {children}
-        </button>
-      </>
-    );
-  };
+export const BotonLetras = botonGenerator("boton__verdeClaro--letras");
+
+export const BotonCancelar = botonGenerator (
+                                              "boton__cancelar--letras",
+                                              (<i className="fas fa-arrow-left"/>),
+                                              "Cancelar"
+                                            );
+export const BotonCancelarLetras = botonGenerator (
+                                                    "boton__cancelar--letras",
+                                                    (<span>Cancelar</span>),
+                                                    "Cancelar"
+                                                  );
+
+export const BotonBuscar = botonGenerator (
+                                            "boton__pequeno--g",
+                                            (<i className="fas fa-download"/>),
+                                            "Buscar"
+                                          );
+
+export const BotonEditar = botonGenerator (
+                                            "boton__outline-pequeno--y",
+                                            (<i className="fas fa-edit"/>),
+                                            "Editar"
+                                          );
