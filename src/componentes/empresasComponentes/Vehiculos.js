@@ -29,8 +29,12 @@ class Vehiculos extends React.Component{
 
     componentDidMount(){
         this.getEmpresas();
-        
+        this.intervalo=setInterval(this.obtenerVehiculos,1000)
     } 
+
+    componentWillUnmount(){
+        clearInterval(this.intervalo)
+    }
 
     getEmpresas = async () => {
         this.setState({ loading: true, error: null });

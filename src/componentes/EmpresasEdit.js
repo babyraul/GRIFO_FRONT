@@ -24,7 +24,7 @@ class EmpresasEdit extends React.Component {
         // user: null, //User de firebase para el logo
         // uploadValue: 0,
         // uploadValueFirma: 0,
-
+        AddOrEdit:"Edit",
         IdEmpresa:'',
         Ruc:'',
         RazonSocial: null,
@@ -683,19 +683,19 @@ render =() => {
                     <div className="card-body">
 
                     <form onSubmit={this.editEmpresa}>
-                            <ul className="nav nav-pills mb-3" id="pills-tab" role="tablist">
+                            {/* <ul className="nav nav-pills mb-3" id="pills-tab" role="tablist">
                                 <li className="nav-item">
                                     <a className="nav-link active" id="pills-home-tab" data-toggle="pill" href="#pills-home" role="tab" aria-controls="pills-home" aria-selected="false">Datos Generales</a>
                                 </li>
                                 <li className="nav-item">
                                     <a className="nav-link" id="pills-profile-tab" data-toggle="pill" href="#pills-profile" role="tab" aria-controls="pills-profile" aria-selected="false">Logo y Firmas</a>
                                 </li>
-                            </ul>
+                            </ul> */}
 
-                            <div className="tab-content" id="pills-tabContent">
+                            {/* <div className="tab-content" id="pills-tabContent"> */}
 
                                 {/* ################################  Datos Generales ################################### */}
-                                <div className="tab-pane fade show active" id="pills-home" role="tabpanel" aria-labelledby="pills-home-tab">
+                                {/* <div className="tab-pane fade show active" id="pills-home" role="tabpanel" aria-labelledby="pills-home-tab"> */}
                                 <EmpresasAddFormDatosGenerales
                                     state = {this.state}
                                     handleChange = {this.handleChange}
@@ -712,7 +712,7 @@ render =() => {
                                     MonedaChange = {this.MonedaChange}
                                     getMoneda = {this.getMoneda}
                                 />
-                                </div>
+                                {/* </div> */}
                                   {/* ################################   Logos */}
 
                                   <EmpresasAddFormDatosLogoFirmas
@@ -734,7 +734,7 @@ render =() => {
                             </Link>
                             <button className="btn btn-primary" type="submit">Guardar <i className="ml-1 fa fa-save"></i></button>
                         </div>
-                        </div> 
+                        {/* </div>  */}
                     </form>
                   </div>
                 </div>
