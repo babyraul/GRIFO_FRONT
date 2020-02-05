@@ -360,9 +360,8 @@ class EmpresasAddFormDatosGenerales extends React.Component {
                             <input  name="ClaveSolPrincipal" className="empresa_input form-control col-3" value={this.props.state.ClaveSolPrincipal} onChange={this.props.handleChange} type="text" />
                         </div> 
             </React.Fragment>
-        );
+            );
         }
-        
     }
 }
 export default EmpresasAddFormDatosGenerales;
