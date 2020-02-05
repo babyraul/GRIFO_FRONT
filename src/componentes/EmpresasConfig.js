@@ -213,9 +213,9 @@ render = () => {
             }
             
             return(
-                <div className="container text-center">
-                <div className="col">
-                <div className="col col-lg-12"  >
+                <div className="">
+                <div className="">
+                <div className=""  >
                     <div className="card cardEmpresas bg-light ">
                     <div className=" bg-dark text-white text-center card-header">Funcionalidad</div>
                     <div className="card-body">
