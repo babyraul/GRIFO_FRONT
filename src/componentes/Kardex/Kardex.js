@@ -160,7 +160,7 @@ class Kardex extends React.Component{
                 loading: false,
                 error: error,
               });
-            }
+        }
     }
 
     MostrarListaSalidas = async() => {
@@ -195,8 +195,7 @@ class Kardex extends React.Component{
             this.calculoCostos(this.state.dataVentas.items)
             this.setState(this.state.dataVentas)
         }
-        console.log(this.state.dataVentas.items)
-        this.tabla()
+        //console.log(this.state.dataVentas.items)
     }
 
     calculoCostos(items){
@@ -254,7 +253,13 @@ class Kardex extends React.Component{
         return[
             {
                 columns: [
-                    `FORMATO 13.1: "REGISTRO DE INVENTARIO PERMANENTE VALORIZADO - DETALLE DEL INVENTARIO VALORIZADO"`
+                    {
+                        title: `FORMATO 13.1: "REGISTRO DE INVENTARIO PERMANENTE VALORIZADO - DETALLE DEL INVENTARIO VALORIZADO"`
+                    }/*,
+                    {
+                        title:"",
+                        width: { wpx: 150 }
+                    }*/
                 ],
                 data: [
                     [],
@@ -295,7 +300,59 @@ class Kardex extends React.Component{
                 ]
             },
             {//ySteps: -1,
-                columns:[],
+                columns:
+                [
+                    {title:""},
+                    {
+                        title:"",
+                        width: { wpx: 150 }
+                    },
+                    {title:""},
+                    {
+                        title:"",
+                        width: { wpx: 100 }
+                    },
+                    {
+                        title:"",
+                        width: { wpx: 100 }
+                    },
+                    {
+                        title:"",
+                        width: { wpx: 120 }
+                    },
+                    {
+                        title:"",
+                        width: { wpx: 120 }
+                    },
+                    {
+                        title:"",
+                        width: { wpx: 120 }
+                    },
+                    {
+                        title:"",
+                        width: { wpx: 120 }
+                    },
+                    {
+                        title:"",
+                        width: { wpx: 120 }
+                    },
+                    {
+                        title:"",
+                        width: { wpx: 120 }
+                    },
+                    {
+                        title:"",
+                        width: { wpx: 120 }
+                    },
+                    {
+                        title:"",
+                        width: { wpx: 120 }
+                    },
+                    {
+                        title:"",
+                        width: { wpx: 120 }
+                    }
+                ],
                 data:
                 [
                     [
@@ -527,7 +584,7 @@ class Kardex extends React.Component{
                     [
                         { 
                             value:"        TOTALES", 
-                            style:{fill:{patternType: "solid", fgColor: { rgb: "FFFFFF" }},
+                            style:{fill:{patternType: "none", fgColor: { rgb: "FFFFFF" }},
                             font:{bold:true} }
                         },
                         {
@@ -718,7 +775,7 @@ class Kardex extends React.Component{
                     >
                     </ExcelSheet>
                 </ExcelFile>
-                {this.tabla()}
+                {/*this.tabla()*/}
             </React.Fragment>
         )
     }
