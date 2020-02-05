@@ -23,7 +23,7 @@ class Vehiculos extends React.Component{
 
     componentDidMount(){
         this.obtenerVehiculos()
-        this.intervalo=setInterval(this.obtenerVehiculos,1000)
+        this.intervalo=setInterval(this.obtenerVehiculos,1500)
     } 
 
     
@@ -40,7 +40,7 @@ class Vehiculos extends React.Component{
                 loading: false,
                 dataVehiculos: data
             })
-            console.log(data)
+            // console.log(data)
         }catch(error){
             this.setState({loading: false, error: error})
         }
@@ -50,7 +50,7 @@ class Vehiculos extends React.Component{
             Estado: e.target.value
         });
     }
-
+    
 
     render(){
         if(this.state.loading === true && this.state.dataVehiculos=== undefined){
@@ -91,6 +91,7 @@ class Vehiculos extends React.Component{
                                 <VehiculosDeEmpresaList
                                     state = {this.state}
                                     vehiculosFiltrados = {vehiculosFiltrados}
+                                    RemoveVehiculo = {this.RemoveVehiculo}
                                 />
 
                                 <div align ="right" >

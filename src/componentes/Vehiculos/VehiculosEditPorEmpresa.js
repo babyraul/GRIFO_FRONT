@@ -71,6 +71,25 @@ class VehiculosEditPorEmpresa extends React.Component{
             this.props.history.push('/empresas/vehiculos')
     }
 
+    RemoveVehiculo = () => {
+        this.setState({ loading: true, error: null });
+        try {
+            fetch(`/api/vehiculos/delete/${this.state.IdVehiculo}`,{
+                method:"DELETE",
+                headers: {
+                    Accept: "application/json",
+                    "Content-Type": "application/json"
+                }
+            })
+        } catch (error) {
+            this.setState({
+                loading: false,
+                error: error
+            });
+        }
+        this.props.history.push('/empresas/vehiculos')
+    }
+
     render(){
         return(
             <React.Fragment>
@@ -78,7 +97,14 @@ class VehiculosEditPorEmpresa extends React.Component{
                     <div className="row justify-content-md-center">
                         <div className="col col-lg-12"  >
                             <div className="card cardEmpresas bg-light ">
-                                <div className=" bg-dark text-white text-center card-header">Vehículos para Traslado</div>{/* Dinamico la Serie y número correlativo */}
+                                <div className=" bg-dark text-white text-center card-header">
+                                    Vehículos para Traslado 
+                                    <button 
+                                        className="btn btn-outline-warning"
+                                        onClick={this.RemoveVehiculo}>
+                                        <i className="fas fa-trash-alt"></i>
+                                    </button>
+                                </div>{/* Dinamico la Serie y número correlativo */}
 
                                 <div className="card-body">
                                     <form onSubmit={this.EditVehiculo}>
