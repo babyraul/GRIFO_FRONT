@@ -29,6 +29,7 @@ constructor(){
             // user: null, //User de firebase para el logo
             // uploadValue: 0,
             // uploadValueFirma: 0,
+            AddOrEdit:"Add",
             mostrarLogos: false,
             RucPre:"",
             Ruc: null,
