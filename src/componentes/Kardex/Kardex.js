@@ -104,7 +104,7 @@ class Kardex extends React.Component{
           await fetch(`/api/kardex/InfoEmpresa`)
           .then(res => res.json())
           .then(data => {
-            console.log(data)
+            //console.log(data)
             this.setState({
                 loading:false,
                 RUC:data[0].Ruc,
@@ -208,7 +208,7 @@ class Kardex extends React.Component{
     }
 
     calculoCostos(items){
-        console.log(items)
+        //console.log(items)
         let ultimoCosto = 0
         items[0].CostoTotalEntrada = items[0].CantidadEntrada * items[0].CostoUnitarioEntrada
         items[0].CantidadSaldo += items[0].CantidadEntrada
@@ -913,6 +913,7 @@ class Kardex extends React.Component{
                     min = "0"
                     onChange = {this.handleChange}
                     value = {this.state.stockInicial}
+                    onFocus = {(e)=>e.target.select()}
                 />
                 <label>Costo de Entradas</label>
                 <input
@@ -922,6 +923,7 @@ class Kardex extends React.Component{
                     min = "0"
                     onChange = {this.handleChange}
                     value = {this.state.costoInicial}
+                    onFocus = {(e)=>e.target.select()}
                 />
                 <label>Fecha Inicio</label>
                 <input
@@ -956,7 +958,7 @@ class Kardex extends React.Component{
                     >
                     </ExcelSheet>
                 </ExcelFile>
-                {this.tabla()}
+                {/* {this.tabla()} */}
             </React.Fragment>
         )
     }
