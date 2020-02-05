@@ -9,6 +9,10 @@ import ReactTable from "react-table";
 import "react-table/react-table.css";
 import matchSorter from "match-sorter";
 import jsPDF from "jspdf";
+import ReactExport from "react-data-export";
+
+const ExcelFile = ReactExport.ExcelFile;
+const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
 
 class Sucursales extends React.Component{
 
@@ -119,7 +123,6 @@ class Sucursales extends React.Component{
           columns:[
             {header: 'NOMBRE', dataKey: 'Nombre'},
             {header: 'UBIGEO', dataKey: 'NombreUbigeo'},
-            {header: 'DIRECCIÓN', dataKey: 'Direccion'},
             {header: 'TELÉFONO', dataKey: 'Telefono'},
             {header: 'CELULAR', dataKey: 'Celular'},
             {header: 'DIRECCIÓN', dataKey: 'Direccion'},
@@ -137,6 +140,98 @@ class Sucursales extends React.Component{
     
         doc.save(`relación_Sucursales_${this.state.nombreEmpresa}.pdf`);
     }
+
+    getDataExportExcel(dataSet) {
+        return [
+          {
+            columns: [
+              {
+                title: `RELACION DE SUCURSALES ${this.state.buscarEstado.toUpperCase()}S- ${this.state.nombreEmpresa} -`,
+                width: { wpx: 80 }
+              }
+            ],
+            data:[]
+          },
+          {
+            columns:[
+              {
+                title: `NOMBRE`,
+                width: { wpx: 150 }
+              },
+              {
+                title: `UBIGEO `,
+                width: { wpx: 150 }
+              },
+              {
+                title: `TELÉFONO `,
+                width: { wpx: 80 }
+              },
+              {
+                title: `CELULAR  `,
+                width: { wpx: 150 }
+              },
+              {
+                title: `DIRECCIÓN`,
+                width: { wpx: 150 }
+              },
+              {
+                title: `CÓDIGO DE ESTABLECIMIENTO`,
+                width: { wpx: 150 }
+              },
+              {
+                title: `CORREO ELECTRÓNICO`,
+                width: { wpx: 150 }
+              }
+            ],
+            data: dataSet.map(row => {
+              return [
+                {
+                  value: row.Nombre,
+                  style: {
+                    fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+                  }
+                },
+                {
+                  value: row.NombreUbigeo,
+                  style: {
+                    fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+                  }
+                },
+                {
+                  value: row.Telefono,
+                  style: {
+                    fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+                  }
+                },
+                {
+                  value: row.Celular,
+                  style: {
+                    fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+                  }
+                },
+                {
+                  value: row.Direccion,
+                  style: {
+                    fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+                  }
+                },
+                {
+                  value: row.Codigo,
+                  style: {
+                    fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+                  }
+                },
+                {
+                    value: row.CorreoElectronico,
+                    style: {
+                      fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+                    }
+                }
+              ];
+            })
+          }
+        ];
+    }
     
     //para mostrar si es principal 1 = Si , 0 = No
     showPrincipal(principal){
@@ -149,6 +244,13 @@ class Sucursales extends React.Component{
     }
 
     render(){
+
+        const sucursales = this.state.data.sucursales.filter((sucursales) => {
+            return sucursales.Nombre.concat(sucursales.Codigo).toLowerCase().includes(this.state.buscar.toLowerCase()) 
+                && sucursales.Estado===this.state.buscarEstado &&
+                sucursales.RazonSocial === this.state.buscarEmpresa
+            })
+        const dataExport = this.getDataExportExcel(sucursales)
 
         if (this.state.loading === true && this.state.data=== undefined) {
             return (
@@ -222,6 +324,20 @@ class Sucursales extends React.Component{
                             onClick={this.handleSavePDF}> 
                             <i className="fas fa-file-pdf" ></i>
                         </button>
+                        <ExcelFile
+                            element={
+                                <button className="btn btn-outline-success" type="button">
+                                    <i className="fas fa-file-excel"></i>
+                                </button>
+                            }
+                            filename={`relación_Empleados`}
+                        >
+                            <ExcelSheet
+                                dataSet={dataExport}
+                                name="EmpleadosFile"
+                                        >
+                            </ExcelSheet>
+                        </ExcelFile>
                         </div>
                     </form>
                     <div>
@@ -292,6 +408,20 @@ class Sucursales extends React.Component{
                                 onClick={this.handleSavePDF}> 
                                 <i className="fas fa-file-pdf" ></i>
                             </button>
+                            <ExcelFile
+                                element={
+                                    <button className="btn btn-outline-success" type="button">
+                                        <i className="fas fa-file-excel"></i>
+                                    </button>
+                                }
+                                filename={`relación_Empleados`}
+                            >
+                                <ExcelSheet
+                                    dataSet={dataExport}
+                                    name="EmpleadosFile"
+                                            >
+                                </ExcelSheet>
+                            </ExcelFile>
                             </div>
                         </form>
                         <div>
@@ -350,6 +480,20 @@ class Sucursales extends React.Component{
                             onClick={this.handleSavePDF}> 
                             <i className="fas fa-file-pdf" ></i>
                         </button>
+                        <ExcelFile
+                            element={
+                                <button className="btn btn-outline-success" type="button">
+                                    <i className="fas fa-file-excel"></i>
+                                </button>
+                            }
+                            filename={`relación_Empleados`}
+                            >
+                            <ExcelSheet
+                                dataSet={dataExport}
+                                name="EmpleadosFile"
+                            >
+                            </ExcelSheet>
+                        </ExcelFile>
                         </div>
                     </form>
 

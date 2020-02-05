@@ -7,6 +7,10 @@ import parent_icon_header from "../../componentes/images/icons8-barcode-52.png";
 import child_icon_header from "../../componentes/images/icons8-clipboard-52.png";
 import EmpleadosList from './EmpleadosList'
 import jsPDF from "jspdf";
+import ReactExport from "react-data-export";
+
+const ExcelFile = ReactExport.ExcelFile;
+const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
 
 class Empleados extends React.Component{
 
@@ -78,7 +82,7 @@ class Empleados extends React.Component{
           body: this.state.data.empleados.filter((empleados) => {
             return empleados.Nombres.concat(empleados.Apellidos).toLowerCase()
                 .includes(this.state.buscar.toLowerCase()) && empleados.Estado===this.state.buscarEstado
-                }),
+          }),
           columns:[
             {header: 'DNI', dataKey: 'DNI'},
             {header: 'NOMBRES', dataKey: 'Nombres'},
@@ -100,8 +104,116 @@ class Empleados extends React.Component{
         doc.save("relación_Empleados.pdf");
     }
 
+    getDataExportExcel(dataSet) {
+        return [
+          {
+            columns: [
+              {
+                title: `RELACION DE EMPLEADOS ${this.state.buscarEstado.toUpperCase()}S`,
+                width: { wpx: 80 }
+              }
+            ],
+            data:[]
+          },
+          {
+            columns:[
+              {
+                title: `DNI`,
+                width: { wpx: 150 }
+              },
+              {
+                title: `NOMBRES`,
+                width: { wpx: 150 }
+              },
+              {
+                title: `APELLIDOS `,
+                width: { wpx: 150 }
+              },
+              {
+                title: `TELÉFONO `,
+                width: { wpx: 80 }
+              },
+              {
+                title: `CELULAR  `,
+                width: { wpx: 150 }
+              },
+              {
+                title: `DIRECCIÓN`,
+                width: { wpx: 150 }
+              },
+              {
+                title: `CORREO ELECTRÓNICO`,
+                width: { wpx: 150 }
+              },
+              {
+                title: `FECHA DE INGRESO`,
+                width: { wpx: 150 }
+              }
+            ],
+            data: dataSet.map(row => {
+              return [
+                {
+                  value: row.DNI,
+                  style: {
+                    fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+                  }
+                },
+                {
+                  value: row.Nombres,
+                  style: {
+                    fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+                  }
+                },
+                {
+                  value: row.Apellidos,
+                  style: {
+                    fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+                  }
+                },
+                {
+                  value: row.Telefono,
+                  style: {
+                    fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+                  }
+                },
+                {
+                  value: row.Celular,
+                  style: {
+                    fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+                  }
+                },
+                {
+                  value: row.Direccion,
+                  style: {
+                    fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+                  }
+                },
+                {
+                  value: row.Correo,
+                  style: {
+                    fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+                  }
+                },
+                {
+                    value: row.FechaIngreso,
+                    style: {
+                      fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+                    }
+                }
+              ];
+            })
+          }
+        ];
+    }
+
     render(){
 
+        const empleados = this.state.data.empleados.filter((empleados) => {
+            return empleados.Nombres.concat(empleados.Apellidos).toLowerCase()
+                .includes(this.state.buscar.toLowerCase()) && empleados.Estado===this.state.buscarEstado
+        })
+        const dataExport = this.getDataExportExcel(empleados)
+        
         if (this.state.loading === true && this.state.data === undefined) {
             return (
               <React.Fragment>
@@ -145,6 +257,20 @@ class Empleados extends React.Component{
                                         Nuevo<i className="ml-1 fa fa-user-plus" title="Nuevo Empleado"></i>
                                     </Link>
                                     <button title="Guardar PDF" className="btn btn-outline-danger ml-1 mr-1" onClick={(e)=>this.handleSavePDF(e)}> <i className="fas fa-file-pdf" ></i></button>
+                                    <ExcelFile
+                                        element={
+                                            <button className="btn btn-outline-success" type="button">
+                                            <i className="fas fa-file-excel"></i>
+                                            </button>
+                                        }
+                                        filename={`relación_Empleados`}
+                                        >
+                                        <ExcelSheet
+                                            dataSet={dataExport}
+                                            name="EmpleadosFile"
+                                        >
+                                        </ExcelSheet>
+                                    </ExcelFile>
                                 </div>
                             </div>
                             
@@ -188,6 +314,20 @@ class Empleados extends React.Component{
                                             Nuevo<i className="ml-1 fa fa-user-plus" title="Nuevo Empleado"></i>
                                         </Link>
                                         <button title="Guardar PDF" className="btn btn-outline-danger ml-1 mr-1" onClick={(e)=>this.handleSavePDF(e)}> <i className="fas fa-file-pdf" ></i></button>
+                                        <ExcelFile
+                                            element={
+                                                <button className="btn btn-outline-success" type="button">
+                                                <i className="fas fa-file-excel"></i>
+                                                </button>
+                                            }
+                                            filename={`relación_Empleados`}
+                                            >
+                                            <ExcelSheet
+                                                dataSet={dataExport}
+                                                name="EmpleadosFile"
+                                            >
+                                            </ExcelSheet>
+                                        </ExcelFile>
                                     </div>
                                 </div>
                                 
@@ -221,6 +361,20 @@ class Empleados extends React.Component{
                                     Nuevo<i className="ml-1 fa fa-user-plus" title="Nuevo Empleado"></i>
                                 </Link>
                                 <button title="Guardar PDF" className="btn btn-outline-danger ml-1 mr-1" onClick={(e)=>this.handleSavePDF(e)}> <i className="fas fa-file-pdf" ></i></button>
+                                <ExcelFile
+                                    element={
+                                        <button className="btn btn-outline-success" type="button">
+                                        <i className="fas fa-file-excel"></i>
+                                        </button>
+                                    }
+                                    filename={`relación_Empleados`}
+                                    >
+                                    <ExcelSheet
+                                        dataSet={dataExport}
+                                        name="EmpleadosFile"
+                                    >
+                                    </ExcelSheet>
+                                </ExcelFile>
                             </div>
                         </div>         
                     </form>
