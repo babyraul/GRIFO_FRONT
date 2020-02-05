@@ -15,8 +15,8 @@ function Modal({isOpen, handleKeyUp, onClose, children}) {
   )
 
   return ReactDOM.createPortal(
-    <div className="Modal" onKeyUp={_handleKeyUp} onClick={onClose} tabIndex='-1'>
-      <div className="Modal__container" onClick={ e => e.stopPropagation() }>
+    <div className="Modal" onKeyUp={_handleKeyUp} onMouseDown={onClose} tabIndex='-1'>
+      <div className="Modal__container" onMouseDown={ e => e.stopPropagation() }>
         <button
           className="Modal__close-button"
           onClick={onClose}
