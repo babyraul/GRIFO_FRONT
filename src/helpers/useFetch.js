@@ -1,8 +1,11 @@
 import {useState, useEffect} from 'react';
 import Notify from '../componentes/Notify';
+import validarStatusCode from './validarStatusCode';
 
 /**
- * Hook que hace un get al `url` especificado, lo guarda en un estado y lo devuelve.
+ * Hook que hace un get al `url` especificado,
+ * chequea el **Status Code** y notifica en caso de error,
+ * y el resultado lo guarda en un estado y lo devuelve el estado.
  *
  * @param {String} url - url donde se hará un simple Get
  * @param {*} initialState - Estado inicial a devolver antes de que finalice el fetch
@@ -23,6 +26,8 @@ const useFetch = (url, options={}, initialState=null, deps=[]) => {
                 Notify("Hubo un problema en la comunicación con el servidor", "error")
                 return
             })
+            if (! validarStatusCode(respuesta, options)) return
+
             const data = await respuesta.json()
             setData(data)
         })()
