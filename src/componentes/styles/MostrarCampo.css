@@ -1,0 +1,8 @@
+  .mostrar__campo > div{
+    background-color: transparent;
+    border-bottom: 2px solid #a4a1a1;
+    font-size: 16px;
+    padding: 0px 20px;
+    height: 40px;
+    color: #464646;
+  }
