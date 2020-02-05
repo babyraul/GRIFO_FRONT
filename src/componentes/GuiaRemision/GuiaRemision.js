@@ -378,7 +378,7 @@ class GuiaRemision extends React.Component{
                                         </div>
                                         {/* Motivo de translado */}
                                         <div className="row form-group col-12">
-                                            <label className="col-2" >Otro Documento</label> 
+                                            <label className="col-2" >Documento</label> 
                                             <button  id="docOrigen" className="btn btn-outline-dark dropdown-toggle col-2" name="docOrigen" aria-haspopup="true" aria-expanded="false" />{/* Modal */}
                                             <label className="col-2" >Motivo de Traslado</label> 
                                             <select  className="btn btn-outline-dark dropdown-toggle col-6" aria-haspopup="true" name="IdMotivoDeTraslado" value={this.state.IdMotivoDeTraslado} onChange={this.handleChangeUnicos}>{
@@ -562,6 +562,14 @@ class GuiaRemision extends React.Component{
                                                 />
                                             </div>
                                         </div>
+
+                                        <div className="row form-group col-12">
+                                            <label className="col-2" >PRODUCTOS</label> 
+                                        </div>
+                                        <div className="row form-group col-12">
+                                             
+                                        </div>
+
                                     {/* </form> */}
                                 </div>
                             </div>

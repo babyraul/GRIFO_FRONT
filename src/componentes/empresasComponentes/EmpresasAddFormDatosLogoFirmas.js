@@ -74,69 +74,61 @@ class EmpresasAddFormDatosLogoFirmas extends React.Component {
 
     render(){
         return (
-                <div className="tab-pane fade" id="pills-profile" role="tabpanel" aria-labelledby="pills-profile-tab">
-                    <div className="tab-pane fade show active" id="pills-home" role="tabpanel" aria-labelledby="pills-home-tab">
-                            {/* #### LOGO #### */}
-
-                        {/* {this.renderLoginButton()} */}
-                <div>
-                    {/* <img src={this.state.user.photoURL} width="170px" height="170px" alt={this.state.user.displayName}/>
-                    <p>Hola {this.state.user.displayName}!</p>
-                    <button onClick={this.handleLogout}>Salir</button> */}
-                    <div>
-                        <div className="row form-group col-12 ml-1">
-                        <div className="input-group-prepend">
-                            <span className="input-group-text" id="inputGroupFileAddon01">Logo</span>
-                        </div>
-                        <div className="custom-file col-10">
-                            <input 
-                            type="file" 
-                            className="custom-file-input" 
-                            aria-describedby="inputGroupFileAddon01" 
-                            id="logoInput"  
-                            onChange={this.props.SubirLogo}>
-                            </input>
-                            <label className="custom-file-label" align="left">Buscar Logo...</label>
-                        </div>
-                    </div>
-                    <div className="row form-group col-12 ">
-                    {/* <progress value={this.props.state.uploadValue} max="100"></progress> 
-                    <br/>*/}
-                        
-                        <div id="visorLogo"/>
-                            <img name="Logo" src={this.props.state.Logo}></img>
-                        </div>
-                                        {/* #### FIRMA #### */}
-                    <div className="input-group col-12">
-                        <div className="input-group-prepend">
-                            <span className="input-group-text" id="inputGroupFileAddon02">Firma</span>
-                        </div>
-                            <div className="custom-file col-10">
-                                {/*Logo <FileUploader ref="uploader" name="Logo"/>*/}
-                                <input 
-                                
+                        <div>
+                            {/* <img src={this.state.user.photoURL} width="170px" height="170px" alt={this.state.user.displayName}/>
+                            <p>Hola {this.state.user.displayName}!</p>
+                            <button onClick={this.handleLogout}>Salir</button> */}
+                            <div>
+                                <div className="row form-group col-12 ml-1">
+                                <div className="input-group-prepend">
+                                    <span className="input-group-text" id="inputGroupFileAddon01">Logo</span>
+                                </div>
+                                <div className="custom-file col-10">
+                                    <input 
                                     type="file" 
                                     className="custom-file-input" 
-                                    aria-describedby="inputGroupFileAddon02" 
-                                    id="FirmaInput" name="Firma" 
-                                    onChange={this.props.SubirFirma}>
-                                </input>
-                                <label className="custom-file-label" align="left">Buscar Firma...</label>
-                                <div className="invalid-feedback">Subir una imagen por favor</div>
+                                    aria-describedby="inputGroupFileAddon01" 
+                                    id="logoInput"  
+                                    onChange={this.props.SubirLogo}>
+                                    </input>
+                                    <label className="custom-file-label" align="left">Buscar Logo...</label>
+                                </div>
+                            </div>
+                            <div className="row form-group col-12 ">
+                            {/* <progress value={this.props.state.uploadValue} max="100"></progress> 
+                            <br/>*/}
                                 
+                                <div id="visorLogo"/>
+                                    <img name="Logo" src={this.props.state.Logo}></img>
+                                </div>
+                                                {/* #### FIRMA #### */}
+                            <div className="input-group col-12">
+                                <div className="input-group-prepend">
+                                    <span className="input-group-text" id="inputGroupFileAddon02">Firma</span>
+                                </div>
+                                    <div className="custom-file col-10">
+                                        {/*Logo <FileUploader ref="uploader" name="Logo"/>*/}
+                                        <input 
+                                        
+                                            type="file" 
+                                            className="custom-file-input" 
+                                            aria-describedby="inputGroupFileAddon02" 
+                                            id="FirmaInput" name="Firma" 
+                                            onChange={this.props.SubirFirma}>
+                                        </input>
+                                        <label className="custom-file-label" align="left">Buscar Firma...</label>
+                                        <div className="invalid-feedback">Subir una imagen por favor</div>
+                                        
+                                    </div>
+                                </div>
+                                <div className="row form-group col-12 ">
+                                    {/* <progress value={this.props.state.uploadValueFirma} max="100"></progress>
+                                    <br/> */}
+                                <div id="visorFirma"/>
+                                    <img name="Firma" src={this.props.state.Firma}></img>
+                                </div>
                             </div>
                         </div>
-                        <div className="row form-group col-12 ">
-                            {/* <progress value={this.props.state.uploadValueFirma} max="100"></progress>
-                            <br/> */}
-                        <div id="visorFirma"/>
-                            <img name="Firma" src={this.props.state.Firma}></img>
-                        </div>
-                    </div>
-                </div>
-
-                    </div>
-                </div>
         );
     }
 }

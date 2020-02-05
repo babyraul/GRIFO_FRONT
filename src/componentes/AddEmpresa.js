@@ -623,7 +623,7 @@ render = () =>{
                     <div className="card-body">
 
                         <form onSubmit={this.newEmpresa}>
-                            <ul className="nav nav-pills mb-3" id="pills-tab" role="tablist">
+                            {/* <ul className="nav nav-pills mb-3" id="pills-tab" role="tablist">
                                 <li className="nav-item">
                                     <a className="nav-link active" id="pills-sunat-tab" data-toggle="pill" href="#pills-sunat" role="tab" aria-controls="pills-sunat" aria-selected="true">Datos Sunat</a>
                                 </li>
@@ -633,8 +633,8 @@ render = () =>{
                                 <li className="nav-item" hidden={!this.state.mostrarLogos}>
                                     <a className="nav-link" id="pills-profile-tab" data-toggle="pill" href="#pills-profile" role="tab" aria-controls="pills-profile" aria-selected="false">Logo y Firmas</a>
                                 </li>
-                            </ul>
-                            <div className="tab-content" id="pills-tabContent">
+                            </ul> */}
+                            {/* <div className="tab-content" id="pills-tabContent"> */}
                             {/* ################################ Datos Sunat ############# */}
                                 <EmpresasAddFormDatosSunat
                                     state = {this.state}
@@ -642,7 +642,7 @@ render = () =>{
                                     handleSubmitRUC = {this.handleSubmitRUC}
                                 />
                             {/* ################################  Datos Generales ################################### */}
-                            <div className="tab-pane fade" id="pills-home" role="tabpanel" aria-labelledby="pills-home-tab">
+                            {/* <div className="tab-pane fade" id="pills-home" role="tabpanel" aria-labelledby="pills-home-tab"> */}
                                 <EmpresasAddFormDatosGenerales
                                     state = {this.state}
                                     handleChange = {this.handleChange}
@@ -659,9 +659,9 @@ render = () =>{
                                     MonedaChange = {this.MonedaChange}
                                     getMoneda = {this.getMoneda}
                                 />
-                            </div>
+                            {/* </div> */}
                       {/* ################################################ LOGO Y FIRMAS #######################################################*/}
-                                
+                            <div hidden={!this.state.mostrarLogos}>
                                 <EmpresasAddFormDatosLogoFirmas
                                     state = {this.state}
                                     // handleLogout = {this.handleLogout}
@@ -673,8 +673,8 @@ render = () =>{
                                     SubirLogo = {this.SubirLogo}
                                     SubirFirma = {this.SubirFirma}
                                 />
-
                             </div>
+                            {/* </div> */}
                             
                         <div align="center">
                             <Link className="btn btn-secondary m-3" to="/empresas">
