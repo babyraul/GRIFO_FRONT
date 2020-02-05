@@ -1,5 +1,7 @@
 import React from 'react';
-
+import SelectSearch from "react-select-search";
+import "../../pages/styles/SelectSearch.css";
+import Notify from '../Notify';
 
 class GuiaRemision extends React.Component{
 
@@ -22,13 +24,10 @@ class GuiaRemision extends React.Component{
             TipoDocDestinatario:"RUC",
             NumeroDocDestinatario:"",
             RazonSocialDestinatario:"",
-            LicenciaTransportista:"",
-            NumeroDocTransportista:"",
-            DocumentoTransportista:"DNI",
-            Modelo:"",
-            Placa:"",
-            tipoTransporte:"PUBLICO",
-            
+            IdTransportista:'',
+            IdCoTransportista:'',
+            HabilitarCoPiloto:false,
+
             UbigeoSalida: "",
             RegionSalida: "",
             ProvinciaSalida: "",
@@ -48,8 +47,15 @@ class GuiaRemision extends React.Component{
             dataprovLlegada: [],
             datadistLlegada: [],
 
-            vehiculos:[],
-            transportistas:[]
+            dataVehiculos: {
+                Vehiculos:[]
+            },
+            dataTransportistas: {
+                Transportistas:[]
+            },
+            dataCoTransportistas:[],
+
+            
         }
 
     }
@@ -58,17 +64,40 @@ class GuiaRemision extends React.Component{
         this.getInfoSucursal();
         this.getMotivosDeTraslado();
         this.listaUbigeos();
+        this.getVehiculos();
+        this.getTransportistas();
         //setInterval(this.listaClientes,5000);
 
     }
 
-    addVehiculo = () => {
-
-        console.log("vehiculo")
+    getVehiculos = async () =>{
+        this.setState({loading:true, error:null})
+        try {
+            const response = await fetch('/api/vehiculos/');
+            const data = await response.json();
+            this.setState({
+                loading: false,
+                dataVehiculos: data
+            })
+            // console.log(data)
+        }catch(error){
+            this.setState({loading: false, error: error})
+        }
     }
-    
-    addTransportista = () => {
-        console.log("transportista")
+
+    getTransportistas = async () =>{
+        this.setState({loading:true, error:null})
+        try {
+            const response = await fetch('/api/transportistas/');
+            const data = await response.json();
+            this.setState({
+                loading: false,
+                dataTransportistas: data
+            })
+            // console.log(data)
+        }catch(error){
+            this.setState({loading: false, error: error})
+        }
     }
 
     getMotivosDeTraslado = async() => {
@@ -229,6 +258,62 @@ class GuiaRemision extends React.Component{
         });
         console.log(e.target.name, e.target.value)
     };
+
+    handleVehiculoChange(e){
+        //console.log(e.value) 
+        this.state.IdVehiculo = e.value 
+        console.log("IdVehiculo ", e.value)
+    }
+
+    ListaVehiculos = (Vehiculos) =>{
+        return Vehiculos.map(Vehiculo => {
+            //console.log(producto)
+            return { name: Vehiculo.Modelo.concat(', ',Vehiculo.Placa), value: Vehiculo.IdVehiculo };
+        });
+    }
+
+    handleTransportistaChange(e){
+        //console.log(e.value) 
+        this.state.IdTransportista = e.value 
+        this.setState({
+            HabilitarCoPiloto: false
+        })
+        console.log("IdTransportista ", e.value)
+    }
+
+    ListaTransportistas = (Transportistas) =>{
+        return Transportistas.map(Transportista => {
+            //console.log(producto)
+            return { name: Transportista.Empleado, value: Transportista.IdTransportista };
+        });
+    }
+
+    handleChangeCheckBox = (e) => {
+
+        const coTransportistas = this.state.dataTransportistas.Transportistas.filter(coTransportista => {
+            return coTransportista.IdTransportista != this.state.IdTransportista
+        })
+
+        if(this.state.HabilitarCoPiloto == false){
+            // Aqui debe ir la llamada a crear la nueva lista sin el id del transportista seleccionado
+            if(coTransportistas.length > 0){
+                this.setState({ 
+                    HabilitarCoPiloto:true,
+                    dataCoTransportistas:coTransportistas
+                })
+            }else {
+                return Notify("Registre otro Transportista", "warning", 1500);
+            }
+
+            console.log(coTransportistas)
+          } else {
+            this.setState({ 
+                HabilitarCoPiloto:false
+            })
+            // Aqui debemos poner la lista a cero. incluyendo el IdCopiloto
+          }
+        
+    }
 
     newGuíaRemisión = () => {
 
@@ -429,99 +514,53 @@ class GuiaRemision extends React.Component{
 
                                         {/* Tipo de transporte e info de vehículos */}
                                         <div className="row form-group col-12 ">
-                                            <label className="col-2" >Tipo de Transporte</label> 
-                                            <select onChange={this.handleChangeUnicos} className="btn btn-outline-dark dropdown-toggle col-2" name="tipoTransporte" aria-haspopup="true" aria-expanded="false" >
-                                                <option value="PUBLICO" defaultValue>PUBLICO</option>
-                                                <option value="PRIVADO">PRIVADO</option>
-                                            </select>
-                                            <label className="col-1" >Placa </label> 
-                                            <input required
-                                                name="Placa" 
-                                                className="empresa_input form-control col-2" 
-                                                type="text"
-                                                onChange={this.handleChangeUnicos}
+                                            <label className="col-3" >Vehículo:  </label> 
+                                            <label className="col-1" ></label> 
+                                            <SelectSearch
+                                                name="IdVehiculo"
+                                                value={this.state.IdVehiculo}
+                                                onChange={(e)=>this.handleVehiculoChange(e)}
+                                                options={this.ListaVehiculos(this.state.dataVehiculos.Vehiculos)}
+                                                className="select-search-box"
+                                                placeholder="Seleccionar Vehiculo"
+                                                required
                                             />
-                                            <label className="col-1" >Modelo </label> 
-                                            <input required
-                                                name="Modelo" 
-                                                className="empresa_input form-control col-2" 
-                                                type="text"
-                                                onChange={this.handleChangeUnicos}
-                                            />
-                                            <label className="col-1"></label>
-                                            <button required
-                                                name="AddVehiculo" 
-                                                className="empresa_button form-control col-1" 
-                                                type="text"
-                                                onClick={this.addVehiculo}
-                                            > Add</button>
-                                        </div>
-                                        {/* Tabla con la lista de vehículos */}
-                                        <div className="row form-group col-12">
-                                            <label className="col-2"></label>
-                                            <table className="table table-hover col-8">
-                                                <thead className="text-center bg-dark text-white">
-                                                    <tr>
-                                                        <th scope="col-1">Nro.</th>
-                                                        <th scope="col-2">Nro. Placa</th>
-                                                        <th scope="col-2">Modelo</th>
-                                                        <th scope="col-2">Acción</th>
-                                                    </tr>
-                                                </thead>
-                                                <tbody>
-                                                    {/* {listEmpresas(this.props.empresasFiltradas, this.props.handleOnClick)} */}
-                                                </tbody>
-                                            </table>
                                         </div>
                                         {/* Info Transportista */}
                                         <div className="row form-group col-12 ">
-                                            <label className="col-2" >Tipo de Documento</label> 
-                                            <select onChange={this.handleChangeUnicos} className="btn btn-outline-dark dropdown-toggle col-2" name="DocumentoTransportista" aria-haspopup="true" aria-expanded="false" >
-                                                <option value="DTSoRUC">DT.S/RUC</option>
-                                                <option defaultValue="DNI" selected>DNI</option>
-                                                <option value="CEXT">C. EXT.</option>
-                                                <option value="PASAPORTE">PASAPORTE</option>
-                                                <option value="DECDIPL">DEC.DIPL.</option>
-                                            </select>
-                                            <label className="col-1" >Nro </label> 
-                                            <input required
-                                                name="NumeroDocTransportista" 
-                                                className="empresa_input form-control col-2" 
-                                                type="text"
-                                                onChange={this.handleChangeUnicos}
+                                            <label className="col-3" >Transportista:  </label> 
+                                            <label className="col-1" ></label> 
+                                            <SelectSearch
+                                                name="IdTransportista"
+                                                value={this.state.IdTransportista}
+                                                onChange={(e)=>this.handleTransportistaChange(e)}
+                                                options={this.ListaTransportistas(this.state.dataTransportistas.Transportistas)}
+                                                className="select-search-box"
+                                                placeholder="Seleccionar Piloto"
+                                                required
                                             />
-                                            <label className="col-1" >Nro. Lic</label> 
-                                            <input required
-                                                name="LicenciaTransportista" 
-                                                className="empresa_input form-control col-2" 
-                                                type="text"
-                                                onChange={this.handleChangeUnicos}
-                                            />
-                                            <label className="col-1"></label>
-                                            <button required
-                                                name="AddVehiculo" 
-                                                className="empresa_button form-control col-1" 
-                                                type="text"
-                                                onClick={this.addTransportista}
-                                            > Add</button>
                                         </div>
                                         {/* Tabla con la lista de transportistas */}
                                         <div className="row form-group col-12">
-                                            <label className="col-1"></label>
-                                            <table className="table table-hover col-10">
-                                                <thead className="text-center bg-dark text-white">
-                                                    <tr>
-                                                        <th scope="col-1">Nro.</th>
-                                                        <th scope="col-2">Rol</th>
-                                                        <th scope="col-1">Tipo Documento</th>
-                                                        <th scope="col-2">Número de Documento</th>
-                                                        <th scope="col-2">Acción</th>
-                                                    </tr>
-                                                </thead>
-                                                <tbody>
-                                                    {/* {listEmpresas(this.props.empresasFiltradas, this.props.handleOnClick)} */}
-                                                </tbody>
-                                            </table>
+                                            <label className="col-3" >
+                                                <input type="checkbox" 
+                                                onChange={this.handleChangeCheckBox} 
+                                                name={"HabilitarCoPiloto"} 
+                                                checked={this.state.HabilitarCoPiloto}
+                                                value={this.state.HabilitarCoPiloto}
+                                                /> Co - Transportista:  
+                                            </label> 
+                                            <label className="col-1" ></label> 
+                                            <div hidden={!this.state.HabilitarCoPiloto}>
+                                                <SelectSearch
+                                                    name="IdCoTransportista"
+                                                    value={this.state.IdCoTransportista}
+                                                    onChange={(e)=>this.handleCoTransportistaChange(e)}
+                                                    options={this.ListaTransportistas(this.state.dataCoTransportistas)}
+                                                    className="select-search-box"
+                                                    placeholder="Seleccionar Copiloto"
+                                                />
+                                            </div>
                                         </div>
                                     {/* </form> */}
                                 </div>

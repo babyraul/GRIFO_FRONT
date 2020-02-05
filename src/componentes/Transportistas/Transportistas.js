@@ -23,7 +23,13 @@ class Transportistas extends React.Component{
 
     componentDidMount(){
         this.obtenerTransportistas()
+        this.intervalo=setInterval(this.obtenerTransportistas,1000)
     } 
+
+    
+    componentWillUnmount(){
+        clearInterval(this.intervalo)
+    }
 
     obtenerTransportistas = async () =>{
         this.setState({loading:true, error:null})
