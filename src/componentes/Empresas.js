@@ -227,6 +227,7 @@ class Empresas extends React.Component{
                                         <div align ="right" className="mr-4 mb-2">
                                 <LinkButton title="Nueva Empresa" className="btn btn-outline-primary ml-1 mr-1" to= "/empresas/add"><i className="ml-1 fa fa-plus-square" ></i></LinkButton>
                                 <LinkButton title="Gestión de Precios" className="btn btn-outline-warning ml-1 mr-1" to= "/empresas/precios"><i className="ml-1 fa fa-coins" ></i></LinkButton>
+                                <LinkButton title="Gestión de Vehículos" className="btn btn-outline-dark ml-1 mr-1" to= "/empresas/vehiculos"><i className="fas fa-car"></i></LinkButton>
                                 <button title="Guardar PDF" className="btn btn-outline-danger ml-1 mr-1" onClick={this.handleSavePDF}> <i className="fas fa-file-pdf" ></i></button>
                                 </div>
                                 {/* <label className="m-3"> Retenedor: </label>

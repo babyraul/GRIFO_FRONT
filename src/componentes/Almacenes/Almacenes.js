@@ -9,6 +9,10 @@ import ReactTable from "react-table";
 import "react-table/react-table.css";
 import matchSorter from "match-sorter";
 import jsPDF from "jspdf";
+import ReactExport from "react-data-export";
+
+const ExcelFile = ReactExport.ExcelFile;
+const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
 
 class Almacenes extends React.Component {
   constructor() {
@@ -125,7 +129,6 @@ class Almacenes extends React.Component {
         {header: 'DIRECCIÓN', dataKey: 'Direccion'},
         {header: 'TELÉFONO', dataKey: 'Telefono'},
         {header: 'CELULAR', dataKey: 'Celular'},
-        {header: 'DIRECCIÓN', dataKey: 'Direccion'},
         {header: 'CLASE', dataKey: `Clase`}
       ],
       styles: {
@@ -139,6 +142,98 @@ class Almacenes extends React.Component {
     doc.save(`relación_Almacenes_${this.state.nombreEmpresa}.pdf`);
   }
 
+  getDataExportExcel(dataSet) {
+    return [
+      {
+        columns: [
+          {
+            title: `RELACION DE ALMACENES ${this.state.buscarEstado.toUpperCase()}S- ${this.state.nombreEmpresa} -`,
+            width: { wpx: 80 }
+          }
+        ],
+        data:[]
+      },
+      {
+        columns:[
+          {
+            title: `NOMBRE`,
+            width: { wpx: 150 }
+          },
+          {
+            title: `NOMBRE DE SUCURSAL`,
+            width: { wpx: 150 }
+          },
+          {
+            title: `UBIGEO `,
+            width: { wpx: 150 }
+          },
+          {
+            title: `DIRECCIÓN`,
+            width: { wpx: 150 }
+          },
+          {
+            title: `TELÉFONO `,
+            width: { wpx: 80 }
+          },
+          {
+            title: `CELULAR  `,
+            width: { wpx: 150 }
+          },
+          {
+            title: `CLASE`,
+            width: { wpx: 150 }
+          }
+        ],
+        data: dataSet.map(row => {
+          return [
+            {
+              value: row.Nombre,
+              style: {
+                fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+              }
+            },
+            {
+              value: row.NombreSucursal,
+              style: {
+                fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+              }
+            },
+            {
+              value: row.NombreUbigeo,
+              style: {
+                fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+              }
+            },
+            {
+              value: row.Direccion,
+              style: {
+                fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+              }
+            },
+            {
+              value: row.Telefono,
+              style: {
+                fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+              }
+            },
+            {
+              value: row.Celular,
+              style: {
+                fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+              }
+            },
+            {
+              value: row.Clase,
+              style: {
+                fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+              }
+            }
+          ];
+        })
+      }
+    ];
+  }
+
   //para mostrar si es principal 1 = Si , 0 = No
   showPrincipal(principal) {
     
@@ -150,6 +245,16 @@ class Almacenes extends React.Component {
   }
 
   render() {
+    const almacenes = this.state.data.results.filter(almacenes => {
+      return (
+        almacenes.Nombre.toLowerCase().includes(
+          this.state.buscar.toLowerCase()
+        ) &&
+        almacenes.Estado === this.state.buscarEstado &&
+        almacenes.RazonSocial === this.state.buscarEmpresa
+      );
+    })
+    const dataExport = this.getDataExportExcel(almacenes)
     if (this.state.loading === true && this.state.data === undefined) {
       return (
         <React.Fragment>
@@ -213,6 +318,20 @@ class Almacenes extends React.Component {
                   onClick={this.handleSavePDF}> 
                   <i className="fas fa-file-pdf" ></i>
                 </button>
+                <ExcelFile
+                  element={
+                    <button className="btn btn-outline-success" type="button">
+                      <i className="fas fa-file-excel"></i>
+                    </button>
+                  }
+                  filename={`relación_Almacenes_${this.state.nombreEmpresa}`}
+                >
+                  <ExcelSheet
+                    dataSet={dataExport}
+                    name="AlmacenesFile"
+                  >
+                  </ExcelSheet>
+                </ExcelFile>
               </div>
               <div className="row form-group col-12">
                 <label className="labelAlmacen mr-3">Estado</label>
@@ -305,6 +424,20 @@ class Almacenes extends React.Component {
                     onClick={this.handleSavePDF}> 
                     <i className="fas fa-file-pdf" ></i>
                   </button>
+                  <ExcelFile
+                    element={
+                      <button className="btn btn-outline-success" type="button">
+                        <i className="fas fa-file-excel"></i>
+                      </button>
+                    }
+                    filename={`relación_Almacenes_${this.state.nombreEmpresa}`}
+                  >
+                    <ExcelSheet
+                      dataSet={dataExport}
+                      name="AlmacenesFile"
+                    >
+                    </ExcelSheet>
+                  </ExcelFile>
                 </div>
               </form>
               <div>
@@ -369,9 +502,23 @@ class Almacenes extends React.Component {
                   onClick={this.handleSavePDF}> 
                   <i className="fas fa-file-pdf" ></i>
                 </button>
+              <ExcelFile
+                element={
+                  <button className="btn btn-outline-success" type="button">
+                    <i className="fas fa-file-excel"></i>
+                  </button>
+                }
+                filename={`relación_Almacenes_${this.state.nombreEmpresa}`}
+              >
+                <ExcelSheet
+                  dataSet={dataExport}
+                  name="AlmacenesFile"
+                >
+                </ExcelSheet>
+              </ExcelFile>
               </div>
             </form>
-
+            
             <div className="row">
               <ReactTable
                 data={filtrarAlmacenes}

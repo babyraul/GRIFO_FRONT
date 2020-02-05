@@ -30,9 +30,6 @@ class Kardex extends React.Component{
             dataVentas:{
                 items:[]
             },
-            lista:{
-                items:[]
-            },
             RUC:"",
             RazonSocial:"",
             Codigo:"",
@@ -44,9 +41,9 @@ class Kardex extends React.Component{
             TotalCantidadEntradas:0,
             TotalCostoUnitarioEntradas:0,
             TotalCostoTotalEntradas:0,
-            TotalCantidadSlidas:0,
-            TotalCostoUnitarioSlidas:0,
-            TotalCostoTotalSlidas:0,
+            TotalCantidadSalidas:0,
+            TotalCostoUnitarioSalidas:0,
+            TotalCostoTotalSalidas:0,
             TotalCantidadSaldo:0,
             TotalCostoUnitarioSaldo:0,
             TotalCostoTotalSaldo:0,
@@ -155,31 +152,22 @@ class Kardex extends React.Component{
             this.setState({
                 dataVentas:items
             })
-            await this.MostrarListaSalidas(this.state.dataVentas.items)
+            await this.MostrarListaSalidas()
+                .then(()=>this.calculoTotales())
 
         } catch (error) {
             this.setState({
                 loading: false,
                 error: error,
               });
-            }
+        }
     }
 
-    MostrarListaSalidas = async(items) => {
-        this.state.lista.items=[]
-        let lista = items.map(item=>({
-            ...item,
-            CantidadEntrada:0,
-            CostoUnitarioEntrada:0,
-            CostoTotalEntrada:0,
-            CostoUnitarioSalida:0,
-            CostoTotalSalida:0,
-            CantidadSaldo:0,
-            CostoUnitarioSaldo:0,
-            CostoTotalSaldo:0
-        }))
+    MostrarListaSalidas = async() => {
+        /*this.state.lista.items=[]
+        let lista = items
         
-        this.state.lista.items=(lista)
+        this.state.lista.items=(lista)*/
         //this.setState(this.state.lista)
         // debugger
         //console.log(this.state.FechaInicio)
@@ -200,15 +188,14 @@ class Kardex extends React.Component{
             CostoTotalSaldo:0
         }
         if (inicial.CantidadEntrada == 0 && inicial.CostoTotalEntrada == 0) {
-            this.calculoCostos(this.state.lista.items)
-            this.setState(this.state.lista)
+            this.calculoCostos(this.state.dataVentas.items)
+            this.setState(this.state.dataVentas)
         } else {
-            this.state.lista.items.splice(0,0,inicial)
-            this.calculoCostos(this.state.lista.items)
-            this.setState(this.state.lista)
+            this.state.dataVentas.items.splice(0,0,inicial)
+            this.calculoCostos(this.state.dataVentas.items)
+            this.setState(this.state.dataVentas)
         }
-        console.log(this.state.lista.items)
-        this.tabla()
+        //console.log(this.state.dataVentas.items)
     }
 
     calculoCostos(items){
@@ -231,33 +218,48 @@ class Kardex extends React.Component{
         }
     }
 
+    calculoTotales = () => {
+
+        const lista = this.state.dataVentas.items
+
+        const TotalCantidadEntradas = (total,{CantidadEntrada}) => total + CantidadEntrada
+        const TotalCostoUnitarioEntradas = (total,{CostoUnitarioEntrada}) => total + CostoUnitarioEntrada
+        const TotalCostoTotalEntradas = (total,{CostoTotalEntrada}) => total + CostoTotalEntrada
+
+        const TotalCantidadSalidas = (total,{CantidadSalida}) => total + CantidadSalida
+        const TotalCostoUnitarioSalidas = (total,{CostoUnitarioSalida}) => total + CostoUnitarioSalida
+        const TotalCostoTotalSalidas = (total,{CostoTotalSalida}) => total + CostoTotalSalida
+
+        const TotalCantidadSaldo = (total,{CantidadSaldo}) => total + CantidadSaldo
+        const TotalCostoUnitarioSaldo = (total,{CostoUnitarioSaldo}) => total + CostoUnitarioSaldo
+        const TotalCostoTotalSaldo = (total,{CostoTotalSaldo}) => total + CostoTotalSaldo
+
+        this.setState({
+            TotalCantidadEntradas:lista.reduce(TotalCantidadEntradas,0),
+            TotalCostoUnitarioEntradas:lista.reduce(TotalCostoUnitarioEntradas,0),
+            TotalCostoTotalEntradas:lista.reduce(TotalCostoTotalEntradas,0),
+
+            TotalCantidadSalidas:lista.reduce(TotalCantidadSalidas,0),
+            TotalCostoUnitarioSalidas:lista.reduce(TotalCostoUnitarioSalidas,0),
+            TotalCostoTotalSalidas:lista.reduce(TotalCostoTotalSalidas,0),
+
+            TotalCantidadSaldo:lista.reduce(TotalCantidadSaldo,0),
+            TotalCostoUnitarioSaldo:lista.reduce(TotalCostoUnitarioSaldo,0),
+            TotalCostoTotalSaldo:lista.reduce(TotalCostoTotalSaldo,0)
+        })
+    }
+
     getDataExportExcel(data){
         return[
-            // {
-            //     columns: ["Name", "Salary", "Sex"],
-            //     data: [
-            //         ["Johnson", 30000, "Male"],
-            //         ["Monika", 355000, "Female"],
-            //         ["Konstantina", 20000, "Female"],
-            //         ["John", 250000, "Male"],
-            //         ["Josef", 450500, "Male"],
-            //     ]
-            // },
-            // {
-            //     xSteps: 1, // Will start putting cell with 1 empty cell on left most
-            //     ySteps: 5, //will put space of 5 rows,
-            //     columns: ["Name", "Department"],
-            //     data: [
-            //         ["Johnson", "Finance"],
-            //         ["Monika", "IT"],
-            //         ["Konstantina", "IT Billing"],
-            //         ["John", "HR"],
-            //         ["Josef", "Testing"],
-            //     ]
-            // }
             {
                 columns: [
-                    `FORMATO 13.1: "REGISTRO DE INVENTARIO PERMANENTE VALORIZADO - DETALLE DEL INVENTARIO VALORIZADO"`
+                    {
+                        title: `FORMATO 13.1: "REGISTRO DE INVENTARIO PERMANENTE VALORIZADO - DETALLE DEL INVENTARIO VALORIZADO"`
+                    }/*,
+                    {
+                        title:"",
+                        width: { wpx: 150 }
+                    }*/
                 ],
                 data: [
                     [],
@@ -298,13 +300,65 @@ class Kardex extends React.Component{
                 ]
             },
             {//ySteps: -1,
-                columns:[],
+                columns:
+                [
+                    {title:""},
+                    {
+                        title:"",
+                        width: { wpx: 150 }
+                    },
+                    {title:""},
+                    {
+                        title:"",
+                        width: { wpx: 100 }
+                    },
+                    {
+                        title:"",
+                        width: { wpx: 100 }
+                    },
+                    {
+                        title:"",
+                        width: { wpx: 120 }
+                    },
+                    {
+                        title:"",
+                        width: { wpx: 120 }
+                    },
+                    {
+                        title:"",
+                        width: { wpx: 120 }
+                    },
+                    {
+                        title:"",
+                        width: { wpx: 120 }
+                    },
+                    {
+                        title:"",
+                        width: { wpx: 120 }
+                    },
+                    {
+                        title:"",
+                        width: { wpx: 120 }
+                    },
+                    {
+                        title:"",
+                        width: { wpx: 120 }
+                    },
+                    {
+                        title:"",
+                        width: { wpx: 120 }
+                    },
+                    {
+                        title:"",
+                        width: { wpx: 120 }
+                    }
+                ],
                 data:
                 [
                     [
                         { 
                             value:"               DOCUMENTO DE TRASLADO, COMPROBANTE DE PAGO, ", 
-                            style:{fill:{patternType: "solid", fgColor: { rgb: "FFFFFF" }},
+                            style:{fill:{patternType: "none", fgColor: { rgb: "FFFFFF" }},
                             font:{bold:true} }
                         },null,null,null,
                         { 
@@ -521,12 +575,89 @@ class Kardex extends React.Component{
                         },
                     ]
                 })
+            },
+            {
+                xSteps:4,
+                ySteps:-1,
+                columns:[],
+                data:[
+                    [
+                        { 
+                            value:"        TOTALES", 
+                            style:{fill:{patternType: "none", fgColor: { rgb: "FFFFFF" }},
+                            font:{bold:true} }
+                        },
+                        {
+                            value: this.state.TotalCantidadEntradas.toFixed(6),
+                            style: {
+                              fill: { patternType: "none", fgColor: { rgb: "F6F8FA" } },
+                              alignment:{horizontal:"right"}
+                            }
+                        },
+                        {
+                            value: this.state.TotalCostoUnitarioEntradas.toFixed(6),
+                            style: {
+                              fill: { patternType: "none", fgColor: { rgb: "F6F8FA" } },
+                              alignment:{horizontal:"right"}
+                            }
+                        },
+                        {
+                            value: this.state.TotalCostoTotalEntradas.toFixed(6),
+                            style: {
+                              fill: { patternType: "none", fgColor: { rgb: "F6F8FA" } },
+                              alignment:{horizontal:"right"}
+                            }
+                        },
+                        {
+                            value: this.state.TotalCantidadSalidas.toFixed(6),
+                            style: {
+                              fill: { patternType: "none", fgColor: { rgb: "F6F8FA" } },
+                              alignment:{horizontal:"right"}
+                            }
+                        },
+                        {
+                            value: this.state.TotalCostoUnitarioSalidas.toFixed(6),
+                            style: {
+                              fill: { patternType: "none", fgColor: { rgb: "F6F8FA" } },
+                              alignment:{horizontal:"right"}
+                            }
+                        },
+                        {
+                            value: this.state.TotalCostoTotalSalidas.toFixed(6),
+                            style: {
+                              fill: { patternType: "none", fgColor: { rgb: "F6F8FA" } },
+                              alignment:{horizontal:"right"}
+                            }
+                        },
+                        {
+                            value: this.state.TotalCantidadSaldo.toFixed(6),
+                            style: {
+                              fill: { patternType: "none", fgColor: { rgb: "F6F8FA" } },
+                              alignment:{horizontal:"right"}
+                            }
+                        },
+                        {
+                            value: this.state.TotalCostoUnitarioSaldo.toFixed(6),
+                            style: {
+                              fill: { patternType: "none", fgColor: { rgb: "F6F8FA" } },
+                              alignment:{horizontal:"right"}
+                            }
+                        },
+                        {
+                            value: this.state.TotalCostoTotalSaldo.toFixed(6),
+                            style: {
+                              fill: { patternType: "none", fgColor: { rgb: "F6F8FA" } },
+                              alignment:{horizontal:"right"}
+                            }
+                        },
+                    ]
+                ]
             }
         ]
     }
 
     tabla () {
-        const kardex = this.state.lista.items
+        const kardex = this.state.dataVentas.items
         return(
             <React.Fragment>
                 <div /*className="collapse"*/>
@@ -579,7 +710,7 @@ class Kardex extends React.Component{
     }
 
     render(){
-        const kardex = this.state.lista.items
+        const kardex = this.state.dataVentas.items
         const dataExport = this.getDataExportExcel(kardex)
         return(
             <React.Fragment>
@@ -644,7 +775,7 @@ class Kardex extends React.Component{
                     >
                     </ExcelSheet>
                 </ExcelFile>
-                {this.tabla()}
+                {/*this.tabla()*/}
             </React.Fragment>
         )
     }
