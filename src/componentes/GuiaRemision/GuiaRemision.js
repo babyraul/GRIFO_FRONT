@@ -507,12 +507,13 @@ class GuiaRemision extends React.Component{
                                         </div>
                                         {/* Tabla con la lista de transportistas */}
                                         <div className="row form-group col-12">
-                                            <label className="col-2"></label>
-                                            <table className="table table-hover col-8">
+                                            <label className="col-1"></label>
+                                            <table className="table table-hover col-10">
                                                 <thead className="text-center bg-dark text-white">
                                                     <tr>
                                                         <th scope="col-1">Nro.</th>
-                                                        <th scope="col-2">Tipo Documento</th>
+                                                        <th scope="col-2">Rol</th>
+                                                        <th scope="col-1">Tipo Documento</th>
                                                         <th scope="col-2">Número de Documento</th>
                                                         <th scope="col-2">Acción</th>
                                                     </tr>
