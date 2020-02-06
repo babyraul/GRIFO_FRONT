@@ -8,6 +8,7 @@ import Header from "../../componentes/Header";
 import parent_icon_header from "../../componentes/images/icons8-barcode-52.png";
 import child_icon_header from "../../componentes/images/icons8-add-property-501white.png";
 import cheerio from "cheerio";
+import { BotonCancelar } from "../Plantillas/Botones";
 
 class AddEmpleados extends React.Component {
   constructor() {
@@ -144,18 +145,10 @@ class AddEmpleados extends React.Component {
     
     return (
       <React.Fragment>
-        <Header
-          parent_icon={parent_icon_header}
-          child_icon={child_icon_header}
-          parent="Empleados"
-          child="Nuevo"
-        />
-        <div className="container">
-          <div className="row">
-            <div className="card cardEmpleados bg-light">
-              <div className=" bg-dark text-white text-center card-header">Nuevo Empleado</div>
-              <div className="card-content">
                 {/*formulario de empleado*/}
+                <div className="ml-4 mt-4">
+                  <BotonCancelar to="/empleados"/>
+                </div>
                 <EmpleadoForm 
                   onChange={this.handleChange}
                   onSubmit={this.newEmpleado}
@@ -163,10 +156,6 @@ class AddEmpleados extends React.Component {
                   state={this.state}
                   volver="/empleados"
                 />
-              </div>
-            </div>
-          </div>
-        </div>
       </React.Fragment>
     );
   }

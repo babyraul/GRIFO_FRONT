@@ -245,7 +245,7 @@ class EmpleadoEditMaster extends React.Component {
                       <label className="labelEmpleado col-2 mt-2">Empresa</label>
                       <select
                         required
-                        className="btn btn-outline-dark dropdown-toggle col-8 mt-2"
+                        className="dropdown-toggle col-8 mt-2"
                         aria-haspopup="true"
                         name="empresa"
                         value={this.state.IdEmpresa}

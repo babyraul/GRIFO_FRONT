@@ -89,19 +89,13 @@ class EmpleadosMaster extends React.Component{
         if (this.state.data.empleados.length===0) {
             return(
                 <React.Fragment>
-                    <Header
-                        parent_icon={parent_icon_header}
-                        child_icon={child_icon_header}
-                        parent="Empleados"
-                        child="Lista"
-                    />
                     <div className="p-5">
                         <form>
                         <div className="row form-group col-12">
                             <label className="labelAlmacen mr-3">Empresa</label>
                             <select
                                 required
-                                className="btn btn-outline-dark dropdown-toggle col-xs-2 mr-4"
+                                className="dropdown-toggle col-xs-2 mr-4"
                                 aria-haspopup="true"
                                 name="empresa"
                                 value={this.state.buscarEmpresa}
@@ -155,19 +149,13 @@ class EmpleadosMaster extends React.Component{
             if (filtrarEmpleados.length === 0) {
                 return(
                     <React.Fragment>
-                        <Header
-                            parent_icon={parent_icon_header}
-                            child_icon={child_icon_header}
-                            parent="Empleados"
-                            child="Lista"
-                        />
                         <div className="p-5">
                             <form>
                             <div className="row form-group col-12">
                                 <label className="labelAlmacen mr-3">Buscar por Empresa</label>
                                 <select
                                     required
-                                    className="btn btn-outline-dark dropdown-toggle col-xs-2 mr-4"
+                                    className="dropdown-toggle col-xs-2 mr-4"
                                     aria-haspopup="true"
                                     name="empresa"
                                     value={this.state.buscarEmpresa}
@@ -208,19 +196,13 @@ class EmpleadosMaster extends React.Component{
             }
             return(
             <React.Fragment>
-                <Header
-                    parent_icon={parent_icon_header}
-                    child_icon={child_icon_header}
-                    parent="Empleados"
-                    child="Lista"
-                />
                 <div className="p-5">
                     <form>
                     <div className="row form-group col-12">
                         <label className="labelAlmacen mr-3">Buscar por Empresa</label>
                             <select
                                 required
-                                className="btn btn-outline-dark dropdown-toggle col-xs-2 mr-4"
+                                className="dropdown-toggle col-xs-2 mr-4"
                                 aria-haspopup="true"
                                 name="empresa"
                                 value={this.state.buscarEmpresa}

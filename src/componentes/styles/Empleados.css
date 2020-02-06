@@ -1,28 +1,19 @@
 
-.buscar {
-  width: 130px;
-  box-sizing: border-box;
-  border: 2px solid #ccc;
-  border-radius: 30px;
-  font-size: 16px;
-  background-color: white;
-  background-repeat: no-repeat;
-  padding: 4px 4px 4px 12px;
-  -webkit-transition: width 0.8s ease-in-out;
-  transition: width 0.4s ease-in-out;
+.empleadosForm{
+  display: flex;
+  width: 80%;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  margin-top: 25px;
+  align-self: center;
 }
 
-.buscar:focus {
-  width: 30%;
-}
-
-.btnsEmpleado {
-  border-radius: 20px;
-  width: 110px;
-}
-
-.btnTraerEmpleado {
-  border-radius: 20px;
+.empleadosForm .EmpleadoDocumento{
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 20px;
 }
 
 #table {
@@ -31,38 +22,26 @@
   width: 100%; /*ancho*/
 }
 
-.inputEmpleado {
-    width: 400px;
-    padding: 4px 4px 4px 12px;
+.empleadosForm .input__EmpleadoDiv {
+    display: flex;
+    flex-basis: 90%;
+    margin-left: 20px;
 }
 
-.inputSmallEmpleado {
-  width: 180px;
-  padding: 4px 4px 4px 12px;
+.empleadosForm .input__EmpleadoDivFecha {
+  display: flex;
+  /*flex-basis: 90%;*/
+  margin-left: 20px;
+  width: 250px;
 }
 
-.labelEmpleado{
-  padding: 4px 4px 4px 12px;
-  text-align: end;
-}
-
-.buscarEstado{
-  padding: 4px 4px 4px 12px;
-  border-radius: 20px;
-}
-.labelValidEmpleado{
-    padding: 4px 4px 4px 12px;
+.empleadosForm .labelValidEmpleado{
     color: red;
 }
 
-.centerEmpleado{
-    display: grid;
-    justify-content: end;
-
-}
-
-.cardEmpleados{
-  border-radius: 20px;
+.empleadosForm .EmpleadoBoton{
+  align-self: flex-end;
+  margin-right: 20%;
 }
 
 

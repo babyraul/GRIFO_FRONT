@@ -2,6 +2,7 @@ import React from 'react';
 import '../styles/Empleados.css';
 import {notificationDarDeAlta,notificationDarDeBaja,notificationSuspender} from './EmpleadosNotify'
 import { confirmAlert } from 'react-confirm-alert'; 
+import { BotonLetrasAmarillo, BotonLetrasRojo, BotonLetrasVerdeOscuro } from '../Plantillas/Botones';
 
 //cambios de estado
 function SuspenderEmpleado(IdEmpleado,Nombres,Apellidos,history){
@@ -68,45 +69,47 @@ export function CambiarEstadoEmpleado(Estado,IdEmpleado,Nombres,Apellidos,histor
         case 'suspendido': return(
             <React.Fragment>
 
-                <button className="btn btn-success ml-2 mr-2" onClick={()=>
+                <BotonLetrasVerdeOscuro onClick={()=>
                     DarAltaEmpleado(IdEmpleado,
-                        Nombres,Apellidos,history)}>Dar de Alta
-                        <i className="ml-1 fa fa-user-plus"></i>
-                </button>
+                        Nombres,Apellidos,history)}
+                >Dar de Alta
+                </BotonLetrasVerdeOscuro>
 
-                <button className="btn btn-danger" onClick={()=>
+                <BotonLetrasRojo onClick={()=>
                     DarBajaEmpleado(IdEmpleado,
-                        Nombres,Apellidos,history)}>Dar de Baja
-                        <i className="ml-1 fa fa-user-times"></i>
-                </button>
+                    Nombres,Apellidos,history)}
+                >Dar de Baja
+                </BotonLetrasRojo>
  
             </React.Fragment>
         )
         case 'inactivo':return(
             <React.Fragment>
 
-                <button className="btn btn-success ml-2 mr-2" onClick={()=>
+                <BotonLetrasVerdeOscuro onClick={()=>
                     DarAltaEmpleado(IdEmpleado,
-                        Nombres,Apellidos,history)}>Dar de Alta
-                        <i className="ml-1 fa fa-user-plus"></i>
-                </button>
+                        Nombres,Apellidos,history)}
+                >Dar de Alta
+                </BotonLetrasVerdeOscuro>
 
             </React.Fragment>
         )
         default:return(
             <React.Fragment>
 
-                <button className="btn btn-warning ml-2 mr-2" onClick={()=>
-                    SuspenderEmpleado(IdEmpleado,
-                        Nombres,Apellidos,history)}>Suspender
-                        <i className="ml-1 fa fa-lock"></i>
-                </button>
+                <BotonLetrasAmarillo
+                  className="ml-4 mr-2"
+                  onClick={()=>
+                  SuspenderEmpleado(IdEmpleado,
+                      Nombres,Apellidos,history)}
+                >Suspender
+                </BotonLetrasAmarillo>
 
-                <button className="btn btn-danger" onClick={()=>
+                <BotonLetrasRojo onClick={()=>
                     DarBajaEmpleado(IdEmpleado,
-                    Nombres,Apellidos,history)}>Dar de Baja
-                    <i className="ml-1 fa fa-user-times"></i>
-                </button>
+                    Nombres,Apellidos,history)}
+                >Dar de Baja
+                </BotonLetrasRojo>
 
             </React.Fragment>
         )
