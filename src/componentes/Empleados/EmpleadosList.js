@@ -5,6 +5,7 @@ import { Link } from "react-router-dom";
 import ReactTable from "react-table";
 import "react-table/react-table.css";
 import matchSorter from "match-sorter";
+import { BotonEditar } from "../Plantillas/Botones";
 
 class EmpleadosList extends React.Component {
   render() {
@@ -84,13 +85,10 @@ class EmpleadosList extends React.Component {
                   width: 80,
                   Cell: original => {
                     return (
-                      <Link
+                      <BotonEditar
                         to={`${this.props.link}` + original.original.IdEmpleado}
-                        className="btn btn-outline-primary"
-                        title="Editar"
                       >
-                        <i className="fa fa-edit" title="Editar"></i>
-                      </Link>
+                      </BotonEditar>
                     );
                   }
                 }

@@ -6,7 +6,6 @@ import { BotonLetrasAmarillo, BotonLetrasRojo, BotonLetrasVerdeOscuro } from '..
 
 //cambios de estado
 function SuspenderEmpleado(IdEmpleado,Nombres,Apellidos,history,volver){
-  console.log(volver)
     confirmAlert({
         title: `¿Suspender a: ${Nombres} ${Apellidos}?`,
         message: '(Luego se podrá darle de alta nuevamente o dar de baja definitivamente)',
