@@ -42,8 +42,14 @@ export const BotonGuardarLetras = botonGenerator(
 
 export const BotonLetras = botonGenerator("boton__verdeClaro--letras");
 
+export const BotonLetrasVerdeOscuro = botonGenerator("boton__verdeOscuro--letras");
+
+export const BotonLetrasAmarillo = botonGenerator("boton__amarillo--letras");
+
+export const BotonLetrasRojo = botonGenerator("boton__Rojo--letras");
+
 export const BotonCancelar = botonGenerator (
-                                              "boton__cancelar--letras",
+                                              "boton__pequeno--y",
                                               (<i className="fas fa-arrow-left"/>),
                                               "Cancelar"
                                             );
@@ -64,3 +70,9 @@ export const BotonEditar = botonGenerator (
                                             (<i className="fas fa-edit"/>),
                                             "Editar"
                                           );
+
+export const BotonPDF = botonGenerator("boton__Rojo",(<i className="fas fa-file-pdf"/>));
+
+export const BotonExcel = botonGenerator("boton__verdeClaro",(<i className="fas fa-file-excel"/>));
+
+export const BotonAdd = botonGenerator("boton__verdeClaro",(<i className="fas fa-plus"/>));

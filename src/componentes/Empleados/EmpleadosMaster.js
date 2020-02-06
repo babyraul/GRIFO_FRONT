@@ -1,11 +1,8 @@
 import React from 'react';
 import '../styles/Empleados.css';
-import {Link} from 'react-router-dom'
 import PageLoading from "../PageLoading.js";
-import Header from "../../componentes/Header";
-import parent_icon_header from "../../componentes/images/icons8-barcode-52.png";
-import child_icon_header from "../../componentes/images/icons8-clipboard-52.png";
 import EmpleadosList from './EmpleadosList'
+import { BotonAdd } from '../Plantillas/Botones';
 
 class EmpleadosMaster extends React.Component{
     constructor(){
@@ -89,19 +86,13 @@ class EmpleadosMaster extends React.Component{
         if (this.state.data.empleados.length===0) {
             return(
                 <React.Fragment>
-                    <Header
-                        parent_icon={parent_icon_header}
-                        child_icon={child_icon_header}
-                        parent="Empleados"
-                        child="Lista"
-                    />
                     <div className="p-5">
                         <form>
                         <div className="row form-group col-12">
-                            <label className="labelAlmacen mr-3">Empresa</label>
+                            <label className="mr-3">Buscar por Empresa</label>
                             <select
                                 required
-                                className="btn btn-outline-dark dropdown-toggle col-xs-2 mr-4"
+                                className="dropdown-toggle col-xs-2 mr-4"
                                 aria-haspopup="true"
                                 name="empresa"
                                 value={this.state.buscarEmpresa}
@@ -121,15 +112,15 @@ class EmpleadosMaster extends React.Component{
                             </select>
                         </div>
                             <div className="row form-group col-12">
-                                <label className=" mr-3">Estado</label>
-                                <select className="buscarEstado mr-3" onChange={this.EstadoChange}>
+                                <select className="mr-3" onChange={this.EstadoChange}>
                                 <option value="activo">Activos</option>
                                 <option value="inactivo">Inactivos</option>
                                 <option value="suspendido">Suspendidos</option>
                             </select>
-                            <Link to="/empleados/addMaster/" className=" btn btn-outline-primary" title="Nuevo Empleado">
-                                Nuevo<i className="ml-1 fa fa-user-plus" title="Nuevo Empleado"></i>
-                            </Link>
+                            <BotonAdd 
+                                to="/empleados/addMaster/" 
+                                title="Nuevo Empleado"
+                            />
                             </div>
                             
                         </form>
@@ -155,19 +146,13 @@ class EmpleadosMaster extends React.Component{
             if (filtrarEmpleados.length === 0) {
                 return(
                     <React.Fragment>
-                        <Header
-                            parent_icon={parent_icon_header}
-                            child_icon={child_icon_header}
-                            parent="Empleados"
-                            child="Lista"
-                        />
                         <div className="p-5">
                             <form>
                             <div className="row form-group col-12">
-                                <label className="labelAlmacen mr-3">Buscar por Empresa</label>
+                                <label className="mr-3">Buscar por Empresa</label>
                                 <select
                                     required
-                                    className="btn btn-outline-dark dropdown-toggle col-xs-2 mr-4"
+                                    className="dropdown-toggle col-xs-2 mr-4"
                                     aria-haspopup="true"
                                     name="empresa"
                                     value={this.state.buscarEmpresa}
@@ -187,15 +172,15 @@ class EmpleadosMaster extends React.Component{
                                 </select>
                             </div>
                                 <div className="row form-group col-12">
-                                    <label className=" mr-3">Estado</label>
-                                    <select className="buscarEstado mr-3" onChange={this.EstadoChange}>
+                                    <select className="mr-3" onChange={this.EstadoChange}>
                                     <option value="activo">Activos</option>
                                     <option value="inactivo">Inactivos</option>
                                     <option value="suspendido">Suspendidos</option>
                                 </select>
-                                <Link to="/empleados/addMaster/" className=" btn btn-outline-primary" title="Nuevo Empleado">
-                                    Nuevo<i className="ml-1 fa fa-user-plus" title="Nuevo Empleado"></i>
-                                </Link>
+                                <BotonAdd 
+                                    to="/empleados/addMaster/" 
+                                    title="Nuevo Empleado"
+                                />
                                 </div>
                                 
                             </form>
@@ -208,19 +193,13 @@ class EmpleadosMaster extends React.Component{
             }
             return(
             <React.Fragment>
-                <Header
-                    parent_icon={parent_icon_header}
-                    child_icon={child_icon_header}
-                    parent="Empleados"
-                    child="Lista"
-                />
                 <div className="p-5">
                     <form>
                     <div className="row form-group col-12">
-                        <label className="labelAlmacen mr-3">Buscar por Empresa</label>
+                        <label className="mr-3">Buscar por Empresa</label>
                             <select
                                 required
-                                className="btn btn-outline-dark dropdown-toggle col-xs-2 mr-4"
+                                className="dropdown-toggle col-xs-2 mr-4"
                                 aria-haspopup="true"
                                 name="empresa"
                                 value={this.state.buscarEmpresa}
@@ -240,15 +219,15 @@ class EmpleadosMaster extends React.Component{
                             </select>
                         </div>
                         <div className="row form-group col-12">
-                            <label className=" mr-3">Estado</label>
-                            <select className="buscarEstado mr-3" onChange={this.EstadoChange}>
+                            <select className="mr-3" onChange={this.EstadoChange}>
                                 <option value="activo">Activos</option>
                                 <option value="inactivo">Inactivos</option>
                                 <option value="suspendido">Suspendidos</option>
                             </select>
-                            <Link to="/empleados/addMaster/" className=" btn btn-outline-primary" title="Nuevo Empleado">
-                                Nuevo<i className="ml-1 fa fa-user-plus" title="Nuevo Empleado"></i>
-                            </Link>
+                            <BotonAdd 
+                                to="/empleados/addMaster/" 
+                                title="Nuevo Empleado"
+                            />
                         </div>         
                     </form>
 

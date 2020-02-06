@@ -5,22 +5,61 @@ import "./styles/Dashboard.css";
 class Dashboard extends Component {
   constructor(props) {
     super(props);
-    this.state = {};
+    this.state = {
+      TotalVentas: null
+    };
+
+    this.getTotalVentasTurnoSucursal = this.getTotalVentasTurnoSucursal.bind(
+      this
+    );
   }
+  componentDidMount() {
+    this.getTotalVentasTurnoSucursal();
+  }
+
+  async getTotalVentasTurnoSucursal() {
+    try {
+      const response = await fetch(`/api/dashboard/get/totalventas`);
+      const TotalVentas = await response.json();
+      this.setState({
+        TotalVentas: TotalVentas.respuesta[0].Total,
+        isLoading: false
+      });
+      return TotalVentas;
+    } catch (error) {
+      this.setState({ error, isLoading: false });
+    }
+  }
+
   render() {
     return (
       <>
         <div className="dashboard">
           <div className="dashboard__content">
-              <div className="dashboard__content--item-g">
-d
+            <div className="dashboard__content--item-g">
+              <div>
+                <i className="fas fa-cash-register"></i>
+                Total de Ventas registradas en la Sucursal de los turnos activos
               </div>
-              <div className="dashboard__content--item-d">
-a
+              <span>
+                {this.state.TotalVentas && this.state.TotalVentas.toLocaleString("en", {
+                  minimumFractionDigits: 2,
+                  maximumFractionDigits: 2
+                })
+                }
+              </span>
+            </div>
+            <div className="dashboard__content--item-d">
+              <div>
+                Total de Compras registradas en Sucursal de los turnos activos
               </div>
-              <div className="dashboard__content--item-g">
-d
-              </div>
+            </div>
+            <div className="dashboard__content--item-g">
+              <div>Total Productos Pendientes por Procesar Vales</div>
+            </div>
+            <div className="dashboard__content--item-d">
+              <div>Total de Productos Próximos en agotar Stock</div>
+            </div>
           </div>
           <div className="dashboard__footer">
             <img src={logo} height="160" width="140"></img>
