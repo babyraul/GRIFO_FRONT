@@ -36,6 +36,7 @@
 .boton__Rojo--letras {
   padding: 10px;
 
+  min-width: 110px;
   border: none;
   background-color: #dc3545;
   color: white;
@@ -53,7 +54,6 @@
   width: 62px;
   height: 47px;
 
-  min-width: 110px;
   border: none;
   background-color: #dc3545;
   color: white;
