@@ -12,9 +12,14 @@ class Dashboard extends Component {
     this.getTotalVentasTurnoSucursal = this.getTotalVentasTurnoSucursal.bind(
       this
     );
+    this.getTotalProductosValesEmpresa = this.getTotalProductosValesEmpresa.bind(
+      this
+    );
   }
+
   componentDidMount() {
     this.getTotalVentasTurnoSucursal();
+    this.getTotalProductosValesEmpresa();
   }
 
   async getTotalVentasTurnoSucursal() {
@@ -26,6 +31,19 @@ class Dashboard extends Component {
         isLoading: false
       });
       return TotalVentas;
+    } catch (error) {
+      this.setState({ error, isLoading: false });
+    }
+  }
+  async getTotalProductosValesEmpresa() {
+    try {
+      const response = await fetch(`/api/dashboard/get/totalproductosvales`);
+      const Totalproductosvales = await response.json();
+      this.setState({
+        Totalproductosvales: Totalproductosvales.respuesta[0].Total,
+        isLoading: false
+      });
+      return Totalproductosvales;
     } catch (error) {
       this.setState({ error, isLoading: false });
     }
@@ -49,13 +67,23 @@ class Dashboard extends Component {
                 }
               </span>
             </div>
-            <div className="dashboard__content--item-d">
+            {/* <div className="dashboard__content--item-d">
               <div>
                 Total de Compras registradas en Sucursal de los turnos activos
               </div>
-            </div>
+            </div> */}
             <div className="dashboard__content--item-g">
-              <div>Total Productos Pendientes por Procesar Vales</div>
+              <div>
+              <i className="fas fa-hourglass-end"></i>
+                Total Productos Pendientes por Procesar Vales en la Empresa
+                </div>
+              <span>
+                {this.state.Totalproductosvales && this.state.Totalproductosvales.toLocaleString("en", {
+                  minimumFractionDigits: 2,
+                  maximumFractionDigits: 2
+                })
+                }
+              </span>
             </div>
             <div className="dashboard__content--item-d">
               <div>Total de Productos Próximos en agotar Stock</div>
