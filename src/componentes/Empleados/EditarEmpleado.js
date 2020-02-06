@@ -227,7 +227,8 @@ class EditarEmpleado extends React.Component {
                   this.state.IdEmpleado,
                   this.state.Nombres,
                   this.state.Apellidos,
-                  this.props.history
+                  this.props.history,
+                  "/empleados"
                 )}
               />
               {/*botones de cambio de estado*/}

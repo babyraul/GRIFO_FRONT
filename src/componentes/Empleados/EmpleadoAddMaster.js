@@ -8,6 +8,7 @@ import Header from "../../componentes/Header";
 import parent_icon_header from "../../componentes/images/icons8-barcode-52.png";
 import child_icon_header from "../../componentes/images/icons8-add-property-501white.png";
 import cheerio from "cheerio";
+import { BotonCancelar } from "../Plantillas/Botones";
 
 class EmpleadoAddMaster extends React.Component {
   constructor() {
@@ -174,49 +175,41 @@ class EmpleadoAddMaster extends React.Component {
   render() {
     return (
       <React.Fragment>
-        <Header
-          parent_icon={parent_icon_header}
-          child_icon={child_icon_header}
-          parent="Empleados Master"
-          child="Nuevo"
-        />
-        <div className="container">
-          <div className="row">
-            <div className="card cardEmpleados bg-light">
-              <div className=" bg-dark text-white text-center card-header">
-                Nuevo Empleado Master
-              </div>
-              <div className="card-content">
-                <label className="labelEmpleado col-2 mt-2">Empresa</label>
-                <select
-                  required
-                  className="dropdown-toggle col-8 mt-2"
-                  aria-haspopup="true"
-                  name="empresa"
-                  value={this.state.IdEmpresa}
-                  onChange={this.EmpresaChange}
-                >
-                  <option value="">--Seleccionar Empresa--</option>
-                  {this.state.dataEmpresas.map(empresa => {
-                    return (
-                      <option key={empresa.ID} value={empresa.ID}>
-                        {empresa.RazonSocial}
-                      </option>
-                    );
-                  })}
-                </select>
-                {/*formulario de empleado*/}
-                <EmpleadoForm
-                  onChange={this.handleChange}
-                  onSubmit={this.newEmpleado}
-                  onSubmitDNI={this.handleSubmitDNI}
-                  state={this.state}
-                  volver="/empleados/master"
-                />
-              </div>
-            </div>
+          <div className="ml-4 mt-4">
+            <BotonCancelar to="/empleados/master"/>
           </div>
-        </div>
+          {/*formulario de empleado*/}
+          <EmpleadoForm
+            onChange={this.handleChange}
+            onSubmit={this.newEmpleado}
+            onSubmitDNI={this.handleSubmitDNI}
+            state={this.state}
+            volver="/empleados/master"
+            Empresa={
+              <div className="EmpleadoDocumento">
+                <label className="ml-4">Empresa</label>
+                <div className="input__EmpleadoDiv">
+                  <select
+                      required
+                      className="input__linea"
+                      aria-haspopup="true"
+                      name="empresa"
+                      value={this.state.IdEmpresa}
+                      onChange={this.EmpresaChange}
+                  >
+                      <option value="">--Seleccionar Empresa--</option>
+                      {this.state.dataEmpresas.map(empresa => {
+                        return (
+                          <option key={empresa.ID} value={empresa.ID}>
+                            {empresa.RazonSocial}
+                          </option>
+                        );
+                      })}
+                  </select>
+                </div>
+              </div>
+            }
+            />
       </React.Fragment>
     );
   }

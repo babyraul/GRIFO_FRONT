@@ -15,6 +15,8 @@ class EmpleadoForm extends React.Component {
                 <BotonGuardarLetras type="submit"/>
               </div>
 
+              {this.props.Empresa?this.props.Empresa:null}
+
               <div className="EmpleadoDocumento">
                   <label className="ml-4">DNI*</label>
                 <div className="input__EmpleadoDiv">
@@ -29,7 +31,7 @@ class EmpleadoForm extends React.Component {
                     autoFocus
                   />
                   <BotonBuscar 
-                    type="submit" 
+                    type="button" 
                     onClick={this.props.onSubmitDNI}
                     title="Buscar datos en RENIEC (Puede demorar)"
                   ></BotonBuscar>
