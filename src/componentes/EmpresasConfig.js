@@ -220,11 +220,11 @@ render = () => {
                     <div className=" bg-dark text-white text-center card-header">Funcionalidad</div>
                     <div className="card-body">
 
-                    <div  className="row col-12">
+                    <div className="row col-12">
+                    <form >
                         <div className="col-12" >
-                            <form className="col-12">
-                                <label className="col-6">Clasificación</label>
-                                <select onChange={this.ClasificacionChange} autoFocus className="btn btn-outline-dark dropdown-toggle col-6" aria-haspopup="true" aria-expanded="false">
+                                <label className="col-5">Clasificación</label>
+                                <select onChange={this.ClasificacionChange} autoFocus className="btn btn-outline-dark dropdown-toggle col-7" aria-haspopup="true" aria-expanded="false">
                                     
                                     <option defaultValue>- Seleccionar una clasificación -</option>
                                     {
@@ -239,6 +239,8 @@ render = () => {
                                     }
                                     <option value={0}>Precios</option>
                                 </select>
+                        </div>
+                        <div className="col-12" >
                                 <div >
                                     <br/>
                                     <div id="table" >
@@ -250,8 +252,9 @@ render = () => {
                                         />
                                     </div>
                                 </div>
-                            </form>
+                            
                         </div>
+                        </form>
                     </div>
                 </div>
                 </div>

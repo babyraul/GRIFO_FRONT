@@ -2,6 +2,8 @@ import React from 'react';
 import SelectSearch from "react-select-search";
 import "../../pages/styles/SelectSearch.css";
 import Notify from '../Notify';
+import Modal from "../../componentes/Modal.js";
+import RegistroVentaList from "./RegistrosVenta.js"
 
 class GuiaRemision extends React.Component{
 
@@ -24,10 +26,11 @@ class GuiaRemision extends React.Component{
             TipoDocDestinatario:"RUC",
             NumeroDocDestinatario:"",
             RazonSocialDestinatario:"",
-            IdTransportista:'',
-            IdCoTransportista:'',
+            IdTransportista:null,
+            IdCoTransportista:null,
             HabilitarCoPiloto:false,
-
+            Serie:'',
+            NumeroComprobante:'',
             UbigeoSalida: "",
             RegionSalida: "",
             ProvinciaSalida: "",
@@ -55,22 +58,74 @@ class GuiaRemision extends React.Component{
             },
             dataCoTransportistas:[],
 
-            
+            statusModal:false,
+            ventas: [],
+            IdRegistroVentas: null,
+            Mes: null,
+            Year: null,
         }
+        this.handleOpenModal = this.handleOpenModal.bind(this)
+        this.handleOnCloseModal = this.handleOnCloseModal.bind(this)
+        this.gerRegistrosVentaPorTurnos = this.gerRegistrosVentaPorTurnos.bind(this)
 
     }
 
     componentDidMount() {
+        const Fecha = new Date();
+        this.setState({
+            Mes: Fecha.getMonth(),
+            Year: Fecha.getFullYear()
+        });
         this.getInfoSucursal();
+        this.gerRegistrosVentaPorTurnos(Fecha.getMonth(), Fecha.getFullYear());
+        this.getCorrelativo(); 
         this.getMotivosDeTraslado();
         this.listaUbigeos();
         this.getVehiculos();
         this.getTransportistas();
         //setInterval(this.listaClientes,5000);
-
     }
 
-    getVehiculos = async () =>{
+     handleMonthPickerChange = async(maskedValue, selectedYear, selectedMonth) => {
+        this.setState({
+          Year: selectedYear,
+          Mes: selectedMonth
+        });
+        console.log(selectedYear, selectedMonth)
+        await this.gerRegistrosVentaPorTurnos(selectedMonth, selectedYear);
+      }
+
+    gerRegistrosVentaPorTurnos = async(Mes,Year) => {
+        await fetch(`/api/ventas/lista/${Mes + 1}/${Year}`)
+      .then(response => response.json())
+      .then(ventas =>  {
+        this.setState({ 
+            ventas: ventas.respuesta, 
+            isLoading: false 
+        })
+        console.log(ventas)
+        }
+      )
+      .catch(error => this.setState({ error, isLoading: false }));
+    }
+
+    getCorrelativo = async() => {
+        this.setState({loading:true, error:null})
+        try {
+            const response = await fetch('/api/guiaRemision/Correlativo');
+            const data = await response.json();
+            // console.log(data)
+            this.setState({
+                loading: false,
+                Serie: data.Correlativo[0].Serie,
+                NumeroComprobante: data.Correlativo[0]._NumeroComprobante,
+            })
+        }catch(error){
+            this.setState({loading: false, error: error})
+        }
+    }
+
+    getVehiculos = async() =>{
         this.setState({loading:true, error:null})
         try {
             const response = await fetch('/api/vehiculos/');
@@ -131,7 +186,7 @@ class GuiaRemision extends React.Component{
                 Direccion: data[0].Direccion,
                 IdEmpresa:data[0].IdEmpresa
             });
-            console.log(this.state.dataSucursal[0])
+            // console.log(this.state.dataSucursal[0])
         } catch (error) {
             this.setState({
                 loading: false,
@@ -194,31 +249,7 @@ class GuiaRemision extends React.Component{
                 [e.target.name]: e.target.value,
                 UbigeoSalida: `${this.state.RegionSalida}${this.state.ProvinciaSalida}${e.target.value}`,
         });
-        // console.log(this.state.UbigeoSalida)
     };
-    // CargarProvinciasSalida = async (codreg) => {
-    //     const dataP = await this.state.dataUbigeos.results.filter((item) => {
-    //         return item.CodRegion === codreg && item.CodDistrito === "00" && item.CodProvincia != "00"
-    //     });
-    //     // console.log(dataP);
-    //     this.setState({
-    //         dataprovSalida: dataP,
-    //         RegionSalida: codreg,
-    //         ProvinciaSalida: null,
-    //         datadistSalida: [],
-    //     });
-    //     //console.log(this.state);
-    // };
-    // CargarDistritosSalida = async (codprov) => {
-    //     const dataD = await this.state.dataUbigeos.results.filter((item) => {
-    //         return item.CodRegion === this.state.RegionSalida && item.CodProvincia === codprov && item.CodDistrito != "00"
-    //     });
-    //     this.setState({
-    //         datadistSalida: dataD,
-    //         ProvinciaSalida: codprov,
-    //         DistritoSalida: null
-    //     });
-    // };
     handleChangeRegionLlegada = (e) => {
         const dataP = this.state.dataUbigeos.results.filter((item) => {
             return item.CodRegion === e.target.value && item.CodDistrito === "00" && item.CodProvincia != "00"
@@ -256,13 +287,13 @@ class GuiaRemision extends React.Component{
         this.setState({
             [e.target.name]: e.target.value,
         });
-        console.log(e.target.name, e.target.value)
+        // console.log(e.target.name, e.target.value)
     };
 
     handleVehiculoChange(e){
         //console.log(e.value) 
         this.state.IdVehiculo = e.value 
-        console.log("IdVehiculo ", e.value)
+        // console.log("IdVehiculo ", e.value)
     }
 
     ListaVehiculos = (Vehiculos) =>{
@@ -278,7 +309,13 @@ class GuiaRemision extends React.Component{
         this.setState({
             HabilitarCoPiloto: false
         })
-        console.log("IdTransportista ", e.value)
+        // console.log("IdTransportista ", e.value)
+    }
+
+    handleCoTransportistaChange(e){
+        //console.log(e.value) 
+        this.state.IdCoTransportista = e.value 
+        // console.log("IdCoTransportista ", e.value)
     }
 
     ListaTransportistas = (Transportistas) =>{
@@ -289,30 +326,45 @@ class GuiaRemision extends React.Component{
     }
 
     handleChangeCheckBox = (e) => {
-
         const coTransportistas = this.state.dataTransportistas.Transportistas.filter(coTransportista => {
             return coTransportista.IdTransportista != this.state.IdTransportista
         })
 
         if(this.state.HabilitarCoPiloto == false){
             // Aqui debe ir la llamada a crear la nueva lista sin el id del transportista seleccionado
-            if(coTransportistas.length > 0){
-                this.setState({ 
-                    HabilitarCoPiloto:true,
-                    dataCoTransportistas:coTransportistas
-                })
-            }else {
-                return Notify("Registre otro Transportista", "warning", 1500);
+            if(this.state.IdTransportista != null){
+                if(coTransportistas.length > 0 ){
+                    this.setState({ 
+                        HabilitarCoPiloto:true,
+                        dataCoTransportistas:coTransportistas
+                    })
+                }else {
+                    return Notify("Registre otro Transportista", "warning", 1500);
+                }
+            } else {
+                return Notify("Primero seleccione un Transportista", "warning", 1500);
             }
-
-            console.log(coTransportistas)
+            // console.log(coTransportistas)
           } else {
             this.setState({ 
-                HabilitarCoPiloto:false
+                HabilitarCoPiloto:false,
+                dataCoTransportistas:[],
+                IdCoTransportista: null
             })
             // Aqui debemos poner la lista a cero. incluyendo el IdCopiloto
           }
-        
+    }
+
+    handleOpenModal(){
+        this.setState({
+            statusModal: true
+        });
+    }
+
+    handleOnCloseModal() {
+        this.setState({
+          statusModal: false
+        });
     }
 
     newGuíaRemisión = () => {
@@ -326,7 +378,7 @@ class GuiaRemision extends React.Component{
                     <div className="row justify-content-md-center">
                         <div className="col col-lg-12"  >
                             <div className="card cardEmpresas bg-light ">
-                                <div className=" bg-dark text-white text-center card-header">Guía de Remisión - Remitente G001 - 0001</div>{/* Dinamico la Serie y número correlativo */}
+        <div className=" bg-dark text-white text-center card-header">Guía de Remisión - Remitente {this.state.Serie} - {this.state.NumeroComprobante}</div>{/* Dinamico la Serie y número correlativo */}
 
                                 <div className="card-body">
                                     {/* <form onSubmit={this.newGuíaRemisión}> */}
@@ -379,7 +431,12 @@ class GuiaRemision extends React.Component{
                                         {/* Motivo de translado */}
                                         <div className="row form-group col-12">
                                             <label className="col-2" >Documento</label> 
-                                            <button  id="docOrigen" className="btn btn-outline-dark dropdown-toggle col-2" name="docOrigen" aria-haspopup="true" aria-expanded="false" />{/* Modal */}
+                                            <button  id="docOrigen" 
+                                            className="btn btn-outline-dark dropdown-toggle col-2" 
+                                            name="docOrigen" 
+                                            aria-haspopup="true" 
+                                            aria-expanded="false"
+                                            onClick={this.handleOpenModal} />{/* Modal */}
                                             <label className="col-2" >Motivo de Traslado</label> 
                                             <select  className="btn btn-outline-dark dropdown-toggle col-6" aria-haspopup="true" name="IdMotivoDeTraslado" value={this.state.IdMotivoDeTraslado} onChange={this.handleChangeUnicos}>{
                                                 this.state.dataMotivos.Motivos.map((obj) => {
@@ -562,7 +619,15 @@ class GuiaRemision extends React.Component{
                                                 />
                                             </div>
                                         </div>
-
+                                        {<Modal
+                                            isOpen={this.state.statusModal}
+                                            onClose={this.handleOnCloseModal}
+                                        >
+                                            <RegistroVentaList
+                                                 state = {this.state}
+                                                 handleMonthPickerChange = {this.handleMonthPickerChange}
+                                            />
+                                        </Modal>}
                                         <div className="row form-group col-12">
                                             <label className="col-2" >PRODUCTOS</label> 
                                         </div>

@@ -31,7 +31,7 @@ import ListMovimientos from "./ListaMovimientosPorTurno.js"
 //Pdf
 import jsPDF from "jspdf";
 import { Style, Section } from "../../pages/RegistroVentas/ClasesImpresion.js";
-
+import Notify from '../Notify';
 import { isNull } from 'util';
 import { tsMethodSignature } from '@babel/types';
 
@@ -71,8 +71,8 @@ class AperturarTurnosMovcaja extends React.Component{
             //IdCaja 
             //IdUsuario
             btnVerDetallesMov:false, //Se encarga de ver si se muestra o no el boton ver detalles movimiento en la lista. Acá no es necesario ver detalles el movimiento
-
-            MontoInicial:'',
+            GuardarEnAperturarCaja:true,
+            MontoInicial:0,
             MontoVentasEfectivoSistema:0, //
             MontoVentasContadoTotalSistema:0,
             MontoFinalCreditoSistema:0,
@@ -520,16 +520,24 @@ class AperturarTurnosMovcaja extends React.Component{
     
 
     obtenerCajas = async() => {
+        // console.log("obtenercajas")
         this.setState({loading:true, error:null})
         try {
             const response = await fetch(`/api/cajas/cajas/SinTurnos`);//El idSucursal debe ser dinámico, se debe capturar de algun lado ni bien se crea una apertura (sesión) - Puede ser enviado por props
             const data = await response.json();
-            //console.log(data)
-            this.setState({
-                loading: false,
-                dataC: data,
-                IdCaja: data.Cajas[0].IdCaja
-            })
+            // console.log(data.Cajas.length)
+            if(data.Cajas.length != 0){
+                this.setState({
+                    loading: false,
+                    dataC: data,
+                    IdCaja: data.Cajas[0].IdCaja,
+                    GuardarEnAperturarCaja: false
+                })
+            } else{
+                return Notify("Registre una caja", "warning", 1500);
+            }
+            
+
         }catch(error){
             this.setState({loading: false, error: error})
         }
@@ -1064,6 +1072,15 @@ class AperturarTurnosMovcaja extends React.Component{
             [name]:value
         })
         //console.log(e.target.value)
+    }
+
+    montoAperturaVacio = (e) => {
+        if(this.state.MontoInicial == ''){
+            this.setState({
+                MontoInicial: 0
+            })
+            return Notify("el monto inicial no puede esta vacío", "warning", 1500);
+        }
     }
 
     handleChangeArqueo = (e)=>{
@@ -1744,6 +1761,7 @@ class AperturarTurnosMovcaja extends React.Component{
                                                 AperturarTurno = {this.AperturarTurno}
                                                 obtenerUsuarios = {this.obtenerUsuarios}
                                                 confirmaSupervisor = {this.confirmaSupervisor}
+                                                montoAperturaVacio = {this.montoAperturaVacio}
                                             />
                                         </Modal>
                                         {/* cambiar el onclick del boton de la linea anterior por "AperturarCerrarTurno" Se supone que si esta aperturado, el boton que se debe mostrar debe ser cerrar y visceversa */}
@@ -1871,9 +1889,9 @@ class TurnoApertura extends React.Component{ //Va todo el formulario de apertura
 
                     <div className="row form-group col-12">
                         <label className="col-5">Contraseña: </label>
-                        <input type="password" className="form-control col-4" name="Password" placeholder="Contraseña" onChange={this.props.handleChange}></input>
-                        <div className="col-1"></div>
-                        <button className="badge badge-light col-2" onClick={this.props.confirmaSupervisor}>Confirmar</button> {/* Si la contraseña del supervisor esta correcta, va a cambiar un estado para que se muestre el boton guardar */}
+                        <input type="password" className="form-control col-5" name="Password" placeholder="Contraseña" onChange={this.props.handleChange}></input>
+                        {/* <div className="col-1"></div> */}
+                        <button className="btn btn-outline-success col-2" onClick={this.props.confirmaSupervisor}><i className="fas fa-check-square"></i></button> {/* Si la contraseña del supervisor esta correcta, va a cambiar un estado para que se muestre el boton guardar */}
                     </div>
                 </form>
                     
@@ -1887,6 +1905,7 @@ class TurnoApertura extends React.Component{ //Va todo el formulario de apertura
                             type="number" step="any" min="0" 
                             value={this.props.state.MontoInicial}
                             onChange={this.props.handleChange} 
+                            onBlur={this.props.montoAperturaVacio}
                             />
                     </div>
 
@@ -1900,7 +1919,7 @@ class TurnoApertura extends React.Component{ //Va todo el formulario de apertura
                             onChange={this.props.handleChange}
                             />
                     </div>
-                    <button onClick={this.props.AperturarTurno}>Guardar</button>
+                    <button hidden={this.props.state.GuardarEnAperturarCaja} className="btn btn-outline-primary" onClick={this.props.AperturarTurno}>Guardar</button>
                     </div>
                     
                     }
