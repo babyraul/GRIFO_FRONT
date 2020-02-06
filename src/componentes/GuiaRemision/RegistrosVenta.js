@@ -34,6 +34,46 @@ class RegistrosVenta extends React.Component{
                         {
                         columns: [
                             {
+                                Header: "Seleccionar",
+                                id: "IdRegistroVenta",
+                                accessor: d => d.IdRegistroVenta,
+                                filterMethod: (filter, rows) =>
+                                  matchSorter(rows, filter.value, {
+                                    keys: ["IdRegistroVenta"]
+                                  }),
+                                Cell: f => {
+                                  return (
+                                    <div align="center">
+                                      <button
+                                        className="boton__outline-pequeno--c"
+                                        onClick={() => this.props.obtenerRV(f.original.IdRegistroVenta)}
+                                      >
+                                        {<i className="fas fa-download"></i>}
+                                      </button>
+              
+                                      {/* <button
+                                        className="btn btn-outline-success"
+                                        onClick={props.handleEnviarVenta(
+                                          f.original.IdRegistroVenta
+                                        )}
+                                      >
+                                        {<i class="fas fa-file-import"></i>}
+                                      </button> */}
+              
+                                      {/* <button
+                                          IdRegistroVenta={f.value}
+                                          value={f.original.IdRegistroVenta}
+                                          type="button"
+                                          className="btn btn-outline-danger ml-3"
+                                        //   onClick={props.handleAnularVenta(f.original.IdRegistroVenta)}
+                                        >
+                                          {<i className="fas fa-trash-alt"></i>}
+                                        </button> */}
+                                    </div>
+                                  );
+                                }
+                              },
+                            {
                             Header: "Cliente",
                             id: "RazonSocial",
                             accessor: d => d.RazonSocial,
@@ -42,12 +82,12 @@ class RegistrosVenta extends React.Component{
                             filterAll: true,
                             getProps: (state, rowInfo, column) => {
                                 return {
-                                style: {
-                                    background:
-                                    rowInfo && rowInfo.row.Estado === "ANULADA"
-                                        ? "#ffcccc"
-                                        : null
-                                }
+                                    style: {
+                                        background:
+                                        rowInfo && rowInfo.row.Estado === "ANULADA"
+                                            ? "#ffcccc"
+                                            : null
+                                    }
                                 };
                             }
                             },
@@ -60,12 +100,12 @@ class RegistrosVenta extends React.Component{
                             filterAll: true,
                             getProps: (state, rowInfo, column) => {
                                 return {
-                                style: {
-                                    background:
-                                    rowInfo && rowInfo.row.Estado === "ANULADA"
-                                        ? "#ffcccc"
-                                        : null
-                                }
+                                    style: {
+                                        background:
+                                        rowInfo && rowInfo.row.Estado === "ANULADA"
+                                            ? "#ffcccc"
+                                            : null
+                                    }
                                 };
                             }
                             },
@@ -80,12 +120,12 @@ class RegistrosVenta extends React.Component{
                             filterAll: true,
                             getProps: (state, rowInfo, column) => {
                                 return {
-                                style: {
-                                    background:
-                                    rowInfo && rowInfo.row.Estado === "ANULADA"
-                                        ? "#ffcccc"
-                                        : null
-                                }
+                                    style: {
+                                        background:
+                                        rowInfo && rowInfo.row.Estado === "ANULADA"
+                                            ? "#ffcccc"
+                                            : null
+                                    }
                                 };
                             }
                             },
@@ -100,12 +140,12 @@ class RegistrosVenta extends React.Component{
                             filterAll: true,
                             getProps: (state, rowInfo, column) => {
                                 return {
-                                style: {
-                                    background:
-                                    rowInfo && rowInfo.row.Estado === "ANULADA"
-                                        ? "#ffcccc"
-                                        : null
-                                }
+                                    style: {
+                                        background:
+                                        rowInfo && rowInfo.row.Estado === "ANULADA"
+                                            ? "#ffcccc"
+                                            : null
+                                    }
                                 };
                             }
                             },
@@ -120,12 +160,12 @@ class RegistrosVenta extends React.Component{
                             filterAll: true,
                             getProps: (state, rowInfo, column) => {
                                 return {
-                                style: {
-                                    background:
-                                    rowInfo && rowInfo.row.Estado === "ANULADA"
-                                        ? "#ffcccc"
-                                        : null
-                                }
+                                    style: {
+                                        background:
+                                        rowInfo && rowInfo.row.Estado === "ANULADA"
+                                            ? "#ffcccc"
+                                            : null
+                                    }
                                 };
                             }
                             },
@@ -144,13 +184,13 @@ class RegistrosVenta extends React.Component{
                             filterAll: true,
                             getProps: (state, rowInfo, column) => {
                                 return {
-                                style: {
-                                    textAlign: "right",
-                                    background:
-                                    rowInfo && rowInfo.row.Estado === "ANULADA"
-                                        ? "#ffcccc"
-                                        : null
-                                }
+                                    style: {
+                                        textAlign: "right",
+                                        background:
+                                        rowInfo && rowInfo.row.Estado === "ANULADA"
+                                            ? "#ffcccc"
+                                            : null
+                                    }
                                 };
                             }
                             }

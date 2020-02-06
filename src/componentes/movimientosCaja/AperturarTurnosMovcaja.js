@@ -95,7 +95,7 @@ class AperturarTurnosMovcaja extends React.Component{
 
             ObservacionApertura:'',
 //Datos del movimiento
-            tipoObtenerMovimientos:'',  
+            tipoObtenerMovimientos:'Entrada',  
             IdSupervisorMov:null, //Por ahora, se elige un usuario y se valida con su clave. Tiene que ver un tema de permisos, roles y usuarios para poder obtener el superviso que le dará el permiso para el movimiento
             SupervisorMov:'',
             PasswordMov:'',
@@ -1079,7 +1079,16 @@ class AperturarTurnosMovcaja extends React.Component{
             this.setState({
                 MontoInicial: 0
             })
-            return Notify("el monto inicial no puede esta vacío", "warning", 1500);
+            return Notify("El monto inicial no puede esta vacío", "warning", 1500);
+        }
+    }
+
+    montoEntradasVacio = (e) => {
+        if(this.state.Monto == ''){
+            this.setState({
+                Monto: 0
+            })
+            return Notify("El monto del movimiento no puede esta vacío", "warning", 1500);
         }
     }
 
@@ -1784,6 +1793,7 @@ class AperturarTurnosMovcaja extends React.Component{
                                     CerrarTurno = {this.CerrarTurno}
                                     CalcularArqueo = {this.CalcularArqueo}
                                     confirmacionSupervisor = {this.confirmacionSupervisor}
+                                    montoEntradasVacio = {this.montoEntradasVacio}
                                 />}
                                 
                                 </div>
@@ -1815,10 +1825,12 @@ class MovimientosCaja extends React.Component{
                         <div className="card-body col-12">
                             <div className="col-12">
                                 <label className="col-2">Monto:</label>
-                                <input className="col-2" name="Monto" onChange={this.props.handleChangeMonto} type="number" step="any" min="1" max="1000" value={this.props.state.Monto}></input>
+                                <input className="col-2" name="Monto" 
+                                onChange={this.props.handleChangeMonto} 
+                                onBlur={this.props.montoEntradasVacio}
+                                type="number" step="any" min="1" max="1000" value={this.props.state.Monto}></input>
                                 <label className="col-3">Movimiento:</label>
                                 <select required className="btn btn-outline-dark dropdown-toggle col-3" name="TipoMovimiento" onChange={this.props.handleChangeTipoMovimiento} value={this.props.state.TipoMovimiento} aria-haspopup="true" aria-expanded="false" >
-                                    <option value="Seleccionar">Seleccionar</option>
                                     <option value="Entrada" >Entrada</option>
                                     <option value="Salida" >Salida</option>
                                 </select>

@@ -26,6 +26,7 @@ class GuiaRemision extends React.Component{
             TipoDocDestinatario:"RUC",
             NumeroDocDestinatario:"",
             RazonSocialDestinatario:"",
+            destinatarioDisabled:false,
             IdTransportista:null,
             IdCoTransportista:null,
             HabilitarCoPiloto:false,
@@ -60,6 +61,7 @@ class GuiaRemision extends React.Component{
 
             statusModal:false,
             ventas: [],
+            Venta: [],
             IdRegistroVentas: null,
             Mes: null,
             Year: null,
@@ -67,7 +69,7 @@ class GuiaRemision extends React.Component{
         this.handleOpenModal = this.handleOpenModal.bind(this)
         this.handleOnCloseModal = this.handleOnCloseModal.bind(this)
         this.gerRegistrosVentaPorTurnos = this.gerRegistrosVentaPorTurnos.bind(this)
-
+        this.obtenerRV = this.obtenerRV.bind(this)
     }
 
     componentDidMount() {
@@ -84,6 +86,31 @@ class GuiaRemision extends React.Component{
         this.getVehiculos();
         this.getTransportistas();
         //setInterval(this.listaClientes,5000);
+    }
+    obtenerRV = (IdRegistroVentas) => {
+        console.log(IdRegistroVentas)
+        this.handleOnCloseModal()
+        this.ObtenerDetalleRegistroVentas(IdRegistroVentas)
+    }
+
+    ObtenerDetalleRegistroVentas = async(IdRegistroVentas) => {
+        await fetch(`/api/ventas/get/${IdRegistroVentas}`)
+      .then(response => response.json())
+      .then(Venta =>{
+            this.setState({
+            Venta: Venta.respuesta[0],
+            TipoDocDestinatario:Venta.respuesta[0],
+            NumeroDocDestinatario: Venta.respuesta[0].NroTipoDocumento,
+            RazonSocialDestinatario:Venta.respuesta[0].RazonSocial,
+            isLoading: false,
+            destinatarioDisabled:true,
+            SerieRV: Venta.respuesta[0].Serie,
+            NumeroComprobanteRV: Venta.respuesta[0].NumeroComprobante
+            })
+            console.log(Venta)
+            }
+      )
+      .catch(error => this.setState({ error, isLoading: false }));
     }
 
      handleMonthPickerChange = async(maskedValue, selectedYear, selectedMonth) => {
@@ -428,15 +455,22 @@ class GuiaRemision extends React.Component{
                                             <label className="col-3">Fecha de Inicio de Traslado</label>
                                             <input  name="FechaDeInicioDeTraslado"onChange={this.handleChangeUnicos} className="empresa_input form-control col-2" type="date"/>
                                         </div>
-                                        {/* Motivo de translado */}
+                                        {/* Documento */}
                                         <div className="row form-group col-12">
                                             <label className="col-2" >Documento</label> 
                                             <button  id="docOrigen" 
-                                            className="btn btn-outline-dark dropdown-toggle col-2" 
-                                            name="docOrigen" 
-                                            aria-haspopup="true" 
-                                            aria-expanded="false"
-                                            onClick={this.handleOpenModal} />{/* Modal */}
+                                                className="btn btn-outline-dark dropdown-toggle col-2" 
+                                                name="docOrigen" 
+                                                aria-haspopup="true" 
+                                                aria-expanded="false"
+                                                onClick={this.handleOpenModal}>
+                                                Buscar
+                                            </button>{/* Modal */}
+                                            <label className="col-1"></label> 
+                                            <label className="col-4"> {this.state.SerieRV} - {this.state.NumeroComprobanteRV}</label>
+                                        </div>
+                                        {/* Motivo de translado */}
+                                        <div className="row form-group col-12">
                                             <label className="col-2" >Motivo de Traslado</label> 
                                             <select  className="btn btn-outline-dark dropdown-toggle col-6" aria-haspopup="true" name="IdMotivoDeTraslado" value={this.state.IdMotivoDeTraslado} onChange={this.handleChangeUnicos}>{
                                                 this.state.dataMotivos.Motivos.map((obj) => {
@@ -507,18 +541,22 @@ class GuiaRemision extends React.Component{
                                             </select>
                                             <label className="col-2" >Num. Documento</label> 
                                             <input required
+                                                disabled={this.state.destinatarioDisabled}
                                                 name="NumeroDocDestinatario" 
                                                 className="empresa_input form-control col-3" 
                                                 type="text"
+                                                value={this.state.NumeroDocDestinatario}
                                                 onChange={this.handleChangeUnicos} 
                                             />
                                         </div>
                                         <div className="row form-group col-12 ">
                                             <label className="col-4" >Apellidos y nombres o razón social</label> 
                                             <input required
+                                                disabled={this.state.destinatarioDisabled}
                                                 name="RazonSocialDestinatario" 
                                                 className="empresa_input form-control col-8" 
                                                 type="text"
+                                                value={this.state.RazonSocialDestinatario}
                                                 onChange={this.handleChangeUnicos} 
                                             />
                                         </div>
@@ -626,6 +664,7 @@ class GuiaRemision extends React.Component{
                                             <RegistroVentaList
                                                  state = {this.state}
                                                  handleMonthPickerChange = {this.handleMonthPickerChange}
+                                                 obtenerRV = {this.obtenerRV}
                                             />
                                         </Modal>}
                                         <div className="row form-group col-12">
