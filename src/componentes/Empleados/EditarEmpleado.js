@@ -6,9 +6,6 @@ import { validarInputsEmpleado } from "./EmpleadoValidator";
 import {CambiarEstadoEmpleado} from './EstadoEmpleados';
 import EmpleadoForm from './EmpleadoForm'
 import PageLoading from '../PageLoading.js';
-import Header from "../../componentes/Header";
-import parent_icon_header from "../../componentes/images/icons8-barcode-52.png";
-import child_icon_header from "../../componentes/images/icons8-add-property-501white.png";
 import cheerio from "cheerio";
 import { BotonCancelar } from "../Plantillas/Botones";
 

@@ -6,9 +6,6 @@ import { notificationSuccess, notificationError } from "./EmpleadosNotify";
 import {CambiarEstadoEmpleado} from './EstadoEmpleados';
 import "../styles/Empleados.css";
 import EmpleadoForm from "./EmpleadoForm";
-import Header from "../../componentes/Header";
-import parent_icon_header from "../../componentes/images/icons8-barcode-52.png";
-import child_icon_header from "../../componentes/images/icons8-add-property-501white.png";
 import cheerio from "cheerio";
 import { BotonCancelar } from "../Plantillas/Botones";
 

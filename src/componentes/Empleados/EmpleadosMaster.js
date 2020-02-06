@@ -1,10 +1,6 @@
 import React from 'react';
 import '../styles/Empleados.css';
-import {Link} from 'react-router-dom'
 import PageLoading from "../PageLoading.js";
-import Header from "../../componentes/Header";
-import parent_icon_header from "../../componentes/images/icons8-barcode-52.png";
-import child_icon_header from "../../componentes/images/icons8-clipboard-52.png";
 import EmpleadosList from './EmpleadosList'
 import { BotonAdd } from '../Plantillas/Botones';
 

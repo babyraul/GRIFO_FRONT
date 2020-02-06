@@ -1,5 +1,4 @@
 import React from "react";
-import { Link } from "react-router-dom";
 import { BotonBuscar,BotonGuardarLetras } from "../Plantillas/Botones";
 
 class EmpleadoForm extends React.Component {

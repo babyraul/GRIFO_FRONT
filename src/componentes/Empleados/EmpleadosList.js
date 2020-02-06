@@ -1,7 +1,6 @@
 import React from "react";
 import Moment from "react-moment";
 import "../styles/Empleados.css";
-import { Link } from "react-router-dom";
 import ReactTable from "react-table";
 import "react-table/react-table.css";
 import matchSorter from "match-sorter";
