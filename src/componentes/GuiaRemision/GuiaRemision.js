@@ -4,6 +4,9 @@ import "../../pages/styles/SelectSearch.css";
 import Notify from '../Notify';
 import Modal from "../../componentes/Modal.js";
 import RegistroVentaList from "./RegistrosVenta.js"
+import ReactTable from "react-table";
+import "react-table/react-table.css";
+import matchSorter from "match-sorter";
 
 class GuiaRemision extends React.Component{
 
@@ -62,6 +65,7 @@ class GuiaRemision extends React.Component{
             statusModal:false,
             ventas: [],
             Venta: [],
+            DetallesVenta: [],
             IdRegistroVentas: null,
             Mes: null,
             Year: null,
@@ -90,28 +94,44 @@ class GuiaRemision extends React.Component{
     obtenerRV = (IdRegistroVentas) => {
         console.log(IdRegistroVentas)
         this.handleOnCloseModal()
-        this.ObtenerDetalleRegistroVentas(IdRegistroVentas)
+        this.ObtenerVenta(IdRegistroVentas)
+        this.ObtenerDetalleVenta(IdRegistroVentas)
     }
 
-    ObtenerDetalleRegistroVentas = async(IdRegistroVentas) => {
+    ObtenerVenta = async(IdRegistroVentas) => {
         await fetch(`/api/ventas/get/${IdRegistroVentas}`)
-      .then(response => response.json())
-      .then(Venta =>{
-            this.setState({
-            Venta: Venta.respuesta[0],
-            TipoDocDestinatario:Venta.respuesta[0],
-            NumeroDocDestinatario: Venta.respuesta[0].NroTipoDocumento,
-            RazonSocialDestinatario:Venta.respuesta[0].RazonSocial,
-            isLoading: false,
-            destinatarioDisabled:true,
-            SerieRV: Venta.respuesta[0].Serie,
-            NumeroComprobanteRV: Venta.respuesta[0].NumeroComprobante
-            })
-            console.log(Venta)
+            .then(response => response.json())
+            .then(Venta =>{
+                    this.setState({
+                    Venta: Venta.respuesta[0],
+                    TipoDocDestinatario:Venta.respuesta[0],
+                    NumeroDocDestinatario: Venta.respuesta[0].NroTipoDocumento,
+                    RazonSocialDestinatario:Venta.respuesta[0].RazonSocial,
+                    isLoading: false,
+                    destinatarioDisabled:true,
+                    SerieRV: Venta.respuesta[0].Serie,
+                    NumeroComprobanteRV: Venta.respuesta[0].NumeroComprobante
+                    })
+                    
+                    }
+            )
+            .catch(error => this.setState({ error, isLoading: false }));    
+        }
+
+        ObtenerDetalleVenta = async(IdRegistroVentas) => {
+            fetch(`/api/ventas/detalles/${IdRegistroVentas}`)
+            .then(response => response.json())
+            .then(DetallesVenta =>{
+                this.setState({
+                DetallesVenta: DetallesVenta.respuesta,
+                isLoading: false
+                })
+                console.log(DetallesVenta)
             }
-      )
-      .catch(error => this.setState({ error, isLoading: false }));
-    }
+            )
+            .catch(error => this.setState({ error, isLoading: false }));
+
+        }
 
      handleMonthPickerChange = async(maskedValue, selectedYear, selectedMonth) => {
         this.setState({
@@ -671,9 +691,89 @@ class GuiaRemision extends React.Component{
                                             <label className="col-2" >PRODUCTOS</label> 
                                         </div>
                                         <div className="row form-group col-12">
-                                             
+                                            <div className="col-2"></div>
+                                            <div className="col-8">
+                                                <ReactTable
+                                                    id="table-productos-venta"
+                                                    data={this.state.DetallesVenta}
+                                                    filterable
+                                                    defaultFilterMethod={(filter, row) =>
+                                                    String(row[filter.id]) === filter.value
+                                                    }
+                                                    columns={[
+                                                    {
+                                                        columns: [
+                                                        {
+                                                            Header: "Cantidad",
+                                                            id: "Cantidad",
+                                                            accessor: d => d.Cantidad,
+                                                            filterMethod: (filter, rows) =>
+                                                            matchSorter(rows, filter.value, { keys: ["Cantidad"] }),
+                                                            filterAll: true
+                                                        },
+                                                        {
+                                                            Header: "Nombre Producto",
+                                                            id: "NombreProducto",
+                                                            accessor: d => d.NombreProducto,
+                                                            filterMethod: (filter, rows) =>
+                                                            matchSorter(rows, filter.value, {
+                                                                keys: ["NombreProducto"]
+                                                            }),
+                                                            filterAll: true
+                                                        },
+                                                        {
+                                                            Header: "Precio",
+                                                            id: "PrecioVenta",
+                                                            accessor: d =>
+                                                            d.PrecioVenta.toLocaleString("en", {
+                                                                minimumFractionDigits: 2,
+                                                                maximumFractionDigits: 2
+                                                            }),
+                                                            filterMethod: (filter, rows) =>
+                                                            matchSorter(rows, filter.value, {
+                                                                keys: ["PrecioVenta"]
+                                                            }),
+                                                            style: {
+                                                            textAlign: "right"
+                                                            },
+                                                            filterAll: true
+                                                        },
+                                                        {
+                                                            Header: "Importe",
+                                                            id: "Importe",
+                                                            accessor: d =>
+                                                            d.Importe.toLocaleString("en", {
+                                                                minimumFractionDigits: 2,
+                                                                maximumFractionDigits: 2
+                                                            }),
+                                                            filterMethod: (filter, rows) =>
+                                                            matchSorter(rows, filter.value, {
+                                                                keys: ["Importe"]
+                                                            }),
+                                                            style: {
+                                                            textAlign: "right"
+                                                            },
+                                                            filterAll: true
+                                                        }
+                                                        ]
+                                                    }
+                                                    ]}
+                                                    defaultPageSize={5}
+                                                    className="-striped -highlight"
+                                                    previousText="Anterior"
+                                                    nextText="Siguiente"
+                                                    noDataText="No se encontraron registros"
+                                                    loadingText="Cargando..."
+                                                    ofText="de"
+                                                    rowsText="filas"
+                                                    pageText="Página"
+                                                    pageSizeOptions={[5,10, 20, 25, 50, 100]}
+                                                />
+                                            </div>
                                         </div>
-
+                                        <div className="row form-group col-12">
+                                            
+                                        </div>
                                     {/* </form> */}
                                 </div>
                             </div>
