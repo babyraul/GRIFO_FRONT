@@ -85,6 +85,25 @@ class TransportistasEdit extends React.Component{
             .catch(err => console.log(err));
             this.props.history.push('/transportistas')
     }
+    
+    RemoveTransportista = () => {
+        this.setState({ loading: true, error: null });
+        try {
+            fetch(`/api/transportistas/delete/${this.state.IdTransportista}`,{
+                method:"DELETE",
+                headers: {
+                    Accept: "application/json",
+                    "Content-Type": "application/json"
+                }
+            })
+        } catch (error) {
+            this.setState({
+                loading: false,
+                error: error
+            });
+        }
+        this.props.history.push('/transportistas')
+    }
 
     render(){
         return(
@@ -93,7 +112,14 @@ class TransportistasEdit extends React.Component{
                     <div className="row justify-content-md-center">
                         <div className="col col-lg-12"  >
                             <div className="card cardEmpresas bg-light ">
-                                <div className=" bg-dark text-white text-center card-header">Transportistas</div>{/* Dinamico la Serie y número correlativo */}
+                                <div className=" bg-dark text-white text-center card-header">
+                                    Transportistas
+                                    <button 
+                                        className="btn btn-outline-warning"
+                                        onClick={this.RemoveTransportista}>
+                                        <i className="fas fa-trash-alt"></i>
+                                    </button>
+                                </div>{/* Dinamico la Serie y número correlativo */}
 
                                 <div className="card-body">
                                     <form onSubmit={this.EditTransportista}>

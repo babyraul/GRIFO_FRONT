@@ -6,10 +6,8 @@ import { validarInputsEmpleado } from "./EmpleadoValidator";
 import {CambiarEstadoEmpleado} from './EstadoEmpleados';
 import EmpleadoForm from './EmpleadoForm'
 import PageLoading from '../PageLoading.js';
-import Header from "../../componentes/Header";
-import parent_icon_header from "../../componentes/images/icons8-barcode-52.png";
-import child_icon_header from "../../componentes/images/icons8-add-property-501white.png";
 import cheerio from "cheerio";
+import { BotonCancelar } from "../Plantillas/Botones";
 
 class EditarEmpleado extends React.Component {
   constructor() {
@@ -202,25 +200,9 @@ class EditarEmpleado extends React.Component {
     }
     return (
       <React.Fragment>
-        <Header
-          parent_icon={parent_icon_header}
-          child_icon={child_icon_header}
-          parent="Empleados"
-          child="Editar"
-        />
-      <div className="container">
-        <div className="row">
-          <div className="card cardEmpleados bg-light">
-            <div className=" bg-dark text-white text-center card-header">Editar Empleado
-            {CambiarEstadoEmpleado(
-                  this.state.Estado,
-                  this.state.IdEmpleado,
-                  this.state.Nombres,
-                  this.state.Apellidos,
-                  this.props.history
-                )}
-            </div>
-            <div className="card-content">
+              <div className="ml-4 mt-4">
+                  <BotonCancelar to="/empleados"/>
+              </div>
               {/*formulario de empleado*/}
               <EmpleadoForm 
                 onChange={this.handleChange}
@@ -228,13 +210,16 @@ class EditarEmpleado extends React.Component {
                 onSubmitDNI={this.handleSubmitDNI}
                 state={this.state}
                 volver="/empleados"
+                CambiarEstadoEmpleado={CambiarEstadoEmpleado(
+                  this.state.Estado,
+                  this.state.IdEmpleado,
+                  this.state.Nombres,
+                  this.state.Apellidos,
+                  this.props.history,
+                  "/empleados"
+                )}
               />
               {/*botones de cambio de estado*/}
-              
-            </div>
-          </div>
-        </div>
-      </div>
       </React.Fragment>
     );
   }

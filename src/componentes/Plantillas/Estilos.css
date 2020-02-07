@@ -103,19 +103,17 @@
   /*color: white;*/
 }
 
-.boton__cancelar--letras {
-  width: 100px;
-  height: 45px;
-
+.boton__amarillo--letras {
+  min-width: 110px;
+  padding: 10px;
   border: none;
   background-color: #ab7437;
   color: white;
   font-size: 20px;
-  padding: 0;
   margin-bottom: 10px;
 }
 
-.boton__cancelar--letras :hover {
+.boton__amarillo--letras :hover {
   opacity: 0.6;
 }
 

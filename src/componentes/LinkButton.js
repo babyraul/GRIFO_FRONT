@@ -1,18 +1,15 @@
 import React from 'react'
 import PropTypes from 'prop-types'
-import { withRouter } from 'react-router'
+import { useHistory } from 'react-router'
 
-const LinkButton = (props) => {
-  const {
-    history,
-    location,
-    match,
-    staticContext,
-    to,
-    onClick,
-    // ⬆ filtering out props that `button` doesn’t know what to do with.
-    ...rest
-  } = props
+const LinkButton = ({
+  to,
+  onClick,
+  // ⬆ filtering out props that `button` doesn’t know what to do with.
+  ...rest
+}) => {
+  console.log(rest);
+  const history = useHistory();
   return (
     <button
       {...rest} // `children` is just another prop!
@@ -29,4 +26,4 @@ LinkButton.propTypes = {
   children: PropTypes.node.isRequired
 }
 
-export default withRouter(LinkButton)
+export default LinkButton
