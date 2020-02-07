@@ -1,12 +1,13 @@
 import React from 'react';
 import '../styles/Empleados.css';
-import {Link} from 'react-router-dom'
 import PageLoading from "../PageLoading.js";
-import Header from "../../componentes/Header";
-import parent_icon_header from "../../componentes/images/icons8-barcode-52.png";
-import child_icon_header from "../../componentes/images/icons8-clipboard-52.png";
 import EmpleadosList from './EmpleadosList'
 import jsPDF from "jspdf";
+import ReactExport from "react-data-export";
+import { BotonPDF,BotonExcel, BotonAdd } from '../Plantillas/Botones';
+
+const ExcelFile = ReactExport.ExcelFile;
+const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
 
 class Empleados extends React.Component{
 
@@ -78,7 +79,7 @@ class Empleados extends React.Component{
           body: this.state.data.empleados.filter((empleados) => {
             return empleados.Nombres.concat(empleados.Apellidos).toLowerCase()
                 .includes(this.state.buscar.toLowerCase()) && empleados.Estado===this.state.buscarEstado
-                }),
+          }),
           columns:[
             {header: 'DNI', dataKey: 'DNI'},
             {header: 'NOMBRES', dataKey: 'Nombres'},
@@ -100,17 +101,119 @@ class Empleados extends React.Component{
         doc.save("relación_Empleados.pdf");
     }
 
+    getDataExportExcel(dataSet) {
+        return [
+          {
+            columns: [
+              {
+                title: `RELACION DE EMPLEADOS ${this.state.buscarEstado.toUpperCase()}S`,
+                width: { wpx: 80 }
+              }
+            ],
+            data:[]
+          },
+          {
+            columns:[
+              {
+                title: `DNI`,
+                width: { wpx: 150 }
+              },
+              {
+                title: `NOMBRES`,
+                width: { wpx: 150 }
+              },
+              {
+                title: `APELLIDOS `,
+                width: { wpx: 150 }
+              },
+              {
+                title: `TELÉFONO `,
+                width: { wpx: 80 }
+              },
+              {
+                title: `CELULAR  `,
+                width: { wpx: 150 }
+              },
+              {
+                title: `DIRECCIÓN`,
+                width: { wpx: 150 }
+              },
+              {
+                title: `CORREO ELECTRÓNICO`,
+                width: { wpx: 150 }
+              },
+              {
+                title: `FECHA DE INGRESO`,
+                width: { wpx: 150 }
+              }
+            ],
+            data: dataSet.map(row => {
+              return [
+                {
+                  value: row.DNI,
+                  style: {
+                    fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+                  }
+                },
+                {
+                  value: row.Nombres,
+                  style: {
+                    fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+                  }
+                },
+                {
+                  value: row.Apellidos,
+                  style: {
+                    fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+                  }
+                },
+                {
+                  value: row.Telefono,
+                  style: {
+                    fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+                  }
+                },
+                {
+                  value: row.Celular,
+                  style: {
+                    fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+                  }
+                },
+                {
+                  value: row.Direccion,
+                  style: {
+                    fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+                  }
+                },
+                {
+                  value: row.Correo,
+                  style: {
+                    fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+                  }
+                },
+                {
+                    value: row.FechaIngreso,
+                    style: {
+                      fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+                    }
+                }
+              ];
+            })
+          }
+        ];
+    }
+
     render(){
 
+        const empleados = this.state.data.empleados.filter((empleados) => {
+            return empleados.Nombres.concat(empleados.Apellidos).toLowerCase()
+                .includes(this.state.buscar.toLowerCase()) && empleados.Estado===this.state.buscarEstado
+        })
+        const dataExport = this.getDataExportExcel(empleados)
+        
         if (this.state.loading === true && this.state.data === undefined) {
             return (
               <React.Fragment>
-                <Header
-                  parent_icon={parent_icon_header}
-                  child_icon={child_icon_header}
-                  parent="Empleados"
-                  child="Lista"
-                />
                 <div className="d-flex justify-content-center">
                   <label>Cargando...</label>
                   <div className="spinner-border text-primary ml-3" role="status">
@@ -125,26 +228,35 @@ class Empleados extends React.Component{
         if (this.state.data.empleados.length===0) {
             return(
                 <React.Fragment>
-                    <Header
-                        parent_icon={parent_icon_header}
-                        child_icon={child_icon_header}
-                        parent="Empleados"
-                        child="Lista"
-                    />
                     <div className="p-5">
                         <form>
-                            <div className="row form-group col-12">
-                                <label className=" mr-3">Estado</label>
-                                <select className="buscarEstado mr-3" onChange={this.EstadoChange}>
+                            <div className="form-group">
+                                <select className="mr-3" onChange={this.EstadoChange}>
                                 <option value="activo">Activos</option>
                                 <option value="inactivo">Inactivos</option>
                                 <option value="suspendido">Suspendidos</option>
                             </select>
-                                <div align ="right" className="mr-4 mb-2">
-                                    <Link to="/empleados/add/" className=" btn btn-outline-primary" title="Nuevo Empleado">
-                                        Nuevo<i className="ml-1 fa fa-user-plus" title="Nuevo Empleado"></i>
-                                    </Link>
-                                    <button title="Guardar PDF" className="btn btn-outline-danger ml-1 mr-1" onClick={(e)=>this.handleSavePDF(e)}> <i className="fas fa-file-pdf" ></i></button>
+                                <div className="mr-4 mb-2">
+                                  <BotonAdd 
+                                    to="/empleados/add/" 
+                                    title="Nuevo Empleado"
+                                  />
+                                  <BotonPDF 
+                                    title="Guardar PDF"
+                                    onClick={(e)=>this.handleSavePDF(e)}
+                                  />
+                                  <ExcelFile
+                                      element={
+                                          <BotonExcel type="button" title="Guardar Excel"/>
+                                      }
+                                      filename={`relación_Empleados`}
+                                      >
+                                      <ExcelSheet
+                                          dataSet={dataExport}
+                                          name="EmpleadosFile"
+                                      >
+                                      </ExcelSheet>
+                                  </ExcelFile>
                                 </div>
                             </div>
                             
@@ -168,26 +280,36 @@ class Empleados extends React.Component{
             if (filtrarEmpleados.length === 0) {
                 return(
                     <React.Fragment>
-                        <Header
-                            parent_icon={parent_icon_header}
-                            child_icon={child_icon_header}
-                            parent="Empleados"
-                            child="Lista"
-                        />
                         <div className="p-5">
                             <form>
-                                <div className="row form-group col-12">
-                                    <label className=" mr-3">Estado</label>
-                                    <select className="buscarEstado mr-3" onChange={this.EstadoChange}>
+                                <div className="form-group">
+                                    <select className="mr-3" onChange={this.EstadoChange}>
                                         <option value="activo">Activos</option>
                                         <option value="inactivo">Inactivos</option>
                                         <option value="suspendido">Suspendidos</option>
                                     </select>
-                                    <div align ="right" className="mr-4 mb-2">
-                                        <Link to="/empleados/add/" className=" btn btn-outline-primary" title="Nuevo Empleado">
-                                            Nuevo<i className="ml-1 fa fa-user-plus" title="Nuevo Empleado"></i>
-                                        </Link>
-                                        <button title="Guardar PDF" className="btn btn-outline-danger ml-1 mr-1" onClick={(e)=>this.handleSavePDF(e)}> <i className="fas fa-file-pdf" ></i></button>
+                                    <div className="mr-4 mb-2">
+
+                                        <BotonAdd 
+                                          to="/empleados/add/" 
+                                          title="Nuevo Empleado"
+                                        />
+                                        <BotonPDF 
+                                          title="Guardar PDF"
+                                          onClick={(e)=>this.handleSavePDF(e)}
+                                        />
+                                        <ExcelFile
+                                            element={
+                                                <BotonExcel type="button" title="Guardar Excel"/>
+                                            }
+                                            filename={`relación_Empleados`}
+                                            >
+                                            <ExcelSheet
+                                                dataSet={dataExport}
+                                                name="EmpleadosFile"
+                                            >
+                                            </ExcelSheet>
+                                        </ExcelFile>
                                     </div>
                                 </div>
                                 
@@ -201,26 +323,37 @@ class Empleados extends React.Component{
             }
             return(
             <React.Fragment>
-                <Header
-                    parent_icon={parent_icon_header}
-                    child_icon={child_icon_header}
-                    parent="Empleados"
-                    child="Lista"
-                />
                 <div className="p-5">
                     <form>
-                        <div className="row form-group col-12">
-                            <label className=" mr-3">Estado</label>
-                            <select className="buscarEstado mr-3" onChange={this.EstadoChange}>
+                        <div className="form-group">
+                            <select className="mr-3" onChange={this.EstadoChange}>
                                 <option value="activo">Activos</option>
                                 <option value="inactivo">Inactivos</option>
                                 <option value="suspendido">Suspendidos</option>
                             </select>
-                            <div align ="right" className="mr-4 mb-2">
-                                <Link to="/empleados/add/" className=" btn btn-outline-primary" title="Nuevo Empleado">
-                                    Nuevo<i className="ml-1 fa fa-user-plus" title="Nuevo Empleado"></i>
-                                </Link>
-                                <button title="Guardar PDF" className="btn btn-outline-danger ml-1 mr-1" onClick={(e)=>this.handleSavePDF(e)}> <i className="fas fa-file-pdf" ></i></button>
+                            <div className="mr-4 mb-2">
+
+                                <BotonAdd 
+                                  to="/empleados/add/" 
+                                  title="Nuevo Empleado"
+                                />
+
+                                <BotonPDF 
+                                  title="Guardar PDF"
+                                  onClick={(e)=>this.handleSavePDF(e)}
+                                />
+                                <ExcelFile
+                                    element={
+                                        <BotonExcel type="button" title="Guardar Excel"/>
+                                    }
+                                    filename={`relación_Empleados`}
+                                    >
+                                    <ExcelSheet
+                                        dataSet={dataExport}
+                                        name="EmpleadosFile"
+                                    >
+                                    </ExcelSheet>
+                                </ExcelFile>
                             </div>
                         </div>         
                     </form>

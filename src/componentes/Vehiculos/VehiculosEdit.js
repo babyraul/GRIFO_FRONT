@@ -2,7 +2,7 @@ import React from 'react';
 import VehiculosForm from './VehiculosForm.js';
 import {Link} from 'react-router-dom';
 
-class VehiculosAdd extends React.Component{
+class VehiculosEdit extends React.Component{
 
     constructor(){
         super()
@@ -71,6 +71,25 @@ class VehiculosAdd extends React.Component{
             this.props.history.push('/vehiculos')
     }
 
+    RemoveVehiculo = () => {
+        this.setState({ loading: true, error: null });
+        try {
+            fetch(`/api/vehiculos/delete/${this.state.IdVehiculo}`,{
+                method:"DELETE",
+                headers: {
+                    Accept: "application/json",
+                    "Content-Type": "application/json"
+                }
+            })
+        } catch (error) {
+            this.setState({
+                loading: false,
+                error: error
+            });
+        }
+        this.props.history.push('/vehiculos')
+    }
+
     render(){
         return(
             <React.Fragment>
@@ -78,7 +97,14 @@ class VehiculosAdd extends React.Component{
                     <div className="row justify-content-md-center">
                         <div className="col col-lg-12"  >
                             <div className="card cardEmpresas bg-light ">
-                                <div className=" bg-dark text-white text-center card-header">Vehículos para Traslado</div>{/* Dinamico la Serie y número correlativo */}
+                                <div className=" bg-dark text-white text-center card-header">
+                                    Vehículos para Traslado       
+                                    <button 
+                                        className="btn btn-outline-danger"
+                                        onClick={this.RemoveVehiculo}>
+                                        <i className="fas fa-trash-alt"></i>
+                                    </button>
+                                </div>{/* Dinamico la Serie y número correlativo */}
 
                                 <div className="card-body">
                                     <form onSubmit={this.EditVehiculo}>
@@ -105,4 +131,4 @@ class VehiculosAdd extends React.Component{
 
 }
 
-export default VehiculosAdd;
+export default VehiculosEdit;

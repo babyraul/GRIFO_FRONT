@@ -52,6 +52,8 @@ import EmpresasConfig from './componentes/EmpresasConfig.js';
 import EmpresasConfigFacEl from './componentes/EmpresasConfigFacEl.js';
 import EmpresasAdd from './componentes/AddEmpresa';
 import EmpresasPrecios from './componentes/empresasComponentes/PreciosMaster.js';
+import EmpresasVehiculos from './componentes/empresasComponentes/Vehiculos.js';
+import EmpresasTransportistas from './componentes/empresasComponentes/Transportistas.js';
 import ClientesNuevo from './componentes/clientes/ClientesNuevo';
 import ClientesEditar from './componentes/clientes/ClientesEditar';
 import ComboList from './componentes/clientes/ComboList';
@@ -83,7 +85,14 @@ import Kardex from './componentes/Kardex/Kardex';
 import GuiaRemision from './componentes/GuiaRemision/GuiaRemision';
 import Vehiculos from './componentes/Vehiculos/Vehiculos'
 import VehiculosAdd from './componentes/Vehiculos/VehiculosAdd'
+import VehiculosAddPorEmpresa from './componentes/Vehiculos/VehiculosAddPorEmpresa'
 import VehiculosEdit from './componentes/Vehiculos/VehiculosEdit'
+import VehiculosEditPorEmpresa from './componentes/Vehiculos/VehiculosEditPorEmpresa'
+import Transportistas from './componentes/Transportistas/Transportistas'
+import TransportistasAdd from './componentes/Transportistas/TransportistasAdd'
+import TransportistasAddPorEmpresa from './componentes/Transportistas/TransportistasAddPorEmpresa'
+import TransportistasEdit from './componentes/Transportistas/TransportistasEdit'
+import TransportistasEditPorEmpresa from './componentes/Transportistas/TransportistasEditPorEmpresa'
 import Dashboard from './pages/Dashboard';
 import Proveedores from './componentes/Proveedores/ProveedoresLista';
 import OrdenesCompra from './componentes/Compras/OrdenCompraLista';
@@ -114,6 +123,8 @@ function App() {
             <RouterConLogin exact path="/empresas/edit/:id" component={EmpresasEdit} />
             <RouterConLogin exact path="/empresas/add" component={EmpresasAdd} />
             <RouterConLogin exact path="/empresas/precios" component={EmpresasPrecios} />
+            <RouterConLogin exact path="/empresas/vehiculos" component={EmpresasVehiculos} />
+            <RouterConLogin exact path="/empresas/Transportistas" component={EmpresasTransportistas} />
             <RouterConLogin exact path="/empresas/config/:id" component={EmpresasConfig} />
             <RouterConLogin exact path="/empresas/configFacEl/:id" component={EmpresasConfigFacEl} />
             <Route exact path="/listaclientes" component={ClientesListaContainer} />
@@ -147,7 +158,14 @@ function App() {
             <RouterConLogin exact path="/guiaRemision" component={GuiaRemision} />
             <RouterConLogin exact path="/vehiculos" component={Vehiculos} />
             <RouterConLogin exact path="/vehiculos/add" component={VehiculosAdd} />
+            <RouterConLogin exact path="/vehiculos/addPorEmpresa/:IdEmpresa" component={VehiculosAddPorEmpresa} />
             <RouterConLogin exact path="/vehiculos/edit/:IdVehiculo" component={VehiculosEdit} />
+            <RouterConLogin exact path="/vehiculos/editPorEmpresa/:IdVehiculo" component={VehiculosEditPorEmpresa} />
+            <RouterConLogin exact path="/transportistas" component={Transportistas} />
+            <RouterConLogin exact path="/transportistas/add" component={TransportistasAdd} />
+            <RouterConLogin exact path="/transportistas/addPorEmpresa/:IdEmpresa" component={TransportistasAddPorEmpresa} />
+            <RouterConLogin exact path="/transportistas/edit/:IdTransportista" component={TransportistasEdit} />
+            <RouterConLogin exact path="/transportistas/editPorEmpresa/:IdTransportista" component={TransportistasEditPorEmpresa} />
 
             <RouterConLogin exact path="/dashboard" component={Dashboard} />
             <RouterConLogin exact path="/proveedores" component={Proveedores} />

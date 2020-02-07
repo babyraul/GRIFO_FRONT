@@ -2,6 +2,7 @@ import React from "react";
 import "../styles/Almacen.css";
 import { notificationDarDeAlta, notificationDarDeBaja } from "./AlmacenNotify";
 import { confirmAlert } from "react-confirm-alert";
+import { BotonLetrasVerdeOscuro, BotonLetrasRojo } from "../Plantillas/Botones";
 
 function DarBajaAlmacen(IdAlmacen, Nombre, history) {
   confirmAlert({
@@ -46,23 +47,25 @@ export function CambiarEstadoAlmacen(Estado, IdAlmacen, Nombre, history) {
     case "Inactivo":
       return (
         <React.Fragment>
-            <button
-              className="ml-2 btn btn-success ml-2 mr-2"
-              onClick={() => DarAltaAlmacen(IdAlmacen, Nombre, history)}
-            >
-              Dar de Alta<i className="ml-1 fa fa-check-square"></i>
-            </button>
+
+          <BotonLetrasVerdeOscuro 
+            type="button"
+            onClick={() => DarAltaAlmacen(IdAlmacen, Nombre, history)}
+          >Dar de Alta
+          </BotonLetrasVerdeOscuro>
+
         </React.Fragment>
       );
     default:
       return (
         <React.Fragment>
-            <button
-              className="ml-2 btn btn-danger"
-              onClick={() => DarBajaAlmacen(IdAlmacen, Nombre, history)}
-            >
-              Dar de Baja<i className="ml-1 fa fa-trash"></i>
-            </button>
+
+          <BotonLetrasRojo
+            type="button"
+            onClick={() => DarBajaAlmacen(IdAlmacen, Nombre, history)}
+          >Dar de Baja
+          </BotonLetrasRojo>
+          
         </React.Fragment>
       );
   }

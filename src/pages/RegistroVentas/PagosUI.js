@@ -502,14 +502,14 @@ const PagosUI = props => {
             {props.Venta && (
               <>
                 <button
-                  className="btn btn-outline-info ml-1 ml-5"
+                  className="boton__verdeClaro--letras ml-1 ml-5"
                   onClick={props.handlePrintTicket}
                 >
-                  80 <i className="fas fa-print"></i>
+                  Ticket <i className="fas fa-print"></i>
                 </button>
                 <button
                   onClick={() => printA4(props.DetallesVenta, props.Venta)}
-                  className="btn btn-outline-primary ml-1"
+                  className="boton__verdeOscuro--letras ml-1"
                 >
                   A4 <i class="fas fa-print"></i>
                 </button>
