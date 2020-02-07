@@ -85,6 +85,8 @@ import Vehiculos from './componentes/Vehiculos/Vehiculos'
 import VehiculosAdd from './componentes/Vehiculos/VehiculosAdd'
 import VehiculosEdit from './componentes/Vehiculos/VehiculosEdit'
 import Dashboard from './pages/Dashboard';
+import Proveedores from './componentes/Proveedores/ProveedoresLista';
+import OrdenesCompra from './componentes/Compras/OrdenCompraLista';
 
 function App() {
   return (
@@ -148,6 +150,9 @@ function App() {
             <RouterConLogin exact path="/vehiculos/edit/:IdVehiculo" component={VehiculosEdit} />
 
             <RouterConLogin exact path="/dashboard" component={Dashboard} />
+            <RouterConLogin exact path="/proveedores" component={Proveedores} />
+            <RouterConLogin exact path="/ordenescompra" component={OrdenesCompra} />
+
             {/*****************************
               *           RUTAS           *
               *****************************/}
