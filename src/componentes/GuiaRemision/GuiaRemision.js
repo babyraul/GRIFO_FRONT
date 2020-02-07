@@ -17,11 +17,14 @@ class GuiaRemision extends React.Component{
             dataMotivos: {
                 Motivos: []
             },
+            IdSucursal:"",
             IdEmpresa:"",
             Ruc:"",
             RazonSocial:"",
             Sucursal:"",
             Direccion:"",
+            DireccionDeSalida:"",
+            DireccionDeLlegada:"",
             FechaDeEmision: "",
             FechaDeInicioDeTraslado: "",
             IdMotivoDeTraslado:1,
@@ -35,7 +38,8 @@ class GuiaRemision extends React.Component{
             HabilitarCoPiloto:false,
             Serie:'',
             NumeroComprobante:'',
-            UbigeoSalida: "",
+            numYCorrelativoRV:'',
+            IdUbigeoSalida: "",
             RegionSalida: "",
             ProvinciaSalida: "",
             DistritoSalida: "",
@@ -45,8 +49,7 @@ class GuiaRemision extends React.Component{
             dataregSalida: [],
             dataprovSalida: [],
             datadistSalida: [],
-
-            UbigeoLlegada: "",
+            IdUbigeoLlegada: "",
             RegionLlegada: "",
             ProvinciaLlegada: "",
             DistritoLlegada: "",
@@ -104,16 +107,17 @@ class GuiaRemision extends React.Component{
             .then(Venta =>{
                     this.setState({
                     Venta: Venta.respuesta[0],
+                    IdRegistroVentas:Venta.respuesta[0].IdRegistroVenta,
                     TipoDocDestinatario:Venta.respuesta[0],
                     NumeroDocDestinatario: Venta.respuesta[0].NroTipoDocumento,
                     RazonSocialDestinatario:Venta.respuesta[0].RazonSocial,
                     isLoading: false,
                     destinatarioDisabled:true,
-                    SerieRV: Venta.respuesta[0].Serie,
-                    NumeroComprobanteRV: Venta.respuesta[0].NumeroComprobante
+                    numYCorrelativoRV : Venta.respuesta[0].Serie.concat(" - ", Venta.respuesta[0].NumeroComprobante)
                     })
-                    
+                    console.log(this.state.numYCorrelativoRV)
                     }
+                    
             )
             .catch(error => this.setState({ error, isLoading: false }));    
         }
@@ -226,6 +230,7 @@ class GuiaRemision extends React.Component{
             const data = await response.json();
             this.setState({
                 loading: false,
+                IdSucursal: data[0].IdSucursal,
                 dataSucursal: data,
                 Ruc: data[0].Ruc,
                 RazonSocial: data[0].RazonSocial,
@@ -273,7 +278,7 @@ class GuiaRemision extends React.Component{
         // console.log(dataP);
         this.setState({
             dataprovSalida: dataP,
-            UbigeoSalida: e.target.value,
+            IdUbigeoSalida: e.target.value,
             RegionSalida: e.target.value,
             ProvinciaSalida: null,
             datadistSalida: [],
@@ -286,15 +291,16 @@ class GuiaRemision extends React.Component{
         });
         this.setState({
             datadistSalida: dataD,
-            UbigeoSalida: `${this.state.RegionSalida}${e.target.value}`,
+            IdUbigeoSalida: `${this.state.RegionSalida}${e.target.value}`,
             ProvinciaSalida: e.target.value,
             DistritoSalida: null,
         });
     };
     handleChangeDistritoSalida = (e) => {
+        console.log(e.target)
         this.setState({
                 [e.target.name]: e.target.value,
-                UbigeoSalida: `${this.state.RegionSalida}${this.state.ProvinciaSalida}${e.target.value}`,
+                IdUbigeoSalida: `${this.state.RegionSalida}${this.state.ProvinciaSalida}${e.target.value}`,
         });
     };
     handleChangeRegionLlegada = (e) => {
@@ -304,7 +310,7 @@ class GuiaRemision extends React.Component{
         // console.log(dataP);
         this.setState({
             dataprovLlegada: dataP,
-            UbigeoLlegada: e.target.value,
+            IdUbigeoLlegada: e.target.value,
             RegionLlegada: e.target.value,
             ProvinciaLlegada: null,
             datadistLlegada: [],
@@ -317,7 +323,7 @@ class GuiaRemision extends React.Component{
         });
         this.setState({
             datadistLlegada: dataD,
-            UbigeoLlegada: `${this.state.RegionLlegada}${e.target.value}`,
+            IdUbigeoLlegada: `${this.state.RegionLlegada}${e.target.value}`,
             ProvinciaLlegada: e.target.value,
             DistritoLlegada: null,
         });
@@ -325,9 +331,9 @@ class GuiaRemision extends React.Component{
     handleChangeDistritoLlegada = (e) => {
         this.setState({
                 [e.target.name]: e.target.value,
-                UbigeoLlegada: `${this.state.RegionLlegada}${this.state.ProvinciaLlegada}${e.target.value}`,
+                IdUbigeoLlegada: `${this.state.RegionLlegada}${this.state.ProvinciaLlegada}${e.target.value}`,
         });
-        // console.log(this.state.UbigeoLlegada)
+        // console.log(this.state.IdUbigeoLlegada)
     };
 
     handleChangeUnicos = (e) => {
@@ -414,8 +420,36 @@ class GuiaRemision extends React.Component{
         });
     }
 
-    newGuíaRemisión = () => {
-
+    newGuiaRemision = () => {
+        fetch("/api/guiaRemision/add", {
+            method: "POST",
+            body: JSON.stringify({
+                IdSucursal: this.state.IdSucursal, 
+                FechaEmision: this.state.FechaDeEmision, 
+                FechaInicioTraslado: this.state.FechaDeInicioDeTraslado, 
+                IdRegistroVenta: this.state.IdRegistroVentas, 
+                IdMotivoDeTraslado: this.state.IdMotivoDeTraslado, 
+                DescripcionMotivoTraslado: this.state.DescripcionMotivoTraslado, 
+                IdUbigeoSalida: this.state.IdUbigeoSalida, 
+                Serie: this.state.Serie,
+                NumeroComprobante: this.state.NumeroComprobante,
+                DireccionSalida: this.state.DireccionDeSalida, 
+                IdUbigeoLlegada: this.state.IdUbigeoLlegada, 
+                DireccionLLegada: this.state.DireccionDeLlegada, 
+                IdVehiculo: this.state.IdVehiculo, 
+                IdTransportista: this.state.IdTransportista, 
+                IdCoTransportista: this.state.IdCoTransportista, 
+                Peso: this.state.Peso, 
+            }),
+            headers: {
+              Accept: "application/json",
+              "Content-Type": "application/json"
+            }
+            })
+          .then(res => res.json())
+          .then(data => console.log(data))
+          .catch(err => console.log(err));
+          this.props.history.push('/GuiaRemision/List')
     }
 
     render(){
@@ -470,10 +504,21 @@ class GuiaRemision extends React.Component{
                                         </div>
                                         {/* Fechas (Emision e Inicio de traslado) */}
                                         <div className="row form-group col-12">
-                                            <label className="col-2">Fecha de Emisión </label>
-                                            <input  name="FechaDeEmision" onChange={this.handleChangeUnicos} className="empresa_input form-control col-2" type="date"  />
-                                            <label className="col-3">Fecha de Inicio de Traslado</label>
-                                            <input  name="FechaDeInicioDeTraslado"onChange={this.handleChangeUnicos} className="empresa_input form-control col-2" type="date"/>
+                                            <label className="col-2">*Fecha de Emisión </label>
+                                            <input 
+                                                required
+                                                name="FechaDeEmision" 
+                                                onChange={this.handleChangeUnicos} 
+                                                className="empresa_input form-control col-2" 
+                                                type="date"  
+                                            />
+                                            <label className="col-3">*Fecha de Inicio de Traslado</label>
+                                            <input 
+                                                required 
+                                                name="FechaDeInicioDeTraslado"
+                                                onChange={this.handleChangeUnicos} 
+                                                className="empresa_input form-control col-2" 
+                                                type="date"/>
                                         </div>
                                         {/* Documento */}
                                         <div className="row form-group col-12">
@@ -487,12 +532,12 @@ class GuiaRemision extends React.Component{
                                                 Buscar
                                             </button>{/* Modal */}
                                             <label className="col-1"></label> 
-                                            <label className="col-4"> {this.state.SerieRV} - {this.state.NumeroComprobanteRV}</label>
+                                            <input type="text" className="empresa_input form-control col-7" disabled value={this.state.numYCorrelativoRV}/>
                                         </div>
                                         {/* Motivo de translado */}
                                         <div className="row form-group col-12">
-                                            <label className="col-2" >Motivo de Traslado</label> 
-                                            <select  className="btn btn-outline-dark dropdown-toggle col-6" aria-haspopup="true" name="IdMotivoDeTraslado" value={this.state.IdMotivoDeTraslado} onChange={this.handleChangeUnicos}>{
+                                            <label className="col-2" >*Motivo de Traslado</label> 
+                                            <select required className="btn btn-outline-dark dropdown-toggle col-6" aria-haspopup="true" name="IdMotivoDeTraslado" value={this.state.IdMotivoDeTraslado} onChange={this.handleChangeUnicos}>{
                                                 this.state.dataMotivos.Motivos.map((obj) => {
                                                     return <option key={obj.IdMotivoDeTraslado} value={obj.IdMotivoDeTraslado}>{obj.Nombre}</option> 
                                                 })}
@@ -505,13 +550,14 @@ class GuiaRemision extends React.Component{
                                                 name="DescripcionMotivoTraslado" 
                                                 className="empresa_input form-control col-8" 
                                                 type="text"
+                                                value={this.state.DescripcionMotivoTraslado}
                                                 onChange={this.handleChangeUnicos} 
                                             />
                                         </div>
                                         {/* Descripcion del Motivo de translado */}
                                         <div className="row form-group col-12">
-                                            <label className="col-2" >Ubigeo de Salida</label> 
-                                            <select onChange ={this.handleChangeRegionSalida} className="form-control custom-select col-3 m-2" name="RegionSalida"
+                                            <label className="col-2" >*Ubigeo de Salida</label> 
+                                            <select required onChange ={this.handleChangeRegionSalida} className="form-control custom-select col-3 m-2" name="RegionSalida"
                                             value={this.state.RegionSalida}>
                                                 <option value={null}>Selecccione región</option>
                                                 {
@@ -520,7 +566,7 @@ class GuiaRemision extends React.Component{
                                                     })
                                                 }
                                             </select>
-                                            <select onChange={this.handleChangeProvinciaSalida} className="form-control custom-select col-3 m-2" name="ProvinciaSalida"
+                                            <select required onChange={this.handleChangeProvinciaSalida} className="form-control custom-select col-3 m-2" name="ProvinciaSalida"
                                             value={this.state.ProvinciaSalida}>
                                                 <option value={null}>Selecccione provincia</option>
                                                 {
@@ -529,7 +575,7 @@ class GuiaRemision extends React.Component{
                                                     })
                                                 }
                                             </select>
-                                            <select onChange={this.handleChangeDistritoSalida} className="form-control custom-select col-3 m-2" name="DistritoSalida" 
+                                            <select required onChange={this.handleChangeDistritoSalida} className="form-control custom-select col-3 m-2" name="DistritoSalida" 
                                             value={this.state.DistritoSalida}>
                                                 <option value={null}>Selecccione distrito</option>
                                                 {
@@ -541,11 +587,12 @@ class GuiaRemision extends React.Component{
                                         </div>
                                         {/* Descripcion del Motivo de translado */}
                                         <div className="row form-group col-12">
-                                            <label className="col-2" >Dirección de Salida</label> 
+                                            <label className="col-2" >*Dirección de Salida</label> 
                                             <input required
                                                 name="DireccionDeSalida" 
                                                 className="empresa_input form-control col-10" 
                                                 type="text"
+                                                value={this.state.DireccionDeSalida}
                                                 onChange={this.handleChangeUnicos} 
                                             />
                                         </div>
@@ -554,12 +601,12 @@ class GuiaRemision extends React.Component{
                                             <label className="col-2" >DESTINATARIO</label> 
                                         </div>
                                         <div className="row form-group col-12 ">
-                                            <label className="col-2" >Tipo de Documento</label> 
+                                            {/* <label className="col-2" >Tipo de Documento</label> 
                                             <select className="btn btn-outline-dark dropdown-toggle col-3" name="TipoDocDestinatario" onChange={this.handleChangeUnicos} aria-haspopup="true" aria-expanded="false" >
-                                                <option value="RUC" defaultValue>RUC</option> {/* Buscar en Sunat y ya no en cliente.... o si? */}
+                                                <option value="RUC" defaultValue>RUC</option> 
                                                 <option value="DNI">DNI</option>
-                                            </select>
-                                            <label className="col-2" >Num. Documento</label> 
+                                            </select> */}
+                                            <label className="col-4" >Num. Documento</label> 
                                             <input required
                                                 disabled={this.state.destinatarioDisabled}
                                                 name="NumeroDocDestinatario" 
@@ -583,8 +630,8 @@ class GuiaRemision extends React.Component{
                                         
                                         {/* Ubigeo de llegada */}
                                         <div className="row form-group col-12">
-                                            <label className="col-2" >Ubigeo de Llegada</label> 
-                                            <select onChange ={this.handleChangeRegionLlegada} className="form-control custom-select col-3 m-2" name="RegionLlegada"
+                                            <label className="col-2" >*Ubigeo de Llegada</label> 
+                                            <select required onChange ={this.handleChangeRegionLlegada} className="form-control custom-select col-3 m-2" name="RegionLlegada"
                                             value={this.state.RegionLlegada}>
                                                 <option value={null}>Selecccione región</option>
                                                 {
@@ -593,7 +640,7 @@ class GuiaRemision extends React.Component{
                                                     })
                                                 }
                                             </select>
-                                            <select onChange={this.handleChangeProvinciaLlegada} className="form-control custom-select col-3 m-2" name="ProvinciaLlegada"
+                                            <select required onChange={this.handleChangeProvinciaLlegada} className="form-control custom-select col-3 m-2" name="ProvinciaLlegada"
                                             value={this.state.ProvinciaLlegada}>
                                                 <option value={null}>Selecccione provincia</option>
                                                 {
@@ -602,7 +649,7 @@ class GuiaRemision extends React.Component{
                                                     })
                                                 }
                                             </select>
-                                            <select onChange={this.handleChangeDistritoLlegada} className="form-control custom-select col-3 m-2" name="DistritoLlegada" 
+                                            <select required onChange={this.handleChangeDistritoLlegada} className="form-control custom-select col-3 m-2" name="DistritoLlegada" 
                                             value={this.state.DistritoLlegada}>
                                                 <option value={null}>Selecccione distrito</option>
                                                 {
@@ -614,11 +661,12 @@ class GuiaRemision extends React.Component{
                                         </div>
                                         {/* Direccipon de llegada */}
                                         <div className="row form-group col-12">
-                                            <label className="col-2" >Dirección de Llegada</label> 
+                                            <label className="col-2" >*Dirección de Llegada</label> 
                                             <input required
                                                 name="DireccionDeLlegada" 
                                                 className="empresa_input form-control col-10" 
                                                 type="text"
+                                                value={this.state.DireccionDeLlegada}
                                                 onChange={this.handleChangeUnicos} 
                                             />
                                         </div>
@@ -629,7 +677,7 @@ class GuiaRemision extends React.Component{
 
                                         {/* Tipo de transporte e info de vehículos */}
                                         <div className="row form-group col-12 ">
-                                            <label className="col-3" >Vehículo:  </label> 
+                                            <label className="col-3" >*Vehículo:  </label> 
                                             <label className="col-1" ></label> 
                                             <SelectSearch
                                                 name="IdVehiculo"
@@ -643,7 +691,7 @@ class GuiaRemision extends React.Component{
                                         </div>
                                         {/* Info Transportista */}
                                         <div className="row form-group col-12 ">
-                                            <label className="col-3" >Transportista:  </label> 
+                                            <label className="col-3" >*Transportista:  </label> 
                                             <label className="col-1" ></label> 
                                             <SelectSearch
                                                 name="IdTransportista"
@@ -772,7 +820,24 @@ class GuiaRemision extends React.Component{
                                             </div>
                                         </div>
                                         <div className="row form-group col-12">
-                                            
+                                            <label className="col-3">*Peso aprox. de la carga (Kg): </label> 
+                                            <input type="text"
+                                                onChange={this.handleChangeUnicos} 
+                                                name="Peso"
+                                                className="empresa_input form-control col-2" 
+                                                value={this.state.Peso}
+                                                required
+                                            /> 
+                                        </div>
+                                        <div className="row form-group col-12">
+                                            <button 
+                                                onClick={this.newGuiaRemision} 
+                                                name="Guardar"
+                                                className="btn btn-outline-primary col-2" 
+                                                value={this.state.Peso}
+                                            >
+                                                Guardar
+                                            </button>
                                         </div>
                                     {/* </form> */}
                                 </div>
