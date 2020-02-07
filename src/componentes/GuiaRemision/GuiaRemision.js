@@ -17,6 +17,10 @@ class GuiaRemision extends React.Component{
             dataMotivos: {
                 Motivos: []
             },
+            IdAlmacen:'',
+            dataAlmacenes:{
+                Almacenes: []
+            },
             IdSucursal:"",
             IdEmpresa:"",
             Ruc:"",
@@ -85,6 +89,7 @@ class GuiaRemision extends React.Component{
             Mes: Fecha.getMonth(),
             Year: Fecha.getFullYear()
         });
+        this.obtenerAlmacenes();
         this.getInfoSucursal();
         this.gerRegistrosVentaPorTurnos(Fecha.getMonth(), Fecha.getFullYear());
         this.getCorrelativo(); 
@@ -94,8 +99,24 @@ class GuiaRemision extends React.Component{
         this.getTransportistas();
         //setInterval(this.listaClientes,5000);
     }
+
+    obtenerAlmacenes = async() => {
+        this.setState({loading:true, error:null})
+        try {
+            const response = await fetch(`/api/guiaRemision/AlmacenesSucursal`);
+            const data = await response.json();
+            this.setState({
+                loading: false,
+                dataAlmacenes: data
+            })
+            console.log(data)
+        }catch(error){
+            this.setState({loading: false, error: error})
+        }
+    }
+
     obtenerRV = (IdRegistroVentas) => {
-        console.log(IdRegistroVentas)
+        // console.log(IdRegistroVentas)
         this.handleOnCloseModal()
         this.ObtenerVenta(IdRegistroVentas)
         this.ObtenerDetalleVenta(IdRegistroVentas)
@@ -115,7 +136,7 @@ class GuiaRemision extends React.Component{
                     destinatarioDisabled:true,
                     numYCorrelativoRV : Venta.respuesta[0].Serie.concat(" - ", Venta.respuesta[0].NumeroComprobante)
                     })
-                    console.log(this.state.numYCorrelativoRV)
+                    // console.log(this.state.numYCorrelativoRV)
                     }
                     
             )
@@ -130,7 +151,7 @@ class GuiaRemision extends React.Component{
                 DetallesVenta: DetallesVenta.respuesta,
                 isLoading: false
                 })
-                console.log(DetallesVenta)
+                // console.log(DetallesVenta)
             }
             )
             .catch(error => this.setState({ error, isLoading: false }));
@@ -142,7 +163,7 @@ class GuiaRemision extends React.Component{
           Year: selectedYear,
           Mes: selectedMonth
         });
-        console.log(selectedYear, selectedMonth)
+        // console.log(selectedYear, selectedMonth)
         await this.gerRegistrosVentaPorTurnos(selectedMonth, selectedYear);
       }
 
@@ -154,7 +175,7 @@ class GuiaRemision extends React.Component{
             ventas: ventas.respuesta, 
             isLoading: false 
         })
-        console.log(ventas)
+        // console.log(ventas)
         }
       )
       .catch(error => this.setState({ error, isLoading: false }));
@@ -238,13 +259,15 @@ class GuiaRemision extends React.Component{
                 Direccion: data[0].Direccion,
                 IdEmpresa:data[0].IdEmpresa
             });
-            // console.log(this.state.dataSucursal[0])
+            // console.log(this.state.dataSucursal[0]) 
+            // this.obtenerAlmacenes(data[0].IdSucursal);
         } catch (error) {
             this.setState({
                 loading: false,
                 error: error,
             });
         }
+      
     }
 
     listaUbigeos = async () => {
@@ -375,6 +398,20 @@ class GuiaRemision extends React.Component{
         return Transportistas.map(Transportista => {
             //console.log(producto)
             return { name: Transportista.Empleado, value: Transportista.IdTransportista };
+        });
+    }
+
+    handleAlmacenChange(e){
+        //console.log(e.value) 
+        this.state.IdAlmacen = e.value 
+        // console.log("IdAlmacen ", e.value)
+    }
+
+    ListaAlmacenes = (Almacenes) => {
+        console.log(Almacenes)
+        return Almacenes.map(Almacen => {
+            //console.log(producto)
+            return { name: Almacen.Nombre, value: Almacen.IdAlmacen };
         });
     }
 
@@ -554,6 +591,19 @@ class GuiaRemision extends React.Component{
                                                 onChange={this.handleChangeUnicos} 
                                             />
                                         </div>
+                                        <div className="row form-group col-12">
+                                            <label className="col-4" >Almacen</label>
+                                            <SelectSearch
+                                                name="IdAlmacen"
+                                                value={this.state.IdAlmacen}
+                                                onChange={(e)=>this.handleAlmacenChange(e)}
+                                                options={this.ListaAlmacenes(this.state.dataAlmacenes.Almacenes)}
+                                                className="select-search-box"
+                                                placeholder="Seleccionar Almacen"
+                                            />
+                                        </div>
+
+
                                         {/* Descripcion del Motivo de translado */}
                                         <div className="row form-group col-12">
                                             <label className="col-2" >*Ubigeo de Salida</label> 
