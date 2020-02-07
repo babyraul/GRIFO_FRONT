@@ -239,11 +239,11 @@ class EmpleadoEditMaster extends React.Component {
                 )}
                 Empresa={
                   <div className="EmpleadoDocumento">
-                    <label className="ml-4">Empresa</label>
+                    <b className="ml-4">Empresa</b>
                     <div className="input__EmpleadoDiv">
                       <select
                         required
-                        className="dropdown-toggle col-8 mt-2"
+                        className="input__linea"
                         aria-haspopup="true"
                         name="empresa"
                         value={this.state.IdEmpresa}

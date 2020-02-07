@@ -1,15 +1,12 @@
 import React from "react";
-import { Link } from "react-router-dom";
 import "../styles/Almacen.css";
 import PageLoading from "../PageLoading.js";
-import Header from "../../componentes/Header";
-import parent_icon_header from "../../componentes/images/icons8-barcode-52.png";
-import child_icon_header from "../../componentes/images/icons8-clipboard-52.png";
 import ReactTable from "react-table";
 import "react-table/react-table.css";
 import matchSorter from "match-sorter";
 import jsPDF from "jspdf";
 import ReactExport from "react-data-export";
+import { BotonPDF, BotonExcel, BotonAdd, BotonEditar } from "../Plantillas/Botones";
 
 const ExcelFile = ReactExport.ExcelFile;
 const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
@@ -258,12 +255,6 @@ class Almacenes extends React.Component {
     if (this.state.loading === true && this.state.data === undefined) {
       return (
         <React.Fragment>
-          <Header
-            parent_icon={parent_icon_header}
-            child_icon={child_icon_header}
-            parent="Almacenes"
-            child="Lista"
-          />
           <div className="d-flex justify-content-center">
             <label>Cargando...</label>
             <div className="spinner-border text-primary ml-3" role="status">
@@ -277,19 +268,13 @@ class Almacenes extends React.Component {
     if (this.state.data.results.length === 0) {
       return (
         <React.Fragment>
-          <Header
-            parent_icon={parent_icon_header}
-            child_icon={child_icon_header}
-            parent="Almacenes"
-            child="Lista"
-          />
           <div className="p-5">
           <form className="mb-3">
-              <div className="row form-group col-12">
-                <label className="labelAlmacen mr-3">Empresa</label>
+              <div className="form-group">
+                <label className="mr-3">Buscar por Empresa</label>
                 <select
                   required
-                  className="btn btn-outline-dark dropdown-toggle col-xs-2 mr-4"
+                  className="dropdown-toggle col-xs-2 mr-4"
                   aria-haspopup="true"
                   name="empresa"
                   value={this.state.buscarEmpresa}
@@ -307,36 +292,11 @@ class Almacenes extends React.Component {
                     );
                   })}
                 </select>
-                <Link
-                  to="/almacenes/add/"
-                  className="btn btn-outline-primary" title="Nuevo Almacén"
-                >
-                  Nuevo<i className="ml-1 fa fa-plus-square" title="Nuevo Almacén"></i>
-                </Link>
-                <button title="Guardar PDF" 
-                  className="btn btn-outline-danger ml-1 mr-1" 
-                  onClick={this.handleSavePDF}> 
-                  <i className="fas fa-file-pdf" ></i>
-                </button>
-                <ExcelFile
-                  element={
-                    <button className="btn btn-outline-success" type="button">
-                      <i className="fas fa-file-excel"></i>
-                    </button>
-                  }
-                  filename={`relación_Almacenes_${this.state.nombreEmpresa}`}
-                >
-                  <ExcelSheet
-                    dataSet={dataExport}
-                    name="AlmacenesFile"
-                  >
-                  </ExcelSheet>
-                </ExcelFile>
               </div>
-              <div className="row form-group col-12">
-                <label className="labelAlmacen mr-3">Estado</label>
+              <div className="form-group">
+                <label className="mr-3">Activos</label>
                 <select
-                  className="buscarEstado mr-3"
+                  className="mr-3"
                   value={this.state.buscarEstado}
                   onChange={this.EstadoChange}
                 >
@@ -344,6 +304,28 @@ class Almacenes extends React.Component {
                   <option value="Inactivo">Inactivos</option>
                 </select>
                 
+                <BotonAdd 
+                  to="/almacenes/add/" 
+                  title="Nuevo Almacén"
+                />
+
+                <BotonPDF 
+                  title="Guardar PDF"
+                  onClick={this.handleSavePDF}
+                  />
+
+                <ExcelFile
+                    element={
+                      <BotonExcel type="button" title="Guardar Excel"/>
+                    }
+                    filename={`relación_Almacenes_${this.state.nombreEmpresa}`}
+                >
+                  <ExcelSheet
+                      dataSet={dataExport}
+                      name="AlmacenesFile"
+                  >
+                    </ExcelSheet>
+                </ExcelFile>
               </div>
             </form>
             <div>
@@ -372,19 +354,13 @@ class Almacenes extends React.Component {
       if (filtrarAlmacenes.length === 0) {
         return (
           <React.Fragment>
-            <Header
-              parent_icon={parent_icon_header}
-              child_icon={child_icon_header}
-              parent="Almacenes"
-              child="Lista"
-            />
             <div className="p-5">
               <form className="mb-3">
-                <div className="row form-group col-12">
-                  <label className="labelAlmacen mr-3">Buscar por Empresa</label>
+                <div className="form-group">
+                  <label className="mr-3">Buscar por Empresa</label>
                   <select
                     required
-                    className="btn btn-outline-dark dropdown-toggle col-xs-2 mr-4"
+                    className="dropdown-toggle col-xs-2 mr-4"
                     aria-haspopup="true"
                     name="empresa"
                     value={this.state.buscarEmpresa}
@@ -403,32 +379,30 @@ class Almacenes extends React.Component {
                     })}
                   </select>
                 </div>
-                <div className="row form-group col-12">
-                  <label className="labelAlmacen mr-3">Estado</label>
+                <div className="form-group">
+                  <label className="mr-3">Activos</label>
                   <select
-                    className="buscarEstado mr-3"
+                    className="mr-3"
                     value={this.state.buscarEstado}
                     onChange={this.EstadoChange}
                   >
                     <option value="Activo">Activos</option>
                     <option value="Inactivo">Inactivos</option>
                   </select>
-                  <Link
-                    to="/almacenes/add/"
-                    className="btn btn-outline-primary" title="Nuevo Almacén"
-                  >
-                    Nuevo<i className="ml-1 fa fa-plus-square" title="Nuevo Almacén"></i>
-                  </Link>
-                  <button title="Guardar PDF" 
-                    className="btn btn-outline-danger ml-1 mr-1" 
-                    onClick={this.handleSavePDF}> 
-                    <i className="fas fa-file-pdf" ></i>
-                  </button>
+
+                  <BotonAdd 
+                  to="/almacenes/add/" 
+                  title="Nuevo Almacén"
+                  />
+
+                  <BotonPDF 
+                  title="Guardar PDF"
+                  onClick={this.handleSavePDF}
+                  />
+
                   <ExcelFile
                     element={
-                      <button className="btn btn-outline-success" type="button">
-                        <i className="fas fa-file-excel"></i>
-                      </button>
+                      <BotonExcel type="button" title="Guardar Excel"/>
                     }
                     filename={`relación_Almacenes_${this.state.nombreEmpresa}`}
                   >
@@ -450,19 +424,13 @@ class Almacenes extends React.Component {
 
       return (
         <React.Fragment>
-          <Header
-            parent_icon={parent_icon_header}
-            child_icon={child_icon_header}
-            parent="Almacenes"
-            child="Lista"
-          />
           <div className="p-5">
             <form className="mb-3">
-              <div className="row form-group col-12">
-                <label className="labelAlmacen mr-3">Buscar por Empresa</label>
+              <div className="form-group">
+                <label className="mr-3">Buscar por Empresa</label>
                 <select
                   required
-                  className="btn btn-outline-dark dropdown-toggle col-xs-2 mr-4"
+                  className="dropdown-toggle col-xs-2 mr-4"
                   aria-haspopup="true"
                   name="empresa"
                   value={this.state.buscarEmpresa}
@@ -481,41 +449,39 @@ class Almacenes extends React.Component {
                   })}
                 </select>
               </div>
-              <div className="row form-group col-12">
-                <label className="labelAlmacen mr-3">Estado</label>
+              <div className="form-group">
+                <label className="mr-3">Activos</label>
                 <select
-                  className="buscarEstado mr-3"
+                  className="mr-3"
                   value={this.state.buscarEstado}
                   onChange={this.EstadoChange}
                 >
                   <option value="Activo">Activos</option>
                   <option value="Inactivo">Inactivos</option>
                 </select>
-                <Link
-                  to="/almacenes/add/"
-                  className="btn btn-outline-primary" title="Nuevo Almacén"
+
+                <BotonAdd 
+                  to="/almacenes/add/" 
+                  title="Nuevo Almacén"
+                />
+
+                <BotonPDF 
+                  title="Guardar PDF"
+                  onClick={this.handleSavePDF}
+                />
+
+                <ExcelFile
+                  element={
+                    <BotonExcel type="button" title="Guardar Excel"/>
+                  }
+                  filename={`relación_Almacenes_${this.state.nombreEmpresa}`}
                 >
-                  Nuevo<i className="ml-1 fa fa-plus-square" title="Nuevo Almacén"></i>
-                </Link>
-                <button title="Guardar PDF" 
-                  className="btn btn-outline-danger ml-1 mr-1" 
-                  onClick={this.handleSavePDF}> 
-                  <i className="fas fa-file-pdf" ></i>
-                </button>
-              <ExcelFile
-                element={
-                  <button className="btn btn-outline-success" type="button">
-                    <i className="fas fa-file-excel"></i>
-                  </button>
-                }
-                filename={`relación_Almacenes_${this.state.nombreEmpresa}`}
-              >
-                <ExcelSheet
-                  dataSet={dataExport}
-                  name="AlmacenesFile"
-                >
-                </ExcelSheet>
-              </ExcelFile>
+                  <ExcelSheet
+                    dataSet={dataExport}
+                    name="AlmacenesFile"
+                  >
+                  </ExcelSheet>
+                </ExcelFile>
               </div>
             </form>
             
@@ -533,7 +499,7 @@ class Almacenes extends React.Component {
                         Header: "Nombre/Descripcion",
                         id: "Nombre",
                         // accessor: "Nombre",
-                        headerClassName: "card-header bg-dark text-white",
+                        headerClassName: "",
                         width:300,
                         accessor: d => d.Nombre,
                         filterMethod: (filter, rows) =>
@@ -544,7 +510,7 @@ class Almacenes extends React.Component {
                         Header: "Sucursal",
                         id: "NombreSucursal",
                         // accessor: "NombreSucursal",
-                        headerClassName: "card-header bg-dark text-white",
+                        headerClassName: "",
                         width:300,
                         accessor: d => d.NombreSucursal,
                         filterMethod: (filter, rows) =>
@@ -557,7 +523,7 @@ class Almacenes extends React.Component {
                       //   Header: "Responsable",
                       //   id: "NombresEmpleado",
                       //   // accessor: "NombresEmpleado",
-                      //   headerClassName: "card-header bg-dark text-white",
+                      //   headerClassName: "",
                       //   accessor: d => d.NombresEmpleado,
                       //   filterMethod: (filter, rows) =>
                       //     matchSorter(rows, filter.value, {
@@ -569,7 +535,7 @@ class Almacenes extends React.Component {
                         Header: "Clase",
                         id: "Clase",
                         // accessor: "Clase",
-                        headerClassName: "card-header bg-dark text-white",
+                        headerClassName: "",
                         width:60,
                         accessor: d => d.Clase,
                         filterMethod: (filter, rows) =>
@@ -580,7 +546,7 @@ class Almacenes extends React.Component {
                         Header: "Dirección",
                         id: "Direccion",
                         // accessor: "Direccion",
-                        headerClassName: "card-header bg-dark text-white",
+                        headerClassName: "",
                         width:300,
                         accessor: d => d.NombreUbigeo.concat(" - ",d.Direccion),
                         filterMethod: (filter, rows) =>
@@ -593,7 +559,7 @@ class Almacenes extends React.Component {
                         Header: "Principal",
                         id: "EsPrincipal",
                         // accessor: "EsPrincipal",
-                        headerClassName: "card-header bg-dark text-white",
+                        headerClassName: "",
                         Cell: original => {
                           return this.showPrincipal(
                             original.original.EsPrincipal
@@ -610,18 +576,13 @@ class Almacenes extends React.Component {
                       {
                         Header: "Acción",
                         filterable:false,
-                        headerClassName: "card-header bg-dark text-white",
+                        headerClassName: "",
                         width:80,
                         Cell: original => {
                           return (
-                            <Link
-                              to={
-                                "/almacenes/edit/" + original.original.IdAlmacen
-                              }
-                              className="btnsAlmcen btn btn-outline-primary" title="Editar"
-                            >
-                              <i className="fa fa-edit" title="Editar"></i>
-                            </Link>
+                            <BotonEditar
+                              to={"/almacenes/edit/" + original.original.IdAlmacen}
+                            />
                           );
                         }
                       }
