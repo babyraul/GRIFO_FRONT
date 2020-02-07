@@ -1,10 +1,6 @@
 import React from "react";
-import { Link } from "react-router-dom";
 import "../styles/Almacen.css";
 import PageLoading from "../PageLoading.js";
-import Header from "../../componentes/Header";
-import parent_icon_header from "../../componentes/images/icons8-barcode-52.png";
-import child_icon_header from "../../componentes/images/icons8-clipboard-52.png";
 import ReactTable from "react-table";
 import "react-table/react-table.css";
 import matchSorter from "match-sorter";
@@ -503,7 +499,7 @@ class Almacenes extends React.Component {
                         Header: "Nombre/Descripcion",
                         id: "Nombre",
                         // accessor: "Nombre",
-                        headerClassName: "card-header bg-dark text-white",
+                        headerClassName: "",
                         width:300,
                         accessor: d => d.Nombre,
                         filterMethod: (filter, rows) =>
@@ -514,7 +510,7 @@ class Almacenes extends React.Component {
                         Header: "Sucursal",
                         id: "NombreSucursal",
                         // accessor: "NombreSucursal",
-                        headerClassName: "card-header bg-dark text-white",
+                        headerClassName: "",
                         width:300,
                         accessor: d => d.NombreSucursal,
                         filterMethod: (filter, rows) =>
@@ -527,7 +523,7 @@ class Almacenes extends React.Component {
                       //   Header: "Responsable",
                       //   id: "NombresEmpleado",
                       //   // accessor: "NombresEmpleado",
-                      //   headerClassName: "card-header bg-dark text-white",
+                      //   headerClassName: "",
                       //   accessor: d => d.NombresEmpleado,
                       //   filterMethod: (filter, rows) =>
                       //     matchSorter(rows, filter.value, {
@@ -539,7 +535,7 @@ class Almacenes extends React.Component {
                         Header: "Clase",
                         id: "Clase",
                         // accessor: "Clase",
-                        headerClassName: "card-header bg-dark text-white",
+                        headerClassName: "",
                         width:60,
                         accessor: d => d.Clase,
                         filterMethod: (filter, rows) =>
@@ -550,7 +546,7 @@ class Almacenes extends React.Component {
                         Header: "Dirección",
                         id: "Direccion",
                         // accessor: "Direccion",
-                        headerClassName: "card-header bg-dark text-white",
+                        headerClassName: "",
                         width:300,
                         accessor: d => d.NombreUbigeo.concat(" - ",d.Direccion),
                         filterMethod: (filter, rows) =>
@@ -563,7 +559,7 @@ class Almacenes extends React.Component {
                         Header: "Principal",
                         id: "EsPrincipal",
                         // accessor: "EsPrincipal",
-                        headerClassName: "card-header bg-dark text-white",
+                        headerClassName: "",
                         Cell: original => {
                           return this.showPrincipal(
                             original.original.EsPrincipal
@@ -580,7 +576,7 @@ class Almacenes extends React.Component {
                       {
                         Header: "Acción",
                         filterable:false,
-                        headerClassName: "card-header bg-dark text-white",
+                        headerClassName: "",
                         width:80,
                         Cell: original => {
                           return (

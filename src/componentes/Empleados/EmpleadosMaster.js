@@ -111,18 +111,20 @@ class EmpleadosMaster extends React.Component{
                                 })}
                             </select>
                         </div>
-                            <div className="form-group">
+                        <div className="form-group">
+                            <div>
                                 <select className="mr-3" onChange={this.EstadoChange}>
-                                <option value="activo">Activos</option>
-                                <option value="inactivo">Inactivos</option>
-                                <option value="suspendido">Suspendidos</option>
-                            </select>
+                                    <option value="activo">Activos</option>
+                                    <option value="inactivo">Inactivos</option>
+                                    <option value="suspendido">Suspendidos</option>
+                                </select>
+                            </div>
+                            
                             <BotonAdd 
                                 to="/empleados/addMaster/" 
                                 title="Nuevo Empleado"
                             />
-                            </div>
-                            
+                        </div> 
                         </form>
                         <div>
                             <PageLoading />
@@ -171,17 +173,20 @@ class EmpleadosMaster extends React.Component{
                                     })}
                                 </select>
                             </div>
-                                <div className="row form-group col-12">
+                            <div className="form-group">
+                                <div>
                                     <select className="mr-3" onChange={this.EstadoChange}>
-                                    <option value="activo">Activos</option>
-                                    <option value="inactivo">Inactivos</option>
-                                    <option value="suspendido">Suspendidos</option>
-                                </select>
+                                        <option value="activo">Activos</option>
+                                        <option value="inactivo">Inactivos</option>
+                                        <option value="suspendido">Suspendidos</option>
+                                    </select>
+                                </div>
+                                
                                 <BotonAdd 
                                     to="/empleados/addMaster/" 
                                     title="Nuevo Empleado"
                                 />
-                                </div>
+                            </div> 
                                 
                             </form>
                             <div className="mt-3">
@@ -218,12 +223,15 @@ class EmpleadosMaster extends React.Component{
                                 })}
                             </select>
                         </div>
-                        <div className="row form-group col-12">
-                            <select className="mr-3" onChange={this.EstadoChange}>
-                                <option value="activo">Activos</option>
-                                <option value="inactivo">Inactivos</option>
-                                <option value="suspendido">Suspendidos</option>
-                            </select>
+                        <div className="form-group">
+                            <div>
+                                <select className="mr-3" onChange={this.EstadoChange}>
+                                    <option value="activo">Activos</option>
+                                    <option value="inactivo">Inactivos</option>
+                                    <option value="suspendido">Suspendidos</option>
+                                </select>
+                            </div>
+                            
                             <BotonAdd 
                                 to="/empleados/addMaster/" 
                                 title="Nuevo Empleado"

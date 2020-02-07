@@ -144,7 +144,7 @@ class AlmacenEdit extends React.Component {
   getEmpleados = async IdEmpresa => {
     this.setState({ loading: true, error: null });
     try {
-      const response = await fetch("/api/empleados");
+      const response = await fetch("/api/empleados/master");
       const data = await response.json();
       const empleados=data.empleados.filter(act=>{
         return act.Estado=='activo'

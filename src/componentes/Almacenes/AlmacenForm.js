@@ -21,7 +21,7 @@ class AlmacenForm extends React.Component {
             </div>
 
             <div className="almacenDiv">
-              <b className="ml-4">Empresa</b>
+              <b className="ml-4">Empresa*</b>
               <div className="input__Almacen">
                 <select
                   required
@@ -44,7 +44,7 @@ class AlmacenForm extends React.Component {
             </div>
             
             <div className="almacenDiv">
-              <b className="ml-4">Localidad/Sede</b>
+              <b className="ml-4">Localidad/Sede*</b>
               <div className="input__Almacen">
                 <select
                   required
@@ -157,7 +157,7 @@ class AlmacenForm extends React.Component {
             </div>
 
             <div className="almacenDiv">
-              <b className="ml-4">Clase</b>
+              <b className="ml-4">Clase*</b>
               <div className="input__Almacen">
                 <select
                   required
@@ -220,7 +220,7 @@ class AlmacenForm extends React.Component {
             </div>
 
             <div className="almacenDiv">
-              <b className="ml-4">Nombre / Descripción</b>
+              <b className="ml-4">Nombre / Descripción*</b>
               <div className="input__Almacen">
                 <input
                   className="input__linea"
@@ -235,7 +235,7 @@ class AlmacenForm extends React.Component {
             </div>
                 
             <div className="almacenDiv">
-              <b className="ml-4">Ubicación</b>
+              <b className="ml-4">Ubicación*</b>
               <div className="input__Almacen">
                 <select
                   required
@@ -254,6 +254,7 @@ class AlmacenForm extends React.Component {
                     );
                   })}
                 </select>
+
                 <select
                   required
                   className="dropdown-toggle"
@@ -271,6 +272,7 @@ class AlmacenForm extends React.Component {
                     );
                   })}
                 </select>
+
                 <select
                   required
                   className="dropdown-toggle"
@@ -293,7 +295,7 @@ class AlmacenForm extends React.Component {
             </div>
               
             <div className="almacenDiv">
-              <b className="ml-4">Dirección</b>
+              <b className="ml-4">Dirección*</b>
               <div className="input__Almacen">
                 <input
                   className="input__linea"
@@ -308,7 +310,7 @@ class AlmacenForm extends React.Component {
             </div>
                 
             <div className="almacenDiv">
-              <b className="ml-4">Última Entrada</b>
+              <b className="ml-4">Última Entrada*</b>
               <div className="input__Almacen">
                 <input
                   className="input__linea"
@@ -332,7 +334,7 @@ class AlmacenForm extends React.Component {
             </div>
                 
             <div className="almacenDiv">
-              <b className="ml-4">Última Salida</b>
+              <b className="ml-4">Última Salida*</b>
               <div className="input__Almacen">
                 <input
                   className="input__linea"
@@ -356,7 +358,7 @@ class AlmacenForm extends React.Component {
             </div>
 
             <div className="almacenDiv">
-              <b className="ml-4">Última Transferencia</b>
+              <b className="ml-4">Última Transferencia*</b>
               <div className="input__Almacen">
                 <input
                   className="input__linea"
@@ -380,7 +382,7 @@ class AlmacenForm extends React.Component {
             </div>
 
             <div className="almacenDiv">
-              <b className="ml-4">Último Ajuste</b>
+              <b className="ml-4">Último Ajuste*</b>
               <div className="input__Almacen">
                 <input
                   className="input__linea"

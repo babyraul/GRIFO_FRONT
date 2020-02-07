@@ -2,6 +2,7 @@ import React from 'react';
 import '../styles/Sucursal.css';
 import {notificationDarDeAlta,notificationDarDeBaja} from './SucursalNotify'
 import { confirmAlert } from 'react-confirm-alert'; 
+import { BotonLetrasVerdeOscuro, BotonLetrasRojo } from '../Plantillas/Botones';
 
 function DarBajaSede(IdSucursal,Nombre,history){
     confirmAlert({
@@ -45,20 +46,24 @@ export function CambiarEstadoSede(Estado,IdSucursal,Nombre,history) {
     switch(Estado){
         case 'Inactivo':return(
             <React.Fragment>
-                <button className="ml-2 btn btn-success ml-2 mr-2" onClick={()=>
-                    DarAltaSede(IdSucursal,
-                        Nombre,history)}>Dar de Alta
-                        <i className="ml-1 fa fa-check-square"></i>
-                </button>
+
+              <BotonLetrasVerdeOscuro  
+                type="button"
+                onClick={()=>DarAltaSede(IdSucursal, Nombre, history)}
+              >Dar de Alta
+              </BotonLetrasVerdeOscuro>
+
             </React.Fragment>
         )
         default:return(
             <React.Fragment>
-                <button className="ml-2 btn btn-danger" onClick={()=>
-                    DarBajaSede(IdSucursal,
-                        Nombre,history)}>Dar de Baja
-                        <i className="ml-1 fa fa-trash"></i>
-                </button>
+
+              <BotonLetrasRojo
+                type="button"
+                onClick={()=>DarBajaSede(IdSucursal, Nombre, history)}
+              >Dar de Baja
+              </BotonLetrasRojo>
+
             </React.Fragment>
         )
     }
