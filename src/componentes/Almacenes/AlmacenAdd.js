@@ -5,9 +5,6 @@ import { validarInputsAlmacen } from "./AlmacenValidator";
 import { notificationAdd, notificationError } from "./AlmacenNotify";
 import AlmacenForm from "./AlmacenForm";
 import PageLoading from "../PageLoading.js";
-import Header from "../../componentes/Header";
-import parent_icon_header from "../../componentes/images/icons8-barcode-52.png";
-import child_icon_header from "../../componentes/images/icons8-add-property-501white.png";
 
 class AlmacenAdd extends React.Component {
   constructor() {
@@ -360,36 +357,20 @@ class AlmacenAdd extends React.Component {
     }
     return (
       <React.Fragment>
-        <Header
-          parent_icon={parent_icon_header}
-          child_icon={child_icon_header}
-          parent="Almacenes"
-          child="Nuevo"
+        
+        <AlmacenForm
+          handleChange={this.handleChange}
+          onSubmit={this.newAlmacen}
+          RegionChange={this.RegionChange}
+          ProvinciaChange={this.ProvinciaChange}
+          DistritoChange={this.DistritoChange}
+          EmpleadoChange={this.EmpleadoChange}
+          EmpresaChange={this.EmpresaChange}
+          SucursalChange={this.SucursalChange}
+          onChangeCheckBox={this.onChangeCheckBox}
+          ClaseChange={this.ClaseChange}
+          state={this.state}
         />
-        <div className="container">
-          <div className="row">
-            <div className="card cardAlmacen bg-light">
-              <div className=" bg-dark text-white text-center card-header">
-                Nuevo Almacén
-              </div>
-              <div className="card-content">
-                <AlmacenForm
-                  handleChange={this.handleChange}
-                  onSubmit={this.newAlmacen}
-                  RegionChange={this.RegionChange}
-                  ProvinciaChange={this.ProvinciaChange}
-                  DistritoChange={this.DistritoChange}
-                  EmpleadoChange={this.EmpleadoChange}
-                  EmpresaChange={this.EmpresaChange}
-                  SucursalChange={this.SucursalChange}
-                  onChangeCheckBox={this.onChangeCheckBox}
-                  ClaseChange={this.ClaseChange}
-                  state={this.state}
-                />
-              </div>
-            </div>
-          </div>
-        </div>
       </React.Fragment>
     );
   }

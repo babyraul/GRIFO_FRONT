@@ -88,7 +88,7 @@ class EmpleadosMaster extends React.Component{
                 <React.Fragment>
                     <div className="p-5">
                         <form>
-                        <div className="row form-group col-12">
+                        <div className="form-group">
                             <label className="mr-3">Buscar por Empresa</label>
                             <select
                                 required
@@ -111,7 +111,7 @@ class EmpleadosMaster extends React.Component{
                                 })}
                             </select>
                         </div>
-                            <div className="row form-group col-12">
+                            <div className="form-group">
                                 <select className="mr-3" onChange={this.EstadoChange}>
                                 <option value="activo">Activos</option>
                                 <option value="inactivo">Inactivos</option>
@@ -148,7 +148,7 @@ class EmpleadosMaster extends React.Component{
                     <React.Fragment>
                         <div className="p-5">
                             <form>
-                            <div className="row form-group col-12">
+                            <div className="form-group">
                                 <label className="mr-3">Buscar por Empresa</label>
                                 <select
                                     required
@@ -195,7 +195,7 @@ class EmpleadosMaster extends React.Component{
             <React.Fragment>
                 <div className="p-5">
                     <form>
-                    <div className="row form-group col-12">
+                    <div className="form-group">
                         <label className="mr-3">Buscar por Empresa</label>
                             <select
                                 required
