@@ -6,15 +6,30 @@ class Dashboard extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      TotalVentas: null
+      TotalVentas: null,
+      TotalProductosAgotarStock: null,
+      TotalProductosVales: null
     };
 
     this.getTotalVentasTurnoSucursal = this.getTotalVentasTurnoSucursal.bind(
       this
     );
+    this.getTotalProductosValesEmpresa = this.getTotalProductosValesEmpresa.bind(
+      this
+    );
+    this.getTotalProductosPorAgotarStockEmpresa = this.getTotalProductosPorAgotarStockEmpresa.bind(
+      this
+    );
+
+    this.handleVerProductosAgotarStock = this.handleVerProductosAgotarStock.bind(
+      this
+    );
   }
+
   componentDidMount() {
     this.getTotalVentasTurnoSucursal();
+    this.getTotalProductosValesEmpresa();
+    this.getTotalProductosPorAgotarStockEmpresa();
   }
 
   async getTotalVentasTurnoSucursal() {
@@ -30,7 +45,38 @@ class Dashboard extends Component {
       this.setState({ error, isLoading: false });
     }
   }
+  async getTotalProductosValesEmpresa() {
+    try {
+      const response = await fetch(`/api/dashboard/get/totalproductosvales`);
+      const TotalProductosVales = await response.json();
+      this.setState({
+        TotalProductosVales: TotalProductosVales.respuesta[0].Total,
+        isLoading: false
+      });
+      return TotalProductosVales;
+    } catch (error) {
+      this.setState({ error, isLoading: false });
+    }
+  }
+  async getTotalProductosPorAgotarStockEmpresa() {
+    try {
+      const response = await fetch(
+        `/api/dashboard/get/totalproductosagotarstock`
+      );
+      const TotalProductosAgotarStock = await response.json();
+      this.setState({
+        TotalProductosAgotarStock: TotalProductosAgotarStock.respuesta[0].Total,
+        isLoading: false
+      });
+      return TotalProductosAgotarStock;
+    } catch (error) {
+      this.setState({ error, isLoading: false });
+    }
+  }
 
+  handleVerProductosAgotarStock(){
+    this.props.history.push("/dashboard/productosporagotarstock/")
+  }
   render() {
     return (
       <>
@@ -42,23 +88,43 @@ class Dashboard extends Component {
                 Total de Ventas registradas en la Sucursal de los turnos activos
               </div>
               <span>
-                {this.state.TotalVentas && this.state.TotalVentas.toLocaleString("en", {
-                  minimumFractionDigits: 2,
-                  maximumFractionDigits: 2
-                })
-                }
+                {this.state.TotalVentas &&
+                  this.state.TotalVentas.toLocaleString("en", {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                  })}
               </span>
             </div>
-            <div className="dashboard__content--item-d">
+            {/* <div className="dashboard__content--item-d">
               <div>
                 Total de Compras registradas en Sucursal de los turnos activos
               </div>
+            </div> */}
+            <div type="button" className="dashboard__content--item-d" onClick={this.handleVerProductosAgotarStock}>
+              <div>
+              <i className="fas fa-boxes"></i>
+                Total de Productos Próximos en agotar Stock
+              </div>
+              <span>
+                {this.state.TotalProductosAgotarStock &&
+                  this.state.TotalProductosAgotarStock.toLocaleString("en", {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                  })}
+              </span>
             </div>
             <div className="dashboard__content--item-g">
-              <div>Total Productos Pendientes por Procesar Vales</div>
-            </div>
-            <div className="dashboard__content--item-d">
-              <div>Total de Productos Próximos en agotar Stock</div>
+              <div>
+                <i className="fas fa-hourglass-end"></i>
+                Total Productos Pendientes por Procesar Vales en la Empresa
+              </div>
+              <span>
+                {this.state.TotalProductosVales &&
+                  this.state.TotalProductosVales.toLocaleString("en", {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                  })}
+              </span>
             </div>
           </div>
           <div className="dashboard__footer">
