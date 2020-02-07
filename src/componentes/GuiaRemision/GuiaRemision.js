@@ -402,13 +402,64 @@ class GuiaRemision extends React.Component{
     }
 
     handleAlmacenChange(e){
-        //console.log(e.value) 
-        this.state.IdAlmacen = e.value 
+        // console.log(e.value) 
+        this.state.IdAlmacen = e.value
+        this.cargarUbigeoAlmacen(e.value)
         // console.log("IdAlmacen ", e.value)
     }
 
+    cargarUbigeoAlmacen = async(IdAlmacen) => {
+        const Almacen = this.state.dataAlmacenes.Almacenes.filter(obj => {
+            return obj.IdAlmacen == IdAlmacen && obj.IdSucursal == this.state.IdSucursal
+        })
+        
+        const UbigeoSalida = this.state.dataUbigeos.results.filter(obj => {
+            return obj.IdUbigeo == Almacen[0].IdUbigeo
+        })
+
+        await this.CargarProvincias(UbigeoSalida[0].CodRegion); 
+        await this.CargarDistritos(UbigeoSalida[0].CodProvincia); 
+
+        this.setState({
+            IdUbigeoSalida: Almacen[0].IdUbigeo,
+            RegionSalida:UbigeoSalida[0].CodRegion,
+            ProvinciaSalida:UbigeoSalida[0].CodProvincia,
+            DistritoSalida:UbigeoSalida[0].CodDistrito,
+            DireccionDeSalida: Almacen[0].Direccion
+        })
+
+    }
+
+    CargarProvincias = async (codreg)=>{
+        console.log("codreg",codreg)
+        const dataP = await this.state.dataUbigeos.results.filter((item)=>{
+            return item.CodRegion===codreg && item.CodDistrito==="00" && item.CodProvincia!="00"
+        });
+        // console.log(dataP);
+        this.setState({
+            dataprovSalida: dataP,
+            RegionSalida: codreg,
+            ProvinciaSalida: null,
+            datadistSalida:[],
+        });
+        //console.log(this.state);
+    };
+    
+    CargarDistritos = async (codprov)=>{
+        console.log("codprov",codprov)
+        const dataD = await this.state.dataUbigeos.results.filter((item)=>{
+            return item.CodRegion===this.state.RegionSalida && item.CodProvincia===codprov && item.CodDistrito!="00"
+        });
+        this.setState({
+            datadistSalida: dataD,
+            ProvinciaSalida: codprov,
+            DistritoSalida: null            
+            
+        });
+    };
+
     ListaAlmacenes = (Almacenes) => {
-        console.log(Almacenes)
+        // console.log(Almacenes)
         return Almacenes.map(Almacen => {
             //console.log(producto)
             return { name: Almacen.Nombre, value: Almacen.IdAlmacen };
@@ -592,7 +643,7 @@ class GuiaRemision extends React.Component{
                                             />
                                         </div>
                                         <div className="row form-group col-12">
-                                            <label className="col-4" >Almacen</label>
+                                            <label className="col-4" >Almacén</label>
                                             <SelectSearch
                                                 name="IdAlmacen"
                                                 value={this.state.IdAlmacen}
@@ -607,7 +658,12 @@ class GuiaRemision extends React.Component{
                                         {/* Descripcion del Motivo de translado */}
                                         <div className="row form-group col-12">
                                             <label className="col-2" >*Ubigeo de Salida</label> 
-                                            <select required onChange ={this.handleChangeRegionSalida} className="form-control custom-select col-3 m-2" name="RegionSalida"
+                                            <select 
+                                            required 
+                                            disabled
+                                            // onChange ={this.handleChangeRegionSalida} 
+                                            className="form-control custom-select col-3 m-2" 
+                                            name="RegionSalida"
                                             value={this.state.RegionSalida}>
                                                 <option value={null}>Selecccione región</option>
                                                 {
@@ -616,7 +672,12 @@ class GuiaRemision extends React.Component{
                                                     })
                                                 }
                                             </select>
-                                            <select required onChange={this.handleChangeProvinciaSalida} className="form-control custom-select col-3 m-2" name="ProvinciaSalida"
+                                            <select 
+                                            required 
+                                            disabled
+                                            // onChange={this.handleChangeProvinciaSalida} 
+                                            className="form-control custom-select col-3 m-2" 
+                                            name="ProvinciaSalida"
                                             value={this.state.ProvinciaSalida}>
                                                 <option value={null}>Selecccione provincia</option>
                                                 {
@@ -625,7 +686,12 @@ class GuiaRemision extends React.Component{
                                                     })
                                                 }
                                             </select>
-                                            <select required onChange={this.handleChangeDistritoSalida} className="form-control custom-select col-3 m-2" name="DistritoSalida" 
+                                            <select 
+                                            required 
+                                            disabled
+                                            // onChange={this.handleChangeDistritoSalida} 
+                                            className="form-control custom-select col-3 m-2" 
+                                            name="DistritoSalida" 
                                             value={this.state.DistritoSalida}>
                                                 <option value={null}>Selecccione distrito</option>
                                                 {
@@ -644,6 +710,7 @@ class GuiaRemision extends React.Component{
                                                 type="text"
                                                 value={this.state.DireccionDeSalida}
                                                 onChange={this.handleChangeUnicos} 
+                                                disabled
                                             />
                                         </div>
                                         {/* DESTINATARIO */}
