@@ -11,6 +11,7 @@ import child_icon_header from "../../componentes/images/icons8-clipboard-52.png"
 import jsPDF from "jspdf";
 import { Style, Section } from "../../pages/RegistroVentas/ClasesImpresion.js";
 import moment from 'moment';
+import Notify from '../Notify.js';
 
 class turnosDetalle extends React.Component{
     constructor(){
@@ -105,7 +106,7 @@ class turnosDetalle extends React.Component{
     }
 
     obtenerTurnos = async(IdCaja) => {
-        console.log("turnosOb")
+        // console.log("turnosOb")
         this.setState({loading:true, error:null})
         try {
             const response = await fetch(`/api/turnos/turnosCaj/${IdCaja}/${this.state.fechaBusqueda}/${this.state.IdUsuario}`);
@@ -114,7 +115,7 @@ class turnosDetalle extends React.Component{
                 loading: false,
                 dataTur: data
             })
-           console.log("turnos: ",data)
+        //    console.log("turnos: ",data)
         }catch(error){
             this.setState({loading: false, error: error})
         }
@@ -125,12 +126,23 @@ class turnosDetalle extends React.Component{
         try {
             const response = await fetch(`/api/turnos/movimientosTurno/${IdTurno}`);
             const data = await response.json();
-            this.setState({
-                loading: false,
-                data: data
-            })
+            console.log(data)
+            if(data.movCajas.length == 0){
+                this.setState({
+                    loading: true,
+                    // data: [], hacer que esta lista sea cero cuando no hay movimientosº
+                    PDF:true
+                })
+                return Notify("aaa","warning",1500)
+            }else{
+                this.setState({
+                    loading: false,
+                    data: data,
+                    PDF:false
+                })
             await this.FormateoDeDatos(this.state.data.movCajas)
-            console.log("despues formateo: ", this.state.data.movCajas)
+            }
+            
         }catch(error){
             this.setState({loading: false, error: error})
         }
@@ -202,12 +214,13 @@ class turnosDetalle extends React.Component{
 
     handleChangeTurno = (e)=>{
         const {name,value}= e.target
+
         this.setState({
             [name]:value,
-            PDF:false
+            PDF:true
         })
-        
         this.obtenerMovimientos(e.target.value);
+        
     }
 
     handleChangeFechaBusqueda = async(e)=>{
@@ -397,7 +410,7 @@ class turnosDetalle extends React.Component{
                                                     />
                                                     </div>
                                                     <div className="col-1">
-                                                        <button disabled={this.state.PDF} title="Guardar PDF" className="btn btn-outline-danger ml-1 mr-1" onClick={this.handleSavePDF}> <i className="fas fa-file-pdf" ></i></button>
+                                                        <button hidden={this.state.PDF} title="Guardar PDF" className="btn btn-outline-danger ml-1 mr-1" onClick={this.handleSavePDF}> <i className="fas fa-file-pdf" ></i></button>
                                                     </div>
                                                 </div>
                                             </div>
