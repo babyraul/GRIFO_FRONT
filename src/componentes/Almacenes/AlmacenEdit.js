@@ -5,9 +5,6 @@ import { notificationSuccess, notificationError } from "./AlmacenNotify";
 import { CambiarEstadoAlmacen } from "./AlmacenEstado";
 import PageLoading from '../PageLoading.js';
 import AlmacenForm from "./AlmacenForm";
-import Header from "../../componentes/Header";
-import parent_icon_header from "../../componentes/images/icons8-barcode-52.png";
-import child_icon_header from "../../componentes/images/icons8-add-property-501white.png";
 
 class AlmacenEdit extends React.Component {
   constructor() {
@@ -147,7 +144,7 @@ class AlmacenEdit extends React.Component {
   getEmpleados = async IdEmpresa => {
     this.setState({ loading: true, error: null });
     try {
-      const response = await fetch("/api/empleados");
+      const response = await fetch("/api/empleados/master");
       const data = await response.json();
       const empleados=data.empleados.filter(act=>{
         return act.Estado=='activo'
@@ -438,25 +435,7 @@ class AlmacenEdit extends React.Component {
 
     return (
       <React.Fragment>
-        <Header
-          parent_icon={parent_icon_header}
-          child_icon={child_icon_header}
-          parent="Almacenes"
-          child="Editar"
-        />
-        <div className="container">
-          <div className="row">
-            <div className="card cardAlmacen bg-light">
-              <div className=" bg-dark text-white text-center card-header">
-                Editar Almacén
-                {CambiarEstadoAlmacen(
-                  this.state.Estado,
-                  this.state.IdAlmacen,
-                  this.state.Nombre,
-                  this.props.history
-                )}
-              </div>
-              <div className="card-content">
+
                 <AlmacenForm
                   handleChange={this.handleChange}
                   onSubmit={this.editAlmacen}
@@ -469,12 +448,13 @@ class AlmacenEdit extends React.Component {
                   onChangeCheckBox={this.onChangeCheckBox}
                   ClaseChange={this.ClaseChange}
                   state={this.state}
+                  CambiarEstadoAlmacen={CambiarEstadoAlmacen(
+                    this.state.Estado,
+                    this.state.IdAlmacen,
+                    this.state.Nombre,
+                    this.props.history
+                  )}
                 />
-                
-              </div>
-            </div>
-          </div>
-        </div>
       </React.Fragment>
     );
   }

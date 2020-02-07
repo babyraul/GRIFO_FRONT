@@ -5,9 +5,6 @@ import {notificationSuccess,notificationError} from './SucursalNotify'
 import {CambiarEstadoSede} from './SucursalEstado';
 import SucursalForm from "./SucursalForm";
 import PageLoading from '../PageLoading.js';
-import Header from "../../componentes/Header";
-import parent_icon_header from "../../componentes/images/icons8-barcode-52.png";
-import child_icon_header from "../../componentes/images/icons8-add-property-501white.png";
 
 
 class EditSucursal extends React.Component {
@@ -123,7 +120,7 @@ class EditSucursal extends React.Component {
   getEmpleados = async (IdEmpresa) =>{
     this.setState({loading:true, error:null})
     try {
-        const response = await fetch('/api/empleados');
+        const response = await fetch('/api/empleados/master');
         const data = await response.json();
         const empleados=data.empleados.filter(act=>{
           return act.Estado=='activo'
@@ -359,39 +356,23 @@ class EditSucursal extends React.Component {
     }
     return (
         <React.Fragment>
-          <Header
-            parent_icon={parent_icon_header}
-            child_icon={child_icon_header}
-            parent="Sucursales"
-            child="Editar"
-          />
-            <div className="container">
-                <div className="row">
-                    <div className="card cardSucursal bg-light">
-                        <div className=" bg-dark text-white text-center card-header">Editar Sede
-                        {CambiarEstadoSede(
-                          this.state.Estado,
-                          this.state.IdSucursal,
-                          this.state.Nombre,
-                          this.props.history
-                        )}
-                        </div>
-                        <div className="card-content">
-                        <SucursalForm 
-                            onChange={this.handleChange}
-                            onSubmit={this.editSucursal}
-                            RegionChange={this.RegionChange}
-                            ProvinciaChange={this.ProvinciaChange}
-                            DistritoChange={this.DistritoChange}
-                            EmpleadoChange={this.EmpleadoChange}
-                            EmpresaChange={this.EmpresaChange}
-                            state={this.state}
-                        />
                         
-                        </div>
-                    </div>
-                </div>
-            </div>
+          <SucursalForm 
+            onChange={this.handleChange}
+            onSubmit={this.editSucursal}
+            RegionChange={this.RegionChange}
+            ProvinciaChange={this.ProvinciaChange}
+            DistritoChange={this.DistritoChange}
+            EmpleadoChange={this.EmpleadoChange}
+            EmpresaChange={this.EmpresaChange}
+            state={this.state}
+            CambiarEstadoSede={CambiarEstadoSede(
+              this.state.Estado,
+              this.state.IdSucursal,
+              this.state.Nombre,
+              this.props.history
+            )}
+          />
         </React.Fragment>
     )
   }

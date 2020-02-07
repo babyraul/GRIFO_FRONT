@@ -18,17 +18,76 @@
 
 
 .dashboard__content--item-d{
-    flex-grow: 1;
+      
+    display: flex; 
+    flex-grow: 1;     
+    flex-direction: column;
     background-color: #034b2f;
     margin: 30px;
     color: white;
+    padding: 10px;
+ 
 }
 
-.dashboard__content--item-g{   
-    flex-grow: 1; 
+
+.dashboard__content--item-d span{   
+    
+    flex-grow: 2;
+    color: white;
+    font-size: xx-large;
+    font-weight: bold;
+    align-self: flex-end;
+        
+}
+.dashboard__content--item-d div{   
+    display: flex; 
+    flex-grow: 1;  
+    color: white;
+        
+}
+
+.dashboard__content--item-d i{   
+    
+    color: white;
+    font-size: xx-large;
+    margin-right: 20px;
+        
+}
+
+.dashboard__content--item-g{      
+    display: flex; 
+    flex-grow: 1;     
+    flex-direction: column;
     background-color: #01a59c;
     margin: 30px;
     color: white;
+    padding: 10px;    
+}
+
+
+
+.dashboard__content--item-g span{   
+    
+    flex-grow: 2;
+    color: white;
+    font-size: xx-large;
+    font-weight: bold;
+    align-self: flex-end;
+        
+}
+.dashboard__content--item-g div{   
+    display: flex; 
+    flex-grow: 1;  
+    color: white;
+        
+}
+
+.dashboard__content--item-g i{   
+    
+    color: white;
+    font-size: xx-large;
+    margin-right: 20px;
+        
 }
 
 .dashboard__footer{
