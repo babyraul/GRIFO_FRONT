@@ -15,6 +15,7 @@ class Almacenes extends React.Component {
   constructor() {
     super();
     this.state = {
+      Activo:true,
       buscarEstado: "Activo",
       buscar: "",
       buscarEmpresa: "",
@@ -29,7 +30,6 @@ class Almacenes extends React.Component {
     };
     this.getAlmacenes = this.getAlmacenes.bind(this);
     this.getEmpresas = this.getEmpresas.bind(this);
-    this.handleChange = this.handleChange.bind(this);
     this.EstadoChange = this.EstadoChange.bind(this);
     this.handleSavePDF = this.handleSavePDF.bind(this)
   }
@@ -77,16 +77,21 @@ class Almacenes extends React.Component {
     //console.log(this.state.dataEmpresas)
   };
 
-  handleChange(e) {
-    this.setState({
-      buscar: e.target.value
-    });
-  }
-
   EstadoChange(e) {
-    this.setState({
-      buscarEstado: e.target.value
-    });
+    const { checked } = e.target;
+    //console.log(checked)
+    if (checked === false) {
+      this.setState({
+        buscarEstado:"Inactivo",
+        Activo: checked
+      });
+    } else {
+      this.setState({
+        buscarEstado:"Activo",
+        Activo: checked
+      });
+    }
+    
   }
 
   EmpresaChange = e => {
@@ -295,14 +300,21 @@ class Almacenes extends React.Component {
               </div>
               <div className="form-group">
                 <label className="mr-3">Activos</label>
-                <select
-                  className="mr-3"
-                  value={this.state.buscarEstado}
-                  onChange={this.EstadoChange}
-                >
-                  <option value="Activo">Activos</option>
-                  <option value="Inactivo">Inactivos</option>
-                </select>
+                <label className="checkbox-toggle">
+                  <div className="toggle">
+                    <input
+                      type="checkbox"
+                      name="Valorizacion"
+                      className="toggle-state"
+                      onChange={this.EstadoChange}
+                      checked={this.state.Activo}
+                    />
+                    <div className="toggle-inner">
+                      <div className="indicator"/>
+                      </div>
+                    <div className="active-bg"/>
+                  </div>
+                </label>
                 
                 <BotonAdd 
                   to="/almacenes/add/" 
@@ -324,7 +336,7 @@ class Almacenes extends React.Component {
                       dataSet={dataExport}
                       name="AlmacenesFile"
                   >
-                    </ExcelSheet>
+                  </ExcelSheet>
                 </ExcelFile>
               </div>
             </form>
@@ -381,19 +393,26 @@ class Almacenes extends React.Component {
                 </div>
                 <div className="form-group">
                   <label className="mr-3">Activos</label>
-                  <select
-                    className="mr-3"
-                    value={this.state.buscarEstado}
-                    onChange={this.EstadoChange}
-                  >
-                    <option value="Activo">Activos</option>
-                    <option value="Inactivo">Inactivos</option>
-                  </select>
+                  <label className="checkbox-toggle">
+                  <div className="toggle">
+                    <input
+                      type="checkbox"
+                      name="Valorizacion"
+                      className="toggle-state"
+                      onChange={this.EstadoChange}
+                      checked={this.state.Activo}
+                    />
+                    <div className="toggle-inner">
+                      <div className="indicator"/>
+                      </div>
+                    <div className="active-bg"/>
+                  </div>
+                </label>
 
                   <BotonAdd 
-                  to="/almacenes/add/" 
-                  title="Nuevo Almacén"
-                  />
+                    to="/almacenes/add/" 
+                    title="Nuevo Almacén"
+                    />
 
                   <BotonPDF 
                   title="Guardar PDF"
@@ -451,14 +470,21 @@ class Almacenes extends React.Component {
               </div>
               <div className="form-group">
                 <label className="mr-3">Activos</label>
-                <select
-                  className="mr-3"
-                  value={this.state.buscarEstado}
-                  onChange={this.EstadoChange}
-                >
-                  <option value="Activo">Activos</option>
-                  <option value="Inactivo">Inactivos</option>
-                </select>
+                <label className="checkbox-toggle">
+                  <div className="toggle">
+                    <input
+                      type="checkbox"
+                      name="Valorizacion"
+                      className="toggle-state"
+                      onChange={this.EstadoChange}
+                      checked={this.state.Activo}
+                    />
+                    <div className="toggle-inner">
+                      <div className="indicator"/>
+                      </div>
+                    <div className="active-bg"/>
+                  </div>
+                </label>
 
                 <BotonAdd 
                   to="/almacenes/add/" 
