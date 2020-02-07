@@ -25,7 +25,7 @@ class AlmacenForm extends React.Component {
               <div className="input__Almacen">
                 <select
                   required
-                  className="input__linea dropdown-toggle"
+                  className="input__linea "
                   aria-haspopup="true"
                   name="empresa"
                   value={this.props.state.IdEmpresa}
@@ -48,7 +48,7 @@ class AlmacenForm extends React.Component {
               <div className="input__Almacen">
                 <select
                   required
-                  className="input__linea dropdown-toggle"
+                  className="input__linea "
                   aria-haspopup="true"
                   name="sucursal"
                   value={this.props.state.IdSucursal}
@@ -73,7 +73,7 @@ class AlmacenForm extends React.Component {
               <div className="input__Almacen">
                 <select
                   
-                  className="input__linea dropdown-toggle"
+                  className="input__linea "
                   aria-haspopup="true"
                   name=""
                   value={this.props.state.IdEmpleado}
@@ -161,7 +161,7 @@ class AlmacenForm extends React.Component {
               <div className="input__Almacen">
                 <select
                   required
-                  className="input__linea dropdown-toggle"
+                  className="input__linea "
                   aria-haspopup="true"
                   name="clase"
                   value={this.props.state.Clase}
@@ -239,7 +239,7 @@ class AlmacenForm extends React.Component {
               <div className="input__Almacen">
                 <select
                   required
-                  className="dropdown-toggle"
+                  className=""
                   aria-haspopup="true"
                   aria-expanded="false"
                   name="region"
@@ -257,7 +257,7 @@ class AlmacenForm extends React.Component {
 
                 <select
                   required
-                  className="dropdown-toggle"
+                  className=""
                   aria-haspopup="true"
                   aria-expanded="false"
                   name="provincia"
@@ -275,7 +275,7 @@ class AlmacenForm extends React.Component {
 
                 <select
                   required
-                  className="dropdown-toggle"
+                  className=""
                   aria-haspopup="true"
                   aria-expanded="false"
                   id="distrito"

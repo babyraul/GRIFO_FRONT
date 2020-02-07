@@ -243,7 +243,7 @@ class EmpleadoEditMaster extends React.Component {
                     <div className="input__EmpleadoDiv">
                       <select
                         required
-                        className="input__linea dropdown-toggle"
+                        className="input__linea"
                         aria-haspopup="true"
                         name="empresa"
                         value={this.state.IdEmpresa}

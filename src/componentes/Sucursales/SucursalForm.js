@@ -25,7 +25,7 @@ class SucursalForm extends React.Component {
               <div className="input__sucursal">
                 <select
                   required
-                  className="input__linea dropdown-toggle"
+                  className="input__linea "
                   aria-haspopup="true"
                   name="empresa"
                   value={this.props.state.IdEmpresa}
@@ -48,7 +48,7 @@ class SucursalForm extends React.Component {
               <b className="ml-4">Responsable</b>
               <div className="input__sucursal">
                 <select
-                  className="input__linea dropdown-toggle"
+                  className="input__linea "
                   aria-haspopup="true"
                   name="empleado"
                   value={this.props.state.IdEmpleado}
@@ -74,7 +74,7 @@ class SucursalForm extends React.Component {
               <div className="input__sucursal">
                 <select
                   required
-                  className="dropdown-toggle"
+                  className=""
                   aria-haspopup="true"
                   aria-expanded="false"
                   name="region"
@@ -92,7 +92,7 @@ class SucursalForm extends React.Component {
 
                 <select
                   required
-                  className="dropdown-toggle"
+                  className=""
                   aria-haspopup="true"
                   aria-expanded="false"
                   name="provincia"
@@ -110,7 +110,7 @@ class SucursalForm extends React.Component {
 
                 <select
                   required
-                  className="dropdown-toggle"
+                  className=""
                   aria-haspopup="true"
                   aria-expanded="false"
                   id="distrito"
