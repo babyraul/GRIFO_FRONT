@@ -1,5 +1,4 @@
 import React from 'react';
-import {Link} from 'react-router-dom'
 import '../styles/Sucursal.css';
 import PageLoading from "../PageLoading.js";
 import ReactTable from "react-table";
@@ -17,6 +16,7 @@ class Sucursales extends React.Component{
     constructor(){
         super()
         this.state={ 
+            Activo:true,
             buscarEstado:'Activo',         
             buscar:"",
             buscarEmpresa: "",
@@ -30,7 +30,6 @@ class Sucursales extends React.Component{
         }
         this.getEmpresas = this.getEmpresas.bind(this)
         this.getSucursales=this.getSucursales.bind(this)
-        this.handleChange=this.handleChange.bind(this)
         this.EstadoChange=this.EstadoChange.bind(this)
         this.showPrincipal=this.showPrincipal.bind(this)
         this.handleSavePDF = this.handleSavePDF.bind(this)
@@ -81,16 +80,23 @@ class Sucursales extends React.Component{
     }
 
     handleChange(e){        
-        this.setState({
-            buscar: e.target.value
-        });
+      
     }
 
     EstadoChange(e){
-        
+      const { checked } = e.target;
+      //console.log(checked)
+      if (checked === false) {
         this.setState({
-            buscarEstado: e.target.value      
+          buscarEstado:"Inactivo",
+          Activo: checked
         });
+      } else {
+        this.setState({
+          buscarEstado:"Activo",
+          Activo: checked
+        });
+      }
     }
 
     EmpresaChange = e => {
@@ -293,32 +299,42 @@ class Sucursales extends React.Component{
                         </div>
 
                         <div className="form-group">
-                        {/* <input value={this.state.buscar} className="buscar mr-3" type="text" onChange={this.handleChange} name="buscar" placeholder="Buscar..."/> */}
-                        <label className="mr-3">Activo</label>
-                        <select className="mr-3" value={this.state.buscarEstado} onChange={this.EstadoChange}>
-                            <option value="Activo">Activos</option>
-                            <option value="Inactivo">Inactivos</option>
-                        </select>
-                        <BotonAdd 
-                          to="/sucursales/add/" 
-                          title="Nueva Sede/Sucursal"
-                        />
-                        <BotonPDF 
-                          title="Guardar PDF"
-                          onClick={this.handleSavePDF}
-                        />
-                        <ExcelFile
-                            element={
-                                <BotonExcel type="button" title="Guardar Excel"/>
-                            }
-                            filename={`relación_Sucursales_${this.state.nombreEmpresa}`}
-                        >
-                            <ExcelSheet
-                                dataSet={dataExport}
-                                name="SucursalesFile"
-                                        >
-                            </ExcelSheet>
-                        </ExcelFile>
+                          <label className="mr-3">Activos</label>
+                          <label className="checkbox-toggle">
+                            <div className="toggle">
+                              <input
+                                type="checkbox"
+                                name="Valorizacion"
+                                className="toggle-state"
+                                onChange={this.EstadoChange}
+                                checked={this.state.Activo}
+                              />
+                              <div className="toggle-inner">
+                                <div className="indicator"/>
+                                </div>
+                              <div className="active-bg"/>
+                            </div>
+                          </label>
+                          <BotonAdd 
+                            to="/sucursales/add/" 
+                            title="Nueva Sede/Sucursal"
+                          />
+                          <BotonPDF 
+                            title="Guardar PDF"
+                            onClick={this.handleSavePDF}
+                          />
+                          <ExcelFile
+                              element={
+                                  <BotonExcel type="button" title="Guardar Excel"/>
+                              }
+                              filename={`relación_Sucursales_${this.state.nombreEmpresa}`}
+                          >
+                              <ExcelSheet
+                                  dataSet={dataExport}
+                                  name="SucursalesFile"
+                                          >
+                              </ExcelSheet>
+                          </ExcelFile>
                         </div>
                     </form>
                     <div>
@@ -369,32 +385,42 @@ class Sucursales extends React.Component{
                             </div>
     
                             <div className="form-group">
-                            {/* <input value={this.state.buscar} className="buscar mr-3" type="text" onChange={this.handleChange} name="buscar" placeholder="Buscar..."/> */}
-                            <label className="mr-3">Activo</label>
-                            <select className="mr-3" value={this.state.buscarEstado} onChange={this.EstadoChange}>
-                                <option value="Activo">Activos</option>
-                                <option value="Inactivo">Inactivos</option>
-                            </select>
-                            <BotonAdd 
-                              to="/sucursales/add/" 
-                              title="Nueva Sede/Sucursal"
-                            />
-                            <BotonPDF 
-                              title="Guardar PDF"
-                              onClick={this.handleSavePDF}
-                            />
-                            <ExcelFile
-                                element={
-                                  <BotonExcel type="button" title="Guardar Excel"/>
-                                }
-                                filename={`relación_Sucursales_${this.state.nombreEmpresa}`}
-                            >
-                                <ExcelSheet
-                                    dataSet={dataExport}
-                                    name="SucursalesFile"
-                                            >
-                                </ExcelSheet>
-                            </ExcelFile>
+                              <label className="mr-3">Activos</label>
+                              <label className="checkbox-toggle">
+                                <div className="toggle">
+                                  <input
+                                    type="checkbox"
+                                    name="Valorizacion"
+                                    className="toggle-state"
+                                    onChange={this.EstadoChange}
+                                    checked={this.state.Activo}
+                                  />
+                                  <div className="toggle-inner">
+                                    <div className="indicator"/>
+                                    </div>
+                                  <div className="active-bg"/>
+                                </div>
+                              </label>
+                              <BotonAdd 
+                                to="/sucursales/add/" 
+                                title="Nueva Sede/Sucursal"
+                              />
+                              <BotonPDF 
+                                title="Guardar PDF"
+                                onClick={this.handleSavePDF}
+                              />
+                              <ExcelFile
+                                  element={
+                                    <BotonExcel type="button" title="Guardar Excel"/>
+                                  }
+                                  filename={`relación_Sucursales_${this.state.nombreEmpresa}`}
+                              >
+                                  <ExcelSheet
+                                      dataSet={dataExport}
+                                      name="SucursalesFile"
+                                              >
+                                  </ExcelSheet>
+                              </ExcelFile>
                             </div>
                         </form>
                         <div>
@@ -433,32 +459,43 @@ class Sucursales extends React.Component{
                         </select>
                         </div>
                         <div className="form-group">
-                        <label className="mr-3">Activo</label>
-                        {/* <input value={this.state.buscar} className="buscar mr-3" type="text" onChange={this.handleChange} name="buscar" placeholder="Buscar..."/> */}
-                        <select className="mr-3" value={this.state.buscarEstado} onChange={this.EstadoChange}>
-                            <option value="Activo">Activos</option>
-                            <option value="Inactivo">Inactivos</option>
-                        </select>
-                        <BotonAdd 
-                          to="/sucursales/add/" 
-                          title="Nueva Sede/Sucursal"
-                        />
-                        <BotonPDF 
-                          title="Guardar PDF"
-                          onClick={this.handleSavePDF}
-                        />
-                        <ExcelFile
-                            element={
-                                <BotonExcel type="button" title="Guardar Excel"/>
-                            }
-                            filename={`relación_Sucursales_${this.state.nombreEmpresa}`}
-                            >
-                            <ExcelSheet
-                                dataSet={dataExport}
-                                name="SucursalesFile"
-                            >
-                            </ExcelSheet>
-                        </ExcelFile>
+                          <label className="mr-3">Activos</label>
+                          <label className="checkbox-toggle">
+                            <div className="toggle">
+                              <input
+                                type="checkbox"
+                                name="Valorizacion"
+                                className="toggle-state"
+                                onChange={this.EstadoChange}
+                                checked={this.state.Activo}
+                              />
+                              <div className="toggle-inner">
+                                <div className="indicator"/>
+                                </div>
+                              <div className="active-bg"/>
+                            </div>
+                          </label>
+
+                          <BotonAdd 
+                            to="/sucursales/add/" 
+                            title="Nueva Sede/Sucursal"
+                          />
+                          <BotonPDF 
+                            title="Guardar PDF"
+                            onClick={this.handleSavePDF}
+                          />
+                          <ExcelFile
+                              element={
+                                  <BotonExcel type="button" title="Guardar Excel"/>
+                              }
+                              filename={`relación_Sucursales_${this.state.nombreEmpresa}`}
+                              >
+                              <ExcelSheet
+                                  dataSet={dataExport}
+                                  name="SucursalesFile"
+                              >
+                              </ExcelSheet>
+                          </ExcelFile>
                         </div>
                     </form>
 
