@@ -9,6 +9,7 @@ import Modal from '../clientes/ClienteModal';
 // import Modal from '../Modal';
 // import ProveedorEditar from './ProveedorEditar';
 import OrdenCompraNueva from './OrdenCompraNueva';
+import { BotonEditar, BotonDelete, BotonAdd, BotonLetras } from '../Plantillas/Botones';
 
 
 class OrdenCompraLista extends React.Component{
@@ -32,7 +33,7 @@ class OrdenCompraLista extends React.Component{
     componentDidMount(){
         // console.log("cambio");
         this.listaOrdenesCompraPorSucursal();
-        this.intervalId = setInterval(this.listaOrdenesCompraPorSucursal,5000);
+        // this.intervalId = setInterval(this.listaOrdenesCompraPorSucursal,5000);
     }
 
     componentWillUnmount(){
@@ -134,7 +135,7 @@ class OrdenCompraLista extends React.Component{
                     <div className="card text-center">
                         <div className="body p-4">
                             <p className="card-text">¡Aún no has creado tu primera orden de compra...!</p>
-                            <button className="btn btn-primary" onClick={this.handleClickNuevo}>+ Nueva Orden de Compra</button>
+                            <BotonLetras  onClick={this.handleClickNuevo}>+ Nueva Orden de Compra</BotonLetras>
                         </div>
                         <div className="card-footer text-muted">
                             <p className="card-text">Notas de Ayuda...</p>
@@ -151,12 +152,10 @@ class OrdenCompraLista extends React.Component{
                     <div className="m-5">
                             <div align ="right" className="mr-4 mb-2">
                                 {/* <Link className="btn btn-primary " to= "/nuevocliente">+ Nuevo Cliente</Link> */}
-                                <button 
-                                className="btn btn-outline-primary" 
-                                title="Nuevo Proveedor"
-                                onClick={this.handleClickNuevo}>
-                                    <i className="fa fa-user-plus"></i>    
-                                </button>
+                                <BotonAdd 
+                                    title="Nuevo Proveedor"
+                                    onClick={this.handleClickNuevo}>
+                                </BotonAdd>
                             </div>
                             <div>
                                 <ReactTable
@@ -345,12 +344,11 @@ class OrdenCompraLista extends React.Component{
                                                 Cell: (f) => {
                                                     return(
                                                         <div>
-                                                                <button id={f.value} value={f.original.RazonSocial}  onClick={this.handleOpenModal} 
-                                                                className="btn btn-outline-primary fas fa-eye mr-2"
+                                                                <BotonEditar id={f.value} value={f.original.RazonSocial}  onClick={this.handleOpenModal} 
+                                                                className="mr-2"
                                                                 title="Ver" />
                                             
-                                                                <button id={f.value} value={f.original.RazonSocial} onClick={this.handleOpenModal} 
-                                                                className="btn btn-outline-danger fas fa-calendar-times"
+                                                                <BotonDelete id={f.value} value={f.original.RazonSocial} onClick={this.handleOpenModal} 
                                                                 title="Anular"/>            
                                                         </div>
                                                     )                                            

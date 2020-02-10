@@ -1,6 +1,7 @@
 import React from 'react'
 import SelectSearch from "react-select-search";
 import "../../pages/styles/SelectSearch.css";
+// import SelectSearch from 'react-select';
 
 
 function SearchItem(props) {
@@ -9,9 +10,11 @@ function SearchItem(props) {
             options={props.data_SelectSearch} 
             className='select-search-box'
             placeholder="seleccionar tipo de comprobante..."
-            name="IdTipoDocumentoSunat"
+            name="IdProducto"
             onChange={props.handleChange_SelectSearch}
             value={props.id_SelectSearch}
+            isClearable = {true}
+            isSearchable = {true}
         />
     )
 }

@@ -76,3 +76,4 @@ export const BotonPDF = botonGenerator("boton__Rojo",(<i className="fas fa-file-
 export const BotonExcel = botonGenerator("boton__verdeOscuro",(<i className="fas fa-file-excel"/>));
 
 export const BotonAdd = botonGenerator("boton__verdeClaro",(<i className="fas fa-plus"/>));
+export const BotonDelete = botonGenerator("boton__outline-pequeno--r ml-3",(<i className="fas fa-trash-alt"/>));
