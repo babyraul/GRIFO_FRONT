@@ -18,9 +18,6 @@ import {notificationPrecioCosto, notificationStock0,
 import {FindPrecioMenor, FindPrecioEspecial,
         FindPrecioFamiliar, GetPrecioCosto,
         FindPrecioPorMayor, FindPrecioUnitario} from './PreciosPreventa'
-import Header from "../../componentes/Header";
-import parent_icon_header from "../../componentes/images/icons8-barcode-52.png";
-import child_icon_header from "../../componentes/images/icons8-clipboard-52.png";
 import swal from "sweetalert";
 import PreventaAlmacenes from "./PreventaAlmacenes"
 import { RUC, BOLETA, VALE, FACTURA, TRIBUTO, ICBPER } from "../../Global.js";
@@ -1575,19 +1572,21 @@ class PreVentaEdit extends React.Component{
                                     { this.BotonTipoLista(2,"Cliente") }
                                     { this.BotonTipoLista(3,"+Vendido") }
                                 </div>
-                                <div id="tableProdPreventa">
-                                    <table className="table table-hover">
-                                        <thead>
-                                            <tr>
-                                                <th>Producto</th>
-                                                <th>Precio</th>
-                                                <th>Stock</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                        No hay coincidencias
-                                        </tbody>
-                                    </table>
+                                <div id="tableProdPreventa" className="lista_productos">
+                                    <div className="lista_productos__item">
+                                        <table className="table table-hover">
+                                            <thead>
+                                                <tr>
+                                                    <th>Producto</th>
+                                                    <th>Precio</th>
+                                                    <th>Stock</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                            No hay coincidencias
+                                            </tbody>
+                                        </table>
+                                    </div>
                                 </div>   
                             </div> 
 
@@ -1793,8 +1792,12 @@ class PreVentaEdit extends React.Component{
                                 {/* ********************************************* */}
                             </div>
                             <div className="form-group">
-                                <input type="text" placeholder="Buscar Producto" className="PreVBuscarProducto mr-2" value={this.state.buscar}
+                                <input 
+                                    type="text" placeholder="Buscar Producto" 
+                                    className="PreVBuscarProducto mr-2" 
+                                    value={this.state.buscar}
                                     onChange={this.handleChange} autoFocus/>
+                                    
                                 <label className="mr-2 mt-1">Stock con Comprobante</label>
                                 <label className="checkbox-toggle">
                                     <div className="toggle">
@@ -1828,16 +1831,13 @@ class PreVentaEdit extends React.Component{
                                     { this.BotonTipoLista(2,"Cliente") }
                                     { this.BotonTipoLista(3,"+Vendido") }
                                 </div>
-                                <div id="tableProdPreventa" className="lista_productos">
-                                    <div className="lista_productos__item">
-                                        <ListaProductos
-                                            listaProductos={filtrarProductos}
-                                            AddProductoInList={this.AddProductoInList}
-                                            StockDisponible={this.StockDisponible}
-                                        />   
-                                    </div>
-                                    
-                                </div> 
+
+                                <ListaProductos
+                                    listaProductos={filtrarProductos}
+                                    AddProductoInList={this.AddProductoInList}
+                                    StockDisponible={this.StockDisponible}
+                                />   
+
                             </div> 
 
                         </div>    
