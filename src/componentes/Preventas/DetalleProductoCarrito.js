@@ -4,8 +4,8 @@ class DetalleProductoCarrito extends React.Component {
   render() {
     return (
       <React.Fragment>
-        <div id="tableDetProdPreventa">
-          <table className="table table-hover" /*style={{border:"2px solid #C2C2C2"}}*/>
+        <div id="tableDetProdPreventa" className="preventa__carrito">
+          <table className="table table-hover">
             <thead>
               <tr>
                 <th>
@@ -105,7 +105,6 @@ class DetalleProductoCarrito extends React.Component {
                                   value={DetItem.Cantidad}
                                   onChange={e => this.props.InputCantidadDetalleChange(e, DetItem)}
                                   autoFocus
-                                  //onClick={()=>this.setSelectionRange(0, this.value.length)}
                                   onFocus={e => this.props.setActiveInput(e,DetItem, "Cantidad")} //cuando esta focus
                                 />
                                 <input
