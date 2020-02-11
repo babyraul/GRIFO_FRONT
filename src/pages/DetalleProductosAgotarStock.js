@@ -16,6 +16,7 @@ class DetalleProductosAgotarStock extends Component {
   componentDidMount() {
     this.setState({ isLoading: true });
     this.getProductosAgotarStock();
+    this.setState({ isLoading: true });
   }
 
   async getProductosAgotarStock() {
@@ -37,6 +38,7 @@ class DetalleProductosAgotarStock extends Component {
       <>
         {this.state.ProductosAgotarStock ? (
           <div className="container mt-5">
+             <h3 className="mt-5 mb-3">Detalle de Productos próximos a agotar Stock</h3> 
             <ReactTable
               id="table-productos-to-xls"
               data={this.state.ProductosAgotarStock}
