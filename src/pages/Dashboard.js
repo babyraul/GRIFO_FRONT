@@ -100,7 +100,7 @@ class Dashboard extends Component {
                 Total de Compras registradas en Sucursal de los turnos activos
               </div>
             </div> */}
-            <div type="button" className="dashboard__content--item-d" onClick={this.handleVerProductosAgotarStock}>
+            <div type="button" className="dashboard__content--item-d" title="Haz clic para ver detalles" onClick={this.handleVerProductosAgotarStock}>
               <div>
               <i className="fas fa-boxes"></i>
                 Total de Productos Próximos en agotar Stock
