@@ -2,6 +2,10 @@ import React, { Component } from "react";
 import ReactTable from "react-table";
 import "react-table/react-table.css";
 import matchSorter from "match-sorter";
+import ReactExport from "react-data-export";
+import "react-moment";
+const ExcelFile = ReactExport.ExcelFile;
+const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
 
 class DetalleProductosAgotarStock extends Component {
   constructor(props) {
@@ -33,99 +37,198 @@ class DetalleProductosAgotarStock extends Component {
     }
   }
 
+  getDataProductosExportExcel(dataSet) {
+    return [
+      {
+        columns: [
+          {
+            title: "Código",
+            width: { wpx: 90 }
+          },
+          {
+            title: "Nombre Producto",
+            width: { wpx: 400 }
+          },
+          {
+            title: "Descripción",
+            width: { wpx: 300 }
+          },
+          {
+            title: "Stock",
+            width: { wpx: 100 }
+          },
+          {
+            title: "Nombre Almacen",
+            width: { wpx: 250 }
+          },
+          {
+            title: "Nombre Sucursal",
+            width: { wpx: 250 }
+          }
+        ],
+
+        data: dataSet.map(row => {
+          return [
+            {
+              value: row.Codigo,
+              style: {
+                fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+              }
+            },
+            {
+              value: row.NombreProducto,
+              style: {
+                fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+              }
+            },
+            {
+              value: row.Descripcion || "",
+              style: {
+                fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+              }
+            },
+            {
+              value: row.Stock,
+              style: {
+                fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+              }
+            },
+            {
+              value: row.NombreAlmacen,
+              style: {
+                fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+              }
+            },
+            {
+              value: row.NombreSucursal,
+              style: {
+                fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+              }
+            }
+          ];
+        })
+      }
+    ];
+  }
   render() {
+    let dataExcel = null;
+    if (this.state.ProductosAgotarStock) {
+      dataExcel = this.getDataProductosExportExcel(
+        this.state.ProductosAgotarStock
+      );
+    }
+    
     return (
       <>
-        {this.state.ProductosAgotarStock ? (
-          <div className="container mt-5">
-             <h3 className="mt-5 mb-3">Detalle de Productos próximos a agotar Stock</h3> 
-            <ReactTable
-              id="table-productos-to-xls"
-              data={this.state.ProductosAgotarStock}
-              filterable
-              defaultFilterMethod={(filter, row) =>
-                String(row[filter.id]) === filter.value
-              }
-              columns={[
-                {
-                  columns: [
-                    {
-                      Header: "Código",
-                      id: "Codigo",
-                      accessor: d => d.Codigo,
-                      filterMethod: (filter, rows) =>
-                        matchSorter(rows, filter.value, { keys: ["Codigo"] }),
-                      filterAll: true
-                    },
-                    {
-                      Header: "Sucursal",
-                      id: "NombreSucursal",
-                      accessor: d => d.NombreSucursal,
-                      filterMethod: (filter, rows) =>
-                        matchSorter(rows, filter.value, {
-                          keys: ["NombreSucursal"]
-                        }),
-                      filterAll: true
-                    },
-                    {
-                      Header: "Almacen",
-                      id: "NombreAlmacen",
-                      accessor: d => d.NombreAlmacen,
-                      filterMethod: (filter, rows) =>
-                        matchSorter(rows, filter.value, {
-                          keys: ["NombreAlmacen"]
-                        }),
-                      filterAll: true
-                    },
-                    {
-                      Header: "Producto",
-                      id: "NombreProducto",
-                      accessor: d => d.NombreProducto,
-                      filterMethod: (filter, rows) =>
-                        matchSorter(rows, filter.value, {
-                          keys: ["NombreProducto"]
-                        }),
-                      filterAll: true
-                    },
-                    {
-                      Header: "Descripcion",
-                      id: "Descripcion",
-                      accessor: d => d.Descripcion,
-                      filterMethod: (filter, rows) =>
-                        matchSorter(rows, filter.value, {
-                          keys: ["Descripcion"]
-                        }),
-                      filterAll: true
-                    },
-                    {
-                      Header: "Stock",
-                      id: "Stock",
-                      accessor: d => d.Stock,
-                      filterMethod: (filter, rows) =>
-                        matchSorter(rows, filter.value, { keys: ["Stock"] }),
-                      filterAll: true,
-                      getProps: (state, rowInfo, column) => {
-                        return {
-                          style: {
-                            textAlign: "right"
-                          }
-                        };
-                      }
-                    }
-                  ]
+        {dataExcel ? (
+          <div>
+            <div className="">
+              <button className="boton__Rojo" onClick={this.handleSavePDF}>
+                {<i className="fas fa-file-pdf"></i>}
+              </button>
+              <ExcelFile
+                element={
+                  <button className="boton__verdeOscuro">
+                    <i className="fas fa-file-excel"></i>
+                  </button>
                 }
-              ]}
-              defaultPageSize={10}
-              className="-striped -highlight"
-              previousText="Anterior"
-              nextText="Siguiente"
-              noDataText="No se encontraron registros"
-              loadingText="Cargando..."
-              ofText="de"
-              rowsText="filas"
-              pageText="Página"
-              pageSizeOptions={[10, 20, 25, 50, 100]}
-            />
+                filename="ReporteProductosPorAgotarStock"
+              >
+                <ExcelSheet dataSet={dataExcel} name="Productos"></ExcelSheet>
+              </ExcelFile>
+            </div>
+            <div className="container mt-5">
+              <h3 className="mt-5 mb-3">
+                Detalle de Productos próximos a agotar Stock
+              </h3>
+              <ReactTable
+                id="table-productos-to-xls"
+                data={this.state.ProductosAgotarStock}
+                filterable
+                defaultFilterMethod={(filter, row) =>
+                  String(row[filter.id]) === filter.value
+                }
+                columns={[
+                  {
+                    columns: [
+                      {
+                        Header: "Código",
+                        id: "Codigo",
+                        accessor: d => d.Codigo,
+                        filterMethod: (filter, rows) =>
+                          matchSorter(rows, filter.value, { keys: ["Codigo"] }),
+                        filterAll: true
+                      },
+                      {
+                        Header: "Sucursal",
+                        id: "NombreSucursal",
+                        accessor: d => d.NombreSucursal,
+                        filterMethod: (filter, rows) =>
+                          matchSorter(rows, filter.value, {
+                            keys: ["NombreSucursal"]
+                          }),
+                        filterAll: true
+                      },
+                      {
+                        Header: "Almacen",
+                        id: "NombreAlmacen",
+                        accessor: d => d.NombreAlmacen,
+                        filterMethod: (filter, rows) =>
+                          matchSorter(rows, filter.value, {
+                            keys: ["NombreAlmacen"]
+                          }),
+                        filterAll: true
+                      },
+                      {
+                        Header: "Producto",
+                        id: "NombreProducto",
+                        accessor: d => d.NombreProducto,
+                        filterMethod: (filter, rows) =>
+                          matchSorter(rows, filter.value, {
+                            keys: ["NombreProducto"]
+                          }),
+                        filterAll: true
+                      },
+                      {
+                        Header: "Descripcion",
+                        id: "Descripcion",
+                        accessor: d => d.Descripcion,
+                        filterMethod: (filter, rows) =>
+                          matchSorter(rows, filter.value, {
+                            keys: ["Descripcion"]
+                          }),
+                        filterAll: true
+                      },
+                      {
+                        Header: "Stock",
+                        id: "Stock",
+                        accessor: d => d.Stock,
+                        filterMethod: (filter, rows) =>
+                          matchSorter(rows, filter.value, { keys: ["Stock"] }),
+                        filterAll: true,
+                        getProps: (state, rowInfo, column) => {
+                          return {
+                            style: {
+                              textAlign: "right"
+                            }
+                          };
+                        }
+                      }
+                    ]
+                  }
+                ]}
+                defaultPageSize={10}
+                className="-striped -highlight"
+                previousText="Anterior"
+                nextText="Siguiente"
+                noDataText="No se encontraron registros"
+                loadingText="Cargando..."
+                ofText="de"
+                rowsText="filas"
+                pageText="Página"
+                pageSizeOptions={[10, 20, 25, 50, 100]}
+              />
+            </div>
           </div>
         ) : (
           <div>Error en la carga de Productos</div>
