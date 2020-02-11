@@ -1,27 +1,24 @@
 import React from 'react';
-import './styles/tabla.css';
+import './styles/Almacen.css';
 import LinkButton from "../componentes/LinkButton";
 //componentes
 import EmpresasTablaList from './empresasComponentes/EmpresasTablaList.js';
-//Header
-import Header from "../componentes/Header";
-import parent_icon_header from "../componentes/images/icons8-barcode-52.png";
-import child_icon_header from "../componentes/images/icons8-clipboard-52.png";
-
 import {Link} from 'react-router-dom';
 import PageLoading from './PageLoading.js';
 //Pdf
 import jsPDF from "jspdf";
-import apiFetch from '../helpers/apiFetch';
+// import apiFetch from '../helpers/apiFetch';
+import ReactExport from "react-data-export";
+import { BotonPDF, BotonExcel, BotonAdd, BotonEditar } from "./Plantillas/Botones";
 
 class Empresas extends React.Component{
-
     constructor(){
         super()
         this.state={
             Activo:'Activo',
             EstRetenedor:"",
             EstPercepcion:"",
+            EstadoEmpresa:true,
             ID:'',
             buscar:"",
             data: {
@@ -132,10 +129,23 @@ class Empresas extends React.Component{
         })
     }
     EstadoChange = (e) => {
+        const { checked } = e.target;
         this.setState({
-            Activo: e.target.value
+            EstadoEmpresa: e.target.value
         });
+
+        if (checked === false) {
+            this.setState({
+                Activo:"Inactivo",
+                EstadoEmpresa: checked
+            });
+          } else {
+            this.setState({
+                Activo:"Activo",
+                EstadoEmpresa: checked
+            });
     }
+}
     RetenedorChange = (e) => {
         this.setState({
             EstRetenedor: e.target.value
@@ -212,24 +222,39 @@ class Empresas extends React.Component{
 
             return(
                 <React.Fragment>
-                    <Header
-                        parent_icon={parent_icon_header}
-                        child_icon={child_icon_header}
-                        parent="Empresas"
-                        child="Lista"
-                    />
-                <div className="container" >
-                    <div  className="row justify-content-md-center">
-                        <div className="col s8" >
-                            <form>
+                <div id="productosContainer">
+                    <div className="container">
+                        <div className="row mb-3" >
                                 {/* <input id="buscar" type="text" placeholder="Buscar" value={this.state.buscar}
-                                        onChange={this.handleChange}/> */}
-                                        <div align ="right" className="mr-4 mb-2">
-                                <LinkButton title="Nueva Empresa" className="btn btn-outline-primary ml-1 mr-1" to= "/empresas/add"><i className="ml-1 fa fa-plus-square" ></i></LinkButton>
-                                <LinkButton title="Gestión de Precios" className="btn btn-outline-warning ml-1 mr-1" to= "/empresas/precios"><i className="ml-1 fa fa-coins" ></i></LinkButton>
-                                <LinkButton title="Gestión de Vehículos" className="btn btn-outline-dark ml-1 mr-1" to= "/empresas/vehiculos"><i className="fas fa-car"></i></LinkButton>
-                                <LinkButton title="Gestión de Transportistas" className="btn btn-outline-success ml-1 mr-1" to= "/empresas/transportistas"><i class="fas fa-biking"></i></LinkButton>
-                                <button title="Guardar PDF" className="btn btn-outline-danger ml-1 mr-1" onClick={this.handleSavePDF}> <i className="fas fa-file-pdf" ></i></button>
+                                    onChange={this.handleChange}/> */}
+                                <div align="right" className="col-12">
+                                    <label className="mr-3">Activos</label>
+                                    <label className="checkbox-toggle">
+                                        <div className="toggle">
+                                            <input
+                                            type="checkbox"
+                                            name="Valorizacion"
+                                            className="toggle-state"
+                                            onChange={this.EstadoChange}
+                                            checked={this.state.EstadoEmpresa}
+                                            />
+                                            <div className="toggle-inner">
+                                            <div className="indicator"/>
+                                            </div>
+                                            <div className="active-bg"/>
+                                        </div>
+                                    </label>
+                                    <BotonAdd 
+                                        to="/empresas/add" 
+                                        title="Nueva Empresa"
+                                    />
+                                    <LinkButton title="Gestión de Precios" className="btn btn-outline-warning ml-1 mr-1" to= "/empresas/precios"><i className="ml-1 fa fa-coins" ></i></LinkButton>
+                                    <LinkButton title="Gestión de Vehículos" className="btn btn-outline-dark ml-1 mr-1" to= "/empresas/vehiculos"><i className="fas fa-car"></i></LinkButton>
+                                    <LinkButton title="Gestión de Transportistas" className="btn btn-outline-success ml-1 mr-1" to= "/empresas/transportistas"><i class="fas fa-biking"></i></LinkButton>
+                                    <BotonPDF 
+                                        title="Guardar PDF"
+                                        onClick={this.handleSavePDF}
+                                    />
                                 </div>
                                 {/* <label className="m-3"> Retenedor: </label>
                                 <select onChange={this.RetenedorChange} className="btn btn-outline-dark dropdown-toggle m-3" aria-haspopup="true" aria-expanded="false">
@@ -244,8 +269,6 @@ class Empresas extends React.Component{
                                     <option value="Activo">Activo</option>
                                     <option value="Inactivo">Inactivo</option>
                                 </select> */}
-                                
-                            </form>
                             <br></br>
                             <EmpresasTablaList 
                                 ID = {this.state.ID}
@@ -257,13 +280,13 @@ class Empresas extends React.Component{
                                 handleKeyUp = {this.handleKeyUp}
                             />
                             
-                            <div align ="right" >
+                            {/* <div align ="right" >
                                 <label>Estado de Empresa</label>
                                     <select onChange={this.EstadoChange} className="btn btn-outline-dark dropdown-toggle m-5" aria-haspopup="true" aria-expanded="false">
                                         <option value="Activo">Activos</option>
                                         <option value="Inactivo">Inactivos</option>
                                     </select>
-                            </div>
+                            </div> */}
                         </div>
                     </div>
                 </div>
