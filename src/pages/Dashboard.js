@@ -11,7 +11,7 @@ class Dashboard extends Component {
       TotalProductosVales: null
     };
 
-    this.getTotalVentasTurnoSucursal = this.getTotalVentasTurnoSucursal.bind(
+    this.getTotalVentasTurnoEmpresa = this.getTotalVentasTurnoEmpresa.bind(
       this
     );
     this.getTotalProductosValesEmpresa = this.getTotalProductosValesEmpresa.bind(
@@ -27,12 +27,12 @@ class Dashboard extends Component {
   }
 
   componentDidMount() {
-    this.getTotalVentasTurnoSucursal();
+    this.getTotalVentasTurnoEmpresa();
     this.getTotalProductosValesEmpresa();
     this.getTotalProductosPorAgotarStockEmpresa();
   }
 
-  async getTotalVentasTurnoSucursal() {
+  async getTotalVentasTurnoEmpresa() {
     try {
       const response = await fetch(`/api/dashboard/get/totalventas`);
       const TotalVentas = await response.json();
@@ -85,7 +85,7 @@ class Dashboard extends Component {
             <div className="dashboard__content--item-g">
               <div>
                 <i className="fas fa-cash-register"></i>
-                Total de Ventas registradas en la Sucursal de los turnos activos
+                Total de Ventas registradas de los turnos activos
               </div>
               <span>
                 {this.state.TotalVentas &&
@@ -116,7 +116,7 @@ class Dashboard extends Component {
             <div className="dashboard__content--item-g">
               <div>
                 <i className="fas fa-hourglass-end"></i>
-                Total Productos Pendientes por Procesar Vales en la Empresa
+                Total Productos Pendientes por Procesar Vales
               </div>
               <span>
                 {this.state.TotalProductosVales &&
