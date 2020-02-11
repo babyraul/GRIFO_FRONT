@@ -7,13 +7,6 @@
 }
 
 .preventa__container .preventa{
-  /* display: flex;
-  width: 100%;
-  align-items: center;
-  justify-content: center;
-  flex-direction: column;
-  margin-top: 25px;
-  align-self: center; */
 
   display: flex;
   justify-content: space-between;
@@ -181,6 +174,14 @@
 .preventa__container .PreVBuscarProducto{
   display: flex;
   justify-content: space-around;
+}
+
+.preventa__container .trDetallePreventa:hover div {
+  display: block;
+}
+
+.preventa__container .tdDivDetallePreventa,.tdDivDetallePreventaPrecios{
+  display: none;
 }
 
 #tableProdPreventa {

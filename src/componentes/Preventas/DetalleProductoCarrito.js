@@ -1,6 +1,7 @@
 import React from "react";
 
 class DetalleProductoCarrito extends React.Component {
+
   render() {
     return (
       <React.Fragment>
@@ -9,33 +10,8 @@ class DetalleProductoCarrito extends React.Component {
             <thead>
               <tr>
                 <th>
-                  Producto/Cantidad
-                    <button title="mostrar/ocultar opciones"
-                      className="btn btn-outline-primary btn-sm mr-1 ml-1"
-                      data-toggle="collapse"
-                      data-target="#collapseExample"
-                      aria-expanded="false"
-                      aria-controls="collapseExample">
-                      <i
-                        className="fa fa-edit"
-                        title="mostrar/ocultar opciones"
-                      ></i>  
-                    </button>
-                  /Precios
-                    <button title="mostrar/ocultar Precios"
-                      className="btn btn-outline-success btn-sm ml-1"
-                      data-toggle="collapse"
-                      data-target="#collapsePrecios"
-                      aria-expanded="false"
-                      aria-controls="collapsePrecios">
-                      <i
-                        className="fa fa-money-bill-wave-alt"
-                        title="mostrar/ocultar Precios"
-                      ></i>
-                    </button>
-                </th>
-                <th>
-                  Total
+                  Producto / Cantidad
+                  / Precios / Total
                 </th>
               </tr>
             </thead>
@@ -49,6 +25,7 @@ class DetalleProductoCarrito extends React.Component {
                         DetItem.IdPresentacion+DetItem.IdPrecioPlantilla+DetItem.IdPrecio+
                         DetItem.IdAlmacen}
                         bgcolor="#CEF6CE"
+                        className="trDetallePreventa"
                     >
                       <td style={{ padding: 0 }}>
                         <div className="col-12">
@@ -146,12 +123,10 @@ class DetalleProductoCarrito extends React.Component {
                             .toLocaleString('en-GB', { minimumFractionDigits:2, maximumFractionDigits: 2 })}
                           </div>
                         </td>
-                        <div className="collapse" id="collapsePrecios">
+                        <div className="tdDivDetallePreventaPrecios">
                           <select
                             required
-                            className="btn btn-outline-dark dropdown-toggle mt-1"
-                            aria-haspopup="true"
-                            name="clase"
+                            className="mt-1"
                             value={DetItem.Precio}
                             onChange={(e) => this.props.PrecioChange(e,DetItem)}
                           >
@@ -174,14 +149,17 @@ class DetalleProductoCarrito extends React.Component {
                         ""+DetItem.IdStock+DetItem.IdTipoStock+DetItem.IdProducto+
                         DetItem.IdPresentacion+DetItem.IdPrecioPlantilla+DetItem.IdPrecio+
                         DetItem.IdAlmacen}
+                        className="trDetallePreventa"
                     >
-                      <td style={{ padding: 0 }}>
+                      <td style={{ padding: 0 }} >
                         <div className="col-12">
                           <div style={{ fontSize: "14px" }} className="row form-group">
-                            <div>{DetItem.NombreProducto}
+                            <div>
+                              {DetItem.NombreProducto}
                               {DetItem.NombrePresentacion==="PRINCIPAL"?"":` - ${DetItem.NombrePresentacion}`}
                             </div>
-                            <div className="collapse ml-auto mr-4" id="collapseExample">
+                            
+                            <div className="tdDivDetallePreventa ml-auto mr-4">
                               <button
                                 type="button"
                                 className="btn btn-outline-danger mr-2"
@@ -196,8 +174,9 @@ class DetalleProductoCarrito extends React.Component {
                                 type="button"
                                 className="btn btn-outline-success mr-2"
                                 title="Aumentar en 1"
-                                onClick={() =>
-                                  this.props.AgregarCantidadDet(DetItem)
+                                onClick={(e) =>
+                                  {e.stopPropagation()
+                                    this.props.AgregarCantidadDet(DetItem)}
                                 }
                               >
                                 <i className="fa fa-plus" title="Aumentar en 1"></i>
@@ -211,6 +190,16 @@ class DetalleProductoCarrito extends React.Component {
                                 }
                               >
                                 <i className="fa fa-trash-alt" title="Quitar de Lista"></i>
+                              </button>
+                              <button
+                                className="btn btn-outline-info ml-1"
+                                onClick={()=>this.props.handleOpenModalDescuento(DetItem)}
+                                title="Descuento"
+                              >
+                                <i
+                                className="fa fa-arrow-down"
+                                title="Descuento"
+                                ></i>  
                               </button>
                             </div>
                           </div>
@@ -247,23 +236,19 @@ class DetalleProductoCarrito extends React.Component {
                                   onFocus={e=> this.props.setActiveInput(e,DetItem, "PrecioVenta")}
                                   onBlur={()=>this.props.FindPrecioCosto(DetItem)}
                                 />
-                                <button
-                                  className="btn btn-outline-info btn-sm ml-1"
-                                  onClick={()=>this.props.handleOpenModalDescuento(DetItem)}
-                                  title="Descuento"
-                                >
-                                  <i
-                                  className="fa fa-arrow-down"
-                                  title="Descuento"
-                                  ></i>  
-                                </button>
+                                {DetItem.Simbolo}
+                                <label>
+                                  {(DetItem.Total)
+                                  .toLocaleString('en-GB', { minimumFractionDigits:2, maximumFractionDigits: 2 })}
+                                </label>
+                                
                               </div>
                             </div>
                           </div>
                         </div>
                       </td>
-                      <td style={{ padding: 0 }}>
-                        <td style={{ padding: 0 }}>
+                      <td>
+                        {/* <td style={{ padding: 0 }}>
                           {DetItem.Simbolo}
                         </td>
                         <td className="col-11" style={{ padding: 0 }}>
@@ -271,13 +256,11 @@ class DetalleProductoCarrito extends React.Component {
                             {(DetItem.Total)
                             .toLocaleString('en-GB', { minimumFractionDigits:2, maximumFractionDigits: 2 })}
                           </div>
-                        </td>
-                        <div className="collapse" id="collapsePrecios">
+                        </td> */}
+                        <div className="tdDivDetallePreventaPrecios">
                           <select
                             required
-                            className="btn btn-outline-dark dropdown-toggle mt-1"
-                            aria-haspopup="true"
-                            name="clase"
+                            className="mt-1"
                             value={DetItem.Precio}
                             onChange={(e) => this.props.PrecioChange(e,DetItem)}
                           >

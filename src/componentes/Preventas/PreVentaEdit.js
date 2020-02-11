@@ -1542,6 +1542,7 @@ class PreVentaEdit extends React.Component{
                                     type="button"
                                     className="btn btn-outline-info btn-sm mr-2"
                                     title="Seleccionar Almacén"
+                                    style={{alignSelf:"center"}}
                                 >
                                     <i className="fa fa-warehouse" title="Seleccionar Almacén"></i>
                                 </button>
@@ -1803,6 +1804,7 @@ class PreVentaEdit extends React.Component{
                                     type="button"
                                     className="btn btn-outline-info btn-sm mr-2"
                                     title="Seleccionar Almacén"
+                                    style={{alignSelf:"center"}}
                                 >
                                     <i className="fa fa-warehouse" title="Seleccionar Almacén"></i>
                                 </button>
