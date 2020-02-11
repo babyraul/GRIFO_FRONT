@@ -1567,7 +1567,7 @@ class PreVentaEdit extends React.Component{
                             <div className="form-group encabezadoPV">
                                 {/* PESTAÑAS LISTAS DE PRODUCTOS CON BOTONES*/}
                                 {/* **************************** */}
-                                <div>
+                                <div className="preventa__tipo--comprobante">
                                     { this.BotonTipoLista(1,"General") }
                                     { this.BotonTipoLista(2,"Cliente") }
                                     { this.BotonTipoLista(3,"+Vendido") }
@@ -1826,7 +1826,7 @@ class PreVentaEdit extends React.Component{
                             <div className="form-group encabezadoPV">
                                 {/* PESTAÑAS LISTAS DE PRODUCTOS CON BOTONES*/}
                                 {/* **************************** */}
-                                <div>
+                                <div className="preventa__tipo--comprobante">
                                     { this.BotonTipoLista(1,"General") }
                                     { this.BotonTipoLista(2,"Cliente") }
                                     { this.BotonTipoLista(3,"+Vendido") }
@@ -1836,6 +1836,7 @@ class PreVentaEdit extends React.Component{
                                     listaProductos={filtrarProductos}
                                     AddProductoInList={this.AddProductoInList}
                                     StockDisponible={this.StockDisponible}
+                                    VenderConStock={this.state.VenderConStock}
                                 />   
 
                             </div> 

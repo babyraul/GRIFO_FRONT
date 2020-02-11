@@ -96,7 +96,7 @@ class DetalleProductoCarrito extends React.Component {
                               <div>
                                 <input
                                   type="number"
-                                  style={{ backgroundColor: "#BBBBBB" }}
+                                  style={{ backgroundColor: "rgb(53,96,90,0.18)" }}
                                   step="any"
                                   min="0"
                                   max="999999.999999"
@@ -221,7 +221,7 @@ class DetalleProductoCarrito extends React.Component {
                               <div>
                                 <input
                                   type="number"
-                                  style={{ backgroundColor: "#BBBBBB" }}
+                                  style={{ backgroundColor: "rgb(53,96,90,0.18)"}}
                                   step="any"
                                   min="0"
                                   max="999999.999999"
