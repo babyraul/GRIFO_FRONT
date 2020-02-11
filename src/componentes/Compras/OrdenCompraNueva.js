@@ -11,18 +11,30 @@ class OrdenCompraNueva extends React.Component {
             loading: false,
             error: null,
             data: [],
-            id_SelectSearch:''
+            id_SelectSearch:'',
+            dataAlmacenes: [],
+            form: {
+                IdAlmacen: null
+            }
         }
     }
 
     componentDidMount () {
         this.listaProductos();
+        this.listaAlmacenes();
         // debugger;
     }
 
     handleChange_SelectSearch () {
 
     }
+
+    handleChangeAlmacenes = (e) => {
+        this.setState({
+            [e.target.name]: e.target.value,
+        });
+        // console.log(e.target.name, e.target.value)
+    };
 
     listaProductos = async () =>{
         this.setState({loading:true, error:null});
@@ -42,7 +54,27 @@ class OrdenCompraNueva extends React.Component {
                 error: error,
             });
         }
-}
+    }
+
+    listaAlmacenes = async () =>{
+        this.setState({loading:true, error:null});
+        try {
+            // const response = await fetch(`/api/clientes/${this.state.buscar}`);
+            debugger;
+            const response = await fetch(`/api/almacenes/AlmacenBySucursal`,[]);
+            const data = await response.json();
+            this.setState({
+                loading: false,
+                dataAlmacenes: data,
+            });
+            console.log(this.state.dataAlmacenes.results);
+        }catch(error){
+            this.setState({
+                loading: false,
+                error: error,
+            });
+        }
+    }
 
     render () {
         return(
@@ -55,8 +87,7 @@ class OrdenCompraNueva extends React.Component {
                                 <div className="col-5">
                                     <label> Nro RUC</label>
                                     <div className="input-group mb-3">
-                                        <input onChange={this.props.onChange} className="form-control" type="text" name ="Ruc" 
-                                        />
+                                        <input name="Ruc" className="form-control" onChange={this.props.onChange} type="text" />
                                         <div className="input-group-append">
                                             <button type="submit" className="btn btn-outline-secondary">
                                                 RUC
@@ -67,6 +98,34 @@ class OrdenCompraNueva extends React.Component {
                                 <div className="col-7">
                                     <label> Proveedor</label>
                                     <input type="text" className="form-control" placeholder="Last name"/>
+                                </div>
+                            </div>
+                            <div className="form-row">
+                                <div className="col-4">
+                                    <label>Fecha de Emisión</label>
+                                    <input name="FechaDeEmision" className="form-control" type="date"  />
+                                </div>
+                                <div className="col-4">
+                                    <label>Fecha de Entrega</label>
+                                    <input name="FechaDeEmision"  className="form-control" type="date"  />
+                                </div>
+                            </div>
+                            <div className="form-row">
+                                <div className="col-8">
+                                    <label>Almacén</label>
+                                    <select  
+                                            className="form-control" 
+                                            aria-haspopup="true" 
+                                            name="IdAlmacen" 
+                                            value={this.state.form.IdAlmacen} onChange={this.handleChangeAlmacenes}
+                                            >
+                                                {/* {
+                                                    this.state.dataAlmacenes[0].results.map((obj) => {
+                                                        return <option key={obj.IdAlmacen} value={obj.IdAlmacen}>{obj.Nombre}</option> 
+                                                    })
+                                                } */}
+                                                
+                                    </select>
                                 </div>
                             </div>
                         </form>

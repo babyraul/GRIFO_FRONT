@@ -5,7 +5,7 @@ class EmpresasAddFormDatosSunat extends React.Component {
         return (
             <div className="tab-pane fade show active" id="pills-sunat" role="tabpanel" aria-labelledby="pills-sunat-tab">
             <div className="row form-group col-12">
-                <label className="col-3" >Ruc</label> 
+                <label className="bold col-3" >*Ruc</label> 
                 <input required
                     name="RucPre" 
                     className="empresa_input form-control col-6" 
