@@ -30,7 +30,7 @@ class ListaProductos extends React.Component {
                                 <td style={{ fontSize: "14px" }}>
                                     {producto.NombreProducto} {producto.NombrePresentacion}
                                 </td>
-                                <td bgcolor="#2E60FA" style={{ padding: 0 }}>
+                                <td bgcolor="#01a59c" style={{ padding: 0 }}>
                                   <td>
                                     <label style={{ color: "white"}}>{producto.Simbolo}</label>
                                   </td>
@@ -59,15 +59,15 @@ class ListaProductos extends React.Component {
                                 <td style={{ fontSize: "14px" }} bgcolor="#FFCCCC">
                                     {producto.NombreProducto} {producto.NombrePresentacion}
                                 </td>
-                                <td bgcolor="#2E60FA" style={{ padding: 0 }}>
+                                <td bgcolor="#01a59c" style={{ padding: 0 }}>
                                 <td>
                                     <label style={{ color: "white"}}>{producto.Simbolo}</label>
-                                  </td>
-                                  <td className="col-12">
+                                </td>
+                                <td className="col-12">
                                     <div style={{ color: "white", textAlign: "end" }}>
                                     {Math.round(producto.Precio * 100) / 100}
                                     </div>
-                                  </td>
+                                </td>
                                 </td>
                                 <td bgcolor="#FFCCCC">
                                     <div style={{ textAlign: "end" }}>

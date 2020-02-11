@@ -109,7 +109,7 @@ class DetalleProductoCarrito extends React.Component {
                                 />
                                 <input
                                   type="number"
-                                  style={{ backgroundColor: "#2E60FA", color: "white" }}
+                                  style={{ backgroundColor: "#01a59c", color: "white" }}
                                   step="any"
                                   min="0"
                                   value={DetItem.PrecioVenta
@@ -235,7 +235,7 @@ class DetalleProductoCarrito extends React.Component {
                                 />
                                 <input
                                   type="number"
-                                  style={{ backgroundColor: "#2E60FA", color: "white" }}
+                                  style={{ backgroundColor: "#01a59c", color: "white" }}
                                   step="any"
                                   min="0"
                                   value={DetItem.PrecioVenta
