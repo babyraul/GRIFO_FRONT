@@ -8,7 +8,7 @@ const LinkButton = ({
   // ⬆ filtering out props that `button` doesn’t know what to do with.
   ...rest
 }) => {
-  console.log(rest);
+  // console.log(rest);
   const history = useHistory();
   return (
     <button

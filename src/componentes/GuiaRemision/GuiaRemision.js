@@ -4,9 +4,10 @@ import "../../pages/styles/SelectSearch.css";
 import Notify from '../Notify';
 import Modal from "../../componentes/Modal.js";
 import RegistroVentaList from "./RegistrosVenta.js"
-import ReactTable from "react-table";
-import "react-table/react-table.css";
-import matchSorter from "match-sorter";
+// import ReactTable from "react-table";
+// import "react-table/react-table.css";
+// import matchSorter from "match-sorter";
+import {Link} from 'react-router-dom';
 
 class GuiaRemision extends React.Component{
 
@@ -54,6 +55,7 @@ class GuiaRemision extends React.Component{
             dataprovSalida: [],
             datadistSalida: [],
             IdUbigeoLlegada: "",
+            IdUbiLlegada:"",
             RegionLlegada: "",
             ProvinciaLlegada: "",
             DistritoLlegada: "",
@@ -113,7 +115,7 @@ class GuiaRemision extends React.Component{
                 loading: false,
                 dataAlmacenes: data
             })
-            console.log(data)
+            // console.log(data)
         }catch(error){
             this.setState({loading: false, error: error})
         }
@@ -366,15 +368,17 @@ class GuiaRemision extends React.Component{
         });
     };
     handleChangeDistritoLlegada = (e) => {
+        console.log(e.target.value)
         this.setState({
                 [e.target.name]: e.target.value,
                 IdUbigeoLlegada: `${this.state.RegionLlegada}${this.state.ProvinciaLlegada}${e.target.value}`,
+                IdUbiLlegada: e.target.value
         });
         // console.log(this.state.IdUbigeoLlegada)
     };
 
     handleChangeUnicos = (e) => {
-        console.log(this.state.DetallesVentaNuevo)
+        // console.log(this.state.DetallesVentaNuevo)
         this.setState({
             [e.target.name]: e.target.value,
         });
@@ -446,7 +450,7 @@ class GuiaRemision extends React.Component{
     }
 
     CargarProvincias = async (codreg)=>{
-        console.log("codreg",codreg)
+        // console.log("codreg",codreg)
         const dataP = await this.state.dataUbigeos.results.filter((item)=>{
             return item.CodRegion===codreg && item.CodDistrito==="00" && item.CodProvincia!="00"
         });
@@ -461,7 +465,7 @@ class GuiaRemision extends React.Component{
     };
     
     CargarDistritos = async (codprov)=>{
-        console.log("codprov",codprov)
+        // console.log("codprov",codprov)
         const dataD = await this.state.dataUbigeos.results.filter((item)=>{
             return item.CodRegion===this.state.RegionSalida && item.CodProvincia===codprov && item.CodDistrito!="00"
         });
@@ -562,7 +566,7 @@ class GuiaRemision extends React.Component{
         this.setState({
             Peso: total
         })
-        console.log(this.state.Peso)
+        // console.log(this.state.Peso)
     }
 
     handleChangeObservacion = (e, item) => {
@@ -573,14 +577,14 @@ class GuiaRemision extends React.Component{
             }
         })
         this.setState(this.state.DetallesVentaNuevo)
-        console.log(this.state.DetallesVentaNuevo)
+        // console.log(this.state.DetallesVentaNuevo)
     }
 
     NewDetalleGuiaRemision = async (IdGuiaRemision) => {
         this.setState({loading:true, error:null});
         try{
             this.state.DetallesVentaNuevo.map(async(item) => {
-                console.log(item)
+                // console.log(item)
                 await fetch("/api/guiaRemision/addDetalle", {
                 method: "POST",
                 body: JSON.stringify({
@@ -634,7 +638,7 @@ class GuiaRemision extends React.Component{
                 Serie: this.state.Serie,
                 NumeroComprobante: this.state.NumeroComprobante,
                 DireccionSalida: this.state.DireccionDeSalida, 
-                IdUbigeoLlegada: this.state.IdUbigeoLlegada, 
+                IdUbigeoLlegada: this.state.IdUbiLlegada, 
                 DireccionLLegada: this.state.DireccionDeLlegada, 
                 IdVehiculo: this.state.IdVehiculo, 
                 IdTransportista: this.state.IdTransportista, 
@@ -648,7 +652,7 @@ class GuiaRemision extends React.Component{
             })
           .then(res => res.json())
           .then(async(data) => {
-              console.log(data[0][0].IdGuiaRemision)
+            //   console.log(data[0][0].IdGuiaRemision)
               this.setState({
                   IdGuiaRemision:data[0][0].IdGuiaRemision
               })
@@ -897,7 +901,7 @@ class GuiaRemision extends React.Component{
                                                 <option value={null}>Selecccione distrito</option>
                                                 {
                                                     this.state.datadistLlegada.map((item)=>{
-                                                        return <option key={item.IdUbigeo} value={item.CodDistrito}> {item.NombreUbigeo} </option>
+                                                        return <option key={item.IdUbigeo} id={item.IdUbigeo} value={item.IdUbigeo}> {item.NombreUbigeo} </option>
                                                     })
                                                 }
                                             </select>
@@ -1157,6 +1161,9 @@ class GuiaRemision extends React.Component{
                                             /> 
                                         </div>
                                         <div className="row form-group col-12">
+                                            <Link className="btn btn-secondary m-3" to="/GuiaRemision/List">
+                                                Volver
+                                            </Link>
                                             <button 
                                                 onClick={this.newGuiaRemision} 
                                                 name="Guardar"
@@ -1164,6 +1171,8 @@ class GuiaRemision extends React.Component{
                                             >
                                                 Guardar
                                             </button>
+
+                                            
                                         </div>
                                     </form>
                                 </div>
