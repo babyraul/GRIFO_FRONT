@@ -73,9 +73,13 @@ class GuiaRemision extends React.Component{
             ventas: [],
             Venta: [],
             DetallesVenta: [],
+
+            DetallesVentaNuevo: [],
             IdRegistroVentas: null,
             Mes: null,
             Year: null,
+            Peso:0,
+            IdGuiaRemision:''
         }
         this.handleOpenModal = this.handleOpenModal.bind(this)
         this.handleOnCloseModal = this.handleOnCloseModal.bind(this)
@@ -148,14 +152,24 @@ class GuiaRemision extends React.Component{
             .then(response => response.json())
             .then(DetallesVenta =>{
                 this.setState({
+                DetallesVentaNuevo:[],
                 DetallesVenta: DetallesVenta.respuesta,
                 isLoading: false
                 })
-                // console.log(DetallesVenta)
+
+                let detReg=DetallesVenta.respuesta.map(dp=>({
+                    ...dp,
+                    Peso:0, 
+                    Observacion:''
+                }))
+
+                this.setState({
+                    DetallesVentaNuevo: detReg
+                })
             }
             )
             .catch(error => this.setState({ error, isLoading: false }));
-
+            
         }
 
      handleMonthPickerChange = async(maskedValue, selectedYear, selectedMonth) => {
@@ -360,6 +374,7 @@ class GuiaRemision extends React.Component{
     };
 
     handleChangeUnicos = (e) => {
+        console.log(this.state.DetallesVentaNuevo)
         this.setState({
             [e.target.name]: e.target.value,
         });
@@ -508,8 +523,105 @@ class GuiaRemision extends React.Component{
         });
     }
 
-    newGuiaRemision = () => {
-        fetch("/api/guiaRemision/add", {
+    handleChangePeso = (e, item) => {
+
+        this.state.DetallesVentaNuevo.map(obj => {
+            if(obj.IdDetalleVenta == item.IdDetalleVenta){
+                
+                obj.Peso = e.target.value
+                
+            }
+        })
+        this.calcularPesoTotal()
+        this.setState(this.state.DetallesVentaNuevo)
+        // console.log(this.state.DetallesVentaNuevo)
+    }
+
+    obBlurInputNumerIsEmpty = (e,item) => {
+
+        this.state.DetallesVentaNuevo.map(obj => {
+            if(obj.IdDetalleVenta == item.IdDetalleVenta){
+                if(e.target.value == ''){
+                    obj.Peso = 0
+                }
+            }
+        })
+        this.setState(this.state.DetallesVentaNuevo)
+    }
+
+    calcularPesoTotal = () => {
+        let total = 0
+        this.state.DetallesVentaNuevo.map(obj => {
+            if(obj.Peso == ''){
+                total = total + 0
+            }else{
+                total = total + parseFloat(obj.Peso)
+            }
+            
+        })
+        this.setState({
+            Peso: total
+        })
+        console.log(this.state.Peso)
+    }
+
+    handleChangeObservacion = (e, item) => {
+
+        this.state.DetallesVentaNuevo.map(obj => {
+            if(obj.IdDetalleVenta == item.IdDetalleVenta){
+                obj.Observacion = e.target.value
+            }
+        })
+        this.setState(this.state.DetallesVentaNuevo)
+        console.log(this.state.DetallesVentaNuevo)
+    }
+
+    NewDetalleGuiaRemision = async (IdGuiaRemision) => {
+        this.setState({loading:true, error:null});
+        try{
+            this.state.DetallesVentaNuevo.map(async(item) => {
+                console.log(item)
+                await fetch("/api/guiaRemision/addDetalle", {
+                method: "POST",
+                body: JSON.stringify({
+                    IdGuiaRemision: IdGuiaRemision,
+                    Cantidad: item.Cantidad,
+                    NombreProducto: item.NombreProducto,
+                    IdStock: item.IdStock, 
+                    IdTipoStock: item.IdTipoStock,
+                    IdAfectacionIGV: item.IdAfectacionIgv, 
+                    PrecioVenta: item.PrecioVenta,
+                    Importe: item.Importe,
+                    Codigo: item.Codigo,
+                    Indice: item.Indice,
+                    Unidad: item.Unidad,
+                    Descuento: item.Descuento,
+                    Peso: item.Peso,
+                    Observacion: item.Observacion,
+            }),
+            headers: {
+              Accept: "application/json",
+              "Content-Type": "application/json"
+            }
+            })
+          .then(res => res.json())
+          .then(data => console.log(data))
+          .catch(err => console.log(err));
+            })            
+        } catch (error) {
+            this.setState({
+              loading: false,
+              error: error
+            });
+        }
+        this.props.history.push('/GuiaRemision/List')
+    }
+
+    newGuiaRemision = async(e) => {
+        e.preventDefault();
+        this.setState({loading:true, error:null});
+        try{
+            fetch("/api/guiaRemision/add", {
             method: "POST",
             body: JSON.stringify({
                 IdSucursal: this.state.IdSucursal, 
@@ -535,9 +647,22 @@ class GuiaRemision extends React.Component{
             }
             })
           .then(res => res.json())
+          .then(async(data) => {
+              console.log(data[0][0].IdGuiaRemision)
+              this.setState({
+                  IdGuiaRemision:data[0][0].IdGuiaRemision
+              })
+              await this.NewDetalleGuiaRemision(data[0][0].IdGuiaRemision);
+          })
           .then(data => console.log(data))
           .catch(err => console.log(err));
-          this.props.history.push('/GuiaRemision/List')
+          
+        } catch (error) {
+            this.setState({
+              loading: false,
+              error: error
+            });
+          }
     }
 
     render(){
@@ -550,7 +675,7 @@ class GuiaRemision extends React.Component{
         <div className=" bg-dark text-white text-center card-header">Guía de Remisión - Remitente {this.state.Serie} - {this.state.NumeroComprobante}</div>{/* Dinamico la Serie y número correlativo */}
 
                                 <div className="card-body">
-                                    {/* <form onSubmit={this.newGuíaRemisión}> */}
+                                    <form onSubmit={this.newGuíaRemisión}>
                                         {/*  */}
                                         {/* Ruc y Razon Social */}
                                         <div className="row form-group col-12">
@@ -612,6 +737,7 @@ class GuiaRemision extends React.Component{
                                         <div className="row form-group col-12">
                                             <label className="col-2" >Documento</label> 
                                             <button  id="docOrigen" 
+                                                type="button"
                                                 className="btn btn-outline-dark dropdown-toggle col-2" 
                                                 name="docOrigen" 
                                                 aria-haspopup="true" 
@@ -858,9 +984,45 @@ class GuiaRemision extends React.Component{
                                         <div className="row form-group col-12">
                                             <div className="col-2"></div>
                                             <div className="col-8">
-                                                <ReactTable
+                                                <table className="table table-hover text-center">
+                                                    <thead className="text-center bg-dark text-white">
+                                                        <tr>
+                                                            <th scope="col">Cantidad</th>
+                                                            <th scope="col">Item</th>
+                                                            <th scope="col">Precio</th>
+                                                            <th scope="col">Importe</th>
+                                                            <th scope="col">Peso (Kg)</th>
+                                                            <th scope="col">Observación</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        {this.state.DetallesVentaNuevo.slice(0,10).map(item => {
+                                                            return (
+                                                                <tr key={item.IdDetalleVenta}>
+                                                                    <td>{item.Cantidad}</td>
+                                                                    <td>{item.NombreProducto}</td>
+                                                                    <td>{item.PrecioVenta}</td>
+                                                                    <td>{item.Importe}</td>
+                                                                    <td>
+                                                                        <input className="empresa_input form-control col-10"  
+                                                                        name="Peso" 
+                                                                        value={item.Peso} 
+                                                                        onFocus={(e) => e.target.select()}
+                                                                        onChange={(e) => this.handleChangePeso(e,item)} 
+                                                                        onBlur={(e) => this.obBlurInputNumerIsEmpty(e,item)}
+                                                                        type="number" min={0}/>
+                                                                    </td>
+                                                                    <td>
+                                                                        <input className="empresa_input form-control col-10"  name={item.Observacion} onChange={(e) => this.handleChangeObservacion(e,item)} value={item.Observacion} type="text" />
+                                                                    </td>
+                                                                </tr>
+                                                            )
+                                                            })}
+                                                    </tbody>
+                                                </table>
+                                                {/* <ReactTable
                                                     id="table-productos-venta"
-                                                    data={this.state.DetallesVenta}
+                                                    data={this.state.DetallesVentaNuevo}
                                                     filterable
                                                     defaultFilterMethod={(filter, row) =>
                                                     String(row[filter.id]) === filter.value
@@ -919,6 +1081,53 @@ class GuiaRemision extends React.Component{
                                                             textAlign: "right"
                                                             },
                                                             filterAll: true
+                                                        },
+                                                        {
+                                                            Header: "Peso",
+                                                            id: "Peso",
+                                                            accessor: d => d.Peso,
+                                                            filterMethod: (filter, rows) =>
+                                                            matchSorter(rows, filter.value, {
+                                                                keys: ["Peso"]
+                                                            }),
+                                                            Cell: f => {
+                                                                return (
+                                                                  <div align="center">
+                                                                    <input
+                                                                        type="text"
+                                                                        name="Peso"
+                                                                        value={f.original.Peso}
+                                                                        onChange={(e) => this.handleChangePeso(
+                                                                            e,f 
+                                                                      )}
+                                                                    
+                                                                    >
+                                                                      
+                                                                    </input>
+                                                                  </div>
+                                                                );
+                                                            },
+                                                            style: {
+                                                            textAlign: "right"
+                                                            },
+                                                            filterAll: true
+                                                        },
+                                                        {
+                                                            Header: "Observacion",
+                                                            id: "Observacion",
+                                                            accessor: d =>
+                                                            d.Observacion.toLocaleString("en", {
+                                                                minimumFractionDigits: 2,
+                                                                maximumFractionDigits: 2
+                                                            }),
+                                                            filterMethod: (filter, rows) =>
+                                                            matchSorter(rows, filter.value, {
+                                                                keys: ["Observacion"]
+                                                            }),
+                                                            style: {
+                                                            textAlign: "right"
+                                                            },
+                                                            filterAll: true
                                                         }
                                                         ]
                                                     }
@@ -933,7 +1142,7 @@ class GuiaRemision extends React.Component{
                                                     rowsText="filas"
                                                     pageText="Página"
                                                     pageSizeOptions={[5,10, 20, 25, 50, 100]}
-                                                />
+                                                /> */}
                                             </div>
                                         </div>
                                         <div className="row form-group col-12">
@@ -944,19 +1153,19 @@ class GuiaRemision extends React.Component{
                                                 className="empresa_input form-control col-2" 
                                                 value={this.state.Peso}
                                                 required
+                                                disabled
                                             /> 
                                         </div>
                                         <div className="row form-group col-12">
                                             <button 
                                                 onClick={this.newGuiaRemision} 
                                                 name="Guardar"
-                                                className="btn btn-outline-primary col-2" 
-                                                value={this.state.Peso}
+                                                className="btn btn-outline-primary col-2"                                                
                                             >
                                                 Guardar
                                             </button>
                                         </div>
-                                    {/* </form> */}
+                                    </form>
                                 </div>
                             </div>
                         </div>

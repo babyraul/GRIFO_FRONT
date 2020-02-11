@@ -58,6 +58,7 @@ class TransportistasAdd extends React.Component{
     };
 
     newTransportista = () => {
+        try{
         console.log("Registrado")
         fetch(`/api/Transportistas/addPorEmpresa/`,{
                 method:'POST',
@@ -75,6 +76,12 @@ class TransportistasAdd extends React.Component{
             .then(data => console.log(data))
             .catch(err => console.log(err));
             this.props.history.push(`/empresas/Transportistas/`)
+        } catch (error) {
+            this.setState({
+              loading: false,
+              error: error
+            });
+          }
     }
 
     render(){
