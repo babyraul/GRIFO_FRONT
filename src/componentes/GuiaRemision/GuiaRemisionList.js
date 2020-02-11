@@ -11,6 +11,8 @@ import jsPDF from "jspdf";
 import ReactTable from "react-table";
 import "react-table/react-table.css";
 import matchSorter from 'match-sorter';
+import ReactExport from "react-data-export";
+import { BotonPDF, BotonExcel, BotonAdd, BotonEditar } from "../Plantillas/Botones";
 
 class Empresas extends React.Component{
 
@@ -109,18 +111,21 @@ class Empresas extends React.Component{
 
             return(
                 <React.Fragment>
-                <div className="container" >
-                    <div  className="row justify-content-md-center">
-                        <div className="col s8" >
-                            <form>
-                                {/* <input id="buscar" type="text" placeholder="Buscar" value={this.state.buscar}
-                                        onChange={this.handleChange}/> */}
-                                        <div align ="right" className="mr-4 mb-2">
-                                <LinkButton title="Nueva Guía de Remisión" className="btn btn-outline-primary ml-1 mr-1" to= "/GuiaRemision"><i className="ml-1 fa fa-plus-square" ></i></LinkButton>
-                                {/* <LinkButton title="Gestión de Precios" className="btn btn-outline-warning ml-1 mr-1" to= "/empresas/precios"><i className="ml-1 fa fa-coins" ></i></LinkButton>
-                                <LinkButton title="Gestión de Vehículos" className="btn btn-outline-dark ml-1 mr-1" to= "/empresas/vehiculos"><i className="fas fa-car"></i></LinkButton>
-                                <LinkButton title="Gestión de Transportistas" className="btn btn-outline-success ml-1 mr-1" to= "/empresas/transportistas"><i class="fas fa-biking"></i></LinkButton> */}
-                                <button title="Guardar PDF" className="btn btn-outline-danger ml-1 mr-1" onClick={this.handleSavePDF}> <i className="fas fa-file-pdf" ></i></button>
+                  <div id="productosContainer">
+                    <div className="container">
+                        <div className="row mb-3" >
+                                <div align="right" className="col-12">
+                                    <BotonAdd 
+                                        to= "/GuiaRemision"
+                                        title="Nueva Guía de Remisión"
+                                    />
+                                    {/* <LinkButton title="Gestión de Precios" className="btn btn-outline-warning ml-1 mr-1" to= "/empresas/precios"><i className="ml-1 fa fa-coins" ></i></LinkButton>
+                                    <LinkButton title="Gestión de Vehículos" className="btn btn-outline-dark ml-1 mr-1" to= "/empresas/vehiculos"><i className="fas fa-car"></i></LinkButton>
+                                    <LinkButton title="Gestión de Transportistas" className="btn btn-outline-success ml-1 mr-1" to= "/empresas/transportistas"><i class="fas fa-biking"></i></LinkButton> */}
+                                    <BotonPDF 
+                                        title="Guardar PDF"
+                                        onClick={this.handleSavePDF}
+                                    />
                                 </div>
                                 {/* <label className="m-3"> Retenedor: </label>
                                 <select onChange={this.RetenedorChange} className="btn btn-outline-dark dropdown-toggle m-3" aria-haspopup="true" aria-expanded="false">
@@ -135,8 +140,6 @@ class Empresas extends React.Component{
                                     <option value="Activo">Activo</option>
                                     <option value="Inactivo">Inactivo</option>
                                 </select> */}
-                                
-                            </form>
                             <br></br>
                             <ReactTable
                             width='100%'  

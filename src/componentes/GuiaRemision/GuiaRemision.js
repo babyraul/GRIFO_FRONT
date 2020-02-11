@@ -97,7 +97,7 @@ class GuiaRemision extends React.Component{
         });
         this.obtenerAlmacenes();
         this.getInfoSucursal();
-        this.gerRegistrosVentaPorTurnos(Fecha.getMonth(), Fecha.getFullYear());
+        this.intervalo = setInterval(this.gerRegistrosVentaPorTurnos(Fecha.getMonth(), Fecha.getFullYear()),1500)
         this.getCorrelativo(); 
         this.getMotivosDeTraslado();
         this.listaUbigeos();
@@ -105,7 +105,9 @@ class GuiaRemision extends React.Component{
         this.getTransportistas();
         //setInterval(this.listaClientes,5000);
     }
-
+    componentWillUnmount(){
+        clearInterval(this.intervalo);
+    }
     obtenerAlmacenes = async() => {
         this.setState({loading:true, error:null})
         try {
@@ -184,7 +186,7 @@ class GuiaRemision extends React.Component{
       }
 
     gerRegistrosVentaPorTurnos = async(Mes,Year) => {
-        await fetch(`/api/ventas/lista/${Mes + 1}/${Year}`)
+        await fetch(`/api/guiaRemision/RVlista/${Mes + 1}/${Year}`)
       .then(response => response.json())
       .then(ventas =>  {
         this.setState({ 
