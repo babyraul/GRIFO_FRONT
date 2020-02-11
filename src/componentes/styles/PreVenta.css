@@ -178,6 +178,11 @@
   background-color: #01a59c;
 }
 
+.preventa__container .PreVBuscarProducto{
+  display: flex;
+  justify-content: space-around;
+}
+
 #tableProdPreventa {
   overflow: auto;
   height: 300px; /*alto*/
@@ -217,7 +222,7 @@
   border-bottom: 2px solid #464646;
 }
 
-.PreVBuscarProducto{
+/*.PreVBuscarProducto{
   padding: 4px 4px 4px 12px;
   border-top: 0px;
   border-left: 0px;
@@ -226,7 +231,7 @@
 }
 .PreVBuscarProducto:focus{
   border-bottom: 2px solid #464646;
-}
+}*/
 
 .inputAlias{
   padding: 4px 4px 4px 12px;

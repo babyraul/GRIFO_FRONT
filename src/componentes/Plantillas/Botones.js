@@ -76,3 +76,5 @@ export const BotonPDF = botonGenerator("boton__Rojo",(<i className="fas fa-file-
 export const BotonExcel = botonGenerator("boton__verdeOscuro",(<i className="fas fa-file-excel"/>));
 
 export const BotonAdd = botonGenerator("boton__verdeClaro",(<i className="fas fa-plus"/>));
+
+export const BotonAddCliente = botonGenerator("boton__verdeClaro",(<i className="fas fa-user-plus"/>));
