@@ -47,7 +47,7 @@ class BuscarClientePorDoc extends React.Component {
               ></i>  
             </button> */}
         </div>
-        <div>
+        <div className="preventa__cliente2">
         { 
           (this.props.dataCliente.IdTipoDocumento)?
           (
