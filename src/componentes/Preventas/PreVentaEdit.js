@@ -2035,12 +2035,6 @@ class PreVentaEdit extends React.Component{
                                 >
                                 Cancelar
                                 </button> 
-                                // <BotonRemove
-                                //     onClick={this.handleOnDeletePreventa(
-                                //         this.state.detallePreventa.detalleItem,
-                                //         this.state.IdPreventa
-                                //     )}
-                                // />
                             }
                             
                         </div>
