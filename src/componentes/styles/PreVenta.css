@@ -7,29 +7,23 @@
 }
 
 .preventa__container .preventa{
-  /* display: flex;
-  width: 100%;
-  align-items: center;
-  justify-content: center;
-  flex-direction: column;
-  margin-top: 25px;
-  align-self: center; */
 
   display: flex;
   justify-content: space-between;
-  width: 80%;
+  width: 100%;
   margin-top: 2%;
   flex-grow: 1;
 }
 
 .preventa__container .preventa__container_data {
-  flex-basis: 40%;
+  flex-basis: 47%;
   display: flex;
   flex-flow: column;
   justify-content: flex-start;
   width: 100%;
   height: 100%;
-  margin-right: 10px;
+  margin-right: 3%;
+  margin-left: 3%;
 }
 
 .preventa__container .preventa__cliente {
@@ -37,6 +31,10 @@
   flex-basis: 10%;
   display: flex;
   align-items: center;
+}
+
+.preventa__container .preventa__cliente2 {
+  margin-left: 1%;
 }
 
 .preventa__container .preventa__cliente--contenido {
@@ -55,9 +53,10 @@
   display: flex;
   flex-flow: column;
   justify-content: start;
-  flex-basis: 50%;
+  flex-basis: 40%;
   margin-bottom: 10px;
-  margin-left: 20px;;
+  margin-left: 20px;
+  margin-right: 3%;
 }
 
 .preventa__container .preventa__tipo--comprobante {
@@ -174,11 +173,48 @@
   border-radius: 40px; */
 }
 
+.preventa__container .toggle-inner{
+  background-color: #01a59c;
+}
+
+.preventa__container .PreVBuscarProducto{
+  display: flex;
+  justify-content: space-around;
+}
+
+.preventa__container .trDetallePreventa{
+  display: flex;
+  
+}
+
+.preventa__container .trDetallePreventa:hover div {
+  
+  opacity: 100;
+}
+
+.preventa__container .tdDivDetallePreventa,.tdDivDetallePreventaPrecios{
+  /* display: none; */
+  opacity: 0;
+}
+
+.preventa__container .tdDivDetallePreventa{
+  display: flex;
+}
+
+.preventa__container .tdDetallePreventa{
+  display: flex;
+  
+}
+
+.preventa__container .itemNombre{
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+}
+
 #tableProdPreventa {
   overflow: auto;
-  height: 300px; /*alto*/
-  /* margin-left: auto; */
-  /* max-width: 600px; */
+  height: 200px; /*alto*/
 }
 
 #tableProdPreventa th{
@@ -199,7 +235,8 @@
   text-align: right;
 }
 
-.inputCantidadDet{width: 150px;}
+/* .inputCantidadDet{width: 100px;}
+.inputPrecioVentaDet{width: 150px;} */
 
 .DocClientePreventa{
   padding: 4px 4px 4px 12px;
@@ -210,17 +247,6 @@
   outline: none; 
 }
 .DocClientePreventa:focus{
-  border-bottom: 2px solid #464646;
-}
-
-.PreVBuscarProducto{
-  padding: 4px 4px 4px 12px;
-  border-top: 0px;
-  border-left: 0px;
-  border-right: 0px;
-  outline: none; 
-}
-.PreVBuscarProducto:focus{
   border-bottom: 2px solid #464646;
 }
 
@@ -236,17 +262,10 @@
   border-bottom: 2px solid #464646;
 }
 
-.inputMontoDet{
-  padding: 4px 4px 4px 12px;
-  border-radius: 0px;
-  text-align: end;
-}
-
 #tableDetProdPreventa {
+  margin-left: 10px;
   overflow: auto;
-  height: 350px; /*alto*/
-  /* max-width: 500px; */
-  /* margin-left: auto; */
+  height: 300px; /*alto*/
   border-radius: 5px;
 }
 
@@ -258,61 +277,12 @@
   z-index: 1;/*para q se ponga delante*/
 }
 
-.preventaPV {
-  display: flex;
-  justify-content: space-between;
-  width: 80%;
-  margin-top: 2%;
-  flex-grow: 1;
-}
-
 .encabezadoPV{
   display: flex;
   flex-flow: column;      
   justify-content: center; 
   flex-basis: 50%;
   margin-bottom: 10px;
-}
-
-/* .preventa{display: flex;} */
-
-.totals__containerPreventa{
-  display: flex;
-  margin-top: 10px;
-  background-color:#D7D6D6;
-  justify-content: space-between;
-  align-items: center;
-  width:100%;
-  padding: 1%;
-  /* position:absolute; */
-  bottom:0;
-}
-
-.totals__containerPreventa--item{
-  flex-grow:1;
-  margin-left: 2px;
-}
-
-.totals__containerPreventa--item-total{
-  flex-grow:2;
-  display:flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.totals__containerPreventa--item-total p{
-  margin-right: 5px;
-}
-
-.totals__containerPreventa--item-total input{
-  margin-right: 5px;
-  flex-basis: 75%;
-  font-weight: bold;
-  outline: none;
-  color:black;
-  background-color: #D7D6D6;
-  border: none;
-  font-size: 40px;
 }
 
 .preventa__tipo--comprobante{

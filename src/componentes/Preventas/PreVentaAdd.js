@@ -1449,10 +1449,20 @@ class PreVentaAdd extends React.Component{
                                     { this.getBotonTipoComprobante(VALE,"Vale") }
                                 {/* ********************************************* */}
                             </div>
-                            <div className="form-group">
+                            <div className="PreVBuscarProducto">
+                                <button 
+                                    onClick={this.handleOpenModal}
+                                    type="button"
+                                    className="btn btn-outline-info btn-sm mr-2"
+                                    title="Seleccionar Almacén"
+                                    style={{alignSelf:"center"}}
+                                >
+                                    <i className="fa fa-warehouse" title="Seleccionar Almacén"></i>
+                                </button>
+
                                 <input 
                                     type="text" placeholder="Buscar Producto" 
-                                    className="PreVBuscarProducto mr-2" 
+                                    className="input__linea mr-2" 
                                     value={this.state.buscar}
                                     onChange={this.handleChange} autoFocus/>
                                     
@@ -1472,19 +1482,11 @@ class PreVentaAdd extends React.Component{
                                         <div className="active-bg"/>
                                     </div>
                                 </label>
-                                <button 
-                                    onClick={this.handleOpenModal}
-                                    type="button"
-                                    className="btn btn-outline-info btn-sm"
-                                    title="Seleccionar Almacén"
-                                >
-                                    <i className="fa fa-warehouse" title="Seleccionar Almacén"></i>
-                                </button>
                             </div>
                             <div className="form-group encabezadoPV">
                                 {/* PESTAÑAS LISTAS DE PRODUCTOS CON BOTONES*/}
                                 {/* **************************** */}
-                                <div>
+                                <div className="preventa__tipo--comprobante">
                                     { this.BotonTipoLista(1,"General") }
                                     { this.BotonTipoLista(2,"Cliente") }
                                     { this.BotonTipoLista(3,"+Vendido") }
@@ -1696,10 +1698,20 @@ class PreVentaAdd extends React.Component{
                                     { this.getBotonTipoComprobante(VALE,"Vale") }
                                 {/* ********************************************* */}
                             </div>
-                            <div className="form-group">
+                            <div className="PreVBuscarProducto">
+                                <button 
+                                    onClick={this.handleOpenModal}
+                                    type="button"
+                                    className="btn btn-outline-info btn-sm mr-2"
+                                    title="Seleccionar Almacén"
+                                    style={{alignSelf:"center"}}
+                                >
+                                    <i className="fa fa-warehouse" title="Seleccionar Almacén"></i>
+                                </button>
+
                                 <input 
                                     type="text" placeholder="Buscar Producto" 
-                                    className="PreVBuscarProducto mr-2" 
+                                    className="input__linea mr-2" 
                                     value={this.state.buscar}
                                     onChange={this.handleChange} autoFocus/>
                                     
@@ -1719,19 +1731,11 @@ class PreVentaAdd extends React.Component{
                                         <div className="active-bg"/>
                                     </div>
                                 </label>
-                                <button 
-                                    onClick={this.handleOpenModal}
-                                    type="button"
-                                    className="btn btn-outline-info btn-sm"
-                                    title="Seleccionar Almacén"
-                                >
-                                    <i className="fa fa-warehouse" title="Seleccionar Almacén"></i>
-                                </button>
                             </div>
                             <div className="form-group encabezadoPV">
                                 {/* PESTAÑAS LISTAS DE PRODUCTOS CON BOTONES*/}
                                 {/* **************************** */}
-                                <div>
+                                <div className="preventa__tipo--comprobante">
                                     { this.BotonTipoLista(1,"General") }
                                     { this.BotonTipoLista(2,"Cliente") }
                                     { this.BotonTipoLista(3,"+Vendido") }
@@ -1741,6 +1745,7 @@ class PreVentaAdd extends React.Component{
                                     listaProductos={filtrarProductos}
                                     AddProductoInList={this.AddProductoInList}
                                     StockDisponible={this.StockDisponible}
+                                    VenderConStock={this.state.VenderConStock}
                                 />   
 
                             </div> 
