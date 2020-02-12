@@ -778,7 +778,7 @@ const RegistrosVentasUI = props => {
               ]
             }
           ]}
-          defaultPageSize={7}
+          defaultPageSize={10}
           className="-striped -highlight"
           previousText="Anterior"
           nextText="Siguiente"

@@ -94,3 +94,4 @@ export const BotonAddPequeño = botonGenerator("boton__verdeClaro--Pequeño",(<i
 export const BotonMenosPequeño = botonGenerator("boton__Rojo--Pequeño",(<i className="fas fa-minus"/>));
 
 export const BotonRemovePequeño = botonGenerator("boton__Rojo--Pequeño",(<i className="fas fa-trash-alt"/>));
+export const BotonDelete = botonGenerator("boton__outline-pequeno--r ml-3",(<i className="fas fa-trash-alt"/>));
