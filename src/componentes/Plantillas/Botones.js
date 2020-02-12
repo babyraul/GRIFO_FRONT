@@ -78,3 +78,9 @@ export const BotonExcel = botonGenerator("boton__verdeOscuro",(<i className="fas
 export const BotonAdd = botonGenerator("boton__verdeClaro",(<i className="fas fa-plus"/>));
 
 export const BotonAddCliente = botonGenerator("boton__verdeClaro",(<i className="fas fa-user-plus"/>));
+
+export const BotonMenos = botonGenerator("boton__Rojo",(<i className="fas fa-minus"/>));
+
+export const BotonRemove = botonGenerator("boton__Rojo",(<i className="fas fa-trash-alt"/>));
+
+export const BotonDown = botonGenerator("boton__Azul",(<i className="fas fa-arrow-down"/>));

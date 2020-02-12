@@ -68,6 +68,24 @@
   /*color: white;*/
 }
 
+.boton__Azul {
+  width: 62px;
+  height: 47px;
+
+  border: none;
+  background-color: #3835dc;
+  color: white;
+  font-size: 31px;
+  padding: 0;
+  margin: 10px;
+}
+
+.boton__Azul :hover {
+  opacity: 0.6;
+  /* background-color: #dc3545; */
+  /*color: white;*/
+}
+
 .boton__verdeOscuro {
   width: 62px;
   height: 47px;

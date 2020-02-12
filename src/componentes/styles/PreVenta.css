@@ -215,7 +215,8 @@
   text-align: right;
 }
 
-.inputCantidadDet{width: 150px;}
+.inputCantidadDet{width: 100px;}
+.inputPrecioVentaDet{width: 150px;}
 
 .DocClientePreventa{
   padding: 4px 4px 4px 12px;
