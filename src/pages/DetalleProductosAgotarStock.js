@@ -113,14 +113,12 @@ class DetalleProductosAgotarStock extends Component {
       }
     ];
   }
-  handleSavePDF(){
-      
-   
+  handleSavePDF() {
     let doc = new jsPDF({
       orientation: "landscape",
       format: "a4"
     });
-    
+
     var pageHeight =
       doc.internal.pageSize.height || doc.internal.pageSize.getHeight();
     var pageWidth =
@@ -174,7 +172,7 @@ class DetalleProductosAgotarStock extends Component {
         { header: "DESCRIPCION", dataKey: "Descripcion" },
         { header: "STOCK", dataKey: "Stock" },
         { header: "NOMBRE ALMACEN", dataKey: "NombreAlmacen" },
-        { header: "NOMBRE SUCURSAL", dataKey: "NombreSucursal" } 
+        { header: "NOMBRE SUCURSAL", dataKey: "NombreSucursal" }
       ]
     });
     doc.setFontSize(10);
@@ -184,7 +182,6 @@ class DetalleProductosAgotarStock extends Component {
     doc.save("reporte_ventas.pdf");
   }
 
-
   render() {
     let dataExcel = null;
     if (this.state.ProductosAgotarStock) {
@@ -192,30 +189,38 @@ class DetalleProductosAgotarStock extends Component {
         this.state.ProductosAgotarStock
       );
     }
-    
+
     return (
       <>
         {dataExcel ? (
           <div>
-            <div className="">
-              <button className="boton__Rojo" onClick={this.handleSavePDF}>
-                {<i className="fas fa-file-pdf"></i>}
-              </button>
-              <ExcelFile
-                element={
-                  <button className="boton__verdeOscuro">
-                    <i className="fas fa-file-excel"></i>
-                  </button>
-                }
-                filename="ReporteProductosPorAgotarStock"
-              >
-                <ExcelSheet dataSet={dataExcel} name="Productos"></ExcelSheet>
-              </ExcelFile>
-            </div>
             <div className="container mt-5">
-              <h3 className="mt-5 mb-3">
-                Detalle de Productos próximos a agotar Stock
-              </h3>
+              <div className="">
+                <BotonCancelar to="/dashboard" />
+              </div>
+              <div className="d-flex  justify-content-between align-items-center">
+                <h3 className="">
+                  Detalle de Productos próximos a agotar Stock
+                </h3>
+                <div>
+                  <button className="boton__Rojo" onClick={this.handleSavePDF}>
+                    {<i className="fas fa-file-pdf"></i>}
+                  </button>
+                  <ExcelFile
+                    element={
+                      <button className="boton__verdeOscuro">
+                        <i className="fas fa-file-excel"></i>
+                      </button>
+                    }
+                    filename="ReporteProductosPorAgotarStock"
+                  >
+                    <ExcelSheet
+                      dataSet={dataExcel}
+                      name="Productos"
+                    ></ExcelSheet>
+                  </ExcelFile>
+                </div>
+              </div>
               <ReactTable
                 id="table-productos-to-xls"
                 data={this.state.ProductosAgotarStock}
