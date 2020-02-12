@@ -74,12 +74,15 @@ class GuiaRemision extends React.Component{
             dataCoTransportistas:[],
 
             statusModal:false,
+
+
             ventas: [],
             Venta: [],
             DetallesVenta: [],
 
             DetallesVentaNuevo: [],
             IdRegistroVentas: null,
+            IdVales:null,
             Mes: null,
             Year: null,
             Peso:0,
@@ -94,6 +97,7 @@ class GuiaRemision extends React.Component{
         this.handleOnCloseModal = this.handleOnCloseModal.bind(this)
         this.gerRegistrosVentaPorTurnos = this.gerRegistrosVentaPorTurnos.bind(this)
         this.obtenerRV = this.obtenerRV.bind(this)
+        this.obtenerV = this.obtenerV.bind(this)
     }
 
     componentDidMount() {
@@ -132,15 +136,41 @@ class GuiaRemision extends React.Component{
 
     async handleTipoDocSunatChange (e){
         // console.log(e.value == ) 
+        this.setState({
+            Venta: [],
+            DetallesVenta: [],
+            DetallesVentaNuevo:[],
+            IdRegistroVentas:'',
+            IdVale:'',
+            TipoDocDestinatario:'',
+            NumeroDocDestinatario: '',
+            RazonSocialDestinatario:'',
+            isLoading: false,
+            destinatarioDisabled:true,
+            numYCorrelativoRV : ''
+        })
+
         this.state.IdTipoDocumentoSunat = e.value 
         if (e.value == 2 || e.value == 4){
             await this.gerRegistrosVentaPorTurnos(this.state.Mes, this.state.Year);
         } else if (e.value == 1){
-            console.log("getValesPorTurnos")
-            // await this.gerValesPorTurnos(this.state.Mes, this.state.Year);
+            await this.gerValesPorTurnos(this.state.Mes, this.state.Year);
         }
         
         // console.log("IdCoTransportista ", e.value)
+    }
+
+    gerValesPorTurnos = async(Mes,Year) => {
+        await fetch(`/api/guiaRemision/Vlista/${Mes + 1}/${Year}`)
+      .then(response => response.json())
+      .then(ventas =>  {
+        this.setState({
+            ventas: ventas.respuesta
+        })
+        console.log(ventas)
+        }
+      )
+      .catch(error => this.setState({ error, isLoading: false }));
     }
 
     ListaTipoDocSunat = (TipoDocumentoSunat) =>{
@@ -172,7 +202,35 @@ class GuiaRemision extends React.Component{
         this.ObtenerDetalleVenta(IdRegistroVentas)
     }
 
-    ObtenerVenta = async(IdRegistroVentas) => {
+    obtenerV = (IdVales) => {
+        // console.log(IdVales)
+        this.handleOnCloseModal()
+        this.ObtenerVale(IdVales)
+        this.ObtenerDetalleVale(IdVales)
+    }
+
+    ObtenerVale = async(IdVales) => {
+        await fetch(`/api/vales/get/${IdVales}`)
+            .then(response => response.json())
+            .then(Venta =>{
+                    this.setState({
+                    Venta: Venta.respuesta[0],
+                    IdVales:Venta.respuesta[0].IdVale,
+                    TipoDocDestinatario:Venta.respuesta[0],
+                    NumeroDocDestinatario: Venta.respuesta[0].NroTipoDocumento,
+                    RazonSocialDestinatario:Venta.respuesta[0].RazonSocial,
+                    isLoading: false,
+                    destinatarioDisabled:true,
+                    numYCorrelativoRV : Venta.respuesta[0].Serie.concat(" - ", Venta.respuesta[0].NumeroComprobante)
+                    })
+                    // console.log(this.state.numYCorrelativoRV)
+                    }
+                    
+            )
+            .catch(error => this.setState({ error, isLoading: false }));    
+        }
+        
+        ObtenerVenta = async(IdRegistroVentas) => {
         await fetch(`/api/ventas/get/${IdRegistroVentas}`)
             .then(response => response.json())
             .then(Venta =>{
@@ -218,13 +276,45 @@ class GuiaRemision extends React.Component{
             
         }
 
+
+        ObtenerDetalleVale = async(IdVale) => {
+            fetch(`/api/vales/detalles/${IdVale}`)
+            .then(response => response.json())
+            .then(DetallesVenta =>{
+                this.setState({
+                DetallesVentaNuevo:[],
+                DetallesVenta: DetallesVenta.respuesta,
+                isLoading: false
+                })
+
+                let detReg=DetallesVenta.respuesta.map(dp=>({
+                    ...dp,
+                    Peso:0, 
+                    Observacion:''
+                }))
+
+                this.setState({
+                    DetallesVentaNuevo: detReg
+                })
+            }
+            )
+            .catch(error => this.setState({ error, isLoading: false }));
+            
+        }
+
+
      handleMonthPickerChange = async(maskedValue, selectedYear, selectedMonth) => {
         this.setState({
           Year: selectedYear,
           Mes: selectedMonth
         });
         // console.log(selectedYear, selectedMonth)
-        await this.gerRegistrosVentaPorTurnos(selectedMonth, selectedYear);
+        if(this.state.IdTipoDocumentoSunat == 2 || this.state.IdTipoDocumentoSunat == 4){
+            await this.gerRegistrosVentaPorTurnos(selectedMonth, selectedYear);
+        } else if(this.state.IdTipoDocumentoSunat == 1){
+            await this.gerValesPorTurnos(selectedMonth, selectedYear);
+        }
+        
       }
 
     gerRegistrosVentaPorTurnos = async(Mes,Year) => {
@@ -553,10 +643,10 @@ class GuiaRemision extends React.Component{
                         dataCoTransportistas:coTransportistas
                     })
                 }else {
-                    return Notify("Registre otro Transportista", "warning", 1500);
+                    return Notify("Registre otro Conductor", "warning", 1500);
                 }
             } else {
-                return Notify("Primero seleccione un Transportista", "warning", 1500);
+                return Notify("Primero seleccione un Conductor", "warning", 1500);
             }
             // console.log(coTransportistas)
           } else {
@@ -588,14 +678,21 @@ class GuiaRemision extends React.Component{
     }
 
     handleChangePeso = (e, item) => {
-
-        this.state.DetallesVentaNuevo.map(obj => {
+        console.log(e.target, " - ", item)
+        if(this.state.IdTipoDocumentoSunat == 2 || this.state.IdTipoDocumentoSunat == 4){
+            this.state.DetallesVentaNuevo.map(obj => {
             if(obj.IdDetalleVenta == item.IdDetalleVenta){
-                
                 obj.Peso = e.target.value
-                
             }
-        })
+            })
+        }else {
+            this.state.DetallesVentaNuevo.map(obj => {
+                if(obj.IdDetalleVale == item.IdDetalleVale){
+                    obj.Peso = e.target.value
+                }
+                })
+        }
+        
         this.calcularPesoTotal()
         this.setState(this.state.DetallesVentaNuevo)
         // console.log(this.state.DetallesVentaNuevo)
@@ -684,49 +781,98 @@ class GuiaRemision extends React.Component{
     newGuiaRemision = async(e) => {
         e.preventDefault();
         this.setState({loading:true, error:null});
-        try{
-            fetch("/api/guiaRemision/add", {
-            method: "POST",
-            body: JSON.stringify({
-                IdSucursal: this.state.IdSucursal, 
-                FechaEmision: this.state.FechaDeEmision, 
-                FechaInicioTraslado: this.state.FechaDeInicioDeTraslado, 
-                IdRegistroVenta: this.state.IdRegistroVentas, 
-                IdMotivoDeTraslado: this.state.IdMotivoDeTraslado, 
-                DescripcionMotivoTraslado: this.state.DescripcionMotivoTraslado, 
-                IdUbigeoSalida: this.state.IdUbigeoSalida, 
-                Serie: this.state.Serie,
-                NumeroComprobante: this.state.NumeroComprobante,
-                DireccionSalida: this.state.DireccionDeSalida, 
-                IdUbigeoLlegada: this.state.IdUbiLlegada, 
-                DireccionLLegada: this.state.DireccionDeLlegada, 
-                IdVehiculo: this.state.IdVehiculo, 
-                IdTransportista: this.state.IdTransportista, 
-                IdCoTransportista: this.state.IdCoTransportista, 
-                Peso: this.state.Peso, 
-            }),
-            headers: {
-              Accept: "application/json",
-              "Content-Type": "application/json"
-            }
+        if(this.state.IdTipoDocumentoSunat == 2 || this.state.IdTipoDocumentoSunat == 4){
+            try{
+                fetch("/api/guiaRemision/add", {
+                method: "POST",
+                body: JSON.stringify({
+                    IdTipoDocumentoSunat: this.state.IdTipoDocumentoSunat,
+                    IdSucursal: this.state.IdSucursal, 
+                    FechaEmision: this.state.FechaDeEmision, 
+                    FechaInicioTraslado: this.state.FechaDeInicioDeTraslado, 
+                    IdRegistroVenta: this.state.IdRegistroVentas, 
+                    IdMotivoDeTraslado: this.state.IdMotivoDeTraslado, 
+                    DescripcionMotivoTraslado: this.state.DescripcionMotivoTraslado, 
+                    IdUbigeoSalida: this.state.IdUbigeoSalida, 
+                    Serie: this.state.Serie,
+                    NumeroComprobante: this.state.NumeroComprobante,
+                    DireccionSalida: this.state.DireccionDeSalida, 
+                    IdUbigeoLlegada: this.state.IdUbiLlegada, 
+                    DireccionLLegada: this.state.DireccionDeLlegada, 
+                    IdVehiculo: this.state.IdVehiculo, 
+                    IdTransportista: this.state.IdTransportista, 
+                    IdCoTransportista: this.state.IdCoTransportista, 
+                    Peso: this.state.Peso, 
+                }),
+                headers: {
+                Accept: "application/json",
+                "Content-Type": "application/json"
+                }
+                })
+            .then(res => res.json())
+            .then(async(data) => {
+                //   console.log(data[0][0].IdGuiaRemision)
+                this.setState({
+                    IdGuiaRemision:data[0][0].IdGuiaRemision
+                })
+                await this.NewDetalleGuiaRemision(data[0][0].IdGuiaRemision);
             })
-          .then(res => res.json())
-          .then(async(data) => {
-            //   console.log(data[0][0].IdGuiaRemision)
-              this.setState({
-                  IdGuiaRemision:data[0][0].IdGuiaRemision
+            .then(data => console.log(data))
+            .catch(err => console.log(err));
+            
+            } catch (error) {
+                this.setState({
+                loading: false,
+                error: error
+                });
+            }
+        }else if (this.state.IdTipoDocumentoSunat == 1){
+            try{
+                fetch("/api/guiaRemision/add", {
+                method: "POST",
+                body: JSON.stringify({
+                    IdTipoDocumentoSunat: this.state.IdTipoDocumentoSunat,
+                    IdSucursal: this.state.IdSucursal, 
+                    FechaEmision: this.state.FechaDeEmision, 
+                    FechaInicioTraslado: this.state.FechaDeInicioDeTraslado, 
+                    IdVale: this.state.IdVales, 
+                    IdMotivoDeTraslado: this.state.IdMotivoDeTraslado, 
+                    DescripcionMotivoTraslado: this.state.DescripcionMotivoTraslado, 
+                    IdUbigeoSalida: this.state.IdUbigeoSalida, 
+                    Serie: this.state.Serie,
+                    NumeroComprobante: this.state.NumeroComprobante,
+                    DireccionSalida: this.state.DireccionDeSalida, 
+                    IdUbigeoLlegada: this.state.IdUbiLlegada, 
+                    DireccionLLegada: this.state.DireccionDeLlegada, 
+                    IdVehiculo: this.state.IdVehiculo, 
+                    IdTransportista: this.state.IdTransportista, 
+                    IdCoTransportista: this.state.IdCoTransportista, 
+                    Peso: this.state.Peso, 
+                }),
+                headers: {
+                  Accept: "application/json",
+                  "Content-Type": "application/json"
+                }
+                })
+              .then(res => res.json())
+              .then(async(data) => {
+                //   console.log(data[0][0].IdGuiaRemision)
+                  this.setState({
+                      IdGuiaRemision:data[0][0].IdGuiaRemision
+                  })
+                  await this.NewDetalleGuiaRemision(data[0][0].IdGuiaRemision);
               })
-              await this.NewDetalleGuiaRemision(data[0][0].IdGuiaRemision);
-          })
-          .then(data => console.log(data))
-          .catch(err => console.log(err));
-          
-        } catch (error) {
-            this.setState({
-              loading: false,
-              error: error
-            });
-          }
+              .then(data => console.log(data))
+              .catch(err => console.log(err));
+              
+            } catch (error) {
+                this.setState({
+                  loading: false,
+                  error: error
+                });
+              }
+        }
+        
     }
 
     render(){
@@ -995,6 +1141,7 @@ class GuiaRemision extends React.Component{
                                             <label className="col-3" >Vehículo:  </label> 
                                             <label className="col-1" ></label> 
                                             <SelectSearch
+                                            isDisabled
                                                 name="IdVehiculo"
                                                 value={this.state.IdVehiculo}
                                                 onChange={(e)=>this.handleVehiculoChange(e)}
@@ -1048,6 +1195,7 @@ class GuiaRemision extends React.Component{
                                                  state = {this.state}
                                                  handleMonthPickerChange = {this.handleMonthPickerChange}
                                                  obtenerRV = {this.obtenerRV}
+                                                 obtenerV = {this.obtenerV}
                                             />
                                         </Modal>}
                                         <div className="row form-group col-12">
