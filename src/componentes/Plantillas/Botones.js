@@ -83,4 +83,4 @@ export const BotonMenos = botonGenerator("boton__Rojo",(<i className="fas fa-min
 
 export const BotonRemove = botonGenerator("boton__Rojo",(<i className="fas fa-trash-alt"/>));
 
-export const BotonDown = botonGenerator("boton__Azul",(<i className="fas fa-arrow-down"/>));
+export const BotonDown = botonGenerator("boton__verdeClaro",(<i className="fas fa-arrow-down"/>));
