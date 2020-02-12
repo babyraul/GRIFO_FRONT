@@ -20,9 +20,8 @@
   display: flex;
   flex-flow: column;
   justify-content: flex-start;
-  width: 100%;
+  width: 50%;
   height: 100%;
-  margin-right: 3%;
   margin-left: 3%;
 }
 
@@ -47,6 +46,15 @@
   overflow: auto;
   /* border: solid 0.5px #464646;
   border-radius: 40px; */
+}
+
+.preventa__container .itemTotal{
+  padding-right: 20px;
+  background-color: #034b2f;
+  width: 130px;
+  color: white;
+  text-align: right;
+  height: 32px;
 }
 
 .preventa__container .encabezado {
@@ -122,7 +130,7 @@
   flex-basis: 30%;
 }
 .preventa__container .totals__container--item p {
-  margin-right: 10px;
+  margin-right: 20px;
   margin-bottom: 0;
 }
 
@@ -202,14 +210,18 @@
 }
 
 .preventa__container .tdDetallePreventa{
-  display: flex;
-  
+  display: flex; 
 }
 
 .preventa__container .itemNombre{
   width: 100%;
   display: flex;
   justify-content: space-between;
+}
+
+.preventa__container .inputDet{
+  width: 3%;
+  min-width: 4em;
 }
 
 #tableProdPreventa {
@@ -226,17 +238,15 @@
 }
 
 .inputCantidadDet,.inputPrecioVentaDet{
-  padding: 4px 4px 4px 0px;
+  padding: 4px 0px 4px 4px;
   border-radius: 0px;
   border-top: 0px;
   border-left: 0px;
   border-right: 0px;
-  padding-right: 10px;
+  
   text-align: right;
+  width: 100%;
 }
-
-/* .inputCantidadDet{width: 100px;}
-.inputPrecioVentaDet{width: 150px;} */
 
 .DocClientePreventa{
   padding: 4px 4px 4px 12px;
@@ -252,7 +262,8 @@
 
 .inputAlias{
   padding: 4px 4px 4px 12px;
-  width: 300px;
+  /* width: 250px; */
+  flex-basis: 50%;
   border-top: 0px;
   border-left: 0px;
   border-right: 0px;
