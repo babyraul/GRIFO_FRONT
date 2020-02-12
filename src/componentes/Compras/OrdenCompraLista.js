@@ -375,13 +375,13 @@ class OrdenCompraLista extends React.Component{
                                 />
                                 {
                                     this.state.modalIsOpen && this.state.itemproveedor.idproveedor ?
-                                    <Modal   isOpen={this.state.modalIsOpen} onClose={this.handleCloseModal}
+                                    <Modal   isOpen={this.state.modalIsOpen} onClose={this.handleCloseModal} width='900px'
                                         title={"MODIFICAR OC: " + this.state.itemproveedor.nomproveedor}  >
                                         {/* <ProveedorEditar idproveedor={this.state.itemproveedor.idproveedor} onClose={this.handleCloseModal}
                                         listaProveedores={this.listaProveedores}/> */}
                                     </Modal>
                                     :
-                                    <Modal  isOpen={this.state.modalIsOpen} onClose={this.handleCloseModal}
+                                    <Modal  isOpen={this.state.modalIsOpen} onClose={this.handleCloseModal} width='900px'
                                         title="NUEVA ORDEN DE COMPRA" >
                                         <OrdenCompraNueva onClose={this.handleCloseModal} listaOrdenesCompraPorSucursal={this.listaOrdenesCompraPorSucursal}/>
                                     </Modal>

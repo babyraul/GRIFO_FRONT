@@ -41,10 +41,11 @@ class ClientesListaContainer extends React.Component{
     listaClientes = async () =>{
             this.setState({loading:true, error:null});
             try {
+                debugger;
                 // const response = await fetch(`/api/clientes/${this.state.buscar}`);
                 const response = await fetch(`/api/clientes/emp/`,[]);
                 const data = await response.json();
-                //console.log(response.headers);
+                console.log(data);
                 this.setState({
                     loading: false,
                     data: data,
