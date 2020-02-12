@@ -27,7 +27,7 @@ class DetalleProductoCarrito extends React.Component {
                         className="trDetallePreventa"
                     >
                       <td style={{ padding: 0 }}>
-                          <div >
+                        <div >
                             <div style={{ fontSize: "14px" }} className="itemNombre">
                               <div>
                                 {DetItem.NombreProducto}
@@ -91,7 +91,7 @@ class DetalleProductoCarrito extends React.Component {
                                 />
                               </div>
                               
-                              <div>
+                              <div className="itemTotal">
                                 {DetItem.Simbolo}
                                 {(DetItem.Total)
                                 .toLocaleString('en-GB', { minimumFractionDigits:2, maximumFractionDigits: 2 })}
@@ -99,36 +99,36 @@ class DetalleProductoCarrito extends React.Component {
 
                               <div>
 
-                                <div className="tdDivDetallePreventa" /*style={{position:"absolute"}}*/>
-                                  <BotonMenosPequeño
-                                    type="button"
-                                    title="Disminuir en 1"
-                                    onClick={() =>
-                                      this.props.RestarCantidadDet(DetItem)
-                                    }
-                                  />
+                              <div className="tdDivDetallePreventa" /*style={{position:"absolute"}}*/>
+                                <BotonMenosPequeño
+                                  type="button"
+                                  title="Disminuir en 1"
+                                  onClick={() =>
+                                    this.props.RestarCantidadDet(DetItem)
+                                  }
+                                />
 
-                                  <BotonAddPequeño
-                                    type="button"
-                                    title="Aumentar en 1"
-                                    onClick={(e) =>
-                                      {e.stopPropagation()
-                                        this.props.AgregarCantidadDet(DetItem)}
-                                    }
-                                  />
+                                <BotonAddPequeño
+                                  type="button"
+                                  title="Aumentar en 1"
+                                  onClick={(e) =>
+                                    {e.stopPropagation()
+                                      this.props.AgregarCantidadDet(DetItem)}
+                                  }
+                                />
 
-                                  <BotonRemovePequeño
-                                    type="button"
-                                    title="Quitar item"
-                                    onClick={() =>
-                                      this.props.RemoveProductoInList(DetItem)
-                                    }
-                                  />
+                                <BotonRemovePequeño
+                                  type="button"
+                                  title="Quitar item"
+                                  onClick={() =>
+                                    this.props.RemoveProductoInList(DetItem)
+                                  }
+                                />
 
-                                  <BotonDown
-                                    onClick={()=>this.props.handleOpenModalDescuento(DetItem)}
-                                    title="Descuento"
-                                  />
+                                <BotonDown
+                                  onClick={()=>this.props.handleOpenModalDescuento(DetItem)}
+                                  title="Descuento"
+                                />
 
                                 </div>
                               </div>
@@ -178,7 +178,7 @@ class DetalleProductoCarrito extends React.Component {
                           </div>
 
                           <div className="tdDetallePreventa">
-                              <div>
+                              <div className="inputDet">
                                 <input
                                   type="number"
                                   style={{ backgroundColor: "rgb(53,96,90,0.18)"}}
@@ -194,7 +194,7 @@ class DetalleProductoCarrito extends React.Component {
                                 />
                               </div>
                               
-                              <div>
+                              <div className="inputDet">
                                 <input
                                   type="number"
                                   style={{ backgroundColor: "#01a59c", color: "white" }}
@@ -211,7 +211,7 @@ class DetalleProductoCarrito extends React.Component {
                                 />
                               </div>
                               
-                              <div>
+                              <div className="itemTotal">
                                 {DetItem.Simbolo}
                                 {(DetItem.Total)
                                 .toLocaleString('en-GB', { minimumFractionDigits:2, maximumFractionDigits: 2 })}
@@ -219,36 +219,36 @@ class DetalleProductoCarrito extends React.Component {
 
                               <div>
 
-                                <div className="tdDivDetallePreventa" /*style={{position:"absolute"}}*/>
-                                  <BotonMenosPequeño
-                                    type="button"
-                                    title="Disminuir en 1"
-                                    onClick={() =>
-                                      this.props.RestarCantidadDet(DetItem)
-                                    }
-                                  />
+                              <div className="tdDivDetallePreventa" >
+                                <BotonMenosPequeño
+                                  type="button"
+                                  title="Disminuir en 1"
+                                  onClick={() =>
+                                    this.props.RestarCantidadDet(DetItem)
+                                  }
+                                />
 
-                                  <BotonAddPequeño
-                                    type="button"
-                                    title="Aumentar en 1"
-                                    onClick={(e) =>
-                                      {e.stopPropagation()
-                                        this.props.AgregarCantidadDet(DetItem)}
-                                    }
-                                  />
+                                <BotonAddPequeño
+                                  type="button"
+                                  title="Aumentar en 1"
+                                  onClick={(e) =>
+                                    {e.stopPropagation()
+                                      this.props.AgregarCantidadDet(DetItem)}
+                                  }
+                                />
 
-                                  <BotonRemovePequeño
-                                    type="button"
-                                    title="Quitar item"
-                                    onClick={() =>
-                                      this.props.RemoveProductoInList(DetItem)
-                                    }
-                                  />
+                                <BotonRemovePequeño
+                                  type="button"
+                                  title="Quitar item"
+                                  onClick={() =>
+                                    this.props.RemoveProductoInList(DetItem)
+                                  }
+                                />
 
-                                  <BotonDown
-                                    onClick={()=>this.props.handleOpenModalDescuento(DetItem)}
-                                    title="Descuento"
-                                  />
+                                <BotonDown
+                                  onClick={()=>this.props.handleOpenModalDescuento(DetItem)}
+                                  title="Descuento"
+                                />
 
                                 </div>
                               </div>
