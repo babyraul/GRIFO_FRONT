@@ -8,6 +8,8 @@ import RegistroVentaList from "./RegistrosVenta.js"
 // import "react-table/react-table.css";
 // import matchSorter from "match-sorter";
 import {Link} from 'react-router-dom';
+import "react-moment";
+import moment from "moment";
 
 class GuiaRemision extends React.Component{
 
@@ -30,7 +32,7 @@ class GuiaRemision extends React.Component{
             Direccion:"",
             DireccionDeSalida:"",
             DireccionDeLlegada:"",
-            FechaDeEmision: "",
+            FechaDeEmision: null,
             FechaDeInicioDeTraslado: "",
             IdMotivoDeTraslado:1,
             DescripcionMotivoTraslado:"",
@@ -81,7 +83,12 @@ class GuiaRemision extends React.Component{
             Mes: null,
             Year: null,
             Peso:0,
-            IdGuiaRemision:''
+            IdGuiaRemision:'',
+            datatipoDocumento:{
+                tipoDocumento:[]
+            },
+            IdTipoDocumentoSunat:'',
+            ventasBF:[]
         }
         this.handleOpenModal = this.handleOpenModal.bind(this)
         this.handleOnCloseModal = this.handleOnCloseModal.bind(this)
@@ -93,11 +100,13 @@ class GuiaRemision extends React.Component{
         const Fecha = new Date();
         this.setState({
             Mes: Fecha.getMonth(),
-            Year: Fecha.getFullYear()
+            Year: Fecha.getFullYear(),
+            FechaDeEmision: moment(Fecha).format('YYYY-MM-DD')
         });
+        console.log()
+        this.getTipoDocSunat();
         this.obtenerAlmacenes();
         this.getInfoSucursal();
-        this.intervalo = setInterval(this.gerRegistrosVentaPorTurnos(Fecha.getMonth(), Fecha.getFullYear()),1500)
         this.getCorrelativo(); 
         this.getMotivosDeTraslado();
         this.listaUbigeos();
@@ -105,9 +114,42 @@ class GuiaRemision extends React.Component{
         this.getTransportistas();
         //setInterval(this.listaClientes,5000);
     }
-    componentWillUnmount(){
-        clearInterval(this.intervalo);
+
+    getTipoDocSunat = async() => {
+        this.setState({loading:true, error:null})
+        try {
+            const response = await fetch(`/api/guiaRemision/tipoDoc`);
+            const data = await response.json();
+            this.setState({
+                loading: false,
+                datatipoDocumento: data
+            })
+            console.log(data)
+        }catch(error){
+            this.setState({loading: false, error: error})
+        }
     }
+
+    async handleTipoDocSunatChange (e){
+        // console.log(e.value == ) 
+        this.state.IdTipoDocumentoSunat = e.value 
+        if (e.value == 2 || e.value == 4){
+            await this.gerRegistrosVentaPorTurnos(this.state.Mes, this.state.Year);
+        } else if (e.value == 1){
+            console.log("getValesPorTurnos")
+            // await this.gerValesPorTurnos(this.state.Mes, this.state.Year);
+        }
+        
+        // console.log("IdCoTransportista ", e.value)
+    }
+
+    ListaTipoDocSunat = (TipoDocumentoSunat) =>{
+        return TipoDocumentoSunat.map(Documento => {
+            //console.log(producto)
+            return { name: Documento.NombreDoc, value: Documento.IdTipoDocumentoSunat };
+        });
+    }
+
     obtenerAlmacenes = async() => {
         this.setState({loading:true, error:null})
         try {
@@ -186,14 +228,24 @@ class GuiaRemision extends React.Component{
       }
 
     gerRegistrosVentaPorTurnos = async(Mes,Year) => {
+    
         await fetch(`/api/guiaRemision/RVlista/${Mes + 1}/${Year}`)
       .then(response => response.json())
       .then(ventas =>  {
-        this.setState({ 
-            ventas: ventas.respuesta, 
-            isLoading: false 
+          let ventasRF = []
+          if(this.state.IdTipoDocumentoSunat == 4){
+            ventasRF = ventas.respuesta.filter((item) => {
+                return item.TipoComprobante == "Boleta de Venta"
+            })
+        }else {
+            ventasRF =ventas.respuesta.filter((item) => {
+                return item.TipoComprobante == "Factura de Venta"
+            })
+        }
+        this.setState({
+            ventas: ventasRF
         })
-        // console.log(ventas)
+        console.log(ventasRF)
         }
       )
       .catch(error => this.setState({ error, isLoading: false }));
@@ -384,7 +436,7 @@ class GuiaRemision extends React.Component{
         this.setState({
             [e.target.name]: e.target.value,
         });
-        // console.log(e.target.name, e.target.value)
+        console.log(e.target.name, e.target.value)
     };
 
     handleVehiculoChange(e){
@@ -517,10 +569,16 @@ class GuiaRemision extends React.Component{
           }
     }
 
-    handleOpenModal(){
-        this.setState({
-            statusModal: true
-        });
+    async handleOpenModal(){
+        // await this.gerRegistrosVentaPorTurnos(this.state.Mes, this.state.Year);
+        if(this.state.IdTipoDocumentoSunat === null || this.state.IdTipoDocumentoSunat === ''){
+            return Notify("Debes seleccionar primero un tipo de documento de origen","warning",2000)
+        }else{
+            this.setState({
+                statusModal: true
+            });
+        }
+        
     }
 
     handleOnCloseModal() {
@@ -726,8 +784,10 @@ class GuiaRemision extends React.Component{
                                             <label className="col-2">*Fecha de Emisión </label>
                                             <input 
                                                 required
+                                                disabled
                                                 name="FechaDeEmision" 
                                                 onChange={this.handleChangeUnicos} 
+                                                value={this.state.FechaDeEmision}
                                                 className="empresa_input form-control col-2" 
                                                 type="date"  
                                             />
@@ -737,23 +797,29 @@ class GuiaRemision extends React.Component{
                                                 name="FechaDeInicioDeTraslado"
                                                 onChange={this.handleChangeUnicos} 
                                                 className="empresa_input form-control col-2" 
+                                                value={this.state.FechaDeInicioDeTraslado}
                                                 type="date"/>
                                         </div>
                                         {/* Documento */}
                                         <div className="row form-group col-12">
-                                            <label className="col-2" >Documento</label> 
+                                            <label className="col-3" >Tipo de Documento de Origen</label> 
+                                            <SelectSearch
+                                                name="IdTipoDocumentoSunat"
+                                                value={this.state.IdTipoDocumentoSunat}
+                                                onChange={(e)=>this.handleTipoDocSunatChange(e)}
+                                                options={this.ListaTipoDocSunat(this.state.datatipoDocumento.tipoDocumento)}
+                                                className="select-search-box"
+                                                placeholder="Seleccionar Tipo de Documento"
+                                            />
                                             <button  id="docOrigen" 
                                                 type="button"
-                                                className="btn btn-outline-dark dropdown-toggle col-2" 
+                                                className="btn btn-outline-dark" 
                                                 name="docOrigen" 
-                                                aria-haspopup="true" 
-                                                aria-expanded="false"
                                                 onClick={this.handleOpenModal}>
-                                                Buscar
-                                            </button>{/* Modal */}
-                                            <label className="col-1"></label> 
-                                            <input type="text" className="empresa_input form-control col-7" disabled value={this.state.numYCorrelativoRV}/>
-                                        </div>
+                                                <i className="fas fa-search"></i>
+                                            </button>
+                                            <input type="text" className="empresa_input form-control col-2" disabled value={this.state.numYCorrelativoRV}/>
+                                            </div>
                                         {/* Motivo de translado */}
                                         <div className="row form-group col-12">
                                             <label className="col-2" >*Motivo de Traslado</label> 
@@ -775,7 +841,7 @@ class GuiaRemision extends React.Component{
                                             />
                                         </div>
                                         <div className="row form-group col-12">
-                                            <label className="col-4" >Almacén</label>
+                                            <label className="col-4" >*Punto de Partida</label>
                                             <SelectSearch
                                                 name="IdAlmacen"
                                                 value={this.state.IdAlmacen}
@@ -926,7 +992,7 @@ class GuiaRemision extends React.Component{
 
                                         {/* Tipo de transporte e info de vehículos */}
                                         <div className="row form-group col-12 ">
-                                            <label className="col-3" >*Vehículo:  </label> 
+                                            <label className="col-3" >Vehículo:  </label> 
                                             <label className="col-1" ></label> 
                                             <SelectSearch
                                                 name="IdVehiculo"
@@ -940,7 +1006,7 @@ class GuiaRemision extends React.Component{
                                         </div>
                                         {/* Info Transportista */}
                                         <div className="row form-group col-12 ">
-                                            <label className="col-3" >*Transportista:  </label> 
+                                            <label className="col-3" >Conductor:  </label> 
                                             <label className="col-1" ></label> 
                                             <SelectSearch
                                                 name="IdTransportista"
@@ -960,7 +1026,7 @@ class GuiaRemision extends React.Component{
                                                 name={"HabilitarCoPiloto"} 
                                                 checked={this.state.HabilitarCoPiloto}
                                                 value={this.state.HabilitarCoPiloto}
-                                                /> Co - Transportista:  
+                                                /> Co - Conductor:  
                                             </label> 
                                             <label className="col-1" ></label> 
                                             <div hidden={!this.state.HabilitarCoPiloto}>
