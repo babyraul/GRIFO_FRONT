@@ -10,19 +10,19 @@
 
   display: flex;
   justify-content: space-between;
-  width: 80%;
+  width: 100%;
   margin-top: 2%;
   flex-grow: 1;
 }
 
 .preventa__container .preventa__container_data {
-  flex-basis: 40%;
+  flex-basis: 50%;
   display: flex;
   flex-flow: column;
   justify-content: flex-start;
   width: 100%;
   height: 100%;
-  margin-right: 10px;
+  margin-right: 5%;
 }
 
 .preventa__container .preventa__cliente {
@@ -30,6 +30,11 @@
   flex-basis: 10%;
   display: flex;
   align-items: center;
+  margin-left: 20%;
+}
+
+.preventa__container .preventa__cliente2 {
+  margin-left: 20%;
 }
 
 .preventa__container .preventa__cliente--contenido {
@@ -48,9 +53,10 @@
   display: flex;
   flex-flow: column;
   justify-content: start;
-  flex-basis: 50%;
+  flex-basis: 40%;
   margin-bottom: 10px;
-  margin-left: 20px;;
+  margin-left: 20px;
+  margin-right: 10%;
 }
 
 .preventa__container .preventa__tipo--comprobante {
@@ -186,7 +192,7 @@
 
 #tableProdPreventa {
   overflow: auto;
-  height: 300px; /*alto*/
+  height: 200px; /*alto*/
   /* margin-left: auto; */
   /* max-width: 600px; */
 }
@@ -254,7 +260,7 @@
 
 #tableDetProdPreventa {
   overflow: auto;
-  height: 350px; /*alto*/
+  height: 300px; /*alto*/
   /* max-width: 500px; */
   /* margin-left: auto; */
   border-radius: 5px;
