@@ -23,6 +23,7 @@ import PreventaAlmacenes from "./PreventaAlmacenes"
 import { RUC, BOLETA, VALE, FACTURA, TRIBUTO, ICBPER } from "../../Global.js";
 import PreventaModalDescuentos from "./PreventaModalDescuentos.js";
 import { calcularVenta, setPreciosYDescuento, setValorUnitario} from "../../helpers/calcularVenta.js";
+import { BotonRemove } from "../Plantillas/Botones.js";
 
 class PreVentaEdit extends React.Component{
     constructor(){
@@ -2034,6 +2035,12 @@ class PreVentaEdit extends React.Component{
                                 >
                                 Cancelar
                                 </button> 
+                                // <BotonRemove
+                                //     onClick={this.handleOnDeletePreventa(
+                                //         this.state.detallePreventa.detalleItem,
+                                //         this.state.IdPreventa
+                                //     )}
+                                // />
                             }
                             
                         </div>
