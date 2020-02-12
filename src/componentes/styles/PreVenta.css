@@ -20,9 +20,8 @@
   display: flex;
   flex-flow: column;
   justify-content: flex-start;
-  width: 100%;
+  width: 50%;
   height: 100%;
-  margin-right: 3%;
   margin-left: 3%;
 }
 
@@ -47,6 +46,15 @@
   overflow: auto;
   /* border: solid 0.5px #464646;
   border-radius: 40px; */
+}
+
+.preventa__container .itemTotal{
+  padding-right: 20px;
+  background-color: #034b2f;
+  width: 130px;
+  color: white;
+  text-align: right;
+  height: 32px;
 }
 
 .preventa__container .encabezado {
@@ -111,6 +119,7 @@
   align-items: stretch;
   width: 100%;
   flex-shrink: 0;
+  padding-left: 10px;
   /* position:absolute; */
   /* bottom:0; */
 }
@@ -122,7 +131,7 @@
   flex-basis: 30%;
 }
 .preventa__container .totals__container--item p {
-  margin-right: 10px;
+  margin-right: 20px;
   margin-bottom: 0;
 }
 
@@ -140,30 +149,30 @@
   color: white;
   border: none;
   background-color: transparent;
-  font-size: 40px;
+  font-size: 3vw;
   box-shadow: 0 18px 20px 0 rgba(1, 165, 156, 0.57);
   padding-left: 30px;
   padding-right: 30px;
 }
 
 .preventa__container .generar__boton {
-  width: 272.2px;
-  height: 91px;
+  height: 10vh;
+  padding: 0em 1em;
   -webkit-backdrop-filter: blur(30px);
   backdrop-filter: blur(30px);
   box-shadow: 0 12px 24px 0 rgba(3, 75, 47, 0.6);
   background-color: #034b2f;
-  font-size: 40px;
+  font-size: 3vw;
 }
 
 .preventa__container .cancelar__boton {
-  width: 272.2px;
-  height: 91px;
+  height: 10vh;
+  padding: 0em 1em;
   -webkit-backdrop-filter: blur(30px);
   backdrop-filter: blur(30px);
   box-shadow: 0 12px 24px 0 rgba(167, 1, 1, 0.6);
   background-color: #700101;
-  font-size: 40px;
+  font-size: 3vw;
 }
 
 .preventa__container .preventa__carrito {
@@ -202,14 +211,19 @@
 }
 
 .preventa__container .tdDetallePreventa{
-  display: flex;
-  
+  display: flex; 
 }
 
 .preventa__container .itemNombre{
   width: 100%;
   display: flex;
   justify-content: space-between;
+}
+
+.preventa__container .inputDet{
+  width: 3%;
+  min-width: 4em;
+  flex-grow: 1;
 }
 
 #tableProdPreventa {
@@ -226,17 +240,15 @@
 }
 
 .inputCantidadDet,.inputPrecioVentaDet{
-  padding: 4px 4px 4px 0px;
+  padding: 4px 0px 4px 4px;
   border-radius: 0px;
   border-top: 0px;
   border-left: 0px;
   border-right: 0px;
-  padding-right: 10px;
+  
   text-align: right;
+  width: 100%;
 }
-
-/* .inputCantidadDet{width: 100px;}
-.inputPrecioVentaDet{width: 150px;} */
 
 .DocClientePreventa{
   padding: 4px 4px 4px 12px;
@@ -252,7 +264,8 @@
 
 .inputAlias{
   padding: 4px 4px 4px 12px;
-  width: 300px;
+  /* width: 250px; */
+  flex-basis: 50%;
   border-top: 0px;
   border-left: 0px;
   border-right: 0px;
