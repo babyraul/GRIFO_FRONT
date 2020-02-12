@@ -5,6 +5,7 @@ import matchSorter from "match-sorter";
 import jsPDF from "jspdf";
 import ReactExport from "react-data-export";
 import "react-moment";
+import { BotonCancelar } from "../componentes/Plantillas/Botones";
 const ExcelFile = ReactExport.ExcelFile;
 const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
 
