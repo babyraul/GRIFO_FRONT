@@ -2,6 +2,7 @@ import React, { Component } from "react";
 import ReactTable from "react-table";
 import "react-table/react-table.css";
 import matchSorter from "match-sorter";
+import jsPDF from "jspdf";
 import ReactExport from "react-data-export";
 import "react-moment";
 const ExcelFile = ReactExport.ExcelFile;
@@ -15,6 +16,7 @@ class DetalleProductosAgotarStock extends Component {
     };
 
     this.getProductosAgotarStock = this.getProductosAgotarStock.bind(this);
+    this.handleSavePDF = this.handleSavePDF.bind(this);
   }
 
   componentDidMount() {
@@ -110,6 +112,78 @@ class DetalleProductosAgotarStock extends Component {
       }
     ];
   }
+  handleSavePDF(){
+      
+   
+    let doc = new jsPDF({
+      orientation: "landscape",
+      format: "a4"
+    });
+    
+    var pageHeight =
+      doc.internal.pageSize.height || doc.internal.pageSize.getHeight();
+    var pageWidth =
+      doc.internal.pageSize.width || doc.internal.pageSize.getWidth();
+    doc.setFontSize(14);
+    doc.text("REPORTE DE PRODUCTOS PRÓXIMOS A AGOTAR EXISTENCIA", 80, 10);
+    doc.autoTable({
+      body: this.state.ProductosAgotarStock,
+      theme: "grid",
+      columnStyles: {
+        text: {
+          columnWidth: "wrap",
+          overflow: "linebreak",
+          halign: "right",
+          valign: "middle"
+        },
+        Codigo: {
+          columnWidth: 25,
+          halign: "right",
+          valign: "middle",
+          overflow: "linebreak"
+        },
+        NombreProducto: {
+          columnWidth: 30,
+          halign: "left",
+          valign: "middle",
+          overflow: "linebreak"
+        },
+        Descripcion: {
+          columnWidth: 30,
+          halign: "left",
+          valign: "middle",
+          overflow: "linebreak"
+        },
+        Stock: {
+          columnWidth: 20,
+          halign: "right"
+        },
+        NombreAlmacen: {
+          columnWidth: 30,
+          halign: "left"
+        },
+        NombreSucursal: {
+          columnWidth: 30,
+          halign: "left"
+        }
+      },
+      columns: [
+        { header: "CÓDIGO", dataKey: "Codigo" },
+        { header: "NOMBRE PRODUCTO", dataKey: "NombreProducto" },
+        { header: "DESCRIPCION", dataKey: "Descripcion" },
+        { header: "STOCK", dataKey: "Stock" },
+        { header: "NOMBRE ALMACEN", dataKey: "NombreAlmacen" },
+        { header: "NOMBRE SUCURSAL", dataKey: "NombreSucursal" } 
+      ]
+    });
+    doc.setFontSize(10);
+    doc.setFontType("italic");
+    doc.text("Contatrib ERP", pageWidth - 7, pageHeight - 7, "right");
+
+    doc.save("reporte_ventas.pdf");
+  }
+
+
   render() {
     let dataExcel = null;
     if (this.state.ProductosAgotarStock) {
