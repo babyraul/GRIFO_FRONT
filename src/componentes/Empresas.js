@@ -194,20 +194,6 @@ class Empresas extends React.Component{
       }
 
     render(){
-
-        if(this.state.loading === true && this.state.data=== undefined){
-            return <PageLoading/>;
-        }
-
-
-        if(this.state.data.empresas.length === 0){
-            return (
-                <div>
-                    <h4>No se encontraron registros...</h4>
-                    <Link className="btn btn-primary" to= "/empresas/add">Crear Nuevo Empresa</Link>
-                </div>
-            );
-        }else{
             
             const empresasFiltradas = this.state.data.empresas.filter((empresa) => {
                 return empresa.Ruc.concat(empresa.RazonSocial).concat(empresa.NombreComercial).includes(this.state.buscar.toLowerCase()) 
@@ -292,7 +278,6 @@ class Empresas extends React.Component{
                 </div>
                 </React.Fragment>
             )
-        }
     }
 
 }

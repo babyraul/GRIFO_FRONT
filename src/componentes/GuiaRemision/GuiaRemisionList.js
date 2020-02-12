@@ -12,7 +12,9 @@ import ReactTable from "react-table";
 import "react-table/react-table.css";
 import matchSorter from 'match-sorter';
 import ReactExport from "react-data-export";
-import { BotonPDF, BotonExcel, BotonAdd, BotonEditar } from "../Plantillas/Botones";
+import { BotonPDF, BotonExcel, BotonAdd, BotonPDFList } from "../Plantillas/Botones";
+const ExcelFile = ReactExport.ExcelFile;
+const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
 
 class Empresas extends React.Component{
 
@@ -27,6 +29,7 @@ class Empresas extends React.Component{
             statusModal: false,
         }
         this.obtenerGuiasRemision=this.obtenerGuiasRemision.bind(this)
+        this.handleSavePDF = this.handleSavePDF.bind(this)
     }
 
     componentDidMount(){
@@ -64,19 +67,18 @@ class Empresas extends React.Component{
         var pageWidth =
           doc.internal.pageSize.width || doc.internal.pageSize.getWidth();
         doc.setFontSize(14);
-        doc.text("RELACION DE EMPRESAS ACTIVAS", 100, 10);
+        doc.text("RELACION DE GUIAS DE REMISION HECHAS", 95, 10);
+        console.log(this.state.data.GuiasRemision)
         doc.autoTable({
-          body: this.state.data.empresas,
+          body: this.state.data.GuiasRemision ,
           columns:[
-            {header: 'RUC', dataKey: 'Ruc'},
-            {header: 'RAZÓN SOCIAL', dataKey: 'RazonSocial'},
-            {header: 'NOMBRE COMERCIAL', dataKey: 'NombreComercial'},
-            {header: 'UBIGEO', dataKey: 'Ubigeo'},
-            {header: 'DIRECCIÓN', dataKey: 'Direccion'},
-            {header: 'TELEFONO', dataKey: 'Telefono'},
-            {header: 'CORREO ELECTRÓNICO', dataKey: 'CorreoElectronico'},
-            {header: 'PÁGINA WEB', dataKey: 'PaginaWeb'},
-            {header: 'ESTADO', dataKey: 'Estado'}
+            {header: 'Guia', dataKey: 'SerieNumeroComprobante'},
+            {header: 'Motivo De Traslado', dataKey: 'MotivoDeTraslado'},
+            {header: 'Fecha de Inicio de Traslado', dataKey: 'FechaInicioTraslado'},
+            {header: 'Ubigeo Salida', dataKey: 'UbigeoSalida'},
+            {header: 'Ubigeo Llegada', dataKey: 'UbigeoLlegada'},
+            {header: 'Direccion Llegada', dataKey: 'DireccionLlegada'},
+            {header: 'Peso(Kg)', dataKey: 'Peso'}
           ],
           styles: {
             fontSize: 11,
@@ -89,26 +91,111 @@ class Empresas extends React.Component{
         doc.save("relación_Empresas.pdf");
       }
 
+      getDataExportExcel(dataSet) {
+        return [
+          {
+            columns: [
+              {
+                title: `RELACION DE GUIAS DE REMISIÓN `,
+                width: { wpx: 80 }
+              }
+            ],
+            data:[]
+          },
+          {
+            columns:[
+              {
+                title: `GUIA`,
+                width: { wpx: 150 }
+              },
+              {
+                title: `MOTIVO DE TRASLADO`,
+                width: { wpx: 150 }
+              },
+              {
+                title: `FECHA DE INICIO DE TRASLADO `,
+                width: { wpx: 200 }
+              },
+              {
+                title: `UBIGEO DE SALIDA`,
+                width: { wpx: 150 }
+              },
+              {
+                title: `UBIGEO DE LLEGADA `,
+                width: { wpx: 80 }
+              },
+              {
+                title: `DIRECCION DE LLEGADA  `,
+                width: { wpx: 150 }
+              },
+              {
+                title: `PESO(Kg)`,
+                width: { wpx: 150 }
+              }
+            ],
+            data: dataSet.map(row => {
+              return [
+                {
+                  value: row.SerieNumeroComprobante,
+                  style: {
+                    fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+                  }
+                },
+                {
+                  value: row.MotivoDeTraslado,
+                  style: {
+                    fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+                  }
+                },
+                {
+                  value: row.FechaInicioTraslado,
+                  style: {
+                    fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+                  }
+                },
+                {
+                  value: row.UbigeoSalida,
+                  style: {
+                    fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+                  }
+                },
+                {
+                  value: row.UbigeoLlegada,
+                  style: {
+                    fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+                  }
+                },
+                {
+                  value: row.DireccionLlegada,
+                  style: {
+                    fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+                  }
+                },
+                {
+                  value: row.Peso,
+                  style: {
+                    fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+                  }
+                }
+              ];
+            })
+          }
+        ];
+      }
+
+      handleSavePDFitem = (IdGuiaRemision) => {
+        console.log(IdGuiaRemision)
+        //Traer Guia de Remision por Id
+
+        //Traer Detalle de la guia de remision por Id
+        
+        //Capturar la data y construir el pdf
+        
+      }
+
     render(){
-
-        if(this.state.loading === true && this.state.data=== undefined){
-            return <PageLoading/>;
-        }
-
-
-        if(this.state.data.GuiasRemision.length === 0){
-            return (
-                <div>
-                    <h4>No se encontraron registros...</h4>
-                    <Link className="btn btn-primary" to= "/empresas/add">Crear nueva Guia Remisión</Link>
-                </div>
-            );
-        }else{
-            
-            if(this.state.data.error){
-                return `Error: ${this.state.error.message}`;
-            }
-
+        const dataExport = this.getDataExportExcel(this.state.data.GuiasRemision)
+        console.log(dataExport)
             return(
                 <React.Fragment>
                   <div id="productosContainer">
@@ -119,13 +206,22 @@ class Empresas extends React.Component{
                                         to= "/GuiaRemision"
                                         title="Nueva Guía de Remisión"
                                     />
-                                    {/* <LinkButton title="Gestión de Precios" className="btn btn-outline-warning ml-1 mr-1" to= "/empresas/precios"><i className="ml-1 fa fa-coins" ></i></LinkButton>
-                                    <LinkButton title="Gestión de Vehículos" className="btn btn-outline-dark ml-1 mr-1" to= "/empresas/vehiculos"><i className="fas fa-car"></i></LinkButton>
-                                    <LinkButton title="Gestión de Transportistas" className="btn btn-outline-success ml-1 mr-1" to= "/empresas/transportistas"><i class="fas fa-biking"></i></LinkButton> */}
                                     <BotonPDF 
                                         title="Guardar PDF"
                                         onClick={this.handleSavePDF}
                                     />
+                                    <ExcelFile
+                                        element={
+                                        <BotonExcel type="button" title="Guardar Excel"/>
+                                        }
+                                        filename={`relación_Guias`}
+                                    >
+                                    <ExcelSheet
+                                        dataSet={dataExport}
+                                        name="GuiasFile"
+                                    >
+                                    </ExcelSheet>
+                                    </ExcelFile>
                                 </div>
                                 {/* <label className="m-3"> Retenedor: </label>
                                 <select onChange={this.RetenedorChange} className="btn btn-outline-dark dropdown-toggle m-3" aria-haspopup="true" aria-expanded="false">
@@ -220,19 +316,21 @@ class Empresas extends React.Component{
                                                 matchSorter(rows, filter.value, { keys: ["DireccionLlegada"] }),
                                             filterAll: true
                                         }
-                                        // ,{
-                                        //     Header: "Editar",
-                                        //     accessor: "Editar",
-                                        //     width:'10%',
-                                        //     filterable: false,
-                                        //     Cell: (f) => {
-                                        //         return (
-                                        //             <div align="center">
-                                                        
-                                        //             </div>
-                                        //         );
-                                        //     },
-                                        // },
+                                        ,{
+                                            Header: "Editar",
+                                            accessor: "Editar",
+                                            width:'10%',
+                                            filterable: false,
+                                            Cell: (f) => {
+                                                return (
+                                                    <BotonPDFList
+                                                        // to={"/almacenes/edit/" + f.original.IdAlmacen}
+                                                        title="Guardar PDF"
+                                                        onClick={() => this.handleSavePDFitem(f.original.IdGuiaRemision)}
+                                                    />
+                                                );
+                                            },
+                                        },
                                         ]
                                     },
                                 ]}
@@ -255,7 +353,6 @@ class Empresas extends React.Component{
                 </div>
                 </React.Fragment>
             )
-        }
     }
 
 }

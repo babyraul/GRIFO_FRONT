@@ -50,7 +50,7 @@ class EmpresasTablaList extends React.Component {
         <React.Fragment>
             {/* Inicio react table */}
             <ReactTable
-            width='100%'  
+              
             data={this.props.empresasFiltradas}
             filterable
             defaultFilterMethod={(filter, row) =>
@@ -95,7 +95,7 @@ class EmpresasTablaList extends React.Component {
                             Header: "Teléfono",
                             id:"Telefono",
                             accessor: "Telefono",
-                            width:'8%',
+                            width:'4%',
                             // headerClassName:'card-header bg-dark text-white',
                             accessor: d => d.Telefono,
                             filterMethod: (filter, rows) =>
@@ -106,7 +106,7 @@ class EmpresasTablaList extends React.Component {
                             Header: "Ubigeo",
                             id:"Ubigeo",
                             accessor: "Ubigeo",
-                            width:'8%',
+                            width:'4%',
                             // headerClassName:'card-header bg-dark text-white',
                             accessor: d => d.Ubigeo,
                             filterMethod: (filter, rows) =>
