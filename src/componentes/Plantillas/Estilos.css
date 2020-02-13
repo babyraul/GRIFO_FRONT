@@ -253,4 +253,5 @@
 
 .input__linea:focus {
   border-bottom: 2px solid #464646 !important ;
+  box-shadow: 0 3px 2px -2px #20212447;
 }
