@@ -24,7 +24,7 @@ const Login = ({ location }) => {
     setRedirect(true);
   };
 
-  const { from } = location.state || { from: { pathname: "/" } };
+  const { from } = location.state || { from: { pathname: "/dashboard" } };
 
   if (redirect) return <Redirect to={from} />;
 
