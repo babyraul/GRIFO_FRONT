@@ -1351,7 +1351,8 @@ class PreVentaEdit extends React.Component{
                     .then(res => res.json())
                     .then((respuesta) => {
                         console.log(respuesta)
-                        this.props.history.push(this.props.location.from || `/preVentas/preventasList`)
+                        //this.props.history.push(this.props.location.from || `/preVentas/preventasList`)
+                        this.props.history.push(`/pagos/${IdPreventa}`)
                     })
                     .catch(err => console.log(err));
                     
