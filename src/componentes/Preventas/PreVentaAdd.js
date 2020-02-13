@@ -1449,10 +1449,20 @@ class PreVentaAdd extends React.Component{
                                     { this.getBotonTipoComprobante(VALE,"Vale") }
                                 {/* ********************************************* */}
                             </div>
-                            <div className="form-group">
+                            <div className="PreVBuscarProducto">
+                                <button 
+                                    onClick={this.handleOpenModal}
+                                    type="button"
+                                    className="btn btn-outline-info btn-sm mr-2"
+                                    title="Seleccionar Almacén"
+                                    style={{alignSelf:"center"}}
+                                >
+                                    <i className="fa fa-warehouse" title="Seleccionar Almacén"></i>
+                                </button>
+
                                 <input 
                                     type="text" placeholder="Buscar Producto" 
-                                    className="PreVBuscarProducto mr-2" 
+                                    className="input__linea mr-2" 
                                     value={this.state.buscar}
                                     onChange={this.handleChange} autoFocus/>
                                     
@@ -1472,19 +1482,11 @@ class PreVentaAdd extends React.Component{
                                         <div className="active-bg"/>
                                     </div>
                                 </label>
-                                <button 
-                                    onClick={this.handleOpenModal}
-                                    type="button"
-                                    className="btn btn-outline-info btn-sm"
-                                    title="Seleccionar Almacén"
-                                >
-                                    <i className="fa fa-warehouse" title="Seleccionar Almacén"></i>
-                                </button>
                             </div>
                             <div className="form-group encabezadoPV">
                                 {/* PESTAÑAS LISTAS DE PRODUCTOS CON BOTONES*/}
                                 {/* **************************** */}
-                                <div>
+                                <div className="preventa__tipo--comprobante">
                                     { this.BotonTipoLista(1,"General") }
                                     { this.BotonTipoLista(2,"Cliente") }
                                     { this.BotonTipoLista(3,"+Vendido") }
@@ -1543,70 +1545,93 @@ class PreVentaAdd extends React.Component{
                     
                     <div className="totals__container">
                         <div className="totals__container--item">
-                            <p value={this.state.Gravado}>
-                            Gravado{" "}
-                            <strong>
-                                {this.state.Gravado.toLocaleString("en", {
-                                minimumFractionDigits: 2,
-                                maximumFractionDigits: 2
-                                })}
-                            </strong>
-                            </p>
-                            <p value={this.state.Inafecto}>
-                            Inafecto{" "}
-                            <strong>
-                                {this.state.Inafecto.toLocaleString("en", {
-                                minimumFractionDigits: 2,
-                                maximumFractionDigits: 2
-                                })}
-                            </strong>
-                            </p>
-                            <p value={this.state.Exonerado}>
-                            Exonerado{" "}
-                            <strong>
-                                {this.state.Exonerado.toLocaleString("en", {
-                                minimumFractionDigits: 2,
-                                maximumFractionDigits: 2
-                                })}
-                            </strong>
-                            </p>
+                            { parseFloat(this.state.Gravado)>0?
+                                <p>
+                                Gravado{" "}
+                                <strong>
+                                    {this.state.Gravado.toLocaleString("en", {
+                                    minimumFractionDigits: 2,
+                                    maximumFractionDigits: 2
+                                    })}
+                                </strong>
+                                </p>
+                                :null
+                            }
+                            { parseFloat(this.state.Inafecto)>0?
+                                <p>
+                                Inafecto{" "}
+                                <strong>
+                                    {this.state.Inafecto.toLocaleString("en", {
+                                    minimumFractionDigits: 2,
+                                    maximumFractionDigits: 2
+                                    })}
+                                </strong>
+                                </p>
+                                :null
+                            }
+                            { parseFloat(this.state.Exonerado)>0?
+                                <p>
+                                Exonerado{" "}
+                                <strong>
+                                    {this.state.Exonerado.toLocaleString("en", {
+                                    minimumFractionDigits: 2,
+                                    maximumFractionDigits: 2
+                                    })}
+                                </strong>
+                                </p>
+                                :null
+                            }
+                            { parseFloat(this.state.Gratuitas)>0?
+                                <p>
+                                Gratuitas{" "}
+                                <strong>
+                                    {this.state.Gratuitas.toLocaleString("en", {
+                                    minimumFractionDigits: 2,
+                                    maximumFractionDigits: 2
+                                    })}
+                                </strong>
+                                </p>
+                                :null
+                            }
+                            { parseFloat(this.state.ICBPERPreventa)>0?
+                                <p>
+                                ICBPER{" "}
+                                <strong>
+                                    {this.state.ICBPERPreventa.toLocaleString("en", {
+                                    minimumFractionDigits: 2,
+                                    maximumFractionDigits: 2
+                                    })}
+                                </strong>
+                                </p>
+                                :null
+                            }
+                            { parseFloat(this.state.IGVPreventa)>0?
+                                <p>
+                                IGV{" "}
+                                <strong>
+                                    {this.state.IGVPreventa.toLocaleString("en", {
+                                    minimumFractionDigits: 2,
+                                    maximumFractionDigits: 2
+                                    })}
+                                </strong>
+                                </p>
+                                :null
+                            }
+                            { parseFloat(this.state.IVAP)>0?
+                                <p>
+                                IVAP <strong>
+                                {this.state.IVAP.toLocaleString("en", {
+                                    minimumFractionDigits: 2,
+                                    maximumFractionDigits: 2
+                                    })}
+                                </strong>
+                                </p>
+                                :null
+                            }
+                            
+                            { parseFloat(this.state.ISC) >0?
                             <p>
-                            Gratuitas:{" "}
-                            <strong>
-                                {this.state.Gratuitas.toLocaleString("en", {
-                                minimumFractionDigits: 2,
-                                maximumFractionDigits: 2
-                                })}
-                            </strong>
-                            </p>
-                            <p value={this.state.ICBPERPreventa}>
-                            ICBPER{" "}
-                            <strong>
-                                {this.state.ICBPERPreventa.toLocaleString("en", {
-                                minimumFractionDigits: 2,
-                                maximumFractionDigits: 2
-                                })}
-                            </strong>
-                            </p>
-                            <p value={this.state.IGVPreventa}>
-                            IGV{" "}
-                            <strong>
-                                {this.state.IGVPreventa.toLocaleString("en", {
-                                minimumFractionDigits: 2,
-                                maximumFractionDigits: 2
-                                })}
-                            </strong>
-                            </p>
-                            <p>
-                            IVAP <strong>
-                            {this.state.IVAP.toLocaleString("en", {
-                                minimumFractionDigits: 2,
-                                maximumFractionDigits: 2
-                                })}
-                            </strong>
-                            </p>
-                            <p>
-                            ISC:{" "}
+                            ISC{" "}
                             <strong>
                                 {this.state.ISC.toLocaleString("en", {
                                 minimumFractionDigits: 2,
@@ -1614,6 +1639,8 @@ class PreVentaAdd extends React.Component{
                                 })}
                             </strong>
                             </p>
+                            :null
+                            }
                         </div>
                         <div className="totals__container--item-total">
                             <span>{this.state.totalMonto
@@ -1696,10 +1723,20 @@ class PreVentaAdd extends React.Component{
                                     { this.getBotonTipoComprobante(VALE,"Vale") }
                                 {/* ********************************************* */}
                             </div>
-                            <div className="form-group">
+                            <div className="PreVBuscarProducto">
+                                <button 
+                                    onClick={this.handleOpenModal}
+                                    type="button"
+                                    className="btn btn-outline-info btn-sm mr-2"
+                                    title="Seleccionar Almacén"
+                                    style={{alignSelf:"center"}}
+                                >
+                                    <i className="fa fa-warehouse" title="Seleccionar Almacén"></i>
+                                </button>
+
                                 <input 
                                     type="text" placeholder="Buscar Producto" 
-                                    className="PreVBuscarProducto mr-2" 
+                                    className="input__linea mr-2" 
                                     value={this.state.buscar}
                                     onChange={this.handleChange} autoFocus/>
                                     
@@ -1719,19 +1756,11 @@ class PreVentaAdd extends React.Component{
                                         <div className="active-bg"/>
                                     </div>
                                 </label>
-                                <button 
-                                    onClick={this.handleOpenModal}
-                                    type="button"
-                                    className="btn btn-outline-info btn-sm"
-                                    title="Seleccionar Almacén"
-                                >
-                                    <i className="fa fa-warehouse" title="Seleccionar Almacén"></i>
-                                </button>
                             </div>
                             <div className="form-group encabezadoPV">
                                 {/* PESTAÑAS LISTAS DE PRODUCTOS CON BOTONES*/}
                                 {/* **************************** */}
-                                <div>
+                                <div className="preventa__tipo--comprobante">
                                     { this.BotonTipoLista(1,"General") }
                                     { this.BotonTipoLista(2,"Cliente") }
                                     { this.BotonTipoLista(3,"+Vendido") }
@@ -1741,6 +1770,7 @@ class PreVentaAdd extends React.Component{
                                     listaProductos={filtrarProductos}
                                     AddProductoInList={this.AddProductoInList}
                                     StockDisponible={this.StockDisponible}
+                                    VenderConStock={this.state.VenderConStock}
                                 />   
 
                             </div> 
@@ -1779,70 +1809,93 @@ class PreVentaAdd extends React.Component{
                     
                     <div className="totals__container">
                         <div className="totals__container--item">
-                            <p value={this.state.Gravado}>
-                            Gravado{" "}
-                            <strong>
-                                {this.state.Gravado.toLocaleString("en", {
-                                minimumFractionDigits: 2,
-                                maximumFractionDigits: 2
-                                })}
-                            </strong>
-                            </p>
-                            <p value={this.state.Inafecto}>
-                            Inafecto{" "}
-                            <strong>
-                                {this.state.Inafecto.toLocaleString("en", {
-                                minimumFractionDigits: 2,
-                                maximumFractionDigits: 2
-                                })}
-                            </strong>
-                            </p>
-                            <p value={this.state.Exonerado}>
-                            Exonerado{" "}
-                            <strong>
-                                {this.state.Exonerado.toLocaleString("en", {
-                                minimumFractionDigits: 2,
-                                maximumFractionDigits: 2
-                                })}
-                            </strong>
-                            </p>
+                            { parseFloat(this.state.Gravado)>0?
+                                <p>
+                                Gravado{" "}
+                                <strong>
+                                    {this.state.Gravado.toLocaleString("en", {
+                                    minimumFractionDigits: 2,
+                                    maximumFractionDigits: 2
+                                    })}
+                                </strong>
+                                </p>
+                                :null
+                            }
+                            { parseFloat(this.state.Inafecto)>0?
+                                <p>
+                                Inafecto{" "}
+                                <strong>
+                                    {this.state.Inafecto.toLocaleString("en", {
+                                    minimumFractionDigits: 2,
+                                    maximumFractionDigits: 2
+                                    })}
+                                </strong>
+                                </p>
+                                :null
+                            }
+                            { parseFloat(this.state.Exonerado)>0?
+                                <p>
+                                Exonerado{" "}
+                                <strong>
+                                    {this.state.Exonerado.toLocaleString("en", {
+                                    minimumFractionDigits: 2,
+                                    maximumFractionDigits: 2
+                                    })}
+                                </strong>
+                                </p>
+                                :null
+                            }
+                            { parseFloat(this.state.Gratuitas)>0?
+                                <p>
+                                Gratuitas{" "}
+                                <strong>
+                                    {this.state.Gratuitas.toLocaleString("en", {
+                                    minimumFractionDigits: 2,
+                                    maximumFractionDigits: 2
+                                    })}
+                                </strong>
+                                </p>
+                                :null
+                            }
+                            { parseFloat(this.state.ICBPERPreventa)>0?
+                                <p>
+                                ICBPER{" "}
+                                <strong>
+                                    {this.state.ICBPERPreventa.toLocaleString("en", {
+                                    minimumFractionDigits: 2,
+                                    maximumFractionDigits: 2
+                                    })}
+                                </strong>
+                                </p>
+                                :null
+                            }
+                            { parseFloat(this.state.IGVPreventa)>0?
+                                <p>
+                                IGV{" "}
+                                <strong>
+                                    {this.state.IGVPreventa.toLocaleString("en", {
+                                    minimumFractionDigits: 2,
+                                    maximumFractionDigits: 2
+                                    })}
+                                </strong>
+                                </p>
+                                :null
+                            }
+                            { parseFloat(this.state.IVAP)>0?
+                                <p>
+                                IVAP <strong>
+                                {this.state.IVAP.toLocaleString("en", {
+                                    minimumFractionDigits: 2,
+                                    maximumFractionDigits: 2
+                                    })}
+                                </strong>
+                                </p>
+                                :null
+                            }
+                            
+                            { parseFloat(this.state.ISC) >0?
                             <p>
-                            Gratuitas:{" "}
-                            <strong>
-                                {this.state.Gratuitas.toLocaleString("en", {
-                                minimumFractionDigits: 2,
-                                maximumFractionDigits: 2
-                                })}
-                            </strong>
-                            </p>
-                            <p value={this.state.ICBPERPreventa}>
-                            ICBPER{" "}
-                            <strong>
-                                {this.state.ICBPERPreventa.toLocaleString("en", {
-                                minimumFractionDigits: 2,
-                                maximumFractionDigits: 2
-                                })}
-                            </strong>
-                            </p>
-                            <p value={this.state.IGVPreventa}>
-                            IGV{" "}
-                            <strong>
-                                {this.state.IGVPreventa.toLocaleString("en", {
-                                minimumFractionDigits: 2,
-                                maximumFractionDigits: 2
-                                })}
-                            </strong>
-                            </p>
-                            <p>
-                            IVAP <strong>
-                            {this.state.IVAP.toLocaleString("en", {
-                                minimumFractionDigits: 2,
-                                maximumFractionDigits: 2
-                                })}
-                            </strong>
-                            </p>
-                            <p>
-                            ISC:{" "}
+                            ISC{" "}
                             <strong>
                                 {this.state.ISC.toLocaleString("en", {
                                 minimumFractionDigits: 2,
@@ -1850,6 +1903,8 @@ class PreVentaAdd extends React.Component{
                                 })}
                             </strong>
                             </p>
+                            :null
+                            }
                         </div>
                         <div className="totals__container--item-total">
                             <span>{this.state.totalMonto

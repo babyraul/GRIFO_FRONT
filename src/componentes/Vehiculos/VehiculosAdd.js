@@ -31,6 +31,7 @@ class VehiculosAdd extends React.Component{
     };
 
     newVehiculo = () => {
+        try{
         console.log("Registrado")
         fetch('/api/vehiculos/add',{
                 method:'POST',
@@ -51,6 +52,12 @@ class VehiculosAdd extends React.Component{
             .then(data => console.log(data))
             .catch(err => console.log(err));
             this.props.history.push('/vehiculos')
+        } catch (error) {
+            this.setState({
+              loading: false,
+              error: error
+            });
+          }
     }
 
     render(){

@@ -83,6 +83,7 @@ import PreProcesarValesEdit from './pages/RegistroVentas/PreProcesarValesEdit.js
 import FacturacionElectronica from './componentes/FacturacionElectronica/ListaRegistrosVentas';
 import Kardex from './componentes/Kardex/Kardex';
 import GuiaRemision from './componentes/GuiaRemision/GuiaRemision';
+import GuiaRemisionList from './componentes/GuiaRemision/GuiaRemisionList';
 import Vehiculos from './componentes/Vehiculos/Vehiculos'
 import VehiculosAdd from './componentes/Vehiculos/VehiculosAdd'
 import VehiculosAddPorEmpresa from './componentes/Vehiculos/VehiculosAddPorEmpresa'
@@ -156,6 +157,7 @@ function App() {
             <RouterConLogin exact path="/facturacionelectronica" component={FacturacionElectronica} />
             <RouterConLogin exact path="/kardex" component={Kardex} />
             <RouterConLogin exact path="/guiaRemision" component={GuiaRemision} />
+            <RouterConLogin exact path="/guiaRemision/List" component={GuiaRemisionList} />
             <RouterConLogin exact path="/vehiculos" component={Vehiculos} />
             <RouterConLogin exact path="/vehiculos/add" component={VehiculosAdd} />
             <RouterConLogin exact path="/vehiculos/addPorEmpresa/:IdEmpresa" component={VehiculosAddPorEmpresa} />
