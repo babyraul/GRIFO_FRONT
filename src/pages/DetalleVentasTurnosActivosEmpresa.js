@@ -50,18 +50,12 @@ class DetallesVentasTurnosActivosEmpresa extends Component {
     return [
       {
         columns: [
-          {
-            title: "CodigoUnicoOperacion",
-            width: { wpx: 90 }
-          },
+         
           {
             title: "FechaEmision",
             width: { wpx: 100 }
           },
-          {
-            title: "FechaVencimiento",
-            width: { wpx: 100 }
-          },
+        
           {
             title: "TipoComprobante",
             width: { wpx: 100 }
@@ -73,11 +67,7 @@ class DetallesVentasTurnosActivosEmpresa extends Component {
           {
             title: "Numero Comprobante",
             width: { wpx: 100 }
-          },
-          {
-            title: "TipoDocumentoCliente",
-            width: { wpx: 100 }
-          },
+          },       
           {
             title: "NroTipoDocumentoCliente",
             width: { wpx: 120 }
@@ -121,51 +111,19 @@ class DetallesVentasTurnosActivosEmpresa extends Component {
           {
             title: "TipoCambio",
             width: { wpx: 100 }
-          },
-          {
-            title: "FechaComprobanteModificado",
-            width: { wpx: 100 }
-          },
-          {
-            title: "CodigoTipoComprobanteModificado",
-            width: { wpx: 100 }
-          },
-          {
-            title: "SerieComprobanteModificado",
-            width: { wpx: 100 }
-          },
-          {
-            title: "NumeroComprobanteModificado",
-            width: { wpx: 100 }
-          }
+          }          
         ],
 
         data: dataSet.map(row => {
           return [
-            {
-              value: row.CodigoUnicoOperacion,
-              style: {
-                fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
-              }
-            },
+        
             {
               value: row.FechaEmision,
               style: {
                 fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
               }
             },
-            {
-              value: row.FechaVencimiento,
-              style: {
-                fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
-              }
-            },
-            {
-              value: row.TipoComprobante,
-              style: {
-                fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
-              }
-            },
+               
             {
               value: row.Serie,
               style: {
@@ -178,14 +136,9 @@ class DetallesVentasTurnosActivosEmpresa extends Component {
                 fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
               }
             },
+     
             {
-              value: row.TipoDocumentoCliente,
-              style: {
-                fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
-              }
-            },
-            {
-              value: row.NroTipoDocumentoCliente,
+              value: row.NroTipoDocumento,
               style: {
                 fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
               }
@@ -240,36 +193,6 @@ class DetallesVentasTurnosActivosEmpresa extends Component {
             },
             {
               value: row.Total || 0.0,
-              style: {
-                fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
-              }
-            },
-            {
-              value: row.TipoCambio,
-              style: {
-                fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
-              }
-            },
-            {
-              value: row.FechaComprobanteModificado,
-              style: {
-                fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
-              }
-            },
-            {
-              value: row.CodigoTipoComprobanteModificado,
-              style: {
-                fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
-              }
-            },
-            {
-              value: row.SerieComprobanteModificado,
-              style: {
-                fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
-              }
-            },
-            {
-              value: row.NumeroComprobanteModificado,
               style: {
                 fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
               }
