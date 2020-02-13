@@ -9,6 +9,12 @@
     width: 50%;
     align-self: center;
     margin-bottom: 10%;
+    box-shadow: 0 1px 6px 0 #20212447;
+    border-color: #dfe1e500;
+}
+.login__container i{
+    font-size: 45px;
+    color: #01a59c;
 }
 
 .login__container .input__linea {
@@ -28,10 +34,12 @@
     color: #464646 !important;
     text-align: left !important;
     width: 100%;   
+    flex-grow: 4;
   }
   
   .login__container .input__linea:focus {
     border-bottom: 2px solid #464646 !important ;
+    box-shadow: 0 3px 2px -2px #20212447;
   }
   
  .boton__verdeOscuro--letrasLogin {
@@ -47,7 +55,6 @@
   
   .boton__verdeOscuro--letrasLogin:hover {
     opacity: 0.90;
-  
   }
 
  

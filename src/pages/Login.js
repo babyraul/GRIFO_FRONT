@@ -32,28 +32,36 @@ const Login = ({ location }) => {
     <div className="container d-flex flex-column justify-content-between h-100">
       <div className="d-flex align-items-center">
         <img className="mr-5 mt-3" src={logo} height="120" width="100"></img>
-        <h4 className=" mt-3">Aplicación Web para la Gestión y Emisión de Facturación Electrónica.</h4>
+        <h4 className=" mt-3">
+          Aplicación Web para la Gestión y Emisión de Facturación Electrónica.
+        </h4>
       </div>
 
       <form className="login__container" action="/api/auth/login" method="POST">
         <div className="form-group">
-          <input
-            className="input__linea"
-            ref={usernameInput}
-            placeholder="Usuario"
-            name="username"
-            type="text"
-            autoFocus
-          />
+          <div className="d-flex">
+            <i class="fas fa-user align-self-center mr-3"></i>
+            <input
+              className="input__linea"
+              ref={usernameInput}
+              placeholder="Usuario"
+              name="username"
+              type="text"
+              autoFocus
+            />
+          </div>
         </div>
         <div className="form-group">
-          <input
-            className="input__linea"
-            ref={passwordInput}
-            placeholder="Contraseña"
-            name="password"
-            type="password"
-          />
+          <div className="d-flex">
+            <i class="fas fa-lock align-self-center mr-3"></i>
+            <input
+              className="input__linea"
+              ref={passwordInput}
+              placeholder="Contraseña"
+              name="password"
+              type="password"
+            />
+          </div>
         </div>
         <input
           onClick={handleLoginClick}
@@ -63,10 +71,19 @@ const Login = ({ location }) => {
         />
       </form>
       <div className="d-flex justify-content-end">
-          <span className="align-self-center mb-2 mr-5">Contáctanos por los Teléfonos: (076) 633354 / 933 386 658 / 976 855 366</span>
-          
-          <h6 className="align-self-center mr-1">Powered by</h6>
-          <a href="https://www.contatrib.com/"className="align-self-center mb-2 mr-5" title="www.contatrib.com"><img className="mb-2" src="/logoEM.png" height="40" width="160"></img></a> 
+        <span className="align-self-center mb-2 mr-5">
+          Contáctanos por los Teléfonos: (076) 633354 / 933 386 658 / 976 855
+          366
+        </span>
+
+        <h6 className="align-self-center mr-1">Powered by</h6>
+        <a
+          href="https://www.contatrib.com/"
+          className="align-self-center mb-2 mr-5"
+          title="www.contatrib.com"
+        >
+          <img className="mb-2" src="/logoEM.png" height="40" width="160"></img>
+        </a>
       </div>
     </div>
   );
