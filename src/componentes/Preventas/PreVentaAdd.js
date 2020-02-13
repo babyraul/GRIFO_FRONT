@@ -1019,7 +1019,7 @@ class PreVentaAdd extends React.Component{
         if (item.PrecioVenta < item.PrecioCosto) {
             item.mensaje=`PRECIO INGRESADO ${item.PrecioVenta} ES MENOR AL PRECIO DE COSTO DEL PRODUCTO ${item.PrecioCosto}`
             item.PrecioVenta=Math.round(item.PrecioCosto * 100) / 100
-            item.Total=item.PrecioVenta*item.Cantidad
+            item.Total=item.PrecioVenta*item.Cantidad-item.Descuento
             notificationPrecioCosto(item)
             item.mensaje=""
             this.setState(this.state.detallePreventa)
