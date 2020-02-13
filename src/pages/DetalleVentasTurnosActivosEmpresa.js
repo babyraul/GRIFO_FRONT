@@ -26,7 +26,6 @@ class DetallesVentasTurnosActivosEmpresa extends Component {
   componentDidMount() {
     this.setState({ isLoading: true });
     this.getDetalleVentasTurnosActivosEmpresa();
-    this.setState({ isLoading: true });
   }
 
   async getDetalleVentasTurnosActivosEmpresa() {
@@ -739,7 +738,7 @@ class DetallesVentasTurnosActivosEmpresa extends Component {
             </div>
           </div>
         ) : (
-          <div>Error en la carga de Ventas</div>
+          <div>Cargando Ventas</div>
         )}
       </>
     );

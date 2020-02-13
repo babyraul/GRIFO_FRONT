@@ -23,7 +23,6 @@ class DetalleProductosAgotarStock extends Component {
   componentDidMount() {
     this.setState({ isLoading: true });
     this.getProductosAgotarStock();
-    this.setState({ isLoading: true });
   }
 
   async getProductosAgotarStock() {
@@ -311,7 +310,7 @@ class DetalleProductosAgotarStock extends Component {
             </div>
           </div>
         ) : (
-          <div>Error en la carga de Productos</div>
+          <div>Cargando Productos</div>
         )}
       </>
     );
