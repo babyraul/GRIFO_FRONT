@@ -10,7 +10,7 @@ class DetalleProductoCarrito extends React.Component {
           <table className="table table-hover">
             <thead>
               <tr>
-                <th>Producto/ Cantidad/ Total</th>
+                <th>Producto/ Cantidad/ Precio/ Total</th>
                 
               </tr>
             </thead>
@@ -27,7 +27,7 @@ class DetalleProductoCarrito extends React.Component {
                         className="trDetallePreventa"
                     >
                       <td style={{ padding: 0 }}>
-                        <div >
+                          <div >
                             <div style={{ fontSize: "14px" }} className="itemNombre">
                               <div>
                                 {DetItem.NombreProducto}
@@ -58,7 +58,7 @@ class DetalleProductoCarrito extends React.Component {
                           </div>
 
                           <div className="tdDetallePreventa">
-                              <div>
+                              <div className="inputDet">
                                 <input
                                   type="number"
                                   style={{ backgroundColor: "rgb(53,96,90,0.18)"}}
@@ -74,7 +74,7 @@ class DetalleProductoCarrito extends React.Component {
                                 />
                               </div>
                               
-                              <div>
+                              <div className="inputDet">
                                 <input
                                   type="number"
                                   style={{ backgroundColor: "#01a59c", color: "white" }}
@@ -99,7 +99,7 @@ class DetalleProductoCarrito extends React.Component {
 
                               <div>
 
-                              <div className="tdDivDetallePreventa" /*style={{position:"absolute"}}*/>
+                              <div className="tdDivDetallePreventa" >
                                 <BotonMenosPequeño
                                   type="button"
                                   title="Disminuir en 1"

@@ -269,7 +269,7 @@ class PreVentaEdit extends React.Component{
     }
 
     montoTotalDetalle=(items)=>{
-
+        //console.log(items)
         const lista = items.map(item=>{
             const {
                 ValorUnitario,
@@ -295,9 +295,11 @@ class PreVentaEdit extends React.Component{
         const Preventa ={
             Items:lista
         }
+        //console.log(Preventa)
         // debugger
         const ventaCalculada = calcularVenta(Preventa)
         // debugger
+        //console.log(ventaCalculada)
 
         this.setState({
             Gravado:ventaCalculada.Gravadas.toLocaleString("en", {
@@ -1041,13 +1043,15 @@ class PreVentaEdit extends React.Component{
             
         if (item.PrecioVenta < item.PrecioCosto) {
             item.mensaje=`PRECIO INGRESADO ${item.PrecioVenta} ES MENOR AL PRECIO DE COSTO DEL PRODUCTO ${item.PrecioCosto}`
-            item.PrecioVenta=item.PrecioCosto
-            item.Total=item.PrecioVenta*item.Cantidad
+            item.PrecioVenta=Math.round(item.PrecioCosto * 100) / 100
+            item.Total=item.PrecioVenta*item.Cantidad-item.Descuento
+            //console.log(item.Total)
             notificationPrecioCosto(item)
             item.mensaje=""
             this.setState(this.state.detallePreventa)
             this.ActualizarDetallePreventa(item)
             this.montoTotalDetalle(this.state.detallePreventa.detalleItem)
+            //console.log(this.state.totalMonto)
         }else{item.mensaje=""}
         
     }
@@ -1351,7 +1355,8 @@ class PreVentaEdit extends React.Component{
                     .then(res => res.json())
                     .then((respuesta) => {
                         console.log(respuesta)
-                        this.props.history.push(this.props.location.from || `/preVentas/preventasList`)
+                        //this.props.history.push(this.props.location.from || `/preVentas/preventasList`)
+                        this.props.history.push(`/pagos/${IdPreventa}`)
                     })
                     .catch(err => console.log(err));
                     
@@ -2035,12 +2040,6 @@ class PreVentaEdit extends React.Component{
                                 >
                                 Cancelar
                                 </button> 
-                                // <BotonRemove
-                                //     onClick={this.handleOnDeletePreventa(
-                                //         this.state.detallePreventa.detalleItem,
-                                //         this.state.IdPreventa
-                                //     )}
-                                // />
                             }
                             
                         </div>

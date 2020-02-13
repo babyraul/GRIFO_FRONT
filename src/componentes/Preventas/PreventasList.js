@@ -1,12 +1,10 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import PageLoading from "../PageLoading.js";
-import Header from "../../componentes/Header";
-import parent_icon_header from "../../componentes/images/icons8-barcode-52.png";
-import child_icon_header from "../../componentes/images/icons8-clipboard-52.png";
 import ReactTable from "react-table";
 import "react-table/react-table.css";
 import matchSorter from "match-sorter";
+import { BotonEditar } from "../Plantillas/Botones.js";
 
 class PreventasList extends React.Component{
     constructor() {
@@ -48,12 +46,6 @@ class PreventasList extends React.Component{
         if (this.state.loading === true && this.state.datapreventas === undefined) {
             return (
               <React.Fragment>
-                <Header
-                  parent_icon={parent_icon_header}
-                  child_icon={child_icon_header}
-                  parent="PreVentas"
-                  child="No Generadas"
-                />
                 <div className="d-flex justify-content-center">
                   <label>Cargando...</label>
                   <div className="spinner-border text-primary ml-3" role="status">
@@ -66,12 +58,6 @@ class PreventasList extends React.Component{
         if (this.state.datapreventas.preventas.length === 0) {
             return (
                 <React.Fragment>
-                  <Header
-                    parent_icon={parent_icon_header}
-                    child_icon={child_icon_header}
-                    parent="PreVentas"
-                    child="No Generadas"
-                  />
                   <div className="p-5">
                     <div>
                       Lista Vacía
@@ -89,12 +75,6 @@ class PreventasList extends React.Component{
             if (filtrarPreventas.length === 0) {
                 return(
                     <React.Fragment>
-                        <Header
-                            parent_icon={parent_icon_header}
-                            child_icon={child_icon_header}
-                            parent="PreVentas"
-                            child="No Generadas"
-                        />
                         <div className="p-5">
                             <div>
                                 <h3>No se encontraron PreVentas sin Generar</h3>
@@ -106,12 +86,6 @@ class PreventasList extends React.Component{
 
             return(
                 <React.Fragment>
-                    <Header
-                        parent_icon={parent_icon_header}
-                        child_icon={child_icon_header}
-                        parent="PreVentas"
-                        child="No Generadas"
-                    />
                     <div className="p-5">
                         <div className="row">
                             <ReactTable
@@ -126,7 +100,7 @@ class PreventasList extends React.Component{
                                             {
                                                 Header: "Cliente",
                                                 id: "RazonSocial",
-                                                headerClassName: "card-header bg-dark text-white",
+                                                headerClassName: "",
                                                 width:300,
                                                 accessor: d => d.Alias.concat(" - ",d.RazonSocial),
                                                 filterMethod: (filter, rows) =>
@@ -136,7 +110,7 @@ class PreventasList extends React.Component{
                                             {
                                                 Header: "Fecha de Emisión",
                                                 id: "FechaEmision",
-                                                headerClassName: "card-header bg-dark text-white",
+                                                headerClassName: "",
                                                 width:180,
                                                 accessor: d => d.FechaEmision,
                                                 filterMethod: (filter, rows) =>
@@ -146,7 +120,7 @@ class PreventasList extends React.Component{
                                             {
                                                 Header: "Monto Total",
                                                 id: "Total",
-                                                headerClassName: "card-header bg-dark text-white",
+                                                headerClassName: "",
                                                 width:150,
                                                 accessor: d => d.Simbolo.concat(" ",
                                                   d.Total.toLocaleString('en-GB', { minimumFractionDigits:2, maximumFractionDigits: 2 })),
@@ -158,7 +132,7 @@ class PreventasList extends React.Component{
                                             {
                                                 Header: "Pago",
                                                 id: "ModalidadPagoNombre",
-                                                headerClassName: "card-header bg-dark text-white",
+                                                headerClassName: "",
                                                 width:80,
                                                 accessor: d => d.ModalidadPagoNombre,
                                                 filterMethod: (filter, rows) =>
@@ -168,7 +142,7 @@ class PreventasList extends React.Component{
                                             {
                                                 Header: "Documento",
                                                 id: "Descripcion",
-                                                headerClassName: "card-header bg-dark text-white",
+                                                headerClassName: "",
                                                 width:120,
                                                 accessor: d => d.Descripcion,
                                                 filterMethod: (filter, rows) =>
@@ -178,7 +152,7 @@ class PreventasList extends React.Component{
                                             {
                                               Header: "Usuario",
                                               id: "Usuario",
-                                              headerClassName: "card-header bg-dark text-white",
+                                              headerClassName: "",
                                               width:120,
                                               accessor: d => d.Usuario,
                                               filterMethod: (filter, rows) =>
@@ -186,20 +160,16 @@ class PreventasList extends React.Component{
                                               filterAll: true
                                             },
                                             {
-                                                Header: "Acción",
+                                                Header: "",
                                                 filterable:false,
-                                                headerClassName: "card-header bg-dark text-white",
+                                                headerClassName: "",
                                                 width:80,
                                                 Cell: original => {
                                                   return (
-                                                    <Link
-                                                      to={
-                                                        "/preVentas/edit/" + original.original.IdPreventa
-                                                      }
-                                                      className="btnsAlmcen btn btn-primary" title="Ir a la PreVenta"
-                                                    >
-                                                      <i className="far fa-eye" title="Ir a la PreVenta"></i>
-                                                    </Link>
+                                                    <BotonEditar
+                                                      to={ "/preVentas/edit/" + original.original.IdPreventa }
+                                                      title="Ir a la PreVenta"
+                                                    />
                                                   );
                                                 }
                                             }

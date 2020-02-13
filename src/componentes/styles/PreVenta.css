@@ -11,7 +11,7 @@
   display: flex;
   justify-content: space-between;
   width: 100%;
-  margin-top: 2%;
+  
   flex-grow: 1;
 }
 
@@ -228,7 +228,7 @@
 
 #tableProdPreventa {
   overflow: auto;
-  height: 200px; /*alto*/
+  height: 100%; /*alto*/
 }
 
 #tableProdPreventa th{
@@ -278,7 +278,7 @@
 #tableDetProdPreventa {
   margin-left: 10px;
   overflow: auto;
-  height: 300px; /*alto*/
+  height: 100%; /*alto*/
   border-radius: 5px;
 }
 
@@ -333,7 +333,7 @@
 }
 
 .preventa__container .lista_productos {
-  margin-top: 10px;
+  
   height: 100px;
   display: flex;
   flex-flow: column;
