@@ -95,6 +95,8 @@ import TransportistasAddPorEmpresa from './componentes/Transportistas/Transporti
 import TransportistasEdit from './componentes/Transportistas/TransportistasEdit'
 import TransportistasEditPorEmpresa from './componentes/Transportistas/TransportistasEditPorEmpresa'
 import Dashboard from './pages/Dashboard';
+import Proveedores from './componentes/Proveedores/ProveedoresLista';
+import OrdenesCompra from './componentes/Compras/OrdenCompraLista';
 import DetalleProductosAgotarStock from './pages/DetalleProductosAgotarStock';
 import DetallesVentasTurnosActivosEmpresa from './pages/DetalleVentasTurnosActivosEmpresa';
 
@@ -170,8 +172,12 @@ function App() {
             <RouterConLogin exact path="/transportistas/editPorEmpresa/:IdTransportista" component={TransportistasEditPorEmpresa} />
 
             <RouterConLogin exact path="/dashboard" component={Dashboard} />
+            <RouterConLogin exact path="/proveedores" component={Proveedores} />
+            <RouterConLogin exact path="/ordenescompra" component={OrdenesCompra} />
             <RouterConLogin exact path="/dashboard/productosporagotarstock" component={DetalleProductosAgotarStock} />
             <RouterConLogin exact path="/dashboard/ventas/turnosactivos/empresa" component={DetallesVentasTurnosActivosEmpresa} />
+            
+            
             {/*****************************
               *           RUTAS           *
               *****************************/}
