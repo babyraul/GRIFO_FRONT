@@ -66,7 +66,7 @@ const ProfileView = withRouter(({ Usuario, Nombres, history }) => {
 
 const LoginButton = () => {
   return (
-    <LinkButton to="/login" className="btn btn-primary mr-3" type="button">
+    <LinkButton to="/login" className="boton__verdeOscuro--letrasLogin mr-3" type="button">
       Iniciar Sesión
     </LinkButton>
   );

@@ -10,7 +10,7 @@ class DetalleProductoCarrito extends React.Component {
           <table className="table table-hover">
             <thead>
               <tr>
-                <th>Producto/ Cantidad/ Total</th>
+                <th>Producto/ Cantidad/ Precio/ Total</th>
                 
               </tr>
             </thead>

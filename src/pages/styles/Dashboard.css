@@ -26,6 +26,7 @@
     margin: 30px;
     color: white;
     padding: 10px;
+    transition: box-shadow .4s;
  
 }
 
@@ -38,6 +39,11 @@
     font-weight: bold;
     align-self: flex-end;
         
+}
+.dashboard__content--item-d:hover{
+    box-shadow: 5px 5px #034b2f;
+    border-radius:5px
+   
 }
 .dashboard__content--item-d div{   
     display: flex; 
@@ -62,9 +68,15 @@
     margin: 30px;
     color: white;
     padding: 10px;    
+
+    transition: box-shadow .4s;
 }
 
-
+.dashboard__content--item-g:hover{
+    box-shadow: 5px 5px #01a59c;
+    border-radius:5px
+   
+}
 
 .dashboard__content--item-g span{   
     
