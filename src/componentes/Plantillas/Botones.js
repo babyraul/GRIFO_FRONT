@@ -70,6 +70,10 @@ export const BotonEditar = botonGenerator (
                                             (<i className="fas fa-edit"/>),
                                             "Editar"
                                           );
+export const BotonPDFList = botonGenerator (
+                                            "boton__Rojo--Pequeño",
+                                            (<i className="fas fa-file-pdf"/>)
+                                          );
 
 export const BotonPDF = botonGenerator("boton__Rojo",(<i className="fas fa-file-pdf"/>));
 

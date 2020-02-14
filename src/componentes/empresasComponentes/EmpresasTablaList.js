@@ -5,6 +5,7 @@ import {Link} from 'react-router-dom';
 import ReactTable from "react-table";
 import "react-table/react-table.css";
 import matchSorter from 'match-sorter';
+import { BotonPDF, BotonExcel, BotonAdd, BotonEditar } from "../Plantillas/Botones";
 
 //Modales
 import Modal from "../../componentes/Modal.js";
@@ -27,7 +28,9 @@ function listEmpresas (ID, onClick){
                 <td>{empresa.Percepcion}</td>
                 <td>{empresa.Plan}</td> */}
                 {/* <td> */}
-                    <Link title="Información" className="btn btn-outline-info ml-1 mr-1" to={"/empresas/edit/"+ID}><i class="fas fa-info"></i></Link>
+                    <BotonEditar
+                        to={"/empresas/edit/"+ID}
+                    />
                     {/* Modales */}
                     <button type="button" title="Funcionalidad" className="btn btn-outline-info ml-1 mr-1" onClick={onClick(ID)}><i class="fas fa-cogs"></i></button>
                     {/* Fin Modales */}
@@ -47,7 +50,7 @@ class EmpresasTablaList extends React.Component {
         <React.Fragment>
             {/* Inicio react table */}
             <ReactTable
-            width='100%'  
+              
             data={this.props.empresasFiltradas}
             filterable
             defaultFilterMethod={(filter, row) =>
@@ -60,7 +63,7 @@ class EmpresasTablaList extends React.Component {
                             id:"Ruc",
                             accessor: "Ruc",
                             width:'8%',
-                            headerClassName:'card-header bg-dark text-white',
+                            // headerClassName:'card-header bg-dark text-white',
                             accessor: d => d.Ruc,
                             filterMethod: (filter, rows) =>
                                 matchSorter(rows, filter.value, { keys: ["Ruc"] }),
@@ -71,7 +74,7 @@ class EmpresasTablaList extends React.Component {
                             id:"RazonSocial",
                             accessor: "RazonSocial",
                             width:'25%',
-                            headerClassName:'card-header bg-dark text-white',
+                            // headerClassName:'card-header bg-dark text-white',
                             accessor: d => d.RazonSocial,
                             filterMethod: (filter, rows) =>
                                 matchSorter(rows, filter.value, { keys: ["RazonSocial"] }),
@@ -82,7 +85,7 @@ class EmpresasTablaList extends React.Component {
                             id:"Direccion",
                             accessor: "Direccion",
                             width:'10%',
-                            headerClassName:'card-header bg-dark text-white',
+                            // headerClassName:'card-header bg-dark text-white',
                             accessor: d => d.Direccion,
                             filterMethod: (filter, rows) =>
                                 matchSorter(rows, filter.value, { keys: ["Direccion"] }),
@@ -92,8 +95,8 @@ class EmpresasTablaList extends React.Component {
                             Header: "Teléfono",
                             id:"Telefono",
                             accessor: "Telefono",
-                            width:'8%',
-                            headerClassName:'card-header bg-dark text-white',
+                            width:'4%',
+                            // headerClassName:'card-header bg-dark text-white',
                             accessor: d => d.Telefono,
                             filterMethod: (filter, rows) =>
                                 matchSorter(rows, filter.value, { keys: ["Telefono"] }),
@@ -103,8 +106,8 @@ class EmpresasTablaList extends React.Component {
                             Header: "Ubigeo",
                             id:"Ubigeo",
                             accessor: "Ubigeo",
-                            width:'8%',
-                            headerClassName:'card-header bg-dark text-white',
+                            width:'4%',
+                            // headerClassName:'card-header bg-dark text-white',
                             accessor: d => d.Ubigeo,
                             filterMethod: (filter, rows) =>
                                 matchSorter(rows, filter.value, { keys: ["Ubigeo"] }),
@@ -115,7 +118,7 @@ class EmpresasTablaList extends React.Component {
                         //     id:"NombreComercial",
                         //     accessor: "NombreComercial",
                         //     width:150,
-                        //     headerClassName:'card-header bg-dark text-white',
+                            // headerClassName:'card-header bg-dark text-white',
                         //     accessor: d => d.NombreComercial,
                         //     filterMethod: (filter, rows) =>
                         //         matchSorter(rows, filter.value, { keys: ["NombreComercial"] }),
@@ -126,7 +129,7 @@ class EmpresasTablaList extends React.Component {
                         //     id:"Sector",
                         //     accessor: "Sector",
                         //     width:150,
-                        //     headerClassName:'card-header bg-dark text-white',
+                            // headerClassName:'card-header bg-dark text-white',
                         //     accessor: d => d.Sector,
                         //     filterMethod: (filter, rows) =>
                         //         matchSorter(rows, filter.value, { keys: ["Sector"] }),
@@ -137,7 +140,7 @@ class EmpresasTablaList extends React.Component {
                         //     id:"Retenedor",
                         //     accessor: "Retenedor",
                         //     width:100,
-                        //     headerClassName:'card-header bg-dark text-white',
+                            // headerClassName:'card-header bg-dark text-white',
                         //     accessor: d => d.Retenedor,
                         //     filterMethod: (filter, rows) =>
                         //         matchSorter(rows, filter.value, { keys: ["Retenedor"] }),
@@ -148,7 +151,7 @@ class EmpresasTablaList extends React.Component {
                         //     id:"Percepcion",
                         //     accessor: "Percepcion",
                         //     width:100,
-                        //     headerClassName:'card-header bg-dark text-white',
+                            // headerClassName:'card-header bg-dark text-white',
                         //     accessor: d => d.Percepcion,
                         //     filterMethod: (filter, rows) =>
                         //         matchSorter(rows, filter.value, { keys: ["Percepcion"] }),
@@ -159,7 +162,7 @@ class EmpresasTablaList extends React.Component {
                             id:"Plan",
                             accessor: "Plan",
                             width:'25%',
-                            headerClassName:'card-header bg-dark text-white',
+                            // headerClassName:'card-header bg-dark text-white',
                             accessor: d => d.Plan,
                             filterMethod: (filter, rows) =>
                                 matchSorter(rows, filter.value, { keys: ["Plan"] }),
