@@ -1,19 +1,31 @@
 import React from 'react';
 import SearchItem from './SearchItem'
 import ListItems from './ListItems'
-import { BotonAdd } from '../Plantillas/Botones';
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
 import NumericInput from 'react-numeric-input';
 import swal from "sweetalert";
+import ProveedorNuevo from "../Proveedores/ProveedorNuevo";
+import ModalProveedor from "../clientes/ClienteModal";
+import { 
+        BotonEditar, 
+        BotonDelete, 
+        BotonAdd, 
+        BotonLetras,
+        BotonAddCliente, 
+        BotonAddProveedor,
+        BotonAddPequeño
+    } from '../Plantillas/Botones';
 
 class OrdenCompraNueva extends React.Component {
     constructor () {
         super();
         this.state={
+            modalIsOpen:false,
             FechaActual: new Date(),
             loading: false,
             error: null,
+            inactivo: false,
             data: [],
             id_SelectSearch: null,
             PrecioCosto: 0.00,
@@ -143,15 +155,62 @@ class OrdenCompraNueva extends React.Component {
     }
 
     handleClickRuc= async (e)=>{
-        if(this.state.form.Ruc && this.state.form.Ruc.toString().length ===11){
-            await this.traerProveedor(this.state.form.Ruc)
-        }else{
+        if(this.state.form.Ruc.toString().length != 11){
             swal({
                 title: 'Atención...! ',
-                text: `Ingrese un nro de RUC válido`,
+                text: `Ingrese un nro de RUC válido de 11 dígitos a buscar...`,
                 icon:'error'
-              })
+            })
+        } else {
+            debugger
+            await this.traerProveedor(this.state.form.Ruc)
+            if( this.state.objProveedor.length===0){
+                swal({
+                    title: 'Atención...! ',
+                    text: `El proveedor no existe desea crear uno nuevo?`,
+                    icon:'error',
+                    buttons: [
+                        'No',
+                        'Si'
+                      ],
+                }).then((isConfirm)=>{
+                    if(isConfirm){
+                        this.handleClickNuevoProveedor()
+                        // swal({
+                        //     title:'Llamar nuevo proveedor'
+                        // })
+                    }else{
+                        swal({
+                            title:'No hacer nada'
+                        })
+                    }
+                })
+            }
         }
+    }
+    
+    handleCloseModal = (e) => {
+        this.setState({modalIsOpen:false})
+    }    
+    
+    handleClickNuevoProveedor = (e)=>{
+        console.log('ingreso')
+        this.setState({modalIsOpen:true})
+
+    }
+    
+    AsignarValorDoc = (dataProveedor)=>{
+        console.log(dataProveedor)
+        debugger
+        this.setState({
+            form: {
+                ... this.state.form,
+                Ruc: dataProveedor.Ruc,
+                NomProveedor: dataProveedor.RazonSocial,
+                NomContacto: dataProveedor.Contacto,
+            },
+        });
+        
     }
 
     listaProductos = async () =>{
@@ -261,30 +320,32 @@ class OrdenCompraNueva extends React.Component {
                         <form onSubmit={this.handleSubmit} className="grid">
                             <ul className="nav nav-tabs" id="pills-tab" role="tablist">
                                 <li className="nav-item">
-                                    <a className="nav-link active" id="pills-home-tab" data-toggle="pill" href="#pills-home" role="tab" aria-controls="pills-home" aria-selected="true">Datos Proveedor</a>
+                                    <a className="nav-link active" id="pills-proveedor-tab" data-toggle="pill" href="#pills-proveedor" role="tab" aria-controls="pills-proveedor" aria-selected="true">Datos Proveedor</a>
                                 </li>
                                 <li className="nav-item">
-                                    <a className="nav-link" id="pills-ubigeo-tab" data-toggle="pill" href="#pills-ubigeo" role="tab" aria-controls="pills-profile" aria-selected="false">Datos Orden de Compra</a>
+                                    <a className="nav-link" id="pills-oc-tab" data-toggle="pill" href="#pills-oc" role="tab" aria-controls="pills-oc" aria-selected="false">Datos Orden de Compra</a>
                                 </li>
                                 <li className="nav-item">
-                                    <a className="nav-link" id="pills-profile-tab" data-toggle="pill" href="#pills-profile" role="tab" aria-controls="pills-profile" aria-selected="false">Lista de Items</a>
+                                    <a className="nav-link" id="pills-items-tab" data-toggle="pill" href="#pills-items" role="tab" aria-controls="pills-items" aria-selected="false">Lista de Items</a>
                                 </li>
                             </ul>
 
                             <div className="tab-content" id="pills-tabContent">    
                                 {/* Datos Proveedor */}
-                                <div className="tab-pane fade show active p-3" id="pills-home" role="tabpanel" aria-labelledby="pills-home-tab">
+                                <div className="tab-pane fade show active p-3" id="pills-proveedor" role="tabpanel" aria-labelledby="pills-proveedor-tab">
                                     <div className="form-group row">
                                         <div className="col-3">
                                             <label> Nro RUC</label>
-                                            <div className="input-group mb-3">
+                                            <div className="input-group">
                                                 <input  name="Ruc" 
                                                         className="form-control" 
                                                         onChange={this.handleChangeForm} 
                                                         type="text" 
                                                         value= {this.state.form.Ruc}
+                                                        disabled={this.state.inactivo}
+                                                        maxlength="11"
                                                 />
-                                                <div className="input-group-append">
+                                                <div className="form-group-append">
                                                     <button 
                                                         type="submit" 
                                                         className="btn btn-outline-secondary"
@@ -295,8 +356,12 @@ class OrdenCompraNueva extends React.Component {
                                                 </div>
                                             </div>
                                         </div>
-                                        <div className="col-3">
-                                            <BotonAddCliente/>
+                                        <div className="col-3 mt-4">
+                                                <BotonAddProveedor
+                                                    name="BtnAddProveedor"
+                                                    onClick={this.handleClickNuevoProveedor}
+                                                    title="agregar proveedor"
+                                                />
                                         </div>
                                     </div>
                                     <div className="form-group row">
@@ -308,6 +373,7 @@ class OrdenCompraNueva extends React.Component {
                                                     placeholder="razon social" 
                                                     onChange={this.handleChangeForm}
                                                     value={this.state.form.NomProveedor}
+                                                    disabled={true}
                                             />
                                         </div>
                                     </div>
@@ -325,7 +391,7 @@ class OrdenCompraNueva extends React.Component {
                                     </div>
                                 </div>
                                 {/* Datos de Envío */}
-                                <div className="tab-pane fade p-3" id="pills-ubigeo" role="tabpanel" aria-labelledby="pills-ubigeo-tab">
+                                <div className="tab-pane fade p-3" id="pills-oc" role="tabpanel" aria-labelledby="pills-oc-tab">
                                     <div className="form-group row">
                                         <div className="col-3">
                                             <label>Fecha de Emisión</label>
@@ -430,7 +496,7 @@ class OrdenCompraNueva extends React.Component {
                                 </div>
     
                                 {/* Lista de Items */}
-                                <div className="tab-pane fade p-3" id="pills-profile" role="tabpanel" aria-labelledby="pills-profile-tab">
+                                <div className="tab-pane fade p-3" id="pills-items" role="tabpanel" aria-labelledby="pills-items-tab">
                                     <div className="form-row mb-3">
                                         <div className="col-12">
                                             <label>Elejir Item</label>
@@ -467,8 +533,8 @@ class OrdenCompraNueva extends React.Component {
                                                 value={this.state.Cantidad}
                                             />
                                         </div>
-                                        <div className="col-6 p-3">
-                                            <BotonAdd title="agregar item"/>
+                                        <div className="col-6 mt-4">
+                                            <BotonAddPequeño title="agregar item"/>
                                         </div>                        
                                     </div>   
                                     <div className="form-row">
@@ -500,6 +566,14 @@ class OrdenCompraNueva extends React.Component {
                     <button type="submit" className="btn btn-info">Registrar OC</button>
                 </div>
             
+                {<ModalProveedor  isOpen={this.state.modalIsOpen} onClose={this.handleCloseModal}
+                                title="NUEVO PROVEEDOR" >
+                                <ProveedorNuevo onClose={this.handleCloseModal} 
+                                    NumeroDocumento={this.state.form.Ruc}
+                                    AsignarValorDoc = {this.AsignarValorDoc}
+                                />
+                </ModalProveedor>}
+
             </div>
 
 

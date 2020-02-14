@@ -4,6 +4,9 @@ import swal from "sweetalert";
 class ProveedorForm extends React.Component{
     render(){
         return (
+            <div>
+                <hr width="900px"></hr>
+
                 <form onSubmit={this.props.onSubmit} className="grid">                        
                 <ul className="nav nav-tabs" id="pills-tab" role="tablist">
                     <li className="nav-item">
@@ -207,6 +210,7 @@ class ProveedorForm extends React.Component{
 
             </form>
 
+            </div>
             )        
     }
 }
