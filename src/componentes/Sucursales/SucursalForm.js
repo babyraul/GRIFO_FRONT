@@ -21,7 +21,7 @@ class SucursalForm extends React.Component {
 
             <div className="sucursalDiv">
 
-              <b className="ml-4">Empresa</b>
+              <b className="ml-4">*Empresa</b>
               <div className="input__sucursal">
                 <select
                   required
@@ -70,7 +70,7 @@ class SucursalForm extends React.Component {
 
             <div className="sucursalDiv">
 
-              <b className="ml-4">Ubicación</b>
+              <b className="ml-4">*Ubicación</b>
               <div className="input__sucursal">
                 <select
                   required
@@ -131,7 +131,7 @@ class SucursalForm extends React.Component {
             </div>
             
             <div className="sucursalDiv">
-              <b className="ml-4">Nombre Localidad</b>
+              <b className="ml-4">*Nombre Localidad</b>
               <div className="input__sucursal">
                 <input
                   className="input__linea"
@@ -146,7 +146,7 @@ class SucursalForm extends React.Component {
             </div>
 
             <div className="sucursalDiv">
-              <b className="ml-4">Dirección</b>
+              <b className="ml-4">*Dirección</b>
               <div className="input__sucursal">
                 <input
                   className="input__linea"
@@ -161,7 +161,7 @@ class SucursalForm extends React.Component {
             </div>
 
             <div className="sucursalDiv">
-              <b className="ml-4">Teléfono</b>
+              <b className="ml-4">*Teléfono</b>
               <div className="input__sucursal">
                 <input
                   className="input__linea"
@@ -182,7 +182,7 @@ class SucursalForm extends React.Component {
             </div>
 
             <div className="sucursalDiv">
-              <b className="ml-4">Celular</b>
+              <b className="ml-4">*Celular</b>
               <div className="input__sucursal">
                 <input
                   className="input__linea"
@@ -202,7 +202,7 @@ class SucursalForm extends React.Component {
             </div>
 
             <div className="sucursalDiv">
-              <b className="ml-4">Correo Electrónico</b>
+              <b className="ml-4">*Correo Electrónico</b>
               <div className="input__sucursal">
                 <input
                   className="input__linea"
@@ -229,7 +229,7 @@ class SucursalForm extends React.Component {
             </div>
 
             <div className="sucursalDiv">
-              <b className="ml-4">Código Establecimiento</b>
+              <b className="ml-4">*Código Establecimiento</b>
               <div className="input__sucursal">
                 <input
                   className="input__linea"

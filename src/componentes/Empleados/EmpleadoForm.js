@@ -17,7 +17,7 @@ class EmpleadoForm extends React.Component {
               {this.props.Empresa?this.props.Empresa:null}
 
               <div className="EmpleadoDocumento">
-                  <b className="ml-4">DNI*</b>
+                  <b className="ml-4">*DNI</b>
                 <div className="input__EmpleadoDiv">
                   <input
                     className="input__linea mr-2"
@@ -43,7 +43,7 @@ class EmpleadoForm extends React.Component {
               </div>
               
               <div className="EmpleadoDocumento">
-                <b className="ml-4">Nombres*</b>
+                <b className="ml-4">*Nombres</b>
                 <div className="input__EmpleadoDiv">
                   <input
                     className="input__linea"
@@ -63,7 +63,7 @@ class EmpleadoForm extends React.Component {
               </div>
               
               <div className="EmpleadoDocumento">
-                <b className="ml-4">Apellidos*</b>
+                <b className="ml-4">*Apellidos</b>
                 <div className="input__EmpleadoDiv">
                   <input
                     className="input__linea"
@@ -102,7 +102,7 @@ class EmpleadoForm extends React.Component {
               </div>
 
               <div className="EmpleadoDocumento">
-                <b className="ml-4">Celular*</b>
+                <b className="ml-4">*Celular</b>
                 <div className="input__EmpleadoDiv">
                   <input
                     className="input__linea"
@@ -122,7 +122,7 @@ class EmpleadoForm extends React.Component {
               </div>
 
               <div className="EmpleadoDocumento">
-                  <b className="ml-4">Correo*</b>
+                  <b className="ml-4">*Correo</b>
                 <div className="input__EmpleadoDiv">
                   <input
                     className="input__linea"
@@ -142,7 +142,7 @@ class EmpleadoForm extends React.Component {
               </div>
 
               <div className="EmpleadoDocumento">
-                <b className="ml-4">Dirección*</b>
+                <b className="ml-4">*Dirección</b>
                 <div className="input__EmpleadoDiv">
                   <input
                     className="input__linea"
@@ -157,7 +157,7 @@ class EmpleadoForm extends React.Component {
               </div>
 
               <div className="EmpleadoDocumento">
-                  <b className="ml-4">Fecha de Ingreso*</b>
+                  <b className="ml-4">*Fecha de Ingreso</b>
                 <div className="input__EmpleadoDivFecha">
                   <input
                     className="input__linea"

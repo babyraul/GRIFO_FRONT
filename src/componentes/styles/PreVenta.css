@@ -278,7 +278,7 @@
 #tableDetProdPreventa {
   margin-left: 10px;
   overflow: auto;
-  height: 100%; /*alto*/
+  min-height: 80%; /*alto*/
   border-radius: 5px;
 }
 
