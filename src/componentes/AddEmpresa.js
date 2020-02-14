@@ -19,6 +19,9 @@ import PageLoading from './PageLoading.js';
 import './styles/tabla.css';
 import apiFetch from '../helpers/apiFetch.js';
 
+import DatePicker from "react-datepicker";
+import "react-datepicker/dist/react-datepicker.css";
+
 
 class AddEmpresa extends React.Component{
 
@@ -29,6 +32,7 @@ constructor(){
             // user: null, //User de firebase para el logo
             // uploadValue: 0,
             // uploadValueFirma: 0,
+            // FechaActual: new Date(),
             AddOrEdit:"Add",
             mostrarLogos: false,
             RucPre:"",
@@ -521,7 +525,7 @@ handleChange = (event) =>{
     validarInputsEmpresa(Errores, name, value);
     this.setState({ 
         Errores, 
-        [name]: value 
+        [event.target.name]: event.target.value
     });
 }
 

@@ -1,5 +1,7 @@
 import React from "react";
 import '../styles/tabla.css';
+import DatePicker from "react-datepicker";
+import "react-datepicker/dist/react-datepicker.css";
 
 class EmpresasAddFormDatosGenerales extends React.Component {
     
@@ -129,6 +131,13 @@ class EmpresasAddFormDatosGenerales extends React.Component {
                         <div className="row form-group col-12 ">
                             <label className="bold col-3">*Fecha de Inscripción </label>
                             <input  name="FechaDeInscripcion" className="empresa_input form-control col-3" onChange={this.props.handleChange} defaultValue={this.props.state.FechaDeInscripcion} type="date"  />
+                            {/* <DatePicker 
+                                name="FechaDeInscripcion" 
+                                selected={this.props.state.FechaActual} 
+                                onChange={this.props.handleChange}
+                                dateFormat="dd/MM/yyyy"
+                            />
+                             */}
                             <label className="bold col-3">*Fecha Constitución </label>
                             <input  name="FechaDeConstitucion" className="empresa_input form-control col-3" onChange={this.props.handleChange} value={this.props.state.FechaDeConstitucion} type="date"/>
                         </div>
