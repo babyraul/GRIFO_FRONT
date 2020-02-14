@@ -472,9 +472,11 @@ class PreVentaAdd extends React.Component{
         this.setState({
             Documento: e.target.value
         },()=>{
-            if (this.state.Documento.length==8 || this.state.Documento.length==11) {
+            if (this.state.Documento.length==8 || 
+                this.state.Documento.length==11 || 
+                this.state.Documento.length==9) {
                 this.TraerClientePorDoc(this.state.Documento)
-                if (this.state.Documento.length==8) {
+                if (this.state.Documento.length==8 || this.state.Documento.length == 9) {
                     this.handleTipoComprobante(4)
                 }
             }
