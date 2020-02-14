@@ -10,6 +10,7 @@ import "react-moment";
 import moment from "moment";
 import { BOLETA } from "../../Global.js";
 import ReactExport from "react-data-export";
+import { BotonExcel } from "../Plantillas/Botones.js";
 
 //import ReactHTMLTableToExcel from 'react-html-table-to-excel'; 
 
@@ -946,9 +947,7 @@ class Kardex extends React.Component{
                 <button onClick={()=>this.GetKardex()}>Cargar</button>
                 <ExcelFile
                     element={
-                        <button className="btn btn-outline-success">
-                            <i className="fas fa-file-excel"></i>
-                        </button>
+                        <BotonExcel type="button" title="Guardar Excel"/>
                     }
                     filename={`${this.state.nombreProducto} / ${this.state.FechaInicio} - ${this.state.FechaFin}`}
                 >

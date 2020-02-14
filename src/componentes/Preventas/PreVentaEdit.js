@@ -2,7 +2,6 @@ import React from "react";
 import "react-moment";
 import PageLoading from "../PageLoading.js";
 import '../styles/PreVenta.css';
-import Keyboard from "react-simple-keyboard";
 import ModalCliente from '../clientes/ClienteModal';
 import Modal from "../../componentes/Modal.js";
 import ClienteNuevo from '../clientes/ClientesNuevo';
@@ -678,9 +677,12 @@ class PreVentaEdit extends React.Component{
         this.setState({
             Documento: e.target.value
         },()=>{
-            if (this.state.Documento.length==8 || this.state.Documento.length==11) {
+            if (this.state.Documento.length==8 || 
+                this.state.Documento.length==11 || 
+                this.state.Documento.length==9) 
+                {
                 this.TraerClientePorDoc(this.state.Documento)
-                if (this.state.Documento.length==8) {
+                if (this.state.Documento.length==8 || this.state.Documento.length == 9) {
                     this.handleTipoComprobante(4)
                 }
             }
