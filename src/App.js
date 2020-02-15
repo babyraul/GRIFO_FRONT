@@ -83,6 +83,7 @@ import PreProcesarValesEdit from './pages/RegistroVentas/PreProcesarValesEdit.js
 import FacturacionElectronica from './componentes/FacturacionElectronica/ListaRegistrosVentas';
 import Kardex from './componentes/Kardex/Kardex';
 import GuiaRemision from './componentes/GuiaRemision/GuiaRemision';
+import GuiaRemisionList from './componentes/GuiaRemision/GuiaRemisionList';
 import Vehiculos from './componentes/Vehiculos/Vehiculos'
 import VehiculosAdd from './componentes/Vehiculos/VehiculosAdd'
 import VehiculosAddPorEmpresa from './componentes/Vehiculos/VehiculosAddPorEmpresa'
@@ -94,6 +95,10 @@ import TransportistasAddPorEmpresa from './componentes/Transportistas/Transporti
 import TransportistasEdit from './componentes/Transportistas/TransportistasEdit'
 import TransportistasEditPorEmpresa from './componentes/Transportistas/TransportistasEditPorEmpresa'
 import Dashboard from './pages/Dashboard';
+import Proveedores from './componentes/Proveedores/ProveedoresLista';
+import OrdenesCompra from './componentes/Compras/OrdenCompraLista';
+import DetalleProductosAgotarStock from './pages/DetalleProductosAgotarStock';
+import DetallesVentasTurnosActivosEmpresa from './pages/DetalleVentasTurnosActivosEmpresa';
 
 function App() {
   return (
@@ -154,6 +159,7 @@ function App() {
             <RouterConLogin exact path="/facturacionelectronica" component={FacturacionElectronica} />
             <RouterConLogin exact path="/kardex" component={Kardex} />
             <RouterConLogin exact path="/guiaRemision" component={GuiaRemision} />
+            <RouterConLogin exact path="/guiaRemision/List" component={GuiaRemisionList} />
             <RouterConLogin exact path="/vehiculos" component={Vehiculos} />
             <RouterConLogin exact path="/vehiculos/add" component={VehiculosAdd} />
             <RouterConLogin exact path="/vehiculos/addPorEmpresa/:IdEmpresa" component={VehiculosAddPorEmpresa} />
@@ -166,6 +172,12 @@ function App() {
             <RouterConLogin exact path="/transportistas/editPorEmpresa/:IdTransportista" component={TransportistasEditPorEmpresa} />
 
             <RouterConLogin exact path="/dashboard" component={Dashboard} />
+            <RouterConLogin exact path="/proveedores" component={Proveedores} />
+            <RouterConLogin exact path="/ordenescompra" component={OrdenesCompra} />
+            <RouterConLogin exact path="/dashboard/productosporagotarstock" component={DetalleProductosAgotarStock} />
+            <RouterConLogin exact path="/dashboard/ventas/turnosactivos/empresa" component={DetallesVentasTurnosActivosEmpresa} />
+            
+            
             {/*****************************
               *           RUTAS           *
               *****************************/}

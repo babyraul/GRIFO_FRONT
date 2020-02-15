@@ -6,18 +6,41 @@ class Dashboard extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      TotalVentas: null
+      TotalVentas: null,
+      TotalProductosAgotarStock: null,
+      TotalProductosVales: null
     };
 
-    this.getTotalVentasTurnoSucursal = this.getTotalVentasTurnoSucursal.bind(
+    this.getTotalVentasTurnoEmpresa = this.getTotalVentasTurnoEmpresa.bind(
+      this
+    );
+    this.getTotalProductosValesEmpresa = this.getTotalProductosValesEmpresa.bind(
+      this
+    );
+    this.getTotalProductosPorAgotarStockEmpresa = this.getTotalProductosPorAgotarStockEmpresa.bind(
+      this
+    );
+
+    this.handleVerProductosAgotarStock = this.handleVerProductosAgotarStock.bind(
+      this
+    );
+
+    this.handleIrProcesarVales = this.handleIrProcesarVales.bind(
+      this
+    );
+
+    this.handleVerVentasTurnosActivosEmpresa = this.handleVerVentasTurnosActivosEmpresa.bind(
       this
     );
   }
+
   componentDidMount() {
-    this.getTotalVentasTurnoSucursal();
+    this.getTotalVentasTurnoEmpresa();
+    this.getTotalProductosValesEmpresa();
+    this.getTotalProductosPorAgotarStockEmpresa();
   }
 
-  async getTotalVentasTurnoSucursal() {
+  async getTotalVentasTurnoEmpresa() {
     try {
       const response = await fetch(`/api/dashboard/get/totalventas`);
       const TotalVentas = await response.json();
@@ -30,35 +53,99 @@ class Dashboard extends Component {
       this.setState({ error, isLoading: false });
     }
   }
+  async getTotalProductosValesEmpresa() {
+    try {
+      const response = await fetch(`/api/dashboard/get/totalproductosvales`);
+      const TotalProductosVales = await response.json();
+      this.setState({
+        TotalProductosVales: TotalProductosVales.respuesta[0].Total,
+        isLoading: false
+      });
+      return TotalProductosVales;
+    } catch (error) {
+      this.setState({ error, isLoading: false });
+    }
+  }
+  async getTotalProductosPorAgotarStockEmpresa() {
+    try {
+      const response = await fetch(
+        `/api/dashboard/get/totalproductosagotarstock`
+      );
+      const TotalProductosAgotarStock = await response.json();
+      this.setState({
+        TotalProductosAgotarStock: TotalProductosAgotarStock.respuesta[0].Total,
+        isLoading: false
+      });
+      return TotalProductosAgotarStock;
+    } catch (error) {
+      this.setState({ error, isLoading: false });
+    }
+  }
+
+  handleVerProductosAgotarStock(){
+    this.props.history.push("/dashboard/productosporagotarstock/")
+  }
+
+  handleIrProcesarVales(){
+    this.props.history.push("/procesarvales/")
+  }
+
+  handleVerVentasTurnosActivosEmpresa(){
+    this.props.history.push("/dashboard/ventas/turnosactivos/empresa")
+  }
+  
+  handleVerVentasTurnosActivosEmpresa(){
+    this.props.history.push("/dashboard/ventas/turnosactivos/empresa")
+  }
 
   render() {
     return (
       <>
         <div className="dashboard">
           <div className="dashboard__content">
-            <div className="dashboard__content--item-g">
+            <div type="button" className="dashboard__content--item-g" onClick={this.handleVerVentasTurnosActivosEmpresa}>
               <div>
                 <i className="fas fa-cash-register"></i>
-                Total de Ventas registradas en la Sucursal de los turnos activos
+                Total de Ventas registradas de los turnos activos
               </div>
               <span>
-                {this.state.TotalVentas && this.state.TotalVentas.toLocaleString("en", {
-                  minimumFractionDigits: 2,
-                  maximumFractionDigits: 2
-                })
-                }
+                {this.state.TotalVentas &&
+                  this.state.TotalVentas.toLocaleString("en", {
+                    minimumFractionDigits: 4,
+                    maximumFractionDigits: 4
+                  })}
               </span>
             </div>
-            <div className="dashboard__content--item-d">
+            {/* <div className="dashboard__content--item-d">
               <div>
                 Total de Compras registradas en Sucursal de los turnos activos
               </div>
+            </div> */}
+            <div type="button" className="dashboard__content--item-d" title="Haz clic para ver detalles" onClick={this.handleVerVentasTurnosActivosEmpresa}>
+              <div>
+              <i className="fas fa-boxes"></i>
+                Total de Productos Próximos en agotar Stock
+              </div>
+              <span>
+                {this.state.TotalProductosAgotarStock &&
+                  this.state.TotalProductosAgotarStock.toLocaleString("en", {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                  })}
+              </span>
             </div>
-            <div className="dashboard__content--item-g">
-              <div>Total Productos Pendientes por Procesar Vales</div>
-            </div>
-            <div className="dashboard__content--item-d">
-              <div>Total de Productos Próximos en agotar Stock</div>
+            <div className="dashboard__content--item-g" type="button" title="Ir a Procesar Vales" onClick={this.handleIrProcesarVales}>
+              <div>
+                <i className="fas fa-hourglass-end"></i>
+                Total Productos Pendientes por Procesar Vales
+              </div>
+              <span>
+                {this.state.TotalProductosVales &&
+                  this.state.TotalProductosVales.toLocaleString("en", {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                  })}
+              </span>
             </div>
           </div>
           <div className="dashboard__footer">

@@ -17,7 +17,7 @@ class EmpleadoForm extends React.Component {
               {this.props.Empresa?this.props.Empresa:null}
 
               <div className="EmpleadoDocumento">
-                  <label className="ml-4">DNI*</label>
+                  <b className="ml-4">*DNI</b>
                 <div className="input__EmpleadoDiv">
                   <input
                     className="input__linea mr-2"
@@ -43,7 +43,7 @@ class EmpleadoForm extends React.Component {
               </div>
               
               <div className="EmpleadoDocumento">
-                <label className="ml-4">Nombres</label>
+                <b className="ml-4">*Nombres</b>
                 <div className="input__EmpleadoDiv">
                   <input
                     className="input__linea"
@@ -63,7 +63,7 @@ class EmpleadoForm extends React.Component {
               </div>
               
               <div className="EmpleadoDocumento">
-                <label className="ml-4">Apellidos</label>
+                <b className="ml-4">*Apellidos</b>
                 <div className="input__EmpleadoDiv">
                   <input
                     className="input__linea"
@@ -83,7 +83,7 @@ class EmpleadoForm extends React.Component {
               </div>
 
               <div className="EmpleadoDocumento">
-                <label className="ml-4">Teléfono</label>
+                <b className="ml-4">Teléfono</b>
                 <div className="input__EmpleadoDiv">
                   <input
                     className="input__linea"
@@ -102,7 +102,7 @@ class EmpleadoForm extends React.Component {
               </div>
 
               <div className="EmpleadoDocumento">
-                <label className="ml-4">Celular</label>
+                <b className="ml-4">*Celular</b>
                 <div className="input__EmpleadoDiv">
                   <input
                     className="input__linea"
@@ -121,59 +121,59 @@ class EmpleadoForm extends React.Component {
                 </div>
               </div>
 
-            <div className="EmpleadoDocumento">
-                <label className="ml-4">Correo</label>
-              <div className="input__EmpleadoDiv">
-                <input
-                  className="input__linea"
-                  name="Correo"
-                  onChange={this.props.onChange}
-                  type="email"
-                  value={this.props.state.Correo}
-                  required
-                  placeholder="Correo"
-                />
-              </div>
-              <div className="labelValidEmpleado">
-                {this.props.state.Errores.Correo.length > 0 && (
-                  <span>{this.props.state.Errores.Correo}</span>
-                )}
-              </div>
-            </div>
-
-            <div className="EmpleadoDocumento">
-                <label className="ml-4">Direccion</label>
-              <div className="input__EmpleadoDiv">
-                <input
-                  className="input__linea"
-                  name="Direccion"
-                  onChange={this.props.onChange}
-                  type="text"
-                  value={this.props.state.Direccion}
-                  required
-                  placeholder="Dirección"
-                />
-              </div>
-            </div>
-
-            <div className="EmpleadoDocumento">
-                <label className="ml-4">Fecha de Ingreso</label>
-              <div className="input__EmpleadoDivFecha">
-                <input
-                  className="input__linea"
-                  name="FechaIngreso"
-                  onChange={this.props.onChange}
-                  type="date"
-                  value={this.props.state.FechaIngreso}
-                  required
-                />
-              </div>
-              <div className="labelValidEmpleado">
-                  {this.props.state.Errores.FechaIngreso.length > 0 && (
-                    <span>{this.props.state.Errores.FechaIngreso}</span>
+              <div className="EmpleadoDocumento">
+                  <b className="ml-4">*Correo</b>
+                <div className="input__EmpleadoDiv">
+                  <input
+                    className="input__linea"
+                    name="Correo"
+                    onChange={this.props.onChange}
+                    type="email"
+                    value={this.props.state.Correo}
+                    required
+                    placeholder="Correo"
+                  />
+                </div>
+                <div className="labelValidEmpleado">
+                  {this.props.state.Errores.Correo.length > 0 && (
+                    <span>{this.props.state.Errores.Correo}</span>
                   )}
+                </div>
               </div>
-            </div>
+
+              <div className="EmpleadoDocumento">
+                <b className="ml-4">*Dirección</b>
+                <div className="input__EmpleadoDiv">
+                  <input
+                    className="input__linea"
+                    name="Direccion"
+                    onChange={this.props.onChange}
+                    type="text"
+                    value={this.props.state.Direccion}
+                    required
+                    placeholder="Dirección"
+                  />
+                </div>
+              </div>
+
+              <div className="EmpleadoDocumento">
+                  <b className="ml-4">*Fecha de Ingreso</b>
+                <div className="input__EmpleadoDivFecha">
+                  <input
+                    className="input__linea"
+                    name="FechaIngreso"
+                    onChange={this.props.onChange}
+                    type="date"
+                    value={this.props.state.FechaIngreso}
+                    required
+                  />
+                </div>
+                <div className="labelValidEmpleado">
+                    {this.props.state.Errores.FechaIngreso.length > 0 && (
+                      <span>{this.props.state.Errores.FechaIngreso}</span>
+                    )}
+                </div>
+              </div>
 
             </div>
           </form>

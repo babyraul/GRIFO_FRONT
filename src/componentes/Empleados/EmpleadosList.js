@@ -86,8 +86,7 @@ class EmpleadosList extends React.Component {
                     return (
                       <BotonEditar
                         to={`${this.props.link}` + original.original.IdEmpleado}
-                      >
-                      </BotonEditar>
+                      />
                     );
                   }
                 }

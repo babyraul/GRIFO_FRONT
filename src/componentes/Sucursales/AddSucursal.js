@@ -15,7 +15,7 @@ class AddSucursal extends React.Component {
     this.state = {
       loading: true,
       error: null,
-      IdEmpresa: "1",
+      IdEmpresa: "",
       IdEmpleado: "",
       Nombre: "",
       IdUbigeo: "",
@@ -85,7 +85,7 @@ class AddSucursal extends React.Component {
     getEmpleados = async () =>{
       this.setState({loading:true, error:null})
       try {
-          const response = await fetch('/api/empleados');
+          const response = await fetch('/api/empleados/master');
           const data = await response.json();
           const empleados=data.empleados.filter(act=>{
             return act.Estado=='activo'
@@ -284,31 +284,17 @@ class AddSucursal extends React.Component {
 
     return (
       <React.Fragment>
-        <Header
-          parent_icon={parent_icon_header}
-          child_icon={child_icon_header}
-          parent="Sucursales"
-          child="Nuevo"
-        />
 
-        <div className="container">
-          <div className="row">
-            <div className="card cardSucursal bg-light">
-              <div className=" bg-dark text-white text-center card-header">Nueva Sede</div>
-                <div className="card-content">
-                  <SucursalForm 
-                    onChange={this.handleChange}
-                    onSubmit={this.newSucursal}
-                    RegionChange={this.RegionChange}
-                    ProvinciaChange={this.ProvinciaChange}
-                    DistritoChange={this.DistritoChange}
-                    EmpleadoChange={this.EmpleadoChange}
-                    EmpresaChange={this.EmpresaChange}
-                    state={this.state}/>
-                </div>
-            </div>
-          </div>
-        </div>
+        <SucursalForm 
+          onChange={this.handleChange}
+          onSubmit={this.newSucursal}
+          RegionChange={this.RegionChange}
+          ProvinciaChange={this.ProvinciaChange}
+          DistritoChange={this.DistritoChange}
+          EmpleadoChange={this.EmpleadoChange}
+          EmpresaChange={this.EmpresaChange}
+          state={this.state}
+        />
       </React.Fragment>
     )
   }

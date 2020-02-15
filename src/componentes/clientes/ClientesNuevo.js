@@ -404,7 +404,7 @@ class ClientesNuevo extends React.Component {
                 });
             } else {
                 this.setState({
-                    msjerror: "Usuario No Existe en BD SUNAT"
+                    msjerror: "Contribuyente No Existe en BD SUNAT"
                 })
             }
 

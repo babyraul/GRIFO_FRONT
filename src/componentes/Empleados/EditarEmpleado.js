@@ -200,18 +200,9 @@ class EditarEmpleado extends React.Component {
     }
     return (
       <React.Fragment>
-            <div className="">
               <div className="ml-4 mt-4">
                   <BotonCancelar to="/empleados"/>
               </div>
-            {/*CambiarEstadoEmpleado(
-                  this.state.Estado,
-                  this.state.IdEmpleado,
-                  this.state.Nombres,
-                  this.state.Apellidos,
-                  this.props.history
-            )*/}
-            </div>
               {/*formulario de empleado*/}
               <EmpleadoForm 
                 onChange={this.handleChange}

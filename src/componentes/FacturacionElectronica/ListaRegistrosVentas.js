@@ -221,6 +221,12 @@ class RegistrosVentas extends Component {
           text: `Cuenta destino: ${data.CorreoElectronico}`,
           icon:'success'
         })
+      }else{
+        swal({
+          title: 'Correo no enviado, intente luego... ',
+          text: `Cuenta destino: ${data.CorreoElectronico}`,
+          icon:'warning'
+        })
       }
     };
   }
@@ -336,12 +342,12 @@ class RegistrosVentas extends Component {
   render() {
     return (
       <>
-        <Header
+        {/* <Header
           parent_icon={parent_icon_header}
           child_icon={child_icon_header}
           parent="Ventas"
           child="Facturación Eletrónica"
-        />
+        /> */}
 
         <div>
           <RegistrosVentasUI
