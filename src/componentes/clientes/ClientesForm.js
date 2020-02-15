@@ -315,11 +315,11 @@ class ClientesForm extends React.Component{
                                     </div>
                                 </div>
                             </div>
-                            <div className="m-2" align="center">
+                            <div className="form-row justify-content-center" align="center">
                                 {/* <button type="submit" onClick={this.props.onSubmitVolver} className="btn btn-info m-3">Volver</button> */}
                                 {/* <button type="submit" onClick={this.props.onSubmit} className="btn btn-primary m-3">{this.props.accion}</button> */}
                                 <button type="submit" onClick={this.props.onClose} className="btn btn-secondary mr-2">Cancelar</button>
-                                <button type="submit" onClick={this.props.onSubmit} className="btn btn-primary">{this.props.accion}</button>
+                                <button type="submit" onClick={this.props.onSubmit} className="btn btn-info">{this.props.accion}</button>
                                 {this.props.respuestaInsert=='Duplicado' && <p className="text-danger">Cliente Duplicado !!!</p>}
                             </div>
                             {this.props.error && <p className="text-danger">{this.props.error.message}</p>}

@@ -51,7 +51,7 @@ class BuscarClientePorDoc extends React.Component {
         { 
           (this.props.dataCliente.IdTipoDocumento)?
           (
-            (this.props.dataCliente.IdTipoDocumento===1) ? 
+            (this.props.dataCliente.IdTipoDocumento===1 || this.props.dataCliente.IdTipoDocumento===7) ? 
             this.props.dataCliente.ApellidoPaterno
             .concat(` ${this.props.dataCliente.ApellidoMaterno} ${this.props.dataCliente.PrimerNombre}`)
             : this.props.dataCliente.RazonSocial 
