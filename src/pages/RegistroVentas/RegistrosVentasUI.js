@@ -5,6 +5,7 @@ import matchSorter from "match-sorter";
 import ReactExport from "react-data-export";
 import "react-moment";
 import moment from "moment";
+import { BotonAdd } from "../../componentes/Plantillas/Botones";
 
 import MonthPickerInput from "react-month-picker-input";
 import("react-month-picker-input/dist/react-month-picker-input.css");
@@ -252,7 +253,7 @@ const RegistrosVentasUI = props => {
   const mystyle = {
     display: "flex",
     justifyContent: "space-between",
-    alignItems: "center",
+    alignItems: "center"
   };
 
   return (
@@ -260,12 +261,19 @@ const RegistrosVentasUI = props => {
       <div className="container mt-5">
         <div className="mb-3" style={mystyle}>
           <div className="">
-            <button className="boton__Rojo" onClick={props.pdfViewer}>
+            <button
+              className="boton__Rojo"
+              onClick={props.pdfViewer}
+              title="Descarga reporte mensual de Ventas en PDF"
+            >
               {<i className="fas fa-file-pdf"></i>}
             </button>
             <ExcelFile
               element={
-                <button className="boton__verdeOscuro">
+                <button
+                  className="boton__verdeOscuro"
+                  title="Descarga reporte mensual de Ventas en EXCEL"
+                >
                   <i className="fas fa-file-excel"></i>
                 </button>
               }
@@ -273,24 +281,31 @@ const RegistrosVentasUI = props => {
             >
               <ExcelSheet dataSet={dataExport} name="Ventas"></ExcelSheet>
             </ExcelFile>
+            <BotonAdd
+              title="Más Reportes Personalizados"
+              onClick={props.handleMasReportesVentas}
+            ></BotonAdd>
           </div>
           <div className="" style={mystyle}>
             <div>
-
-            <span>Selecciona un Mes</span>
-            <MonthPickerInput
-              year={props.Year}
-              month={props.Mes}
-              onChange={props.handleMonthPickerChange}
-              closeOnSelect="true"
-              lang="es"
-              mode="calendarOnly"
-            />
+              <span>Selecciona un Mes</span>
+              <MonthPickerInput
+                year={props.Year}
+                month={props.Mes}
+                onChange={props.handleMonthPickerChange}
+                closeOnSelect="true"
+                lang="es"
+                mode="calendarOnly"
+              />
             </div>
-              <button className="boton__pequeno--y ml-3" title="Descarga TXT PLE" onClick={props.txtPLE}>
-                {<i class="fas fa-file-export"></i>}
-              </button>
-            </div>
+            <button
+              className="boton__pequeno--y ml-3"
+              title="Descarga TXT PLE"
+              onClick={props.txtPLE}
+            >
+              {<i class="fas fa-file-export"></i>}
+            </button>
+          </div>
         </div>
         <ReactTable
           id="ventas"
