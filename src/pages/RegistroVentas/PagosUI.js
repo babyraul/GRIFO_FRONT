@@ -27,6 +27,7 @@ import Cliente from "./images/cliente.png";
 import ReactTable from "react-table";
 import "react-table/react-table.css";
 import matchSorter from "match-sorter";
+import {BotonCancelar} from "../../componentes/Plantillas/Botones"
 
 function listProductosCarrito(data) {
   return data.map(item => {
@@ -93,20 +94,19 @@ const PagosUI = props => {
         <div className="pagos">
          
           <div className="preventa__container_data">
-          <div className="mb-3">
+          <div className="mb-3 d-flex justify-content-between">
            
-            <LinkButton
-              to="/gestionpreventas"
-              className="boton__outline-pequeno--c"
+            <BotonCancelar
+              to="/gestionpreventas"              
               title="Lista de Preventas Pendientes"
             >
-              <i class="fas fa-arrow-left"></i>
-            </LinkButton>
+            </BotonCancelar>
             
             <button
               type="button"
-              className="boton__outline-pequeno--y ml-1"
+              className="boton__verdeClaro ml-1"
               title="Editar Preventa"
+             
               onClick={() =>
                 props.setRedirect("/preVentas/edit/" + props.IdPreventa)
               }
