@@ -345,6 +345,8 @@ const PagosUI = props => {
                   placeholder="0.00"
                   value={props.Descuento}
                   onChange={props.handleDescuento}
+                  type="number"
+                  onFocus={(e)=>e.target.select()}
                 />
               </div>
 
