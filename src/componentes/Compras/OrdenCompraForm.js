@@ -1,0 +1,302 @@
+import React from 'react'
+import SearchItem from './SearchItem'
+import ListItems from './ListItems'
+import DatePicker from "react-datepicker";
+import NumericInput from 'react-numeric-input';
+import ProveedorNuevo from "../Proveedores/ProveedorNuevo";
+import ModalProveedor from "../clientes/ClienteModal";
+import { 
+        BotonEditar, 
+        BotonDelete, 
+        BotonAdd, 
+        BotonLetras,
+        BotonAddCliente, 
+        BotonAddProveedor,
+        BotonAddPequeño
+    } from '../Plantillas/Botones';
+
+class OrdenCompraForm extends React.Component{
+    render(){
+        return(
+                <div>
+                <div className="form-row">
+                    <div className="col-3">
+                        <label> Nro OC</label>
+                        <input type="text" name="NroOC" className="form-control" placeholder="# orden"  disabled/>
+                    </div>
+                    <div className="col-9">
+                        <label> Proveedor</label>
+                        <input type="text" name="NroOC" className="form-control" placeholder="# orden" value={this.props.form.Ruc + ' :: ' + this.props.form.NomProveedor} disabled/>
+                    </div>
+                </div>
+                <hr width="1024px"></hr>
+                <div className="d-flex flex-column">
+                    <div className="p-1">
+                        <form onSubmit={this.props.handleSubmit} className="grid">
+                            <ul className="nav nav-tabs" id="pills-tab" role="tablist">
+                                <li className="nav-item">
+                                    <a className="nav-link active" id="pills-proveedor-tab" data-toggle="pill" href="#pills-proveedor" role="tab" aria-controls="pills-proveedor" aria-selected="true">Datos Proveedor</a>
+                                </li>
+                                <li className="nav-item">
+                                    <a className="nav-link" id="pills-oc-tab" data-toggle="pill" href="#pills-oc" role="tab" aria-controls="pills-oc" aria-selected="false">Datos Orden de Compra</a>
+                                </li>
+                                <li className="nav-item">
+                                    <a className="nav-link" id="pills-items-tab" data-toggle="pill" href="#pills-items" role="tab" aria-controls="pills-items" aria-selected="false">Lista de Items</a>
+                                </li>
+                            </ul>
+
+                            <div className="tab-content" id="pills-tabContent">    
+                                {/* Datos Proveedor */}
+                                <div className="tab-pane fade show active p-3" id="pills-proveedor" role="tabpanel" aria-labelledby="pills-proveedor-tab">
+                                    <div className="form-group row">
+                                        <div className="col-3">
+                                            <label> Nro RUC</label>
+                                            <div className="input-group">
+                                                <input  name="Ruc" 
+                                                        className="form-control" 
+                                                        onChange={this.props.handleChangeForm} 
+                                                        type="text" 
+                                                        value= {this.props.form.Ruc}
+                                                        disabled={this.props.form.inactivo}
+                                                        maxLength="11"
+                                                />
+                                                <div className="form-group-append">
+                                                    <button 
+                                                        type="submit" 
+                                                        className="btn btn-outline-secondary"
+                                                        onClick={this.props.handleClickRuc}
+                                                    >
+                                                        RUC
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div className="col-3 mt-4">
+                                                <BotonAddProveedor
+                                                    name="BtnAddProveedor"
+                                                    onClick={this.props.handleClickNuevoProveedor}
+                                                    title="agregar proveedor"
+                                                />
+                                        </div>
+                                    </div>
+                                    <div className="form-group row">
+                                        <div className="col-12">
+                                            <label> Proveedor</label>
+                                            <input  type="text"  
+                                                    name="NomProveedor" 
+                                                    className="form-control" 
+                                                    placeholder="razon social" 
+                                                    onChange={this.props.handleChangeForm}
+                                                    value={this.props.form.NomProveedor}
+                                                    disabled={true}
+                                            />
+                                        </div>
+                                    </div>
+                                    <div className="form-group row">
+                                        <div className="col-12">
+                                            <label> Contacto</label>
+                                            <input  type="text"  
+                                                    name="NomContacto" 
+                                                    className="form-control" 
+                                                    placeholder="persona de contacto" 
+                                                    onChange={this.props.handleChangeForm}
+                                                    value={this.props.form.NomContacto}
+                                            />
+                                        </div>
+                                    </div>
+                                </div>
+                                {/* Datos de Envío */}
+                                <div className="tab-pane fade p-3" id="pills-oc" role="tabpanel" aria-labelledby="pills-oc-tab">
+                                    <div className="form-group row">
+                                        <div className="col-3">
+                                            <label>Fecha de Emisión</label>
+                                            <DatePicker
+                                                    name="FechaEmision"
+                                                    showPopperArrow={true}
+                                                    selected={this.props.form.FechaEmision}
+                                                    onChange={this.props.handleChangeFechaEmision}
+                                                    dateFormat="dd-MM-yyyy"
+                                                    disabled={true}
+                                            />
+                                        </div>
+                                        <div className="col-3">
+                                            <label>Fecha de Entrega</label>
+                                            <DatePicker
+                                                    name="FechaEntrega"
+                                                    showPopperArrow={true}
+                                                    selected={this.props.form.FechaEntrega}
+                                                    onChange={this.props.handleChangeFechaEntrega}
+                                                    dateFormat="dd-MM-yyyy"
+                                                    minDate={this.props.form.FechaEmision}
+                                            />
+                                        </div>
+                                        <div className="col-3">
+                                            <div className="form-check m-3">
+                                                <input  className="form-check-input" 
+                                                        type="checkbox" 
+                                                        name ="IncluyeIgv" 
+                                                        checked={this.props.form.IncluyeIgv} 
+                                                        id="IncluyeIgv"
+                                                        onChange={this.props.handleChangeCheckBox}
+                                                />
+                                                <label className="form-check-label" htmlFor="IncluyeIgv">Incluye IGV</label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div className="form-group row">
+                                        <div className="col-12">
+                                            <label>Almacén</label>
+                                            <select  
+                                                    className="form-control" 
+                                                    aria-haspopup="true" 
+                                                    name="IdAlmacen" 
+                                                    value={this.props.form.IdAlmacen} 
+                                                    onChange={this.props.handleChangeForm}
+                                                    >
+                                                        <option key={0} value={0}>seleccionar</option>
+                                                        {
+                                                            this.props.dataAlmacenes.map((item) => {
+                                                                return <option key={item.IdAlmacen} value={item.IdAlmacen}>{item.Nombre}</option> 
+                                                            })
+                                                        }
+                                                        
+                                            </select>
+                                        </div>
+                                    </div>
+
+                                    <div className="form-group row ">
+                                        <div className="col-3">
+                                            <label>Tipo Moneda</label>
+                                            <select 
+                                                    className="form-control custom-select " 
+                                                    name="IdMoneda" 
+                                                    value={this.props.form.IdMoneda}
+                                                    onChange={this.props.handleChangeForm}
+                                                    >
+                                                <option  key={0} value={0}>seleccionar</option>
+                                                    {
+                                                        this.props.dataMoneda.map((item)=>{
+                                                        return <option key={item.IdMoneda} value={item.IdMoneda}> {item.Nombre} </option>
+                                                        })
+                                                    }
+                                            </select>
+                                        </div>
+                                        <div className="col-3">
+                                            <div className="form-check">
+                                                <label> Tipo Cambio</label>
+                                                <NumericInput 
+                                                    className="form-control form-control-sm" 
+                                                    name="TipoCambio" 
+                                                    min={0} 
+                                                    max={10000} 
+                                                    step={0.1}
+                                                    precision={4} 
+                                                    onChange={this.props.handleChangeTipoCambio}
+                                                    value={this.props.form.TipoCambio}
+                                                />
+                                            </div>
+                                        </div>
+                                        <div className="col-3">
+                                            <label>Forma de Pago</label>
+                                            <select onChange={this.props.handleChangeForm} 
+                                                    className="form-control custom-select" 
+                                                    name="FormaPago" 
+                                                    value={this.props.form.FormaPago}
+                                            >
+                                                <option value="Contado">Contado</option>
+                                                <option value="Credito">Crédito</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {/* Lista de Items */}
+                                <div className="tab-pane fade p-3" id="pills-items" role="tabpanel" aria-labelledby="pills-items-tab">
+                                    <div className="form-row mb-3">
+                                        <div className="col-7">
+                                            <label>Elejir Item</label>
+                                            <SearchItem 
+                                                data_SelectSearch={this.props.data} 
+                                                onChange={this.props.handleChange_SelectSearch} 
+                                                id_SelectSearch={this.props.form.id_SelectSearch} />
+                                        </div>                        
+                                        <div className="col-2">
+                                            <label> Precio Compra</label>
+                                            <NumericInput 
+                                                className="form-control form-control-sm" 
+                                                name="PrecioCosto" 
+                                                min={0} 
+                                                max={10000} 
+                                                step={1}
+                                                precision={5} 
+                                                onChange={this.props.handleChangePrecioCosto}
+                                                value={this.props.form.PrecioCosto}
+                                            />
+                                        </div>
+                                        <div className="col-2">
+                                            <label> Cantidad</label>
+                                            <NumericInput 
+                                                className="form-control form-control-sm" 
+                                                name="Cantidad" 
+                                                min={0} 
+                                                max={10000} 
+                                                step={1}
+                                                precision={3} 
+                                                onChange={this.props.handleChangeCantidad}
+                                                value={this.props.form.Cantidad}
+                                            />
+                                        </div>
+                                        <div className="col-1 mt-4">
+                                            <BotonAddPequeño 
+                                                title="agregar item"
+                                                onClick={this.props.handleAgregarItem}
+                                            />
+                                        </div>                        
+                                    </div>
+                                    <div className="form-group row">
+                                    </div>   
+                                    <div className="form-row">
+                                        <ListItems
+                                            dataDetalleOC = {this.props.dataDetalleOC}
+                                            handleEliminarItem = {this.props.handleEliminarItem}
+                                        />
+                                    </div>                             
+                                </div>
+
+                            </div>
+
+                        </form>
+                    </div>
+
+                    {/* Totales */}
+                    <div className="p-2">
+                        <div className="card border-info mb-3">
+                            <div className="card-header text-center">Totales</div>
+                            <div className="card-body">
+                                    
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {/* Botones de Acción */}
+                <div className="form-row justify-content-center" >
+                    <button type="submit" className="btn btn-secondary mr-2" onClick={this.props.handleCloseModal}>Cancelar</button>
+                    <button type="submit" className="btn btn-info" onClick={this.props.onSubmit}>Registrar OC</button>
+                </div>
+            
+                {<ModalProveedor  isOpen={this.props.form.modalIsOpen} onClose={this.props.handleCloseModal}
+                                title="NUEVO PROVEEDOR" >
+                                <ProveedorNuevo onClose={this.props.handleCloseModal} 
+                                    NumeroDocumento={this.props.form.Ruc}
+                                    AsignarValorDoc = {this.props.AsignarValorDoc}
+                                />
+                </ModalProveedor>}
+
+            </div>
+
+        )
+    }
+}
+
+export default OrdenCompraForm;

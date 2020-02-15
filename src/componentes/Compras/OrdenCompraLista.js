@@ -369,7 +369,10 @@ class OrdenCompraLista extends React.Component{
                                 pageText= 'Página'
                                 ofText= 'de'
                                 rowsText= 'filas'    
-                                // width='100%'                    
+                                // width='100%'  
+                                style={{
+                                    width: "100%"
+                                }}                  
                                 pageSizeOptions= {[5, 10, 20, 25, 50, 100]}
                                 
                                 />
@@ -383,7 +386,7 @@ class OrdenCompraLista extends React.Component{
                                     :
                                     <Modal  isOpen={this.state.modalIsOpen} onClose={this.handleCloseModal} width='900px'
                                         title="NUEVA ORDEN DE COMPRA" >
-                                        <OrdenCompraNueva onClose={this.handleCloseModal} listaOrdenesCompraPorSucursal={this.listaOrdenesCompraPorSucursal}/>
+                                        <OrdenCompraNueva onClose={this.handleCloseModal} listaOrdenesCompraPorSucursal={this.listaOrdenesCompraPorSucursal} accion='Nuevo'/>
                                     </Modal>
 
                                 }

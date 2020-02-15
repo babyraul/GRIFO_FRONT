@@ -1,40 +1,37 @@
 import React from 'react';
-import SearchItem from './SearchItem'
-import ListItems from './ListItems'
-import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
-import NumericInput from 'react-numeric-input';
 import swal from "sweetalert";
-import ProveedorNuevo from "../Proveedores/ProveedorNuevo";
-import ModalProveedor from "../clientes/ClienteModal";
-import { 
-        BotonEditar, 
-        BotonDelete, 
-        BotonAdd, 
-        BotonLetras,
-        BotonAddCliente, 
-        BotonAddProveedor,
-        BotonAddPequeño
-    } from '../Plantillas/Botones';
+
+
+import OrdenCompraForm from "./OrdenCompraForm";
 
 class OrdenCompraNueva extends React.Component {
     constructor () {
         super();
         this.state={
-            modalIsOpen:false,
-            FechaActual: new Date(),
             loading: false,
             error: null,
-            inactivo: false,
+            
             data: [],
-            id_SelectSearch: null,
-            PrecioCosto: 0.00,
-            Cantidad: 0.00,
             dataAlmacenes: [],
             dataMoneda: [],
             objProveedor: [],
-
+            dataDetalleOC: [],
+            
             form: {
+                modalIsOpen:false,
+                FechaActual: new Date(),
+                //datos item seleccionado
+                id_SelectSearch: null,
+                PrecioCosto: 0.00,
+                Cantidad: 0.00,
+                IdUnidad: null,
+                IdPresentacion: null,
+                respuestaInsert: null,
+    
+                inactivo: false,
+
+                IdOrdenCompra:1,
                 NroOC: '',
                 Ruc: '',
                 NomProveedor: '',
@@ -48,15 +45,97 @@ class OrdenCompraNueva extends React.Component {
                 FormaPago:'Contado'
             }
         }
+        this.handleEliminarItem = this.handleEliminarItem.bind(this);
     }
 
     componentDidMount () {
         this.listaProductos();
         this.listaAlmacenes();
         this.listaMonedas();
+        this.listaDetalleOC();
 
+        //si es nuevo
+        if(this.props.accion =='Nuevo'){
+            this.crearOrdenCompra()
+        }
         
         // debugger;
+    }
+    
+    crearOrdenCompra = async () => {
+        try {
+            const config = {
+                method: 'POST',
+                headers: {
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    IdOrdenCompra: '1',
+                    FechaRegistro: null,
+                    FechaEmision:null,
+                    FechaEntrega: null,
+                    Serie: null,
+                    Numero: null,
+                    IdMoneda: null,
+                    TipoCambio: null,
+                    IdUsuario: null,
+                    IdSucursal: '1',
+                    Estado: 'Por Procesar',
+                    IdAlmacen: null,
+                    Glosa: null,
+                    IdProveedor : null,             
+                })
+            };
+            debugger
+            const response = await fetch(`/api/ordenescompra/add/`, config);
+            const rpta = await response.json();
+            this.setState({
+                form: {
+                    ... this.state.form,
+                    IdOrdenCompra: rpta[0][0][0].estado
+                }
+            })
+
+
+        } catch (error) {
+            this.setState({
+                loading: false,
+                error: error,
+            });
+        }
+    };
+
+
+    eliminarOrdenCompra = async (id) => {
+        try {
+            if(id){
+                const response= await fetch(`/api/ordenescompra/delete/${id}`,{
+                    method:"DELETE",
+                    headers: {
+                        Accept: "application/json",
+                        "Content-Type": "application/json"
+                    }
+                });
+                const rpta = await response.json();
+
+                if(rpta){
+                    swal({
+                        title: 'Atención...! ',
+                        text: `Item eliminado correctamente...`,
+                        icon:'success'
+                    })
+                    this.listaDetalleOC();
+                }
+                debugger
+                console.log(rpta);
+            }
+        } catch (error) {
+            this.setState({
+                loading: false,
+                error: error
+            });
+        }
     }
 
     handleChangeForm = (e) => {
@@ -105,8 +184,13 @@ class OrdenCompraNueva extends React.Component {
 
     handleChange_SelectSearch = (selectedOption ) => {
         this.setState({
-            id_SelectSearch: selectedOption.value,
-            PrecioCosto: selectedOption.PrecioCosto,
+            form: {
+                ... this.state.form,
+                id_SelectSearch: selectedOption.value,
+                PrecioCosto: selectedOption.PrecioCosto,
+                IdUnidad: selectedOption.IdUnidad,
+                IdPresentacion: selectedOption.IdPresentacion
+            }
         });
     }
     
@@ -140,13 +224,19 @@ class OrdenCompraNueva extends React.Component {
     handleChangePrecioCosto = (e) => {
         // debugger
         this.setState({
-            PrecioCosto: e
+            form: {
+                ... this.state.form,
+                PrecioCosto: e
+            }
         });
     }
     handleChangeCantidad = (e) => {
         // debugger
         this.setState({
-            Cantidad: e
+            form: {
+                ... this.state.form,
+                Cantidad: e
+            }
         });
     }
 
@@ -190,12 +280,26 @@ class OrdenCompraNueva extends React.Component {
     }
     
     handleCloseModal = (e) => {
-        this.setState({modalIsOpen:false})
+        debugger
+        if(this.props.accion=='Nuevo'){
+            this.eliminarOrdenCompra(this.state.form.IdOrdenCompra);
+        }
+        this.setState({
+            form: {
+                ... this.state.form,
+                modalIsOpen:false
+            }
+        })
     }    
     
     handleClickNuevoProveedor = (e)=>{
         console.log('ingreso')
-        this.setState({modalIsOpen:true})
+        this.setState({
+            form: {
+                ... this.state.form,
+                modalIsOpen:true
+            }
+        })
 
     }
     
@@ -207,7 +311,7 @@ class OrdenCompraNueva extends React.Component {
                 ... this.state.form,
                 Ruc: dataProveedor.Ruc,
                 NomProveedor: dataProveedor.RazonSocial,
-                NomContacto: dataProveedor.Contacto,
+                NomContacto: dataProveedor.Contacto.toString().toUpperCase(),
             },
         });
         
@@ -244,6 +348,27 @@ class OrdenCompraNueva extends React.Component {
             this.setState({
                 loading: false,
                 dataAlmacenes: data.results,
+            });
+            // console.log(this.state.dataAlmacenes);
+        }catch(error){
+            this.setState({
+                loading: false,
+                error: error,
+            });
+        }
+    }
+
+    listaDetalleOC = async () =>{
+        this.setState({loading:true, error:null});
+        try {
+            // const response = await fetch(`/api/clientes/${this.state.buscar}`);
+            // debugger;
+            const response = await fetch(`/api/ordenescompra/detalleoc/${this.state.form.IdOrdenCompra}`,[]);
+            const data = await response.json();
+            // console.log(data[1]);
+            this.setState({
+                loading: false,
+                dataDetalleOC: data[1],
             });
             // console.log(this.state.dataAlmacenes);
         }catch(error){
@@ -299,285 +424,139 @@ class OrdenCompraNueva extends React.Component {
                 error: error,
             });
         }
+    }
+    
+    handleEliminarItem (reg) {
+        swal({
+            title: 'Atención...! ',
+            text: `Desea Eliminar el item ${reg.NomProducto}?`,
+            icon:'error',
+            buttons: [
+                'No',
+                'Si'
+              ],
+        }).then((isConfirm)=>{
+            if(isConfirm){
+                this.eliminarItem(reg);
+            }
+        })
+
+    }
+
+    async eliminarItem(reg){
+        var id = reg.IdDetalleOC
+        console.log(reg);
+        try {
+            if(id){
+                const response= await fetch(`/api/ordenescompra/detalleoc/delete/${id}`,{
+                    method:"DELETE",
+                    headers: {
+                        Accept: "application/json",
+                        "Content-Type": "application/json"
+                    }
+                });
+                const rpta = await response.json();
+
+                if(rpta){
+                    swal({
+                        title: 'Atención...! ',
+                        text: `Item eliminado correctamente...`,
+                        icon:'success'
+                    })
+                    this.listaDetalleOC();
+                }
+                debugger
+                console.log(rpta);
+            }
+        } catch (error) {
+            this.setState({
+                loading: false,
+                error: error
+            });
+        }
+
+    }
+
+    handleAgregarItem = async () => {
+        try {
+            const config = {
+                method: 'POST',
+                headers: {
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    IdDetalleOC: "1",
+                    IdOrdenCompra: this.state.form.IdOrdenCompra,
+                    IdProducto: this.state.form.id_SelectSearch,
+                    PrecioReferencial: this.state.form.PrecioCosto ,
+                    Cantidad: this.state.form.Cantidad,
+                    IdPresentacion: this.state.form.IdPresentacion,
+                    Total: parseFloat(this.state.form.PrecioCosto) * parseFloat(this.state.form.Cantidad),
+                    IdUnidad: this.state.form.IdUnidad
+                })
+            };
+            debugger
+            const response = await fetch(`/api/ordenescompra/detalleoc/add/`, config);
+            const rpta = await response.json();
+            if(rpta[0][0][0].estado == 'Insertado'){
+                swal({
+                    title: 'Atención...! ',
+                    text: `Item agregado con éxito...`,
+                    icon:'success'
+                })
+                this.listaDetalleOC();
+            }else if(rpta[0][0][0].estado == 'Duplicado') {
+                swal({
+                    title: 'Atención...! ',
+                    text: `El item elegido ya está en lista...`,
+                    icon:'error'
+                })
+            }
+
+        } catch (error) {
+            this.setState({
+                loading: false,
+                error: error,
+            });
+        }
     };
+
 
     render () {
         return(
-            <div>
-                <div className="form-row">
-                    <div className="col-3">
-                        <label> Nro OC</label>
-                        <input type="text" name="NroOC" className="form-control" placeholder="# orden"  disabled/>
-                    </div>
-                    <div className="col-9">
-                        <label> Proveedor</label>
-                        <input type="text" name="NroOC" className="form-control" placeholder="# orden" value={this.state.form.Ruc + ' :: ' + this.state.form.NomProveedor} disabled/>
-                    </div>
-                </div>
-                <hr width="900px"></hr>
-                <div className="d-flex flex-column">
-                    <div className="p-1">
-                        <form onSubmit={this.handleSubmit} className="grid">
-                            <ul className="nav nav-tabs" id="pills-tab" role="tablist">
-                                <li className="nav-item">
-                                    <a className="nav-link active" id="pills-proveedor-tab" data-toggle="pill" href="#pills-proveedor" role="tab" aria-controls="pills-proveedor" aria-selected="true">Datos Proveedor</a>
-                                </li>
-                                <li className="nav-item">
-                                    <a className="nav-link" id="pills-oc-tab" data-toggle="pill" href="#pills-oc" role="tab" aria-controls="pills-oc" aria-selected="false">Datos Orden de Compra</a>
-                                </li>
-                                <li className="nav-item">
-                                    <a className="nav-link" id="pills-items-tab" data-toggle="pill" href="#pills-items" role="tab" aria-controls="pills-items" aria-selected="false">Lista de Items</a>
-                                </li>
-                            </ul>
+           <OrdenCompraForm
+                onClose={this.props.onClose}
+                form={this.state.form}
+                data={this.state.data}
+                dataAlmacenes = {this.state.dataAlmacenes}
+                dataMoneda = {this.state.dataMoneda}
+                objProveedor = {this.state.objProveedor}
+                dataDetalleOC = {this.state.dataDetalleOC}
 
-                            <div className="tab-content" id="pills-tabContent">    
-                                {/* Datos Proveedor */}
-                                <div className="tab-pane fade show active p-3" id="pills-proveedor" role="tabpanel" aria-labelledby="pills-proveedor-tab">
-                                    <div className="form-group row">
-                                        <div className="col-3">
-                                            <label> Nro RUC</label>
-                                            <div className="input-group">
-                                                <input  name="Ruc" 
-                                                        className="form-control" 
-                                                        onChange={this.handleChangeForm} 
-                                                        type="text" 
-                                                        value= {this.state.form.Ruc}
-                                                        disabled={this.state.inactivo}
-                                                        maxlength="11"
-                                                />
-                                                <div className="form-group-append">
-                                                    <button 
-                                                        type="submit" 
-                                                        className="btn btn-outline-secondary"
-                                                        onClick={this.handleClickRuc}
-                                                    >
-                                                        RUC
-                                                    </button>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div className="col-3 mt-4">
-                                                <BotonAddProveedor
-                                                    name="BtnAddProveedor"
-                                                    onClick={this.handleClickNuevoProveedor}
-                                                    title="agregar proveedor"
-                                                />
-                                        </div>
-                                    </div>
-                                    <div className="form-group row">
-                                        <div className="col-12">
-                                            <label> Proveedor</label>
-                                            <input  type="text"  
-                                                    name="NomProveedor" 
-                                                    className="form-control" 
-                                                    placeholder="razon social" 
-                                                    onChange={this.handleChangeForm}
-                                                    value={this.state.form.NomProveedor}
-                                                    disabled={true}
-                                            />
-                                        </div>
-                                    </div>
-                                    <div className="form-group row">
-                                        <div className="col-12">
-                                            <label> Contacto</label>
-                                            <input  type="text"  
-                                                    name="NomContacto" 
-                                                    className="form-control" 
-                                                    placeholder="persona de contacto" 
-                                                    onChange={this.handleChangeForm}
-                                                    value={this.state.form.NomContacto}
-                                            />
-                                        </div>
-                                    </div>
-                                </div>
-                                {/* Datos de Envío */}
-                                <div className="tab-pane fade p-3" id="pills-oc" role="tabpanel" aria-labelledby="pills-oc-tab">
-                                    <div className="form-group row">
-                                        <div className="col-3">
-                                            <label>Fecha de Emisión</label>
-                                            <DatePicker
-                                                    name="FechaEmision"
-                                                    showPopperArrow={true}
-                                                    selected={this.state.form.FechaEmision}
-                                                    onChange={this.handleChangeFechaEmision}
-                                                    dateFormat="dd-MM-yyyy"
-                                                    disabled={true}
-                                            />
-                                        </div>
-                                        <div className="col-3">
-                                            <label>Fecha de Entrega</label>
-                                            <DatePicker
-                                                    name="FechaEntrega"
-                                                    showPopperArrow={true}
-                                                    selected={this.state.form.FechaEntrega}
-                                                    onChange={this.handleChangeFechaEntrega}
-                                                    dateFormat="dd-MM-yyyy"
-                                                    minDate={this.state.form.FechaEmision}
-                                            />
-                                        </div>
-                                        <div className="col-3">
-                                            <div className="form-check m-3">
-                                                <input  className="form-check-input" 
-                                                        type="checkbox" 
-                                                        name ="IncluyeIgv" 
-                                                        checked={this.state.form.IncluyeIgv} 
-                                                        id="IncluyeIgv"
-                                                        onChange={this.handleChangeCheckBox}
-                                                />
-                                                <label className="form-check-label" htmlFor="IncluyeIgv">Incluye IGV</label>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div className="form-group row">
-                                        <div className="col-12">
-                                            <label>Almacén</label>
-                                            <select  
-                                                    className="form-control" 
-                                                    aria-haspopup="true" 
-                                                    name="IdAlmacen" 
-                                                    value={this.state.form.IdAlmacen} 
-                                                    onChange={this.handleChangeForm}
-                                                    >
-                                                        <option key={0} value={0}>seleccionar</option>
-                                                        {
-                                                            this.state.dataAlmacenes.map((item) => {
-                                                                return <option key={item.IdAlmacen} value={item.IdAlmacen}>{item.Nombre}</option> 
-                                                            })
-                                                        }
-                                                        
-                                            </select>
-                                        </div>
-                                    </div>
+                handleChangeForm = {this.handleChangeForm}
+                handleChangeFechaEmision = {this.handleChangeFechaEmision}
+                handleChangeFechaEntrega = {this.handleChangeFechaEntrega}
+                handleChange_SelectSearch = {this.handleChange_SelectSearch}
+                handleChangeAlmacenes = {this.handleChangeAlmacenes}
+                handleChangeCheckBox = {this.handleChangeCheckBox}
+                handleChangeTipoCambio = {this.handleChangeTipoCambio}
+                handleChangePrecioCosto = {this.handleChangePrecioCosto}
+                handleChangeCantidad = {this.handleChangeCantidad}
+                handleSubmit = {this.handleSubmit}
+                handleClickRuc = {this.handleClickRuc}
+                handleCloseModal = {this.handleCloseModal}
+                handleClickNuevoProveedor = {this.handleClickNuevoProveedor}
+                AsignarValorDoc = {this.AsignarValorDoc}
+                listaProductos = {this.listaProductos}
+                listaAlmacenes = {this.listaAlmacenes}
+                listaDetalleOC = {this.listaDetalleOC}
+                listaMonedas = {this.listaMonedas}
+                traerProveedor = {this.traerProveedor}
+                handleEliminarItem = {this.handleEliminarItem}
+                handleAgregarItem = {this.handleAgregarItem}
 
-                                    <div className="form-group row ">
-                                        <div className="col-3">
-                                            <label>Tipo Moneda</label>
-                                            <select 
-                                                    className="form-control custom-select " 
-                                                    name="IdMoneda" 
-                                                    value={this.state.form.IdMoneda}
-                                                    onChange={this.handleChangeForm}
-                                                    >
-                                                <option  key={0} value={0}>seleccionar</option>
-                                                    {
-                                                        this.state.dataMoneda.map((item)=>{
-                                                        return <option key={item.IdMoneda} value={item.IdMoneda}> {item.Nombre} </option>
-                                                        })
-                                                    }
-                                            </select>
-                                        </div>
-                                        <div className="col-3">
-                                            <div className="form-check">
-                                                <label> Tipo Cambio</label>
-                                                <NumericInput 
-                                                    className="form-control form-control-sm" 
-                                                    name="TipoCambio" 
-                                                    min={0} 
-                                                    max={10000} 
-                                                    step={0.1}
-                                                    precision={4} 
-                                                    onChange={this.handleChangeTipoCambio}
-                                                    value={this.state.form.TipoCambio}
-                                                />
-                                            </div>
-                                        </div>
-                                        <div className="col-3">
-                                            <label>Forma de Pago</label>
-                                            <select onChange={this.handleChangeForm} 
-                                                    className="form-control custom-select" 
-                                                    name="FormaPago" 
-                                                    value={this.state.form.FormaPago}
-                                            >
-                                                <option value="Contado">Contado</option>
-                                                <option value="Credito">Crédito</option>
-                                            </select>
-                                        </div>
-                                    </div>
-                                </div>
-    
-                                {/* Lista de Items */}
-                                <div className="tab-pane fade p-3" id="pills-items" role="tabpanel" aria-labelledby="pills-items-tab">
-                                    <div className="form-row mb-3">
-                                        <div className="col-12">
-                                            <label>Elejir Item</label>
-                                            <SearchItem 
-                                                data_SelectSearch={this.state.data} 
-                                                onChange={this.handleChange_SelectSearch} 
-                                                id_SelectSearch={this.state.id_SelectSearch} />
-                                        </div>                        
-                                    </div>
-                                    <div className="form-group row">
-                                        <div className="col-3">
-                                            <label> Precio Compra</label>
-                                            <NumericInput 
-                                                className="form-control form-control-sm" 
-                                                name="PrecioCosto" 
-                                                min={0} 
-                                                max={10000} 
-                                                step={1}
-                                                precision={5} 
-                                                onChange={this.handleChangePrecioCosto}
-                                                value={this.state.PrecioCosto}
-                                            />
-                                        </div>
-                                        <div className="col-3">
-                                            <label> Cantidad</label>
-                                            <NumericInput 
-                                                className="form-control form-control-sm" 
-                                                name="Cantidad" 
-                                                min={0} 
-                                                max={10000} 
-                                                step={1}
-                                                precision={5} 
-                                                onChange={this.handleChangeCantidad}
-                                                value={this.state.Cantidad}
-                                            />
-                                        </div>
-                                        <div className="col-6 mt-4">
-                                            <BotonAddPequeño title="agregar item"/>
-                                        </div>                        
-                                    </div>   
-                                    <div className="form-row">
-                                        <ListItems
-                                            
-                                        />
-                                    </div>                             
-                                </div>
-    
-                            </div>
-
-                        </form>
-                    </div>
-
-                    {/* Totales */}
-                    <div className="p-2">
-                        <div className="card border-info mb-3">
-                            <div className="card-header text-center">Totales</div>
-                            <div className="card-body">
-                                    
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                {/* Botones de Acción */}
-                <div className="form-row justify-content-center" >
-                    <button type="submit" className="btn btn-secondary mr-2">Cancelar</button>
-                    <button type="submit" className="btn btn-info">Registrar OC</button>
-                </div>
-            
-                {<ModalProveedor  isOpen={this.state.modalIsOpen} onClose={this.handleCloseModal}
-                                title="NUEVO PROVEEDOR" >
-                                <ProveedorNuevo onClose={this.handleCloseModal} 
-                                    NumeroDocumento={this.state.form.Ruc}
-                                    AsignarValorDoc = {this.AsignarValorDoc}
-                                />
-                </ModalProveedor>}
-
-            </div>
-
-
-
+           />
         )
     }
 }
