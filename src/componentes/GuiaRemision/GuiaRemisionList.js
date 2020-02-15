@@ -225,14 +225,14 @@ class Empresas extends React.Component{
         const logoP = this.loadImage(this.state.dataSucursal[0].Ruc); //Cambiar por Files/Logos
         const logo = await logoP;
         doc.addImage(logo, "JPEG", 5, 5, 60, 15);
-        doc.addImage(codBar.src, "JPEG", 78, 5, 50, 15);
+        doc.addImage(codBar.src, "JPEG", 78, 5, 40, 11);
         
         const pageHeight =
           doc.internal.pageSize.height || doc.internal.pageSize.getHeight();
         const pageWidth =
           doc.internal.pageSize.width || doc.internal.pageSize.getWidth();
 
-          doc.rect(140, 4, 56, 30)
+          // doc.rect(140, 4, 56, 30)
 
           doc.setFontSize(13);
           doc.setFontType("normal");
@@ -272,8 +272,8 @@ class Empresas extends React.Component{
             EmpresaTittleStyle,
             0
           );
-          doc.rect(x-1, y-3, 41, 9)
-          doc.rect(x+45 , y-3, 55, 9)
+          // doc.rect(x-1, y-3, 41, 9)
+          // doc.rect(x+45 , y-3, 55, 9)
           EmpresaTittleSection.write("FECHA DE                                               FECHA DE INICIO ", EmpresaTittleStyle);
           EmpresaTittleSection.write("EMISION                                                  DE TRASLADO", EmpresaTittleStyle);
 
@@ -289,10 +289,10 @@ class Empresas extends React.Component{
           //eMPIEZAN LOS DATOS DOMICILIO PARTIDA LLEGADA DESTINATARIO Y UNIDAD DE TRANSPORTE
           x=x-1
           y=y+9
-          //Cuadrados con una linea separadora
-          doc.rect(x, y, 93, 30)
+          //Cuadrados con una linea separadora -> domicilio de partida, llegada
+          doc.rect(x, y, 93, 27)
           doc.line(x, y+6, x+93,y+6)
-          doc.rect(x+99, y, 93, 30)
+          doc.rect(x+99, y, 93, 27)
           doc.line(x+99, y+6, x+99+93, y+6)
 
           let DomicilioStyle = new Style(11, "bold", 1.5);
@@ -303,7 +303,7 @@ class Empresas extends React.Component{
             DomicilioStyle,
             0
           );
-          DomicilioSection.write("DOMICILIO DE PARTIDA                                                       DOMICILIO DE LLEGADA", DomicilioStyle)
+          DomicilioSection.write("   DOMICILIO DE PARTIDA                                                    DOMICILIO DE LLEGADA", DomicilioStyle)
           DomicilioStyle = new Style(9, "", 1.5);
           DomicilioSection = new Section(
             doc,
@@ -325,11 +325,148 @@ class Empresas extends React.Component{
           );
           DomicilioSection.write(`DIRECCION: ${this.state.dataGuia.GuiaRemision[0].DireccionLlegada.toUpperCase()}`, DomicilioStyle)
           DomicilioSection.write(`DISTRITO: ${this.state.NombresUbigLlegada[0].Distrito.toUpperCase()} PROV.: ${this.state.NombresUbigLlegada[0].Provincia.toUpperCase()} DEP.: ${this.state.NombresUbigLlegada[0].NombreRegion.toUpperCase()}`, DomicilioStyle)
+            y= y+30
+          //Cuadrados con una linea separadora -> domicilio de partida, llegada
+          doc.rect(x, y, 93, 27)
+          doc.line(x, y+6, x+93,y+6)
+          doc.rect(x+99, y, 93, 27)
+          doc.line(x+99, y+6, x+99+93, y+6)
+          let destinatarioTransporteStyle = new Style(11, "bold", 1.5);
+          let destinatarioTransporteSection = new Section(
+            doc,
+            x+20,
+            y+4,
+            destinatarioTransporteStyle,
+            0
+          );
+          destinatarioTransporteSection.write("            DESTINATARIO                                              UNIDAD DE TRANSPORTE Y CONDUCTOR", destinatarioTransporteStyle)
+          
+          destinatarioTransporteStyle = new Style(9, "", 1.5);
+          destinatarioTransporteSection = new Section(
+            doc,
+            x+2,
+            y+10,
+            destinatarioTransporteStyle,
+            80
+          );
+          destinatarioTransporteSection.write(`APELLIDOS Y NOMBRES O RAZON SOCIAL: `, destinatarioTransporteStyle)
+          destinatarioTransporteSection.write(`           ${this.state.dataGuia.GuiaRemision[0].Cliente.toUpperCase()}`, destinatarioTransporteStyle)
+          destinatarioTransporteSection.write(`RUC: ${this.state.dataGuia.GuiaRemision[0].NroTipoDocumento.length == 8? "-":this.state.dataGuia.GuiaRemision[0].NroTipoDocumento} `, destinatarioTransporteStyle)
+          destinatarioTransporteSection.write(`TIPO DOCUMENTO IDENTIDAD:  ${this.state.dataGuia.GuiaRemision[0].TipoDocumentoCliente.toUpperCase()}    Nº ${this.state.dataGuia.GuiaRemision[0].NroTipoDocumento.toUpperCase()}`, destinatarioTransporteStyle)
+
+          destinatarioTransporteStyle = new Style(9, "", 1.5);
+          destinatarioTransporteSection = new Section(
+            doc,
+            x+101,
+            y+10,
+            destinatarioTransporteStyle,
+            80
+          );
+          
+          destinatarioTransporteSection.write(`VEHICULO MARCA Y PLACA Nº: ${this.state.dataGuia.GuiaRemision[0].Vehiculo?this.state.dataGuia.GuiaRemision[0].Vehiculo.toUpperCase():"-"} `, destinatarioTransporteStyle)
+          destinatarioTransporteSection.write(`CERTIFICADO DE INSCRIPCION: ${this.state.dataGuia.GuiaRemision[0].certificadoInscripcion? this.state.dataGuia.GuiaRemision[0].certificadoInscripcion.toUpperCase(): "-"}`, destinatarioTransporteStyle)
+          destinatarioTransporteSection.write(`LICENCIA CONDUCTOR 1 Nº ${this.state.dataGuia.GuiaRemision[0].NumeroLicencia1? this.state.dataGuia.GuiaRemision[0].NumeroLicencia1.toUpperCase(): "-"}`, destinatarioTransporteStyle)
+          destinatarioTransporteSection.write(`LICENCIA CONDUCTOR 2 Nº ${this.state.dataGuia.GuiaRemision[0].NumeroLicencia2?this.state.dataGuia.GuiaRemision[0].NumeroLicencia2.toUpperCase():"-"}`, destinatarioTransporteStyle)
+          
+          y= y+30
+          doc.rect(x, y, 192, 127)
+          doc.line(x, y+8, x+192,y+8)
+          doc.line(x, y+115, x+192,y+115)
+          
+          let TransporteStyle = new Style(9, "bold", 1.5);
+          let TransporteSection = new Section(
+            doc,
+            x+2,
+            y+5,
+            TransporteStyle,
+            0
+          );
+          
+          TransporteSection.write(`      CODIGO                                            DESCRIPCION                                                   CANTIDAD            UNID. DE MED.        PESO`, TransporteStyle)
+          //AQUI VAN LOS PRODUCTOS
+          
+          //Aqui la parte del final
+          let PiePagStyle = new Style(9, "bold", 1.5);
+          let PiePagSection = new Section(
+            doc,
+            x+145,
+            y+122,
+            PiePagStyle,
+            30
+          );
+          PiePagSection.write(`TOTAL BULTOS: {this.state. .length}`, PiePagStyle)
+          y=y+130
+          doc.rect(x, y, 60, 25)
+          doc.line(x, y+6, x+60,y+6)
+          doc.rect(x+63, y, 80, 50)
+          doc.line(x+63, y+6, x+63+80,y+6)
+          doc.rect(x+63+83, y, 46, 50)
+
+          PiePagStyle = new Style(9, "bold", 1.5);
+          PiePagSection = new Section(
+            doc,
+            x+2,
+            y+4,
+            PiePagStyle,
+            0
+          );
+          PiePagSection.write(`                 TRANSPORTISTA                                                   MOTIVO DE TRASLADO                                           RECIBI CONFORME`, PiePagStyle)
+          
+          PiePagStyle = new Style(8, "", 1.5);
+          PiePagSection = new Section(
+            doc,
+            x+2,
+            y+10,
+            PiePagStyle,
+            60
+          );
+          PiePagSection.write(`NOMBRE:`, PiePagStyle)  
+          PiePagSection.write(`RUC:`, PiePagStyle)  
+          doc.line(x+5, y+19, x+55,y+19)
+          PiePagSection = new Section(
+            doc,
+            x+2,
+            y+22,
+            PiePagStyle,
+            60
+          );
+          PiePagSection.write(`                                 FIRMA`, PiePagStyle)
+          //Comprobante de pago
+          doc.rect(x, y+30, 60, 20)
+          doc.line(x, y+36, x+60,y+36)
+          y = y+34
+          PiePagStyle = new Style(9, "bold", 1.5);
+          PiePagSection = new Section(
+            doc,
+            x+2,
+            y,
+            PiePagStyle,
+            0
+          );
+
+          PiePagSection.write(`          COMPROBANTE DE PAGO`, PiePagStyle)
+          
+          PiePagStyle = new Style(8, "", 1.5);
+          PiePagSection = new Section(
+            doc,
+            x+2,
+            y+7,
+            PiePagStyle,
+            0
+          );
+          PiePagSection.write(`TIPO: `, PiePagStyle)  
+          PiePagSection.write(`Nº: `, PiePagStyle) 
+
+          //Motivos de Traslado contenido
+          
+          //RECIBI CONFORME
+          doc.line(x+150, y+12, x+189,y+12)
+          PiePagSection.write(`                                                                                                                                                                                                                       FIRMA, SELLO Y FECHA `, PiePagStyle) 
 
 
 
-        doc.autoPrint();
-        window.open(doc.output("bloburl"), "_blank");
+        // doc.autoP brint();
+        // window.open(doc.output("bloburl"), "_blank");
 
         doc.save(nombreArchivo + ".pdf");
         
