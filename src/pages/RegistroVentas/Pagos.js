@@ -741,6 +741,7 @@ class Pagos extends Component {
 
   async handlePrintTicket() {
     printTicket(this.state.DetallesVenta, this.state.Venta);
+    this.props.history.push('/gestionpreventas')
   }
 
   render() {
