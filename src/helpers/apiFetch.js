@@ -25,7 +25,7 @@ const apiFetch = async (url, estadosEsperados=[], fetchOptions={}) => {
     /********************************
      * COMPROBACION DE STATUS CODES *
      ********************************/
-    if (! validarStatusCode(respuesta, fetchOptions)) return
+    if (! validarStatusCode(respuesta, fetchOptions)) return {error: true}
 
     let data_tables, headers;
     try {
