@@ -11,7 +11,7 @@ function ClienteModal (props) {
         <div className="Modal" tabIndex='-1'>
                 <div className="Modal__container">
                     <div className="modal-header">
-                        <h5 className="modal-title">{props.title}</h5>
+                        <h5 className="modal-header-title">{props.title}</h5>
                         <button className="close" onClick={props.onClose}>X</button>
                     </div>
                     <div className="modal-body">
