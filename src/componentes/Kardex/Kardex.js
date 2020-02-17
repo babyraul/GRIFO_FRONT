@@ -449,113 +449,190 @@ class Kardex extends React.Component{
                     [
                         { 
                             value:"               DOCUMENTO DE TRASLADO, COMPROBANTE DE PAGO, ", 
-                            style:{fill:{patternType: "none", fgColor: { rgb: "FFFFFF" }},
-                            font:{bold:true} }
+                            style:{
+                                fill:{patternType: "none", fgColor: { rgb: "FFFFFF" }},
+                                font:{bold:true} 
+                            }
                         },null,null,null,
                         { 
                             value:"          TIPO DE ", 
-                            style:{fill:{patternType: "solid", fgColor: { rgb: "FFFFFF" }},
-                            font:{bold:true} }
+                            style:{
+                                fill:{patternType: "none", fgColor: { rgb: "FFFFFF" }},
+                                font:{bold:true},
+                                border: {bottom:{style: "thin", color: { rgb: "FFFFFFFF" } }}
+                            }
                         },
                         { 
                             value:"                                          ENTRADAS", 
-                            style:{fill:{patternType: "solid", fgColor: { rgb: "FFFFFF" }},
-                            font:{bold:true} }
-                        },null,null,
+                            style:{
+                                fill:{patternType: "none", fgColor: { rgb: "FFFFFF" }},
+                                font:{bold:true} 
+                            }
+                        },null,
+                        {
+                            value:"",
+                            style:{
+                                fill:{patternType: "none", fgColor: { rgb: "FFFFFF" }},
+                                font:{bold:true},
+                                border: {left:{style: "thin", color: { rgb: "FFFFFFFF" } }}
+                            }
+                        },
                         { 
                             value:"                                     SALIDAS", 
-                            style:{fill:{patternType: "solid", fgColor: { rgb: "FFFFFF" }},
-                            font:{bold:true} }
-                        },null,null,
+                            style:{
+                                fill:{patternType: "none", fgColor: { rgb: "FFFFFF" }},
+                                font:{bold:true} 
+                            }
+                        },null,
+                        {
+                            value:"",
+                            style:{
+                                fill:{patternType: "none", fgColor: { rgb: "FFFFFF" }},
+                                font:{bold:true},
+                                border: {left:{style: "thin", color: { rgb: "FFFFFFFF" } }}
+                            }
+                        },
                         { 
                             value:"                             SALDO FINAL", 
-                            style:{fill:{patternType: "solid", fgColor: { rgb: "FFFFFF" }},
-                            font:{bold:true} }
+                            style:{
+                                fill:{patternType: "none", fgColor: { rgb: "FFFFFF" }},
+                                font:{bold:true} 
+                            }
+                        },null,
+                        {
+                            value:"",
+                            style:{
+                                fill:{patternType: "none", fgColor: { rgb: "FFFFFF" }},
+                                font:{bold:true},
+                                border: {left:{style: "thin", color: { rgb: "FFFFFFFF" } }}
+                            }
                         }
                     ],
                     [
                         { 
                             value:"                                DOCUMENTO INTERNO O SIMILAR", 
-                            style:{fill:{patternType: "solid", fgColor: { rgb: "FFFFFF" }},
-                            font:{bold:true} }
+                            style:{
+                                fill:{patternType: "solid", fgColor: { rgb: "FFFFFF" }},
+                                font:{bold:true} 
+                            }
                         },null,null,null,
                         { 
                             value:"      OPERACIÓN", 
-                            style:{fill:{patternType: "solid", fgColor: { rgb: "FFFFFF" }},
-                            font:{bold:true} }
+                            style:{
+                                fill:{patternType: "none", fgColor: { rgb: "FFFFFF" }},
+                                font:{bold:true},
+                                border: {bottom:{style: "thin", color: { rgb: "FFFFFFFF" } }}
+                            }
                         },
                         { 
                             value:"       CANTIDAD", 
-                            style:{fill:{patternType: "solid", fgColor: { rgb: "FFFFFF" }},
-                            font:{bold:true} }
+                            style:{
+                                fill:{patternType: "none", fgColor: { rgb: "FFFFFF" }},
+                                font:{bold:true},
+                                border: {bottom:{style: "thin", color: { rgb: "FFFFFFFF" } }} 
+                            }
                         },
                         { 
                             value:"  COSTO UNITARIO", 
-                            style:{fill:{patternType: "solid", fgColor: { rgb: "FFFFFF" }},
-                            font:{bold:true} }
+                            style:{
+                                fill:{patternType: "none", fgColor: { rgb: "FFFFFF" }},
+                                font:{bold:true} ,
+                                border: {bottom:{style: "thin", color: { rgb: "FFFFFFFF" } }}
+                            }
                         },
                         { 
                             value:"   COSTO TOTAL", 
-                            style:{fill:{patternType: "solid", fgColor: { rgb: "FFFFFF" }},
-                            font:{bold:true} }
+                            style:{
+                                fill:{patternType: "none", fgColor: { rgb: "FFFFFF" }},
+                                font:{bold:true},
+                                border: {bottom:{style: "thin", color: { rgb: "FFFFFFFF" } }}
+                            }
                         },
                         { 
                             value:"       CANTIDAD", 
-                            style:{fill:{patternType: "solid", fgColor: { rgb: "FFFFFF" }},
-                            font:{bold:true} }
+                            style:{
+                                fill:{patternType: "none", fgColor: { rgb: "FFFFFF" }},
+                                font:{bold:true},
+                                border: {bottom:{style: "thin", color: { rgb: "FFFFFFFF" } }}
+                            }
                         },
                         { 
                             value:"  COSTO UNITARIO", 
-                            style:{fill:{patternType: "solid", fgColor: { rgb: "FFFFFF" }},
-                            font:{bold:true} }
+                            style:{
+                                fill:{patternType: "none", fgColor: { rgb: "FFFFFF" }},
+                                font:{bold:true},
+                                border: {bottom:{style: "thin", color: { rgb: "FFFFFFFF" } }}
+                            }
                         },
                         { 
                             value:"   COSTO TOTAL", 
-                            style:{fill:{patternType: "solid", fgColor: { rgb: "FFFFFF" }},
-                            font:{bold:true} }
+                            style:{ 
+                                fill:{patternType: "none", fgColor: { rgb: "FFFFFF" }},
+                                font:{bold:true},
+                                border: {bottom:{style: "thin", color: { rgb: "FFFFFFFF" } }} 
+                            }
                         },
                         { 
                             value:"       CANTIDAD", 
-                            style:{fill:{patternType: "solid", fgColor: { rgb: "FFFFFF" }},
-                            font:{bold:true} }
+                            style:{
+                                fill:{patternType: "none", fgColor: { rgb: "FFFFFF" }},
+                                font:{bold:true},
+                                border: {bottom:{style: "thin", color: { rgb: "FFFFFFFF" } }} 
+                            }
                         },
                         { 
                             value:"  COSTO UNITARIO", 
-                            style:{fill:{patternType: "solid", fgColor: { rgb: "FFFFFF" }},
-                            font:{bold:true} }
+                            style:{
+                                fill:{patternType: "none", fgColor: { rgb: "FFFFFF" }},
+                                font:{bold:true},
+                                border: {bottom:{style: "thin", color: { rgb: "FFFFFFFF" } }} 
+                            }
                         },
                         { 
                             value:"   COSTO TOTAL", 
-                            style:{fill:{patternType: "solid", fgColor: { rgb: "FFFFFF" }},
-                            font:{bold:true} }
+                            style:{
+                                fill:{patternType: "none", fgColor: { rgb: "FFFFFF" }},
+                                font:{bold:true},
+                                border: {bottom:{style: "thin", color: { rgb: "FFFFFFFF" } }} 
+                            }
                         }
                     ],
                     [
                         { 
                             value:"       FECHA", 
-                            style:{fill:{patternType: "solid", fgColor: { rgb: "FFFFFF" }},
-                            font:{bold:true} }
+                            style:{
+                                fill:{patternType: "none", fgColor: { rgb: "FFFFFF" }},
+                                font:{bold:true} 
+                            }
                         },
                         { 
                             value:"      TIPO (TABLA 10)", 
-                            style:{fill:{patternType: "solid", fgColor: { rgb: "FFFFFF" }},
-                            font:{bold:true} }
+                            style:{
+                                fill:{patternType: "none", fgColor: { rgb: "FFFFFF" }},
+                                font:{bold:true} 
+                            }
                         },
                         { 
                             value:"         SERIE", 
-                            style:{fill:{patternType: "solid", fgColor: { rgb: "FFFFFF" }},
-                            font:{bold:true} }
+                            style:{
+                                fill:{patternType: "none", fgColor: { rgb: "FFFFFF" }},
+                                font:{bold:true}
+                            }
                         },
                         { 
                             value:"       NÚMERO", 
-                            style:{fill:{patternType: "solid", fgColor: { rgb: "FFFFFF" }},
-                            font:{bold:true} }
+                            style:{
+                                fill:{patternType: "none", fgColor: { rgb: "FFFFFF" }},
+                                font:{bold:true} 
+                            }
                         },
                         { 
                             value:"       (TABLA 12)", 
-                            style:{fill:{patternType: "solid", fgColor: { rgb: "FFFFFF" }},
-                            font:{bold:true} }
-                        },
+                            style:{
+                                fill:{patternType: "none", fgColor: { rgb: "FFFFFF" }},
+                                font:{bold:true} 
+                            }
+                        }
                     ]
                 ]
             },
@@ -721,7 +798,7 @@ class Kardex extends React.Component{
                                 maximumFractionDigits: 6
                             }),
                             style: {
-                              fill: { patternType: "none", fgColor: { rgb: "F6F8FA" } },
+                              fill: { patternType: "solid", fgColor: { rgb: "A4A4A4" } },
                               alignment:{horizontal:"right"}
                             }
                         },
@@ -751,7 +828,7 @@ class Kardex extends React.Component{
                                 maximumFractionDigits: 6
                             }),
                             style: {
-                              fill: { patternType: "none", fgColor: { rgb: "F6F8FA" } },
+                              fill: { patternType: "solid", fgColor: { rgb: "A4A4A4" } },
                               alignment:{horizontal:"right"}
                             }
                         },
@@ -771,7 +848,7 @@ class Kardex extends React.Component{
                                 maximumFractionDigits: 6
                             }),
                             style: {
-                              fill: { patternType: "none", fgColor: { rgb: "F6F8FA" } },
+                              fill: { patternType: "solid", fgColor: { rgb: "A4A4A4" } },
                               alignment:{horizontal:"right"}
                             }
                         },
@@ -781,8 +858,12 @@ class Kardex extends React.Component{
                                 maximumFractionDigits: 6
                             }),
                             style: {
-                              fill: { patternType: "none", fgColor: { rgb: "F6F8FA" } },
-                              alignment:{horizontal:"right"}
+                              fill: { patternType: "solid", fgColor: { rgb: "A4A4A4" } },
+                              alignment:{horizontal:"right"},
+                              border: {
+                                  left:{style: "thin", color: { rgb: "80000000" }} ,
+                                  right:{style: "thin", color: { rgb: "80000000" }}
+                              }
                             }
                         },
                         {
@@ -791,7 +872,7 @@ class Kardex extends React.Component{
                                 maximumFractionDigits: 6
                             }),
                             style: {
-                              fill: { patternType: "none", fgColor: { rgb: "F6F8FA" } },
+                              fill: { patternType: "solid", fgColor: { rgb: "A4A4A4" } },
                               alignment:{horizontal:"right"}
                             }
                         },
