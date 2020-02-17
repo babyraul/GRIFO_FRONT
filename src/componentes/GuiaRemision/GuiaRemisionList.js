@@ -369,9 +369,9 @@ class Empresas extends React.Component{
           destinatarioTransporteSection.write(`LICENCIA CONDUCTOR 2 Nº ${this.state.dataGuia.GuiaRemision[0].NumeroLicencia2?this.state.dataGuia.GuiaRemision[0].NumeroLicencia2.toUpperCase():"-"}`, destinatarioTransporteStyle)
           
           y= y+30
-          doc.rect(x, y, 192, 127)
-          doc.line(x, y+8, x+192,y+8)
-          doc.line(x, y+115, x+192,y+115)
+          // doc.rect(x, y, 192, 127)
+          // doc.line(x, y+8, x+192,y+8)
+          // doc.line(x, y+115, x+192,y+115)
           
           let TransporteStyle = new Style(9, "bold", 1.5);
           let TransporteSection = new Section(
@@ -382,20 +382,58 @@ class Empresas extends React.Component{
             0
           );
           
-          TransporteSection.write(`      CODIGO                                            DESCRIPCION                                                   CANTIDAD            UNID. DE MED.        PESO`, TransporteStyle)
+          // TransporteSection.write(`      CODIGO                                            DESCRIPCION                                                   CANTIDAD            UNID. DE MED.        PESO`, TransporteStyle)
           //AQUI VAN LOS PRODUCTOS
+          const startYTabla = Math.max(TransporteSection.y, TransporteSection.y);
+          doc.setFontSize(8);
+          doc.autoTable({
+            body: this.state.dataGuia.GuiaRemision,
+            bodyStyles: { fontSize: 7 },
+            headStyles: { fontSize: 8 },
+            startY: y,
+            margin: {
+              right: 12,
+              left: 6,
+              bottom: 10
+            },
+            columnStyles: {
+              NombreProducto: { columnWidth: 60 },
+              PrecioVenta:{halign:'right'},
+              Importe:{halign:'right'},
+            },
+            styles: {
+              overflow: "linebreak",
+              lineWidth: 0.1,
+              tableWidth: "auto",
+              columnWidth: "auto",
+              halign: "center"
+            },
+            PageBreak: "avoid",
+            columns: [
+              { header: "ITEM", dataKey: "Indice" },
+              { header: "DESCRIPCIÓN", dataKey: "NombreProducto" },
+              { header: "CANTIDAD", dataKey: "Cantidad" },
+              { header: "MEDIDA", dataKey: "Unidad" },
+              { header: "PESO", dataKey: "Peso" },
+            ],
+            theme: "plain"
+          });
+
+          //DESDE ACA EMPIEZA A CORRER EN BASE AL TAMAÑO DE LA TABLA
           
+          let finalTable = doc.autoTable.previous.finalY;
           //Aqui la parte del final
           let PiePagStyle = new Style(9, "bold", 1.5);
           let PiePagSection = new Section(
             doc,
-            x+145,
-            y+122,
+            130,
+            0,
             PiePagStyle,
             30
           );
-          PiePagSection.write(`TOTAL BULTOS: {this.state. .length}`, PiePagStyle)
-          y=y+130
+          PiePagSection.write(`TOTAL BULTOS: ${this.state.dataGuia.GuiaRemision.length}`, PiePagStyle)
+
+          y=finalTable+2
           doc.rect(x, y, 60, 25)
           doc.line(x, y+6, x+60,y+6)
           doc.rect(x+63, y, 80, 50)
