@@ -179,6 +179,10 @@ class RegistrosVentas extends Component {
     }
   }
 
+  handleMasReportesVentas(){
+    
+  }
+
   handleSavePDF() {
     const mmPageSize = [700, 450];
     const ptPageSize = mmPageSize.map(coord => coord * 2.83465);
@@ -362,6 +366,7 @@ class RegistrosVentas extends Component {
             txtPLE={this.exportTxtPLE}
             handleMonthPickerChange={this.handleMonthPickerChange}
             handleEnviarVenta={this.handleEnviarVenta}
+            handleMasReportesVentas={this.handleMasReportesVentas}
           />
         </div>
       </>
