@@ -25,6 +25,7 @@ class GuiaRemision extends React.Component{
                 Almacenes: []
             },
             IdSucursal:"",
+            ComentarioAdicional:"",
             IdEmpresa:"",
             Ruc:"",
             RazonSocial:"",
@@ -781,6 +782,9 @@ class GuiaRemision extends React.Component{
     newGuiaRemision = async(e) => {
         e.preventDefault();
         this.setState({loading:true, error:null});
+        if(this.state.Peso <= 0){
+            return Notify ("Debe ingresar el peso total","warning",1500)
+        }else{
         if(this.state.IdTipoDocumentoSunat == 2 || this.state.IdTipoDocumentoSunat == 4){
             try{
                 fetch("/api/guiaRemision/add", {
@@ -803,6 +807,8 @@ class GuiaRemision extends React.Component{
                     IdTransportista: this.state.IdTransportista, 
                     IdCoTransportista: this.state.IdCoTransportista, 
                     Peso: this.state.Peso, 
+                    ComentarioAdicional: this.state.ComentarioAdicional,
+                    numYCorrelativo: this.state.numYCorrelativoRV
                 }),
                 headers: {
                 Accept: "application/json",
@@ -848,6 +854,8 @@ class GuiaRemision extends React.Component{
                     IdTransportista: this.state.IdTransportista, 
                     IdCoTransportista: this.state.IdCoTransportista, 
                     Peso: this.state.Peso, 
+                    ComentarioAdicional: this.state.ComentarioAdicional,
+                    numYCorrelativo: this.state.numYCorrelativoRV
                 }),
                 headers: {
                   Accept: "application/json",
@@ -872,7 +880,7 @@ class GuiaRemision extends React.Component{
                 });
               }
         }
-        
+    }
     }
 
     render(){
@@ -1202,6 +1210,17 @@ class GuiaRemision extends React.Component{
                                             <label className="col-2" >PRODUCTOS</label> 
                                         </div>
                                         <div className="row form-group col-12">
+                                            <label className="col-3">*Peso aprox. de carga (Kg):</label> 
+                                            <input type="text"
+                                                onChange={this.handleChangeUnicos} 
+                                                name="Peso"
+                                                className="empresa_input form-control col-2" 
+                                                value={this.state.Peso}
+                                                required
+                                                disabled
+                                            /> 
+                                        </div>
+                                        <div className="row form-group col-12">
                                             <div className="col-2"></div>
                                             <div className="col-8">
                                                 <table className="table table-hover text-center">
@@ -1366,15 +1385,14 @@ class GuiaRemision extends React.Component{
                                             </div>
                                         </div>
                                         <div className="row form-group col-12">
-                                            <label className="col-3">*Peso aprox. de la carga (Kg): </label> 
-                                            <input type="text"
+                                            <label className="col-2" >Comentarios</label> 
+                                            <input required
+                                                name="ComentarioAdicional" 
+                                                className="empresa_input form-control col-10" 
+                                                type="text"
+                                                value={this.state.ComentarioAdicional}
                                                 onChange={this.handleChangeUnicos} 
-                                                name="Peso"
-                                                className="empresa_input form-control col-2" 
-                                                value={this.state.Peso}
-                                                required
-                                                disabled
-                                            /> 
+                                            />
                                         </div>
                                         <div className="row form-group col-12">
                                             <Link className="btn btn-secondary m-3" to="/GuiaRemision/List">

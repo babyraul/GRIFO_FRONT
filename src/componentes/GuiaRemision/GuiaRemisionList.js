@@ -210,6 +210,7 @@ class Empresas extends React.Component{
         await this.obtenerGuiaRemisionPorId(IdGuiaRemision)
         // console.log(this.state.dataGuia.GuiaRemision[0].SerieGR)
         //Capturar la data y construir el pdf
+        // console.log(this.state.dataGuia.GuiaRemision)
         const nombreArchivo = this.state.dataGuia.GuiaRemision[0].SerieGR + "-" + this.state.dataGuia.GuiaRemision[0].NumeroComprobanteGR;
         let seNum = nombreArchivo.slice(1,-8)
         // console.log(seNum)
@@ -422,27 +423,28 @@ class Empresas extends React.Component{
           //DESDE ACA EMPIEZA A CORRER EN BASE AL TAMAÑO DE LA TABLA
           
           let finalTable = doc.autoTable.previous.finalY;
-          if(pageHeight - finalTable < 54){ //50 es el tamaño del pie de pagina
-            console.log(pageHeight, " - ",finalTable)
-            doc.addPage();
-          }else {
-              console.log("menor")
-            }
-          //Aqui la parte del final
           let PiePagStyle = new Style(9, "bold", 1.5);
           let PiePagSection = new Section(
             doc,
-            130,
-            0,
+            145,
+            finalTable+4,
             PiePagStyle,
             30
           );
           PiePagSection.write(`TOTAL BULTOS: ${this.state.dataGuia.GuiaRemision.length}`, PiePagStyle)
+          if(pageHeight - finalTable < 54){ //50 es el tamaño del pie de pagina
+            // console.log(pageHeight, " - ",finalTable)
+            doc.addPage();
+          }else {
+              // console.log("menor")
+            }
+          //Aqui la parte del final
+          
 
           y=finalTable+2
           doc.rect(x, pageHeight-56, 60, 25)
           doc.line(x, pageHeight-50, x+60,pageHeight-50)
-          doc.rect(x+63, pageHeight-56, 80, 48)
+          doc.rect(x+63, pageHeight-56, 80, 25)
           doc.line(x+63,  pageHeight-50, x+63+80,pageHeight-50)
           doc.rect(x+63+83, pageHeight-56, 46, 48)
 
@@ -466,6 +468,19 @@ class Empresas extends React.Component{
           );
           PiePagSection.write(`NOMBRE:`, PiePagStyle)  
           PiePagSection.write(`RUC:`, PiePagStyle)  
+          PiePagStyle = new Style(8, "", 1.5);
+          PiePagSection = new Section(
+            doc,
+            x+65,
+            pageHeight-46,
+            PiePagStyle,
+            60
+          );
+          PiePagSection.write(`${this.state.dataGuia.GuiaRemision[0].IdMotivoDeTraslado} - ${this.state.dataGuia.GuiaRemision[0].NombreMotivoTraslado}`, PiePagStyle)
+          PiePagSection.write(`${this.state.dataGuia.GuiaRemision[0].DescripcionMotivoTraslado}`, PiePagStyle)  
+
+
+          
           doc.line(x+5, pageHeight-36, x+55,pageHeight-36)
           PiePagSection = new Section(
             doc,
@@ -478,7 +493,9 @@ class Empresas extends React.Component{
           //Comprobante de pago
           doc.rect(x, pageHeight-28, 60, 20)
           doc.line(x, pageHeight-22, x+60,pageHeight-22)
-          y = y+34
+          doc.rect(x+63, pageHeight-28, 80, 20)
+          doc.line(x+63, pageHeight-22, x+63+80,pageHeight-22)
+          // y = y+34
           PiePagStyle = new Style(9, "bold", 1.5);
           PiePagSection = new Section(
             doc,
@@ -488,7 +505,7 @@ class Empresas extends React.Component{
             0
           );
 
-          PiePagSection.write(`          COMPROBANTE DE PAGO`, PiePagStyle)
+          PiePagSection.write(`                 DOC. REFERENCIA                                                          COMENTARIOS `, PiePagStyle)
           
           PiePagStyle = new Style(8, "", 1.5);
           PiePagSection = new Section(
@@ -498,14 +515,29 @@ class Empresas extends React.Component{
             PiePagStyle,
             0
           );
-          PiePagSection.write(`TIPO: `, PiePagStyle)  
-          PiePagSection.write(`Nº: `, PiePagStyle) 
+          if(this.state.dataGuia.GuiaRemision[0].IdTipoDocumentoSunat == 1){
+            PiePagSection.write(`TIPO: VALE`, PiePagStyle) 
+          } else if(this.state.dataGuia.GuiaRemision[0].IdTipoDocumentoSunat == 2){
+            PiePagSection.write(`TIPO: FACTURA`, PiePagStyle) 
+          }else if(this.state.dataGuia.GuiaRemision[0].IdTipoDocumentoSunat == 4){
+            PiePagSection.write(`TIPO: BOLETA`, PiePagStyle) 
+          }
+            
+          PiePagSection.write(`Nº: ${this.state.dataGuia.GuiaRemision[0].numYCorrelativo}`, PiePagStyle) 
 
           //Motivos de Traslado contenido
           
           //RECIBI CONFORME
           doc.line(x+150, pageHeight-13, x+189,pageHeight-13)
           PiePagSection.write(`                                                                                                                                                                                                                       FIRMA, SELLO Y FECHA `, PiePagStyle) 
+          PiePagSection = new Section(
+            doc,
+            x+65,
+            pageHeight-18,
+            PiePagStyle,
+            0
+          );
+          PiePagSection.write(`AAAAAAAV${this.state.dataGuia.GuiaRemision[0].numYCorrelativo}`, PiePagStyle) 
 
 
 
@@ -525,7 +557,7 @@ class Empresas extends React.Component{
                 loading: false,
                 dataGuia: data
             })
-            console.log(data)
+            // console.log(data)
             this.obtenerNombreUbigeoSalida(data.GuiaRemision[0].IdUbigeoSalida);
             this.obtenerNombreUbigeoLlegada(data.GuiaRemision[0].IdUbigeoLlegada)
         }catch(error){
@@ -563,7 +595,7 @@ class Empresas extends React.Component{
                   Direccion: data[0].Direccion,
                   IdEmpresa:data[0].IdEmpresa
               });
-              console.log(data) 
+              // console.log(data) 
               await this.obtenerNombreUbigeo(data[0].IdUbigeo);
           } catch (error) {
               this.setState({
@@ -578,7 +610,7 @@ class Empresas extends React.Component{
         try {
             const response = await fetch(`/api/ubigeos/InfoUbigeoEmpresa/${IdUbigeo}`);
             const data = await response.json();
-            console.log(data)
+            // console.log(data)
             this.setState({
               NombresUbig: data
             });
@@ -595,7 +627,7 @@ class Empresas extends React.Component{
         try {
             const response = await fetch(`/api/ubigeos/InfoUbigeoEmpresa/${IdUbigeo}`);
             const data = await response.json();
-            console.log(data)
+            // console.log(data)
             this.setState({
               NombresUbigSalida: data
             });
@@ -612,7 +644,7 @@ class Empresas extends React.Component{
         try {
             const response = await fetch(`/api/ubigeos/InfoUbigeoEmpresa/${IdUbigeo}`);
             const data = await response.json();
-            console.log(data)
+            // console.log(data)
             this.setState({
               NombresUbigLlegada: data
             });
