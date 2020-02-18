@@ -179,6 +179,10 @@ class RegistrosVentas extends Component {
     }
   }
 
+  handleMasReportesVentas(){
+    
+  }
+
   handleSavePDF() {
     const mmPageSize = [700, 450];
     const ptPageSize = mmPageSize.map(coord => coord * 2.83465);
@@ -198,103 +202,103 @@ class RegistrosVentas extends Component {
       theme: "grid",
       columnStyles: {
         text: {
-          columnWidth: "wrap",
+          cellWidth: "wrap",
           overflow: "linebreak",
           halign: "right",
           valign: "middle"
         },
         CodigoUnicoOperacion: {
-          columnWidth: 25,
+          cellWidth: 25,
           halign: "right",
           valign: "middle",
           overflow: "linebreak"
         },
         FechaEmision: {
-          columnWidth: 25,
+          cellWidth: 25,
           halign: "right",
           valign: "middle",
           overflow: "linebreak"
         },
         FechaVencimiento: {
-          columnWidth: 28,
+          cellWidth: 28,
           halign: "right",
           valign: "middle",
           overflow: "linebreak"
         },
         TipoComprobante: {
-          columnWidth: 20,
+          cellWidth: 20,
           halign: "right"
         },
         Serie: {
-          columnWidth: 20,
+          cellWidth: 20,
           halign: "right"
         },
         NumeroComprobante: {
-          columnWidth: 20,
+          cellWidth: 20,
           halign: "right"
         },
         TipoDocumentoCliente: {
-          columnWidth: 20,
+          cellWidth: 20,
           halign: "right"
         },
         NroTipoDocumentoCliente: {
-          columnWidth: 30,
+          cellWidth: 30,
           halign: "right"
         },
         RazonSocial: {
-          columnWidth: 80,
+          cellWidth: 80,
           halign: "right"
         },
         Exportacion: {
-          columnWidth: 30,
+          cellWidth: 30,
           halign: "right"
         },
         Gravadas: {
-          columnWidth: 30,
+          cellWidth: 30,
           halign: "right"
         },
         Exoneradas: {
-          columnWidth: 30,
+          cellWidth: 30,
           halign: "right"
         },
         Inafectas: {
-          columnWidth: 30,
+          cellWidth: 30,
           halign: "right"
         },
         ISC: {
-          columnWidth: 30,
+          cellWidth: 30,
           halign: "right"
         },
         IGV: {
-          columnWidth: 30,
+          cellWidth: 30,
           halign: "right"
         },
         ICBPER: {
-          columnWidth: 30,
+          cellWidth: 30,
           halign: "right"
         },
         Total: {
-          columnWidth: 30,
+          cellWidth: 30,
           halign: "right"
         },
         TipoCambio: {
-          columnWidth: 30,
+          cellWidth: 30,
           halign: "right"
         },
         FechaComprobanteModificado: {
-          columnWidth: 30,
+          cellWidth: 30,
           halign: "right"
         },
         CodigoTipoComprobanteModificado: {
-          columnWidth: 20,
+          cellWidth: 20,
           halign: "right"
         },
         SerieComprobanteModificado: {
-          columnWidth: 20,
+          cellWidth: 20,
           halign: "right"
         },
         NumeroComprobanteModificado: {
-          columnWidth: 30,
+          cellWidth: 30,
           halign: "right"
         },
       },
@@ -362,6 +366,7 @@ class RegistrosVentas extends Component {
             txtPLE={this.exportTxtPLE}
             handleMonthPickerChange={this.handleMonthPickerChange}
             handleEnviarVenta={this.handleEnviarVenta}
+            handleMasReportesVentas={this.handleMasReportesVentas}
           />
         </div>
       </>

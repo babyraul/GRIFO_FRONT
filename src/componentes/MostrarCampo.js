@@ -3,7 +3,7 @@ import "./styles/MostrarCampo.css"
 
 const MostrarCampo = ({label, value, ...props}) => {
     return (
-        <div className="mostrar__campo form-group ml-5 mr-5">
+        <div className="mostrar_campo form-group">
             <label>{label}</label>
             <div {...props}>{value}</div>
         </div>

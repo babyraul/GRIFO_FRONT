@@ -41,6 +41,9 @@ class ProveedorNuevo extends React.Component{
     }
     componentDidMount(){
         this.listaUbigeos();
+        if(this.props.NumeroDocumento){
+            this.state.form.Ruc= this.props.NumeroDocumento
+        }
     }
 
     /* ******************************************************************
@@ -171,14 +174,14 @@ class ProveedorNuevo extends React.Component{
                     IdProveedor: 1,
                     IdTipoProveedor: this.state.form.IdTipoProveedor,
                     Ruc: this.state.form.Ruc,
-                    RazonSocial: this.state.form.RazonSocial,
+                    RazonSocial: this.state.form.RazonSocial.toString().toUpperCase(),
                     NombreComercial: this.state.form.NombreComercial,
                     Ubigeo: this.state.form.Ubigeo,
                     Direccion: this.state.form.Direccion,
                     Telefono: this.state.form.Telefono,
                     Celular: this.state.form.Celular,
                     Correo: this.state.form.Correo,
-                    Contacto: this.state.form.Contacto,
+                    Contacto: this.state.form.Contacto.toString().toUpperCase(),
                     AgentePercepcion: this.state.form.AgentePercepcion,
                     AgenteRetencion: this.state.form.AgenteRetencion,
                     EstadoSunat: this.state.form.EstadoSunat ? this.state.form.EstadoSunat : null,
@@ -200,12 +203,14 @@ class ProveedorNuevo extends React.Component{
             /* LUEGO DE REALIZAR EL REGISTRO REGRESAMOS A LA PAGINA DONDE LISTA LOS CLIENTES */
             // console.log(this.state.respuestaInsert);
             if (this.state.respuestaInsert == 'Insertado') {
+                debugger
+                const obtForm = this.state.form
                 if (this.props.sw) {
                     this.props.listaProveedores();
                 }else{
-                    // this.props.AsignarValorDoc(this.state.form);
+                    await this.props.AsignarValorDoc(obtForm);
                 }
-                this.props.onClose();
+                await this.props.onClose();
             }
 
 
@@ -254,7 +259,7 @@ class ProveedorNuevo extends React.Component{
                 });
             } else {
                 this.setState({
-                    msjerror: "Usuario No Existe en BD SUNAT"
+                    msjerror: "Contribuyente No Existe en BD SUNAT"
                 })
             }
 
