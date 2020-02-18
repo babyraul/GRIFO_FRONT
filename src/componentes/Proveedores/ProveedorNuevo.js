@@ -198,17 +198,24 @@ class ProveedorNuevo extends React.Component{
             
             this.setState({
                 loading: false,
-                respuestaInsert: rpta[0][0][0].estado,
+                respuestaInsert: parseInt(rpta[0][0][0].estado),
             });
             /* LUEGO DE REALIZAR EL REGISTRO REGRESAMOS A LA PAGINA DONDE LISTA LOS CLIENTES */
             // console.log(this.state.respuestaInsert);
-            if (this.state.respuestaInsert == 'Insertado') {
+            if (this.state.respuestaInsert != -1 ) // no es duplicado
+            {
                 debugger
+                this.setState({
+                    form:{
+                        ... this.state.form,
+                        IdProveedor: parseInt(rpta[0][0][0].estado),
+                    }
+                })
                 const obtForm = this.state.form
                 if (this.props.sw) {
                     this.props.listaProveedores();
                 }else{
-                    await this.props.AsignarValorDoc(obtForm);
+                    this.props.AsignarValorDoc(obtForm);
                 }
                 await this.props.onClose();
             }

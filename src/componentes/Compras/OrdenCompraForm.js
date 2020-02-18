@@ -21,11 +21,11 @@ class OrdenCompraForm extends React.Component{
                 <div>
                 <div className="form-row">
                     <div className="col-3">
-                        <label> Nro OC</label>
+                        {/* <label> Nro OC</label> */}
                         <input type="text" name="NroOC" className="form-control" placeholder="# orden"  disabled/>
                     </div>
                     <div className="col-9">
-                        <label> Proveedor</label>
+                        {/* <label> Proveedor</label> */}
                         <input type="text" name="NroOC" className="form-control" placeholder="# orden" value={this.props.form.Ruc + ' :: ' + this.props.form.NomProveedor} disabled/>
                     </div>
                 </div>
@@ -41,7 +41,7 @@ class OrdenCompraForm extends React.Component{
                                     <a className="nav-link" id="pills-oc-tab" data-toggle="pill" href="#pills-oc" role="tab" aria-controls="pills-oc" aria-selected="false">Datos Orden de Compra</a>
                                 </li>
                                 <li className="nav-item">
-                                    <a className="nav-link" id="pills-items-tab" data-toggle="pill" href="#pills-items" role="tab" aria-controls="pills-items" aria-selected="false">Lista de Items</a>
+                                    <a className={this.props.form.IdOrdenCompra? "nav-link": "nav-link disabled"} id="pills-items-tab" data-toggle="pill" href="#pills-items" role="tab" aria-controls="pills-items" aria-selected="false">Lista de Items</a>
                                 </li>
                             </ul>
 
@@ -62,17 +62,19 @@ class OrdenCompraForm extends React.Component{
                                                 />
                                                 <div className="form-group-append">
                                                     <button 
-                                                        type="submit" 
-                                                        className="btn btn-outline-secondary"
+                                                        type="button" 
+                                                        className="btn btn-outline-secondary "
                                                         onClick={this.props.handleClickRuc}
+                                                        title='buscar'
                                                     >
-                                                        RUC
+                                                    <i className="fas fa-search"/>
                                                     </button>
                                                 </div>
                                             </div>
                                         </div>
                                         <div className="col-3 mt-4">
                                                 <BotonAddProveedor
+                                                    type="button"
                                                     name="BtnAddProveedor"
                                                     onClick={this.props.handleClickNuevoProveedor}
                                                     title="agregar proveedor"
@@ -134,12 +136,12 @@ class OrdenCompraForm extends React.Component{
                                             <div className="form-check m-3">
                                                 <input  className="form-check-input" 
                                                         type="checkbox" 
-                                                        name ="IncluyeIgv" 
-                                                        checked={this.props.form.IncluyeIgv} 
-                                                        id="IncluyeIgv"
+                                                        name ="IncluyeIGV" 
+                                                        checked={this.props.form.IncluyeIGV} 
+                                                        id="IncluyeIGV"
                                                         onChange={this.props.handleChangeCheckBox}
                                                 />
-                                                <label className="form-check-label" htmlFor="IncluyeIgv">Incluye IGV</label>
+                                                <label className="form-check-label" htmlFor="IncluyeIGV">Incluye IGV</label>
                                             </div>
                                         </div>
                                     </div>
@@ -271,9 +273,9 @@ class OrdenCompraForm extends React.Component{
                     {/* Totales */}
                     <div className="p-2">
                         <div className="card border-info mb-3">
-                            <div className="card-header text-center">Totales</div>
+                            {/* <div className="card-header text-center">Totales</div> */}
                             <div className="card-body">
-                                    
+                                    <p>Total: </p>
                             </div>
                         </div>
                     </div>
@@ -281,13 +283,14 @@ class OrdenCompraForm extends React.Component{
 
                 {/* Botones de Acción */}
                 <div className="form-row justify-content-center" >
-                    <button type="submit" className="btn btn-secondary mr-2" onClick={this.props.handleCloseModal}>Cancelar</button>
-                    <button type="submit" className="btn btn-info" onClick={this.props.onSubmit}>Registrar OC</button>
+                    <button type="button" className="btn btn-secondary mr-2" onClick={this.props.handleCloseModalOC}>Cancelar</button>
+                    <button type="button" className="btn btn-info" onClick={this.props.handleSubmit}>{this.props.accion=='Nuevo'? 'Crear OC': 'Actualizar OC'}</button>
                 </div>
             
-                {<ModalProveedor  isOpen={this.props.form.modalIsOpen} onClose={this.props.handleCloseModal}
+                {<ModalProveedor  isOpen={this.props.form.modalProveedorIsOpen} onClose={this.props.handleCloseModalProv}
                                 title="NUEVO PROVEEDOR" >
-                                <ProveedorNuevo onClose={this.props.handleCloseModal} 
+                                <ProveedorNuevo 
+                                    onClose={this.props.handleCloseModalProv} 
                                     NumeroDocumento={this.props.form.Ruc}
                                     AsignarValorDoc = {this.props.AsignarValorDoc}
                                 />

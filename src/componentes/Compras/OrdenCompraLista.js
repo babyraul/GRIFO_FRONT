@@ -7,9 +7,10 @@ import "react-table/react-table.css";
 import matchSorter from 'match-sorter';
 import Modal from '../clientes/ClienteModal';
 // import Modal from '../Modal';
-// import ProveedorEditar from './ProveedorEditar';
 import OrdenCompraNueva from './OrdenCompraNueva';
-import { BotonEditar, BotonDelete, BotonAdd, BotonLetras } from '../Plantillas/Botones';
+import OrdenCompraEditar from './OrdenCompraEditar';
+import { BotonEditar, BotonDelete, BotonAdd, BotonLetras, BotonProcesarPequeno } from '../Plantillas/Botones';
+import swal from "sweetalert";
 
 
 class OrdenCompraLista extends React.Component{
@@ -19,14 +20,20 @@ class OrdenCompraLista extends React.Component{
         this.state={
             buscar:"",
             modalIsOpen:false,
+            accion: '',
 
             loading: true,
             error:null,
             data:[],
             itemordencompra:{
                 idordencompra:null,
-                nomproveedor:'',
+                nroserie:'',
             },
+
+            itemproveedor:{
+                nomproveedor: '',
+                idproveedor: null,
+            }
         }
     }
 
@@ -40,7 +47,75 @@ class OrdenCompraLista extends React.Component{
         clearInterval(this.intervalId);
     }
     
+    handleClickNuevo = async (e)=>{
+        console.log('ingreso')
+        // await this.crearOrdenCompra();
+        this.setState({
+            modalIsOpen:true,
+            swPrincipal:1,
+            accion: 'Nuevo'
+        })
+
+    }
+
+    handleClickEditar = async (reg)=>{
+        console.log('ingreso')
+        // await this.crearOrdenCompra();
+        this.setState({
+            modalIsOpen:true,
+            swPrincipal:1,
+            accion: 'Editar',
+            itemordencompra:{
+                idordencompra: reg.IdOrdenCompra,
+                nroserie: reg.Numero,
+            },
+        })
+
+    }
+
+    crearOrdenCompra = async () => {
+        try {
+            const config = {
+                method: 'POST',
+                headers: {
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    IdOrdenCompra: '1',
+                    FechaRegistro: null,
+                    FechaEmision:null,
+                    FechaEntrega: null,
+                    Serie: null,
+                    Numero: null,
+                    IdMoneda: null,
+                    TipoCambio: null,
+                    IdUsuario: null,
+                    IdSucursal: '1',
+                    Estado: 'Por Procesar',
+                    IdAlmacen: null,
+                    Glosa: null,
+                    IdProveedor : null,             
+                })
+            };
+            debugger
+            const response = await fetch(`/api/ordenescompra/add/`, config);
+            const rpta = await response.json();
+            this.setState({
+                itemordencompra: {
+                    idordencompra: rpta[0][0][0].estado
+                }
+            })
+        } catch (error) {
+            this.setState({
+                loading: false,
+                error: error,
+            });
+        }
+    };
+
     listaOrdenesCompraPorSucursal = async () =>{
+        
             this.setState({loading:true, error:null});
             try {
                 // const response = await fetch(`/api/clientes/${this.state.buscar}`);
@@ -66,10 +141,90 @@ class OrdenCompraLista extends React.Component{
         });
     }
 
+    handleClickEliminarOC = (reg) =>{
+        swal({
+            title: 'Cuidado...! ',
+            text: `Desea Eliminar la Orden de Compra Nro: ${reg.Numero}?`,
+            icon:'error',
+            buttons: [
+                'No',
+                'Si'
+              ],
+        }).then((isConfirm)=>{
+            if(isConfirm){
+                this.eliminarOC(reg);
+                
+            }else{
+            }
+        })
+    }
+
+    eliminarOC = async (reg) =>{
+        var id = reg.IdOrdenCompra
+        console.log(reg);
+        try {
+            if(id){
+                const response= await fetch(`/api/ordenescompra/delete/${id}`,{
+                    method:"DELETE",
+                    headers: {
+                        Accept: "application/json",
+                        "Content-Type": "application/json"
+                    }
+                });
+                const rpta = await response.json();
+
+                if(rpta){
+                    swal({
+                        title: 'Atención...! ',
+                        text: `Orden de Compra eliminada correctamente...`,
+                        icon:'success'
+                    })
+                    this.listaOrdenesCompraPorSucursal();
+                }
+                debugger
+                console.log(rpta);
+            }
+        } catch (error) {
+            this.setState({
+                loading: false,
+                error: error
+            });
+        }
+
+    }
+
+    handleClickProcesarOC = (reg) =>{
+        swal({
+            title: 'Atención...! ',
+            text: `Está seguro de Procesar la OC?`,
+            icon:'info',
+            buttons: [
+                'No',
+                'Si'
+              ],
+        }).then((isConfirm)=>{
+            if(isConfirm){
+                this.ProcesarOC(reg)
+                swal({
+                    title:'Orde de Compra Procesada'
+                })
+            }else{
+                swal({
+                    title:'No hacer nada'
+                })
+            }
+        })
+    }
+
+    ProcesarOC = (reg) => {
+
+    }
+
     handleOpenModal = (e) => {
         console.log("Nombre Proveedor: ",e.target.value);
         this.setState({
             modalIsOpen:true,
+            accion:'Nuevo',
             itemproveedor:{
                 ... this.state.itemproveedor,
                 nomproveedor: e.target.value,
@@ -79,21 +234,12 @@ class OrdenCompraLista extends React.Component{
     }
   
     handleCloseModal = (e) => {
-        this.setState({modalIsOpen:false})
-    }
-
-    handleClickNuevo = (e)=>{
-        console.log('ingreso')
+        debugger
         this.setState({
-            modalIsOpen:true,
-            swPrincipal:1,
-            itemproveedor:{
-                ... this.state.itemproveedor,
-                idproveedor: null,
-            }
+            modalIsOpen:false
         })
-
     }
+
 
     acciones(f){
         return(
@@ -141,8 +287,13 @@ class OrdenCompraLista extends React.Component{
                             <p className="card-text">Notas de Ayuda...</p>
                         </div>
                         <Modal  isOpen={this.state.modalIsOpen} onClose={this.handleCloseModal}
-                                        title="NUEVO PROVEEDOR" >
-                                        <OrdenCompraNueva onClose={this.handleCloseModal} listaOrdenesCompraPorSucursal={this.listaOrdenesCompraPorSucursal} sw="1"/>
+                                        title="NUEVA ORDEN DE COMPRA" >
+                                        <OrdenCompraNueva 
+                                            onClose={this.handleCloseModal} 
+                                            listaOrdenesCompraPorSucursal={this.listaOrdenesCompraPorSucursal} 
+                                            accion={this.state.accion}
+                                            itemordencompra = {this.state.itemordencompra}
+                                        />
                         </Modal>
                     </div>
             );
@@ -153,7 +304,7 @@ class OrdenCompraLista extends React.Component{
                             <div align ="right" className="mr-4 mb-2">
                                 {/* <Link className="btn btn-primary " to= "/nuevocliente">+ Nuevo Cliente</Link> */}
                                 <BotonAdd 
-                                    title="Nuevo Proveedor"
+                                    title="Nueva Orden de Compra"
                                     onClick={this.handleClickNuevo}>
                                 </BotonAdd>
                             </div>
@@ -179,7 +330,8 @@ class OrdenCompraLista extends React.Component{
                                                 getProps: (state, rowInfo, column) => {
                                                     return {
                                                         style: {
-                                                            background: rowInfo && rowInfo.row.Estado === 'Inactivo' ? '#FEEBEB' : null,
+                                                            background: rowInfo && rowInfo.row.Estado === 'Por Procesar' ? '#FEEBEB' : null,
+                                                            textAlign: "center"
                                                         },
                                                     };
                                                 },
@@ -197,7 +349,7 @@ class OrdenCompraLista extends React.Component{
                                                 getProps: (state, rowInfo, column) => {
                                                     return {
                                                         style: {
-                                                            background: rowInfo && rowInfo.row.Estado === 'Inactivo' ? '#FEEBEB' : null,
+                                                            background: rowInfo && rowInfo.row.Estado === 'Por Procesar' ? '#FEEBEB' : null,
                                                         },
                                                     };
                                                 },
@@ -215,7 +367,7 @@ class OrdenCompraLista extends React.Component{
                                                 getProps: (state, rowInfo, column) => {
                                                     return {
                                                         style: {
-                                                            background: rowInfo && rowInfo.row.Estado === 'Inactivo' ? '#FEEBEB' : null,
+                                                            background: rowInfo && rowInfo.row.Estado === 'Por Procesar' ? '#FEEBEB' : null,
                                                         },
                                                     };
                                                 },
@@ -233,7 +385,7 @@ class OrdenCompraLista extends React.Component{
                                                 getProps: (state, rowInfo, column) => {
                                                     return {
                                                         style: {
-                                                            background: rowInfo && rowInfo.row.Estado === 'Inactivo' ? '#FEEBEB' : null,
+                                                            background: rowInfo && rowInfo.row.Estado === 'Por Procesar' ? '#FEEBEB' : null,
                                                         },
                                                     };
                                                 },
@@ -251,7 +403,8 @@ class OrdenCompraLista extends React.Component{
                                                 getProps: (state, rowInfo, column) => {
                                                     return {
                                                         style: {
-                                                            background: rowInfo && rowInfo.row.Estado === 'Inactivo' ? '#FEEBEB' : null,
+                                                            background: rowInfo && rowInfo.row.Estado === 'Por Procesar' ? '#FEEBEB' : null,
+                                                            textAlign: "center"
                                                         },
                                                     };
                                                 },
@@ -269,7 +422,8 @@ class OrdenCompraLista extends React.Component{
                                                 getProps: (state, rowInfo, column) => {
                                                     return {
                                                         style: {
-                                                            background: rowInfo && rowInfo.row.Estado === 'Inactivo' ? '#FEEBEB' : null,
+                                                            background: rowInfo && rowInfo.row.Estado === 'Por Procesar' ? '#FEEBEB' : null,
+                                                            textAlign: "center"
                                                         },
                                                     };
                                                 },
@@ -288,7 +442,8 @@ class OrdenCompraLista extends React.Component{
                                                 getProps: (state, rowInfo, column) => {
                                                     return {
                                                         style: {
-                                                            background: rowInfo && rowInfo.row.Estado === 'Inactivo' ? '#FEEBEB' : null,
+                                                            background: rowInfo && rowInfo.row.Estado === 'Por Procesar' ? '#FEEBEB' : null,
+                                                            textAlign: "right"
                                                         },
                                                     };
                                                 },
@@ -298,12 +453,15 @@ class OrdenCompraLista extends React.Component{
                                                 Header: "Estado",
                                                 id:"Estado",
                                                 accessor: "Estado",
+
                                                 // headerClassName:'card-header bg-dark text-white',
                                                 width:'150',
+                                                Cell: row => <div style={{ textAlign: "center" }}>{row.value}</div>,
+
                                                 getProps: (state, rowInfo, column) => {
                                                     return {
                                                         style: {
-                                                            background: rowInfo && rowInfo.row.Estado === 'Inactivo' ? '#FEEBEB' : null,
+                                                            background: rowInfo && rowInfo.row.Estado === 'Por Procesar' ? '#FEEBEB' : null,
                                                         },
                                                     };
                                                 },
@@ -326,6 +484,7 @@ class OrdenCompraLista extends React.Component{
                                                     onChange={event => onChange(event.target.value)}
                                                     style={{ width: "100%" }}
                                                     value={filter ? filter.value : "Todos"}
+                                                    
                                                     >
                                                         <option value="Todos">Todos</option>
                                                         <option value="Por Procesar">Por Procesar</option>
@@ -337,19 +496,44 @@ class OrdenCompraLista extends React.Component{
                                             },
                                             {
                                                 Header: "Acciones",
-                                                accessor: "IdProveedor",
+                                                accessor: "IdOrdenCompra",
                                                 // headerClassName:'card-header bg-dark text-white',
-                                                width:'150',
+                                                width:'220',
                                                 filterable: false,
                                                 Cell: (f) => {
                                                     return(
-                                                        <div>
-                                                                <BotonEditar id={f.value} value={f.original.RazonSocial}  onClick={this.handleOpenModal} 
-                                                                className="mr-2"
-                                                                title="Ver" />
+                                                        <div align='center'>
+                                                                <BotonEditar id={f.value} 
+                                                                    value={f.original.RazonSocial}  
+                                                                    onClick={
+                                                                        ()=>{
+                                                                            this.handleClickEditar(f.original)
+                                                                        }
+                                                                    } 
+                                                                    title="Ver" 
+                                                                />
                                             
-                                                                <BotonDelete id={f.value} value={f.original.RazonSocial} onClick={this.handleOpenModal} 
-                                                                title="Anular"/>            
+                                                                <BotonProcesarPequeno 
+                                                                    id={f.value} 
+                                                                    value={f.original.RazonSocial} 
+                                                                    onClick={
+                                                                        ()=>{
+                                                                            this.handleClickProcesarOC(f.original)
+                                                                        }
+                                                                    } 
+                                                                    title="Procesar Orden de Compra"
+                                                                />            
+
+                                                                <BotonDelete 
+                                                                    id={f.value} 
+                                                                    value={f.original.RazonSocial} 
+                                                                    onClick={
+                                                                        ()=>{
+                                                                            this.handleClickEliminarOC(f.original)
+                                                                        }
+                                                                    } 
+                                                                    title="Anular"
+                                                                />            
                                                         </div>
                                                     )                                            
                                                 },
@@ -358,7 +542,9 @@ class OrdenCompraLista extends React.Component{
                                         ]
                                     },
                                 ]}
-                                 defaultPageSize={10}
+                                
+                                defaultPageSize={10}
+                                // showPagination={false}
                                 //pageSize={10}
                                 className="-striped -highlight"
                                 // Text de paginación
@@ -371,22 +557,32 @@ class OrdenCompraLista extends React.Component{
                                 rowsText= 'filas'    
                                 // width='100%'  
                                 style={{
-                                    width: "100%"
+                                    width: "100%",
+                                    fontSize: "15px"
                                 }}                  
                                 pageSizeOptions= {[5, 10, 20, 25, 50, 100]}
                                 
                                 />
                                 {
-                                    this.state.modalIsOpen && this.state.itemproveedor.idproveedor ?
+                                    this.state.modalIsOpen && this.state.accion == 'Editar' ?
                                     <Modal   isOpen={this.state.modalIsOpen} onClose={this.handleCloseModal} width='900px'
-                                        title={"MODIFICAR OC: " + this.state.itemproveedor.nomproveedor}  >
-                                        {/* <ProveedorEditar idproveedor={this.state.itemproveedor.idproveedor} onClose={this.handleCloseModal}
-                                        listaProveedores={this.listaProveedores}/> */}
+                                        title={"MODIFICAR OC: "}  >
+                                        <OrdenCompraEditar 
+                                                idproveedor={this.state.itemproveedor.idproveedor} 
+                                                onClose={this.handleCloseModal} 
+                                                listaOrdenesCompraPorSucursal={this.listaOrdenesCompraPorSucursal} 
+                                                itemordencompra = {this.state.itemordencompra}
+                                        />
                                     </Modal>
                                     :
                                     <Modal  isOpen={this.state.modalIsOpen} onClose={this.handleCloseModal} width='900px'
                                         title="NUEVA ORDEN DE COMPRA" >
-                                        <OrdenCompraNueva onClose={this.handleCloseModal} listaOrdenesCompraPorSucursal={this.listaOrdenesCompraPorSucursal} accion='Nuevo'/>
+                                        <OrdenCompraNueva 
+                                                onClose={this.handleCloseModal} 
+                                                listaOrdenesCompraPorSucursal={this.listaOrdenesCompraPorSucursal} 
+                                                accion={this.state.accion}
+                                                itemordencompra = {this.state.itemordencompra}
+                                        />
                                     </Modal>
 
                                 }

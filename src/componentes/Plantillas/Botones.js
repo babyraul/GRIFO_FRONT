@@ -101,3 +101,4 @@ export const BotonAddProveedor = botonGenerator("boton__verdeClaro--Pequeño",(<
 
 export const BotonDeletePequeno = botonGenerator("boton__outline-maspequeno--r ml-3",(<i className="fas fa-trash-alt"/>));
 
+export const BotonProcesarPequeno = botonGenerator("boton__outline-pequeno--c ml-3",(<i className="fas fa-check-square"/>));

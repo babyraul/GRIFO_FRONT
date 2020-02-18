@@ -51,10 +51,12 @@ function ListItems(props) {
                             return(
                                 <div align='center'>
                                         <BotonDeletePequeno
-                                            title="Eliminar"
-                                            onClick={()=>props.handleEliminarItem(
-                                                f.original
-                                            )}
+                                            title = "Eliminar"
+                                            type = 'button'
+                                            onClick={
+                                                ()=>props.handleEliminarItem(
+                                                f.original)
+                                            }
                                         />
                                 </div>
                             )                                            
@@ -63,9 +65,11 @@ function ListItems(props) {
                 ]}
                 
                 defaultPageSize={20}
+                showPagination={false}
                 style={{
-                    height: "300px",
-                    width: "100%"
+                    height: "250px",
+                    width: "100%",
+                    fontSize: "14px"
                 }}
                 className="-striped -highlight"
             />
