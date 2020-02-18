@@ -17,6 +17,10 @@ class GuiaRemisionEdit extends React.Component{
             dataMotivos: {
                 Motivos: []
             },
+            dataGuia: {
+                GuiaRemision:[]
+              },
+            AddOrEdit:"Edit",
             IdAlmacen:'',
             dataAlmacenes:{
                 Almacenes: []
@@ -139,6 +143,8 @@ class GuiaRemisionEdit extends React.Component{
             this.setState({
                 loading: false,
                 dataGuia: data,
+                DetallesVentaNuevo: data.GuiaRemision,
+                AddOrEdit: "Edit",
                 FechaDeEmision: data.GuiaRemision[0].FechaEmision,
                 FechaDeInicioDeTraslado: data.GuiaRemision[0].FechaInicioTraslado,
                 IdTipoDocumentoSunat: data.GuiaRemision[0].IdTipoDocumentoSunat,
@@ -257,6 +263,7 @@ class GuiaRemisionEdit extends React.Component{
     async handleTipoDocSunatChange (e){
         // console.log(e.value == ) 
         this.setState({
+            AddOrEdit:"nuevo",
             Venta: [],
             DetallesVenta: [],
             DetallesVentaNuevo:[],
@@ -319,14 +326,31 @@ class GuiaRemisionEdit extends React.Component{
         // console.log(IdRegistroVentas)
         this.handleOnCloseModal()
         this.ObtenerVenta(IdRegistroVentas)
+        if(this.state.AddOrEdit != "Edit"){
         this.ObtenerDetalleVenta(IdRegistroVentas)
+    } else {
+        this.CargarProductosDeDetalleGuia()
+    }
     }
 
     obtenerV = (IdVales) => {
         // console.log(IdVales)
         this.handleOnCloseModal()
         this.ObtenerVale(IdVales)
-        this.ObtenerDetalleVale(IdVales)
+        if(this.state.AddOrEdit != "Edit"){
+            this.ObtenerDetalleVale(IdVales)
+        } else {
+            this.CargarProductosDeDetalleGuia()
+        }
+    }
+    CargarProductosDeDetalleGuia = async() => {
+        console.log(this.state.dataGuia)
+            this.setState({
+            DetallesVentaNuevo:this.state.dataGuia.GuiaRemision,
+            DetallesVenta: this.state.dataGuia.GuiaRemision,
+            isLoading: false
+            })
+        
     }
 
     ObtenerVale = async(IdVales) => {
@@ -371,10 +395,13 @@ class GuiaRemisionEdit extends React.Component{
             .catch(error => this.setState({ error, isLoading: false }));    
         }
 
+    
+
         ObtenerDetalleVenta = async(IdRegistroVentas) => {
             fetch(`/api/ventas/detalles/${IdRegistroVentas}`)
             .then(response => response.json())
             .then(DetallesVenta =>{
+                console.log(DetallesVenta)
                 this.setState({
                 DetallesVentaNuevo:[],
                 DetallesVenta: DetallesVenta.respuesta,

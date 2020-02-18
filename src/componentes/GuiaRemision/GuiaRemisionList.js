@@ -348,7 +348,7 @@ class Empresas extends React.Component{
             x+2,
             y+10,
             destinatarioTransporteStyle,
-            80
+            95
           );
           destinatarioTransporteSection.write(`APELLIDOS Y NOMBRES O RAZON SOCIAL: `, destinatarioTransporteStyle)
           destinatarioTransporteSection.write(`           ${this.state.dataGuia.GuiaRemision[0].Cliente.toUpperCase()}`, destinatarioTransporteStyle)
