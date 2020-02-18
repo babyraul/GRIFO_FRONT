@@ -32,6 +32,10 @@ class Dashboard extends Component {
     this.handleVerVentasTurnosActivosEmpresa = this.handleVerVentasTurnosActivosEmpresa.bind(
       this
     );
+
+    this.handleVerProductosAgotarStock = this.handleVerProductosAgotarStock.bind(
+      this
+    );
   }
 
   componentDidMount() {
@@ -94,9 +98,6 @@ class Dashboard extends Component {
     this.props.history.push("/dashboard/ventas/turnosactivos/empresa")
   }
   
-  handleVerVentasTurnosActivosEmpresa(){
-    this.props.history.push("/dashboard/ventas/turnosactivos/empresa")
-  }
 
   render() {
     return (
@@ -121,7 +122,7 @@ class Dashboard extends Component {
                 Total de Compras registradas en Sucursal de los turnos activos
               </div>
             </div> */}
-            <div type="button" className="dashboard__content--item-d" title="Haz clic para ver detalles" onClick={this.handleVerVentasTurnosActivosEmpresa}>
+            <div type="button" className="dashboard__content--item-d" title="Haz clic para ver detalles" onClick={this.handleVerProductosAgotarStock}>
               <div>
               <i className="fas fa-boxes"></i>
                 Total de Productos Próximos en agotar Stock
