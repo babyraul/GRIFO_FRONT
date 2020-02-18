@@ -566,7 +566,7 @@ class GuiaRemision extends React.Component{
     }
 
     handleAlmacenChange(e){
-        // console.log(e.value) 
+        console.log(e.value) 
         this.state.IdAlmacen = e.value
         this.cargarUbigeoAlmacen(e.value)
         // console.log("IdAlmacen ", e.value)
@@ -808,7 +808,8 @@ class GuiaRemision extends React.Component{
                     IdCoTransportista: this.state.IdCoTransportista, 
                     Peso: this.state.Peso, 
                     ComentarioAdicional: this.state.ComentarioAdicional,
-                    numYCorrelativo: this.state.numYCorrelativoRV
+                    numYCorrelativo: this.state.numYCorrelativoRV,
+                    IdAlmacenSalida: this.state.IdAlmacen
                 }),
                 headers: {
                 Accept: "application/json",

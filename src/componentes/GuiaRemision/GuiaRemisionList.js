@@ -16,7 +16,7 @@ import matchSorter from 'match-sorter';
 import ReactExport from "react-data-export";
 import "react-moment";
 import moment from "moment";
-import { BotonPDF, BotonExcel, BotonAdd, BotonPDFList } from "../Plantillas/Botones";
+import { BotonPDF, BotonExcel, BotonAdd, BotonPDFList, BotonEditar } from "../Plantillas/Botones";
 const ExcelFile = ReactExport.ExcelFile;
 const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
 
@@ -426,12 +426,12 @@ class Empresas extends React.Component{
           let PiePagStyle = new Style(9, "bold", 1.5);
           let PiePagSection = new Section(
             doc,
-            145,
+            134,
             finalTable+4,
             PiePagStyle,
-            30
+            60
           );
-          PiePagSection.write(`TOTAL BULTOS: ${this.state.dataGuia.GuiaRemision.length}`, PiePagStyle)
+          PiePagSection.write(`TOTAL ITEMS: ${this.state.dataGuia.GuiaRemision.length}     PESO: ${this.state.dataGuia.GuiaRemision[0].PesoTotal} Kg`, PiePagStyle)
           if(pageHeight - finalTable < 54){ //50 es el tamaño del pie de pagina
             // console.log(pageHeight, " - ",finalTable)
             doc.addPage();
@@ -789,11 +789,18 @@ class Empresas extends React.Component{
                                             filterable: false,
                                             Cell: (f) => {
                                                 return (
-                                                    <BotonPDFList
+                                                    <reactFragment>
+                                                      <BotonEditar
+                                                      to={"/guiaRemision/Edit/" + f.original.IdGuiaRemision}
+                                                      title="Editar"
+                                                    />
+                                                      <BotonPDFList
                                                         // to={"/almacenes/edit/" + f.original.IdAlmacen}
                                                         title="Guardar PDF"
                                                         onClick={() => this.handleSavePDFitem(f.original.IdGuiaRemision)}
                                                     />
+                                                    </reactFragment>
+                                                    
                                                 );
                                             },
                                         },
