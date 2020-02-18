@@ -154,19 +154,40 @@ class GuiaRemisionEdit extends React.Component{
                 DireccionDeLlegada: data.GuiaRemision[0].DireccionLlegada, 
                 IdVehiculo: data.GuiaRemision[0].IdVehiculo, 
                 IdTransportista: data.GuiaRemision[0].IdTransportista, 
-                IdCoTransportista: data.GuiaRemision[0].IdCoTransportista, 
+                HabilitarCoPiloto: data.GuiaRemision[0].IdCoTransportista == null?false:true,
                 Peso: data.GuiaRemision[0].PesoTotal, 
                 ComentarioAdicional: data.GuiaRemision[0].ComentarioAdicional,
                 numYCorrelativo: data.GuiaRemision[0].numYCorrelativoRV
             })
             this.cargarUbigeoAlmacen(data.GuiaRemision[0].IdAlmacenSalida)
             this.getUbigeoById(data.GuiaRemision[0].IdUbigeoLlegada)
+            this.getCoTransportista(data.GuiaRemision[0].IdCoTransportista);
             // console.log(data)
             // this.obtenerNombreUbigeoSalida(data.GuiaRemision[0].IdUbigeoSalida);
             // this.obtenerNombreUbigeoLlegada(data.GuiaRemision[0].IdUbigeoLlegada)
         }catch(error){
             this.setState({loading: false, error: error})
         }
+      }
+
+      getCoTransportista = async(IdCoTransportista) => {
+
+        console.log(this.state.HabilitarCoPiloto)
+        const coTransportistas = this.state.dataTransportistas.Transportistas.filter(coTransportista => {
+            return coTransportista.IdTransportista != this.state.IdTransportista
+        })
+        await Promise.all([
+            this.ListaTransportistas(coTransportistas)
+        ]).then(() => {
+                if(this.state.HabilitarCoPiloto == true){
+                this.setState({ 
+                    dataCoTransportistas:coTransportistas,
+                    IdCoTransportista: IdCoTransportista
+                })
+            }
+        })
+
+        
       }
       getUbigeoById = async (IdUbigeoLlegada) => { //Filtros
         const UbigeoLlegada = this.state.dataUbigeos.results.filter(obj => {
