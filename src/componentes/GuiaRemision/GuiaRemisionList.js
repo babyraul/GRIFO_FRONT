@@ -264,7 +264,7 @@ class Empresas extends React.Component{
           EmpresaTittleSection.write(`${this.state.dataSucursal[0].Nombre}: ${this.state.dataSucursal[0].Direccion} - ${this.state.NombresUbig[0].NombreRegion.toUpperCase()} - ${this.state.NombresUbig[0].Provincia.toUpperCase()} - ${this.state.NombresUbig[0].Distrito.toUpperCase()}`, EmpresaTittleStyle);
             y=y+3
           //Empiezo a manejar el style y section 
-          EmpresaTittleStyle = new Style(8, "", 1.5);
+          EmpresaTittleStyle = new Style(8, "normal", 1.5);
           EmpresaTittleSection = new Section(
             doc,
             x,
@@ -422,6 +422,12 @@ class Empresas extends React.Component{
           //DESDE ACA EMPIEZA A CORRER EN BASE AL TAMAÑO DE LA TABLA
           
           let finalTable = doc.autoTable.previous.finalY;
+          if(pageHeight - finalTable < 54){ //50 es el tamaño del pie de pagina
+            console.log(pageHeight, " - ",finalTable)
+            doc.addPage();
+          }else {
+              console.log("menor")
+            }
           //Aqui la parte del final
           let PiePagStyle = new Style(9, "bold", 1.5);
           let PiePagSection = new Section(
@@ -434,17 +440,17 @@ class Empresas extends React.Component{
           PiePagSection.write(`TOTAL BULTOS: ${this.state.dataGuia.GuiaRemision.length}`, PiePagStyle)
 
           y=finalTable+2
-          doc.rect(x, y, 60, 25)
-          doc.line(x, y+6, x+60,y+6)
-          doc.rect(x+63, y, 80, 50)
-          doc.line(x+63, y+6, x+63+80,y+6)
-          doc.rect(x+63+83, y, 46, 50)
+          doc.rect(x, pageHeight-56, 60, 25)
+          doc.line(x, pageHeight-50, x+60,pageHeight-50)
+          doc.rect(x+63, pageHeight-56, 80, 48)
+          doc.line(x+63,  pageHeight-50, x+63+80,pageHeight-50)
+          doc.rect(x+63+83, pageHeight-56, 46, 48)
 
           PiePagStyle = new Style(9, "bold", 1.5);
           PiePagSection = new Section(
             doc,
             x+2,
-            y+4,
+            pageHeight-52,
             PiePagStyle,
             0
           );
@@ -454,30 +460,30 @@ class Empresas extends React.Component{
           PiePagSection = new Section(
             doc,
             x+2,
-            y+10,
+            pageHeight-46,
             PiePagStyle,
             60
           );
           PiePagSection.write(`NOMBRE:`, PiePagStyle)  
           PiePagSection.write(`RUC:`, PiePagStyle)  
-          doc.line(x+5, y+19, x+55,y+19)
+          doc.line(x+5, pageHeight-36, x+55,pageHeight-36)
           PiePagSection = new Section(
             doc,
             x+2,
-            y+22,
+            pageHeight-33,
             PiePagStyle,
             60
           );
           PiePagSection.write(`                                 FIRMA`, PiePagStyle)
           //Comprobante de pago
-          doc.rect(x, y+30, 60, 20)
-          doc.line(x, y+36, x+60,y+36)
+          doc.rect(x, pageHeight-28, 60, 20)
+          doc.line(x, pageHeight-22, x+60,pageHeight-22)
           y = y+34
           PiePagStyle = new Style(9, "bold", 1.5);
           PiePagSection = new Section(
             doc,
             x+2,
-            y,
+            pageHeight-24,
             PiePagStyle,
             0
           );
@@ -488,7 +494,7 @@ class Empresas extends React.Component{
           PiePagSection = new Section(
             doc,
             x+2,
-            y+7,
+            pageHeight-18,
             PiePagStyle,
             0
           );
@@ -498,7 +504,7 @@ class Empresas extends React.Component{
           //Motivos de Traslado contenido
           
           //RECIBI CONFORME
-          doc.line(x+150, y+12, x+189,y+12)
+          doc.line(x+150, pageHeight-13, x+189,pageHeight-13)
           PiePagSection.write(`                                                                                                                                                                                                                       FIRMA, SELLO Y FECHA `, PiePagStyle) 
 
 

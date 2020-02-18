@@ -1216,7 +1216,7 @@ class GuiaRemision extends React.Component{
                                                         </tr>
                                                     </thead>
                                                     <tbody>
-                                                        {this.state.DetallesVentaNuevo.slice(0,10).map(item => {
+                                                        {this.state.DetallesVentaNuevo.map(item => {
                                                             return (
                                                                 <tr key={item.IdDetalleVenta}>
                                                                     <td>{item.Cantidad}</td>
