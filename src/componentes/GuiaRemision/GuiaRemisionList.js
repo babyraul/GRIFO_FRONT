@@ -535,9 +535,10 @@ class Empresas extends React.Component{
             x+65,
             pageHeight-18,
             PiePagStyle,
-            0
+            60
           );
-          PiePagSection.write(`AAAAAAAV${this.state.dataGuia.GuiaRemision[0].numYCorrelativo}`, PiePagStyle) 
+          console.log(this.state.dataGuia.GuiaRemision[0])
+          PiePagSection.write(`${this.state.dataGuia.GuiaRemision[0].ComentarioAdicional}`, PiePagStyle) 
 
 
 
