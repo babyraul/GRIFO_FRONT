@@ -1,9 +1,5 @@
 import React from "react";
-import { Link } from "react-router-dom";
 import PageLoading from "../PageLoading.js";
-import Header from "../../componentes/Header";
-import parent_icon_header from "../../componentes/images/icons8-barcode-52.png";
-import child_icon_header from "../../componentes/images/icons8-clipboard-52.png";
 import SelectSearch from "react-select-search";
 import "../../pages/styles/SelectSearch.css";
 import "react-moment";
@@ -11,6 +7,7 @@ import moment from "moment";
 import { BOLETA } from "../../Global.js";
 import ReactExport from "react-data-export";
 import { BotonExcel } from "../Plantillas/Botones.js";
+import { notificationKardexProductoNull, notificationKardexFechas } from "./KardexNotify.js";
 
 //import ReactHTMLTableToExcel from 'react-html-table-to-excel'; 
 
@@ -24,7 +21,7 @@ class Kardex extends React.Component{
             dataProductos:[],
             isLoading: false,
             error: null,
-            IdProducto: "",
+            IdProducto: null,
             nombreProducto:"",
             FechaInicio:"",
             FechaFin:"",
@@ -48,6 +45,7 @@ class Kardex extends React.Component{
             TotalCantidadSaldo:0,
             TotalCostoUnitarioSaldo:0,
             TotalCostoTotalSaldo:0,
+            displayButton:"none"
         }
         this.handleChange = this.handleChange.bind(this)
         this.FechaChange = this.FechaChange.bind(this)
@@ -151,26 +149,36 @@ class Kardex extends React.Component{
     async GetKardex(){
         //console.log(this.state.dataEmpresa[0].Ruc)
         this.setState({ loading: true, error: null });
-        try {
-            const response = await fetch(
-                `/api/kardex/getProductoKardex/IdProducto=${this.state.IdProducto}&FechaInicio=${this.state.FechaInicio}&FechaFin=${this.state.FechaFin}`
-            )/*.then(res => res.json())
-            .then(data => console.log(data))
-            .catch(err => console.log(err));*/
-            const items = await response.json();
-            // console.log(items)
-            this.setState({
-                dataVentas:items
-            })
-            await this.MostrarListaSalidas()
-                .then(()=>this.calculoTotales())
+        if(this.state.IdProducto == null){
+            notificationKardexProductoNull()
+        }else{
+            if (this.state.FechaInicio > this.state.FechaFin) {
+                notificationKardexFechas()
+            } else {
+                try {
+                    const response = await fetch(
+                        `/api/kardex/getProductoKardex/IdProducto=${this.state.IdProducto}&FechaInicio=${this.state.FechaInicio}&FechaFin=${this.state.FechaFin}`
+                    )/*.then(res => res.json())
+                    .then(data => console.log(data))
+                    .catch(err => console.log(err));*/
+                    const items = await response.json();
+                    // console.log(items)
+                    this.setState({
+                        dataVentas:items
+                    })
+                    await this.MostrarListaSalidas()
+                        .then(()=>this.calculoTotales())
+                    this.setState({displayButton:"inline"})
 
-        } catch (error) {
-            this.setState({
-                loading: false,
-                error: error,
-              });
+                } catch (error) {
+                    this.setState({
+                        loading: false,
+                        error: error,
+                    });
+                }
+            }
         }
+        
     }
 
     MostrarListaSalidas = async() => {
@@ -258,19 +266,19 @@ class Kardex extends React.Component{
             TotalCostoUnitarioSaldo:lista.reduce(TotalCostoUnitarioSaldo,0),
             TotalCostoTotalSaldo:lista.reduce(TotalCostoTotalSaldo,0)
         })
-        console.log(
-            "TotalCantidadEntradas",lista.reduce(TotalCantidadEntradas,0),
-            "TotalCostoUnitarioEntradas",lista.reduce(TotalCostoUnitarioEntradas,0),
-            "TotalCostoTotalEntradas",lista.reduce(TotalCostoTotalEntradas,0),
+        // console.log(
+        //     "TotalCantidadEntradas",lista.reduce(TotalCantidadEntradas,0),
+        //     "TotalCostoUnitarioEntradas",lista.reduce(TotalCostoUnitarioEntradas,0),
+        //     "TotalCostoTotalEntradas",lista.reduce(TotalCostoTotalEntradas,0),
 
-            "TotalCantidadSalidas",lista.reduce(TotalCantidadSalidas,0),
-            "TotalCostoUnitarioSalidas",lista.reduce(TotalCostoUnitarioSalidas,0),
-            "TotalCostoTotalSalidas",lista.reduce(TotalCostoTotalSalidas,0),
+        //     "TotalCantidadSalidas",lista.reduce(TotalCantidadSalidas,0),
+        //     "TotalCostoUnitarioSalidas",lista.reduce(TotalCostoUnitarioSalidas,0),
+        //     "TotalCostoTotalSalidas",lista.reduce(TotalCostoTotalSalidas,0),
 
-            "TotalCantidadSaldo",lista.reduce(TotalCantidadSaldo,0),
-            "TotalCostoUnitarioSaldo",lista.reduce(TotalCostoUnitarioSaldo,0),
-            "TotalCostoTotalSaldo",lista.reduce(TotalCostoTotalSaldo,0),
-        )
+        //     "TotalCantidadSaldo",lista.reduce(TotalCantidadSaldo,0),
+        //     "TotalCostoUnitarioSaldo",lista.reduce(TotalCostoUnitarioSaldo,0),
+        //     "TotalCostoTotalSaldo",lista.reduce(TotalCostoTotalSaldo,0),
+        // )
     }
 
     getDataExportExcel(data){
@@ -441,113 +449,190 @@ class Kardex extends React.Component{
                     [
                         { 
                             value:"               DOCUMENTO DE TRASLADO, COMPROBANTE DE PAGO, ", 
-                            style:{fill:{patternType: "none", fgColor: { rgb: "FFFFFF" }},
-                            font:{bold:true} }
+                            style:{
+                                fill:{patternType: "none", fgColor: { rgb: "FFFFFF" }},
+                                font:{bold:true} 
+                            }
                         },null,null,null,
                         { 
                             value:"          TIPO DE ", 
-                            style:{fill:{patternType: "solid", fgColor: { rgb: "FFFFFF" }},
-                            font:{bold:true} }
+                            style:{
+                                fill:{patternType: "none", fgColor: { rgb: "FFFFFF" }},
+                                font:{bold:true},
+                                border: {bottom:{style: "thin", color: { rgb: "FFFFFFFF" } }}
+                            }
                         },
                         { 
                             value:"                                          ENTRADAS", 
-                            style:{fill:{patternType: "solid", fgColor: { rgb: "FFFFFF" }},
-                            font:{bold:true} }
-                        },null,null,
+                            style:{
+                                fill:{patternType: "none", fgColor: { rgb: "FFFFFF" }},
+                                font:{bold:true} 
+                            }
+                        },null,
+                        {
+                            value:"",
+                            style:{
+                                fill:{patternType: "none", fgColor: { rgb: "FFFFFF" }},
+                                font:{bold:true},
+                                border: {left:{style: "thin", color: { rgb: "FFFFFFFF" } }}
+                            }
+                        },
                         { 
                             value:"                                     SALIDAS", 
-                            style:{fill:{patternType: "solid", fgColor: { rgb: "FFFFFF" }},
-                            font:{bold:true} }
-                        },null,null,
+                            style:{
+                                fill:{patternType: "none", fgColor: { rgb: "FFFFFF" }},
+                                font:{bold:true} 
+                            }
+                        },null,
+                        {
+                            value:"",
+                            style:{
+                                fill:{patternType: "none", fgColor: { rgb: "FFFFFF" }},
+                                font:{bold:true},
+                                border: {left:{style: "thin", color: { rgb: "FFFFFFFF" } }}
+                            }
+                        },
                         { 
                             value:"                             SALDO FINAL", 
-                            style:{fill:{patternType: "solid", fgColor: { rgb: "FFFFFF" }},
-                            font:{bold:true} }
+                            style:{
+                                fill:{patternType: "none", fgColor: { rgb: "FFFFFF" }},
+                                font:{bold:true} 
+                            }
+                        },null,
+                        {
+                            value:"",
+                            style:{
+                                fill:{patternType: "none", fgColor: { rgb: "FFFFFF" }},
+                                font:{bold:true},
+                                border: {left:{style: "thin", color: { rgb: "FFFFFFFF" } }}
+                            }
                         }
                     ],
                     [
                         { 
                             value:"                                DOCUMENTO INTERNO O SIMILAR", 
-                            style:{fill:{patternType: "solid", fgColor: { rgb: "FFFFFF" }},
-                            font:{bold:true} }
+                            style:{
+                                fill:{patternType: "solid", fgColor: { rgb: "FFFFFF" }},
+                                font:{bold:true} 
+                            }
                         },null,null,null,
                         { 
                             value:"      OPERACIÓN", 
-                            style:{fill:{patternType: "solid", fgColor: { rgb: "FFFFFF" }},
-                            font:{bold:true} }
+                            style:{
+                                fill:{patternType: "none", fgColor: { rgb: "FFFFFF" }},
+                                font:{bold:true},
+                                border: {bottom:{style: "thin", color: { rgb: "FFFFFFFF" } }}
+                            }
                         },
                         { 
                             value:"       CANTIDAD", 
-                            style:{fill:{patternType: "solid", fgColor: { rgb: "FFFFFF" }},
-                            font:{bold:true} }
+                            style:{
+                                fill:{patternType: "none", fgColor: { rgb: "FFFFFF" }},
+                                font:{bold:true},
+                                border: {bottom:{style: "thin", color: { rgb: "FFFFFFFF" } }} 
+                            }
                         },
                         { 
                             value:"  COSTO UNITARIO", 
-                            style:{fill:{patternType: "solid", fgColor: { rgb: "FFFFFF" }},
-                            font:{bold:true} }
+                            style:{
+                                fill:{patternType: "none", fgColor: { rgb: "FFFFFF" }},
+                                font:{bold:true} ,
+                                border: {bottom:{style: "thin", color: { rgb: "FFFFFFFF" } }}
+                            }
                         },
                         { 
                             value:"   COSTO TOTAL", 
-                            style:{fill:{patternType: "solid", fgColor: { rgb: "FFFFFF" }},
-                            font:{bold:true} }
+                            style:{
+                                fill:{patternType: "none", fgColor: { rgb: "FFFFFF" }},
+                                font:{bold:true},
+                                border: {bottom:{style: "thin", color: { rgb: "FFFFFFFF" } }}
+                            }
                         },
                         { 
                             value:"       CANTIDAD", 
-                            style:{fill:{patternType: "solid", fgColor: { rgb: "FFFFFF" }},
-                            font:{bold:true} }
+                            style:{
+                                fill:{patternType: "none", fgColor: { rgb: "FFFFFF" }},
+                                font:{bold:true},
+                                border: {bottom:{style: "thin", color: { rgb: "FFFFFFFF" } }}
+                            }
                         },
                         { 
                             value:"  COSTO UNITARIO", 
-                            style:{fill:{patternType: "solid", fgColor: { rgb: "FFFFFF" }},
-                            font:{bold:true} }
+                            style:{
+                                fill:{patternType: "none", fgColor: { rgb: "FFFFFF" }},
+                                font:{bold:true},
+                                border: {bottom:{style: "thin", color: { rgb: "FFFFFFFF" } }}
+                            }
                         },
                         { 
                             value:"   COSTO TOTAL", 
-                            style:{fill:{patternType: "solid", fgColor: { rgb: "FFFFFF" }},
-                            font:{bold:true} }
+                            style:{ 
+                                fill:{patternType: "none", fgColor: { rgb: "FFFFFF" }},
+                                font:{bold:true},
+                                border: {bottom:{style: "thin", color: { rgb: "FFFFFFFF" } }} 
+                            }
                         },
                         { 
                             value:"       CANTIDAD", 
-                            style:{fill:{patternType: "solid", fgColor: { rgb: "FFFFFF" }},
-                            font:{bold:true} }
+                            style:{
+                                fill:{patternType: "none", fgColor: { rgb: "FFFFFF" }},
+                                font:{bold:true},
+                                border: {bottom:{style: "thin", color: { rgb: "FFFFFFFF" } }} 
+                            }
                         },
                         { 
                             value:"  COSTO UNITARIO", 
-                            style:{fill:{patternType: "solid", fgColor: { rgb: "FFFFFF" }},
-                            font:{bold:true} }
+                            style:{
+                                fill:{patternType: "none", fgColor: { rgb: "FFFFFF" }},
+                                font:{bold:true},
+                                border: {bottom:{style: "thin", color: { rgb: "FFFFFFFF" } }} 
+                            }
                         },
                         { 
                             value:"   COSTO TOTAL", 
-                            style:{fill:{patternType: "solid", fgColor: { rgb: "FFFFFF" }},
-                            font:{bold:true} }
+                            style:{
+                                fill:{patternType: "none", fgColor: { rgb: "FFFFFF" }},
+                                font:{bold:true},
+                                border: {bottom:{style: "thin", color: { rgb: "FFFFFFFF" } }} 
+                            }
                         }
                     ],
                     [
                         { 
                             value:"       FECHA", 
-                            style:{fill:{patternType: "solid", fgColor: { rgb: "FFFFFF" }},
-                            font:{bold:true} }
+                            style:{
+                                fill:{patternType: "none", fgColor: { rgb: "FFFFFF" }},
+                                font:{bold:true} 
+                            }
                         },
                         { 
                             value:"      TIPO (TABLA 10)", 
-                            style:{fill:{patternType: "solid", fgColor: { rgb: "FFFFFF" }},
-                            font:{bold:true} }
+                            style:{
+                                fill:{patternType: "none", fgColor: { rgb: "FFFFFF" }},
+                                font:{bold:true} 
+                            }
                         },
                         { 
                             value:"         SERIE", 
-                            style:{fill:{patternType: "solid", fgColor: { rgb: "FFFFFF" }},
-                            font:{bold:true} }
+                            style:{
+                                fill:{patternType: "none", fgColor: { rgb: "FFFFFF" }},
+                                font:{bold:true}
+                            }
                         },
                         { 
                             value:"       NÚMERO", 
-                            style:{fill:{patternType: "solid", fgColor: { rgb: "FFFFFF" }},
-                            font:{bold:true} }
+                            style:{
+                                fill:{patternType: "none", fgColor: { rgb: "FFFFFF" }},
+                                font:{bold:true} 
+                            }
                         },
                         { 
                             value:"       (TABLA 12)", 
-                            style:{fill:{patternType: "solid", fgColor: { rgb: "FFFFFF" }},
-                            font:{bold:true} }
-                        },
+                            style:{
+                                fill:{patternType: "none", fgColor: { rgb: "FFFFFF" }},
+                                font:{bold:true} 
+                            }
+                        }
                     ]
                 ]
             },
@@ -713,7 +798,7 @@ class Kardex extends React.Component{
                                 maximumFractionDigits: 6
                             }),
                             style: {
-                              fill: { patternType: "none", fgColor: { rgb: "F6F8FA" } },
+                              fill: { patternType: "solid", fgColor: { rgb: "A4A4A4" } },
                               alignment:{horizontal:"right"}
                             }
                         },
@@ -743,7 +828,7 @@ class Kardex extends React.Component{
                                 maximumFractionDigits: 6
                             }),
                             style: {
-                              fill: { patternType: "none", fgColor: { rgb: "F6F8FA" } },
+                              fill: { patternType: "solid", fgColor: { rgb: "A4A4A4" } },
                               alignment:{horizontal:"right"}
                             }
                         },
@@ -763,7 +848,7 @@ class Kardex extends React.Component{
                                 maximumFractionDigits: 6
                             }),
                             style: {
-                              fill: { patternType: "none", fgColor: { rgb: "F6F8FA" } },
+                              fill: { patternType: "solid", fgColor: { rgb: "A4A4A4" } },
                               alignment:{horizontal:"right"}
                             }
                         },
@@ -773,8 +858,12 @@ class Kardex extends React.Component{
                                 maximumFractionDigits: 6
                             }),
                             style: {
-                              fill: { patternType: "none", fgColor: { rgb: "F6F8FA" } },
-                              alignment:{horizontal:"right"}
+                              fill: { patternType: "solid", fgColor: { rgb: "A4A4A4" } },
+                              alignment:{horizontal:"right"},
+                              border: {
+                                  left:{style: "thin", color: { rgb: "80000000" }} ,
+                                  right:{style: "thin", color: { rgb: "80000000" }}
+                              }
                             }
                         },
                         {
@@ -783,7 +872,7 @@ class Kardex extends React.Component{
                                 maximumFractionDigits: 6
                             }),
                             style: {
-                              fill: { patternType: "none", fgColor: { rgb: "F6F8FA" } },
+                              fill: { patternType: "solid", fgColor: { rgb: "A4A4A4" } },
                               alignment:{horizontal:"right"}
                             }
                         },
@@ -947,7 +1036,10 @@ class Kardex extends React.Component{
                 <button onClick={()=>this.GetKardex()}>Cargar</button>
                 <ExcelFile
                     element={
-                        <BotonExcel type="button" title="Guardar Excel"/>
+                        <BotonExcel 
+                            type="button" 
+                            title="Guardar Excel" 
+                            style={{display:`${this.state.displayButton}`}}/>
                     }
                     filename={`${this.state.nombreProducto} / ${this.state.FechaInicio} - ${this.state.FechaFin}`}
                 >
