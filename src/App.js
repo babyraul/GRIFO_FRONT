@@ -100,6 +100,7 @@ import OrdenesCompra from './componentes/Compras/OrdenCompraLista';
 import DetalleProductosAgotarStock from './pages/DetalleProductosAgotarStock';
 import DetallesVentasTurnosActivosEmpresa from './pages/DetalleVentasTurnosActivosEmpresa';
 import ReporteVentas from './pages/RegistroVentas/ReporteVentas'
+import ProductosMasVendidos from './pages/ProductosMasVendidos';
 
 function App() {
   return (
@@ -178,6 +179,7 @@ function App() {
             <RouterConLogin exact path="/dashboard/productosporagotarstock" component={DetalleProductosAgotarStock} />
             <RouterConLogin exact path="/dashboard/ventas/turnosactivos/empresa" component={DetallesVentasTurnosActivosEmpresa} />
             <RouterConLogin exact path="/registrosventas/reportes" component={ReporteVentas} />
+            <RouterConLogin exact path="/dashborad/productosmasvendidos" component={ProductosMasVendidos} />
             
             
             {/*****************************
