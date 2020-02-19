@@ -4,7 +4,7 @@ import LinkButton from "../../componentes/LinkButton";
 //componentes
 import JsBarcode from 'jsbarcode';
 import { Style, Section } from "../../pages/RegistroVentas/ClasesImpresion";
-
+import swal from "sweetalert";
 import {Link} from 'react-router-dom';
 import PageLoading from '../PageLoading.js';
 //Pdf
@@ -16,7 +16,7 @@ import matchSorter from 'match-sorter';
 import ReactExport from "react-data-export";
 import "react-moment";
 import moment from "moment";
-import { BotonPDF, BotonExcel, BotonAdd, BotonPDFList, BotonEditar } from "../Plantillas/Botones";
+import { BotonPDF, BotonExcel, BotonAdd, BotonRemovePequeño ,BotonPDFList, BotonEditar, BotonDelete } from "../Plantillas/Botones";
 const ExcelFile = ReactExport.ExcelFile;
 const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
 
@@ -53,7 +53,7 @@ class Empresas extends React.Component{
     componentDidMount(){
         this.getInfoSucursal()
         this.obtenerGuiasRemision()
-        // this.intervalo = setInterval(this.obtenerGuiasRemision,5000);
+        this.intervalo = setInterval(this.obtenerGuiasRemision,1500);
     } 
     componentWillUnmount(){
         clearInterval(this.intervalo);
@@ -351,7 +351,7 @@ class Empresas extends React.Component{
             95
           );
           destinatarioTransporteSection.write(`APELLIDOS Y NOMBRES O RAZON SOCIAL: `, destinatarioTransporteStyle)
-          destinatarioTransporteSection.write(`           ${this.state.dataGuia.GuiaRemision[0].Cliente.toUpperCase()}`, destinatarioTransporteStyle)
+          destinatarioTransporteSection.write(` ${this.state.dataGuia.GuiaRemision[0].Cliente.toUpperCase()}`, destinatarioTransporteStyle)
           destinatarioTransporteSection.write(`RUC: ${this.state.dataGuia.GuiaRemision[0].NroTipoDocumento.length == 8? "-":this.state.dataGuia.GuiaRemision[0].NroTipoDocumento} `, destinatarioTransporteStyle)
           destinatarioTransporteSection.write(`TIPO DOCUMENTO IDENTIDAD:  ${this.state.dataGuia.GuiaRemision[0].TipoDocumentoCliente.toUpperCase()}    Nº ${this.state.dataGuia.GuiaRemision[0].NroTipoDocumento.toUpperCase()}`, destinatarioTransporteStyle)
 
@@ -477,9 +477,7 @@ class Empresas extends React.Component{
             60
           );
           PiePagSection.write(`${this.state.dataGuia.GuiaRemision[0].IdMotivoDeTraslado} - ${this.state.dataGuia.GuiaRemision[0].NombreMotivoTraslado}`, PiePagStyle)
-          PiePagSection.write(`${this.state.dataGuia.GuiaRemision[0].DescripcionMotivoTraslado}`, PiePagStyle)  
-
-
+          PiePagSection.write(`${this.state.dataGuia.GuiaRemision[0].DescripcionMotivoTraslado}`, PiePagStyle) 
           
           doc.line(x+5, pageHeight-36, x+55,pageHeight-36)
           PiePagSection = new Section(
@@ -658,6 +656,42 @@ class Empresas extends React.Component{
         }
       }
 
+      deleteGuia = async(IdGuiaRemision) => {
+          const willDelete = await swal({
+            title: "¿Está seguro?",
+            text: "¿Borrar Guía de Remisión?",
+            icon: "warning",
+            buttons: true,
+            dangerMode: true,
+            closeOnClickOutside: false
+          });
+    
+          if (willDelete) {
+            await this.EliminarGuia(IdGuiaRemision)
+          }
+      }
+
+      EliminarGuia = (IdGuiaRemision) => {
+        console.log(IdGuiaRemision)
+        try {
+          fetch(`/api/guiaRemision/delete/${IdGuiaRemision}`,{
+              method:"DELETE",
+              headers: {
+                  Accept: "application/json",
+                  "Content-Type": "application/json"
+              }
+          })
+          .then(()=>this.obtenerGuiasRemision())
+      } catch (error) {
+          this.setState({
+              loading: false,
+              error: error
+          });
+      }
+      }
+
+
+
     render(){
         const dataExport = this.getDataExportExcel(this.state.data.GuiasRemision)
         // console.log(dataExport)
@@ -703,8 +737,7 @@ class Empresas extends React.Component{
                                     <option value="Inactivo">Inactivo</option>
                                 </select> */}
                             <br></br>
-                            <ReactTable
-                            width='100%'  
+                            <ReactTable 
                             data={this.state.data.GuiasRemision}
                             filterable
                             defaultFilterMethod={(filter, row) =>
@@ -716,7 +749,7 @@ class Empresas extends React.Component{
                                             Header: "Guía",
                                             id:"SerieNumeroComprobante",
                                             accessor: "SerieNumeroComprobante",
-                                            width:'8%',
+                                            width:150,
                                             accessor: d => d.SerieNumeroComprobante,
                                             filterMethod: (filter, rows) =>
                                                 matchSorter(rows, filter.value, { keys: ["SerieNumeroComprobante"] }),
@@ -726,7 +759,7 @@ class Empresas extends React.Component{
                                             Header: "Motivo",
                                             id:"MotivoDeTraslado",
                                             accessor: "MotivoDeTraslado",
-                                            width:'25%',
+                                            width:200,
                                             accessor: d => d.MotivoDeTraslado,
                                             filterMethod: (filter, rows) =>
                                                 matchSorter(rows, filter.value, { keys: ["MotivoDeTraslado"] }),
@@ -736,7 +769,7 @@ class Empresas extends React.Component{
                                             Header: "Inicio de traslado",
                                             id:"FechaInicioTraslado",
                                             accessor: "FechaInicioTraslado",
-                                            width:'10%',
+                                            width:150,
                                             accessor: d => d.FechaInicioTraslado,
                                             filterMethod: (filter, rows) =>
                                                 matchSorter(rows, filter.value, { keys: ["FechaInicioTraslado"] }),
@@ -746,7 +779,7 @@ class Empresas extends React.Component{
                                             Header: "Vehiculo",
                                             id:"Vehiculo",
                                             accessor: "Vehiculo",
-                                            width:'8%',
+                                            width:100,
                                             accessor: d => d.Vehiculo,
                                             filterMethod: (filter, rows) =>
                                                 matchSorter(rows, filter.value, { keys: ["Vehiculo"] }),
@@ -756,7 +789,7 @@ class Empresas extends React.Component{
                                             Header: "Transportista",
                                             id:"Transportista",
                                             accessor: "Transportista",
-                                            width:'8%',
+                                            width:100,
                                             accessor: d => d.Transportista,
                                             filterMethod: (filter, rows) =>
                                                 matchSorter(rows, filter.value, { keys: ["Transportista"] }),
@@ -766,7 +799,7 @@ class Empresas extends React.Component{
                                             Header: "CoTransportista",
                                             id:"CoTransportista",
                                             accessor: "CoTransportista",
-                                            width:'8%',
+                                            width:100,
                                             accessor: d => d.CoTransportista,
                                             filterMethod: (filter, rows) =>
                                                 matchSorter(rows, filter.value, { keys: ["CoTransportista"] }),
@@ -776,34 +809,39 @@ class Empresas extends React.Component{
                                             Header: "Direccion de Llegada",
                                             id:"DireccionLlegada",
                                             accessor: "DireccionLlegada",
-                                            width:'8%',
+                                            width:200,
                                             accessor: d => d.DireccionLlegada,
                                             filterMethod: (filter, rows) =>
                                                 matchSorter(rows, filter.value, { keys: ["DireccionLlegada"] }),
                                             filterAll: true
                                         }
                                         ,{
-                                            Header: "Editar",
-                                            accessor: "Editar",
-                                            width:'10%',
-                                            filterable: false,
-                                            Cell: (f) => {
-                                                return (
-                                                    <reactFragment>
-                                                      <BotonEditar
-                                                      to={"/guiaRemision/Edit/" + f.original.IdGuiaRemision}
-                                                      title="Editar"
-                                                    />
-                                                      <BotonPDFList
-                                                        // to={"/almacenes/edit/" + f.original.IdAlmacen}
-                                                        title="Guardar PDF"
-                                                        onClick={() => this.handleSavePDFitem(f.original.IdGuiaRemision)}
-                                                    />
-                                                    </reactFragment>
-                                                    
-                                                );
-                                            },
-                                        },
+                                          Header: "Acciones",
+                                          accessor: "Editar",
+                                          width:250,
+                                          filterable: false,
+                                          Cell: (f) => {
+                                              return (
+                                                  <reactFragment>
+                                                    <BotonEditar
+                                                    to={"/guiaRemision/Edit/" + f.original.IdGuiaRemision}
+                                                    title="Editar"
+                                                   />
+                                                  <BotonPDFList
+                                                    // to={"/almacenes/edit/" + f.original.IdAlmacen}
+                                                    title="Guardar PDF"
+                                                    onClick={() => this.handleSavePDFitem(f.original.IdGuiaRemision)}
+                                                  />
+                                                  <BotonDelete
+                                                      // to={"/almacenes/edit/" + f.original.IdAlmacen}
+                                                      title="Eliminar Guia de Remisión"
+                                                      onClick={() => this.deleteGuia(f.original.IdGuiaRemision)}
+                                                  />
+                                                  </reactFragment>
+                                                  
+                                              );
+                                          },
+                                      }
                                         ]
                                     },
                                 ]}

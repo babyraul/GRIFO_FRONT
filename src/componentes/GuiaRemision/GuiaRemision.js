@@ -214,6 +214,7 @@ class GuiaRemision extends React.Component{
         await fetch(`/api/vales/get/${IdVales}`)
             .then(response => response.json())
             .then(Venta =>{
+                console.log(Venta.respuesta[0].RazonSocial)
                     this.setState({
                     Venta: Venta.respuesta[0],
                     IdVales:Venta.respuesta[0].IdVale,
@@ -856,7 +857,8 @@ class GuiaRemision extends React.Component{
                     IdCoTransportista: this.state.IdCoTransportista, 
                     Peso: this.state.Peso, 
                     ComentarioAdicional: this.state.ComentarioAdicional,
-                    numYCorrelativo: this.state.numYCorrelativoRV
+                    numYCorrelativo: this.state.numYCorrelativoRV,
+                    IdAlmacenSalida: this.state.IdAlmacen
                 }),
                 headers: {
                   Accept: "application/json",

@@ -36,7 +36,7 @@ class GuiaRemisionEdit extends React.Component{
             DireccionDeLlegada:"",
             FechaDeEmision: null,
             FechaDeInicioDeTraslado: "",
-            IdMotivoDeTraslado:1,
+            IdMotivoDeTraslado:'',
             DescripcionMotivoTraslado:"",
             TipoDocDestinatario:"RUC",
             NumeroDocDestinatario:"",
@@ -108,6 +108,7 @@ class GuiaRemisionEdit extends React.Component{
         this.setState({
             Mes: Fecha.getMonth(),
             Year: Fecha.getFullYear(),
+            IdGuiaRemision: this.props.match.params.IdGuiaRemision
         });
 
         await Promise.all([
@@ -159,6 +160,7 @@ class GuiaRemisionEdit extends React.Component{
                 DistritoLlegada: data.GuiaRemision[0].IdUbigeoLlegada, 
                 DireccionDeLlegada: data.GuiaRemision[0].DireccionLlegada, 
                 IdVehiculo: data.GuiaRemision[0].IdVehiculo, 
+                RazonSocialDestinatario: data.GuiaRemision[0].Cliente,
                 IdTransportista: data.GuiaRemision[0].IdTransportista, 
                 HabilitarCoPiloto: data.GuiaRemision[0].IdCoTransportista == null?false:true,
                 Peso: data.GuiaRemision[0].PesoTotal, 
@@ -267,8 +269,8 @@ class GuiaRemisionEdit extends React.Component{
             Venta: [],
             DetallesVenta: [],
             DetallesVentaNuevo:[],
-            IdRegistroVentas:'',
-            IdVale:'',
+            IdRegistroVentas:null,
+            IdVale:null,
             TipoDocDestinatario:'',
             NumeroDocDestinatario: '',
             RazonSocialDestinatario:'',
@@ -362,7 +364,7 @@ class GuiaRemisionEdit extends React.Component{
                     IdVales:Venta.respuesta[0].IdVale,
                     TipoDocDestinatario:Venta.respuesta[0],
                     NumeroDocDestinatario: Venta.respuesta[0].NroTipoDocumento,
-                    RazonSocialDestinatario:Venta.respuesta[0].RazonSocial,
+                    // RazonSocialDestinatario:Venta.respuesta[0].RazonSocial,
                     isLoading: false,
                     destinatarioDisabled:true,
                     numYCorrelativoRV : Venta.respuesta[0].Serie.concat(" - ", Venta.respuesta[0].NumeroComprobante)
@@ -383,7 +385,7 @@ class GuiaRemisionEdit extends React.Component{
                     IdRegistroVentas:Venta.respuesta[0].IdRegistroVenta,
                     TipoDocDestinatario:Venta.respuesta[0],
                     NumeroDocDestinatario: Venta.respuesta[0].NroTipoDocumento,
-                    RazonSocialDestinatario:Venta.respuesta[0].RazonSocial,
+                    // RazonSocialDestinatario:Venta.respuesta[0].RazonSocial,
                     isLoading: false,
                     destinatarioDisabled:true,
                     numYCorrelativoRV : Venta.respuesta[0].Serie.concat(" - ", Venta.respuesta[0].NumeroComprobante)
@@ -722,7 +724,7 @@ class GuiaRemisionEdit extends React.Component{
         const Almacen = this.state.dataAlmacenes.Almacenes.filter(obj => {
             return obj.IdAlmacen == IdAlmacen && obj.IdSucursal == this.state.IdSucursal
         })
-        
+        console.log(this.state.dataAlmacenes.Almacenes)
         const UbigeoSalida = this.state.dataUbigeos.results.filter(obj => {
             return obj.IdUbigeo == Almacen[0].IdUbigeo
         })
@@ -767,7 +769,6 @@ class GuiaRemisionEdit extends React.Component{
             
         });
     };
-
     
 
     ListaAlmacenes = (Almacenes) => {
@@ -827,20 +828,37 @@ class GuiaRemisionEdit extends React.Component{
     }
 
     handleChangePeso = (e, item) => {
-        console.log(e.target, " - ", item)
-        if(this.state.IdTipoDocumentoSunat == 2 || this.state.IdTipoDocumentoSunat == 4){
-            this.state.DetallesVentaNuevo.map(obj => {
-            if(obj.IdDetalleVenta == item.IdDetalleVenta){
-                obj.Peso = e.target.value
-            }
-            })
-        }else {
-            this.state.DetallesVentaNuevo.map(obj => {
-                if(obj.IdDetalleVale == item.IdDetalleVale){
+        console.log(this.state.DetallesVentaNuevo)
+        if(this.state.AddOrEdit != 'Edit'){
+            if(this.state.IdTipoDocumentoSunat == 2 || this.state.IdTipoDocumentoSunat == 4){
+                this.state.DetallesVentaNuevo.map(obj => {
+                if(obj.IdDetalleVenta == item.IdDetalleVenta){
                     obj.Peso = e.target.value
                 }
                 })
+            }else {
+                this.state.DetallesVentaNuevo.map(obj => {
+                    if(obj.IdDetalleVale == item.IdDetalleVale){
+                        obj.Peso = e.target.value
+                    }
+                    })
+            }
+        } else {
+            if(this.state.IdTipoDocumentoSunat == 2 || this.state.IdTipoDocumentoSunat == 4){
+                this.state.DetallesVentaNuevo.map(obj => {
+                if(obj.IdDetalleGuiaRemision == item.IdDetalleGuiaRemision){
+                    obj.Peso = e.target.value
+                }
+                })
+            }else {
+                this.state.DetallesVentaNuevo.map(obj => {
+                    if(obj.IdDetalleGuiaRemision == item.IdDetalleGuiaRemision){
+                        obj.Peso = e.target.value
+                    }
+                    })
+            }
         }
+        
         
         this.calcularPesoTotal()
         this.setState(this.state.DetallesVentaNuevo)
@@ -890,7 +908,7 @@ class GuiaRemisionEdit extends React.Component{
         this.setState({loading:true, error:null});
         try{
             this.state.DetallesVentaNuevo.map(async(item) => {
-                // console.log(item)
+                console.log(item)
                 await fetch("/api/guiaRemision/addDetalle", {
                 method: "POST",
                 body: JSON.stringify({
@@ -899,7 +917,7 @@ class GuiaRemisionEdit extends React.Component{
                     NombreProducto: item.NombreProducto,
                     IdStock: item.IdStock, 
                     IdTipoStock: item.IdTipoStock,
-                    IdAfectacionIGV: item.IdAfectacionIgv, 
+                    IdAfectacionIGV: this.state.AddOrEdit='Edit'? item.IdAfectacionIGV : item.IdAfectacionIgv, 
                     PrecioVenta: item.PrecioVenta,
                     Importe: item.Importe,
                     Codigo: item.Codigo,
@@ -927,15 +945,15 @@ class GuiaRemisionEdit extends React.Component{
         this.props.history.push('/GuiaRemision/List')
     }
 
-    newGuiaRemision = async(e) => {
+    editGuiaRemision = async(e) => {
         e.preventDefault();
         this.setState({loading:true, error:null});
         if(this.state.Peso <= 0){
             return Notify ("Debe ingresar el peso total","warning",1500)
         }else{
-        if(this.state.IdTipoDocumentoSunat == 2 || this.state.IdTipoDocumentoSunat == 4){
             try{
-                fetch("/api/guiaRemision/edit", {
+                console.log(this.state.IdGuiaRemision)
+                fetch(`/api/guiaRemision/edit/${this.state.IdGuiaRemision}`, {
                 method: "PUT",
                 body: JSON.stringify({
                     IdTipoDocumentoSunat: this.state.IdTipoDocumentoSunat,
@@ -943,20 +961,22 @@ class GuiaRemisionEdit extends React.Component{
                     FechaEmision: this.state.FechaDeEmision, 
                     FechaInicioTraslado: this.state.FechaDeInicioDeTraslado, 
                     IdRegistroVenta: this.state.IdRegistroVentas, 
+                    IdVale: this.state.IdVale,
                     IdMotivoDeTraslado: this.state.IdMotivoDeTraslado, 
                     DescripcionMotivoTraslado: this.state.DescripcionMotivoTraslado, 
                     IdUbigeoSalida: this.state.IdUbigeoSalida, 
-                    Serie: this.state.Serie,
-                    NumeroComprobante: this.state.NumeroComprobante,
-                    DireccionSalida: this.state.DireccionDeSalida, 
+                    DireccionSalida: this.state.DireccionDeSalida,  
                     IdUbigeoLlegada: this.state.IdUbiLlegada, 
                     DireccionLLegada: this.state.DireccionDeLlegada, 
                     IdVehiculo: this.state.IdVehiculo, 
+                    Serie: this.state.Serie,
+                    NumeroComprobante: this.state.NumeroComprobante,
                     IdTransportista: this.state.IdTransportista, 
                     IdCoTransportista: this.state.IdCoTransportista, 
                     Peso: this.state.Peso, 
                     ComentarioAdicional: this.state.ComentarioAdicional,
-                    numYCorrelativo: this.state.numYCorrelativoRV
+                    numYCorrelativo: this.state.numYCorrelativoRV,
+                    IdAlmacenSalida: this.state.IdAlmacen,
                 }),
                 headers: {
                 Accept: "application/json",
@@ -965,69 +985,16 @@ class GuiaRemisionEdit extends React.Component{
                 })
             .then(res => res.json())
             .then(async(data) => {
-                //   console.log(data[0][0].IdGuiaRemision)
-                this.setState({
-                    IdGuiaRemision:data[0][0].IdGuiaRemision
-                })
-                await this.NewDetalleGuiaRemision(data[0][0].IdGuiaRemision);
+                await this.NewDetalleGuiaRemision(this.state.IdGuiaRemision);
             })
             .then(data => console.log(data))
             .catch(err => console.log(err));
-            
             } catch (error) {
                 this.setState({
                 loading: false,
                 error: error
                 });
             }
-        }else if (this.state.IdTipoDocumentoSunat == 1){
-            try{
-                fetch("/api/guiaRemision/edit", {
-                method: "PUT",
-                body: JSON.stringify({
-                    IdTipoDocumentoSunat: this.state.IdTipoDocumentoSunat,
-                    IdSucursal: this.state.IdSucursal, 
-                    FechaEmision: this.state.FechaDeEmision, 
-                    FechaInicioTraslado: this.state.FechaDeInicioDeTraslado, 
-                    IdVale: this.state.IdVales, 
-                    IdMotivoDeTraslado: this.state.IdMotivoDeTraslado, 
-                    DescripcionMotivoTraslado: this.state.DescripcionMotivoTraslado, 
-                    IdUbigeoSalida: this.state.IdUbigeoSalida, 
-                    Serie: this.state.Serie,
-                    NumeroComprobante: this.state.NumeroComprobante,
-                    DireccionSalida: this.state.DireccionDeSalida, 
-                    IdUbigeoLlegada: this.state.IdUbiLlegada, 
-                    DireccionLLegada: this.state.DireccionDeLlegada, 
-                    IdVehiculo: this.state.IdVehiculo, 
-                    IdTransportista: this.state.IdTransportista, 
-                    IdCoTransportista: this.state.IdCoTransportista, 
-                    Peso: this.state.Peso, 
-                    ComentarioAdicional: this.state.ComentarioAdicional,
-                    numYCorrelativo: this.state.numYCorrelativoRV
-                }),
-                headers: {
-                  Accept: "application/json",
-                  "Content-Type": "application/json"
-                }
-                })
-              .then(res => res.json())
-              .then(async(data) => {
-                //   console.log(data[0][0].IdGuiaRemision)
-                  this.setState({
-                      IdGuiaRemision:data[0][0].IdGuiaRemision
-                  })
-                  await this.NewDetalleGuiaRemision(data[0][0].IdGuiaRemision);
-              })
-              .then(data => console.log(data))
-              .catch(err => console.log(err));
-              
-            } catch (error) {
-                this.setState({
-                  loading: false,
-                  error: error
-                });
-              }
-        }
     }
     }
 
@@ -1105,15 +1072,21 @@ class GuiaRemisionEdit extends React.Component{
                                         {/* Documento */}
                                         <div className="row form-group col-12">
                                             <label className="col-3" >Tipo de Documento de Origen</label> 
-                                            <SelectSearch
+                                            <select disabled className="btn btn-outline-dark dropdown-toggle col-6" aria-haspopup="true" name="IdTipoDocumentoSunat" value={this.state.IdTipoDocumentoSunat} onChange={(e)=>this.handleTipoDocSunatChange(e)}>{
+                                                this.state.datatipoDocumento.tipoDocumento.map((obj) => {
+                                                    return <option key={obj.IdTipoDocumentoSunat} value={obj.IdTipoDocumentoSunat}>{obj.NombreDoc}</option> 
+                                                })}
+                                            </select>
+                                            {/* <SelectSearch
                                                 name="IdTipoDocumentoSunat"
                                                 value={this.state.IdTipoDocumentoSunat}
                                                 onChange={(e)=>this.handleTipoDocSunatChange(e)}
                                                 options={this.ListaTipoDocSunat(this.state.datatipoDocumento.tipoDocumento)}
                                                 className="select-search-box"
                                                 placeholder="Seleccionar Tipo de Documento"
-                                            />
+                                            /> */}
                                             <button  id="docOrigen" 
+                                                disabled
                                                 type="button"
                                                 className="btn btn-outline-dark" 
                                                 name="docOrigen" 
@@ -1547,7 +1520,7 @@ class GuiaRemisionEdit extends React.Component{
                                                 Volver
                                             </Link>
                                             <button 
-                                                onClick={this.newGuiaRemision} 
+                                                onClick={this.editGuiaRemision} 
                                                 name="Guardar"
                                                 className="btn btn-outline-primary col-2"                                                
                                             >
