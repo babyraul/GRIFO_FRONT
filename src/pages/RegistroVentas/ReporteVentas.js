@@ -94,7 +94,7 @@ class ReporteVentas extends Component {
   }
 
   render() {
-    return <div></div>;
+    return <div>Reportes de Ventas Personalizados</div>;
   }
 }
 
