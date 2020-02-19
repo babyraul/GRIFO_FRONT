@@ -822,7 +822,7 @@ class Empresas extends React.Component{
                                           filterable: false,
                                           Cell: (f) => {
                                               return (
-                                                  <reactFragment>
+                                                <React.Fragment>
                                                     <BotonEditar
                                                     to={"/guiaRemision/Edit/" + f.original.IdGuiaRemision}
                                                     title="Editar"
@@ -836,9 +836,8 @@ class Empresas extends React.Component{
                                                       // to={"/almacenes/edit/" + f.original.IdAlmacen}
                                                       title="Eliminar Guia de Remisión"
                                                       onClick={() => this.deleteGuia(f.original.IdGuiaRemision)}
-                                                  />
-                                                  </reactFragment>
-                                                  
+                                                  />   
+                                                  </React.Fragment>                                               
                                               );
                                           },
                                       }

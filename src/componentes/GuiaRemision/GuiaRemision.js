@@ -108,7 +108,7 @@ class GuiaRemision extends React.Component{
             Year: Fecha.getFullYear(),
             FechaDeEmision: moment(Fecha).format('YYYY-MM-DD')
         });
-        console.log()
+        // console.log()
         this.getTipoDocSunat();
         this.obtenerAlmacenes();
         this.getInfoSucursal();
@@ -129,7 +129,7 @@ class GuiaRemision extends React.Component{
                 loading: false,
                 datatipoDocumento: data
             })
-            console.log(data)
+            // console.log(data)
         }catch(error){
             this.setState({loading: false, error: error})
         }
@@ -168,7 +168,7 @@ class GuiaRemision extends React.Component{
         this.setState({
             ventas: ventas.respuesta
         })
-        console.log(ventas)
+        // console.log(ventas)
         }
       )
       .catch(error => this.setState({ error, isLoading: false }));
@@ -214,7 +214,7 @@ class GuiaRemision extends React.Component{
         await fetch(`/api/vales/get/${IdVales}`)
             .then(response => response.json())
             .then(Venta =>{
-                console.log(Venta.respuesta[0].RazonSocial)
+                // console.log(Venta.respuesta[0].RazonSocial)
                     this.setState({
                     Venta: Venta.respuesta[0],
                     IdVales:Venta.respuesta[0].IdVale,
@@ -337,7 +337,7 @@ class GuiaRemision extends React.Component{
         this.setState({
             ventas: ventasRF
         })
-        console.log(ventasRF)
+        // console.log(ventasRF)
         }
       )
       .catch(error => this.setState({ error, isLoading: false }));
@@ -482,7 +482,7 @@ class GuiaRemision extends React.Component{
         });
     };
     handleChangeDistritoSalida = (e) => {
-        console.log(e.target)
+        // console.log(e.target)
         this.setState({
                 [e.target.name]: e.target.value,
                 IdUbigeoSalida: `${this.state.RegionSalida}${this.state.ProvinciaSalida}${e.target.value}`,
@@ -514,7 +514,7 @@ class GuiaRemision extends React.Component{
         });
     };
     handleChangeDistritoLlegada = (e) => {
-        console.log(e.target.value)
+        // console.log(e.target.value)
         this.setState({
                 [e.target.name]: e.target.value,
                 IdUbigeoLlegada: `${this.state.RegionLlegada}${this.state.ProvinciaLlegada}${e.target.value}`,
@@ -528,7 +528,7 @@ class GuiaRemision extends React.Component{
         this.setState({
             [e.target.name]: e.target.value,
         });
-        console.log(e.target.name, e.target.value)
+        // console.log(e.target.name, e.target.value)
     };
 
     handleVehiculoChange(e){
@@ -567,7 +567,7 @@ class GuiaRemision extends React.Component{
     }
 
     handleAlmacenChange(e){
-        console.log(e.value) 
+        // console.log(e.value) 
         this.state.IdAlmacen = e.value
         this.cargarUbigeoAlmacen(e.value)
         // console.log("IdAlmacen ", e.value)
@@ -680,7 +680,7 @@ class GuiaRemision extends React.Component{
     }
 
     handleChangePeso = (e, item) => {
-        console.log(e.target, " - ", item)
+        // console.log(e.target, " - ", item)
         if(this.state.IdTipoDocumentoSunat == 2 || this.state.IdTipoDocumentoSunat == 4){
             this.state.DetallesVentaNuevo.map(obj => {
             if(obj.IdDetalleVenta == item.IdDetalleVenta){
