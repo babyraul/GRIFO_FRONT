@@ -32,6 +32,13 @@ class Dashboard extends Component {
     this.handleVerVentasTurnosActivosEmpresa = this.handleVerVentasTurnosActivosEmpresa.bind(
       this
     );
+
+    this.handleVerProductosAgotarStock = this.handleVerProductosAgotarStock.bind(
+      this
+    );
+    this.handleIrProductosMasVendidos = this.handleIrProductosMasVendidos.bind(
+      this
+    );
   }
 
   componentDidMount() {
@@ -93,17 +100,17 @@ class Dashboard extends Component {
   handleVerVentasTurnosActivosEmpresa(){
     this.props.history.push("/dashboard/ventas/turnosactivos/empresa")
   }
-  
-  handleVerVentasTurnosActivosEmpresa(){
-    this.props.history.push("/dashboard/ventas/turnosactivos/empresa")
+  handleIrProductosMasVendidos(){
+    this.props.history.push("/dashborad/productosmasvendidos")
   }
+  
 
   render() {
     return (
       <>
         <div className="dashboard">
           <div className="dashboard__content">
-            <div type="button" className="dashboard__content--item-g" onClick={this.handleVerVentasTurnosActivosEmpresa}>
+            <div type="button" className="dashboard__content--item-g" title ="Haz clic para ver detalles"onClick={this.handleVerVentasTurnosActivosEmpresa}>
               <div>
                 <i className="fas fa-cash-register"></i>
                 Total de Ventas registradas de los turnos activos
@@ -121,7 +128,7 @@ class Dashboard extends Component {
                 Total de Compras registradas en Sucursal de los turnos activos
               </div>
             </div> */}
-            <div type="button" className="dashboard__content--item-d" title="Haz clic para ver detalles" onClick={this.handleVerVentasTurnosActivosEmpresa}>
+            <div type="button" className="dashboard__content--item-d" title="Haz click para ver detalles" onClick={this.handleVerProductosAgotarStock}>
               <div>
               <i className="fas fa-boxes"></i>
                 Total de Productos Próximos en agotar Stock
@@ -134,7 +141,7 @@ class Dashboard extends Component {
                   })}
               </span>
             </div>
-            <div className="dashboard__content--item-g" type="button" title="Ir a Procesar Vales" onClick={this.handleIrProcesarVales}>
+            <div className="dashboard__content--item-g" type="button" title="Haz click para ir a Procesar Vales" onClick={this.handleIrProcesarVales}>
               <div>
                 <i className="fas fa-hourglass-end"></i>
                 Total Productos Pendientes por Procesar Vales
@@ -147,6 +154,17 @@ class Dashboard extends Component {
                   })}
               </span>
             </div>
+
+            <div type="button" className="dashboard__content--item-d" title="Haz click para ver detalles" onClick={this.handleIrProductosMasVendidos} >
+              <div>
+              <i className="fas fa-barcode"></i>
+                Listado de Productos más vendidos
+              </div>
+              <span>
+                
+              </span>
+            </div>
+            
           </div>
           <div className="dashboard__footer">
             <img src={logo} height="160" width="140"></img>

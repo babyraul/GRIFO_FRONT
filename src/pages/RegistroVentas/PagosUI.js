@@ -237,8 +237,7 @@ const PagosUI = props => {
               <button
                 type="button"
                 className={
-                  props.TipoComprobante === VALE &&
-                  props.preventa.TipoDocumentoCliente === DNI
+                  props.TipoComprobante === VALE                   
                     ? "pagos__tipo--comprobante--item--active"
                     : "pagos__tipo--comprobante--item"
                 }
