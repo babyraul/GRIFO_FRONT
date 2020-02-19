@@ -108,7 +108,7 @@ class DetalleRegistroVale extends Component {
             <input
               type="text"
               name="Nombre"
-              autoFocus
+              
               value={moment(Vale.FechaEmision).format("DD-MM-YYYY")}
               className="input__linea"
               required
@@ -120,7 +120,7 @@ class DetalleRegistroVale extends Component {
             <input
               type="text"
               name="Nombre"
-              autoFocus
+              
               value={Vale.Abreviatura}
               className="input__linea"
               required
@@ -132,7 +132,7 @@ class DetalleRegistroVale extends Component {
             <input
               type="text"
               name="Nombre"
-              autoFocus
+              
               value={Vale.NroTipoDocumento}
               className="input__linea"
               required
@@ -144,7 +144,7 @@ class DetalleRegistroVale extends Component {
             <input
               type="text"
               name="Nombre"
-              autoFocus
+              
               value={Vale.RazonSocial}
               className="input__linea"
               required
@@ -156,7 +156,7 @@ class DetalleRegistroVale extends Component {
             <input
               type="text"
               name="Nombre"
-              autoFocus
+              
               value={Vale.Sucursal}
               className="input__linea"
               required
@@ -169,7 +169,7 @@ class DetalleRegistroVale extends Component {
             <input
               type="text"
               name="Nombre"
-              autoFocus
+              
               value={
                 Vale.Total &&
                 Vale.Total.toLocaleString("en", {
@@ -187,7 +187,7 @@ class DetalleRegistroVale extends Component {
             <input
               type="text"
               name="Nombre"
-              autoFocus
+              
               value={
                 Vale.DescuentoTotal &&
                 Vale.DescuentoTotal.toLocaleString("en", {
@@ -205,7 +205,7 @@ class DetalleRegistroVale extends Component {
             <input
               type="text"
               name="Nombre"
-              autoFocus
+              
               value={
                 Vale.Vuelto &&
                 Vale.Vuelto.toLocaleString("en", {
@@ -224,7 +224,7 @@ class DetalleRegistroVale extends Component {
             <input
               type="text"
               name="Nombre"
-              autoFocus
+              
               value={
                 Vale.Gravadas &&
                 Vale.Gravadas.toLocaleString("en", {
@@ -242,7 +242,7 @@ class DetalleRegistroVale extends Component {
             <input
               type="text"
               name="Nombre"
-              autoFocus
+              
               value={
                 Vale.Inafectas &&
                 Vale.Inafectas.toLocaleString("en", {
@@ -260,7 +260,7 @@ class DetalleRegistroVale extends Component {
             <input
               type="text"
               name="Nombre"
-              autoFocus
+              
               value={
                 Vale.Exoneradas &&
                 Vale.Exoneradas.toLocaleString("en", {
@@ -278,7 +278,7 @@ class DetalleRegistroVale extends Component {
             <input
               type="text"
               name="Nombre"
-              autoFocus
+              
               value={
                 Vale.Gratuitas &&
                 Vale.Gratuitas.toLocaleString("en", {
@@ -296,7 +296,7 @@ class DetalleRegistroVale extends Component {
             <input
               type="text"
               name="Nombre"
-              autoFocus
+              
               value={
                 Vale.IGV &&
                 Vale.IGV.toLocaleString("en", {
@@ -314,7 +314,7 @@ class DetalleRegistroVale extends Component {
             <input
               type="text"
               name="Nombre"
-              autoFocus
+              
               value={
                 Vale.ICBPER &&
                 Vale.ICBPER.toLocaleString("en", {
@@ -332,7 +332,7 @@ class DetalleRegistroVale extends Component {
             <input
               type="text"
               name="Nombre"
-              autoFocus
+              
               value={
                 Vale.ISC &&
                 Vale.ISC.toLocaleString("en", {
@@ -350,7 +350,7 @@ class DetalleRegistroVale extends Component {
             <input
               type="text"
               name="Nombre"
-              autoFocus
+              
               value={
                 Vale.IVAP &&
                 Vale.IVAP.toLocaleString("en", {
