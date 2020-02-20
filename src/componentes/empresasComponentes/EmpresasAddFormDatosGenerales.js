@@ -298,10 +298,6 @@ class EmpresasAddFormDatosGenerales extends React.Component {
                                 })}
                             </select>
                             
-                            <div className="col-3"></div>
-                            <div className="labelValidEmpresa">
-                                {this.props.state.Errores.PaginaWeb.length > 0 && (<span>{this.props.state.Errores.PaginaWeb}</span>)}
-                            </div>
                         </div>
                         
                         <div className="row form-group col-12 ">

@@ -151,11 +151,11 @@ SubirLogo = (e) => {
                 image.onload = function() { //Mantener el function ya que con = () => se cae, hacer la prueba de bandera con function ()
                     console.log("img ------ ",this.width);
                     //Acá se necesita hacer la validacion del tamaño de la imagen y evitar que se guarde. //si cumple el tamaño insertarlo en visorLogo
-                    if(this.width >= 50 && this.width <= 500){
+                    if(this.width >= 10 && this.width <= 5000){
                         document.getElementById('visorLogo').innerHTML = '<img name="Logo" src="' + e.target.result+'" >';//El que permite visaulizar el logo subido
                     } else {
-                        alert('La imagen debe ser tener un ancho entre 50 y 500');
-                        logoInput.value='';
+                        alert('La imagen debe ser tener un ancho entre 10 y 5000');
+                        // logoInput.value='';
                         return false;
                     }};}//bandera para ver si se hace el readAsDataURL o no se ejecuta primero el readAsDataURl y el append y luego el onload. ver el orden
             visor.readAsDataURL(logoInput.files[0]);//console.log(visor.result);

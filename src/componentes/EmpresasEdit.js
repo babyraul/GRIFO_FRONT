@@ -65,7 +65,6 @@ class EmpresasEdit extends React.Component {
           TelefonoDos: "",
           TelefonoTres: "",
           NombreComercial: "",
-          PaginaWeb: "",
           CorreoElectronico: "",
           CorreoElectronicoDos:"",
           CorreoElectronicoTres:"",
