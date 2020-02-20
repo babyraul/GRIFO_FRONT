@@ -160,8 +160,11 @@ class ReporteVentas extends Component {
     }
     return (
       <>
-        <div style={{width:"100%"}} className="d-flex justify-content-center">
-          <div className="pagos__tipo--comprobante" style={{width:"50%"}}>
+        <div
+          style={{ width: "100%" }}
+          className="d-flex justify-content-center"
+        >
+          <div className="pagos__tipo--comprobante" style={{ width: "50%" }}>
             <button
               type="button"
               className={
