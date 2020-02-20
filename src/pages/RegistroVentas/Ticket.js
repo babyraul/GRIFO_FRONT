@@ -4,32 +4,33 @@ import { Style, Section } from "./ClasesImpresion";
 import { VALE } from "../../Global";
 import "react-moment";
 import moment from "moment";
+import {loadLogoByRUC,loadImagePublic} from "../../Global"
 
-const loadLogoImage = async(url) => {
-  const response = await fetch(`/api/empresas/Logos/traer/${url}`);
-  const data = response
-  return new Promise(resolve => {
-    let img = new Image();
-    img.onload = () => resolve(img);
-    img.crossOrigin = "anonymous";
-    // img.style.height = "40px";
-    // img.style.width = "40px";
-    console.log("getLogos ",data)
-    img.src = data.url
-  });
-}
+// const loadLogoImage = async(url) => {
+//   const response = await fetch(`/api/empresas/Logos/traer/${url}`);
+//   const data = response
+//   return new Promise(resolve => {
+//     let img = new Image();
+//     img.onload = () => resolve(img);
+//     img.crossOrigin = "anonymous";
+//     // img.style.height = "40px";
+//     // img.style.width = "40px";
+//     console.log("getLogos ",data)
+//     img.src = data.url
+//   });
+// }
 
-function loadImage(url) {
-  return new Promise(resolve => {
-    let img = new Image();
-    img.onload = () => resolve(img);
-    img.crossOrigin = "anonymous";
-    //img.style.height = "20px";
-    //img.style.width = "40px";
-    img.src = url;
-    console.log(img);
-  });
-}
+// function loadImage(url) {
+//   return new Promise(resolve => {
+//     let img = new Image();
+//     img.onload = () => resolve(img);
+//     img.crossOrigin = "anonymous";
+//     //img.style.height = "20px";
+//     //img.style.width = "40px";
+//     img.src = url;
+//     console.log(img);
+//   });
+// }
 
 async function printTicket(DetallesVenta, Venta) {
   // chrome://restart
@@ -67,7 +68,7 @@ async function printTicket(DetallesVenta, Venta) {
   const pageWidth =
     doc.internal.pageSize.width || doc.internal.pageSize.getWidth();
 
-  const logoP = loadLogoImage(Venta.Ruc);
+  const logoP = loadLogoByRUC(Venta.Ruc);
   const logo = await logoP;
   doc.addImage(logo, "PNG", 20, 1, 40, 40);
 
@@ -352,7 +353,7 @@ async function printTicket(DetallesVenta, Venta) {
         Venta.NroTipoDocumento +
         "|"
     );
-    const imgQR = await loadImage(QR);
+    const imgQR = await loadImagePublic(QR);
 
     doc.addImage(imgQR, "PNG", 18, AliasSection.y + 1);
 
@@ -398,7 +399,7 @@ async function printTicket(DetallesVenta, Venta) {
 
     FirmaSection3.write(`WWW.MIFACTURAPERU.COM`);
 
-  const logom = loadImage("/mifacturaperu.png"); 
+  const logom = loadImagePublic("/mifacturaperu.png"); 
   const logoMFP = await logom;
 
   doc.addImage(logoMFP, "PNG", 32, LetrasSection.y + 67, 17, 20); 
