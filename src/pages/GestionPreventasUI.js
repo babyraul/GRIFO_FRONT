@@ -5,14 +5,15 @@ import matchSorter from "match-sorter";
 import ReactExport from "react-data-export";
 import "react-moment";
 import moment from "moment";
+import LinkButton from "../componentes/LinkButton";
 
 const ExcelFile = ReactExport.ExcelFile;
 const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
 
 const styleCalendar = {
-  border: '0.5px solid #acacac',
-  borderRadius: '25px',
-  outline: 'none'
+  border: "0.5px solid #acacac",
+  borderRadius: "25px",
+  outline: "none"
 };
 
 function getDataExportExcel(dataSet) {
@@ -114,8 +115,15 @@ const GestionPreventasUI = props => {
   return (
     <>
       <div className="container">
-        <div className="d-flex justify-content-end mb-3" align="right">
-          <div  style={{position:"relative"}}>
+      <div className="d-flex justify-content-between">
+        <LinkButton
+          className="boton__verdeClaro--letras alingn-self-center ml-1"
+          to="/preVentas/add"          
+        >
+         <i className="fas fa-plus"/> Nueva Preventa
+        </LinkButton>
+        <div className="d-flex justify-content-end" align="right">
+          <div style={{ position: "relative" }}>
             <input
               type="date"
               onChange={props.handleCalendar}
@@ -125,10 +133,7 @@ const GestionPreventasUI = props => {
             />
           </div>
           <div className="">
-            <button
-              className="boton__Rojo"
-              onClick={props.pdfViewer}
-            >
+            <button className="boton__Rojo" onClick={props.pdfViewer}>
               {<i className="fas fa-file-pdf"></i>}
             </button>
           </div>
@@ -144,6 +149,7 @@ const GestionPreventasUI = props => {
               <ExcelSheet dataSet={dataExport} name="Preventas"></ExcelSheet>
             </ExcelFile>
           </div>
+        </div>
         </div>
         <ReactTable
           id="carrito"
@@ -215,14 +221,18 @@ const GestionPreventasUI = props => {
                 {
                   Header: "Total",
                   id: "Total",
-                  accessor: d => d.Total.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2}),
+                  accessor: d =>
+                    d.Total.toLocaleString("en", {
+                      minimumFractionDigits: 2,
+                      maximumFractionDigits: 2
+                    }),
                   filterMethod: (filter, rows) =>
                     matchSorter(rows, filter.value, {
                       keys: ["Total"]
                     }),
-                    style:{
-                      textAlign:"right"
-                    },
+                  style: {
+                    textAlign: "right"
+                  },
                   filterAll: true
                 },
                 {
