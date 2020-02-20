@@ -2,6 +2,7 @@ import React from 'react';
 import './styles/Almacen.css';
 import LinkButton from "../componentes/LinkButton";
 //componentes
+import './styles/PreVenta.css';
 import EmpresasTablaList from './empresasComponentes/EmpresasTablaList.js';
 import {Link} from 'react-router-dom';
 import PageLoading from './PageLoading.js';
@@ -9,7 +10,7 @@ import PageLoading from './PageLoading.js';
 import jsPDF from "jspdf";
 // import apiFetch from '../helpers/apiFetch';
 import ReactExport from "react-data-export";
-import { BotonPDF, BotonExcel, BotonAdd, BotonEditar } from "./Plantillas/Botones";
+import { BotonPDF, BotonExcel, BotonAdd, BotonEditar, BotonMonedas, BotonVehiculos, BotonConductores } from "./Plantillas/Botones";
 
 class Empresas extends React.Component{
     constructor(){
@@ -210,12 +211,12 @@ class Empresas extends React.Component{
                 <React.Fragment>
                 <div id="productosContainer">
                     <div className="container">
-                        <div className="row mb-3" >
+                        <div className="  row mb-3" >
                                 {/* <input id="buscar" type="text" placeholder="Buscar" value={this.state.buscar}
                                     onChange={this.handleChange}/> */}
                                 <div align="right" className="col-12">
-                                    <label className="mr-3">Activos</label>
-                                    <label className="checkbox-toggle">
+                                    <label align="left" className="mr-3">Activas</label>
+                                    <label align="left" className="checkbox-toggle">
                                         <div className="toggle">
                                             <input
                                             type="checkbox"
@@ -234,9 +235,21 @@ class Empresas extends React.Component{
                                         to="/empresas/add" 
                                         title="Nueva Empresa"
                                     />
-                                    <LinkButton title="Gestión de Precios" className="btn btn-outline-warning ml-1 mr-1" to= "/empresas/precios"><i className="ml-1 fa fa-coins" ></i></LinkButton>
-                                    <LinkButton title="Gestión de Vehículos" className="btn btn-outline-dark ml-1 mr-1" to= "/empresas/vehiculos"><i className="fas fa-car"></i></LinkButton>
-                                    <LinkButton title="Gestión de Transportistas" className="btn btn-outline-success ml-1 mr-1" to= "/empresas/transportistas"><i class="fas fa-biking"></i></LinkButton>
+                                    <BotonMonedas
+                                    to= "/empresas/precios"
+                                    title="Gestión de Precios"
+                                    />
+                                    <BotonVehiculos
+                                    to= "/empresas/vehiculos"
+                                    title="Gestión de Vehículos"
+                                    />
+                                    <BotonConductores
+                                    to="/empresas/transportistas"
+                                    title="Gestión de Conductores"
+                                    />
+                                    {/* <LinkButton title="Gestión de Precios" className="btn btn-outline-warning ml-1 mr-1" to= "/empresas/precios"><i className="ml-1 fa fa-coins" ></i></LinkButton> */}
+                                    {/* <LinkButton title="Gestión de Vehículos" className="btn btn-outline-dark ml-1 mr-1" to= "/empresas/vehiculos"><i className="fas fa-car"></i></LinkButton> */}
+                                    {/* <LinkButton title="Gestión de Transportistas" className="btn btn-outline-success ml-1 mr-1" to= "/empresas/transportistas"><i class="fas fa-biking"></i></LinkButton> */}
                                     <BotonPDF 
                                         title="Guardar PDF"
                                         onClick={this.handleSavePDF}
