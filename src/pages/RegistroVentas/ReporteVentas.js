@@ -13,11 +13,12 @@ class ReporteVentas extends Component {
       ReporteTotalVentasRango: [],
       ReporteVentasClienteRango: [],
       ReporteVentasModalidadPago: [],
-      Cliente: null,
+      IdCliente: null,
       ModalidadPago: null,
       FechaInicio: null,
       FechaFin: null,
-      TipoReporte: "VentaRango"
+      TipoReporte: "VentaRango",
+      Clientes: []
     };
 
     this.getReporteVentasRango = this.getReporteVentasRango.bind(this);
@@ -32,6 +33,7 @@ class ReporteVentas extends Component {
       this
     );
     this.handleTipoReporte = this.handleTipoReporte.bind(this);
+    this.getClientes = this.getClientes.bind(this);
   }
   componentDidMount() {
     const Fecha = new Date();
@@ -40,6 +42,7 @@ class ReporteVentas extends Component {
     this.getReporteTotalVentasRango("2020-01-01", "2020-02-19");
     this.getReporteVentasClienteRango("2020-01-01", "2020-02-19", 287);
     this.getReporteVentasModalidadPago("2020-01-01", "2020-02-19", 2);
+    this.getClientes()
   }
   async getReporteVentasRango(Inicio, Fin) {
     try {
@@ -110,6 +113,24 @@ class ReporteVentas extends Component {
       this.setState({ error, isLoading: false });
     }
   }
+  
+  async getClientes() {
+    try {
+      const response = await fetch(
+        `/api/clientes/emp/`
+      );
+      const Clientes = await response.json();
+      this.setState({
+        Clientes: Clientes[1],
+        isLoading: false
+      });
+      return Clientes;
+    } catch (error) {
+      this.setState({ error, isLoading: false });
+    }
+  }
+  
+
 
   handleTipoReporte(TipoReporte) {
     this.setState({
