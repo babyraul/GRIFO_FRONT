@@ -4,7 +4,7 @@ import { Style, Section } from "./ClasesImpresion";
 import { VALE } from "../../Global";
 import "react-moment";
 import moment from "moment";
-import {loadLogoByRUC,loadImagePublic} from "../../Global";
+import {loadLogoByRUC,loadImagePublic} from "../../helpers/funcionesGlobales";
 
 
 // const loadLogoImage = async(url) => {
