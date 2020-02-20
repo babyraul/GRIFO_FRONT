@@ -8,6 +8,7 @@
     "bootstrap": "^4.3.1",
     "cheerio": "^1.0.0-rc.3",
     "firebase": "^6.6.0",
+    "html2canvas": "^1.0.0-rc.5",
     "jquery": "^3.4.1",
     "jsbarcode": "^3.11.0",
     "jspdf": "^1.5.3",
@@ -33,6 +34,7 @@
     "react-select-search": "^0.9.6",
     "react-simple-keyboard": "^2.0.4",
     "react-table": "^6.10.0",
+    "react-to-pdf": "0.0.10",
     "redux": "^4.0.4",
     "sweetalert": "^2.1.2",
     "xlsx": "^0.15.1"
