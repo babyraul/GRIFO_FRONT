@@ -106,7 +106,7 @@ class DetalleRegistroVenta extends Component {
             <input
               type="text"
               name="Nombre"
-              autoFocus
+            
               value={moment(venta.FechaEmision).format("DD-MM-YYYY")}
               className="input__linea"
               required
@@ -118,7 +118,7 @@ class DetalleRegistroVenta extends Component {
             <input
               type="text"
               name="Nombre"
-              autoFocus
+            
               value={venta.Abreviatura}
               className="input__linea"
               required
@@ -130,7 +130,7 @@ class DetalleRegistroVenta extends Component {
             <input
               type="text"
               name="Nombre"
-              autoFocus
+            
               value={venta.NroTipoDocumento}
               className="input__linea"
               required
@@ -142,7 +142,7 @@ class DetalleRegistroVenta extends Component {
             <input
               type="text"
               name="Nombre"
-              autoFocus
+            
               value={venta.RazonSocial}
               className="input__linea"
               required
@@ -154,7 +154,7 @@ class DetalleRegistroVenta extends Component {
             <input
               type="text"
               name="Nombre"
-              autoFocus
+            
               value={venta.Sucursal}
               className="input__linea"
               required
@@ -167,7 +167,7 @@ class DetalleRegistroVenta extends Component {
             <input
               type="text"
               name="Nombre"
-              autoFocus
+            
               value={
                 venta.Total &&
                 venta.Total.toLocaleString("en", {
@@ -185,7 +185,7 @@ class DetalleRegistroVenta extends Component {
             <input
               type="text"
               name="Nombre"
-              autoFocus
+            
               value={
                 venta.DescuentoTotal &&
                 venta.DescuentoTotal.toLocaleString("en", {
@@ -203,7 +203,7 @@ class DetalleRegistroVenta extends Component {
             <input
               type="text"
               name="Nombre"
-              autoFocus
+            
               value={
                 venta.Vuelto &&
                 venta.Vuelto.toLocaleString("en", {
@@ -222,7 +222,7 @@ class DetalleRegistroVenta extends Component {
             <input
               type="text"
               name="Nombre"
-              autoFocus
+            
               value={
                 venta.Gravadas &&
                 venta.Gravadas.toLocaleString("en", {
@@ -240,7 +240,7 @@ class DetalleRegistroVenta extends Component {
             <input
               type="text"
               name="Nombre"
-              autoFocus
+            
               value={
                 venta.Inafectas &&
                 venta.Inafectas.toLocaleString("en", {
@@ -258,7 +258,7 @@ class DetalleRegistroVenta extends Component {
             <input
               type="text"
               name="Nombre"
-              autoFocus
+            
               value={
                 venta.Exoneradas &&
                 venta.Exoneradas.toLocaleString("en", {
@@ -276,7 +276,7 @@ class DetalleRegistroVenta extends Component {
             <input
               type="text"
               name="Nombre"
-              autoFocus
+            
               value={
                 venta.Gratuitas &&
                 venta.Gratuitas.toLocaleString("en", {
@@ -294,7 +294,7 @@ class DetalleRegistroVenta extends Component {
             <input
               type="text"
               name="Nombre"
-              autoFocus
+            
               value={
                 venta.IGV &&
                 venta.IGV.toLocaleString("en", {
@@ -312,7 +312,7 @@ class DetalleRegistroVenta extends Component {
             <input
               type="text"
               name="Nombre"
-              autoFocus
+            
               value={
                 venta.ICBPER &&
                 venta.ICBPER.toLocaleString("en", {
@@ -330,7 +330,7 @@ class DetalleRegistroVenta extends Component {
             <input
               type="text"
               name="Nombre"
-              autoFocus
+            
               value={
                 venta.ISC &&
                 venta.ISC.toLocaleString("en", {
@@ -348,7 +348,7 @@ class DetalleRegistroVenta extends Component {
             <input
               type="text"
               name="Nombre"
-              autoFocus
+            
               value={
                 venta.IVAP &&
                 venta.IVAP.toLocaleString("en", {

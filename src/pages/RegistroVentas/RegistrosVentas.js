@@ -27,7 +27,9 @@ class RegistrosVentas extends Component {
     this.downloadPLE = this.downloadPLE.bind(this);
     this.handleMonthPickerChange = this.handleMonthPickerChange.bind(this);
     this.handleEnviarVenta = this.handleEnviarVenta.bind(this);
+    this.handleMasReportesVentas = this.handleMasReportesVentas.bind(this);
   }
+  
   componentDidMount() {
     const Fecha = new Date();
     this.getReportePLE(Fecha.getMonth(), Fecha.getFullYear());
@@ -180,7 +182,7 @@ class RegistrosVentas extends Component {
   }
 
   handleMasReportesVentas(){
-    
+    this.props.history.push("/registrosventas/reportes")
   }
 
   handleSavePDF() {

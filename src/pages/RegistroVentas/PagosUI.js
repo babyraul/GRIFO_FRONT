@@ -14,7 +14,9 @@ import {
   VISA,
   AMERICAN,
   OTROS,
-  PAGO_CREDITO
+  PAGO_CREDITO,
+  PASAPORTE,
+  CARNE_EXTRANJERIA
 } from "../../Global";
 import LinkButton from "../../componentes/LinkButton";
 import EfectivoImg from "./images/efectivo.png";
@@ -207,8 +209,7 @@ const PagosUI = props => {
               <button
                 type="button"
                 className={
-                  props.TipoComprobante === FACTURA &&
-                  props.preventa.TipoDocumentoCliente === RUC
+                  props.TipoComprobante === FACTURA  
                     ? "pagos__tipo--comprobante--item--active"
                     : "pagos__tipo--comprobante--item"
                 }
@@ -222,8 +223,7 @@ const PagosUI = props => {
               <button
                 type="button"
                 className={
-                  props.TipoComprobante === BOLETA &&
-                  props.preventa.TipoDocumentoCliente === DNI
+                  props.TipoComprobante === BOLETA 
                     ? "pagos__tipo--comprobante--item--active"
                     : "pagos__tipo--comprobante--item"
                 }
@@ -237,8 +237,7 @@ const PagosUI = props => {
               <button
                 type="button"
                 className={
-                  props.TipoComprobante === VALE &&
-                  props.preventa.TipoDocumentoCliente === DNI
+                  props.TipoComprobante === VALE                   
                     ? "pagos__tipo--comprobante--item--active"
                     : "pagos__tipo--comprobante--item"
                 }
