@@ -21,7 +21,9 @@ import {
   CIENTOVEINTEDIAS,
   CIENTOCINCUENTADIAS,
   CIENTOOCHENTADIAS,
-  IVAP
+  IVAP,
+  PASAPORTE,
+  CARNE_EXTRANJERIA
 } from "../../Global";
 import jsPDF from "jspdf";
 import { Redirect } from "react-router-dom";
@@ -187,6 +189,9 @@ class Pagos extends Component {
         : preventa.respuesta[0].TipoDocumentoCliente === RUC &&
           preventa.respuesta[0].IdTipoDocumentoSunat === VALE
         ? VALE
+        : preventa.respuesta[0].TipoDocumentoCliente === CARNE_EXTRANJERIA || 
+          preventa.respuesta[0].TipoDocumentoCliente === PASAPORTE 
+        ? preventa.respuesta[0].IdTipoDocumentoSunat
         : preventa.respuesta[0].TipoDocumentoCliente === DNI &&
           preventa.respuesta[0].IdTipoDocumentoSunat !== FACTURA
         ? preventa.respuesta[0].IdTipoDocumentoSunat

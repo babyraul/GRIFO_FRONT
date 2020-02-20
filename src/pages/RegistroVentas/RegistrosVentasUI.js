@@ -255,11 +255,24 @@ const RegistrosVentasUI = props => {
     justifyContent: "flex-end",
     alignItems: "center"
   };
+  const mystyle2 = {
+    display: "flex",
+    justifyContent: "space-between",
+    alignItems: "center"
+  };
 
   return (
     <>
       <div className="container mt-5">
-        <div className="mb-3" style={mystyle}>
+        <div className="mb-1" style={mystyle2}>
+          <BotonLetras
+            title="Haz click para ver"
+            onClick={props.handleMasReportesVentas}
+            className="mr-5"
+          >
+            {" "}
+            <i className="fas fa-plus" /> Reportes de Ventas Personalizados
+          </BotonLetras>
           <div className="" style={mystyle}>
             <div>
               <span>Selecciona un Mes</span>
@@ -272,8 +285,7 @@ const RegistrosVentasUI = props => {
                 mode="calendarOnly"
               />
             </div>
-          </div>
-          <div className="">
+
             <button
               className="boton__pequeno--y ml-3"
               title="Descarga TXT PLE"
@@ -718,14 +730,6 @@ const RegistrosVentasUI = props => {
           pageText="Página"
           pageSizeOptions={[10, 20, 25, 50, 100]}
         />
-        <BotonLetras
-          title="Haz click para ver"
-          onClick={props.handleMasReportesVentas}
-          className="mt-2"
-        >
-          {" "}
-          <i className="fas fa-plus" /> Reportes de Ventas Personalizados
-        </BotonLetras>
       </div>
     </>
   );
