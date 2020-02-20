@@ -4,6 +4,8 @@ import moment from "moment";
 import ReactTable from "react-table";
 import "react-table/react-table.css";
 import matchSorter from "match-sorter";
+import SelectSearch from "react-select-search";
+// import "../../componentes/styles/SelectSearch.css";
 
 class ReporteVentas extends Component {
   constructor(props) {
@@ -209,11 +211,27 @@ class ReporteVentas extends Component {
             </button>
           </div>
         </div>
-
         {Reporte ? (
           <div className="container mt-5">
             {OpcionFiltro === "VentaRango" && (
               <h4 align="right"> Total ventas: {TotalVentasRango}</h4>
+            )}
+          {OpcionFiltro === "Cliente" && (
+            <>     
+            <h6 align="right">Selecciona el Cliente</h6>   
+            {/* <SelectSearch
+              name="IdLote"
+              value={props.IdLote}
+              onChange={props.seleccionarlote}
+              options={listLotes(props.lotes)}
+              className="select-search-box"
+              placeholder="Selecciona"
+              required
+            /> */}
+            </>
+          )}
+             {OpcionFiltro === "Modalidad" && (
+              <h4 align="right">Selecciona una modalidad de pago</h4>
             )}
             <ReactTable
               id="ventas"
