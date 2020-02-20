@@ -14,7 +14,9 @@ import {
   VISA,
   AMERICAN,
   OTROS,
-  PAGO_CREDITO
+  PAGO_CREDITO,
+  PASAPORTE,
+  CARNE_EXTRANJERIA
 } from "../../Global";
 import LinkButton from "../../componentes/LinkButton";
 import EfectivoImg from "./images/efectivo.png";
@@ -27,6 +29,7 @@ import Cliente from "./images/cliente.png";
 import ReactTable from "react-table";
 import "react-table/react-table.css";
 import matchSorter from "match-sorter";
+import { BotonCancelar } from "../../componentes/Plantillas/Botones";
 
 function listProductosCarrito(data) {
   return data.map(item => {
@@ -91,29 +94,24 @@ const PagosUI = props => {
     <>
       <div className="pagos__container">
         <div className="pagos">
-         
           <div className="preventa__container_data">
-          <div className="mb-3">
-           
-            <LinkButton
-              to="/gestionpreventas"
-              className="boton__outline-pequeno--c"
-              title="Lista de Preventas Pendientes"
-            >
-              <i class="fas fa-arrow-left"></i>
-            </LinkButton>
-            
-            <button
-              type="button"
-              className="boton__outline-pequeno--y ml-1"
-              title="Editar Preventa"
-              onClick={() =>
-                props.setRedirect("/preVentas/edit/" + props.IdPreventa)
-              }
-            >
-              <i className="fa fa-edit"></i>
-            </button>
-          </div>
+            <div className="mb-3 d-flex justify-content-between">
+              <BotonCancelar
+                to="/gestionpreventas"
+                title="Lista de Preventas Pendientes"
+              ></BotonCancelar>
+
+              <button
+                type="button"
+                className="boton__verdeClaro ml-1"
+                title="Editar Preventa"
+                onClick={() =>
+                  props.setRedirect("/preVentas/edit/" + props.IdPreventa)
+                }
+              >
+                <i className="fa fa-edit"></i>
+              </button>
+            </div>
             <div className="preventa__cliente">
               <input
                 type="image"
@@ -201,7 +199,6 @@ const PagosUI = props => {
                 pageSizeOptions={[8, 20, 25, 50, 100]}
               />
             </div>
-
           </div>
 
           {/* <div className="calculadora">{/* AQUÍ IRÁ LA CALCULADORA</div> */}
@@ -212,8 +209,7 @@ const PagosUI = props => {
               <button
                 type="button"
                 className={
-                  props.TipoComprobante === FACTURA &&
-                  props.preventa.TipoDocumentoCliente === RUC
+                  props.TipoComprobante === FACTURA  
                     ? "pagos__tipo--comprobante--item--active"
                     : "pagos__tipo--comprobante--item"
                 }
@@ -227,8 +223,7 @@ const PagosUI = props => {
               <button
                 type="button"
                 className={
-                  props.TipoComprobante === BOLETA &&
-                  props.preventa.TipoDocumentoCliente === DNI
+                  props.TipoComprobante === BOLETA 
                     ? "pagos__tipo--comprobante--item--active"
                     : "pagos__tipo--comprobante--item"
                 }
@@ -242,8 +237,7 @@ const PagosUI = props => {
               <button
                 type="button"
                 className={
-                  props.TipoComprobante === VALE &&
-                  props.preventa.TipoDocumentoCliente === DNI
+                  props.TipoComprobante === VALE                   
                     ? "pagos__tipo--comprobante--item--active"
                     : "pagos__tipo--comprobante--item"
                 }
@@ -350,6 +344,8 @@ const PagosUI = props => {
                   placeholder="0.00"
                   value={props.Descuento}
                   onChange={props.handleDescuento}
+                  type="number"
+                  onFocus={(e)=>e.target.select()}
                 />
               </div>
 
@@ -507,12 +503,13 @@ const PagosUI = props => {
                 >
                   Ticket <i className="fas fa-print"></i>
                 </button>
-                <button
+                <LinkButton
                   onClick={() => printA4(props.DetallesVenta, props.Venta)}
                   className="boton__verdeOscuro--letras ml-1"
+                  to="/gestionpreventas"
                 >
                   A4 <i class="fas fa-print"></i>
-                </button>
+                </LinkButton>
               </>
             )}
           </div>

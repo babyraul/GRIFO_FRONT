@@ -15,7 +15,7 @@ import EmpresasAddFormDatosGenerales from "./empresasComponentes/EmpresasAddForm
 import EmpresasAddFormDatosLogoFirmas from "./empresasComponentes/EmpresasAddFormDatosLogoFirmas.js"
 import PageLoading from './PageLoading.js';
 import './styles/tabla.css';
-import { isThisQuarter } from 'date-fns';
+// import { isThisQuarter } from 'date-fns';
 import apiFetch from '../helpers/apiFetch';
 class EmpresasEdit extends React.Component {
     constructor() {
@@ -65,7 +65,6 @@ class EmpresasEdit extends React.Component {
           TelefonoDos: "",
           TelefonoTres: "",
           NombreComercial: "",
-          PaginaWeb: "",
           CorreoElectronico: "",
           CorreoElectronicoDos:"",
           CorreoElectronicoTres:"",

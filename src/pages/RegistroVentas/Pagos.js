@@ -21,7 +21,9 @@ import {
   CIENTOVEINTEDIAS,
   CIENTOCINCUENTADIAS,
   CIENTOOCHENTADIAS,
-  IVAP
+  IVAP,
+  PASAPORTE,
+  CARNE_EXTRANJERIA
 } from "../../Global";
 import jsPDF from "jspdf";
 import { Redirect } from "react-router-dom";
@@ -178,15 +180,22 @@ class Pagos extends Component {
         preventa: preventa.respuesta[0],
         isLoading: false,
         TipoComprobante:
-          preventa.respuesta[0].TipoDocumentoCliente === RUC
-            ? 2
-            : preventa.respuesta[0].TipoDocumentoCliente === DNI &&
-              preventa.respuesta[0].IdTipoDocumentoSunat === FACTURA
-            ? BOLETA
-            : preventa.respuesta[0].TipoDocumentoCliente === DNI &&
-              preventa.respuesta[0].IdTipoDocumentoSunat !== FACTURA
-            ? preventa.respuesta[0].IdTipoDocumentoSunat
-            : null
+        preventa.respuesta[0].TipoDocumentoCliente === RUC &&
+        preventa.respuesta[0].IdTipoDocumentoSunat === FACTURA
+        ? FACTURA
+        : preventa.respuesta[0].TipoDocumentoCliente === DNI &&
+          preventa.respuesta[0].IdTipoDocumentoSunat === FACTURA
+        ? BOLETA
+        : preventa.respuesta[0].TipoDocumentoCliente === RUC &&
+          preventa.respuesta[0].IdTipoDocumentoSunat === VALE
+        ? VALE
+        : preventa.respuesta[0].TipoDocumentoCliente === CARNE_EXTRANJERIA || 
+          preventa.respuesta[0].TipoDocumentoCliente === PASAPORTE 
+        ? preventa.respuesta[0].IdTipoDocumentoSunat
+        : preventa.respuesta[0].TipoDocumentoCliente === DNI &&
+          preventa.respuesta[0].IdTipoDocumentoSunat !== FACTURA
+        ? preventa.respuesta[0].IdTipoDocumentoSunat
+        : null         
       });
     } catch (error) {
       this.setState({ error, isLoading: false });
@@ -741,6 +750,7 @@ class Pagos extends Component {
 
   async handlePrintTicket() {
     printTicket(this.state.DetallesVenta, this.state.Venta);
+    this.props.history.push('/gestionpreventas')
   }
 
   render() {

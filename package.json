@@ -10,6 +10,7 @@
     "firebase": "^6.6.0",
     "html2canvas": "^1.0.0-rc.5",
     "jquery": "^3.4.1",
+    "jsbarcode": "^3.11.0",
     "jspdf": "^1.5.3",
     "jspdf-autotable": "^3.2.4",
     "macaddress": "^0.2.9",

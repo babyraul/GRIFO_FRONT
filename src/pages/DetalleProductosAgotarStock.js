@@ -178,7 +178,7 @@ class DetalleProductosAgotarStock extends Component {
     doc.setFontType("italic");
     doc.text("Contatrib ERP", pageWidth - 7, pageHeight - 7, "right");
 
-    doc.save("reporte_ventas.pdf");
+    doc.save("ProductosAgotarStock.pdf");
   }
 
   render() {

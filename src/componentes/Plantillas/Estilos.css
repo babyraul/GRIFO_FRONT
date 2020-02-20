@@ -149,6 +149,40 @@
   margin-bottom: 10px;
 }
 
+.boton__Amarillo--SinLetras {
+  width: 62px;
+  height: 47px;
+
+  border: none;
+  background-color: #ab7437;
+  color: white;
+  font-size: 31px;
+  padding: 0;
+  margin: 10px;
+}
+
+.boton__Amarillo--SinLetras :hover {
+  opacity: 0.6;
+  /* background-color: #01A59C; */
+  /*color: white;*/
+}
+
+.boton__Negro--SinLetras {
+  width: 62px;
+  height: 47px;
+
+  border: none;
+  background-color: #000;
+  color: white;
+  font-size: 31px;
+  padding: 0;
+  margin: 10px;
+}
+.boton__Negro--SinLetras :hover {
+  opacity: 0.6;
+  /* background-color: #01A59C; */
+  /*color: white;*/
+}
 .boton__amarillo--letras :hover {
   opacity: 0.6;
 }
@@ -160,9 +194,8 @@
   border: none;
   background-color: #ab7437;
   color: white;
-  font-size: 20px;
+  font-size: 31px;
   padding: 0;
-  margin-bottom: 10px;
 }
 
 .boton__pequeno--y :hover {

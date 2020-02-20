@@ -189,6 +189,7 @@
 .preventa__container .PreVBuscarProducto{
   display: flex;
   justify-content: space-around;
+  padding-bottom: 5%;
 }
 
 .preventa__container .trDetallePreventa{
@@ -228,7 +229,7 @@
 
 #tableProdPreventa {
   overflow: auto;
-  height: 100%; /*alto*/
+  min-height: 100%; /*alto*/
 }
 
 #tableProdPreventa th{
@@ -278,7 +279,7 @@
 #tableDetProdPreventa {
   margin-left: 10px;
   overflow: auto;
-  height: 100%; /*alto*/
+  min-height: 80%; /*alto*/
   border-radius: 5px;
 }
 
