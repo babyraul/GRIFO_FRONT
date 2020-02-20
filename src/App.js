@@ -84,6 +84,7 @@ import FacturacionElectronica from './componentes/FacturacionElectronica/ListaRe
 import Kardex from './componentes/Kardex/Kardex';
 import GuiaRemision from './componentes/GuiaRemision/GuiaRemision';
 import GuiaRemisionList from './componentes/GuiaRemision/GuiaRemisionList';
+import GuiaRemisionEdit from './componentes/GuiaRemision/GuiaRemisionEdit';
 import Vehiculos from './componentes/Vehiculos/Vehiculos'
 import VehiculosAdd from './componentes/Vehiculos/VehiculosAdd'
 import VehiculosAddPorEmpresa from './componentes/Vehiculos/VehiculosAddPorEmpresa'
@@ -162,6 +163,7 @@ function App() {
             <RouterConLogin exact path="/kardex" component={Kardex} />
             <RouterConLogin exact path="/guiaRemision" component={GuiaRemision} />
             <RouterConLogin exact path="/guiaRemision/List" component={GuiaRemisionList} />
+            <RouterConLogin exact path="/guiaRemision/Edit/:IdGuiaRemision" component={GuiaRemisionEdit} />
             <RouterConLogin exact path="/vehiculos" component={Vehiculos} />
             <RouterConLogin exact path="/vehiculos/add" component={VehiculosAdd} />
             <RouterConLogin exact path="/vehiculos/addPorEmpresa/:IdEmpresa" component={VehiculosAddPorEmpresa} />
