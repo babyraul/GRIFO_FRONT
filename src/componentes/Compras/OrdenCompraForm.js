@@ -22,7 +22,7 @@ class OrdenCompraForm extends React.Component{
                 <div className="form-row">
                     <div className="col-3">
                         {/* <label> Nro OC</label> */}
-                        <input type="text" name="NroOC" className="form-control" placeholder="# orden"  disabled/>
+                        <input type="text" name="NroOC" className="form-control" placeholder="# orden" value={this.props.form.NroOC}  disabled/>
                     </div>
                     <div className="col-9">
                         {/* <label> Proveedor</label> */}
@@ -210,6 +210,18 @@ class OrdenCompraForm extends React.Component{
                                             </select>
                                         </div>
                                     </div>
+                                    <div className="form-group row ">
+                                        <div className="col">
+                                            <label>Glosa</label>
+                                            <textarea type="text" 
+                                                    name="Glosa" 
+                                                    className="form-control"
+                                                    value={this.props.form.Glosa}
+                                                    onChange={this.props.handleChangeForm}
+                                            />
+                                        </div>
+                                    </div>
+                                        
                                 </div>
 
                                 {/* Lista de Items */}
@@ -251,6 +263,7 @@ class OrdenCompraForm extends React.Component{
                                         <div className="col-1 mt-4">
                                             <BotonAddPequeño 
                                                 title="agregar item"
+                                                type="button"
                                                 onClick={this.props.handleAgregarItem}
                                             />
                                         </div>                        

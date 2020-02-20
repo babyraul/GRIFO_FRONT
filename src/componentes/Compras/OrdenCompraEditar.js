@@ -19,7 +19,7 @@ class OrdenCompraEditar extends React.Component {
             dataDetalleOC: [],
             
             form: {
-                accion: null,
+                // accion: null,
                 modalProveedorIsOpen:false,
                 FechaActual: new Date(),
                 //datos item seleccionado
@@ -46,7 +46,7 @@ class OrdenCompraEditar extends React.Component {
                 IncluyeIGV: true,
                 TipoCambio: 1.0000,
                 FormaPago:'Contado',
-                Estado:'Por Procesar',
+                Estado:'Sin Generar',
                 Glosa: '',
             }
         }
@@ -63,43 +63,48 @@ class OrdenCompraEditar extends React.Component {
     
 
     inicio = async () => {
-        this.setState({
-            form: {
-                ... this.state.form,
-                accion: await this.props.accion
-            }
+        debugger
+        // this.props.accion='sin accion';
+        // this.setState({
+        //     form: {
+        //         ... this.state.form,
+        //         accion: await this.props.accion
+        //     }
 
-        });
-        await this.traerOrdenCompraPorId();
+        // });
+        if(this.props.accion=='Editar'){
+            await this.traerOrdenCompraPorId();
+        }
         await this.listaProductos();
         await this.listaAlmacenes();
         await this.listaMonedas();
         debugger
-        // this.setState({
-        //     accion: await this.props.accion
-        // })
+        
         await this.listaDetalleOC();
 
     }
 
     handleSubmit = async (e) => {
-        e.preventDefault();
+        // e.preventDefault();
         debugger
         // 1. validar datos de oc (IdProveedor, IdAlmacen, FechaEmision, FechaEntrega)
         if(this.state.form.IdProveedor && this.state.form.IdAlmacen !='0')
         {
-                this.actualizarOrdenCompra();
-                swal({
-                    title: 'Atención.!',
-                    text: `Se Actualizaron los datos de la Orden de Compra...`,
-                    icon:'success'
-                })
+            if(this.props.accion=='Nuevo'){
+                await this.crearOrdenCompra();
+                await this.props.listaOrdenesCompraPorSucursal();
+                debugger
+            }else{
+                await this.actualizarOrdenCompra();
+            }
+                
 
         }else{
             // 3. alerta de información incompleta
+            const r = this.props.accion =='Nuevo'?"Crear":"Actualizar";
             swal({
                 title: 'Atención.!',
-                text: `No se puede actualizar la Orden de Compra, información incompleta...`,
+                text: `No se puede ${r} la Orden de Compra, información incompleta...`,
                 icon:'error'
             })
         }
@@ -119,14 +124,12 @@ class OrdenCompraEditar extends React.Component {
                 form:{
                     ... this.state.form,
 
-                    accion: this.props.accion,
-
                     IdOrdenCompra: regoc[0][0].IdOrdenCompra,
                     NroOC: regoc[0][0].Numero,
                     IdProveedor: regoc[0][0].IdProveedor,
                     Ruc: regoc[0][0].RucProveedor,
                     NomProveedor: regoc[0][0].NombreProveedor,
-                    NomContacto: '',
+                    NomContacto: regoc[0][0].Contacto,
                     FechaRegistro: new Date(regoc[0][0].FechaRegistro.toString()),
                     FechaEmision: new Date(regoc[0][0].FechaEmision.toString()),
                     FechaEntrega: new Date(regoc[0][0].FechaEntrega.toString()),
@@ -168,25 +171,44 @@ class OrdenCompraEditar extends React.Component {
                     TipoCambio: this.state.form.TipoCambio,
                     IdUsuario: 1, // se controla en el back
                     IdSucursal: 1, // se controla en el back
-                    Estado: 'Por Procesar',
+                    Estado: 'Generada',
                     IdAlmacen: this.state.form.IdAlmacen,
                     Glosa: this.state.form.Glosa,
                     IdProveedor : this.state.form.IdProveedor,
                     FormaPago: this.state.form.FormaPago,
-                    IncluyeIGV: this.state.form.IncluyeIGV ? 'Si':'No'
+                    IncluyeIGV: this.state.form.IncluyeIGV ? 'Si':'No',
+                    Contacto: this.state.form.NomContacto,
                 })
             };
+            debugger
             const response = await fetch(`/api/ordenescompra/add/`, config);
             const rpta = await response.json();
-            this.setState({
-                form: {
-                    ... this.state.form,
-                    IdOrdenCompra: rpta[0][0][0].estado,
-                    accion: 'Editar'
-                }
-            })
-            
-            this.props.listaOrdenesCompraPorSucursal();
+            if(parseInt(rpta.respuesta) != -1) // creó correctamente
+            {
+                this.setState({
+                    form: {
+                        ... this.state.form,
+                        IdOrdenCompra: rpta.respuesta,
+                        // accion: 'Editar'
+                    }
+                })
+                await this.props.cambiarAccion('Editar');
+                debugger
+                swal({
+                    title: 'Atención..!',
+                    text: `Se Creó correctamente la Orden de Compra...`,
+                    icon:'success'
+                })
+                
+                await this.props.listaOrdenesCompraPorSucursal();
+
+            }else{
+                swal({
+                    title: 'Atención..!',
+                    text: `Error al Crear la Orden de Compra...`,
+                    icon:'error'
+                })
+            }
             
 
         } catch (error) {
@@ -217,21 +239,37 @@ class OrdenCompraEditar extends React.Component {
                     TipoCambio: this.state.form.TipoCambio,
                     IdUsuario: 1, // se controla en el back
                     IdSucursal: 1, // se controla en el back
-                    Estado: 'Por Procesar',
+                    Estado: this.state.form.Estado,
                     IdAlmacen: this.state.form.IdAlmacen,
                     Glosa: this.state.form.Glosa,
                     IdProveedor: this.state.form.IdProveedor,
                     FormaPago: this.state.form.FormaPago,
-                    IncluyeIGV: this.state.form.IncluyeIGV ? 'Si':'No'
+                    IncluyeIGV: this.state.form.IncluyeIGV ? 'Si':'No',
+                    Contacto: this.state.form.NomContacto
                 })
             };
-            // const response = await fetch(`/api/clientes/actualizar/${this.props.match.params.idcliente}`, config) ;
-            await fetch(`/api/ordenescompra/update/${this.state.form.IdOrdenCompra}`, config) ;
-            this.setState({loading:false});
-            // console.log(config);
+            // console.log(config)
+            const res= await fetch(`/api/ordenescompra/update/${this.state.form.IdOrdenCompra}`, config) ;
+            const rpta = await res.json()
+            console.log("mi respuesta", rpta.respuesta);
 
-            this.props.listaOrdenesCompraPorSucursal();
+            if(parseInt(rpta.respuesta) != -1) // actualizó correctamente
+            {
+                swal({
+                    title: 'Atención..!',
+                    text: `Se Actualizó correctamente la Orden de Compra...`,
+                    icon:'success'
+                })
+                this.props.listaOrdenesCompraPorSucursal();
+            }else{
+                swal({
+                    title: 'Atención..!',
+                    text: `Error al Actualizar la Orden de Compra...`,
+                    icon:'error'
+                })
+            }
             this.props.onClose();
+
             
         }catch (error){
             this.setState({
@@ -664,7 +702,8 @@ class OrdenCompraEditar extends React.Component {
     render () {
         return(
            <OrdenCompraForm
-                accion={this.state.form.accion}
+                // accion={this.state.form.accion}
+                accion={this.props.accion}
 
                 handleCloseModalOC = {this.props.onClose}
                 handleCloseModalProv= {this.handleCloseModalProv}

@@ -46,7 +46,7 @@ class OrdenCompraNueva extends React.Component {
                 IncluyeIGV: true,
                 TipoCambio: 1.0000,
                 FormaPago:'Contado',
-                Estado:'Por Procesar',
+                Estado:'Sin Generar',
                 Glosa: '',
             }
         }
@@ -100,13 +100,6 @@ class OrdenCompraNueva extends React.Component {
                 }).then((isConfirm)=>{
                     if(isConfirm){
                         this.crearOrdenCompra();
-
-                        swal({
-                            title: 'Atención.!',
-                            text: `Orden de Compra creada, ingrese su detalle de items...`,
-                            icon:'success'
-                        })
-
                     }else{
                     }
                 })
