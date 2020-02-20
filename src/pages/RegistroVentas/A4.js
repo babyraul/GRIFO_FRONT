@@ -4,33 +4,34 @@ import { Style, Section } from "./ClasesImpresion";
 import { VALE } from "../../Global";
 import "react-moment";
 import moment from "moment";
+import {loadLogoByRUC,loadImagePublic} from "../../Global";
 
 
-const loadLogoImage = async(url) => {
-  const response = await fetch(`/api/empresas/Logos/traer/${url}`);
-  const data = response
-  return new Promise(resolve => {
-    let img = new Image();
-    img.onload = () => resolve(img);
-    img.crossOrigin = "anonymous";
-    // img.style.height = "40px";
-    // img.style.width = "40px";
-    // console.log("getLogos ",data)
-    img.src = data.url
-  });
-}
+// const loadLogoImage = async(url) => {
+//   const response = await fetch(`/api/empresas/Logos/traer/${url}`);
+//   const data = response
+//   return new Promise(resolve => {
+//     let img = new Image();
+//     img.onload = () => resolve(img);
+//     img.crossOrigin = "anonymous";
+//     // img.style.height = "40px";
+//     // img.style.width = "40px";
+//     // console.log("getLogos ",data)
+//     img.src = data.url
+//   });
+// }
 
-function loadImage(url) {
-  return new Promise(resolve => {
-    let img = new Image();
-    img.onload = () => resolve(img);
-    img.crossOrigin = "anonymous";
-    // img.style.height = "40px";
-    // img.style.width = "40px";
-    img.src = url;
-    // console.log(img);
-  });
-}
+// function loadImage(url) {
+//   return new Promise(resolve => {
+//     let img = new Image();
+//     img.onload = () => resolve(img);
+//     img.crossOrigin = "anonymous";
+//     // img.style.height = "40px";
+//     // img.style.width = "40px";
+//     img.src = url;
+//     // console.log(img);
+//   });
+// }
 
 export async function crearDocPDF(DetallesVenta, Venta) {
   // chrome://restart
@@ -51,7 +52,7 @@ export async function crearDocPDF(DetallesVenta, Venta) {
 
 
 
-  const logoP = loadLogoImage(Venta.Ruc);
+  const logoP = loadLogoByRUC(Venta.Ruc);
 
   const logo = await logoP;
   doc.addImage(logo, "JPEG", 20, 10, 80, 20);
@@ -186,7 +187,7 @@ export async function crearDocPDF(DetallesVenta, Venta) {
       Venta.NroTipoDocumento +
       "|"
   );
-  const imgQR = await loadImage(QR);
+  const imgQR = await loadImagePublic(QR);
   const imgQRmmHeight = imgQR.height / 3.779528 + 13; // conversión de tamaño de la imagen de pixeles a milimetros
 
   /** TOTALES**/
