@@ -695,9 +695,9 @@ render = () =>{
                                     SubirFirma = {this.SubirFirma}
                                 />
                             </div>
-                        <div align="center">
+                        {/* <div align="center">
                             <button className="btn btn-primary" type="submit">Guardar <i className="ml-1 fa fa-save"></i></button>
-                        </div>
+                        </div> */}
                     </div>
                 </form>
         </React.Fragment>
