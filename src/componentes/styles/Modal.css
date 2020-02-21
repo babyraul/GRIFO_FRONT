@@ -17,7 +17,10 @@
     background-color: #f7f7f7; 
     padding: 0rem;
     box-shadow: 0 0 30px #000000;
-  }
+
+    max-height: 85%;
+    max-width: 85%;
+    }
   
   .Modal__close-button {
     position: relative;
@@ -39,6 +42,8 @@
   .modal-header-title{
     color: white;
   }
-
+.modal__body{
+  overflow-y: scroll;
+}
   
   

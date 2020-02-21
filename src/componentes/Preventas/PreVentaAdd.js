@@ -74,7 +74,7 @@ class PreVentaAdd extends React.Component{
             almacenes:{
                 resuts:[]
             },
-            Codigo:"ABC",
+            Codigo:null,
             IdMoneda:1,
             TipoCambio:1,
             TasaIGV:IGV,

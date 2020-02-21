@@ -277,7 +277,11 @@ class ProveedoresLista extends React.Component{
                                 pageText= 'Página'
                                 ofText= 'de'
                                 rowsText= 'filas'    
-                                // width='100%'                    
+                                style={{
+                                    width: "100%",
+                                    // height: '100%',
+                                    fontSize: "15px"
+                                }}                    
                                 pageSizeOptions= {[5, 10, 20, 25, 50, 100]}
                                 
                                 />
