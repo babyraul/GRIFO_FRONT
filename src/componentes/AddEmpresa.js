@@ -181,7 +181,7 @@ SubirFirma = (e) => {
                 image.src = e.target.result;
                 image.onload = function() { //Mantener el function ya que con = () => se cae, hacer la prueba de bandera con function ()
                     console.log("img ------ ",this.width);
-                    if(this.width >= 50 && this.width <= 500){
+                    if(this.width >= 10 && this.width <= 5000){
                         document.getElementById('visorFirma').innerHTML = '<img name="Firma" src="' + e.target.result+'" >';
                     } else {
                         alert('La imagen debe ser tener un ancho entre 50 y 500');
@@ -682,7 +682,7 @@ render = () =>{
                         handleChangeSistemaContabilidad = {this.handleChangeSistemaContabilidad}
                         handleChangeSistemaEmision = {this.handleChangeSistemaEmision}
                         />
-                           <div hidden={!this.state.mostrarLogos}>
+                           <div className="almacenDiv" hidden={!this.state.mostrarLogos}>
                                 <EmpresasAddFormDatosLogoFirmas
                                     state = {this.state}
                                     // handleLogout = {this.handleLogout}
