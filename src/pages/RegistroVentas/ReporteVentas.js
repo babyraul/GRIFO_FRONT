@@ -48,11 +48,10 @@ class ReporteVentas extends Component {
     let Inicio = moment(this.state.FechaInicio).format("YYYY-MM-DD");
     let Fin = moment(this.state.FechaFin).format("YYYY-MM-DD");
 
-    this.getReporteTotalVentasRango(Inicio,Fin);
+    this.getReporteTotalVentasRango(Inicio, Fin);
     this.getClientes();
   }
-  async getReporteVentasRango(Inicio, Fin) {  
-
+  async getReporteVentasRango(Inicio, Fin) {
     try {
       const response = await fetch(
         `/api/ventas/reporte/ventas/fecha/${Inicio}/${Fin}`
@@ -69,7 +68,6 @@ class ReporteVentas extends Component {
   }
 
   async getReporteTotalVentasRango(Inicio, Fin) {
-   
     try {
       const response = await fetch(
         `/api/ventas/reporte/total/fecha/${Inicio}/${Fin}`
@@ -92,7 +90,6 @@ class ReporteVentas extends Component {
   }
 
   async getReporteVentasClienteRango(Inicio, Fin, IdCliente) {
-
     try {
       const response = await fetch(
         `/api/ventas/reporte/cliente/fecha/${Inicio}/${Fin}/${IdCliente}`
@@ -108,8 +105,7 @@ class ReporteVentas extends Component {
     }
   }
 
-  async getReporteVentasModalidadPago(Inicio, Fin, IdModalidadPago) { 
-
+  async getReporteVentasModalidadPago(Inicio, Fin, IdModalidadPago) {
     try {
       const response = await fetch(
         `/api/ventas/reporte/modalidad/fecha/${Inicio}/${Fin}/${IdModalidadPago}`
@@ -161,16 +157,16 @@ class ReporteVentas extends Component {
 
     let Inicio = moment(e.target.value).format("YYYY-MM-DD");
     let Fin = moment(this.state.FechaFin).format("YYYY-MM-DD");
-    
+
     let TipoReporte = this.state.TipoReporte;
 
     if (TipoReporte === "VentaRango") {
-      this.getReporteVentasRango(Inicio,Fin);
-      this.getReporteTotalVentasRango(Inicio,Fin);
+      this.getReporteVentasRango(Inicio, Fin);
+      this.getReporteTotalVentasRango(Inicio, Fin);
     }
     if (TipoReporte === "Cliente") {
       let IdCliente = this.state.IdCliente;
-      this.getReporteVentasClienteRango(Inicio,Fin,IdCliente);
+      this.getReporteVentasClienteRango(Inicio, Fin, IdCliente);
     }
 
     if (TipoReporte === "Modalidad") {
@@ -188,12 +184,13 @@ class ReporteVentas extends Component {
     let TipoReporte = this.state.TipoReporte;
 
     if (TipoReporte === "VentaRango") {
-      this.getReporteVentasRango(Inicio,Fin);
-      this.getReporteTotalVentasRango(Inicio,Fin);
+      this.getReporteVentasRango(Inicio, Fin);
+      this.getReporteTotalVentasRango(Inicio, Fin);
     }
+
     if (TipoReporte === "Cliente") {
       let IdCliente = this.state.IdCliente;
-      this.getReporteVentasClienteRango(Inicio,Fin,IdCliente);
+      this.getReporteVentasClienteRango(Inicio, Fin, IdCliente);
     }
 
     if (TipoReporte === "Modalidad") {
@@ -279,7 +276,7 @@ class ReporteVentas extends Component {
     return (
       <>
         <h4 className="mt-5" align="center">
-          Selecciona las opciones de un reporte personalizado de Ventas
+          Selecciona las opciones del reporte personalizado de Ventas
         </h4>
         <div
           className="d-flex justify-content-center"
@@ -353,9 +350,10 @@ class ReporteVentas extends Component {
         </div>
         {Reporte ? (
           <div className="container mt-5">
-            {OpcionFiltro === "VentaRango" && (
-              <h4 align="right"> Total ventas: {TotalVentasRango}</h4>
-            )}
+            {OpcionFiltro === "VentaRango" &&
+              Reporte.length > 0 && (
+                <h4 align="left"> Total ventas: {TotalVentasRango}</h4>
+              )}
             {OpcionFiltro === "Cliente" && (
               <>
                 <h4>Selecciona el Cliente</h4>
@@ -372,9 +370,9 @@ class ReporteVentas extends Component {
             )}
             {OpcionFiltro === "Modalidad" && (
               <>
-                <div className="input-group align-self-center">
-                  <h6 className="mr-2">Selecciona una modalidad de pago:</h6>
-                  <div className="custom-control custom-radio mr-3">
+                <div className="input-group">
+                  <h4 className="mr-2">Selecciona una modalidad de pago:</h4>
+                  <div className="custom-control custom-radio mr-3 ">
                     <input
                       type="radio"
                       className="custom-control-input"
@@ -392,7 +390,7 @@ class ReporteVentas extends Component {
                     </label>
                   </div>
 
-                  <div className="custom-control custom-radio mr-3">
+                  <div className="custom-control custom-radio mr-3 ">
                     <input
                       type="radio"
                       className="custom-control-input"
