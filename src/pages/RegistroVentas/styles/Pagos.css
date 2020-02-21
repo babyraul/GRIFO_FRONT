@@ -19,11 +19,11 @@
   margin-bottom: 10px;
   margin-left: 20px;;
 }
-.pagos__container .pagos__tipo--comprobante {
+.pagos__tipo--comprobante {
   display: flex;
   margin-bottom: 10px;
 }
-.pagos__container .pagos__tipo--comprobante--item {
+.pagos__tipo--comprobante--item {
   background-color: #034b2f;
   flex-grow: 1;
   text-align: center;
@@ -35,7 +35,7 @@
   transition: flex 0.5s;
 }
 
-.pagos__container .pagos__tipo--comprobante--item:hover {
+.pagos__tipo--comprobante--item:hover {
   background-color: #01a59c;
   flex-grow: 1.2;
   transition: flex 0.5s;
@@ -43,7 +43,7 @@
   cursor: pointer;
 }
 
-.pagos__container .pagos__tipo--comprobante--item--active {
+ .pagos__tipo--comprobante--item--active {
   background-color: #01a59c;
   flex-grow: 1.2;
   color: white;
