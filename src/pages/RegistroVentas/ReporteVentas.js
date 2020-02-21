@@ -11,7 +11,7 @@ class ReporteVentas extends Component {
     super(props);
     this.state = {
       ReporteVentasRango: [],
-      ReporteTotalVentasRango: [],
+      ReporteTotalVentasRango: null,
       ReporteVentasClienteRango: [],
       ReporteVentasModalidadPago: [],
       IdCliente: null,
@@ -19,7 +19,9 @@ class ReporteVentas extends Component {
       FechaInicio: new Date(),
       FechaFin: new Date(),
       TipoReporte: "VentaRango",
-      Clientes: []
+      Clientes: [],
+      Credito: false,
+      Contado: true
     };
 
     this.getReporteVentasRango = this.getReporteVentasRango.bind(this);
@@ -39,19 +41,17 @@ class ReporteVentas extends Component {
     this.handleSelectCliente = this.handleSelectCliente.bind(this);
     this.handleFechaInicio = this.handleFechaInicio.bind(this);
     this.handleFechaFin = this.handleFechaFin.bind(this);
+    this.handleCredito = this.handleCredito.bind(this);
+    this.handleContado = this.handleContado.bind(this);
   }
   componentDidMount() {
-    const Fecha = new Date();
-    // this.getReporteVentasRango(moment(Fecha).format("YYYY-MM-DD"),moment(Fecha).format("YYYY-MM-DD"))
-    this.getReporteVentasRango();
-    this.getReporteTotalVentasRango();
-    this.getReporteVentasClienteRango(287);
-    this.getReporteVentasModalidadPago(2);
-    this.getClientes();
-  }
-  async getReporteVentasRango() {
     let Inicio = moment(this.state.FechaInicio).format("YYYY-MM-DD");
     let Fin = moment(this.state.FechaFin).format("YYYY-MM-DD");
+
+    this.getReporteTotalVentasRango(Inicio,Fin);
+    this.getClientes();
+  }
+  async getReporteVentasRango(Inicio, Fin) {  
 
     try {
       const response = await fetch(
@@ -68,9 +68,8 @@ class ReporteVentas extends Component {
     }
   }
 
-  async getReporteTotalVentasRango() {
-    let Inicio = moment(this.state.FechaInicio).format("YYYY-MM-DD");
-    let Fin = moment(this.state.FechaFin).format("YYYY-MM-DD");
+  async getReporteTotalVentasRango(Inicio, Fin) {
+   
     try {
       const response = await fetch(
         `/api/ventas/reporte/total/fecha/${Inicio}/${Fin}`
@@ -92,9 +91,7 @@ class ReporteVentas extends Component {
     }
   }
 
-  async getReporteVentasClienteRango(IdCliente) {
-    let Inicio = moment(this.state.FechaInicio).format("YYYY-MM-DD");
-    let Fin = moment(this.state.FechaFin).format("YYYY-MM-DD");
+  async getReporteVentasClienteRango(Inicio, Fin, IdCliente) {
 
     try {
       const response = await fetch(
@@ -111,9 +108,7 @@ class ReporteVentas extends Component {
     }
   }
 
-  async getReporteVentasModalidadPago(IdModalidadPago) {
-    let Inicio = moment(this.state.FechaInicio).format("YYYY-MM-DD");
-    let Fin = moment(this.state.FechaFin).format("YYYY-MM-DD");
+  async getReporteVentasModalidadPago(Inicio, Fin, IdModalidadPago) { 
 
     try {
       const response = await fetch(
@@ -154,24 +149,105 @@ class ReporteVentas extends Component {
 
   handleSelectCliente(e) {
     this.setState({ IdCliente: e.value });
-    this.getReporteVentasClienteRango(e.value);
+
+    let Inicio = moment(this.state.FechaInicio).format("YYYY-MM-DD");
+    let Fin = moment(this.state.FechaFin).format("YYYY-MM-DD");
+
+    this.getReporteVentasClienteRango(Inicio, Fin, e.value);
   }
 
   handleFechaInicio(e) {
     this.setState({ FechaInicio: e.target.value });
+
+    let Inicio = moment(e.target.value).format("YYYY-MM-DD");
+    let Fin = moment(this.state.FechaFin).format("YYYY-MM-DD");
+    
+    let TipoReporte = this.state.TipoReporte;
+
+    if (TipoReporte === "VentaRango") {
+      this.getReporteVentasRango(Inicio,Fin);
+      this.getReporteTotalVentasRango(Inicio,Fin);
+    }
+    if (TipoReporte === "Cliente") {
+      let IdCliente = this.state.IdCliente;
+      this.getReporteVentasClienteRango(Inicio,Fin,IdCliente);
+    }
+
+    if (TipoReporte === "Modalidad") {
+      let IdModalidadPago = this.state.Contado === true ? 1 : 2;
+      this.getReporteVentasModalidadPago(Inicio, Fin, IdModalidadPago);
+    }
   }
 
   handleFechaFin(e) {
     this.setState({ FechaFin: e.target.value });
+
+    let Inicio = moment(this.state.FechaInicio).format("YYYY-MM-DD");
+    let Fin = moment(e.target.value).format("YYYY-MM-DD");
+
+    let TipoReporte = this.state.TipoReporte;
+
+    if (TipoReporte === "VentaRango") {
+      this.getReporteVentasRango(Inicio,Fin);
+      this.getReporteTotalVentasRango(Inicio,Fin);
+    }
+    if (TipoReporte === "Cliente") {
+      let IdCliente = this.state.IdCliente;
+      this.getReporteVentasClienteRango(Inicio,Fin,IdCliente);
+    }
+
+    if (TipoReporte === "Modalidad") {
+      let IdModalidadPago = this.state.Contado === true ? 1 : 2;
+      this.getReporteVentasModalidadPago(Inicio, Fin, IdModalidadPago);
+    }
   }
 
   handleTipoReporte(TipoReporte) {
     this.setState({
       TipoReporte: TipoReporte
     });
+
+    let Inicio = moment(this.state.FechaInicio).format("YYYY-MM-DD");
+    let Fin = moment(this.state.FechaFin).format("YYYY-MM-DD");
+
     if (TipoReporte === "VentaRango") {
-      this.getReporteVentasRango();
+      this.getReporteVentasRango(Inicio, Fin);
+      this.getReporteTotalVentasRango(Inicio, Fin);
     }
+    if (TipoReporte === "Cliente") {
+      let IdCliente = this.state.IdCliente;
+      this.getReporteVentasClienteRango(Inicio, Fin, IdCliente);
+    }
+
+    if (TipoReporte === "Modalidad") {
+      let IdModalidadPago = this.state.Contado === true ? 1 : 2;
+      this.getReporteVentasModalidadPago(Inicio, Fin, IdModalidadPago);
+    }
+  }
+
+  async handleContado() {
+    this.setState({
+      Contado: true,
+      Credito: false
+    });
+    let Inicio = moment(this.state.FechaInicio).format("YYYY-MM-DD");
+    let Fin = moment(this.state.FechaFin).format("YYYY-MM-DD");
+
+    let IdModalidadPago = 1;
+    this.getReporteVentasModalidadPago(Inicio, Fin, IdModalidadPago);
+  }
+
+  async handleCredito(e) {
+    this.setState({
+      Credito: true,
+      Contado: false
+    });
+
+    let Inicio = moment(this.state.FechaInicio).format("YYYY-MM-DD");
+    let Fin = moment(this.state.FechaFin).format("YYYY-MM-DD");
+
+    let IdModalidadPago = 2;
+    this.getReporteVentasModalidadPago(Inicio, Fin, IdModalidadPago);
   }
 
   render() {
@@ -183,17 +259,16 @@ class ReporteVentas extends Component {
 
     let TotalVentasRango = this.state.ReporteTotalVentasRango;
 
-    switch (OpcionFiltro) {
-      case "Cliente":
-        Reporte = this.state.ReporteVentasClienteRango;
-        break;
-      case "VentaRango":
-        Reporte = this.state.ReporteVentasRango;
-
-      case "Modalidad":
-        Reporte = this.state.ReporteVentasModalidadPago;
-        break;
+    if (OpcionFiltro === "Cliente") {
+      Reporte = this.state.ReporteVentasClienteRango;
     }
+    if (OpcionFiltro === "VentaRango") {
+      Reporte = this.state.ReporteVentasRango;
+    }
+    if (OpcionFiltro === "Modalidad") {
+      Reporte = this.state.ReporteVentasModalidadPago;
+    }
+
     const styleCalendar = {
       border: "0.5px solid #acacac",
       borderRadius: "25px",
@@ -296,7 +371,46 @@ class ReporteVentas extends Component {
               </>
             )}
             {OpcionFiltro === "Modalidad" && (
-              <h4 align="right">Selecciona una modalidad de pago</h4>
+              <>
+                <div className="input-group align-self-center">
+                  <h6 className="mr-2">Selecciona una modalidad de pago:</h6>
+                  <div className="custom-control custom-radio mr-3">
+                    <input
+                      type="radio"
+                      className="custom-control-input"
+                      value={this.state.Contado}
+                      id={"ModalidadContado"}
+                      name="groupOfDefaultRadios1"
+                      checked={this.state.Contado === true}
+                      onClick={this.handleContado}
+                    />
+                    <label
+                      className="custom-control-label"
+                      htmlFor={"ModalidadContado"}
+                    >
+                      Contado
+                    </label>
+                  </div>
+
+                  <div className="custom-control custom-radio mr-3">
+                    <input
+                      type="radio"
+                      className="custom-control-input"
+                      value={this.state.Credito}
+                      id={"ModalidadCredito"}
+                      name="groupOfDefaultRadios1"
+                      checked={this.state.Credito === true}
+                      onClick={this.handleCredito}
+                    />
+                    <label
+                      className="custom-control-label"
+                      htmlFor={"ModalidadCredito"}
+                    >
+                      Crédito
+                    </label>
+                  </div>
+                </div>
+              </>
             )}
             <ReactTable
               id="ventas"
