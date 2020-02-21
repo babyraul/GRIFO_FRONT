@@ -1,4 +1,5 @@
 import React from 'react';
+import {loadLogoByRUC, loadImagePublic} from '../../../helpers/funcionesGlobales';
 
 
 function OC (props) {

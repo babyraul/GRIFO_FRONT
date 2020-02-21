@@ -15,8 +15,8 @@ class ClientesNuevo extends React.Component {
             form: {
                 IdCliente: "1",
                 IdTipoCliente: "1",
-                IdTipoPersona: "2",
-                IdTipoDocumento: "2",
+                IdTipoPersona: "1",
+                IdTipoDocumento: "1",
                 NroTipoDocumento: "",
                 RazonSocial: "",
                 NombreComercial: "",
@@ -306,6 +306,7 @@ class ClientesNuevo extends React.Component {
     * ******************************************************************/
     TraerClientePorDNI = async (dni) => {
         try {
+            
             const prefijo = `https://cors-anywhere.herokuapp.com/`
             const response = await fetch(`${prefijo}https://eldni.com/buscar-por-dni?dni=${dni}`);
             const html = await response.text();
