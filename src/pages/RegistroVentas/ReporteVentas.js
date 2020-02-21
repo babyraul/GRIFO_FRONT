@@ -5,7 +5,6 @@ import ReactTable from "react-table";
 import "react-table/react-table.css";
 import matchSorter from "match-sorter";
 import SelectSearch from "react-select-search";
-// import "../../componentes/styles/SelectSearch.css";
 
 class ReporteVentas extends Component {
   constructor(props) {
@@ -17,8 +16,8 @@ class ReporteVentas extends Component {
       ReporteVentasModalidadPago: [],
       IdCliente: null,
       ModalidadPago: null,
-      FechaInicio: null,
-      FechaFin: null,
+      FechaInicio: new Date(),
+      FechaFin: new Date(),
       TipoReporte: "VentaRango",
       Clientes: []
     };
@@ -36,17 +35,24 @@ class ReporteVentas extends Component {
     );
     this.handleTipoReporte = this.handleTipoReporte.bind(this);
     this.getClientes = this.getClientes.bind(this);
+    this.listClientes = this.listClientes.bind(this);
+    this.handleSelectCliente = this.handleSelectCliente.bind(this);
+    this.handleFechaInicio = this.handleFechaInicio.bind(this);
+    this.handleFechaFin = this.handleFechaFin.bind(this);
   }
   componentDidMount() {
     const Fecha = new Date();
     // this.getReporteVentasRango(moment(Fecha).format("YYYY-MM-DD"),moment(Fecha).format("YYYY-MM-DD"))
-    this.getReporteVentasRango("2020-01-01", "2020-02-19");
-    this.getReporteTotalVentasRango("2020-01-01", "2020-02-19");
-    this.getReporteVentasClienteRango("2020-01-01", "2020-02-19", 287);
-    this.getReporteVentasModalidadPago("2020-01-01", "2020-02-19", 2);
-    this.getClientes()
+    this.getReporteVentasRango();
+    this.getReporteTotalVentasRango();
+    this.getReporteVentasClienteRango(287);
+    this.getReporteVentasModalidadPago(2);
+    this.getClientes();
   }
-  async getReporteVentasRango(Inicio, Fin) {
+  async getReporteVentasRango() {
+    let Inicio = moment(this.state.FechaInicio).format("YYYY-MM-DD");
+    let Fin = moment(this.state.FechaFin).format("YYYY-MM-DD");
+
     try {
       const response = await fetch(
         `/api/ventas/reporte/ventas/fecha/${Inicio}/${Fin}`
@@ -62,7 +68,9 @@ class ReporteVentas extends Component {
     }
   }
 
-  async getReporteTotalVentasRango(Inicio, Fin) {
+  async getReporteTotalVentasRango() {
+    let Inicio = moment(this.state.FechaInicio).format("YYYY-MM-DD");
+    let Fin = moment(this.state.FechaFin).format("YYYY-MM-DD");
     try {
       const response = await fetch(
         `/api/ventas/reporte/total/fecha/${Inicio}/${Fin}`
@@ -84,7 +92,10 @@ class ReporteVentas extends Component {
     }
   }
 
-  async getReporteVentasClienteRango(Inicio, Fin, IdCliente) {
+  async getReporteVentasClienteRango(IdCliente) {
+    let Inicio = moment(this.state.FechaInicio).format("YYYY-MM-DD");
+    let Fin = moment(this.state.FechaFin).format("YYYY-MM-DD");
+
     try {
       const response = await fetch(
         `/api/ventas/reporte/cliente/fecha/${Inicio}/${Fin}/${IdCliente}`
@@ -100,7 +111,10 @@ class ReporteVentas extends Component {
     }
   }
 
-  async getReporteVentasModalidadPago(Inicio, Fin, IdModalidadPago) {
+  async getReporteVentasModalidadPago(IdModalidadPago) {
+    let Inicio = moment(this.state.FechaInicio).format("YYYY-MM-DD");
+    let Fin = moment(this.state.FechaFin).format("YYYY-MM-DD");
+
     try {
       const response = await fetch(
         `/api/ventas/reporte/modalidad/fecha/${Inicio}/${Fin}/${IdModalidadPago}`
@@ -115,12 +129,10 @@ class ReporteVentas extends Component {
       this.setState({ error, isLoading: false });
     }
   }
-  
+
   async getClientes() {
     try {
-      const response = await fetch(
-        `/api/clientes/emp/`
-      );
+      const response = await fetch(`/api/clientes/emp/`);
       const Clientes = await response.json();
       this.setState({
         Clientes: Clientes[1],
@@ -131,13 +143,35 @@ class ReporteVentas extends Component {
       this.setState({ error, isLoading: false });
     }
   }
-  
+  listClientes(Clientes) {
+    return Clientes.map(cliente => {
+      return {
+        name: cliente.NombreCliente.concat("-", cliente.NroTipoDocumento),
+        value: cliente.IdCliente
+      };
+    });
+  }
 
+  handleSelectCliente(e) {
+    this.setState({ IdCliente: e.value });
+    this.getReporteVentasClienteRango(e.value);
+  }
+
+  handleFechaInicio(e) {
+    this.setState({ FechaInicio: e.target.value });
+  }
+
+  handleFechaFin(e) {
+    this.setState({ FechaFin: e.target.value });
+  }
 
   handleTipoReporte(TipoReporte) {
     this.setState({
       TipoReporte: TipoReporte
     });
+    if (TipoReporte === "VentaRango") {
+      this.getReporteVentasRango();
+    }
   }
 
   render() {
@@ -154,14 +188,45 @@ class ReporteVentas extends Component {
         Reporte = this.state.ReporteVentasClienteRango;
         break;
       case "VentaRango":
-        Reporte = this.state.ReporteTotalVentasRango;
+        Reporte = this.state.ReporteVentasRango;
 
       case "Modalidad":
         Reporte = this.state.ReporteVentasModalidadPago;
         break;
     }
+    const styleCalendar = {
+      border: "0.5px solid #acacac",
+      borderRadius: "25px",
+      outline: "none",
+      flexBasis: "50%",
+      alignSelf: "center"
+    };
     return (
       <>
+        <h4 className="mt-5" align="center">
+          Selecciona las opciones de un reporte personalizado de Ventas
+        </h4>
+        <div
+          className="d-flex justify-content-center"
+          style={{ width: "40%", marginLeft: "30%" }}
+        >
+          <span className="align-self-center">Inicio: </span>
+          <input
+            type="date"
+            onChange={this.handleFechaInicio}
+            value={this.state.FechaInicio}
+            className="input__linea mr-1 mt-3 mb-3"
+            style={styleCalendar}
+          />
+          <span className="align-self-center">Fin: </span>
+          <input
+            type="date"
+            onChange={this.handleFechaFin}
+            value={this.state.FechaFin}
+            className="input__linea mr-1 mt-3 mb-3"
+            style={styleCalendar}
+          />
+        </div>
         <div
           style={{ width: "100%" }}
           className="d-flex justify-content-center"
@@ -216,21 +281,21 @@ class ReporteVentas extends Component {
             {OpcionFiltro === "VentaRango" && (
               <h4 align="right"> Total ventas: {TotalVentasRango}</h4>
             )}
-          {OpcionFiltro === "Cliente" && (
-            <>     
-            <h6 align="right">Selecciona el Cliente</h6>   
-            {/* <SelectSearch
-              name="IdLote"
-              value={props.IdLote}
-              onChange={props.seleccionarlote}
-              options={listLotes(props.lotes)}
-              className="select-search-box"
-              placeholder="Selecciona"
-              required
-            /> */}
-            </>
-          )}
-             {OpcionFiltro === "Modalidad" && (
+            {OpcionFiltro === "Cliente" && (
+              <>
+                <h4>Selecciona el Cliente</h4>
+                <SelectSearch
+                  name="IdCliente"
+                  value={this.state.IdCliente}
+                  onChange={this.handleSelectCliente}
+                  options={this.listClientes(this.state.Clientes)}
+                  className="select-search-box"
+                  placeholder="Selecciona"
+                  required
+                />
+              </>
+            )}
+            {OpcionFiltro === "Modalidad" && (
               <h4 align="right">Selecciona una modalidad de pago</h4>
             )}
             <ReactTable
