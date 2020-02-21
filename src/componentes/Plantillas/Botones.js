@@ -107,3 +107,5 @@ export const BotonPDFpequeno = botonGenerator("boton__outline-pequeno--r ml-3",(
 export const BotonMonedas = botonGenerator("boton__Amarillo--SinLetras",(<i className="fas fa-tags"></i>));
 export const BotonVehiculos = botonGenerator("boton__Negro--SinLetras",(<i className="fas fa-car"></i>));
 export const BotonConductores = botonGenerator("boton__verdeOscuro",(<i class="fas fa-biking"></i>));
+
+export const BotonConfiguracion = botonGenerator("boton__outline-pequeno--yConf",(<i className="fas fa-cogs"></i>));

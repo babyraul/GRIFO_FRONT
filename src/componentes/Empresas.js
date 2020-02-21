@@ -10,7 +10,7 @@ import PageLoading from './PageLoading.js';
 import jsPDF from "jspdf";
 // import apiFetch from '../helpers/apiFetch';
 import ReactExport from "react-data-export";
-import { BotonPDF, BotonExcel, BotonAdd, BotonEditar, BotonMonedas, BotonVehiculos, BotonConductores } from "./Plantillas/Botones";
+import { BotonPDF, BotonExcel,BotonConfiguracion, BotonAdd, BotonEditar, BotonMonedas, BotonVehiculos, BotonConductores } from "./Plantillas/Botones";
 
 class Empresas extends React.Component{
     constructor(){

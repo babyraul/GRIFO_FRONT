@@ -4,26 +4,27 @@ import ReactTable from "react-table";
 import "react-table/react-table.css";
 import matchSorter from 'match-sorter';
 import {Link} from 'react-router-dom';
+import { BotonEditar, BotonCancelar } from "../Plantillas/Botones";
 
 class VehiculosDeEmpresaList extends React.Component {
 
     render(){
         return (
                 <ReactTable
-                width='100%'  
+                // width='100%'  
                 data={this.props.vehiculosFiltrados}
                 filterable
                 defaultFilterMethod={(filter, row) =>
-                String(row[filter.id]) === filter.value}
+                    String(row[filter.id]) === filter.value}
                 columns={[
                     {
                     columns: [
                     {
                     Header: "Placa",
                     id:"Placa",
-                    accessor: "Placa",
+                    // accessor: "Placa",
                     width:'8%',
-                    headerClassName:'card-header bg-dark text-white',
+                    headerClassName:'',
                     accessor: d => d.Placa,
                     filterMethod: (filter, rows) =>
                         matchSorter(rows, filter.value, { keys: ["Placa"] }),
@@ -32,9 +33,9 @@ class VehiculosDeEmpresaList extends React.Component {
                 {
                     Header: "Modelo",
                     id:"Modelo",
-                    accessor: "Modelo",
+                    // accessor: "Modelo",
                     width:'25%',
-                    headerClassName:'card-header bg-dark text-white',
+                    headerClassName:'',
                     accessor: d => d.Modelo,
                     filterMethod: (filter, rows) =>
                         matchSorter(rows, filter.value, { keys: ["Modelo"] }),
@@ -43,9 +44,9 @@ class VehiculosDeEmpresaList extends React.Component {
                 {
                     Header: "FechaRevisionTecnica",
                     id:"FechaRevisionTecnica",
-                    accessor: "FechaRevisionTecnica",
+                    // accessor: "FechaRevisionTecnica",
                     width:'10%',
-                    headerClassName:'card-header bg-dark text-white',
+                    headerClassName:'',
                     accessor: d => d.FechaRevisionTecnica,
                     filterMethod: (filter, rows) =>
                         matchSorter(rows, filter.value, { keys: ["FechaRevisionTecnica"] }),
@@ -54,9 +55,9 @@ class VehiculosDeEmpresaList extends React.Component {
                 {
                     Header: "FechaSOAT",
                     id:"FechaSOAT",
-                    accessor: "FechaSOAT",
+                    // accessor: "FechaSOAT",
                     width:'8%',
-                    headerClassName:'card-header bg-dark text-white',
+                    headerClassName:'',
                     accessor: d => d.FechaSOAT,
                     filterMethod: (filter, rows) =>
                         matchSorter(rows, filter.value, { keys: ["FechaSOAT"] }),
@@ -65,9 +66,9 @@ class VehiculosDeEmpresaList extends React.Component {
                 {
                     Header: "EmpresaSOAT",
                     id:"EmpresaSOAT",
-                    accessor: "EmpresaSOAT",
+                    // accessor: "EmpresaSOAT",
                     width:'8%',
-                    headerClassName:'card-header bg-dark text-white',
+                    headerClassName:'',
                     accessor: d => d.EmpresaSOAT,
                     filterMethod: (filter, rows) =>
                         matchSorter(rows, filter.value, { keys: ["EmpresaSOAT"] }),
@@ -76,9 +77,9 @@ class VehiculosDeEmpresaList extends React.Component {
                 {
                     Header: "NumeroSOAT",
                     id:"NumeroSOAT",
-                    accessor: "NumeroSOAT",
+                    // accessor: "NumeroSOAT",
                     width:150,
-                    headerClassName:'card-header bg-dark text-white',
+                    headerClassName:'',
                     accessor: d => d.NumeroSOAT,
                     filterMethod: (filter, rows) =>
                         matchSorter(rows, filter.value, { keys: ["NumeroSOAT"] }),
@@ -87,18 +88,17 @@ class VehiculosDeEmpresaList extends React.Component {
                 {
                     Header: "Editar",
                     filterable: false,
-                    headerClassName: "card-header bg-dark text-white",
+                    headerClassName: "",
                     width: 150,
                     Cell: original => {
                       return (
                           <div align="center">
-                            <Link
+
+                            <BotonEditar
                                 to={`${this.props.state.return}` + original.original.IdVehiculo}
                                 className="btn btn-outline-primary"
                                 title="Editar"
-                            >
-                                <i className="fa fa-edit" title="Editar"></i>
-                            </Link>
+                            />
                         </div>
                     );
                 },

@@ -5,7 +5,7 @@ import {Link} from 'react-router-dom';
 import ReactTable from "react-table";
 import "react-table/react-table.css";
 import matchSorter from 'match-sorter';
-import { BotonPDF, BotonExcel, BotonAdd, BotonEditar } from "../Plantillas/Botones";
+import { BotonPDF, BotonExcel, BotonAdd, BotonConfiguracion,BotonEditar } from "../Plantillas/Botones";
 
 //Modales
 import Modal from "../../componentes/Modal.js";
@@ -32,7 +32,13 @@ function listEmpresas (ID, onClick){
                         to={"/empresas/edit/"+ID}
                     />
                     {/* Modales */}
-                    <button type="button" title="Funcionalidad" className="btn btn-outline-info ml-1 mr-1" onClick={onClick(ID)}><i class="fas fa-cogs"></i></button>
+                    <label>   </label>
+                    <BotonConfiguracion
+                    // type="button"
+                     title="Funcionalidad"
+                    onClick={onClick(ID)}
+                    />
+                    {/* <button type="button" title="Funcionalidad" className="btn btn-outline-info ml-1 mr-1" onClick={onClick(ID)}><i class="fas fa-cogs"></i></button> */}
                     {/* Fin Modales */}
                     {/* <a className="badge badge-light" href={"/empresas/config/"+empresa.ID}> 
                         Funcionalidad
