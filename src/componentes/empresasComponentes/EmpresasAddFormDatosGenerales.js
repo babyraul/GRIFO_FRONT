@@ -156,9 +156,9 @@ class EmpresasAddFormDatosGenerales extends React.Component {
                                             className="Moneda ml-4"
                                             value={obj.IdMoneda}
                                             name="groupOfDefaultRadios"
-                                            // checked={
-                                            //     this.props.IdMoneda
-                                            // }
+                                            defaultChecked={
+                                                this.props.MonedaChecked(obj.IdMoneda)
+                                            }
                                             onClick={
                                                 this.props.MonedaChange
                                             }/>
@@ -176,9 +176,9 @@ class EmpresasAddFormDatosGenerales extends React.Component {
                                     className="ml-4"
                                     value="Manual"
                                     name="groupOfDefaultRadios2"
-                                    // checked={
-                                    //     this.props.IdMoneda
-                                    // }
+                                    defaultChecked={
+                                        this.props.ContabilidadChecked("MANUAL")
+                                    }
                                     onClick={
                                         this.props.handleChangeSistemaContabilidad
                                     }/>
@@ -189,9 +189,9 @@ class EmpresasAddFormDatosGenerales extends React.Component {
                                     className="ml-4"
                                     value="Computarizado"
                                     name="groupOfDefaultRadios2"
-                                    // checked={
-                                    //     this.props.IdMoneda
-                                    // }
+                                    defaultChecked={
+                                        this.props.ContabilidadChecked("COMPUTARIZADO")
+                                    }
                                     onClick={
                                         this.props.handleChangeSistemaContabilidad
                                     }/>
@@ -202,9 +202,9 @@ class EmpresasAddFormDatosGenerales extends React.Component {
                                     className="ml-4"
                                     value="Mixto"
                                     name="groupOfDefaultRadios2"
-                                    // checked={
-                                    //     this.props.IdMoneda
-                                    // }
+                                    defaultChecked={
+                                        this.props.ContabilidadChecked("MIXTO")
+                                    }
                                     onClick={
                                         this.props.handleChangeSistemaContabilidad
                                     }/>
@@ -221,9 +221,9 @@ class EmpresasAddFormDatosGenerales extends React.Component {
                                     className="ml-4"
                                     value="Manual"
                                     name="groupOfDefaultRadios3"
-                                    // checked={
-                                    //     this.props.IdMoneda
-                                    // }
+                                    defaultChecked={
+                                        this.props.EmisionChecked("MANUAL")
+                                    }
                                     onClick={
                                         this.props.handleChangeSistemaEmision
                                     }/>
@@ -234,9 +234,9 @@ class EmpresasAddFormDatosGenerales extends React.Component {
                                     className="ml-4"
                                     value="Electronico"
                                     name="groupOfDefaultRadios3"
-                                    // checked={
-                                    //     this.props.IdMoneda
-                                    // }
+                                    defaultChecked={
+                                        this.props.EmisionChecked("ELECTRONICO")
+                                    }
                                     onClick={
                                         this.props.handleChangeSistemaEmision
                                     }/>

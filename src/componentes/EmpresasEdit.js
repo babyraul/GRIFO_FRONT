@@ -748,6 +748,7 @@ render =() => {
                                 {/* ################################  Datos Generales ################################### */}
                                 {/* <div className="tab-pane fade show active" id="pills-home" role="tabpanel" aria-labelledby="pills-home-tab"> */}
                                 <EmpresasAddFormDatosGenerales
+                                onSubmit={this.editEmpresa}
                                     state = {this.state}
                                     handleChange = {this.handleChange}
                                     handleSubmitRUC = {this.handleSubmitRUC}
@@ -774,6 +775,7 @@ render =() => {
                                   {/* ################################   Logos */}
 
                                   <EmpresasAddFormDatosLogoFirmas
+                                  onSubmit={this.editEmpresa}
                                     state = {this.state}
                                     // handleLogout = {this.handleLogout}
                                     // handleAuth = {this.handleAuth}

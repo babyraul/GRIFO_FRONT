@@ -63,8 +63,8 @@ constructor(){
             ContribuyenteCondicion: null, 
             ContribuyenteEstado: null, 
             FechaDeInscripcion: null, 
-            SistemaContabilidad: "Manual", 
-            SistemaEmision: "Manual",
+            SistemaContabilidad: "MANUAL", 
+            SistemaEmision: "MANUAL",
             UsuarioSolPrincipal: null,
             ClaveSolPrincipal: null,
             ubigeoNombrecodigo:null,
@@ -640,6 +640,30 @@ handleChangeSistemaEmision = (e) => {
     console.log(e.target.value)
 }
 
+MonedaChecked = (IdMoneda) => {
+    if(this.state.IdMoneda == IdMoneda)
+      return true
+     else {
+      return false
+    } 
+  }
+  
+  ContabilidadChecked = (contabilidad) => {
+    if(this.state.SistemaContabilidad == contabilidad)
+      return true
+     else {
+      return false
+    } 
+  }
+  
+  EmisionChecked = (emision) => {
+    if(this.state.SistemaEmision == emision)
+      return true
+     else {
+      return false
+    } 
+  }
+
 render = () =>{
     if(this.state.loading === true){
         return <PageLoading/>;
@@ -663,6 +687,7 @@ render = () =>{
                     handleSubmitRUC = {this.handleSubmitRUC}
                     />
                     <EmpresasAddFormDatosGenerales
+                    onSubmit={this.newEmpresa}
                         state = {this.state}
                         handleChange = {this.handleChange}
                         handleSubmitRUC = {this.handleSubmitRUC}
@@ -681,9 +706,13 @@ render = () =>{
                         mostrarCorreosOpcionales = {this.mostrarCorreosOpcionales}
                         handleChangeSistemaContabilidad = {this.handleChangeSistemaContabilidad}
                         handleChangeSistemaEmision = {this.handleChangeSistemaEmision}
+                        MonedaChecked = {this.MonedaChecked}
+                                    ContabilidadChecked = {this.ContabilidadChecked}
+                                    EmisionChecked = {this.EmisionChecked}
                         />
                            <div className="almacenDiv" hidden={!this.state.mostrarLogos}>
                                 <EmpresasAddFormDatosLogoFirmas
+                                onSubmit={this.newEmpresa}
                                     state = {this.state}
                                     // handleLogout = {this.handleLogout}
                                     // handleAuth = {this.handleAuth}
