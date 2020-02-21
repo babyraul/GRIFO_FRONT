@@ -9,6 +9,7 @@ import Modal from './ClienteModal';
 // import Modal from '../Modal';
 import ClienteEditar from './ClientesEditar';
 import ClienteNuevo from './ClientesNuevo';
+import { BotonEditar, BotonAdd } from '../Plantillas/Botones';
 
 class ClientesListaContainer extends React.Component{
 
@@ -134,12 +135,17 @@ class ClientesListaContainer extends React.Component{
                         {/* <div className="card-body m-1"> */}
                             <div align ="right" className="mr-4 mb-2">
                                 {/* <Link className="btn btn-primary " to= "/nuevocliente">+ Nuevo Cliente</Link> */}
-                                <button 
+                                <BotonAdd 
+                                    title="Nuevo Cliente"
+                                    type="button"
+                                    onClick={this.handleClickNuevo}>
+                                </BotonAdd>
+                                {/* <button 
                                 className="btn btn-outline-primary" 
                                 title="Nuevo Cliente"
                                 onClick={this.handleClickNuevo}>
                                     <i className="fa fa-user-plus"></i>    
-                                </button>
+                                </button> */}
                             </div>
                             <div>
                                 <ReactTable
@@ -257,14 +263,20 @@ class ClientesListaContainer extends React.Component{
                                                         <div align="center">
                                                             {/* <a href={`/cliente/${f.value}/editar`} className="badge badge-light">Ver Detalle</a> */}
                                                             
-                                                            <button 
+                                                            <BotonEditar id={f.value} 
+                                                                    value={f.original.NombreCliente}  
+                                                                    hidden={f.original.Estado=='Atendida' || f.original.Estado=='Parcial' || f.original.Estado=='Anulada'? true:false}                                                                    
+                                                                    onClick={this.handleOpenModal} 
+                                                                    title="Editar" 
+                                                            />
+                                                            {/* <button 
                                                             id={f.value} 
                                                             value={f.original.NombreCliente} 
                                                             onClick={this.handleOpenModal} 
                                                             className="btn btn-outline-primary fas fa-eye"
                                                             title="Ver"
                                                             >
-                                                            </button>
+                                                            </button> */}
                                                         </div>
                                                     );
                                                 },

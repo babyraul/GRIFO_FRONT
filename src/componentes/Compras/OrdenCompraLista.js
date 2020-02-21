@@ -556,6 +556,9 @@ class OrdenCompraLista extends React.Component{
                                                 width:'220',
                                                 filterable: false,
                                                 Cell: (f) => {
+                                                    if(!f){
+                                                        return null
+                                                    }
                                                     return(
                                                         <div align='rigth'>
                                                                 <BotonEditar id={f.value} 
@@ -612,6 +615,7 @@ class OrdenCompraLista extends React.Component{
                                 //pageSize={10}
                                 className="-striped -highlight"
                                 // Text de paginación
+                                showPageJump ={false}
                                 previousText= 'Anterior'
                                 nextText= 'Siguiente'
                                 loadingText= 'Cargando...'
