@@ -12,9 +12,10 @@ import OrdenCompraEditar from './OrdenCompraEditar';
 import { BotonEditar, BotonDelete, BotonAdd, BotonLetras, BotonProcesarPequeno, BotonPDFpequeno } from '../Plantillas/Botones';
 import swal from "sweetalert";
 
-import OC from "./Reportes/RptOC";
-import ModalPDF from '../../helpers/modalPDF';
-
+// para generar reporte en pdf
+import ModalPDF from './Reportes/modalPDF';
+import VisorPDF from './Reportes/visorPDF'
+import ReporteOC from './Reportes/RptOC'
 
 // import { PDFDownloadLink } from '@react-pdf/renderer';
 
@@ -553,7 +554,7 @@ class OrdenCompraLista extends React.Component{
                                                 Header: "Acciones",
                                                 accessor: "IdOrdenCompra",
                                                 // headerClassName:'card-header bg-dark text-white',
-                                                width:'220',
+                                                width:'300',
                                                 filterable: false,
                                                 Cell: (f) => {
                                                     if(!f){
@@ -601,6 +602,15 @@ class OrdenCompraLista extends React.Component{
                                                                     } 
                                                                     title="Eliminar"
                                                                 />
+
+                                                                {/* <BotonDelete 
+                                                                    onClick={
+                                                                        ()=>{
+                                                                            this.handleOpenModalPDF(f.original)
+                                                                        }
+                                                                    } 
+                                                                /> */}
+                                                                {/* <PDF/> */}
                                                         </div>
                                                     )                                            
                                                 },
@@ -660,10 +670,10 @@ class OrdenCompraLista extends React.Component{
                                 {
                                     this.state.modalIsOpenPDF &&
                                     <ModalPDF  isOpen={this.state.modalIsOpenPDF} onClose={this.handleCloseModalPDF} width='900px'
-                                        title="Generar PDF" nombreFile={`Rpt-${this.state.nroOC_Seleccionado}`}>
-                                        <OC 
-                                                onClose={this.handleCloseModalPDF} 
-                                        />
+                                        title="Visor PDF">
+                                        <VisorPDF fileName={`${this.state.nroOC_Seleccionado}.pdf`}>
+                                            <ReporteOC/>
+                                        </VisorPDF>
                                     </ModalPDF>
                                 }
                             </div>
