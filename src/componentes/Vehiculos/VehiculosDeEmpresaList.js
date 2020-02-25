@@ -23,8 +23,8 @@ class VehiculosDeEmpresaList extends React.Component {
                     Header: "Placa",
                     id:"Placa",
                     // accessor: "Placa",
-                    width:'8%',
-                    headerClassName:'',
+                    width:120,
+                    // headerClassName:'',
                     accessor: d => d.Placa,
                     filterMethod: (filter, rows) =>
                         matchSorter(rows, filter.value, { keys: ["Placa"] }),
@@ -34,8 +34,8 @@ class VehiculosDeEmpresaList extends React.Component {
                     Header: "Modelo",
                     id:"Modelo",
                     // accessor: "Modelo",
-                    width:'25%',
-                    headerClassName:'',
+                    width:120,
+                    // headerClassName:'',
                     accessor: d => d.Modelo,
                     filterMethod: (filter, rows) =>
                         matchSorter(rows, filter.value, { keys: ["Modelo"] }),
@@ -45,8 +45,8 @@ class VehiculosDeEmpresaList extends React.Component {
                     Header: "FechaRevisionTecnica",
                     id:"FechaRevisionTecnica",
                     // accessor: "FechaRevisionTecnica",
-                    width:'10%',
-                    headerClassName:'',
+                    width:120,
+                    // headerClassName:'',
                     accessor: d => d.FechaRevisionTecnica,
                     filterMethod: (filter, rows) =>
                         matchSorter(rows, filter.value, { keys: ["FechaRevisionTecnica"] }),
@@ -56,8 +56,8 @@ class VehiculosDeEmpresaList extends React.Component {
                     Header: "FechaSOAT",
                     id:"FechaSOAT",
                     // accessor: "FechaSOAT",
-                    width:'8%',
-                    headerClassName:'',
+                    width:120,
+                    // headerClassName:'',
                     accessor: d => d.FechaSOAT,
                     filterMethod: (filter, rows) =>
                         matchSorter(rows, filter.value, { keys: ["FechaSOAT"] }),
@@ -67,8 +67,8 @@ class VehiculosDeEmpresaList extends React.Component {
                     Header: "EmpresaSOAT",
                     id:"EmpresaSOAT",
                     // accessor: "EmpresaSOAT",
-                    width:'8%',
-                    headerClassName:'',
+                    width:120,
+                    // headerClassName:'',
                     accessor: d => d.EmpresaSOAT,
                     filterMethod: (filter, rows) =>
                         matchSorter(rows, filter.value, { keys: ["EmpresaSOAT"] }),
@@ -78,8 +78,8 @@ class VehiculosDeEmpresaList extends React.Component {
                     Header: "NumeroSOAT",
                     id:"NumeroSOAT",
                     // accessor: "NumeroSOAT",
-                    width:150,
-                    headerClassName:'',
+                    width:120,
+                    // headerClassName:'',
                     accessor: d => d.NumeroSOAT,
                     filterMethod: (filter, rows) =>
                         matchSorter(rows, filter.value, { keys: ["NumeroSOAT"] }),
@@ -88,18 +88,17 @@ class VehiculosDeEmpresaList extends React.Component {
                 {
                     Header: "Editar",
                     filterable: false,
-                    headerClassName: "",
-                    width: 150,
+                    // headerClassName: "",
+                    width:90,
                     Cell: original => {
                       return (
-                          <div align="center">
-
+                        //   <div align="center">
                             <BotonEditar
                                 to={`${this.props.state.return}` + original.original.IdVehiculo}
                                 className="btn btn-outline-primary"
                                 title="Editar"
                             />
-                        </div>
+                        // </div>
                     );
                 },
             },

@@ -31,7 +31,7 @@ class Vehiculos extends React.Component{
 
     componentDidMount(){
         this.getEmpresas();
-        this.intervalo=setInterval(this.obtenerVehiculos,1000)
+        // this.intervalo=setInterval(this.obtenerVehiculos,1000)
     } 
 
     componentWillUnmount(){
@@ -96,10 +96,7 @@ class Vehiculos extends React.Component{
             })
             await this.obtenerVehiculos(0);
         }
-        
     }
-
-    
 
     render(){
         if(this.state.loading === true && this.state.dataVehiculos=== undefined){
@@ -133,39 +130,36 @@ class Vehiculos extends React.Component{
                             <div className="almacenDiv">
                                 <b className="ml-1">Empresa</b>
                                 <div className="input__Almacen">
-                                <select
-                                    required
-                                    className="input__linea"
-                                    aria-haspopup="true"
-                                    name="IdEmpresa"
-                                    value={this.state.buscarEmpresa}
-                                    onChange={this.EmpresaChange}
-                                >
-                                            <option>Seleccionar Empresa</option>
-                                            {this.state.dataEmpresas.map(empresa => {
-                                            return (
-                                                <option
-                                                key={empresa.ID}
-                                                value={empresa.ID}
-                                                >
-                                                {empresa.RazonSocial}
-                                                </option>
-                                            );
-                                            })}
-                                        </select>
-                                        <div align ="right" className="mr-4 mb-2"  >
-                                            {/* <label>FALTA SELECCIONAR LA EMPRESA Y QUE SEAN ACTIVOS (PARECIDO A EMPLEADOS - REVISAR SI ES NECESARIO CAMBIAR EL BACK Y EN LUGAR DE MANDARLO DEL USER, MANDARLO DEL SELECCIONADO  )</label> */}
-                                            <BotonAdd
-                                                hidden={this.state.mostrarButtonAdd} title="Nuevo Vehiculo" className="btn btn-outline-primary ml-1 mr-1" state={this.state} to={`/vehiculos/addPorEmpresa/${this.state.IdEmpresa}`}
-                                            />
-
-                                            {/* <LinkButton hidden={this.state.mostrarButtonAdd} title="Nuevo Vehiculo" className="btn btn-outline-primary ml-1 mr-1" state={this.state} to={`/vehiculos/addPorEmpresa/${this.state.IdEmpresa}`}><i className="ml-1 fa fa-plus-square" ></i></LinkButton> */}
-                                            
-                                            
-                                            {/* <button title="Guardar PDF" className="btn btn-outline-danger ml-1 mr-1" onClick={this.handleSavePDF}> <i className="fas fa-file-pdf" ></i></button> */}
-                                        </div>
+                                    <select
+                                        required
+                                        className="input__linea"
+                                        aria-haspopup="true"
+                                        name="IdEmpresa"
+                                        value={this.state.buscarEmpresa}
+                                        onChange={this.EmpresaChange}
+                                    >
+                                        <option>Seleccionar Empresa</option>
+                                        {this.state.dataEmpresas.map(empresa => {
+                                        return (
+                                            <option
+                                            key={empresa.ID}
+                                            value={empresa.ID}
+                                            >
+                                            {empresa.RazonSocial}
+                                            </option>
+                                        );
+                                        })}
+                                    </select>
+                                    <div align ="right" className="mr-4 mb-2"  >
+                                        {/* <label>FALTA SELECCIONAR LA EMPRESA Y QUE SEAN ACTIVOS (PARECIDO A EMPLEADOS - REVISAR SI ES NECESARIO CAMBIAR EL BACK Y EN LUGAR DE MANDARLO DEL USER, MANDARLO DEL SELECCIONADO  )</label> */}
+                                        <BotonAdd
+                                            hidden={this.state.mostrarButtonAdd} title="Nuevo Vehiculo" className="" state={this.state} to={`/vehiculos/addPorEmpresa/${this.state.IdEmpresa}`}
+                                        />
+                                        {/* <LinkButton hidden={this.state.mostrarButtonAdd} title="Nuevo Vehiculo" className="btn btn-outline-primary ml-1 mr-1" state={this.state} to={`/vehiculos/addPorEmpresa/${this.state.IdEmpresa}`}><i className="ml-1 fa fa-plus-square" ></i></LinkButton> */}
+                                        {/* <button title="Guardar PDF" className="btn btn-outline-danger ml-1 mr-1" onClick={this.handleSavePDF}> <i className="fas fa-file-pdf" ></i></button> */}
                                     </div>
-                                <div className="almacenDiv">
+                                </div>
+                            <div className="almacenDiv">
                                         <b>Activos</b>
                                         <div className="input__Almacen">
                                             <label className="checkbox-toggle">
@@ -189,18 +183,16 @@ class Vehiculos extends React.Component{
                                             </select> */}
                                         </div>
                                 </div>
-                                <div className="almacenDiv">
-                                    <VehiculosDeEmpresaList
-                                    state = {this.state}
-                                    vehiculosFiltrados = {vehiculosFiltrados}
-                                /></div>
-                            </div>
-
-                                    {/* <input id="buscar" type="text" placeholder="Buscar" value={this.state.buscar}
-                                    onChange={this.handleChange}/> */}
+                                {/* <div className="almacenDiv"> */}
                                     
-                                
-                                
+                                {/* </div> */}
+                            </div>
+                            <VehiculosDeEmpresaList
+                                state = {this.state}
+                                vehiculosFiltrados = {vehiculosFiltrados}
+                            />
+                            {/* <input id="buscar" type="text" placeholder="Buscar" value={this.state.buscar}
+                            onChange={this.handleChange}/> */}
                         </div>
                     </form>
                 </React.Fragment>

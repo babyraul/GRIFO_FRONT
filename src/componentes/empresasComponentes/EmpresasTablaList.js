@@ -68,7 +68,7 @@ class EmpresasTablaList extends React.Component {
                             Header: "RUC",
                             id:"Ruc",
                             accessor: "Ruc",
-                            width:'8%',
+                            width:120,
                             // headerClassName:'card-header bg-dark text-white',
                             accessor: d => d.Ruc,
                             filterMethod: (filter, rows) =>
@@ -79,7 +79,7 @@ class EmpresasTablaList extends React.Component {
                             Header: "Razón Social",
                             id:"RazonSocial",
                             accessor: "RazonSocial",
-                            width:'25%',
+                            width:230,
                             // headerClassName:'card-header bg-dark text-white',
                             accessor: d => d.RazonSocial,
                             filterMethod: (filter, rows) =>
@@ -90,7 +90,7 @@ class EmpresasTablaList extends React.Component {
                             Header: "Dirección",
                             id:"Direccion",
                             accessor: "Direccion",
-                            width:'10%',
+                            width:190,
                             // headerClassName:'card-header bg-dark text-white',
                             accessor: d => d.Direccion,
                             filterMethod: (filter, rows) =>
@@ -101,7 +101,7 @@ class EmpresasTablaList extends React.Component {
                             Header: "Teléfono",
                             id:"Telefono",
                             accessor: "Telefono",
-                            width:'4%',
+                            width:150,
                             // headerClassName:'card-header bg-dark text-white',
                             accessor: d => d.Telefono,
                             filterMethod: (filter, rows) =>
@@ -112,7 +112,7 @@ class EmpresasTablaList extends React.Component {
                             Header: "Ubigeo",
                             id:"Ubigeo",
                             accessor: "Ubigeo",
-                            width:'4%',
+                            width:90,
                             // headerClassName:'card-header bg-dark text-white',
                             accessor: d => d.Ubigeo,
                             filterMethod: (filter, rows) =>
@@ -167,7 +167,7 @@ class EmpresasTablaList extends React.Component {
                             Header: "Plan Sunat",
                             id:"Plan",
                             accessor: "Plan",
-                            width:'25%',
+                            width:190,
                             // headerClassName:'card-header bg-dark text-white',
                             accessor: d => d.Plan,
                             filterMethod: (filter, rows) =>
@@ -177,7 +177,7 @@ class EmpresasTablaList extends React.Component {
                         {
                             Header: "Editar",
                             accessor: "Editar",
-                            width:'10%',
+                            width:190,
                             filterable: false,
                             Cell: (f) => {
                                 return (
