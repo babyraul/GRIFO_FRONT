@@ -200,70 +200,71 @@ render = () => {
         }
 
 
-        if(this.state.detalleConfiguraciones.detalleConfiguraciones.length === 0){
-            return (
-                <div>
-                    <h4>Cargando...</h4>
-                </div>
-            );
-        }else{
+        // if(this.state.detalleConfiguraciones.detalleConfiguraciones.length === 0){
+        //     return (
+        //         <div>
+        //             <h4>Cargando...</h4>
+        //         </div>
+        //     );
+        // }else{
                         
             if(this.state.detalleConfiguraciones.error){
                 return `Error: ${this.state.error.message}`;
             }
             
             return(
-                <div className="">
-                <div className="">
-                <div className=""  >
-                    <div className="card cardEmpresas bg-light ">
-                    <div className=" bg-dark text-white text-center card-header">Funcionalidad</div>
-                    <div className="card-body">
+                <React.Fragment>
+                    {/* <div className="card cardEmpresas bg-light "> */}
+                    {/* <div className="ml-4 mt-4">Funcionalidad</div> */}
+                    {/* <div className="card-body"> */}
 
-                    <div className="row col-12">
-                    <form >
-                        <div className="col-12" >
-                                <label className="col-5">Clasificación</label>
-                                <select onChange={this.ClasificacionChange} autoFocus className="btn btn-outline-dark dropdown-toggle col-7" aria-haspopup="true" aria-expanded="false">
-                                    
-                                    <option defaultValue>- Seleccionar una clasificación -</option>
-                                    {
-                                        this.state.clasificaciones.clasificaciones.map((obj) => {
-                                            
-                                            return <option  key={obj.IdClasificacionConfiguracion} 
-                                                            value={obj.IdClasificacionConfiguracion} 
-                                                            onChange={this.ClasificacionChange} 
-                                                    > {obj.Nombre} </option> 
+                    {/* <div className="row col-12"> */}
+                    <form className="d-flex justify-content-center">
+                        <div className="almacenFormSinWidth">
+                            <div className="almacenDivSinWidth">
+                                <b className="ml-4">Clasificación</b>
+                                <div className="input__Almacen">
+                                    <select onChange={this.ClasificacionChange} autoFocus className="input__linea col-7" aria-haspopup="true" aria-expanded="false">
+                                        
+                                        <option defaultValue>- Seleccionar una clasificación -</option>
+                                        {
+                                            this.state.clasificaciones.clasificaciones.map((obj) => {
+                                                
+                                                return <option  key={obj.IdClasificacionConfiguracion} 
+                                                                value={obj.IdClasificacionConfiguracion} 
+                                                                onChange={this.ClasificacionChange} 
+                                                        > {obj.Nombre} </option> 
 
-                                        })      
-                                    }
-                                    <option value={0}>Precios</option>
-                                </select>
-                        </div>
-                        <div className="col-12" >
-                                <div >
-                                    <br/>
-                                    <div id="table" >
+                                            })      
+                                        }
+                                        <option value={0}>Precios</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div className="almacenDivSinWidth">
+                        {/* <div className="col-12" > */}
+                                {/* <div > */}
+                                    {/* <br/> */}
+                                    {/* <div id="tableProdPreventa" > */}
                                         <EmpresasFuncionalidadTabla
                                             state = {this.state}
                                             handleChangeCheckBox = {this.handleChangeCheckBox}
                                             handleChangeList = {this.handleChangeList}
                                             handleChangeCheckBoxPrecio = {this.handleChangeCheckBoxPrecio}
                                         />
-                                    </div>
-                                </div>
-                            
+                                    {/* </div> */}
+                                {/* </div> */}
+                        {/* </div> */}
+                            </div>
                         </div>
-                        </form>
-                    </div>
+                    </form>
+                    {/* </div> 
                 </div>
-                </div>
-                </div>
-                </div>
-                </div>
+                </div>*/}
+                </React.Fragment>
             )
         }
     }
-}
+// }
 
 export default EmpresasConfig;
