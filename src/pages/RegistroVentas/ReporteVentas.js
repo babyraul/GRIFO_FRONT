@@ -11,7 +11,7 @@ class ReporteVentas extends Component {
     super(props);
     this.state = {
       ReporteVentasRango: [],
-      ReporteTotalVentasRango: null,
+      ReporteTotalVentas: null,
       ReporteVentasClienteRango: [],
       ReporteVentasModalidadPago: [],
       IdCliente: null,
@@ -26,7 +26,7 @@ class ReporteVentas extends Component {
 
     this.getReporteVentasRango = this.getReporteVentasRango.bind(this);
 
-    this.getReporteTotalVentasRango = this.getReporteTotalVentasRango.bind(
+    this.getReporteTotalVentas = this.getReporteTotalVentas.bind(
       this
     );
     this.getReporteVentasClienteRango = this.getReporteVentasClienteRango.bind(
@@ -47,8 +47,7 @@ class ReporteVentas extends Component {
   componentDidMount() {
     let Inicio = moment(this.state.FechaInicio).format("YYYY-MM-DD");
     let Fin = moment(this.state.FechaFin).format("YYYY-MM-DD");
-
-    this.getReporteTotalVentasRango(Inicio, Fin);
+    this.getReporteVentasRango(Inicio, Fin);
     this.getClientes();
   }
   async getReporteVentasRango(Inicio, Fin) {
@@ -61,30 +60,31 @@ class ReporteVentas extends Component {
         ReporteVentasRango: ReporteVentasRango.respuesta,
         isLoading: false
       });
+     
+      await this.getReporteTotalVentas(ReporteVentasRango.respuesta);
+
       return ReporteVentasRango;
     } catch (error) {
       this.setState({ error, isLoading: false });
     }
   }
 
-  async getReporteTotalVentasRango(Inicio, Fin) {
+  async getReporteTotalVentas(Ventas) {
     try {
-      const response = await fetch(
-        `/api/ventas/reporte/total/fecha/${Inicio}/${Fin}`
-      );
-      const ReporteTotalVentasRango = await response.json();
-      this.setState({
-        ReporteTotalVentasRango: ReporteTotalVentasRango.respuesta[0].Total.toLocaleString(
-          "en",
-          {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2
-          }
-        ),
-        isLoading: false
+      let ReporteTotalVentas = 0;
+
+      Ventas.forEach(element => {
+        ReporteTotalVentas += element.Total;
       });
-      return ReporteTotalVentasRango;
-    } catch (error) {
+      
+      this.setState({
+        ReporteTotalVentas: ReporteTotalVentas.toLocaleString("en", {
+          minimumFractionDigits: 4,
+          maximumFractionDigits: 4
+        })
+      });
+
+    } catch (error) {     
       this.setState({ error, isLoading: false });
     }
   }
@@ -99,6 +99,8 @@ class ReporteVentas extends Component {
         ReporteVentasClienteRango: ReporteVentasClienteRango.respuesta,
         isLoading: false
       });
+
+      await this.getReporteTotalVentas(ReporteVentasClienteRango.respuesta)
       return ReporteVentasClienteRango;
     } catch (error) {
       this.setState({ error, isLoading: false });
@@ -115,6 +117,7 @@ class ReporteVentas extends Component {
         ReporteVentasModalidadPago: ReporteVentasModalidadPago.respuesta,
         isLoading: false
       });
+      await this.getReporteTotalVentas(ReporteVentasModalidadPago.respuesta)
       return ReporteVentasModalidadPago;
     } catch (error) {
       this.setState({ error, isLoading: false });
@@ -162,7 +165,6 @@ class ReporteVentas extends Component {
 
     if (TipoReporte === "VentaRango") {
       this.getReporteVentasRango(Inicio, Fin);
-      this.getReporteTotalVentasRango(Inicio, Fin);
     }
     if (TipoReporte === "Cliente") {
       let IdCliente = this.state.IdCliente;
@@ -185,7 +187,6 @@ class ReporteVentas extends Component {
 
     if (TipoReporte === "VentaRango") {
       this.getReporteVentasRango(Inicio, Fin);
-      this.getReporteTotalVentasRango(Inicio, Fin);
     }
 
     if (TipoReporte === "Cliente") {
@@ -209,7 +210,6 @@ class ReporteVentas extends Component {
 
     if (TipoReporte === "VentaRango") {
       this.getReporteVentasRango(Inicio, Fin);
-      this.getReporteTotalVentasRango(Inicio, Fin);
     }
     if (TipoReporte === "Cliente") {
       let IdCliente = this.state.IdCliente;
@@ -254,7 +254,7 @@ class ReporteVentas extends Component {
 
     let Reporte = null;
 
-    let TotalVentasRango = this.state.ReporteTotalVentasRango;
+    let TotalVentasRango = this.state.ReporteTotalVentas;
 
     if (OpcionFiltro === "Cliente") {
       Reporte = this.state.ReporteVentasClienteRango;
@@ -350,10 +350,9 @@ class ReporteVentas extends Component {
         </div>
         {Reporte ? (
           <div className="container mt-5">
-            {OpcionFiltro === "VentaRango" &&
-              Reporte.length > 0 && (
-                <h4 align="left"> Total ventas: {TotalVentasRango}</h4>
-              )}
+            {Reporte.length > 0 && (
+              <h4 align="right"> Total ventas: {TotalVentasRango}</h4>
+            )}
             {OpcionFiltro === "Cliente" && (
               <>
                 <h4>Selecciona el Cliente</h4>
