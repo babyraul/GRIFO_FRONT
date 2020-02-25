@@ -49,6 +49,28 @@ const printNewTab = sUrl => {
     const newWindow = window.open();
     if (newWindow !== null) {
         newWindow.document.write(htmlForNewWindow);
+        /**
+         * El código de este comentario es como realmente deberia funcionar la impresion.
+         * 
+         * Al abrirse la pestaña, automaticamente se abre el diálogo de impresion.
+         * Cuando el usuario manda a imprimir, automaticamente se cierra la pestaña.
+         * 
+         * El problema es que este es código es inestable,
+         * si el documento se tarda mas de 1 segundo en cargar, el documento se imprimirá vacío,
+         * porque se abre el diaĺogo de impresión antes de que haya cargado el documento.
+         * 
+         * No logré hacer que el padacito de código corriera cuando el `iframe` terminara de cargarse.
+         * 
+         * El diálogo de impresion en uso actualmente depende del `autoPrint()` de **jsPdf**.
+         * 
+         * newWindow.onload = function() {
+         *     setTimeout(()=>{
+         *         newWindow.print()
+         *         newWindow.close()
+         *     }, 1000)
+         * }
+         * newWindow.document.close(); // Si no ejecuto esto, no se ejecuta el `onload` --_(:/)_--
+         */
     }
 }
 
