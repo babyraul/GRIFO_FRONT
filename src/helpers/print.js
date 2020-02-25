@@ -1,7 +1,8 @@
 /******************************************************
- * Las siguientes 3 funciones fueron copiadas de: https://developer.mozilla.org/en-US/docs/Web/Guide/Printing#Print_an_external_page_without_opening_it
- * Las modifiqué para que al fallar la impresión arrojara error la función principal,
- * para así poder atajar el error y como plan b abrir pestaña para imprimir.
+ * Las siguientes 3 funciones fueron copiadas desde: https://developer.mozilla.org/en-US/docs/Web/Guide/Printing#Print_an_external_page_without_opening_it
+ * 
+ * Las modifiqué para que al fallar la impresión desde la misma página arrojara error la función principal,
+ * para así poder atajar el error y como plan b abrir la URL en una pestaña nueva.
  ******************************************************/
 
 const closePrintGenerator = iframe => function () {
@@ -35,23 +36,6 @@ const printPage = sURL => new Promise((resolve, reject) => {
 })
 
 const printNewTab = sUrl => {
-    // const htmlForNewWindow =
-    // "<html>" +
-    //     "<head>" +
-    //         "<script>" +
-    //             "function onMyFrameLoad() {" +
-    //                 "console.log('asdadasd');" +
-    //                 "window.print();" +
-    //                 "window.close();" +
-    //                 "console.log('cxzczxc');" +
-    //             "};" +
-    //         "</script>" +
-    //         "<style>html, body { padding: 0; margin: 0; } iframe { width: 100%; height: 100%; border: 0;}  </style>" +
-    //     "</head>" +
-    //     '<body >' +
-    //         `<iframe id="printframe" onload="onMyFrameLoad()"/>` +
-    //     "</body>" +
-    // "</html>";
 
     const htmlForNewWindow =
     "<html>" +
@@ -62,38 +46,10 @@ const printNewTab = sUrl => {
             `<iframe src="${sUrl}"/>` +
         "</body>" +
     "</html>";
-    // onload="self.print();self.close()"
     const newWindow = window.open();
     if (newWindow !== null) {
         newWindow.document.write(htmlForNewWindow);
-        // newWindow.onload = function() {
-        //     // console.log("windows loaded")
-        //     const iframe = newWindow.document.getElementById("printframe");
-        //     // iframe.onload = function () {
-        //     //     console.log("iframe loaded")
-        //     //     newWindow.print()
-        //     //     newWindow.close()
-        //     // }
-        //     iframe.src = sUrl;
-        //     // const iframe = document.createElement("iframe");
-        //     // iframe.onload = function () {
-        //     //     console.log("iframe loaded")
-        //     //     newWindow.print()
-        //     //     newWindow.close()
-        //     // }
-        //     // iframe.src = sUrl;
-        //     // document.body.appendChild(iframe);
-        // }
-        // newWindow.document.close();
     }
-    // const newWindow = window.open(sUrl, 'print');
-    // newWindow.onload = () => {
-    //     newWindow.onafterprint = () => {
-    //         console.log('ya imprimió')
-    //         newWindow.close()
-    //     }
-    //     newWindow.print();
-    // }
 }
 
 const print = async (sUrl, sUrlNewWindow = sUrl) => {
