@@ -5,26 +5,20 @@
  * para así poder atajar el error y como plan b abrir la URL en una pestaña nueva.
  ******************************************************/
 
-const closePrintGenerator = iframe => function () {
-    document.body.removeChild(iframe);
-}
-
-const setPrintGenerator = (resolve, reject) => function () {
-    const closePrint = closePrintGenerator(this);
-    try {
-        this.contentWindow.onbeforeunload = closePrint;
-        this.contentWindow.onafterprint = closePrint;
-        this.contentWindow.focus(); // Required for IE
-        this.contentWindow.print();
-        resolve();
-    } catch (error) {
-        return reject(error)
-    }
-}
-
-const printPage = sURL => new Promise((resolve, reject) => {
+const printInPage = async sURL => {
+    // No funciona en Firefox 73.0 for Ubuntu
     var oHiddFrame = document.createElement("iframe");
-    oHiddFrame.onload = setPrintGenerator(resolve, reject);
+    const printPromise = new Promise((resolve, reject) => {
+        oHiddFrame.onload = ()=>{
+            try {
+                oHiddFrame.contentWindow.focus(); // Required for IE
+                oHiddFrame.contentWindow.print();
+                resolve();
+            } catch (error) {
+                reject(error)
+            }
+        }
+    })
     oHiddFrame.style.position = "fixed";
     oHiddFrame.style.right = "0";
     oHiddFrame.style.bottom = "0";
@@ -33,55 +27,69 @@ const printPage = sURL => new Promise((resolve, reject) => {
     oHiddFrame.style.border = "0";
     oHiddFrame.src = sURL;
     document.body.appendChild(oHiddFrame);
-})
+    await printPromise; // Esperar a que se cargue el diálogo de impresión
+    setTimeout( ()=>document.body.removeChild(oHiddFrame), 60000) // Eliminar `iframe` luego de 1m, para liberar RAM
+}
 
-const printNewTab = sUrl => {
+const printInNewTab = sURL => {
 
-    const htmlForNewWindow =
-    "<html>" +
-        "<head>" +
-            "<style>html, body { padding: 0; margin: 0; } iframe { width: 100%; height: 100%; border: 0;}  </style>" +
-        "</head>" +
-        '<body>' +
-            `<iframe src="${sUrl}"/>` +
-        "</body>" +
-    "</html>";
+    // const htmlForNewWindow =
+    // "<html>" +
+    //     "<head>" +
+    //         "<style>html, body { padding: 0; margin: 0; } iframe { width: 100%; height: 100%; border: 0;}  </style>" +
+    //     "</head>" +
+    //     '<body>' +
+    //         `<iframe src="${sUrl}"/>` +
+    //     "</body>" +
+    // "</html>";
     const newWindow = window.open();
     if (newWindow !== null) {
-        newWindow.document.write(htmlForNewWindow);
+        var oHiddFrame = document.createElement("iframe");
+        newWindow.document.body.style.padding = "0";
+        newWindow.document.body.style.margin = "0";
+        oHiddFrame.style.width = "100%";
+        oHiddFrame.style.height = "100%";
+        oHiddFrame.style.border = "0";
+        oHiddFrame.src = sURL;
+        newWindow.document.body.appendChild(oHiddFrame);
+    // newWindow.document.write(htmlForNewWindow);
         /**
-         * El código de este comentario es como realmente deberia funcionar la impresion.
+         * El código en este comentario es como realmente deberia funcionar la impresión.
          * 
          * Al abrirse la pestaña, automaticamente se abre el diálogo de impresion.
          * Cuando el usuario manda a imprimir, automaticamente se cierra la pestaña.
          * 
-         * El problema es que este es código es inestable,
+         * El problema es que este código es inestable,
          * si el documento se tarda mas de 1 segundo en cargar, el documento se imprimirá vacío,
          * porque se abre el diaĺogo de impresión antes de que haya cargado el documento.
          * 
          * No logré hacer que el padacito de código corriera cuando el `iframe` terminara de cargarse.
          * 
-         * El diálogo de impresion en uso actualmente depende del `autoPrint()` de **jsPdf**.
+         * -------------------------------------------------------------------------------------------
+         * El que actualmente abre el diálogo de impresion es el `autoPrint()` de **jsPDF**.
+         * -------------------------------------------------------------------------------------------
          * 
-         * newWindow.onload = function() {
-         *     setTimeout(()=>{
-         *         newWindow.print()
-         *         newWindow.close()
-         *     }, 1000)
-         * }
-         * newWindow.document.close(); // Si no ejecuto esto, no se ejecuta el `onload` --_(:/)_--
+         * ```js
+         *     newWindow.onload = function() {
+         *         setTimeout(()=>{
+         *             newWindow.print()
+         *             newWindow.close()
+         *         }, 1000)
+         *     }
+         *     newWindow.document.close(); // Si no ejecuto esto, no se ejecuta el `onload` --_(:/)_--
+         * ```
          */
     }
 }
 
 const print = async (sUrl, sUrlNewWindow = sUrl) => {
     // Intentar imprimir desde la misma página
-    await printPage(sUrl)
+    await printInPage(sUrl)
       .catch ( error => {
         console.warn(error)
         console.log("No se pudo imprimir desde la misma página, se intentará imprimir en una pestaña nueva")
         // Imprimir abriendo una pestaña
-        printNewTab(sUrlNewWindow);
+        printInNewTab(sUrlNewWindow);
       })
 }
 
