@@ -1727,11 +1727,11 @@ handleClickNuevo = ()=>{
                                     </p>
                                     :null
                                   }
-                                  { parseFloat(this.state.ICBPERPreventa)>0?
+                                  { parseFloat(this.state.ICBPERPreProcesarVale)>0?
                                     <p>
                                     ICBPER{" "}
                                     <strong>
-                                        {this.state.ICBPERPreventa.toLocaleString("en", {
+                                        {this.state.ICBPERPreProcesarVale.toLocaleString("en", {
                                         minimumFractionDigits: 2,
                                         maximumFractionDigits: 2
                                         })}
@@ -1739,11 +1739,11 @@ handleClickNuevo = ()=>{
                                     </p>
                                     :null
                                   }
-                                  { parseFloat(this.state.IGVPreventa)>0?
+                                  { parseFloat(this.state.IGVPreProcesarVale)>0?
                                     <p>
                                     IGV{" "}
                                     <strong>
-                                        {this.state.IGVPreventa.toLocaleString("en", {
+                                        {this.state.IGVPreProcesarVale.toLocaleString("en", {
                                         minimumFractionDigits: 2,
                                         maximumFractionDigits: 2
                                         })}

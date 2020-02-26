@@ -33,7 +33,8 @@ class ProcesarValesListCarrito extends React.Component {
                             <div className="tdDivDetallePreventaPrecios">
                                   Precio Costo:
                                   {DetItem.PrecioCosto
-                                  .toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2})}
+                                  .toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2})
+                                  }
                             </div>
                           </div>
                         </div>
