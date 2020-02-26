@@ -52,6 +52,7 @@ class ProcesarVales extends Component {
   // datastockproductosVales:{
   //   stockproductosVale:[]
   // },
+    crearRegistro: true,
     loading: true,
     BoletaRuc:"",
     error: null,
@@ -555,11 +556,17 @@ BotonTipoLista = (tipoLista,NombreTipoLista) => {
           </button>
       </React.Fragment>
   )
-  
 }
 
 AddProductoInList =async(item)=>{
-
+  //Aca es para cuando se necesirte cambiar a que se cree el registro cuando se haga click en el producto
+  // if(this.state.crearRegistro == true){
+  //   this.setState({
+  //     crearRegistro: false
+  //   })
+  //   this.NewPreProcesarVales()
+  // }
+  
   //VER SI HAY STOCK DISPONIBLE  
   const Stock=this.StockDisponible(item)
 
@@ -716,21 +723,24 @@ AddDetallePreProcesarVales=(item)=>{
 
 RemoveDetallePreProcesarVale = item => {
   this.setState({ loading: true, error: null });
-
-  try {
-      fetch(`/api/vales/deleteDetPreProcesarVale/${item.IdDetallePreProcesarVale}`,{
-          method:"DELETE",
-          headers: {
-              Accept: "application/json",
-              "Content-Type": "application/json"
-          }
-      })
-  } catch (error) {
-      this.setState({
-          loading: false,
-          error: error
-      });
-  }
+  // if(this.state.crearRegistro == false && this.state.dataProductosMostrar.productosVale.length == 0 ){
+  //   console.log("eliminar registro y regresar crearRegistro a true")
+  // }else{
+    try {
+        fetch(`/api/vales/deleteDetPreProcesarVale/${item.IdDetallePreProcesarVale}`,{
+            method:"DELETE",
+            headers: {
+                Accept: "application/json",
+                "Content-Type": "application/json"
+            }
+        })
+    } catch (error) {
+        this.setState({
+            loading: false,
+            error: error
+        });
+    }
+  // }
 }
 
 RemoveProductoInList(item){
