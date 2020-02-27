@@ -387,7 +387,7 @@ class AperturarTurnosMovcaja extends React.Component{
         this.setState({
             TipoMovimiento: e.target.value
         })
-        //console.log("HCTipoMovimiento: ",this.state.MontoFinalEfectivoSistemaTemp)
+        console.log("TipoMovimiento: ",e.target.value)
     }
 
     confirmaSupervisorMov = async(e) => { //Debe mandar el Id del supervisor y la contraseña y en la base confirmar que está bien retornando un estado "coinciden" o "no coinciden"
@@ -1738,16 +1738,15 @@ class AperturarTurnosMovcaja extends React.Component{
             }
             return(
                 <React.Fragment>
-                    <div className="container text-left">
-                        <div className="row justify-content-md-center">
-                            <div className="col col-lg-12"  >
-                                <div className="card cardEmpresas bg-light ">
-                                <div className=" bg-dark text-white text-center card-header">Caja </div>
-                                <div className="card-body">
-                                <div className="row form-group col-12"> 
+                    <div className="ml-4 mt-4" align="right">
+                        <label className="">Movimiento:</label>
+                        <select required className="btn btn-outline-dark dropdown-toggle col-3" name="TipoMovimiento" onChange={this.handleChangeTipoMovimiento} value={this.state.TipoMovimiento} aria-haspopup="true" aria-expanded="false" >
+                            <option value="Entrada" >Entrada</option>
+                            <option value="Salida" >Salida</option>
+                        </select>
+                        <BotonCashRegister onClick={this.handleClickNuevoCierre}/>
+                    </div>
                                 {/* div para el espaciado entre "Caja" y la seccion de "Lista de movimientos"  */}
-                                    <div className="col-5"></div>
-                                    <div className="col-5">
                                     { !this.state.show && <button className="btn btn-outline-primary col-5" onClick={this.handleClickNuevo}>Aperturar</button> }
                                         <Modal
                                             isOpen={this.state.modalIsOpen} onClose={this.handleCloseModal}
@@ -1763,34 +1762,27 @@ class AperturarTurnosMovcaja extends React.Component{
                                             />
                                         </Modal>
                                         {/* cambiar el onclick del boton de la linea anterior por "AperturarCerrarTurno" Se supone que si esta aperturado, el boton que se debe mostrar debe ser cerrar y visceversa */}
-                                    </div>
-                                </div>
-                                {/* "Lista de Movimientos" con "Movimientos de Caja" */}
-                                { this.state.show && 
-                                <MovimientosCaja 
-                                    handleClickNuevo = {this.handleClickNuevo}
-                                    state = {this.state} 
-                                    addMovimientoCaja = {this.addMovimientoCaja}
-                                    confirmaSupervisorMov = {this.confirmaSupervisorMov}
-                                    handleChange = {this.handleChange}
-                                    handleChangeTipoMovimiento = {this.handleChangeTipoMovimiento}
-                                    handleChangeMonto = {this.handleChangeMonto}
-                                    handleChangeArqueo = {this.handleChangeArqueo}
-                                    modalIsOpenCierre = {this.modalIsOpenCierre}
-                                    handleClickNuevoCierre = {this.handleClickNuevoCierre}
-                                    handleCloseModalCierre = {this.handleCloseModalCierre}
-                                    CerrarTurno = {this.CerrarTurno}
-                                    CalcularArqueo = {this.CalcularArqueo}
-                                    confirmacionSupervisor = {this.confirmacionSupervisor}
-                                    montoEntradasVacio = {this.montoEntradasVacio}
-                                />}
+                                   
+                                    {/* "Lista de Movimientos" con "Movimientos de Caja" */}
+                                    { this.state.show && 
+                                    <MovimientosCaja 
+                                        handleClickNuevo = {this.handleClickNuevo}
+                                        state = {this.state} 
+                                        addMovimientoCaja = {this.addMovimientoCaja}
+                                        confirmaSupervisorMov = {this.confirmaSupervisorMov}
+                                        handleChange = {this.handleChange}
+                                        handleChangeTipoMovimiento = {this.handleChangeTipoMovimiento}
+                                        handleChangeMonto = {this.handleChangeMonto}
+                                        handleChangeArqueo = {this.handleChangeArqueo}
+                                        modalIsOpenCierre = {this.modalIsOpenCierre}
+                                        handleClickNuevoCierre = {this.handleClickNuevoCierre}
+                                        handleCloseModalCierre = {this.handleCloseModalCierre}
+                                        CerrarTurno = {this.CerrarTurno}
+                                        CalcularArqueo = {this.CalcularArqueo}
+                                        confirmacionSupervisor = {this.confirmacionSupervisor}
+                                        montoEntradasVacio = {this.montoEntradasVacio}
+                                    />}
                                 
-                                </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
                 </React.Fragment>
             )
         }
@@ -1800,48 +1792,60 @@ class AperturarTurnosMovcaja extends React.Component{
 class MovimientosCaja extends React.Component{
     render(){
         return(
-            <div className="row form-group col-12">  
-            <br/>
-            <div className="col-4">
+            <React.Fragment>
+            {/* <div className="row form-group col-12">   */}
+            {/* <div className="col-4">
             <ListMovimientos 
                 state = {this.props.state}
             />
-            </div>
+            </div> */}
             {/* formulario para registrar un movimiento */}
             <form onSubmit={this.props.addMovimientoCaja} className="col col-8">
-                <div className="card cardEmpresas bg-light col-12">
-                    <div className=" bg-primary text-white text-center card-header">Movimientos de Caja en Efectivo</div>
-                        <div className="card-body col-12">
-                            <div className="col-12">
-                                <label className="col-2">Monto:</label>
-                                <input className="col-2" name="Monto" 
-                                onChange={this.props.handleChangeMonto} 
-                                onBlur={this.props.montoEntradasVacio}
-                                type="number" step="any" min="1" max="1000" value={this.props.state.Monto}></input>
-                                <label className="col-3">Movimiento:</label>
-                                <select required className="btn btn-outline-dark dropdown-toggle col-3" name="TipoMovimiento" onChange={this.props.handleChangeTipoMovimiento} value={this.props.state.TipoMovimiento} aria-haspopup="true" aria-expanded="false" >
-                                    <option value="Entrada" >Entrada</option>
-                                    <option value="Salida" >Salida</option>
-                                </select>
-                                <div className="row form-group col-12"></div> {/* Salto de linea antes de 'observacion' en el formulario 'Movimiento de Caja' */}
-                                <div className="row form-group col-12">
-                                    <label className="col-4">Observación:</label>
-                                    <textarea className="form-control col-8" rows="4" onChange={this.props.handleChange} name="Observacion" value={this.props.state.Observacion}></textarea>
+                {/* <div className="card cardEmpresas bg-light col-12"> */}
+                    {/* <div className=" bg-primary text-white text-center card-header">Movimientos de Caja en Efectivo</div> */}
+                        {/* <div className="card-body col-12"> */}
+                            <div className="almacenDiv">
+                                <b className="ml-4">Monto:</b>
+                                <div className="input__Almacen">
+                                    <input className="input__linea" name="Monto" 
+                                    onChange={this.props.handleChangeMonto} 
+                                    onBlur={this.props.montoEntradasVacio}
+                                    type="number" step="any" min="1" max="1000" value={this.props.state.Monto}></input>
+                                    {/* <label className="col-3">Movimiento:</label>
+                                    <select required className="btn btn-outline-dark dropdown-toggle col-3" name="TipoMovimiento" onChange={this.props.handleChangeTipoMovimiento} value={this.props.state.TipoMovimiento} aria-haspopup="true" aria-expanded="false" >
+                                        <option value="Entrada" >Entrada</option>
+                                        <option value="Salida" >Salida</option>
+                                    </select> */}
+                                    {/* <div className="row form-group col-12"></div> Salto de linea antes de 'observacion' en el formulario 'Movimiento de Caja' */}
                                 </div>
-                                {/* CONFIRMACION SUPERVISOR - Se debe configurar la empresa o por permisos de roles de usuario */}
-                                {this.props.confirmacionSupervisor()}
-                                
-                                
-                                {/* Si es configurable, se debe cambiar la confirmacion de dos lineas de abajo */}
-                                <div className="col-10"></div>
-                                { this.props.state.ConfirmacionMov && <div align="right"><button className="btn btn-outline-primary far fa-save"> Guardar</button></div> }
+                                <div className="input__Almacen">
+                                    <b className="ml-4">Observación:</b>
+                                    <div className="input__Almacen">
+                                        <input className="input__linea" rows="4" onChange={this.props.handleChange} name="Observacion" value={this.props.state.Observacion}></input>
+                                    </div>
+                                    {/* CONFIRMACION SUPERVISOR - Se debe configurar la empresa o por permisos de roles de usuario */}
+                                    {/* {this.props.confirmacionSupervisor()} */}
+                                    
+                                    
+                                    {/* Si es configurable, se debe cambiar la confirmacion de dos lineas de abajo */}
+                                    {/* <div className="col-10"></div> */}
+                                    {/* { this.props.state.ConfirmacionMov && <div align="right"><button className="btn btn-outline-primary far fa-save"> Guardar</button></div> } */}
+                                </div>
+                                <div className="input__Almacen">
+                                    <b className="ml-4"></b>
+                                    <div className="input__Almacen">
+                                        <ListMovimientos 
+                                            state = {this.props.state}
+                                        />
+                                    </div>
+                                </div>
                             </div>
-                        </div>
-                </div>
+                        {/* </div> */}
+                {/* </div> */}
             </form>
-                <div className="col-12"><br/></div>
+                {/* <div className="col-12"><br/></div>
                 <div className="col-6"></div>
-                <BotonCashRegister onClick={this.props.handleClickNuevoCierre}/>Cerrar Caja 
+                 */}
                 <Modal
                     isOpen={this.props.state.modalIsOpenCierre} onClose={this.props.handleCloseModalCierre}
                 >
@@ -1854,8 +1858,9 @@ class MovimientosCaja extends React.Component{
                         CalcularArqueo = {this.props.CalcularArqueo}
                         />
                     </Modal>
-                <div className="col-5"></div>
-        </div>
+                {/* <div className="col-5"></div> */}
+        {/* </div> */}
+        </React.Fragment>
         )
     }
 }
