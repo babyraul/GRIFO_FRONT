@@ -9,7 +9,7 @@ import Modal from "../../componentes/Modal.js";
 //Css
 import "../styles/ListaMovimientos.css"
 
-class ListMovimientos extends React.Component{
+ ListMovimientos extends React.Component{
     render(){
         return(
                 <table id="tableListMov" className="fixed_header table table-hover text-center">
