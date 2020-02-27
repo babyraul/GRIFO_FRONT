@@ -61,6 +61,7 @@ import CPV from './componentes/PuntoVenta/ConfigPuntoVenta';
 import Login from './pages/Login';
 import Usuarios from './pages/Usuarios';
 import Roles from './componentes/Roles';
+import NotasCredito from './componentes/NotasCredito';
 import Landing from './Landing';
 import Productos from './pages/Productos';
 import NewProduct from './pages/NewProduct';
@@ -112,6 +113,7 @@ function App() {
             <RouterConSesion exact path="/" component={Landing} />
             <Route exact path="/usuarios" component={Usuarios} />
             <Route exact path="/roles" component={Roles} />
+            <Route path="/notascredito" component={NotasCredito} />
             <Route exact path="/login" component={Login} />
             <RouterConLogin exact path="/empleados" component={Empleados} />
             <RouterConLogin exact path="/empleados/master" component={EmpleadosMaster} />
