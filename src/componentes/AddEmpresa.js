@@ -687,7 +687,7 @@ render = () =>{
                     handleSubmitRUC = {this.handleSubmitRUC}
                     />
                     <EmpresasAddFormDatosGenerales
-                    onSubmit={this.newEmpresa}
+                        onSubmit={this.newEmpresa}
                         state = {this.state}
                         handleChange = {this.handleChange}
                         handleSubmitRUC = {this.handleSubmitRUC}

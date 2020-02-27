@@ -795,16 +795,16 @@ class Empresas extends React.Component{
                                                 matchSorter(rows, filter.value, { keys: ["Transportista"] }),
                                             filterAll: true
                                         },
-                                        {
-                                            Header: "CoTransportista",
-                                            id:"CoTransportista",
-                                            accessor: "CoTransportista",
-                                            width:100,
-                                            accessor: d => d.CoTransportista,
-                                            filterMethod: (filter, rows) =>
-                                                matchSorter(rows, filter.value, { keys: ["CoTransportista"] }),
-                                            filterAll: true
-                                        },
+                                        // {
+                                        //     Header: "CoTransportista",
+                                        //     id:"CoTransportista",
+                                        //     accessor: "CoTransportista",
+                                        //     width:100,
+                                        //     accessor: d => d.CoTransportista,
+                                        //     filterMethod: (filter, rows) =>
+                                        //         matchSorter(rows, filter.value, { keys: ["CoTransportista"] }),
+                                        //     filterAll: true
+                                        // },
                                         {
                                             Header: "Direccion de Llegada",
                                             id:"DireccionLlegada",
