@@ -35,6 +35,8 @@ import Notify from '../Notify';
 import { isNull } from 'util';
 import { tsMethodSignature } from '@babel/types';
 
+import { BotonCashRegister,BotonGuardarLetras,BotonAdd, BotonCancelar } from "../Plantillas/Botones";
+
 
 
 class AperturarTurnosMovcaja extends React.Component{
@@ -875,7 +877,7 @@ class AperturarTurnosMovcaja extends React.Component{
                         'MS: ',this.state.MontoSalidas, ' - ',
                         'MFVC: ', this.state.MontoVentasContadoTotalSistema
                         )
-            this.handleSavePDF();
+            // this.handleSavePDF();
         }catch(error){
             this.setState({loading: false, error: error})
         }
@@ -1730,25 +1732,12 @@ class AperturarTurnosMovcaja extends React.Component{
         if(this.state.loading === true && this.state.data=== undefined){
             return <PageLoading/>;
         }
-        // if(this.state.data.movCajas.length === 0){
-        //     return (
-        //         <div>
-        //             <h4>No se encontraron registros...</h4>
-        //         </div>
-        //     );
-        // }
         else{
             if(this.state.data.error){
                 return `Error: ${this.state.error.message}`;
             }
             return(
                 <React.Fragment>
-                    <Header
-                        parent_icon={parent_icon_header}
-                        child_icon={child_icon_header}
-                        parent="Caja"
-                        child="Detalles"
-                    />
                     <div className="container text-left">
                         <div className="row justify-content-md-center">
                             <div className="col col-lg-12"  >
@@ -1852,7 +1841,7 @@ class MovimientosCaja extends React.Component{
             </form>
                 <div className="col-12"><br/></div>
                 <div className="col-6"></div>
-                <button className="btn btn-outline-danger col-2" onClick={this.props.handleClickNuevoCierre} >Cerrar Caja <i className="fas fa-window-close"></i></button> 
+                <BotonCashRegister onClick={this.props.handleClickNuevoCierre}/>Cerrar Caja 
                 <Modal
                     isOpen={this.props.state.modalIsOpenCierre} onClose={this.props.handleCloseModalCierre}
                 >
@@ -2023,7 +2012,7 @@ class TurnoCierre extends React.Component{ //Va todo el formulario de cierre de 
                             <div className="col-3"></div>
                             <div className="row form-group col-12">
                                 <div className="col-6"></div>
-                                <button className="btn btn-outline-primary fas fa-arrow-alt-circle-up" type="submit"> Cerrar Caja</button>        
+                                <BotonCashRegister type="submit"/> Cerrar Caja       
                             </div>
                             
                         </div>
