@@ -25,7 +25,7 @@ class ListaProductos extends React.Component {
                     <tr onClick={() => this.props.AddProductoInList(producto)} className="prodPreventaTr"
                       key={""+producto.IdStock+producto.IdTipoStock+producto.IdProducto+
                       producto.IdPresentacion+producto.IdPrecioPlantilla+producto.IdPrecio+
-                      producto.IdAlmacen}
+                      producto.IdAlmacen} title={producto.DescripcionProducto}
                     >
                       <td style={{ fontSize: "14px" }}>
                         {producto.NombreProducto} {producto.NombrePresentacion}
@@ -55,7 +55,7 @@ class ListaProductos extends React.Component {
                         <tr onClick={() => this.props.AddProductoInList(producto)} className="prodPreventaTr"
                           key={""+producto.IdStock+producto.IdTipoStock+producto.IdProducto+
                           producto.IdPresentacion+producto.IdPrecioPlantilla+producto.IdPrecio+
-                          producto.IdAlmacen}
+                          producto.IdAlmacen} title={producto.DescripcionProducto}
                         >
                           <td style={{ fontSize: "14px" }}>
                             {producto.NombreProducto} {producto.NombrePresentacion}
@@ -84,7 +84,7 @@ class ListaProductos extends React.Component {
                           <tr onClick={() => this.props.AddProductoInList(producto)} className="prodPreventaTr"
                             key={""+producto.IdStock+producto.IdTipoStock+producto.IdProducto+
                             producto.IdPresentacion+producto.IdPrecioPlantilla+producto.IdPrecio+
-                            producto.IdAlmacen}
+                            producto.IdAlmacen} title={producto.DescripcionProducto}
                           >
                             <td style={{ fontSize: "14px" }} bgcolor="#FFCCCC">
                               {producto.NombreProducto} {producto.NombrePresentacion}
