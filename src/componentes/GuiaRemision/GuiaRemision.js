@@ -983,9 +983,7 @@ class GuiaRemision extends React.Component{
                                                 />
                                             </div>
                                         </div>
-                                        {/* Documento */}
                                         <div className="almacenDiv">
-                                                {/* Documento */}
                                                 <div className="input__Almacen">
                                                     <b className="ml-1" >Seleccionar Documento de Origen</b> 
                                                     <BotonAdd
