@@ -40,10 +40,14 @@ class OrdenCompraLista extends React.Component{
                 nroserie:'',
             },
 
+
             itemproveedor:{
                 nomproveedor: '',
                 idproveedor: null,
-            }
+            },
+
+            caboc: {},
+            detoc: []
         }
     }
 
@@ -80,6 +84,8 @@ class OrdenCompraLista extends React.Component{
             modalIsOpen:true,
             swPrincipal:1,
             accion: 'Editar',
+            nroOC_Seleccionado: reg.Numero, 
+            
             itemordencompra:{
                 idordencompra: reg.IdOrdenCompra,
                 nroserie: reg.Numero,
@@ -262,12 +268,20 @@ class OrdenCompraLista extends React.Component{
             modalIsOpenPDF:false
         })
     }
-    handleOpenModalPDF = (e) => {
+    handleOpenModalPDF = async (reg) => {
+        await this.cabeceraOC(reg.IdOrdenCompra)
+        await this.detalleOC(reg.IdOrdenCompra)
+
         this.setState({
             modalIsOpenPDF:true,
-            nroOC_Seleccionado: e
+            nroOC_Seleccionado: reg.Numero, 
+            itemordencompra:{
+                idordencompra: reg.IdOrdenCompra,
+                nroserie: reg.Numero,
+                
+            },
         })
-
+        
         // return (
         //     <ModalPDF>
         //         <OC/>
@@ -307,6 +321,37 @@ class OrdenCompraLista extends React.Component{
         //     </div>
         // )
     }
+
+    cabeceraOC = async (idoc) =>{
+        try {
+            // debugger
+            const response = await fetch(`/api/ordenescompra/item/${idoc}`);
+            const regoc = await response.json();
+            this.setState({
+              caboc: regoc[0][0]
+            })
+            console.log("cabecera", this.state.caboc)
+      
+        }catch(error){
+            console.error(error);
+        }
+      }
+      
+      detalleOC = async (idoc) =>{
+        try {
+            // debugger
+            const response = await fetch(`/api/ordenescompra/detalleoc/${idoc}`);
+            const data = await response.json();
+            console.log("detalle", data[1])
+            this.setState({
+              detoc: data[1]
+            })
+      
+        }catch(error){
+            console.error(error);
+            return null
+        }
+      }
     render(){
 
         /* SI HUBO ERROR AL CARGAR LA DATA MOSTRAMOS EL ERROR */
@@ -585,7 +630,7 @@ class OrdenCompraLista extends React.Component{
                                                                 <BotonPDFpequeno  
                                                                     onClick={
                                                                         ()=>{
-                                                                            this.handleOpenModalPDF(f.original.Numero)
+                                                                            this.handleOpenModalPDF(f.original)
                                                                         }
                                                                     }
                                                                     title="Descargar PDF"
@@ -644,7 +689,7 @@ class OrdenCompraLista extends React.Component{
                                 {
                                     this.state.modalIsOpen && this.state.accion == 'Editar' ?
                                     <Modal   isOpen={this.state.modalIsOpen} onClose={this.handleCloseModal} width='900px'
-                                        title={"MODIFICAR OC: "}  >
+                                        title={`MODIFICAR: ${this.state.nroOC_Seleccionado}` }  >
                                         <OrdenCompraEditar 
                                                 idproveedor={this.state.itemproveedor.idproveedor} 
                                                 onClose={this.handleCloseModal} 
@@ -672,7 +717,7 @@ class OrdenCompraLista extends React.Component{
                                     <ModalPDF  isOpen={this.state.modalIsOpenPDF} onClose={this.handleCloseModalPDF} width='900px'
                                         title="Visor PDF">
                                         <VisorPDF fileName={`${this.state.nroOC_Seleccionado}.pdf`}>
-                                            <ReporteOC/>
+                                            <ReporteOC itemordencompra = {this.state.itemordencompra} caboc={this.state.caboc} detoc={this.state.detoc}/>
                                         </VisorPDF>
                                     </ModalPDF>
                                 }

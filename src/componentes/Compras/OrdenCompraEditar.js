@@ -5,6 +5,9 @@ import swal from "sweetalert";
 
 import OrdenCompraForm from "./OrdenCompraForm";
 
+import { calcularVenta, setPreciosYDescuento, setValorUnitario } from "../../helpers/calcularVenta";
+
+
 class OrdenCompraEditar extends React.Component {
     constructor () {
         super();
@@ -48,6 +51,10 @@ class OrdenCompraEditar extends React.Component {
                 FormaPago:'Contado',
                 Estado:'Sin Generar',
                 Glosa: '',
+
+                Total: 0.00,
+                SubTotal: 0.00,
+                IGV: 0.00
             }
         }
         this.handleEliminarItem = this.handleEliminarItem.bind(this);
@@ -64,24 +71,79 @@ class OrdenCompraEditar extends React.Component {
 
     inicio = async () => {
         debugger
-        // this.props.accion='sin accion';
-        // this.setState({
-        //     form: {
-        //         ... this.state.form,
-        //         accion: await this.props.accion
-        //     }
-
-        // });
         if(this.props.accion=='Editar'){
             await this.traerOrdenCompraPorId();
         }
         await this.listaProductos();
         await this.listaAlmacenes();
         await this.listaMonedas();
-        debugger
-        
         await this.listaDetalleOC();
 
+    }
+
+    calcularTotales (items,incIGV) {
+        // debugger
+        if(incIGV){
+          var lista = items.map(item=>{
+              const {
+                  Cantidad,
+                  PrecioReferencial,
+                  } = item
+              return({
+                  PrecioVenta: parseFloat(PrecioReferencial),
+                  Tributos: [1],
+                  TasaISC: 0,
+                  Cantidad: parseFloat(Cantidad),
+                  Gratuito: 0,
+                  Descuento: 0,
+                  IdAfectacionIgv: 1
+              })
+          })
+        }else{
+          var lista = items.map(item=>{
+            const {
+                Cantidad,
+                PrecioReferencial,
+                } = item
+            return({
+                ValorUnitario: parseFloat(PrecioReferencial),
+                Tributos: [1],
+                TasaISC: 0,
+                Cantidad: parseFloat(Cantidad),
+                Gratuito: 0,
+                Descuento: 0,
+                IdAfectacionIgv: 1
+                })
+            })
+        }
+      
+        const detalle ={
+            Items:lista
+        }
+      
+        const totalesOC = calcularVenta(detalle);
+
+        this.setState({
+            form: {
+                ... this.state.form,
+                SubTotal: totalesOC.Gravadas.toLocaleString("en", {
+                                            minimumFractionDigits: 2,
+                                            maximumFractionDigits: 2
+                                            }
+                ),
+                IGV: totalesOC.IGV.toLocaleString("en", {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                    }
+                ),
+                Total: totalesOC.Total.toLocaleString("en", {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                    }
+                ),
+
+            }
+        })
     }
 
     handleSubmit = async (e) => {
@@ -535,7 +597,7 @@ class OrdenCompraEditar extends React.Component {
                 loading: false,
                 dataDetalleOC: data[1],
             });
-            // console.log(this.state.dataAlmacenes);
+            this.calcularTotales(data[1],this.state.form.IncluyeIGV)
         }catch(error){
             this.setState({
                 loading: false,

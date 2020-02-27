@@ -21,3 +21,5 @@ export const loadLogoByRUC = async(RUC) => {
       console.log(img);
     });
   }
+
+ 
