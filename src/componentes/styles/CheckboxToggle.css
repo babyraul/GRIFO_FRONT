@@ -63,5 +63,5 @@
 }
 
 .checkbox-toggle .toggle-state:checked:enabled ~ .active-bg {
-    background: #007bff;
+    background: #01A59C
 }
