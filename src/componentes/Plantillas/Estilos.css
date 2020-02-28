@@ -288,3 +288,20 @@
   border-bottom: 2px solid #464646 !important ;
   box-shadow: 0 3px 2px -2px #20212447;
 }
+
+
+.boton__outline-maspequeno--r {
+  width: 28px;
+  height: 25px;
+  border: 1px solid #dc3545;
+  background-color: white;
+  color: #dc3545;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.boton__outline-maspequeno--r:hover {
+  border-color: #dc3545;
+  background-color: #dc3545;
+  color: white;
+}

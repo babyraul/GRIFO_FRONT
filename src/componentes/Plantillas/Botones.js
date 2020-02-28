@@ -99,6 +99,11 @@ export const BotonRemovePequeño = botonGenerator("boton__Rojo--Pequeño",(<i cl
 
 export const BotonAddProveedor = botonGenerator("boton__verdeClaro--Pequeño",(<i className="fas fa-user-plus"/>));
 
+export const BotonDeletePequeno = botonGenerator("boton__outline-maspequeno--r ml-3",(<i className="fas fa-trash-alt"/>));
+
+export const BotonProcesarPequeno = botonGenerator("boton__outline-pequeno--c ml-3",(<i className="fas fa-check-square"/>));
+
+export const BotonPDFpequeno = botonGenerator("boton__outline-pequeno--r ml-3",(<i className="fas fa-file-pdf"/>));
 export const BotonMonedas = botonGenerator("boton__Amarillo--SinLetras",(<i className="fas fa-tags"></i>));
 export const BotonVehiculos = botonGenerator("boton__Negro--SinLetras",(<i className="fas fa-car"></i>));
 export const BotonConductores = botonGenerator("boton__verdeOscuro",(<i class="fas fa-biking"></i>));

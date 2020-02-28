@@ -5,9 +5,6 @@ export const loadLogoByRUC = async(RUC) => {
       let img = new Image();
       img.onload = () => resolve(img);
       img.crossOrigin = "anonymous";
-      // img.style.height = "40px";
-      // img.style.width = "40px";
-      console.log("getLogos ",data)
       img.src = data.url
     });
   }
@@ -18,6 +15,7 @@ export const loadLogoByRUC = async(RUC) => {
       img.onload = () => resolve(img);
       img.crossOrigin = "anonymous";
       img.src = url;
-      console.log(img);
     });
   }
+
+ 

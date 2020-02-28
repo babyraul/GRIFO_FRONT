@@ -5,33 +5,7 @@ import { VALE } from "../../Global";
 import "react-moment";
 import moment from "moment";
 import {loadLogoByRUC,loadImagePublic} from "../../helpers/funcionesGlobales";
-
-
-// const loadLogoImage = async(url) => {
-//   const response = await fetch(`/api/empresas/Logos/traer/${url}`);
-//   const data = response
-//   return new Promise(resolve => {
-//     let img = new Image();
-//     img.onload = () => resolve(img);
-//     img.crossOrigin = "anonymous";
-//     // img.style.height = "40px";
-//     // img.style.width = "40px";
-//     // console.log("getLogos ",data)
-//     img.src = data.url
-//   });
-// }
-
-// function loadImage(url) {
-//   return new Promise(resolve => {
-//     let img = new Image();
-//     img.onload = () => resolve(img);
-//     img.crossOrigin = "anonymous";
-//     // img.style.height = "40px";
-//     // img.style.width = "40px";
-//     img.src = url;
-//     // console.log(img);
-//   });
-// }
+import print from "../../helpers/print";
 
 export async function crearDocPDF(DetallesVenta, Venta) {
   // chrome://restart
@@ -49,8 +23,6 @@ export async function crearDocPDF(DetallesVenta, Venta) {
   })
 
   let doc = new jsPDF({});
-
-
 
   const logoP = loadLogoByRUC(Venta.Ruc);
 
@@ -324,15 +296,11 @@ export async function crearDocPDF(DetallesVenta, Venta) {
 }
 
 const printA4 = async (DetallesVenta, Venta)=> {
-  
   const doc = await crearDocPDF(DetallesVenta, Venta)
-
-  const nombreArchivo = Venta.Serie + "-" + Venta.NumeroComprobante;
-
   doc.autoPrint();
-  window.open(doc.output("bloburl"), "_blank");
+  const bloburl = doc.output("bloburl");
 
-  doc.save(nombreArchivo + ".pdf");
+  print(bloburl)
 }
 
 export default printA4;

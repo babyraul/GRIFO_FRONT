@@ -68,7 +68,7 @@ class Empresas extends React.Component{
                 loading: false,
                 data: data
             })
-            // console.log(data)
+            console.log(data)
         }catch(error){
             this.setState({loading: false, error: error})
         }
@@ -535,7 +535,7 @@ class Empresas extends React.Component{
             PiePagStyle,
             60
           );
-          console.log(this.state.dataGuia.GuiaRemision[0])
+          // console.log(this.state.dataGuia.GuiaRemision[0])
           PiePagSection.write(`${this.state.dataGuia.GuiaRemision[0].ComentarioAdicional}`, PiePagStyle) 
 
 
