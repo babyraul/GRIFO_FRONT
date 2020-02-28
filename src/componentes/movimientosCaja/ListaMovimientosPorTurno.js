@@ -9,11 +9,14 @@ import Modal from "../../componentes/Modal.js";
 //Css
 import "../styles/ListaMovimientos.css"
 
- ListMovimientos extends React.Component{
+class ListMovimientos extends React.Component{
     render(){
         return(
-                <table id="tableListMov" className="fixed_header table table-hover text-center">
-                    <thead className="text-center bg-primary text-white">
+            <React.Fragment>
+        <div id="tableProdPreventa" className="lista_productos">
+          <div className="lista_productos__item">
+                <table className="table table-hover">
+                    <thead>
                         <tr>
                             <th >Día</th>
                             <th >Hora</th>
@@ -27,7 +30,7 @@ import "../styles/ListaMovimientos.css"
                     this.props.state.data.movCajas.map((obj)=>{
                         if(this.props.state.btnVerDetallesMov === false){
                             return(
-                                <tr key={obj.IdMovimientoCaja}>
+                                <tr className="prodPreventaTr" key={obj.IdMovimientoCaja}>
                                     <td><Moment locale="es" format="DD-MMM-YYYY">{obj.FechaHora}</Moment></td>
                                     <td><Moment languaje="es-ES" format="h:mm:ss a">{obj.FechaHora}</Moment></td>
                                     <td>{obj.Tipo}</td>
@@ -35,7 +38,7 @@ import "../styles/ListaMovimientos.css"
                                 </tr>)
                         } else {
                             return( 
-                                <tr key={obj.IdMovimientoCaja}>
+                                <tr className="prodPreventaTr" key={obj.IdMovimientoCaja}>
                                     <td><Moment locale="es" format="DD-MMM-YYYY">{obj.FechaHora}</Moment></td>
                                     <td><Moment locale="es-ES" format="h:mm:ss a">{obj.FechaHora}</Moment></td>
                                     <td>{obj.Tipo}</td>
@@ -57,6 +60,9 @@ import "../styles/ListaMovimientos.css"
             }
             </tbody>
             </table>
+            </div>
+        </div>
+      </React.Fragment>
         )
     }
 }
