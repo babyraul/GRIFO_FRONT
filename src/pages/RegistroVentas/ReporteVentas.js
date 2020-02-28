@@ -481,7 +481,7 @@ class ReporteVentas extends Component {
                 this.handleTipoReporte("VentaRango");
               }}
             >
-              Rango de Fechas
+              Todas las Ventas
             </button>
             <button
               type="button"
@@ -495,7 +495,7 @@ class ReporteVentas extends Component {
                 this.handleTipoReporte("Cliente");
               }}
             >
-              Cliente
+             Por Cliente
             </button>
             <button
               type="button"
@@ -509,7 +509,7 @@ class ReporteVentas extends Component {
                 this.handleTipoReporte("Modalidad");
               }}
             >
-              Modalidad de Pago
+             Por Modalidad de Pago
             </button>
           </div>
         </div>
