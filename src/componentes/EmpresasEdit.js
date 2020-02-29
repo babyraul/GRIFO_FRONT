@@ -9,7 +9,7 @@ import child_icon_header from "../componentes/images/icons8-clipboard-52.png";
 //Firebase
 // import firebase from "firebase";
 import { notificationAdd,notificationError } from './empresasComponentes/EmpresasNotify.js'
-
+import { BotonGuardarLetras, BotonCancelar } from "./Plantillas/Botones";
 import { validarInputsEmpresa } from "./empresasComponentes/EmpresasValidator.js";
 import EmpresasAddFormDatosGenerales from "./empresasComponentes/EmpresasAddFormDatosGenerales.js"
 import EmpresasAddFormDatosLogoFirmas from "./empresasComponentes/EmpresasAddFormDatosLogoFirmas.js"
@@ -24,6 +24,8 @@ class EmpresasEdit extends React.Component {
         // user: null, //User de firebase para el logo
         // uploadValue: 0,
         // uploadValueFirma: 0,
+        mostrarCorreosOpcionales:true,
+        mostrarTelefonosOpcionales:true,
         AddOrEdit:"Edit",
         IdEmpresa:'',
         Ruc:'',
@@ -183,7 +185,7 @@ class EmpresasEdit extends React.Component {
                 image.onload = function() { //Mantener el function ya que con = () => se cae, hacer la prueba de bandera con function ()
                     console.log("img ------ ",this.width);
                     //Acá se necesita hacer la validacion del tamaño de la imagen y evitar que se guarde. //si cumple el tamaño insertarlo en visorLogo
-                    if(this.width >= 50 && this.width <= 500){
+                    if(this.width >= 10 && this.width <= 5000){
                         document.getElementById('visorLogo').innerHTML = '<img name="Logo" src="' + e.target.result+'" >';//El que permite visaulizar el logo subido
                     } else {
                         alert('La imagen debe ser tener un ancho entre 50 y 500');
@@ -212,7 +214,7 @@ class EmpresasEdit extends React.Component {
                 image.src = e.target.result;
                 image.onload = function() { //Mantener el function ya que con = () => se cae, hacer la prueba de bandera con function ()
                     console.log("img ------ ",this.width);
-                    if(this.width >= 50 && this.width <= 500){
+                    if(this.width >= 10 && this.width <= 5000){
                         document.getElementById('visorFirma').innerHTML = '<img name="Firma" src="' + e.target.result+'" >';
                     } else {
                         alert('La imagen debe ser tener un ancho entre 50 y 500');
@@ -325,7 +327,6 @@ class EmpresasEdit extends React.Component {
             this.getMoneda()
             this.getPlanesSunat(data[0].IdPlanSunat)
             this.retenedorPercepcion(data[0].Retenedor,data[0].Percepcion,data[0].EsRuss); //Se evalua tmb si es russ o no
-            
           this.setState({
             IdEmpresa:id,
             Ruc:data[0].Ruc,
@@ -352,8 +353,8 @@ class EmpresasEdit extends React.Component {
             ContribuyenteCondicion:data[0].ContribuyenteCondicion, 
             ContribuyenteEstado:data[0].ContribuyenteEstado, 
             FechaDeInscripcion:data[0].FechaDeInscripcion, 
-            SistemaContabilidad:data[0].SistemaContabilidad, 
-            SistemaEmision:data[0].SistemaEmision,
+            SistemaContabilidad:data[0].SistemaContabilidad.toUpperCase(), 
+            SistemaEmision:data[0].SistemaEmision.toUpperCase(),
             UsuarioSolPrincipal: data[0].UsuarioSolPrincipal,
             ClaveSolPrincipal: data[0].ClaveSolPrincipal
             
@@ -656,32 +657,83 @@ handleSubmit = (e) => {
 fecha = (FechaDeConstitucion) =>{
   return moment(FechaDeConstitucion).format('YYYY-MM-DD')
 }
+mostrarTelefonosOpcionales = (e) => {
+  if(this.state.mostrarTelefonosOpcionales==true) {
+      this.setState({ 
+          mostrarTelefonosOpcionales: false
+      });
+  } else if(this.state.mostrarTelefonosOpcionales==false){
+      this.setState({ 
+          mostrarTelefonosOpcionales: true
+      });
+  }
+}
+
+mostrarCorreosOpcionales = (e) => {
+  if(this.state.mostrarCorreosOpcionales==true) {
+      this.setState({ 
+          mostrarCorreosOpcionales: false
+      });
+  } else if(this.state.mostrarCorreosOpcionales==false){
+      this.setState({ 
+          mostrarCorreosOpcionales: true
+      });
+  }
   
+}
+
+handleChangeSistemaContabilidad = (e) => {
+  this.setState({
+      SistemaContabilidad: e.target.value
+  })
+  console.log(e.target.value)
+}
+
+handleChangeSistemaEmision = (e) => {
+  this.setState({
+      SistemaEmision: e.target.value
+  })
+  console.log(e.target.value)
+}
+
+MonedaChecked = (IdMoneda) => {
+  if(this.state.IdMoneda == IdMoneda)
+    return true
+   else {
+    return false
+  } 
+}
+
+ContabilidadChecked = (contabilidad) => {
+  if(this.state.SistemaContabilidad == contabilidad)
+    return true
+   else {
+    return false
+  } 
+}
+
+EmisionChecked = (emision) => {
+  if(this.state.SistemaEmision == emision)
+    return true
+   else {
+    return false
+  } 
+}
+
 render =() => {
       if(this.state.loading === true){
         return <PageLoading/>;
     }
-
-    
-    if(this.state.data.error){
-        return `Error: ${this.state.error.message}`;
-    }
       return (
         <React.Fragment>
-                    <Header
-                        parent_icon={parent_icon_header}
-                        child_icon={child_icon_header}
-                        parent="Empresas"
-                        child="Editar"
-                    />
-        <div className="container text-right">
-            <div className="row justify-content-md-center">
-                <div className="col col-lg-12"  >
-                    <div className="card cardEmpresas bg-light ">
-                    <div className=" bg-dark text-white text-center card-header">Editar Empresa </div>
-                    <div className="card-body">
-
-                    <form onSubmit={this.editEmpresa}>
+        <div className="ml-4 mt-4">
+                <BotonCancelar to="/empresas"/>
+            </div>
+                    <form onSubmit={this.editEmpresa} className="d-flex justify-content-center" >
+                      <div className="almacenForm">
+                        <div className="AlmacenBoton">
+                            <BotonGuardarLetras type="submit"/>
+                        </div>
                             {/* <ul className="nav nav-pills mb-3" id="pills-tab" role="tablist">
                                 <li className="nav-item">
                                     <a className="nav-link active" id="pills-home-tab" data-toggle="pill" href="#pills-home" role="tab" aria-controls="pills-home" aria-selected="false">Datos Generales</a>
@@ -696,6 +748,7 @@ render =() => {
                                 {/* ################################  Datos Generales ################################### */}
                                 {/* <div className="tab-pane fade show active" id="pills-home" role="tabpanel" aria-labelledby="pills-home-tab"> */}
                                 <EmpresasAddFormDatosGenerales
+                                onSubmit={this.editEmpresa}
                                     state = {this.state}
                                     handleChange = {this.handleChange}
                                     handleSubmitRUC = {this.handleSubmitRUC}
@@ -710,11 +763,19 @@ render =() => {
                                     EsRussChange = {this.EsRussChange}
                                     MonedaChange = {this.MonedaChange}
                                     getMoneda = {this.getMoneda}
+                                    mostrarTelefonosOpcionales = {this.mostrarTelefonosOpcionales}
+                                    mostrarCorreosOpcionales = {this.mostrarCorreosOpcionales}
+                                    handleChangeSistemaContabilidad = {this.handleChangeSistemaContabilidad}
+                                    handleChangeSistemaEmision = {this.handleChangeSistemaEmision}
+                                    MonedaChecked = {this.MonedaChecked}
+                                    ContabilidadChecked = {this.ContabilidadChecked}
+                                    EmisionChecked = {this.EmisionChecked}
                                 />
                                 {/* </div> */}
                                   {/* ################################   Logos */}
 
                                   <EmpresasAddFormDatosLogoFirmas
+                                  onSubmit={this.editEmpresa}
                                     state = {this.state}
                                     // handleLogout = {this.handleLogout}
                                     // handleAuth = {this.handleAuth}
@@ -727,19 +788,14 @@ render =() => {
                                     />
                                   
                             {/* ################################################ CONFIGURACIONES #######################################################*/}
-                            <div align="center">
+                            {/* <div align="center">
                             <Link className="btn btn-secondary m-3" to="/empresas">
                                 Volver
                             </Link>
                             <button className="btn btn-primary" type="submit">Guardar <i className="ml-1 fa fa-save"></i></button>
-                        </div>
-                        {/* </div>  */}
+                        </div> */}
+                        </div> 
                     </form>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
           </React.Fragment>
       );
     }

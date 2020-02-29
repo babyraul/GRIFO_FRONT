@@ -1049,7 +1049,7 @@ class Kardex extends React.Component{
                     >
                     </ExcelSheet>
                 </ExcelFile>
-                {/* {this.tabla()} */}
+                {this.tabla()}
             </React.Fragment>
         )
     }

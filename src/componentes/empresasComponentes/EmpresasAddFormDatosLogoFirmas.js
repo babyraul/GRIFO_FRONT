@@ -74,11 +74,10 @@ class EmpresasAddFormDatosLogoFirmas extends React.Component {
 
     render(){
         return (
-                        <div>
+                        <React.Fragment>
                             {/* <img src={this.state.user.photoURL} width="170px" height="170px" alt={this.state.user.displayName}/>
                             <p>Hola {this.state.user.displayName}!</p>
                             <button onClick={this.handleLogout}>Salir</button> */}
-                            <div>
                                 <div className="row form-group col-12 ml-1">
                                 <div className="input-group-prepend">
                                     <span className="input-group-text" id="inputGroupFileAddon01">Logo</span>
@@ -127,8 +126,7 @@ class EmpresasAddFormDatosLogoFirmas extends React.Component {
                                 <div id="visorFirma"/>
                                     <img name="Firma" src={this.props.state.Firma}></img>
                                 </div>
-                            </div>
-                        </div>
+                        </React.Fragment>
         );
     }
 }
