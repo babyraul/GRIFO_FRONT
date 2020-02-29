@@ -451,7 +451,7 @@ class OrdenCompraLista extends React.Component{
                                                 Header: "Proveedor",
                                                 id:"NombreProveedor",
                                                 // accessor: "NombreCliente",
-                                                width:'600',
+                                                width:'500',
                                                 accessor: d => d.NombreProveedor,
                                                 filterMethod: (filter, rows) =>
                                                     matchSorter(rows, filter.value, { keys: ["NombreProveedor"] }),
@@ -521,12 +521,52 @@ class OrdenCompraLista extends React.Component{
                                                     };
                                                 },
                                             },
+                                            
+                                            {
+                                                Header: "SubTotal",
+                                                id:"SubTotal",
+                                                // accessor: "NombreCliente",
+                                                width:'120',
+                                                align: 'center',
+                                                accessor: d => d.SubTotal,
+                                                filterMethod: (filter, rows) =>
+                                                    matchSorter(rows, filter.value, { keys: ["SubTotal"] }),
+                                                filterAll: true,
+                                                getProps: (state, rowInfo, column) => {
+                                                    return {
+                                                        style: {
+                                                            background: rowInfo && rowInfo.row.Estado === 'Por Procesar' ? '#FEEBEB' : null,
+                                                            textAlign: "right"
+                                                        },
+                                                    };
+                                                },
+                                            },
+
+                                            {
+                                                Header: "IGV",
+                                                id:"IGV",
+                                                // accessor: "NombreCliente",
+                                                width:'100',
+                                                align: 'center',
+                                                accessor: d => d.IGV,
+                                                filterMethod: (filter, rows) =>
+                                                    matchSorter(rows, filter.value, { keys: ["IGV"] }),
+                                                filterAll: true,
+                                                getProps: (state, rowInfo, column) => {
+                                                    return {
+                                                        style: {
+                                                            background: rowInfo && rowInfo.row.Estado === 'Por Procesar' ? '#FEEBEB' : null,
+                                                            textAlign: "right"
+                                                        },
+                                                    };
+                                                },
+                                            },
 
                                             {
                                                 Header: "Total",
                                                 id:"Total",
                                                 // accessor: "NombreCliente",
-                                                width:'150',
+                                                width:'120',
                                                 align: 'center',
                                                 accessor: d => d.Total,
                                                 filterMethod: (filter, rows) =>
