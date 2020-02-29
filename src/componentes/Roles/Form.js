@@ -25,12 +25,25 @@ const getRolPermisos = async (IdRol, setMenu, setPermisos, setTree, signal=undef
 	const MenusState = {};
 	const PermisosState = {};
 	rolPermisosMenusList.forEach( rolPermisosMenu => {
-		const {IdMenu, Estado, Permisos, Insert, Update, List, Delete} = rolPermisosMenu;
+		const {IdMenu, Permisos} = rolPermisosMenu;
+		if (IdRol) {
+			var {Estado, Insert, Update, List, Delete} = rolPermisosMenu;
+		} else {
+			Estado = Insert = Update = List = Delete = true;
+		}
+
 
 		Permisos.forEach( ({IdPermiso, Estado}) => {
+			if (!IdRol) Estado = true;
 			PermisosState[IdPermiso] = { state: !!Estado, newState: !!Estado }
 		})
 
+		/**
+		 * Utilizo el operador `!!` para convertir en booleano.
+		 * `0`->`false`
+		 * `null`->`false`   // Este caso ocurre cuando el módulo está desactivado
+		 * `1`->`true`
+		 */
 		MenusState[IdMenu] = {
 			Estado: {state: !!Estado, newState: !!Estado},
 			Insert: {state: !!Insert, newState: !!Insert},
@@ -74,7 +87,7 @@ const Form = ({ Rol, setRol }) => {
 
 	const handleNombre = event => setNombre(event.target.value)
 
-	const handleEmpresaDecorator = IdEmpresa => {
+	const handleEmpresaBuilder = IdEmpresa => {
 		return event => {
 			const isAdding = event.target.checked === true // agregar o remover.
 			const newRolEmpresas = [...RolEmpresasState];
@@ -325,15 +338,23 @@ const Form = ({ Rol, setRol }) => {
 	/**
 	 * `false`: enabled / habilitado
 	 * `true`: disabled / deshabilitado
+	 * 
+	 * No se va a deshabilitar ningún estado inicialmente
 	 */
-	const initialStates = {
+	const dontDisableStates = {
 		Estado: false,
 		Insert: false,
 		Update: false,
 		List: false,
 		Delete: false,
 	}
-	const renderMenuEmpresas = (RolPermisosMenusSubTree, statesToDisable=initialStates) => (
+	/**
+	 * Funcion recursiva que renderiza un `RolPermisosMenuItem` en cada instancia.
+	 * 
+	 * @param {Array<Object>} RolPermisosMenusSubTree array de objetos recursivo con la estructura jerárquica del menú
+	 * @param {Object} statesToDisable Estados que se van a deshabilitar. Se calcula en el padre, excepto en la primera instancia que es `dontDisableStates`
+	 */
+	const renderMenuEmpresas = (RolPermisosMenusSubTree, statesToDisable=dontDisableStates) => (
 		<ul className="pl-4 m-0">
 			{RolPermisosMenusSubTree.map(RolPermisosMenu => {
 				const {IdMenu, children} = RolPermisosMenu;
@@ -351,7 +372,7 @@ const Form = ({ Rol, setRol }) => {
 						setRolPermisosState,
 						disabledStates,
 					}} />
-					<div id={`collapse${IdMenu}`} className="collapse show">
+					<div id={`collapse${IdMenu}`} className="collapse show rolpermisosmenuitem_children">
 						{ renderMenuEmpresas(children, statesToDisableInChildren) }
 					</div>
 				</div>
@@ -362,16 +383,11 @@ const Form = ({ Rol, setRol }) => {
 
 	return (
 		<div id="rolesForm" className="d-flex justify-content-center">
-			<div className="pt-2" style={{
-											width: "1000px",
-											height: "calc(100vh - 76px)",
-											display: "flex",
-											flexDirection: "column"
-										}}>
+			<div className="pt-2 d-flex flex-column align-items-center">
 				{ (RolPermisosMenusTree && RolMenusStates && RolPermisosState)
 
 					? <>
-						<div>
+						<div className="w-100 px-4">
 							<input className="btn btn-danger" type="button" value="Regresar" onClick={()=>setRol(null)}/>
 							<input className="btn btn-primary float-right" type="button" value="Guardar cambios" onClick={handleSaveChanges}/>
 						</div>
@@ -379,36 +395,42 @@ const Form = ({ Rol, setRol }) => {
 							<label htmlFor="rol_name">
 								Nombre: <input id="rol_name" type="text" value={Nombre} onChange={handleNombre} />
 							</label>
-							{Empresas.map( Empresa => {
-								const {ID: IdEmpresa, RazonSocial} = Empresa
-								const checked = RolEmpresasState.some(_IdEmpresa => _IdEmpresa == IdEmpresa)
-								return (
-									<div key={IdEmpresa} className="d-flex menu-nombre-width">
-										<CheckboxToggle
-												checked={checked}
-												onChange={handleEmpresaDecorator(IdEmpresa)}
-										/>
-										<span className="align-self-stretch" >{RazonSocial}</span>
+						</div>
+						<div className="d-flex justify-content-center flex-wrap">
+							<div id="empresas" className="m-3 d-flex flex-column">
+									{Empresas.map( Empresa => {
+										const {ID: IdEmpresa, RazonSocial} = Empresa
+										const checked = RolEmpresasState.some(_IdEmpresa => _IdEmpresa == IdEmpresa)
+										return (
+											<div key={IdEmpresa} className="d-flex align-items-center">
+												<CheckboxToggle
+														checked={checked}
+														onChange={handleEmpresaBuilder(IdEmpresa)}
+														labelText={RazonSocial}
+												/>
+											</div>
+										)
+									})}
+							</div>
+							<div id="rolPermisosMenus">
+								<div className="d-flex justify-content-between mr-3">
+									<div className="d-flex menu-nombre-width">
+										<span className="w-100 text-center">Menu</span>
 									</div>
-								)
-							})}
-						</div>
-						<div className="d-flex justify-content-between mr-3">
-							<div className="d-flex menu-nombre-width">
-								<span className="w-100 text-center">Menu</span>
+									<div className="text-center d-flex justify-content-around menu-state-width">
+										<div className="w-25 text-center">	Ver 		</div>
+										<div className="w-25 text-center">	Insertar	</div>
+										<div className="w-25 text-center">	Editar 		</div>
+										<div className="w-25 text-center">	Eliminar	</div>
+									</div>
+									<div className="text-center permisos-width">
+										Permisos
+									</div>
+								</div>
+								<div className="border" style={{overflow: "auto", height: "calc(100vh - 100px)"}}>
+									{ renderMenuEmpresas(RolPermisosMenusTree) }
+								</div>
 							</div>
-							<div className="text-center d-flex justify-content-around menu-state-width">
-								<div className="w-25 text-center">	Ver 		</div>
-								<div className="w-25 text-center">	Insertar	</div>
-								<div className="w-25 text-center">	Editar 		</div>
-								<div className="w-25 text-center">	Eliminar	</div>
-							</div>
-							<div className="text-center permisos-width">
-								Permisos
-							</div>
-						</div>
-						<div id="rolPermisosMenus" className="border" style={{overflow: "auto"}}>
-							{ renderMenuEmpresas(RolPermisosMenusTree) }
 						</div>
 					</>
 
