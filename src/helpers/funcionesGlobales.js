@@ -17,3 +17,5 @@ export const loadLogoByRUC = async(RUC) => {
       img.src = url;
     });
   }
+
+ 

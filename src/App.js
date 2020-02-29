@@ -104,6 +104,7 @@ import DetallesVentasTurnosActivosEmpresa from './pages/DetalleVentasTurnosActiv
 import ReporteVentas from './pages/RegistroVentas/ReporteVentas'
 import ProductosMasVendidos from './pages/ProductosMasVendidos';
 
+
 function App() {
   return (
     <Provider store={store}>
@@ -184,8 +185,7 @@ function App() {
             <RouterConLogin exact path="/dashboard/ventas/turnosactivos/empresa" component={DetallesVentasTurnosActivosEmpresa} />
             <RouterConLogin exact path="/registrosventas/reportes" component={ReporteVentas} />
             <RouterConLogin exact path="/dashborad/productosmasvendidos" component={ProductosMasVendidos} />
-            
-            
+                        
             {/*****************************
               *           RUTAS           *
               *****************************/}
