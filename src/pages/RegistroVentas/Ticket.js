@@ -5,6 +5,7 @@ import { VALE } from "../../Global";
 import "react-moment";
 import moment from "moment";
 import {loadLogoByRUC,loadImagePublic} from "../../helpers/funcionesGlobales";
+import print from "../../helpers/print";
 
 // const loadLogoImage = async(url) => {
 //   const response = await fetch(`/api/empresas/Logos/traer/${url}`);
@@ -424,7 +425,7 @@ async function printTicket(DetallesVenta, Venta) {
   } 
 
   doc.autoPrint();
-  window.open(doc.output("bloburl"), "_blank");
+  print(doc.output("bloburl"));
 
   // doc.save(nombreArchivo + ".pdf");
 }
