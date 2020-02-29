@@ -130,7 +130,7 @@ class GuiaRemision extends React.Component{
                 loading: false,
                 datatipoDocumento: data
             })
-            // console.log(data)
+            console.log(data)
         }catch(error){
             this.setState({loading: false, error: error})
         }
@@ -178,7 +178,7 @@ class GuiaRemision extends React.Component{
     ListaTipoDocSunat = (TipoDocumentoSunat) =>{
         return TipoDocumentoSunat.map(Documento => {
             //console.log(producto)
-            return { name: Documento.NombreDoc, value: Documento.IdTipoDocumentoSunat };
+            return { title: Documento.NombreDoc , name: Documento.DescripcionCorta, value: Documento.IdTipoDocumentoSunat };
         });
     }
 

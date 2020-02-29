@@ -111,6 +111,11 @@ export const BotonProcesarPequeno = botonGenerator("boton__outline-pequeno--c ml
 
 export const BotonPDFpequeno = botonGenerator("boton__outline-pequeno--r ml-3",(<i className="fas fa-file-pdf"/>));
 export const BotonCashRegister = botonGenerator("boton__outline-pequeno--r ml-3",(<i className="fas fa-cash-register"></i>));
+export const BotonCashRegisterAperturar = botonGenerator("boton__outline-pequeno--c ml-3",(<i className="fas fa-cash-register"></i>));
+export const BotonAperturar = botonGenerator("boton__outline-pequeno--c ml-3",(<i className="fas fa-lock-open"></i>))
+
+export const BotonInformacion = botonGenerator("boton__outline-pequeno--y",(<i className="fas fa-info"></i>))
+
 export const BotonMonedas = botonGenerator("boton__Amarillo--SinLetras",(<i className="fas fa-tags"></i>));
 export const BotonVehiculos = botonGenerator("boton__Negro--SinLetras",(<i className="fas fa-car"></i>));
 export const BotonConductores = botonGenerator("boton__verdeOscuro",(<i className="fas fa-biking"></i>));

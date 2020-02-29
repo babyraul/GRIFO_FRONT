@@ -9,6 +9,8 @@ import Modal from "../../componentes/Modal.js";
 //Css
 import "../styles/ListaMovimientos.css"
 
+import {BotonInformacion} from "../Plantillas/Botones";
+
 class ListMovimientos extends React.Component{
     render(){
         return(
@@ -44,14 +46,8 @@ class ListMovimientos extends React.Component{
                                     <td>{obj.Tipo}</td>
                                     <td>{obj.Monto}</td>
                                     <td>
-                                        <button onClick={this.props.handleClickNuevo} name="IdMovimientos" value={obj.IdMovimientoCaja} className="btn btn-outline-primary fas fa-eye"></button>
-                                        <Modal
-                                            isOpen={this.props.state.modalIsOpen} onClose={this.props.handleCloseModal}
-                                        >
-                                            <MovimientosDetalle 
-                                                state={this.props.state}
-                                                />
-                                        </Modal>
+                                        <BotonInformacion onClick={this.props.handleClickNuevo} name="IdMovimientos" value={obj.IdMovimientoCaja}/>
+                                        
                                     </td>
                                 </tr>)
                         }
