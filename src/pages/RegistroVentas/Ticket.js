@@ -6,32 +6,6 @@ import "react-moment";
 import moment from "moment";
 import {loadLogoByRUC,loadImagePublic} from "../../helpers/funcionesGlobales";
 
-// const loadLogoImage = async(url) => {
-//   const response = await fetch(`/api/empresas/Logos/traer/${url}`);
-//   const data = response
-//   return new Promise(resolve => {
-//     let img = new Image();
-//     img.onload = () => resolve(img);
-//     img.crossOrigin = "anonymous";
-//     // img.style.height = "40px";
-//     // img.style.width = "40px";
-//     console.log("getLogos ",data)
-//     img.src = data.url
-//   });
-// }
-
-// function loadImage(url) {
-//   return new Promise(resolve => {
-//     let img = new Image();
-//     img.onload = () => resolve(img);
-//     img.crossOrigin = "anonymous";
-//     //img.style.height = "20px";
-//     //img.style.width = "40px";
-//     img.src = url;
-//     console.log(img);
-//   });
-// }
-
 async function printTicket(DetallesVenta, Venta) {
   // chrome://restart
   // --kiosk-printing
@@ -75,9 +49,37 @@ async function printTicket(DetallesVenta, Venta) {
   doc.setDrawColor(0, 0, 0);
   doc.line(4, 30, 76, 30);
 
-  const ComprobanteStyle = new Style(10, "bold", 1);
+  /** Empresa Info**/
 
-  const ComprobanteSection = new Section(doc, 24, 35, ComprobanteStyle, 55);
+  const EmpresaTittleStyle = new Style(9, "normal", 1);
+  const EmpresaTittleSection = new Section(
+    doc,
+    20,
+    34,
+    EmpresaTittleStyle,
+    
+  );
+
+  EmpresaTittleSection.write(Venta.Ruc, EmpresaTittleStyle);
+  EmpresaTittleSection.write(Venta.Empresa.toUpperCase(), EmpresaTittleStyle);
+
+  const EmpresaDataStyle = new Style(7, "normal", 1);
+  const EmpresaDataSection = new Section(
+    doc,
+    EmpresaTittleSection.x,
+    EmpresaTittleSection.y,
+    EmpresaDataStyle,
+    EmpresaTittleSection.width
+  );
+  EmpresaDataSection.write(Venta.Direccion.toUpperCase());
+  EmpresaDataSection.write(Venta.Sucursal.toUpperCase());
+
+  doc.line(4, EmpresaDataSection.y, 76, EmpresaDataSection.y);
+
+/** Comprobante Info**/
+
+  const ComprobanteStyle = new Style(10, "bold", 1);
+  const ComprobanteSection = new Section(doc, 24, EmpresaDataSection.y + 4.2, ComprobanteStyle, 55);
 
   const ComprobanteSection2 = new Section(
     doc,
@@ -95,50 +97,30 @@ async function printTicket(DetallesVenta, Venta) {
 
   doc.setDrawColor(0, 0, 0);
   doc.line(4, ComprobanteSection.y + 2.5, 76, ComprobanteSection.y + 2.5);
-
-  /** Empresa Info**/
-
-  const EmpresaTittleStyle = new Style(9, "normal", 1);
-  const EmpresaTittleSection = new Section(
-    doc,
-    4,
-    ComprobanteSection2.y + 3.2,
-    EmpresaTittleStyle,
-    ComprobanteSection.width
-  );
-
-  EmpresaTittleSection.write(Venta.Ruc, EmpresaTittleStyle);
-  EmpresaTittleSection.write(Venta.Empresa.toUpperCase(), EmpresaTittleStyle);
-
-  const EmpresaDataStyle = new Style(7, "normal", 1);
-  const EmpresaDataSection = new Section(
-    doc,
-    EmpresaTittleSection.x,
-    EmpresaTittleSection.y,
-    EmpresaDataStyle,
-    EmpresaTittleSection.width
-  );
-  EmpresaDataSection.write(Venta.Direccion.toUpperCase());
-  EmpresaDataSection.write(Venta.Sucursal.toUpperCase());
+  
 
   /** Cliente */
 
   const clienteStyle = new Style(8, "normal", 1);
   const clienteSection = new Section(
     doc,
-    EmpresaDataSection.x,
-    EmpresaDataSection.y + 4,
+    4,
+    ComprobanteSection2.y + 3,
     clienteStyle,
-    EmpresaDataSection.width
+    ComprobanteSection2.width + 20
   );
+
+  clienteSection.write(`${Venta.NombreCaja}`);
+
+  clienteSection.write(`${Venta.NombreEmpleado} ${Venta.ApellidoEmpleado}`);
 
   clienteSection.write(`FECHA DE EMISIÓN: ${moment(Venta.FechaEmision).format("DD-MM-YYYY")}`);
 
   clienteSection.write(
-    `NOMBRE CLIENTE / RAZÓN SOCIAL: ${Venta.RazonSocial}`,
+    `RAZÓN SOCIAL: ${Venta.RazonSocial}`,
     clienteStyle
   );
-  clienteSection.write(`DNI / RUC: ${Venta.NroTipoDocumento}`);
+  clienteSection.write(`NRO. DOC.: ${Venta.NroTipoDocumento}`);
   if (Venta.ClienteDireccion) {
     clienteSection.write(`DIRECCIÓN: ${Venta.ClienteDireccion}`);
   }
@@ -167,9 +149,9 @@ async function printTicket(DetallesVenta, Venta) {
     },
     rowPageBreak: "avoid",
     columnStyles: {
-      NombreProducto: { columnWidth: 41 },
+      NombreProductoUnidadPrecio: { columnWidth: 41 },
       Cantidad: { columnWidth: 16 },
-      PrecioVenta: { columnWidth: 15, halign: "right" }
+      Importe: { columnWidth: 15, halign: "right" }
     },
     styles: {
       overflow: "linebreak",
@@ -178,9 +160,9 @@ async function printTicket(DetallesVenta, Venta) {
       halign: "left"
     },
     columns: [
-      { header: "DESCRIPCIÓN", dataKey: "NombreProducto" },
+      { header: "DESCRIPCIÓN", dataKey: "NombreProductoUnidadPrecio"},
       { header: "CANTIDAD", dataKey: "Cantidad" },
-      { header: "PRECIO", dataKey: "PrecioVenta" }
+      { header: "TOTAL", dataKey: "Importe" }
     ],
     theme: "plain"
   });
