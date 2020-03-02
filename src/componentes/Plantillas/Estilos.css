@@ -291,3 +291,20 @@
   background-color: #dc3545;
   color: white;
 }
+
+.boton__outline-pequeno--yConf {
+  width: 50px;
+  height: 35px;
+  border: 1px solid #01a59c;
+  background-color: white;
+  color: #01a59c;
+  font-size: 16px;
+  cursor: pointer;
+  /* margin: 6px; */
+}
+
+.boton__outline-pequeno--yConf:hover {
+  border-color: #01a59c;
+  background-color: #01a59c;
+  color: white;
+}

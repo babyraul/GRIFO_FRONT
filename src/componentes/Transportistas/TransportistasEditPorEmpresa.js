@@ -1,6 +1,7 @@
 import React from 'react';
 import TransportistasForm from './TransportistasForm.js';
 import {Link} from 'react-router-dom';
+import { BotonGuardarLetras, BotonCancelar,BotonLetrasRojo } from "../Plantillas/Botones";
 
 class TransportistasEditPorEmpresa extends React.Component{
 
@@ -122,21 +123,27 @@ class TransportistasEditPorEmpresa extends React.Component{
     render(){
         return(
             <React.Fragment>
-                <div className="container text-right">
-                    <div className="row justify-content-md-center">
-                        <div className="col col-lg-12"  >
-                            <div className="card cardEmpresas bg-light ">
-                                <div className=" bg-dark text-white text-center card-header">
-                                    Transportistas
-                                    <button 
+                <div className="ml-4 mt-4">
+                    <BotonCancelar to="/empresas/transportistas"/>
+                </div> 
+                    <form onSubmit={this.EditTransportista} className="d-flex justify-content-center">
+                        <div className="almacenForm">
+                            <div className="AlmacenBoton">
+                                <BotonLetrasRojo
+                                    type="button"
+                                    onClick={this.RemoveTransportista}
+                                    >Dar de Baja
+                                </BotonLetrasRojo>
+                                    {/* <button 
                                         className="btn btn-outline-warning"
                                         onClick={this.RemoveTransportista}>
                                         <i className="fas fa-trash-alt"></i>
-                                    </button>
-                                </div>{/* Dinamico la Serie y número correlativo */}
+                                    </button> */}
+                                <BotonGuardarLetras type="submit"/>
+                            </div>   
 
-                                <div className="card-body">
-                                    <form onSubmit={this.EditTransportista}>
+                                {/* <div className="card-body"> */}
+                                    
                                     <TransportistasForm
                                         state={this.state}
                                         handleChangeUnicos={this.handleChangeUnicos}
@@ -144,22 +151,17 @@ class TransportistasEditPorEmpresa extends React.Component{
                                         handleEmpleadoChange={this.handleEmpleadoChange}
                                     />
                                     <div align="center">
-                                        <Link className="btn btn-secondary m-3" to="/empresas/transportistas">
+                                        {/* <Link className="btn btn-secondary m-3" to="/empresas/transportistas">
                                             Volver
-                                        </Link>
-                                        <button className="btn btn-primary" type="submit">Guardar <i className="ml-1 fa fa-save"></i></button>
+                                        </Link> */}
+                                        {/* <button className="btn btn-primary" type="submit">Guardar <i className="ml-1 fa fa-save"></i></button> */}
                                         </div>
-                                    </form>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+                                    {/* </div> */}
+                        </div>{/* Dinamico la Serie y número correlativo */}
+                    </form> 
             </React.Fragment>
         )
-        
     }
-
 }
 
 export default TransportistasEditPorEmpresa;

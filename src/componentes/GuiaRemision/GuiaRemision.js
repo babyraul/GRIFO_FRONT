@@ -10,6 +10,7 @@ import RegistroVentaList from "./RegistrosVenta.js"
 import {Link} from 'react-router-dom';
 import "react-moment";
 import moment from "moment";
+import { BotonGuardarLetras,BotonAdd, BotonCancelar } from "../Plantillas/Botones";
 
 class GuiaRemision extends React.Component{
 
@@ -129,7 +130,7 @@ class GuiaRemision extends React.Component{
                 loading: false,
                 datatipoDocumento: data
             })
-            // console.log(data)
+            console.log(data)
         }catch(error){
             this.setState({loading: false, error: error})
         }
@@ -177,7 +178,7 @@ class GuiaRemision extends React.Component{
     ListaTipoDocSunat = (TipoDocumentoSunat) =>{
         return TipoDocumentoSunat.map(Documento => {
             //console.log(producto)
-            return { name: Documento.NombreDoc, value: Documento.IdTipoDocumentoSunat };
+            return { title: Documento.NombreDoc , name: Documento.DescripcionCorta, value: Documento.IdTipoDocumentoSunat };
         });
     }
 
@@ -890,314 +891,382 @@ class GuiaRemision extends React.Component{
     render(){
         return(
             <React.Fragment>
-                <div className="container text-right">
-                    <div className="row justify-content-md-center">
-                        <div className="col col-lg-12"  >
-                            <div className="card cardEmpresas bg-light ">
-        <div className=" bg-dark text-white text-center card-header">Guía de Remisión - Remitente {this.state.Serie} - {this.state.NumeroComprobante}</div>{/* Dinamico la Serie y número correlativo */}
-
-                                <div className="card-body">
-                                    <form onSubmit={this.newGuíaRemisión}>
-                                        {/*  */}
-                                        {/* Ruc y Razon Social */}
-                                        <div className="row form-group col-12">
-                                            <label className="col-2" >Ruc</label> 
-                                            <input required
-                                                name="Ruc" 
-                                                className="empresa_input form-control col-2" 
-                                                disabled 
-                                                type="text"
-                                                value={this.state.Ruc}
-                                            />
-                                            <label className="col-2" >Razón Social</label> 
-                                            <input required
-                                                name="RazonSocial" 
-                                                className="empresa_input form-control col-6" 
-                                                disabled 
-                                                type="text"
-                                                value={this.state.RazonSocial}
-                                            />
-                                        </div>
+                <div className="ml-4 mt-4">
+                    <BotonCancelar to="/GuiaRemision/List"/>
+                </div>
+                <form onSubmit={this.newGuíaRemisión} className="d-flex justify-content-center">
+                    <div className="almacenForm">
+                        <div className="AlmacenBoton">
+                            Guía de Remisión - Remitente {this.state.Serie} - {this.state.NumeroComprobante}
+                            <BotonGuardarLetras type="submit" onClick={this.newGuiaRemision} /> 
+                        </div>                 
+                            {/* <div className=" bg-dark text-white text-center card-header">
+                                Guía de Remisión - Remitente {this.state.Serie} - {this.state.NumeroComprobante}
+                            </div> */}
+                            
+                            {/* Ruc y Razon Social */}
+                            <div className="almacenDiv">
+                                <div className="input__Almacen">
+                                <b className="ml-1" >Ruc</b> 
+                                <input required
+                                name="Ruc" 
+                                className="input__linea col-2" 
+                                disabled 
+                                type="text"
+                                value={this.state.Ruc}
+                                />
+                                <b className="ml-4" >Razón Social</b> 
+                                <input required
+                                    name="RazonSocial" 
+                                    className="input__linea col-5" 
+                                    disabled 
+                                    type="text"
+                                    value={this.state.RazonSocial}
+                                />
+                                </div>
+                            </div>
                                         {/* Info de la empresa */}
-                                        <div className="row form-group col-12">
-                                            <label className="col-2" >Sucursal</label> 
-                                            <input required
-                                                name="Sucursal" 
-                                                className="empresa_input form-control col-3" 
-                                                disabled 
-                                                type="text"
-                                                value={this.state.Sucursal}
-                                            />
-                                            <label className="col-2" >Dirección</label> 
-                                            <input required
-                                                name="Direccion" 
-                                                className="empresa_input form-control col-5" 
-                                                disabled 
-                                                type="text"
-                                                value={this.state.Direccion}
-                                            />
-                                        </div>
+                            <div className="almacenDiv">
+                                <div className="input__Almacen">
+                                    <b className="ml-1" >Sucursal</b> 
+                                    <input required
+                                        name="Sucursal" 
+                                        className="input__linea col-3" 
+                                        disabled 
+                                        type="text"
+                                        value={this.state.Sucursal}
+                                    />
+                                    <b className="ml-4" >Dirección</b> 
+                                    <input required
+                                        name="Direccion" 
+                                        className="input__linea col-4" 
+                                        disabled 
+                                        type="text"
+                                        value={this.state.Direccion}
+                                    />
+                                </div> 
+                            </div>
                                         {/* Fechas (Emision e Inicio de traslado) */}
-                                        <div className="row form-group col-12">
-                                            <label className="col-2">*Fecha de Emisión </label>
-                                            <input 
-                                                required
-                                                disabled
-                                                name="FechaDeEmision" 
-                                                onChange={this.handleChangeUnicos} 
-                                                value={this.state.FechaDeEmision}
-                                                className="empresa_input form-control col-2" 
-                                                type="date"  
-                                            />
-                                            <label className="col-3">*Fecha de Inicio de Traslado</label>
-                                            <input 
-                                                required 
-                                                name="FechaDeInicioDeTraslado"
-                                                onChange={this.handleChangeUnicos} 
-                                                className="empresa_input form-control col-2" 
-                                                value={this.state.FechaDeInicioDeTraslado}
-                                                type="date"/>
+                                        <div className="almacenDiv">
+                                            <div className="input__Almacen">
+                                                <b className="ml-1">Fecha de Emisión </b>
+                                                <input 
+                                                    required
+                                                    disabled
+                                                    name="FechaDeEmision" 
+                                                    onChange={this.handleChangeUnicos} 
+                                                    value={this.state.FechaDeEmision}
+                                                    className="input__linea col-2" 
+                                                    type="date"  
+                                                />
+                                                <b className="ml-1">*Fecha de Inicio de Traslado</b>
+                                                <input 
+                                                    required 
+                                                    name="FechaDeInicioDeTraslado"
+                                                    onChange={this.handleChangeUnicos} 
+                                                    className="input__linea col-2"
+                                                    value={this.state.FechaDeInicioDeTraslado}
+                                                    type="date"/>
+                                            </div>
                                         </div>
                                         {/* Documento */}
-                                        <div className="row form-group col-12">
-                                            <label className="col-3" >Tipo de Documento de Origen</label> 
-                                            <SelectSearch
-                                                name="IdTipoDocumentoSunat"
-                                                value={this.state.IdTipoDocumentoSunat}
-                                                onChange={(e)=>this.handleTipoDocSunatChange(e)}
-                                                options={this.ListaTipoDocSunat(this.state.datatipoDocumento.tipoDocumento)}
-                                                className="select-search-box"
-                                                placeholder="Seleccionar Tipo de Documento"
-                                            />
-                                            <button  id="docOrigen" 
-                                                type="button"
-                                                className="btn btn-outline-dark" 
-                                                name="docOrigen" 
-                                                onClick={this.handleOpenModal}>
-                                                <i className="fas fa-search"></i>
-                                            </button>
-                                            <input type="text" className="empresa_input form-control col-2" disabled value={this.state.numYCorrelativoRV}/>
+                                        <div className="almacenDiv">
+                                            <b className="ml-4" >Tipo de Documento de Origen</b> 
+                                            <div className="input__Almacen col-9"> 
+                                                <SelectSearch
+                                                    name="IdTipoDocumentoSunat"
+                                                    value={this.state.IdTipoDocumentoSunat}
+                                                    onChange={(e)=>this.handleTipoDocSunatChange(e)}
+                                                    options={this.ListaTipoDocSunat(this.state.datatipoDocumento.tipoDocumento)}
+                                                    className="select-search-box"
+                                                    placeholder="Seleccionar Tipo de Documento"
+                                                />
                                             </div>
+                                        </div>
+                                        <div className="almacenDiv">
+                                                <div className="input__Almacen">
+                                                    <b className="ml-1" >Seleccionar Documento de Origen</b> 
+                                                    <BotonAdd
+                                                        name="docOrigen" 
+                                                        type="button"
+                                                        onClick={this.handleOpenModal}
+                                                    />
+                                                    {/* <button  id="docOrigen" 
+                                                        type="button"
+                                                        className="btn btn-outline-dark" 
+                                                        name="docOrigen" 
+                                                        onClick={this.handleOpenModal}>
+                                                        <i className="fas fa-search"></i>
+                                                    </button> */}
+                                                    <input type="text" 
+                                                    className="input__linea col-2" 
+                                                    disabled 
+                                                    value={this.state.numYCorrelativoRV}/>
+                                            </div>
+                                        </div>
                                         {/* Motivo de translado */}
-                                        <div className="row form-group col-12">
-                                            <label className="col-2" >*Motivo de Traslado</label> 
-                                            <select required className="btn btn-outline-dark dropdown-toggle col-6" aria-haspopup="true" name="IdMotivoDeTraslado" value={this.state.IdMotivoDeTraslado} onChange={this.handleChangeUnicos}>{
-                                                this.state.dataMotivos.Motivos.map((obj) => {
-                                                    return <option key={obj.IdMotivoDeTraslado} value={obj.IdMotivoDeTraslado}>{obj.Nombre}</option> 
-                                                })}
-                                            </select>
+                                        <div className="almacenDiv">
+                                            <b className="ml-4" >*Motivo de Traslado</b> 
+                                            <div className="input__Almacen">
+                                                <select required 
+                                                name="IdMotivoDeTraslado"
+                                                className="input__linea" 
+                                                value={this.state.IdMotivoDeTraslado} 
+                                                onChange={this.handleChangeUnicos}>{
+                                                    this.state.dataMotivos.Motivos.map((obj) => {
+                                                        return <option key={obj.IdMotivoDeTraslado} value={obj.IdMotivoDeTraslado}>{obj.Nombre}</option> 
+                                                    })}
+                                                </select>
+                                            </div>
                                         </div>
                                         {/* Descripcion del Motivo de translado */}
-                                        <div className="row form-group col-12">
-                                            <label className="col-4" >Descipción del Motivo de Traslado</label> 
-                                            <input required
-                                                name="DescripcionMotivoTraslado" 
-                                                className="empresa_input form-control col-8" 
-                                                type="text"
-                                                value={this.state.DescripcionMotivoTraslado}
-                                                onChange={this.handleChangeUnicos} 
-                                            />
+                                        <div className="almacenDiv">
+                                            <b className="ml-4" >Descipción del Motivo de Traslado</b>
+                                            <div className="input__Almacen">
+                                                <input required
+                                                    name="DescripcionMotivoTraslado" 
+                                                    className="input__linea" 
+                                                    type="text"
+                                                    value={this.state.DescripcionMotivoTraslado}
+                                                    onChange={this.handleChangeUnicos} 
+                                                />
+                                            </div>
                                         </div>
-                                        <div className="row form-group col-12">
-                                            <label className="col-4" >*Punto de Partida</label>
-                                            <SelectSearch
-                                                name="IdAlmacen"
-                                                value={this.state.IdAlmacen}
-                                                onChange={(e)=>this.handleAlmacenChange(e)}
-                                                options={this.ListaAlmacenes(this.state.dataAlmacenes.Almacenes)}
-                                                className="select-search-box"
-                                                placeholder="Seleccionar Almacen"
-                                            />
+                                        <div className="almacenDiv">
+                                            <b className="ml-4" >*Punto de Partida</b>
+                                            <div className="input__Almacen col-9">
+                                                <SelectSearch
+                                                    name="IdAlmacen"
+                                                    value={this.state.IdAlmacen}
+                                                    onChange={(e)=>this.handleAlmacenChange(e)}
+                                                    options={this.ListaAlmacenes(this.state.dataAlmacenes.Almacenes)}
+                                                    className="select-search-box"
+                                                    placeholder="Seleccionar Almacen"
+                                                />
+                                            </div>
                                         </div>
 
 
                                         {/* Descripcion del Motivo de translado */}
-                                        <div className="row form-group col-12">
-                                            <label className="col-2" >*Ubigeo de Salida</label> 
-                                            <select 
-                                            required 
-                                            disabled
-                                            // onChange ={this.handleChangeRegionSalida} 
-                                            className="form-control custom-select col-3 m-2" 
-                                            name="RegionSalida"
-                                            value={this.state.RegionSalida}>
-                                                <option value={null}>Selecccione región</option>
-                                                {
-                                                    this.state.dataregSalida.map((item)=>{
-                                                        return <option key={item.IdUbigeo} value={item.CodRegion}> {item.NombreUbigeo} </option>
-                                                    })
-                                                }
-                                            </select>
-                                            <select 
-                                            required 
-                                            disabled
-                                            // onChange={this.handleChangeProvinciaSalida} 
-                                            className="form-control custom-select col-3 m-2" 
-                                            name="ProvinciaSalida"
-                                            value={this.state.ProvinciaSalida}>
-                                                <option value={null}>Selecccione provincia</option>
-                                                {
-                                                    this.state.dataprovSalida.map((item)=>{
-                                                        return <option key={item.IdUbigeo} value={item.CodProvincia}> {item.NombreUbigeo} </option>
-                                                    })
-                                                }
-                                            </select>
-                                            <select 
-                                            required 
-                                            disabled
-                                            // onChange={this.handleChangeDistritoSalida} 
-                                            className="form-control custom-select col-3 m-2" 
-                                            name="DistritoSalida" 
-                                            value={this.state.DistritoSalida}>
-                                                <option value={null}>Selecccione distrito</option>
-                                                {
-                                                    this.state.datadistSalida.map((item)=>{
-                                                        return <option key={item.IdUbigeo} value={item.CodDistrito}> {item.NombreUbigeo} </option>
-                                                    })
-                                                }
-                                            </select>
-                                        </div>
-                                        {/* Descripcion del Motivo de translado */}
-                                        <div className="row form-group col-12">
-                                            <label className="col-2" >*Dirección de Salida</label> 
-                                            <input required
-                                                name="DireccionDeSalida" 
-                                                className="empresa_input form-control col-10" 
-                                                type="text"
-                                                value={this.state.DireccionDeSalida}
-                                                onChange={this.handleChangeUnicos} 
+                                        <div className="almacenDiv">
+                                            <b className="ml-4">Ubigeo de Salida</b> 
+                                            <div className="input__Almacen">
+                                                <select 
+                                                required 
                                                 disabled
-                                            />
+                                                // onChange ={this.handleChangeRegionSalida} 
+                                                className="input__linea col-3" 
+                                                name="RegionSalida"
+                                                value={this.state.RegionSalida}>
+                                                    <option value={null}>Selecccione región</option>
+                                                    {
+                                                        this.state.dataregSalida.map((item)=>{
+                                                            return <option key={item.IdUbigeo} value={item.CodRegion}> {item.NombreUbigeo} </option>
+                                                        })
+                                                    }
+                                                </select>
+                                                <select 
+                                                required 
+                                                disabled
+                                                // onChange={this.handleChangeProvinciaSalida} 
+                                                className="input__linea col-3" 
+                                                name="ProvinciaSalida"
+                                                value={this.state.ProvinciaSalida}>
+                                                    <option value={null}>Selecccione provincia</option>
+                                                    {
+                                                        this.state.dataprovSalida.map((item)=>{
+                                                            return <option key={item.IdUbigeo} value={item.CodProvincia}> {item.NombreUbigeo} </option>
+                                                        })
+                                                    }
+                                                </select>
+                                                <select 
+                                                required 
+                                                disabled
+                                                // onChange={this.handleChangeDistritoSalida} 
+                                                className="input__linea col-3" 
+                                                name="DistritoSalida" 
+                                                value={this.state.DistritoSalida}>
+                                                    <option value={null}>Selecccione distrito</option>
+                                                    {
+                                                        this.state.datadistSalida.map((item)=>{
+                                                            return <option key={item.IdUbigeo} value={item.CodDistrito}> {item.NombreUbigeo} </option>
+                                                        })
+                                                    }
+                                                </select>
+                                            </div>
+                                        </div>
+                                        {/* Descripcion del Motivo de translado */}
+                                        <div className="almacenDiv">
+                                            <b className="ml-4" >Dirección de Salida</b> 
+                                            <div className="input__Almacen">
+                                                <input required
+                                                    name="DireccionDeSalida" 
+                                                    className="input__linea" 
+                                                    type="text"
+                                                    value={this.state.DireccionDeSalida}
+                                                    onChange={this.handleChangeUnicos} 
+                                                    disabled
+                                                />
+                                            </div>
                                         </div>
                                         {/* DESTINATARIO */}
                                         <div className="row form-group col-12">
-                                            <label className="col-2" >DESTINATARIO</label> 
+                                            <b className="ml-4" >DESTINATARIO</b> 
                                         </div>
-                                        <div className="row form-group col-12 ">
-                                            {/* <label className="col-2" >Tipo de Documento</label> 
-                                            <select className="btn btn-outline-dark dropdown-toggle col-3" name="TipoDocDestinatario" onChange={this.handleChangeUnicos} aria-haspopup="true" aria-expanded="false" >
-                                                <option value="RUC" defaultValue>RUC</option> 
-                                                <option value="DNI">DNI</option>
-                                            </select> */}
-                                            <label className="col-4" >Num. Documento</label> 
-                                            <input required
-                                                disabled={this.state.destinatarioDisabled}
-                                                name="NumeroDocDestinatario" 
-                                                className="empresa_input form-control col-3" 
-                                                type="text"
-                                                value={this.state.NumeroDocDestinatario}
-                                                onChange={this.handleChangeUnicos} 
-                                            />
+                                        <div className="almacenDiv">
+                                            <div className="input__Almacen">
+                                                {/* <label className="col-2" >Tipo de Documento</label> 
+                                                <select className="btn btn-outline-dark dropdown-toggle col-3" name="TipoDocDestinatario" onChange={this.handleChangeUnicos} aria-haspopup="true" aria-expanded="false" >
+                                                    <option value="RUC" defaultValue>RUC</option> 
+                                                    <option value="DNI">DNI</option>
+                                                </select> */}
+                                                <b className="ml-1" >Num. Documento</b> 
+                                                <input required
+                                                    disabled={this.state.destinatarioDisabled}
+                                                    name="NumeroDocDestinatario" 
+                                                    className="input__linea col-3" 
+                                                    type="text"
+                                                    value={this.state.NumeroDocDestinatario}
+                                                    onChange={this.handleChangeUnicos} 
+                                                />
+                                            </div>
                                         </div>
-                                        <div className="row form-group col-12 ">
-                                            <label className="col-4" >Apellidos y nombres o razón social</label> 
-                                            <input required
-                                                disabled={this.state.destinatarioDisabled}
-                                                name="RazonSocialDestinatario" 
-                                                className="empresa_input form-control col-8" 
-                                                type="text"
-                                                value={this.state.RazonSocialDestinatario}
-                                                onChange={this.handleChangeUnicos} 
-                                            />
+                                        <div className="almacenDiv">
+                                            <b className="ml-4">Apellidos y nombres o razón social</b> 
+                                            <div className="input__Almacen">
+                                                <input required
+                                                    disabled={this.state.destinatarioDisabled}
+                                                    name="RazonSocialDestinatario" 
+                                                    className="input__linea" 
+                                                    type="text"
+                                                    value={this.state.RazonSocialDestinatario}
+                                                    onChange={this.handleChangeUnicos} 
+                                                />
+                                            </div>
                                         </div>
                                         
                                         {/* Ubigeo de llegada */}
-                                        <div className="row form-group col-12">
-                                            <label className="col-2" >*Ubigeo de Llegada</label> 
-                                            <select required onChange ={this.handleChangeRegionLlegada} className="form-control custom-select col-3 m-2" name="RegionLlegada"
-                                            value={this.state.RegionLlegada}>
-                                                <option value={null}>Selecccione región</option>
-                                                {
-                                                    this.state.dataregLlegada.map((item)=>{
-                                                        return <option key={item.IdUbigeo} value={item.CodRegion}> {item.NombreUbigeo} </option>
-                                                    })
-                                                }
-                                            </select>
-                                            <select required onChange={this.handleChangeProvinciaLlegada} className="form-control custom-select col-3 m-2" name="ProvinciaLlegada"
-                                            value={this.state.ProvinciaLlegada}>
-                                                <option value={null}>Selecccione provincia</option>
-                                                {
-                                                    this.state.dataprovLlegada.map((item)=>{
-                                                        return <option key={item.IdUbigeo} value={item.CodProvincia}> {item.NombreUbigeo} </option>
-                                                    })
-                                                }
-                                            </select>
-                                            <select required onChange={this.handleChangeDistritoLlegada} className="form-control custom-select col-3 m-2" name="DistritoLlegada" 
-                                            value={this.state.DistritoLlegada}>
-                                                <option value={null}>Selecccione distrito</option>
-                                                {
-                                                    this.state.datadistLlegada.map((item)=>{
-                                                        return <option key={item.IdUbigeo} id={item.IdUbigeo} value={item.IdUbigeo}> {item.NombreUbigeo} </option>
-                                                    })
-                                                }
-                                            </select>
+                                        <div className="almacenDiv">
+                                            <b className="ml-4" >*Ubigeo de Llegada</b>
+                                            <div className="input__Almacen">
+                                                <select required onChange ={this.handleChangeRegionLlegada} className="input__linea col-3" name="RegionLlegada"
+                                                value={this.state.RegionLlegada}>
+                                                    <option value={null}>Selecccione región</option>
+                                                    {
+                                                        this.state.dataregLlegada.map((item)=>{
+                                                            return <option key={item.IdUbigeo} value={item.CodRegion}> {item.NombreUbigeo} </option>
+                                                        })
+                                                    }
+                                                </select>
+                                                <select required onChange={this.handleChangeProvinciaLlegada} className="input__linea col-3" name="ProvinciaLlegada"
+                                                value={this.state.ProvinciaLlegada}>
+                                                    <option value={null}>Selecccione provincia</option>
+                                                    {
+                                                        this.state.dataprovLlegada.map((item)=>{
+                                                            return <option key={item.IdUbigeo} value={item.CodProvincia}> {item.NombreUbigeo} </option>
+                                                        })
+                                                    }
+                                                </select>
+                                                <select required onChange={this.handleChangeDistritoLlegada} className="input__linea col-3" name="DistritoLlegada" 
+                                                value={this.state.DistritoLlegada}>
+                                                    <option value={null}>Selecccione distrito</option>
+                                                    {
+                                                        this.state.datadistLlegada.map((item)=>{
+                                                            return <option key={item.IdUbigeo} id={item.IdUbigeo} value={item.IdUbigeo}> {item.NombreUbigeo} </option>
+                                                        })
+                                                    }
+                                                </select>
+                                            </div>
                                         </div>
                                         {/* Direccipon de llegada */}
-                                        <div className="row form-group col-12">
-                                            <label className="col-2" >*Dirección de Llegada</label> 
-                                            <input required
-                                                name="DireccionDeLlegada" 
-                                                className="empresa_input form-control col-10" 
-                                                type="text"
-                                                value={this.state.DireccionDeLlegada}
-                                                onChange={this.handleChangeUnicos} 
-                                            />
+                                        <div className="almacenDiv">
+                                            <b className="ml-4" >*Dirección de Llegada</b> 
+                                            <div className="input__Almacen">
+                                                <input required
+                                                    name="DireccionDeLlegada" 
+                                                    className="input__linea" 
+                                                    type="text"
+                                                    value={this.state.DireccionDeLlegada}
+                                                    onChange={this.handleChangeUnicos} 
+                                                />
+                                            </div>
                                         </div>
                                         {/* TRANSPORTE */}
                                         <div className="row form-group col-12">
-                                            <label className="col-2" >TRANSPORTE</label> 
+                                            <b className="ml-4" >TRANSPORTE</b> 
                                         </div>
 
                                         {/* Tipo de transporte e info de vehículos */}
-                                        <div className="row form-group col-12 ">
-                                            <label className="col-3" >Vehículo:  </label> 
-                                            <label className="col-1" ></label> 
-                                            <SelectSearch
-                                            isDisabled
-                                                name="IdVehiculo"
-                                                value={this.state.IdVehiculo}
-                                                onChange={(e)=>this.handleVehiculoChange(e)}
-                                                options={this.ListaVehiculos(this.state.dataVehiculos.Vehiculos)}
-                                                className="select-search-box"
-                                                placeholder="Seleccionar Vehiculo"
-                                                required
-                                            />
+                                        <div className="almacenDiv">
+                                            <b className="ml-4" >Vehículo:  </b> 
+                                            <div className="input__Almacen col-9">
+                                                <SelectSearch
+                                                isDisabled
+                                                    name="IdVehiculo"
+                                                    value={this.state.IdVehiculo}
+                                                    onChange={(e)=>this.handleVehiculoChange(e)}
+                                                    options={this.ListaVehiculos(this.state.dataVehiculos.Vehiculos)}
+                                                    className="select-search-box"
+                                                    placeholder="Seleccionar Vehiculo"
+                                                    required
+                                                />
+                                            </div>
                                         </div>
                                         {/* Info Transportista */}
-                                        <div className="row form-group col-12 ">
-                                            <label className="col-3" >Conductor:  </label> 
-                                            <label className="col-1" ></label> 
-                                            <SelectSearch
-                                                name="IdTransportista"
-                                                value={this.state.IdTransportista}
-                                                onChange={(e)=>this.handleTransportistaChange(e)}
-                                                options={this.ListaTransportistas(this.state.dataTransportistas.Transportistas)}
-                                                className="select-search-box"
-                                                placeholder="Seleccionar Piloto"
-                                                required
-                                            />
+                                        <div className="almacenDiv">
+                                            <b className="col-3" >Conductor: </b>
+                                            <div className="input__Almacen col-9">
+                                                <SelectSearch
+                                                    name="IdTransportista"
+                                                    value={this.state.IdTransportista}
+                                                    onChange={(e)=>this.handleTransportistaChange(e)}
+                                                    options={this.ListaTransportistas(this.state.dataTransportistas.Transportistas)}
+                                                    className="select-search-box"
+                                                    placeholder="Seleccionar Piloto"
+                                                    required
+                                                />
+                                            </div>
                                         </div>
                                         {/* Tabla con la lista de transportistas */}
                                         <div className="row form-group col-12">
-                                            <label className="col-3" >
-                                                <input type="checkbox" 
-                                                onChange={this.handleChangeCheckBox} 
-                                                name={"HabilitarCoPiloto"} 
-                                                checked={this.state.HabilitarCoPiloto}
-                                                value={this.state.HabilitarCoPiloto}
-                                                /> Co - Conductor:  
-                                            </label> 
-                                            <label className="col-1" ></label> 
-                                            <div hidden={!this.state.HabilitarCoPiloto}>
-                                                <SelectSearch
-                                                    name="IdCoTransportista"
-                                                    value={this.state.IdCoTransportista}
-                                                    onChange={(e)=>this.handleCoTransportistaChange(e)}
-                                                    options={this.ListaTransportistas(this.state.dataCoTransportistas)}
-                                                    className="select-search-box"
-                                                    placeholder="Seleccionar Copiloto"
-                                                />
-                                            </div>
+                                            <div className="input__Almacen col-9"> 
+                                                <b className="col-3" >
+                                                <label align="left" className="checkbox-toggle">
+                                                    <div className="toggle">
+                                                        <input
+                                                        type="checkbox"
+                                                        name="Valorizacion"
+                                                        className="toggle-state"
+                                                        value={this.state.HabilitarCoPiloto}
+                                                        onChange={this.handleChangeCheckBox} 
+                                                        checked={this.state.HabilitarCoPiloto}
+                                                        />
+                                                        <div className="toggle-inner">
+                                                        <div className="indicator"/>
+                                                        </div>
+                                                        <div className="active-bg"/>
+                                                    </div>
+                                                </label>
+                                                    {/* <input 
+                                                        type="checkbox" 
+                                                        onChange={this.handleChangeCheckBox} 
+                                                        name="HabilitarCoPiloto"
+                                                        checked={this.state.HabilitarCoPiloto}
+                                                        value={this.state.HabilitarCoPiloto}
+                                                        /> */}
+                                                    Co - Conductor:  
+                                                </b> 
+                                                <div hidden={!this.state.HabilitarCoPiloto} className="col-9">
+                                                    <SelectSearch
+                                                        name="IdCoTransportista"
+                                                        value={this.state.IdCoTransportista}
+                                                        onChange={(e)=>this.handleCoTransportistaChange(e)}
+                                                        options={this.ListaTransportistas(this.state.dataCoTransportistas)}
+                                                        className="select-search-box"
+                                                        placeholder="Seleccionar Copiloto"
+                                                    />
+                                                </div>
+                                            </div>   
                                         </div>
                                         {<Modal
                                             isOpen={this.state.statusModal}
@@ -1211,18 +1280,20 @@ class GuiaRemision extends React.Component{
                                             />
                                         </Modal>}
                                         <div className="row form-group col-12">
-                                            <label className="col-2" >PRODUCTOS</label> 
+                                            <b className="col-2" >PRODUCTOS</b> 
                                         </div>
-                                        <div className="row form-group col-12">
-                                            <label className="col-3">*Peso aprox. de carga (Kg):</label> 
-                                            <input type="text"
-                                                onChange={this.handleChangeUnicos} 
-                                                name="Peso"
-                                                className="empresa_input form-control col-2" 
-                                                value={this.state.Peso}
-                                                required
-                                                disabled
-                                            /> 
+                                        <div className="almacenDiv">
+                                            <div className="input__Almacen">
+                                                <b className="ml-1">*Peso aprox. de carga (Kg):</b> 
+                                                <input type="text"
+                                                    onChange={this.handleChangeUnicos} 
+                                                    name="Peso"
+                                                    className="input__linea col-2" 
+                                                    value={this.state.Peso}
+                                                    required
+                                                    disabled
+                                                />
+                                            </div>
                                         </div>
                                         <div className="row form-group col-12">
                                             <div className="col-2"></div>
@@ -1247,16 +1318,16 @@ class GuiaRemision extends React.Component{
                                                                     <td>{item.PrecioVenta}</td>
                                                                     <td>{item.Importe}</td>
                                                                     <td>
-                                                                        <input className="empresa_input form-control col-10"  
-                                                                        name="Peso" 
-                                                                        value={item.Peso} 
-                                                                        onFocus={(e) => e.target.select()}
-                                                                        onChange={(e) => this.handleChangePeso(e,item)} 
-                                                                        onBlur={(e) => this.obBlurInputNumerIsEmpty(e,item)}
-                                                                        type="number" min={0}/>
+                                                                        <input className="input__linea col-10"  
+                                                                            name="Peso" 
+                                                                            value={item.Peso} 
+                                                                            onFocus={(e) => e.target.select()}
+                                                                            onChange={(e) => this.handleChangePeso(e,item)} 
+                                                                            onBlur={(e) => this.obBlurInputNumerIsEmpty(e,item)}
+                                                                            type="number" min={0}/>
                                                                     </td>
                                                                     <td>
-                                                                        <input className="empresa_input form-control col-10"  name={item.Observacion} onChange={(e) => this.handleChangeObservacion(e,item)} value={item.Observacion} type="text" />
+                                                                        <input className="input__linea col-10"  name={item.Observacion} onChange={(e) => this.handleChangeObservacion(e,item)} value={item.Observacion} type="text" />
                                                                     </td>
                                                                 </tr>
                                                             )
@@ -1388,17 +1459,19 @@ class GuiaRemision extends React.Component{
                                                 /> */}
                                             </div>
                                         </div>
-                                        <div className="row form-group col-12">
-                                            <label className="col-2" >Comentarios</label> 
-                                            <input required
-                                                name="ComentarioAdicional" 
-                                                className="empresa_input form-control col-10" 
-                                                type="text"
-                                                value={this.state.ComentarioAdicional}
-                                                onChange={this.handleChangeUnicos} 
-                                            />
+                                        <div className="almacenDiv">
+                                            <b className="ml-4" >Comentarios</b>
+                                            <div className="input__Almacen">
+                                                <input required
+                                                    name="ComentarioAdicional" 
+                                                    className="input__linea col-10" 
+                                                    type="text"
+                                                    value={this.state.ComentarioAdicional}
+                                                    onChange={this.handleChangeUnicos} 
+                                                />
+                                            </div>
                                         </div>
-                                        <div className="row form-group col-12">
+                                        {/* <div className="row form-group col-12">
                                             <Link className="btn btn-secondary m-3" to="/GuiaRemision/List">
                                                 Volver
                                             </Link>
@@ -1410,14 +1483,9 @@ class GuiaRemision extends React.Component{
                                                 Guardar
                                             </button>
 
-                                            
+                                            </div> */}
                                         </div>
                                     </form>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
             </React.Fragment>
         )
         

@@ -5,6 +5,8 @@ import Header from "../../componentes/Header.js";
 import parent_icon_header from "../../componentes/images/icons8-barcode-52.png";
 import child_icon_header from "../../componentes/images/icons8-clipboard-52.png";
 
+import { BotonGuardarLetras,BotonEditar, BotonAddPequeño, BotonCancelar } from "../Plantillas/Botones";
+
 class PreciosMaster extends React.Component{
 
     constructor(){
@@ -113,74 +115,73 @@ class PreciosMaster extends React.Component{
         var b = 0
         return(
             <React.Fragment>
-                <Header
-                    parent_icon={parent_icon_header}
-                    child_icon={child_icon_header}
-                    parent="Precios"
-                    child="Configuración"
-                />
-                <div className="p-5" >
-                    <div className="row justify-content-md-center">
-                        <div className="col 12" >
-                        <div className="card cardEmpresas bg-light ">
-                                <div className=" bg-dark text-white text-center card-header">Configuración Precios</div>
-                                <div className="card-body col-12">
-                                    <form onSubmit={this.añadirOrEditarPrecio}>
-                                        <div className="row form-group col-12">
-                                            
-                                            <label className="col-2">Precio:  </label>
-                                            <input name="PrecioNombre" 
-                                                className="empresa_input form-control col-6" 
-                                                onChange={this.handleChange}
-                                                value={this.state.PrecioNombre}
-                                                placeholder="Nombre" 
-                                                type="text" 
-                                                required/>
-                                                <div className="col-1"></div>
-                                            <button className="btn btn-outline-primary ml-1 mr-1 col-2" type="submit"> {this.state.botonText} </button>
-                                        </div>
-                                    </form>
-                                    <br/>
-                                    <table align="center" className="col-7" >
-                                        <thead className="text-center bg-dark text-white">
-                                            <tr>
-                                                <th scope="col" align="center"> Precio</th>
-                                                <th scope="col" align="center">Acciones</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            {
-                                                this.state.plantillaPrecios.plantillaPrecios.map((obj)=>{
-                                                    b=b+1;
-                                                    if(obj.IdPrecioPlantilla < 5){
-                                                        return(
-                                                            
-                                                                <tr key={obj.IdPrecioPlantilla}>
-                                                                    <td>{b}. {obj.Nombre}</td>
-                                                                </tr>
-                                                            )
-                                                        }else {
-                                                            return(
-                                                            
-                                                                <tr key={obj.IdPrecioPlantilla}>
-                                                                    <td>{b}. {obj.Nombre}</td>
-                                                                    <td align="center">
-                                                                        <button title="Editar Precio" className="btn btn-outline-primary ml-1 mr-1" onClick={this.editarNombrePrecio} name={obj.Nombre} value={obj.IdPrecioPlantilla}><i className="fas fa-edit"></i></button>
-                                                                    </td>
-                                                                </tr>
-                                                            )
-                                                        }
-                                                    }
+                <div className="ml-4 mt-4">
+                    <BotonCancelar to="/empresas"/>
+                </div>
+                
+                <form onSubmit={this.añadirOrEditarPrecio} className="d-flex justify-content-center">
+                    <div className="almacenForm">
+                        <div className="almacenDiv">
+                            <b className="ml-4">Precio:  </b>
+                            <div className="input__Almacen">
+                                <input name="PrecioNombre" 
+                                    className="input__linea" 
+                                    onChange={this.handleChange}
+                                    value={this.state.PrecioNombre}
+                                    placeholder="Nuevo precio..."
+                                    type="text" 
+                                    required/>
+                                <BotonAddPequeño
+                                    type="submit"
+                                />
+                            {/* <button className="btn btn-outline-primary ml-1 mr-1 col-2" type="submit"> {this.state.botonText} </button> */}
+                            </div>
+                        </div>
+                        <div id="tableProdPreventa" >
+                            <div >
+                                <table align="center" className="table table-hover" >
+                                    <thead>
+                                        <tr>
+                                            <th align="center"> Precio</th>
+                                            <th align="center">Acciones</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                    {
+                                        this.state.plantillaPrecios.plantillaPrecios.map((obj)=>{
+                                            b=b+1;
+                                            if(obj.IdPrecioPlantilla < 5){
+                                                return(
+                                                    <tr  key={obj.IdPrecioPlantilla}>
+                                                        <td>{b}. {obj.Nombre}</td>
+                                                    </tr>
+                                                )
+                                            }else {
+                                                return(                  
+                                                    <tr  key={obj.IdPrecioPlantilla}>
+                                                        <td>{b}. {obj.Nombre}</td>
+                                                        <td align="center">
+                                                            <BotonEditar
+                                                                type="button" 
+                                                                title="Editar Precio"
+                                                                onClick={this.editarNombrePrecio} 
+                                                                name={obj.Nombre} 
+                                                                value={obj.IdPrecioPlantilla}
+                                                                />
+                                                            {/* <button  className="btn btn-outline-primary ml-1 mr-1" ><i className="fas fa-edit"></i></button> */}
+                                                        </td>
+                                                    </tr>
                                                 )
                                             }
-                                        </tbody>
-                                    </table>
-                                    
-                                </div>
+                                        }
+                                            )
+                                        }
+                                    </tbody>
+                                </table> 
                             </div>
                         </div>
                     </div>
-                </div>
+                </form>
             </React.Fragment>
         )
     }
