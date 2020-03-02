@@ -195,6 +195,7 @@ class OrdenCompraForm extends React.Component{
                                                     precision={4} 
                                                     onChange={this.props.handleChangeTipoCambio}
                                                     value={this.props.form.TipoCambio}
+                                                    onFocus={e=> e.target.select()}
                                                 />
                                             </div>
                                         </div>
@@ -245,6 +246,7 @@ class OrdenCompraForm extends React.Component{
                                                 precision={5} 
                                                 onChange={this.props.handleChangePrecioCosto}
                                                 value={this.props.form.PrecioCosto}
+                                                onFocus= {e=> e.target.select()}
                                             />
                                         </div>
                                         <div className="col-2">
@@ -258,6 +260,7 @@ class OrdenCompraForm extends React.Component{
                                                 precision={3} 
                                                 onChange={this.props.handleChangeCantidad}
                                                 value={this.props.form.Cantidad}
+                                                onFocus={e=> e.target.select()}
                                             />
                                         </div>
                                         <div className="col-1 mt-4">
@@ -287,8 +290,11 @@ class OrdenCompraForm extends React.Component{
                     <div className="p-2">
                         <div className="card border-info mb-3">
                             {/* <div className="card-header text-center">Totales</div> */}
-                            <div className="card-body">
-                                    <p>Total: </p>
+                            <div className="d-flex justify-content-around p-2">
+                                <p> {`Sub Total: ${this.props.form.SubTotal}`} </p>
+                                <p> {`IGV: ${this.props.form.IGV}`} </p>
+                                <p> {`Total: ${this.props.form.Total}`} </p>
+                                    
                             </div>
                         </div>
                     </div>

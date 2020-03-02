@@ -30,7 +30,7 @@ const UsuarioForm = ({ Usuario, closeModal }) => {
 			const {sucursales} = await respuesta.json()
 			const sucursalesList = sucursales.map( sucursal => {
 				return {
-					name: `${sucursal.RazonSocial} ${sucursal.Nombre}`,
+					name: `${sucursal.Nombre} ${sucursal.RazonSocial}`,
 					value: sucursal.IdSucursal,
 					IdSucursal: sucursal.IdSucursal,
 					IdEmpresa: sucursal.IdEmpresa
@@ -145,7 +145,7 @@ const UsuarioForm = ({ Usuario, closeModal }) => {
 
 	return (
 		<>
-			<form action="/api/usuarios" method="POST" className="" onSubmit={handleSubmit}>
+			<form action="/api/usuarios" method="POST" className="" style={{minWidth:"800px"}} onSubmit={handleSubmit}>
                 <div className="form-group"> <input value={usuario} 		onChange={ e=>setUsuario(e.target.value) } 			name="username"			type="text" 	placeholder="Usuario" autoComplete="username" autoFocus/> </div>
                 <div className="form-group"> <input value={password} 		onChange={ e=>setPassword(e.target.value) } 		name="password" 		type="password"	placeholder="Contraseña"			autoComplete="new-password" /> </div>
                 <div className="form-group"> <input value={passwordConfirm} onChange={ e=>setPasswordConfirm(e.target.value) }	name="passwordConfirm"	type="password"	placeholder="Confirmar contraseña" 	autoComplete="new-password"/> </div>

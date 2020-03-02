@@ -19,3 +19,13 @@
 #rolesForm .collapsing {
     transition: all 0.2s ease-in-out 0s;
 }
+
+#rolesForm #empresas {
+    min-width: 300px;
+    overflow: auto;
+    max-height: calc(100vh - 100px);
+}
+
+#rolesForm #rolPermisosMenus {
+    margin-top: 1rem;
+}

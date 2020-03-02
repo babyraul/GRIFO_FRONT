@@ -61,6 +61,7 @@ import CPV from './componentes/PuntoVenta/ConfigPuntoVenta';
 import Login from './pages/Login';
 import Usuarios from './pages/Usuarios';
 import Roles from './componentes/Roles';
+import NotasCredito from './componentes/NotasCredito';
 import Landing from './Landing';
 import Productos from './pages/Productos';
 import NewProduct from './pages/NewProduct';
@@ -103,6 +104,7 @@ import DetallesVentasTurnosActivosEmpresa from './pages/DetalleVentasTurnosActiv
 import ReporteVentas from './pages/RegistroVentas/ReporteVentas'
 import ProductosMasVendidos from './pages/ProductosMasVendidos';
 
+
 function App() {
   return (
     <Provider store={store}>
@@ -112,6 +114,7 @@ function App() {
             <RouterConSesion exact path="/" component={Landing} />
             <Route exact path="/usuarios" component={Usuarios} />
             <Route exact path="/roles" component={Roles} />
+            <Route path="/notascredito" component={NotasCredito} />
             <Route exact path="/login" component={Login} />
             <RouterConLogin exact path="/empleados" component={Empleados} />
             <RouterConLogin exact path="/empleados/master" component={EmpleadosMaster} />
@@ -182,8 +185,7 @@ function App() {
             <RouterConLogin exact path="/dashboard/ventas/turnosactivos/empresa" component={DetallesVentasTurnosActivosEmpresa} />
             <RouterConLogin exact path="/registrosventas/reportes" component={ReporteVentas} />
             <RouterConLogin exact path="/dashborad/productosmasvendidos" component={ProductosMasVendidos} />
-            
-            
+                        
             {/*****************************
               *           RUTAS           *
               *****************************/}

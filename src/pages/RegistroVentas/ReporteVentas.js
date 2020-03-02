@@ -5,13 +5,14 @@ import ReactTable from "react-table";
 import "react-table/react-table.css";
 import matchSorter from "match-sorter";
 import SelectSearch from "react-select-search";
+import jsPDF from "jspdf";
 
 class ReporteVentas extends Component {
   constructor(props) {
     super(props);
     this.state = {
       ReporteVentasRango: [],
-      ReporteTotalVentasRango: null,
+      ReporteTotalVentas: null,
       ReporteVentasClienteRango: [],
       ReporteVentasModalidadPago: [],
       IdCliente: null,
@@ -26,9 +27,7 @@ class ReporteVentas extends Component {
 
     this.getReporteVentasRango = this.getReporteVentasRango.bind(this);
 
-    this.getReporteTotalVentasRango = this.getReporteTotalVentasRango.bind(
-      this
-    );
+    this.getReporteTotalVentas = this.getReporteTotalVentas.bind(this);
     this.getReporteVentasClienteRango = this.getReporteVentasClienteRango.bind(
       this
     );
@@ -43,12 +42,12 @@ class ReporteVentas extends Component {
     this.handleFechaFin = this.handleFechaFin.bind(this);
     this.handleCredito = this.handleCredito.bind(this);
     this.handleContado = this.handleContado.bind(this);
+    this.handleSavePDF = this.handleSavePDF.bind(this);
   }
   componentDidMount() {
     let Inicio = moment(this.state.FechaInicio).format("YYYY-MM-DD");
     let Fin = moment(this.state.FechaFin).format("YYYY-MM-DD");
-
-    this.getReporteTotalVentasRango(Inicio, Fin);
+    this.getReporteVentasRango(Inicio, Fin);
     this.getClientes();
   }
   async getReporteVentasRango(Inicio, Fin) {
@@ -61,29 +60,29 @@ class ReporteVentas extends Component {
         ReporteVentasRango: ReporteVentasRango.respuesta,
         isLoading: false
       });
+
+      await this.getReporteTotalVentas(ReporteVentasRango.respuesta);
+
       return ReporteVentasRango;
     } catch (error) {
       this.setState({ error, isLoading: false });
     }
   }
 
-  async getReporteTotalVentasRango(Inicio, Fin) {
+  async getReporteTotalVentas(Ventas) {
     try {
-      const response = await fetch(
-        `/api/ventas/reporte/total/fecha/${Inicio}/${Fin}`
-      );
-      const ReporteTotalVentasRango = await response.json();
-      this.setState({
-        ReporteTotalVentasRango: ReporteTotalVentasRango.respuesta[0].Total.toLocaleString(
-          "en",
-          {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2
-          }
-        ),
-        isLoading: false
+      let ReporteTotalVentas = 0;
+
+      Ventas.forEach(element => {
+        ReporteTotalVentas += element.Total;
       });
-      return ReporteTotalVentasRango;
+
+      this.setState({
+        ReporteTotalVentas: ReporteTotalVentas.toLocaleString("en", {
+          minimumFractionDigits: 4,
+          maximumFractionDigits: 4
+        })
+      });
     } catch (error) {
       this.setState({ error, isLoading: false });
     }
@@ -99,6 +98,8 @@ class ReporteVentas extends Component {
         ReporteVentasClienteRango: ReporteVentasClienteRango.respuesta,
         isLoading: false
       });
+
+      await this.getReporteTotalVentas(ReporteVentasClienteRango.respuesta);
       return ReporteVentasClienteRango;
     } catch (error) {
       this.setState({ error, isLoading: false });
@@ -115,6 +116,7 @@ class ReporteVentas extends Component {
         ReporteVentasModalidadPago: ReporteVentasModalidadPago.respuesta,
         isLoading: false
       });
+      await this.getReporteTotalVentas(ReporteVentasModalidadPago.respuesta);
       return ReporteVentasModalidadPago;
     } catch (error) {
       this.setState({ error, isLoading: false });
@@ -162,7 +164,6 @@ class ReporteVentas extends Component {
 
     if (TipoReporte === "VentaRango") {
       this.getReporteVentasRango(Inicio, Fin);
-      this.getReporteTotalVentasRango(Inicio, Fin);
     }
     if (TipoReporte === "Cliente") {
       let IdCliente = this.state.IdCliente;
@@ -185,7 +186,6 @@ class ReporteVentas extends Component {
 
     if (TipoReporte === "VentaRango") {
       this.getReporteVentasRango(Inicio, Fin);
-      this.getReporteTotalVentasRango(Inicio, Fin);
     }
 
     if (TipoReporte === "Cliente") {
@@ -209,7 +209,6 @@ class ReporteVentas extends Component {
 
     if (TipoReporte === "VentaRango") {
       this.getReporteVentasRango(Inicio, Fin);
-      this.getReporteTotalVentasRango(Inicio, Fin);
     }
     if (TipoReporte === "Cliente") {
       let IdCliente = this.state.IdCliente;
@@ -247,6 +246,172 @@ class ReporteVentas extends Component {
     this.getReporteVentasModalidadPago(Inicio, Fin, IdModalidadPago);
   }
 
+  handleSavePDF(Reporte) {
+    const mmPageSize = [700, 450];
+    const ptPageSize = mmPageSize.map(coord => coord * 2.83465);
+
+    let doc = new jsPDF({
+      orientation: "landscape",
+      format: ptPageSize
+    });
+    var pageHeight =
+      doc.internal.pageSize.height || doc.internal.pageSize.getHeight();
+    var pageWidth =
+      doc.internal.pageSize.width || doc.internal.pageSize.getWidth();
+    doc.setFontSize(14);
+    doc.text("REPORTE DE VENTAS", 115, 10);
+    doc.autoTable({
+      body: Reporte,
+      theme: "grid",
+      columnStyles: {
+        text: {
+          cellWidth: "wrap",
+          overflow: "linebreak",
+          halign: "right",
+          valign: "middle"
+        },
+        CodigoUnicoOperacion: {
+          cellWidth: 25,
+          halign: "right",
+          valign: "middle",
+          overflow: "linebreak"
+        },
+        FechaEmision: {
+          cellWidth: 25,
+          halign: "right",
+          valign: "middle",
+          overflow: "linebreak"
+        },
+        FechaVencimiento: {
+          cellWidth: 28,
+          halign: "right",
+          valign: "middle",
+          overflow: "linebreak"
+        },
+        TipoComprobante: {
+          cellWidth: 20,
+          halign: "right"
+        },
+        Serie: {
+          cellWidth: 20,
+          halign: "right"
+        },
+        NumeroComprobante: {
+          cellWidth: 20,
+          halign: "right"
+        },
+        TipoDocumentoCliente: {
+          cellWidth: 20,
+          halign: "right"
+        },
+        NroTipoDocumentoCliente: {
+          cellWidth: 30,
+          halign: "right"
+        },
+        RazonSocial: {
+          cellWidth: 80,
+          halign: "right"
+        },
+        Exportacion: {
+          cellWidth: 30,
+          halign: "right"
+        },
+        Gravadas: {
+          cellWidth: 30,
+          halign: "right"
+        },
+        Exoneradas: {
+          cellWidth: 30,
+          halign: "right"
+        },
+        Inafectas: {
+          cellWidth: 30,
+          halign: "right"
+        },
+        ISC: {
+          cellWidth: 30,
+          halign: "right"
+        },
+        IGV: {
+          cellWidth: 30,
+          halign: "right"
+        },
+        ICBPER: {
+          cellWidth: 30,
+          halign: "right"
+        },
+        Total: {
+          cellWidth: 30,
+          halign: "right"
+        },
+        TipoCambio: {
+          cellWidth: 30,
+          halign: "right"
+        },
+        FechaComprobanteModificado: {
+          cellWidth: 30,
+          halign: "right"
+        },
+        CodigoTipoComprobanteModificado: {
+          cellWidth: 20,
+          halign: "right"
+        },
+        SerieComprobanteModificado: {
+          cellWidth: 20,
+          halign: "right"
+        },
+        NumeroComprobanteModificado: {
+          cellWidth: 30,
+          halign: "right"
+        }
+      },
+      columns: [
+        { header: "CUO", dataKey: "CodigoUnicoOperacion" },
+        { header: "EMISIÓN", dataKey: "FechaEmision" },
+        { header: "VENCIMIENTO", dataKey: "FechaVencimiento" },
+        { header: "TIPO COMPROB.", dataKey: "TipoComprobante" },
+        { header: "SERIE", dataKey: "Serie" },
+        { header: "NÚMERO", dataKey: "NumeroComprobante" },
+        { header: "TIPO CLIENTE", dataKey: "TipoDocumentoCliente" },
+        {
+          header: "NRO. DOCUMENTO",
+          dataKey: "NroTipoDocumentoCliente"
+        },
+        { header: "RAZÓN SOCIAL", dataKey: "RazonSocial" },
+        { header: "EXPORTACIÓN", dataKey: "Exportacion" },
+        { header: "GRAVADAS", dataKey: "Gravadas" },
+        { header: "EXONERADAS", dataKey: "Exoneradas" },
+        { header: "INAFECTAS", dataKey: "Inafectas" },
+        { header: "ISC", dataKey: "ISC" },
+        { header: "IGV", dataKey: "IGV" },
+        { header: "ICBPER", dataKey: "ICBPER" },
+        { header: "TOTAL", dataKey: "Total" },
+        { header: "TIPO CAMBIO", dataKey: "TipoCambio" },
+        {
+          header: "FECHA COMPROBANTE MODIFICADO",
+          dataKey: "FechaComprobanteModificado"
+        },
+        {
+          header: "CODIGO",
+          dataKey: "CodigoTipoComprobanteModificado"
+        },
+        {
+          header: "SERIE",
+          dataKey: "SerieComprobanteModificado"
+        },
+        {
+          header: "NUMERO",
+          dataKey: "NumeroComprobanteModificado"
+        }
+      ]
+    });
+    doc.setFontSize(10);
+    doc.setFontType("italic");
+    doc.text("Contatrib ERP", pageWidth - 7, pageHeight - 7, "right");
+
+    doc.save("ReporteVentas.pdf");
+  }
+
   render() {
     let OpcionFiltro = null;
 
@@ -254,7 +419,7 @@ class ReporteVentas extends Component {
 
     let Reporte = null;
 
-    let TotalVentasRango = this.state.ReporteTotalVentasRango;
+    let TotalVentasRango = this.state.ReporteTotalVentas;
 
     if (OpcionFiltro === "Cliente") {
       Reporte = this.state.ReporteVentasClienteRango;
@@ -316,7 +481,7 @@ class ReporteVentas extends Component {
                 this.handleTipoReporte("VentaRango");
               }}
             >
-              Rango de Fechas
+              Todas las Ventas
             </button>
             <button
               type="button"
@@ -330,7 +495,7 @@ class ReporteVentas extends Component {
                 this.handleTipoReporte("Cliente");
               }}
             >
-              Cliente
+             Por Cliente
             </button>
             <button
               type="button"
@@ -344,16 +509,24 @@ class ReporteVentas extends Component {
                 this.handleTipoReporte("Modalidad");
               }}
             >
-              Modalidad de Pago
+             Por Modalidad de Pago
             </button>
           </div>
         </div>
         {Reporte ? (
           <div className="container mt-5">
-            {OpcionFiltro === "VentaRango" &&
-              Reporte.length > 0 && (
-                <h4 align="left"> Total ventas: {TotalVentasRango}</h4>
-              )}
+            {Reporte.length > 0 && (
+              <>
+                <button
+                  className="boton__Rojo"
+                  onClick={() => this.handleSavePDF(Reporte)}
+                  title="Descarga reporte mensual de Ventas en PDF"
+                >
+                  {<i className="fas fa-file-pdf"></i>}
+                </button>           
+                <h4 align="right"> Total ventas: {TotalVentasRango}</h4>
+              </>
+            )}
             {OpcionFiltro === "Cliente" && (
               <>
                 <h4>Selecciona el Cliente</h4>
