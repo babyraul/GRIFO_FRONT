@@ -76,7 +76,7 @@ const PresentacionesUI = props => {
                 </div> */}
                 <div className="col-6" align="right">
                 <button
-                      className="boton__verdeClaro"
+                      className="boton__verdeClaro mr-2"
                       data-toggle="collapse"
                       href="#multiCollapseExample1"
                       role="button"
@@ -89,7 +89,7 @@ const PresentacionesUI = props => {
                     </button>
                   <button
                   type="button"
-                  className="boton__Rojo"
+                  className="boton__Rojo mr-2"
                   title="Descargar PDF"
                     onClick={props.pdfViewer(GetNombreProducto(data))}
                   >
