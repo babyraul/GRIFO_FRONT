@@ -89,7 +89,7 @@ export const BotonAdd = botonGenerator("boton__verdeClaro",(<i className="fas fa
 
 export const BotonAddCliente = botonGenerator("boton__verdeClaro",(<i className="fas fa-user-plus"/>));
 
-export const BotonDelete = botonGenerator("boton__outline-pequeno--r ml-3",(<i className="fas fa-trash-alt"/>));
+export const BotonDelete = botonGenerator("boton__outline-pequeno--r",(<i className="fas fa-trash-alt"/>));
 
 export const BotonMenos = botonGenerator("boton__Rojo",(<i className="fas fa-minus"/>));
 
@@ -105,14 +105,14 @@ export const BotonRemovePequeño = botonGenerator("boton__Rojo--Pequeño",(<i cl
 
 export const BotonAddProveedor = botonGenerator("boton__verdeClaro--Pequeño",(<i className="fas fa-user-plus"/>));
 
-export const BotonDeletePequeno = botonGenerator("boton__outline-maspequeno--r ml-3",(<i className="fas fa-trash-alt"/>));
+export const BotonDeletePequeno = botonGenerator("boton__outline-maspequeno--r",(<i className="fas fa-trash-alt"/>));
 
-export const BotonProcesarPequeno = botonGenerator("boton__outline-pequeno--c ml-3",(<i className="fas fa-check-square"/>));
+export const BotonProcesarPequeno = botonGenerator("boton__outline-pequeno--c",(<i className="fas fa-check-square"/>));
 
-export const BotonPDFpequeno = botonGenerator("boton__outline-pequeno--r ml-3",(<i className="fas fa-file-pdf"/>));
-export const BotonCashRegister = botonGenerator("boton__outline-pequeno--r ml-3",(<i className="fas fa-cash-register"></i>));
-export const BotonCashRegisterAperturar = botonGenerator("boton__outline-pequeno--c ml-3",(<i className="fas fa-cash-register"></i>));
-export const BotonAperturar = botonGenerator("boton__outline-pequeno--c ml-3",(<i className="fas fa-lock-open"></i>))
+export const BotonPDFpequeno = botonGenerator("boton__outline-pequeno--r",(<i className="fas fa-file-pdf"/>));
+export const BotonCashRegister = botonGenerator("boton__outline-pequeno--r",(<i className="fas fa-cash-register"></i>));
+export const BotonCashRegisterAperturar = botonGenerator("boton__outline-pequeno--c",(<i className="fas fa-cash-register"></i>));
+export const BotonAperturar = botonGenerator("boton__outline-pequeno--c",(<i className="fas fa-lock-open"></i>))
 
 export const BotonInformacion = botonGenerator("boton__outline-pequeno--y",(<i className="fas fa-info"></i>))
 

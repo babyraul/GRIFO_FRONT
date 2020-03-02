@@ -39,7 +39,7 @@ class turnosDetalle extends React.Component{
                 movCajas:[]
             },
             //Info de usuarios por sucursal
-            IdUsuario:1,
+            IdUsuario:0,
             dataUser: {
                 usuariosSucursal:[]
             },
@@ -78,7 +78,7 @@ class turnosDetalle extends React.Component{
           img.crossOrigin = "anonymous";
           // img.style.height = "40px";
           // img.style.width = "40px";
-          console.log("getLogos ",data)
+        //   console.log("getLogos ",data)
           img.src = data.url
         });
       }
@@ -138,7 +138,7 @@ class turnosDetalle extends React.Component{
         try {
             const response = await fetch(`/api/turnos/movimientosTurno/${IdTurno}`);
             const data = await response.json();
-            console.log(data)
+            // console.log(data)
             if(data.movCajas.length == 0){
                 this.setState({
                     loading: true,
@@ -197,6 +197,7 @@ class turnosDetalle extends React.Component{
         if(e.target.value == 0){
             this.setState({
                 IdTurno: 0,
+                mostrarTurno: true
             })
         }
         this.obtenerTurnos(e.target.value);
@@ -215,9 +216,11 @@ class turnosDetalle extends React.Component{
             const data = await response.json();
             this.setState({
                 loading: false,
-                dataTur: data
+                dataTur: data,
+                mostrarTurno: true
+
             })
-           console.log("turnos: ",data)
+        //    console.log("turnos: ",data)
         }catch(error){
             this.setState({loading: false, error: error})
         }
@@ -226,7 +229,7 @@ class turnosDetalle extends React.Component{
 
     handleChangeTurno = (e)=>{
         const {name,value}= e.target
-        console.log(e.target.value)
+        // console.log(e.target.value)
         this.setState({
             [name]:value,
             PDF:true
@@ -246,24 +249,31 @@ class turnosDetalle extends React.Component{
     }
 
     handleChangeFechaBusqueda = async(e)=>{
+        console.log(e.target.name, e.target.value, "aaaa")
         const {name,value}= e.target
         this.setState({
             [name]:value,
-            PDF:true
+            PDF:true,
+            mostrarTurno: true,
         })
         this.setState({loading:true, error:null})
-        try {
-            const response = await fetch(`/api/turnos/turnosCaj/${this.state.IdCaja}/${e.target.value}/${this.state.IdUsuario}`);
-            const data = await response.json();
-            this.setState({
-                loading: false,
-                dataTur: data
-            })
-           console.log("turnos: ",data)
-        }catch(error){
-            this.setState({loading: false, error: error})
+        if(this.state.IdCaja == 0 || this.state.fechaBusquedaInicio == '' || this.state.fechaBusquedaFin == '' ||this.state.IdUsuario == 0){
+            console.log("bbbbb")
+        } else {
+            try {
+                await this.obtenerMovimientos(0);
+                const response = await fetch(`/api/turnos/turnosCaj/${this.state.IdCaja}/${this.state.fechaBusquedaInicio}/${this.state.fechaBusquedaFin}/${this.state.IdUsuario}`);
+                const data = await response.json();
+                this.setState({
+                    loading: false,
+                    dataTur: data
+                })
+            //    console.log("turnos: ",data)
+            }catch(error){
+                this.setState({loading: false, error: error})
+            }
         }
-        this.obtenerMovimientos(0);
+        
     }
     //Trae la fecha actual
     ToDay = () => {
@@ -295,7 +305,7 @@ class turnosDetalle extends React.Component{
           doc.internal.pageSize.width || doc.internal.pageSize.getWidth();
         doc.setFontSize(13);
 
-        console.log(this.state.dataTur)
+        // console.log(this.state.dataTur)
 
         const logoP = this.loadImage(this.state.dataTur.turnos[0].Ruc); //Cambiar por Files/Logos
         const logo = await logoP;
@@ -368,7 +378,7 @@ class turnosDetalle extends React.Component{
       }
 
       fechaFin = (fecha) => {
-          console.log(fecha)
+        //   console.log(fecha)
         if(fecha == null){
             return "En curso"
         } else {
@@ -469,9 +479,9 @@ class turnosDetalle extends React.Component{
                     <div className="almacenDiv" hidden={this.state.mostrarTurno}>
                          <b className="ml-4">Observación: </b>
                          <div className="input__Almacen">
-                            <b> 
+                            <label> 
                                 {turnDetalle.length != 0? turnDetalle[0].Observacion==''?"No hubo observaciones":turnDetalle[0].Observacion:""}
-                            </b> 
+                            </label> 
                         </div>
                     </div>
                 </div>

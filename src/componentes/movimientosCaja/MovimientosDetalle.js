@@ -39,40 +39,40 @@ class MovimientosDetalle extends React.Component{
                 <div className="almacenForm">
                     <div className="almacenDiv">
                         <div className="input__Almacen">
-                            <b className="ml-4">Hora: <Moment format="h:mm:ss a">{MovDetalle[0].FechaHora}</Moment></b>
+                            <b className="ml-4"> Hora: {MovDetalle[0].FechaHora ?<Moment format="h:mm:ss a">{MovDetalle[0].FechaHora}</Moment>:""}</b>
                         </div>
                     </div>
                     <div className="almacenDiv">
                         <div className="input__Almacen">
-                            <b className="ml-4">Fecha: <Moment format="D MMM YYYY">{MovDetalle[0].FechaHora}</Moment></b>  
+                            <b className="ml-4">Fecha: {MovDetalle[0].FechaHora ?<Moment format="D MMM YYYY">{MovDetalle[0].FechaHora}</Moment>:""}</b>  
                         </div>      
                     </div>
                     <div className="almacenDiv">
                         <div className="input__Almacen">
-                            <b className="ml-4">Aprobado por: {MovDetalle[0].Supervisor}</b>
+                            <b className="ml-4">Aprobado por: {MovDetalle[0].Supervisor? MovDetalle[0].Supervisor:""}</b>
                         </div>
                     </div>
                     <div className="almacenDiv">
                         <div className="input__Almacen">
-                            <b className="ml-4">Tipo de movimiento: {MovDetalle[0].Tipo}</b>
-                        </div>
-                    </div>
-
-                    <div className="almacenDiv">
-                        <div className="input__Almacen">
-                            <b className="ml-4">Monto: {MovDetalle[0].Monto}</b>
+                            <b className="ml-4">Tipo de movimiento: {MovDetalle[0].Tipo ? MovDetalle[0].Tipo:""}</b>
                         </div>
                     </div>
 
                     <div className="almacenDiv">
                         <div className="input__Almacen">
-                            <b className="ml-4">Saldo: {MovDetalle[0].Saldo}</b>
+                            <b className="ml-4">Monto: {MovDetalle[0].Monto? MovDetalle[0].Monto:""}</b>
                         </div>
                     </div>
 
                     <div className="almacenDiv">
                         <div className="input__Almacen">
-                            <b className="ml-4">Observación: {MovDetalle[0].Observacion}</b>
+                            <b className="ml-4">Saldo: {MovDetalle[0].Saldo?MovDetalle[0].Saldo:""}</b>
+                        </div>
+                    </div>
+
+                    <div className="almacenDiv">
+                        <div className="input__Almacen">
+                            <b className="ml-4">Observación: {MovDetalle[0].Observacion ? MovDetalle[0].Observacion:""}</b>
                         </div>
                     </div>
                 </div>
