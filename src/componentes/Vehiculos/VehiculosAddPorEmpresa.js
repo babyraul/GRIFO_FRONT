@@ -1,6 +1,7 @@
 import React from 'react';
 import VehiculosForm from './VehiculosForm.js';
 import {Link} from 'react-router-dom';
+import { BotonGuardarLetras, BotonCancelar } from "../Plantillas/Botones";
 
 class VehiculosAdd extends React.Component{
 
@@ -67,30 +68,29 @@ class VehiculosAdd extends React.Component{
     render(){
         return(
             <React.Fragment>
-                <div className="container text-right">
-                    <div className="row justify-content-md-center">
-                        <div className="col col-lg-12"  >
-                            <div className="card cardEmpresas bg-light ">
-                                <div className=" bg-dark text-white text-center card-header">Vehículos para Traslado</div>{/* Dinamico la Serie y número correlativo */}
 
-                                <div className="card-body">
-                                    <form onSubmit={this.newVehiculo}>
-                                    <VehiculosForm
-                                        state={this.state}
-                                        handleChangeUnicos={this.handleChangeUnicos}
-                                    />
-                                    <div align="center">
-                                        <Link className="btn btn-secondary m-3" to="/empresas/vehiculos">
-                                            Volver
-                                        </Link>
-                                        <button className="btn btn-primary" type="submit">Guardar <i className="ml-1 fa fa-save"></i></button>
-                                        </div>
-                                    </form>
-                                </div>
-                            </div>
+                <div className="ml-4 mt-4">
+                    <BotonCancelar to="/empresas/vehiculos"/>
+                </div>
+
+                <form onSubmit={this.newVehiculo} className="d-flex justify-content-center">
+                    <div className="almacenForm">
+                        <div className="AlmacenBoton">
+                            <BotonGuardarLetras type="submit"/>
+                        </div>
+                        {/* <button className="btn btn-primary" type="submit">Guardar <i className="ml-1 fa fa-save"></i></button> */}
+                        <VehiculosForm
+                            state={this.state}
+                            handleChangeUnicos={this.handleChangeUnicos}
+                        />
+                        <div align="center">
+                            {/* <Link className="btn btn-secondary m-3" to="/empresas/vehiculos">
+                                    Volver
+                                </Link> */}
+                            
                         </div>
                     </div>
-                </div>
+                </form>
             </React.Fragment>
         )
         

@@ -4,13 +4,14 @@ import ReactTable from "react-table";
 import "react-table/react-table.css";
 import matchSorter from 'match-sorter';
 import {Link} from 'react-router-dom';
+import { BotonEditar, BotonCancelar } from "../Plantillas/Botones";
 
 class TransportistasDeEmpresaList extends React.Component {
 
     render(){
         return (
                 <ReactTable
-                width='100%'  
+                // width='100%'  
                 data={this.props.transportistasFiltrados}
                 filterable
                 defaultFilterMethod={(filter, row) =>
@@ -21,9 +22,9 @@ class TransportistasDeEmpresaList extends React.Component {
                     {
                     Header: "Empleado",
                     id:"Empleado",
-                    accessor: "Empleado",
-                    width:'8%',
-                    headerClassName:'card-header bg-dark text-white',
+                    // accessor: "Empleado",
+                    width:300,
+                    // headerClassName:'card-header bg-dark text-white',
                     accessor: d => d.Empleado,
                     filterMethod: (filter, rows) =>
                         matchSorter(rows, filter.value, { keys: ["Empleado"] }),
@@ -32,20 +33,20 @@ class TransportistasDeEmpresaList extends React.Component {
                 {
                     Header: "Categoria",
                     id:"Categoria",
-                    accessor: "Categoria",
-                    width:'25%',
-                    headerClassName:'card-header bg-dark text-white',
+                    // accessor: "Categoria",
+                    width:120,
+                    // headerClassName:'card-header bg-dark text-white',
                     accessor: d => d.Categoria,
                     filterMethod: (filter, rows) =>
                         matchSorter(rows, filter.value, { keys: ["Categoria"] }),
                     filterAll: true
                 },
                 {
-                    Header: "NumeroLicencia",
+                    Header: "Numero Licencia",
                     id:"NumeroLicencia",
-                    accessor: "NumeroLicencia",
-                    width:'10%',
-                    headerClassName:'card-header bg-dark text-white',
+                    // accessor: "NumeroLicencia",
+                    width:240,
+                    // headerClassName:'card-header bg-dark text-white',
                     accessor: d => d.NumeroLicencia,
                     filterMethod: (filter, rows) =>
                         matchSorter(rows, filter.value, { keys: ["NumeroLicencia"] }),
@@ -54,9 +55,9 @@ class TransportistasDeEmpresaList extends React.Component {
                 {
                     Header: "Estado",
                     id:"Estado",
-                    accessor: "Estado",
-                    width:'8%',
-                    headerClassName:'card-header bg-dark text-white',
+                    // accessor: "Estado",
+                    width:120,
+                    // headerClassName:'card-header bg-dark text-white',
                     accessor: d => d.Estado,
                     filterMethod: (filter, rows) =>
                         matchSorter(rows, filter.value, { keys: ["Estado"] }),
@@ -65,9 +66,9 @@ class TransportistasDeEmpresaList extends React.Component {
                 {
                     Header: "DNI",
                     id:"DNI",
-                    accessor: "DNI",
-                    width:'8%',
-                    headerClassName:'card-header bg-dark text-white',
+                    // accessor: "DNI",
+                    width:120,
+                    // headerClassName:'card-header bg-dark text-white',
                     accessor: d => d.DNI,
                     filterMethod: (filter, rows) =>
                         matchSorter(rows, filter.value, { keys: ["DNI"] }),
@@ -76,9 +77,9 @@ class TransportistasDeEmpresaList extends React.Component {
                 {
                     Header: "Celular",
                     id:"Celular",
-                    accessor: "Celular",
+                    // accessor: "Celular",
                     width:150,
-                    headerClassName:'card-header bg-dark text-white',
+                    // headerClassName:'card-header bg-dark text-white',
                     accessor: d => d.Celular,
                     filterMethod: (filter, rows) =>
                         matchSorter(rows, filter.value, { keys: ["Celular"] }),
@@ -87,19 +88,15 @@ class TransportistasDeEmpresaList extends React.Component {
                 {
                     Header: "Editar",
                     filterable: false,
-                    headerClassName: "card-header bg-dark text-white",
+                    // headerClassName: "card-header bg-dark text-white",
                     width: 150,
                     Cell: original => {
                       return (
-                          <div align="center">
-                            <Link
+                            <BotonEditar
                                 to={`${this.props.state.return}` + original.original.IdTransportista}
                                 className="btn btn-outline-primary"
                                 title="Editar"
-                            >
-                                <i className="fa fa-edit" title="Editar"></i>
-                            </Link>
-                        </div>
+                            />
                     );
                 },
             },

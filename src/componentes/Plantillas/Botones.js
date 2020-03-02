@@ -59,6 +59,12 @@ export const BotonCancelarLetras = botonGenerator (
                                                     "Cancelar"
                                                   );
 
+export const BotonCerrarCajaLetras = botonGenerator (
+                                                    "boton__Rojo--letras",
+                                                    (<span>Cerrar Caja</span>),
+                                                    "Cancelar"
+                                                  );
+
 export const BotonBuscar = botonGenerator (
                                             "boton__pequeno--g",
                                             (<i className="fas fa-download"/>),
@@ -104,6 +110,14 @@ export const BotonDeletePequeno = botonGenerator("boton__outline-maspequeno--r",
 export const BotonProcesarPequeno = botonGenerator("boton__outline-pequeno--c",(<i className="fas fa-check-square"/>));
 
 export const BotonPDFpequeno = botonGenerator("boton__outline-pequeno--r",(<i className="fas fa-file-pdf"/>));
+export const BotonCashRegister = botonGenerator("boton__outline-pequeno--r",(<i className="fas fa-cash-register"></i>));
+export const BotonCashRegisterAperturar = botonGenerator("boton__outline-pequeno--c",(<i className="fas fa-cash-register"></i>));
+export const BotonAperturar = botonGenerator("boton__outline-pequeno--c",(<i className="fas fa-lock-open"></i>))
+
+export const BotonInformacion = botonGenerator("boton__outline-pequeno--y",(<i className="fas fa-info"></i>))
+
 export const BotonMonedas = botonGenerator("boton__Amarillo--SinLetras",(<i className="fas fa-tags"></i>));
 export const BotonVehiculos = botonGenerator("boton__Negro--SinLetras",(<i className="fas fa-car"></i>));
-export const BotonConductores = botonGenerator("boton__verdeOscuro",(<i class="fas fa-biking"></i>));
+export const BotonConductores = botonGenerator("boton__verdeOscuro",(<i className="fas fa-biking"></i>));
+export const BotonCheck = botonGenerator("boton__verdeClaro--Pequeño",(<i className="fas fa-check-square"></i>));
+export const BotonConfiguracion = botonGenerator("boton__outline-pequeno--yConf",(<i className="fas fa-cogs"></i>));

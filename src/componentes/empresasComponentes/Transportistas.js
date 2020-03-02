@@ -4,6 +4,7 @@ import LinkButton from "../../componentes/LinkButton";
 import {Link} from 'react-router-dom';
 import PageLoading from '../PageLoading.js';
 import TransportistasDeEmpresaList from '../Transportistas/TransportistasDeEmpresaList.js'
+import { BotonGuardarLetras,BotonAdd, BotonCancelar } from "../Plantillas/Botones";
 
 class Transportistas extends React.Component{
 
@@ -11,6 +12,7 @@ class Transportistas extends React.Component{
         super()
         this.state={
             Estado:'activo',
+            checkEstado:true,
             mostrarButtonAdd:true,
             dataTransportistas: {
                 Transportistas:[]
@@ -27,7 +29,7 @@ class Transportistas extends React.Component{
     componentDidMount(){
         this.getEmpresas();
         this.obtenerTransportistas()
-        this.intervalo=setInterval(this.obtenerTransportistas,1000)
+        // this.intervalo=setInterval(this.obtenerTransportistas,1000)
 
     } 
 
@@ -87,6 +89,20 @@ class Transportistas extends React.Component{
             await this.obtenerTransportistas(0);
         }
     }
+    EstadoChange = (e) => {
+        if(this.state.Estado == 'activo'){
+            this.setState({
+                Estado: 'inactivo',
+                checkEstado: false
+            });
+        } else if (this.state.Estado == 'inactivo'){
+            this.setState({
+                Estado: 'activo',
+                checkEstado: true
+            });
+        }
+       
+    }
 
     render(){
         // if(this.state.loading === true && this.state.dataTransportistas=== undefined){
@@ -111,56 +127,77 @@ class Transportistas extends React.Component{
             }
             return(
                 <React.Fragment>
-                    <div className="container" >
-                        <div  className="row justify-content-md-center">
-                            <div className="col s8" >
-                                <form>
-                                    <div className="row form-group col-12">
-                                        <label className="labelAlmacen mr-3">Empresa</label>
-                                        <select
-                                            required
-                                            className="btn btn-outline-dark dropdown-toggle col-xs-2 mr-4"
-                                            aria-haspopup="true"
-                                            name="IdEmpresa"
-                                            value={this.state.buscarEmpresa}
-                                            onChange={this.EmpresaChange}
-                                        >
-                                            <option>Seleccionar Empresa</option>
-                                            {this.state.dataEmpresas.map(empresa => {
-                                            return (
-                                                <option
-                                                key={empresa.ID}
-                                                value={empresa.ID}
-                                                >
-                                                {empresa.RazonSocial}
-                                                </option>
-                                            );
-                                            })}
-                                        </select>
-                                        <div align ="right" className="mr-4 mb-2"  >
-                                            {/* <label>FALTA SELECCIONAR LA EMPRESA Y QUE SEAN ACTIVOS (PARECIDO A EMPLEADOS - REVISAR SI ES NECESARIO CAMBIAR EL BACK Y EN LUGAR DE MANDARLO DEL USER, MANDARLO DEL SELECCIONADO  )</label> */}
-                                            <LinkButton hidden={this.state.mostrarButtonAdd} title="Nuevo Transportista" className="btn btn-outline-primary ml-1 mr-1" state={this.state} to={`/transportistas/addPorEmpresa/${this.state.IdEmpresa}`}><i className="ml-1 fa fa-plus-square" ></i></LinkButton>
-                                            {/* <button title="Guardar PDF" className="btn btn-outline-danger ml-1 mr-1" onClick={this.handleSavePDF}> <i className="fas fa-file-pdf" ></i></button> */}
+                    <div className="ml-4 mt-4">
+                        <BotonCancelar to="/empresas"/>
+                    </div>
+                            <form className="d-flex justify-content-center">
+                                <div className="almacenForm">
+                                    <div className="almacenDiv">
+                                        <b className="labelAlmacen mr-3">Empresa</b>
+                                        <div className="input__Almacen">
+                                            <select
+                                                required
+                                                className="input__linea"
+                                                aria-haspopup="true"
+                                                name="IdEmpresa"
+                                                value={this.state.buscarEmpresa}
+                                                onChange={this.EmpresaChange}
+                                            >
+                                                <option>Seleccionar Empresa</option>
+                                                {this.state.dataEmpresas.map(empresa => {
+                                                return (
+                                                    <option
+                                                    key={empresa.ID}
+                                                    value={empresa.ID}
+                                                    >
+                                                    {empresa.RazonSocial}
+                                                    </option>
+                                                );
+                                                })}
+                                            </select>
+                                            <div align ="right" className="mr-4 mb-2"  >
+                                                {/* <label>FALTA SELECCIONAR LA EMPRESA Y QUE SEAN ACTIVOS (PARECIDO A EMPLEADOS - REVISAR SI ES NECESARIO CAMBIAR EL BACK Y EN LUGAR DE MANDARLO DEL USER, MANDARLO DEL SELECCIONADO  )</label> */}
+                                                {/* <LinkButton hidden={this.state.mostrarButtonAdd} title="Nuevo Transportista" className="btn btn-outline-primary ml-1 mr-1" state={this.state} to={`/transportistas/addPorEmpresa/${this.state.IdEmpresa}`}><i className="ml-1 fa fa-plus-square" ></i></LinkButton> */}
+                                                <BotonAdd
+                                                    hidden={this.state.mostrarButtonAdd} title="Nuevo Transportista" className="" state={this.state} to={`/transportistas/addPorEmpresa/${this.state.IdEmpresa}`}
+                                                />
+                                                {/* <button title="Guardar PDF" className="btn btn-outline-danger ml-1 mr-1" onClick={this.handleSavePDF}> <i className="fas fa-file-pdf" ></i></button> */}
+                                            </div>
                                         </div>
+                                        <div className="almacenDiv">
+                                            <b>Activos</b>
+                                            <div className="input__Almacen">
+                                                <label className="checkbox-toggle">
+                                                    <div className="toggle">
+                                                        <input
+                                                        type="checkbox"
+                                                        name="Estado"
+                                                        className="toggle-state"
+                                                        onChange={this.EstadoChange}
+                                                        defaultChecked={this.state.Estado}
+                                                        />
+                                                        <div className="toggle-inner">
+                                                        <div className="indicator"/>
+                                                        </div>
+                                                        <div className="active-bg"/>
+                                                    </div>
+                                                </label>
+                                        </div>
+                                </div>
                                     </div>
-                                </form>
-                                <br></br>
-                                
-                                <TransportistasDeEmpresaList
-                                    state = {this.state}
-                                    transportistasFiltrados = {transportistasFiltrados}
-                                />
-
-                                <div align ="right" >
+                                    <TransportistasDeEmpresaList
+                                        state = {this.state}
+                                        transportistasFiltrados = {transportistasFiltrados}
+                                    />
+                                </div>
+                            </form>
+                                {/* <div align ="right" >
                                     <label>Estado de Transportistas</label>
                                         <select onChange={this.EstadoChange} className="btn btn-outline-dark dropdown-toggle m-5" aria-haspopup="true" aria-expanded="false">
                                             <option value="activo">Activos</option>
                                             <option value="inactivo">Inactivos</option>
                                         </select>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+                                    </div> */}
                 </React.Fragment>
             )
         }

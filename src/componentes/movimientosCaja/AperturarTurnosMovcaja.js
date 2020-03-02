@@ -35,6 +35,8 @@ import Notify from '../Notify';
 import { isNull } from 'util';
 import { tsMethodSignature } from '@babel/types';
 
+import { BotonCashRegister,BotonCheck,BotonCerrarCajaLetras,BotonCashRegisterAperturar,BotonAperturar, BotonAdd, BotonCancelar, BotonGuardar } from "../Plantillas/Botones";
+
 
 
 class AperturarTurnosMovcaja extends React.Component{
@@ -47,6 +49,7 @@ class AperturarTurnosMovcaja extends React.Component{
             },
 //Modales
             modalIsOpen: false,
+            modalIsOpenConfirmarSupervisor: false,
             modalIsOpenCierre:false,
 //Datos del usuario
             //IdUsuario:1,//Se borrará cuando se obtenga el ID del usuario registrado
@@ -100,7 +103,7 @@ class AperturarTurnosMovcaja extends React.Component{
             SupervisorMov:'',
             PasswordMov:'',
             ConfirmacionMov:false,
-            TipoMovimiento:'Seleccionar',
+            TipoMovimiento:'Entrada',
             Monto:0,
             Observacion:'',
 //Billetes
@@ -385,7 +388,7 @@ class AperturarTurnosMovcaja extends React.Component{
         this.setState({
             TipoMovimiento: e.target.value
         })
-        //console.log("HCTipoMovimiento: ",this.state.MontoFinalEfectivoSistemaTemp)
+        console.log("TipoMovimiento: ",e.target.value)
     }
 
     confirmaSupervisorMov = async(e) => { //Debe mandar el Id del supervisor y la contraseña y en la base confirmar que está bien retornando un estado "coinciden" o "no coinciden"
@@ -561,7 +564,7 @@ class AperturarTurnosMovcaja extends React.Component{
     LimpiarPantalla = () => {
         this.setState({
             IdSupervisorMov: null, //Cambiar por el ID del supervisor que seleccione en el movimiento
-            TipoMovimiento:'Seleccionar',
+            TipoMovimiento:'Entrada',
             Monto:0,
             MontoFinalEfectivoSistemaTemp:this.state.MontoFinalEfectivoSistema,
             Observacion:"",
@@ -875,7 +878,7 @@ class AperturarTurnosMovcaja extends React.Component{
                         'MS: ',this.state.MontoSalidas, ' - ',
                         'MFVC: ', this.state.MontoVentasContadoTotalSistema
                         )
-            this.handleSavePDF();
+            // this.handleSavePDF();
         }catch(error){
             this.setState({loading: false, error: error})
         }
@@ -968,7 +971,7 @@ class AperturarTurnosMovcaja extends React.Component{
             SupervisorMov:'',
             PasswordMov:'',
             ConfirmacionMov:false,
-            TipoMovimiento:'Seleccionar',
+            TipoMovimiento:'Entrada',
             Monto:0,
             Observacion:'',
             loading: true,
@@ -1706,17 +1709,22 @@ class AperturarTurnosMovcaja extends React.Component{
     confirmacionSupervisor = () =>{
         //console.log("funcion ",this.state.SupEnMov)
         if(this.state.SupEnMov == 1)
-            return (
-                <div  className="row form-group col-12">                  
-                <label className="col-2">Superv. </label>
-                <input type="text" className="form-control col-2" name="SupervisorMov" value={this.state.SupervisorMov} placeholder="Usuario" onChange={this.handleChange}></input>
-                <label className="col-3">Contraseña: </label>
-                <input type="password" className="form-control col-3" name="PasswordMov" value={this.state.PasswordMov} placeholder="Contraseña" onChange={this.handleChange}></input>
-                <div className="col-1"></div>
-                <button className="btn btn-outline-primary col-1 fa fa-check-square" onClick={this.confirmaSupervisorMov}></button> {/* Si la contraseña del supervisor esta correcta, va a cambiar un estado para que se muestre el boton guardar */}
-                <div className="col-10"></div>
+            return (<React.Fragment>
+                <div className="almacenForm">
+                    <div className="almacenDiv">     
+                        <div className="input__Almacen">           
+                            <b className="ml-1">Sup.</b>
+                            <input type="text" className="input__linea col-4" name="SupervisorMov" value={this.state.SupervisorMov} placeholder="Usuario" onChange={this.handleChange}></input>
+                            <b className="ml-1">Contra.</b>
+                            <input type="password" className="input__linea col-4 " name="PasswordMov" value={this.state.PasswordMov} placeholder="Contraseña" onChange={this.handleChange}></input>
+                            <BotonCheck
+                                onClick={this.confirmaSupervisorMov}
+                            />
+                            {/* <button className="btn btn-outline-primary fa fa-check-square" onClick={this.confirmaSupervisorMov}></button> Si la contraseña del supervisor esta correcta, va a cambiar un estado para que se muestre el boton guardar */}
+                        </div>
+                    </div>
                 </div>
-            )
+            </React.Fragment>)
         else {
             //Acá debe ir el que hacer cuando la empresa configura que el vendedor no puede realizar un movimiento sin la aprobacion del supervisor 
             
@@ -1726,40 +1734,114 @@ class AperturarTurnosMovcaja extends React.Component{
             // )
         }
     }
+
+    openModalConfirmarSupervisor = () => {
+        this.setState({
+            modalIsOpenConfirmarSupervisor:true
+        })
+    }
+
+    handleCloseModalConfirmarSupervisor = () => {
+        this.setState({
+            modalIsOpenConfirmarSupervisor:false, 
+            // Confirmacion:false
+        })
+    }
+
+    getBotonTipoComprobante = (tipoMovimiento,NombreDocSunat) => {
+        /********LOS BOTONES DE BOLETA Y FACTURA SE MUESTRAN NORMAL**** */
+        if (tipoMovimiento=="Entrada") {
+            return(
+                <React.Fragment>
+                    <button
+                        type="button"
+                        className={
+                            this.state.TipoMovimiento === tipoMovimiento
+                            ? "preventa__tipo--comprobante--item--active"
+                            : "preventa__tipo--comprobante--item"
+                            }
+                        name="TipoMovimiento" 
+                        onClick={this.handleChangeTipoMovimiento} 
+                        value="Entrada"
+                        // value={this.state.MovimientosCaja}
+                        // onClick={()=>this.handleTipoComprobante(IdTipoDocumentoSunat)}
+                    >
+                    {NombreDocSunat}
+                    </button>
+                </React.Fragment>
+            )
+        } else {
+            return(
+            /******PARA EL BOTON FACTURA, SI NO ES RUSS LO MUESTRA, SINO NO MUESTRA NADA**** */
+            <React.Fragment>
+                <button
+                    type="button"
+                    className={
+                        this.state.TipoMovimiento === tipoMovimiento
+                        ? "preventa__tipo--comprobante--item--active"
+                        : "preventa__tipo--comprobante--item"
+                        }
+                    name="TipoMovimiento" 
+                    onClick={this.handleChangeTipoMovimiento} 
+                    value="Salida"
+                        // value={this.state.MovimientosCaja}
+                        // onClick={()=>this.handleTipoComprobante(IdTipoDocumentoSunat)}
+                >
+                {NombreDocSunat}
+                </button>
+            </React.Fragment>
+            )
+        }
+}
+
     render(){
         if(this.state.loading === true && this.state.data=== undefined){
             return <PageLoading/>;
         }
-        // if(this.state.data.movCajas.length === 0){
-        //     return (
-        //         <div>
-        //             <h4>No se encontraron registros...</h4>
-        //         </div>
-        //     );
-        // }
         else{
             if(this.state.data.error){
                 return `Error: ${this.state.error.message}`;
             }
             return(
                 <React.Fragment>
-                    <Header
-                        parent_icon={parent_icon_header}
-                        child_icon={child_icon_header}
-                        parent="Caja"
-                        child="Detalles"
-                    />
-                    <div className="container text-left">
-                        <div className="row justify-content-md-center">
-                            <div className="col col-lg-12"  >
-                                <div className="card cardEmpresas bg-light ">
-                                <div className=" bg-dark text-white text-center card-header">Caja </div>
-                                <div className="card-body">
-                                <div className="row form-group col-12"> 
+                { this.state.show && <div className="preventa__container">
+                    <div className="preventa">
+                    <div className="encabezado">
+                        <div className="preventa__tipo--comprobante">
+                            {/* <select required className="btn btn-outline-dark dropdown-toggle col-3" name="TipoMovimiento" onChange={this.handleChangeTipoMovimiento} value={this.state.TipoMovimiento} aria-haspopup="true" aria-expanded="false" > */}
+                            { this.getBotonTipoComprobante("Entrada","Entrada") }
+                            { this.getBotonTipoComprobante("Salida","Salida") }
+                                {/* <option value="Entrada" >Entrada</option>
+                                <option value="Salida" >Salida</option> */}
+                            {/* </select> */}
+                            <BotonCashRegister onClick={this.handleClickNuevoCierre}/>
+                        </div>
+                        <div className="preventa__tipo--comprobante">
+                                    <MovimientosCaja 
+                                        handleCloseModalConfirmarSupervisor = {this.handleCloseModalConfirmarSupervisor}
+                                        openModalConfirmarSupervisor = {this.openModalConfirmarSupervisor}
+                                        handleClickNuevo = {this.handleClickNuevo}
+                                        state = {this.state} 
+                                        addMovimientoCaja = {this.addMovimientoCaja}
+                                        confirmaSupervisorMov = {this.confirmaSupervisorMov}
+                                        handleChange = {this.handleChange}
+                                        handleChangeTipoMovimiento = {this.handleChangeTipoMovimiento}
+                                        handleChangeMonto = {this.handleChangeMonto}
+                                        handleChangeArqueo = {this.handleChangeArqueo}
+                                        modalIsOpenCierre = {this.modalIsOpenCierre}
+                                        handleClickNuevoCierre = {this.handleClickNuevoCierre}
+                                        handleCloseModalCierre = {this.handleCloseModalCierre}
+                                        CerrarTurno = {this.CerrarTurno}
+                                        CalcularArqueo = {this.CalcularArqueo}
+                                        confirmacionSupervisor = {this.confirmacionSupervisor}
+                                        montoEntradasVacio = {this.montoEntradasVacio}
+                                    />
+                    
+                        </div>
+                        </div></div></div>
+                    }
                                 {/* div para el espaciado entre "Caja" y la seccion de "Lista de movimientos"  */}
-                                    <div className="col-5"></div>
-                                    <div className="col-5">
-                                    { !this.state.show && <button className="btn btn-outline-primary col-5" onClick={this.handleClickNuevo}>Aperturar</button> }
+                                    { !this.state.show && <BotonCashRegisterAperturar onClick={this.handleClickNuevo}/> }
                                         <Modal
                                             isOpen={this.state.modalIsOpen} onClose={this.handleCloseModal}
                                         >
@@ -1774,85 +1856,122 @@ class AperturarTurnosMovcaja extends React.Component{
                                             />
                                         </Modal>
                                         {/* cambiar el onclick del boton de la linea anterior por "AperturarCerrarTurno" Se supone que si esta aperturado, el boton que se debe mostrar debe ser cerrar y visceversa */}
-                                    </div>
-                                </div>
-                                {/* "Lista de Movimientos" con "Movimientos de Caja" */}
-                                { this.state.show && 
-                                <MovimientosCaja 
-                                    handleClickNuevo = {this.handleClickNuevo}
-                                    state = {this.state} 
-                                    addMovimientoCaja = {this.addMovimientoCaja}
-                                    confirmaSupervisorMov = {this.confirmaSupervisorMov}
-                                    handleChange = {this.handleChange}
-                                    handleChangeTipoMovimiento = {this.handleChangeTipoMovimiento}
-                                    handleChangeMonto = {this.handleChangeMonto}
-                                    handleChangeArqueo = {this.handleChangeArqueo}
-                                    modalIsOpenCierre = {this.modalIsOpenCierre}
-                                    handleClickNuevoCierre = {this.handleClickNuevoCierre}
-                                    handleCloseModalCierre = {this.handleCloseModalCierre}
-                                    CerrarTurno = {this.CerrarTurno}
-                                    CalcularArqueo = {this.CalcularArqueo}
-                                    confirmacionSupervisor = {this.confirmacionSupervisor}
-                                    montoEntradasVacio = {this.montoEntradasVacio}
-                                />}
+                                   
+                                    {/* "Lista de Movimientos" con "Movimientos de Caja" */}
+                                    
                                 
-                                </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
                 </React.Fragment>
             )
         }
     }
 }
 
+// class ConfirmacionSupervisor extends React.Component{
+//     render(){
+//         if(this.props.state.SupEnMov == 1)
+//             return (<React.Fragment>
+//                 <div className="almacenForm">
+//                     <div className="almacenDiv">                 
+//                         <b className="">Supervisor </b>
+//                         <div className="input__Almacen">
+//                             <input type="text" className="input__linea" name="SupervisorMov" value={this.props.state.SupervisorMov} placeholder="Usuario" onChange={this.props.handleChange}></input>
+//                         </div>
+//                     </div> 
+//                     <div className="almacenDiv">  
+//                         <b className="">Contraseña: </b>
+//                         <div className="input__Almacen">
+//                             <input type="password" className="input__linea " name="PasswordMov" value={this.props.state.PasswordMov} placeholder="Contraseña" onChange={this.props.handleChange}></input>
+                            
+//                             <button className="btn btn-outline-primary fa fa-check-square" onClick={this.props.confirmaSupervisorMov}></button> {/* Si la contraseña del supervisor esta correcta, va a cambiar un estado para que se muestre el boton guardar */}
+//                         </div>
+//                     </div>
+//                 </div>
+//             </React.Fragment>)
+//         else {
+//             //Acá debe ir el que hacer cuando la empresa configura que el vendedor no puede realizar un movimiento sin la aprobacion del supervisor 
+            
+//             // this.state.ConfirmacionMov = true;
+//             // return (
+//             //     <label className="col-12">No hay confirmación </label>
+//             // )
+//         }
+//     }
+
+// }
+
 class MovimientosCaja extends React.Component{
     render(){
         return(
-            <div className="row form-group col-12">  
-            <br/>
-            <div className="col-4">
+            <React.Fragment>
+            {/* <div className="row form-group col-12">   */}
+            {/* <div className="col-4">
             <ListMovimientos 
                 state = {this.props.state}
             />
-            </div>
+            </div> */}
             {/* formulario para registrar un movimiento */}
-            <form onSubmit={this.props.addMovimientoCaja} className="col col-8">
-                <div className="card cardEmpresas bg-light col-12">
-                    <div className=" bg-primary text-white text-center card-header">Movimientos de Caja en Efectivo</div>
-                        <div className="card-body col-12">
-                            <div className="col-12">
-                                <label className="col-2">Monto:</label>
-                                <input className="col-2" name="Monto" 
-                                onChange={this.props.handleChangeMonto} 
-                                onBlur={this.props.montoEntradasVacio}
-                                type="number" step="any" min="1" max="1000" value={this.props.state.Monto}></input>
-                                <label className="col-3">Movimiento:</label>
-                                <select required className="btn btn-outline-dark dropdown-toggle col-3" name="TipoMovimiento" onChange={this.props.handleChangeTipoMovimiento} value={this.props.state.TipoMovimiento} aria-haspopup="true" aria-expanded="false" >
-                                    <option value="Entrada" >Entrada</option>
-                                    <option value="Salida" >Salida</option>
-                                </select>
-                                <div className="row form-group col-12"></div> {/* Salto de linea antes de 'observacion' en el formulario 'Movimiento de Caja' */}
-                                <div className="row form-group col-12">
-                                    <label className="col-4">Observación:</label>
-                                    <textarea className="form-control col-8" rows="4" onChange={this.props.handleChange} name="Observacion" value={this.props.state.Observacion}></textarea>
+            <form onSubmit={this.props.addMovimientoCaja} className="d-flex justify-content-center">
+                {/* <div className="card cardEmpresas bg-light col-12"> */}
+                    {/* <div className=" bg-primary text-white text-center card-header">Movimientos de Caja en Efectivo</div> */}
+                        {/* <div className="card-body col-12"> */}
+                            <div className="almacenDiv">
+                                <b className="ml-4">Monto:</b>
+                                <div className="input__Almacen">
+                                    <input className="input__linea" name="Monto" 
+                                        onChange={this.props.handleChangeMonto} 
+                                        onBlur={this.props.montoEntradasVacio}
+                                        onFocus={(e) => e.target.select()}
+                                        type="number" step="any" min="1" max="1000" 
+                                        value={this.props.state.Monto}>
+                                    </input>
+                                    {/* <label className="col-3">Movimiento:</label>
+                                    <select required className="btn btn-outline-dark dropdown-toggle col-3" name="TipoMovimiento" onChange={this.props.handleChangeTipoMovimiento} value={this.props.state.TipoMovimiento} aria-haspopup="true" aria-expanded="false" >
+                                        <option value="Entrada" >Entrada</option>
+                                        <option value="Salida" >Salida</option>
+                                    </select> */}
+                                    {/* <div className="row form-group col-12"></div> Salto de linea antes de 'observacion' en el formulario 'Movimiento de Caja' */}
+                                    {/* <BotonAdd
+                                        type="button"
+                                        onClick={this.props.openModalConfirmarSupervisor}
+                                    /> */}
                                 </div>
-                                {/* CONFIRMACION SUPERVISOR - Se debe configurar la empresa o por permisos de roles de usuario */}
-                                {this.props.confirmacionSupervisor()}
+                                <div className="input__Almacen">
+                                    <b className="ml-4">Observación:</b>
+                                    <div className="input__Almacen">
+                                        <input className="input__linea"  onChange={this.props.handleChange} name="Observacion" value={this.props.state.Observacion}></input>
+                                    </div>
+                                    {/* CONFIRMACION SUPERVISOR - Se debe configurar la empresa o por permisos de roles de usuario */}
+                                    {this.props.confirmacionSupervisor()}
+                                    
+                                    
+                                    {/* Si es configurable, se debe cambiar la confirmacion de dos lineas de abajo */}
+                                    {/* <div className="col-10"></div> */}
+                                    { this.props.state.ConfirmacionMov && 
+                                    <div align="right">
+                                        <BotonAdd className=""/>
+                                    </div> }
+                                </div>
                                 
-                                
-                                {/* Si es configurable, se debe cambiar la confirmacion de dos lineas de abajo */}
-                                <div className="col-10"></div>
-                                { this.props.state.ConfirmacionMov && <div align="right"><button className="btn btn-outline-primary far fa-save"> Guardar</button></div> }
-                            </div>
-                        </div>
-                </div>
+                                        <ListMovimientos 
+                                            state = {this.props.state}
+                                        />
+                                </div>
+                        {/* </div> */}
+                {/* </div> */}
             </form>
-                <div className="col-12"><br/></div>
+                {/* <div className="col-12"><br/></div>
                 <div className="col-6"></div>
-                <button className="btn btn-outline-danger col-2" onClick={this.props.handleClickNuevoCierre} >Cerrar Caja <i className="fas fa-window-close"></i></button> 
+                 */}
+                {/* <Modal
+                isOpen={this.props.state.modalIsOpenConfirmarSupervisor} onClose={this.props.handleCloseModalConfirmarSupervisor}
+                >
+                    <ConfirmacionSupervisor
+                        state = {this.props.state}
+                        handleChange = {this.props.handleChange}
+                        confirmaSupervisorMov = {this.confirmaSupervisorMov}
+                    />
+                </Modal> */}
+
                 <Modal
                     isOpen={this.props.state.modalIsOpenCierre} onClose={this.props.handleCloseModalCierre}
                 >
@@ -1865,8 +1984,9 @@ class MovimientosCaja extends React.Component{
                         CalcularArqueo = {this.props.CalcularArqueo}
                         />
                     </Modal>
-                <div className="col-5"></div>
-        </div>
+                {/* <div className="col-5"></div> */}
+        {/* </div> */}
+        </React.Fragment>
         )
     }
 }
@@ -1875,66 +1995,82 @@ class TurnoApertura extends React.Component{ //Va todo el formulario de apertura
     render(){
         return(
             <React.Fragment>
-                <form>
-                    <div className="row form-group col-12">
-                        <label className="col-5">Caja: </label>
-                        <select required className="btn btn-outline-dark dropdown-toggle col-7" name="IdCaja" onChange={this.props.handleChange} value={this.props.state.IdCaja} aria-haspopup="true" aria-expanded="false" >{
-                            this.props.state.dataC.Cajas.map((obj) => {
-                                return <option key={obj.IdCaja} value={obj.IdCaja}>{obj.Nombre}</option> 
-                            })}
-                        </select>
-                    </div>
-                    {/* <div className="row form-group col-12">
-                        <label className="col-5">Usuario: </label>
-                        <select required className="btn btn-outline-dark dropdown-toggle col-7" name="IdUsuario" onChange={this.props.handleChange} value={this.props.state.IdUsuario} aria-haspopup="true" aria-expanded="false" >{
-                            this.props.state.dataU.Usuarios.map((obj) => {
-                                return <option key={obj.IdUsuario} value={obj.IdUsuario}>{obj.Usuario}</option> 
-                            })}
-                        </select>
-                    </div> */}
+                <form >
+                    <div className="almacenForm">
+                        <div className="almacenDiv">
+                            <b className="ml-4">Caja: </b>
+                            <div className="input__Almacen">
+                                <select required className="input__linea" name="IdCaja" onChange={this.props.handleChange} value={this.props.state.IdCaja}>{
+                                    this.props.state.dataC.Cajas.map((obj) => {
+                                        return <option key={obj.IdCaja} value={obj.IdCaja}>{obj.Nombre}</option> 
+                                    })}
+                                </select>
+                            </div>
+                        </div>
+                        {/* <div className="row form-group col-12">
+                            <label className="col-5">Usuario: </label>
+                            <select required className="btn btn-outline-dark dropdown-toggle col-7" name="IdUsuario" onChange={this.props.handleChange} value={this.props.state.IdUsuario} aria-haspopup="true" aria-expanded="false" >{
+                                this.props.state.dataU.Usuarios.map((obj) => {
+                                    return <option key={obj.IdUsuario} value={obj.IdUsuario}>{obj.Usuario}</option> 
+                                })}
+                            </select>
+                        </div> */}
 
-                    <div className="row form-group col-12">
-                        <label className="col-5">Supervisor: </label>
-                        <input type="text" className="form-control col-7" name="SupervisorTurno" placeholder="Usuario" onChange={this.props.handleChange}></input>
+                        <div className="almacenDiv">
+                            <b className="col-5">Supervisor: </b>
+                            <div className="input__Almacen">
+                                <input type="text" 
+                                className="input__linea" 
+                                name="SupervisorTurno" 
+                                placeholder="Usuario" 
+                                onChange={this.props.handleChange}></input>
+                            </div>
+                        </div>
+
+                        <div className="almacenDiv">
+                            <b className="col-5">Contraseña: </b>
+                            <div className="input__Almacen">
+                                <input type="password" className="input__linea" name="Password" placeholder="Contraseña" onChange={this.props.handleChange}></input>
+                                {/* <div className="col-1"></div> */}
+                                <BotonCheck title="Confirmar Supervisor" type="button" onClick={this.props.confirmaSupervisor}/> {/* Si la contraseña del supervisor esta correcta, va a cambiar un estado para que se muestre el boton guardar */}
+                            </div>
+                        </div>
+                    
                         
-                    </div>
+                        { this.props.state.Confirmacion && 
+                        <div>
+                        <div className="almacenDiv">
+                            <b className="ml-4" >Monto Apertura: </b> 
+                            <div className="input__Almacen">
+                                <input 
+                                    name="MontoInicial" 
+                                    className="input__linea" 
+                                    type="number" step="any" min="0" 
+                                    value={this.props.state.MontoInicial}
+                                    onFocus={(e) => e.target.select()}
+                                    onChange={this.props.handleChange} 
+                                    onBlur={this.props.montoAperturaVacio}
+                                    />
+                            </div>
+                        </div>
 
-                    <div className="row form-group col-12">
-                        <label className="col-5">Contraseña: </label>
-                        <input type="password" className="form-control col-5" name="Password" placeholder="Contraseña" onChange={this.props.handleChange}></input>
-                        {/* <div className="col-1"></div> */}
-                        <button className="btn btn-outline-success col-2" onClick={this.props.confirmaSupervisor}><i className="fas fa-check-square"></i></button> {/* Si la contraseña del supervisor esta correcta, va a cambiar un estado para que se muestre el boton guardar */}
+                        <div className="almacenDiv">
+                            <b className="ml-4" >Observación: </b> 
+                            <div className="input__Almacen">
+                                <input 
+                                    type="text"
+                                    name="ObservacionApertura" 
+                                    className="input__linea" 
+                                    value={this.props.state.ObservacionApertura}
+                                    onChange={this.props.handleChange}
+                                    />
+                            </div>
+                                <BotonAperturar title="Aperturar Caja" hidden={this.props.state.GuardarEnAperturarCaja} type="button" onClick={this.props.AperturarTurno}/>
+                            </div>
+                        </div>
+                        }
                     </div>
                 </form>
-                    
-                    { this.props.state.Confirmacion && 
-                    <div>
-                    <div className="row form-group col-12">
-                        <label className="col-5" >Monto Apertura: </label> 
-                        <input 
-                            name="MontoInicial" 
-                            className="form-control col-7" 
-                            type="number" step="any" min="0" 
-                            value={this.props.state.MontoInicial}
-                            onChange={this.props.handleChange} 
-                            onBlur={this.props.montoAperturaVacio}
-                            />
-                    </div>
-
-                    <div className="row form-group col-12">
-                        <label className="col-5" >Observación: </label> 
-                        <textarea 
-                            rows="4"
-                            name="ObservacionApertura" 
-                            className="form-control col-7" 
-                            value={this.props.state.ObservacionApertura}
-                            onChange={this.props.handleChange}
-                            />
-                    </div>
-                    <button hidden={this.props.state.GuardarEnAperturarCaja} className="btn btn-outline-primary" onClick={this.props.AperturarTurno}>Guardar</button>
-                    </div>
-                    
-                    }
             </React.Fragment>
         )
     }
@@ -2023,7 +2159,7 @@ class TurnoCierre extends React.Component{ //Va todo el formulario de cierre de 
                             <div className="col-3"></div>
                             <div className="row form-group col-12">
                                 <div className="col-6"></div>
-                                <button className="btn btn-outline-primary fas fa-arrow-alt-circle-up" type="submit"> Cerrar Caja</button>        
+                                <BotonCerrarCajaLetras type="submit"/>   
                             </div>
                             
                         </div>
