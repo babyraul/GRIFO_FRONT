@@ -12,14 +12,12 @@
   }
   
   .Modal__container {
-    position: absolute;
+    position: relative;
     top: 2rem;
-    background-color: #f7f7f7; 
-    padding: 0rem;
-    box-shadow: 0 0 30px #000000;
-
-    max-height: 85%;
-    max-width: 85%;
+    background-color: white; 
+    padding: 1rem;    
+    overflow-y: auto;
+    max-height: 85%;    
     }
   
   .Modal__close-button {

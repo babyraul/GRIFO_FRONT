@@ -92,15 +92,15 @@ function getDetallesPago(
 const PagosUI = props => {
   return (
     <>
-      <div className="pagos__container">
+      <div className="pagos__container" tabindex = "-1" >
         <div className="pagos">
           <div className="preventa__container_data">
-            <div className="mb-3 d-flex justify-content-between">
+            <div className="mb-3 d-flex justify-content-between align-items-center">
               <BotonCancelar
                 to="/gestionpreventas"
                 title="Lista de Preventas Pendientes"
+                tabindex="0"
               ></BotonCancelar>
-
               <button
                 type="button"
                 className="boton__verdeClaro ml-1"
@@ -120,6 +120,7 @@ const PagosUI = props => {
                 title="Datos del Cliente"
                 width="40px"
                 height="50px"
+                tabindex="0"
               />
               <div className="preventa__cliente--contenido">
                 <p>{props.preventa.Alias}</p>
@@ -131,6 +132,7 @@ const PagosUI = props => {
             </div>
             <div className="preventa__carrito">
               <ReactTable
+                tabindex="0"
                 id="table-productos-to-xls"
                 data={props.detallePreventa}
                 filterable
@@ -208,8 +210,9 @@ const PagosUI = props => {
             <div className="pagos__tipo--comprobante">
               <button
                 type="button"
+                tabindex="0"
                 className={
-                  props.TipoComprobante === FACTURA  
+                  props.TipoComprobante === FACTURA
                     ? "pagos__tipo--comprobante--item--active"
                     : "pagos__tipo--comprobante--item"
                 }
@@ -222,8 +225,9 @@ const PagosUI = props => {
               </button>
               <button
                 type="button"
+                tabindex="0"
                 className={
-                  props.TipoComprobante === BOLETA 
+                  props.TipoComprobante === BOLETA
                     ? "pagos__tipo--comprobante--item--active"
                     : "pagos__tipo--comprobante--item"
                 }
@@ -236,8 +240,9 @@ const PagosUI = props => {
               </button>
               <button
                 type="button"
+                tabindex="0"
                 className={
-                  props.TipoComprobante === VALE                   
+                  props.TipoComprobante === VALE
                     ? "pagos__tipo--comprobante--item--active"
                     : "pagos__tipo--comprobante--item"
                 }
@@ -272,6 +277,8 @@ const PagosUI = props => {
                   data-toggle="tooltip"
                   data-placement="bottom"
                   title="Efectivo"
+                  tabindex="1"
+                  autoFocus 
                 />
               </div>
               <div className="pagos__methods">
@@ -283,6 +290,7 @@ const PagosUI = props => {
                   data-toggle="tooltip"
                   data-placement="bottom"
                   title="Mastercard"
+                  tabindex="1"
                 />
               </div>
               <div className="pagos__methods">
@@ -294,6 +302,7 @@ const PagosUI = props => {
                   data-toggle="tooltip"
                   data-placement="bottom"
                   title="Visa"
+                  tabindex="1"
                 />
               </div>
               <div className="pagos__methods">
@@ -305,6 +314,7 @@ const PagosUI = props => {
                   data-toggle="tooltip"
                   data-placement="bottom"
                   title="American Express"
+                  tabindex="1"
                 />
               </div>
               <div className="pagos__methods">
@@ -316,6 +326,7 @@ const PagosUI = props => {
                   data-toggle="tooltip"
                   data-placement="bottom"
                   title="Otros métodos de pago"
+                  tabindex="1"
                 />
               </div>
               <div className="pagos__methods">
@@ -327,6 +338,7 @@ const PagosUI = props => {
                   data-toggle="tooltip"
                   data-placement="bottom"
                   title="Crédito"
+                  tabindex="1"
                 />
               </div>
               {/* <div className="pagos__methods">
@@ -345,7 +357,8 @@ const PagosUI = props => {
                   value={props.Descuento}
                   onChange={props.handleDescuento}
                   type="number"
-                  onFocus={(e)=>e.target.select()}
+                  onFocus={e => e.target.select()}
+                  tabindex="0"
                 />
               </div>
 
@@ -353,6 +366,7 @@ const PagosUI = props => {
                 <label>Vuelto</label>
                 <input
                   className="input"
+                  tabindex="0"
                   aria-label="Soles"
                   placeholder="0.00"
                   readOnly
@@ -373,6 +387,7 @@ const PagosUI = props => {
                   placeholder=""
                   value={props.Observaciones}
                   onChange={props.handleObservaciones}
+                  tabindex="0"
                 />
               </div>
             </div>
@@ -490,8 +505,9 @@ const PagosUI = props => {
 
             <button
               type="submit"
-              className="btn btn-success pagos__boton"
+              className="pagos__boton"
               onClick={props.handlePagar}
+              tabindex="3"
             >
               PAGAR
             </button>
@@ -500,6 +516,7 @@ const PagosUI = props => {
                 <button
                   className="boton__verdeClaro--letras ml-1 ml-5"
                   onClick={props.handlePrintTicket}
+                  tabindex="4"
                 >
                   Ticket <i className="fas fa-print"></i>
                 </button>
@@ -507,6 +524,7 @@ const PagosUI = props => {
                   onClick={() => printA4(props.DetallesVenta, props.Venta)}
                   className="boton__verdeOscuro--letras ml-1"
                   to="/gestionpreventas"
+                  tabindex="5"
                 >
                   A4 <i class="fas fa-print"></i>
                 </LinkButton>
