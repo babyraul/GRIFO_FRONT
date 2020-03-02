@@ -17,13 +17,14 @@
 .kardex__container .KardexDocumento{
     display: flex;
     flex-flow: column;
-    align-items: center;
+    /* align-items: center; */
     height: 100%;
 }
   
 .kardex__container .input__KardexDivSmall {
+    
     display: flex;
     flex-basis: 90%;
     margin-left: 20px;
-    width: 100%;
+    width: 300px;
 }
