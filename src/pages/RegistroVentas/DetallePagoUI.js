@@ -96,6 +96,7 @@ const DetallePagoUI = props => {
                 maximumFractionDigits: 2
               })}
               onChange={props.handleMontoPago}
+              tabindex="2"
             ></input>
             
             {(props.IdTipoPago !== PAGO_CREDITO) ? (
