@@ -17,7 +17,7 @@ class AlmacenForm extends React.Component {
           
             <div className="AlmacenBoton">
               {this.props.CambiarEstadoAlmacen?this.props.CambiarEstadoAlmacen:null}
-              <BotonGuardarLetras type="submit"/>
+              <BotonGuardarLetras type="submit" className = "ml-2" />
             </div>
 
             <div className="almacenDiv">

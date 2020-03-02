@@ -1,0 +1,29 @@
+.kardex__container{
+    display: flex;
+    flex-flow: column;
+    align-items: center;
+    /* height: 100%; */
+}
+
+.kardex__container .kardex {
+    flex-flow: column;
+    display: flex;
+    justify-content: space-between;
+    width: 80%;
+    margin-top: 20px;
+    flex-grow: 1;
+  }
+
+.kardex__container .KardexDocumento{
+    display: flex;
+    flex-flow: column;
+    align-items: center;
+    height: 100%;
+}
+  
+.kardex__container .input__KardexDivSmall {
+    display: flex;
+    flex-basis: 90%;
+    margin-left: 20px;
+    width: 100%;
+}
