@@ -103,6 +103,7 @@ class VehiculosEditPorEmpresa extends React.Component{
                                 <BotonLetrasRojo
                                     type="button"
                                     onClick={this.RemoveVehiculo}
+                                    className="mr-3"
                                     >Dar de Baja
                                 </BotonLetrasRojo>
                                 <BotonGuardarLetras type="submit"/>

@@ -300,7 +300,7 @@
   color: #01a59c;
   font-size: 16px;
   cursor: pointer;
-  margin: 6px;
+  /* margin: 6px; */
 }
 
 .boton__outline-pequeno--yConf:hover {

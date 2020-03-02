@@ -1,6 +1,7 @@
 import React from 'react';
 import TransportistasForm from './TransportistasForm.js';
 import {Link} from 'react-router-dom';
+import { BotonGuardarLetras, BotonCancelar,BotonLetrasRojo } from "../Plantillas/Botones";
 
 class TransportistasEdit extends React.Component{
 
@@ -108,39 +109,35 @@ class TransportistasEdit extends React.Component{
     render(){
         return(
             <React.Fragment>
-                <div className="container text-right">
-                    <div className="row justify-content-md-center">
-                        <div className="col col-lg-12"  >
-                            <div className="card cardEmpresas bg-light ">
-                                <div className=" bg-dark text-white text-center card-header">
-                                    Transportistas
-                                    <button 
-                                        className="btn btn-outline-warning"
-                                        onClick={this.RemoveTransportista}>
-                                        <i className="fas fa-trash-alt"></i>
-                                    </button>
-                                </div>{/* Dinamico la Serie y número correlativo */}
-
-                                <div className="card-body">
-                                    <form onSubmit={this.EditTransportista}>
-                                    <TransportistasForm
-                                        state={this.state}
-                                        handleChangeUnicos={this.handleChangeUnicos}
-                                        ListaEmpleados={this.ListaEmpleados}
-                                        handleEmpleadoChange={this.handleEmpleadoChange}
-                                    />
-                                    <div align="center">
-                                        <Link className="btn btn-secondary m-3" to="/transportistas">
-                                            Volver
-                                        </Link>
-                                        <button className="btn btn-primary" type="submit">Guardar <i className="ml-1 fa fa-save"></i></button>
-                                        </div>
-                                    </form>
-                                </div>
-                            </div>
+                <div className="ml-4 mt-4">
+                    <BotonCancelar to="/transportistas"/>
+                </div> 
+                    {/* <button className="btn btn-outline-warning" onClick={this.RemoveTransportista}> <i className="fas fa-trash-alt"></i> </button> */}
+                <form onSubmit={this.EditTransportista} className="d-flex justify-content-center">
+                    <div className="almacenForm">
+                        <div className="AlmacenBoton">
+                            <BotonLetrasRojo
+                                type="button"
+                                className="mr-3"
+                                onClick={this.RemoveTransportista}
+                                >Dar de Baja
+                            </BotonLetrasRojo>
+                            <BotonGuardarLetras type="submit"/>
                         </div>
+                        <TransportistasForm
+                            state={this.state}
+                            handleChangeUnicos={this.handleChangeUnicos}
+                            ListaEmpleados={this.ListaEmpleados}
+                            handleEmpleadoChange={this.handleEmpleadoChange}
+                        />
+                        {/* <div align="center">
+                            <Link className="btn btn-secondary m-3" to="/transportistas">
+                                Volver
+                            </Link>
+                            <button className="btn btn-primary" type="submit">Guardar <i className="ml-1 fa fa-save"></i></button>
+                        </div> */}
                     </div>
-                </div>
+                </form>
             </React.Fragment>
         )
     }

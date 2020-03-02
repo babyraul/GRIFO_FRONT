@@ -30,6 +30,7 @@ function listEmpresas (ID, onClick){
                 {/* <td> */}
                     <BotonEditar
                         to={"/empresas/edit/"+ID}
+                        className="mr-2"
                     />
                     {/* Modales */}
                     <label>   </label>

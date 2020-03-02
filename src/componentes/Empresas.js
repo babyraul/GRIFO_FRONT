@@ -234,18 +234,22 @@ class Empresas extends React.Component{
                                     <BotonAdd 
                                         to="/empresas/add" 
                                         title="Nueva Empresa"
+                                        className="mr-3 ml-2"
                                     />
                                     <BotonMonedas
                                     to= "/empresas/precios"
                                     title="Gestión de Precios"
+                                    className="mr-3"
                                     />
                                     <BotonVehiculos
                                     to= "/empresas/vehiculos"
                                     title="Gestión de Vehículos"
+                                    className="mr-3"
                                     />
                                     <BotonConductores
                                     to="/empresas/transportistas"
                                     title="Gestión de Conductores"
+                                    className="mr-3"
                                     />
                                     {/* <LinkButton title="Gestión de Precios" className="btn btn-outline-warning ml-1 mr-1" to= "/empresas/precios"><i className="ml-1 fa fa-coins" ></i></LinkButton> */}
                                     {/* <LinkButton title="Gestión de Vehículos" className="btn btn-outline-dark ml-1 mr-1" to= "/empresas/vehiculos"><i className="fas fa-car"></i></LinkButton> */}

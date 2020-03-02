@@ -705,10 +705,12 @@ class Empresas extends React.Component{
                                     <BotonAdd 
                                         to= "/GuiaRemision"
                                         title="Nueva Guía de Remisión"
+                                        className="mr-3"
                                     />
                                     <BotonPDF 
                                         title="Guardar PDF"
                                         onClick={this.handleSavePDF}
+                                        className="mr-3"
                                     />
                                     <ExcelFile
                                         element={
@@ -826,16 +828,19 @@ class Empresas extends React.Component{
                                                     <BotonEditar
                                                     to={"/guiaRemision/Edit/" + f.original.IdGuiaRemision}
                                                     title="Editar"
+                                                    className="mr-2"
                                                    />
                                                   <BotonPDFList
                                                     // to={"/almacenes/edit/" + f.original.IdAlmacen}
                                                     title="Guardar PDF"
                                                     onClick={() => this.handleSavePDFitem(f.original.IdGuiaRemision)}
+                                                    className="mr-2"
                                                   />
                                                   <BotonDelete
                                                       // to={"/almacenes/edit/" + f.original.IdAlmacen}
                                                       title="Eliminar Guia de Remisión"
                                                       onClick={() => this.deleteGuia(f.original.IdGuiaRemision)}
+                                                      className="mr-2"
                                                   />   
                                                   </React.Fragment>                                               
                                               );
