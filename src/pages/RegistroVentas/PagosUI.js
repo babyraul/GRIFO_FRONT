@@ -66,7 +66,8 @@ function getDetallesPago(
   handleFocus,
   updateFechaPago,
   IdPlazoCredito,
-  plazosCredito
+  plazosCredito,
+  handlePagoEnterKeyUp
 ) {
   return Pagos.map((pago, index) => {
     return (
@@ -85,6 +86,7 @@ function getDetallesPago(
           await updateFechaPago(index, event.target.value);
         }}
         PlazoCredito={pago.PlazoCredito}
+        handlePagoEnterKeyUp={handlePagoEnterKeyUp}
       />
     );
   });
@@ -263,7 +265,8 @@ const PagosUI = props => {
                   props.handleFocus,
                   props.updateFechaPago,
                   props.IdPlazoCredito,
-                  props.plazosCredito
+                  props.plazosCredito,
+                  props.handlePagoEnterKeyUp
                 )}
               </div>
             </div>
@@ -504,7 +507,6 @@ const PagosUI = props => {
             </p>
 
             <button
-              type="submit"
               className="pagos__boton"
               onClick={props.handlePagar}
               tabindex="3"

@@ -97,6 +97,7 @@ const DetallePagoUI = props => {
               })}
               onChange={props.handleMontoPago}
               tabindex="2"
+              onKeyDown={props.handlePagoEnterKeyUp}
             ></input>
             
             {(props.IdTipoPago !== PAGO_CREDITO) ? (

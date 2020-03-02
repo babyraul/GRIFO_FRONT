@@ -89,6 +89,7 @@ class Pagos extends Component {
     //this.getPlazosCredito = this.getPlazosCredito.bind(this);
     this.updateFechaPago = this.updateFechaPago.bind(this);
     this.handleEnviarVenta = this.handleEnviarVenta.bind(this);
+    this.handlePagoEnterKeyUp = this.handlePagoEnterKeyUp.bind(this);
   }
 
   verificarTurno = async () => {
@@ -361,8 +362,7 @@ class Pagos extends Component {
     return venta;
   }
 
-  async handlePagar(e) {
-    e.preventDefault();
+  async handlePagar() {
     this.setState({
       loading: true,
       error: null
@@ -753,6 +753,12 @@ class Pagos extends Component {
     this.props.history.push('/gestionpreventas')
   }
 
+  handlePagoEnterKeyUp(event) {
+    if (event.key === "Enter") {
+      this.handlePagar()
+    }
+  }
+
   render() {
     if (this.state.Redirect) {
       return (
@@ -779,6 +785,7 @@ class Pagos extends Component {
         handlePrintTicket={this.handlePrintTicket}
         handleFocus={this.handleFocus}
         updateFechaPago={this.updateFechaPago}
+        handlePagoEnterKeyUp={this.handlePagoEnterKeyUp}
       />
     );
   }
