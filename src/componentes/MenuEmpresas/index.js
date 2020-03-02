@@ -55,7 +55,7 @@ const MenuEmpresas = ({Empresa}) => {
         getMenuEmpresas();
     }, [Empresa]);
 
-    const handleCheckboxDecorator = IdMenu => {
+    const handleCheckboxBuilder = IdMenu => {
         return event => {
             const newState = event.target.checked;
             const newMenuEmpresas = {...menuEmpresas};
@@ -113,7 +113,7 @@ const MenuEmpresas = ({Empresa}) => {
                             <div className="d-flex align-items-center">
                                 <CheckboxToggle
                                     checked={menuEmpresas[menuEmpresa.IdMenu].newState}
-                                    onChange={handleCheckboxDecorator(menuEmpresa.IdMenu)}
+                                    onChange={handleCheckboxBuilder(menuEmpresa.IdMenu)}
                                 />
                                 {menuEmpresa.Nombre}
                             </div>

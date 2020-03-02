@@ -2,6 +2,11 @@ import React from 'react';
 import './RolPermisosMenuItem.css'
 import CheckboxToggle from '../CheckboxToggle';
 
+/**
+ * Este es el componente que representa una fila por cada menú en el formulario de Roles.
+ * Aquí es donde estan los checkbox para activar/desactivar los permisos,
+ * por ejemplo el de acceso a un menú, los permisos **CRUD** y los permisos personalizados.
+ */
 const RolPermisosMenuItem = ({
                                 RolPermisosMenu,
                                 RolMenusStates,
@@ -14,7 +19,7 @@ const RolPermisosMenuItem = ({
     const {IdMenu, Nombre, Permisos, children} = RolPermisosMenu;
     const {Estado, Insert, Update, List, Delete} = RolMenusStates[IdMenu];
 
-	const handleRolMenuStateDecorator = campo => {
+	const handleRolMenuStateBuilder = campo => {
 		return event => {
 			const newRolMenuState = {...RolMenusStates};
 			newRolMenuState[IdMenu][campo].newState = event.target.checked;
@@ -22,7 +27,7 @@ const RolPermisosMenuItem = ({
 		}
 	}
 
-	const handleRolPermisoStateDecorator = IdPermiso => {
+	const handleRolPermisoStateBuilder = IdPermiso => {
 		return event => {
 			const newRolPermisosState = {...RolPermisosState};
 			newRolPermisosState[IdPermiso].newState = event.target.checked;
@@ -33,7 +38,7 @@ const RolPermisosMenuItem = ({
     /**
      * Funcion recursiva que activa todos los `estadosActivar` en el `RolPermisosMenu` y en todos sus hijos, nietos, etc.
      * @param {Object} RolPermisosMenu - Formato: `{IdMenu, children}`
-     * @param {Object} RolMenuStatesClon - Aquí se van a cumulando los cambios. Inicialmente es un clon de `RolMenusStates`.
+     * @param {Object} RolMenuStatesClon - Aquí se van acumulando los cambios. Inicialmente es un clon de `RolMenusStates`.
      * @param {Array<String>} estadosActivar - Ej: ["Estado", "List"]. Lista de nombres de los estados que se van a habilitar
      * @return {Object} clon de `RolMenusStates` pero con los cambios ya hechos.
      */
@@ -47,7 +52,7 @@ const RolPermisosMenuItem = ({
         )
     }
 
-    const handleActivarTodosDecorator = (estadosActivar) => {
+    const handleActivarTodosBuilder = (estadosActivar) => {
         return () => {
             const newRolMenuStates = {...RolMenusStates};
             ActivarEstadosYSubEstados(RolPermisosMenu, newRolMenuStates, estadosActivar);
@@ -91,13 +96,13 @@ const RolPermisosMenuItem = ({
                                                         "aria-controls":`collapse${IdMenu}`
                                                     }
     return (
-        <div className={"d-flex justify-content-between p-1"}>
+        <div className={"d-flex justify-content-between p-1 rolpermisosmenuitem"}>
             <div className="d-flex menu-nombre-width">
                 {renderCheckbox(
                     Estado.newState,
                     disabledStates.Estado,
-                    handleRolMenuStateDecorator("Estado"),
-                    handleActivarTodosDecorator(["Estado"]),
+                    handleRolMenuStateBuilder("Estado"),
+                    handleActivarTodosBuilder(["Estado"]),
                     (children.length>0) && `Activar todos los menús dentro de "${Nombre}"`
                 )}
                 <a className="d-flex align-self-stretch align-items-center w-100 ml-1" {...collapseAttributes} >
@@ -108,29 +113,29 @@ const RolPermisosMenuItem = ({
                 {renderCheckbox(
                     List.newState,
                     disabledStates.List,
-                    handleRolMenuStateDecorator("List"),
-                    handleActivarTodosDecorator(["List"]),
+                    handleRolMenuStateBuilder("List"),
+                    handleActivarTodosBuilder(["List"]),
                     (children.length>0) && `Activar todos los "Ver" dentro de "${Nombre}"`
                 )}
                 {renderCheckbox(
                     Insert.newState,
                     disabledStates.Insert,
-                    handleRolMenuStateDecorator("Insert"),
-                    handleActivarTodosDecorator(["Insert"]),
+                    handleRolMenuStateBuilder("Insert"),
+                    handleActivarTodosBuilder(["Insert"]),
                     (children.length>0) && `Activar todos los "Insertar" dentro de "${Nombre}"`
                 )}
                 {renderCheckbox(
                     Update.newState,
                     disabledStates.Update,
-                    handleRolMenuStateDecorator("Update"),
-                    handleActivarTodosDecorator(["Update"]),
+                    handleRolMenuStateBuilder("Update"),
+                    handleActivarTodosBuilder(["Update"]),
                     (children.length>0) && `Activar todos los "Editar" dentro de "${Nombre}"`
                 )}
                 {renderCheckbox(
                     Delete.newState,
                     disabledStates.Delete,
-                    handleRolMenuStateDecorator("Delete"),
-                    handleActivarTodosDecorator(["Delete"]),
+                    handleRolMenuStateBuilder("Delete"),
+                    handleActivarTodosBuilder(["Delete"]),
                     (children.length>0) && `Activar todos los "Eliminar" dentro de "${Nombre}"`
                 )}
             </div>
@@ -143,7 +148,7 @@ const RolPermisosMenuItem = ({
                             {renderCheckbox(
                                 newState,
                                 isMenuDisabled,
-                                handleRolPermisoStateDecorator(IdPermiso),
+                                handleRolPermisoStateBuilder(IdPermiso),
                             )}
                         </div>
                     )
