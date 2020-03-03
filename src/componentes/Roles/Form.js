@@ -7,6 +7,8 @@ import Notify from '../Notify';
 import RolPermisosMenuItem from './RolPermisosMenuItem';
 import CheckboxToggle from '../CheckboxToggle';
 import useEmpresas from '../../helpers/useEmpresas';
+import { BotonCancelar, BotonGuardarLetras } from '../Plantillas/Botones';
+import { CampoInput } from '../Campos';
 
 
 const getRolPermisos = async (IdRol, setMenu, setPermisos, setTree, signal=undefined) => {
@@ -387,17 +389,20 @@ const Form = ({ Rol, setRol }) => {
 				{ (RolPermisosMenusTree && RolMenusStates && RolPermisosState)
 
 					? <>
-						<div className="w-100 px-4">
-							<input className="btn btn-danger" type="button" value="Regresar" onClick={()=>setRol(null)}/>
-							<input className="btn btn-primary float-right" type="button" value="Guardar cambios" onClick={handleSaveChanges}/>
+						<div className="container d-flex justify-content-between align-self-stretch align-items-center px-4">
+							<BotonCancelar onClick={()=>setRol(null)}/>
+							<BotonGuardarLetras onClick={handleSaveChanges}/>
 						</div>
 						<div className="m-3 d-flex flex-column">
-							<label htmlFor="rol_name">
-								Nombre: <input id="rol_name" type="text" value={Nombre} onChange={handleNombre} />
-							</label>
+							<CampoInput
+								label="Nombre de Rol"
+								value={Nombre}
+								onChange={handleNombre}
+								autoFocus
+							/>
 						</div>
 						<div className="d-flex justify-content-center flex-wrap">
-							<div id="empresas" className="m-3 d-flex flex-column">
+							<div id="empresas" className="m-3 d-flex flex-column" style={{overflow: "auto", maxHeight: "65vh"}}>
 									{Empresas.map( Empresa => {
 										const {ID: IdEmpresa, RazonSocial} = Empresa
 										const checked = RolEmpresasState.some(_IdEmpresa => _IdEmpresa == IdEmpresa)
@@ -434,7 +439,8 @@ const Form = ({ Rol, setRol }) => {
 						</div>
 					</>
 
-					: <input className="btn btn-danger" type="button" value="Regresar" onClick={()=>setRol(null)}/>
+					: <BotonCancelar onClick={()=>setRol(null)}/>
+
 				}
 			</div>
 		</div>
