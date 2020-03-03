@@ -246,7 +246,7 @@ function listPrecios(
 function VerDetallesPresentacionUI(props) {
   return (
     <>
-      <ul className="nav nav-tabs mb-3" id="pills-tab" role="tablist">
+      <ul className="nav nav-tabs mb-3 mt-3" id="pills-tab" role="tablist">
         <li className="nav-item">
           <a
             className="nav-link active text-secondary"

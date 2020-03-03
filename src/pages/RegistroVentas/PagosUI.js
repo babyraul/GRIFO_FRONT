@@ -88,6 +88,7 @@ function getDetallesPago(
         }}
         PlazoCredito={pago.PlazoCredito}
         handlePagoEnterKeyUp={handlePagoEnterKeyUp}
+        
         handleRemovePago={function() {
           removePago(index);
         }}
