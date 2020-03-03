@@ -163,7 +163,7 @@ class OrdenCompraForm extends React.Component{
                                                         }
                                                         
                                             </select>
-                                            <button>Buscar</button>
+                                            {/* <button>Buscar</button> */}
                                         </div>
                                     </div>
 

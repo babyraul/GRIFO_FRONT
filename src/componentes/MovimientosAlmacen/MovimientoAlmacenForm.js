@@ -1,6 +1,17 @@
 import React from "react"
 import DatePicker from "react-datepicker";
 import MovimientoAlmacenDetalle from './MovimientoAlmacenDetalle'
+import SearchItem from '../Compras/SearchItem'
+import NumericInput from 'react-numeric-input';
+import { 
+    BotonEditar, 
+    BotonDelete, 
+    BotonAdd, 
+    BotonLetras,
+    BotonAddCliente, 
+    BotonAddProveedor,
+    BotonAddPequeño
+} from '../Plantillas/Botones'
 
 function MovimientoAlmacenForm (props){
     // debugger
@@ -89,11 +100,65 @@ function MovimientoAlmacenForm (props){
                         </div>
                     </div>
                 </div>
-                
-                {/* lista de items */}
-                <div className="form-row">
-                    <MovimientoAlmacenDetalle data = {props.dataDetalleMovimientoAlmacen}/>
+
+                <div className="card disabled" >
+                    <div className="card-header">
+                        Detalle del Movimiento de Almacen
+                    </div>
+                    <div className="card-body">
+                        {/* search items */}
+                        <div className="form-row" >
+                            <div className="col-7">
+                                <label>Elejir Item</label>
+                                <SearchItem data_SelectSearch={props.dataListaProductos} 
+                                            onChange={props.handleChange_SelectSearch} 
+                                            id_SelectSearch={props.form.id_SelectSearch} />
+                            </div>
+                            <div className="col-2 mb-3">
+                                <label> Precio</label>
+                                <NumericInput 
+                                        className="form-control form-control-sm" 
+                                        name="PrecioCosto" 
+                                        min={0} 
+                                        max={10000} 
+                                        step={1}
+                                        precision={5} 
+                                        onChange={props.handleChangePrecioCosto}
+                                        value={props.form.PrecioCosto}
+                                        onFocus= {e=> e.target.select()}
+                                />
+                            </div>
+                            <div className="col-2">
+                                <label> Cantidad</label>
+                                <NumericInput 
+                                    className="form-control form-control-sm" 
+                                    name="Cantidad" 
+                                    min={0} 
+                                    max={10000} 
+                                    step={1}
+                                    precision={3} 
+                                    onChange={props.handleChangeCantidad}
+                                    value={props.form.Cantidad}
+                                    onFocus={e=> e.target.select()}
+                                />
+                            </div>
+                            <div className="col-1 mt-4">
+                                    <BotonAddPequeño 
+                                        title="agregar item"
+                                        type="button"
+                                        onClick={props.handleAgregarItem}
+                                        disabled={props.form.IdMovimientoAlmacen? false: true}
+                                    />
+                            </div>             
+                        </div>
+
+                        {/* lista de items */}
+                        <div className="form-row">
+                            <MovimientoAlmacenDetalle data = {props.dataDetalleMovimientoAlmacen} />
+                        </div>
+                    </div>
                 </div>
+
 
                 {/* footer */}
                 <div className="form-row">
@@ -109,8 +174,8 @@ function MovimientoAlmacenForm (props){
                 {/* botones de accion */}
                 <div className="form-row m-3 justify-content-center">
                     <div className="col-12">
-                        <button type="button" className="btn btn-secondary mr-2" >Cancelar</button>
-                        <button type="button" className="btn btn-info" >Actualizar MA</button>
+                        <button type="button" className="btn btn-secondary mr-2" onClick={props.handleCloseModalMA}>Cancelar</button>
+                        <button type="button" className="btn btn-info" onClick={props.handleSubmit}>{props.accion=='Nuevo'? 'Crear MA': 'Actualizar MA'}</button>
                     </div>
                 </div>
 

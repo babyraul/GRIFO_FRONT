@@ -7,6 +7,7 @@ function MovimientoAlmacenDetalle(props){
     return(
         <ReactTable
                 data = {props.data}
+                disabled = {false}
                 columns ={[
                     {
                         Header:"Código",
@@ -16,12 +17,12 @@ function MovimientoAlmacenDetalle(props){
                         Header:"Producto",
                         accessor:"NomProducto"
                     },
-                    {
-                        Header:"Unidad",
-                        accessor:"NomUnidad",
-                        Cell: row => <div style={{ textAlign: "center" }}>{row.value}</div>
+                    // {
+                    //     Header:"Unidad",
+                    //     accessor:"NomUnidad",
+                    //     Cell: row => <div style={{ textAlign: "center" }}>{row.value}</div>
 
-                    },
+                    // },
                     {
                         Header:"Precio",
                         accessor:"Precio",
@@ -62,9 +63,9 @@ function MovimientoAlmacenDetalle(props){
                 defaultPageSize={20}
                 showPagination={false}
                 style={{
-                    height: "250px",
+                    height: "200px",
                     width: "100%",
-                    fontSize: "14px"
+                    fontSize: "13px"
                 }}
                 className="-striped -highlight"
             />
