@@ -250,12 +250,13 @@ class Pagos extends Component {
     });
   }
 
-  removePago(Index) {    
+  async removePago(Index) {    
     let Pagos = [...this.state.Pagos];
     Pagos.splice(Index, 1);
     this.setState({
       Pagos: Pagos
     });
+    await this.setTotalPagado(Pagos)
   }
 
   async handleFocus(event) {
