@@ -623,6 +623,8 @@ class VerDetallesPresentacion extends Component {
       swal("ERROR", "Porcentaje incorrecto", "error");
     } else if (!this.state.precio.IdMoneda.toString().match(validaridmoneda)) {
       swal("ERROR", "Moneda incorrecta", "error");
+    }else  if (this.state.precio.Precio < this.state.precioCosto.Precio) {
+      swal("ERROR", "Precio incorrecto, es menos al Precio de Costo", "error");
     } else {
       fetch("/api/presentaciones/precios/new", {
         method: "POST",
