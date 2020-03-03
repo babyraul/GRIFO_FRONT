@@ -90,6 +90,7 @@ class Pagos extends Component {
     this.updateFechaPago = this.updateFechaPago.bind(this);
     this.handleEnviarVenta = this.handleEnviarVenta.bind(this);
     this.handlePagoEnterKeyUp = this.handlePagoEnterKeyUp.bind(this);
+    this.removePago = this.removePago.bind(this);
   }
 
   verificarTurno = async () => {
@@ -237,19 +238,6 @@ class Pagos extends Component {
     });
   }
 
-  // async getPlazosCredito() {
-  //   try {
-  //     const response = await fetch("/api/pagos/plazoscredito");
-  //     const plazosCredito = await response.json();
-  //     this.setState({
-  //       plazosCredito: plazosCredito.respuesta,
-  //       isLoading: false
-  //     });
-  //   } catch (error) {
-  //     this.setState({ error, isLoading: false });
-  //   }
-  // }
-
   async updateFechaPago(Index, PlazoCredito) {
     let Pagos = [...this.state.Pagos];
 
@@ -257,6 +245,14 @@ class Pagos extends Component {
     Fecha.setDate(Fecha.getDate() + Number(PlazoCredito));
     Pagos[Index].FechaPago = await Fecha;
     Pagos[Index].PlazoCredito = Number(PlazoCredito);
+    this.setState({
+      Pagos: Pagos
+    });
+  }
+
+  removePago(Index) {    
+    let Pagos = [...this.state.Pagos];
+    Pagos.splice(Index, 1);
     this.setState({
       Pagos: Pagos
     });
@@ -314,20 +310,6 @@ class Pagos extends Component {
     });
   }
 
-  // async getTributosPorProducto(IdProducto) {
-  //     try {
-  //       const response = await fetch(
-  //         `/api/productos/tributos/${IdProducto}`
-  //       );
-  //       const TributosPorProducto = await response.json();
-  //       console.log(TributosPorProducto.respuesta)
-  //       return TributosPorProducto.respuesta;
-
-  //     } catch (error) {
-  //       this.setState({ error, isLoading: false });
-  //     }
-  // }
-
   async calcularVenta(Descuento) {
     const TasaIGV = this.state.preventa.TasaIGV;
     const TasaICBPER = this.state.preventa.TasaICBPER;
@@ -381,7 +363,6 @@ class Pagos extends Component {
       });
     }
 
-    
     this.setState({
       loading: false
     });
@@ -478,7 +459,7 @@ class Pagos extends Component {
             this.getDetalleVale(IdRegistroVenta)
           ]);
         }
-        this.printTicketVenta(Venta, DetalleVenta)    
+        this.printTicketVenta(Venta, DetalleVenta);
       }
     } catch (error) {
       console.log(error);
@@ -591,7 +572,7 @@ class Pagos extends Component {
         isLoading: false
       });
       swal("¡CORRECTO!", "Venta Registrada", "success");
-      return Venta.respuesta[0]
+      return Venta.respuesta[0];
     } catch (error) {
       this.setState({ error, isLoading: false });
     }
@@ -605,7 +586,7 @@ class Pagos extends Component {
         DetallesVenta: DetallesVenta.respuesta,
         isLoading: false
       });
-      return DetallesVenta.respuesta
+      return DetallesVenta.respuesta;
     } catch (error) {
       this.setState({ error, isLoading: false });
     }
@@ -620,7 +601,7 @@ class Pagos extends Component {
         isLoading: false
       });
       swal("¡CORRECTO!", "Venta Registrada", "success");
-      return Venta.respuesta[0]
+      return Venta.respuesta[0];
     } catch (error) {
       this.setState({ error, isLoading: false });
     }
@@ -635,7 +616,7 @@ class Pagos extends Component {
         DetallesVenta: DetallesVenta.respuesta,
         isLoading: false
       });
-      return DetallesVenta.respuesta
+      return DetallesVenta.respuesta;
     } catch (error) {
       this.setState({ error, isLoading: false });
     }
@@ -793,6 +774,7 @@ class Pagos extends Component {
         handleFocus={this.handleFocus}
         updateFechaPago={this.updateFechaPago}
         handlePagoEnterKeyUp={this.handlePagoEnterKeyUp}
+        removePago={this.removePago}
       />
     );
   }
