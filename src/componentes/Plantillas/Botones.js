@@ -15,17 +15,19 @@ const botonGenerator = (defaultClasses, defaultChildren=undefined, title=undefin
     // button props
     const buttonProps = {className, title, ...props};
 
-    return (props.to)
-      ? (
-          <LinkButton {...buttonProps} >
-            {defaultChildren} {children}
-          </LinkButton>
-        )
-      : (
-          <button {...buttonProps}>
-            {defaultChildren} {children}
-          </button>
-        )
+    return (
+      (props.to)
+        ? (
+            <LinkButton {...buttonProps} >
+              {defaultChildren} {children}
+            </LinkButton>
+          )
+        : (
+            <button {...buttonProps}>
+              {defaultChildren} {children}
+            </button>
+          )
+    )
   }
 }
 

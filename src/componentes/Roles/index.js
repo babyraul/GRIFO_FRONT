@@ -26,7 +26,8 @@ const Roles = () => {
             filterMethod: (filter, rows) =>
                 matchSorter(rows, filter.value, { keys: [
                     /**
-                     * En este callback simplemente devuelvo un array con todas las razones sociales, y match sorter se encarga de buscar en cada uno.
+                     * En este callback simplemente devuelvo un array con todas las razones sociales asociadas al Rol de turno,
+                     * y match sorter se encarga de buscar en cada una de item de ese array de Razones Sociales.
                      * **row.Empresas** tiene el formato [{"IdEmpresa": 1, "RazonSocial": "Empresa1"}, {"IdEmpresa": 9, "RazonSocial": "Empresa2"}]
                      * Suponiendo el array de objetos anterior, el array devuelto deberia ser: ["Empresa1", "Empresa2"]
                      */
