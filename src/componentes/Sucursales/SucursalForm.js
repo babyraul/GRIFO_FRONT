@@ -16,7 +16,7 @@ class SucursalForm extends React.Component {
 
             <div className="sucursalBoton">
               {this.props.CambiarEstadoSede?this.props.CambiarEstadoSede:null}
-              <BotonGuardarLetras type="submit"/>
+              <BotonGuardarLetras type="submit" className = "ml-2" />
             </div>
 
             <div className="sucursalDiv">

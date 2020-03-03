@@ -315,11 +315,13 @@ class Sucursales extends React.Component{
                               <div className="active-bg"/>
                             </div>
                           </label>
-                          <BotonAdd 
+                          <BotonAdd
+                            className = "ml-2"  
                             to="/sucursales/add/" 
                             title="Nueva Sede/Sucursal"
                           />
-                          <BotonPDF 
+                          <BotonPDF
+                            className = "ml-2 mr-2"  
                             title="Guardar PDF"
                             onClick={this.handleSavePDF}
                           />
@@ -401,11 +403,13 @@ class Sucursales extends React.Component{
                                   <div className="active-bg"/>
                                 </div>
                               </label>
-                              <BotonAdd 
+                              <BotonAdd
+                                className = "ml-2"  
                                 to="/sucursales/add/" 
                                 title="Nueva Sede/Sucursal"
                               />
-                              <BotonPDF 
+                              <BotonPDF
+                                className = "ml-2 mr-2"  
                                 title="Guardar PDF"
                                 onClick={this.handleSavePDF}
                               />
@@ -476,11 +480,13 @@ class Sucursales extends React.Component{
                             </div>
                           </label>
 
-                          <BotonAdd 
+                          <BotonAdd
+                            className = "ml-2"  
                             to="/sucursales/add/" 
                             title="Nueva Sede/Sucursal"
                           />
-                          <BotonPDF 
+                          <BotonPDF
+                            className = "ml-2 mr-2"  
                             title="Guardar PDF"
                             onClick={this.handleSavePDF}
                           />
