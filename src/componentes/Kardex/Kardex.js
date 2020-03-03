@@ -235,6 +235,10 @@ class Kardex extends React.Component{
                 items[i].CantidadSaldo = items[i-1].CantidadSaldo - items[i].CantidadSalida
                 items[i].CostoTotalSaldo = items[i-1].CostoTotalSaldo - items[i].CostoTotalSalida
                 items[i].CostoUnitarioSaldo = items[i].CostoTotalSaldo / items[i].CantidadSaldo
+
+                if ( isNaN(items[i].CostoUnitarioSaldo) ) {
+                    items[i].CostoUnitarioSaldo = 0
+                }
             }
         }
     }
@@ -1103,7 +1107,7 @@ class Kardex extends React.Component{
                     </div>
                     
                     
-                        {/*this.tabla()*/}
+                    {this.tabla()}
                     
                 </React.Fragment>
             )
