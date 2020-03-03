@@ -517,7 +517,7 @@ const PagosUI = props => {
               <>
                 <button
                   className="boton__verdeClaro--letras ml-1 ml-5"
-                  onClick={props.handlePrintTicket}
+                  onClick={() => props.printTicketVenta(props.DetallesVenta, props.Venta)}
                   tabindex="4"
                 >
                   Ticket <i className="fas fa-print"></i>

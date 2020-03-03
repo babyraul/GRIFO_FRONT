@@ -82,7 +82,7 @@ class Pagos extends Component {
     this.handleSavePDF = this.handleSavePDF.bind(this);
     this.handleObservaciones = this.handleObservaciones.bind(this);
     this.setRedirect = this.setRedirect.bind(this);
-    this.handlePrintTicket = this.handlePrintTicket.bind(this);
+    this.printTicketVenta = this.printTicketVenta.bind(this);
     this.handleFocus = this.handleFocus.bind(this);
     this.getVale = this.getVale.bind(this);
     this.verificarTurno = this.verificarTurno.bind(this);
@@ -381,7 +381,7 @@ class Pagos extends Component {
       });
     }
 
-    // await this.handlePrintTicket();
+    
     this.setState({
       loading: false
     });
@@ -465,7 +465,7 @@ class Pagos extends Component {
         if (this.state.TipoComprobante !== VALE) {
           await this.saveDetalleVenta(ventaCalculada, IdRegistroVenta);
 
-          Promise.all([
+          var [Venta, DetalleVenta] = await Promise.all([
             this.getVenta(IdRegistroVenta),
             this.getDetalleVenta(IdRegistroVenta),
             this.handleEnviarVenta(IdRegistroVenta)
@@ -473,12 +473,12 @@ class Pagos extends Component {
         } else {
           await this.saveDetalleVale(ventaCalculada, IdRegistroVenta);
 
-          Promise.all([
+          var [Venta, DetalleVenta] = await Promise.all([
             this.getVale(IdRegistroVenta),
             this.getDetalleVale(IdRegistroVenta)
           ]);
         }
-        //this.props.history.push('/gestionpreventas')
+        this.printTicketVenta(Venta, DetalleVenta)    
       }
     } catch (error) {
       console.log(error);
@@ -591,6 +591,7 @@ class Pagos extends Component {
         isLoading: false
       });
       swal("¡CORRECTO!", "Venta Registrada", "success");
+      return Venta.respuesta[0]
     } catch (error) {
       this.setState({ error, isLoading: false });
     }
@@ -604,6 +605,7 @@ class Pagos extends Component {
         DetallesVenta: DetallesVenta.respuesta,
         isLoading: false
       });
+      return DetallesVenta.respuesta
     } catch (error) {
       this.setState({ error, isLoading: false });
     }
@@ -618,6 +620,7 @@ class Pagos extends Component {
         isLoading: false
       });
       swal("¡CORRECTO!", "Venta Registrada", "success");
+      return Venta.respuesta[0]
     } catch (error) {
       this.setState({ error, isLoading: false });
     }
@@ -632,6 +635,7 @@ class Pagos extends Component {
         DetallesVenta: DetallesVenta.respuesta,
         isLoading: false
       });
+      return DetallesVenta.respuesta
     } catch (error) {
       this.setState({ error, isLoading: false });
     }
@@ -751,8 +755,8 @@ class Pagos extends Component {
     });
   }
 
-  async handlePrintTicket() {
-    printTicket(this.state.DetallesVenta, this.state.Venta);
+  async printTicketVenta(Venta, DetalleVenta) {
+    printTicket(DetalleVenta, Venta);
     this.props.history.push("/gestionpreventas");
   }
 
@@ -785,7 +789,7 @@ class Pagos extends Component {
         handleSavePDF={this.handleSavePDF}
         handleObservaciones={this.handleObservaciones}
         setRedirect={this.setRedirect}
-        handlePrintTicket={this.handlePrintTicket}
+        printTicketVenta={this.printTicketVenta}
         handleFocus={this.handleFocus}
         updateFechaPago={this.updateFechaPago}
         handlePagoEnterKeyUp={this.handlePagoEnterKeyUp}
