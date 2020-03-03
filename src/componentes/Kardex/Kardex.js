@@ -10,8 +10,6 @@ import { BotonExcel, BotonLetras } from "../Plantillas/Botones.js";
 import { notificationKardexProductoNull, notificationKardexFechas } from "./KardexNotify.js";
 import '../styles/Kardex.css';
 
-//import ReactHTMLTableToExcel from 'react-html-table-to-excel'; 
-
 const ExcelFile = ReactExport.ExcelFile;
 const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
 
