@@ -316,12 +316,14 @@ class Almacenes extends React.Component {
                   </div>
                 </label>
                 
-                <BotonAdd 
+                <BotonAdd
+                  className = "ml-2"  
                   to="/almacenes/add/" 
                   title="Nuevo Almacén"
                 />
 
-                <BotonPDF 
+                <BotonPDF
+                  className = "ml-2 mr-2"  
                   title="Guardar PDF"
                   onClick={this.handleSavePDF}
                   />
@@ -409,12 +411,14 @@ class Almacenes extends React.Component {
                   </div>
                 </label>
 
-                  <BotonAdd 
+                  <BotonAdd
+                    className = "ml-2"  
                     to="/almacenes/add/" 
                     title="Nuevo Almacén"
                     />
 
-                  <BotonPDF 
+                  <BotonPDF
+                    className = "ml-2 mr-2"  
                   title="Guardar PDF"
                   onClick={this.handleSavePDF}
                   />
@@ -486,12 +490,14 @@ class Almacenes extends React.Component {
                   </div>
                 </label>
 
-                <BotonAdd 
+                <BotonAdd
+                  className = "ml-2"  
                   to="/almacenes/add/" 
                   title="Nuevo Almacén"
                 />
 
-                <BotonPDF 
+                <BotonPDF
+                  className = "ml-2 mr-2"  
                   title="Guardar PDF"
                   onClick={this.handleSavePDF}
                 />
