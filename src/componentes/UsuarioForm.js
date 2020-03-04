@@ -7,7 +7,7 @@ import Notify from "./Notify"
 import useRoles from '../helpers/useRoles';
 import CheckboxToggle from './CheckboxToggle';
 import { CampoInput } from './Campos';
-import { BotonGuardar, BotonLetras } from './Plantillas/Botones';
+import { BotonLetras } from './Plantillas/Botones';
 
 const UsuarioForm = ({ Usuario, closeModal }) => {
 
@@ -153,7 +153,7 @@ const UsuarioForm = ({ Usuario, closeModal }) => {
 				{ sucursales && <SelectSearch value={IdSucursal} onChange={ e=>setIdSucursal(e.value) } options={sucursales} name="IdSucursal" placeholder="Sucursal" />}
 				{ empleados  && <SelectSearch value={IdEmpleado} onChange={ e=>setIdEmpleado(e.value) } options={empleados}  name="IdEmpleado" placeholder="Empleado" />}
 
-				<CampoInput 	label="Nombre de Usuario" 		value={usuario} 		onChange={ e=>setUsuario(e.target.value) } 			name="username"			type="text" 	autoComplete="username" 	className="mt-3" autoFocus/>
+				<CampoInput 	label="Nombre de Usuario" 		value={usuario} 		onChange={ e=>setUsuario(e.target.value) } 			name="username"			type="text" 	autoComplete="username" 	className="mt-3"/>
 				<div className="contraseña">
 					<CampoInput label="Contraseña" 				value={password} 		onChange={ e=>setPassword(e.target.value) } 		name="password" 		type="password"	autoComplete="new-password" className="mr-5"/>
 					<CampoInput label="Confirmar contraseña"	value={passwordConfirm} onChange={ e=>setPasswordConfirm(e.target.value) }	name="passwordConfirm"	type="password"	autoComplete="new-password"/>
@@ -175,7 +175,7 @@ const UsuarioForm = ({ Usuario, closeModal }) => {
 					})}
 				</div>
 
-				<BotonLetras className="mt-3" type="submit">{Usuario.IdUsuario ? "Actualizar" : "Agregar"}</BotonLetras>
+				<BotonLetras className="mt-3" type="submit">{Usuario.IdUsuario ? "Actualizar" : "Guardar"}</BotonLetras>
 			</form>
 		</>
 	);
