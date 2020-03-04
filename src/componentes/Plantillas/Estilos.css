@@ -1,12 +1,12 @@
 .boton__verdeClaro {
-  width: 62px;
-  height: 47px;
+  min-width: 62px;
+  min-height: 47px;
 
   border: none;
   background-color: #01a59c;
   color: white;
   font-size: 31px;
-  padding: 0;
+  padding: 0 0.5rem;
 }
 
 .boton__verdeClaro :hover {

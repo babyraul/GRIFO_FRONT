@@ -13,7 +13,7 @@ const RequiereLogin = ({component: Component, ...props}) => {
         case false: return <Redirect
                                 to={{
                                     pathname: "/login",
-                                    state: { from: props.location }
+                                    state: { from: props.location.pathname }
                                 }}
                             />;
         default:

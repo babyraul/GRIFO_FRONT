@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Redirect } from "react-router-dom";
+import { Redirect, useHistory } from "react-router-dom";
 import Notify from "../componentes/Notify";
 import useLogin from "../helpers/useLogin";
 import "./styles/Login.css";
@@ -7,6 +7,7 @@ import logo from "../componentes/images/mifacturaperu.png";
 
 const Login = ({ location }) => {
   const login = useLogin();
+  const history = useHistory();
   const [redirect, setRedirect] = useState(false);
 
   const usernameInput = React.createRef();
@@ -24,7 +25,7 @@ const Login = ({ location }) => {
     setRedirect(true);
   };
 
-  const { from } = location.state || { from: { pathname: "/dashboard" } };
+  const { from } = location.state || { from: "/dashboard" };
 
   if (redirect) return <Redirect to={from} />;
 
@@ -40,7 +41,7 @@ const Login = ({ location }) => {
       <form className="login__container" action="/api/auth/login" method="POST">
         <div className="form-group">
           <div className="d-flex">
-            <i class="fas fa-user align-self-center mr-3"></i>
+            <i className="fas fa-user align-self-center mr-3"></i>
             <input
               className="input__linea"
               ref={usernameInput}
@@ -53,7 +54,7 @@ const Login = ({ location }) => {
         </div>
         <div className="form-group">
           <div className="d-flex">
-            <i class="fas fa-lock align-self-center mr-3"></i>
+            <i className="fas fa-lock align-self-center mr-3"></i>
             <input
               className="input__linea"
               ref={passwordInput}
