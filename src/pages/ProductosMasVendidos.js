@@ -224,7 +224,7 @@ class ProductosMasVendidos extends Component {
                 />
               </div>
                 <div>
-                  <button className="boton__Rojo" onClick={this.handleSavePDF}>
+                  <button className="boton__Rojo mr-2" onClick={this.handleSavePDF}>
                     {<i className="fas fa-file-pdf"></i>}
                   </button>
                   <ExcelFile

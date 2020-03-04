@@ -66,7 +66,9 @@ function getDetallesPago(
   handleFocus,
   updateFechaPago,
   IdPlazoCredito,
-  plazosCredito
+  plazosCredito,
+  handlePagoEnterKeyUp,
+  removePago
 ) {
   return Pagos.map((pago, index) => {
     return (
@@ -85,6 +87,11 @@ function getDetallesPago(
           await updateFechaPago(index, event.target.value);
         }}
         PlazoCredito={pago.PlazoCredito}
+        handlePagoEnterKeyUp={handlePagoEnterKeyUp}
+        
+        handleRemovePago={function() {
+          removePago(index);
+        }}
       />
     );
   });
@@ -92,7 +99,7 @@ function getDetallesPago(
 const PagosUI = props => {
   return (
     <>
-      <div className="pagos__container" tabindex = "-1" >
+      <div className="pagos__container" tabindex="-1">
         <div className="pagos">
           <div className="preventa__container_data">
             <div className="mb-3 d-flex justify-content-between align-items-center">
@@ -263,7 +270,9 @@ const PagosUI = props => {
                   props.handleFocus,
                   props.updateFechaPago,
                   props.IdPlazoCredito,
-                  props.plazosCredito
+                  props.plazosCredito,
+                  props.handlePagoEnterKeyUp,
+                  props.removePago
                 )}
               </div>
             </div>
@@ -278,7 +287,7 @@ const PagosUI = props => {
                   data-placement="bottom"
                   title="Efectivo"
                   tabindex="1"
-                  autoFocus 
+                  autoFocus
                 />
               </div>
               <div className="pagos__methods">
@@ -504,7 +513,6 @@ const PagosUI = props => {
             </p>
 
             <button
-              type="submit"
               className="pagos__boton"
               onClick={props.handlePagar}
               tabindex="3"
@@ -515,7 +523,9 @@ const PagosUI = props => {
               <>
                 <button
                   className="boton__verdeClaro--letras ml-1 ml-5"
-                  onClick={props.handlePrintTicket}
+                  onClick={() =>
+                    props.printTicketVenta(props.DetallesVenta, props.Venta)
+                  }
                   tabindex="4"
                 >
                   Ticket <i className="fas fa-print"></i>

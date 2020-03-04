@@ -6,6 +6,10 @@ import "react-table/react-table.css";
 import matchSorter from "match-sorter";
 import SelectSearch from "react-select-search";
 import jsPDF from "jspdf";
+import ReactExport from "react-data-export";
+
+const ExcelFile = ReactExport.ExcelFile;
+const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
 
 class ReporteVentas extends Component {
   constructor(props) {
@@ -43,6 +47,7 @@ class ReporteVentas extends Component {
     this.handleCredito = this.handleCredito.bind(this);
     this.handleContado = this.handleContado.bind(this);
     this.handleSavePDF = this.handleSavePDF.bind(this);
+    this.getDataExportExcel = this.getDataExportExcel.bind(this);
   }
   componentDidMount() {
     let Inicio = moment(this.state.FechaInicio).format("YYYY-MM-DD");
@@ -412,6 +417,230 @@ class ReporteVentas extends Component {
     doc.save("ReporteVentas.pdf");
   }
 
+  getDataExportExcel(dataSet) {
+    return [
+      {
+        columns: [
+          // {
+          //   title: "CodigoUnicoOperacion",
+          //   width: { wpx: 90 }
+          // },
+          {
+            title: "FechaEmision",
+            width: { wpx: 100 }
+          },
+          // {
+          //   title: "FechaVencimiento",
+          //   width: { wpx: 100 }
+          // },
+          {
+            title: "TipoComprobante",
+            width: { wpx: 100 }
+          },
+          {
+            title: "Serie",
+            width: { wpx: 60 }
+          },
+          {
+            title: "Numero Comprobante",
+            width: { wpx: 100 }
+          },        
+          {
+            title: "NroTipoDocumentoCliente",
+            width: { wpx: 120 }
+          },
+          {
+            title: "RazonSocial",
+            width: { wpx: 300 }
+          },
+          {
+            title: "Exportacion",
+            width: { wpx: 100 }
+          },
+          {
+            title: "Gravadas",
+            width: { wpx: 100 }
+          },
+          {
+            title: "Exoneradas",
+            width: { wpx: 100 }
+          },
+          {
+            title: "Inafectas",
+            width: { wpx: 100 }
+          },
+          {
+            title: "ISC",
+            width: { wpx: 100 }
+          },
+          {
+            title: "IGV",
+            width: { wpx: 100 }
+          },
+          {
+            title: "ICBPER",
+            width: { wpx: 100 }
+          },
+          {
+            title: "Total",
+            width: { wpx: 100 }
+          },
+          // {
+          //   title: "TipoCambio",
+          //   width: { wpx: 100 }
+          // },
+          // {
+          //   title: "FechaComprobanteModificado",
+          //   width: { wpx: 100 }
+          // },
+          // {
+          //   title: "CodigoTipoComprobanteModificado",
+          //   width: { wpx: 100 }
+          // },
+          // {
+          //   title: "SerieComprobanteModificado",
+          //   width: { wpx: 100 }
+          // },
+          // {
+          //   title: "NumeroComprobanteModificado",
+          //   width: { wpx: 100 }
+          // }
+        ],
+
+        data: dataSet.map(row => {
+          return [
+            // {
+            //   value: row.CodigoUnicoOperacion,
+            //   style: {
+            //     fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+            //   }
+            // },
+            {
+              value: row.FechaEmision,
+              style: {
+                fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+              }
+            },
+            // {
+            //   value: row.FechaVencimiento,
+            //   style: {
+            //     fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+            //   }
+            // },
+            {
+              value: row.TipoComprobante,
+              style: {
+                fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+              }
+            },
+            {
+              value: row.Serie,
+              style: {
+                fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+              }
+            },
+            {
+              value: row.NumeroComprobante,
+              style: {
+                fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+              }
+            },       
+            {
+              value: row.NroTipoDocumento,
+              style: {
+                fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+              }
+            },
+            {
+              value: row.RazonSocial,
+              style: {
+                fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+              }
+            },
+            {
+              value: row.Exportacion || 0.0,
+              style: {
+                fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+              }
+            },
+            {
+              value: row.Gravadas || 0.0,
+              style: {
+                fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+              }
+            },
+            {
+              value: row.Exoneradas || 0.0,
+              style: {
+                fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+              }
+            },
+            {
+              value: row.Inafectas || 0.0,
+              style: {
+                fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+              }
+            },
+            {
+              value: row.ISC || 0.0,
+              style: {
+                fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+              }
+            },
+            {
+              value: row.IGV || 0.0,
+              style: {
+                fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+              }
+            },
+            {
+              value: row.ICBPER || 0.0,
+              style: {
+                fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+              }
+            },
+            {
+              value: row.Total || 0.0,
+              style: {
+                fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+              }
+            },
+            // {
+            //   value: row.TipoCambio,
+            //   style: {
+            //     fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+            //   }
+            // },
+            // {
+            //   value: row.FechaComprobanteModificado,
+            //   style: {
+            //     fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+            //   }
+            // },
+            // {
+            //   value: row.CodigoTipoComprobanteModificado,
+            //   style: {
+            //     fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+            //   }
+            // },
+            // {
+            //   value: row.SerieComprobanteModificado,
+            //   style: {
+            //     fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+            //   }
+            // },
+            // {
+            //   value: row.NumeroComprobanteModificado,
+            //   style: {
+            //     fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+            //   }
+            // }
+          ];
+        })
+      }
+    ];
+  }
+
   render() {
     let OpcionFiltro = null;
 
@@ -430,7 +659,9 @@ class ReporteVentas extends Component {
     if (OpcionFiltro === "Modalidad") {
       Reporte = this.state.ReporteVentasModalidadPago;
     }
-
+    if (Reporte) {
+      var dataExport = this.getDataExportExcel(Reporte);
+    }
     const styleCalendar = {
       border: "0.5px solid #acacac",
       borderRadius: "25px",
@@ -495,7 +726,7 @@ class ReporteVentas extends Component {
                 this.handleTipoReporte("Cliente");
               }}
             >
-             Por Cliente
+              Por Cliente
             </button>
             <button
               type="button"
@@ -509,7 +740,7 @@ class ReporteVentas extends Component {
                 this.handleTipoReporte("Modalidad");
               }}
             >
-             Por Modalidad de Pago
+              Por Modalidad de Pago
             </button>
           </div>
         </div>
@@ -517,14 +748,32 @@ class ReporteVentas extends Component {
           <div className="container mt-5">
             {Reporte.length > 0 && (
               <>
-                <button
-                  className="boton__Rojo"
-                  onClick={() => this.handleSavePDF(Reporte)}
-                  title="Descarga reporte mensual de Ventas en PDF"
-                >
-                  {<i className="fas fa-file-pdf"></i>}
-                </button>           
-                <h4 align="right"> Total ventas: {TotalVentasRango}</h4>
+              <div className="d-flex justify-content-between">
+
+                <h4 className="align-self-center"> Total ventas: {TotalVentasRango}</h4>
+                <div className="align-self-center mb-2">
+                  <button
+                    className="boton__Rojo"
+                    onClick={() => this.handleSavePDF(Reporte)}
+                    title="Descarga reporte mensual de Ventas en PDF"
+                  >
+                    {<i className="fas fa-file-pdf"></i>}
+                  </button>
+                  <ExcelFile
+                    element={
+                      <button
+                        className="boton__verdeOscuro ml-2"
+                        title="Descarga reporte de Ventas en EXCEL"
+                      >
+                        <i className="fas fa-file-excel"></i>
+                      </button>
+                    }
+                    filename="ReporteVentas"
+                  >
+                    <ExcelSheet dataSet={dataExport} name="Ventas"></ExcelSheet>
+                  </ExcelFile>
+                </div>
+              </div>
               </>
             )}
             {OpcionFiltro === "Cliente" && (
@@ -658,8 +907,7 @@ class ReporteVentas extends Component {
                     {
                       Header: "Fecha",
                       id: "FechaEmision",
-                      accessor: d =>
-                        moment(d.FechaEmision).format("DD-MM-YYYY"),
+                      accessor: d =>d.FechaEmision,
                       filterMethod: (filter, rows) =>
                         matchSorter(rows, filter.value, {
                           keys: ["FechaEmision"]
