@@ -259,6 +259,7 @@ const PresentacionesUI = props => {
         isOpen={props.statusModal}
         onClose={props.onCloseModal}
         handleKeyUp={props.handleKeyUp}
+        title={"Presentación y Precios"}
       >
         <VerDetallesPresentacion
           IdPresentacion={props.IdPresentacion}
