@@ -235,6 +235,7 @@ class EmpresasTablaList extends React.Component {
             isOpen={this.props.statusModal}
             onClose={this.props.handleOnCloseModal}
             handleKeyUp={this.props.handleKeyUp}
+            title="CONFIGURACION DE LA EMPRESA"
             >
             <EmpresasConfig
             ID = {this.props.ID}

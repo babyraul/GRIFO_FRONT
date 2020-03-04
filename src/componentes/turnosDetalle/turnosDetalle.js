@@ -46,8 +46,8 @@ class turnosDetalle extends React.Component{
             modalIsOpen: false,
             PDF:true,
             btnVerDetallesMov:true, //Se encarga de ver si se muestra o no el boton ver detalles movimiento en la lista. Acá SI es necesario ver detalles el movimiento
-            fechaBusquedaInicio:'', //Buscar los turnos desde una fecha
-            fechaBusquedaFin: '',
+            fechaBusquedaInicio:new Date(), //Buscar los turnos desde una fecha
+            fechaBusquedaFin: new Date(),
             //confirmar si hay data o hay un error
             loading: true,
             error:null,
@@ -436,7 +436,7 @@ class turnosDetalle extends React.Component{
                         <div className="input__Almacen">
                             <b className="ml-4">*Usuario: </b>
                             <select required className="input__linea col-7" name="IdUsuario" onChange={this.handleChangeUsuario} defaultValue={this.state.IdUsuario} aria-haspopup="true" aria-expanded="false" >
-                                <option defaultValue value={0}>Todos</option>
+                                <option defaultValue value={0}>Seleccionar Usuario</option>
                                 {this.state.dataUser.usuariosSucursal.map((obj) => {
                                     return <option key={obj.IdUsuario} value={obj.IdUsuario}>{obj.Usuario}</option>
                                 })}
@@ -450,9 +450,9 @@ class turnosDetalle extends React.Component{
                                 <option defaultValue value={0}>Seleccionar Turno</option>
                                     {this.state.dataTur.turnos.map((obj) => {
                                         if(obj.FechaFin !== null){
-                                            return <option key={obj.IdTurnoCaja} value={obj.IdTurnoCaja}>{obj.FechaFin}</option> 
+                                            return <option key={obj.IdTurnoCaja} value={obj.IdTurnoCaja}>Apertura: {obj.FechaInicio} - Cierre: {obj.FechaFin}</option> 
                                         } else {
-                                            return <option key={obj.IdTurnoCaja} value={obj.IdTurnoCaja}>Turno en curso</option> 
+                                            return <option key={obj.IdTurnoCaja} value={obj.IdTurnoCaja}>Apertura: {obj.FechaInicio} - Cierre: Turno en curso</option> 
                                         }
                                     })}
                             </select>

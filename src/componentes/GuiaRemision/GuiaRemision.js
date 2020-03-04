@@ -11,6 +11,7 @@ import {Link} from 'react-router-dom';
 import "react-moment";
 import moment from "moment";
 import { BotonGuardarLetras,BotonAdd, BotonCancelar } from "../Plantillas/Botones";
+import PageLoading from '../PageLoading';
 
 class GuiaRemision extends React.Component{
 
@@ -94,7 +95,9 @@ class GuiaRemision extends React.Component{
                 tipoDocumento:[]
             },
             IdTipoDocumentoSunat:'',
-            ventasBF:[]
+            ventasBF:[],
+            loading:false,
+            error:null
         }
         this.handleOpenModal = this.handleOpenModal.bind(this)
         this.handleOnCloseModal = this.handleOnCloseModal.bind(this)
@@ -115,7 +118,6 @@ class GuiaRemision extends React.Component{
         this.getTipoDocSunat();
         this.obtenerAlmacenes();
         this.getInfoSucursal();
-        this.getCorrelativo(); 
         this.getMotivosDeTraslado();
         this.listaUbigeos();
         this.getVehiculos();
@@ -124,12 +126,12 @@ class GuiaRemision extends React.Component{
     }
 
     getTipoDocSunat = async() => {
-        this.setState({loading:true, error:null})
+        // this.setState({loading:true, error:null})
         try {
             const response = await fetch(`/api/guiaRemision/tipoDoc`);
             const data = await response.json();
             this.setState({
-                loading: false,
+                // loading: false,
                 datatipoDocumento: data
             })
             console.log(data)
@@ -149,7 +151,7 @@ class GuiaRemision extends React.Component{
             TipoDocDestinatario:'',
             NumeroDocDestinatario: '',
             RazonSocialDestinatario:'',
-            isLoading: false,
+            // isLoading: false,
             destinatarioDisabled:true,
             numYCorrelativoRV : ''
         })
@@ -185,12 +187,12 @@ class GuiaRemision extends React.Component{
     }
 
     obtenerAlmacenes = async() => {
-        this.setState({loading:true, error:null})
+        // this.setState({loading:true, error:null})
         try {
             const response = await fetch(`/api/guiaRemision/AlmacenesSucursal`);
             const data = await response.json();
             this.setState({
-                loading: false,
+                // loading: false,
                 dataAlmacenes: data
             })
             // console.log(data)
@@ -347,15 +349,15 @@ class GuiaRemision extends React.Component{
     }
 
     getCorrelativo = async() => {
-        this.setState({loading:true, error:null})
+        // this.setState({loading:true, error:null})
         try {
             const response = await fetch('/api/guiaRemision/Correlativo');
             const data = await response.json();
             // console.log(data)
             this.setState({
-                loading: false,
                 Serie: data.Correlativo[0].Serie,
                 NumeroComprobante: data.Correlativo[0]._NumeroComprobante,
+                loading: true,
             })
         }catch(error){
             this.setState({loading: false, error: error})
@@ -363,12 +365,12 @@ class GuiaRemision extends React.Component{
     }
 
     getVehiculos = async() =>{
-        this.setState({loading:true, error:null})
+        // this.setState({loading:true, error:null})
         try {
             const response = await fetch('/api/vehiculos/');
             const data = await response.json();
             this.setState({
-                loading: false,
+                // loading: false,
                 dataVehiculos: data
             })
             // console.log(data)
@@ -378,12 +380,12 @@ class GuiaRemision extends React.Component{
     }
 
     getTransportistas = async () =>{
-        this.setState({loading:true, error:null})
+        // this.setState({loading:true, error:null})
         try {
             const response = await fetch('/api/transportistas/');
             const data = await response.json();
             this.setState({
-                loading: false,
+                // loading: false,
                 dataTransportistas: data
             })
             // console.log(data)
@@ -393,7 +395,7 @@ class GuiaRemision extends React.Component{
     }
 
     getMotivosDeTraslado = async() => {
-        this.setState({ loading: true, error: null });
+        // this.setState({ loading: true, error: null });
         try {
             const response = await fetch(`/api/guiaRemision/MotivosDeTraslado`);
             const data = await response.json();
@@ -410,12 +412,12 @@ class GuiaRemision extends React.Component{
     }
 
     getInfoSucursal = async() => {
-        this.setState({ loading: true, error: null });
+        // this.setState({ loading: true, error: null });
         try {
             const response = await fetch(`/api/guiaRemision/InfoEmpresa`);
             const data = await response.json();
             this.setState({
-                loading: false,
+                // loading: true,
                 IdSucursal: data[0].IdSucursal,
                 dataSucursal: data,
                 Ruc: data[0].Ruc,
@@ -424,6 +426,7 @@ class GuiaRemision extends React.Component{
                 Direccion: data[0].Direccion,
                 IdEmpresa:data[0].IdEmpresa
             });
+            this.getCorrelativo(); 
             // console.log(this.state.dataSucursal[0]) 
             // this.obtenerAlmacenes(data[0].IdSucursal);
         } catch (error) {
@@ -436,12 +439,12 @@ class GuiaRemision extends React.Component{
     }
 
     listaUbigeos = async () => {
-        this.setState({ loading: true, error: null });
+        // this.setState({ loading: true, error: null });
         try {
             const response = await fetch(`/api/clientes/ubigeos/`);
             const data = await response.json();
             this.setState({
-                loading: false,
+                // loading: false,
                 dataUbigeos: data,
             });
             const dataR = await this.state.dataUbigeos.results.filter((item) => {
@@ -891,6 +894,9 @@ class GuiaRemision extends React.Component{
     }
 
     render(){
+        if(this.state.loading === false && this.state.Serie == ''){
+            return <PageLoading/>;
+        }
         return(
             <React.Fragment>
                 <div className="ml-4 mt-4">
@@ -1274,6 +1280,7 @@ class GuiaRemision extends React.Component{
                                         {<Modal
                                             isOpen={this.state.statusModal}
                                             onClose={this.handleOnCloseModal}
+                                            title="VENTAS"
                                         >
                                             <RegistroVentaList
                                                  state = {this.state}
