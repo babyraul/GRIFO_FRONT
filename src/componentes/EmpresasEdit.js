@@ -24,6 +24,8 @@ class EmpresasEdit extends React.Component {
         // user: null, //User de firebase para el logo
         // uploadValue: 0,
         // uploadValueFirma: 0,
+        loading:false,
+        error:null,
         mostrarCorreosOpcionales:true,
         mostrarTelefonosOpcionales:true,
         AddOrEdit:"Edit",
@@ -88,7 +90,7 @@ class EmpresasEdit extends React.Component {
         checkRetenedor:true,
         checkPercepcion:true,
         checkEsRuss:true,
-
+        
         Moneda:[],
         planSun:[],
         ubigeoReg:[],
@@ -131,7 +133,7 @@ class EmpresasEdit extends React.Component {
     }
 
     getLogos = async() => {
-      this.setState({loading:true, error:null})
+      // this.setState({loading:true, error:null})
       try {
           const response = await fetch(`/api/empresas/Logos/traer/${this.state.Ruc}`);
           const data = response
@@ -150,6 +152,7 @@ class EmpresasEdit extends React.Component {
     }
 
     getFirmas = async() => {
+      // debugger
       this.setState({loading:true, error:null})
       try {
           const response = await fetch(`/api/empresas/Firmas/traer/${this.state.Ruc}`);
@@ -159,8 +162,8 @@ class EmpresasEdit extends React.Component {
             console.log("no hay Firma")
           }else{
           this.setState({
-            loading: false,
-            Firma: data.url
+            Firma: data.url,
+            loading: true
           })
         }
       }catch(error){
@@ -304,7 +307,7 @@ class EmpresasEdit extends React.Component {
 // }
 
     getMoneda = async() => {
-      this.setState({loading:true, error:null})
+      // this.setState({loading:true, error:null})
       try {
           const response = await fetch('/api/empresas/monedas/');
           const data = await response.json();
@@ -323,10 +326,10 @@ class EmpresasEdit extends React.Component {
         .then(res => res.json())
         .then(async data => {
           console.log("Empresa: ",data)
-            this.getUbigeo(data[0].IdUbigeo)
-            this.getMoneda()
-            this.getPlanesSunat(data[0].IdPlanSunat)
-            this.retenedorPercepcion(data[0].Retenedor,data[0].Percepcion,data[0].EsRuss); //Se evalua tmb si es russ o no
+            await this.getUbigeo(data[0].IdUbigeo)
+            await this.getMoneda()
+            await this.getPlanesSunat(data[0].IdPlanSunat)
+            await this.retenedorPercepcion(data[0].Retenedor,data[0].Percepcion,data[0].EsRuss); //Se evalua tmb si es russ o no
           this.setState({
             IdEmpresa:id,
             Ruc:data[0].Ruc,
@@ -359,8 +362,8 @@ class EmpresasEdit extends React.Component {
             ClaveSolPrincipal: data[0].ClaveSolPrincipal
             
           })
-          this.getLogos();
-          this.getFirmas();
+          await this.getLogos();
+          await this.getFirmas();
         });
     }
 
@@ -401,7 +404,7 @@ class EmpresasEdit extends React.Component {
     }
 
     getUbigeo = async (IdUbigeo) => {
-      this.setState({loading:true, error:null})
+      // this.setState({loading:true, error:null})
       try {
           const response = await fetch('/api/ubigeos/ubigRegion');
           const data = await response.json();
@@ -424,7 +427,7 @@ class EmpresasEdit extends React.Component {
       }
   }
   getPlanesSunat = async(IdPlanSunat) => {
-        this.setState({loading:true, error:null})
+        // this.setState({loading:true, error:null})
         try {
             const response = await fetch('/api/planesSunat/planes');
             const data = await response.json();
@@ -686,14 +689,14 @@ handleChangeSistemaContabilidad = (e) => {
   this.setState({
       SistemaContabilidad: e.target.value
   })
-  console.log(e.target.value)
+  // console.log(e.target.value)
 }
 
 handleChangeSistemaEmision = (e) => {
   this.setState({
       SistemaEmision: e.target.value
   })
-  console.log(e.target.value)
+  // console.log(e.target.value)
 }
 
 MonedaChecked = (IdMoneda) => {
@@ -721,7 +724,8 @@ EmisionChecked = (emision) => {
 }
 
 render =() => {
-      if(this.state.loading === true){
+  // debugger
+      if(this.state.loading === false && this.state.Firma === null){
         return <PageLoading/>;
     }
       return (

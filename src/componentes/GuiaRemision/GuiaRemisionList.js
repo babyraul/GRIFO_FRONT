@@ -17,6 +17,7 @@ import ReactExport from "react-data-export";
 import "react-moment";
 import moment from "moment";
 import { BotonPDF, BotonExcel, BotonAdd, BotonRemovePequeño ,BotonPDFList, BotonEditar, BotonDelete } from "../Plantillas/Botones";
+import Notify from '../Notify';
 const ExcelFile = ReactExport.ExcelFile;
 const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
 
@@ -60,12 +61,12 @@ class Empresas extends React.Component{
     }
 
     obtenerGuiasRemision = async () =>{
-        this.setState({loading:true, error:null})
+        // this.setState({loading:true, error:null})
         try {
             const response = await fetch('/api/guiaRemision/List');
             const data = await response.json();
             this.setState({
-                loading: false,
+                loading: true,
                 data: data
             })
             console.log(data)
@@ -203,7 +204,7 @@ class Empresas extends React.Component{
       }
 
       handleSavePDFitem = async(IdGuiaRemision) => {
-        
+        Notify("Creando Documento, por favor espere", "success", 1500);
         //Traer Guia de Remision por Id y Traer Detalle de la guia de remision por Id
         let x=7
         let y=32
@@ -693,6 +694,9 @@ class Empresas extends React.Component{
 
 
     render(){
+      if(this.state.loading === false && this.state.dataGuia.length == 0){
+        return <PageLoading/>;
+    }
         const dataExport = this.getDataExportExcel(this.state.data.GuiasRemision)
         // console.log(dataExport)
             return(

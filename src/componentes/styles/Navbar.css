@@ -53,7 +53,7 @@
   color: white;
 }
 
-.circulo {
+/* .circulo {
   width: 60px;
   height: 60px;
   -moz-border-radius: 50%;
@@ -63,9 +63,9 @@
 }
 .avatar {
   font-size: 90%;
-}
+} */
 
-.link-button {
+.navbar__container .link-button {
   background-color: transparent;
   border: none;
   cursor: pointer;

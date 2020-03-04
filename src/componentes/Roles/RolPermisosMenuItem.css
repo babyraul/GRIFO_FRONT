@@ -13,6 +13,9 @@
     right: 42px;
     top: -15px;
     transition: all 0.2s ease-in-out 0s;
+    background-color: #01a59c;
+    color: white;
+    margin: 1px;
 }
 
 .rolpermisosmenuitem .checkbox:hover button.show-onhover {

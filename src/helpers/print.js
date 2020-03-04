@@ -97,9 +97,26 @@
 //       })
 // }
 
+/**************************************************************************************
+ * Las funciones de arriba pueden llegar a ser útiles para imprimir en general.
+ * 
+ * Al final encontré la manera de que funcionara bien con la funcion que está debajo
+ * pero depende del `autoPrint()` de **jsPDF**, el cual hace que el PDF generado
+ * ya venga con la instruccion de imprimir al cargar (https://rawgit.com/MrRio/jsPDF/master/docs/src_modules_autoprint.js.html#line44)
+ * 
+ **************************************************************************************/
+
+
+/**
+ * Carga el Url en un nuevo `<iframe/>` y se inserta al final del body
+ * 
+ * Esta función no imprime por sí sola, depende de que se active `autoPrint()` en el **jsPDF**
+ * antes de exportarlo como `bloburl`.
+ * 
+ * @param {URL} sURL - lo que resulta de `doc.output("bloburl")` (**jsPDF**)
+ */
 const print = sURL => {
-    // No funciona en Firefox 73.0 for Ubuntu
-    var oHiddFrame = document.createElement("iframe");
+    const oHiddFrame = document.createElement("iframe");
     oHiddFrame.style.position = "fixed";
     oHiddFrame.style.visibility = "hidden";
     oHiddFrame.src = sURL;
