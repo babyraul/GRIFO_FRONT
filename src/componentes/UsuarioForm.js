@@ -146,12 +146,11 @@ const UsuarioForm = ({ Usuario, closeModal }) => {
 
 	return (
 		<>
-			<form id="usuarios_form" action="/api/usuarios" method="POST" className="m-3" style={{minWidth:"800px"}} onSubmit={handleSubmit}>
-				<div></div>
+			<form id="usuarios_form" action="/api/usuarios" method="POST" onSubmit={handleSubmit}>
 				{ sucursales && <SelectSearch value={IdSucursal} onChange={ e=>setIdSucursal(e.value) } options={sucursales} name="IdSucursal" placeholder="Sucursal" />}
 				{ empleados  && <SelectSearch value={IdEmpleado} onChange={ e=>setIdEmpleado(e.value) } options={empleados}  name="IdEmpleado" placeholder="Empleado" />}
 
-				<CampoInput 	label="Nombre de Usuario" 		value={usuario} 		onChange={ e=>setUsuario(e.target.value) } 			name="username"			type="text" 	autoComplete="username" 	className="mt-3"/>
+				<CampoInput 	label="Nombre de Usuario" 		value={usuario} 		onChange={ e=>setUsuario(e.target.value) } 			name="username"			type="text" 	autoComplete="username"/>
 				<div className="contraseña">
 					<CampoInput label="Contraseña" 				value={password} 		onChange={ e=>setPassword(e.target.value) } 		name="password" 		type="password"	autoComplete="new-password" className="mr-5"/>
 					<CampoInput label="Confirmar contraseña"	value={passwordConfirm} onChange={ e=>setPasswordConfirm(e.target.value) }	name="passwordConfirm"	type="password"	autoComplete="new-password"/>
