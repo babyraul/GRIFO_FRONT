@@ -8,6 +8,7 @@ import useRoles from '../helpers/useRoles';
 import CheckboxToggle from './CheckboxToggle';
 import { CampoInput } from './Campos';
 import { BotonLetras } from './Plantillas/Botones';
+import useFetch from '../helpers/useFetch';
 
 const UsuarioForm = ({ Usuario, closeModal }) => {
 
@@ -26,23 +27,20 @@ const UsuarioForm = ({ Usuario, closeModal }) => {
 	/**********************************************
 	 * Obtener sucursales al montar el componente *
 	 **********************************************/
+	const sucursalesRawData = useFetch("/api/sucursales");
 	useEffect( () => {
-		const getSucursales = async () => {
-			//const {sucursales} = apiFetch("/api/sucursales")
-			const respuesta = await fetch("/api/sucursales");
-			const {sucursales} = await respuesta.json()
-			const sucursalesList = sucursales.map( sucursal => {
-				return {
-					name: `${sucursal.Nombre} ${sucursal.RazonSocial}`,
-					value: sucursal.IdSucursal,
-					IdSucursal: sucursal.IdSucursal,
-					IdEmpresa: sucursal.IdEmpresa
-				}
-			})
-			setSucursales(sucursalesList)
-		}
-		getSucursales();
-	}, [])
+		if (!sucursalesRawData) return
+
+		const sucursalesList = sucursalesRawData.sucursales.map( sucursal => {
+			return {
+				name: `${sucursal.Nombre} ${sucursal.RazonSocial}`,
+				value: sucursal.IdSucursal,
+				IdSucursal: sucursal.IdSucursal,
+				IdEmpresa: sucursal.IdEmpresa
+			}
+		})
+		setSucursales(sucursalesList)
+	}, [sucursalesRawData])
 
 
 	/************************************************************
