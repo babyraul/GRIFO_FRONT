@@ -31,7 +31,7 @@ import Notify from '../Notify';
 import { isNull } from 'util';
 import { tsMethodSignature } from '@babel/types';
 
-import { BotonCashRegister,BotonCheck,BotonCerrarCajaLetras,BotonAbrirCajaLetras,BotonAperturar, BotonAdd, BotonCancelar, BotonGuardar } from "../Plantillas/Botones";
+import { BotonCalcular,BotonCheck,BotonCerrarCajaLetras,BotonAbrirCajaLetras,BotonAperturar, BotonAdd, BotonCancelar, BotonGuardar } from "../Plantillas/Botones";
 
 
 
@@ -2242,7 +2242,10 @@ class TurnoCierre extends React.Component{ //Va todo el formulario de cierre de 
                             </table> 
                             <div className="row form-group col-12">
                                 <div className="col-6"></div>
-                                <button className="btn btn-outline-primary fas fa-arrow-alt-circle-up" onClick={this.props.CalcularArqueo}> Calcular</button>
+                                <BotonCalcular
+                                    onClick={this.props.CalcularArqueo}
+                                />
+                                {/* <button className="btn btn-outline-primary fas fa-arrow-alt-circle-up" > Calcular</button> */}
                             </div>
                         </div> 
                     </div>  
