@@ -323,7 +323,7 @@ class AperturarTurnosMovcaja extends React.Component{
             const response = await fetch(`/api/cajas/`);// ${this.state.IdTurno}El idTurno debe ser dinámico, se debe capturar el Idturno ni bien se crea una apertura - Puede ser enviado por props
             const data = await response.json();
             this.setState({
-                loading: true,
+                loading: false,
                 data: data
             })
             //console.log(data)
