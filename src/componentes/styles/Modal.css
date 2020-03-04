@@ -1,45 +1,45 @@
 .Modal {
-    position: absolute;
-    top: 0;
-    left: 0;
-    bottom: 0;
-    right: 0;
-    background-color: rgba(0, 0, 0, 0.5);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    z-index: 100;
-  }
-  
-  .Modal__container {
-    position: relative;
-    top: 2rem;
-    background-color: white; 
-    padding: 1rem;    
-    overflow-y: auto;
-    max-height: calc(100vh - 65px);
-    }
-  
-  .Modal__close-button {
-    position: relative;
-    float: right;
-    top: 0;
-    right: 0;
-    border: 0;
-    background-color: #F5F5F5;
-    padding: 0.5rem 1rem;
-    margin-bottom: 10px;
-    margin-left: 10px;
-    
-  }
-  .modal-header {
-    background-color: #01a59c;
-    padding: 0.5rem 1rem 0.5rem 1rem;
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  right: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  z-index: 100;
+}
+
+.Modal__container {
+  position: relative;
+  top: 2rem;
+  background-color: white;
+  padding: 1rem;
+  overflow-y: auto;
+  max-height: calc(100vh - 65px);
   }
 
-  .modal-header-title{
-    color: white;
-  }
+.Modal__close-button {
+  position: relative;
+  float: right;
+  top: 0;
+  right: 0;
+  border: 0;
+  background-color: #F5F5F5;
+  padding: 0.5rem 1rem;
+  margin-bottom: 10px;
+  margin-left: 10px;
+  
+}
+.modal-header {
+  background-color: #01a59c;
+  padding: 0.5rem 1rem 0.5rem 1rem;
+}
+
+.modal-header-title{
+  color: white;
+}
 .modal__body{
   overflow-y: scroll;
 }
