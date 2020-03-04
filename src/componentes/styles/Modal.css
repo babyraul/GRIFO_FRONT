@@ -11,15 +11,7 @@
   z-index: 100;
 }
 
-.Modal__container {
-  position: relative;
-  top: 2rem;
-  background-color: white;
-  padding: 1rem;
-  overflow-y: auto;
-  max-height: calc(100vh - 65px);
-  }
-
+/* Aparentemente nadie usa este estilo
 .Modal__close-button {
   position: relative;
   float: right;
@@ -30,18 +22,62 @@
   padding: 0.5rem 1rem;
   margin-bottom: 10px;
   margin-left: 10px;
-  
+} */
+
+
+/*********************************/
+/* Usado solo por ClienteModal.js*/
+/*********************************/
+.Modal__container {
+  position: relative;
+  top: 2rem;
+  background-color: white;
+  padding: 1rem;
+  overflow-y: auto;
+  max-height: calc(100vh - 65px);
 }
 .modal-header {
   background-color: #01a59c;
   padding: 0.5rem 1rem 0.5rem 1rem;
 }
-
 .modal-header-title{
   color: white;
 }
 .modal__body{
   overflow-y: scroll;
 }
-  
-  
+
+
+/***************************/
+/* Usado solo por Modal.js */
+/***************************/
+.Modal > .contenedor {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  top: 2rem;
+  background-color: white;
+
+  --topbar-height: 3.5rem;
+}
+.Modal > .contenedor > .header {
+  display: flex;
+  justify-content: space-between;
+  background-color: #01a59c;
+  padding: 0.5rem 1rem;
+  align-items: center;
+  height: var(--topbar-height);
+}
+.Modal > .contenedor > .body {
+  overflow-y: auto;
+  max-height: calc(100vh - 65px - var(--topbar-height));
+  height: 100%;
+}
+.Modal > .contenedor > .header > label{
+  font-size: 1.5rem;
+  color: white;
+  margin: 0;
+}
+.Modal > .contenedor > .header > button{
+  padding: 0.5rem;
+}
