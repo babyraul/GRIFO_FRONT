@@ -120,6 +120,6 @@ export const BotonInformacion = botonGenerator("boton__outline-pequeno--y",(<i c
 
 export const BotonMonedas = botonGenerator("boton__Amarillo--SinLetras",(<i className="fas fa-tags"></i>));
 export const BotonVehiculos = botonGenerator("boton__Negro--SinLetras",(<i className="fas fa-car"></i>));
-export const BotonConductores = botonGenerator("boton__verdeOscuro",(<i className="fas fa-biking"></i>));
+export const BotonConductores = botonGenerator("boton__verdeOscuro",(<i className="fas fa-truck"></i>));
 export const BotonCheck = botonGenerator("boton__verdeClaro--Pequeño",(<i className="fas fa-check-square"></i>));
 export const BotonConfiguracion = botonGenerator("boton__outline-pequeno--yConf",(<i className="fas fa-cogs"></i>));

@@ -17,6 +17,7 @@ class GuiaRemision extends React.Component{
     constructor(){
         super()
         this.state={
+            Hoy:'',
             dataSucursal:[],
             dataMotivos: {
                 Motivos: []
@@ -107,7 +108,8 @@ class GuiaRemision extends React.Component{
         this.setState({
             Mes: Fecha.getMonth(),
             Year: Fecha.getFullYear(),
-            FechaDeEmision: moment(Fecha).format('YYYY-MM-DD')
+            FechaDeEmision: moment(Fecha).format('YYYY-MM-DD'),
+            Hoy:  moment(Fecha).format('YYYY-MM-DD')
         });
         // console.log()
         this.getTipoDocSunat();
@@ -966,6 +968,7 @@ class GuiaRemision extends React.Component{
                                                     onChange={this.handleChangeUnicos} 
                                                     className="input__linea col-2"
                                                     value={this.state.FechaDeInicioDeTraslado}
+                                                    min={this.state.Hoy}
                                                     type="date"/>
                                             </div>
                                         </div>

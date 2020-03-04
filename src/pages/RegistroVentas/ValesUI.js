@@ -124,7 +124,7 @@ const ValesUI = props => {
         <div className="col-12">
         
           <button
-            className="boton__Rojo"
+            className="boton__Rojo mr-2"
             onClick={props.pdfViewer}
           >
             {<i className="fas fa-file-pdf"></i>}

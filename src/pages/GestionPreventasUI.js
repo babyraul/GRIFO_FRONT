@@ -115,7 +115,7 @@ const GestionPreventasUI = props => {
   return (
     <>
       <div className="container">
-      <div className="d-flex justify-content-between">
+      <div className="d-flex justify-content-between mb-1">
         <LinkButton
           className="boton__verdeClaro--letras alingn-self-center ml-1"
           to="/preVentas/add"          
@@ -128,12 +128,12 @@ const GestionPreventasUI = props => {
               type="date"
               onChange={props.handleCalendar}
               value={props.FechaPreventas}
-              className="input__linea mr-1 mt-1"
+              className="input__linea mr-2 mt-1"
               style={styleCalendar}
             />
           </div>
           <div className="">
-            <button className="boton__Rojo" onClick={props.pdfViewer}>
+            <button className="boton__Rojo ml-2 mr-2" onClick={props.pdfViewer}>
               {<i className="fas fa-file-pdf"></i>}
             </button>
           </div>

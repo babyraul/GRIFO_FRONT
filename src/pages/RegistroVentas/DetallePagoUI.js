@@ -15,21 +15,26 @@ import American from "./images/american.png";
 import OtrosPagos from "./images/otros.png";
 import Credito from "./images/credito.png";
 
-function listPlazosCredito(IdPlazoCredito, plazosCredito, handleSelectPlazosCredito) {
+function listPlazosCredito(
+  IdPlazoCredito,
+  plazosCredito,
+  handleSelectPlazosCredito
+) {
   return (
     <select
       name="IdPlazoCredito"
       onChange={handleSelectPlazosCredito}
       className="custom-select"
-      value={IdPlazoCredito}      
+      value={IdPlazoCredito}
     >
-      {plazosCredito && plazosCredito.map(plazo => {
-        return (
-          <option key={plazo.IdPlazoCredito} value={plazo.IdPlazoCredito}>
-            {plazo.Descripcion}
-          </option>
-        );
-      })}
+      {plazosCredito &&
+        plazosCredito.map(plazo => {
+          return (
+            <option key={plazo.IdPlazoCredito} value={plazo.IdPlazoCredito}>
+              {plazo.Descripcion}
+            </option>
+          );
+        })}
     </select>
   );
 }
@@ -82,7 +87,6 @@ const DetallePagoUI = props => {
                   src={Credito}
                   className="btn btn-outline-danger item__detalle__pago--img"
                 />
-              
               </div>
             )}
             <input
@@ -97,9 +101,10 @@ const DetallePagoUI = props => {
               })}
               onChange={props.handleMontoPago}
               tabindex="2"
+              onKeyDown={props.handlePagoEnterKeyUp}
             ></input>
-            
-            {(props.IdTipoPago !== PAGO_CREDITO) ? (
+
+            {props.IdTipoPago !== PAGO_CREDITO ? (
               <input
                 type="text"
                 className="item__detalle__pago"
@@ -108,19 +113,24 @@ const DetallePagoUI = props => {
                 value={props.Referencia}
                 onChange={props.handleReferenciaPago}
               ></input>
-            ):
-           (<div>
-               <input
-                type="text"
-                className="item__detalle__pago"
-                placeholder="Días de crédito."
-                value={props.PlazoCredito}
-                onChange={props.handleSelectPlazosCredito}
-              ></input>
-             
-           </div>
-             ) 
-          }
+            ) : (
+              <div>
+                <input
+                  type="text"
+                  className="item__detalle__pago"
+                  placeholder="Días de crédito."
+                  value={props.PlazoCredito}
+                  onChange={props.handleSelectPlazosCredito}
+                ></input>
+              </div>
+            )}
+            <button          
+              type="button"
+              className="boton__outline-pequeno--r"
+              onClick={props.handleRemovePago}
+            >
+              {<i className="fas fa-trash-alt"></i>}
+            </button>
           </div>
         </div>
       </div>

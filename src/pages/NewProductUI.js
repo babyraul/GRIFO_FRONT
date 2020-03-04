@@ -121,6 +121,7 @@ const NewProductUI = props => {
         <BotonCancelar
           type="button"
           onClick={props.handleCancelar}
+          className="mb-3"
         ></BotonCancelar>
         <ul className="nav nav-tabs mt-1"  id="pills-tab" role="tablist">
           <li className="nav-item">
@@ -163,7 +164,7 @@ const NewProductUI = props => {
           >
             <form onSubmit={props.envionewproducto}>
               <div align="right">
-                <BotonGuardarLetras type="submit"></BotonGuardarLetras>
+                <BotonGuardarLetras type="submit" className="mt-3"></BotonGuardarLetras>
               </div>
 
               <div className="mr-5 ml-5">              
@@ -557,20 +558,21 @@ const NewProductUI = props => {
                         type="text"
                         value={props.busquedaPorCommodity}
                         onChange={props.handleOnChangeBusquedaCommodity}
-                        className="input__linea"
+                        className="input__linea mb-3"
                         placeholder="Escriba la descripción del para buscar"
                       ></input>
                     </div>
                     <div className="col-2" align="left">
                       <BotonBuscar
                         type="button"
+                        className="mt-3"
                         onClick={props.buscarPorCommodity}
                       >                        
                       </BotonBuscar>
                     </div>                  
                   </div>
                   <div>
-                      <div className="col-6">
+                      <div className="">
                       <SelectSearch
                         name="IdCommodity"
                         value={props.producto.IdCommodity}
@@ -590,12 +592,14 @@ const NewProductUI = props => {
                         type="text"
                         value={props.busquedaOsce}
                         onChange={props.handleOnChangeBusquedaOsce}
-                        className="input__linea"
+                        className="input__linea mb-3"
+                        placeholder="Escriba la descripción del para buscar"
                       ></input>
                     </div>
                     <div className="col-2" align="left">
                     <BotonBuscar
                         type="button"
+                        className="mt-3"
                         onClick={props.buscarPorOsce}
                       >
                       </BotonBuscar>

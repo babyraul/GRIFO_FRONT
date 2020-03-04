@@ -2,28 +2,31 @@ import React from "react";
 import ReactDOM from "react-dom";
 import "../componentes/styles/Modal.css";
 
-function Modal({isOpen, handleKeyUp, onClose, children}) {
+function Modal({ isOpen, handleKeyUp, onClose, children, title }) {
   if (!isOpen) {
     return null;
   }
 
-  const _handleKeyUp = handleKeyUp || (
-    e => {
-      if (e.key === "Escape")
-        onClose()
-    }
-  )
+  const _handleKeyUp =
+    handleKeyUp ||
+    (e => {
+      if (e.key === "Escape") onClose();
+    });
 
   return ReactDOM.createPortal(
-    <div className="Modal" onKeyUp={_handleKeyUp} onMouseDown={onClose} tabIndex='-1'>
-      <div className="Modal__container" onMouseDown={ e => e.stopPropagation() }>
-        <button
-          className="Modal__close-button"
-          onClick={onClose}
-          autoFocus={true}
-        >
+    <div
+      className="Modal"
+      onKeyUp={_handleKeyUp}
+      onMouseDown={onClose}
+      tabIndex="-1"
+    >
+      <div className="Modal__container" onMouseDown={e => e.stopPropagation()}>
+        <div className="modal-header">
+          <h5 className="modal-header-title">{title}</h5>
+          <button className="close" onClick={onClose} autoFocus={true}>
             <i className="fa fa-window-close"></i>
-        </button>
+          </button>
+        </div>
         {children}
       </div>
     </div>,

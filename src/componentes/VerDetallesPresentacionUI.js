@@ -246,7 +246,7 @@ function listPrecios(
 function VerDetallesPresentacionUI(props) {
   return (
     <>
-      <ul className="nav nav-tabs mb-3" id="pills-tab" role="tablist">
+      <ul className="nav nav-tabs mb-3 mt-3" id="pills-tab" role="tablist">
         <li className="nav-item">
           <a
             className="nav-link active text-secondary"
@@ -319,7 +319,7 @@ function VerDetallesPresentacionUI(props) {
             <div className="card-body">
               <div align="right" className="mb-1 mr-3">
                 <button
-                  className="boton__Rojo"
+                  className="boton__Rojo mr-2"
                   title="Descargar PDF"
                   onClick={props.pdfViewer(
                     props.nombreProducto,

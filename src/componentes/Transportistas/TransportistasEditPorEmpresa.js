@@ -2,6 +2,7 @@ import React from 'react';
 import TransportistasForm from './TransportistasForm.js';
 import {Link} from 'react-router-dom';
 import { BotonGuardarLetras, BotonCancelar,BotonLetrasRojo } from "../Plantillas/Botones";
+import PageLoading from '../PageLoading.js';
 
 class TransportistasEditPorEmpresa extends React.Component{
 
@@ -14,7 +15,8 @@ class TransportistasEditPorEmpresa extends React.Component{
             dataEmpleados:[],
             Categoria:"",
             NumeroLicencia:"",
-            Loading:true,
+            loading:false,
+            error:null
         }
         this.getTransportistaById = this.getTransportistaById.bind(this)
     }
@@ -39,6 +41,7 @@ class TransportistasEditPorEmpresa extends React.Component{
             IdEmpleado:data.Transportista[0].IdEmpleado,
             Categoria:data.Transportista[0].Categoria,
             NumeroLicencia:data.Transportista[0].NumeroLicencia,
+            loading: true
           })
         //   this.getEmpleados(data.Transportista[0].IdEmpresa, data.Transportista[0].IdEmpleado)
         });
@@ -51,11 +54,11 @@ class TransportistasEditPorEmpresa extends React.Component{
             .then(data => {
                 this.setState({ 
                     dataEmpleados: data.empleados, 
-                    isLoading: false 
+                    loading: false 
                 }); 
                 console.log(data)
                 }
-            ).catch(error => this.setState({ error, isLoading: false }));
+            ).catch(error => this.setState({ error, loading: false }));
         //console.log(this.state.data)
     }
     
@@ -102,7 +105,7 @@ class TransportistasEditPorEmpresa extends React.Component{
     }
 
     RemoveTransportista = () => {
-        this.setState({ loading: true, error: null });
+        // this.setState({ loading: true, error: null });
         try {
             fetch(`/api/transportistas/delete/${this.state.IdTransportista}`,{
                 method:"DELETE",
@@ -121,6 +124,9 @@ class TransportistasEditPorEmpresa extends React.Component{
     }
 
     render(){
+        if(this.state.loading === false && this.state.IdTransportista == ''){
+            return <PageLoading/>;
+        }
         return(
             <React.Fragment>
                 <div className="ml-4 mt-4">
@@ -131,6 +137,7 @@ class TransportistasEditPorEmpresa extends React.Component{
                             <div className="AlmacenBoton">
                                 <BotonLetrasRojo
                                     type="button"
+                                    className="mr-3"
                                     onClick={this.RemoveTransportista}
                                     >Dar de Baja
                                 </BotonLetrasRojo>
