@@ -106,19 +106,17 @@ class DetalleRegistroVenta extends Component {
             <input
               type="text"
               name="Nombre"
-            
               value={moment(venta.FechaEmision).format("DD-MM-YYYY")}
               className="input__linea"
               required
               readOnly
             />
-            </div>
-            <div className="form-group ml-5 mr-5">
+          </div>
+          <div className="form-group ml-5 mr-5">
             <label className="">Moneda</label>
             <input
               type="text"
               name="Nombre"
-            
               value={venta.Abreviatura}
               className="input__linea"
               required
@@ -130,7 +128,6 @@ class DetalleRegistroVenta extends Component {
             <input
               type="text"
               name="Nombre"
-            
               value={venta.NroTipoDocumento}
               className="input__linea"
               required
@@ -142,7 +139,6 @@ class DetalleRegistroVenta extends Component {
             <input
               type="text"
               name="Nombre"
-            
               value={venta.RazonSocial}
               className="input__linea"
               required
@@ -154,7 +150,6 @@ class DetalleRegistroVenta extends Component {
             <input
               type="text"
               name="Nombre"
-            
               value={venta.Sucursal}
               className="input__linea"
               required
@@ -167,7 +162,6 @@ class DetalleRegistroVenta extends Component {
             <input
               type="text"
               name="Nombre"
-            
               value={
                 venta.Total &&
                 venta.Total.toLocaleString("en", {
@@ -179,13 +173,12 @@ class DetalleRegistroVenta extends Component {
               required
               readOnly
             />
-            </div>
-            <div className="form-group ml-5 mr-5">
+          </div>
+          <div className="form-group ml-5 mr-5">
             <label className="">Descuento</label>
             <input
               type="text"
               name="Nombre"
-            
               value={
                 venta.DescuentoTotal &&
                 venta.DescuentoTotal.toLocaleString("en", {
@@ -197,13 +190,12 @@ class DetalleRegistroVenta extends Component {
               required
               readOnly
             />
-            </div>
-            <div className="form-group ml-5 mr-5">
+          </div>
+          <div className="form-group ml-5 mr-5">
             <label className="">Vuelto</label>
             <input
               type="text"
               name="Nombre"
-            
               value={
                 venta.Vuelto &&
                 venta.Vuelto.toLocaleString("en", {
@@ -222,7 +214,6 @@ class DetalleRegistroVenta extends Component {
             <input
               type="text"
               name="Nombre"
-            
               value={
                 venta.Gravadas &&
                 venta.Gravadas.toLocaleString("en", {
@@ -240,7 +231,6 @@ class DetalleRegistroVenta extends Component {
             <input
               type="text"
               name="Nombre"
-            
               value={
                 venta.Inafectas &&
                 venta.Inafectas.toLocaleString("en", {
@@ -258,7 +248,6 @@ class DetalleRegistroVenta extends Component {
             <input
               type="text"
               name="Nombre"
-            
               value={
                 venta.Exoneradas &&
                 venta.Exoneradas.toLocaleString("en", {
@@ -276,7 +265,6 @@ class DetalleRegistroVenta extends Component {
             <input
               type="text"
               name="Nombre"
-            
               value={
                 venta.Gratuitas &&
                 venta.Gratuitas.toLocaleString("en", {
@@ -294,7 +282,6 @@ class DetalleRegistroVenta extends Component {
             <input
               type="text"
               name="Nombre"
-            
               value={
                 venta.IGV &&
                 venta.IGV.toLocaleString("en", {
@@ -312,7 +299,6 @@ class DetalleRegistroVenta extends Component {
             <input
               type="text"
               name="Nombre"
-            
               value={
                 venta.ICBPER &&
                 venta.ICBPER.toLocaleString("en", {
@@ -330,7 +316,6 @@ class DetalleRegistroVenta extends Component {
             <input
               type="text"
               name="Nombre"
-            
               value={
                 venta.ISC &&
                 venta.ISC.toLocaleString("en", {
@@ -348,7 +333,6 @@ class DetalleRegistroVenta extends Component {
             <input
               type="text"
               name="Nombre"
-            
               value={
                 venta.IVAP &&
                 venta.IVAP.toLocaleString("en", {
@@ -368,7 +352,7 @@ class DetalleRegistroVenta extends Component {
 
   getPagosJSX(pagos) {
     if (pagos) {
-      return ( 
+      return (
         <div className="mt-5 ml-3 mr-3">
           <ReactTable
             id="table-pagos"
@@ -590,7 +574,7 @@ class DetalleRegistroVenta extends Component {
 
         <div className="detalles__venta">
           <div className="opciones__venta">
-            {this.state.Venta.Estado !== "ANULADA" && (
+            {/* {this.state.Venta.Estado !== "ANULADA" && (
               <button
                 className="boton__Rojo--letras ml-1 mr-1"
                 onClick={this.handleOnDeleteVenta(
@@ -599,7 +583,15 @@ class DetalleRegistroVenta extends Component {
               >
                 Anular {<i className="fas fa-trash-alt"></i>}
               </button>
-            )}
+            )} */}
+            <h4 className="mr-5 align-self-center">
+              {String(this.state.Venta.Serie).toUpperCase() +
+                " - " +
+                this.state.Venta.NumeroComprobante +
+                " - " +
+                "ESTADO: " +
+                this.state.Venta.Estado}
+            </h4>
             <button
               className="boton__verdeOscuro--letras ml-1 mr-1"
               onClick={this.handleSavePDF}

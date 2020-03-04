@@ -587,14 +587,14 @@ class DetalleRegistroVale extends Component {
             >
               Procesar {<i class="fas fa-ellipsis-h"></i>}
             </button> */}
-            {this.state.Vale.Estado !== "ANULADO" && (
+            {/* {this.state.Vale.Estado !== "ANULADO" && (
               <button
                 className="boton__Rojo--letras ml-1 mr-1"
                 onClick={this.handleOnDeleteVale(this.state.Vale.IdVale)}
               >
                 Anular {<i className="fas fa-trash-alt"></i>}
               </button>
-            )}
+            )} */}
             <button
               className="boton__verdeOscuro--letras ml-1 mr-1"
               onClick={this.handleSavePDF}
