@@ -67,6 +67,12 @@ export const BotonCerrarCajaLetras = botonGenerator (
                                                     "Cancelar"
                                                   );
 
+export const BotonAbrirCajaLetras = botonGenerator (
+                                                    "boton__VerdeApertura--letras ",
+                                                    (<span>Aperturar Caja</span>),
+                                                    "Aperturar"
+                                                  );
+
 export const BotonBuscar = botonGenerator (
                                             "boton__pequeno--g",
                                             (<i className="fas fa-download"/>),

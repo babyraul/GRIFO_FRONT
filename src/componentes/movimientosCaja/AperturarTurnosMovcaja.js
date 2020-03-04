@@ -1,9 +1,5 @@
 import React from 'react';
 import PageLoading from '../PageLoading.js';
-//Header
-import Header from "../Header";
-import parent_icon_header from "../../componentes/images/icons8-barcode-52.png";
-import child_icon_header from "../../componentes/images/icons8-clipboard-52.png";
 //Modales
 import Modal from "../../componentes/Modal.js";
 //Logos Tarjetas
@@ -35,7 +31,7 @@ import Notify from '../Notify';
 import { isNull } from 'util';
 import { tsMethodSignature } from '@babel/types';
 
-import { BotonCashRegister,BotonCheck,BotonCerrarCajaLetras,BotonCashRegisterAperturar,BotonAperturar, BotonAdd, BotonCancelar, BotonGuardar } from "../Plantillas/Botones";
+import { BotonCashRegister,BotonCheck,BotonCerrarCajaLetras,BotonAbrirCajaLetras,BotonAperturar, BotonAdd, BotonCancelar, BotonGuardar } from "../Plantillas/Botones";
 
 
 
@@ -1795,7 +1791,7 @@ class AperturarTurnosMovcaja extends React.Component{
 }
 
     render(){
-        if(this.state.loading === true && this.state.data=== undefined){
+        if(this.state.loading === true && this.state.data.movCajas.length == 0){
             return <PageLoading/>;
         }
         else{
@@ -1805,7 +1801,7 @@ class AperturarTurnosMovcaja extends React.Component{
             return(
                 <React.Fragment>
                 { this.state.show && <div className="preventa__container">
-                    <div className="preventa">
+                    <div className="preventaaaa">
                     <div className="encabezado">
                         <div className="preventa__tipo--comprobante">
                             {/* <select required className="btn btn-outline-dark dropdown-toggle col-3" name="TipoMovimiento" onChange={this.handleChangeTipoMovimiento} value={this.state.TipoMovimiento} aria-haspopup="true" aria-expanded="false" > */}
@@ -1814,7 +1810,7 @@ class AperturarTurnosMovcaja extends React.Component{
                                 {/* <option value="Entrada" >Entrada</option>
                                 <option value="Salida" >Salida</option> */}
                             {/* </select> */}
-                            <BotonCashRegister onClick={this.handleClickNuevoCierre}/>
+                            <BotonCerrarCajaLetras className="ml-5 mt-1" onClick={this.handleClickNuevoCierre}/>
                         </div>
                         <div className="preventa__tipo--comprobante">
                                     <MovimientosCaja 
@@ -1841,7 +1837,7 @@ class AperturarTurnosMovcaja extends React.Component{
                         </div></div></div>
                     }
                                 {/* div para el espaciado entre "Caja" y la seccion de "Lista de movimientos"  */}
-                                    { !this.state.show && <BotonCashRegisterAperturar onClick={this.handleClickNuevo}/> }
+                                    { !this.state.show && <div className="preventa__container"><div className="preventaaaa"><BotonAbrirCajaLetras className="mt-2" onClick={this.handleClickNuevo}/></div> </div>}
                                         <Modal
                                             isOpen={this.state.modalIsOpen} onClose={this.handleCloseModal}
                                         >
