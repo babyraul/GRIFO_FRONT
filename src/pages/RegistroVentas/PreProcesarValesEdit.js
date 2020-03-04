@@ -1303,13 +1303,9 @@ AgregarCantidadDet(item){
               </React.Fragment>
             );
         }
-        if (this.state.dataProductos.productosVale.length===0){
+        if (this.state.detallePreProcesarVale.productosVale.length===0){
             return(
-                <React.Fragment>
-                    <div>
-                        <PageLoading />
-                    </div>
-                </React.Fragment>
+                    <PageLoading />
             )
         }else {
             let filtrarProductos = this.state.dataProductos.productosVale.filter((Listproductos) => {

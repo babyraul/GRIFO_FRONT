@@ -249,7 +249,7 @@ class turnosDetalle extends React.Component{
     }
 
     handleChangeFechaBusqueda = async(e)=>{
-        console.log(e.target.name, e.target.value, "aaaa")
+        // console.log(e.target.name, e.target.value, "aaaa")
         const {name,value}= e.target
         this.setState({
             [name]:value,
@@ -258,7 +258,7 @@ class turnosDetalle extends React.Component{
         })
         this.setState({loading:true, error:null})
         if(this.state.IdCaja == 0 || this.state.fechaBusquedaInicio == '' || this.state.fechaBusquedaFin == '' ||this.state.IdUsuario == 0){
-            console.log("bbbbb")
+            // console.log("bbbbb")
         } else {
             try {
                 await this.obtenerMovimientos(0);
@@ -291,7 +291,7 @@ class turnosDetalle extends React.Component{
         } else{
             hoy = hoy.concat('-',(today.getDate()))
         }
-        console.log(hoy)
+        // console.log(hoy)
         return hoy;
     }
 
