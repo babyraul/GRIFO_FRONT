@@ -35,6 +35,7 @@ import Header from "../../componentes/Header";
 import parent_icon_header from "../../componentes/images/icons8-barcode-52.png";
 import child_icon_header from "../../componentes/images/icons8-clipboard-52.png";
 import ProcesarValesListCarrito from "./ProcesarValesListCarrito";
+import PageLoading from "../../componentes/PageLoading";
 
 class ProcesarVales extends Component {
   constructor(props) {
@@ -1519,7 +1520,11 @@ handleClickNuevo = ()=>{
 }
 
   render() {
-    
+    if (this.state.dataProductos.productosVale.length===0){
+      return(
+             <PageLoading/>
+      )
+    }
     if (this.state.Redirect) {
       return (
         <Redirect
