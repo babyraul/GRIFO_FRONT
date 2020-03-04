@@ -8,6 +8,7 @@ import {Link} from 'react-router-dom';
 import "react-moment";
 import moment from "moment";
 import { BotonGuardarLetras,BotonAdd, BotonCancelar } from "../Plantillas/Botones";
+import PageLoading from '../PageLoading';
 
 class GuiaRemisionEdit extends React.Component{
 
@@ -94,7 +95,9 @@ class GuiaRemisionEdit extends React.Component{
                 tipoDocumento:[]
             },
             IdTipoDocumentoSunat:'',
-            ventasBF:[]
+            ventasBF:[],
+            loading:false,
+            error:null,
         }
         this.handleOpenModal = this.handleOpenModal.bind(this)
         this.handleOnCloseModal = this.handleOnCloseModal.bind(this)
@@ -126,11 +129,11 @@ class GuiaRemisionEdit extends React.Component{
     }
 
     obtenerGuiaRemisionPorId = async (IdGuiaRemision) =>{
-        this.setState({loading:true, error:null})
+        // this.setState({loading:true, error:null})
         try {
             const response = await fetch(`/api/guiaRemision/guiaPorId/${IdGuiaRemision}`);
             const data = await response.json();
-            console.log(data.GuiaRemision[0])
+            // console.log(data.GuiaRemision[0])
             if(data.GuiaRemision[0].IdTipoDocumentoSunat == 1) {
                 this.setState({
                     IdVale: data.GuiaRemision[0].IdVale
@@ -143,7 +146,7 @@ class GuiaRemisionEdit extends React.Component{
                 this.obtenerRV(data.GuiaRemision[0].IdRegistroVenta)
             }
             this.setState({
-                loading: false,
+                // loading: true,
                 dataGuia: data,
                 DetallesVentaNuevo: data.GuiaRemision,
                 AddOrEdit: "Edit",
@@ -168,9 +171,9 @@ class GuiaRemisionEdit extends React.Component{
                 ComentarioAdicional: data.GuiaRemision[0].ComentarioAdicional,
                 numYCorrelativo: data.GuiaRemision[0].numYCorrelativoRV
             })
-            this.cargarUbigeoAlmacen(data.GuiaRemision[0].IdAlmacenSalida)
-            this.getUbigeoById(data.GuiaRemision[0].IdUbigeoLlegada)
-            this.getCoTransportista(data.GuiaRemision[0].IdCoTransportista);
+            await this.cargarUbigeoAlmacen(data.GuiaRemision[0].IdAlmacenSalida)
+            await this.getUbigeoById(data.GuiaRemision[0].IdUbigeoLlegada)
+            await this.getCoTransportista(data.GuiaRemision[0].IdCoTransportista);
             // console.log(data)
             // this.obtenerNombreUbigeoSalida(data.GuiaRemision[0].IdUbigeoSalida);
             // this.obtenerNombreUbigeoLlegada(data.GuiaRemision[0].IdUbigeoLlegada)
@@ -180,8 +183,8 @@ class GuiaRemisionEdit extends React.Component{
       }
 
       getCoTransportista = async(IdCoTransportista) => {
-
-        console.log(this.state.HabilitarCoPiloto)
+        this.setState({loading: true, error: null})
+        // console.log(this.state.HabilitarCoPiloto)
         const coTransportistas = this.state.dataTransportistas.Transportistas.filter(coTransportista => {
             return coTransportista.IdTransportista != this.state.IdTransportista
         })
@@ -190,6 +193,7 @@ class GuiaRemisionEdit extends React.Component{
         ]).then(() => {
                 if(this.state.HabilitarCoPiloto == true){
                 this.setState({ 
+                    // loading: true,
                     dataCoTransportistas:coTransportistas,
                     IdCoTransportista: IdCoTransportista
                 })
@@ -249,12 +253,12 @@ class GuiaRemisionEdit extends React.Component{
     };
 
     getTipoDocSunat = async() => {
-        this.setState({loading:true, error:null})
+        // this.setState({loading:true, error:null})
         try {
             const response = await fetch(`/api/guiaRemision/tipoDoc`);
             const data = await response.json();
             this.setState({
-                loading: false,
+                // loading: false,
                 datatipoDocumento: data
             })
             console.log(data)
@@ -275,7 +279,7 @@ class GuiaRemisionEdit extends React.Component{
             TipoDocDestinatario:'',
             NumeroDocDestinatario: '',
             RazonSocialDestinatario:'',
-            isLoading: false,
+            // loading: false,
             destinatarioDisabled:true,
             numYCorrelativoRV : ''
         })
@@ -300,7 +304,7 @@ class GuiaRemisionEdit extends React.Component{
         console.log(ventas)
         }
       )
-      .catch(error => this.setState({ error, isLoading: false }));
+      .catch(error => this.setState({ error, loading: false }));
     }
 
     ListaTipoDocSunat = (TipoDocumentoSunat) =>{
@@ -311,12 +315,12 @@ class GuiaRemisionEdit extends React.Component{
     }
 
     obtenerAlmacenes = async() => {
-        this.setState({loading:true, error:null})
+        // this.setState({loading:true, error:null})
         try {
             const response = await fetch(`/api/guiaRemision/AlmacenesSucursal`);
             const data = await response.json();
             this.setState({
-                loading: false,
+                // loading: false,
                 dataAlmacenes: data
             })
             // console.log(data)
@@ -351,7 +355,7 @@ class GuiaRemisionEdit extends React.Component{
             this.setState({
             DetallesVentaNuevo:this.state.dataGuia.GuiaRemision,
             DetallesVenta: this.state.dataGuia.GuiaRemision,
-            isLoading: false
+            // isLoading: false
             })
         
     }
@@ -366,7 +370,7 @@ class GuiaRemisionEdit extends React.Component{
                     TipoDocDestinatario:Venta.respuesta[0],
                     NumeroDocDestinatario: Venta.respuesta[0].NroTipoDocumento,
                     // RazonSocialDestinatario:Venta.respuesta[0].RazonSocial,
-                    isLoading: false,
+                    // isLoading: false,
                     destinatarioDisabled:true,
                     numYCorrelativoRV : Venta.respuesta[0].Serie.concat(" - ", Venta.respuesta[0].NumeroComprobante)
                     })
@@ -387,7 +391,7 @@ class GuiaRemisionEdit extends React.Component{
                     TipoDocDestinatario:Venta.respuesta[0],
                     NumeroDocDestinatario: Venta.respuesta[0].NroTipoDocumento,
                     // RazonSocialDestinatario:Venta.respuesta[0].RazonSocial,
-                    isLoading: false,
+                    // isLoading: false,
                     destinatarioDisabled:true,
                     numYCorrelativoRV : Venta.respuesta[0].Serie.concat(" - ", Venta.respuesta[0].NumeroComprobante)
                     })
@@ -408,7 +412,7 @@ class GuiaRemisionEdit extends React.Component{
                 this.setState({
                 DetallesVentaNuevo:[],
                 DetallesVenta: DetallesVenta.respuesta,
-                isLoading: false
+                // isLoading: false
                 })
 
                 let detReg=DetallesVenta.respuesta.map(dp=>({
@@ -434,7 +438,7 @@ class GuiaRemisionEdit extends React.Component{
                 this.setState({
                 DetallesVentaNuevo:[],
                 DetallesVenta: DetallesVenta.respuesta,
-                isLoading: false
+                // isLoading: false
                 })
 
                 let detReg=DetallesVenta.respuesta.map(dp=>({
@@ -492,7 +496,7 @@ class GuiaRemisionEdit extends React.Component{
     }
 
     getCorrelativo = async() => {
-        this.setState({loading:true, error:null})
+        // this.setState({loading:true, error:null})
         try {
             const response = await fetch('/api/guiaRemision/Correlativo');
             const data = await response.json();
@@ -508,12 +512,12 @@ class GuiaRemisionEdit extends React.Component{
     }
 
     getVehiculos = async() =>{
-        this.setState({loading:true, error:null})
+        // this.setState({loading:true, error:null})
         try {
             const response = await fetch('/api/vehiculos/');
             const data = await response.json();
             this.setState({
-                loading: false,
+                // loading: false,
                 dataVehiculos: data
             })
             // console.log(data)
@@ -523,12 +527,12 @@ class GuiaRemisionEdit extends React.Component{
     }
 
     getTransportistas = async () =>{
-        this.setState({loading:true, error:null})
+        // this.setState({loading:true, error:null})
         try {
             const response = await fetch('/api/transportistas/');
             const data = await response.json();
             this.setState({
-                loading: false,
+                // loading: false,
                 dataTransportistas: data
             })
             // console.log(data)
@@ -538,7 +542,7 @@ class GuiaRemisionEdit extends React.Component{
     }
 
     getMotivosDeTraslado = async() => {
-        this.setState({ loading: true, error: null });
+        // this.setState({ loading: true, error: null });
         try {
             const response = await fetch(`/api/guiaRemision/MotivosDeTraslado`);
             const data = await response.json();
@@ -555,7 +559,7 @@ class GuiaRemisionEdit extends React.Component{
     }
 
     getInfoSucursal = async() => {
-        this.setState({ loading: true, error: null });
+        // this.setState({ loading: true, error: null });
         try {
             const response = await fetch(`/api/guiaRemision/InfoEmpresa`);
             const data = await response.json();
@@ -581,12 +585,12 @@ class GuiaRemisionEdit extends React.Component{
     }
 
     listaUbigeos = async () => {
-        this.setState({ loading: true, error: null });
+        // this.setState({ loading: true, error: null });
         try {
             const response = await fetch(`/api/clientes/ubigeos/`);
             const data = await response.json();
             this.setState({
-                loading: false,
+                // loading: false,
                 dataUbigeos: data,
             });
             const dataR = await this.state.dataUbigeos.results.filter((item) => {
@@ -819,7 +823,6 @@ class GuiaRemisionEdit extends React.Component{
                 statusModal: true
             });
         }
-        
     }
 
     handleOnCloseModal() {
@@ -906,7 +909,7 @@ class GuiaRemisionEdit extends React.Component{
     }
 
     NewDetalleGuiaRemision = async (IdGuiaRemision) => {
-        this.setState({loading:true, error:null});
+        // this.setState({loading:true, error:null});
         try{
             this.state.DetallesVentaNuevo.map(async(item) => {
                 console.log(item)
@@ -948,7 +951,7 @@ class GuiaRemisionEdit extends React.Component{
 
     editGuiaRemision = async(e) => {
         e.preventDefault();
-        this.setState({loading:true, error:null});
+        // this.setState({loading:true, error:null});
         if(this.state.Peso <= 0){
             return Notify ("Debe ingresar el peso total","warning",1500)
         }else{
@@ -1000,6 +1003,9 @@ class GuiaRemisionEdit extends React.Component{
     }
 
     render(){
+        if(this.state.loading === false && this.state.IdUbiLlegada == ''){
+            return <PageLoading/>;
+        }
         return(
             <React.Fragment>
                 <div className="ml-4 mt-4">
