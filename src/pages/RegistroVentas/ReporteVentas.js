@@ -907,8 +907,7 @@ class ReporteVentas extends Component {
                     {
                       Header: "Fecha",
                       id: "FechaEmision",
-                      accessor: d =>
-                        moment(d.FechaEmision).format("DD-MM-YYYY"),
+                      accessor: d =>d.FechaEmision,
                       filterMethod: (filter, rows) =>
                         matchSorter(rows, filter.value, {
                           keys: ["FechaEmision"]
