@@ -1,6 +1,7 @@
 import React from 'react';
 import VehiculosForm from './VehiculosForm.js';
 import {Link} from 'react-router-dom';
+import { BotonGuardarLetras, BotonCancelar,BotonLetrasRojo } from "../Plantillas/Botones";
 
 class VehiculosEditPorEmpresa extends React.Component{
 
@@ -93,37 +94,42 @@ class VehiculosEditPorEmpresa extends React.Component{
     render(){
         return(
             <React.Fragment>
-                <div className="container text-right">
-                    <div className="row justify-content-md-center">
-                        <div className="col col-lg-12"  >
-                            <div className="card cardEmpresas bg-light ">
-                                <div className=" bg-dark text-white text-center card-header">
-                                    Vehículos para Traslado 
-                                    <button 
+                <div className="ml-4 mt-4">
+                    <BotonCancelar to="/empresas/vehiculos"/>
+                </div> 
+                    <form onSubmit={this.EditVehiculo} className="d-flex justify-content-center">
+                        <div className="almacenForm">
+                            <div className="AlmacenBoton">
+                                <BotonLetrasRojo
+                                    type="button"
+                                    onClick={this.RemoveVehiculo}
+                                    className="mr-3"
+                                    >Dar de Baja
+                                </BotonLetrasRojo>
+                                <BotonGuardarLetras type="submit"/>
+                            </div> 
+                                    {/* <button 
                                         className="btn btn-outline-warning"
                                         onClick={this.RemoveVehiculo}>
                                         <i className="fas fa-trash-alt"></i>
-                                    </button>
-                                </div>{/* Dinamico la Serie y número correlativo */}
+                                    </button> */}
+                                {/* Dinamico la Serie y número correlativo */}
 
-                                <div className="card-body">
-                                    <form onSubmit={this.EditVehiculo}>
-                                    <VehiculosForm
-                                        state={this.state}
-                                        handleChangeUnicos={this.handleChangeUnicos}
-                                    />
-                                    <div align="center">
-                                        <Link className="btn btn-secondary m-3" to="/empresas/vehiculos">
-                                            Volver
-                                        </Link>
-                                        <button className="btn btn-primary" type="submit">Guardar <i className="ml-1 fa fa-save"></i></button>
+                                {/* <div className="card-body"> */}
+                                   
+                                        <VehiculosForm
+                                            state={this.state}
+                                            handleChangeUnicos={this.handleChangeUnicos}
+                                        />
+                                        <div align="center">
+                                            {/* <Link className="btn btn-secondary m-3" to="/empresas/vehiculos">
+                                                Volver
+                                            </Link> */}
+                                            {/* <button className="btn btn-primary" type="submit">Guardar <i className="ml-1 fa fa-save"></i></button> */}
                                         </div>
-                                    </form>
-                                </div>
-                            </div>
                         </div>
-                    </div>
-                </div>
+                    </form>
+                                {/* </div> */}
             </React.Fragment>
         )
         

@@ -237,11 +237,13 @@ class Empleados extends React.Component{
                                 <option value="suspendido">Suspendidos</option>
                             </select>
                                 <div className="mr-4 mb-2">
-                                  <BotonAdd 
+                                  <BotonAdd
+                                    className = "ml-2" 
                                     to="/empleados/add/" 
                                     title="Nuevo Empleado"
                                   />
-                                  <BotonPDF 
+                                  <BotonPDF
+                                    className = "ml-2 mr-2"  
                                     title="Guardar PDF"
                                     onClick={(e)=>this.handleSavePDF(e)}
                                   />
@@ -290,11 +292,13 @@ class Empleados extends React.Component{
                                     </select>
                                     <div className="mr-4 mb-2">
 
-                                        <BotonAdd 
+                                        <BotonAdd
+                                          className = "ml-2" 
                                           to="/empleados/add/" 
                                           title="Nuevo Empleado"
                                         />
-                                        <BotonPDF 
+                                        <BotonPDF
+                                          className = "ml-2 mr-2"  
                                           title="Guardar PDF"
                                           onClick={(e)=>this.handleSavePDF(e)}
                                         />
@@ -333,12 +337,14 @@ class Empleados extends React.Component{
                             </select>
                             <div className="mr-4 mb-2">
 
-                                <BotonAdd 
+                                <BotonAdd
+                                  className = "ml-2" 
                                   to="/empleados/add/" 
                                   title="Nuevo Empleado"
                                 />
 
-                                <BotonPDF 
+                                <BotonPDF
+                                  className = "ml-2 mr-2"  
                                   title="Guardar PDF"
                                   onClick={(e)=>this.handleSavePDF(e)}
                                 />

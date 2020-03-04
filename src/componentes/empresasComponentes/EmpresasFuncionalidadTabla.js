@@ -6,23 +6,27 @@ class EmpresasFuncionalidadTabla extends React.Component {
     
     render(){
         return (
-            <table className="table table-hover">
-                <thead className="text-center bg-primary text-white col-12">
+            <React.Fragment>
+                <div id="tableProdPreventa" className="lista_productos">
+                    <div className="lista_productos__item">
+                <table className="table table-hover" style={{overflow: "auto"}}
+                // 
+                >
+                <thead >
                     <tr>
-                        <th scope="col"> Configuracion</th>
-                        <th scope="col" align="center"> Estado</th>
+                        <th> Configuracion</th>
+                        <th> Estado</th>
                     </tr>
                 </thead>
                 <tbody>
-                    {
-                        this.props.state.configFiltrada.map((obj)=>{
+                    {this.props.state.configFiltrada.map((obj)=>{
                             // Identificar si es precio o configuracion
                             if(obj.IdPrecioEmpresa == null ){
                                 if (obj.Configuracion != "Precio de Costo")
                                     return(
-                                    <tr key={obj.IdDetalleConfiguracionEmpresa}>
-                                        <td>{obj.Configuracion}</td>
-                                        <td align="center"><input type="checkbox" defaultChecked={obj.Estado} onChange={this.props.handleChangeCheckBox} name={obj.Configuracion} value={obj.IdDetalleConfiguracionEmpresa}/></td>
+                                    <tr key={obj.IdDetalleConfiguracionEmpresa} className="prodPreventaTr">
+                                        <td style={{ fontSize: "14px" }}>{obj.Configuracion}</td>
+                                        <td style={{ fontSize: "14px" }}><input type="checkbox" defaultChecked={obj.Estado} onChange={this.props.handleChangeCheckBox} name={obj.Configuracion} value={obj.IdDetalleConfiguracionEmpresa}/></td>
                                     </tr>
                                     )
                                 else   
@@ -58,8 +62,11 @@ class EmpresasFuncionalidadTabla extends React.Component {
                         }
                         )
                     }
-                </tbody>
-            </table>
+                        </tbody>
+                    </table>
+                    </div>
+                </div>
+            </React.Fragment>
         );
     }
 }

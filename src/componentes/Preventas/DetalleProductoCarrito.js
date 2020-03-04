@@ -101,6 +101,7 @@ class DetalleProductoCarrito extends React.Component {
 
                               <div className="tdDivDetallePreventa" >
                                 <BotonMenosPequeño
+                                  className = "ml-2"
                                   type="button"
                                   title="Disminuir en 1"
                                   onClick={() =>
@@ -109,6 +110,7 @@ class DetalleProductoCarrito extends React.Component {
                                 />
 
                                 <BotonAddPequeño
+                                  className = "ml-2"
                                   type="button"
                                   title="Aumentar en 1"
                                   onClick={(e) =>
@@ -118,6 +120,7 @@ class DetalleProductoCarrito extends React.Component {
                                 />
 
                                 <BotonRemovePequeño
+                                  className = "ml-2"
                                   type="button"
                                   title="Quitar item"
                                   onClick={() =>
@@ -126,6 +129,7 @@ class DetalleProductoCarrito extends React.Component {
                                 />
 
                                 <BotonDown
+                                  className = "ml-2"
                                   onClick={()=>this.props.handleOpenModalDescuento(DetItem)}
                                   title="Descuento"
                                 />
@@ -221,6 +225,7 @@ class DetalleProductoCarrito extends React.Component {
 
                               <div className="tdDivDetallePreventa" >
                                 <BotonMenosPequeño
+                                  className = "ml-2"
                                   type="button"
                                   title="Disminuir en 1"
                                   onClick={() =>
@@ -229,6 +234,7 @@ class DetalleProductoCarrito extends React.Component {
                                 />
 
                                 <BotonAddPequeño
+                                  className = "ml-2"
                                   type="button"
                                   title="Aumentar en 1"
                                   onClick={(e) =>
@@ -238,6 +244,7 @@ class DetalleProductoCarrito extends React.Component {
                                 />
 
                                 <BotonRemovePequeño
+                                  className = "ml-2"
                                   type="button"
                                   title="Quitar item"
                                   onClick={() =>
@@ -246,6 +253,7 @@ class DetalleProductoCarrito extends React.Component {
                                 />
 
                                 <BotonDown
+                                  className = "ml-2"
                                   onClick={()=>this.props.handleOpenModalDescuento(DetItem)}
                                   title="Descuento"
                                 />
