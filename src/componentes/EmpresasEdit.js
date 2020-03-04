@@ -152,7 +152,7 @@ class EmpresasEdit extends React.Component {
     }
 
     getFirmas = async() => {
-      debugger
+      // debugger
       this.setState({loading:true, error:null})
       try {
           const response = await fetch(`/api/empresas/Firmas/traer/${this.state.Ruc}`);
