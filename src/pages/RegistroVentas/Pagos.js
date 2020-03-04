@@ -442,7 +442,7 @@ class Pagos extends Component {
           var [Venta, DetalleVenta] = await Promise.all([
             this.getVenta(IdRegistroVenta),
             this.getDetalleVenta(IdRegistroVenta),
-            // this.handleEnviarVenta(IdRegistroVenta)
+            this.handleEnviarVenta(IdRegistroVenta)
           ]);
         } else {
           await this.saveDetalleVale(ventaCalculada, IdRegistroVenta);
@@ -452,7 +452,7 @@ class Pagos extends Component {
             this.getDetalleVale(IdRegistroVenta)
           ]);
         }
-        this.printTicketVenta(Venta, DetalleVenta);
+       this.printTicketVenta(Venta, DetalleVenta);
       }
     } catch (error) {
       console.log(error);
