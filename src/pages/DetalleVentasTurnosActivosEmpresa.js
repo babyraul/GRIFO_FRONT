@@ -332,12 +332,12 @@ class DetallesVentasTurnosActivosEmpresa extends Component {
               <div className="">
                 <BotonCancelar to="/dashboard" />
               </div>
-              <div className="d-flex  justify-content-between align-items-center">
+              <div className="d-flex  justify-content-between align-items-center mb-2">
                 <h3 className="">
                   Detalle de Ventas en Turnos activos de la Empresa
                 </h3>
                 <div>
-                  <button className="boton__Rojo" onClick={this.handleSavePDF}>
+                  <button className="boton__Rojo mr-2" onClick={this.handleSavePDF}>
                     {<i className="fas fa-file-pdf"></i>}
                   </button>
                   <ExcelFile
