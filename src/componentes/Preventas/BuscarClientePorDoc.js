@@ -1,5 +1,5 @@
 import React from "react";
-import { BotonAddCliente } from "../Plantillas/Botones";
+import { BotonAddCliente, BotonSearchCliente } from "../Plantillas/Botones";
 
 class BuscarClientePorDoc extends React.Component {
   render() {
@@ -16,6 +16,11 @@ class BuscarClientePorDoc extends React.Component {
             <BotonAddCliente
               onClick={this.props.handleClickNuevo}
               title="Nuevo Cliente"
+            />
+            <BotonSearchCliente
+              className="ml-2 mr-2"
+              onClick={this.props.handleClickBuscar}
+              title="Buscar Cliente en la lista"
             />
               <input
                 className="DocClientePreventa mr-2"
