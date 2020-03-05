@@ -21,9 +21,6 @@ import {FindPrecioMenor,FindPrecioEspecial,
         FindPrecioFamiliar,GetPrecioCosto,
         FindPrecioPorMayor,
         FindPrecioUnitario} from './PreciosPreventa'
-import Header from "../../componentes/Header";
-import parent_icon_header from "../../componentes/images/icons8-barcode-52.png";
-import child_icon_header from "../../componentes/images/icons8-clipboard-52.png";
 import swal from "sweetalert";
 import PreventaAlmacenes from "./PreventaAlmacenes"
 import { RUC, BOLETA, VALE, FACTURA } from "../../Global.js";
@@ -1399,12 +1396,6 @@ class PreVentaAdd extends React.Component{
         if (this.state.loading === true && this.state.dataProductos === undefined) {
             return (
               <React.Fragment>
-                <Header
-                    parent_icon={parent_icon_header}
-                    child_icon={child_icon_header}
-                    parent="PreVenta"
-                    child="Nueva"
-                />
                 <div className="d-flex justify-content-center">
                   <label>Cargando...</label>
                   <div className="spinner-border text-primary ml-3" role="status">

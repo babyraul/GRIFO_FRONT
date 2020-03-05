@@ -10,8 +10,6 @@ import { BotonExcel, BotonLetras } from "../Plantillas/Botones.js";
 import { notificationKardexProductoNull, notificationKardexFechas } from "./KardexNotify.js";
 import '../styles/Kardex.css';
 
-//import ReactHTMLTableToExcel from 'react-html-table-to-excel'; 
-
 const ExcelFile = ReactExport.ExcelFile;
 const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
 
@@ -135,9 +133,16 @@ class Kardex extends React.Component{
     handleChange(e) {
         const { name,value } = e.target;
         //console.log(name,value)
-        this.setState({
-            [name]: parseFloat(value)
-        });
+        if (value == "") {
+            this.setState({
+                [name]: 0
+            });
+        } else {
+            this.setState({
+                [name]: parseFloat(value)
+            });
+        }
+        
     }
 
     FechaChange(e) {
@@ -207,7 +212,7 @@ class Kardex extends React.Component{
             CostoUnitarioSaldo:0,
             CostoTotalSaldo:0
         }
-        if (inicial.CantidadEntrada == 0 && inicial.CostoTotalEntrada == 0) {
+        if (inicial.CantidadEntrada == 0 && inicial.CostoUnitarioEntrada == 0) {
             this.calculoCostos(this.state.dataVentas.items)
             this.setState(this.state.dataVentas)
         } else {
@@ -225,6 +230,9 @@ class Kardex extends React.Component{
         items[0].CantidadSaldo += items[0].CantidadEntrada
         items[0].CostoTotalSaldo = items[0].CostoTotalEntrada
         items[0].CostoUnitarioSaldo = items[0].CostoTotalSaldo / items[0].CantidadSaldo
+        if ( isNaN(items[0].CostoUnitarioSaldo) ) {
+            items[0].CostoUnitarioSaldo = 0
+        }
         ultimoCosto = items[0].CostoUnitarioSaldo
 
         for (let i = 1; i < items.length; i++) {
