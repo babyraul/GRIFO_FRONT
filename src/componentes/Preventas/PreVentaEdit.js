@@ -22,6 +22,7 @@ import PreventaAlmacenes from "./PreventaAlmacenes"
 import { RUC, BOLETA, VALE, FACTURA, TRIBUTO, ICBPER } from "../../Global.js";
 import PreventaModalDescuentos from "./PreventaModalDescuentos.js";
 import { calcularVenta, setPreciosYDescuento, setValorUnitario} from "../../helpers/calcularVenta.js";
+import ModalBuscarCliente from "./ModalBuscarCliente.js";
 
 class PreVentaEdit extends React.Component{
     constructor(){
@@ -84,6 +85,7 @@ class PreVentaEdit extends React.Component{
             },
             statusModal:false,
             statusModalDescuento:false,
+            statusModalSearchCliente:false,
             tipoLista:1,
             ItemDescuento:""
         }
@@ -104,6 +106,8 @@ class PreVentaEdit extends React.Component{
         this.handleOnCloseModal = this.handleOnCloseModal.bind(this)
         this.handleOpenModalDescuento = this.handleOpenModalDescuento.bind(this)
         this.handleOnCloseModalDescuento = this.handleOnCloseModalDescuento.bind(this)
+        this.handleClickBuscar = this.handleClickBuscar.bind(this)
+        this.handleCloseBuscar = this.handleCloseBuscar.bind(this)
         this.handleKeyUp = this.handleKeyUp.bind(this)
         this.AlmacenChange = this.AlmacenChange.bind(this)
         this.onChangeCheckBoxGratuito = this.onChangeCheckBoxGratuito.bind(this)
@@ -577,6 +581,41 @@ class PreVentaEdit extends React.Component{
         });
     }
 
+    handleClickNuevo = ()=>{
+        this.setState({
+            modalClienteIsOpen:true,
+            itemcliente:{
+                ... this.state.itemcliente,
+                idcliente: null,
+            }
+        })
+    }
+
+    handleCloseModal = () => {
+        this.setState({modalClienteIsOpen:false})
+    }
+
+    handleClickBuscar = ()=>{
+        this.setState({
+            statusModalSearchCliente:true
+        })
+    }
+
+    GetCliente = (cliente)=>{
+        //console.log(cliente)
+        this.handleCloseBuscar()
+        this.setState({
+            Documento:cliente.NroTipoDocumento
+        })
+        this.TraerClientePorDoc(cliente.NroTipoDocumento)
+    }
+
+    handleCloseBuscar = ()=>{
+        this.setState({
+            statusModalSearchCliente:false
+        })
+    }
+
      /* ***********************************************
      * ********FUNCIONES PARA EL MODAL *************
      * *****************FIN************************
@@ -810,20 +849,6 @@ class PreVentaEdit extends React.Component{
         } catch (error) {
             this.setState({ loading: false, error: error });
         }
-    }
-
-    handleClickNuevo = ()=>{
-        this.setState({
-            modalClienteIsOpen:true,
-            itemcliente:{
-                ... this.state.itemcliente,
-                idcliente: null,
-            }
-        })
-    }
-
-    handleCloseModal = () => {
-        this.setState({modalClienteIsOpen:false})
     }
 
     StockDisponible=producto=>{
@@ -1569,6 +1594,8 @@ class PreVentaEdit extends React.Component{
                             TraerClientePorDoc={this.TraerClientePorDoc}
                             dataCliente={this.state.dataCliente}
                             handleClickNuevo={this.handleClickNuevo}
+                            handleClickBuscar={this.handleClickBuscar}
+                            handleCloseBuscar={this.handleCloseBuscar}
                             Alias={this.state.Alias}
                             AliasChange={this.AliasChange}
                         />
@@ -1703,6 +1730,16 @@ class PreVentaEdit extends React.Component{
                                     ItemDescuento={this.state.ItemDescuento}
                                     DescuentoChange={this.DescuentoChange}
                                     onChangeCheckBoxGratuito={this.onChangeCheckBoxGratuito}
+                                />
+                            </Modal>}
+
+                            {<Modal
+                                isOpen={this.state.statusModalSearchCliente}
+                                onClose={this.handleCloseBuscar}
+                                handleKeyUp={this.handleKeyUp}
+                            >
+                                <ModalBuscarCliente
+                                    GetCliente={this.GetCliente}
                                 />
                             </Modal>}
                     </div> 
@@ -1856,6 +1893,8 @@ class PreVentaEdit extends React.Component{
                             TraerClientePorDoc={this.TraerClientePorDoc}
                             dataCliente={this.state.dataCliente}
                             handleClickNuevo={this.handleClickNuevo}
+                            handleClickBuscar={this.handleClickBuscar}
+                            handleCloseBuscar={this.handleCloseBuscar}
                             Alias={this.state.Alias}
                             AliasChange={this.AliasChange}
                         />
@@ -1983,6 +2022,16 @@ class PreVentaEdit extends React.Component{
                                     ItemDescuento={this.state.ItemDescuento}
                                     DescuentoChange={this.DescuentoChange}
                                     onChangeCheckBoxGratuito={this.onChangeCheckBoxGratuito}
+                                />
+                            </Modal>}
+
+                            {<Modal
+                                isOpen={this.state.statusModalSearchCliente}
+                                onClose={this.handleCloseBuscar}
+                                handleKeyUp={this.handleKeyUp}
+                            >
+                                <ModalBuscarCliente
+                                    GetCliente={this.GetCliente}
                                 />
                             </Modal>}
                     </div> 
