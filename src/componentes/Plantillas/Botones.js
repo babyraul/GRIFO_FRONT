@@ -129,14 +129,3 @@ export const BotonVehiculos = botonGenerator("boton__Negro--SinLetras",(<i class
 export const BotonConductores = botonGenerator("boton__verdeOscuro",(<i className="fas fa-truck"></i>));
 export const BotonCheck = botonGenerator("boton__verdeClaro--Pequeño",(<i className="fas fa-check-square"></i>));
 export const BotonConfiguracion = botonGenerator("boton__outline-pequeno--yConf",(<i className="fas fa-cogs"></i>));
-export const BotonCalcular = botonGenerator (
-  "boton__VerdeApertura--letras ",
-  (<span>Calcular</span>),
-  "Calcular"
-);
-
-export const BotonCargarTurnos = botonGenerator (
-  "boton__VerdeApertura--letras ",
-  (<span>Cargar Turnos</span>),
-  "Cargar Turnos"
-);
