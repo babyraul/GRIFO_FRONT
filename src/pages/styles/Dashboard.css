@@ -1,116 +1,105 @@
-.dashboard{
-    display: flex;
-    flex-direction: column;   
-    justify-content: space-between;
-    align-items: center;
-    height: 100%;
+.dashboard {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  height: 100%;
 }
-.dashboard__content{
-   flex-basis: 20%;
-   display: flex;
-   align-items: stretch;   
-   justify-content: center;
-   width: 100%;
-   margin-top: 15%;
-   padding-right: 5%;
-   padding-left: 5%;
-   flex-wrap: wrap;
-}
-
-
-.dashboard__content--item-d{
-      
-    display: flex; 
-    flex-grow: 1;     
-    flex-direction: column;
-    background-color: #034b2f;
-    margin: 30px;
-    color: white;
-    padding: 10px;
-    transition: box-shadow .4s;
-    min-height: 100px;
-    max-width: 280px;
+.dashboard__content {
+  flex-basis: 20%;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  width: 100%;
+  margin-top: 15%;
+  padding-right: 5%;
+  padding-left: 5%;
+  flex-wrap: wrap;
 }
 
-
-.dashboard__content--item-d span{   
-    
-    flex-grow: 2;
-    color: white;
-    font-size: xx-large;
-    font-weight: bold;
-    align-self: flex-end;
-        
-}
-.dashboard__content--item-d:hover{
-    box-shadow: 5px 5px #034b2f;
-    border-radius:5px
-   
-}
-.dashboard__content--item-d div{   
-    display: flex; 
-    flex-grow: 1;  
-    color: white;
-        
+.dashboard__content--item-d {
+  display: flex;
+  flex-grow: 1;
+  flex-direction: column;
+  background-color: #034b2f;
+  margin: 30px;
+  color: white;
+  padding: 10px;
+  transition: box-shadow 0.4s;
+  min-height: 100px;
+  max-width: 280px;
 }
 
-.dashboard__content--item-d i{   
-    
-    color: white;
-    font-size: xx-large;
-    margin-right: 20px;
-        
+.dashboard__content--item-d span {
+  flex-grow: 2;
+  color: white;
+  font-size: xx-large;
+  font-weight: bold;
+  align-self: flex-end;
+}
+.dashboard__content--item-d:hover {
+  box-shadow: 5px 5px #034b2f;
+  border-radius: 5px;
+}
+.dashboard__content--item-d div {
+  display: flex;
+  flex-grow: 1;
+  color: white;
+  align-items: center;
 }
 
-.dashboard__content--item-g{      
-    display: flex; 
-    flex-grow: 1;     
-    flex-direction: column;
-    background-color: #01a59c;
-    margin: 30px;
-    color: white;
-    padding: 10px;    
-    min-height: 100px;
-    max-width: 280px;
-
-    transition: box-shadow .4s;
+.dashboard__content--item-d i {
+  color: white;
+  font-size: xx-large;
+  margin-right: 20px;
 }
 
-.dashboard__content--item-g:hover{
-    box-shadow: 5px 5px #01a59c;
-    border-radius:5px
-   
+.dashboard__content--item-g {
+  display: flex;
+  flex-grow: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  background-color: #01a59c;
+  margin: 30px;
+  color: white;
+  padding: 10px;
+  min-height: 100px;
+  max-width: 280px;
+
+  transition: box-shadow 0.4s;
 }
 
-.dashboard__content--item-g span{   
-    
-    flex-grow: 2;
-    color: white;
-    font-size: xx-large;
-    font-weight: bold;
-    align-self: flex-end;
-        
-}
-.dashboard__content--item-g div{   
-    display: flex; 
-    flex-grow: 1;  
-    color: white;
-        
+.dashboard__content--item-g:hover {
+  box-shadow: 5px 5px #01a59c;
+  border-radius: 5px;
 }
 
-.dashboard__content--item-g i{   
-    
-    color: white;
-    font-size: xx-large;
-    margin-right: 20px;
-        
+.dashboard__content--item-g > span {
+  color: white;
+  font-size: xx-large;
+  font-weight: bold;
+  align-self: flex-end;
+}
+.dashboard__content--item-g div {
+  display: flex;
+  flex-grow: 1;
+  color: white;
+
+  align-items: center;
 }
 
-.dashboard__footer{
-    display: flex;
-    margin-top: 10px;
-    justify-content: flex-end;
-    align-items: flex-start;
-    width: 100%; 
-    padding: 30px;
+.dashboard__content--item-g i {
+  color: white;
+  font-size: xx-large;
+  margin-right: 20px;
+}
+
+.dashboard__footer {
+  display: flex;
+  margin-top: 10px;
+  justify-content: flex-end;
+  align-items: flex-start;
+  width: 100%;
+  padding: 30px;
 }

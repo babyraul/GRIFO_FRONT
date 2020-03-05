@@ -117,9 +117,9 @@ class Dashboard extends Component {
         <div className="dashboard">
           <div className="dashboard__content">
             <div type="button" className="dashboard__content--item-g" title ="Haz clic para ver detalles"onClick={this.handleVerVentasTurnosActivosEmpresa}>
-              <div>
+              <div className="d-flex">
                 <i className="fas fa-cash-register"></i>
-                Total de Ventas registradas de los turnos activos
+                <span className="align-self-center">Ventas de los turnos activos</span> 
               </div>
               <span>
                 {this.state.TotalVentas &&
@@ -138,7 +138,7 @@ class Dashboard extends Component {
             <div type="button" className="dashboard__content--item-d" title="Haz click para ver detalles" onClick={this.handleVerProductosAgotarStock}>
               <div>
               <i className="fas fa-boxes"></i>
-                Total de Productos Próximos en agotar Stock
+               Productos Próximos en Agotar Stock
               </div>
               <span>
                 {this.state.TotalProductosAgotarStock &&
@@ -151,7 +151,7 @@ class Dashboard extends Component {
             <div className="dashboard__content--item-g" type="button" title="Haz click para ir a Procesar Vales" onClick={this.handleIrProcesarVales}>
               <div>
                 <i className="fas fa-hourglass-end"></i>
-                Total Productos Pendientes por Procesar Vales
+                Productos Pendientes en Procesar Vales
               </div>
               <span>
                 {this.state.TotalProductosVales &&
@@ -165,17 +165,15 @@ class Dashboard extends Component {
             <div type="button" className="dashboard__content--item-d" title="Haz click para ver detalles" onClick={this.handleIrProductosMasVendidos} >
               <div>
               <i className="fas fa-barcode"></i>
-                Listado de Productos más vendidos
+                Productos más Vendidos
               </div>
-              <span>
-                
-              </span>
+              
             </div>
 
             <div type="button" className="dashboard__content--item-g" title="Haz click para ver detalles" onClick={this.handleReportesStock}>
               <div>
               <i className="fas fa-boxes"></i>
-                Reportes Generales de Stocks 
+                Reportes de Stocks 
               </div>            
             </div>
             
