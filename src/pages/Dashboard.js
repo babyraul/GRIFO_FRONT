@@ -172,10 +172,10 @@ class Dashboard extends Component {
               </span>
             </div>
 
-            <div type="button" className="dashboard__content--item-d" title="Haz click para ver detalles" onClick={this.handleReportesStock}>
+            <div type="button" className="dashboard__content--item-g" title="Haz click para ver detalles" onClick={this.handleReportesStock}>
               <div>
               <i className="fas fa-boxes"></i>
-                Reportes de Stocks Generales
+                Reportes Generales de Stocks 
               </div>            
             </div>
             
