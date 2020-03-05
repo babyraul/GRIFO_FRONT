@@ -134,3 +134,9 @@ export const BotonCalcular = botonGenerator (
   (<span>Calcular</span>),
   "Calcular"
 );
+
+export const BotonCargarTurnos = botonGenerator (
+  "boton__VerdeApertura--letras ",
+  (<span>Cargar Turnos</span>),
+  "Cargar Turnos"
+);
