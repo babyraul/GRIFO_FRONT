@@ -566,7 +566,7 @@ class Empresas extends React.Component{
       }
 
       loadImage = async(url) => {
-        const response = await fetch(`/api/empresas/Logos/traer/${url}`);
+        const response = await fetch(``);
         const data = response
         return new Promise(resolve => {
           let img = new Image();
@@ -576,7 +576,7 @@ class Empresas extends React.Component{
           // img.style.width = "40px";
           
           // console.log("getLogos ",data)
-          img.src = data.url
+          img.src = `${process.env.REACT_APP_API_FACTURADOR_URL}/descargas/logo/${url}`
         });
       }
 

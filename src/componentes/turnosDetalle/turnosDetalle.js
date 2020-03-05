@@ -17,7 +17,7 @@ import { Style, Section } from "../../pages/RegistroVentas/ClasesImpresion.js";
 import moment from 'moment';
 import Notify from '../Notify.js';
 import Moment from 'react-moment';
-import { BotonCargarTurnos, BotonLetrasVerdeOscuro } from "../Plantillas/Botones";
+import { BotonLetrasVerdeOscuro } from "../Plantillas/Botones";
 
 class turnosDetalle extends React.Component{
     constructor(){
@@ -78,7 +78,7 @@ class turnosDetalle extends React.Component{
     }
 
     loadImage = async(url) => {
-        const response = await fetch(`/api/empresas/Logos/traer/${url}`);
+        const response = await fetch(``);
         const data = response
         return new Promise(resolve => {
           let img = new Image();
@@ -87,7 +87,7 @@ class turnosDetalle extends React.Component{
           // img.style.height = "40px";
           // img.style.width = "40px";
         //   console.log("getLogos ",data)
-          img.src = data.url
+          img.src = `${process.env.REACT_APP_API_FACTURADOR_URL}/descargas/logo/${url}`
         });
       }
 
