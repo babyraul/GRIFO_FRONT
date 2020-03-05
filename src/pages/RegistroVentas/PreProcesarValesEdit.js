@@ -207,7 +207,7 @@ class PreProcesarValesEdit extends React.Component{
     }
 
     saveClienteInProcesarVale = async(cliente) => {
-        console.log(this.state.IdPreProcesarVale)
+        // console.log(this.state.IdPreProcesarVale)
         try {
           await fetch(`/api/vales/saveCliente/${this.state.IdPreProcesarVale}`, {
             method:"PUT",
@@ -256,7 +256,7 @@ class PreProcesarValesEdit extends React.Component{
             loading: false,
             dataProductosPreMostrar: data
           });
-          console.log(this.state.dataProductosPreMostrar.respuesta)
+        //   console.log(this.state.dataProductosPreMostrar.respuesta)
           this.MostrarListaDetalle(this.state.dataProductosPreMostrar.respuesta)
         } catch (error) {
           this.setState({ loading: false, error: error });
@@ -455,7 +455,7 @@ class PreProcesarValesEdit extends React.Component{
     ActualizarDetallePreProcesarVales = async(item) => {
         
         try {
-            console.log("item.IdDetallePreProcesarVales ", item)
+            // console.log("item.IdDetallePreProcesarVales ", item)
             await fetch(`/api/vales/editDet/${item.IdDetallePreProcesarVales}`,{
                 method:"PUT",
                 body: JSON.stringify({
@@ -654,7 +654,7 @@ ActualizarStockValePreProcesarVale = async( item,variacionStock ) => {
     }
 
     GenerarPreProcesarVales = async(IdPreProcesarVale) => {
-        console.log(IdPreProcesarVale)
+        // console.log(IdPreProcesarVale)
         this.setState({ loading: true, error: null });
         if (this.state.IdCliente!=0) {
             if (this.state.dataCliente.NroTipoDocumento=="99999999" 
@@ -681,7 +681,7 @@ ActualizarStockValePreProcesarVale = async( item,variacionStock ) => {
                         this.setState({
                             Estado:"GENERADO"
                         })
-                        console.log(respuesta)
+                        // console.log(respuesta)
                         const ventacalculada = await this.calcularVenta(respuesta) //Descuento = Input Descuento
                         // console.log(ventacalculada)
                         this.registrarVenta(ventacalculada)
@@ -702,7 +702,7 @@ ActualizarStockValePreProcesarVale = async( item,variacionStock ) => {
     }
 
     async registrarVenta(ventaCalculada) {
-        console.log(this.state.IdTipoDocumentoSunat)
+        // console.log(this.state.IdTipoDocumentoSunat)
         await fetch("/api/ventas/new", {
           method: "POST",
           body: JSON.stringify({
@@ -840,7 +840,7 @@ ActualizarStockValePreProcesarVale = async( item,variacionStock ) => {
           ];
         });
     
-        console.log("saveDetalleVenta - ",Items);
+        // console.log("saveDetalleVenta - ",Items);
     
         try {
           const response = await fetch(`/api/ventas/detalles/new`, {
@@ -923,7 +923,7 @@ ActualizarStockValePreProcesarVale = async( item,variacionStock ) => {
     // debugger
     const venta = calcularVenta(datosParaCalculo)
 
-    console.log("revisar - ",venta);
+    // console.log("revisar - ",venta);
     return venta;
   }
   
@@ -1267,7 +1267,7 @@ AgregarCantidadDet(item){
     }
 
     AsignarValorDoc(dataCliente){
-        console.log(dataCliente)
+        // console.log(dataCliente)
         this.setState({
             Documento:dataCliente.NroTipoDocumento
         })

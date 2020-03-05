@@ -112,7 +112,7 @@ class Empresas extends React.Component{
             statusModal: true,
             ID: IdEmpresa
           })
-          console.log(IdEmpresa)
+        //   console.log(IdEmpresa)
         };
       }
       handleKeyUp(event) {

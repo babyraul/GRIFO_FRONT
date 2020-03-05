@@ -129,7 +129,7 @@ class ConfigFacElectronica extends React.Component{
             try {
                 const response = await fetch('/api/configFactElectronica/configFacElEmpresa/documentoSunat/tipoDoc');
                 const data = await response.json();
-                console.log(data)
+                // console.log(data)
                 this.setState({
                     loading: false,
                     dataTD: data
@@ -153,7 +153,7 @@ class ConfigFacElectronica extends React.Component{
         try {
             const response = await fetch(`/api/configFactElectronica/configFacElDetalles/Detalles/${IdEmpresa}`);
             const data = await response.json();
-            console.log(data)
+            // console.log(data)
             this.setState({
                 loading: false,
                 dataDet: data
@@ -193,7 +193,7 @@ class ConfigFacElectronica extends React.Component{
                 'Content-Type': 'application/json'
                 }
             })        
-            console.log(res.json())    
+            // console.log(res.json())    
         }
         catch (err) {console.log(err)}
         
@@ -218,7 +218,7 @@ class ConfigFacElectronica extends React.Component{
                 'Content-Type': 'application/json'
                 }
             })
-            console.log(res.json())
+            // console.log(res.json())
             
         }
         catch (err) {console.log(err)}

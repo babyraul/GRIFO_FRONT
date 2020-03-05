@@ -137,9 +137,9 @@ class EmpresasEdit extends React.Component {
       try {
           const response = await fetch(`/api/empresas/Logos/traer/${this.state.Ruc}`);
           const data = response
-          console.log("getLogos ",data)
+          // console.log("getLogos ",data)
         if(data.statusText == "Not Found"){
-          console.log("no hay logo")
+          // console.log("no hay logo")
         }else{
           this.setState({
             loading: false,
@@ -157,9 +157,9 @@ class EmpresasEdit extends React.Component {
       try {
           const response = await fetch(`/api/empresas/Firmas/traer/${this.state.Ruc}`);
           const data = response
-          console.log("getFirmas ",data)
+          // console.log("getFirmas ",data)
           if(data.statusText == "Not Found"){
-            console.log("no hay Firma")
+            // console.log("no hay Firma")
           }else{
           this.setState({
             Firma: data.url,
@@ -186,7 +186,7 @@ class EmpresasEdit extends React.Component {
                 var image = new Image();
                 image.src = e.target.result;
                 image.onload = function() { //Mantener el function ya que con = () => se cae, hacer la prueba de bandera con function ()
-                    console.log("img ------ ",this.width);
+                    // console.log("img ------ ",this.width);
                     //Acá se necesita hacer la validacion del tamaño de la imagen y evitar que se guarde. //si cumple el tamaño insertarlo en visorLogo
                     if(this.width >= 10 && this.width <= 5000){
                         document.getElementById('visorLogo').innerHTML = '<img name="Logo" src="' + e.target.result+'" >';//El que permite visaulizar el logo subido
@@ -198,7 +198,7 @@ class EmpresasEdit extends React.Component {
             visor.readAsDataURL(logoInput.files[0]);//console.log(visor.result);
     } //Bandera para saber si se hace el append o no
     this.state.pruebaLogo.append("Logo",e.target.files[0],`${this.state.Ruc}.jpeg`); //El que guarda y esta listo para enviarse al back
-    console.log(this.state.pruebaLogo)
+    // console.log(this.state.pruebaLogo)
   }
   
   SubirFirma = (e) => {
@@ -216,7 +216,7 @@ class EmpresasEdit extends React.Component {
                 var image = new Image();
                 image.src = e.target.result;
                 image.onload = function() { //Mantener el function ya que con = () => se cae, hacer la prueba de bandera con function ()
-                    console.log("img ------ ",this.width);
+                    // console.log("img ------ ",this.width);
                     if(this.width >= 10 && this.width <= 5000){
                         document.getElementById('visorFirma').innerHTML = '<img name="Firma" src="' + e.target.result+'" >';
                     } else {
@@ -227,7 +227,7 @@ class EmpresasEdit extends React.Component {
                 
             visor.readAsDataURL(FirmaInput.files[0]);
     }
-    console.log("FirmaInput: ",FirmaInput.value)
+    // console.log("FirmaInput: ",FirmaInput.value)
     this.state.pruebaFirma.append("Firma",e.target.files[0],`${this.state.Ruc}.jpeg`);
   }
   //   componentWillMount = () => {
@@ -311,7 +311,7 @@ class EmpresasEdit extends React.Component {
       try {
           const response = await fetch('/api/empresas/monedas/');
           const data = await response.json();
-          console.log(data)
+          // console.log(data)
           this.setState({
               loading: false,
               dataM: data
@@ -325,7 +325,7 @@ class EmpresasEdit extends React.Component {
       fetch(`/api/empresas/edit/${id}`)
         .then(res => res.json())
         .then(async data => {
-          console.log("Empresa: ",data)
+          // console.log("Empresa: ",data)
             await this.getUbigeo(data[0].IdUbigeo)
             await this.getMoneda()
             await this.getPlanesSunat(data[0].IdPlanSunat)
@@ -479,7 +479,7 @@ class EmpresasEdit extends React.Component {
     }else{
         this.setState({Retenedor: "Activo", checkRetenedor: true})
     }
-    console.log("retenedorChange: ",this.state.Retenedor)
+    // console.log("retenedorChange: ",this.state.Retenedor)
 }
 
 PercepcionChange = () =>{
@@ -496,11 +496,11 @@ EsRussChange = () =>{
   } else {
       this.setState({ EsRuss:"Activo",  checkEsRuss:true })
   }
-  console.log("EsRussChange: ",this.state.EsRuss)
+  // console.log("EsRussChange: ",this.state.EsRuss)
 }
 MonedaChange = (event) => {
   this.setState({IdMoneda: event.target.value })
-  console.log(event.target.value);
+  // console.log(event.target.value);
 }
 
   PlanChange = (event) => {
@@ -617,7 +617,7 @@ DistritoChange = (event)=>{
         console.log("error: ",error)
           const [table_data] = data_tables;
           if (!error) {
-            console.log("if")
+            // console.log("if")
             this.props.history.push("/empresas/");
           }
       })
