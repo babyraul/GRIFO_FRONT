@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { BotonLetras } from '../Plantillas/Botones';
 import useFetch from '../../helpers/useFetch';
-import MostrarCampo from '../MostrarCampo';
+import { CampoVer } from '../Campos';
 import { RUC, DNI, CARNE_EXTRANJERIA, PASAPORTE, GENERICO, CEDULA_DIPLOMATICA_IDENTIDAD } from '../../Global';
 import apiFetch from '../../helpers/apiFetch';
 import Notify from '../Notify';
@@ -37,17 +37,17 @@ const New = () => {
     return (
         <div className="container d-flex flex-column justify-content-center align-items-center">
             <div className="d-flex justify-content-center align-items-center mt-5">
-                <BotonLetras onClick={handleAnular} >Anular</BotonLetras>
-                <BotonLetras disabled>Devolucion Parcial</BotonLetras>
-                <BotonLetras disabled>Descuento por Item</BotonLetras>
-                <BotonLetras disabled>Descuento Global</BotonLetras>
+                <BotonLetras className="m-2" onClick={handleAnular} >Anular</BotonLetras>
+                <BotonLetras className="m-2" disabled>Devolucion Parcial</BotonLetras>
+                <BotonLetras className="m-2" disabled>Descuento por Item</BotonLetras>
+                <BotonLetras className="m-2" disabled>Descuento Global</BotonLetras>
             </div>
             { venta && (
-                <div className="mt-5">
-                    <MostrarCampo label="RazonSocial:" value={venta.RazonSocial} />
-                    <MostrarCampo label={`${venta.TipoDocumento}:`} value={venta.NroTipoDocumento} />
-                    <MostrarCampo label="Comprobante:" value={`${venta.Serie}-${venta.NumeroComprobante}`} />
-                    <MostrarCampo label="Total:" value={venta.Total} />
+                <div className="my-4">
+                    <CampoVer label="RazonSocial:" value={venta.RazonSocial} />
+                    <CampoVer label={`${venta.TipoDocumento}:`} value={venta.NroTipoDocumento} />
+                    <CampoVer label="Comprobante:" value={`${venta.Serie}-${venta.NumeroComprobante}`} />
+                    <CampoVer label="Total:" value={venta.Total} />
                     <div className="text-center"><BotonLetras to={`/detalleregistroventas/${IdRegistroVenta}`}>Ver Comprobante</BotonLetras></div>
                 </div>
             )}

@@ -1,12 +1,12 @@
 .boton__verdeClaro {
-  width: 62px;
-  height: 47px;
+  min-width: 62px;
+  min-height: 47px;
 
   border: none;
   background-color: #01a59c;
   color: white;
   font-size: 31px;
-  padding: 0;
+  padding: 0 0.5rem;
 }
 
 .boton__verdeClaro :hover {
@@ -59,6 +59,22 @@
 }
 
 .boton__Rojo--letras :hover {
+  opacity: 0.6;
+  /* background-color: #dc3545; */
+  /*color: white;*/
+}
+
+.boton__VerdeApertura--letras {
+  padding: 10px;
+
+  min-width: 110px;
+  border: none;
+  background-color: #01a59c;
+  color: white;
+  font-size: 20px;
+}
+
+.boton__VerdeApertura--letras :hover {
   opacity: 0.6;
   /* background-color: #dc3545; */
   /*color: white;*/

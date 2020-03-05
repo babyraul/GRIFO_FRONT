@@ -6,6 +6,7 @@ import apiFetch from "../helpers/apiFetch"
 import Modal from "../componentes/Modal";
 import UsuarioForm from "../componentes/UsuarioForm";
 import Notify from '../componentes/Notify';
+import { BotonLetras, BotonEditar, BotonDelete } from '../componentes/Plantillas/Botones';
 
 const Usuarios = () => {
 
@@ -90,12 +91,8 @@ const Usuarios = () => {
                 const usuario = f.original
                 return (
                     <div align="center">
-                        <button type="button" className="btn btn-outline-primary" onClick={ ()=>setUsuario(usuario) } >
-                            <i className="fas fa-edit"></i>
-                        </button>
-                        <button type="button" className="btn btn-outline-danger ml-3" onClick={ ()=>desactivarUsuario(usuario.IdUsuario) } >
-                            <i className="fas fa-trash-alt"></i>
-                        </button>
+                        <BotonEditar className="mr-3" onClick={ ()=>setUsuario(usuario) } />
+                        <BotonDelete onClick={ ()=>desactivarUsuario(usuario.IdUsuario) } />
                     </div>
                 );
             }
@@ -104,13 +101,12 @@ const Usuarios = () => {
 
     return (
         <>
-            <div className="p-4">
-                <button
-                    className="btn btn-outline-primary"
-                    onClick={ ()=>setUsuario({Roles:[]}) }
-                >
-                    Nuevo usuario <i className="fa fa-plus-square"/>
-                </button>
+            <div className="container p-4">
+                <div className="d-flex justify-content-end mb-2">
+                    <BotonLetras onClick={ ()=>setUsuario({Roles:[]}) }>
+                        <i className="fa fa-plus"/> Nuevo Usuario
+                    </BotonLetras>
+                </div>
 
                 { usuarios &&
                     <ReactTable

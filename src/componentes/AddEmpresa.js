@@ -151,7 +151,7 @@ SubirLogo = (e) => {
                 var image = new Image();
                 image.src = e.target.result;
                 image.onload = function() { //Mantener el function ya que con = () => se cae, hacer la prueba de bandera con function ()
-                    console.log("img ------ ",this.width);
+                    // console.log("img ------ ",this.width);
                     //Acá se necesita hacer la validacion del tamaño de la imagen y evitar que se guarde. //si cumple el tamaño insertarlo en visorLogo
                     if(this.width >= 10 && this.width <= 5000){
                         document.getElementById('visorLogo').innerHTML = '<img name="Logo" src="' + e.target.result+'" >';//El que permite visaulizar el logo subido
@@ -163,7 +163,7 @@ SubirLogo = (e) => {
             visor.readAsDataURL(logoInput.files[0]);//console.log(visor.result);
     } //Bandera para saber si se hace el append o no
     this.state.pruebaLogo.append("Logo",e.target.files[0],`${this.state.Ruc}.jpeg`); //El que guarda y esta listo para enviarse al back
-    console.log(this.state.pruebaLogo)
+    // console.log(this.state.pruebaLogo)
 }
 SubirFirma = (e) => {
     var FirmaInput = document.getElementById('FirmaInput');
@@ -180,7 +180,7 @@ SubirFirma = (e) => {
                 var image = new Image();
                 image.src = e.target.result;
                 image.onload = function() { //Mantener el function ya que con = () => se cae, hacer la prueba de bandera con function ()
-                    console.log("img ------ ",this.width);
+                    // console.log("img ------ ",this.width);
                     if(this.width >= 10 && this.width <= 5000){
                         document.getElementById('visorFirma').innerHTML = '<img name="Firma" src="' + e.target.result+'" >';
                     } else {
@@ -191,7 +191,7 @@ SubirFirma = (e) => {
                 
             visor.readAsDataURL(FirmaInput.files[0]);
     }
-    console.log("FirmaInput: ",FirmaInput.value)
+    // console.log("FirmaInput: ",FirmaInput.value)
     this.state.pruebaFirma.append("Firma",e.target.files[0],`${this.state.Ruc}.jpeg`);
 }
 
@@ -212,7 +212,7 @@ getMoneda = async() => {
     try {
         const response = await fetch('/api/empresas/monedas/');
         const data = await response.json();
-        console.log(data)
+        // console.log(data)
         this.setState({
             loading: false,
             dataM: data
@@ -280,7 +280,7 @@ EsRussChange = () =>{
     } else {
         this.setState({ EsRuss:"Activo",  checkEsRuss:true })
     }
-    console.log("EsRussChange: ",this.state.EsRuss)
+    // console.log("EsRussChange: ",this.state.EsRuss)
   }
 newEmpresa = (e) =>{
     
@@ -389,11 +389,11 @@ newEmpresa = (e) =>{
 
   PlanChange = (event) => {
     this.setState({IdPlanSunat: event.target.value })
-    console.log(event.target.value);
+    // console.log(event.target.value);
 }
 
 MonedaChange = (event) => {
-    console.log(event.target.value);
+    // console.log(event.target.value);
     this.setState({IdMoneda: event.target.value })
     
 }
@@ -439,7 +439,7 @@ hallarUbigeo = async(codigoUbigeo) => {
     try{
         const response = await fetch(`/api/ubigeos/ubigeoPorCodigo/${codigoUbigeo}`);
         const data = await response.json();
-        console.log(data[0][0])
+        // console.log(data[0][0])
         this.setState({
             loading: false,
             ubigeo: data[0][0].NombreUbigeo,
@@ -483,7 +483,7 @@ TraerEmpresaPorRUC_API = async (ruc) =>{
                     codigoUbigeo:empresa.body[0].UBIGEO,
                     mostrarLogos: true
                 });
-                console.log(this.state.Ruc)
+                // console.log(this.state.Ruc)
                 this.hallarUbigeo(empresa.body[0].UBIGEO)
             }else{
                 this.setState({
@@ -630,14 +630,14 @@ handleChangeSistemaContabilidad = (e) => {
     this.setState({
         SistemaContabilidad: e.target.value
     })
-    console.log(e.target.value)
+    // console.log(e.target.value)
 }
 
 handleChangeSistemaEmision = (e) => {
     this.setState({
         SistemaEmision: e.target.value
     })
-    console.log(e.target.value)
+    // console.log(e.target.value)
 }
 
 MonedaChecked = (IdMoneda) => {

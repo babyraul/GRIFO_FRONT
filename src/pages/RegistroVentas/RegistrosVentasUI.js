@@ -287,14 +287,14 @@ const RegistrosVentasUI = props => {
             </div>
 
             <button
-              className="boton__pequeno--y ml-3"
+              className="boton__pequeno--y ml-3 mr-2"
               title="Descarga TXT PLE"
               onClick={props.txtPLE}
             >
               {<i class="fas fa-file-export"></i>}
             </button>
             <button
-              className="boton__Rojo"
+              className="boton__Rojo mr-2"
               onClick={props.pdfViewer}
               title="Descarga reporte mensual de Ventas en PDF"
             >

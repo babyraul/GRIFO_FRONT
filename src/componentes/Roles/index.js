@@ -4,6 +4,7 @@ import matchSorter from 'match-sorter';
 import "react-table/react-table.css";
 import Form from "./Form";
 import useRoles from '../../helpers/useRoles';
+import { BotonLetras, BotonEditar, BotonDelete } from '../Plantillas/Botones';
 
 const Roles = () => {
 
@@ -25,7 +26,8 @@ const Roles = () => {
             filterMethod: (filter, rows) =>
                 matchSorter(rows, filter.value, { keys: [
                     /**
-                     * En este callback simplemente devuelvo un array con todas las razones sociales, y match sorter se encarga de buscar en cada uno.
+                     * En este callback simplemente devuelvo un array con todas las razones sociales asociadas al Rol de turno,
+                     * y match sorter se encarga de buscar en cada una de item de ese array de Razones Sociales.
                      * **row.Empresas** tiene el formato [{"IdEmpresa": 1, "RazonSocial": "Empresa1"}, {"IdEmpresa": 9, "RazonSocial": "Empresa2"}]
                      * Suponiendo el array de objetos anterior, el array devuelto deberia ser: ["Empresa1", "Empresa2"]
                      */
@@ -47,12 +49,8 @@ const Roles = () => {
             Cell: (f) => {
                 return (
                     <div className="d-flex justify-content-center">
-                        <button type="button" className="btn btn-outline-primary" onClick={ ()=>setRol(f.original) } >
-                            <i className="fas fa-edit"></i>
-                        </button>
-                        <button type="button" className="btn btn-outline-danger ml-3" onClick={()=>{}} >
-                            <i className="fas fa-trash-alt"></i>
-                        </button>
+                        <BotonEditar className="mr-4" onClick={ ()=>setRol(f.original) } />
+                        <BotonDelete onClick={()=>{}} />
                     </div>
                 );
             },
@@ -63,24 +61,23 @@ const Roles = () => {
     if (Rol) return <Form {...{setRol, Rol}} />
 
     return (
-        <>
-            <div className="p-4">
-                <button
-                    className="btn btn-outline-primary"
+        <div className="container p-4">
+            <div className="d-flex justify-content-end mb-3">
+                <BotonLetras
                     onClick={ ()=>setRol({Nombre:"", Empresas:[]}) }
                 >
-                    Nuevo Rol <i className="fa fa-plus-square"/>
-                </button>
-
-                { roles &&
-                    <ReactTable
-                        data={roles}
-                        columns={columns}
-                        filterable
-                    />
-                }
+                    <i className="fa fa-plus"/> Nuevo Rol
+                </BotonLetras>
             </div>
-        </>
+
+            { roles &&
+                <ReactTable
+                    data={roles}
+                    columns={columns}
+                    filterable
+                />
+            }
+        </div>
     )
 }
 

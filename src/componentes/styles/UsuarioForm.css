@@ -1,0 +1,8 @@
+#usuarios_form .contraseña {
+    display: flex;
+}
+
+#usuarios_form .roles {
+    height: 30vh;
+    overflow: auto;
+}

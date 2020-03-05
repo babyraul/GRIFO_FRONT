@@ -4,6 +4,7 @@ import { useHistory } from 'react-router'
 
 const LinkButton = ({
   to,
+  state,
   onClick,
   // ⬆ filtering out props that `button` doesn’t know what to do with.
   ...rest
@@ -14,7 +15,7 @@ const LinkButton = ({
       {...rest} // `children` is just another prop!
       onClick={(event) => {
         onClick && onClick(event)
-        history.push(to)
+        history.push(to, state)
       }}
     />
   )

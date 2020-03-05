@@ -35,6 +35,7 @@ import Header from "../../componentes/Header";
 import parent_icon_header from "../../componentes/images/icons8-barcode-52.png";
 import child_icon_header from "../../componentes/images/icons8-clipboard-52.png";
 import ProcesarValesListCarrito from "./ProcesarValesListCarrito";
+import PageLoading from "../../componentes/PageLoading";
 
 class ProcesarVales extends Component {
   constructor(props) {
@@ -226,7 +227,7 @@ onChangeCheckBoxGratuito = (e,item) => {
 }
 
 AsignarValorDoc(dataCliente){
-  console.log(dataCliente)
+  // console.log(dataCliente)
   this.setState({
       Documento:dataCliente.NroTipoDocumento
   })
@@ -1065,7 +1066,7 @@ TraerClientePorDoc = async (DNI) => {
   }
 }
 saveClienteInProcesarVale = async(cliente) => {
-  console.log(this.state.newPreProcesarValeId)
+  // console.log(this.state.newPreProcesarValeId)
   try {
     await fetch(`/api/vales/saveCliente/${this.state.newPreProcesarValeId}`, {
       method:"PUT",
@@ -1217,7 +1218,7 @@ async handleGenerarPreProcesarVales(IdPreProcesarVale){
 }
 
 GenerarPreProcesarVales = async(IdPreProcesarVale) => {
-  console.log(IdPreProcesarVale)
+  // console.log(IdPreProcesarVale)
   this.setState({ loading: true, error: null });
   if (this.state.IdCliente!=0) {
       if (this.state.dataCliente.NroTipoDocumento=="99999999" 
@@ -1265,7 +1266,7 @@ GenerarPreProcesarVales = async(IdPreProcesarVale) => {
 }
 
 async registrarVenta(ventaCalculada) {
-  console.log(this.state.IdTipoDocumentoSunat)
+  // console.log(this.state.IdTipoDocumentoSunat)
   await fetch("/api/ventas/new", {
     method: "POST",
     body: JSON.stringify({
@@ -1340,11 +1341,11 @@ async handleEnviarVenta(IdRegistroVentas) {
 }
 
 async sendxml(IdRegistroVentas){
-  console.log(IdRegistroVentas)
+  // console.log(IdRegistroVentas)
 try {
  const response = await fetch(`/api/configFactElectronica/ce/${IdRegistroVentas}`);
  const xmlresponse = await response.json();
- console.log(xmlresponse)
+//  console.log(xmlresponse)
  this.setState({ xmlresponse: xmlresponse.respuesta, isLoading: false });
  return xmlresponse;
 } catch (error) {
@@ -1405,7 +1406,7 @@ async saveDetalleVenta(ventaCalculada, IdRegistroVenta) {
     ];
   });
 
-  console.log("saveDetalleVenta - ",Items);
+  // console.log("saveDetalleVenta - ",Items);
 
   try {
     const response = await fetch(`/api/ventas/detalles/new`, {
@@ -1519,7 +1520,11 @@ handleClickNuevo = ()=>{
 }
 
   render() {
-    
+    if (this.state.dataProductos.productosVale.length===0){
+      return(
+             <PageLoading/>
+      )
+    }
     if (this.state.Redirect) {
       return (
         <Redirect

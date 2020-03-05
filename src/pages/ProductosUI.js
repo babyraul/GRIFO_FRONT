@@ -105,12 +105,12 @@ function ProductosUI(props) {
     <div className="container">
       <div className="row mb-3" align="right">
         <div className="col-12">
-          <LinkButton to="/productos/new" className="boton__verdeClaro"
+          <LinkButton to="/productos/new" className="boton__verdeClaro mr-2"
           title="Añadir Nuevo Producto">
           <i class="fas fa-plus"></i>
           </LinkButton>
           <button
-            className="boton__Rojo"
+            className="boton__Rojo mr-2"
             title="Descargar PDF"
             onClick={props.pdfViewer}
           >

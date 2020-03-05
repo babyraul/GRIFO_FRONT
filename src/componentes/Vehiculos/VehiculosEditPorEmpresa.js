@@ -2,6 +2,7 @@ import React from 'react';
 import VehiculosForm from './VehiculosForm.js';
 import {Link} from 'react-router-dom';
 import { BotonGuardarLetras, BotonCancelar,BotonLetrasRojo } from "../Plantillas/Botones";
+import PageLoading from '../PageLoading.js';
 
 class VehiculosEditPorEmpresa extends React.Component{
 
@@ -15,7 +16,9 @@ class VehiculosEditPorEmpresa extends React.Component{
             FechaSOAT:"",
             EmpresaSOAT:"",
             NumeroSOAT:"",
-            Estado:""
+            Estado:"",
+            loading:false,
+            error:null
         }
         this.getVehiculoById = this.getVehiculoById.bind(this)
     }
@@ -47,7 +50,7 @@ class VehiculosEditPorEmpresa extends React.Component{
         this.setState({
             [e.target.name]: e.target.value,
         });
-        console.log(e.target.name, e.target.value)
+        // console.log(e.target.name, e.target.value)
     };
 
     EditVehiculo = () => {
@@ -92,6 +95,9 @@ class VehiculosEditPorEmpresa extends React.Component{
     }
 
     render(){
+        if(this.state.loading === false && this.state.IdVehiculo == ''){
+            return <PageLoading/>;
+        }
         return(
             <React.Fragment>
                 <div className="ml-4 mt-4">

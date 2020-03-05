@@ -80,7 +80,7 @@ const RolPermisosMenuItem = ({
                     }}
                 />
                 <div className="align-self-center" style={{position: "relative"}}>
-                    <button title={tooltipText || undefined} onClick={onClick} className={`btn btn-sm btn-primary ${showOnHover}`} >
+                    <button title={tooltipText || undefined} onClick={onClick} className={`btn btn-sm ${showOnHover}`} >
                         <i className="fas fa-check-double"/>
                     </button>
                 </div>
