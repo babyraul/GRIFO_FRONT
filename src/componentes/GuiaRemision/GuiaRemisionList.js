@@ -69,7 +69,7 @@ class Empresas extends React.Component{
                 loading: true,
                 data: data
             })
-            console.log(data)
+            // console.log(data)
         }catch(error){
             this.setState({loading: false, error: error})
         }
@@ -673,7 +673,7 @@ class Empresas extends React.Component{
       }
 
       EliminarGuia = (IdGuiaRemision) => {
-        console.log(IdGuiaRemision)
+        // console.log(IdGuiaRemision)
         try {
           fetch(`/api/guiaRemision/delete/${IdGuiaRemision}`,{
               method:"DELETE",

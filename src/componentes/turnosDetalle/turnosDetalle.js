@@ -121,7 +121,7 @@ class turnosDetalle extends React.Component{
     }
 
     obtenerTurnos = async(IdCaja, mostrarNotify) => {
-        console.log(this.state.IdTurno)
+        // console.log(this.state.IdTurno)
 
         if(this.state.fechaBusquedaInicio == '' && mostrarNotify == true){
             return Notify("Debes ingresar una fecha de inicio","warning",1500)

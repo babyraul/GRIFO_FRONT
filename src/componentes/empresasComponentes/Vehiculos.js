@@ -64,7 +64,7 @@ class Vehiculos extends React.Component{
                 loading: false,
                 dataVehiculos: data
             })
-            console.log(data)
+            // console.log(data)
         }catch(error){
             this.setState({ loading: false, error: error})
         }

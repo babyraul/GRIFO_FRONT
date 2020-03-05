@@ -39,7 +39,7 @@ class PreciosMaster extends React.Component{
         }
 
         añadirOrEditarPrecio = () => {
-            console.log(this.state.addOrEdit)
+            // console.log(this.state.addOrEdit)
             if(this.state.addOrEdit == 1){
                 this.añadirPrecio()
             } else if (this.state.addOrEdit == 2){
@@ -60,7 +60,7 @@ class PreciosMaster extends React.Component{
                     'Content-Type': 'application/json'
                     }
                 })        
-                console.log(res.json())    
+                // console.log(res.json())    
                 this.setState({
                     addOrEdit:1
                 })
@@ -81,7 +81,7 @@ class PreciosMaster extends React.Component{
                     'Content-Type': 'application/json'
                     }
                 })        
-                console.log(res.json())
+                // console.log(res.json())
             }
             catch (err) {console.log(err)}
         }
@@ -91,7 +91,7 @@ class PreciosMaster extends React.Component{
             try {
                 const response = await fetch(`/api/detalleConfiguraciones/preciosEmpresaConfig/precios/plantilla`);
                 const data = await response.json();
-                console.log(data)
+                // console.log(data)
                 this.setState({
                     loading: false,
                     plantillaPrecios: data
@@ -102,7 +102,7 @@ class PreciosMaster extends React.Component{
         }
 
         editarNombrePrecio = async(e) => {
-            console.log(e.target.value," - ",e.target.name)
+            // console.log(e.target.value," - ",e.target.name)
             await this.setState({ 
                 IdPrecioEdit: e.target.value,
                 PrecioNombre: e.target.name,               

@@ -134,7 +134,7 @@ class GuiaRemision extends React.Component{
                 // loading: false,
                 datatipoDocumento: data
             })
-            console.log(data)
+            // console.log(data)
         }catch(error){
             this.setState({loading: false, error: error})
         }

@@ -196,7 +196,7 @@ class AperturarTurnosMovcaja extends React.Component{
       // img.style.height = "40px";
       // img.style.width = "40px";
       
-      console.log("getLogos ",data)
+    //   console.log("getLogos ",data)
       img.src = data.url
     });
   }
@@ -671,7 +671,7 @@ class AperturarTurnosMovcaja extends React.Component{
                 // console.log('MFV SV: ',this.state.MontoVentasEfectivoSistema, ' - ',data[0][0][0].TotalPorTipoPago)
             }else if(data[0][0].length == 0 && data[0][1].length != 0){
                 data[0][1].map((obj) => {
-                    console.log(obj)
+                    // console.log(obj)
                     posicion ++;
                     if(obj.IdTipoPago == 1){
                         this.setState({
@@ -705,7 +705,7 @@ class AperturarTurnosMovcaja extends React.Component{
                             MontoVentasContadoTotalSistema: this.state.MontoVentasContadoTotalSistema + parseFloat(data[0][1][posicion].TotalPorTipoPagoVales)
                         })
                     }
-                    console.log("3 ",this.state.MontoVentasContadoTotalSistema)
+                    // console.log("3 ",this.state.MontoVentasContadoTotalSistema)
                 })
                 // this.setState({
                 //     MontoVentasEfectivoSistema: data[0][1][0].TotalPorTipoPagoVales,
@@ -722,7 +722,7 @@ class AperturarTurnosMovcaja extends React.Component{
                         for (let j = 0; j<data[0][1].length; j++){
                             //console.log(k, " -> ", data[0][0][i].IdTipoPago, " -> ", data[0][1][j].IdTipoPago);
                             if (k == data[0][0][i].IdTipoPago && k == data[0][1][j].IdTipoPago){
-                                console.log("Coincide -> ",data[0][0][i].TotalPorTipoPago + data[0][1][j].TotalPorTipoPagoVales)
+                                // console.log("Coincide -> ",data[0][0][i].TotalPorTipoPago + data[0][1][j].TotalPorTipoPagoVales)
                                 if(k == 1){
                                     this.setState({
                                         MontoFinalEfectivoSistema: this.state.MontoFinalEfectivoSistema + parseFloat(data[0][0][i].TotalPorTipoPago + data[0][1][j].TotalPorTipoPagoVales),
@@ -756,12 +756,12 @@ class AperturarTurnosMovcaja extends React.Component{
                                     })
                                 }
                                 interruptor = 1;
-                                console.log("4 ",this.state.MontoVentasContadoTotalSistema)
+                                // console.log("4 ",this.state.MontoVentasContadoTotalSistema)
                                 break;
                             }else if (k == data[0][0][i].IdTipoPago && k != data[0][1][j].IdTipoPago) {
                                 numb++
                                 if (numb == data[0][1].length){
-                                    console.log("Solo coincide en A -> ",data[0][0][i].TotalPorTipoPago)
+                                    // console.log("Solo coincide en A -> ",data[0][0][i].TotalPorTipoPago)
                                     if(k == 1){
                                         this.setState({
                                             MontoFinalEfectivoSistema: this.state.MontoFinalEfectivoSistema + parseFloat(data[0][0][i].TotalPorTipoPago),
@@ -795,13 +795,13 @@ class AperturarTurnosMovcaja extends React.Component{
                                         })
                                     }
                                     interruptor = 1;
-                                    console.log("5 ",this.state.MontoVentasContadoTotalSistema)
+                                    // console.log("5 ",this.state.MontoVentasContadoTotalSistema)
                                     break;
                                 }
                             }else if(k == data[0][1][j].IdTipoPago && k != data[0][0][i].IdTipoPago){
                                 numa++;
                                 if (numa == data[0][0].length){
-                                    console.log("Solo coincide en B -> ",data[0][1][j].TotalPorTipoPagoVales)
+                                    // console.log("Solo coincide en B -> ",data[0][1][j].TotalPorTipoPagoVales)
                                     if(k == 1){
                                         this.setState({
                                             MontoFinalEfectivoSistema: this.state.MontoFinalEfectivoSistema + parseFloat(data[0][1][j].TotalPorTipoPagoVales),
@@ -835,7 +835,7 @@ class AperturarTurnosMovcaja extends React.Component{
                                         })
                                     }
                                     interruptor = 1; 
-                                    console.log("6 ",this.state.MontoVentasContadoTotalSistema)
+                                    // console.log("6 ",this.state.MontoVentasContadoTotalSistema)
                                     break;
                                    
                                 }
@@ -1114,7 +1114,7 @@ class AperturarTurnosMovcaja extends React.Component{
                 // loading: false,
                 dataPdf: data
             })
-            console.log("Info de pdf --------- ",data[0]) //Posicion [1] = boletas, facturas, etc; Posicion [2] = vales; Se debe recorrer con un map.        
+            // console.log("Info de pdf --------- ",data[0]) //Posicion [1] = boletas, facturas, etc; Posicion [2] = vales; Se debe recorrer con un map.        
         }catch(error){
             this.setState({loading: false, error: error})
         }
