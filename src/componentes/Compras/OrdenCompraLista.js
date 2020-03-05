@@ -91,7 +91,6 @@ class OrdenCompraLista extends React.Component{
                 nroserie: reg.Numero,
             },
         })
-
     }
 
     crearOrdenCompra = async () => {
@@ -136,7 +135,7 @@ class OrdenCompraLista extends React.Component{
     };
 
     listaOrdenesCompraPorSucursal = async () =>{
-        debugger
+        // debugger
             // e.preventDefault();
             this.setState({loading:true, error:null});
             try {
@@ -154,7 +153,6 @@ class OrdenCompraLista extends React.Component{
                     error: error,
                 });
             }
-            debugger
     }
 
     handleInput=(e)=>{ 
@@ -412,6 +410,76 @@ class OrdenCompraLista extends React.Component{
                                     {
                                     columns: [
                                         {
+                                            Header: "Acciones",
+                                            accessor: "IdOrdenCompra",
+                                            // headerClassName:'card-header bg-dark text-white',
+                                            width:'300',
+                                            filterable: false,
+                                            Cell: (f) => {
+                                                if(!f){
+                                                    return null
+                                                }
+                                                return(
+                                                    <div align='rigth'>
+                                                            <BotonEditar 
+                                                                className="mr-2"
+                                                                id={f.value} 
+                                                                value={f.original.RazonSocial}  
+                                                                hidden={f.original.Estado=='Atendida' || f.original.Estado=='Parcial' || f.original.Estado=='Anulada'? true:false}                                                                    onClick={
+                                                                    ()=>{
+                                                                        this.handleClickEditar(f.original)
+                                                                    }
+                                                                } 
+                                                                title="Editar" 
+                                                            />
+                                        
+                                                            {/* <BotonProcesarPequeno 
+                                                                id={f.value} 
+                                                                value={f.original.RazonSocial} 
+                                                                onClick={
+                                                                    ()=>{
+                                                                        this.handleClickProcesarOC(f.original)
+                                                                    }
+                                                                } 
+                                                                title="Procesar Orden de Compra"
+                                                            />             */}
+                                                            <BotonPDFpequeno  
+                                                                className="mr-2"
+                                                                onClick={
+                                                                    ()=>{
+                                                                        this.handleOpenModalPDF(f.original)
+                                                                    }
+                                                                }
+                                                                title="Descargar PDF"
+                                                            /> 
+
+                                                            <BotonDelete 
+                                                                className="mr-2"
+                                                                id={f.value} 
+                                                                value={f.original.RazonSocial} 
+                                                                hidden={f.original.Estado=='Atendida' || f.original.Estado=='Parcial' || f.original.Estado=='Anulada'? true:false}
+                                                                onClick={
+                                                                    ()=>{
+                                                                        this.handleClickEliminarOC(f.original)
+                                                                    }
+                                                                } 
+                                                                title="Eliminar"
+                                                            />
+
+                                                            {/* <BotonDelete 
+                                                                onClick={
+                                                                    ()=>{
+                                                                        this.handleOpenModalPDF(f.original)
+                                                                    }
+                                                                } 
+                                                            /> */}
+                                                            {/* <PDF/> */}
+                                                    </div>
+                                                )                                            
+                                            },
+                                        },
+
+                                        {
                                             Header: "Código",
                                             id:"Numero",
                                             // accessor: "NombreCliente",
@@ -634,71 +702,6 @@ class OrdenCompraLista extends React.Component{
                                                     </select>
                                                     
                                                 // filterAll: true
-                                            },
-                                            {
-                                                Header: "Acciones",
-                                                accessor: "IdOrdenCompra",
-                                                // headerClassName:'card-header bg-dark text-white',
-                                                width:'300',
-                                                filterable: false,
-                                                Cell: (f) => {
-                                                    if(!f){
-                                                        return null
-                                                    }
-                                                    return(
-                                                        <div align='rigth'>
-                                                                <BotonEditar id={f.value} 
-                                                                    value={f.original.RazonSocial}  
-                                                                    hidden={f.original.Estado=='Atendida' || f.original.Estado=='Parcial' || f.original.Estado=='Anulada'? true:false}                                                                    onClick={
-                                                                        ()=>{
-                                                                            this.handleClickEditar(f.original)
-                                                                        }
-                                                                    } 
-                                                                    title="Editar" 
-                                                                />
-                                            
-                                                                {/* <BotonProcesarPequeno 
-                                                                    id={f.value} 
-                                                                    value={f.original.RazonSocial} 
-                                                                    onClick={
-                                                                        ()=>{
-                                                                            this.handleClickProcesarOC(f.original)
-                                                                        }
-                                                                    } 
-                                                                    title="Procesar Orden de Compra"
-                                                                />             */}
-                                                                <BotonPDFpequeno  
-                                                                    onClick={
-                                                                        ()=>{
-                                                                            this.handleOpenModalPDF(f.original)
-                                                                        }
-                                                                    }
-                                                                    title="Descargar PDF"
-                                                                /> 
-
-                                                                <BotonDelete 
-                                                                    id={f.value} 
-                                                                    value={f.original.RazonSocial} 
-                                                                    hidden={f.original.Estado=='Atendida' || f.original.Estado=='Parcial' || f.original.Estado=='Anulada'? true:false}
-                                                                    onClick={
-                                                                        ()=>{
-                                                                            this.handleClickEliminarOC(f.original)
-                                                                        }
-                                                                    } 
-                                                                    title="Eliminar"
-                                                                />
-
-                                                                {/* <BotonDelete 
-                                                                    onClick={
-                                                                        ()=>{
-                                                                            this.handleOpenModalPDF(f.original)
-                                                                        }
-                                                                    } 
-                                                                /> */}
-                                                                {/* <PDF/> */}
-                                                        </div>
-                                                    )                                            
-                                                },
                                             },
                                             
                                         ]

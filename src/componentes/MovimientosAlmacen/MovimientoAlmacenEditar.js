@@ -1,5 +1,8 @@
 import React from "react";
 import MovimientoAlmacenForm from "./MovimientoAlmacenForm"
+import swal from "sweetalert";
+import PageLoading from '../PageLoading';
+
 
 class MovimientoAlmacenEditar extends React.Component{
 
@@ -9,6 +12,7 @@ class MovimientoAlmacenEditar extends React.Component{
             loading: true,
             error:null,
 
+
             dataTipoMovimiento: [],
             dataTipoTransaccion: [],
             dataTipoDocumentoSunat: [],
@@ -17,6 +21,8 @@ class MovimientoAlmacenEditar extends React.Component{
             dataDetalleMovimientoAlmacen: [],
 
             form: {
+                EsCompraLocal: true,
+
                 IdMovimientoAlmacen: null,
                 NroMA: '',
                 FechaActual: new Date(),
@@ -27,7 +33,7 @@ class MovimientoAlmacenEditar extends React.Component{
                 NroDocumentoSunat:'',
                 IdOrdenCompra: null,
                 NroOrdenCompra:'',
-                Estado:'',
+                Estado:'Sin Generar',
 
                 //datos item seleccionado
                 id_SelectSearch: null,
@@ -42,28 +48,29 @@ class MovimientoAlmacenEditar extends React.Component{
     }
 
     componentDidMount(){
+        debugger
         this.inicio()
     }
 
     inicio =  async ()=>{
-        if(this.props.accion=='Editar'){
-             await this.traerMovimientoAlmacenPorId();
-        }
         await this.listaTipoMovimiento()
         await this.listaTipoDocumentosSunat()
         await this.listaProductos()
-        await this.listaDetalleMovimientoAlmacen()
-    }
+        if(this.props.accion=='Editar'){
+            await this.traerMovimientoAlmacenPorId();
+            await this.listaDetalleMovimientoAlmacen()
+        }
+   }
 
     listaTipoMovimiento= async ()=>{
-        // debugger
+        debugger
         this.setState({ loading: true, error: null });
         try {
             const response = await fetch("/api/movimientosalmacen/tipomovimiento/list");
             const data = await response.json();
             if(data){
                 this.setState({
-                    loading: false,
+                    // loading: false,
                     dataTipoMovimiento: data[1],
                     form:{
                         ...this.state.form,
@@ -80,14 +87,14 @@ class MovimientoAlmacenEditar extends React.Component{
     }
 
     listaTipoTransaccion= async (id)=>{
-        // debugger
+        debugger
         this.setState({ loading: true, error: null });
         try {
             const response = await fetch(`/api/movimientosalmacen/tipotransaccion/list/${id}`);
             const data = await response.json();
             if(data){
                 this.setState({
-                    loading: false,
+                    // loading: false,
                     dataTipoTransaccion: data[1],
                     form:{
                         ...this.state.form,
@@ -103,14 +110,14 @@ class MovimientoAlmacenEditar extends React.Component{
     }
 
     listaTipoDocumentosSunat= async ()=>{
-        // debugger
+        debugger
         this.setState({ loading: true, error: null });
         try {
             const response = await fetch(`/api/movimientosalmacen/tipodocumentossunat/list`);
             const data = await response.json();
             if(data){
                 this.setState({
-                    loading: false,
+                    // loading: false,
                     dataTipoDocumentoSunat: data,
                     form:{
                         ...this.state.form,
@@ -126,7 +133,7 @@ class MovimientoAlmacenEditar extends React.Component{
     }
 
     listaDetalleMovimientoAlmacen= async ()=>{
-        // debugger
+        debugger
         this.setState({ loading: true, error: null });
         try {
             const response = await fetch(`/api/movimientosalmacen/detallemovimiento/list/${this.state.form.IdMovimientoAlmacen}`);
@@ -145,7 +152,8 @@ class MovimientoAlmacenEditar extends React.Component{
     }
 
     listaProductos = async () =>{
-        this.setState({loading:true, error:null});
+        debugger
+        this.setState({loading: true, error: null});
         try {
             // const response = await fetch(`/api/clientes/${this.state.buscar}`);
             // debugger;
@@ -153,7 +161,7 @@ class MovimientoAlmacenEditar extends React.Component{
             const data = await response.json();
             //console.log(response.headers);
             this.setState({
-                loading: false,
+                loading: this.props.accion==='Editar' ? true : false,
                 dataListaProductos: data[0],
             });
         }catch(error){
@@ -165,13 +173,13 @@ class MovimientoAlmacenEditar extends React.Component{
     }
     traerMovimientoAlmacenPorId = async () => {
         debugger
-        this.setState({loading:true, error:null});
+        this.setState({loading: true, error: null});
         try {
             const response = await fetch(`/api/movimientosalmacen/item/${this.props.itemmovimientoalmacen.idmovimientoalmacen}`);
             const obj = await response.json();
             console.log(obj);
             this.setState({
-                loading: false,
+                // loading: false,
                 form:{
                     ... this.state.form,
 
@@ -179,6 +187,7 @@ class MovimientoAlmacenEditar extends React.Component{
                     NroMA: obj[1][0].Numero,
                     FechaMovimiento: new Date(obj[1][0].FechaMovimiento + "T00:00:00.000-05:00"),
                     Glosa: obj[1][0].Glosa,
+                    IdTipoMovimientoAlmacen: obj[1][0].IdTipoMovimientoAlmacen,
                     IdTipoTransaccionAlmacen: obj[1][0].IdTipoTransaccionAlmacen,
                     IdAlmacen: obj[1][0].IdAlmacen,
                     IdTipoDocumentoSunat: obj[1][0].IdTipoDocumentoSunat,
@@ -203,30 +212,174 @@ class MovimientoAlmacenEditar extends React.Component{
         }
     }
 
-    handleSubmit =  (e) => {
-        // if(this.state.form.IdTipoMovimientoAlmacen && this.state.form.IdTipoMovimientoAlmacen !='0')
-        // {
-        //     if(this.props.accion=='Nuevo'){
-        //         await this.crearOrdenCompra();
-        //         await this.props.listaOrdenesCompraPorSucursal();
-        //         debugger
-        //     }else{
-        //         await this.actualizarOrdenCompra();
-        //     }
+    handleSubmit =  async (e) => {
+        debugger
+        if( this.state.form.IdTipoMovimientoAlmacen && 
+            this.state.form.IdTipoMovimientoAlmacen &&
+            this.state.form.NroDocumentoSunat != ''
+          )
+        {
+            if(this.props.accion=='Nuevo'){
+
+                await this.crearMovimientoAlmacen();
+                // await this.props.listaOrdenesCompraPorSucursal();
+                debugger
+            }else{
+                await this.actualizarMovimientoAlmacen();
+            }
                 
 
-        // }else{
-        //     // 3. alerta de información incompleta
-        //     const r = this.props.accion =='Nuevo'?"Crear":"Actualizar";
-        //     swal({
-        //         title: 'Atención.!',
-        //         text: `No se puede ${r} la Orden de Compra, información incompleta...`,
-        //         icon:'error'
-        //     })
-        // }
+        }else{
+            // 3. alerta de información incompleta
+            const r = this.props.accion =='Nuevo'?"Crear":"Actualizar";
+            swal({
+                title: 'Atención.!',
+                text: `No se puede ${r} el registro de Movimiento de Almacén, información incompleta...`,
+                icon:'error'
+            })
+        }
 
     }
 
+    formatDate = (date,formatstring) => {
+        debugger
+        switch(formatstring) {
+            case 'dd-mm-yyyy':
+                return `${date.getDate()}-${date.getMonth() + 1}-${date.getFullYear()}`;
+                break;
+            case 'yyyy-mm-dd':
+                return `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`
+                break;
+            default:
+                return `${date.getMonth() + 1}-${date.getDate()}-${date.getFullYear()}`
+              // code block
+        }
+    }
+    crearMovimientoAlmacen = async () => {
+        try {
+            debugger
+            const config = {
+                method: 'POST',
+                headers: {
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    IdMovimientoAlmacen: 1,
+                    Numero: '',
+                    FechaRegistro: this.formatDate(this.state.form.FechaActual,'yyyy-mm-dd'),
+                    FechaMovimiento: this.formatDate(this.state.form.FechaMovimiento,'yyyy-mm-dd'),
+                    Glosa: this.state.form.Glosa,
+                    IdTipoTransaccionAlmacen: this.state.form.IdTipoTransaccionAlmacen,
+                    IdAlmacen: this.props.IdAlmacen,
+                    IdTipoDocumentoSunat: this.state.form.IdTipoDocumentoSunat,
+                    NroDocumentoSunat: this.state.form.NroDocumentoSunat,
+                    IdOrdenCompra: this.state.form.IdOrdenCompra,
+                    NroOrdenCompra: this.state.form.NroOrdenCompra,
+                    Estado: this.state.form.Estado
+                })
+            };
+            debugger
+            const response = await fetch(`/api/movimientosalmacen/add/`, config);
+            const rpta = await response.json();
+            if(parseInt(rpta[0][0][0].estado) != -1) // creó correctamente
+            {
+                this.setState({
+                    form: {
+                        ... this.state.form,
+                        IdMovimientoAlmacen: rpta[0][0][0].estado,
+                        // accion: 'Editar'
+                    }
+                })
+                await this.props.cambiarAccion('Editar');
+                debugger
+                swal({
+                    title: 'Atención..!',
+                    text: `Movimiento de Almacen creado, registre su detalle...`,
+                    icon:'success'
+                })
+                
+                await this.props.listaMovimientosAlmacenPorAlmacen(this.props.IdAlmacen);
+
+            }else{
+                swal({
+                    title: 'Atención..!',
+                    text: `Error al Crear registro Movimiento Almacén...`,
+                    icon:'error'
+                })
+            }
+            
+
+        } catch (error) {
+            this.setState({
+                loading: false,
+                error: error,
+            });
+        }
+
+    }
+
+    actualizarMovimientoAlmacen = async () => {
+        try {
+            debugger
+            const config = {
+                method: 'PUT',
+                headers: {
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    IdMovimientoAlmacen: this.state.form.IdMovimientoAlmacen,
+                    FechaMovimiento: this.formatDate(this.state.form.FechaMovimiento,'yyyy-mm-dd'),
+                    Glosa: this.state.form.Glosa,
+                    IdTipoTransaccionAlmacen: this.state.form.IdTipoTransaccionAlmacen,
+                    IdAlmacen: this.props.IdAlmacen,
+                    IdTipoDocumentoSunat: this.state.form.IdTipoDocumentoSunat,
+                    NroDocumentoSunat: this.state.form.NroDocumentoSunat,
+                    IdOrdenCompra: this.state.form.IdOrdenCompra,
+                    NroOrdenCompra: this.state.form.NroOrdenCompra,
+                })
+            };
+            debugger
+            const res = await fetch(`/api/movimientosalmacen/update/${this.state.form.IdMovimientoAlmacen}`, config);
+            const rpta = await res.json();
+
+            if(rpta.respuesta) // actualizó correctamente
+            {
+                swal({
+                    title: 'Atención..!',
+                    text: `Se Actualizó correctamente el Movimiento de Almacèn...`,
+                    icon:'success'
+                })
+                await this.props.listaMovimientosAlmacenPorAlmacen(this.props.IdAlmacen);
+            }else{
+                swal({
+                    title: 'Atención..!',
+                    text: `Error al Actualizar el Movimiento de Almacèn...`,
+                    icon:'error'
+                })
+            }
+            this.props.onClose();
+
+        } catch (error) {
+            this.setState({
+                loading: false,
+                error: error,
+            });
+        }
+
+    }
+
+    handleChangeForm = (e) => {
+        // debugger
+        this.setState({
+            form: {
+                ... this.state.form,
+                [e.target.name]: e.target.value,
+
+            },
+        });
+    }
     handleChangeFechaMovimiento = (date) => {
         this.setState({
             form: {
@@ -239,6 +392,7 @@ class MovimientoAlmacenEditar extends React.Component{
 
     handleChangeTipoMovimiento = async (e) => {
         // debugger
+        // this.setState({loading: true, error: null});
         this.setState({
             form:{
                 ...this.state.form,
@@ -246,17 +400,18 @@ class MovimientoAlmacenEditar extends React.Component{
             }        
         });
         await this.listaTipoTransaccion(parseInt(e.target.value))
+        this.setState({loading: false, error: null});
     }
 
     handleChangeTipoTransaccion = async (e) => {
-        // debugger
+        // Si es Compra Local, IdTipoTransaccionAlmacen = 1   
         this.setState({
             form:{
                 ...this.state.form,
                 IdTipoTransaccionAlmacen: parseInt(e.target.value),
+                EsCompraLocal: parseInt(e.target.value) === 1 ? true : false ,
             }        
         });
-        // await this.listaTipoTransaccion(e.target.value)
     }
 
     handleChangeTipoDocumentoSunat = async (e) => {
@@ -340,40 +495,70 @@ class MovimientoAlmacenEditar extends React.Component{
             // }
 
         } catch (error) {
-            this.setState({
-                loading: false,
-                error: error,
-            });
+            // this.setState({
+            //     loading: false,
+            //     error: error,
+            // });
         }
     };
     render(){
-        return(
-            <div>
-                <MovimientoAlmacenForm
-                    accion={this.props.accion}
+        debugger
+        if(this.state.error){
+            return `Error: ${this.state.error.message}`;
+        }
 
-                    handleCloseModalMA = {this.props.onClose}
-
-                    dataTipoMovimiento={this.state.dataTipoMovimiento}
-                    dataTipoTransaccion={this.state.dataTipoTransaccion}
-                    dataTipoDocumentoSunat={this.state.dataTipoDocumentoSunat}
-                    dataDetalleMovimientoAlmacen={this.state.dataDetalleMovimientoAlmacen}
-                    dataListaProductos= {this.state.dataListaProductos}
-
-                    form = {this.state.form}
-                    
-                    handleChangeFechaMovimiento={this.handleChangeFechaMovimiento}
-
-                    handleChangeTipoMovimiento={this.handleChangeTipoMovimiento}
-                    handleChangeTipoTransaccion={this.handleChangeTipoTransaccion}
-                    handleChangeTipoDocumentoSunat={this.handleChangeTipoDocumentoSunat}
-                    handleChangePrecioCosto = {this.handleChangePrecioCosto}
-                    handleChangeCantidad = {this.handleChangeCantidad}
-                    handleAgregarItem = {this.handleAgregarItem}
-
-                />
-            </div>
-        )
+        if  (
+                ( this.state.loading === true && this.state.dataTipoMovimiento.length === 0 ) || 
+                ( this.state.loading === true && this.state.dataListaProductos.length === 0 ) ||
+                ( this.state.loading === true && this.state.dataTipoDocumentoSunat.length === 0) ||
+                ( this.state.loading === true && this.state.dataTipoTransaccion.length === 0) ||
+                ( this.state.loading === true && this.state.dataDetalleMovimientoAlmacen.length === 0)
+            )
+        {
+            return  <div >
+                        <hr width="1024px"></hr>
+                        {/* <p>cargando...</p> */}
+                        <PageLoading/>
+                    </div>
+        }
+        // if(this.state.dataDetalleMovimientoAlmacen.length === 0 || this.state.dataDetalleMovimientoAlmacen=== undefined){
+        //         return (
+        //                 <div >
+        //                     <hr width="1024px"></hr>
+        //                     <p>cargando...</p>
+        //                 </div>
+        //         );
+        // } else {
+            return(
+                <div>
+                    <MovimientoAlmacenForm
+                        accion={this.props.accion}
+    
+                        handleCloseModalMA = {this.props.onClose}
+    
+                        dataTipoMovimiento={this.state.dataTipoMovimiento}
+                        dataTipoTransaccion={this.state.dataTipoTransaccion}
+                        dataTipoDocumentoSunat={this.state.dataTipoDocumentoSunat}
+                        dataDetalleMovimientoAlmacen={this.state.dataDetalleMovimientoAlmacen}
+                        dataListaProductos= {this.state.dataListaProductos}
+    
+                        form = {this.state.form}
+                        
+                        handleChangeFechaMovimiento={this.handleChangeFechaMovimiento}
+    
+                        handleChangeTipoMovimiento={this.handleChangeTipoMovimiento}
+                        handleChangeTipoTransaccion={this.handleChangeTipoTransaccion}
+                        handleChangeTipoDocumentoSunat={this.handleChangeTipoDocumentoSunat}
+                        handleChangePrecioCosto = {this.handleChangePrecioCosto}
+                        handleChangeCantidad = {this.handleChangeCantidad}
+                        handleAgregarItem = {this.handleAgregarItem}
+                        handleSubmit = {this.handleSubmit}
+                        handleChangeForm = {this.handleChangeForm}
+    
+                    />
+                </div>
+            )
+        
     }
 }
 

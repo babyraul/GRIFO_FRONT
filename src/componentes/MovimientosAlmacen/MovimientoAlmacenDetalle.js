@@ -43,7 +43,7 @@ function MovimientoAlmacenDetalle(props){
                         Header: "Acciones",
                         accessor: "IdDetalleOC",
                         Cell: (f) => {
-                            debugger
+                            // debugger
                             return(
                                 <div align='center'>
                                         <BotonDeletePequeno

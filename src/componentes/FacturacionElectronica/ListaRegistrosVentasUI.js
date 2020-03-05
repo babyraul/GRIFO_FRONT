@@ -389,7 +389,7 @@ const RegistrosVentasUI = props => {
                         </a>
 
                         <a
-                          className="btn btn-outline-info ml-1"
+                          className="btn btn-outline-success ml-1"
                           target="_blank"
                           href={`${process.env.REACT_APP_API_FACTURADOR_URL}/descargas/cdr/${f.original.Ruc}-${f.original.CodigoTipoComprobante}-${f.original.Serie}-${f.original.NumeroComprobante}`}
                           title="Descargar CDR"
