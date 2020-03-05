@@ -1,10 +1,10 @@
 import React from "react";
-import { Link } from "react-router-dom";
 import PageLoading from "../PageLoading.js";
 import ReactTable from "react-table";
 import "react-table/react-table.css";
 import matchSorter from "match-sorter";
-import { BotonEditar } from "../Plantillas/Botones.js";
+import { BotonEditar, BotonRemovePequeño, BotonLetrasRojo } from "../Plantillas/Botones.js";
+import swal from "sweetalert";
 
 class PreventasList extends React.Component{
     constructor() {
@@ -40,6 +40,114 @@ class PreventasList extends React.Component{
         } catch (error) {
             this.setState({ loading: false, error: error });
         }
+    }
+
+    handleOnDeletePreventa(IdPreventa) {
+      return async () => {
+        const willDelete = await swal({
+          title: "¿Está seguro?",
+          text: "¿Eliminar esta Preventa?",
+          icon: "warning",
+          buttons: true,
+          dangerMode: true,
+          closeOnClickOutside: false
+        });
+  
+        if (willDelete) {
+          await this.getDetallePreventaACancelar(IdPreventa)
+        }
+      };
+    }
+
+    handleOnDeleteAllPreventas(preventas) {
+      return async () => {
+        const willDelete = await swal({
+          title: "¿Está seguro?",
+          text: "¿Eliminar esta Preventa?",
+          icon: "warning",
+          buttons: true,
+          dangerMode: true,
+          closeOnClickOutside: false
+        });
+  
+        if (willDelete) {
+          await this.CancelarTodo(preventas)
+        }
+      };
+    }
+
+    CancelarTodo = async (preventas) => {
+
+      for (let i = 0; i < preventas.length; i++) {
+        //console.log(preventas[i].IdPreventa,i);
+        this.getDetallePreventaACancelar(preventas[i].IdPreventa)
+      }
+      
+    }
+
+    async getDetallePreventaACancelar(IdPreventa) {
+      
+      try {
+        const response = await fetch(`/api/gestionPreventas/detallepreventa/${IdPreventa}`);
+        const data = await response.json();
+        console.log(data.respuesta)
+        
+        for (let i = 0; i < data.respuesta.length; i++) {
+          this.ActualizarStockComprometidoPreventa(data.respuesta[i], 0-data.respuesta[i].Cantidad, IdPreventa)
+        }
+        
+      } catch (error) {
+        this.setState({ loading: false, error: error });
+      }
+      
+    }
+
+    ActualizarStockComprometidoPreventa = async( item, variacionStock, IdPreventa) => {
+      
+      try {
+          await fetch(`/api/preVentas/editStockCompromPreVNoGenerada`,{
+              method:"PUT",
+              body: JSON.stringify({
+                  variacionStock:variacionStock*item.TipoCambio,
+                  IdProducto:item.IdProducto,
+                  IdTipoStock:item.IdTipoStock,
+                  IdAlmacen:item.IdAlmacen
+              }),
+              headers: {
+                Accept: "application/json",
+                "Content-Type": "application/json"
+              }
+          })
+
+          this.DeletePreventa(IdPreventa)
+      } catch (error) {
+          this.setState({
+              loading: false,
+              error: error,
+          });
+          console.log(error)
+      }
+    }
+
+    DeletePreventa = async (IdPreventa) => {
+      if (this.props.location.from) {
+          return this.props.history.push(this.props.location.from)
+      }
+      try {
+          fetch(`/api/preVentas/deletePreVenta/${IdPreventa}`,{
+              method:"DELETE",
+              headers: {
+                  Accept: "application/json",
+                  "Content-Type": "application/json"
+              }
+          })
+          .then(()=>this.props.history.push(`/preVentas/preventasList`))
+      } catch (error) {
+          this.setState({
+              loading: false,
+              error: error
+          });
+      }
     }
 
     render(){
@@ -87,6 +195,10 @@ class PreventasList extends React.Component{
             return(
                 <React.Fragment>
                     <div className="p-5">
+                      <BotonLetrasRojo 
+                        onClick={this.handleOnDeleteAllPreventas(this.state.datapreventas.preventas)}
+                      >Cancelar Todo
+                      </BotonLetrasRojo>
                         <div className="row">
                             <ReactTable
                                 data={filtrarPreventas}
@@ -172,7 +284,22 @@ class PreventasList extends React.Component{
                                                     />
                                                   );
                                                 }
-                                            }
+                                            },
+                                            {
+                                              Header: "",
+                                              filterable:false,
+                                              headerClassName: "",
+                                              width:80,
+                                              Cell: original => {
+                                                return (
+                                                  <BotonRemovePequeño
+                                                    onClick={this.handleOnDeletePreventa(original.original.IdPreventa)}
+                                                    //to={ "/preVentas/edit/" + original.original.IdPreventa }
+                                                    title="Eliminar PreVenta"
+                                                  />
+                                                );
+                                              }
+                                          }
                                         ]
                                     }
                                 ]}

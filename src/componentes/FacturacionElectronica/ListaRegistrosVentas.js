@@ -56,6 +56,7 @@ class RegistrosVentas extends Component {
   }
 
   async getVentas() {
+    debugger
     await fetch("/api/ventas/listaCE")
       .then(response => response.json())
       .then(ventas => {

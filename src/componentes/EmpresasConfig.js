@@ -87,7 +87,7 @@ toggleRow(firstName) {
         try {
             const response = await fetch(`/api/detalleConfiguraciones/detConfig/${IdEmpresa}`);
             const data = await response.json();
-            console.log(data)
+            // console.log(data)
             this.setState({
                 loading: false,
                 detalleConfiguraciones: data
@@ -104,7 +104,7 @@ toggleRow(firstName) {
         try {
             const response = await fetch(`/api/detalleConfiguraciones/preciosEmpresaConfig/${IdEmpresa}`);
             const data = await response.json();
-            console.log(data)
+            // console.log(data)
             this.setState({
                 loading: false,
                 preciosEmpresaConfig: data
@@ -117,7 +117,7 @@ toggleRow(firstName) {
     }
 
     ClasificacionChange = (e) => {
-        console.log(e.target.name, " - ",e.target.value)
+        // console.log(e.target.name, " - ",e.target.value)
         this.setState({
             clasificacion: e.target.value
         });

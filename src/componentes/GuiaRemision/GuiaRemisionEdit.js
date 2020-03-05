@@ -242,7 +242,7 @@ class GuiaRemisionEdit extends React.Component{
             return item.CodRegion===this.state.RegionLlegada && item.CodProvincia===codprov && item.CodDistrito!="00"
         });
 
-        console.log(this.state.DistritoLlegada)
+        // console.log(this.state.DistritoLlegada)
         this.setState({
             datadistLlegada: dataD,
             ProvinciaLlegada: codprov,
@@ -261,7 +261,7 @@ class GuiaRemisionEdit extends React.Component{
                 // loading: false,
                 datatipoDocumento: data
             })
-            console.log(data)
+            // console.log(data)
         }catch(error){
             this.setState({loading: false, error: error})
         }
@@ -301,7 +301,7 @@ class GuiaRemisionEdit extends React.Component{
         this.setState({
             ventas: ventas.respuesta
         })
-        console.log(ventas)
+        // console.log(ventas)
         }
       )
       .catch(error => this.setState({ error, loading: false }));
@@ -351,7 +351,7 @@ class GuiaRemisionEdit extends React.Component{
         }
     }
     CargarProductosDeDetalleGuia = async() => {
-        console.log(this.state.dataGuia)
+        // console.log(this.state.dataGuia)
             this.setState({
             DetallesVentaNuevo:this.state.dataGuia.GuiaRemision,
             DetallesVenta: this.state.dataGuia.GuiaRemision,
@@ -408,7 +408,7 @@ class GuiaRemisionEdit extends React.Component{
             fetch(`/api/ventas/detalles/${IdRegistroVentas}`)
             .then(response => response.json())
             .then(DetallesVenta =>{
-                console.log(DetallesVenta)
+                // console.log(DetallesVenta)
                 this.setState({
                 DetallesVentaNuevo:[],
                 DetallesVenta: DetallesVenta.respuesta,
@@ -489,7 +489,7 @@ class GuiaRemisionEdit extends React.Component{
         this.setState({
             ventas: ventasRF
         })
-        console.log(ventasRF)
+        // console.log(ventasRF)
         }
       )
       .catch(error => this.setState({ error, isLoading: false }));
@@ -634,7 +634,7 @@ class GuiaRemisionEdit extends React.Component{
         });
     };
     handleChangeDistritoSalida = (e) => {
-        console.log(e.target)
+        // console.log(e.target)
         this.setState({
                 [e.target.name]: e.target.value,
                 IdUbigeoSalida: `${this.state.RegionSalida}${this.state.ProvinciaSalida}${e.target.value}`,
@@ -666,7 +666,7 @@ class GuiaRemisionEdit extends React.Component{
         });
     };
     handleChangeDistritoLlegada = (e) => {
-        console.log(e.target.name, e.target.value)
+        // console.log(e.target.name, e.target.value)
         this.setState({
                 [e.target.name]: e.target.value,
                 IdUbigeoLlegada: `${this.state.RegionLlegada}${this.state.ProvinciaLlegada}${e.target.value}`,
@@ -680,7 +680,7 @@ class GuiaRemisionEdit extends React.Component{
         this.setState({
             [e.target.name]: e.target.value,
         });
-        console.log(e.target.name, e.target.value)
+        // console.log(e.target.name, e.target.value)
     };
 
     handleVehiculoChange(e){
@@ -729,7 +729,7 @@ class GuiaRemisionEdit extends React.Component{
         const Almacen = this.state.dataAlmacenes.Almacenes.filter(obj => {
             return obj.IdAlmacen == IdAlmacen && obj.IdSucursal == this.state.IdSucursal
         })
-        console.log(this.state.dataAlmacenes.Almacenes)
+        // console.log(this.state.dataAlmacenes.Almacenes)
         const UbigeoSalida = this.state.dataUbigeos.results.filter(obj => {
             return obj.IdUbigeo == Almacen[0].IdUbigeo
         })
@@ -832,7 +832,7 @@ class GuiaRemisionEdit extends React.Component{
     }
 
     handleChangePeso = (e, item) => {
-        console.log(this.state.DetallesVentaNuevo)
+        // console.log(this.state.DetallesVentaNuevo)
         if(this.state.AddOrEdit != 'Edit'){
             if(this.state.IdTipoDocumentoSunat == 2 || this.state.IdTipoDocumentoSunat == 4){
                 this.state.DetallesVentaNuevo.map(obj => {
@@ -912,7 +912,7 @@ class GuiaRemisionEdit extends React.Component{
         // this.setState({loading:true, error:null});
         try{
             this.state.DetallesVentaNuevo.map(async(item) => {
-                console.log(item)
+                // console.log(item)
                 await fetch("/api/guiaRemision/addDetalle", {
                 method: "POST",
                 body: JSON.stringify({
@@ -956,7 +956,7 @@ class GuiaRemisionEdit extends React.Component{
             return Notify ("Debe ingresar el peso total","warning",1500)
         }else{
             try{
-                console.log(this.state.IdGuiaRemision)
+                // console.log(this.state.IdGuiaRemision)
                 fetch(`/api/guiaRemision/edit/${this.state.IdGuiaRemision}`, {
                 method: "PUT",
                 body: JSON.stringify({

@@ -279,7 +279,7 @@ class Almacenes extends React.Component {
                 <label className="mr-3">Buscar por Empresa</label>
                 <select
                   required
-                  className="dropdown-toggle col-xs-2 mr-4"
+                  className="dropdown-toggle col-xs-2 mr-4 input__linea"
                   aria-haspopup="true"
                   name="empresa"
                   value={this.state.buscarEmpresa}
@@ -374,7 +374,7 @@ class Almacenes extends React.Component {
                   <label className="mr-3">Buscar por Empresa</label>
                   <select
                     required
-                    className="dropdown-toggle col-xs-2 mr-4"
+                    className="dropdown-toggle col-xs-2 mr-4 input__linea"
                     aria-haspopup="true"
                     name="empresa"
                     value={this.state.buscarEmpresa}
@@ -453,7 +453,7 @@ class Almacenes extends React.Component {
                 <label className="mr-3">Buscar por Empresa</label>
                 <select
                   required
-                  className="dropdown-toggle col-xs-2 mr-4"
+                  className="dropdown-toggle col-xs-2 mr-4 input__linea"
                   aria-haspopup="true"
                   name="empresa"
                   value={this.state.buscarEmpresa}

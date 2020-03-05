@@ -15,6 +15,7 @@
   flex-grow: 1;
 }
 
+
 .preventa__container .preventa__container_data {
   flex-basis: 47%;
   display: flex;
@@ -266,7 +267,7 @@
 .inputAlias{
   padding: 4px 4px 4px 12px;
   /* width: 250px; */
-  flex-basis: 50%;
+  flex-basis: 30%;
   border-top: 0px;
   border-left: 0px;
   border-right: 0px;

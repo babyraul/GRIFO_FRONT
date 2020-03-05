@@ -66,14 +66,14 @@ class ClientesListaContainer extends React.Component{
         });
     }
 
-    handleOpenModal = (e) => {
-        console.log("Nombre Cliente: ",e.target.value);
+    handleOpenModal = (reg) => {
+        console.log("Nombre Cliente: ",reg.NombreCliente);
         this.setState({
             modalIsOpen:true,
             itemcliente:{
                 ... this.state.itemcliente,
-                nomcliente: e.target.value,
-                idcliente: e.target.id,
+                nomcliente: reg.NombreCliente,
+                idcliente: reg.IdCliente,
             }
         })
     }
@@ -130,7 +130,7 @@ class ClientesListaContainer extends React.Component{
         }else{
 
             return (
-                    <div className="container mt-5">
+                    <div className="m-5">
                         {/* <div className="card-header bg-dark text-white text-center">Lista de Clientes</div> */}
                         {/* <div className="card-body m-1"> */}
                             <div align ="right" className="mr-4 mb-2">
@@ -156,8 +156,41 @@ class ClientesListaContainer extends React.Component{
                                     String(row[filter.id]) === filter.value}
                                 columns={[
                                     {
-                                    columns: [
-                                        
+                                    columns: [                          
+                                        {
+                                            Header: "Acciones",
+                                            accessor: "IdCliente",
+                                            // headerClassName:'card-header bg-dark text-white',
+                                            width:'90',
+                                            filterable: false,
+                                            Cell: (f) => {
+                                                
+                                                return (
+                                                    <div align="center">
+                                                        {/* <a href={`/cliente/${f.value}/editar`} className="badge badge-light">Ver Detalle</a> */}
+                                                        
+                                                        <BotonEditar 
+                                                                id={f.value} 
+                                                                type="button"
+                                                                value={f.original.NombreCliente}  
+                                                                hidden={f.original.Estado=='Atendida' || f.original.Estado=='Parcial' || f.original.Estado=='Anulada'? true:false}                                                                    
+                                                                onClick={
+                                                                    ()=>{this.handleOpenModal(f.original)}
+                                                                } 
+                                                                title="Editar" 
+                                                        />
+                                                        {/* <button 
+                                                        id={f.value} 
+                                                        value={f.original.NombreCliente} 
+                                                        onClick={this.handleOpenModal} 
+                                                        className="btn btn-outline-primary fas fa-eye"
+                                                        title="Ver"
+                                                        >
+                                                        </button> */}
+                                                    </div>
+                                                );
+                                            },
+                                        },
 
                                         {
                                                 Header: "Código",
@@ -197,23 +230,23 @@ class ClientesListaContainer extends React.Component{
                                                 },
                                             },
 
-                                            // {
-                                            //     Header: "Dirección",
-                                            //     id:"Direccion",
-                                            //     width:'600',
-                                            //     // headerClassName:'card-header bg-dark text-white',
-                                            //     accessor: d => d.Direccion,
-                                            //     filterMethod: (filter, rows) =>
-                                            //         matchSorter(rows, filter.value, { keys: ["Direccion"] }),
-                                            //     filterAll: true,
-                                            //     getProps: (state, rowInfo, column) => {
-                                            //         return {
-                                            //             style: {
-                                            //                 background: rowInfo && rowInfo.row.Estado === 'Inactivo' ? '#FEEBEB' : null,
-                                            //             },
-                                            //         };
-                                            //     }
-                                            // },
+                                            {
+                                                Header: "Dirección",
+                                                id:"Direccion",
+                                                width:'600',
+                                                // headerClassName:'card-header bg-dark text-white',
+                                                accessor: d => d.Direccion,
+                                                filterMethod: (filter, rows) =>
+                                                    matchSorter(rows, filter.value, { keys: ["Direccion"] }),
+                                                filterAll: true,
+                                                getProps: (state, rowInfo, column) => {
+                                                    return {
+                                                        style: {
+                                                            background: rowInfo && rowInfo.row.Estado === 'Inactivo' ? '#FEEBEB' : null,
+                                                        },
+                                                    };
+                                                }
+                                            },
                                             {
                                                 Header: "Estado",
                                                 id:"Estado",
@@ -251,36 +284,6 @@ class ClientesListaContainer extends React.Component{
                                                     
                                                 // filterAll: true
                                             },
-                                            {
-                                                Header: "Acciones",
-                                                accessor: "IdCliente",
-                                                // headerClassName:'card-header bg-dark text-white',
-                                                width:'90',
-                                                filterable: false,
-                                                Cell: (f) => {
-                                                    
-                                                    return (
-                                                        <div align="center">
-                                                            {/* <a href={`/cliente/${f.value}/editar`} className="badge badge-light">Ver Detalle</a> */}
-                                                            
-                                                            <BotonEditar id={f.value} 
-                                                                    value={f.original.NombreCliente}  
-                                                                    hidden={f.original.Estado=='Atendida' || f.original.Estado=='Parcial' || f.original.Estado=='Anulada'? true:false}                                                                    
-                                                                    onClick={this.handleOpenModal} 
-                                                                    title="Editar" 
-                                                            />
-                                                            {/* <button 
-                                                            id={f.value} 
-                                                            value={f.original.NombreCliente} 
-                                                            onClick={this.handleOpenModal} 
-                                                            className="btn btn-outline-primary fas fa-eye"
-                                                            title="Ver"
-                                                            >
-                                                            </button> */}
-                                                        </div>
-                                                    );
-                                                },
-                                            },
                                             
                                         ]
                                     },
@@ -296,7 +299,10 @@ class ClientesListaContainer extends React.Component{
                                 pageText= 'Página'
                                 ofText= 'de'
                                 rowsText= 'filas'    
-                                // width='100%'                    
+                                style={{
+                                    width: "100%",
+                                    fontSize: "15px"
+                                }}                       
                                 pageSizeOptions= {[5, 10, 20, 25, 50, 100]}
                                 
                                 />

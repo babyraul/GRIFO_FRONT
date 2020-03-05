@@ -1,0 +1,34 @@
+
+.preventa__container .preventaaaa{
+
+    justify-content: space-between;
+    
+    flex-grow: 1;
+  }
+
+  .almacenFormSinWidth{
+    overflow: auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    /* margin-top: 25px; */
+    align-self: center;
+  }
+
+  .almacenFormSinWidth .almacenDiv{
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 20px;
+  }
+  
+.almacenFormSinWidth .input__Almacen{
+    display: flex;
+    flex-basis: 90%;
+    margin-left: 20px;
+  }
+  .almacenFormSinWidth .AlmacenBoton{
+    align-self: flex-end;
+    /* margin-right: 20%; */
+  }
