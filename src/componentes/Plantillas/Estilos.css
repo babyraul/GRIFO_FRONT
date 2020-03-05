@@ -64,6 +64,22 @@
   /*color: white;*/
 }
 
+.boton__VerdeApertura--letras {
+  padding: 10px;
+
+  min-width: 110px;
+  border: none;
+  background-color: #01a59c;
+  color: white;
+  font-size: 20px;
+}
+
+.boton__VerdeApertura--letras :hover {
+  opacity: 0.6;
+  /* background-color: #dc3545; */
+  /*color: white;*/
+}
+
 .boton__Rojo {
   width: 62px;
   height: 47px;
