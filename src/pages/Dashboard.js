@@ -123,9 +123,9 @@ class Dashboard extends Component {
               </div>
               <span>
                 {this.state.TotalVentas &&
-                  this.state.TotalVentas.toLocaleString("en", {
-                    minimumFractionDigits: 4,
-                    maximumFractionDigits: 4
+                  "S/ " + this.state.TotalVentas.toLocaleString("en", {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
                   })}
               </span>
             </div>
