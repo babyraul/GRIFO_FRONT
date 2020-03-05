@@ -31,7 +31,7 @@ import Notify from '../Notify';
 import { isNull } from 'util';
 import { tsMethodSignature } from '@babel/types';
 
-import { BotonCalcular,BotonCheck,BotonCerrarCajaLetras,BotonAbrirCajaLetras,BotonAperturar, BotonAdd, BotonCancelar, BotonGuardar } from "../Plantillas/Botones";
+import { BotonLetrasVerdeOscuro,BotonCheck,BotonCerrarCajaLetras,BotonAbrirCajaLetras,BotonAperturar, BotonAdd} from "../Plantillas/Botones";
 
 
 
@@ -187,7 +187,7 @@ class AperturarTurnosMovcaja extends React.Component{
     }
     
      loadImage = async(url) => {
-    const response = await fetch(`/api/empresas/Logos/traer/${url}`);
+    const response = await fetch(``);
     const data = response
     return new Promise(resolve => {
       let img = new Image();
@@ -197,7 +197,7 @@ class AperturarTurnosMovcaja extends React.Component{
       // img.style.width = "40px";
       
     //   console.log("getLogos ",data)
-      img.src = data.url
+      img.src = `${process.env.REACT_APP_API_FACTURADOR_URL}/descargas/logo/${url}`
     });
   }
 
@@ -2242,9 +2242,11 @@ class TurnoCierre extends React.Component{ //Va todo el formulario de cierre de 
                             </table> 
                             <div className="row form-group col-12">
                                 <div className="col-6"></div>
-                                <BotonCalcular
+                                <BotonLetrasVerdeOscuro
                                     onClick={this.props.CalcularArqueo}
-                                />
+                                >
+                                    Calcular
+                                </BotonLetrasVerdeOscuro>
                                 {/* <button className="btn btn-outline-primary fas fa-arrow-alt-circle-up" > Calcular</button> */}
                             </div>
                         </div> 
