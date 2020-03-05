@@ -8,13 +8,7 @@ class ModalBuscarCliente extends React.Component{
     constructor(){
         super();
         this.state={
-            data:{
-                results:[]
-            }/*,
-            itemcliente:{
-                idcliente:null,
-                nomcliente:'',
-            }*/
+            data:[]
         }
     }
 
@@ -28,9 +22,12 @@ class ModalBuscarCliente extends React.Component{
             const response = await fetch(`/api/clientes/emp`);
             const data = await response.json();
             //console.log(data)
+            const clientes=data[1].filter(act=>{
+                return act.Estado=='Activo'
+            })
+            //console.log(clientes)
             this.setState({
-                
-                data: data,
+                data: clientes
             });
         }catch(error){
             console.log(error)
@@ -54,7 +51,7 @@ class ModalBuscarCliente extends React.Component{
                 <div className="p-5">
                     <ReactTable
                         //  width='100%'   
-                        data={this.state.data[1]}
+                        data={this.state.data}
                         filterable
                         defaultFilterMethod={(filter, row) =>
                         String(row[filter.id]) === filter.value}
