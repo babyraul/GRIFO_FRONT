@@ -54,7 +54,11 @@ class OrdenCompraEditar extends React.Component {
 
                 Total: 0.00,
                 SubTotal: 0.00,
-                IGV: 0.00
+                IGV: 0.00,
+
+                vTotal: 0.00,
+                vSubTotal: 0.00,
+                vIGV: 0.00
             }
         }
         this.handleEliminarItem = this.handleEliminarItem.bind(this);
@@ -126,6 +130,10 @@ class OrdenCompraEditar extends React.Component {
         this.setState({
             form: {
                 ... this.state.form,
+                vSubTotal: totalesOC.Gravadas, 
+                vIGV: totalesOC.IGV, 
+                vTotal: totalesOC.Total, 
+
                 SubTotal: totalesOC.Gravadas.toLocaleString("en", {
                                             minimumFractionDigits: 2,
                                             maximumFractionDigits: 2
@@ -192,16 +200,19 @@ class OrdenCompraEditar extends React.Component {
                     Ruc: regoc[0][0].RucProveedor,
                     NomProveedor: regoc[0][0].NombreProveedor,
                     NomContacto: regoc[0][0].Contacto,
-                    FechaRegistro: new Date(regoc[0][0].FechaRegistro.toString()),
-                    FechaEmision: new Date(regoc[0][0].FechaEmision.toString()),
-                    FechaEntrega: new Date(regoc[0][0].FechaEntrega.toString()),
+                    // FechaRegistro: new Date(regoc[0][0].FechaRegistro + "T00:00:00.000-05:00"),
+                    FechaEmision: new Date(regoc[0][0].FechaEmision + "T00:00:00.000-05:00"),
+                    FechaEntrega: new Date(regoc[0][0].FechaEntrega + "T00:00:00.000-05:00"),
                     IdAlmacen: regoc[0][0].IdAlmacen,
                     IdMoneda: regoc[0][0].IdMoneda,
                     IncluyeIGV: regoc[0][0].IncluyeIGV == 'Si' ? true : false,
                     TipoCambio: regoc[0][0].TipoCambio,
                     FormaPago: regoc[0][0].FormaPago,
                     Estado: regoc[0][0].Estado,
-                    Glosa: regoc[0][0].Glosa,        
+                    Glosa: regoc[0][0].Glosa,
+                    SubTotal: regoc[0][0].SubTotal,
+                    IGV: regoc[0][0].IGV,
+                    Total: regoc[0][0].Total,
                 }
             });
             
@@ -216,6 +227,7 @@ class OrdenCompraEditar extends React.Component {
 
     crearOrdenCompra = async () => {
         try {
+            debugger
             const config = {
                 method: 'POST',
                 headers: {
@@ -227,6 +239,9 @@ class OrdenCompraEditar extends React.Component {
                     FechaRegistro: this.formatDate(this.state.form.FechaRegistro,'yyyy-mm-dd'),
                     FechaEmision: this.formatDate(this.state.form.FechaEmision,'yyyy-mm-dd'),
                     FechaEntrega: this.formatDate(this.state.form.FechaEntrega,'yyyy-mm-dd'),
+                    // FechaRegistro: this.formatDate(this.state.form.FechaRegistro,'yyyy-mm-dd'),
+                    // FechaEmision: this.formatDate(this.state.form.FechaEmision,'yyyy-mm-dd'),
+                    // FechaEntrega: this.formatDate(this.state.form.FechaEntrega,'yyyy-mm-dd'),
                     Serie: this.state.form.Serie,
                     Numero: this.state.form.NroOC,
                     IdMoneda: this.state.form.IdMoneda,
@@ -240,6 +255,9 @@ class OrdenCompraEditar extends React.Component {
                     FormaPago: this.state.form.FormaPago,
                     IncluyeIGV: this.state.form.IncluyeIGV ? 'Si':'No',
                     Contacto: this.state.form.NomContacto,
+                    SubTotal: this.state.form.vSubTotal,
+                    IGV: this.state.form.vIGV,
+                    Total: this.state.form.vTotal,
                 })
             };
             debugger
@@ -292,7 +310,6 @@ class OrdenCompraEditar extends React.Component {
                 },
                 body: JSON.stringify({
                     IdOrdenCompra: this.state.form.IdOrdenCompra, 
-                    FechaRegistro: this.formatDate(this.state.form.FechaRegistro,'yyyy-mm-dd'),
                     FechaEmision: this.formatDate(this.state.form.FechaEmision,'yyyy-mm-dd'),
                     FechaEntrega: this.formatDate(this.state.form.FechaEntrega,'yyyy-mm-dd'),
                     Serie: this.state.form.Serie, 
@@ -307,10 +324,14 @@ class OrdenCompraEditar extends React.Component {
                     IdProveedor: this.state.form.IdProveedor,
                     FormaPago: this.state.form.FormaPago,
                     IncluyeIGV: this.state.form.IncluyeIGV ? 'Si':'No',
-                    Contacto: this.state.form.NomContacto
+                    Contacto: this.state.form.NomContacto,
+                    SubTotal: this.state.form.vSubTotal,
+                    IGV: this.state.form.vIGV,
+                    Total: this.state.form.vTotal,
                 })
             };
             // console.log(config)
+            debugger
             const res= await fetch(`/api/ordenescompra/update/${this.state.form.IdOrdenCompra}`, config) ;
             const rpta = await res.json()
             console.log("mi respuesta", rpta.respuesta);
@@ -405,6 +426,7 @@ class OrdenCompraEditar extends React.Component {
     }
 
     formatDate = (date,formatstring) => {
+        debugger
         switch(formatstring) {
             case 'dd-mm-yyyy':
                 return `${date.getDate()}-${date.getMonth() + 1}-${date.getFullYear()}`;
@@ -569,7 +591,7 @@ class OrdenCompraEditar extends React.Component {
         try {
             // const response = await fetch(`/api/clientes/${this.state.buscar}`);
             // debugger;
-            const response = await fetch(`/api/almacenes/AlmacenBySucursal`,[]);
+            const response = await fetch(`/api/almacenes/AlmacenBySucursal`);
             const data = await response.json();
             // console.log(data);
             this.setState({

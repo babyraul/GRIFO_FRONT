@@ -12,19 +12,19 @@ class ClientesForm extends React.Component{
                         <form onSubmit={this.props.onSubmit} className="grid">                        
                             <ul className="nav nav-tabs" id="pills-tab" role="tablist">
                                 <li className="nav-item">
-                                    <a className="nav-link active" id="pills-home-tab" data-toggle="pill" href="#pills-home" role="tab" aria-controls="pills-home" aria-selected="true">Datos Generales</a>
+                                    <a className="nav-link text-secondary active" id="pills-home-tab" data-toggle="pill" href="#pills-home" role="tab" aria-controls="pills-home" aria-selected="true">Datos Generales</a>
                                 </li>
                                 <li className="nav-item">
-                                    <a className="nav-link" id="pills-ubigeo-tab" data-toggle="pill" href="#pills-ubigeo" role="tab" aria-controls="pills-profile" aria-selected="false">Ubicación y Contacto</a>
+                                    <a className="nav-link text-secondary" id="pills-ubigeo-tab" data-toggle="pill" href="#pills-ubigeo" role="tab" aria-controls="pills-profile" aria-selected="false">Ubicación y Contacto</a>
                                 </li>
                                 <li className="nav-item">
-                                    <a className="nav-link" id="pills-profile-tab" data-toggle="pill" href="#pills-profile" role="tab" aria-controls="pills-profile" aria-selected="false">Condiciones de Contribuyente</a>
+                                    <a className="nav-link text-secondary" id="pills-profile-tab" data-toggle="pill" href="#pills-profile" role="tab" aria-controls="pills-profile" aria-selected="false">Condiciones de Contribuyente</a>
                                 </li>
                                 <li className="nav-item">
-                                    <a className="nav-link" id="pills-contact-tab" data-toggle="pill" href="#pills-contact" role="tab" aria-controls="pills-contact" aria-selected="false">Créditos y Formas de Pago</a>
+                                    <a className="nav-link text-secondary" id="pills-contact-tab" data-toggle="pill" href="#pills-contact" role="tab" aria-controls="pills-contact" aria-selected="false">Créditos y Formas de Pago</a>
                                 </li>
                                 <li className="nav-item">
-                                    <a className="nav-link" id="pills-estado-tab" data-toggle="pill" href="#pills-estado" role="tab" aria-controls="pills-estado" aria-selected="false">Estados</a>
+                                    <a className="nav-link text-secondary" id="pills-estado-tab" data-toggle="pill" href="#pills-estado" role="tab" aria-controls="pills-estado" aria-selected="false">Estados</a>
                                 </li>
                             </ul>
                             <div className="tab-content" id="pills-tabContent">
