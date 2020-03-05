@@ -39,6 +39,9 @@ class Dashboard extends Component {
     this.handleIrProductosMasVendidos = this.handleIrProductosMasVendidos.bind(
       this
     );
+    this.handleReportesStock = this.handleReportesStock.bind(
+      this
+    );
   }
 
   componentDidMount() {
@@ -103,6 +106,9 @@ class Dashboard extends Component {
   handleIrProductosMasVendidos(){
     this.props.history.push("/dashborad/productosmasvendidos")
   }
+  handleReportesStock(){
+    this.props.history.push("/dashborad/reportesstock")
+  }
   
 
   render() {
@@ -164,6 +170,13 @@ class Dashboard extends Component {
               <span>
                 
               </span>
+            </div>
+
+            <div type="button" className="dashboard__content--item-d" title="Haz click para ver detalles" onClick={this.handleReportesStock}>
+              <div>
+              <i className="fas fa-boxes"></i>
+                Reportes de Stocks Generales
+              </div>            
             </div>
             
           </div>
