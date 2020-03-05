@@ -31,7 +31,7 @@ import Notify from '../Notify';
 import { isNull } from 'util';
 import { tsMethodSignature } from '@babel/types';
 
-import { BotonLetrasVerdeOscuro,BotonCheck,BotonCerrarCajaLetras,BotonAbrirCajaLetras,BotonAperturar, BotonAdd} from "../Plantillas/Botones";
+import { BotonLetrasVerdeOscuro,BotonCheck,BotonCerrarCajaLetras,BotonAperturar, BotonAdd} from "../Plantillas/Botones";
 
 
 
@@ -1843,7 +1843,8 @@ class AperturarTurnosMovcaja extends React.Component{
                         </div></div></div>
                     }
                                 {/* div para el espaciado entre "Caja" y la seccion de "Lista de movimientos"  */}
-                                    { !this.state.show && <div className="preventa__container"><div className="preventaaaa"><BotonAbrirCajaLetras className="mt-2" onClick={this.handleClickNuevo}/></div> </div>}
+                                    { !this.state.show && <div className="preventa__container"><div className="preventaaaa">
+                                        <BotonLetrasVerdeOscuro className="mt-2" onClick={this.handleClickNuevo}>Aperturar</BotonLetrasVerdeOscuro></div> </div>}
                                         <Modal
                                             isOpen={this.state.modalIsOpen} onClose={this.handleCloseModal} title="APERTURAR CAJA"
                                         >
