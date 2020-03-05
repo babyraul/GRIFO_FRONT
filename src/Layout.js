@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import Menu from './componentes/Menu';
 import Navbar from './componentes/Navbar';
-import useGetSesion from "./helpers/useGetSesion";
 import "./componentes/styles/Menu.css";
 import useFetch from './helpers/useFetch';
 import convertMenuListToMenuTree from './helpers/convertMenuListToMenuTree';
@@ -17,8 +16,6 @@ function Layout({ children }) {
     const menuTree = convertMenuListToMenuTree(menuList);
     setMenuTree(menuTree);
   }, [menuList])
-
-  useGetSesion(); // Obtener la sesion y guardarla en la store de Redux
 
   return (
     <>
