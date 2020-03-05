@@ -103,6 +103,7 @@ import DetalleProductosAgotarStock from './pages/DetalleProductosAgotarStock';
 import DetallesVentasTurnosActivosEmpresa from './pages/DetalleVentasTurnosActivosEmpresa';
 import ReporteVentas from './pages/RegistroVentas/ReporteVentas'
 import ProductosMasVendidos from './pages/ProductosMasVendidos';
+import ReportesStock from './pages/ReportesStocks';
 import MovimientosAlmacen from './componentes/MovimientosAlmacen/MovimientoAlmacenLista';
 
 
@@ -188,6 +189,8 @@ function App() {
             <RouterConLogin exact path="/dashborad/productosmasvendidos" component={ProductosMasVendidos} />
             <RouterConLogin exact path="/movimientosalmacen" component={MovimientosAlmacen} />
             
+            <RouterConLogin exact path="/dashborad/reportesstock" component={ReportesStock} />
+                        
             {/*****************************
               *           RUTAS           *
               *****************************/}

@@ -1,7 +1,7 @@
 .navbar__container {
   display: flex;
   width: 100%;
-  height: 70px;  
+  height: 70px;
 }
 
 .navbar___logo {
@@ -39,14 +39,21 @@
   justify-content: space-between;
   align-items: center;
 }
-
-.navbar___titulo{
+@media (max-width: 600px) {
+  .navbar___titulo {
+    display: none;
+  }
+  .navbar___content {
+    justify-content: flex-end;
+  }
+}
+.navbar___titulo {
   color: white;
   margin-left: 20px;
   font-size: x-large;
 }
 
-.navbar__login{
+.navbar__login {
   display: flex;
   align-items: center;
   text-align: right;
@@ -73,5 +80,5 @@
   margin: 0;
   padding: 0;
   outline: none;
-  padding: 15px;  
+  padding: 15px;
 }
