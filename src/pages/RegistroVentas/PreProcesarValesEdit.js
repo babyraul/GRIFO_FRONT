@@ -45,6 +45,8 @@ class PreProcesarValesEdit extends React.Component{
     constructor(){
         super();
         this.state = {
+            loading: true,
+            error: null,
             buscar:"",
             Documento: "",
             dataCliente:[],

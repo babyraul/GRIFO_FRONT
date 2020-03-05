@@ -67,12 +67,6 @@ export const BotonCerrarCajaLetras = botonGenerator (
                                                     "Cancelar"
                                                   );
 
-export const BotonAbrirCajaLetras = botonGenerator (
-                                                    "boton__VerdeApertura--letras ",
-                                                    (<span>Aperturar Caja</span>),
-                                                    "Aperturar"
-                                                  );
-
 export const BotonBuscar = botonGenerator (
                                             "boton__pequeno--g",
                                             (<i className="fas fa-download"/>),
@@ -129,20 +123,5 @@ export const BotonVehiculos = botonGenerator("boton__Negro--SinLetras",(<i class
 export const BotonConductores = botonGenerator("boton__verdeOscuro",(<i className="fas fa-truck"></i>));
 export const BotonCheck = botonGenerator("boton__verdeClaro--Pequeño",(<i className="fas fa-check-square"></i>));
 export const BotonConfiguracion = botonGenerator("boton__outline-pequeno--yConf",(<i className="fas fa-cogs"></i>));
-<<<<<<< HEAD
 
 export const BotonSearchCliente = botonGenerator("boton__verdeClaro",(<i className="fas fa-search"/>));
-=======
-export const BotonSearchCliente = botonGenerator("boton__verdeClaro",(<i className="fas fa-search"/>));
-export const BotonCalcular = botonGenerator (
-  "boton__VerdeApertura--letras ",
-  (<span>Calcular</span>),
-  "Calcular"
-);
-export const BotonCargarTurnos = botonGenerator (
-  "boton__VerdeApertura--letras ",
-  (<span>Cargar Turnos</span>),
-  "Cargar Turnos"
-);
-
->>>>>>> 4a901e0fde3c6dc7c7c6662d166e9a067afaefae
