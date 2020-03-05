@@ -30,7 +30,7 @@ class turnosDetalle extends React.Component{
                 cajasSucursal:[]
             },
             //Info de los turnos por caja
-            IdTurno:1,
+            IdTurno:0,
             dataTur: {
                 turnos:[]
             },
@@ -53,6 +53,7 @@ class turnosDetalle extends React.Component{
             loading: false,
             error:null,
         }
+        this.limpiarData = this.limpiarData.bind(this)
         this.obtenerCajas = this.obtenerCajas.bind(this);
         this.obtenerTurnos = this.obtenerTurnos.bind(this);
         this.obtenerUsuarios = this.obtenerUsuarios.bind(this);
@@ -68,6 +69,12 @@ class turnosDetalle extends React.Component{
         this.obtenerCajas();
         this.obtenerUsuarios();
         this.ToDay();
+    }
+
+    limpiarData = async() => {
+        this.state.IdTurno = 0;
+        await this.obtenerTurnos(0,false);
+        await  this.obtenerMovimientos(0);
     }
 
     loadImage = async(url) => {
@@ -113,38 +120,41 @@ class turnosDetalle extends React.Component{
         }
     }
 
-    obtenerTurnos = async() => {
-        // console.log("turnosOb")
-        if(this.state.fechaBusquedaInicio == ''){
+    obtenerTurnos = async(IdCaja, mostrarNotify) => {
+        console.log(this.state.IdTurno)
+
+        if(this.state.fechaBusquedaInicio == '' && mostrarNotify == true){
             return Notify("Debes ingresar una fecha de inicio","warning",1500)
         }
-        if(this.state.fechaBusquedaFin == ''){
+        if(this.state.fechaBusquedaFin == '' && mostrarNotify == true){
             return Notify("Debes ingresar una fecha de fin","warning",1500)
         }
-        if(this.state.IdCaja == ''){
+        if(this.state.IdCaja == '' && mostrarNotify == true){
             return Notify("Debes seleccionar una caja","warning",1500)
         }
-        if(this.state.IdUsuario == ''){
+        if(this.state.IdUsuario == '' && mostrarNotify == true){
             return Notify("Debes seleccionar un usuario","warning",1500)
         }
         // this.setState({loading:true, error:null})
-        try {
-            const response = await fetch(`/api/turnos/turnosCaj/${this.state.IdCaja}/${this.state.fechaBusquedaInicio}/${this.state.fechaBusquedaFin}/${this.state.IdUsuario}`);
-            const data = await response.json();
-            this.setState({
-                // loading: false,
-                dataTur: data
-            })
-            if(data.turnos != 0){
+        if(mostrarNotify == true){
+            try {
+                const response = await fetch(`/api/turnos/turnosCaj/${IdCaja}/${this.state.fechaBusquedaInicio}/${this.state.fechaBusquedaFin}/${this.state.IdUsuario}`);
+                const data = await response.json();
                 this.setState({
-                    mostrarTurno: false
+                    // loading: false,
+                    dataTur: data
                 })
-            } else {
-                return Notify("No se han encontrado turnos, por favor amplie el rango de búsqueda","warning",1500)
+                if(data.turnos != 0){
+                    this.setState({
+                        mostrarTurno: false
+                    })
+                } else {
+                    return Notify("No se han encontrado turnos, por favor revise los parámetros de búsqueda","warning",3500)
+                }
+            //    console.log("turnos: ",data)
+            }catch(error){
+                this.setState({loading: false, error: error})
             }
-        //    console.log("turnos: ",data)
-        }catch(error){
-            this.setState({loading: false, error: error})
         }
     }
 
@@ -211,12 +221,14 @@ class turnosDetalle extends React.Component{
         })
         if(e.target.value == 0){
             this.setState({
-                IdTurno: 0,
-                mostrarTurno: true
+                IdTurno: 0
             })
         }
-        // this.obtenerTurnos(e.target.value);
-        // this.obtenerMovimientos(0);
+        this.setState({
+            mostrarTurno: true
+        })
+        this.limpiarData()
+        
     }
 
     handleChangeUsuario = async(e)=>{
@@ -224,8 +236,10 @@ class turnosDetalle extends React.Component{
         this.setState({
             [name]:value,
             PDF:true,
+            IdTurno: 0,
             mostrarTurno: true
         })
+        this.limpiarData()
         // this.setState({loading:true, error:null})
         // try {
         //     const response = await fetch(`/api/turnos/turnosCaj/${this.state.IdCaja}/${this.state.fechaBusquedaInicio}/${this.state.fechaBusquedaFin}/${e.target.value}`);
@@ -261,9 +275,9 @@ class turnosDetalle extends React.Component{
             })
             this.obtenerMovimientos(e.target.value)
         }else if (e.target.value == 0){
-            this.setState({
-                mostrarTurno: true,
-            })
+            // this.setState({
+            //     mostrarTurno: true,
+            // })
             this.obtenerMovimientos(0);
         }
     }
@@ -274,25 +288,27 @@ class turnosDetalle extends React.Component{
         this.setState({
             [name]:value,
             PDF:true,
+            IdTurno:0,
             mostrarTurno: true,
         })
+        this.limpiarData()
         // this.setState({loading:true, error:null})
-        if(this.state.IdCaja == 0 || this.state.fechaBusquedaInicio == '' || this.state.fechaBusquedaFin == '' ||this.state.IdUsuario == 0){
-            // console.log("bbbbb")
-        } else {
-            try {
-                // await this.obtenerMovimientos(0);
-                const response = await fetch(`/api/turnos/turnosCaj/${this.state.IdCaja}/${this.state.fechaBusquedaInicio}/${this.state.fechaBusquedaFin}/${this.state.IdUsuario}`);
-                const data = await response.json();
-                this.setState({
-                    loading: false,
-                    dataTur: data
-                })
-            //    console.log("turnos: ",data)
-            }catch(error){
-                this.setState({loading: false, error: error})
-            }
-        }
+        // if(this.state.IdCaja == 0 || this.state.fechaBusquedaInicio == '' || this.state.fechaBusquedaFin == '' ||this.state.IdUsuario == 0){
+        //     // console.log("bbbbb")
+        // } else {
+        //     try {
+        //         // await this.obtenerMovimientos(0);
+        //         const response = await fetch(`/api/turnos/turnosCaj/${this.state.IdCaja}/${this.state.fechaBusquedaInicio}/${this.state.fechaBusquedaFin}/${this.state.IdUsuario}`);
+        //         const data = await response.json();
+        //         this.setState({
+        //             loading: false,
+        //             dataTur: data
+        //         })
+        //     //    console.log("turnos: ",data)
+        //     }catch(error){
+        //         this.setState({loading: false, error: error})
+        //     }
+        // }
         
     }
     //Trae la fecha actual
@@ -413,7 +429,7 @@ class turnosDetalle extends React.Component{
                 return obj.IdTurnoCaja == this.state.IdTurno
             })
             // console.log(turnDetalle)
-        }
+        } 
         
         return(
             <React.Fragment>
@@ -462,7 +478,7 @@ class turnosDetalle extends React.Component{
                                 })}
                             </select>
                             <BotonCargarTurnos className="col-2"
-                                onClick={this.obtenerTurnos}
+                                onClick={() => {this.obtenerTurnos(this.state.IdCaja, true)}}
                             />
                         </div>
                     </div>  
@@ -471,7 +487,7 @@ class turnosDetalle extends React.Component{
                         <div className="almacenDiv">
                             <div className="input__Almacen">
                                 <b className="ml-4">*Turnos: </b>
-                                <select required className="input__linea col-7" name="IdTurno" onChange={this.handleChangeTurno} defaultValue={this.state.IdTurno} aria-haspopup="true" aria-expanded="false" >
+                                <select required className="input__linea" name="IdTurno" onChange={this.handleChangeTurno} value={this.state.IdTurno} aria-haspopup="true" aria-expanded="false" >
                                     <option defaultValue value={0}>Seleccionar Turno</option>
                                         {this.state.dataTur.turnos.map((obj) => {
                                             if(obj.FechaFin !== null){
@@ -518,7 +534,7 @@ class turnosDetalle extends React.Component{
                                     handleOpenModal = {this.handleOpenModal}
                                 />
                                 <Modal
-                                    isOpen={this.state.modalIsOpen} onClose={this.handleCloseModal}
+                                    isOpen={this.state.modalIsOpen} onClose={this.handleCloseModal} title="DETALLES"
                                 >
                                     <MovimientosDetalle 
                                         state={this.state}
