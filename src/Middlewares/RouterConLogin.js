@@ -9,7 +9,7 @@ const RequiereLogin = ({component: Component, ...props}) => {
     const sesion = useSelector(state => state.sesion);
 
     switch (sesion.isLoggedIn) {
-        case true: return <Layout><Component sesion={sesion} {...props}/></Layout>
+        case true: return <Layout sesion={sesion}><Component sesion={sesion} {...props}/></Layout>
         case null: return <PageLoading/>
         case false: return <Redirect
                                 to={{
