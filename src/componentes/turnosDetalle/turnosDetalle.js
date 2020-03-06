@@ -77,7 +77,7 @@ class turnosDetalle extends React.Component{
         await  this.obtenerMovimientos(0);
     }
 
-    loadImage = async(url) => {
+    loadImage = async(url,tipoImagen) => {
         const response = await fetch(``);
         const data = response
         return new Promise(resolve => {
@@ -87,7 +87,7 @@ class turnosDetalle extends React.Component{
           // img.style.height = "40px";
           // img.style.width = "40px";
         //   console.log("getLogos ",data)
-          img.src = `${process.env.REACT_APP_API_FACTURADOR_URL}/descargas/logo/${url}`
+        img.src = `${process.env.REACT_APP_API_FACTURADOR_URL}/download/img/${this.state.Ruc}/${tipoImagen}`;
         });
       }
 
@@ -343,7 +343,7 @@ class turnosDetalle extends React.Component{
 
         // console.log(this.state.dataTur)
 
-        const logoP = this.loadImage(this.state.dataTur.turnos[0].Ruc); //Cambiar por Files/Logos
+        const logoP = this.loadImage(this.state.dataTur.turnos[0].Ruc,"logo"); //Cambiar por Files/Logos
         const logo = await logoP;
         doc.addImage(logo, "JPEG", 9, 9, 45, 0);
 
