@@ -184,7 +184,7 @@ function App() {
 
             <RouterConLogin exact path="/dashboard" component={Dashboard} />
             <RouterConLogin exact path="/proveedores" component={Proveedores} />
-            <RouterConLogin exact path="/ordenescompra" component={UploadFile} />
+            <RouterConLogin exact path="/ordenescompra" component={OrdenesCompra} />
             <RouterConLogin exact path="/dashboard/productosporagotarstock" component={DetalleProductosAgotarStock} />
             <RouterConLogin exact path="/dashboard/ventas/turnosactivos/empresa" component={DetallesVentasTurnosActivosEmpresa} />
             <RouterConLogin exact path="/registrosventas/reportes" component={ReporteVentas} />

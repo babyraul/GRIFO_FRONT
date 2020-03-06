@@ -8,9 +8,9 @@ class UploadFile extends React.Component{
         const formData = new FormData()
 
         console.log(process.env.REACT_APP_API_FACTURADOR_URL)
-        
+
         formData.append("file",file)
-        const res = await fetch(`${process.env.REACT_APP_API_FACTURADOR_URL}/uploadlogo/20601756103/logo`,{method: "POST", body: formData})
+        const res = await fetch(`${process.env.REACT_APP_API_FACTURADOR_URL}/upload/img/20601756103/logo`,{method: "POST", body: formData})
         const rpta = await res.json()
         console.log(rpta)
     }
