@@ -1,6 +1,8 @@
 import React, { Component } from "react";
 import logo from "../componentes/images/mifacturaperu.png";
 import "./styles/Dashboard.css";
+import "react-moment";
+import moment from "moment";
 
 class Dashboard extends Component {
   constructor(props) {
@@ -8,7 +10,10 @@ class Dashboard extends Component {
     this.state = {
       TotalVentas: null,
       TotalProductosAgotarStock: null,
-      TotalProductosVales: null
+      TotalProductosVales: null,
+      ReporteVentasRango: [],
+      FechaInicio: moment().add(-30, 'days'),
+      FechaFin: new Date(),
     };
 
     this.getTotalVentasTurnoEmpresa = this.getTotalVentasTurnoEmpresa.bind(
@@ -42,12 +47,35 @@ class Dashboard extends Component {
     this.handleReportesStock = this.handleReportesStock.bind(
       this
     );
+    this.getReporteVentasRango = this.getReporteVentasRango.bind(this);
   }
 
   componentDidMount() {
+    let Inicio = moment(this.state.FechaInicio).format("YYYY-MM-DD");
+    let Fin = moment(this.state.FechaFin).format("YYYY-MM-DD");
+    
+    this.getReporteVentasRango(Inicio, Fin);
+
     this.getTotalVentasTurnoEmpresa();
     this.getTotalProductosValesEmpresa();
     this.getTotalProductosPorAgotarStockEmpresa();
+  }
+
+  async getReporteVentasRango(Inicio, Fin) {
+    try {
+      const response = await fetch(
+        `/api/ventas/reporte/ventas/fecha/${Inicio}/${Fin}`
+      );
+      const ReporteVentasRango = await response.json();
+      this.setState({
+        ReporteVentasRango: ReporteVentasRango.respuesta,
+        isLoading: false
+      });
+    
+      return ReporteVentasRango;
+    } catch (error) {
+      this.setState({ error, isLoading: false });
+    }
   }
 
   async getTotalVentasTurnoEmpresa() {
