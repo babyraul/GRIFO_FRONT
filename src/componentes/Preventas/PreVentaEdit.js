@@ -24,7 +24,7 @@ import { RUC, BOLETA, VALE, FACTURA, TRIBUTO, ICBPER } from "../../Global.js";
 import PreventaModalDescuentos from "./PreventaModalDescuentos.js";
 import { calcularVenta, setPreciosYDescuento, setValorUnitario} from "../../helpers/calcularVenta.js";
 import ModalBuscarCliente from "./ModalBuscarCliente.js";
-import { BotonAdd } from "../Plantillas/Botones.js";
+import { BotonLetras } from "../Plantillas/Botones.js";
 
 class PreVentaEdit extends React.Component{
     constructor(){
@@ -1704,11 +1704,15 @@ class PreVentaEdit extends React.Component{
                                             </thead>
                                             <tbody>
                                             No hay coincidencias:
-                                            <BotonAdd  
+                                            <BotonLetras  
                                                 className = "ml-2"  
                                                 to="/productos/new" 
                                                 title="Agregar Nuevo Producto"
-                                            />
+                                                
+                                            >
+                                                <i className="fas fa-plus mr-2"/>
+                                                Agregar Nuevo Producto
+                                            </BotonLetras>
                                             </tbody>
                                         </table>
                                     </div>
