@@ -38,6 +38,7 @@ import ProcesarValesListCarrito from "./ProcesarValesListCarrito";
 import Header from "../../componentes/Header";
 import parent_icon_header from "../../componentes/images/icons8-barcode-52.png";
 import child_icon_header from "../../componentes/images/icons8-clipboard-52.png";
+import ModalBuscarCliente from "../../componentes/Preventas/ModalBuscarCliente";
 
 
 class PreProcesarValesEdit extends React.Component{
@@ -45,6 +46,7 @@ class PreProcesarValesEdit extends React.Component{
     constructor(){
         super();
         this.state = {
+            statusModalSearchCliente:false,
             loading: true,
             error: null,
             buscar:"",
@@ -98,7 +100,8 @@ class PreProcesarValesEdit extends React.Component{
     this.RestarCantidadDet = this.RestarCantidadDet.bind(this)
     this.onChangeCheckBoxGratuito = this.onChangeCheckBoxGratuito.bind(this)
     this.AsignarValorDoc = this.AsignarValorDoc.bind(this)
-    
+    this.handleClickBuscar = this.handleClickBuscar.bind(this)
+    this.handleCloseBuscar = this.handleCloseBuscar.bind(this)
 
     }
 
@@ -311,10 +314,6 @@ class PreProcesarValesEdit extends React.Component{
         this.montoTotalDetalle(this.state.detallePreProcesarVale.productosVale) 
     }
 
-    
-
-    
-
     handleChange = (e) => {
         this.setState({
             buscar: e.target.value
@@ -325,9 +324,10 @@ class PreProcesarValesEdit extends React.Component{
         this.setState({
             Documento: e.target.value
         },()=>{
-            if (this.state.Documento.length==8 || this.state.Documento.length==11) {
+            if (this.state.Documento.length==8 || this.state.Documento.length==11 || 
+                this.state.Documento.length==9) {
                 this.TraerClientePorDoc(this.state.Documento)
-                if (this.state.Documento.length==8) {
+                if (this.state.Documento.length==8 || this.state.Documento.length == 9) {
                     this.handleTipoComprobante(4)
                 }
             }
@@ -1292,6 +1292,27 @@ AgregarCantidadDet(item){
         });
     }
 
+    handleClickBuscar = ()=>{
+        this.setState({
+            statusModalSearchCliente:true
+        })
+    }
+
+    GetCliente = async(cliente)=>{
+        //console.log(cliente)
+        await this.handleCloseBuscar()
+        this.setState({
+            Documento:cliente.NroTipoDocumento
+        })
+        await this.TraerClientePorDoc(cliente.NroTipoDocumento)
+    }
+
+    handleCloseBuscar = ()=>{
+        this.setState({
+            statusModalSearchCliente:false
+        })
+    }
+
     render () {
         if (this.state.loading === true && this.state.dataProductos === undefined) {
             return (
@@ -1335,6 +1356,8 @@ AgregarCantidadDet(item){
                                         TraerClientePorDoc={this.TraerClientePorDoc}
                                         dataCliente={this.state.dataCliente}
                                         handleClickNuevo={this.handleClickNuevo}
+                                        handleClickBuscar={this.handleClickBuscar}
+                                        handleCloseBuscar={this.handleCloseBuscar}
                                         Alias={this.state.Alias}
                                         AliasChange={this.AliasChange}
                                     />
@@ -1437,6 +1460,15 @@ AgregarCantidadDet(item){
                                                         ItemDescuento={this.state.ItemDescuento}
                                                         DescuentoChange={this.DescuentoChange}
                                                         onChangeCheckBoxGratuito={this.onChangeCheckBoxGratuito}
+                                                    />
+                                                </Modal>}
+                                                {<Modal
+                                                    isOpen={this.state.statusModalSearchCliente}
+                                                    onClose={this.handleCloseBuscar}
+                                                    handleKeyUp={this.handleKeyUp}
+                                                >
+                                                    <ModalBuscarCliente
+                                                        GetCliente={this.GetCliente}
                                                     />
                                                 </Modal>}
                                 </div> 

@@ -17,6 +17,7 @@ import PageLoading from './PageLoading.js';
 import './styles/tabla.css';
 // import { isThisQuarter } from 'date-fns';
 import apiFetch from '../helpers/apiFetch';
+import Notify from './Notify';
 class EmpresasEdit extends React.Component {
     constructor() {
       super();
@@ -135,7 +136,9 @@ class EmpresasEdit extends React.Component {
     getLogos = async() => {
       // this.setState({loading:true, error:null})
       try {
-          const response = await fetch(`/api/empresas/Logos/traer/${this.state.Ruc}`);
+          // const response = await fetch(`/api/empresas/Logos/traer/${this.state.Ruc}`);
+          const response = await fetch(`${process.env.REACT_APP_API_FACTURADOR_URL}/download/img/${this.state.Ruc}/logo`);
+
           const data = response
           // console.log("getLogos ",data)
         if(data.statusText == "Not Found"){
@@ -155,8 +158,8 @@ class EmpresasEdit extends React.Component {
       // debugger
       this.setState({loading:true, error:null})
       try {
-          const response = await fetch(`/api/empresas/Firmas/traer/${this.state.Ruc}`);
-          const data = response
+        const response = await fetch(`${process.env.REACT_APP_API_FACTURADOR_URL}/download/img/${this.state.Ruc}/firma`);
+        const data = response
           // console.log("getFirmas ",data)
           if(data.statusText == "Not Found"){
             // console.log("no hay Firma")
@@ -171,38 +174,56 @@ class EmpresasEdit extends React.Component {
       }
     }
 
-    SubirLogo = (e) => {
+    SubirLogo = async(e) => {
+    // debugger
       var logoInput = document.getElementById('logoInput');
+      let file = logoInput.files[0];
+    let formData = new FormData();
+    
+    
     var archivoRuta = logoInput.value;
     var extPermitidas = /(.png|.jpg|.jpeg|.PNG|.JPG|.JPEG)$/i;
     if (!extPermitidas.exec(archivoRuta)){
-        alert('Ingrese una imagen con alguno de los siguientes formatos: .jpeg/.jpg/.png.');
+        Notify('Ingrese una imagen con alguno de los siguientes formatos: .jpeg/.jpg/.png.',"warning", 1500);
         logoInput.value='';
         //document.getElementById('visorLogo').innerHTML = ''; //Visualizar el logo
         return false;
     }else if(logoInput.files && logoInput.files[0]){
             var visor = new FileReader();
-            visor.onload = (e) => {
+            visor.onload = function(e){
                 var image = new Image();
                 image.src = e.target.result;
                 image.onload = function() { //Mantener el function ya que con = () => se cae, hacer la prueba de bandera con function ()
                     // console.log("img ------ ",this.width);
                     //Acá se necesita hacer la validacion del tamaño de la imagen y evitar que se guarde. //si cumple el tamaño insertarlo en visorLogo
+                    
                     if(this.width >= 10 && this.width <= 5000){
+
                         document.getElementById('visorLogo').innerHTML = '<img name="Logo" src="' + e.target.result+'" >';//El que permite visaulizar el logo subido
+                        
                     } else {
-                        alert('La imagen debe ser tener un ancho entre 50 y 500');
-                        logoInput.value='';
+                        alert('La imagen debe ser tener un ancho entre 10 y 5000');
+                        // logoInput.value='';
                         return false;
-                    }};}//bandera para ver si se hace el readAsDataURL o no se ejecuta primero el readAsDataURl y el append y luego el onload. ver el orden
+                    }};
+                  }//bandera para ver si se hace el readAsDataURL o no se ejecuta primero el readAsDataURl y el append y luego el onload. ver el orden
             visor.readAsDataURL(logoInput.files[0]);//console.log(visor.result);
     } //Bandera para saber si se hace el append o no
-    this.state.pruebaLogo.append("Logo",e.target.files[0],`${this.state.Ruc}.jpeg`); //El que guarda y esta listo para enviarse al back
-    // console.log(this.state.pruebaLogo)
+    // this.state.pruebaLogo.append("Logo",e.target.files[0],`${this.state.Ruc}.jpeg`); //El que guarda y esta listo para enviarse al back
+    
+    
+    formData.append("file", file);  
+    const respuesta = await fetch(`${process.env.REACT_APP_API_FACTURADOR_URL}/upload/img/${this.state.Ruc}/logo`, {method: "POST", body: formData});
+    const rpt = await respuesta.json();
+    console.log(rpt.success)// para controlar si se suve o no
   }
   
-  SubirFirma = (e) => {
+  SubirFirma = async(e) => {
     var FirmaInput = document.getElementById('FirmaInput');
+    let file = FirmaInput.files[0];
+    let formData = new FormData();
+
+
     var archivoRuta = FirmaInput.value;
     var extPermitidas = /(.png|.jpg|.jpeg|.PNG|.JPG|.JPEG)$/i;
     if (!extPermitidas.exec(archivoRuta)){
@@ -227,8 +248,15 @@ class EmpresasEdit extends React.Component {
                 
             visor.readAsDataURL(FirmaInput.files[0]);
     }
+
+
+
+    formData.append("file", file);  
     // console.log("FirmaInput: ",FirmaInput.value)
-    this.state.pruebaFirma.append("Firma",e.target.files[0],`${this.state.Ruc}.jpeg`);
+    const respuesta = await fetch(`${process.env.REACT_APP_API_FACTURADOR_URL}/upload/img/${this.state.Ruc}/firma`, {method: "POST", body: formData});
+    const rpt = await respuesta.json();
+    
+    // this.state.pruebaFirma.append("Firma",e.target.files[0],`${this.state.Ruc}.jpeg`);
   }
   //   componentWillMount = () => {
   //     firebase.auth().onAuthStateChanged(user => {

@@ -24,7 +24,7 @@ export async function crearDocPDF(DetallesVenta, Venta) {
 
   let doc = new jsPDF({});
 
-  const logoP = loadLogoByRUC(Venta.Ruc);
+  const logoP = loadLogoByRUC(Venta.Ruc,"logo");
 
   const logo = await logoP;
   doc.addImage(logo, "JPEG", 20, 10, 80, 20);

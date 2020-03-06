@@ -36,6 +36,7 @@ import parent_icon_header from "../../componentes/images/icons8-barcode-52.png";
 import child_icon_header from "../../componentes/images/icons8-clipboard-52.png";
 import ProcesarValesListCarrito from "./ProcesarValesListCarrito";
 import PageLoading from "../../componentes/PageLoading";
+import ModalBuscarCliente from "../../componentes/Preventas/ModalBuscarCliente";
 
 class ProcesarVales extends Component {
   constructor(props) {
@@ -95,6 +96,7 @@ class ProcesarVales extends Component {
     IVAP:0,
     ISC:0,
     statusModalDescuento:false,
+    statusModalSearchCliente:false,
     ItemDescuento:"",
     DescuentoTotal: null,
     Observacion:null,
@@ -148,6 +150,8 @@ class ProcesarVales extends Component {
     this.DocChange = this.DocChange.bind(this);
     this.AddProductoInList = this.AddProductoInList.bind(this)
     this.porProcesarChange = this.porProcesarChange.bind(this);
+    this.handleClickBuscar = this.handleClickBuscar.bind(this)
+    this.handleCloseBuscar = this.handleCloseBuscar.bind(this)
     this.precioUnidadChange = this.precioUnidadChange.bind(this);
     this.RestarCantidadDet = this.RestarCantidadDet.bind(this);
     this.AgregarCantidadDet = this.AgregarCantidadDet.bind(this);
@@ -1000,9 +1004,10 @@ InputCantidadDetalleChange = (event,item) => {
     this.setState({
         Documento: e.target.value
     },()=>{
-        if (this.state.Documento.length==8 || this.state.Documento.length==11) {
+        if (this.state.Documento.length==8 || this.state.Documento.length==11  || 
+          this.state.Documento.length==9) {
             this.TraerClientePorDoc(this.state.Documento)
-            if (this.state.Documento.length==8) {
+            if (this.state.Documento.length==8 || this.state.Documento.length == 9) {
                 this.handleTipoComprobante(4)
             }
         }
@@ -1519,6 +1524,27 @@ handleClickNuevo = ()=>{
   
 }
 
+handleClickBuscar = ()=>{
+  this.setState({
+      statusModalSearchCliente:true
+  })
+}
+
+GetCliente = (cliente)=>{
+  //console.log(cliente)
+  this.handleCloseBuscar()
+  this.setState({
+      Documento:cliente.NroTipoDocumento
+  })
+  this.TraerClientePorDoc(cliente.NroTipoDocumento)
+}
+
+handleCloseBuscar = ()=>{
+  this.setState({
+      statusModalSearchCliente:false
+  })
+}
+
   render() {
     if (this.state.dataProductos.productosVale.length===0){
       return(
@@ -1571,6 +1597,8 @@ handleClickNuevo = ()=>{
                                         TraerClientePorDoc={this.TraerClientePorDoc}
                                         dataCliente={this.state.dataCliente}
                                         handleClickNuevo={this.handleClickNuevo}
+                                        handleClickBuscar={this.handleClickBuscar}
+                                        handleCloseBuscar={this.handleCloseBuscar}
                                         Alias={this.state.Alias}
                                         AliasChange={this.AliasChange}
                                     /> 
@@ -1680,6 +1708,15 @@ handleClickNuevo = ()=>{
                                                   onChangeCheckBoxGratuito={this.onChangeCheckBoxGratuito}
                                               />
                                              </Modal>}
+                                             {<Modal
+                                isOpen={this.state.statusModalSearchCliente}
+                                onClose={this.handleCloseBuscar}
+                                handleKeyUp={this.handleKeyUp}
+                            >
+                                <ModalBuscarCliente
+                                    GetCliente={this.GetCliente}
+                                />
+                            </Modal>}
                                         
                                 </div>
                                 <div className="totals__container">

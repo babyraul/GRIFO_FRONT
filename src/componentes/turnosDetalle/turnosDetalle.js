@@ -18,6 +18,7 @@ import moment from 'moment';
 import Notify from '../Notify.js';
 import Moment from 'react-moment';
 import { BotonLetrasVerdeOscuro } from "../Plantillas/Botones";
+import { loadLogoByRUC } from '../../helpers/funcionesGlobales.js';
 
 class turnosDetalle extends React.Component{
     constructor(){
@@ -62,7 +63,7 @@ class turnosDetalle extends React.Component{
         this.handleChangeUsuario = this.handleChangeUsuario.bind(this);
         this.handleSavePDF = this.handleSavePDF.bind(this);
         this.ToDay = this.ToDay.bind(this)
-        this.loadImage = this.loadImage.bind(this)
+        // this.loadImage = this.loadImage.bind(this)
     }
 
     componentDidMount(){
@@ -77,19 +78,19 @@ class turnosDetalle extends React.Component{
         await  this.obtenerMovimientos(0);
     }
 
-    loadImage = async(url) => {
-        const response = await fetch(``);
-        const data = response
-        return new Promise(resolve => {
-          let img = new Image();
-          img.onload = () => resolve(img);
-          img.crossOrigin = "anonymous";
-          // img.style.height = "40px";
-          // img.style.width = "40px";
-        //   console.log("getLogos ",data)
-          img.src = `${process.env.REACT_APP_API_FACTURADOR_URL}/descargas/logo/${url}`
-        });
-      }
+    // loadImage = async(url,tipoImagen) => {
+    //     const response = await fetch(``);
+    //     const data = response
+    //     return new Promise(resolve => {
+    //       let img = new Image();
+    //       img.onload = () => resolve(img);
+    //       img.crossOrigin = "anonymous";
+    //       // img.style.height = "40px";
+    //       // img.style.width = "40px";
+    //     //   console.log("getLogos ",data)
+    //     img.src = `${process.env.REACT_APP_API_FACTURADOR_URL}/download/img/${this.state.Ruc}/${tipoImagen}`;
+    //     });
+    //   }
 
     obtenerCajas = async() => {
         // this.setState({loading:true, error:null})
@@ -343,7 +344,7 @@ class turnosDetalle extends React.Component{
 
         // console.log(this.state.dataTur)
 
-        const logoP = this.loadImage(this.state.dataTur.turnos[0].Ruc); //Cambiar por Files/Logos
+        const logoP = loadLogoByRUC(this.state.dataTur.turnos[0].Ruc,"logo"); //Cambiar por Files/Logos
         const logo = await logoP;
         doc.addImage(logo, "JPEG", 9, 9, 45, 0);
 
