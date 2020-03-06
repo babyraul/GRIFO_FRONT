@@ -113,7 +113,7 @@ class AlmacenForm extends React.Component {
             </div> */}
 
             <div className="almacenDiv">
-              <b className="ml-4">Teléfono</b>
+              <b className="ml-4">*Teléfono</b>
               <div className="input__Almacen">
                 <input
                   className="input__linea"
@@ -135,7 +135,7 @@ class AlmacenForm extends React.Component {
             </div>
             
             <div className="almacenDiv">
-              <b className="ml-4">Celular</b>
+              <b className="ml-4">*Celular</b>
               <div className="input__Almacen">
                 <input
                   className="input__linea"

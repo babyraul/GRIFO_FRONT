@@ -101,7 +101,8 @@ class ModalBuscarCliente extends React.Component{
                             ]
                             },
                         ]}
-                        defaultPageSize={10}
+                        defaultPageSize={5}
+                        showPagination={false}
                         //pageSize={10}
                         className="-striped -highlight"
                         // Text de paginación
@@ -114,6 +115,9 @@ class ModalBuscarCliente extends React.Component{
                         rowsText= 'filas'    
                         // width='100%'                    
                         pageSizeOptions= {[5, 10, 20, 25, 50, 100]}
+                        style={{
+                            fontSize: "15px"
+                        }}  
                     
                     />
                 </div>

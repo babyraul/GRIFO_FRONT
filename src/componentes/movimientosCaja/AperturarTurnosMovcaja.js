@@ -30,7 +30,7 @@ import { Style, Section } from "../../pages/RegistroVentas/ClasesImpresion.js";
 import Notify from '../Notify';
 import { isNull } from 'util';
 import { tsMethodSignature } from '@babel/types';
-
+import {loadLogoByRUC} from "../../helpers/funcionesGlobales";
 import { BotonLetrasVerdeOscuro,BotonCheck,BotonCerrarCajaLetras,BotonAperturar, BotonAdd} from "../Plantillas/Botones";
 
 
@@ -164,7 +164,7 @@ class AperturarTurnosMovcaja extends React.Component{
         this.ToDay = this.ToDay.bind(this);
         //Confirmacion Supervisor para montos
         this.confirmacionSupervisor = this.confirmacionSupervisor.bind(this)
-        this.loadImage = this.loadImage.bind(this)
+        // this.loadImage = this.loadImage.bind(this)
         //Numero a letras
         this.NumeroALetras = this.NumeroALetras.bind(this)
         this.Unidades = this.Unidades.bind(this)
@@ -186,20 +186,20 @@ class AperturarTurnosMovcaja extends React.Component{
         //this.obtenerMovimientos()
     }
     
-     loadImage = async(url) => {
-    const response = await fetch(``);
-    const data = response
-    return new Promise(resolve => {
-      let img = new Image();
-      img.onload = () => resolve(img);
-      img.crossOrigin = "anonymous";
-      // img.style.height = "40px";
-      // img.style.width = "40px";
-      
-    //   console.log("getLogos ",data)
-      img.src = `${process.env.REACT_APP_API_FACTURADOR_URL}/descargas/logo/${url}`
-    });
-  }
+    // loadImage = async(url, tipoImagen) => {
+    //     const response = await fetch('');
+    //     const data = response
+    //     return new Promise(resolve => {
+    //       let img = new Image();
+    //       img.onload = () => resolve(img);
+    //       img.crossOrigin = "anonymous";
+    //       // img.style.height = "40px";
+    //       // img.style.width = "40px";
+          
+    //     //   console.log("getLogos ",data)
+    //         img.src = `${process.env.REACT_APP_API_FACTURADOR_URL}/download/img/${this.state.Ruc}/${tipoImagen}`;
+    //     });
+    //   }
 
     AperturarTurno = async(e) =>{  //Otro Componente
         //Aqui va todo el modal con la información para aperturar una caja
@@ -1333,9 +1333,9 @@ class AperturarTurnosMovcaja extends React.Component{
         const pageHeight = doc.internal.pageSize.height || doc.internal.pageSize.getHeight();
         const pageWidth =  doc.internal.pageSize.width || doc.internal.pageSize.getWidth();
         
-        const logoP = this.loadImage(this.state.dataPdf[0][0][0].Ruc); //Cambiar por Files/Logos
+        const logoP = loadLogoByRUC(this.state.dataPdf[0][0][0].Ruc,'logo');
         const logo = await logoP;
-        doc.addImage(logo, "JPEG", 13, 10, 55, 0);
+        doc.addImage(logo, "JPEG", 9, 5,  60, 15);
 
         doc.setDrawColor(0, 0, 0);
         doc.line(4, 25, 76, 25);

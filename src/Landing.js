@@ -1,12 +1,16 @@
-import React from 'react';
+import { useHistory } from 'react-router-dom';
 
 function Landing({sesion}) {
 
-  return (
-    <>
-      {sesion.Usuario} {sesion.Nombres}
-    </>
-  );
+  const history = useHistory();
+
+  if (sesion.isLoggedIn) {
+    history.push("/dashboard")
+  } else {
+    history.push("/login")
+  }
+
+  return null;
 }
 
 export default Landing;

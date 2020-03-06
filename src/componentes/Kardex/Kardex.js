@@ -1115,7 +1115,7 @@ class Kardex extends React.Component{
                     </div>
                     
                     
-                    {this.tabla()}
+                    {/*this.tabla()*/}
                     
                 </React.Fragment>
             )

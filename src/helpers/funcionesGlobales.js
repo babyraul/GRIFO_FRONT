@@ -1,11 +1,11 @@
-export const loadLogoByRUC = async(RUC) => {
-    const response = await fetch(`/api/empresas/Logos/traer/${RUC}`);
+export const loadLogoByRUC = async(RUC,tipoImagen) => {
+    const response = await fetch(``);
     const data = response
     return new Promise(resolve => {
       let img = new Image();
       img.onload = () => resolve(img);
       img.crossOrigin = "anonymous";
-      img.src = data.url
+      img.src = `${process.env.REACT_APP_API_FACTURADOR_URL}/download/img/${RUC}/${tipoImagen}`;
     });
   }
   

@@ -382,7 +382,7 @@ const RegistrosVentasUI = props => {
                           className="btn btn-outline-success ml-1 "
                           disabled="true"
                           target="_blank"
-                          href={`${process.env.REACT_APP_API_FACTURADOR_URL}/descargas/xml/${f.original.Ruc}-${f.original.CodigoTipoComprobante}-${f.original.Serie}-${f.original.NumeroComprobante}`}
+                          href={`${process.env.REACT_APP_API_FACTURADOR_URL}/download/xml/${f.original.Ruc}-${f.original.CodigoTipoComprobante}-${f.original.Serie}-${f.original.NumeroComprobante}`}
                           title="Descargar XML"
                         >
                           <i className="fas fa-download"></i>
@@ -391,7 +391,7 @@ const RegistrosVentasUI = props => {
                         <a
                           className="btn btn-outline-success ml-1"
                           target="_blank"
-                          href={`${process.env.REACT_APP_API_FACTURADOR_URL}/descargas/cdr/${f.original.Ruc}-${f.original.CodigoTipoComprobante}-${f.original.Serie}-${f.original.NumeroComprobante}`}
+                          href={`${process.env.REACT_APP_API_FACTURADOR_URL}/download/cdr/${f.original.Ruc}-${f.original.CodigoTipoComprobante}-${f.original.Serie}-${f.original.NumeroComprobante}`}
                           title="Descargar CDR"
                         >
                           <i className="fas fa-file-archive"></i>

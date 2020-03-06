@@ -18,6 +18,7 @@ import "react-moment";
 import moment from "moment";
 import { BotonPDF, BotonExcel, BotonAdd, BotonRemovePequeño ,BotonPDFList, BotonEditar, BotonDelete } from "../Plantillas/Botones";
 import Notify from '../Notify';
+import { loadLogoByRUC } from '../../helpers/funcionesGlobales';
 const ExcelFile = ReactExport.ExcelFile;
 const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
 
@@ -224,7 +225,7 @@ class Empresas extends React.Component{
         //Inicia el documento
         let doc = new jsPDF({});
 
-        const logoP = this.loadImage(this.state.dataSucursal[0].Ruc); //Cambiar por Files/Logos
+        const logoP = loadLogoByRUC(this.state.dataSucursal[0].Ruc, "logo"); //Cambiar por Files/Logos
         const logo = await logoP;
         doc.addImage(logo, "JPEG", 5, 5, 60, 15);
         doc.addImage(codBar.src, "JPEG", 78, 5, 40, 11);
@@ -565,20 +566,20 @@ class Empresas extends React.Component{
         }
       }
 
-      loadImage = async(url) => {
-        const response = await fetch(``);
-        const data = response
-        return new Promise(resolve => {
-          let img = new Image();
-          img.onload = () => resolve(img);
-          img.crossOrigin = "anonymous";
-          // img.style.height = "40px";
-          // img.style.width = "40px";
+      // loadImage = async(url, tipoImagen) => {
+      //   const response = await fetch(``);
+      //   const data = response
+      //   return new Promise(resolve => {
+      //     let img = new Image();
+      //     img.onload = () => resolve(img);
+      //     img.crossOrigin = "anonymous";
+      //     // img.style.height = "40px";
+      //     // img.style.width = "40px";
           
-          // console.log("getLogos ",data)
-          img.src = `${process.env.REACT_APP_API_FACTURADOR_URL}/descargas/logo/${url}`
-        });
-      }
+      //     // console.log("getLogos ",data)
+      //     img.src = `${process.env.REACT_APP_API_FACTURADOR_URL}/download/img/${this.state.Ruc}/${tipoImagen}`;
+      //   });
+      // }
 
         getInfoSucursal = async() => {
           this.setState({ loading: true, error: null });
