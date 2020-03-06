@@ -15,8 +15,8 @@ import {notificationPrecioCosto, notificationStock0,
         notificationStockSinComprobante, notificationCantidadNegativa,
         notificationConfigBoletaRUC, notificationBoletaVarios, 
         notificationDescuentoMayorTotal, notificationDescuentoGratuito,
-        notificationPrecioMenorAICBPER, notificationProdValeInDetalle} 
-        from './PreVentaNotify'
+        notificationPrecioMenorAICBPER, notificationProdValeInDetalle, 
+        notificationPreventaVacia} from './PreVentaNotify'
 import {FindPrecioMenor,FindPrecioEspecial,
         FindPrecioFamiliar,GetPrecioCosto,
         FindPrecioPorMayor,
@@ -27,6 +27,7 @@ import { RUC, BOLETA, VALE, FACTURA } from "../../Global.js";
 import PreventaModalDescuentos from "./PreventaModalDescuentos.js";
 import { calcularVenta, setPreciosYDescuento, setValorUnitario } from "../../helpers/calcularVenta.js";
 import ModalBuscarCliente from "./ModalBuscarCliente.js";
+import { BotonAdd } from "../Plantillas/Botones.js";
 
 class PreVentaAdd extends React.Component{
     constructor(){
@@ -1380,40 +1381,45 @@ class PreVentaAdd extends React.Component{
 
     GenerarPreVenta = async(IdPreventa) => {
         this.setState({ loading: true, error: null });
-        if (this.state.IdCliente!=0) {
-            if (this.state.dataCliente.NroTipoDocumento=="99999999" 
-                && this.state.IdTipoDocumentoSunat===BOLETA && this.state.totalMonto>=700) {
-                notificationBoletaVarios()
-            }else{
-                try {
-                    fetch(`/api/preVentas/GenerarPreVenta/${IdPreventa}`,{
-                        method:"PUT",
-                        body: JSON.stringify({
-                            Estado:"GENERADO",
-                            IdCliente:this.state.IdCliente,
-                            Total:this.state.totalMonto,
-                            Alias:this.state.Alias,
-                            IdTipoDocumentoSunat:this.state.IdTipoDocumentoSunat
-                        }),
-                        headers: {
-                            Accept: "application/json",
-                            "Content-Type": "application/json"
-                        }
-                    })
-                    .then(res => res.json())
-                    .then(() => /*window.location.reload(true)*/this.props.history.push(`/pagos/${IdPreventa}`))
-                    .catch(err => console.log(err));
-                    
-                } catch (error) {
-                    this.setState({
-                        loading: false,
-                        error: error
-                    });
+        if (this.state.detallePreventa.detalleItem.length == 0) {
+            notificationPreventaVacia()
+        } else {
+            if (this.state.IdCliente!=0) {
+                if (this.state.dataCliente.NroTipoDocumento=="99999999" 
+                    && this.state.IdTipoDocumentoSunat===BOLETA && this.state.totalMonto>=700) {
+                    notificationBoletaVarios()
+                }else{
+                    try {
+                        fetch(`/api/preVentas/GenerarPreVenta/${IdPreventa}`,{
+                            method:"PUT",
+                            body: JSON.stringify({
+                                Estado:"GENERADO",
+                                IdCliente:this.state.IdCliente,
+                                Total:this.state.totalMonto,
+                                Alias:this.state.Alias,
+                                IdTipoDocumentoSunat:this.state.IdTipoDocumentoSunat
+                            }),
+                            headers: {
+                                Accept: "application/json",
+                                "Content-Type": "application/json"
+                            }
+                        })
+                        .then(res => res.json())
+                        .then(() => /*window.location.reload(true)*/this.props.history.push(`/pagos/${IdPreventa}`))
+                        .catch(err => console.log(err));
+                        
+                    } catch (error) {
+                        this.setState({
+                            loading: false,
+                            error: error
+                        });
+                    }
                 }
+            }else{
+                notificationClienteNoExiste()
             }
-        }else{
-            notificationClienteNoExiste()
         }
+        
     }
 
     render(){
@@ -1598,7 +1604,12 @@ class PreVentaAdd extends React.Component{
                                                 </tr>
                                             </thead>
                                             <tbody>
-                                            No hay coincidencias
+                                            No hay coincidencias:
+                                            <BotonAdd  
+                                                className = "ml-2"  
+                                                to="/productos/new" 
+                                                title="Agregar Nuevo Producto"
+                                            />
                                             </tbody>
                                         </table>
                                     </div>
