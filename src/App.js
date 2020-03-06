@@ -103,7 +103,6 @@ import ReporteVentas from './pages/RegistroVentas/ReporteVentas'
 import ProductosMasVendidos from './pages/ProductosMasVendidos';
 import ReportesStock from './pages/ReportesStocks';
 import MovimientosAlmacen from './componentes/MovimientosAlmacen/MovimientoAlmacenLista';
-import UploadFile from './componentes/MovimientosAlmacen/UploadFile';
 
 
 const Sesion = ({children}) => {
