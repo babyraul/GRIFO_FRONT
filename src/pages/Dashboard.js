@@ -3,6 +3,11 @@ import logo from "../componentes/images/mifacturaperu.png";
 import "./styles/Dashboard.css";
 import "react-moment";
 import moment from "moment";
+import { LineChart, Line, CartesianGrid,XAxis,YAxis, Tooltip} from 'recharts';
+import {round} from "../Global";
+
+
+
 
 class Dashboard extends Component {
   constructor(props) {
@@ -140,9 +145,25 @@ class Dashboard extends Component {
   
 
   render() {
+const reporteChart = this.state.ReporteVentasRango.map(venta => {
+  return { FechaEmision: venta.FechaEmision, Total: round(venta.Total,2)  };
+});
+
+    const renderLineChart = (
+      <LineChart width={800} height={250} data={reporteChart} margin={{ top: 2, right: 20, bottom: 2, left: 0 }}>
+        <Line type="monotone" dataKey="Total" stroke="#01a59c" />
+        <CartesianGrid stroke="#ccc" strokeDasharray="5 5" />
+        <XAxis dataKey="FechaEmision" />
+        <YAxis />
+        <Tooltip />
+      </LineChart>
+    );
+
     return (
       <>
         <div className="dashboard">
+          <h4 className="align-self-center mt-5">Ventas del Último Mes</h4>
+            {renderLineChart}
           <div className="dashboard__content">
             <div type="button" className="dashboard__content--item-g" title ="Haz clic para ver detalles"onClick={this.handleVerVentasTurnosActivosEmpresa}>
               <div className="d-flex">
@@ -206,9 +227,9 @@ class Dashboard extends Component {
             </div>
             
           </div>
-          <div className="dashboard__footer">
-            <img src={logo} height="160" width="140"></img>
-          </div>
+          {/* <div className="dashboard__footer">
+            <img src={logo} height="140" width="120"></img>
+          </div> */}
         </div>
       </>
     );
