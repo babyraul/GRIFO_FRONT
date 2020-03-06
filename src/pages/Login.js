@@ -1,5 +1,5 @@
-import React, { useState } from "react";
-import { Redirect, useHistory } from "react-router-dom";
+import React from "react";
+import { useHistory } from "react-router-dom";
 import Notify from "../componentes/Notify";
 import useLogin from "../helpers/useLogin";
 import "./styles/Login.css";
@@ -8,7 +8,6 @@ import logo from "../componentes/images/mifacturaperu.png";
 const Login = ({ location }) => {
   const login = useLogin();
   const history = useHistory();
-  const [redirect, setRedirect] = useState(false);
 
   const usernameInput = React.createRef();
   const passwordInput = React.createRef();
@@ -22,12 +21,9 @@ const Login = ({ location }) => {
     const status = await login(username, password);
     if (status !== true) return Notify(status.message, status.alertType);
 
-    setRedirect(true);
+    const { from } = location.state || { from: "/dashboard" };
+    history.push(from);
   };
-
-  const { from } = location.state || { from: "/dashboard" };
-
-  if (redirect) return <Redirect to={from} />;
 
   return (
     <div className="container d-flex flex-column justify-content-between h-100">
