@@ -45,10 +45,10 @@ async function printTicket(DetallesVenta, Venta) {
 
   const logoP = loadLogoByRUC(Venta.Ruc);
   const logo = await logoP;
-  doc.addImage(logo, "PNG", 20, 1, 40, 40);
+  doc.addImage(logo, "PNG", 20, 1, 40, 30);
 
   doc.setDrawColor(0, 0, 0);
-  doc.line(4, 30, 76, 30);
+  doc.line(4, 31, 76, 31);
 
   /** Empresa Info**/
 
