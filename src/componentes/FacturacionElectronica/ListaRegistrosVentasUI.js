@@ -411,9 +411,9 @@ const RegistrosVentasUI = props => {
                           className="btn btn-info ml-1"
                           title="Enviar Correo"
                           // hidden={f.original.EstadoCE === "Pendiente"? "hidden" : ""}
-                          onClick={props.handleEnviarCorreo(
-                            f.original
-                          )}
+                          onClick={
+                            ()=>{ props.handleEnviarCorreo(f.original)}
+                          }
                         >
                           {<i className="fas fa-envelope-open-text"></i>}
                         </button>
@@ -423,9 +423,11 @@ const RegistrosVentasUI = props => {
                           title="Anular Comprobante"
                           disabled={f.original.EstadoCE === "Anulado" && "true"}
                           hidden={f.original.EstadoCE === "Aceptado"? "" : "hidden"}
-                          onClick={props.handleEnviarAnulacion(
-                            getCEAnulacion(f.original)
-                          )}
+                          onClick={
+                            ()=>{
+                              props.handleEnviarAnulacion(getCEAnulacion(f.original))
+                            }
+                          }
                         >
                           {<i className="fas fa-folder-minus"></i>}
                         </button>

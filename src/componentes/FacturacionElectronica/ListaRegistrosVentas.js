@@ -212,8 +212,10 @@ class RegistrosVentas extends Component {
   }
 
   // ENVIAR CORREO
-  handleEnviarCorreo(data){
-    return async () => {
+  async handleEnviarCorreo(data){
+    console.log(data)
+    debugger
+    if (data.CorreoElectronico) {
       let rpta = await this.sendemail(data);
       await this.getVentas();
       if(rpta){
@@ -229,7 +231,13 @@ class RegistrosVentas extends Component {
           icon:'warning'
         })
       }
-    };
+    } else {
+      swal({
+        title: 'Atención...! ',
+        text: `No cuenta con una cuenta de correo`,
+        icon:'info'
+      })
+    }
   }
 
   async sendemail(data) {
@@ -267,10 +275,24 @@ class RegistrosVentas extends Component {
 
   // ANULACION DE COMPROBANTE
   handleEnviarAnulacion(objAnular) {
-    return async () => {
-      await this.sendxmlanulacion(objAnular);
-      await this.getVentas();
-    };
+    debugger
+      swal({
+        title: 'Cuidado...! ',
+        text: `Desea Anular el Comprobante: ${objAnular.items[0].Serie}-${objAnular.items[0].NroComprobante}?`,
+        icon:'error',
+        buttons: [
+            'No',
+            'Si'
+          ],
+      }).then((isConfirm)=>{
+          if(isConfirm){
+              this.sendxmlanulacion(objAnular);
+              this.getVentas();              
+          }else{
+          }
+      })
+
+    
   }
 
   async sendxmlanulacion(comprobante) {
