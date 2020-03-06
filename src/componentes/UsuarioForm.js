@@ -7,7 +7,8 @@ import Notify from "./Notify"
 import useRoles from '../helpers/useRoles';
 import CheckboxToggle from './CheckboxToggle';
 import { CampoInput } from './Campos';
-import { BotonGuardar, BotonLetras } from './Plantillas/Botones';
+import { BotonLetras } from './Plantillas/Botones';
+import useFetch from '../helpers/useFetch';
 
 const UsuarioForm = ({ Usuario, closeModal }) => {
 
@@ -26,23 +27,20 @@ const UsuarioForm = ({ Usuario, closeModal }) => {
 	/**********************************************
 	 * Obtener sucursales al montar el componente *
 	 **********************************************/
+	const sucursalesRawData = useFetch("/api/sucursales");
 	useEffect( () => {
-		const getSucursales = async () => {
-			//const {sucursales} = apiFetch("/api/sucursales")
-			const respuesta = await fetch("/api/sucursales");
-			const {sucursales} = await respuesta.json()
-			const sucursalesList = sucursales.map( sucursal => {
-				return {
-					name: `${sucursal.Nombre} ${sucursal.RazonSocial}`,
-					value: sucursal.IdSucursal,
-					IdSucursal: sucursal.IdSucursal,
-					IdEmpresa: sucursal.IdEmpresa
-				}
-			})
-			setSucursales(sucursalesList)
-		}
-		getSucursales();
-	}, [])
+		if (!sucursalesRawData) return
+
+		const sucursalesList = sucursalesRawData.sucursales.map( sucursal => {
+			return {
+				name: `${sucursal.Nombre} ${sucursal.RazonSocial}`,
+				value: sucursal.IdSucursal,
+				IdSucursal: sucursal.IdSucursal,
+				IdEmpresa: sucursal.IdEmpresa
+			}
+		})
+		setSucursales(sucursalesList)
+	}, [sucursalesRawData])
 
 
 	/************************************************************
@@ -148,12 +146,11 @@ const UsuarioForm = ({ Usuario, closeModal }) => {
 
 	return (
 		<>
-			<form id="usuarios_form" action="/api/usuarios" method="POST" className="m-3" style={{minWidth:"800px"}} onSubmit={handleSubmit}>
-				<div></div>
+			<form id="usuarios_form" action="/api/usuarios" method="POST" onSubmit={handleSubmit}>
 				{ sucursales && <SelectSearch value={IdSucursal} onChange={ e=>setIdSucursal(e.value) } options={sucursales} name="IdSucursal" placeholder="Sucursal" />}
 				{ empleados  && <SelectSearch value={IdEmpleado} onChange={ e=>setIdEmpleado(e.value) } options={empleados}  name="IdEmpleado" placeholder="Empleado" />}
 
-				<CampoInput 	label="Nombre de Usuario" 		value={usuario} 		onChange={ e=>setUsuario(e.target.value) } 			name="username"			type="text" 	autoComplete="username" 	className="mt-3" autoFocus/>
+				<CampoInput 	label="Nombre de Usuario" 		value={usuario} 		onChange={ e=>setUsuario(e.target.value) } 			name="username"			type="text" 	autoComplete="username"/>
 				<div className="contraseña">
 					<CampoInput label="Contraseña" 				value={password} 		onChange={ e=>setPassword(e.target.value) } 		name="password" 		type="password"	autoComplete="new-password" className="mr-5"/>
 					<CampoInput label="Confirmar contraseña"	value={passwordConfirm} onChange={ e=>setPasswordConfirm(e.target.value) }	name="passwordConfirm"	type="password"	autoComplete="new-password"/>
@@ -175,7 +172,7 @@ const UsuarioForm = ({ Usuario, closeModal }) => {
 					})}
 				</div>
 
-				<BotonLetras className="mt-3" type="submit">{Usuario.IdUsuario ? "Actualizar" : "Agregar"}</BotonLetras>
+				<BotonLetras className="mt-3" type="submit">{Usuario.IdUsuario ? "Actualizar" : "Guardar"}</BotonLetras>
 			</form>
 		</>
 	);

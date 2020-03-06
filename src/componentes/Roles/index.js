@@ -61,11 +61,9 @@ const Roles = () => {
     if (Rol) return <Form {...{setRol, Rol}} />
 
     return (
-        <div className="container p-4">
+        <div className="container py-4">
             <div className="d-flex justify-content-end mb-3">
-                <BotonLetras
-                    onClick={ ()=>setRol({Nombre:"", Empresas:[]}) }
-                >
+                <BotonLetras onClick={ ()=>setRol({Nombre:"", Empresas:[]}) }>
                     <i className="fa fa-plus"/> Nuevo Rol
                 </BotonLetras>
             </div>

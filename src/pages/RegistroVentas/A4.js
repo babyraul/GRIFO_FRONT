@@ -38,14 +38,14 @@ export async function crearDocPDF(DetallesVenta, Venta) {
   const EmpresaTittleStyle = new Style(10, "bold", 1.5);
   const EmpresaTittleSection = new Section(
     doc,
-    130,
-    40,
+    145,
+    21,
     EmpresaTittleStyle,
     60
   );
 
   EmpresaTittleSection.write(Venta.Empresa.toUpperCase(), EmpresaTittleStyle);
-
+  EmpresaTittleSection.write(Venta.Ruc)
   const EmpresaDataStyle = new Style(8, "normal", 1.5);
   //   const EmpresaDataSection = new Section(doc, 145, 44, 60);
   const EmpresaDataSection = new Section(
@@ -55,25 +55,25 @@ export async function crearDocPDF(DetallesVenta, Venta) {
     EmpresaDataStyle,
     EmpresaTittleSection.width
   );
+  
   EmpresaDataSection.write(Venta.Direccion.toUpperCase());
-  EmpresaDataSection.write(Venta.Sucursal.toUpperCase());
-  /** **/
+  EmpresaDataSection.write(Venta.Sucursal.toUpperCase());  
 
-  doc.setFontSize(12);
-  doc.setFontType("normal");
-  doc.text(Venta.Ruc, 145, 16);
-
-  doc.setFontSize(12);
-  doc.setFontType("bold");
-  doc.text(Venta.TipoComprobante.toUpperCase(), 145, 21);
-
-  doc.setFontType("bold");
-  doc.setFontSize(14);
-  doc.text(
-    Venta.Serie.toUpperCase() + " - " + Venta.NumeroComprobante,
-    145,
-    26
+ 
+  const ComprobanteStyle = new Style(10, "bold", 1.5);
+  const ComprobanteSection = new Section(
+    doc,
+    EmpresaDataSection.x,
+    EmpresaDataSection.y + 4,
+    ComprobanteStyle,
+    EmpresaDataSection.x - 20
   );
+
+  ComprobanteSection.write(Venta.TipoComprobante.toUpperCase(), ComprobanteStyle);
+  ComprobanteSection.write(Venta.Serie.toUpperCase() + " - " + Venta.NumeroComprobante, ComprobanteStyle)
+  
+ doc.rect(ComprobanteSection.x - 2, ComprobanteSection.y - 16, 40,  13)
+   
 
   /** Cliente */
 

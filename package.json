@@ -8,6 +8,7 @@
     "@react-pdf/renderer": "^1.6.8",
     "bootstrap": "^4.3.1",
     "cheerio": "^1.0.0-rc.3",
+    "contatrib-utils": "file:../utils",
     "firebase": "^6.6.0",
     "html2canvas": "^1.0.0-rc.5",
     "jquery": "^3.4.1",
@@ -36,6 +37,7 @@
     "react-simple-keyboard": "^2.0.4",
     "react-table": "^6.10.0",
     "react-to-pdf": "0.0.10",
+    "recharts": "^2.0.0-beta.1",
     "redux": "^4.0.4",
     "sweetalert": "^2.1.2",
     "xlsx": "^0.15.1"
