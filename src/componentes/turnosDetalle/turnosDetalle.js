@@ -346,7 +346,7 @@ class turnosDetalle extends React.Component{
 
         const logoP = loadLogoByRUC(this.state.dataTur.turnos[0].Ruc,"logo"); //Cambiar por Files/Logos
         const logo = await logoP;
-        doc.addImage(logo, "JPEG", 9, 9, 45, 0);
+        doc.addImage(logo, "JPEG", 5, 5, 60, 15);
 
         const turnDetalle = this.state.dataTur.turnos.filter((obj) => {
             return obj.IdTurnoCaja == this.state.IdTurno
