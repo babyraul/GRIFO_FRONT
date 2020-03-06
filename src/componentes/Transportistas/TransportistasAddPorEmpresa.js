@@ -34,7 +34,8 @@ class TransportistasAdd extends React.Component{
               this.setState({ 
                   dataEmpleados: data.empleados, 
                   isLoading: false }); 
-                  console.log(data)}
+                //   console.log(data)
+                }
             ).catch(error => this.setState({ error, isLoading: false }));
         //console.log(this.state.data)
     }
@@ -55,12 +56,12 @@ class TransportistasAdd extends React.Component{
         this.setState({
             [e.target.name]: e.target.value,
         });
-        console.log(e.target.name, e.target.value)
+        // console.log(e.target.name, e.target.value)
     };
 
     newTransportista = () => {
         try{
-        console.log("Registrado")
+        // console.log("Registrado")
         fetch(`/api/Transportistas/addPorEmpresa/`,{
                 method:'POST',
                 body:JSON.stringify({

@@ -67,12 +67,6 @@ export const BotonCerrarCajaLetras = botonGenerator (
                                                     "Cancelar"
                                                   );
 
-export const BotonAbrirCajaLetras = botonGenerator (
-                                                    "boton__VerdeApertura--letras ",
-                                                    (<span>Aperturar Caja</span>),
-                                                    "Aperturar"
-                                                  );
-
 export const BotonBuscar = botonGenerator (
                                             "boton__pequeno--g",
                                             (<i className="fas fa-download"/>),
@@ -129,3 +123,5 @@ export const BotonVehiculos = botonGenerator("boton__Negro--SinLetras",(<i class
 export const BotonConductores = botonGenerator("boton__verdeOscuro",(<i className="fas fa-truck"></i>));
 export const BotonCheck = botonGenerator("boton__verdeClaro--Pequeño",(<i className="fas fa-check-square"></i>));
 export const BotonConfiguracion = botonGenerator("boton__outline-pequeno--yConf",(<i className="fas fa-cogs"></i>));
+
+export const BotonSearchCliente = botonGenerator("boton__verdeClaro",(<i className="fas fa-search"/>));

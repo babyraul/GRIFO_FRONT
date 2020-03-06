@@ -1,6 +1,6 @@
 import React from 'react';
 import {Link} from 'react-router-dom';
-import PageLoading from './PageLoading';
+import PageLoading from '../PageLoading';
 import ClienteForm from "./ClientesForm";
 import { async } from 'q';
 
@@ -358,6 +358,7 @@ class ClientesEditar extends React.Component{
 
 
     render(){
+        debugger
         /* SI HUBO ERROR AL CARGAR LA DATA MOSTRAMOS EL ERROR */
         /* ================================================== */
         if(this.state.error){
@@ -366,7 +367,7 @@ class ClientesEditar extends React.Component{
 
         /* MOSTRAMOS UN PRE-LOAD AL CARGAR LA DATA */
         /* ================================================== */
-        if(this.state.loading === true && this.state.data=== undefined){
+        if(this.state.loading === true && (this.state.data.results=== undefined || this.state.data.results.length===0)){
             return <PageLoading/>;
         }
 

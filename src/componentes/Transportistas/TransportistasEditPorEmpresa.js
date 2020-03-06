@@ -48,7 +48,7 @@ class TransportistasEditPorEmpresa extends React.Component{
     }
 
     async getEmpleados(IdTransportista) {
-        console.log(IdTransportista)
+        // console.log(IdTransportista)
         await fetch(`/api/transportistas/empleadosPorEmpresa/${IdTransportista}`)
             .then(response => response.json())
             .then(data => {
@@ -56,7 +56,7 @@ class TransportistasEditPorEmpresa extends React.Component{
                     dataEmpleados: data.empleados, 
                     loading: false 
                 }); 
-                console.log(data)
+                // console.log(data)
                 }
             ).catch(error => this.setState({ error, loading: false }));
         //console.log(this.state.data)
@@ -70,7 +70,7 @@ class TransportistasEditPorEmpresa extends React.Component{
         this.setState({
             [e.target.name]: e.target.value,
         });
-        console.log(e.target.name, e.target.value)
+        // console.log(e.target.name, e.target.value)
     };
 
     handleEmpleadoChange(e){
