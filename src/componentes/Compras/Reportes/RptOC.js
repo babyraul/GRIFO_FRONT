@@ -311,7 +311,7 @@ function RptOC (props) {
           <Page style={Estilos.page}>
               <View style={Estilos.header}>
                   <View style={Estilos.emp_logo}>
-                      <Image source={`${process.env.REACT_APP_API_FACTURADOR_URL}/descargas/logo/${props.caboc.RucEmpresa}`} /> 
+                      <Image source={`${process.env.REACT_APP_API_FACTURADOR_URL}/descargas/img/${props.caboc.RucEmpresa}/logo`} /> 
                   </View>
                   <View style={Estilos.emp_info}>
                         <Text style={Estilos.emp_info_title}>{`Orden de Compra N°${props.caboc.Numero}`}</Text>
