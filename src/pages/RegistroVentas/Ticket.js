@@ -43,7 +43,7 @@ async function printTicket(DetallesVenta, Venta) {
   const pageWidth =
     doc.internal.pageSize.width || doc.internal.pageSize.getWidth();
 
-  const logoP = loadLogoByRUC(Venta.Ruc);
+  const logoP = loadLogoByRUC(Venta.Ruc,'logo');
   const logo = await logoP;
   doc.addImage(logo, "PNG", 20, 1, 40, 30);
 

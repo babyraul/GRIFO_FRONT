@@ -224,7 +224,7 @@ class Empresas extends React.Component{
         //Inicia el documento
         let doc = new jsPDF({});
 
-        const logoP = this.loadImage(this.state.dataSucursal[0].Ruc); //Cambiar por Files/Logos
+        const logoP = this.loadImage(this.state.dataSucursal[0].Ruc, "logo"); //Cambiar por Files/Logos
         const logo = await logoP;
         doc.addImage(logo, "JPEG", 5, 5, 60, 15);
         doc.addImage(codBar.src, "JPEG", 78, 5, 40, 11);
@@ -565,7 +565,7 @@ class Empresas extends React.Component{
         }
       }
 
-      loadImage = async(url) => {
+      loadImage = async(url, tipoImagen) => {
         const response = await fetch(``);
         const data = response
         return new Promise(resolve => {
@@ -576,7 +576,7 @@ class Empresas extends React.Component{
           // img.style.width = "40px";
           
           // console.log("getLogos ",data)
-          img.src = `${process.env.REACT_APP_API_FACTURADOR_URL}/descargas/logo/${url}`
+          img.src = `${process.env.REACT_APP_API_FACTURADOR_URL}/download/img/${this.state.Ruc}/${tipoImagen}`;
         });
       }
 
