@@ -4,6 +4,7 @@
   justify-content: space-between;
   align-items: center;
   height: 100%;
+ 
 }
 .dashboard__content {
   flex-basis: 20%;
@@ -11,10 +12,11 @@
   align-items: stretch;
   justify-content: center;
   width: 100%;
-  margin-top: 15%;
+  margin-top: 0px;
   padding-right: 5%;
   padding-left: 5%;
   flex-wrap: wrap;
+  margin-bottom: 10%;
 }
 
 .dashboard__content--item-d {
@@ -97,9 +99,9 @@
 
 .dashboard__footer {
   display: flex;
-  margin-top: 10px;
+  margin-top: 0px;
   justify-content: flex-end;
   align-items: flex-start;
   width: 100%;
-  padding: 30px;
+  padding: 5px;
 }

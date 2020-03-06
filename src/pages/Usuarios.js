@@ -101,7 +101,7 @@ const Usuarios = () => {
 
     return (
         <>
-            <div className="container p-4">
+            <div className="container py-4">
                 <div className="d-flex justify-content-end mb-2">
                     <BotonLetras onClick={ ()=>setUsuario({Roles:[]}) }>
                         <i className="fa fa-plus"/> Nuevo Usuario
@@ -120,6 +120,7 @@ const Usuarios = () => {
             <Modal
                 isOpen={ usuario!==null }
                 onClose={ ()=>setUsuario(null) }
+                title="Nuevo Usuario"
             >
                 <UsuarioForm
                     closeModal={ ()=>setUsuario(null) }
