@@ -2,6 +2,7 @@ import React from 'react';
 import { BrowserRouter, Switch, Route } from 'react-router-dom';
 import { Provider } from 'react-redux';
 import store from './redux/store';
+import useGetSesion from './helpers/useGetSesion';
 import './App.css';
 
 
@@ -20,15 +21,13 @@ import 'bootstrap/dist/js/bootstrap.js';
  *           SUBRUTAS           *
  ********************************/
 import EmpresaRoute from './Middlewares/routes/EmpresaRoute';
+import NotasCredito from './componentes/NotasCredito';
 
 
 /***************************************
  *             MIDDLEWARES             *
  ***************************************/
-import Layout from './Layout';
 import RouterConLogin from "./Middlewares/RouterConLogin"
-import RouterConSesion from "./Middlewares/RouterConSesion"
-
 
 /*******************************
  *           PAGINAS           *
@@ -61,7 +60,6 @@ import CPV from './componentes/PuntoVenta/ConfigPuntoVenta';
 import Login from './pages/Login';
 import Usuarios from './pages/Usuarios';
 import Roles from './componentes/Roles';
-import NotasCredito from './componentes/NotasCredito';
 import Landing from './Landing';
 import Productos from './pages/Productos';
 import NewProduct from './pages/NewProduct';
@@ -107,17 +105,21 @@ import ReportesStock from './pages/ReportesStocks';
 import MovimientosAlmacen from './componentes/MovimientosAlmacen/MovimientoAlmacenLista';
 
 
+const Sesion = ({children}) => {
+  useGetSesion(); // Obtener la sesion y guardarla en la store de Redux
+  return <>{children}</>
+}
+
 function App() {
   return (
     <Provider store={store}>
       <BrowserRouter>
-        <Layout>
+        <Sesion>
           <Switch>
-            <RouterConSesion exact path="/" component={Landing} />
-            <Route exact path="/usuarios" component={Usuarios} />
-            <Route exact path="/roles" component={Roles} />
-            <Route path="/notascredito" component={NotasCredito} />
             <Route exact path="/login" component={Login} />
+            <RouterConLogin exact path="/" component={Landing} />
+            <RouterConLogin exact path="/usuarios" component={Usuarios} />
+            <RouterConLogin exact path="/roles" component={Roles} />
             <RouterConLogin exact path="/empleados" component={Empleados} />
             <RouterConLogin exact path="/empleados/master" component={EmpleadosMaster} />
             <RouterConLogin exact path="/empleados/edit/:IdEmpleado" component={EditarEmpleado} />
@@ -138,10 +140,10 @@ function App() {
             <RouterConLogin exact path="/empresas/Transportistas" component={EmpresasTransportistas} />
             <RouterConLogin exact path="/empresas/config/:id" component={EmpresasConfig} />
             <RouterConLogin exact path="/empresas/configFacEl/:id" component={EmpresasConfigFacEl} />
-            <Route exact path="/listaclientes" component={ClientesListaContainer} />
-            <Route exact path="/nuevocliente" component={ClientesNuevo} />
-            <Route exact path="/cliente/:idcliente/editar" component={ClientesEditar} />
-            <Route exact path="/cliente/combolist" component={ComboList} /> 
+            <RouterConLogin exact path="/listaclientes" component={ClientesListaContainer} />
+            <RouterConLogin exact path="/nuevocliente" component={ClientesNuevo} />
+            <RouterConLogin exact path="/cliente/:idcliente/editar" component={ClientesEditar} />
+            <RouterConLogin exact path="/cliente/combolist" component={ComboList} />
             <RouterConLogin exact path="/listapv" component={CPV} />
             {/* <Route exact path="/listamenus" component={Menu} /> */}
             <RouterConLogin exact path="/productos" component={Productos} />
@@ -150,7 +152,6 @@ function App() {
             <RouterConLogin exact path="/AperturarTurnosMovcaja/" component={AperturarTurnosMovcaja} />
             <RouterConLogin exact path="/TurnosDetalle/" component={turnosDetalle} />
             <RouterConLogin exact path="/productos/edit/:IdProducto" component={NewProduct} />
-            {/* <RouterConLogin exact path="/presentaciones/:IdProducto" component={Presentaciones} /> */}
             <RouterConLogin exact path="/preVentas/add" component={PreVentaAdd} />
             <RouterConLogin exact path="/preVentas/edit/:IdPreventa" component={PreVentaEdit} />
             <RouterConLogin exact path="/preVentas/preventasList" component={PreventasList} />
@@ -194,10 +195,11 @@ function App() {
             {/*****************************
               *           RUTAS           *
               *****************************/}
-            <Route path="/empresa" component={EmpresaRoute} />
+            <RouterConLogin path="/empresa" component={EmpresaRoute} />
+            <RouterConLogin path="/notascredito" component={NotasCredito} />
 
           </Switch>
-        </Layout>
+        </Sesion>
       </BrowserRouter>
     </Provider>
   );

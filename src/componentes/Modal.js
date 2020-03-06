@@ -20,14 +20,16 @@ function Modal({ isOpen, handleKeyUp, onClose, children, title }) {
       onMouseDown={onClose}
       tabIndex="-1"
     >
-      <div className="Modal__container" onMouseDown={e => e.stopPropagation()}>
-        <div className="modal-header">
-          <h5 className="modal-header-title">{title}</h5>
-          <button className="close" onClick={onClose} autoFocus={true}>
+      <div className="contenedor" onMouseDown={e => e.stopPropagation()}>
+        <div className="header">
+          <label>{title}</label>
+          <button className="close" onClick={onClose}>
             <i className="fa fa-window-close"></i>
           </button>
         </div>
-        {children}
+        <div className="body">
+          {children}
+        </div>
       </div>
     </div>,
     document.getElementById("modal")
