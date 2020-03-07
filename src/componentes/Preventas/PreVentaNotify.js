@@ -131,3 +131,13 @@ export function notificationPreventaVacia() {
     timeout: 2000
   }).show();
 }
+
+export function notificationPreProcesarValeVacia() {
+  new Noty({
+    type: "warning",
+    theme: "bootstrap-v4",
+    layout: "topCenter",
+    text: `ESCOJA LOS PRODUCTOS A VENDER`,
+    timeout: 2000
+  }).show();
+}
