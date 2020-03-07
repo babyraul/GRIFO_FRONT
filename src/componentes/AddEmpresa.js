@@ -354,19 +354,26 @@ newEmpresa = async(e) =>{
                 'Content-Type':'application/json'
             }
         })
-        .then(({data_tables, error}) => { //data tables arreglo de tablas
+        .then(async({data_tables, error}) => { //data tables arreglo de tablas
             const [table_data] = data_tables;
             if (!error) {
               const [{ IdEmpresa }] = table_data;
               this.setState({ IdEmpresaNew: IdEmpresa });
-              this.props.history.push("/empresas/");
+              
+
+              //Se guarda el logo y la firma
+              const respuesta = await fetch(`${process.env.REACT_APP_API_FACTURADOR_URL}/upload/img/${this.state.Ruc}/logo`, {method: "POST", body: this.state.formDataL});
+                const rpt = await respuesta.json();
+                const respuesta2 = await fetch(`${process.env.REACT_APP_API_FACTURADOR_URL}/upload/img/${this.state.Ruc}/firma`, {method: "POST", body: this.state.formDataF});
+                const rpt2 = await respuesta2.json();
+                
+                this.props.history.push("/empresas/");
+
             }
           })
         .catch(err=>console.log(err))
         //Guardar Logo Back
-        const respuesta = await fetch(`${process.env.REACT_APP_API_FACTURADOR_URL}/upload/img/${this.state.Ruc}/logo`, {method: "POST", body: this.state.formDataL});
-        const rpt = await respuesta.json();
-
+        
         // fetch('/api/empresas/Logos/Subir',{
         //     method:'POST',
         //     body:this.state.pruebaLogo
@@ -381,8 +388,7 @@ newEmpresa = async(e) =>{
         // })
         // .then(res=>res.json())
         // .catch(err=>console.log(err))
-        const respuesta2 = await fetch(`${process.env.REACT_APP_API_FACTURADOR_URL}/upload/img/${this.state.Ruc}/firma`, {method: "POST", body: this.state.formDataF});
-        const rpt2 = await respuesta2.json();
+        
     } else {
         notificationError()
     }

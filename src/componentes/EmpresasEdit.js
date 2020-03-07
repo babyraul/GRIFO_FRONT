@@ -651,12 +651,16 @@ DistritoChange = (event)=>{
         // console.log("error: ",error)
           const [table_data] = data_tables;
           if (!error) {
-            // console.log("if")
-            this.props.history.push("/empresas/");
+            
+
+            //Se guarda el logo y la firma
             const respuesta = await fetch(`${process.env.REACT_APP_API_FACTURADOR_URL}/upload/img/${this.state.Ruc}/logo`, {method: "POST", body: this.state.formDataL});
             const rpt = await respuesta.json();
             const respuesta2 = await fetch(`${process.env.REACT_APP_API_FACTURADOR_URL}/upload/img/${this.state.Ruc}/firma`, {method: "POST", body: this.state.formDataF});
         const rpt2 = await respuesta2.json();
+        
+        // console.log("if")
+            this.props.history.push("/empresas/");
           }
       })
       .catch(err => console.log(err))
