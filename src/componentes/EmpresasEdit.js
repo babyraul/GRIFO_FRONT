@@ -647,18 +647,21 @@ DistritoChange = (event)=>{
               'Content-Type': 'application/json'
             }
         })
-      .then(({data_tables, error}) => { //data tables arreglo de tablas
-        console.log("error: ",error)
+      .then(async({data_tables, error}) => { //data tables arreglo de tablas
+        // console.log("error: ",error)
           const [table_data] = data_tables;
           if (!error) {
             // console.log("if")
             this.props.history.push("/empresas/");
+            const respuesta = await fetch(`${process.env.REACT_APP_API_FACTURADOR_URL}/upload/img/${this.state.Ruc}/logo`, {method: "POST", body: this.state.formDataL});
+            const rpt = await respuesta.json();
+            const respuesta2 = await fetch(`${process.env.REACT_APP_API_FACTURADOR_URL}/upload/img/${this.state.Ruc}/firma`, {method: "POST", body: this.state.formDataF});
+        const rpt2 = await respuesta2.json();
           }
       })
       .catch(err => console.log(err))
 
-      const respuesta = await fetch(`${process.env.REACT_APP_API_FACTURADOR_URL}/upload/img/${this.state.Ruc}/logo`, {method: "POST", body: this.state.formDataL});
-        const rpt = await respuesta.json();
+      
 
         // fetch('/api/empresas/Logos/Subir',{
         //     method:'POST',
@@ -674,9 +677,8 @@ DistritoChange = (event)=>{
         // })
         // .then(res=>res.json())
         // .catch(err=>console.log(err))
-        const respuesta2 = await fetch(`${process.env.REACT_APP_API_FACTURADOR_URL}/upload/img/${this.state.Ruc}/firma`, {method: "POST", body: this.state.formDataF});
-        const rpt2 = await respuesta2.json();
-        e.preventDefault()
+        
+        // e.preventDefault()
         //console.log(this.state)
         //this.props.history.push('/empresas');
       } else {
