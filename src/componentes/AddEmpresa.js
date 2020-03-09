@@ -111,7 +111,10 @@ constructor(){
             valueDistrito:'01',
 
             pruebaLogo:new FormData(),
-            pruebaFirma:new FormData()
+            pruebaFirma:new FormData(),
+
+            formDataL: new FormData(),
+            formDataF: new FormData()
         }
         //this.TraerEmpresaPorRUC = this.TraerEmpresaPorRUC.bind(this)
         this.TraerEmpresaPorRUC_API = this.TraerEmpresaPorRUC_API.bind(this)
@@ -139,8 +142,7 @@ constructor(){
 
 SubirLogo = async(e) => {
     var logoInput = document.getElementById('logoInput');
-      let file = logoInput.files[0];
-    let formData = new FormData();
+    let file = logoInput.files[0];
     
     
     var archivoRuta = logoInput.value;
@@ -174,15 +176,14 @@ SubirLogo = async(e) => {
     // this.state.pruebaLogo.append("Logo",e.target.files[0],`${this.state.Ruc}.jpeg`); //El que guarda y esta listo para enviarse al back
     
     
-    formData.append("file", file);  
-    const respuesta = await fetch(`${process.env.REACT_APP_API_FACTURADOR_URL}/upload/img/${this.state.Ruc}/logo`, {method: "POST", body: formData});
-    const rpt = await respuesta.json();
-    console.log(rpt.success)// para controlar si se suve o no
+    this.state.formDataL.append("file", file);  
+    // const respuesta = await fetch(`${process.env.REACT_APP_API_FACTURADOR_URL}/upload/img/${this.state.Ruc}/logo`, {method: "POST", body: formData});
+    // const rpt = await respuesta.json();
+    // console.log(rpt.success)// para controlar si se suve o no
 }
 SubirFirma = async(e) => {
     var FirmaInput = document.getElementById('FirmaInput');
     let file = FirmaInput.files[0];
-    let formData = new FormData();
 
 
     var archivoRuta = FirmaInput.value;
@@ -212,10 +213,10 @@ SubirFirma = async(e) => {
 
 
 
-    formData.append("file", file);  
+    this.state.formDataF.append("file", file);  
     // console.log("FirmaInput: ",FirmaInput.value)
-    const respuesta = await fetch(`${process.env.REACT_APP_API_FACTURADOR_URL}/upload/img/${this.state.Ruc}/firma`, {method: "POST", body: formData});
-    const rpt = await respuesta.json();
+    // const respuesta = await fetch(`${process.env.REACT_APP_API_FACTURADOR_URL}/upload/img/${this.state.Ruc}/firma`, {method: "POST", body: formData});
+    // const rpt = await respuesta.json();
 }
 
 
@@ -305,7 +306,7 @@ EsRussChange = () =>{
     }
     // console.log("EsRussChange: ",this.state.EsRuss)
   }
-newEmpresa = (e) =>{
+newEmpresa = async(e) =>{
     
     let valido = true
     Object.values(this.state.Errores).forEach(val=>{
@@ -353,29 +354,62 @@ newEmpresa = (e) =>{
                 'Content-Type':'application/json'
             }
         })
-        .then(({data_tables, error}) => { //data tables arreglo de tablas
+        .then(async({data_tables, error}) => { //data tables arreglo de tablas
             const [table_data] = data_tables;
             if (!error) {
               const [{ IdEmpresa }] = table_data;
               this.setState({ IdEmpresaNew: IdEmpresa });
-              this.props.history.push("/empresas/");
+
+              // ::API-F:: creacion de empresa en API-FACTURADOR
+              debugger
+              fetch(`${process.env.REACT_APP_API_FACTURADOR_URL}/empresa/add`,{
+                method:'POST',
+                headers: {
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    IdEmpresa: "1",
+                    RUC: this.state.Ruc,
+                    RazonSocial: this.state.RazonSocial,
+                    NombreComercial: this.state.NombreComercial
+                })
+                
+              }).then(()=>{
+                  console.log("empresa creada en API-Facturador")
+              }).catch(e=>{
+                  console.error(e)
+              })
+              // FIN ::API-F::
+
+              //Se guarda el logo y la firma
+              let respuesta = await fetch(`${process.env.REACT_APP_API_FACTURADOR_URL}/upload/img/${this.state.Ruc}/logo`, {method: "POST", body: this.state.formDataL});
+                let rpt = await respuesta.json();
+                let respuesta2 = await fetch(`${process.env.REACT_APP_API_FACTURADOR_URL}/upload/img/${this.state.Ruc}/firma`, {method: "POST", body: this.state.formDataF});
+                let rpt2 = await respuesta2.json();
+                
+                this.props.history.push("/empresas/");
+
             }
           })
         .catch(err=>console.log(err))
         //Guardar Logo Back
-        fetch('/api/empresas/Logos/Subir',{
-            method:'POST',
-            body:this.state.pruebaLogo
-        })
-        .then(res=>res.json())
-        .catch(err=>console.log(err))
+        
+        // fetch('/api/empresas/Logos/Subir',{
+        //     method:'POST',
+        //     body:this.state.pruebaLogo
+        // })
+        // .then(res=>res.json())
+        // .catch(err=>console.log(err))
+
         //Guardar Firma Back
-        fetch('/api/empresas/Firmas/Subir',{
-            method:'POST',
-            body:this.state.pruebaFirma
-        })
-        .then(res=>res.json())
-        .catch(err=>console.log(err))
+        // fetch('/api/empresas/Firmas/Subir',{
+        //     method:'POST',
+        //     body:this.state.pruebaFirma
+        // })
+        // .then(res=>res.json())
+        // .catch(err=>console.log(err))
+        
     } else {
         notificationError()
     }
