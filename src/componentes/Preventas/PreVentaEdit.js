@@ -470,7 +470,7 @@ class PreVentaEdit extends React.Component{
     }
 
     ActualizarPreventaClienteInDB = async(IdCliente) => {
-        console.log(IdCliente,this.state.IdPreventa)
+        //console.log(IdCliente,this.state.IdPreventa)
         try {
             await fetch(`/api/preVentas/PreventaUpdateCliente/${this.state.IdPreventa}`,{
                 method:"PUT",
