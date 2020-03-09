@@ -28,6 +28,7 @@ import NotasCredito from './componentes/NotasCredito';
  *             MIDDLEWARES             *
  ***************************************/
 import RouterConLogin from "./Middlewares/RouterConLogin"
+import RouterConSesion from './Middlewares/RouterConSesion';
 
 /*******************************
  *           PAGINAS           *
@@ -117,7 +118,7 @@ function App() {
         <Sesion>
           <Switch>
             <Route exact path="/login" component={Login} />
-            <RouterConLogin exact path="/" component={Landing} />
+            <RouterConSesion exact path="/" component={Landing} />
             <RouterConLogin exact path="/usuarios" component={Usuarios} />
             <RouterConLogin exact path="/roles" component={Roles} />
             <RouterConLogin exact path="/empleados" component={Empleados} />
