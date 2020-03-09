@@ -102,7 +102,10 @@ class EmpresasEdit extends React.Component {
         valueDistrito:null,
 
         pruebaLogo:new FormData(),
-        pruebaFirma:new FormData()
+        pruebaFirma:new FormData(),
+
+        formDataL: new FormData(),
+        formDataF: new FormData()
     };
       this.handleChange = this.handleChange.bind(this);
       this.getEmpresaById = this.getEmpresaById.bind(this);
@@ -150,13 +153,14 @@ class EmpresasEdit extends React.Component {
           })
         }
       }catch(error){
+          Notify('Hubo un problema con el Logo','warning',1500)
           this.setState({loading: false, error: error})
       }
     }
 
     getFirmas = async() => {
       // debugger
-      this.setState({loading:true, error:null})
+      // this.setState({loading:true, error:null})
       try {
         const response = await fetch(`${process.env.REACT_APP_API_FACTURADOR_URL}/download/img/${this.state.Ruc}/firma`);
         const data = response
@@ -166,10 +170,12 @@ class EmpresasEdit extends React.Component {
           }else{
           this.setState({
             Firma: data.url,
-            loading: true
+            loading: true,
+            // loading: true
           })
         }
       }catch(error){
+        Notify('Hubo un problema con la Firma','warning',1500)
           this.setState({loading: false, error: error})
       }
     }
@@ -178,7 +184,7 @@ class EmpresasEdit extends React.Component {
     // debugger
       var logoInput = document.getElementById('logoInput');
       let file = logoInput.files[0];
-    let formData = new FormData();
+    // let formData = new FormData();
     
     
     var archivoRuta = logoInput.value;
@@ -212,16 +218,16 @@ class EmpresasEdit extends React.Component {
     // this.state.pruebaLogo.append("Logo",e.target.files[0],`${this.state.Ruc}.jpeg`); //El que guarda y esta listo para enviarse al back
     
     
-    formData.append("file", file);  
-    const respuesta = await fetch(`${process.env.REACT_APP_API_FACTURADOR_URL}/upload/img/${this.state.Ruc}/logo`, {method: "POST", body: formData});
-    const rpt = await respuesta.json();
-    console.log(rpt.success)// para controlar si se suve o no
+    this.state.formDataL.append("file", file);  
+    // const respuesta = await fetch(`${process.env.REACT_APP_API_FACTURADOR_URL}/upload/img/${this.state.Ruc}/logo`, {method: "POST", body: formData});
+    // const rpt = await respuesta.json();
+    // console.log(rpt.success)// para controlar si se suve o no
   }
   
   SubirFirma = async(e) => {
     var FirmaInput = document.getElementById('FirmaInput');
     let file = FirmaInput.files[0];
-    let formData = new FormData();
+    // let formData = new FormData();
 
 
     var archivoRuta = FirmaInput.value;
@@ -251,10 +257,10 @@ class EmpresasEdit extends React.Component {
 
 
 
-    formData.append("file", file);  
+    this.state.formDataF.append("file", file);  
     // console.log("FirmaInput: ",FirmaInput.value)
-    const respuesta = await fetch(`${process.env.REACT_APP_API_FACTURADOR_URL}/upload/img/${this.state.Ruc}/firma`, {method: "POST", body: formData});
-    const rpt = await respuesta.json();
+    // const respuesta = await fetch(`${process.env.REACT_APP_API_FACTURADOR_URL}/upload/img/${this.state.Ruc}/firma`, {method: "POST", body: formData});
+    // const rpt = await respuesta.json();
     
     // this.state.pruebaFirma.append("Firma",e.target.files[0],`${this.state.Ruc}.jpeg`);
   }
@@ -594,7 +600,7 @@ DistritoChange = (event)=>{
 //         }
 //     }
 // }
-    editEmpresa = (e)=>{
+    editEmpresa = async(e)=>{
       
       let valido = true
     Object.values(this.state.Errores).forEach(val=>{
@@ -641,30 +647,42 @@ DistritoChange = (event)=>{
               'Content-Type': 'application/json'
             }
         })
-      .then(({data_tables, error}) => { //data tables arreglo de tablas
-        console.log("error: ",error)
+      .then(async({data_tables, error}) => { //data tables arreglo de tablas
+        // console.log("error: ",error)
           const [table_data] = data_tables;
           if (!error) {
-            // console.log("if")
+            
+
+            //Se guarda el logo y la firma
+            let respuesta = await fetch(`${process.env.REACT_APP_API_FACTURADOR_URL}/upload/img/${this.state.Ruc}/logo`, {method: "POST", body: this.state.formDataL});
+            let rpt = await respuesta.json();
+            let respuesta2 = await fetch(`${process.env.REACT_APP_API_FACTURADOR_URL}/upload/img/${this.state.Ruc}/firma`, {method: "POST", body: this.state.formDataF});
+        let rpt2 = await respuesta2.json();
+        
+        // console.log("if")
             this.props.history.push("/empresas/");
           }
       })
       .catch(err => console.log(err))
 
-      fetch('/api/empresas/Logos/Subir',{
-          method:'POST',
-          body:this.state.pruebaLogo
-      })
-      .then(res=>res.json())
-      .catch(err=>console.log(err))
-      //Guardar Firma Back
-      fetch('/api/empresas/Firmas/Subir',{
-          method:'POST',
-          body:this.state.pruebaFirma
-      })
-      .then(res=>res.json())
-      .catch(err=>console.log(err))
-        e.preventDefault()
+      
+
+        // fetch('/api/empresas/Logos/Subir',{
+        //     method:'POST',
+        //     body:this.state.pruebaLogo
+        // })
+        // .then(res=>res.json())
+        // .catch(err=>console.log(err))
+
+        //Guardar Firma Back
+        // fetch('/api/empresas/Firmas/Subir',{
+        //     method:'POST',
+        //     body:this.state.pruebaFirma
+        // })
+        // .then(res=>res.json())
+        // .catch(err=>console.log(err))
+        
+        // e.preventDefault()
         //console.log(this.state)
         //this.props.history.push('/empresas');
       } else {
