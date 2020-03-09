@@ -364,9 +364,15 @@ newEmpresa = async(e) =>{
               //Se guarda el logo y la firma
               let respuesta = await fetch(`${process.env.REACT_APP_API_FACTURADOR_URL}/upload/img/${this.state.Ruc}/logo`, {method: "POST", body: this.state.formDataL});
                 let rpt = await respuesta.json();
+                // console.log(rpt.success)
+                if (rpt.success == false){
+                    Notify("No se ha subido correctamente el logo","warning",1500)
+                }
                 let respuesta2 = await fetch(`${process.env.REACT_APP_API_FACTURADOR_URL}/upload/img/${this.state.Ruc}/firma`, {method: "POST", body: this.state.formDataF});
                 let rpt2 = await respuesta2.json();
-                
+                if (rpt2.success == false){
+                    Notify("No se ha subido correctamente la firma","warning",1500)
+                }
                 this.props.history.push("/empresas/");
 
             }
