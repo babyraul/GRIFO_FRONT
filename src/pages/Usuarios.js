@@ -1,12 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import ReactTable from "react-table";
-import matchSorter from 'match-sorter';
 import "react-table/react-table.css";
 import apiFetch from "../helpers/apiFetch"
 import Modal from "../componentes/Modal";
 import UsuarioForm from "../componentes/UsuarioForm";
 import Notify from '../componentes/Notify';
 import { BotonLetras, BotonEditar, BotonDelete } from '../componentes/Plantillas/Botones';
+import { simpleReactTableColumn } from '../helpers/funcionesGlobales';
 
 const Usuarios = () => {
 
@@ -65,23 +65,11 @@ const Usuarios = () => {
 		Notify("Usuario inhabilitado exitosamente");
     }
 
-    // Configurador de columnas para ReactTable
-    const addColumn = (key, NombreMostrar=key) => {
-        return {
-            Header:     NombreMostrar,
-            accessor:   key,
-            filterMethod: (filter, rows) =>
-                matchSorter(rows, filter.value, { keys: [key] }),
-            filterAll: true,
-            style: { alignSelf: "center", paddingInline: "20px" }
-        }
-    }
-
     const columns = [
-        addColumn("Usuario"),
-        addColumn("Empleado"),
-        addColumn("Sucursal"),
-        addColumn("Estado"),
+        simpleReactTableColumn("Usuario"),
+        simpleReactTableColumn("Empleado"),
+        simpleReactTableColumn("Sucursal"),
+        simpleReactTableColumn("Estado"),
 
         // Columna donde están los botones para editar y eliminar usuario
         {
