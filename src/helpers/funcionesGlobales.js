@@ -1,8 +1,6 @@
 import matchSorter from "match-sorter";
 
 export const loadLogoByRUC = async(RUC,tipoImagen) => {
-    const response = await fetch(``);
-    const data = response
     return new Promise(resolve => {
       let img = new Image();
       img.onload = () => resolve(img);
