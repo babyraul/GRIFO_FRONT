@@ -359,7 +359,28 @@ newEmpresa = async(e) =>{
             if (!error) {
               const [{ IdEmpresa }] = table_data;
               this.setState({ IdEmpresaNew: IdEmpresa });
-              
+
+              // ::API-F:: creacion de empresa en API-FACTURADOR
+              debugger
+              fetch(`${process.env.REACT_APP_API_FACTURADOR_URL}/empresa/add`,{
+                method:'POST',
+                headers: {
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    IdEmpresa: "1",
+                    RUC: this.state.Ruc,
+                    RazonSocial: this.state.RazonSocial,
+                    NombreComercial: this.state.NombreComercial
+                })
+                
+              }).then(()=>{
+                  console.log("empresa creada en API-Facturador")
+              }).catch(e=>{
+                  console.error(e)
+              })
+              // FIN ::API-F::
 
               //Se guarda el logo y la firma
               let respuesta = await fetch(`${process.env.REACT_APP_API_FACTURADOR_URL}/upload/img/${this.state.Ruc}/logo`, {method: "POST", body: this.state.formDataL});
