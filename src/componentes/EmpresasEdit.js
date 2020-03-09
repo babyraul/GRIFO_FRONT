@@ -656,9 +656,11 @@ DistritoChange = (event)=>{
             //Se guarda el logo y la firma
             let respuesta = await fetch(`${process.env.REACT_APP_API_FACTURADOR_URL}/upload/img/${this.state.Ruc}/logo`, {method: "POST", body: this.state.formDataL});
             let rpt = await respuesta.json();
+            if(rpt.success == false){
+              Notify("Hubo un error al traer el Logo","warning",1500)
+            }
             let respuesta2 = await fetch(`${process.env.REACT_APP_API_FACTURADOR_URL}/upload/img/${this.state.Ruc}/firma`, {method: "POST", body: this.state.formDataF});
-        let rpt2 = await respuesta2.json();
-        
+            let rpt2 = await respuesta2.json();
         // console.log("if")
             this.props.history.push("/empresas/");
           }
