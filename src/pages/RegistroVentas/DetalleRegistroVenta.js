@@ -11,6 +11,8 @@ import "react-table/react-table.css";
 import matchSorter from "match-sorter";
 import "react-moment";
 import moment from "moment";
+import { BotonLetras } from "../../componentes/Plantillas/Botones";
+import { withRouter } from "react-router-dom";
 
 class DetalleRegistroVenta extends Component {
   constructor(props) {
@@ -574,16 +576,14 @@ class DetalleRegistroVenta extends Component {
 
         <div className="detalles__venta">
           <div className="opciones__venta">
-            {/* {this.state.Venta.Estado !== "ANULADA" && (
-              <button
+            {this.state.Venta.Estado === "ACEPTADO" && (
+              <BotonLetras
                 className="boton__Rojo--letras ml-1 mr-1"
-                onClick={this.handleOnDeleteVenta(
-                  this.state.Venta.IdRegistroVenta
-                )}
+                onClick={() => this.props.history.push(`/notascredito/new/${this.props.match.params.IdRegistroVenta}`)}
               >
-                Anular {<i className="fas fa-trash-alt"></i>}
-              </button>
-            )} */}
+                Nota de Crédito
+              </BotonLetras>
+            )}
             <h4 className="mr-5 align-self-center">
               {String(this.state.Venta.Serie).toUpperCase() +
                 " - " +
