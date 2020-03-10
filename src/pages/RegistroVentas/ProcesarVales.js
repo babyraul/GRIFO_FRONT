@@ -37,7 +37,7 @@ import child_icon_header from "../../componentes/images/icons8-clipboard-52.png"
 import ProcesarValesListCarrito from "./ProcesarValesListCarrito";
 import PageLoading from "../../componentes/PageLoading";
 import ModalBuscarCliente from "../../componentes/Preventas/ModalBuscarCliente";
-import { BotonAdd } from "../../componentes/Plantillas/Botones";
+import { BotonAdd, BotonCancelar } from "../../componentes/Plantillas/Botones";
 
 class ProcesarVales extends Component {
   constructor(props) {
@@ -1594,6 +1594,10 @@ if (filtrarProductos.length === 0) {
                                   {/* *************************
                                       ***BUSCAR CLIENTE POR DOC**
                                       ***************************/}
+                                      <BotonCancelar 
+                                          onClick={()=>this.props.history.goBack()}
+                                          className="mb-2 mt-2"
+                                      />
                                     <BuscarClientePorDoc
                                         DocChange={this.DocChange}
                                         Documento={this.state.Documento}
@@ -1866,6 +1870,10 @@ if (filtrarProductos.length === 0) {
                                   {/* *************************
                                       ***BUSCAR CLIENTE POR DOC**
                                       ***************************/}
+                                      <BotonCancelar 
+                                        onClick={()=>this.props.history.goBack()}
+                                        className="mb-2 mt-2"
+                                    />
                                     <BuscarClientePorDoc
                                         DocChange={this.DocChange}
                                         Documento={this.state.Documento}
