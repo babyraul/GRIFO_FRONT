@@ -23,6 +23,8 @@ export class Style {
       this.doc = doc;
       this.x = x;
       this.y = y;
+      this.startX = x;
+      this.startY = y - this.doc.getTextDimensions("T").h;
       this.endX = x + width;
       this.endY = y + height;
       this.style = style;
@@ -56,12 +58,13 @@ export class Style {
           : [text];
         const startX = align === 'right' ? this.x + this.width : this.x
         this.doc.text(wrappedText, startX, this.y, align);
+        this.endY = this.y;
         this.y += lineHeight * wrappedText.length;
       });
     }
-    getHeight(text) {
+    getHeight(text, style=this.style) {
       const textList = typeof text === "string" ? [text] : text;
-      const { size, type, lineHeightFactor } = this.style;
+      const { size, type, lineHeightFactor } = style;
       this.doc.setFontSize(size);
       this.doc.setFontType(type);
       this.doc.setLineHeightFactor(lineHeightFactor);
