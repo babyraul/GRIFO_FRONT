@@ -56,12 +56,31 @@ class Empleados extends React.Component{
         });
     }
 
-    EstadoChange(e){
-        
-        this.setState({
-            buscarEstado: e.target.value      
-        });
+    EstadoChange(estado){
+      this.setState({
+          buscarEstado: estado      
+      });
     }
+
+    getBotonTipoEstado = (estado,texto) => {
+      /********LOS BOTONES DE BOLETA Y FACTURA SE MUESTRAN NORMAL**** */
+      return(
+          <React.Fragment>
+              <button
+                  type="button"
+                  className={
+                  this.state.buscarEstado == estado.toLowerCase()
+                  ? "empleado__tipo--estado--item--active"
+                  : "empleado__tipo--estado--item"
+                  }
+                  value={this.state.buscarEstado}
+                  onClick={()=>this.EstadoChange(estado.toLowerCase())}
+              >
+              {texto}
+              </button>
+          </React.Fragment>
+      )
+  }
 
     handleSavePDF(e) {
         e.preventDefault();
@@ -229,40 +248,43 @@ class Empleados extends React.Component{
             return(
                 <React.Fragment>
                     <div className="p-5">
-                        <form>
-                            <div className="form-group">
-                                <select className="mr-3" onChange={this.EstadoChange}>
-                                <option value="activo">Activos</option>
-                                <option value="inactivo">Inactivos</option>
-                                <option value="suspendido">Suspendidos</option>
-                            </select>
-                                <div className="mr-4 mb-2">
-                                  <BotonAdd
-                                    className = "ml-2" 
-                                    to="/empleados/add/" 
-                                    title="Nuevo Empleado"
-                                  />
-                                  <BotonPDF
-                                    className = "ml-2 mr-2"  
-                                    title="Guardar PDF"
-                                    onClick={(e)=>this.handleSavePDF(e)}
-                                  />
-                                  <ExcelFile
-                                      element={
-                                          <BotonExcel type="button" title="Guardar Excel"/>
-                                      }
-                                      filename={`relación_Empleados`}
-                                      >
-                                      <ExcelSheet
-                                          dataSet={dataExport}
-                                          name="EmpleadosFile"
-                                      >
-                                      </ExcelSheet>
-                                  </ExcelFile>
-                                </div>
-                            </div>
+                      <div className="empleados__container_data">
+                        <div className="form-group">
+                          <div className="preventa__tipo--comprobante">
+                              {/* *******TIPOS DE COMPROBANTES DE PAGO********* */}
+                                  { this.getBotonTipoEstado("activo","Activos") }
+                                  { this.getBotonTipoEstado("inactivo","Inactivos") }
+                                  { this.getBotonTipoEstado("suspendido","Suspendidos") }
+                              {/* ********************************************* */}
+                          </div>
+                          <div className="mr-4 mb-2">
+                            <BotonAdd
+                              className = "ml-2" 
+                              to="/empleados/add/" 
+                              title="Nuevo Empleado"
+                            />
+                            <BotonPDF
+                              className = "ml-2 mr-2"  
+                              title="Guardar PDF"
+                              onClick={(e)=>this.handleSavePDF(e)}
+                            />
+                            <ExcelFile
+                                element={
+                                    <BotonExcel type="button" title="Guardar Excel"/>
+                                }
+                                filename={`relación_Empleados`}
+                                >
+                                <ExcelSheet
+                                    dataSet={dataExport}
+                                    name="EmpleadosFile"
+                                >
+                                </ExcelSheet>
+                            </ExcelFile>
+                          </div>
+                        </div>
+                      </div>
+                        
                             
-                        </form>
                         <div>
                             <PageLoading />
                         </div>
@@ -283,66 +305,21 @@ class Empleados extends React.Component{
                 return(
                     <React.Fragment>
                         <div className="p-5">
-                            <form>
-                                <div className="form-group">
-                                    <select className="mr-3" onChange={this.EstadoChange}>
-                                        <option value="activo">Activos</option>
-                                        <option value="inactivo">Inactivos</option>
-                                        <option value="suspendido">Suspendidos</option>
-                                    </select>
-                                    <div className="mr-4 mb-2">
-
-                                        <BotonAdd
-                                          className = "ml-2" 
-                                          to="/empleados/add/" 
-                                          title="Nuevo Empleado"
-                                        />
-                                        <BotonPDF
-                                          className = "ml-2 mr-2"  
-                                          title="Guardar PDF"
-                                          onClick={(e)=>this.handleSavePDF(e)}
-                                        />
-                                        <ExcelFile
-                                            element={
-                                                <BotonExcel type="button" title="Guardar Excel"/>
-                                            }
-                                            filename={`relación_Empleados`}
-                                            >
-                                            <ExcelSheet
-                                                dataSet={dataExport}
-                                                name="EmpleadosFile"
-                                            >
-                                            </ExcelSheet>
-                                        </ExcelFile>
-                                    </div>
-                                </div>
-                                
-                            </form>
-                            <div className="mt-3">
-                                <h3>No hay Resultados</h3>
-                            </div>
-                        </div>
-                    </React.Fragment>
-                )
-            }
-            return(
-            <React.Fragment>
-                <div className="p-5">
-                    <form>
-                        <div className="form-group">
-                            <select className="mr-3" onChange={this.EstadoChange}>
-                                <option value="activo">Activos</option>
-                                <option value="inactivo">Inactivos</option>
-                                <option value="suspendido">Suspendidos</option>
-                            </select>
-                            <div className="mr-4 mb-2">
-
+                          <div className="empleados__container_data">
+                            <div className="form-group">
+                              <div className="preventa__tipo--comprobante">
+                                  {/* *******TIPOS DE COMPROBANTES DE PAGO********* */}
+                                      { this.getBotonTipoEstado("activo","Activos") }
+                                      { this.getBotonTipoEstado("inactivo","Inactivos") }
+                                      { this.getBotonTipoEstado("suspendido","Suspendidos") }
+                                  {/* ********************************************* */}
+                              </div>
+                              <div className="mr-4 mb-2">
                                 <BotonAdd
                                   className = "ml-2" 
                                   to="/empleados/add/" 
                                   title="Nuevo Empleado"
                                 />
-
                                 <BotonPDF
                                   className = "ml-2 mr-2"  
                                   title="Guardar PDF"
@@ -360,19 +337,64 @@ class Empleados extends React.Component{
                                     >
                                     </ExcelSheet>
                                 </ExcelFile>
+                              </div>
                             </div>
-                        </div>         
-                    </form>
+                          </div>
 
-                    <div className="row">
-                        {/* ******************************
-                        *****TABLA LISTA DE EMPLEADOS*****
-                        **********************************/}
-                        <EmpleadosList
-                            filtrarEmpleados={filtrarEmpleados}
-                            link="/empleados/edit/"
-                        />
+                            <div className="p-5">
+                                <h3>No hay Resultados</h3>
+                            </div>
+                        </div>
+                    </React.Fragment>
+                )
+            }
+            return(
+            <React.Fragment>
+                <div className="p-5">
+                  <div className="empleados__container_data">
+                      <div className="form-group">
+                        <div className="preventa__tipo--comprobante">
+                            {/* *******TIPOS DE COMPROBANTES DE PAGO********* */}
+                                { this.getBotonTipoEstado("activo","Activos") }
+                                { this.getBotonTipoEstado("inactivo","Inactivos") }
+                                { this.getBotonTipoEstado("suspendido","Suspendidos") }
+                            {/* ********************************************* */}
+                        </div>
+                        <div className="docEmp">
+                          <BotonAdd
+                            className = "ml-2" 
+                            to="/empleados/add/" 
+                            title="Nuevo Empleado"
+                          />
+                          <BotonPDF
+                            className = "ml-2 mr-2"  
+                            title="Guardar PDF"
+                            onClick={(e)=>this.handleSavePDF(e)}
+                          />
+                          <ExcelFile
+                              element={
+                                  <BotonExcel type="button" title="Guardar Excel"/>
+                              }
+                              filename={`relación_Empleados`}
+                              >
+                              <ExcelSheet
+                                  dataSet={dataExport}
+                                  name="EmpleadosFile"
+                              >
+                              </ExcelSheet>
+                          </ExcelFile>
+                        </div>
+                      </div>
                     </div>
+                  <div className="p-5">
+                      {/* ******************************
+                      *****TABLA LISTA DE EMPLEADOS*****
+                      **********************************/}
+                      <EmpleadosList
+                          filtrarEmpleados={filtrarEmpleados}
+                          link="/empleados/edit/"
+                      />
+                  </div>
                 </div>
             </React.Fragment>
             )
