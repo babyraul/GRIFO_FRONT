@@ -13,6 +13,7 @@ class BuscarClientePorDoc extends React.Component {
             >
               <i className="fa fa-user-plus" title="Nuevo Cliente"></i>
             </button> */}
+            
             <BotonAddCliente
               onClick={this.props.handleClickNuevo}
               title="Nuevo Cliente"
