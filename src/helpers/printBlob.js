@@ -115,7 +115,7 @@
  * 
  * @param {URL} sURL - lo que resulta de `doc.output("bloburl")` (**jsPDF**)
  */
-const print = sURL => {
+const printBlob = sURL => {
     const oHiddFrame = document.createElement("iframe");
     oHiddFrame.style.position = "fixed";
     oHiddFrame.style.visibility = "hidden";
@@ -124,4 +124,4 @@ const print = sURL => {
     setTimeout( ()=>document.body.removeChild(oHiddFrame), 60000) // Eliminar `iframe` luego de 1m, para liberar RAM
 }
 
-export default print;
+export default printBlob;

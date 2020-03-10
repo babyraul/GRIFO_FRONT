@@ -1,11 +1,11 @@
 import jsPDF from "jspdf";
 import QRCode from "qrcode";
-import { Style, Section } from "./ClasesImpresion";
-import { VALE } from "../../Global";
+import { Style, Section } from "../pages/RegistroVentas/ClasesImpresion";
+import { VALE } from "../Global";
 import "react-moment";
 import moment from "moment";
-import {loadLogoByRUC,loadImagePublic} from "../../helpers/funcionesGlobales";
-import print from "../../helpers/print";
+import {loadLogoByRUC,loadImagePublic} from "./funcionesGlobales";
+import printBlob from "./printBlob";
 
 export async function crearDocPDF(DetallesVenta, Venta) {
   // chrome://restart
@@ -300,7 +300,7 @@ const printA4 = async (DetallesVenta, Venta)=> {
   doc.autoPrint();
   const bloburl = doc.output("bloburl");
 
-  print(bloburl)
+  printBlob(bloburl)
 }
 
 export default printA4;

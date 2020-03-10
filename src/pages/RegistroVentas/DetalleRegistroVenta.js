@@ -1,5 +1,5 @@
 import React, { Component } from "react";
-import printA4 from "./A4";
+import printA4 from "../../helpers/A4";
 import "./styles/Pagos.css";
 import printTicket from "./Ticket";
 import swal from "sweetalert";
