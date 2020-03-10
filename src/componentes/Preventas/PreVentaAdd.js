@@ -27,7 +27,7 @@ import { RUC, BOLETA, VALE, FACTURA } from "../../Global.js";
 import PreventaModalDescuentos from "./PreventaModalDescuentos.js";
 import { calcularVenta, setPreciosYDescuento, setValorUnitario } from "../../helpers/calcularVenta.js";
 import ModalBuscarCliente from "./ModalBuscarCliente.js";
-import { BotonLetras } from "../Plantillas/Botones.js";
+import { BotonLetras, BotonCancelar } from "../Plantillas/Botones.js";
 
 class PreVentaAdd extends React.Component{
     constructor(){
@@ -1521,6 +1521,10 @@ class PreVentaAdd extends React.Component{
                         {/* *************************
                           ***BUSCAR CLIENTE POR DOC**
                         ***************************/}
+                        <BotonCancelar
+                            onClick={()=>this.props.history.goBack()}
+                            className="mb-2 mt-2"
+                        />
                         <BuscarClientePorDoc
                             DocChange={this.DocChange}
                             Documento={this.state.Documento}
@@ -1816,6 +1820,10 @@ class PreVentaAdd extends React.Component{
                         {/* *************************
                           ***BUSCAR CLIENTE POR DOC**
                         ***************************/}
+                        <BotonCancelar 
+                            onClick={()=>this.props.history.goBack()}
+                            className="mb-2 mt-2"
+                        />
                         <BuscarClientePorDoc
                             DocChange={this.DocChange}
                             Documento={this.state.Documento}
