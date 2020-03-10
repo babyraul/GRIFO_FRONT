@@ -71,14 +71,35 @@ class EmpleadosMaster extends React.Component{
         });
     }
 
-    EstadoChange(e){
+    EstadoChange(estado){
+        //console.log(estado, this.state.buscarEstado)
         this.setState({
-            buscarEstado: e.target.value      
+            buscarEstado: estado      
         });
     }
 
     EmpresaChange = e => {
         this.setState({ buscarEmpresa: e.target.value });
+    }
+
+    getBotonTipoEstado = (estado,texto) => {
+        /********LOS BOTONES DE BOLETA Y FACTURA SE MUESTRAN NORMAL**** */
+        return(
+            <React.Fragment>
+                <button
+                    type="button"
+                    className={
+                    this.state.buscarEstado == estado.toLowerCase()
+                    ? "empleado__tipo--estado--item--active"
+                    : "empleado__tipo--estado--item"
+                    }
+                    value={this.state.buscarEstado}
+                    onClick={()=>this.EstadoChange(estado.toLowerCase())}
+                >
+                {texto}
+                </button>
+            </React.Fragment>
+        )
     }
 
     render(){
@@ -87,12 +108,11 @@ class EmpleadosMaster extends React.Component{
             return(
                 <React.Fragment>
                     <div className="p-5">
-                        <form>
-                        <div className="form-group">
+                        <div className="empleados__container_data">
                             <label className="mr-3">Buscar por Empresa</label>
                             <select
                                 required
-                                className="dropdown-toggle col-xs-2 mr-4"
+                                className="dropdown-toggle input__linea mb-2"
                                 aria-haspopup="true"
                                 name="empresa"
                                 value={this.state.buscarEmpresa}
@@ -110,22 +130,23 @@ class EmpleadosMaster extends React.Component{
                                 );
                                 })}
                             </select>
+                            <div className="form-group">
+                                
+                                <div className="preventa__tipo--comprobante">
+                                    {/* *******TIPOS DE COMPROBANTES DE PAGO********* */}
+                                        { this.getBotonTipoEstado("activo","Activos") }
+                                        { this.getBotonTipoEstado("inactivo","Inactivos") }
+                                        { this.getBotonTipoEstado("suspendido","Suspendidos") }
+                                    {/* ********************************************* */}
+                                </div>
+                                
+                                <BotonAdd 
+                                    to="/empleados/addMaster/" 
+                                    title="Nuevo Empleado"
+                                />
+                            </div> 
                         </div>
-                        <div className="form-group">
-                            <div>
-                                <select className="mr-3" onChange={this.EstadoChange}>
-                                    <option value="activo">Activos</option>
-                                    <option value="inactivo">Inactivos</option>
-                                    <option value="suspendido">Suspendidos</option>
-                                </select>
-                            </div>
                             
-                            <BotonAdd 
-                                to="/empleados/addMaster/" 
-                                title="Nuevo Empleado"
-                            />
-                        </div> 
-                        </form>
                         <div>
                             <PageLoading />
                         </div>
@@ -149,62 +170,11 @@ class EmpleadosMaster extends React.Component{
                 return(
                     <React.Fragment>
                         <div className="p-5">
-                            <form>
-                            <div className="form-group">
-                                <label className="mr-3">Buscar por Empresa</label>
-                                <select
-                                    required
-                                    className="dropdown-toggle col-xs-2 mr-4"
-                                    aria-haspopup="true"
-                                    name="empresa"
-                                    value={this.state.buscarEmpresa}
-                                    onChange={this.EmpresaChange}
-                                >
-                                    <option>Seleccionar Empresa</option>
-                                    {this.state.dataEmpresas.map(empresa => {
-                                    return (
-                                        <option
-                                        key={empresa.RazonSocial}
-                                        value={empresa.RazonSocial}
-                                        >
-                                        {empresa.RazonSocial}
-                                        </option>
-                                    );
-                                    })}
-                                </select>
-                            </div>
-                            <div className="form-group">
-                                <div>
-                                    <select className="mr-3" onChange={this.EstadoChange}>
-                                        <option value="activo">Activos</option>
-                                        <option value="inactivo">Inactivos</option>
-                                        <option value="suspendido">Suspendidos</option>
-                                    </select>
-                                </div>
-                                
-                                <BotonAdd 
-                                    to="/empleados/addMaster/" 
-                                    title="Nuevo Empleado"
-                                />
-                            </div> 
-                                
-                            </form>
-                            <div className="mt-3">
-                                <h3>No hay Resultados</h3>
-                            </div>
-                        </div>
-                    </React.Fragment>
-                )
-            }
-            return(
-            <React.Fragment>
-                <div className="p-5">
-                    <form>
-                    <div className="form-group">
-                        <label className="mr-3">Buscar por Empresa</label>
+                        <div className="empleados__container_data">
+                            <label className="mr-3">Buscar por Empresa</label>
                             <select
                                 required
-                                className="dropdown-toggle col-xs-2 mr-4"
+                                className="dropdown-toggle input__linea mb-2"
                                 aria-haspopup="true"
                                 name="empresa"
                                 value={this.state.buscarEmpresa}
@@ -222,24 +192,72 @@ class EmpleadosMaster extends React.Component{
                                 );
                                 })}
                             </select>
+                            <div className="form-group">
+                                
+                                <div className="preventa__tipo--comprobante">
+                                    {/* *******TIPOS DE COMPROBANTES DE PAGO********* */}
+                                        { this.getBotonTipoEstado("activo","Activos") }
+                                        { this.getBotonTipoEstado("inactivo","Inactivos") }
+                                        { this.getBotonTipoEstado("suspendido","Suspendidos") }
+                                    {/* ********************************************* */}
+                                </div>
+                                
+                                <BotonAdd 
+                                    to="/empleados/addMaster/" 
+                                    title="Nuevo Empleado"
+                                />
+                            </div> 
                         </div>
+                            <div className="p-5">
+                                <h3>No hay Resultados</h3>
+                            </div>
+                        </div>
+                    </React.Fragment>
+                )
+            }
+            return(
+            <React.Fragment>
+                <div className="p-5">
+                    <div className="empleados__container_data">
+                        <label className="mr-3">Buscar por Empresa</label>
+                        <select
+                            required
+                            className="dropdown-toggle input__linea mb-2"
+                            aria-haspopup="true"
+                            name="empresa"
+                            value={this.state.buscarEmpresa}
+                            onChange={this.EmpresaChange}
+                        >
+                            <option>Seleccionar Empresa</option>
+                            {this.state.dataEmpresas.map(empresa => {
+                            return (
+                                <option
+                                key={empresa.RazonSocial}
+                                value={empresa.RazonSocial}
+                                >
+                                {empresa.RazonSocial}
+                                </option>
+                            );
+                            })}
+                        </select>
                         <div className="form-group">
-                            <div>
-                                <select className="mr-3" onChange={this.EstadoChange}>
-                                    <option value="activo">Activos</option>
-                                    <option value="inactivo">Inactivos</option>
-                                    <option value="suspendido">Suspendidos</option>
-                                </select>
+                            
+                            <div className="preventa__tipo--comprobante">
+                                {/* *******TIPOS DE COMPROBANTES DE PAGO********* */}
+                                    { this.getBotonTipoEstado("activo","Activos") }
+                                    { this.getBotonTipoEstado("inactivo","Inactivos") }
+                                    { this.getBotonTipoEstado("suspendido","Suspendidos") }
+                                {/* ********************************************* */}
                             </div>
                             
                             <BotonAdd 
                                 to="/empleados/addMaster/" 
                                 title="Nuevo Empleado"
                             />
-                        </div>         
-                    </form>
+                        </div> 
+                    </div>       
 
-                    <div className="row">
+                    <div className="p-5">
                         {/* ******************************
                         *****TABLA LISTA DE EMPLEADOS*****
                         **********************************/}

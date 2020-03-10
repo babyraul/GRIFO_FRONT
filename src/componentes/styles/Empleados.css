@@ -1,3 +1,55 @@
+.empleados__container_data {
+  flex-basis: 47%;
+  display: flex;
+  flex-flow: column;
+  justify-content: flex-start;
+  width: 60%;
+  height: 100%;
+  margin-left: 3%;
+}
+
+.docEmp{
+  width: 100%;
+  display: flex;
+  justify-content: flex-end;
+  
+}
+
+.empleado__tipo--estado{
+  display: flex;
+  margin-bottom: 10px;
+}
+
+.empleado__tipo--estado--item{
+  background-color: #034b2f;
+  flex-grow: 1;
+  text-align: center;
+  border: none;
+  height: 45px;
+  margin-top: 5px;
+  color: white;
+}
+
+.empleado__tipo--estado--item:hover{
+  background-color: #01a59c;
+  flex-grow: 3;
+  transition: flex .5s;
+  color: white;
+  cursor: pointer;
+}
+
+.empleado__tipo--estado--item--active{
+  background-color: #01a59c;
+  color: white;
+  flex-grow: 3;
+  color: white;
+  transition: flex .5s;
+  cursor: pointer;
+  text-align: center;
+  border: none;
+  height: 45px;
+  margin-top: 5px;
+}
 
 .empleadosForm{
   display: flex;
