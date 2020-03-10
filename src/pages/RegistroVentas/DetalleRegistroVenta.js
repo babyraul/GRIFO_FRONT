@@ -11,6 +11,7 @@ import "react-table/react-table.css";
 import matchSorter from "match-sorter";
 import "react-moment";
 import moment from "moment";
+import { BotonCancelar } from "../../componentes/Plantillas/Botones";
 
 class DetalleRegistroVenta extends Component {
   constructor(props) {
@@ -573,7 +574,13 @@ class DetalleRegistroVenta extends Component {
         /> */}
 
         <div className="detalles__venta">
+            <BotonCancelar
+                to="/registrosventas"
+                title="Lista de Ventas"
+                tabindex="0"
+              ></BotonCancelar>
           <div className="opciones__venta">
+          
             {/* {this.state.Venta.Estado !== "ANULADA" && (
               <button
                 className="boton__Rojo--letras ml-1 mr-1"
@@ -595,14 +602,16 @@ class DetalleRegistroVenta extends Component {
             <button
               className="boton__verdeOscuro--letras ml-1 mr-1"
               onClick={this.handleSavePDF}
+              title="Haz click para imprimir"
             >
-              A4 {<i className="fas fa-print"></i>}
+              Imprimir A4 {<i className="fas fa-print"></i>}
             </button>
             <button
               className="boton__verdeClaro--letras ml-1 mr-1"
               onClick={this.handlePrintTicket}
+              title="Haz click para imprimir"
             >
-              Ticket {<i className="fas fa-print"></i>}
+              Imprimir Ticket {<i className="fas fa-print"></i>}
             </button>
           </div>
 
@@ -617,7 +626,7 @@ class DetalleRegistroVenta extends Component {
                 aria-controls="pills-home"
                 aria-selected="true"
               >
-                {`Detalle de Venta: ` +
+                {
                   String(this.state.Venta.Serie).toUpperCase() +
                   " - " +
                   this.state.Venta.NumeroComprobante +

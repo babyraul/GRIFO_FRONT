@@ -341,6 +341,7 @@ const RegistrosVentasUI = props => {
                           onClick={props.handleVerVenta(
                             f.original.IdRegistroVenta
                           )}
+                          title="Ver detalle de Venta"
                         >
                           {<i class="fas fa-money-check"></i>}
                         </button>
