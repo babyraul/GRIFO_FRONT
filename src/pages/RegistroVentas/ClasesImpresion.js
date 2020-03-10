@@ -33,11 +33,20 @@ export class Style {
       this.margin_right = margin_right;
       this.margin_bottom = margin_bottom;
     }
-    write(data) {
+    /**
+     * Escribe un texto o lista de textos dentro de la Sección.
+     * Si es una lista de texto, cada texto se imprime en una linea nueva.
+     * Si la Sección se construyó con un `width`, los textos que sobrepasan ese ancho
+     * se imprimen el excedente en una linea nueva.
+     * 
+     * @param {String|Array<String>} data - texto o lista de textos que se van a escribir
+     * @param {Style} style - *Opcional*. Usar este estilo en lugar del principal de la Sección
+     */
+    write(data, style=this.style) {
       const textList = typeof data === "string" ? [data] : data;
       textList.forEach(text => {
         if (text === null) return;
-        const { size, type, lineHeightFactor, align } = this.style;
+        const { size, type, lineHeightFactor, align } = style;
         this.doc.setFontSize(size);
         this.doc.setFontType(type);
         this.doc.setLineHeightFactor(lineHeightFactor);
