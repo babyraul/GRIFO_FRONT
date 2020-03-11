@@ -38,6 +38,7 @@ import ProcesarValesListCarrito from "./ProcesarValesListCarrito";
 import PageLoading from "../../componentes/PageLoading";
 import ModalBuscarCliente from "../../componentes/Preventas/ModalBuscarCliente";
 import { BotonAdd, BotonCancelar } from "../../componentes/Plantillas/Botones";
+import Notify from "../../componentes/Notify";
 
 class ProcesarVales extends Component {
   constructor(props) {
@@ -315,7 +316,7 @@ NewPreProcesarVales = async() =>{
   getRUSS = async () => {
     this.setState({ loading: true, error: null });
     try {
-        const response = await fetch(`/api/empresas/getEmpresaByUser`);
+        const response = await fetch(`/api/vales/getEmpresaByUser`);
         const data = await response.json();
         // console.log(data[0].EsRuss)
         this.setState({RUSS:data[0].EsRuss})
@@ -1563,21 +1564,12 @@ handleCloseBuscar = ()=>{
         </React.Fragment>
       );
   }
-  if (this.state.dataProductos.productosVale.length===0){
-    return(
-        <React.Fragment>
-            <div>
-                <PageLoading />
-            </div>
-        </React.Fragment>
-    )
-}else{
 
     let filtrarProductos = this.state.dataProductos.productosVale.filter((Listproductos) => {
         return (
             Listproductos.NombreProducto.concat(Listproductos.NombrePresentacion)
             .concat(Listproductos.CodigoBarras).concat(Listproductos.Codigo)
-            .toLowerCase().includes(this.state.buscar.toLowerCase()) 
+            .toLowerCase().includes(this.state.buscar.toLowerCase()) && Listproductos.Stock > 0
             //Listproductos.IdPrecioPlantilla == 4 //Listproductos.IdTipoStock == 4 &&Listproductos.IdAlmacen == this.state.IdAlmacen && Listproductos.IdPrecioPlantilla == 4 
         )
   })
@@ -1705,7 +1697,7 @@ if (filtrarProductos.length === 0) {
                                                 className = "ml-2"  
                                                 to="/productos/new" 
                                                 title="Agregar Nuevo Producto"
-                                            > Agregar Nuevo Producto</BotonAdd>
+                                            > Procesar producto</BotonAdd>
                                             </tbody>
                                         </table>
                                     </div>
@@ -2122,6 +2114,5 @@ if (filtrarProductos.length === 0) {
     );
     }
   }
-}
 
 export default ProcesarVales;
