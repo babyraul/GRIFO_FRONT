@@ -1,11 +1,11 @@
 import jsPDF from "jspdf";
 import QRCode from "qrcode";
-import { Style, Section } from "./ClasesImpresion";
-import { VALE } from "../../Global";
+import { Style, Section } from "../pages/RegistroVentas/ClasesImpresion";
+import { VALE } from "../Global";
 import "react-moment";
 import moment from "moment";
-import {loadLogoByRUC,loadImagePublic} from "../../helpers/funcionesGlobales";
-import print from "../../helpers/print";
+import {loadLogoByRUC,loadImagePublic} from "./funcionesGlobales";
+import printBlob from "./printBlob";
 
 export async function crearDocPDF(DetallesVenta, Venta) {
   // chrome://restart
@@ -66,13 +66,33 @@ export async function crearDocPDF(DetallesVenta, Venta) {
     EmpresaDataSection.x,
     EmpresaDataSection.y + 4,
     ComprobanteStyle,
-    EmpresaDataSection.x - 20
+    40
   );
 
-  ComprobanteSection.write(Venta.TipoComprobante.toUpperCase(), ComprobanteStyle);
-  ComprobanteSection.write(Venta.Serie.toUpperCase() + " - " + Venta.NumeroComprobante, ComprobanteStyle)
+  ComprobanteSection.write([
+    Venta.TipoComprobante.toUpperCase(),
+    Venta.Serie.toUpperCase() + " - " + Venta.NumeroComprobante
+  ]);
+
+  /**
+   * Nota de credito
+   */
+  const NCComprobanteStyle = new Style(6, "bold", 1.5);
+  const NCComprobanteData = []
+  if (Venta.Motivo)                 NCComprobanteData.push(Venta.Motivo);
+  if (Venta.ComprobanteModificado)  NCComprobanteData.push(Venta.ComprobanteModificado);
+  if (NCComprobanteData.length > 0) {
+    //ComprobanteSection.write("");
+    ComprobanteSection.write(NCComprobanteData, NCComprobanteStyle);
+  }
+
   
- doc.rect(ComprobanteSection.x - 2, ComprobanteSection.y - 16, 40,  13)
+ doc.rect(
+   ComprobanteSection.startX - 2,
+   ComprobanteSection.startY - 2,
+   ComprobanteSection.width + 4,
+   ComprobanteSection.endY - ComprobanteSection.startY + 4
+   )
    
 
   /** Cliente */
@@ -97,7 +117,7 @@ export async function crearDocPDF(DetallesVenta, Venta) {
   }
 
   /** */
-  const startYTabla = Math.max(EmpresaDataSection.y, clienteSection.y);
+  const startYTabla = Math.max(ComprobanteSection.y+2, clienteSection.y);
   doc.setFontSize(8);
   doc.autoTable({
     body: DetalleVentaFormateado,
@@ -300,7 +320,7 @@ const printA4 = async (DetallesVenta, Venta)=> {
   doc.autoPrint();
   const bloburl = doc.output("bloburl");
 
-  print(bloburl)
+  printBlob(bloburl)
 }
 
 export default printA4;

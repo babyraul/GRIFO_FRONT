@@ -36,7 +36,7 @@ const Login = ({ location }) => {
         <div className="login__principal">
           <div className="login__hijo__central">
           <div className="d-flex align-items-center flex-column">
-        <img className="" src={logo} height="160" width="140"></img>
+        <img src={logo}></img>
         {/* <h6 className="mt-1">¡Bienvenido a Mi Factura Perú!</h6> */}
         <h6 className="mt-2">Sistema de Facturación Electrónica</h6>
       </div>

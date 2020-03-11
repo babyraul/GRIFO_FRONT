@@ -137,21 +137,22 @@ class EmpresasEdit extends React.Component {
     }
 
     getLogos = async() => {
-      // this.setState({loading:true, error:null})
+      
+      this.setState({loading:true, error:null})
       try {
           // const response = await fetch(`/api/empresas/Logos/traer/${this.state.Ruc}`);
-          const response = await fetch(`${process.env.REACT_APP_API_FACTURADOR_URL}/download/img/${this.state.Ruc}/logo`);
-
-          const data = response
-          // console.log("getLogos ",data)
-        if(data.statusText == "Not Found"){
-          // console.log("no hay logo")
-        }else{
+          // console.log("aaa")
+          let response = await fetch(`${process.env.REACT_APP_API_FACTURADOR_URL}/download/img/${this.state.Ruc}/logo`);
+          let data = response
+        //   console.log("getLogos ",response)
+        // if(data.statusText == "Not Found"){
+        //   console.log("no hay logo")
+        // }else{
           this.setState({
             loading: false,
             Logo: data.url
           })
-        }
+        // }
       }catch(error){
           Notify('Hubo un problema con el Logo','warning',1500)
           this.setState({loading: false, error: error})
@@ -160,20 +161,20 @@ class EmpresasEdit extends React.Component {
 
     getFirmas = async() => {
       // debugger
-      // this.setState({loading:true, error:null})
+      this.setState({loading:true, error:null})
       try {
         const response = await fetch(`${process.env.REACT_APP_API_FACTURADOR_URL}/download/img/${this.state.Ruc}/firma`);
         const data = response
           // console.log("getFirmas ",data)
-          if(data.statusText == "Not Found"){
-            // console.log("no hay Firma")
-          }else{
+          // if(data.statusText == "Not Found"){
+          //   Notify("No se encontró la firma.","warning",1500)
+          // }else{
           this.setState({
             Firma: data.url,
             loading: true,
             // loading: true
           })
-        }
+        // }
       }catch(error){
         Notify('Hubo un problema con la Firma','warning',1500)
           this.setState({loading: false, error: error})
@@ -390,8 +391,8 @@ class EmpresasEdit extends React.Component {
             ContribuyenteCondicion:data[0].ContribuyenteCondicion, 
             ContribuyenteEstado:data[0].ContribuyenteEstado, 
             FechaDeInscripcion:data[0].FechaDeInscripcion, 
-            SistemaContabilidad:data[0].SistemaContabilidad.toUpperCase(), 
-            SistemaEmision:data[0].SistemaEmision.toUpperCase(),
+            SistemaContabilidad:data[0].SistemaContabilidad, 
+            SistemaEmision:data[0].SistemaEmision,
             UsuarioSolPrincipal: data[0].UsuarioSolPrincipal,
             ClaveSolPrincipal: data[0].ClaveSolPrincipal
             
@@ -656,9 +657,11 @@ DistritoChange = (event)=>{
             //Se guarda el logo y la firma
             let respuesta = await fetch(`${process.env.REACT_APP_API_FACTURADOR_URL}/upload/img/${this.state.Ruc}/logo`, {method: "POST", body: this.state.formDataL});
             let rpt = await respuesta.json();
+            if(rpt.success == false){
+              Notify("Hubo un error al traer el Logo","warning",1500)
+            }
             let respuesta2 = await fetch(`${process.env.REACT_APP_API_FACTURADOR_URL}/upload/img/${this.state.Ruc}/firma`, {method: "POST", body: this.state.formDataF});
-        let rpt2 = await respuesta2.json();
-        
+            let rpt2 = await respuesta2.json();
         // console.log("if")
             this.props.history.push("/empresas/");
           }
@@ -771,7 +774,7 @@ EmisionChecked = (emision) => {
 
 render =() => {
   // debugger
-      if(this.state.loading === false && this.state.Firma === null){
+      if(this.state.loading === false && this.state.Retenedor === null){
         return <PageLoading/>;
     }
       return (

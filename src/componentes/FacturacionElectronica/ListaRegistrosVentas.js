@@ -4,9 +4,7 @@ import Header from "../../componentes/Header";
 import parent_icon_header from "../../componentes/images/icons8-barcode-52.png";
 import child_icon_header from "../../componentes/images/icons8-clipboard-52.png";
 import swal from "sweetalert";
-import printA4 from "../../pages/RegistroVentas/A4";
-import {crearDocPDF} from "../../pages/RegistroVentas/A4";
-
+import printA4, {crearDocPDF} from "../../helpers/A4";
 
 
 class RegistrosVentas extends Component {

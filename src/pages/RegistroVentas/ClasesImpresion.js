@@ -23,6 +23,8 @@ export class Style {
       this.doc = doc;
       this.x = x;
       this.y = y;
+      this.startX = x;
+      this.startY = y - this.doc.getTextDimensions("T").h;
       this.endX = x + width;
       this.endY = y + height;
       this.style = style;
@@ -33,11 +35,20 @@ export class Style {
       this.margin_right = margin_right;
       this.margin_bottom = margin_bottom;
     }
-    write(data) {
+    /**
+     * Escribe un texto o lista de textos dentro de la Sección.
+     * Si es una lista de texto, cada texto se imprime en una linea nueva.
+     * Si la Sección se construyó con un `width`, los textos que sobrepasan ese ancho
+     * se imprimen el excedente en una linea nueva.
+     * 
+     * @param {String|Array<String>} data - texto o lista de textos que se van a escribir
+     * @param {Style} style - *Opcional*. Usar este estilo en lugar del principal de la Sección
+     */
+    write(data, style=this.style) {
       const textList = typeof data === "string" ? [data] : data;
       textList.forEach(text => {
         if (text === null) return;
-        const { size, type, lineHeightFactor, align } = this.style;
+        const { size, type, lineHeightFactor, align } = style;
         this.doc.setFontSize(size);
         this.doc.setFontType(type);
         this.doc.setLineHeightFactor(lineHeightFactor);
@@ -47,12 +58,13 @@ export class Style {
           : [text];
         const startX = align === 'right' ? this.x + this.width : this.x
         this.doc.text(wrappedText, startX, this.y, align);
+        this.endY = this.y;
         this.y += lineHeight * wrappedText.length;
       });
     }
-    getHeight(text) {
+    getHeight(text, style=this.style) {
       const textList = typeof text === "string" ? [text] : text;
-      const { size, type, lineHeightFactor } = this.style;
+      const { size, type, lineHeightFactor } = style;
       this.doc.setFontSize(size);
       this.doc.setFontType(type);
       this.doc.setLineHeightFactor(lineHeightFactor);

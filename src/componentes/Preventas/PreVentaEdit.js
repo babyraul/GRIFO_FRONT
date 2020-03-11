@@ -24,7 +24,7 @@ import { RUC, BOLETA, VALE, FACTURA, TRIBUTO, ICBPER } from "../../Global.js";
 import PreventaModalDescuentos from "./PreventaModalDescuentos.js";
 import { calcularVenta, setPreciosYDescuento, setValorUnitario} from "../../helpers/calcularVenta.js";
 import ModalBuscarCliente from "./ModalBuscarCliente.js";
-import { BotonLetras } from "../Plantillas/Botones.js";
+import { BotonLetras, BotonCancelar } from "../Plantillas/Botones.js";
 
 class PreVentaEdit extends React.Component{
     constructor(){
@@ -168,7 +168,7 @@ class PreVentaEdit extends React.Component{
     getRUSS = async () => {
         this.setState({ loading: true, error: null });
         try {
-            const response = await fetch(`/api/empresas/getEmpresaByUser`);
+            const response = await fetch(`/api/preVentas/getEmpresaByUser`);
             const data = await response.json();
             this.setState({RUSS:data[0].EsRuss})
         } catch (error) {
@@ -455,6 +455,9 @@ class PreVentaEdit extends React.Component{
                  */
                 StockPorCliente:[]
                 });
+                if (data[0]) {
+                    this.ActualizarPreventaClienteInDB(data[0].IdCliente)
+                }
                 this.getProductosPorCliente()
             });
             //console.log(this.state.dataCliente)
@@ -463,6 +466,27 @@ class PreVentaEdit extends React.Component{
                 loading: false,
                 error: error,
               });
+        }
+    }
+
+    ActualizarPreventaClienteInDB = async(IdCliente) => {
+        //console.log(IdCliente,this.state.IdPreventa)
+        try {
+            await fetch(`/api/preVentas/PreventaUpdateCliente/${this.state.IdPreventa}`,{
+                method:"PUT",
+                body: JSON.stringify({
+                    IdCliente:IdCliente
+                }),
+                headers: {
+                    Accept: "application/json",
+                    "Content-Type": "application/json"
+                }
+            })
+            .then(res => res.json())
+            //.then(data => console.log(data))
+            .catch(err => {console.log(err)})
+        } catch (error) {
+            this.setState({ loading: false, error: error });
         }
     }
 
@@ -1595,6 +1619,10 @@ class PreVentaEdit extends React.Component{
                         {/* *************************
                           ***BUSCAR CLIENTE POR DOC**
                         ***************************/}
+                        <BotonCancelar 
+                            onClick={()=>this.props.history.goBack()}
+                            className="mb-2 mt-2"
+                        />
                         <BuscarClientePorDoc
                             DocChange={this.DocChange}
                             Documento={this.state.Documento}
@@ -1903,6 +1931,10 @@ class PreVentaEdit extends React.Component{
                         {/* *************************
                           ***BUSCAR CLIENTE POR DOC**
                         ***************************/}
+                        <BotonCancelar 
+                            onClick={()=>this.props.history.goBack()}
+                            className="mb-2 mt-2"
+                        />
                         <BuscarClientePorDoc
                             DocChange={this.DocChange}
                             Documento={this.state.Documento}

@@ -375,19 +375,26 @@ newEmpresa = async(e) =>{
                     NombreComercial: this.state.NombreComercial
                 })
                 
-              }).then(()=>{
-                  console.log("empresa creada en API-Facturador")
+              }).then(async ()=>{
+                    console.log("empresa creada en API-Facturador")
+                    let respuesta = await fetch(`${process.env.REACT_APP_API_FACTURADOR_URL}/upload/img/${this.state.Ruc}/logo`, {method: "POST", body: this.state.formDataL});
+                    let rpt = await respuesta.json();
+                    // console.log(rpt.success)
+                    if (rpt.success == false){
+                        Notify("No se ha subido correctamente el logo, edite la empresa y súbalo nuevamente","warning",2000)
+                    }
+                    let respuesta2 = await fetch(`${process.env.REACT_APP_API_FACTURADOR_URL}/upload/img/${this.state.Ruc}/firma`, {method: "POST", body: this.state.formDataF});
+                    let rpt2 = await respuesta2.json();
+                    if (rpt2.success == false){
+                        Notify("No se ha subido correctamente la firma, edite la empresa y súbalo nuevamente","warning",2000)
+                    }
               }).catch(e=>{
                   console.error(e)
               })
               // FIN ::API-F::
 
               //Se guarda el logo y la firma
-              let respuesta = await fetch(`${process.env.REACT_APP_API_FACTURADOR_URL}/upload/img/${this.state.Ruc}/logo`, {method: "POST", body: this.state.formDataL});
-                let rpt = await respuesta.json();
-                let respuesta2 = await fetch(`${process.env.REACT_APP_API_FACTURADOR_URL}/upload/img/${this.state.Ruc}/firma`, {method: "POST", body: this.state.formDataF});
-                let rpt2 = await respuesta2.json();
-                
+              
                 this.props.history.push("/empresas/");
 
             }
@@ -729,7 +736,10 @@ render = () =>{
         <React.Fragment>
 
             <div className="ml-4 mt-4">
-                <BotonCancelar to="/empresas"/>
+                    <BotonCancelar 
+                            onClick={()=>this.props.history.goBack()}
+                            className="ml-4 mb-2 mt-2"
+                        />
             </div>
             <form onSubmit={this.newEmpresa} className="d-flex justify-content-center" >
                 <div className="almacenForm">
