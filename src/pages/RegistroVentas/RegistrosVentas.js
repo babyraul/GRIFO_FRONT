@@ -188,9 +188,10 @@ class RegistrosVentas extends Component {
   }
 
   handleSavePDF() {
-    const mmPageSize = [700, 450];
+    const mmPageSize = [760, 450];
     const ptPageSize = mmPageSize.map(coord => coord * 2.83465);
-
+let month = this.state.Mes  + 1
+month = month.toString()
     let doc = new jsPDF({
       orientation: "landscape",
       format: ptPageSize
@@ -200,33 +201,42 @@ class RegistrosVentas extends Component {
     var pageWidth =
       doc.internal.pageSize.width || doc.internal.pageSize.getWidth();
     doc.setFontSize(14);
-    doc.text("REPORTE DE VENTAS", 115, 10);
+    doc.text("FORMATO 14.1: REGISTRO DE VENTAS E INGRESOS", 25, 10);
+    doc.text("PERÍODO: " + this.state.Year + month.padStart(2, "0") + "00", 40, 20);
+
+
     doc.autoTable({
+      startY: 60,
       body: this.state.reportePLE,
 
-      theme: "grid",
-
+      theme: "plain",
+      styles: {lineWidth:0.5},
       head: [
+     
         [
           {
             content:
               "NÚMERO CORRELATIVO DEL REGISTRO O CÓDIGO ÚNICO DE LA OPERACIÓN",
             colSpan: 1,
-            styles: { halign: "center", valign: "middle" }
+            rowSpan : 2,
+            styles: { halign: "center", valign: "middle", overflow: "linebreak", cellWidth: 50 }
           },
           {
             content: "FECHA DE EMISIÓN DEL COMPROBANTE DE PAGO O DOCUMENTO",
             colSpan: 1,
-            styles: { halign: "center", valign: "middle" }
+            rowSpan : 2,
+            styles: { halign: "center", valign: "middle", cellWidth: 32 }
           },
           {
             content: "FECHA DE VENCIMIENTO Y/O PAGO",
             colSpan: 1,
-            styles: { halign: "center", valign: "middle" }
+            rowSpan : 2,
+            styles: { halign: "center", valign: "middle", cellWidth: 32 }
           },
           {
             content: "COMPROBANTE DE PAGO O DOCUMENTO",
             colSpan: 3,
+            rowSpan : 1,
             styles: { halign: "center", valign: "middle" }
           },
           {
@@ -237,11 +247,13 @@ class RegistrosVentas extends Component {
           {
             content: "VALOR FACTURADO DE LA EXPORTACIÓN",
             colSpan: 1,
+            rowSpan : 2,
             styles: { halign: "center", valign: "middle" }
           },
           {
             content: "BASE IMPONIBLE DE LA OPERACIÓN GRAVADA",
             colSpan: 1,
+            rowSpan : 2,
             styles: { halign: "center", valign: "middle" }
           },
           {
@@ -252,26 +264,31 @@ class RegistrosVentas extends Component {
           {
             content: "ISC",
             colSpan: 1,
+            rowSpan : 2,
             styles: { halign: "center", valign: "middle" }
           },
           {
             content: "IGV Y/O IPM",
+            rowSpan : 2,
             colSpan: 1,
             styles: { halign: "center", valign: "middle" }
           },
           {
             content: "OTROS TRIBUTOS Y CARGOS QUE NO FORMAN PARTE DE LA BASE IMPONIBLE",
             colSpan: 1,
+            rowSpan : 2,
             styles: { halign: "center", valign: "middle" }
           },
           {
             content: "IMPORTE TOTAL DEL COMPROBANTE DE PAGO",
             colSpan: 1,
-            styles: { halign: "center", valign: "middle" }
+            rowSpan : 2,
+            styles: { halign: "center", valign: "middle", cellWidth: 32 }
           },
           {
             content: "TIPO DE CAMBIO",
             colSpan: 1,
+            rowSpan : 2,
             styles: { halign: "center", valign: "middle" }
           },
           {
@@ -281,23 +298,7 @@ class RegistrosVentas extends Component {
           },
         ],
         [
-          {
-            content: "",
-            colSpan: 1,
-            styles: { halign: "center", valign: "middle" }
-          },
-
-          {
-            content: "",
-            colSpan: 1,
-            styles: { halign: "center", valign: "middle" }
-          },
-          {
-            content: "",
-            colSpan: 1,
-            styles: { halign: "center", valign: "middle" }
-          },
-
+          
           {
             content: "TIPO",
             colSpan: 1,
@@ -314,7 +315,7 @@ class RegistrosVentas extends Component {
             styles: { halign: "center", valign: "middle" }
           },
           {
-            content: "TIPO",
+            content: "TIPO DOCUMENTO DE IDENTIDAD",
             colSpan: 1,
             styles: { halign: "center", valign: "middle" }
           },
@@ -328,16 +329,7 @@ class RegistrosVentas extends Component {
             colSpan: 1,
             styles: { halign: "center", valign: "middle" }
           },
-          {
-            content: "",
-            colSpan: 1,
-            styles: { halign: "center", valign: "middle" }
-          },
-          {
-            content: "",
-            colSpan: 1,
-            styles: { halign: "center", valign: "middle" }
-          },
+       
           {
             content: "EXONERADA",
             colSpan: 1,
@@ -347,32 +339,7 @@ class RegistrosVentas extends Component {
             content: "INAFECTA",
             colSpan: 1,
             styles: { halign: "center", valign: "middle" }
-          },
-          {
-            content: "",
-            colSpan: 1,
-            styles: { halign: "center", valign: "middle" }
-          },
-          {
-            content: "",
-            colSpan: 1,
-            styles: { halign: "center", valign: "middle" }
-          },
-          {
-            content: "",
-            colSpan: 1,
-            styles: { halign: "center", valign: "middle" }
-          },
-          {
-            content: "",
-            colSpan: 1,
-            styles: { halign: "center", valign: "middle" }
-          },
-          {
-            content: "",
-            colSpan: 1,
-            styles: { halign: "center", valign: "middle" }
-          },
+          },       
           {
             content: "FECHA",
             colSpan: 1,
@@ -391,7 +358,7 @@ class RegistrosVentas extends Component {
           {
             content: "Nº DEL COMPROBANTE DE PAGO O DOCUMENTO",
             colSpan: 1,
-            styles: { halign: "center", valign: "middle" }
+            styles: { halign: "center", valign: "middle", cellWidth: 32}
           },
         ]
       ],
@@ -404,19 +371,19 @@ class RegistrosVentas extends Component {
         },
 
         CodigoUnicoOperacion: {
-          cellWidth: 25,
+          cellWidth: 35,
           halign: "right",
           valign: "middle",
           overflow: "linebreak"
         },
         FechaEmision: {
-          cellWidth: 25,
+          cellWidth: 35,
           halign: "right",
           valign: "middle",
           overflow: "linebreak"
         },
         FechaVencimiento: {
-          cellWidth: 28,
+          cellWidth: 35,
           halign: "right",
           valign: "middle",
           overflow: "linebreak"
@@ -434,7 +401,7 @@ class RegistrosVentas extends Component {
           halign: "right"
         },
         TipoDocumentoCliente: {
-          cellWidth: 20,
+          cellWidth: 40,
           halign: "right"
         },
         NroTipoDocumentoCliente: {
