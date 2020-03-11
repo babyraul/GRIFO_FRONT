@@ -52,12 +52,20 @@ export class Style {
         this.doc.setFontSize(size);
         this.doc.setFontType(type);
         this.doc.setLineHeightFactor(lineHeightFactor);
+
+
+        let x;
+        switch (align) {
+          case 'right':   x = this.x + this.width;     break;
+          case 'center':  x = this.x + this.width / 2; break;
+          default:        x = this.x;                  break;
+        }
+
         const lineHeight = lineHeightFactor * this.doc.getTextDimensions(text).h;
         const wrappedText = this.width
           ? this.doc.splitTextToSize(text, this.width)
           : [text];
-        const startX = align === 'right' ? this.x + this.width : this.x
-        this.doc.text(wrappedText, startX, this.y, align);
+        this.doc.text(wrappedText, x, this.y, align);
         this.endY = this.y;
         this.y += lineHeight * wrappedText.length;
       });
