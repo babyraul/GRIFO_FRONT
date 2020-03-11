@@ -53,6 +53,14 @@ export class Style {
         this.doc.setFontType(type);
         this.doc.setLineHeightFactor(lineHeightFactor);
 
+        let wrappedText;
+        if (this.width) {
+          wrappedText = this.doc.splitTextToSize(text, this.width)
+        } else {
+          wrappedText = [text];
+          const currentTextMaxWidth = wrappedText.map(text => this.doc.getTextDimensions(text).w);
+          if (currentTextMaxWidth > this.fluidWidth) this.fluidWidth = currentTextMaxWidth;
+        }
 
         let x;
         switch (align) {
@@ -62,9 +70,6 @@ export class Style {
         }
 
         const lineHeight = lineHeightFactor * this.doc.getTextDimensions(text).h;
-        const wrappedText = this.width
-          ? this.doc.splitTextToSize(text, this.width)
-          : [text];
         this.doc.text(wrappedText, x, this.y, align);
         this.endY = this.y;
         this.y += lineHeight * wrappedText.length;
