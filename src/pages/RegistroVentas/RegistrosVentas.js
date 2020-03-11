@@ -29,7 +29,7 @@ class RegistrosVentas extends Component {
     this.handleEnviarVenta = this.handleEnviarVenta.bind(this);
     this.handleMasReportesVentas = this.handleMasReportesVentas.bind(this);
   }
-  
+
   componentDidMount() {
     const Fecha = new Date();
     this.getReportePLE(Fecha.getMonth(), Fecha.getFullYear());
@@ -38,11 +38,11 @@ class RegistrosVentas extends Component {
       Mes: Fecha.getMonth(),
       Year: Fecha.getFullYear()
     });
-    
+
     this.getRUC();
   }
 
-  async getVentas(Mes,Year) {
+  async getVentas(Mes, Year) {
     await fetch(`/api/ventas/lista/${Mes + 1}/${Year}`)
       .then(response => response.json())
       .then(ventas =>
@@ -166,13 +166,15 @@ class RegistrosVentas extends Component {
 
   handleEnviarVenta(IdRegistroVentas) {
     return () => {
-       this.sendxml(IdRegistroVentas);
+      this.sendxml(IdRegistroVentas);
     };
   }
 
- async sendxml(IdRegistroVentas){
+  async sendxml(IdRegistroVentas) {
     try {
-      const response = await fetch(`/api/configFactElectronica/ce/${IdRegistroVentas}`);
+      const response = await fetch(
+        `/api/configFactElectronica/ce/${IdRegistroVentas}`
+      );
       const xmlresponse = await response.json();
       this.setState({ xmlresponse: xmlresponse.respuesta, isLoading: false });
       return xmlresponse;
@@ -181,8 +183,8 @@ class RegistrosVentas extends Component {
     }
   }
 
-  handleMasReportesVentas(){
-    this.props.history.push("/registrosventas/reportes")
+  handleMasReportesVentas() {
+    this.props.history.push("/registrosventas/reportes");
   }
 
   handleSavePDF() {
@@ -201,7 +203,198 @@ class RegistrosVentas extends Component {
     doc.text("REPORTE DE VENTAS", 115, 10);
     doc.autoTable({
       body: this.state.reportePLE,
+
       theme: "grid",
+
+      head: [
+        [
+          {
+            content:
+              "NÚMERO CORRELATIVO DEL REGISTRO O CÓDIGO ÚNICO DE LA OPERACIÓN",
+            colSpan: 1,
+            styles: { halign: "center", valign: "middle" }
+          },
+          {
+            content: "FECHA DE EMISIÓN DEL COMPROBANTE DE PAGO O DOCUMENTO",
+            colSpan: 1,
+            styles: { halign: "center", valign: "middle" }
+          },
+          {
+            content: "FECHA DE VENCIMIENTO Y/O PAGO",
+            colSpan: 1,
+            styles: { halign: "center", valign: "middle" }
+          },
+          {
+            content: "COMPROBANTE DE PAGO O DOCUMENTO",
+            colSpan: 3,
+            styles: { halign: "center", valign: "middle" }
+          },
+          {
+            content: "INFORMACIÓN DEL CLIENTE",
+            colSpan: 3,
+            styles: { halign: "center", valign: "middle" }
+          },
+          {
+            content: "VALOR FACTURADO DE LA EXPORTACIÓN",
+            colSpan: 1,
+            styles: { halign: "center", valign: "middle" }
+          },
+          {
+            content: "BASE IMPONIBLE DE LA OPERACIÓN GRAVADA",
+            colSpan: 1,
+            styles: { halign: "center", valign: "middle" }
+          },
+          {
+            content: "IMPORTE TOTAL DE LA OPERACIÓN EXONERADA O INAFECTA",
+            colSpan: 2,
+            styles: { halign: "center", valign: "middle" }
+          },
+          {
+            content: "ISC",
+            colSpan: 1,
+            styles: { halign: "center", valign: "middle" }
+          },
+          {
+            content: "IGV Y/O IPM",
+            colSpan: 1,
+            styles: { halign: "center", valign: "middle" }
+          },
+          {
+            content: "OTROS TRIBUTOS Y CARGOS QUE NO FORMAN PARTE DE LA BASE IMPONIBLE",
+            colSpan: 1,
+            styles: { halign: "center", valign: "middle" }
+          },
+          {
+            content: "IMPORTE TOTAL DEL COMPROBANTE DE PAGO",
+            colSpan: 1,
+            styles: { halign: "center", valign: "middle" }
+          },
+          {
+            content: "TIPO DE CAMBIO",
+            colSpan: 1,
+            styles: { halign: "center", valign: "middle" }
+          },
+          {
+            content: "REFERENCIA DEL COMPROBANTE DE PAGO O DOCUMENTO ORIGINAL QUE SE MODIFICA",
+            colSpan: 4,
+            styles: { halign: "center", valign: "middle" }
+          },
+        ],
+        [
+          {
+            content: "",
+            colSpan: 1,
+            styles: { halign: "center", valign: "middle" }
+          },
+
+          {
+            content: "",
+            colSpan: 1,
+            styles: { halign: "center", valign: "middle" }
+          },
+          {
+            content: "",
+            colSpan: 1,
+            styles: { halign: "center", valign: "middle" }
+          },
+
+          {
+            content: "TIPO",
+            colSpan: 1,
+            styles: { halign: "center", valign: "middle" }
+          },
+          {
+            content: "Nº SERIE",
+            colSpan: 1,
+            styles: { halign: "center", valign: "middle" }
+          },
+          {
+            content: "NÚMERO",
+            colSpan: 1,
+            styles: { halign: "center", valign: "middle" }
+          },
+          {
+            content: "TIPO",
+            colSpan: 1,
+            styles: { halign: "center", valign: "middle" }
+          },
+          {
+            content: "NÚMERO",
+            colSpan: 1,
+            styles: { halign: "center", valign: "middle" }
+          },
+          {
+            content: "APELLIDOS Y NOMBRES, DENOMINACIÓN O RAZÓN SOCIAL",
+            colSpan: 1,
+            styles: { halign: "center", valign: "middle" }
+          },
+          {
+            content: "",
+            colSpan: 1,
+            styles: { halign: "center", valign: "middle" }
+          },
+          {
+            content: "",
+            colSpan: 1,
+            styles: { halign: "center", valign: "middle" }
+          },
+          {
+            content: "EXONERADA",
+            colSpan: 1,
+            styles: { halign: "center", valign: "middle" }
+          },
+          {
+            content: "INAFECTA",
+            colSpan: 1,
+            styles: { halign: "center", valign: "middle" }
+          },
+          {
+            content: "",
+            colSpan: 1,
+            styles: { halign: "center", valign: "middle" }
+          },
+          {
+            content: "",
+            colSpan: 1,
+            styles: { halign: "center", valign: "middle" }
+          },
+          {
+            content: "",
+            colSpan: 1,
+            styles: { halign: "center", valign: "middle" }
+          },
+          {
+            content: "",
+            colSpan: 1,
+            styles: { halign: "center", valign: "middle" }
+          },
+          {
+            content: "",
+            colSpan: 1,
+            styles: { halign: "center", valign: "middle" }
+          },
+          {
+            content: "FECHA",
+            colSpan: 1,
+            styles: { halign: "center", valign: "middle" }
+          },
+          {
+            content: "TIPO",
+            colSpan: 1,
+            styles: { halign: "center", valign: "middle" }
+          },
+          {
+            content: "SERIE",
+            colSpan: 1,
+            styles: { halign: "center", valign: "middle" }
+          },
+          {
+            content: "Nº DEL COMPROBANTE DE PAGO O DOCUMENTO",
+            colSpan: 1,
+            styles: { halign: "center", valign: "middle" }
+          },
+        ]
+      ],
       columnStyles: {
         text: {
           cellWidth: "wrap",
@@ -209,6 +402,7 @@ class RegistrosVentas extends Component {
           halign: "right",
           valign: "middle"
         },
+
         CodigoUnicoOperacion: {
           cellWidth: 25,
           halign: "right",
@@ -302,8 +496,9 @@ class RegistrosVentas extends Component {
         NumeroComprobanteModificado: {
           cellWidth: 30,
           halign: "right"
-        },
+        }
       },
+
       columns: [
         { header: "CUO", dataKey: "CodigoUnicoOperacion" },
         { header: "EMISIÓN", dataKey: "FechaEmision" },
