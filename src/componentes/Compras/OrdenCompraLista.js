@@ -140,7 +140,7 @@ class OrdenCompraLista extends React.Component{
             this.setState({loading:true, error:null});
             try {
                 // const response = await fetch(`/api/clientes/${this.state.buscar}`);
-                const response = await fetch(`/api/ordenescompra/list/suc/278`,[]);
+                const response = await fetch(`/api/ordenescompra/list/suc`,[]);
                 const data = await response.json();
                 //console.log(response.headers);
                 this.setState({
