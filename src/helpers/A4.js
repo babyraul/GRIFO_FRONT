@@ -51,7 +51,7 @@ export async function crearDocPDF(DetallesVenta, Venta) {
   const EmpresaDataSection = new Section(
     doc,
     EmpresaTittleSection.x,
-    EmpresaTittleSection.y,
+    EmpresaTittleSection.endY,
     EmpresaDataStyle,
     EmpresaTittleSection.width
   );
@@ -64,7 +64,7 @@ export async function crearDocPDF(DetallesVenta, Venta) {
   const ComprobanteSection = new Section(
     doc,
     EmpresaDataSection.x,
-    EmpresaDataSection.y + 4,
+    EmpresaDataSection.endY + 4,
     ComprobanteStyle,
     40
   );
@@ -116,8 +116,7 @@ export async function crearDocPDF(DetallesVenta, Venta) {
     clienteSection.write(`DIRECCIÓN: ${Venta.ClienteDireccion}`);
   }
 
-  /** */
-  const startYTabla = Math.max(ComprobanteSection.y+2, clienteSection.y);
+  const startYTabla = Math.max(ComprobanteSection.endY, clienteSection.endY) + 3;
   doc.setFontSize(8);
   doc.autoTable({
     body: DetalleVentaFormateado,
@@ -302,7 +301,7 @@ export async function crearDocPDF(DetallesVenta, Venta) {
   totalesTittleSection.write(totalesTitle);
   totalesMontoSection.write(totales);
 
-  const finalA4 = totalesMontoSection.y + 4;
+  const finalA4 = totalesMontoSection.endY + 4;
 
   if (Venta.IdTipoDocumentoSunat === VALE) {
     const NoValidoStyle = new Style(10, "bold", 1);
