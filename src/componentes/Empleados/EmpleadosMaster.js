@@ -109,7 +109,7 @@ class EmpleadosMaster extends React.Component{
                 <React.Fragment>
                     <div className="p-5">
                         <div className="empleados__container_data">
-                            <label className="mr-3">Buscar por Empresa</label>
+                            <label className="mr-3">Buscar Empleados por Empresa</label>
                             <select
                                 required
                                 className="dropdown-toggle input__linea mb-2"
@@ -171,7 +171,7 @@ class EmpleadosMaster extends React.Component{
                     <React.Fragment>
                         <div className="p-5">
                         <div className="empleados__container_data">
-                            <label className="mr-3">Buscar por Empresa</label>
+                            <label className="mr-3">Buscar Empleados por Empresa</label>
                             <select
                                 required
                                 className="dropdown-toggle input__linea mb-2"
@@ -219,7 +219,7 @@ class EmpleadosMaster extends React.Component{
             <React.Fragment>
                 <div className="p-5">
                     <div className="empleados__container_data">
-                        <label className="mr-3">Buscar por Empresa</label>
+                        <label className="mr-3">Buscar Empleados por Empresa</label>
                         <select
                             required
                             className="dropdown-toggle input__linea mb-2"
