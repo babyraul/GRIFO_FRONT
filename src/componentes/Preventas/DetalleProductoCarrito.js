@@ -151,7 +151,6 @@ class DetalleProductoCarrito extends React.Component {
                         DetItem.IdPresentacion+DetItem.IdPrecioPlantilla+DetItem.IdPrecio+
                         DetItem.IdAlmacen}
                         className="trDetallePreventa"
-                        
                     >
                       <td style={{ padding: 0 }}>
                           <div >
