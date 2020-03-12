@@ -875,7 +875,7 @@ class AperturarTurnosMovcaja extends React.Component{
             //             'MS: ',this.state.MontoSalidas, ' - ',
             //             'MFVC: ', this.state.MontoVentasContadoTotalSistema
             //             )
-            this.handleSavePDF();
+            // this.handleSavePDF();
         }catch(error){
             this.setState({loading: false, error: error})
         }
