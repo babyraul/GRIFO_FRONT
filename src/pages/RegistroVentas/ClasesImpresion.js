@@ -1,9 +1,10 @@
 export class Style {
-  constructor(size, type, lineHeightFactor = 1.15, align='left') {
+  constructor(size, type, lineHeightFactor = 1.15, align='left', heightCorrection=0.7) {
     this.size = size;
     this.type = type;
     this.lineHeightFactor = lineHeightFactor;
     this.align = align;
+    this.heightCorrection = heightCorrection;
   }
 }
 export class Section {
@@ -32,10 +33,11 @@ export class Section {
     this.paddingX = paddingX;
     this.paddingY = paddingY;
     this.flagBorderDrawn = false;
+    this.flagFirstDraw = true;
 
     // Coordenadas donde se va a escribir
-    this.x = x + paddingX;
-    this.y = y + paddingY + this.doc.getTextDimensions("T").h;  // Se le resta la altura de una linea de texto ya que `doc.text()` escribe desde la Coord-Y hacia arriba.;
+    this.x = x + this.paddingX;
+    this.y = y + this.paddingY;
     this.width = width && width - this.paddingX * 2;
     if (!this.width) this.fluidWidth = 0;
     // this.height = height && height - this.paddingY * 2;
@@ -61,11 +63,17 @@ export class Section {
       if (text === null) return;
 
       // Activar estilos
-      const { size, type, lineHeightFactor, align } = style;
+      const { size, type, lineHeightFactor, align, heightCorrection} = style;
       this.doc.setFontSize(size);
       this.doc.setFontType(type);
       this.doc.setLineHeightFactor(lineHeightFactor);
 
+      // Corregir altura de texto
+      if (this.flagFirstDraw) {
+        this.flagFirstDraw = false;
+        // this.doc.line(this.startX, this.y, this.endX, this.y);
+        this.y += this.doc.getTextDimensions("T").h * heightCorrection;  // Se le resta la altura de una linea de texto ya que `doc.text()` escribe desde la Coord-Y hacia arriba.;
+      }
       let wrappedText;
       if (this.width) {
         // Si está definido un ancho fijo, hacerle *wrap* al texto si se sobresale.
