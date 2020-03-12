@@ -51,7 +51,7 @@ export async function crearDocPDF(DetallesVenta, Venta) {
   const EmpresaDataSection = new Section(
     doc,
     EmpresaTittleSection.x,
-    EmpresaTittleSection.endY,
+    EmpresaTittleSection.endY + 3,
     EmpresaDataStyle,
     EmpresaTittleSection.width
   );
@@ -64,7 +64,7 @@ export async function crearDocPDF(DetallesVenta, Venta) {
   const ComprobanteSection = new Section(
     doc,
     EmpresaDataSection.x,
-    EmpresaDataSection.endY + 4,
+    EmpresaDataSection.endY + 3,
     ComprobanteStyle,
     EmpresaDataSection.width,
     null,
