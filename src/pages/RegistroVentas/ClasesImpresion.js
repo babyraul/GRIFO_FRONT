@@ -31,6 +31,7 @@ export class Style {
       this.style = style;
       this.paddingX = paddingX;
       this.paddingY = paddingY;
+      this.flagBorderDrawn = false;
 
       // Coordenadas donde se va a escribir
       this.x = x + paddingX;
@@ -114,16 +115,22 @@ export class Style {
       const lineHeight = lineHeightFactor * this.doc.getTextDimensions("T").h;
       return (totalQuantityLines-1) * lineHeight;
     }
+    calcularLimites() {
+      if (this.flagBorderDrawn) throw new Error("Solo se puede calcular los Limites una sola vez.\nEsto ocurre si se intenta dibujar el borde varias veces en el objeto Section.\nOsea en una misma sección no se puede llamar varias veces a `drawBorder()` ni a `drawBox()`")
+      this.flagBorderDrawn = true
+
+      const width = this.width || this.fluidWidth;
+      this.endX = this.startX + width + this.paddingX*2;
+      this.endY += this.paddingY;
+    }
     /**
      * Dibuja el borde a toda la sección.
      * Se debe dibujar de último.
      * @param {*} borderRadiusX - radio de bordeado
      * @param {*} borderRadiusY - *Opcional*. radio de bordeado en Y, y el parámetro anterior afecta al eje X
      */
-    drawBorder(borderRadiusX, borderRadiusY=borderRadiusX) {
-      const width = this.width || this.fluidWidth;
-      this.endX = this.startX + width + + this.paddingX*2;
-      this.endY += this.paddingY;
+    drawBox(borderRadiusX, borderRadiusY=borderRadiusX) {
+      this.calcularLimites();
 
       this.doc.roundedRect(
         this.startX,
@@ -133,5 +140,26 @@ export class Style {
         borderRadiusX,
         borderRadiusY
       )
+    }
+    /**
+     * Dibuja solo los bordes especificados
+     * 
+     * Esta función recibe 4 parámetros booleanos (uno para cada borde) y 2 son opcionales.
+     * Se pueden dar los siguientes casos dependiendo de cuantos parámetros se ingresan:
+     * 1. **2 parámetros**: el 1ero indica si se dibujarán los bordes laterales, y el 2do si se dibujaran los bordes superior e inferior.
+     * 2. **3 parámetros**: el 1ero indica borde izquierdo, el 2do indica bordes superior e inferior, y 3ero indica borde derecho.
+     * 3. **4 parámetros**: 1ero -> izquierdo, 2do -> superior, 3ero -> derecho, 4to -> inferior.
+     * @param {Boolean} borderLeft    - Dibujar borde izquierdo, o bordes laterales (verticales)
+     * @param {Boolean} borderTop     - Dibujar borde superior, o tambien borde inferior (horizontales)
+     * @param {Boolean} borderRight   - Dibujar borde derecho
+     * @param {Boolean} borderBottom  - Dibujar borde inferior
+     */
+    drawBorder(borderLeft, borderTop, borderRight=borderLeft, borderBottom=borderTop) {
+      this.calcularLimites();
+
+      if (borderLeft)   this.doc.line(this.startX, this.startY, this.startX, this.endY);
+      if (borderTop)    this.doc.line(this.startX, this.startY, this.endX  , this.startY);
+      if (borderRight)  this.doc.line(this.endX  , this.startY, this.endX  , this.endY);
+      if (borderBottom) this.doc.line(this.startX, this.endY  , this.endX  , this.endY);
     }
   }
