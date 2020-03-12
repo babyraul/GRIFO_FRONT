@@ -114,4 +114,24 @@ export class Style {
       const lineHeight = lineHeightFactor * this.doc.getTextDimensions("T").h;
       return (totalQuantityLines-1) * lineHeight;
     }
+    /**
+     * Dibuja el borde a toda la sección.
+     * Se debe dibujar de último.
+     * @param {*} borderRadiusX - radio de bordeado
+     * @param {*} borderRadiusY - *Opcional*. radio de bordeado en Y, y el parámetro anterior afecta al eje X
+     */
+    drawBorder(borderRadiusX, borderRadiusY=borderRadiusX) {
+      const width = this.width || this.fluidWidth;
+      this.endX = this.startX + width + + this.paddingX*2;
+      this.endY += this.paddingY;
+
+      this.doc.roundedRect(
+        this.startX,
+        this.startY,
+        (this.endX - this.startX),
+        (this.endY - this.startY),
+        borderRadiusX,
+        borderRadiusY
+      )
+    }
   }
