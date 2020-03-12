@@ -66,7 +66,9 @@ export async function crearDocPDF(DetallesVenta, Venta) {
     EmpresaDataSection.x,
     EmpresaDataSection.endY + 4,
     ComprobanteStyle,
-    40
+    EmpresaDataSection.width,
+    null,
+    2
   );
 
   ComprobanteSection.write([
@@ -85,14 +87,8 @@ export async function crearDocPDF(DetallesVenta, Venta) {
     //ComprobanteSection.write("");
     ComprobanteSection.write(NCComprobanteData, NCComprobanteStyle);
   }
-
   
- doc.rect(
-   ComprobanteSection.startX - 2,
-   ComprobanteSection.startY - 2,
-   ComprobanteSection.width + 4,
-   ComprobanteSection.endY - ComprobanteSection.startY + 4
-   )
+  ComprobanteSection.drawBorder(1)
    
 
   /** Cliente */
