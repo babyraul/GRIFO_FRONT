@@ -30,8 +30,7 @@ class DetalleProductoCarrito extends React.Component {
                           <div >
                             <div style={{ fontSize: "14px" }} className="itemNombre">
                               <div>
-                                {DetItem.NombreProducto}
-                                {DetItem.NombrePresentacion==="PRINCIPAL"?"":` - ${DetItem.NombrePresentacion}`}
+                                {DetItem.NombreProducto} {DetItem.DescripcionUnidad} {DetItem.NombrePresentacion}
                               </div>
                               <div className="tdDivDetallePreventaPrecios">
                                   <select
@@ -154,8 +153,7 @@ class DetalleProductoCarrito extends React.Component {
                           <div >
                             <div style={{ fontSize: "14px" }} className="itemNombre">
                               <div>
-                                {DetItem.NombreProducto}
-                                {DetItem.NombrePresentacion==="PRINCIPAL"?"":` - ${DetItem.NombrePresentacion}`}
+                              {DetItem.NombreProducto} {DetItem.DescripcionUnidad} {DetItem.NombrePresentacion}
                               </div>
                               <div className="tdDivDetallePreventaPrecios">
                                   <select
