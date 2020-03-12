@@ -89,7 +89,7 @@ export class Style {
         const lineHeight = lineHeightFactor * this.doc.getTextDimensions(text).h;
 
         // Escribir texto
-        this.doc.text(wrappedText, x, this.y, align);
+        this.doc.text(wrappedText, x, this.y, {align});
 
         // Actualizar el fin actual de la coordenada Y
         this.endY = this.y;
