@@ -168,7 +168,7 @@ class PreVentaEdit extends React.Component{
     getRUSS = async () => {
         this.setState({ loading: true, error: null });
         try {
-            const response = await fetch(`/api/empresas/getEmpresaByUser`);
+            const response = await fetch(`/api/preVentas/getEmpresaByUser`);
             const data = await response.json();
             this.setState({RUSS:data[0].EsRuss})
         } catch (error) {
@@ -1678,7 +1678,7 @@ class PreVentaEdit extends React.Component{
                                 {/* ********************************************* */}
                             </div>
                             <div className="PreVBuscarProducto">
-                                <button 
+                                {/* <button 
                                     onClick={this.handleOpenModal}
                                     type="button"
                                     className="btn btn-outline-info btn-sm mr-2"
@@ -1686,7 +1686,7 @@ class PreVentaEdit extends React.Component{
                                     style={{alignSelf:"center"}}
                                 >
                                     <i className="fa fa-warehouse" title="Seleccionar Almacén"></i>
-                                </button>
+                                </button> */}
 
                                 <input type="text" 
                                     placeholder="Buscar Producto" 
@@ -1990,7 +1990,7 @@ class PreVentaEdit extends React.Component{
                                 {/* ********************************************* */}
                             </div>
                             <div className="PreVBuscarProducto">
-                                <button 
+                                {/* <button 
                                     onClick={this.handleOpenModal}
                                     type="button"
                                     className="btn btn-outline-info btn-sm mr-2"
@@ -1998,7 +1998,7 @@ class PreVentaEdit extends React.Component{
                                     style={{alignSelf:"center"}}
                                 >
                                     <i className="fa fa-warehouse" title="Seleccionar Almacén"></i>
-                                </button>
+                                </button> */}
 
                                 <input 
                                     type="text" 

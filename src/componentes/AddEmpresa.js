@@ -736,7 +736,10 @@ render = () =>{
         <React.Fragment>
 
             <div className="ml-4 mt-4">
-                <BotonCancelar to="/empresas"/>
+                    <BotonCancelar 
+                            onClick={()=>this.props.history.goBack()}
+                            className="ml-4 mb-2 mt-2"
+                        />
             </div>
             <form onSubmit={this.newEmpresa} className="d-flex justify-content-center" >
                 <div className="almacenForm">

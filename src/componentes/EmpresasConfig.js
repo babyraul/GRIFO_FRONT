@@ -9,7 +9,7 @@ class EmpresasConfig extends React.Component{
         super()
         this.state={
             IdEmpresa: '',
-            
+            buscar:'',
             selected: {},
             
             detalleConfiguraciones: {
@@ -45,7 +45,7 @@ class EmpresasConfig extends React.Component{
     componentDidMount = async() =>{
         this.setState({
             IdEmpresa: this.props.ID,
-            clasificacion:1
+            clasificacion:'- Seleccionar una clasificación -'
         })
         this.obtenerClasificaciones()
         this.obtenerDetalleConfiguraciones(this.props.ID)
@@ -67,13 +67,15 @@ toggleRow(firstName) {
     
 
     obtenerClasificaciones = async () =>{
-        this.setState({loading:true, error:null, clasificacion: 1})
+        this.setState({loading:true, error:null,
+            //  clasificacion: '- Seleccionar una clasificación -'
+            })
         try {
             const response = await fetch('/api/clasificaciones/clasif');
             const data = await response.json();
             this.setState({
                 loading: false,
-                clasificacion: 1,
+                // clasificacion: 1,
                 clasificaciones: data
             })
         }catch(error){
@@ -83,7 +85,9 @@ toggleRow(firstName) {
     }
 
     obtenerDetalleConfiguraciones = async (IdEmpresa) =>{
-        this.setState({loading:true, error:null, clasificacion: 1})
+        this.setState({loading:true, error:null, 
+            // clasificacion: 1
+        })
         try {
             const response = await fetch(`/api/detalleConfiguraciones/detConfig/${IdEmpresa}`);
             const data = await response.json();
@@ -100,7 +104,9 @@ toggleRow(firstName) {
     }
 
     obtenerPreciosEmpresasConfig = async (IdEmpresa) =>{
-        this.setState({loading:true, error:null, clasificacion: 1})
+        this.setState({loading:true, error:null
+            // , clasificacion: 1
+        })
         try {
             const response = await fetch(`/api/detalleConfiguraciones/preciosEmpresaConfig/${IdEmpresa}`);
             const data = await response.json();
@@ -119,9 +125,10 @@ toggleRow(firstName) {
     ClasificacionChange = (e) => {
         // console.log(e.target.name, " - ",e.target.value)
         this.setState({
-            clasificacion: e.target.value
+            clasificacion: e.target.value,
+            buscar:''
         });
-        this.filtroConfiguracionPorClasificacion(e.target.value);
+        this.filtroConfiguracionPorClasificacion(e.target.value,'');
     }
 
     handleChangeCheckBox = (e)=>{
@@ -143,6 +150,14 @@ toggleRow(firstName) {
             [e.target.name]: e.target.value
         });
         this.updateDetalleConfigEmpresa(e.target.id, e.target.value)
+    }
+
+    handleChange = async(e)=>{
+        console.log(this.state.buscar, " - ",e.target.value)
+        this.setState({
+            buscar: e.target.value
+        });
+        await this.filtroConfiguracionPorClasificacion(this.state.clasificacion, e.target.value);
     }
 
     updateDetalleConfigEmpresa = async(IdDetalleConfigEmpresa, Estado) => {
@@ -184,10 +199,11 @@ toggleRow(firstName) {
     }
 
 
-    filtroConfiguracionPorClasificacion = (IdClasificacion) => {
+    filtroConfiguracionPorClasificacion = (IdClasificacion, buscar) => {
         if(IdClasificacion != 0){
             this.state.configFiltrada = this.state.detalleConfiguraciones.detalleConfiguraciones.filter((conf) => {
-                return conf.IdClasificacionConfiguracion == IdClasificacion
+                console.log(conf)
+                return conf.IdClasificacionConfiguracion == IdClasificacion && conf.Configuracion.includes(buscar)
             })
         } else if (IdClasificacion == 0){
             this.state.configFiltrada = this.state.preciosEmpresaConfig.preciosEmpresaConfig
@@ -248,6 +264,7 @@ render = () => {
                                     {/* <div id="tableProdPreventa" > */}
                                         <EmpresasFuncionalidadTabla
                                             state = {this.state}
+                                            handleChange = {this.handleChange}
                                             handleChangeCheckBox = {this.handleChangeCheckBox}
                                             handleChangeList = {this.handleChangeList}
                                             handleChangeCheckBoxPrecio = {this.handleChangeCheckBoxPrecio}

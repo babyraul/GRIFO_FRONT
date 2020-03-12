@@ -39,7 +39,7 @@ import Header from "../../componentes/Header";
 import parent_icon_header from "../../componentes/images/icons8-barcode-52.png";
 import child_icon_header from "../../componentes/images/icons8-clipboard-52.png";
 import ModalBuscarCliente from "../../componentes/Preventas/ModalBuscarCliente";
-import { BotonAdd } from "../../componentes/Plantillas/Botones";
+import { BotonAdd, BotonCancelar } from "../../componentes/Plantillas/Botones";
 
 class PreProcesarValesEdit extends React.Component{
 
@@ -1353,6 +1353,10 @@ AgregarCantidadDet(item){
                                     {/* *************************
                                       ***BUSCAR CLIENTE POR DOC**
                                       ***************************/}
+                                      <BotonCancelar 
+                                            onClick={()=>this.props.history.goBack()}
+                                            className="mb-2 mt-2"
+                                        />
                                     <BuscarClientePorDoc
                                         DocChange={this.DocChange}
                                         Documento={this.state.Documento}
@@ -1638,6 +1642,10 @@ AgregarCantidadDet(item){
                                     {/* *************************
                                       ***BUSCAR CLIENTE POR DOC**
                                       ***************************/}
+                                      <BotonCancelar 
+                                            onClick={()=>this.props.history.goBack()}
+                                            className="mb-2 mt-2"
+                                        />
                                     <BuscarClientePorDoc
                                         DocChange={this.DocChange}
                                         Documento={this.state.Documento}
