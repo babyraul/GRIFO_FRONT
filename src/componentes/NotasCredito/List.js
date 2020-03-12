@@ -35,13 +35,13 @@ const handleVerPdfBuilder = IdNotaCreditoAnulacion => async () => {
 
     const {data_tables, error} = await apiFetch(`/api/notacredito/anulacion/${IdNotaCreditoAnulacion}`);
     if (error) return;
-    debugger;
     const [[notaCreditoHeader], [registroVenta], detalleVenta] = data_tables;
     const notaCredito = {
         ...registroVenta,
         ...notaCreditoHeader,
         ComprobanteModificado: `${registroVenta.Serie} - ${registroVenta.NumeroComprobante}`,
-        TipoComprobante: "Nota de Crédito"
+        TipoComprobante: "Nota de Crédito",
+        CodigoTipoComprobante: 7
     }
     printA4(detalleVenta, notaCredito);
 }
