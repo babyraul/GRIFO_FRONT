@@ -206,10 +206,21 @@ class Empresas extends React.Component{
 
       handleSavePDFitem = async(IdGuiaRemision) => {
         Notify("Creando Documento, por favor espere", "success", 1500);
+        // debugger
         //Traer Guia de Remision por Id y Traer Detalle de la guia de remision por Id
         let x=7
         let y=32
-        await this.obtenerGuiaRemisionPorId(IdGuiaRemision)
+
+        let logo
+        await Promise.all([
+          await this.obtenerGuiaRemisionPorId(IdGuiaRemision),
+      ]).then(async()=>{
+        const logoP = loadLogoByRUC(this.state.dataSucursal[0].Ruc, "logo"); //Cambiar por Files/Logos
+        logo = await logoP;
+      })
+
+
+        
         // console.log(this.state.dataGuia.GuiaRemision[0].SerieGR)
         //Capturar la data y construir el pdf
         // console.log(this.state.dataGuia.GuiaRemision)
@@ -225,8 +236,7 @@ class Empresas extends React.Component{
         //Inicia el documento
         let doc = new jsPDF({});
 
-        const logoP = loadLogoByRUC(this.state.dataSucursal[0].Ruc, "logo"); //Cambiar por Files/Logos
-        const logo = await logoP;
+        
         doc.addImage(logo, "JPEG", 5, 5, 60, 15);
         doc.addImage(codBar.src, "JPEG", 78, 5, 40, 11);
         
@@ -559,8 +569,8 @@ class Empresas extends React.Component{
                 dataGuia: data
             })
             // console.log(data)
-            this.obtenerNombreUbigeoSalida(data.GuiaRemision[0].IdUbigeoSalida);
-            this.obtenerNombreUbigeoLlegada(data.GuiaRemision[0].IdUbigeoLlegada)
+            await this.obtenerNombreUbigeoSalida(data.GuiaRemision[0].IdUbigeoSalida);
+            await this.obtenerNombreUbigeoLlegada(data.GuiaRemision[0].IdUbigeoLlegada)
         }catch(error){
             this.setState({loading: false, error: error})
         }

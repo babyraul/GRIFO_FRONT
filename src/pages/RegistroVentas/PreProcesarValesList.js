@@ -195,7 +195,9 @@ class PreProcesarValesList extends React.Component{
                                                 id: "RazonSocial",
                                                 headerClassName: "",
                                                 width:300,
-                                                accessor: d => d.Alias.concat(" - ",d.RazonSocial),
+                                                accessor: d => d.Alias.concat(" - ",
+                                                d.RazonSocial==null?`${d.PrimerNombre} ${d.ApellidoPaterno}`:d.RazonSocial,
+                                                ),
                                                 filterMethod: (filter, rows) =>
                                                   matchSorter(rows, filter.value, { keys: ["RazonSocial"] }),
                                                 filterAll: true

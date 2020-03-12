@@ -41,7 +41,7 @@ export async function crearDocPDF(DetallesVenta, Venta) {
     145,
     21,
     EmpresaTittleStyle,
-    60
+    55
   );
 
   EmpresaTittleSection.write(Venta.Empresa.toUpperCase(), EmpresaTittleStyle);
@@ -51,7 +51,7 @@ export async function crearDocPDF(DetallesVenta, Venta) {
   const EmpresaDataSection = new Section(
     doc,
     EmpresaTittleSection.x,
-    EmpresaTittleSection.y,
+    EmpresaTittleSection.endY,
     EmpresaDataStyle,
     EmpresaTittleSection.width
   );
@@ -60,13 +60,15 @@ export async function crearDocPDF(DetallesVenta, Venta) {
   EmpresaDataSection.write(Venta.Sucursal.toUpperCase());  
 
  
-  const ComprobanteStyle = new Style(10, "bold", 1.5);
+  const ComprobanteStyle = new Style(10, "bold", 1.5, 'center');
   const ComprobanteSection = new Section(
     doc,
     EmpresaDataSection.x,
-    EmpresaDataSection.y + 4,
+    EmpresaDataSection.endY + 4,
     ComprobanteStyle,
-    40
+    EmpresaDataSection.width,
+    null,
+    2
   );
 
   ComprobanteSection.write([
@@ -77,7 +79,7 @@ export async function crearDocPDF(DetallesVenta, Venta) {
   /**
    * Nota de credito
    */
-  const NCComprobanteStyle = new Style(6, "bold", 1.5);
+  const NCComprobanteStyle = new Style(6, "bold", 1.5, 'center');
   const NCComprobanteData = []
   if (Venta.Motivo)                 NCComprobanteData.push(Venta.Motivo);
   if (Venta.ComprobanteModificado)  NCComprobanteData.push(Venta.ComprobanteModificado);
@@ -85,14 +87,8 @@ export async function crearDocPDF(DetallesVenta, Venta) {
     //ComprobanteSection.write("");
     ComprobanteSection.write(NCComprobanteData, NCComprobanteStyle);
   }
-
   
- doc.rect(
-   ComprobanteSection.startX - 2,
-   ComprobanteSection.startY - 2,
-   ComprobanteSection.width + 4,
-   ComprobanteSection.endY - ComprobanteSection.startY + 4
-   )
+  ComprobanteSection.drawBorder(1)
    
 
   /** Cliente */
@@ -116,8 +112,7 @@ export async function crearDocPDF(DetallesVenta, Venta) {
     clienteSection.write(`DIRECCIÓN: ${Venta.ClienteDireccion}`);
   }
 
-  /** */
-  const startYTabla = Math.max(ComprobanteSection.y+2, clienteSection.y);
+  const startYTabla = Math.max(ComprobanteSection.endY, clienteSection.endY) + 3;
   doc.setFontSize(8);
   doc.autoTable({
     body: DetalleVentaFormateado,
@@ -302,7 +297,7 @@ export async function crearDocPDF(DetallesVenta, Venta) {
   totalesTittleSection.write(totalesTitle);
   totalesMontoSection.write(totales);
 
-  const finalA4 = totalesMontoSection.y + 4;
+  const finalA4 = totalesMontoSection.endY + 4;
 
   if (Venta.IdTipoDocumentoSunat === VALE) {
     const NoValidoStyle = new Style(10, "bold", 1);

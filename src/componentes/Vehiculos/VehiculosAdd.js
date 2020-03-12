@@ -52,7 +52,7 @@ class VehiculosAdd extends React.Component{
             .then(res => res.json())
             .then(data => console.log(data))
             .catch(err => console.log(err));
-            this.props.history.push('/vehiculos')
+            this.props.history.goBack()
         } catch (error) {
             this.setState({
               loading: false,

@@ -142,7 +142,7 @@ class PreProcesarValesEdit extends React.Component{
     getRUSS = async () => {
         this.setState({ loading: true, error: null });
         try {
-            const response = await fetch(`/api/empresas/getEmpresaByUser`);
+            const response = await fetch(`/api/vales/getEmpresaByUser`);
             const data = await response.json();
             this.setState({RUSS:data[0].EsRuss})
         } catch (error) {
@@ -1339,7 +1339,7 @@ AgregarCantidadDet(item){
                   return (
                       Listproductos.NombreProducto.concat(Listproductos.NombrePresentacion)
                       .concat(Listproductos.CodigoBarras).concat(Listproductos.Codigo)
-                      .toLowerCase().includes(this.state.buscar.toLowerCase()) 
+                      .toLowerCase().includes(this.state.buscar.toLowerCase())  && Listproductos.Stock > 0
                   )
             })
 

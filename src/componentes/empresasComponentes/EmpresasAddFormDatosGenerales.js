@@ -314,7 +314,7 @@ class EmpresasAddFormDatosGenerales extends React.Component {
                                             </div>
                                             <div className="active-bg"/>
                                         </div>
-                                        Russ
+                                        Russ (No se podrá generar facturas)
                                     </label>
                                 </div>
                             {/* <label className="col-3 checkbox-inline"><input type="checkbox" name="Retenedor" value={this.props.state.Retenedor} defaultChecked={this.props.state.checkRetenedor} onClick={this.props.RetenedorChange}/> Agente Retenedor</label> */}
@@ -698,7 +698,7 @@ class EmpresasAddFormDatosGenerales extends React.Component {
                                             </div>
                                             <div className="active-bg"/>
                                         </div>
-                                        Russ
+                                        Russ (No se podrá generar facturas)
                                     </label>
                                 </div>
                             {/* <label className="col-3 checkbox-inline"><input type="checkbox" name="Retenedor" value={this.props.state.Retenedor} defaultChecked={this.props.state.checkRetenedor} onClick={this.props.RetenedorChange}/> Agente Retenedor</label> */}
