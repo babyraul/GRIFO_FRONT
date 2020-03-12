@@ -60,7 +60,7 @@ export async function crearDocPDF(DetallesVenta, Venta) {
   EmpresaDataSection.write(Venta.Sucursal.toUpperCase());  
 
  
-  const ComprobanteStyle = new Style(10, "bold", 1.5);
+  const ComprobanteStyle = new Style(10, "bold", 1.5, 'center');
   const ComprobanteSection = new Section(
     doc,
     EmpresaDataSection.x,
@@ -77,7 +77,7 @@ export async function crearDocPDF(DetallesVenta, Venta) {
   /**
    * Nota de credito
    */
-  const NCComprobanteStyle = new Style(6, "bold", 1.5);
+  const NCComprobanteStyle = new Style(6, "bold", 1.5, 'center');
   const NCComprobanteData = []
   if (Venta.Motivo)                 NCComprobanteData.push(Venta.Motivo);
   if (Venta.ComprobanteModificado)  NCComprobanteData.push(Venta.ComprobanteModificado);
