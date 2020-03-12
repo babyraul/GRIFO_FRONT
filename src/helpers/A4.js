@@ -41,7 +41,7 @@ export async function crearDocPDF(DetallesVenta, Venta) {
     145,
     21,
     EmpresaTittleStyle,
-    60
+    55
   );
 
   EmpresaTittleSection.write(Venta.Empresa.toUpperCase(), EmpresaTittleStyle);
