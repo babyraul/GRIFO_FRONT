@@ -1580,7 +1580,7 @@ class PreVentaAdd extends React.Component{
                                 {/* ********************************************* */}
                             </div>
                             <div className="PreVBuscarProducto">
-                                <button 
+                                {/* <button 
                                     onClick={this.handleOpenModal}
                                     type="button"
                                     className="btn btn-outline-info btn-sm mr-2"
@@ -1588,7 +1588,7 @@ class PreVentaAdd extends React.Component{
                                     style={{alignSelf:"center"}}
                                 >
                                     <i className="fa fa-warehouse" title="Seleccionar Almacén"></i>
-                                </button>
+                                </button> */}
 
                                 <input 
                                     type="text" placeholder="Buscar Producto" 
@@ -1879,7 +1879,7 @@ class PreVentaAdd extends React.Component{
                                 {/* ********************************************* */}
                             </div>
                             <div className="PreVBuscarProducto">
-                                <button 
+                                {/* <button 
                                     onClick={this.handleOpenModal}
                                     type="button"
                                     className="btn btn-outline-info btn-sm mr-2"
@@ -1887,7 +1887,7 @@ class PreVentaAdd extends React.Component{
                                     style={{alignSelf:"center"}}
                                 >
                                     <i className="fa fa-warehouse" title="Seleccionar Almacén"></i>
-                                </button>
+                                </button> */}
 
                                 <input 
                                     type="text" placeholder="Buscar Producto" 
