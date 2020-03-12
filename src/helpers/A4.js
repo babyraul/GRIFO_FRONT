@@ -88,7 +88,7 @@ export async function crearDocPDF(DetallesVenta, Venta) {
     ComprobanteSection.write(NCComprobanteData, NCComprobanteStyle);
   }
   
-  ComprobanteSection.drawBorder(1)
+  ComprobanteSection.drawBox(1)
    
 
   /** Cliente */
