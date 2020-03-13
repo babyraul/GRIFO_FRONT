@@ -411,7 +411,7 @@ const PagosUI = props => {
             <p value={props.TotalGravadas}>
               <strong>
                 {props.TotalGravadas > 0 &&
-                  "Gravado " +
+                  "Gravado S/ " +
                     props.TotalGravadas.toLocaleString("en", {
                       minimumFractionDigits: 2,
                       maximumFractionDigits: 2
@@ -421,7 +421,7 @@ const PagosUI = props => {
             <p value={props.TotalInafectas}>
               <strong>
                 {props.TotalInafectas > 0 &&
-                  "Inafecto " +
+                  "Inafecto S/ " +
                     props.TotalInafectas.toLocaleString("en", {
                       minimumFractionDigits: 2,
                       maximumFractionDigits: 2
@@ -431,7 +431,7 @@ const PagosUI = props => {
             <p value={props.TotalExoneradas}>
               <strong>
                 {props.TotalExoneradas > 0 &&
-                  "Exonerado " +
+                  "Exonerado S/ " +
                     props.TotalExoneradas.toLocaleString("en", {
                       minimumFractionDigits: 2,
                       maximumFractionDigits: 2
@@ -441,7 +441,7 @@ const PagosUI = props => {
             <p value={props.Gratuitas}>
               <strong>
                 {props.Gratuitas > 0 &&
-                  "Gratuito " +
+                  "Gratuito S/ " +
                     props.Gratuitas.toLocaleString("en", {
                       minimumFractionDigits: 2,
                       maximumFractionDigits: 2
@@ -452,7 +452,7 @@ const PagosUI = props => {
             <p value={props.TotalICBPER}>
               <strong>
                 {props.TotalICBPER > 0 &&
-                  "ICBPER " +
+                  "ICBPER S/ " +
                     props.TotalICBPER.toLocaleString("en", {
                       minimumFractionDigits: 2,
                       maximumFractionDigits: 2
@@ -462,7 +462,7 @@ const PagosUI = props => {
             <p value={props.TotalIGV}>
               <strong>
                 {props.TotalIGV > 0 &&
-                  "IGV " +
+                  "IGV S/ " +
                     props.TotalIGV.toLocaleString("en", {
                       minimumFractionDigits: 2,
                       maximumFractionDigits: 2
@@ -472,7 +472,7 @@ const PagosUI = props => {
             <p>
               <strong>
                 {props.ISC > 0 &&
-                  "ISC " +
+                  "ISC S/ " +
                     props.ISC.toLocaleString("en", {
                       minimumFractionDigits: 2,
                       maximumFractionDigits: 2
@@ -482,7 +482,7 @@ const PagosUI = props => {
             <p>
               <strong>
                 {props.IVAP > 0 &&
-                  "IVAP " +
+                  "IVAP S/ " +
                     props.IVAP.toLocaleString("en", {
                       minimumFractionDigits: 2,
                       maximumFractionDigits: 2
@@ -493,7 +493,7 @@ const PagosUI = props => {
 
           <div className="totals__container--item-total">
             <span>
-              {props.Total.toLocaleString("en", {
+              {"S/" + props.Total.toLocaleString("en", {
                 minimumFractionDigits: 2,
                 maximumFractionDigits: 2
               })}
@@ -504,7 +504,7 @@ const PagosUI = props => {
             <p>
               <strong>
                 {round(props.Total - props.TotalPagado, 2) > 0 &&
-                  "Pendiente " +
+                  "Pendiente S/" +
                     round(props.Total - props.TotalPagado, 2).toLocaleString(
                       "en",
                       {
