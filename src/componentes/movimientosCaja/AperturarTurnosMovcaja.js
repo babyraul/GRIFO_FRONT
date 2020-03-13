@@ -875,7 +875,7 @@ class AperturarTurnosMovcaja extends React.Component{
             //             'MS: ',this.state.MontoSalidas, ' - ',
             //             'MFVC: ', this.state.MontoVentasContadoTotalSistema
             //             )
-            // this.handleSavePDF();
+            this.handleSavePDF();
         }catch(error){
             this.setState({loading: false, error: error})
         }
@@ -1384,7 +1384,7 @@ class AperturarTurnosMovcaja extends React.Component{
         const EmpresaDataSection = new Section(
           doc,
           EmpresaTittleSection.x,
-          EmpresaTittleSection.endY,
+          EmpresaTittleSection.endY + 3.2,
           EmpresaDataStyle,
           EmpresaTittleSection.width
         );
@@ -1412,7 +1412,7 @@ class AperturarTurnosMovcaja extends React.Component{
         const MontosSection = new Section(
             doc,
             3,
-            usuarioSection.endY + 4,
+            usuarioSection.endY + 2,
             MontosStyle,
             usuarioSection.width,
             null,
