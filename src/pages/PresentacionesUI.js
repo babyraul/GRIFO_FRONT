@@ -16,6 +16,7 @@ function listPresentaciones(data, onClick, onDelete) {
       <tr key={presentacion.IdPresentacion}>
         <td>{presentacion.NombrePres}</td>
         <td>{presentacion.Descripcion}</td>
+        <td>{presentacion.DescripcionPresentacion}</td>
         <td>
           <button
             type="button"
@@ -242,6 +243,7 @@ const PresentacionesUI = props => {
               <tr>
                 <th scope="col">Presentación</th>
                 <th scope="col">Unidad de Medida</th>
+                <th scope="col">Descripción</th>
                 <th scope="col"></th>
               </tr>
             </thead>
