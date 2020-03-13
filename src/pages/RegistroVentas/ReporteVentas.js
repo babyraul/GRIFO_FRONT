@@ -7,6 +7,7 @@ import matchSorter from "match-sorter";
 import SelectSearch from "react-select-search";
 import jsPDF from "jspdf";
 import ReactExport from "react-data-export";
+import { BotonCancelar } from "../../componentes/Plantillas/Botones";
 
 const ExcelFile = ReactExport.ExcelFile;
 const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
@@ -444,7 +445,7 @@ class ReporteVentas extends Component {
           {
             title: "Numero Comprobante",
             width: { wpx: 100 }
-          },        
+          },
           {
             title: "NroTipoDocumentoCliente",
             width: { wpx: 120 }
@@ -484,7 +485,7 @@ class ReporteVentas extends Component {
           {
             title: "Total",
             width: { wpx: 100 }
-          },
+          }
           // {
           //   title: "TipoCambio",
           //   width: { wpx: 100 }
@@ -544,7 +545,7 @@ class ReporteVentas extends Component {
               style: {
                 fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
               }
-            },       
+            },
             {
               value: row.NroTipoDocumento,
               style: {
@@ -604,7 +605,7 @@ class ReporteVentas extends Component {
               style: {
                 fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
               }
-            },
+            }
             // {
             //   value: row.TipoCambio,
             //   style: {
@@ -671,6 +672,12 @@ class ReporteVentas extends Component {
     };
     return (
       <>
+        <BotonCancelar
+          to="/registrosventas"
+          title="Lista de Ventas"
+          tabindex="0"
+          className="mt-5 ml-5"
+        ></BotonCancelar>
         <h4 className="mt-5" align="center">
           Selecciona las opciones del reporte personalizado de Ventas
         </h4>
@@ -748,32 +755,37 @@ class ReporteVentas extends Component {
           <div className="container mt-5">
             {Reporte.length > 0 && (
               <>
-              <div className="d-flex justify-content-between">
-
-                <h4 className="align-self-center"> Total ventas: {TotalVentasRango}</h4>
-                <div className="align-self-center mb-2">
-                  <button
-                    className="boton__Rojo"
-                    onClick={() => this.handleSavePDF(Reporte)}
-                    title="Descarga reporte mensual de Ventas en PDF"
-                  >
-                    {<i className="fas fa-file-pdf"></i>}
-                  </button>
-                  <ExcelFile
-                    element={
-                      <button
-                        className="boton__verdeOscuro ml-2"
-                        title="Descarga reporte de Ventas en EXCEL"
-                      >
-                        <i className="fas fa-file-excel"></i>
-                      </button>
-                    }
-                    filename="ReporteVentas"
-                  >
-                    <ExcelSheet dataSet={dataExport} name="Ventas"></ExcelSheet>
-                  </ExcelFile>
+                <div className="d-flex justify-content-between">
+                  <h4 className="align-self-center">
+                    {" "}
+                    Total ventas: {TotalVentasRango}
+                  </h4>
+                  <div className="align-self-center mb-2">
+                    <button
+                      className="boton__Rojo"
+                      onClick={() => this.handleSavePDF(Reporte)}
+                      title="Descarga reporte mensual de Ventas en PDF"
+                    >
+                      {<i className="fas fa-file-pdf"></i>}
+                    </button>
+                    <ExcelFile
+                      element={
+                        <button
+                          className="boton__verdeOscuro ml-2"
+                          title="Descarga reporte de Ventas en EXCEL"
+                        >
+                          <i className="fas fa-file-excel"></i>
+                        </button>
+                      }
+                      filename="ReporteVentas"
+                    >
+                      <ExcelSheet
+                        dataSet={dataExport}
+                        name="Ventas"
+                      ></ExcelSheet>
+                    </ExcelFile>
+                  </div>
                 </div>
-              </div>
               </>
             )}
             {OpcionFiltro === "Cliente" && (
@@ -907,7 +919,7 @@ class ReporteVentas extends Component {
                     {
                       Header: "Fecha",
                       id: "FechaEmision",
-                      accessor: d =>d.FechaEmision,
+                      accessor: d => d.FechaEmision,
                       filterMethod: (filter, rows) =>
                         matchSorter(rows, filter.value, {
                           keys: ["FechaEmision"]
