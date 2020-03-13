@@ -8,6 +8,13 @@
   margin-left: 3%;
 }
 
+.buscadorEmpresa {
+  margin-bottom: 10px;
+  flex-basis: 10%;
+  display: flex;
+  align-items: center;
+}
+
 .docEmp{
   width: 100%;
   display: flex;

@@ -108,8 +108,13 @@ class EmpleadosMaster extends React.Component{
             return(
                 <React.Fragment>
                     <div className="p-5">
-                        <div className="empleados__container_data">
-                            <label className="mr-3">Buscar Empleados por Empresa</label>
+                        <label className="ml-4">Buscar Empleados por Empresa</label>
+                        <div className="buscadorEmpresa ml-4">
+                            <BotonAdd 
+                                to="/empleados/addMaster/" 
+                                title="Nuevo Empleado"
+                                className="mr-2"
+                            />
                             <select
                                 required
                                 className="dropdown-toggle input__linea mb-2"
@@ -130,9 +135,12 @@ class EmpleadosMaster extends React.Component{
                                 );
                                 })}
                             </select>
+                        </div>   
+                        <div className="empleados__container_data">
                             <div className="form-group">
                                 
                                 <div className="preventa__tipo--comprobante">
+                                    
                                     {/* *******TIPOS DE COMPROBANTES DE PAGO********* */}
                                         { this.getBotonTipoEstado("activo","Activos") }
                                         { this.getBotonTipoEstado("inactivo","Inactivos") }
@@ -140,10 +148,6 @@ class EmpleadosMaster extends React.Component{
                                     {/* ********************************************* */}
                                 </div>
                                 
-                                <BotonAdd 
-                                    to="/empleados/addMaster/" 
-                                    title="Nuevo Empleado"
-                                />
                             </div> 
                         </div>
                             
@@ -170,8 +174,13 @@ class EmpleadosMaster extends React.Component{
                 return(
                     <React.Fragment>
                         <div className="p-5">
-                        <div className="empleados__container_data">
-                            <label className="mr-3">Buscar Empleados por Empresa</label>
+                        <label className="ml-4">Buscar Empleados por Empresa</label>
+                        <div className="buscadorEmpresa ml-4">
+                            <BotonAdd 
+                                to="/empleados/addMaster/" 
+                                title="Nuevo Empleado"
+                                className="mr-2"
+                            />
                             <select
                                 required
                                 className="dropdown-toggle input__linea mb-2"
@@ -192,9 +201,12 @@ class EmpleadosMaster extends React.Component{
                                 );
                                 })}
                             </select>
+                        </div>   
+                        <div className="empleados__container_data">
                             <div className="form-group">
                                 
                                 <div className="preventa__tipo--comprobante">
+                                    
                                     {/* *******TIPOS DE COMPROBANTES DE PAGO********* */}
                                         { this.getBotonTipoEstado("activo","Activos") }
                                         { this.getBotonTipoEstado("inactivo","Inactivos") }
@@ -202,10 +214,6 @@ class EmpleadosMaster extends React.Component{
                                     {/* ********************************************* */}
                                 </div>
                                 
-                                <BotonAdd 
-                                    to="/empleados/addMaster/" 
-                                    title="Nuevo Empleado"
-                                />
                             </div> 
                         </div>
                             <div className="p-5">
@@ -218,8 +226,13 @@ class EmpleadosMaster extends React.Component{
             return(
             <React.Fragment>
                 <div className="p-5">
-                    <div className="empleados__container_data">
-                        <label className="mr-3">Buscar Empleados por Empresa</label>
+                    <label className="ml-4">Buscar Empleados por Empresa</label>
+                    <div className="buscadorEmpresa ml-4">
+                        <BotonAdd 
+                            to="/empleados/addMaster/" 
+                            title="Nuevo Empleado"
+                            className="mr-2"
+                        />
                         <select
                             required
                             className="dropdown-toggle input__linea mb-2"
@@ -240,9 +253,12 @@ class EmpleadosMaster extends React.Component{
                             );
                             })}
                         </select>
+                    </div>   
+                    <div className="empleados__container_data">
                         <div className="form-group">
                             
                             <div className="preventa__tipo--comprobante">
+                                
                                 {/* *******TIPOS DE COMPROBANTES DE PAGO********* */}
                                     { this.getBotonTipoEstado("activo","Activos") }
                                     { this.getBotonTipoEstado("inactivo","Inactivos") }
@@ -250,12 +266,8 @@ class EmpleadosMaster extends React.Component{
                                 {/* ********************************************* */}
                             </div>
                             
-                            <BotonAdd 
-                                to="/empleados/addMaster/" 
-                                title="Nuevo Empleado"
-                            />
                         </div> 
-                    </div>       
+                    </div> 
 
                     <div className="p-5">
                         {/* ******************************
