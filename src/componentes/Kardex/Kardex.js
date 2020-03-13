@@ -214,11 +214,12 @@ class Kardex extends React.Component{
                 lineWidth: 0.1,
                 tableWidth: "auto",
                 columnWidth: "auto",
-                halign: "center"
+                halign: "center",
+                fontSize:8
             },
             theme: "plain"
         })
-
+        doc.text(`(1) Dirección del Establecimiento o Código según el Registro Único de Contribuyentes.`, 10, doc.autoTable.previous.finalY+10)
         doc.save(`${this.state.nombreProducto} / ${this.state.FechaInicio} - ${this.state.FechaFin}.pdf`)
     }
 
@@ -969,33 +970,33 @@ class Kardex extends React.Component{
                         </tr>
                             
                         <tr>
-                            <th>
+                            <th rowSpan="2">
                                 CANTIDAD
                             </th>
-                            <th>
+                            <th rowSpan="2">
                                 COSTO UNITARIO
                             </th>
-                            <th>
+                            <th rowSpan="2">
                                 COSTO TOTAL
                             </th>
 
-                            <th>
+                            <th rowSpan="2">
                                 CANTIDAD
                             </th>
-                            <th>
+                            <th rowSpan="2">
                                 COSTO UNITARIO
                             </th>
-                            <th>
+                            <th rowSpan="2">
                                 COSTO TOTAL
                             </th>
 
-                            <th>
+                            <th rowSpan="2">
                                 CANTIDAD
                             </th>
-                            <th>
+                            <th rowSpan="2">
                                 COSTO UNITARIO
                             </th>
-                            <th>
+                            <th rowSpan="2">
                                 COSTO TOTAL
                             </th>
                         </tr>
