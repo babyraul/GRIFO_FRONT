@@ -1335,33 +1335,36 @@ class AperturarTurnosMovcaja extends React.Component{
         
         const logoP = loadLogoByRUC(this.state.dataPdf[0][0][0].Ruc,'logo');
         const logo = await logoP;
-        doc.addImage(logo, "JPEG", 9, 5,  60, 15);
+        doc.addImage(logo, "JPEG", 9, 5,  60, 18);
 
-        doc.setDrawColor(0, 0, 0);
-        doc.line(4, 25, 76, 25);
+        // doc.setDrawColor(0, 0, 0);
+        // doc.line(4, 25, 76, 25);
 
-        const ComprobanteStyle = new Style(10, "bold", 1);
+        const ComprobanteStyle = new Style(10, "bold", 1.3, 'center');
         const ComprobanteSection = new Section(
             doc,
-            24,
-            30,
+            3,
+            26,
             ComprobanteStyle,
-            55
+            74,
+            null,
+            1
         );
     
-        const ComprobanteSection2 = new Section(
-            doc,
-            29,
-            ComprobanteSection.y + 4,
-            ComprobanteStyle,
-            ComprobanteSection.width
-        );
+        // const ComprobanteSection endY new Section(
+        //     doc,
+        //     29,
+        //     ComprobanteSection.endY + 4,
+        //     ComprobanteStyle,
+        //     ComprobanteSection.width
+        // );
+        
+        ComprobanteSection.write(["CIERRE DE CAJA".toUpperCase(),`${this.state.dataPdf[0][0][0].NombreCaja}`.toUpperCase()]); //mostrar dos string en el mismo write
+        ComprobanteSection.drawBorder(false,true);
 
-        ComprobanteSection.write("CIERRE DE CAJA".toUpperCase());
-        ComprobanteSection2.write(`${this.state.dataPdf[0][0][0].NombreCaja}`.toUpperCase());
 
-        doc.setDrawColor(0, 0, 0);
-        doc.line(4, ComprobanteSection.y + 2.5, 76, ComprobanteSection.y + 2.5);
+        // doc.setDrawColor(0, 0, 0);
+        // doc.line(4, ComprobanteSection.endY + 2.5, 76, ComprobanteSection.endY + 2.5);
 
          /** Empresa Info**/
 
@@ -1369,7 +1372,7 @@ class AperturarTurnosMovcaja extends React.Component{
         const EmpresaTittleSection = new Section(
             doc,
             4,
-            ComprobanteSection2.y + 3.2,
+            ComprobanteSection.endY + 3.2,
             EmpresaTittleStyle,
             ComprobanteSection.width
         );
@@ -1381,7 +1384,7 @@ class AperturarTurnosMovcaja extends React.Component{
         const EmpresaDataSection = new Section(
           doc,
           EmpresaTittleSection.x,
-          EmpresaTittleSection.y,
+          EmpresaTittleSection.endY,
           EmpresaDataStyle,
           EmpresaTittleSection.width
         );
@@ -1392,7 +1395,7 @@ class AperturarTurnosMovcaja extends React.Component{
         const usuarioSection = new Section(
           doc,
           EmpresaDataSection.x,
-          EmpresaDataSection.y + 4,
+          EmpresaDataSection.endY + 4,
           usuarioStyle,
           EmpresaDataSection.width
         );
@@ -1402,28 +1405,30 @@ class AperturarTurnosMovcaja extends React.Component{
         usuarioSection.write(`SUPERVISOR: ${this.state.dataPdf[0][0][0].Supervisor}`);
         usuarioSection.write(` `);
 
-        doc.setDrawColor(0, 0, 0); 
-        doc.line(4, usuarioSection.y, 76, usuarioSection.y);
+        // doc.setDrawColor(0, 0, 0); 
+        // doc.line(4, usuarioSection.endY, 76, usuarioSection.endY);
 
-        const MontosStyle = new Style(9, "normal", 1);
+        const MontosStyle = new Style(9, "normal", 1.3, 'center');
         const MontosSection = new Section(
             doc,
-            4,
-            usuarioSection.y + 4,
+            3,
+            usuarioSection.endY + 4,
             MontosStyle,
-            usuarioSection.width
+            usuarioSection.width,
+            null,
+            1
         );
 
-        MontosSection.write(`           TIPO                             MONTO`);
-
-        doc.setDrawColor(0, 0, 0); 
-        doc.line(4, MontosSection.y, 76, MontosSection.y);
+        MontosSection.write(`            TIPO                             MONTO`);
+        MontosSection.drawBorder(false,true);
+        // doc.setDrawColor(0, 0, 0); 
+        // doc.line(4, MontosSection.endY, 76, MontosSection.endY);
 
         const TipoMontoNumberStyle = new Style(9, "normal", 1, 'right');
         const TipoMontoNumberSection = new Section(
             doc,
             4,
-            MontosSection.y + 4,
+            MontosSection.endY + 4,
             TipoMontoNumberStyle,
             MontosSection.width
         );
@@ -1432,7 +1437,7 @@ class AperturarTurnosMovcaja extends React.Component{
         const TipoMontoTextoSection = new Section(
             doc,
             4,
-            MontosSection.y + 4,
+            MontosSection.endY + 4,
             TipoMontoTextoStyle,
             MontosSection.width
         );
@@ -1474,7 +1479,7 @@ class AperturarTurnosMovcaja extends React.Component{
         const TotalSection = new Section(
             doc,
             4,
-            TipoMontoNumberSection.y + 1,
+            TipoMontoNumberSection.endY + 1,
             TotalStyle,
             TipoMontoNumberSection.width
         );
@@ -1482,32 +1487,34 @@ class AperturarTurnosMovcaja extends React.Component{
         //TotalSection.write(`T. CONTADO                           ${(this.state.MontoFinalTotal).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2})}`);
        
         // doc.setDrawColor(0, 0, 0); 
-        // doc.line(4, TotalSection.y, 76, TotalSection.y);
+        // doc.line(4, TotalSection.endY, 76, TotalSection.endY);
 
         TotalSection.write(`SON ${this.NumeroALetras(TOTAL)}`); 
 
         // doc.setDrawColor(0, 0, 0); 
-        // doc.line(4, TotalSection.y, 76, TotalSection.y);
+        // doc.line(4, TotalSection.endY, 76, TotalSection.endY);
 
-        const EfectivoEnCajaStyle = new Style(10, "bold", 1);
+        const EfectivoEnCajaStyle = new Style(10, "bold", 1,'center');
         const EfectivoEnCajaSection = new Section(
             doc,
-            23,
-            TotalSection.y + 4,
+            3,
+            TotalSection.endY + 4,
             EfectivoEnCajaStyle,
-            TotalSection.width
+            TotalSection.width,
+            null,
+            1
         );
 
         EfectivoEnCajaSection.write("MONTO EN CAJA");
-
-        doc.setDrawColor(0, 0, 0);
-        doc.line(4, EfectivoEnCajaSection.y, 76, EfectivoEnCajaSection.y);
+        EfectivoEnCajaSection.drawBorder(false,true);
+        // doc.setDrawColor(0, 0, 0);
+        // doc.line(4, EfectivoEnCajaSection.endY, 76, EfectivoEnCajaSection.endY);
 
         const DatosTextoStyle = new Style(9, "normal", 1, "left");
         const DatosTextoSection = new Section(
             doc,
             4,
-            EfectivoEnCajaSection.y + 4,
+            EfectivoEnCajaSection.endY + 4,
             DatosTextoStyle,
             EfectivoEnCajaSection.width
         );
@@ -1516,7 +1523,7 @@ class AperturarTurnosMovcaja extends React.Component{
         const DatosNumberSection = new Section(
             doc,
             4,
-            EfectivoEnCajaSection.y + 4,
+            EfectivoEnCajaSection.endY + 4,
             DatosNumberStyle,
             EfectivoEnCajaSection.width
         );
@@ -1536,35 +1543,36 @@ class AperturarTurnosMovcaja extends React.Component{
         //DatosNumberSection.write(`Efectivo                              ${this.state.dataPdf[0][0][0].Simbolo}${(this.state.MontoFinalEfectivoSistema).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2})}`);
         
         // doc.setDrawColor(0, 0, 0);
-        // doc.line(4, DatosSection.y, 76, DatosSection.y);
+        // doc.line(4, DatosSection.endY, 76, DatosSection.endY);
         DatosTextoSection.write(` `);
         DatosNumberSection.write(` `);
 
         DatosTextoSection.write(`EN CAJA                      ${this.state.dataPdf[0][0][0].Simbolo}`);
         DatosNumberSection.write(`${(this.state.MontoFinalEfectivoSistema).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2})}`);
 
-        doc.setDrawColor(0, 0, 0); 
-        doc.line(4, DatosNumberSection.y, 76, DatosNumberSection.y);
+        // doc.setDrawColor(0, 0, 0); 
+        // doc.line(4, DatosNumberSection.endY, 76, DatosNumberSection.endY);
 
-        const MFisicoTitleStyle = new Style(10, "bold", 1);
+        const MFisicoTitleStyle = new Style(10, "bold", 1,'center');
         const MFisicoTitleSection = new Section(
             doc,
-            24,
-            DatosNumberSection.y + 4,
+            3,
+            DatosNumberSection.endY + 4,
             MFisicoTitleStyle,
-            DatosNumberSection.width
+            DatosNumberSection.width,null,
+            1
         );
 
         MFisicoTitleSection.write("   FISICO CAJA");
-
-        doc.setDrawColor(0, 0, 0);
-        doc.line(4, MFisicoTitleSection.y, 76, MFisicoTitleSection.y);
+        MFisicoTitleSection.drawBorder(false,true);
+        // doc.setDrawColor(0, 0, 0);
+        // doc.line(4, MFisicoTitleSection.endY, 76, MFisicoTitleSection.endY);
 
         const MFisicoTextoStyle = new Style(9, "normal", 1,"left");
         const MFisicoTextoSection = new Section(
             doc,
             4,
-            MFisicoTitleSection.y + 4,
+            MFisicoTitleSection.endY + 4,
             MFisicoTextoStyle,
             MFisicoTitleSection.width
         );
@@ -1573,7 +1581,7 @@ class AperturarTurnosMovcaja extends React.Component{
         const MFisicoNumberSection = new Section(
             doc,
             4,
-            MFisicoTitleSection.y + 4,
+            MFisicoTitleSection.endY + 4,
             MFisicoNumberStyle,
             MFisicoTitleSection.width
         );
@@ -1593,28 +1601,31 @@ class AperturarTurnosMovcaja extends React.Component{
         MFisicoTextoSection.write(`Otra Tarjeta                 ${this.state.dataPdf[0][0][0].Simbolo}`);
         MFisicoNumberSection.write(`${this.state.MontoFinalOtraTarjetaFisico.toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2})}`);
 
-        doc.setDrawColor(0, 0, 0);
-        doc.line(4, MFisicoNumberSection.y, 76, MFisicoNumberSection.y);
+        // doc.setDrawColor(0, 0, 0);
+        // doc.line(4, MFisicoNumberSection.endY, 76, MFisicoNumberSection.endY);
 
-        const DiferenciaTitleStyle = new Style(10, "bold", 1);
+        const DiferenciaTitleStyle = new Style(10, "bold", 1,'center');
         const DiferenciaTitleSection = new Section(
             doc,
-            23,
-            MFisicoNumberSection.y + 4,
+            3,
+            MFisicoNumberSection.endY + 4,
             DiferenciaTitleStyle,
-            MFisicoNumberSection.width
+            MFisicoNumberSection.width,
+            null,
+            1
         );
 
         DiferenciaTitleSection.write("     DIFERENCIA ");
         DiferenciaTitleSection.write("SISTEMA - FISICO");
-        doc.setDrawColor(0, 0, 0);
-        doc.line(4, DiferenciaTitleSection.y, 76, DiferenciaTitleSection.y);
+        DiferenciaTitleSection.drawBorder(false,true);
+        // doc.setDrawColor(0, 0, 0);
+        // doc.line(4, DiferenciaTitleSection.endY, 76, DiferenciaTitleSection.endY);
 
         const DiferenciaTextoStyle = new Style(9, "normal", 1,"left");
         const DiferenciaTextoSection = new Section(
             doc,
             4,
-            DiferenciaTitleSection.y + 4,
+            DiferenciaTitleSection.endY + 4,
             DiferenciaTextoStyle,
             DiferenciaTitleSection.width
         );
@@ -1622,7 +1633,7 @@ class AperturarTurnosMovcaja extends React.Component{
         const DiferenciaNumberSection = new Section(
             doc,
             4,
-            DiferenciaTitleSection.y + 4,
+            DiferenciaTitleSection.endY + 4,
             DiferenciaNumberStyle,
             DiferenciaTitleSection.width
         );
@@ -1642,28 +1653,31 @@ class AperturarTurnosMovcaja extends React.Component{
         DiferenciaTextoSection.write(`Otra Tarjeta                ${this.state.dataPdf[0][0][0].Simbolo}`);
         DiferenciaNumberSection.write(`${(this.state.MontoFinalOtraTarjetaSistema - this.state.MontoFinalOtraTarjetaFisico).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2})}`);
 
-        doc.setDrawColor(0, 0, 0);
-        doc.line(4, DiferenciaNumberSection.y, 76, DiferenciaNumberSection.y);
+        // doc.setDrawColor(0, 0, 0);
+        // doc.line(4, DiferenciaNumberSection.endY, 76, DiferenciaNumberSection.endY);
 
-        const CorrelativosTitleStyle = new Style(10, "bold", 1);
+        const CorrelativosTitleStyle = new Style(10, "bold", 1,'center');
         const CorrelativosTitleSection = new Section(
             doc,
-            20,
-            DiferenciaNumberSection.y + 4,
+            3,
+            DiferenciaNumberSection.endY + 4,
             CorrelativosTitleStyle,
-            DiferenciaNumberSection.width
+            DiferenciaNumberSection.width,
+            null,
+            1
         );
 
         CorrelativosTitleSection.write("   COMPROBANTES ");
+        CorrelativosTitleSection.drawBorder(false,true);
         
-        doc.setDrawColor(0, 0, 0);
-        doc.line(4, CorrelativosTitleSection.y, 76, CorrelativosTitleSection.y);
+        // doc.setDrawColor(0, 0, 0);
+        // doc.line(4, CorrelativosTitleSection.endY, 76, CorrelativosTitleSection.endY);
 
         const CorrelativosStyle = new Style(9, "normal", 1);
         const CorrelativosSection = new Section(
             doc,
             4,
-            CorrelativosTitleSection.y + 4,
+            CorrelativosTitleSection.endY + 4,
             CorrelativosStyle,
             CorrelativosTitleSection.width
         );
@@ -1686,14 +1700,14 @@ class AperturarTurnosMovcaja extends React.Component{
         // const TotalEfectivo2Section = new Section(
         //     doc,
         //     4,
-        //     TotalEfectivoSection.y + 6,
+        //     TotalEfectivoSection.endY + 6,
         //     TotalEfectivo2Style,
         //     TotalEfectivoSection.width
         // );
         // TotalEfectivo2Section.write(`Firma`);
         // doc.setDrawColor(0, 0, 0);
-        // doc.line(4, TotalEfectivo2Section.y + 4, 76, TotalEfectivo2Section.y + 4)
-        // doc.line(4, TotalEfectivo2Section.y + 4.1, 76, TotalEfectivo2Section.y + 4.1)
+        // doc.line(4, TotalEfectivo2Section.endY + 4, 76, TotalEfectivo2Section.endY + 4)
+        // doc.line(4, TotalEfectivo2Section.endY + 4.1, 76, TotalEfectivo2Section.endY + 4.1)
         
 
         //Guardar el pdf
