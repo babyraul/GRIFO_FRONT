@@ -108,8 +108,8 @@ class EmpleadosMaster extends React.Component{
             return(
                 <React.Fragment>
                     <div className="p-5">
-                        <label className="ml-4">Buscar Empleados por Empresa</label>
-                        <div className="buscadorEmpresa ml-4">
+                        <label className="buscadorEmpresa">Buscar Empleados por Empresa</label>
+                        <div className="buscadorEmpresa ">
                             <BotonAdd 
                                 to="/empleados/addMaster/" 
                                 title="Nuevo Empleado"
@@ -174,8 +174,8 @@ class EmpleadosMaster extends React.Component{
                 return(
                     <React.Fragment>
                         <div className="p-5">
-                        <label className="ml-4">Buscar Empleados por Empresa</label>
-                        <div className="buscadorEmpresa ml-4">
+                        <label className="buscadorEmpresa">Buscar Empleados por Empresa</label>
+                        <div className="buscadorEmpresa ">
                             <BotonAdd 
                                 to="/empleados/addMaster/" 
                                 title="Nuevo Empleado"
@@ -226,8 +226,8 @@ class EmpleadosMaster extends React.Component{
             return(
             <React.Fragment>
                 <div className="p-5">
-                    <label className="ml-4">Buscar Empleados por Empresa</label>
-                    <div className="buscadorEmpresa ml-4">
+                    <label className="buscadorEmpresa">Buscar Empleados por Empresa</label>
+                    <div className="buscadorEmpresa ">
                         <BotonAdd 
                             to="/empleados/addMaster/" 
                             title="Nuevo Empleado"
