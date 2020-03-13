@@ -243,6 +243,7 @@ class RegistrosVentas extends Component {
 
   async sendemail(data) {
     try {
+        debugger
         console.log("Data",data);
         
         await this.getVenta(data.IdRegistroVenta);
@@ -254,7 +255,7 @@ class RegistrosVentas extends Component {
         // enviar blob
         let form=new FormData();
         form.append('pdf',blob,'mi.pdf');
-        form.append('data',JSON.stringify(data));
+        form.append('data',JSON.stringify( { tipo:'CE', data:data } ) );
         let config = {
           method:'POST',
           body: form

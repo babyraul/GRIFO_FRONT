@@ -349,7 +349,71 @@ class OrdenCompraLista extends React.Component{
             console.error(error);
             return null
         }
-      }
+    }
+
+    // ENVIAR CORREO
+//   async handleEnviarCorreo(data){
+//     console.log(data)
+//     debugger
+//     if (data.CorreoElectronico) {
+//       let rpta = await this.sendemail(data);
+//       if(rpta){
+//         swal({
+//           title: 'El correo fue enviado con éxito...! ',
+//           text: `Cuenta destino: ${data.CorreoElectronico}`,
+//           icon:'success'
+//         })
+//       }else{
+//         swal({
+//           title: 'Correo no enviado, intente luego... ',
+//           text: `Cuenta destino: ${data.CorreoElectronico}`,
+//           icon:'warning'
+//         })
+//       }
+//     } else {
+//       swal({
+//         title: 'Atención...! ',
+//         text: `No cuenta con una cuenta de correo`,
+//         icon:'info'
+//       })
+//     }
+//   }
+
+//   async sendemail(data) {
+//     try {
+//         console.log("Data",data);
+        
+//         await this.getVenta(data.IdRegistroVenta);
+//         await this.getDetalleVenta(data.IdRegistroVenta);
+//         // debugger;
+//         var doc = await crearDocPDF(this.state.DetallesVenta,this.state.Venta);
+//         var blob = doc.output('blob');
+
+//         // enviar blob
+//         let form=new FormData();
+//         form.append('pdf',blob,'mi.pdf');
+//         form.append('data',JSON.stringify(data));
+//         let config = {
+//           method:'POST',
+//           body: form
+//         }
+//         const res = await fetch(`${process.env.REACT_APP_API_FACTURADOR_URL}/sendemail`, config);
+
+//         const rpta = res.ok;
+
+//         if(rpta) {
+//           console.log("correo enviado safisfactoriamente...")
+//           return true;
+//         }
+
+//     } catch (error) {
+//       this.setState({ error, isLoading: false });
+//       return false;
+//     }
+//   }
+
+
+
     render(){
 
         /* SI HUBO ERROR AL CARGAR LA DATA MOSTRAMOS EL ERROR */
@@ -452,6 +516,16 @@ class OrdenCompraLista extends React.Component{
                                                                 }
                                                                 title="Descargar PDF"
                                                             /> 
+                                                            {/* <button
+                                                                className="btn btn-info ml-1"
+                                                                title="Enviar Correo"
+                                                                // hidden={f.original.EstadoCE === "Pendiente"? "hidden" : ""}
+                                                                onClick={
+                                                                    ()=>{ props.handleEnviarCorreo(f.original)}
+                                                                }
+                                                                >
+                                                                {<i className="fas fa-envelope-open-text"></i>}
+                                                            </button> */}
 
                                                             <BotonDelete 
                                                                 className="mr-2"
