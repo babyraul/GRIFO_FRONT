@@ -79,6 +79,7 @@ class PreVentaEdit extends React.Component{
             Alias:"",
             VenderConStock:"",
             BoletaRuc:"",
+            venderConListaPrecios:"",
             RUSS:"",
             StockMasVendidos:[],
             StockPorCliente:[],
@@ -120,6 +121,7 @@ class PreVentaEdit extends React.Component{
         const IdPreventa = this.props.match.params.IdPreventa;
         this.getConfigVendeConStock();
         this.getConfigBoletasRuc();
+        this.getConfigVendeConListaPrecios();
         this.getRUSS();
         this.getPreventaById(IdPreventa)
         .then(()=>{
@@ -144,7 +146,7 @@ class PreVentaEdit extends React.Component{
     getConfigVendeConStock = async () => {
         this.setState({ loading: true, error: null });
         try {
-            /************* 9 = CONFIG. PERMIIR VENDER SIN STOCK ************* */
+            /************* 9 = CONFIG. PERMITIR VENDER SIN STOCK ************* */
             const response = await fetch(`/api/preVentas/getConfEmpresa/${9}`);
             const data = await response.json();
             this.setState({VenderConStock:data[0].Estado})
@@ -156,10 +158,23 @@ class PreVentaEdit extends React.Component{
     getConfigBoletasRuc = async () => {
         this.setState({ loading: true, error: null });
         try {
-            /************* 45 = CONFIG. PERMIIR VENDER BOLETA CON RUC ************* */
+            /************* 45 = CONFIG. PERMITIR VENDER BOLETA CON RUC ************* */
             const response = await fetch(`/api/preVentas/getConfEmpresa/${45}`);
             const data = await response.json();
             this.setState({BoletaRuc:data[0].Estado})
+        } catch (error) {
+            this.setState({ loading: false, error: error });
+        }
+    }
+
+    getConfigVendeConListaPrecios = async () =>{
+        this.setState({ loading: true, error: null });
+        try {
+            /************* 2 = CONFIG. PERMITE VER LA LISTA DE PRECIOS EN EL DETALLE (HOVER) ************* */
+            const response = await fetch(`/api/preVentas/getConfEmpresa/${2}`);
+            const data = await response.json();
+            console.log(data[0].Estado)
+            this.setState({venderConListaPrecios:data[0].Estado})
         } catch (error) {
             this.setState({ loading: false, error: error });
         }
@@ -1640,6 +1655,7 @@ class PreVentaEdit extends React.Component{
                           ***CARRITTO DE DETALLE**
                         *************************/}
                         <DetalleProductoCarrito
+                            venderConListaPrecios={this.state.venderConListaPrecios}
                             detallePreventa={this.state.detallePreventa}
                             InputCantidadDetalleChange={this.InputCantidadDetalleChange}
                             handleOpenModalDescuento={this.handleOpenModalDescuento}
@@ -1678,7 +1694,7 @@ class PreVentaEdit extends React.Component{
                                 {/* ********************************************* */}
                             </div>
                             <div className="PreVBuscarProducto">
-                                <button 
+                                {/* <button 
                                     onClick={this.handleOpenModal}
                                     type="button"
                                     className="btn btn-outline-info btn-sm mr-2"
@@ -1686,7 +1702,7 @@ class PreVentaEdit extends React.Component{
                                     style={{alignSelf:"center"}}
                                 >
                                     <i className="fa fa-warehouse" title="Seleccionar Almacén"></i>
-                                </button>
+                                </button> */}
 
                                 <input type="text" 
                                     placeholder="Buscar Producto" 
@@ -1952,6 +1968,7 @@ class PreVentaEdit extends React.Component{
                           ***CARRITTO DE DETALLE**
                         *************************/}
                         <DetalleProductoCarrito
+                            venderConListaPrecios={this.state.venderConListaPrecios}
                             detallePreventa={this.state.detallePreventa}
                             InputCantidadDetalleChange={this.InputCantidadDetalleChange}
                             handleOpenModalDescuento={this.handleOpenModalDescuento}
@@ -1990,7 +2007,7 @@ class PreVentaEdit extends React.Component{
                                 {/* ********************************************* */}
                             </div>
                             <div className="PreVBuscarProducto">
-                                <button 
+                                {/* <button 
                                     onClick={this.handleOpenModal}
                                     type="button"
                                     className="btn btn-outline-info btn-sm mr-2"
@@ -1998,7 +2015,7 @@ class PreVentaEdit extends React.Component{
                                     style={{alignSelf:"center"}}
                                 >
                                     <i className="fa fa-warehouse" title="Seleccionar Almacén"></i>
-                                </button>
+                                </button> */}
 
                                 <input 
                                     type="text" 
