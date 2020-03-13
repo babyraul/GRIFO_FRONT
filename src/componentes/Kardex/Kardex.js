@@ -6,9 +6,11 @@ import "react-moment";
 import moment from "moment";
 import { BOLETA } from "../../Global.js";
 import ReactExport from "react-data-export";
-import { BotonExcel, BotonLetras } from "../Plantillas/Botones.js";
+import { BotonExcel, BotonLetras, BotonPDF } from "../Plantillas/Botones.js";
 import { notificationKardexProductoNull, notificationKardexFechas } from "./KardexNotify.js";
 import '../styles/Kardex.css';
+import jsPDF from 'jspdf'
+import 'jspdf-autotable'
 
 const ExcelFile = ReactExport.ExcelFile;
 const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
@@ -186,6 +188,37 @@ class Kardex extends React.Component{
             }
         }
         
+    }
+
+    async handleSavePDF(){
+        const doc = new jsPDF({
+            orientation: 'landscape'
+        })
+        doc.setFontSize(10);
+        doc.text('FORMATO 13.1: "REGISTRO DE INVENTARIO PERMANENTE VALORIZADO - DETALLE DEL INVENTARIO VALORIZADO"', 10, 10)
+        doc.text(`PERIODO: ${moment(this.state.FechaInicio).format("DD/MM/YYYY")} - ${moment(this.state.FechaFin).format("DD/MM/YYYY")}`,10,20)
+        doc.text(`RUC: ${this.state.RUC}`, 10, 25)
+        doc.text(`APELLIDOS Y NOMBRES, DENOMINACIÓN O RAZÓN SOCIAL: ${this.state.RazonSocial}`, 10, 30)
+        doc.text(`ESTABLECIMIENTO: ${this.state.Codigo}`, 10, 35)
+        doc.text(`CÓDIGO DE LA EXISTENCIA: ${this.state.CodigoExistencia}`, 10, 40)
+        doc.text(`TIPO: `, 10, 45)
+        doc.text(`DESCRIPCIÓN: ${this.state.Descripcion}`, 10, 50)
+        doc.text(`CÓDIGO DE LA UNIDAD DE MEDIDA: ${this.state.CodigoUnidad}`, 10, 55)
+        doc.text(`MÉTODO DE EVALUACIÓN: `, 10, 60)
+        //doc.setFontSize(5);
+        doc.autoTable({ 
+            html: '#tableKardex', 
+            startY: 70,
+            styles: {
+                overflow: "linebreak",
+                lineWidth: 0.1,
+                tableWidth: "auto",
+                columnWidth: "auto",
+                halign: "center"
+            },
+            theme: "plain"
+        })
+        doc.save(`${this.state.nombreProducto} / ${this.state.FechaInicio} - ${this.state.FechaFin}.pdf`)
     }
 
     MostrarListaSalidas = async() => {
@@ -901,7 +934,7 @@ class Kardex extends React.Component{
         return(
             <React.Fragment>
                 <div /*className="collapse"*/>
-                    <table id="tableKardex" className="table">
+                    <table id="tableKardex" className="table" hidden>
                         <thead>
                             <tr>
                                 <th bgcolor="#BDBDBD">Fecha</th>
@@ -986,6 +1019,67 @@ class Kardex extends React.Component{
                                     </tr>
                                 )
                             })}
+                            <tr>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td>TOTALES</td>
+                                <td>
+                                    {this.state.TotalCantidadEntradas.toLocaleString("en", {
+                                        minimumFractionDigits: 6,
+                                        maximumFractionDigits: 6
+                                    })}
+                                </td>
+                                <td>
+                                    {this.state.TotalCostoUnitarioEntradas.toLocaleString("en", {
+                                        minimumFractionDigits: 6,
+                                        maximumFractionDigits: 6
+                                    })}
+                                </td>
+                                <td>
+                                    {this.state.TotalCostoTotalEntradas.toLocaleString("en", {
+                                        minimumFractionDigits: 6,
+                                        maximumFractionDigits: 6
+                                    })}
+                                </td>
+                                <td>
+                                    {this.state.TotalCantidadSalidas.toLocaleString("en", {
+                                        minimumFractionDigits: 6,
+                                        maximumFractionDigits: 6
+                                    })}
+                                </td>
+                                <td>
+                                    {this.state.TotalCostoUnitarioSalidas.toLocaleString("en", {
+                                        minimumFractionDigits: 6,
+                                        maximumFractionDigits: 6
+                                    })}
+                                </td>
+                                <td>
+                                    {this.state.TotalCostoTotalSalidas.toLocaleString("en", {
+                                        minimumFractionDigits: 6,
+                                        maximumFractionDigits: 6
+                                    })}
+                                </td>
+                                <td>
+                                    {this.state.TotalCantidadSaldo.toLocaleString("en", {
+                                        minimumFractionDigits: 6,
+                                        maximumFractionDigits: 6
+                                    })}
+                                </td>
+                                <td>
+                                    {this.state.TotalCostoUnitarioSaldo.toLocaleString("en", {
+                                        minimumFractionDigits: 6,
+                                        maximumFractionDigits: 6
+                                    })}
+                                </td>
+                                <td>
+                                    {this.state.TotalCostoTotalSaldo.toLocaleString("en", {
+                                        minimumFractionDigits: 6,
+                                        maximumFractionDigits: 6
+                                    })}
+                                </td>
+                            </tr>
                         </tbody>
                     </table>
                 </div>
@@ -1108,6 +1202,13 @@ class Kardex extends React.Component{
                                         >
                                         </ExcelSheet>
                                     </ExcelFile>
+
+                                    <BotonPDF
+                                        className = "ml-2 mr-2"  
+                                        title="Guardar PDF"
+                                        onClick={()=>this.handleSavePDF()}
+                                        style={{display:`${this.state.displayButton}`}}
+                                    />
                                 </div>
                             </div>
 
@@ -1115,7 +1216,7 @@ class Kardex extends React.Component{
                     </div>
                     
                     
-                    {/*this.tabla()*/}
+                    {this.tabla()}
                     
                 </React.Fragment>
             )
