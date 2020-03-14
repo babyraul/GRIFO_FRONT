@@ -11,6 +11,8 @@ import OrdenCompraNueva from './OrdenCompraNueva';
 import OrdenCompraEditar from './OrdenCompraEditar';
 import { BotonEditar, BotonDelete, BotonAdd, BotonLetras, BotonProcesarPequeno, BotonPDFpequeno } from '../Plantillas/Botones';
 import swal from "sweetalert";
+import printA4, {crearDocPDF} from "../../helpers/A4";
+import { pdf } from "@react-pdf/renderer";
 
 // para generar reporte en pdf
 import ModalPDF from './Reportes/modalPDF';
@@ -306,20 +308,7 @@ class OrdenCompraLista extends React.Component{
             </div>
         )
     }
-    GenerarPDF = ()=>{
-        // debugger
-        // const ref = React.createRef();
-
-        // return (
-        //     <div>
-        //         <PDF targetRef={ref} filename="ejemplo.pdf">
-        //             {({ toPdf }) => <button onClick={toPdf}>Generate Pdf</button>}
-        //         </PDF>
-        //         <RptListaOC ref={ref}/>
-        //     </div>
-        // )
-    }
-
+    
     cabeceraOC = async (idoc) =>{
         try {
             // debugger
@@ -352,65 +341,71 @@ class OrdenCompraLista extends React.Component{
     }
 
     // ENVIAR CORREO
-//   async handleEnviarCorreo(data){
-//     console.log(data)
-//     debugger
-//     if (data.CorreoElectronico) {
-//       let rpta = await this.sendemail(data);
-//       if(rpta){
-//         swal({
-//           title: 'El correo fue enviado con éxito...! ',
-//           text: `Cuenta destino: ${data.CorreoElectronico}`,
-//           icon:'success'
-//         })
-//       }else{
-//         swal({
-//           title: 'Correo no enviado, intente luego... ',
-//           text: `Cuenta destino: ${data.CorreoElectronico}`,
-//           icon:'warning'
-//         })
-//       }
-//     } else {
-//       swal({
-//         title: 'Atención...! ',
-//         text: `No cuenta con una cuenta de correo`,
-//         icon:'info'
-//       })
-//     }
-//   }
+  async handleEnviarCorreo(data){
+    console.log(data)
+    if (data.CorreoProveedor) {
+      let rpta = await this.sendemail(data);
+      debugger
+      if(rpta){
+        swal({
+          title: 'El correo fue enviado con éxito...! ',
+          text: `Cuenta destino: ${data.CorreoProveedor}`,
+          icon:'success'
+        })
+      }else{
+        swal({
+          title: 'Correo no enviado, intente luego... ',
+          text: `Cuenta destino: ${data.CorreoProveedor}`,
+          icon:'warning'
+        })
+      }
+    } else {
+      swal({
+        title: 'Atención...! ',
+        text: `No cuenta con una cuenta de correo`,
+        icon:'info'
+      })
+    }
+  }
 
-//   async sendemail(data) {
-//     try {
-//         console.log("Data",data);
+async crearPDFOC(){
+    return <ReporteOC itemordencompra = {this.state.itemordencompra} caboc={this.state.caboc} detoc={this.state.detoc}/>
+}
+    
+async sendemail(data) {
+    try {
+        console.log("Data",data);
+        debugger;            
+        await this.cabeceraOC(data.IdOrdenCompra)
+        await this.detalleOC(data.IdOrdenCompra)
         
-//         await this.getVenta(data.IdRegistroVenta);
-//         await this.getDetalleVenta(data.IdRegistroVenta);
-//         // debugger;
-//         var doc = await crearDocPDF(this.state.DetallesVenta,this.state.Venta);
-//         var blob = doc.output('blob');
+        //crear el pdf
+        var doc = await this.crearPDFOC()
+        const blob = await pdf(doc).toBlob();
+        // var blob = doc.output('blob');
 
-//         // enviar blob
-//         let form=new FormData();
-//         form.append('pdf',blob,'mi.pdf');
-//         form.append('data',JSON.stringify(data));
-//         let config = {
-//           method:'POST',
-//           body: form
-//         }
-//         const res = await fetch(`${process.env.REACT_APP_API_FACTURADOR_URL}/sendemail`, config);
+        // enviar blob
+        let form=new FormData();
+        form.append('pdf',blob,'mi.pdf');
+        form.append('data',JSON.stringify( { tipo:'OC', data:data } ) );
+        let config = {
+          method:'POST',
+          body: form
+        }
+        const res = await fetch(`${process.env.REACT_APP_API_FACTURADOR_URL}/sendemail`, config);
 
-//         const rpta = res.ok;
+        const rpta = res.ok;
 
-//         if(rpta) {
-//           console.log("correo enviado safisfactoriamente...")
-//           return true;
-//         }
+        if(rpta) {
+          console.log("correo enviado safisfactoriamente...")
+          return true;
+        }
 
-//     } catch (error) {
-//       this.setState({ error, isLoading: false });
-//       return false;
-//     }
-//   }
+    } catch (error) {
+      this.setState({ error, isLoading: false });
+      return false;
+    }
+  }
 
 
 
@@ -516,16 +511,16 @@ class OrdenCompraLista extends React.Component{
                                                                 }
                                                                 title="Descargar PDF"
                                                             /> 
-                                                            {/* <button
-                                                                className="btn btn-info ml-1"
+                                                            <button
+                                                                className="btn btn-info mr-2"
                                                                 title="Enviar Correo"
                                                                 // hidden={f.original.EstadoCE === "Pendiente"? "hidden" : ""}
                                                                 onClick={
-                                                                    ()=>{ props.handleEnviarCorreo(f.original)}
+                                                                    ()=>{ this.handleEnviarCorreo(f.original)}
                                                                 }
                                                                 >
                                                                 {<i className="fas fa-envelope-open-text"></i>}
-                                                            </button> */}
+                                                            </button>
 
                                                             <BotonDelete 
                                                                 className="mr-2"

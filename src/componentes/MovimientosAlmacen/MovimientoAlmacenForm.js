@@ -175,13 +175,13 @@ class MovimientoAlmacenForm extends React.Component {
                                     <label> Precio</label>
                                     <NumericInput 
                                             className="form-control form-control-sm" 
-                                            name="PrecioCosto" 
+                                            name="Precio" 
                                             min={0} 
                                             max={10000} 
                                             step={1}
                                             precision={5} 
-                                            onChange={this.props.handleChangePrecioCosto}
-                                            value={this.props.form.PrecioCosto}
+                                            onChange={this.props.handleChangePrecio}
+                                            value={this.props.form.Precio}
                                             onFocus= {e=> e.target.select()}
                                     />
                                 </div>
