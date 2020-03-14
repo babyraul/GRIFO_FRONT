@@ -523,7 +523,7 @@ TraerEmpresaPorRUC_API = async (ruc) =>{
         //http://172.16.16.208:4000/contribuyente/ruc/
         const response = await fetch(`${process.env.REACT_APP_API_CONSULTA_RUC}/${ruc}`);
         const empresa = await response.json();
-        // console.log(empresa);
+        console.log(empresa);
         // form:{
         //     ... this.state.form,
         //     NroTipoDocumento: cliente.body[0].RUC,
@@ -774,8 +774,8 @@ render = () =>{
                         handleChangeSistemaContabilidad = {this.handleChangeSistemaContabilidad}
                         handleChangeSistemaEmision = {this.handleChangeSistemaEmision}
                         MonedaChecked = {this.MonedaChecked}
-                                    ContabilidadChecked = {this.ContabilidadChecked}
-                                    EmisionChecked = {this.EmisionChecked}
+                        ContabilidadChecked = {this.ContabilidadChecked}
+                        EmisionChecked = {this.EmisionChecked}
                         />
                            <div className="almacenDiv" hidden={!this.state.mostrarLogos}>
                                 <EmpresasAddFormDatosLogoFirmas
