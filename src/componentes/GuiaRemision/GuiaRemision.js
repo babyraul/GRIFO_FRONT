@@ -106,7 +106,8 @@ class GuiaRemision extends React.Component{
         this.obtenerV = this.obtenerV.bind(this)
     }
 
-    componentDidMount() {
+    componentDidMount = async() => {
+        this.getInfoSucursal();
         const Fecha = new Date();
         this.setState({
             Mes: Fecha.getMonth(),
@@ -114,14 +115,15 @@ class GuiaRemision extends React.Component{
             FechaDeEmision: moment(Fecha).format('YYYY-MM-DD'),
             Hoy:  moment(Fecha).format('YYYY-MM-DD')
         });
-        // console.log()
-        this.getTipoDocSunat();
-        this.obtenerAlmacenes();
-        this.getInfoSucursal();
-        this.getMotivosDeTraslado();
-        this.listaUbigeos();
-        this.getVehiculos();
-        this.getTransportistas();
+        await Promise.all([
+            // console.log()
+            this.listaUbigeos(),
+            this.obtenerAlmacenes(),
+            this.getTipoDocSunat(),
+            this.getVehiculos(),
+            this.getTransportistas(),
+            this.getMotivosDeTraslado()
+        ])
         //setInterval(this.listaClientes,5000);
     }
 
@@ -424,7 +426,8 @@ class GuiaRemision extends React.Component{
                 RazonSocial: data[0].RazonSocial,
                 Sucursal:data[0].Nombre,
                 Direccion: data[0].Direccion,
-                IdEmpresa:data[0].IdEmpresa
+                IdEmpresa:data[0].IdEmpresa,
+                IdAlmacen:data[0].IdAlmacen
             });
             this.getCorrelativo(); 
             // console.log(this.state.dataSucursal[0]) 
