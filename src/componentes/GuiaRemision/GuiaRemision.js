@@ -418,17 +418,32 @@ class GuiaRemision extends React.Component{
         try {
             const response = await fetch(`/api/guiaRemision/InfoEmpresa`);
             const data = await response.json();
-            this.setState({
-                // loading: true,
-                IdSucursal: data[0].IdSucursal,
-                dataSucursal: data,
-                Ruc: data[0].Ruc,
-                RazonSocial: data[0].RazonSocial,
-                Sucursal:data[0].Nombre,
-                Direccion: data[0].Direccion,
-                IdEmpresa:data[0].IdEmpresa,
-                IdAlmacen:data[0].IdAlmacen
-            });
+            if(data[0].IdAlmacen != null){
+                this.setState({
+                    // loading: true,
+                    IdSucursal: data[0].IdSucursal,
+                    dataSucursal: data,
+                    Ruc: data[0].Ruc,
+                    RazonSocial: data[0].RazonSocial,
+                    Sucursal:data[0].Nombre,
+                    Direccion: data[0].Direccion,
+                    IdEmpresa:data[0].IdEmpresa,
+                    IdAlmacen:data[0].IdAlmacen
+                });
+            } else {
+                this.setState({
+                    // loading: true,
+                    IdSucursal: data[0].IdSucursal,
+                    dataSucursal: data,
+                    Ruc: data[0].Ruc,
+                    RazonSocial: data[0].RazonSocial,
+                    Sucursal:data[0].Nombre,
+                    Direccion: data[0].Direccion,
+                    IdEmpresa:data[0].IdEmpresa,
+                    IdAlmacen:0
+                });
+            }
+            
             this.getCorrelativo(); 
             // console.log(this.state.dataSucursal[0]) 
             // this.obtenerAlmacenes(data[0].IdSucursal);
