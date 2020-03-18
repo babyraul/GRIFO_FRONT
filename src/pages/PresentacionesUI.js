@@ -210,10 +210,10 @@ const PresentacionesUI = props => {
                             value={props.TipoCambio}
                             onChange={props.escribirtipodecambio}
                             className="input__linea"
-                            placeholder="Escribe la conversión según la unidad de medida del producto"
+                            placeholder="Ingresa el valor de conversión según la unidad de medida. Ejemplo: si es la presentación de 1/2 saco de arroz seria 0.5"
                             aria-describedby="basic-addon3"
                             required
-                            type="text"
+                            type="number"
                           />
                         </div>
 
