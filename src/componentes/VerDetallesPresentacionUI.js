@@ -165,7 +165,6 @@ function getPresentacionData(
               required
               type="number"
               placeholder="Ingresa el valor de conversión según la unidad de medida. Ejemplo: si es la presentación de 1/2 saco de arroz seria 0.5"
-
             />
           </div>
         </div>
@@ -178,10 +177,7 @@ function getPresentacionData(
             <div></div>
           )}
           <div className="card-body" align="right">
-            <BotonLetras
-              type="submit"
-              title="Actualizar Presentación"
-            >
+            <BotonLetras type="submit" title="Actualizar Presentación">
               Actualizar
             </BotonLetras>
           </div>
@@ -438,16 +434,18 @@ function VerDetallesPresentacionUI(props) {
                   ) : (
                     <div></div>
                   )}
-                  <div className="form-group">
-                    <label>Porcentaje</label>
-                    <input
-                      name="PorcentajePrecio"
-                      onChange={props.handlePorcentaje}
-                      value={props.precio.Porcentaje}
-                      className="input__linea"
-                      type="text"
-                    />
-                  </div>
+                  {props.precio.IdPrecioPlantilla !== 1 && (
+                    <div className="form-group">
+                      <label>Porcentaje</label>
+                      <input
+                        name="PorcentajePrecio"
+                        onChange={props.handlePorcentaje}
+                        value={props.precio.Porcentaje}
+                        className="input__linea"
+                        type="text"
+                      />
+                    </div>
+                  )}
 
                   <div className="form-group">
                     <label>Cantidad</label>
@@ -603,9 +601,7 @@ function VerDetallesPresentacionUI(props) {
                 <div></div>
               )}
               <div align="right">
-                <BotonLetras type="submit">
-                  Guardar
-                </BotonLetras>
+                <BotonLetras type="submit">Guardar</BotonLetras>
               </div>
             </form>
           </div>
