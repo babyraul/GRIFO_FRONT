@@ -19,16 +19,17 @@ class Transportistas extends React.Component{
             },
             IdEmpresa:'',
             dataEmpresas: [],
-            return: "/transportistas/editPorEmpresa/",
             loading: true,
             error:null,
         }
 
     }
     
-    componentDidMount(){
-        this.getEmpresas();
-        this.obtenerTransportistas()
+    componentDidMount = async() =>{
+        await Promise.all([
+            await this.getEmpresas()
+        ]).then(()=>this.obtenerTransportistas(0))
+        
         // this.intervalo=setInterval(this.obtenerTransportistas,1000)
 
     } 
