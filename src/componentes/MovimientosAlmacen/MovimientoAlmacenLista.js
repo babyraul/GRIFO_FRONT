@@ -193,10 +193,10 @@ class MovimientoAlmacenLista extends React.Component{
         });
     }
 
-    handleClickEliminarOC = (reg) =>{
+    ClickAnularMA = (reg) =>{
         swal({
             title: 'Cuidado...! ',
-            text: `Desea Eliminar la Orden de Compra Nro: ${reg.Numero}?`,
+            text: `Desea Anular el registro Nro: ${reg.Numero}?`,
             icon:'error',
             buttons: [
                 'No',
@@ -204,51 +204,57 @@ class MovimientoAlmacenLista extends React.Component{
               ],
         }).then((isConfirm)=>{
             if(isConfirm){
-                this.eliminarOC(reg);
-                
-            }else{
+                this.anularMA(reg);
             }
         })
     }
 
-    eliminarOC = async (reg) =>{
-        var id = reg.IdOrdenCompra
-        console.log(reg);
+    anularMA = async (reg) =>{
         try {
-            if(id){
-                const response= await fetch(`/api/ordenescompra/delete/${id}`,{
-                    method:"DELETE",
-                    headers: {
-                        Accept: "application/json",
-                        "Content-Type": "application/json"
-                    }
-                });
-                const rpta = await response.json();
+            debugger
+            const config = {
+                method: 'PUT',
+                headers: {
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    IdMovimientoAlmacen: reg.IdMovimientoAlmacen,
+                    Estado: 'Anulado',
+                })
+            };
+            debugger
+            const res = await fetch(`/api/movimientosalmacen/actualizarestado/`, config);
+            const rpta = await res.json();
 
-                if(rpta){
-                    swal({
-                        title: 'Atención...! ',
-                        text: `Orden de Compra eliminada correctamente...`,
-                        icon:'success'
-                    })
-                    this.listaOrdenesCompraPorSucursal();
-                }
-                debugger
-                console.log(rpta);
+            if(rpta.respuesta === 'Ok') // actualizó correctamente
+            {
+                await this.listaMovimientosAlmacenPorAlmacen(this.state.IdAlmacen);
+                swal({
+                    title: 'Atención..!',
+                    text: `Se Anuló correctamente...`,
+                    icon:'success'
+                })
+            }else{
+                swal({
+                    title: 'Atención..!',
+                    text: `Error al Anular el Movimiento de Almacén...`,
+                    icon:'error'
+                })
             }
+            
         } catch (error) {
             this.setState({
                 loading: false,
-                error: error
+                error: error,
             });
         }
-
     }
 
-    handleClickProcesarOC = (reg) =>{
+    ClickProcesarMA = (reg) =>{
         swal({
             title: 'Atención...! ',
-            text: `Está seguro de Procesar la OC?`,
+            text: `Está seguro de Procesar?`,
             icon:'info',
             buttons: [
                 'No',
@@ -256,10 +262,7 @@ class MovimientoAlmacenLista extends React.Component{
               ],
         }).then((isConfirm)=>{
             if(isConfirm){
-                this.ProcesarOC(reg)
-                swal({
-                    title:'Orde de Compra Procesada'
-                })
+                this.ProcesarMA(reg)
             }else{
                 swal({
                     title:'No hacer nada'
@@ -268,7 +271,48 @@ class MovimientoAlmacenLista extends React.Component{
         })
     }
 
-    ProcesarOC = (reg) => {
+    ProcesarMA = async (reg) => {
+        try {
+            debugger
+            const config = {
+                method: 'PUT',
+                headers: {
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    IdMovimientoAlmacen: reg.IdMovimientoAlmacen,
+                    IdTipoStock: parseInt(reg.IdTipoDocumentoSunat) == 1 ? 2 : 1, //IdTipoDocumentoSunat = 1 vale de retiro
+                    IdTipoMovimientoAlmacen: reg.IdTipoMovimientoAlmacen, 
+                })
+            };
+            debugger
+            const res = await fetch(`/api/movimientosalmacen/actualizarstocks/`, config);
+            const rpta = await res.json();
+
+            if(rpta[0][0][0].estado === 'Actualizado') // actualizó correctamente
+            {
+                await this.listaMovimientosAlmacenPorAlmacen(this.state.IdAlmacen);
+                swal({
+                    title: 'Atención..!',
+                    text: `Se procesó correctamente...`,
+                    icon:'success'
+                })
+            }else{
+                swal({
+                    title: 'Atención..!',
+                    text: `Error al Procesar el Movimiento de Almacèn...`,
+                    icon:'error'
+                })
+            }
+            
+        } catch (error) {
+            this.setState({
+                loading: false,
+                error: error,
+            });
+        }
+
 
     }
 
@@ -456,7 +500,7 @@ class MovimientoAlmacenLista extends React.Component{
                                                                 className="mr-2"
                                                                 id={f.value} 
                                                                 value={f.original.RazonSocial}  
-                                                                hidden={f.original.Estado=='Atendida' || f.original.Estado=='Parcial' || f.original.Estado=='Anulada'? true:false}
+                                                                disabled={f.original.Estado=='Procesado'? true:false}
                                                                 onClick={
                                                                     ()=>{
                                                                         this.handleClickEditar(f.original)
@@ -485,25 +529,29 @@ class MovimientoAlmacenLista extends React.Component{
                                                                 title="Descargar PDF"
                                                             /> 
 
+                                                            <BotonProcesarPequeno 
+                                                                className="mr-2"
+                                                                title= "procesar"
+                                                                hidden={f.original.Estado=='Procesado'? true:false}
+                                                                onClick={
+                                                                    ()=>{
+                                                                        this.ClickProcesarMA(f.original)
+                                                                    }
+                                                                } 
+                                                            />
                                                             <BotonDelete 
                                                                 id={f.value} 
+                                                                className="mr-2"
                                                                 value={f.original.RazonSocial} 
-                                                                hidden={f.original.Estado=='Atendida' || f.original.Estado=='Parcial' || f.original.Estado=='Anulada'? true:false}
+                                                                hidden={f.original.Estado=='Procesado'? true:false}
                                                                 onClick={
                                                                     ()=>{
-                                                                        this.handleClickEliminarOC(f.original)
+                                                                        this.ClickAnularMA(f.original)
                                                                     }
                                                                 } 
-                                                                title="Eliminar"
+                                                                title="Anular"
                                                             />
-
-                                                            {/* <BotonDelete 
-                                                                onClick={
-                                                                    ()=>{
-                                                                        this.handleOpenModalPDF(f.original)
-                                                                    }
-                                                                } 
-                                                            /> */}
+    
                                                             {/* <PDF/> */}
                                                     </div>
                                                 )                                            
@@ -511,10 +559,88 @@ class MovimientoAlmacenLista extends React.Component{
                                         },
 
                                         {
+                                            Header: "Estado",
+                                            id:"Estado",
+                                            accessor: "Estado",
+
+                                            // headerClassName:'card-header bg-dark text-white',
+                                            width:'150',
+                                            Cell: row => <div style={{ textAlign: "center" }}>{row.value}</div>,
+
+                                            getProps: (state, rowInfo, column) => {
+                                                return {
+                                                    style: {
+                                                        background: rowInfo && rowInfo.row.Estado === 'Por Procesar' ? '#FEEBEB' : null,
+                                                    },
+                                                };
+                                            },
+                                            filterMethod: (filter, row) =>{
+                                                if(filter.value==='Todos'){
+                                                    return true;
+                                                }
+                                                if(filter.value==="Sin Procesar"){
+                                                    return row[filter.id]==='Sin Procesar';
+                                                }
+                                                if(filter.value==="Procesado"){
+                                                    return row[filter.id]==='Procesado';
+                                                }
+                                            },
+                                            Filter: ({ filter, onChange }) =>
+                                                <select
+                                                onChange={event => onChange(event.target.value)}
+                                                style={{ width: "100%" }}
+                                                value={filter ? filter.value : "Todos"}
+                                                
+                                                >
+                                                    <option value="Todos">Todos</option>
+                                                    <option value="Sin Procesar">Sin Procesar</option>
+                                                    <option value="Procesado">Procesado</option>
+                                                </select>
+                                                
+                                            // filterAll: true
+                                        },
+                                        {
+                                            Header: "Tipo",
+                                            id:"NomTipoMovimiento",
+                                            // accessor: "NroTipoDocumento",
+                                            width:'110',
+                                            accessor: d => d.NomTipoMovimiento,
+                                            filterMethod: (filter, rows) =>
+                                                matchSorter(rows, filter.value, { keys: ["NomTipoMovimiento"] }),
+                                            filterAll: true,
+                                            getProps: (state, rowInfo, column) => {
+                                                return {
+                                                    style: {
+                                                        background: rowInfo && rowInfo.row.Estado === 'Por Procesar' ? '#FEEBEB' : null,
+                                                        textAlign: "center"
+                                                    },
+                                                };
+                                            },
+                                        },
+                                        
+                                        {
+                                            Header: "Transacción",
+                                            id:"NomTipoTransaccion",
+                                            // accessor: "NombreCliente",
+                                            width:'200',
+                                            accessor: d => d.NomTipoTransaccion,
+                                            filterMethod: (filter, rows) =>
+                                                matchSorter(rows, filter.value, { keys: ["NomTipoTransaccion"] }),
+                                            filterAll: true,
+                                            getProps: (state, rowInfo, column) => {
+                                                return {
+                                                    style: {
+                                                        background: rowInfo && rowInfo.row.Estado === 'Por Procesar' ? '#FEEBEB' : null,
+                                                    },
+                                                };
+                                            },
+                                        },
+
+                                        {
                                             Header: "Código",
                                             id:"Numero",
                                             // accessor: "NombreCliente",
-                                            width:'120',
+                                            width:'130',
                                             accessor: d => d.Numero,
                                             filterMethod: (filter, rows) =>
                                                 matchSorter(rows, filter.value, { keys: ["Numero"] }),
@@ -527,42 +653,6 @@ class MovimientoAlmacenLista extends React.Component{
                                                 };
                                             },
                                         },
-                                        {
-                                                Header: "Tipo",
-                                                id:"NomTipoMovimiento",
-                                                // accessor: "NroTipoDocumento",
-                                                width:'110',
-                                                accessor: d => d.NomTipoMovimiento,
-                                                filterMethod: (filter, rows) =>
-                                                    matchSorter(rows, filter.value, { keys: ["NomTipoMovimiento"] }),
-                                                filterAll: true,
-                                                getProps: (state, rowInfo, column) => {
-                                                    return {
-                                                        style: {
-                                                            background: rowInfo && rowInfo.row.Estado === 'Por Procesar' ? '#FEEBEB' : null,
-                                                            textAlign: "center"
-                                                        },
-                                                    };
-                                                },
-                                            },
-                                            
-                                            {
-                                                Header: "Transacción",
-                                                id:"NomTipoTransaccion",
-                                                // accessor: "NombreCliente",
-                                                width:'200',
-                                                accessor: d => d.NomTipoTransaccion,
-                                                filterMethod: (filter, rows) =>
-                                                    matchSorter(rows, filter.value, { keys: ["NomTipoTransaccion"] }),
-                                                filterAll: true,
-                                                getProps: (state, rowInfo, column) => {
-                                                    return {
-                                                        style: {
-                                                            background: rowInfo && rowInfo.row.Estado === 'Por Procesar' ? '#FEEBEB' : null,
-                                                        },
-                                                    };
-                                                },
-                                            },
 
                                             // {
                                             //     Header: "Serie",
@@ -641,47 +731,6 @@ class MovimientoAlmacenLista extends React.Component{
                                             //     },
                                             // },
 
-                                            {
-                                                Header: "Estado",
-                                                id:"Estado",
-                                                accessor: "Estado",
-
-                                                // headerClassName:'card-header bg-dark text-white',
-                                                width:'150',
-                                                Cell: row => <div style={{ textAlign: "center" }}>{row.value}</div>,
-
-                                                getProps: (state, rowInfo, column) => {
-                                                    return {
-                                                        style: {
-                                                            background: rowInfo && rowInfo.row.Estado === 'Por Procesar' ? '#FEEBEB' : null,
-                                                        },
-                                                    };
-                                                },
-                                                filterMethod: (filter, row) =>{
-                                                    if(filter.value==='Todos'){
-                                                        return true;
-                                                    }
-                                                    if(filter.value==="Sin Generar"){
-                                                        return row[filter.id]==='Sin Procesar';
-                                                    }
-                                                    if(filter.value==="Generado"){
-                                                        return row[filter.id]==='Generado';
-                                                    }
-                                                },
-                                                Filter: ({ filter, onChange }) =>
-                                                    <select
-                                                    onChange={event => onChange(event.target.value)}
-                                                    style={{ width: "100%" }}
-                                                    value={filter ? filter.value : "Todos"}
-                                                    
-                                                    >
-                                                        <option value="Todos">Todos</option>
-                                                        <option value="Sin Generar">Sin Generar</option>
-                                                        <option value="Generado">Generado</option>
-                                                    </select>
-                                                    
-                                                // filterAll: true
-                                            },
                                             
                                             
                                         ]
