@@ -6,8 +6,9 @@ import PageLoading from '../PageLoading.js';
 import ReactTable from "react-table";
 import "react-table/react-table.css";
 import matchSorter from 'match-sorter';
+import jsPDF from "jspdf";
 import VehiculosDeEmpresaList from '../Vehiculos/VehiculosDeEmpresaList';
-import { BotonGuardarLetras,BotonAdd, BotonCancelar } from "../Plantillas/Botones";
+import { BotonGuardarLetras,BotonAdd, BotonCancelar, BotonPDF } from "../Plantillas/Botones";
 
 class Vehiculos extends React.Component{
 
@@ -26,6 +27,7 @@ class Vehiculos extends React.Component{
             error:null,
             return:"/vehiculos/editPorEmpresa/"
         }
+        this.handleSavePDF = this.handleSavePDF.bind(this);
 
     }
 
@@ -98,6 +100,52 @@ class Vehiculos extends React.Component{
         }
     }
 
+    handleSavePDF(e) {
+        e.preventDefault();
+        let doc = new jsPDF({
+          orientation: "landscape"
+        });
+        
+        var pageHeight =
+          doc.internal.pageSize.height || doc.internal.pageSize.getHeight();
+        var pageWidth =
+          doc.internal.pageSize.width || doc.internal.pageSize.getWidth();
+
+          
+
+        doc.setFontSize(12);
+        doc.text("RELACION DE VEHÍCULOS", 110, 10);
+        // console.log(this.state.data.GuiasRemision)
+        
+        doc.autoTable({
+          body: this.state.dataVehiculos.Vehiculos,
+          columns:[
+            {header: 'MODELO', dataKey: 'Modelo'},
+            {header: 'PLACA', dataKey: 'Placa'},
+            {header: 'FECHA REVISIÓN TECNICA', dataKey: 'FechaRevisionTecnica'},
+            {header: 'FECHA SOAT', dataKey: 'FechaSOAT'},
+            {header: 'EMPRESA SOAT', dataKey: 'EmpresaSOAT'},
+            {header: 'NÚMERO SOAT', dataKey: 'NumeroSOAT'},
+            {header: 'ESTADO', dataKey: 'Estado'},
+          ],
+          startY: 20,
+          margin: 5,
+          styles: {
+            overflow: "linebreak",
+            lineWidth: 0.1,
+            tableWidth: "auto",
+            columnWidth: "auto",
+            halign: "center"
+            },
+            theme: "plain"
+        }).setFontSize(11);
+        doc.setFontSize(10);
+        doc.setFontType("italic");
+        doc.text("Contatrib ERP", pageWidth - 7, pageHeight - 7, "right");
+    
+        doc.save("relación_GuiasRemision.pdf");
+      }
+
     render(){
         if(this.state.loading === true && this.state.dataVehiculos=== undefined){
             return <PageLoading/>;
@@ -153,8 +201,14 @@ class Vehiculos extends React.Component{
                                     <div align ="right" className="mr-4 mb-2"  >
                                         {/* <label>FALTA SELECCIONAR LA EMPRESA Y QUE SEAN ACTIVOS (PARECIDO A EMPLEADOS - REVISAR SI ES NECESARIO CAMBIAR EL BACK Y EN LUGAR DE MANDARLO DEL USER, MANDARLO DEL SELECCIONADO  )</label> */}
                                         <BotonAdd
-                                            hidden={this.state.mostrarButtonAdd} title="Nuevo Vehiculo" className="" state={this.state} to={`/vehiculos/addPorEmpresa/${this.state.IdEmpresa}`}
+                                            hidden={this.state.mostrarButtonAdd} title="Nuevo Vehiculo" className="ml-3" state={this.state} to={`/vehiculos/addPorEmpresa/${this.state.IdEmpresa}`}
                                         />
+                                        <BotonPDF
+                                                    hidden={this.state.mostrarButtonAdd} 
+                                                    title="Guardar PDF"
+                                                    onClick={this.handleSavePDF}
+                                                    className="ml-3"
+                                                />
                                         {/* <LinkButton hidden={this.state.mostrarButtonAdd} title="Nuevo Vehiculo" className="btn btn-outline-primary ml-1 mr-1" state={this.state} to={`/vehiculos/addPorEmpresa/${this.state.IdEmpresa}`}><i className="ml-1 fa fa-plus-square" ></i></LinkButton> */}
                                         {/* <button title="Guardar PDF" className="btn btn-outline-danger ml-1 mr-1" onClick={this.handleSavePDF}> <i className="fas fa-file-pdf" ></i></button> */}
                                     </div>

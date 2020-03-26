@@ -3,8 +3,9 @@ import React from 'react';
 import LinkButton from "../../componentes/LinkButton";
 import {Link} from 'react-router-dom';
 import PageLoading from '../PageLoading.js';
+import jsPDF from "jspdf";
 import TransportistasDeEmpresaList from '../Transportistas/TransportistasDeEmpresaList.js'
-import { BotonGuardarLetras,BotonAdd, BotonCancelar } from "../Plantillas/Botones";
+import { BotonGuardarLetras,BotonAdd, BotonCancelar, BotonPDF } from "../Plantillas/Botones";
 
 class Transportistas extends React.Component{
 
@@ -22,6 +23,7 @@ class Transportistas extends React.Component{
             loading: true,
             error:null,
         }
+        this.handleSavePDF = this.handleSavePDF.bind(this);
 
     }
     
@@ -104,6 +106,48 @@ class Transportistas extends React.Component{
         }
        
     }
+    handleSavePDF(e) {
+        e.preventDefault();
+        let doc = new jsPDF({
+          orientation: "landscape"
+        });
+        
+        var pageHeight =
+          doc.internal.pageSize.height || doc.internal.pageSize.getHeight();
+        var pageWidth =
+          doc.internal.pageSize.width || doc.internal.pageSize.getWidth();
+
+        doc.setFontSize(12);
+        doc.text("RELACION DE CONDUCTORES", 110, 10);
+        // console.log(this.state.data.GuiasRemision)
+        doc.autoTable({
+          body: this.state.dataTransportistas.Transportistas ,
+          columns:[
+            {header: 'EMPLEADO', dataKey: 'Empleado'},
+            {header: 'DNI', dataKey: 'DNI'},
+            {header: 'CATEGORIA', dataKey: 'Categoria'},
+            {header: 'NUMERO DE LICENCIA', dataKey: 'NumeroLicencia'},
+            {header: 'CELULAR', dataKey: 'Celular'},
+            {header: 'ESTADO', dataKey: 'Estado'},
+          ],
+          startY: 20,
+          margin: 5,
+          styles: {
+            overflow: "linebreak",
+            lineWidth: 0.1,
+            tableWidth: "auto",
+            columnWidth: "auto",
+            halign: "center"
+            },
+            theme: "plain"
+        }).setFontSize(11);
+        doc.setFontSize(10);
+        doc.setFontType("italic");
+        doc.text("Contatrib ERP", pageWidth - 7, pageHeight - 7, "right");
+    
+        doc.save("relación_GuiasRemision.pdf");
+      }
+
 
     render(){
         // if(this.state.loading === true && this.state.dataTransportistas=== undefined){
@@ -160,7 +204,13 @@ class Transportistas extends React.Component{
                                                 {/* <label>FALTA SELECCIONAR LA EMPRESA Y QUE SEAN ACTIVOS (PARECIDO A EMPLEADOS - REVISAR SI ES NECESARIO CAMBIAR EL BACK Y EN LUGAR DE MANDARLO DEL USER, MANDARLO DEL SELECCIONADO  )</label> */}
                                                 {/* <LinkButton hidden={this.state.mostrarButtonAdd} title="Nuevo Transportista" className="btn btn-outline-primary ml-1 mr-1" state={this.state} to={`/transportistas/addPorEmpresa/${this.state.IdEmpresa}`}><i className="ml-1 fa fa-plus-square" ></i></LinkButton> */}
                                                 <BotonAdd
-                                                    hidden={this.state.mostrarButtonAdd} title="Nuevo Transportista" className="" state={this.state} to={`/transportistas/addPorEmpresa/${this.state.IdEmpresa}`}
+                                                    hidden={this.state.mostrarButtonAdd} title="Nuevo Transportista" className="ml-3" state={this.state} to={`/transportistas/addPorEmpresa/${this.state.IdEmpresa}`}
+                                                />
+                                                <BotonPDF 
+                                                    hidden={this.state.mostrarButtonAdd} 
+                                                    title="Guardar PDF"
+                                                    onClick={this.handleSavePDF}
+                                                    className="ml-3"
                                                 />
                                                 {/* <button title="Guardar PDF" className="btn btn-outline-danger ml-1 mr-1" onClick={this.handleSavePDF}> <i className="fas fa-file-pdf" ></i></button> */}
                                             </div>
