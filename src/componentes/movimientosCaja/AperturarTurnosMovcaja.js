@@ -1805,10 +1805,10 @@ class AperturarTurnosMovcaja extends React.Component{
 }
 
     render(){
-        if(this.state.loading === true && this.state.data.movCajas.length == 0){
-            return <PageLoading/>;
-        }
-        else{
+        // if(this.state.loading === true){
+        //     return <PageLoading/>;
+        // }
+        // else{
             if(this.state.data.error){
                 return `Error: ${this.state.error.message}`;
             }
@@ -1874,7 +1874,7 @@ class AperturarTurnosMovcaja extends React.Component{
                 </React.Fragment>
             )
         }
-    }
+    // }
 }
 
 // class ConfirmacionSupervisor extends React.Component{
