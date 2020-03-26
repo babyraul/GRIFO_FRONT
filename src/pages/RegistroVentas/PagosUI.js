@@ -1,6 +1,6 @@
 import React from "react";
 import DetallePago from "./DetallePago";
-import printA4 from "./A4";
+import printA4 from "../../helpers/A4";
 import "./styles/Pagos.css";
 import {
   FACTURA,

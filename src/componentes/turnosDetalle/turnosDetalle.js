@@ -17,7 +17,7 @@ import { Style, Section } from "../../pages/RegistroVentas/ClasesImpresion.js";
 import moment from 'moment';
 import Notify from '../Notify.js';
 import Moment from 'react-moment';
-import { BotonLetrasVerdeOscuro } from "../Plantillas/Botones";
+import { BotonLetrasVerdeOscuro, BotonCancelar } from "../Plantillas/Botones";
 import { loadLogoByRUC } from '../../helpers/funcionesGlobales.js';
 
 class turnosDetalle extends React.Component{
@@ -436,7 +436,12 @@ class turnosDetalle extends React.Component{
             <React.Fragment>
                 <div className="almacenForm">
                     <div className="almacenDiv">
+                        <BotonCancelar 
+                            onClick={()=>this.props.history.goBack()}
+                            className="ml-4 mb-2 mt-2"
+                        />
                         <div className="input__Almacen">
+                        
                             <b className="ml-4">*Inicio: </b>
                             <input required 
                                 name="fechaBusquedaInicio" 

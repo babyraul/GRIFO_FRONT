@@ -8,6 +8,15 @@ class EmpresasFuncionalidadTabla extends React.Component {
         return (
             <React.Fragment>
                 <div id="tableProdPreventa" className="lista_productos">
+
+                    <input 
+                        hidden={this.props.state.clasificacion=='- Seleccionar una clasificación -'?true:false}
+                        type="text" placeholder="Buscar Configuración" 
+                        name="buscar"
+                        className="input__linea mr-2" 
+                        value={this.props.state.buscar}
+                        onChange={this.props.handleChange} 
+                        />
                     <div className="lista_productos__item">
                 <table className="table table-hover" style={{overflow: "auto"}}
                 // 
@@ -25,7 +34,7 @@ class EmpresasFuncionalidadTabla extends React.Component {
                                 if (obj.Configuracion != "Precio de Costo")
                                     return(
                                     <tr key={obj.IdDetalleConfiguracionEmpresa} className="prodPreventaTr">
-                                        <td style={{ fontSize: "14px" }}>{obj.Configuracion}</td>
+                                        <td style={{ fontSize: "14px" }} title={obj.Descripcion}>{obj.Configuracion}</td>
                                         <td style={{ fontSize: "14px" }}><input type="checkbox" defaultChecked={obj.Estado} onChange={this.props.handleChangeCheckBox} name={obj.Configuracion} value={obj.IdDetalleConfiguracionEmpresa}/></td>
                                     </tr>
                                     )

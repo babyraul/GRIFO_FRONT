@@ -5,7 +5,7 @@ import { VALE } from "../../Global";
 import "react-moment";
 import moment from "moment";
 import {loadLogoByRUC,loadImagePublic} from "../../helpers/funcionesGlobales";
-import print from "../../helpers/print";
+import printBlob from "../../helpers/printBlob";
 
 async function printTicket(DetallesVenta, Venta) {
   // chrome://restart
@@ -407,7 +407,7 @@ async function printTicket(DetallesVenta, Venta) {
   } 
 
   doc.autoPrint();
-  print(doc.output("bloburl"));
+  printBlob(doc.output("bloburl"));
 
   // doc.save(nombreArchivo + ".pdf");
 }

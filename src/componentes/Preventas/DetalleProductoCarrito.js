@@ -30,26 +30,29 @@ class DetalleProductoCarrito extends React.Component {
                           <div >
                             <div style={{ fontSize: "14px" }} className="itemNombre">
                               <div>
-                                {DetItem.NombreProducto}
-                                {DetItem.NombrePresentacion==="PRINCIPAL"?"":` - ${DetItem.NombrePresentacion}`}
+                                {DetItem.NombreProducto} {DetItem.DescripcionUnidad} {DetItem.NombrePresentacion}
                               </div>
                               <div className="tdDivDetallePreventaPrecios">
-                                  <select
-                                    required
-                                    className="mt-1 mr-1"
-                                    value={DetItem.Precio}
-                                    onChange={(e) => this.props.PrecioChange(e,DetItem)}
-                                  >
-                                    <option value={DetItem.PrecioMenor}>
-                                      Menor/Lista
-                                    </option>
-                                    <option value={DetItem.PrecioFamiliar}>
-                                      Familiar
-                                    </option>
-                                    <option value={DetItem.PrecioEspecial}>
-                                      Especial
-                                    </option>
-                                  </select>
+                                {this.props.venderConListaPrecios==1?
+                                  (
+                                    <select
+                                      required
+                                      className="mt-1 mr-1"
+                                      value={DetItem.Precio}
+                                      onChange={(e) => this.props.PrecioChange(e,DetItem)}
+                                    >
+                                      <option value={DetItem.PrecioMenor}>
+                                        Menor/Lista
+                                      </option>
+                                      <option value={DetItem.PrecioFamiliar}>
+                                        Familiar
+                                      </option>
+                                      <option value={DetItem.PrecioEspecial}>
+                                        Especial
+                                      </option>
+                                    </select>
+                                  ):null
+                                }
                                   Precio Costo:
                                   {DetItem.PrecioCosto
                                   .toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2})}
@@ -148,32 +151,34 @@ class DetalleProductoCarrito extends React.Component {
                         DetItem.IdPresentacion+DetItem.IdPrecioPlantilla+DetItem.IdPrecio+
                         DetItem.IdAlmacen}
                         className="trDetallePreventa"
-                        
                     >
                       <td style={{ padding: 0 }}>
                           <div >
                             <div style={{ fontSize: "14px" }} className="itemNombre">
                               <div>
-                                {DetItem.NombreProducto}
-                                {DetItem.NombrePresentacion==="PRINCIPAL"?"":` - ${DetItem.NombrePresentacion}`}
+                              {DetItem.NombreProducto} {DetItem.DescripcionUnidad} {DetItem.NombrePresentacion}
                               </div>
                               <div className="tdDivDetallePreventaPrecios">
-                                  <select
-                                    required
-                                    className="mt-1 mr-1"
-                                    value={DetItem.Precio}
-                                    onChange={(e) => this.props.PrecioChange(e,DetItem)}
-                                  >
-                                    <option value={DetItem.PrecioMenor}>
-                                      Menor/Lista
-                                    </option>
-                                    <option value={DetItem.PrecioFamiliar}>
-                                      Familiar
-                                    </option>
-                                    <option value={DetItem.PrecioEspecial}>
-                                      Especial
-                                    </option>
-                                  </select>
+                                  {this.props.venderConListaPrecios==1?
+                                    (
+                                      <select
+                                        required
+                                        className="mt-1 mr-1"
+                                        value={DetItem.Precio}
+                                        onChange={(e) => this.props.PrecioChange(e,DetItem)}
+                                      >
+                                        <option value={DetItem.PrecioMenor}>
+                                          Menor/Lista
+                                        </option>
+                                        <option value={DetItem.PrecioFamiliar}>
+                                          Familiar
+                                        </option>
+                                        <option value={DetItem.PrecioEspecial}>
+                                          Especial
+                                        </option>
+                                      </select>
+                                    ):null
+                                  }
                                   Precio Costo:
                                   {DetItem.PrecioCosto
                                   .toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2})}

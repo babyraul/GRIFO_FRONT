@@ -11,18 +11,17 @@
   height: calc(100% - 90px);
   justify-content: center;
   align-items: center;
-  
-
+  min-height: 650px;
 }
 
-.login__publicidad img {
+#login__body .login__publicidad img {
   max-height: 100%;
   max-width: 100%;
   width: auto;
   height: auto;
   margin: auto;
 }
-.login__publicidad {
+#login__body .login__publicidad {
   /* text-align: center;
   align-self: center; */
   display: flex;
@@ -31,7 +30,7 @@
   /* margin-left: 100px; */
   height: 100%;
 }
-.login__principal {
+#login__body .login__principal {
   display: flex;
   /* flex-direction: column; */
   /* height: 100vh; */
@@ -39,14 +38,18 @@
   flex-basis: 40%;
   padding: 1rem;
 }
-.login__hijo__central {
+#login__body .login__hijo__central {
   display: flex;
   flex-direction: column;
   justify-content: space-around;
   align-items: center;
   width: 100%;
 }
-.login__container {
+#login__body .login__hijo__central > div > img{
+  height: 20vh;
+  min-height: 130px;
+}
+#login__body .login__container {
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -56,17 +59,16 @@
   border-radius: 10px 10px 10px 10px;
   width: 100%; 
   align-self: center;
-  margin-bottom: 10%;
   box-shadow: 0 1px 6px 0 #20212447;
   border-color: #dfe1e500;
   max-width: 600px;
 }
-.login__container i {
+#login__body .login__container i {
   font-size: 45px;
   color: #01a59c;
 }
 
-.login__container .input__linea {
+#login__body .login__container .input__linea {
   flex-basis: 70% !important;
   background-color: transparent !important;
   border-top: 0px !important;
@@ -86,12 +88,12 @@
   flex-grow: 4;
 }
 
-.login__container .input__linea:focus {
+#login__body .login__container .input__linea:focus {
   border-bottom: 2px solid #464646 !important ;
   box-shadow: 0 3px 2px -2px #20212447;
 }
 
-.boton__verdeOscuro--letrasLogin {
+#login__body .boton__verdeOscuro--letrasLogin {
   padding: 10px;
   min-width: 200px;
   align-self: center;
@@ -102,7 +104,7 @@
   margin: 10px;
 }
 
-.boton__verdeOscuro--letrasLogin:hover {
+#login__body .boton__verdeOscuro--letrasLogin:hover {
   opacity: 0.9;
 }
 

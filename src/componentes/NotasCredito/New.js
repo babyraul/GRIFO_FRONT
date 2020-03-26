@@ -6,6 +6,7 @@ import { CampoVer } from '../Campos';
 import { RUC, DNI, CARNE_EXTRANJERIA, PASAPORTE, GENERICO, CEDULA_DIPLOMATICA_IDENTIDAD } from '../../Global';
 import apiFetch from '../../helpers/apiFetch';
 import Notify from '../Notify';
+import printA4 from '../../helpers/A4';
 
 const New = () => {
     const { IdRegistroVenta } = useParams();
@@ -30,8 +31,16 @@ const New = () => {
         const {data_tables, error} = await apiFetch(`/api/notacredito/anulacion/${IdRegistroVenta}`, ['_estado_notaCreditoAnulacion_insert'], {method: "POST"} )
         if (error) return
 
-        const [[{Serie, NumeroComprobante, IdRegistroVenta: _IdRegistroVenta}]] = data_tables
-        Notify(`Nota de Crédito "${Serie}-${NumeroComprobante}" creada exitosamente para el comprobante ${_IdRegistroVenta}`)
+        const [[notaCreditoHeader], [registroVenta], detalleVenta] = data_tables;
+        Notify(`Nota de Crédito "${notaCreditoHeader.Serie}-${notaCreditoHeader.NumeroComprobante}" creada exitosamente para el comprobante "${registroVenta.Serie}-${registroVenta.NumeroComprobante}"`);
+        const notaCredito = {
+            ...registroVenta,
+            ...notaCreditoHeader,
+            ComprobanteModificado: `${registroVenta.Serie} - ${registroVenta.NumeroComprobante}`,
+            TipoComprobante: "Nota de Crédito",
+            CodigoTipoComprobante: 7
+        }
+        printA4(detalleVenta, notaCredito);
     }
 
     return (

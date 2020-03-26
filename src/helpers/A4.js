@@ -1,11 +1,11 @@
 import jsPDF from "jspdf";
 import QRCode from "qrcode";
-import { Style, Section } from "./ClasesImpresion";
-import { VALE } from "../../Global";
+import { Style, Section } from "../pages/RegistroVentas/ClasesImpresion";
+import { VALE } from "../Global";
 import "react-moment";
 import moment from "moment";
-import {loadLogoByRUC,loadImagePublic} from "../../helpers/funcionesGlobales";
-import print from "../../helpers/print";
+import {loadLogoByRUC,loadImagePublic} from "./funcionesGlobales";
+import printBlob from "./printBlob";
 
 export async function crearDocPDF(DetallesVenta, Venta) {
   // chrome://restart
@@ -41,7 +41,7 @@ export async function crearDocPDF(DetallesVenta, Venta) {
     145,
     21,
     EmpresaTittleStyle,
-    60
+    55
   );
 
   EmpresaTittleSection.write(Venta.Empresa.toUpperCase(), EmpresaTittleStyle);
@@ -51,7 +51,7 @@ export async function crearDocPDF(DetallesVenta, Venta) {
   const EmpresaDataSection = new Section(
     doc,
     EmpresaTittleSection.x,
-    EmpresaTittleSection.y,
+    EmpresaTittleSection.endY + 3,
     EmpresaDataStyle,
     EmpresaTittleSection.width
   );
@@ -60,19 +60,35 @@ export async function crearDocPDF(DetallesVenta, Venta) {
   EmpresaDataSection.write(Venta.Sucursal.toUpperCase());  
 
  
-  const ComprobanteStyle = new Style(10, "bold", 1.5);
+  const ComprobanteStyle = new Style(10, "bold", 1.5, 'center');
   const ComprobanteSection = new Section(
     doc,
     EmpresaDataSection.x,
-    EmpresaDataSection.y + 4,
+    EmpresaDataSection.endY + 3,
     ComprobanteStyle,
-    EmpresaDataSection.x - 20
+    EmpresaDataSection.width,
+    null,
+    2
   );
 
-  ComprobanteSection.write(Venta.TipoComprobante.toUpperCase(), ComprobanteStyle);
-  ComprobanteSection.write(Venta.Serie.toUpperCase() + " - " + Venta.NumeroComprobante, ComprobanteStyle)
+  ComprobanteSection.write([
+    Venta.TipoComprobante.toUpperCase(),
+    Venta.Serie.toUpperCase() + " - " + Venta.NumeroComprobante
+  ]);
+
+  /**
+   * Nota de credito
+   */
+  const NCComprobanteStyle = new Style(6, "bold", 1.5, 'center');
+  const NCComprobanteData = []
+  if (Venta.Motivo)                 NCComprobanteData.push(Venta.Motivo);
+  if (Venta.ComprobanteModificado)  NCComprobanteData.push(Venta.ComprobanteModificado);
+  if (NCComprobanteData.length > 0) {
+    //ComprobanteSection.write("");
+    ComprobanteSection.write(NCComprobanteData, NCComprobanteStyle);
+  }
   
- doc.rect(ComprobanteSection.x - 2, ComprobanteSection.y - 16, 40,  13)
+  ComprobanteSection.drawBox(1)
    
 
   /** Cliente */
@@ -96,8 +112,7 @@ export async function crearDocPDF(DetallesVenta, Venta) {
     clienteSection.write(`DIRECCIÓN: ${Venta.ClienteDireccion}`);
   }
 
-  /** */
-  const startYTabla = Math.max(EmpresaDataSection.y, clienteSection.y);
+  const startYTabla = Math.max(ComprobanteSection.endY, clienteSection.endY) + 3;
   doc.setFontSize(8);
   doc.autoTable({
     body: DetalleVentaFormateado,
@@ -282,7 +297,7 @@ export async function crearDocPDF(DetallesVenta, Venta) {
   totalesTittleSection.write(totalesTitle);
   totalesMontoSection.write(totales);
 
-  const finalA4 = totalesMontoSection.y + 4;
+  const finalA4 = totalesMontoSection.endY + 4;
 
   if (Venta.IdTipoDocumentoSunat === VALE) {
     const NoValidoStyle = new Style(10, "bold", 1);
@@ -300,7 +315,7 @@ const printA4 = async (DetallesVenta, Venta)=> {
   doc.autoPrint();
   const bloburl = doc.output("bloburl");
 
-  print(bloburl)
+  printBlob(bloburl)
 }
 
 export default printA4;

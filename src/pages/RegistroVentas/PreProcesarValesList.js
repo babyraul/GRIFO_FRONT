@@ -5,7 +5,9 @@ import { Link } from "react-router-dom";
 import ReactTable from "react-table";
 import "react-table/react-table.css";
 import matchSorter from "match-sorter";
-import { BotonEditar } from "../../componentes/Plantillas/Botones";
+import { BotonEditar, BotonLetrasRojo } from "../../componentes/Plantillas/Botones";
+import swal from "sweetalert";
+import Notify from '../../componentes/Notify';
 
 class PreProcesarValesList extends React.Component{
     constructor() {
@@ -42,6 +44,91 @@ class PreProcesarValesList extends React.Component{
         } catch (error) {
             this.setState({ loading: false, error: error });
         }
+    }
+
+    handleOnDeleteAllPreProcesarVales(preProcesarVales) {
+      return async () => {
+        const willDelete = await swal({
+          title: "¿Está seguro?",
+          text: "¿Eliminar los registros?",
+          icon: "warning",
+          buttons: true,
+          dangerMode: true,
+          closeOnClickOutside: false
+        });
+  
+        if (willDelete) {
+          await this.CancelarTodo(preProcesarVales)
+        }
+      };
+    }
+
+    CancelarTodo = async (preProcesarVales) => {
+
+      for (let i = 0; i < preProcesarVales.length; i++) {
+        // console.log(preProcesarVales[i],i);
+        this.getDetallePreProcesarValesACancelar(preProcesarVales[i].IdPreProcesarVale)
+      }
+    }
+
+    async getDetallePreProcesarValesACancelar(IdPreProcesarVale) {
+      
+      try {
+        const response = await fetch(`/api/gestionPreProcesarVales/detallepreProcesarVale/${IdPreProcesarVale}`);
+        const data = await response.json();
+        // console.log(data.respuesta)
+        
+        for (let i = 0; i < data.respuesta.length; i++) {
+          this.ActualizarStockValePreProcesarVales(data.respuesta[i], 0+data.respuesta[i].Cantidad,IdPreProcesarVale)
+        }
+        
+      } catch (error) {
+        this.setState({ loading: false, error: error });
+      }
+    }
+    ActualizarStockValePreProcesarVales = async( item,variacionStock,IdPreProcesarVale ) => { 
+      try {
+        await fetch(`/api/vales/editStockValePreProcesarValesNoGenerada`,{
+              method:"PUT",
+              body: JSON.stringify({
+                  variacionStock:variacionStock*item.TipoCambio,
+                  IdStock:item.IdStock
+              }),
+              headers: {
+                Accept: "application/json",
+                "Content-Type": "application/json"
+              }
+          })
+
+          this.DeletePreProcesarVale(IdPreProcesarVale)
+      } catch (error) {
+          this.setState({
+              loading: false,
+              error: error,
+          });
+      }
+    }
+
+    DeletePreProcesarVale = async (IdPreProcesarVale) => {
+      // if (this.props.location.from) {
+      //     return this.props.history.push(this.props.location.from)
+      // }
+      Notify("Eliminando registros, por favor espere","success",1500)
+      try {
+          fetch(`/api/vales/deletePreProcesarVales/${IdPreProcesarVale}`,{
+              method:"DELETE",
+              headers: {
+                  Accept: "application/json",
+                  "Content-Type": "application/json"
+              }
+          })
+          .then(()=>this.props.history.push(`/procesarvales/PreProcesarValesList`))
+      } catch (error) {
+          this.setState({
+              loading: false,
+              error: error
+          });
+      }
     }
 
     render(){
@@ -89,6 +176,10 @@ class PreProcesarValesList extends React.Component{
             return(
                 <React.Fragment>
                     <div className="p-5">
+                        <BotonLetrasRojo 
+                          onClick={this.handleOnDeleteAllPreProcesarVales(this.state.datapreProcesarVales.preProcesarVales)}
+                        >Cancelar Todo
+                        </BotonLetrasRojo>
                         <div className="row">
                             <ReactTable
                                 data={filtrarPreProcesarVales}
@@ -104,7 +195,9 @@ class PreProcesarValesList extends React.Component{
                                                 id: "RazonSocial",
                                                 headerClassName: "",
                                                 width:300,
-                                                accessor: d => d.Alias.concat(" - ",d.RazonSocial),
+                                                accessor: d => d.Alias.concat(" - ",
+                                                d.RazonSocial==null?`${d.PrimerNombre} ${d.ApellidoPaterno}`:d.RazonSocial,
+                                                ),
                                                 filterMethod: (filter, rows) =>
                                                   matchSorter(rows, filter.value, { keys: ["RazonSocial"] }),
                                                 filterAll: true
