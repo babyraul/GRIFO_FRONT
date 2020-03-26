@@ -166,12 +166,22 @@ function ProductosUI(props) {
                 {
                   Header: "Precio",
                   id: "Precio",
-                  accessor: d => d.Precio,
+                  accessor: d => d.Simbolo + " " + d.Precio.toLocaleString("en", {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                  }),
                   filterMethod: (filter, rows) =>
                     matchSorter(rows, filter.value, {
                       keys: ["Precio"]
                     }),
-                  filterAll: true
+                  filterAll: true,
+                  getProps: (state, rowInfo, column) => {
+                    return {
+                      style: {
+                        textAlign: "right"                       
+                      }
+                    };
+                  }
                 },
                 {
                   Header: "Moneda",

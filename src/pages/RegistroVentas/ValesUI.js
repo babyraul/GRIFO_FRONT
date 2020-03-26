@@ -174,6 +174,7 @@ const ValesUI = props => {
                           <button
                             className="boton__outline-pequeno--c"
                             onClick={props.handleVerVale(f.original.IdVale)}
+                            title="Ver detalle del Vale"
                           >
                             {<i class="fas fa-money-check"></i>}
                           </button>

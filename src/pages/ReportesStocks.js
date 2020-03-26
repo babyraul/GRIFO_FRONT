@@ -383,7 +383,7 @@ class ReportesStock extends Component {
                     aria-expanded="true"
                     aria-controls="collapseOne"
                   >
-                    Stock Disponible Completo
+                    Stock Disponible Completo (con o sin comprobante)
                   </button>
                 </h2>
               </div>
@@ -852,7 +852,7 @@ class ReportesStock extends Component {
                     aria-expanded="false"
                     aria-controls="collapseFour"
                   >
-                    Stock Comprometido Completo
+                    Stock Comprometido Completo (con o sin comprobante)
                   </button>
                 </h2>
               </div>

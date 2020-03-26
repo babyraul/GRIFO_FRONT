@@ -16,7 +16,7 @@ class ProductosMasVendidos extends Component {
     super(props);
     this.state = {
       ProductosMasVendidos: null,
-      FechaInicio: new Date(),
+      FechaInicio:  moment().add(-30, 'days'),
       FechaFin: new Date()
     };
     this.getProductosMasVendidos = this.getProductosMasVendidos.bind(this);
