@@ -55,7 +55,7 @@ class Empresas extends React.Component{
             const data = await response.json();
             this.setState({
                 loading: false,
-                data: data
+                data: data,
             })
             // console.log(data.empresas)
         }catch(error){
@@ -168,24 +168,38 @@ class Empresas extends React.Component{
           doc.internal.pageSize.height || doc.internal.pageSize.getHeight();
         var pageWidth =
           doc.internal.pageSize.width || doc.internal.pageSize.getWidth();
-        doc.setFontSize(14);
-        doc.text("RELACION DE EMPRESAS ACTIVAS", 100, 10);
+          let empresasFiltradas = this.state.data.empresas.filter((empresa) => {
+            return empresa.Ruc.concat(empresa.RazonSocial).concat(empresa.NombreComercial).includes(this.state.buscar.toLowerCase()) 
+            && empresa.Estado.includes(this.state.Activo)
+            && empresa.Percepcion.includes(this.state.EstPercepcion)
+            && empresa.Retenedor.includes(this.state.EstRetenedor)
+        })
+        doc.setFontSize(10);
+        doc.text('"RELACIÓN DE EMPRESAS REGISTRADAS"', 10, 10)
+        doc.text(`Empresas que hacen uso de "Mi Factura Perú".`,10,20)
         doc.autoTable({
-          body: this.state.data.empresas,
+          body: empresasFiltradas,
+          startY: 25,
+          margin: 5,
           columns:[
             {header: 'RUC', dataKey: 'Ruc'},
             {header: 'RAZÓN SOCIAL', dataKey: 'RazonSocial'},
-            {header: 'NOMBRE COMERCIAL', dataKey: 'NombreComercial'},
-            {header: 'UBIGEO', dataKey: 'Ubigeo'},
+            // {header: 'NOMBRE COMERCIAL', dataKey: 'NombreComercial',
             {header: 'DIRECCIÓN', dataKey: 'Direccion'},
+            // {header: 'UBIGEO', dataKey: 'Ubigeo'},
             {header: 'TELEFONO', dataKey: 'Telefono'},
             {header: 'CORREO ELECTRÓNICO', dataKey: 'CorreoElectronico'},
-            {header: 'PÁGINA WEB', dataKey: 'PaginaWeb'},
-            {header: 'ESTADO', dataKey: 'Estado'}
+            // {header: 'PÁGINA WEB', dataKey: 'PaginaWeb'},
+            // {header: 'ESTADO', dataKey: 'Estado'}
           ],
           styles: {
-            fontSize: 11,
-        },
+            overflow: "linebreak",
+            lineWidth: 0.1,
+            tableWidth: "auto",
+            columnWidth: "auto",
+            halign: "center"
+            },
+            theme: "plain"
         }).setFontSize(11);
         doc.setFontSize(10);
         doc.setFontType("italic");
@@ -196,7 +210,7 @@ class Empresas extends React.Component{
 
     render(){
             
-            const empresasFiltradas = this.state.data.empresas.filter((empresa) => {
+            let empresasFiltradas = this.state.data.empresas.filter((empresa) => {
                 return empresa.Ruc.concat(empresa.RazonSocial).concat(empresa.NombreComercial).includes(this.state.buscar.toLowerCase()) 
                 && empresa.Estado.includes(this.state.Activo)
                 && empresa.Percepcion.includes(this.state.EstPercepcion)
