@@ -9,7 +9,6 @@ import { TRIBUTO, round } from "../Global";
 import {
   BotonGuardarLetras,
   BotonCancelar,
-  TabsButtons,
   BotonBuscar
 } from "../componentes/Plantillas/Botones";
 
@@ -163,9 +162,7 @@ const NewProductUI = props => {
             aria-labelledby="pills-producto-tab"
           >
             <form onSubmit={props.envionewproducto}>
-              <div align="right">
-                <BotonGuardarLetras type="submit" className="mt-3"></BotonGuardarLetras>
-              </div>
+             
 
               <div className="mr-5 ml-5">              
               <div className="mr-5 ml-5">
@@ -191,6 +188,22 @@ const NewProductUI = props => {
                     className="input__linea"
                   />
                   </div>
+                  <div className="row">
+                      <div className="col-2">
+                        <label>Unidad de Medida</label>
+                      </div>
+                      <div className="col-10">
+                        <SelectSearch
+                          name="IdUnidad"
+                          value={props.producto.IdUnidad}
+                          onChange={props.seleccionarunidad}
+                          options={listUnidades(props.unidades)}
+                          className="select-search-box"
+                          placeholder="Selecciona"
+                          required
+                        />
+                      </div>
+                    </div>
                   <div className="form-group">
                   <label className="">Stock Mínimo</label>
                   <input
@@ -216,22 +229,7 @@ const NewProductUI = props => {
               <div className="mr-5 ml-5">
                 <div className="form-group">
                   <div>
-                    <div className="row">
-                      <div className="col-2">
-                        <label>Unidad de Medida</label>
-                      </div>
-                      <div className="col-10">
-                        <SelectSearch
-                          name="IdUnidad"
-                          value={props.producto.IdUnidad}
-                          onChange={props.seleccionarunidad}
-                          options={listUnidades(props.unidades)}
-                          className="select-search-box"
-                          placeholder="Selecciona"
-                          required
-                        />
-                      </div>
-                    </div>
+              
                     <div className="row">
                       <div className="col-2">
                         <label>Tipo de Existencia</label>
@@ -692,6 +690,9 @@ const NewProductUI = props => {
                   </div>
                 </div>
               </div>
+              </div>
+              <div align="right">
+                <BotonGuardarLetras type="submit" className="mb-3 mr-3"></BotonGuardarLetras>
               </div>
             </form>
           </div>
