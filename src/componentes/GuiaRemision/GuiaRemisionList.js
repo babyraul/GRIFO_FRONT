@@ -87,8 +87,8 @@ class Empresas extends React.Component{
           doc.internal.pageSize.height || doc.internal.pageSize.getHeight();
         var pageWidth =
           doc.internal.pageSize.width || doc.internal.pageSize.getWidth();
-        doc.setFontSize(14);
-        doc.text("RELACION DE GUIAS DE REMISION HECHAS", 95, 10);
+        doc.setFontSize(12);
+        doc.text("RELACION DE GUIAS DE REMISION", 110, 10);
         // console.log(this.state.data.GuiasRemision)
         doc.autoTable({
           body: this.state.data.GuiasRemision ,
@@ -101,15 +101,22 @@ class Empresas extends React.Component{
             {header: 'Direccion Llegada', dataKey: 'DireccionLlegada'},
             {header: 'Peso(Kg)', dataKey: 'Peso'}
           ],
+          startY: 20,
+          margin: 5,
           styles: {
-            fontSize: 11,
-        },
+            overflow: "linebreak",
+            lineWidth: 0.1,
+            tableWidth: "auto",
+            columnWidth: "auto",
+            halign: "center"
+            },
+            theme: "plain"
         }).setFontSize(11);
         doc.setFontSize(10);
         doc.setFontType("italic");
         doc.text("Contatrib ERP", pageWidth - 7, pageHeight - 7, "right");
     
-        doc.save("relación_Empresas.pdf");
+        doc.save("relación_GuiasRemision.pdf");
       }
 
       getDataExportExcel(dataSet) {
