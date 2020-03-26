@@ -145,7 +145,7 @@ class Transportistas extends React.Component{
         doc.setFontType("italic");
         doc.text("Contatrib ERP", pageWidth - 7, pageHeight - 7, "right");
     
-        doc.save("relación_GuiasRemision.pdf");
+        doc.save("relación_Conductores.pdf");
       }
 
 
