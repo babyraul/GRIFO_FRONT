@@ -197,7 +197,7 @@ class GuiaRemision extends React.Component{
                 // loading: false,
                 dataAlmacenes: data
             })
-            console.log(data)
+            // console.log(data)
         }catch(error){
             this.setState({loading: false, error: error})
         }
@@ -244,16 +244,16 @@ class GuiaRemision extends React.Component{
             .then(response => response.json())
             .then(Venta =>{
                     this.setState({
-                    Venta: Venta.respuesta[0],
-                    IdRegistroVentas:Venta.respuesta[0].IdRegistroVenta,
-                    TipoDocDestinatario:Venta.respuesta[0],
-                    NumeroDocDestinatario: Venta.respuesta[0].NroTipoDocumento,
-                    RazonSocialDestinatario:Venta.respuesta[0].RazonSocial,
-                    isLoading: false,
-                    destinatarioDisabled:true,
-                    numYCorrelativoRV : Venta.respuesta[0].Serie.concat(" - ", Venta.respuesta[0].NumeroComprobante)
+                        Venta: Venta.respuesta[0],
+                        IdRegistroVentas:Venta.respuesta[0].IdRegistroVenta,
+                        TipoDocDestinatario:Venta.respuesta[0],
+                        NumeroDocDestinatario: Venta.respuesta[0].NroTipoDocumento,
+                        RazonSocialDestinatario:Venta.respuesta[0].RazonSocial,
+                        isLoading: false,
+                        destinatarioDisabled:true,
+                        numYCorrelativoRV : Venta.respuesta[0].Serie.concat(" - ", Venta.respuesta[0].NumeroComprobante)
                     })
-                    // console.log(this.state.numYCorrelativoRV)
+                    // console.log(Venta)
                     }
                     
             )
@@ -263,7 +263,10 @@ class GuiaRemision extends React.Component{
         ObtenerDetalleVenta = async(IdRegistroVentas) => {
             fetch(`/api/ventas/detalles/${IdRegistroVentas}`)
             .then(response => response.json())
-            .then(DetallesVenta =>{
+            .then(async DetallesVenta =>{
+                console.log(DetallesVenta.respuesta[0].IdStock)
+                await this.ObtenerIdAlmacenPorIdStock(DetallesVenta.respuesta[0].IdStock)
+                //Debo mandarlo al back para que el mysql pueda traer el IdAlmacn, guardarlo y actualizar el ubigeo copiarlo abajo en detalle vale
                 this.setState({
                 DetallesVentaNuevo:[],
                 DetallesVenta: DetallesVenta.respuesta,
@@ -285,11 +288,34 @@ class GuiaRemision extends React.Component{
             
         }
 
+        ObtenerIdAlmacenPorIdStock = async(IdStock) => {
+            try {
+                const response = await fetch(`/api/guiaRemision/AlmacenPorStock/${IdStock}`);
+                const data = await response.json();
+
+                // console.log(data.Almacen[0].IdAlmacen)
+                // await this.obtenerAlmacenDelDocumento(data.Almacen[0].IdAlmacen)
+
+                this.setState({
+                    // loading: false,
+                    IdAlmacen: data.Almacen[0].IdAlmacen
+                })
+                await this.cargarUbigeoAlmacen(data.Almacen[0].IdAlmacen)
+                // console.log(data)
+            }catch(error){
+                this.setState({loading: false, error: error})
+            }
+        }
+
+        // obtenerAlmacenDelDocumento = async() => {
+
+        // }
 
         ObtenerDetalleVale = async(IdVale) => {
             fetch(`/api/vales/detalles/${IdVale}`)
             .then(response => response.json())
-            .then(DetallesVenta =>{
+            .then(async DetallesVenta =>{
+                await this.ObtenerIdAlmacenPorIdStock(DetallesVenta.respuesta[0].IdStock)
                 this.setState({
                 DetallesVentaNuevo:[],
                 DetallesVenta: DetallesVenta.respuesta,
@@ -428,7 +454,7 @@ class GuiaRemision extends React.Component{
                     Sucursal:data[0].Nombre,
                     Direccion: data[0].Direccion,
                     IdEmpresa:data[0].IdEmpresa,
-                    IdAlmacen:data[0].IdAlmacen
+                    // IdAlmacen:data[0].IdAlmacen
                 });
             } else {
                 this.setState({
@@ -440,7 +466,7 @@ class GuiaRemision extends React.Component{
                     Sucursal:data[0].Nombre,
                     Direccion: data[0].Direccion,
                     IdEmpresa:data[0].IdEmpresa,
-                    IdAlmacen:0
+                    // IdAlmacen:0
                 });
             }
             
@@ -591,8 +617,9 @@ class GuiaRemision extends React.Component{
     }
 
     handleAlmacenChange(e){
-        // console.log(e.value) 
+        console.log(e.value) 
         this.state.IdAlmacen = e.value
+
         this.cargarUbigeoAlmacen(e.value)
         // console.log("IdAlmacen ", e.value)
     }
@@ -1014,6 +1041,7 @@ class GuiaRemision extends React.Component{
                                                 <div className="input__Almacen">
                                                     <b className="ml-1" >Seleccionar Documento de Origen</b> 
                                                     <BotonAdd
+                                                        className="ml-2 mr-2"
                                                         name="docOrigen" 
                                                         type="button"
                                                         onClick={this.handleOpenModal}
