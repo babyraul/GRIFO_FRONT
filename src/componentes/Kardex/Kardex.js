@@ -282,6 +282,21 @@ class Kardex extends React.Component{
                 if ( isNaN(items[i].CostoUnitarioSaldo) ) {
                     items[i].CostoUnitarioSaldo = 0
                 }
+            }else{
+                items[i].CostoTotalEntrada = items[i].CantidadEntrada * items[i].CostoUnitarioEntrada
+                if (i==1) {
+                    items[i].CantidadSaldo = items[i].CantidadEntrada
+                    items[i].CostoUnitarioSaldo = items[i].CostoUnitarioEntrada
+                    items[i].CostoTotalSaldo = items[i].CantidadSaldo * items[i].CostoUnitarioSaldo
+                } else {
+                    items[i].CantidadSaldo = items[i].CantidadEntrada + items[i-1].CantidadSaldo
+                    items[i].CostoTotalSaldo = items[i].CostoTotalEntrada + items[i-1].CostoTotalSaldo
+                    items[i].CostoUnitarioSaldo = items[i].CostoTotalSaldo / items[i].CantidadSaldo
+                }
+                if ( isNaN(items[0].CostoUnitarioSaldo) ) {
+                    items[0].CostoUnitarioSaldo = 0
+                }
+                ultimoCosto = items[i].CostoUnitarioSaldo
             }
         }
     }
