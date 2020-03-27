@@ -12,6 +12,7 @@ import matchSorter from "match-sorter";
 
 import "react-moment";
 import moment from "moment";
+import { BotonCancelar } from "../../componentes/Plantillas/Botones";
 
 class DetalleRegistroVale extends Component {
   constructor(props) {
@@ -108,7 +109,6 @@ class DetalleRegistroVale extends Component {
             <input
               type="text"
               name="Nombre"
-              
               value={moment(Vale.FechaEmision).format("DD-MM-YYYY")}
               className="input__linea"
               required
@@ -120,7 +120,6 @@ class DetalleRegistroVale extends Component {
             <input
               type="text"
               name="Nombre"
-              
               value={Vale.Abreviatura}
               className="input__linea"
               required
@@ -132,7 +131,6 @@ class DetalleRegistroVale extends Component {
             <input
               type="text"
               name="Nombre"
-              
               value={Vale.NroTipoDocumento}
               className="input__linea"
               required
@@ -144,7 +142,6 @@ class DetalleRegistroVale extends Component {
             <input
               type="text"
               name="Nombre"
-              
               value={Vale.RazonSocial}
               className="input__linea"
               required
@@ -156,7 +153,6 @@ class DetalleRegistroVale extends Component {
             <input
               type="text"
               name="Nombre"
-              
               value={Vale.Sucursal}
               className="input__linea"
               required
@@ -169,7 +165,6 @@ class DetalleRegistroVale extends Component {
             <input
               type="text"
               name="Nombre"
-              
               value={
                 Vale.Total &&
                 Vale.Total.toLocaleString("en", {
@@ -187,7 +182,6 @@ class DetalleRegistroVale extends Component {
             <input
               type="text"
               name="Nombre"
-              
               value={
                 Vale.DescuentoTotal &&
                 Vale.DescuentoTotal.toLocaleString("en", {
@@ -205,7 +199,6 @@ class DetalleRegistroVale extends Component {
             <input
               type="text"
               name="Nombre"
-              
               value={
                 Vale.Vuelto &&
                 Vale.Vuelto.toLocaleString("en", {
@@ -224,7 +217,6 @@ class DetalleRegistroVale extends Component {
             <input
               type="text"
               name="Nombre"
-              
               value={
                 Vale.Gravadas &&
                 Vale.Gravadas.toLocaleString("en", {
@@ -242,7 +234,6 @@ class DetalleRegistroVale extends Component {
             <input
               type="text"
               name="Nombre"
-              
               value={
                 Vale.Inafectas &&
                 Vale.Inafectas.toLocaleString("en", {
@@ -260,7 +251,6 @@ class DetalleRegistroVale extends Component {
             <input
               type="text"
               name="Nombre"
-              
               value={
                 Vale.Exoneradas &&
                 Vale.Exoneradas.toLocaleString("en", {
@@ -278,7 +268,6 @@ class DetalleRegistroVale extends Component {
             <input
               type="text"
               name="Nombre"
-              
               value={
                 Vale.Gratuitas &&
                 Vale.Gratuitas.toLocaleString("en", {
@@ -296,7 +285,6 @@ class DetalleRegistroVale extends Component {
             <input
               type="text"
               name="Nombre"
-              
               value={
                 Vale.IGV &&
                 Vale.IGV.toLocaleString("en", {
@@ -314,7 +302,6 @@ class DetalleRegistroVale extends Component {
             <input
               type="text"
               name="Nombre"
-              
               value={
                 Vale.ICBPER &&
                 Vale.ICBPER.toLocaleString("en", {
@@ -332,7 +319,6 @@ class DetalleRegistroVale extends Component {
             <input
               type="text"
               name="Nombre"
-              
               value={
                 Vale.ISC &&
                 Vale.ISC.toLocaleString("en", {
@@ -350,7 +336,6 @@ class DetalleRegistroVale extends Component {
             <input
               type="text"
               name="Nombre"
-              
               value={
                 Vale.IVAP &&
                 Vale.IVAP.toLocaleString("en", {
@@ -578,6 +563,11 @@ class DetalleRegistroVale extends Component {
     return (
       <>
         <div className="detalles__venta">
+          <BotonCancelar
+            to="/vales"
+            title="Lista de Ventas"
+            tabindex="0"
+          ></BotonCancelar>
           <div className="opciones__venta">
             {/* <button
               className="btn btn-outline-success ml-1 mr-1"
@@ -598,14 +588,16 @@ class DetalleRegistroVale extends Component {
             <button
               className="boton__verdeOscuro--letras ml-1 mr-1"
               onClick={this.handleSavePDF}
+              title="Haz click para imprimir"
             >
-              A4 {<i className="fas fa-print"></i>}
+             Imprimir A4 {<i className="fas fa-print"></i>}
             </button>
             <button
               className="boton__verdeClaro--letras ml-1 mr-1"
               onClick={this.handlePrintTicket}
+              title="Haz click para imprimir"
             >
-              Ticket {<i className="fas fa-print"></i>}
+              Imprimir Ticket {<i className="fas fa-print"></i>}
             </button>
           </div>
 
@@ -620,7 +612,7 @@ class DetalleRegistroVale extends Component {
                 aria-controls="pills-home"
                 aria-selected="true"
               >
-                {`Detalle de Vale: ` +
+                {
                   this.state.Vale.Serie +
                   " - " +
                   this.state.Vale.NumeroComprobante +

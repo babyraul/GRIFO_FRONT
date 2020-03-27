@@ -127,7 +127,9 @@ class GuiaRemisionEdit extends React.Component{
         })
         //setInterval(this.listaClientes,5000);
     }
-
+componentWillUnmount = () => {
+        clearInterval(this.intervalo);
+    }
     obtenerGuiaRemisionPorId = async (IdGuiaRemision) =>{
         // this.setState({loading:true, error:null})
         try {

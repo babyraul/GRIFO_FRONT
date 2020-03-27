@@ -207,12 +207,12 @@ class VerDetallesPresentacion extends Component {
 
     if (
       this.state.precioCosto.Precio === 0 &&
-      this.state.precio.IdPrecioPlantilla != PRECIO_COSTO
+      this.state.precio.IdPrecioPlantilla !== PRECIO_COSTO
     ) {
       swal("ERROR", "Precio de Costo está en 0", "error");
     } else {
       if (
-        precio.IdPrecioPlantilla != PRECIO_COSTO ||
+        precio.IdPrecioPlantilla !== PRECIO_COSTO ||
         precio.IdPrecioPlantilla === null
       ) {
         precio.Porcentaje =
@@ -224,7 +224,7 @@ class VerDetallesPresentacion extends Component {
           this.state.precio.Porcentaje,
           0
         );
-        await this.setState({
+         this.setState({
           precio: precio
         });
       }
@@ -234,7 +234,7 @@ class VerDetallesPresentacion extends Component {
   async handlePrecioIGVChange(e) {
     let precio = { ...this.state.precio };
     const PrecioIGV = e.target.value;
-    await this.setState({ PrecioIGV: PrecioIGV });
+     this.setState({ PrecioIGV: PrecioIGV });
 
     if (
       this.state.precioCosto.Precio === 0 &&
@@ -255,7 +255,7 @@ class VerDetallesPresentacion extends Component {
           precio.Porcentaje,
           0
         )
-      await this.setState({ precio: precio });
+      this.setState({ precio: precio });
     }
   }
 
@@ -623,7 +623,7 @@ class VerDetallesPresentacion extends Component {
       swal("ERROR", "Porcentaje incorrecto", "error");
     } else if (!this.state.precio.IdMoneda.toString().match(validaridmoneda)) {
       swal("ERROR", "Moneda incorrecta", "error");
-    }else  if (this.state.precio.Precio < this.state.precioCosto.Precio) {
+    }else  if ((this.state.precio.Precio < this.state.precioCosto.Precio) && this.state.precio.IdPrecioPlantilla !== 1){
       swal("ERROR", "Precio incorrecto, es menor al Precio de Costo", "error");
     } else {
       fetch("/api/presentaciones/precios/new", {
