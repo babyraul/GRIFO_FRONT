@@ -328,7 +328,8 @@ class EmpresasAddFormDatosGenerales extends React.Component {
                                 <input name="FechaDeInscripcion" 
                                     className="input__linea col-3" 
                                     onChange={this.props.handleChange} 
-                                    defaultValue={this.props.state.FechaDeInscripcion} 
+                                    defaultValue={this.props.state.FechaDeInscripcion}
+                                    max={this.props.state.Hoy}
                                     type="date"  />
                                 {/* <DatePicker 
                                     name="FechaDeInscripcion" 
@@ -342,6 +343,7 @@ class EmpresasAddFormDatosGenerales extends React.Component {
                                     className="input__linea col-3" 
                                     onChange={this.props.handleChange} 
                                     value={this.props.state.FechaDeConstitucion} 
+                                    max={this.props.state.Hoy}
                                     type="date"/>
                             </div>
                             <div className="labelValidAlmacen col-3">

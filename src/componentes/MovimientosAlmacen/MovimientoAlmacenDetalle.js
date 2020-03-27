@@ -9,10 +9,10 @@ function MovimientoAlmacenDetalle(props){
                 data = {props.data}
                 disabled = {false}
                 columns ={[
-                    {
-                        Header:"Código",
-                        accessor:"Codigo",
-                    },
+                    // {
+                    //     Header:"Código",
+                    //     accessor:"Codigo",
+                    // },
                     {
                         Header:"Producto",
                         accessor:"NomProducto"

@@ -9,8 +9,12 @@ import PageLoading from './PageLoading.js';
 //Pdf
 import jsPDF from "jspdf";
 // import apiFetch from '../helpers/apiFetch';
+
 import ReactExport from "react-data-export";
 import { BotonPDF, BotonExcel,BotonConfiguracion, BotonAdd, BotonEditar, BotonMonedas, BotonVehiculos, BotonConductores } from "./Plantillas/Botones";
+
+const ExcelFile = ReactExport.ExcelFile;
+const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
 
 class Empresas extends React.Component{
     constructor(){
@@ -27,7 +31,6 @@ class Empresas extends React.Component{
             },
             loading: true,
             error:null,
-
             statusModal: false,
         }
         this.obtenerEmpresas=this.obtenerEmpresas.bind(this)
@@ -55,7 +58,7 @@ class Empresas extends React.Component{
             const data = await response.json();
             this.setState({
                 loading: false,
-                data: data
+                data: data,
             })
             // console.log(data.empresas)
         }catch(error){
@@ -168,24 +171,38 @@ class Empresas extends React.Component{
           doc.internal.pageSize.height || doc.internal.pageSize.getHeight();
         var pageWidth =
           doc.internal.pageSize.width || doc.internal.pageSize.getWidth();
-        doc.setFontSize(14);
-        doc.text("RELACION DE EMPRESAS ACTIVAS", 100, 10);
+          let empresasFiltradas = this.state.data.empresas.filter((empresa) => {
+            return empresa.Ruc.concat(empresa.RazonSocial).concat(empresa.NombreComercial).includes(this.state.buscar.toLowerCase()) 
+            && empresa.Estado.includes(this.state.Activo)
+            && empresa.Percepcion.includes(this.state.EstPercepcion)
+            && empresa.Retenedor.includes(this.state.EstRetenedor)
+        })
+        doc.setFontSize(10);
+        doc.text('"RELACIÓN DE EMPRESAS REGISTRADAS"', 10, 10)
+        doc.text(`Empresas que hacen uso de "Mi Factura Perú".`,10,20)
         doc.autoTable({
-          body: this.state.data.empresas,
+          body: empresasFiltradas,
+          startY: 25,
+          margin: 5,
           columns:[
             {header: 'RUC', dataKey: 'Ruc'},
             {header: 'RAZÓN SOCIAL', dataKey: 'RazonSocial'},
-            {header: 'NOMBRE COMERCIAL', dataKey: 'NombreComercial'},
-            {header: 'UBIGEO', dataKey: 'Ubigeo'},
+            // {header: 'NOMBRE COMERCIAL', dataKey: 'NombreComercial',
             {header: 'DIRECCIÓN', dataKey: 'Direccion'},
+            // {header: 'UBIGEO', dataKey: 'Ubigeo'},
             {header: 'TELEFONO', dataKey: 'Telefono'},
             {header: 'CORREO ELECTRÓNICO', dataKey: 'CorreoElectronico'},
-            {header: 'PÁGINA WEB', dataKey: 'PaginaWeb'},
-            {header: 'ESTADO', dataKey: 'Estado'}
+            // {header: 'PÁGINA WEB', dataKey: 'PaginaWeb'},
+            // {header: 'ESTADO', dataKey: 'Estado'}
           ],
           styles: {
-            fontSize: 11,
-        },
+            overflow: "linebreak",
+            lineWidth: 0.1,
+            tableWidth: "auto",
+            columnWidth: "auto",
+            halign: "center"
+            },
+            theme: "plain"
         }).setFontSize(11);
         doc.setFontSize(10);
         doc.setFontType("italic");
@@ -194,15 +211,108 @@ class Empresas extends React.Component{
         doc.save("relación_Empresas.pdf");
       }
 
+      getDataExportExcel(dataSet) {
+        return [
+          {
+            columns: [
+              {
+                title: `RELACION DE EMPRESAS`,
+                width: { wpx: 80 }
+              }
+            ],
+            data:[]
+          },
+          {
+            columns:[
+              {
+                title: `RUC`,
+                width: { wpx: 150 }
+              },
+              {
+                title: `RAZÓN SOCIAL`,
+                width: { wpx: 150 }
+              },
+              {
+                title: `REPRESENTANTE LEGAL`,
+                width: { wpx: 150 }
+              },
+              {
+                title: `DIRECCIÓN `,
+                width: { wpx: 150 }
+              },
+              {
+                title: `TELÉFONO `,
+                width: { wpx: 80 }
+              },
+              {
+                title: `UBIGEO  `,
+                width: { wpx: 150 }
+              },
+              {
+                title: `PLAN SUNAT`,
+                width: { wpx: 150 }
+              }
+            ],
+            data: dataSet.map(row => {
+              return [
+                {
+                  value: row.Ruc,
+                  style: {
+                    fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+                  }
+                },
+                {
+                  value: row.RazonSocial,
+                  style: {
+                    fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+                  }
+                },
+                {
+                  value: row.RepresentanteLegal,
+                  style: {
+                    fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+                  }
+                },
+                {
+                  value: row.Direccion,
+                  style: {
+                    fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+                  }
+                },
+                {
+                  value: row.Telefono,
+                  style: {
+                    fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+                  }
+                },
+                {
+                  value: row.Ubigeo,
+                  style: {
+                    fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+                  }
+                },
+                {
+                  value: row.Plan,
+                  style: {
+                    fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+                  }
+                }
+              ];
+            })
+          }
+        ];
+      }
+
     render(){
-            
-            const empresasFiltradas = this.state.data.empresas.filter((empresa) => {
+
+            let empresasFiltradas = this.state.data.empresas.filter((empresa) => {
                 return empresa.Ruc.concat(empresa.RazonSocial).concat(empresa.NombreComercial).includes(this.state.buscar.toLowerCase()) 
                 && empresa.Estado.includes(this.state.Activo)
                 && empresa.Percepcion.includes(this.state.EstPercepcion)
                 && empresa.Retenedor.includes(this.state.EstRetenedor)
             })
-            
+            const dataExport = this.getDataExportExcel(empresasFiltradas)
+
             if(this.state.data.error){
                 return `Error: ${this.state.error.message}`;
             }
@@ -255,9 +365,26 @@ class Empresas extends React.Component{
                                     {/* <LinkButton title="Gestión de Vehículos" className="btn btn-outline-dark ml-1 mr-1" to= "/empresas/vehiculos"><i className="fas fa-car"></i></LinkButton> */}
                                     {/* <LinkButton title="Gestión de Transportistas" className="btn btn-outline-success ml-1 mr-1" to= "/empresas/transportistas"><i class="fas fa-biking"></i></LinkButton> */}
                                     <BotonPDF 
+                                        className="mr-3"
                                         title="Guardar PDF"
                                         onClick={this.handleSavePDF}
                                     />
+                                    <ExcelFile
+                                        element={
+                                            <BotonExcel 
+                                            className="mr-3"    
+                                                type="button" 
+                                                title="Guardar Excel" 
+                                                style={{display:`${this.state.displayButton}`}}/>
+                                        }
+                                        filename={`Relacion_Empresas`}
+                                    >
+                                        <ExcelSheet
+                                            dataSet={dataExport}
+                                            name="EmpresasFile"
+                                        >
+                                        </ExcelSheet>
+                                    </ExcelFile>
                                 </div>
                                 {/* <label className="m-3"> Retenedor: </label>
                                 <select onChange={this.RetenedorChange} className="btn btn-outline-dark dropdown-toggle m-3" aria-haspopup="true" aria-expanded="false">

@@ -373,16 +373,16 @@ function RptOC (props) {
                                 <View style={[Estilos.tableColHeader,{width:"6%", textAlign:"center"}]}>
                                   <Text style={Estilos.tableCellHeader}>N°</Text>
                                 </View>
-                                <View style={[Estilos.tableColHeader,{width:"10%", textAlign:"center"}]}>
+                                {/* <View style={[Estilos.tableColHeader,{width:"10%", textAlign:"center"}]}>
                                   <Text style={Estilos.tableCellHeader}>Código</Text>
-                                </View>
+                                </View> */}
                                 <View style={[Estilos.tableColHeader,{width:"10%", textAlign:"center"}]}>
                                   <Text style={Estilos.tableCellHeader}>Cantidad</Text>
                                 </View>
-                                <View style={[Estilos.tableColHeader,{width:"10%", textAlign:"center"}]}>
+                                {/* <View style={[Estilos.tableColHeader,{width:"10%", textAlign:"center"}]}>
                                   <Text style={Estilos.tableCellHeader}>UM</Text>
-                                </View>
-                                <View style={[Estilos.tableColHeader,{width:"42%", textAlign:"left"}]}>
+                                </View> */}
+                                <View style={[Estilos.tableColHeader,{width:"62%", textAlign:"left"}]}>
                                   <Text style={Estilos.tableCellHeader}>Descripción</Text>
                                 </View>
                                 <View style={[Estilos.tableColHeader,{width:"10%", textAlign:"right"}]}>
@@ -399,16 +399,16 @@ function RptOC (props) {
                                         <View style={[Estilos.tableCol, {width:"6%"}]}>
                                           <Text style={[Estilos.tableCell, {textAlign:"center"}]}>{item.Correlativo}</Text>
                                         </View>
-                                        <View style={[Estilos.tableCol, {width:"10%"}]}>
+                                        {/* <View style={[Estilos.tableCol, {width:"10%"}]}>
                                           <Text style={[Estilos.tableCell, {textAlign:"center"}]}>{item.Codigo}</Text>
-                                        </View>
+                                        </View> */}
                                         <View style={[Estilos.tableCol, {width:"10%"}]}>
                                           <Text style={[Estilos.tableCell, {textAlign:"right"}]}>{item.Cantidad}</Text>
                                         </View>
-                                        <View style={[Estilos.tableCol, {width:"10%"}]}>
+                                        {/* <View style={[Estilos.tableCol, {width:"10%"}]}>
                                           <Text style={[Estilos.tableCell, {textAlign:"center"}]}>{item.NomUnidad}</Text>
-                                        </View>
-                                        <View style={[Estilos.tableCol, {width:"42%"}]}>
+                                        </View> */}
+                                        <View style={[Estilos.tableCol, {width:"62%"}]}>
                                           <Text style={[Estilos.tableCell, {textAlign:"left"}]}>{item.NomProducto}</Text>
                                         </View>
                                         <View style={[Estilos.tableCol, {width:"10%"}]}>

@@ -11,6 +11,8 @@ import OrdenCompraNueva from './OrdenCompraNueva';
 import OrdenCompraEditar from './OrdenCompraEditar';
 import { BotonEditar, BotonDelete, BotonAdd, BotonLetras, BotonProcesarPequeno, BotonPDFpequeno } from '../Plantillas/Botones';
 import swal from "sweetalert";
+import printA4, {crearDocPDF} from "../../helpers/A4";
+import { pdf } from "@react-pdf/renderer";
 
 // para generar reporte en pdf
 import ModalPDF from './Reportes/modalPDF';
@@ -140,7 +142,7 @@ class OrdenCompraLista extends React.Component{
             this.setState({loading:true, error:null});
             try {
                 // const response = await fetch(`/api/clientes/${this.state.buscar}`);
-                const response = await fetch(`/api/ordenescompra/list/suc/278`,[]);
+                const response = await fetch(`/api/ordenescompra/list/suc`,[]);
                 const data = await response.json();
                 //console.log(response.headers);
                 this.setState({
@@ -306,20 +308,7 @@ class OrdenCompraLista extends React.Component{
             </div>
         )
     }
-    GenerarPDF = ()=>{
-        // debugger
-        // const ref = React.createRef();
-
-        // return (
-        //     <div>
-        //         <PDF targetRef={ref} filename="ejemplo.pdf">
-        //             {({ toPdf }) => <button onClick={toPdf}>Generate Pdf</button>}
-        //         </PDF>
-        //         <RptListaOC ref={ref}/>
-        //     </div>
-        // )
-    }
-
+    
     cabeceraOC = async (idoc) =>{
         try {
             // debugger
@@ -349,7 +338,77 @@ class OrdenCompraLista extends React.Component{
             console.error(error);
             return null
         }
+    }
+
+    // ENVIAR CORREO
+  async handleEnviarCorreo(data){
+    console.log(data)
+    if (data.CorreoProveedor) {
+      let rpta = await this.sendemail(data);
+      debugger
+      if(rpta){
+        swal({
+          title: 'El correo fue enviado con éxito...! ',
+          text: `Cuenta destino: ${data.CorreoProveedor}`,
+          icon:'success'
+        })
+      }else{
+        swal({
+          title: 'Correo no enviado, intente luego... ',
+          text: `Cuenta destino: ${data.CorreoProveedor}`,
+          icon:'warning'
+        })
       }
+    } else {
+      swal({
+        title: 'Atención...! ',
+        text: `No cuenta con una cuenta de correo`,
+        icon:'info'
+      })
+    }
+  }
+
+async crearPDFOC(){
+    return <ReporteOC itemordencompra = {this.state.itemordencompra} caboc={this.state.caboc} detoc={this.state.detoc}/>
+}
+    
+async sendemail(data) {
+    try {
+        console.log("Data",data);
+        debugger;            
+        await this.cabeceraOC(data.IdOrdenCompra)
+        await this.detalleOC(data.IdOrdenCompra)
+        
+        //crear el pdf
+        var doc = await this.crearPDFOC()
+        const blob = await pdf(doc).toBlob();
+        // var blob = doc.output('blob');
+
+        // enviar blob
+        let form=new FormData();
+        form.append('pdf',blob,'mi.pdf');
+        form.append('data',JSON.stringify( { tipo:'OC', data:data } ) );
+        let config = {
+          method:'POST',
+          body: form
+        }
+        const res = await fetch(`${process.env.REACT_APP_API_FACTURADOR_URL}/sendemail`, config);
+
+        const rpta = res.ok;
+
+        if(rpta) {
+          console.log("correo enviado safisfactoriamente...")
+          return true;
+        }
+
+    } catch (error) {
+      this.setState({ error, isLoading: false });
+      return false;
+    }
+  }
+
+
+
     render(){
 
         /* SI HUBO ERROR AL CARGAR LA DATA MOSTRAMOS EL ERROR */
@@ -452,6 +511,16 @@ class OrdenCompraLista extends React.Component{
                                                                 }
                                                                 title="Descargar PDF"
                                                             /> 
+                                                            <button
+                                                                className="btn btn-info mr-2"
+                                                                title="Enviar Correo"
+                                                                // hidden={f.original.EstadoCE === "Pendiente"? "hidden" : ""}
+                                                                onClick={
+                                                                    ()=>{ this.handleEnviarCorreo(f.original)}
+                                                                }
+                                                                >
+                                                                {<i className="fas fa-envelope-open-text"></i>}
+                                                            </button>
 
                                                             <BotonDelete 
                                                                 className="mr-2"

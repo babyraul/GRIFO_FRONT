@@ -20,6 +20,8 @@ import './styles/tabla.css';
 import apiFetch from '../helpers/apiFetch.js';
 import { BotonGuardarLetras, BotonCancelar } from "./Plantillas/Botones";
 import DatePicker from "react-datepicker";
+import "react-moment";
+import moment from "moment";
 import "react-datepicker/dist/react-datepicker.css";
 import Notify from './Notify.js';
 
@@ -109,7 +111,7 @@ constructor(){
             valueRegion:'01',
             valueProvincia:'01',
             valueDistrito:'01',
-
+            Hoy:'',
             pruebaLogo:new FormData(),
             pruebaFirma:new FormData(),
 
@@ -224,6 +226,10 @@ componentDidMount = () =>{
     this.getUbigeo();
     this.getPlanesSunat();
     this.getMoneda();
+    const Fecha = new Date();
+    this.setState({
+        Hoy:  moment(Fecha).format('YYYY-MM-DD')
+    });
     // this.retenedorPercepcion(this.state.Retenedor,this.state.Percepcion);
 }
 // componentWillMount = () => {
@@ -523,7 +529,7 @@ TraerEmpresaPorRUC_API = async (ruc) =>{
         //http://172.16.16.208:4000/contribuyente/ruc/
         const response = await fetch(`${process.env.REACT_APP_API_CONSULTA_RUC}/${ruc}`);
         const empresa = await response.json();
-        // console.log(empresa);
+        console.log(empresa);
         // form:{
         //     ... this.state.form,
         //     NroTipoDocumento: cliente.body[0].RUC,
@@ -774,8 +780,8 @@ render = () =>{
                         handleChangeSistemaContabilidad = {this.handleChangeSistemaContabilidad}
                         handleChangeSistemaEmision = {this.handleChangeSistemaEmision}
                         MonedaChecked = {this.MonedaChecked}
-                                    ContabilidadChecked = {this.ContabilidadChecked}
-                                    EmisionChecked = {this.EmisionChecked}
+                        ContabilidadChecked = {this.ContabilidadChecked}
+                        EmisionChecked = {this.EmisionChecked}
                         />
                            <div className="almacenDiv" hidden={!this.state.mostrarLogos}>
                                 <EmpresasAddFormDatosLogoFirmas

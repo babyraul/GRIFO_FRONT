@@ -56,9 +56,15 @@ export const BotonCancelar = botonGenerator (
                                               "Cancelar"
                                             );
 export const BotonCancelarLetras = botonGenerator (
-                                                    "boton__cancelar--letras",
+                                                    "boton__amarillo--letras",
                                                     (<span>Cancelar</span>),
                                                     "Cancelar"
+                                                  );
+
+export const BotonCancelarSinLetras = botonGenerator (
+                                                    "boton__amarillo--letras",
+                                                    (<span></span>),
+                                                    
                                                   );
 
 export const BotonCerrarCajaLetras = botonGenerator (

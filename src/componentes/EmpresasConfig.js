@@ -153,7 +153,7 @@ toggleRow(firstName) {
     }
 
     handleChange = async(e)=>{
-        console.log(this.state.buscar, " - ",e.target.value)
+        // console.log(this.state.buscar, " - ",e.target.value)
         this.setState({
             buscar: e.target.value
         });
@@ -202,8 +202,8 @@ toggleRow(firstName) {
     filtroConfiguracionPorClasificacion = (IdClasificacion, buscar) => {
         if(IdClasificacion != 0){
             this.state.configFiltrada = this.state.detalleConfiguraciones.detalleConfiguraciones.filter((conf) => {
-                console.log(conf)
-                return conf.IdClasificacionConfiguracion == IdClasificacion && conf.Configuracion.includes(buscar)
+                // console.log(conf)
+                return conf.IdClasificacionConfiguracion == IdClasificacion && conf.Configuracion.toUpperCase().includes(buscar.toUpperCase()) && conf.verConfig == true
             })
         } else if (IdClasificacion == 0){
             this.state.configFiltrada = this.state.preciosEmpresaConfig.preciosEmpresaConfig
