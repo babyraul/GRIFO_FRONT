@@ -314,7 +314,7 @@ class Empresas extends React.Component{
           doc.line(x, y+6, x+93,y+6)
           doc.rect(x+99, y, 93, 27)
           doc.line(x+99, y+6, x+99+93, y+6)
-
+            y=y-3
           let DomicilioStyle = new Style(11, "bold", 1.5);
           let DomicilioSection = new Section(
             doc,
@@ -345,12 +345,13 @@ class Empresas extends React.Component{
           );
           DomicilioSection.write(`DIRECCION: ${this.state.dataGuia.GuiaRemision[0].DireccionLlegada.toUpperCase()}`, DomicilioStyle)
           DomicilioSection.write(`DISTRITO: ${this.state.NombresUbigLlegada[0].Distrito.toUpperCase()} PROV.: ${this.state.NombresUbigLlegada[0].Provincia.toUpperCase()} DEP.: ${this.state.NombresUbigLlegada[0].NombreRegion.toUpperCase()}`, DomicilioStyle)
-            y= y+30
+            y= y+33
           //Cuadrados con una linea separadora -> domicilio de partida, llegada
-          doc.rect(x, y, 93, 27)
+          doc.rect(x, y, 93, 30)
           doc.line(x, y+6, x+93,y+6)
-          doc.rect(x+99, y, 93, 27)
+          doc.rect(x+99, y, 93, 30)
           doc.line(x+99, y+6, x+99+93, y+6)
+          y=y-3
           let destinatarioTransporteStyle = new Style(11, "bold", 1.5);
           let destinatarioTransporteSection = new Section(
             doc,
@@ -367,7 +368,7 @@ class Empresas extends React.Component{
             x+2,
             y+10,
             destinatarioTransporteStyle,
-            95
+            90
           );
           destinatarioTransporteSection.write(`APELLIDOS Y NOMBRES O RAZON SOCIAL: `, destinatarioTransporteStyle)
           destinatarioTransporteSection.write(` ${this.state.dataGuia.GuiaRemision[0].Cliente.toUpperCase()}`, destinatarioTransporteStyle)
@@ -388,7 +389,7 @@ class Empresas extends React.Component{
           destinatarioTransporteSection.write(`LICENCIA CONDUCTOR 1 Nº ${this.state.dataGuia.GuiaRemision[0].NumeroLicencia1? this.state.dataGuia.GuiaRemision[0].NumeroLicencia1.toUpperCase(): "-"}`, destinatarioTransporteStyle)
           destinatarioTransporteSection.write(`LICENCIA CONDUCTOR 2 Nº ${this.state.dataGuia.GuiaRemision[0].NumeroLicencia2?this.state.dataGuia.GuiaRemision[0].NumeroLicencia2.toUpperCase():"-"}`, destinatarioTransporteStyle)
           
-          y= y+30
+          y= y+37
           // doc.rect(x, y, 192, 127)
           // doc.line(x, y+8, x+192,y+8)
           // doc.line(x, y+115, x+192,y+115)
@@ -471,7 +472,7 @@ class Empresas extends React.Component{
           PiePagSection = new Section(
             doc,
             x+2,
-            pageHeight-52,
+            pageHeight-53,
             PiePagStyle,
             0
           );
@@ -481,7 +482,7 @@ class Empresas extends React.Component{
           PiePagSection = new Section(
             doc,
             x+2,
-            pageHeight-46,
+            pageHeight-47,
             PiePagStyle,
             60
           );
@@ -491,7 +492,7 @@ class Empresas extends React.Component{
           PiePagSection = new Section(
             doc,
             x+65,
-            pageHeight-46,
+            pageHeight-47,
             PiePagStyle,
             60
           );
@@ -502,7 +503,7 @@ class Empresas extends React.Component{
           PiePagSection = new Section(
             doc,
             x+2,
-            pageHeight-33,
+            pageHeight-34,
             PiePagStyle,
             60
           );
@@ -517,7 +518,7 @@ class Empresas extends React.Component{
           PiePagSection = new Section(
             doc,
             x+2,
-            pageHeight-24,
+            pageHeight-25,
             PiePagStyle,
             0
           );
@@ -528,7 +529,7 @@ class Empresas extends React.Component{
           PiePagSection = new Section(
             doc,
             x+2,
-            pageHeight-18,
+            pageHeight-19,
             PiePagStyle,
             0
           );
