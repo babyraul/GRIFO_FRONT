@@ -33,7 +33,7 @@ class MovimientoAlmacenEditar extends React.Component{
                 NroDocumentoSunat:'',
                 IdOrdenCompra: null,
                 NroOrdenCompra:'',
-                Estado:'Sin Generar',
+                Estado:'Sin Procesar',
 
                 IdUnidad: null,
                 IdPresentacion: null,
