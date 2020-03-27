@@ -127,7 +127,9 @@ class GuiaRemisionEdit extends React.Component{
         })
         //setInterval(this.listaClientes,5000);
     }
-
+componentWillUnmount = () => {
+        clearInterval(this.intervalo);
+    }
     obtenerGuiaRemisionPorId = async (IdGuiaRemision) =>{
         // this.setState({loading:true, error:null})
         try {
@@ -317,13 +319,13 @@ class GuiaRemisionEdit extends React.Component{
     obtenerAlmacenes = async() => {
         // this.setState({loading:true, error:null})
         try {
-            const response = await fetch(`/api/guiaRemision/AlmacenesSucursal`);
+            const response = await fetch(`/api/guiaRemision/AlmacenesEmpresa`);
             const data = await response.json();
             this.setState({
                 // loading: false,
                 dataAlmacenes: data
             })
-            // console.log(data)
+            console.log(data)
         }catch(error){
             this.setState({loading: false, error: error})
         }

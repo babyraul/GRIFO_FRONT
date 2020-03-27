@@ -187,7 +187,7 @@ const reporteChart = this.state.ReporteVentasRango.map(venta => {
             <div type="button" className="dashboard__content--item-d" title="Haz click para ver detalles" onClick={this.handleVerProductosAgotarStock}>
               <div>
               <i className="fas fa-boxes"></i>
-               Productos Próximos en Agotar Stock
+               Productos Agotados o Próximos en Agotar Stock
               </div>
               <span>
                 {this.state.TotalProductosAgotarStock &&

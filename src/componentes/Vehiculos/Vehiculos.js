@@ -3,8 +3,13 @@ import React from 'react';
 import LinkButton from "../../componentes/LinkButton";
 import {Link} from 'react-router-dom';
 import PageLoading from '../PageLoading.js';
+import jsPDF from "jspdf";
 import VehiculosDeEmpresaList from './VehiculosDeEmpresaList';
-import { BotonGuardarLetras,BotonAdd, BotonCancelar } from "../Plantillas/Botones";
+import { BotonGuardarLetras,BotonAdd, BotonCancelar, BotonPDF, BotonExcel } from "../Plantillas/Botones";
+import ReactExport from "react-data-export";
+
+const ExcelFile = ReactExport.ExcelFile;
+const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
 
 class Vehiculos extends React.Component{
 
@@ -20,7 +25,7 @@ class Vehiculos extends React.Component{
             loading: true,
             error:null,
         }
-
+        this.handleSavePDF = this.handleSavePDF.bind(this);
     }
 
     componentDidMount(){
@@ -61,7 +66,132 @@ class Vehiculos extends React.Component{
         }
     }
     
+    handleSavePDF(e) {
+        e.preventDefault();
+        let doc = new jsPDF({
+          orientation: "landscape"
+        });
+        
+        var pageHeight =
+          doc.internal.pageSize.height || doc.internal.pageSize.getHeight();
+        var pageWidth =
+          doc.internal.pageSize.width || doc.internal.pageSize.getWidth();
 
+          
+
+        doc.setFontSize(12);
+        doc.text("RELACION DE VEHÍCULOS", 110, 10);
+        // console.log(this.state.data.GuiasRemision)
+        
+        doc.autoTable({
+          body: this.state.dataVehiculos.Vehiculos,
+          columns:[
+            {header: 'MODELO', dataKey: 'Modelo'},
+            {header: 'PLACA', dataKey: 'Placa'},
+            {header: 'FECHA REVISIÓN TECNICA', dataKey: 'FechaRevisionTecnica'},
+            {header: 'FECHA SOAT', dataKey: 'FechaSOAT'},
+            {header: 'EMPRESA SOAT', dataKey: 'EmpresaSOAT'},
+            {header: 'NÚMERO SOAT', dataKey: 'NumeroSOAT'},
+            {header: 'ESTADO', dataKey: 'Estado'},
+          ],
+          startY: 20,
+          margin: 5,
+          styles: {
+            overflow: "linebreak",
+            lineWidth: 0.1,
+            tableWidth: "auto",
+            columnWidth: "auto",
+            halign: "center"
+            },
+            theme: "plain"
+        }).setFontSize(11);
+        doc.setFontSize(10);
+        doc.setFontType("italic");
+        doc.text("Contatrib ERP", pageWidth - 7, pageHeight - 7, "right");
+    
+        doc.save("relación_Vehiculos.pdf");
+      }
+      getDataExportExcel(dataSet) {
+        return [
+          {
+            columns: [
+              {
+                title: `RELACION DE VRHICULOS`,
+                width: { wpx: 80 }
+              }
+            ],
+            data:[]
+          },
+          {
+            columns:[
+              {
+                title: `PLACA`,
+                width: { wpx: 150 }
+              },
+              {
+                title: `MODELO`,
+                width: { wpx: 150 }
+              },
+              {
+                title: `FECHA DE REVISION`,
+                width: { wpx: 150 }
+              },
+              {
+                title: `FECHA SOAT`,
+                width: { wpx: 150 }
+              },
+              {
+                title: `EMPRESA SOAT`,
+                width: { wpx: 80 }
+              },
+              {
+                title: `NUMERO SOAT`,
+                width: { wpx: 150 }
+              }
+            ],
+            data: dataSet.map(row => {
+              return [
+                {
+                  value: row.Placa,
+                  style: {
+                    fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+                  }
+                },
+                {
+                  value: row.Modelo,
+                  style: {
+                    fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+                  }
+                },
+                {
+                  value: row.FechaRevisionTecnica,
+                  style: {
+                    fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+                  }
+                },
+                {
+                  value: row.FechaSOAT,
+                  style: {
+                    fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+                  }
+                },
+                {
+                  value: row.EmpresaSOAT,
+                  style: {
+                    fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+                  }
+                },
+                {
+                  value: row.NumeroSOAT,
+                  style: {
+                    fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+                  }
+                }
+              ];
+            })
+          }
+        ];
+      }
     render(){
         // if(this.state.loading === true && this.state.dataVehiculos=== undefined){
         //     return <PageLoading/>;
@@ -79,7 +209,7 @@ class Vehiculos extends React.Component{
             const vehiculosFiltrados = this.state.dataVehiculos.Vehiculos.filter((vehiculo) => {
                 return vehiculo.Estado.includes(this.state.Estado)
             })
-            
+            const dataExport = this.getDataExportExcel(vehiculosFiltrados)
             if(this.state.dataVehiculos.error){
                 return `Error: ${this.state.error.message}`;
             }
@@ -94,8 +224,32 @@ class Vehiculos extends React.Component{
                                     <div align ="right" className="mr-4 mb-2">
                                     {/* <label>AQUI FALTA REVISAR DONDE PONER EL ACCESO A ESTA VENTANA (QUE ES LA LISTA POR EMPRESA DEL USUARIO REGISTRADO)</label> */}
                                         <BotonAdd
-                                            title="Nuevo Vehiculo" state={this.state} to={`/vehiculos/add`}
+                                            title="Nuevo Vehiculo" className="ml-3" state={this.state} to={`/vehiculos/add`}
                                         />
+                                        <BotonPDF
+                                            hidden={this.state.mostrarButtonAdd} 
+                                            title="Guardar PDF"
+                                            onClick={this.handleSavePDF}
+                                            className="ml-3"
+                                        />
+                                        <ExcelFile
+                                            element={
+                                                <BotonExcel 
+                                                hidden={this.state.mostrarButtonAdd} 
+                                                className="ml-3"    
+                                                    type="button" 
+                                                    title="Guardar Excel" 
+                                                    style={{display:`${this.state.displayButton}`}}/>
+                                            }
+                                            filename={`Relacion_Vehiculos`}
+                                        >
+                                            <ExcelSheet
+                                            
+                                                dataSet={dataExport}
+                                                name="VehiculosFile"
+                                            >
+                                            </ExcelSheet>
+                                        </ExcelFile>
                                         {/* <LinkButton title="Nuevo Vehiculo" className="btn btn-outline-primary ml-1 mr-1" to= "/vehiculos/add"><i className="ml-1 fa fa-plus-square" ></i></LinkButton> */}
                                         {/* <button title="Guardar PDF" className="btn btn-outline-danger ml-1 mr-1" onClick={this.handleSavePDF}> <i className="fas fa-file-pdf" ></i></button> */}
                                     </div>

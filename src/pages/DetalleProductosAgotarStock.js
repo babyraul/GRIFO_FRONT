@@ -60,6 +60,10 @@ class DetalleProductosAgotarStock extends Component {
             width: { wpx: 100 }
           },
           {
+            title: "Stock Mínimo",
+            width: { wpx: 100 }
+          },
+          {
             title: "Nombre Almacen",
             width: { wpx: 250 }
           },
@@ -91,6 +95,12 @@ class DetalleProductosAgotarStock extends Component {
             },
             {
               value: row.Stock,
+              style: {
+                fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+              }
+            },
+            {
+              value: row.StockMinimo,
               style: {
                 fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
               }
@@ -156,6 +166,10 @@ class DetalleProductosAgotarStock extends Component {
           columnWidth: 20,
           halign: "right"
         },
+        StockMinimo: {
+          columnWidth: 20,
+          halign: "right"
+        },
         NombreAlmacen: {
           columnWidth: 30,
           halign: "left"
@@ -170,6 +184,7 @@ class DetalleProductosAgotarStock extends Component {
         { header: "NOMBRE PRODUCTO", dataKey: "NombreProducto" },
         { header: "DESCRIPCION", dataKey: "Descripcion" },
         { header: "STOCK", dataKey: "Stock" },
+        { header: "STOCK MÍNIMO", dataKey: "StockMinimo" },
         { header: "NOMBRE ALMACEN", dataKey: "NombreAlmacen" },
         { header: "NOMBRE SUCURSAL", dataKey: "NombreSucursal" }
       ]
@@ -201,8 +216,8 @@ class DetalleProductosAgotarStock extends Component {
                 <h3 className="">
                   Detalle de Productos próximos a agotar Stock
                 </h3>
-                <div>
-                  <button className="boton__Rojo" onClick={this.handleSavePDF}>
+                <div className="mb-2">
+                  <button className="boton__Rojo mr-2" onClick={this.handleSavePDF}>
                     {<i className="fas fa-file-pdf"></i>}
                   </button>
                   <ExcelFile
@@ -284,6 +299,21 @@ class DetalleProductosAgotarStock extends Component {
                         accessor: d => d.Stock,
                         filterMethod: (filter, rows) =>
                           matchSorter(rows, filter.value, { keys: ["Stock"] }),
+                        filterAll: true,
+                        getProps: (state, rowInfo, column) => {
+                          return {
+                            style: {
+                              textAlign: "right"
+                            }
+                          };
+                        }
+                      },
+                      {
+                        Header: "Stock Mínimo",
+                        id: "StockMinimo",
+                        accessor: d => d.StockMinimo,
+                        filterMethod: (filter, rows) =>
+                          matchSorter(rows, filter.value, { keys: ["StockMinimo"] }),
                         filterAll: true,
                         getProps: (state, rowInfo, column) => {
                           return {
