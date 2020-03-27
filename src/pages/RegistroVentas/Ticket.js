@@ -52,19 +52,20 @@ async function printTicket(DetallesVenta, Venta) {
 
   /** Empresa Info**/
 
-  const EmpresaTittleStyle = new Style(9, "normal", 1);
+  const EmpresaTittleStyle = new Style(9, "normal", 1,"center");
   const EmpresaTittleSection = new Section(
     doc,
-    20,
+    10,
     34,
     EmpresaTittleStyle,
+    60
     
   );
 
   EmpresaTittleSection.write(Venta.Ruc, EmpresaTittleStyle);
   EmpresaTittleSection.write(Venta.Empresa.toUpperCase(), EmpresaTittleStyle);
 
-  const EmpresaDataStyle = new Style(7, "normal", 1);
+  const EmpresaDataStyle = new Style(7, "normal", 1, "center");
   const EmpresaDataSection = new Section(
     doc,
     EmpresaTittleSection.x,
@@ -378,7 +379,7 @@ async function printTicket(DetallesVenta, Venta) {
 
     FirmaSection1.write(`PARA CONSULTAR EL DOCUMENTO VISITA`);
 
-    FirmaSection2.write(`AUTOTIZADO MEDIANTE R.S. Nº 155-2017-SUNAT`);
+    FirmaSection2.write(`AUTORIZADO MEDIANTE R.S. Nº 155-2017-SUNAT`);
 
     FirmaSection3.write(`WWW.MIFACTURAPERU.COM`);
 
