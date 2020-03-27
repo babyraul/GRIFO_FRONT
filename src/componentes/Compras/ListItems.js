@@ -13,20 +13,20 @@ function ListItems(props) {
             <ReactTable
                 data = {props.dataDetalleOC}
                 columns ={[
-                    {
-                        Header:"Código",
-                        accessor:"Codigo",
-                    },
+                    // {
+                    //     Header:"Código",
+                    //     accessor:"Codigo",
+                    // },
                     {
                         Header:"Producto",
                         accessor:"NomProducto"
                     },
-                    {
-                        Header:"Unidad",
-                        accessor:"NomUnidad",
-                        Cell: row => <div style={{ textAlign: "center" }}>{row.value}</div>
+                    // {
+                    //     Header:"Unidad",
+                    //     accessor:"NomUnidad",
+                    //     Cell: row => <div style={{ textAlign: "center" }}>{row.value}</div>
 
-                    },
+                    // },
                     {
                         Header:"Precio",
                         accessor:"PrecioReferencial",

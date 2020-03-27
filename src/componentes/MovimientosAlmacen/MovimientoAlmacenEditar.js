@@ -35,9 +35,15 @@ class MovimientoAlmacenEditar extends React.Component{
                 NroOrdenCompra:'',
                 Estado:'Sin Generar',
 
+                IdUnidad: null,
+                IdPresentacion: null,
+                IdProducto: null,
+                IdLote: null,
+                IdStock: null,
+
                 //datos item seleccionado
                 id_SelectSearch: null,
-                PrecioCosto: 0.00,
+                Precio: 0.00,
                 Cantidad: 0.00,
                 IdUnidad: null,
                 IdPresentacion: null,
@@ -63,7 +69,7 @@ class MovimientoAlmacenEditar extends React.Component{
    }
 
     listaTipoMovimiento= async ()=>{
-        debugger
+        // debugger
         this.setState({ loading: true, error: null });
         try {
             const response = await fetch("/api/movimientosalmacen/tipomovimiento/list");
@@ -87,7 +93,7 @@ class MovimientoAlmacenEditar extends React.Component{
     }
 
     listaTipoTransaccion= async (id)=>{
-        debugger
+        // debugger
         this.setState({ loading: true, error: null });
         try {
             const response = await fetch(`/api/movimientosalmacen/tipotransaccion/list/${id}`);
@@ -110,7 +116,7 @@ class MovimientoAlmacenEditar extends React.Component{
     }
 
     listaTipoDocumentosSunat= async ()=>{
-        debugger
+        // debugger
         this.setState({ loading: true, error: null });
         try {
             const response = await fetch(`/api/movimientosalmacen/tipodocumentossunat/list`);
@@ -152,7 +158,7 @@ class MovimientoAlmacenEditar extends React.Component{
     }
 
     listaProductos = async () =>{
-        debugger
+        // debugger
         this.setState({loading: true, error: null});
         try {
             // const response = await fetch(`/api/clientes/${this.state.buscar}`);
@@ -176,6 +182,7 @@ class MovimientoAlmacenEditar extends React.Component{
         this.setState({loading: true, error: null});
         try {
             const response = await fetch(`/api/movimientosalmacen/item/${this.props.itemmovimientoalmacen.idmovimientoalmacen}`);
+            debugger
             const obj = await response.json();
             console.log(obj);
             this.setState({
@@ -424,24 +431,26 @@ class MovimientoAlmacenEditar extends React.Component{
         });
     }
 
-    handleChange_SelectSearch = (selectedOption ) => {
+    handleChange_SelectSearch = (selectedOption) => {
+        debugger
         this.setState({
             form: {
                 ... this.state.form,
                 id_SelectSearch: selectedOption.value,
-                PrecioCosto: selectedOption.PrecioCosto,
+                IdProducto: selectedOption.IdProducto,
+                Precio: selectedOption.Precio,
                 IdUnidad: selectedOption.IdUnidad,
                 IdPresentacion: selectedOption.IdPresentacion
             }
         });
     }
 
-    handleChangePrecioCosto = (e) => {
+    handleChangePrecio = (e) => {
         // debugger
         this.setState({
             form: {
                 ... this.state.form,
-                PrecioCosto: e
+                Precio: e
             }
         });
     }
@@ -458,41 +467,45 @@ class MovimientoAlmacenEditar extends React.Component{
 
     handleAgregarItem = async (e) => {
         e.preventDefault();
+        debugger
         try {
-            // const config = {
-            //     method: 'POST',
-            //     headers: {
-            //         'Accept': 'application/json',
-            //         'Content-Type': 'application/json',
-            //     },
-            //     body: JSON.stringify({
-            //         IdDetalleOC: "1",
-            //         IdOrdenCompra: this.state.form.IdOrdenCompra,
-            //         IdProducto: this.state.form.id_SelectSearch,
-            //         PrecioReferencial: this.state.form.PrecioCosto ,
-            //         Cantidad: this.state.form.Cantidad,
-            //         IdPresentacion: this.state.form.IdPresentacion,
-            //         Total: parseFloat(this.state.form.PrecioCosto) * parseFloat(this.state.form.Cantidad),
-            //         IdUnidad: this.state.form.IdUnidad
-            //     })
-            // };
-            // debugger
-            // const response = await fetch(`/api/ordenescompra/detalleoc/add/`, config);
-            // const rpta = await response.json();
-            // if(rpta[0][0][0].estado == 'Insertado'){
-            //     this.listaDetalleOC();
-            //     swal({
-            //         title: 'Atención...! ',
-            //         text: `Item agregado con éxito...`,
-            //         icon:'success'
-            //     })
-            // }else if(rpta[0][0][0].estado == 'Duplicado') {
-            //     swal({
-            //         title: 'Atención...! ',
-            //         text: `El item elegido ya está en lista...`,
-            //         icon:'error'
-            //     })
-            // }
+            const config = {
+                method: 'POST',
+                headers: {
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    IdDetalleMovimientosAlmacen: "1",
+                    FechaCaducidad: null,
+                    IdMovimientoAlmacen: this.state.form.IdMovimientoAlmacen,
+                    IdProducto: this.state.form.IdProducto,
+                    IdLote: this.state.form.IdLote,
+                    IdPresentacion: this.state.form.IdPresentacion,
+                    IdUnidad: this.state.form.IdUnidad,
+                    IdStock: this.state.form.IdStock,
+                    Cantidad: this.state.form.Cantidad,
+                    Precio: this.state.form.Precio,
+                    Total: parseFloat(this.state.form.Precio) * parseFloat(this.state.form.Cantidad),
+                })
+            };
+            debugger
+            const response = await fetch(`/api/movimientosalmacen/detallemovimiento/add/`, config);
+            const rpta = await response.json();
+            if(rpta[0][0][0].estado == 'Insertado'){
+                this.listaDetalleMovimientoAlmacen()
+                swal({
+                    title: 'Atención...! ',
+                    text: `Item agregado con éxito...`,
+                    icon:'success'
+                })
+            }else if(rpta[0][0][0].estado == 'Duplicado') {
+                swal({
+                    title: 'Atención...! ',
+                    text: `El item elegido ya está en lista...`,
+                    icon:'error'
+                })
+            }
 
         } catch (error) {
             // this.setState({
@@ -502,7 +515,7 @@ class MovimientoAlmacenEditar extends React.Component{
         }
     };
     render(){
-        debugger
+        // debugger
         if(this.state.error){
             return `Error: ${this.state.error.message}`;
         }
@@ -549,11 +562,12 @@ class MovimientoAlmacenEditar extends React.Component{
                         handleChangeTipoMovimiento={this.handleChangeTipoMovimiento}
                         handleChangeTipoTransaccion={this.handleChangeTipoTransaccion}
                         handleChangeTipoDocumentoSunat={this.handleChangeTipoDocumentoSunat}
-                        handleChangePrecioCosto = {this.handleChangePrecioCosto}
+                        handleChangePrecio = {this.handleChangePrecio}
                         handleChangeCantidad = {this.handleChangeCantidad}
                         handleAgregarItem = {this.handleAgregarItem}
                         handleSubmit = {this.handleSubmit}
                         handleChangeForm = {this.handleChangeForm}
+                        handleChange_SelectSearch = {this.handleChange_SelectSearch}
     
                     />
                 </div>

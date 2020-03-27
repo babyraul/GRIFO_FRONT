@@ -43,19 +43,21 @@ class RegistrosVentas extends Component {
       Year: Fecha.getFullYear()
     });
 
-    this.getVentas();
+    //this.getVentas();
+    this.getVentas(Fecha.getMonth(), Fecha.getFullYear());
     this.getRUC();
 
-    this.intervalId = setInterval(this.getVentas(), 5000);
+    this.intervalId = setInterval(this.getVentas(Fecha.getMonth(), Fecha.getFullYear()), 5000);
   }
 
   componentWillUnmount() {
     clearInterval(this.intervalId);
   }
 
-  async getVentas() {
+  async getVentas(Mes,Year) {
     debugger
-    await fetch("/api/ventas/listaCE")
+    // await fetch("/api/ventas/listaCE")
+    await fetch(`/api/ventas/listaCE/${Mes + 1}/${Year}`)
       .then(response => response.json())
       .then(ventas => {
         // console.log(ventas)
@@ -163,12 +165,13 @@ class RegistrosVentas extends Component {
       );
     }
   }
-  handleMonthPickerChange(maskedValue, selectedYear, selectedMonth) {
+  async handleMonthPickerChange(maskedValue, selectedYear, selectedMonth) {
     this.setState({
       Year: selectedYear,
       Mes: selectedMonth
     });
-    this.getReportePLE(selectedMonth, selectedYear);
+    await this.getReportePLE(selectedMonth, selectedYear);
+    await this.getVentas(selectedMonth, selectedYear);
   }
 
   handleVerVenta(IdRegistroVentas) {
@@ -180,7 +183,7 @@ class RegistrosVentas extends Component {
   handleEnviarVenta(IdRegistroVentas) {
     return async () => {
       await this.sendxml(IdRegistroVentas);
-      await this.getVentas();
+      await this.getVentas(this.state.Mes,this.state.Year);
     };
   }
 
@@ -215,7 +218,7 @@ class RegistrosVentas extends Component {
     debugger
     if (data.CorreoElectronico) {
       let rpta = await this.sendemail(data);
-      await this.getVentas();
+      await this.getVentas(this.state.Mes,this.state.Year);
       if(rpta){
         swal({
           title: 'El correo fue enviado con éxito...! ',
@@ -240,6 +243,7 @@ class RegistrosVentas extends Component {
 
   async sendemail(data) {
     try {
+        debugger
         console.log("Data",data);
         
         await this.getVenta(data.IdRegistroVenta);
@@ -251,7 +255,7 @@ class RegistrosVentas extends Component {
         // enviar blob
         let form=new FormData();
         form.append('pdf',blob,'mi.pdf');
-        form.append('data',JSON.stringify(data));
+        form.append('data',JSON.stringify( { tipo:'CE', data:data } ) );
         let config = {
           method:'POST',
           body: form
@@ -285,7 +289,7 @@ class RegistrosVentas extends Component {
       }).then((isConfirm)=>{
           if(isConfirm){
               this.sendxmlanulacion(objAnular);
-              this.getVentas();              
+              this.getVentas(this.state.Mes,this.state.Year);              
           }else{
           }
       })

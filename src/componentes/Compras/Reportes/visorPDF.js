@@ -8,7 +8,7 @@ const  visor = (props) =>{
     return(
         <div align="center">
             <div >
-                <PDFViewer width="900" height="700">
+                <PDFViewer width="800" height="500">
                     {props.children}
                 </PDFViewer>
             </div>

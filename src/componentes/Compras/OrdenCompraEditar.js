@@ -31,6 +31,7 @@ class OrdenCompraEditar extends React.Component {
                 Cantidad: 0.00,
                 IdUnidad: null,
                 IdPresentacion: null,
+                IdProducto: null,
                 respuestaInsert: null,
     
                 inactivo: false,
@@ -447,7 +448,8 @@ class OrdenCompraEditar extends React.Component {
                 id_SelectSearch: selectedOption.value,
                 PrecioCosto: selectedOption.PrecioCosto,
                 IdUnidad: selectedOption.IdUnidad,
-                IdPresentacion: selectedOption.IdPresentacion
+                IdPresentacion: selectedOption.IdPresentacion,
+                IdProducto: selectedOption.IdProducto
             }
         });
     }
@@ -730,47 +732,56 @@ class OrdenCompraEditar extends React.Component {
 
     handleAgregarItem = async (e) => {
         e.preventDefault();
-        try {
-            const config = {
-                method: 'POST',
-                headers: {
-                    'Accept': 'application/json',
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({
-                    IdDetalleOC: "1",
-                    IdOrdenCompra: this.state.form.IdOrdenCompra,
-                    IdProducto: this.state.form.id_SelectSearch,
-                    PrecioReferencial: this.state.form.PrecioCosto ,
-                    Cantidad: this.state.form.Cantidad,
-                    IdPresentacion: this.state.form.IdPresentacion,
-                    Total: parseFloat(this.state.form.PrecioCosto) * parseFloat(this.state.form.Cantidad),
-                    IdUnidad: this.state.form.IdUnidad
-                })
-            };
-            debugger
-            const response = await fetch(`/api/ordenescompra/detalleoc/add/`, config);
-            const rpta = await response.json();
-            if(rpta[0][0][0].estado == 'Insertado'){
-                this.listaDetalleOC();
-                swal({
-                    title: 'Atención...! ',
-                    text: `Item agregado con éxito...`,
-                    icon:'success'
-                })
-            }else if(rpta[0][0][0].estado == 'Duplicado') {
-                swal({
-                    title: 'Atención...! ',
-                    text: `El item elegido ya está en lista...`,
-                    icon:'error'
-                })
+        if(this.state.form.IdProducto){
+            try {
+                const config = {
+                    method: 'POST',
+                    headers: {
+                        'Accept': 'application/json',
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        IdDetalleOC: "1",
+                        IdOrdenCompra: this.state.form.IdOrdenCompra,
+                        IdProducto: this.state.form.IdProducto,
+                        PrecioReferencial: this.state.form.PrecioCosto ,
+                        Cantidad: this.state.form.Cantidad,
+                        IdPresentacion: this.state.form.IdPresentacion,
+                        Total: parseFloat(this.state.form.PrecioCosto) * parseFloat(this.state.form.Cantidad),
+                        IdUnidad: this.state.form.IdUnidad
+                    })
+                };
+                debugger
+                const response = await fetch(`/api/ordenescompra/detalleoc/add/`, config);
+                const rpta = await response.json();
+                if(rpta[0][0][0].estado == 'Insertado'){
+                    this.listaDetalleOC();
+                    swal({
+                        title: 'Atención...! ',
+                        text: `Item agregado con éxito...`,
+                        icon:'success'
+                    })
+                }else if(rpta[0][0][0].estado == 'Duplicado') {
+                    swal({
+                        title: 'Atención...! ',
+                        text: `El item elegido ya está en lista...`,
+                        icon:'error'
+                    })
+                }
+    
+            } catch (error) {
+                this.setState({
+                    loading: false,
+                    error: error,
+                });
             }
 
-        } catch (error) {
-            this.setState({
-                loading: false,
-                error: error,
-            });
+        } else {
+            swal({
+                title: 'Atención.!',
+                text: `Elija un item para agregar...`,
+                icon:'info'
+            })
         }
     };
 
