@@ -34,7 +34,7 @@ class EmpresasFuncionalidadTabla extends React.Component {
                                 if (obj.Configuracion != "Precio de Costo")
                                     return(
                                     <tr key={obj.IdDetalleConfiguracionEmpresa} className="prodPreventaTr">
-                                        <td style={{ fontSize: "14px" }}>{obj.Configuracion}</td>
+                                        <td style={{ fontSize: "14px" }} title={obj.Descripcion}>{obj.Configuracion}</td>
                                         <td style={{ fontSize: "14px" }}><input type="checkbox" defaultChecked={obj.Estado} onChange={this.props.handleChangeCheckBox} name={obj.Configuracion} value={obj.IdDetalleConfiguracionEmpresa}/></td>
                                     </tr>
                                     )

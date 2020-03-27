@@ -106,7 +106,8 @@ class GuiaRemision extends React.Component{
         this.obtenerV = this.obtenerV.bind(this)
     }
 
-    componentDidMount() {
+    componentDidMount = async() => {
+        this.getInfoSucursal();
         const Fecha = new Date();
         this.setState({
             Mes: Fecha.getMonth(),
@@ -114,14 +115,15 @@ class GuiaRemision extends React.Component{
             FechaDeEmision: moment(Fecha).format('YYYY-MM-DD'),
             Hoy:  moment(Fecha).format('YYYY-MM-DD')
         });
-        // console.log()
-        this.getTipoDocSunat();
-        this.obtenerAlmacenes();
-        this.getInfoSucursal();
-        this.getMotivosDeTraslado();
-        this.listaUbigeos();
-        this.getVehiculos();
-        this.getTransportistas();
+        await Promise.all([
+            // console.log()
+            this.listaUbigeos(),
+            this.obtenerAlmacenes(),
+            this.getTipoDocSunat(),
+            this.getVehiculos(),
+            this.getTransportistas(),
+            this.getMotivosDeTraslado()
+        ])
         //setInterval(this.listaClientes,5000);
     }
 
@@ -189,13 +191,13 @@ class GuiaRemision extends React.Component{
     obtenerAlmacenes = async() => {
         // this.setState({loading:true, error:null})
         try {
-            const response = await fetch(`/api/guiaRemision/AlmacenesSucursal`);
+            const response = await fetch(`/api/guiaRemision/AlmacenesEmpresa`);
             const data = await response.json();
             this.setState({
                 // loading: false,
                 dataAlmacenes: data
             })
-            // console.log(data)
+            console.log(data)
         }catch(error){
             this.setState({loading: false, error: error})
         }
@@ -416,16 +418,32 @@ class GuiaRemision extends React.Component{
         try {
             const response = await fetch(`/api/guiaRemision/InfoEmpresa`);
             const data = await response.json();
-            this.setState({
-                // loading: true,
-                IdSucursal: data[0].IdSucursal,
-                dataSucursal: data,
-                Ruc: data[0].Ruc,
-                RazonSocial: data[0].RazonSocial,
-                Sucursal:data[0].Nombre,
-                Direccion: data[0].Direccion,
-                IdEmpresa:data[0].IdEmpresa
-            });
+            if(data[0].IdAlmacen != null){
+                this.setState({
+                    // loading: true,
+                    IdSucursal: data[0].IdSucursal,
+                    dataSucursal: data,
+                    Ruc: data[0].Ruc,
+                    RazonSocial: data[0].RazonSocial,
+                    Sucursal:data[0].Nombre,
+                    Direccion: data[0].Direccion,
+                    IdEmpresa:data[0].IdEmpresa,
+                    IdAlmacen:data[0].IdAlmacen
+                });
+            } else {
+                this.setState({
+                    // loading: true,
+                    IdSucursal: data[0].IdSucursal,
+                    dataSucursal: data,
+                    Ruc: data[0].Ruc,
+                    RazonSocial: data[0].RazonSocial,
+                    Sucursal:data[0].Nombre,
+                    Direccion: data[0].Direccion,
+                    IdEmpresa:data[0].IdEmpresa,
+                    IdAlmacen:0
+                });
+            }
+            
             this.getCorrelativo(); 
             // console.log(this.state.dataSucursal[0]) 
             // this.obtenerAlmacenes(data[0].IdSucursal);
