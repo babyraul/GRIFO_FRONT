@@ -60,7 +60,6 @@ class GuiaRemision extends React.Component{
             dataregSalida: [],
             dataprovSalida: [],
             datadistSalida: [],
-            IdUbigeoLlegada: "",
             IdUbiLlegada:"",
             RegionLlegada: "",
             ProvinciaLlegada: "",
@@ -75,6 +74,7 @@ class GuiaRemision extends React.Component{
             dataTransportistas: {
                 Transportistas:[]
             },
+            IdUbigeoLlegada: "",
             dataCoTransportistas:[],
 
             statusModal:false,
@@ -104,6 +104,8 @@ class GuiaRemision extends React.Component{
         this.gerRegistrosVentaPorTurnos = this.gerRegistrosVentaPorTurnos.bind(this)
         this.obtenerRV = this.obtenerRV.bind(this)
         this.obtenerV = this.obtenerV.bind(this)
+        this.getUbigeoByCodigoUbigeo = this.getUbigeoByCodigoUbigeo.bind(this)
+        this.cargarUbigeoAlmacen = this.cargarUbigeoAlmacen.bind(this)
     }
 
     componentDidMount = async() => {
@@ -142,8 +144,8 @@ class GuiaRemision extends React.Component{
         }
     }
 
-    async handleTipoDocSunatChange (e){
-        // console.log(e.value == ) 
+     handleTipoDocSunatChange = async (e) =>{
+        // console.log(e.value) 
         this.setState({
             Venta: [],
             DetallesVenta: [],
@@ -151,14 +153,16 @@ class GuiaRemision extends React.Component{
             IdRegistroVentas:'',
             IdVale:'',
             TipoDocDestinatario:'',
+            DireccionDeLlegada:'',
             NumeroDocDestinatario: '',
             RazonSocialDestinatario:'',
             // isLoading: false,
             destinatarioDisabled:true,
             numYCorrelativoRV : ''
         })
-
         this.state.IdTipoDocumentoSunat = e.value 
+        
+        
         if (e.value == 2 || e.value == 4){
             await this.gerRegistrosVentaPorTurnos(this.state.Mes, this.state.Year);
         } else if (e.value == 1){
@@ -220,18 +224,20 @@ class GuiaRemision extends React.Component{
     ObtenerVale = async(IdVales) => {
         await fetch(`/api/vales/get/${IdVales}`)
             .then(response => response.json())
-            .then(Venta =>{
-                // console.log(Venta.respuesta[0].RazonSocial)
+            .then(async Venta =>{
+                // console.log(Venta)
                     this.setState({
-                    Venta: Venta.respuesta[0],
-                    IdVales:Venta.respuesta[0].IdVale,
-                    TipoDocDestinatario:Venta.respuesta[0],
-                    NumeroDocDestinatario: Venta.respuesta[0].NroTipoDocumento,
-                    RazonSocialDestinatario:Venta.respuesta[0].RazonSocial,
-                    isLoading: false,
-                    destinatarioDisabled:true,
-                    numYCorrelativoRV : Venta.respuesta[0].Serie.concat(" - ", Venta.respuesta[0].NumeroComprobante)
+                        Venta: Venta.respuesta[0],
+                        IdVales:Venta.respuesta[0].IdVale,
+                        TipoDocDestinatario:Venta.respuesta[0],
+                        NumeroDocDestinatario: Venta.respuesta[0].NroTipoDocumento,
+                        RazonSocialDestinatario:Venta.respuesta[0].RazonSocial,
+                        isLoading: false,
+                        destinatarioDisabled:true,
+                        numYCorrelativoRV : Venta.respuesta[0].Serie.concat(" - ", Venta.respuesta[0].NumeroComprobante),
+                        DireccionDeLlegada: Venta.respuesta[0].DireccionCliente
                     })
+                    await this.getUbigeoByCodigoUbigeo(Venta.respuesta[0].Ubigeo)
                     // console.log(this.state.numYCorrelativoRV)
                     }
                     
@@ -242,7 +248,7 @@ class GuiaRemision extends React.Component{
         ObtenerVenta = async(IdRegistroVentas) => {
         await fetch(`/api/ventas/get/${IdRegistroVentas}`)
             .then(response => response.json())
-            .then(Venta =>{
+            .then(async Venta =>{
                     this.setState({
                         Venta: Venta.respuesta[0],
                         IdRegistroVentas:Venta.respuesta[0].IdRegistroVenta,
@@ -251,20 +257,74 @@ class GuiaRemision extends React.Component{
                         RazonSocialDestinatario:Venta.respuesta[0].RazonSocial,
                         isLoading: false,
                         destinatarioDisabled:true,
-                        numYCorrelativoRV : Venta.respuesta[0].Serie.concat(" - ", Venta.respuesta[0].NumeroComprobante)
+                        numYCorrelativoRV : Venta.respuesta[0].Serie.concat(" - ", Venta.respuesta[0].NumeroComprobante),
+                        DireccionDeLlegada: Venta.respuesta[0].DireccionCliente
                     })
                     // console.log(Venta)
+                    await this.getUbigeoByCodigoUbigeo(Venta.respuesta[0].Ubigeo)
                     }
                     
             )
             .catch(error => this.setState({ error, isLoading: false }));    
         }
 
+        getUbigeoByCodigoUbigeo = async(Ubigeo) => {
+            const UbigeoLlegada = await this.state.dataUbigeos.results.filter((item)=>{
+                return item.Ubigeo===Ubigeo
+            });
+            // console.log(UbigeoLlegada[0].IdUbigeo)
+            // console.log(UbigeoLlegada)
+        await Promise.all([ //Cargar provincias y distritos
+            await this.CargarProvinciasLlegada(UbigeoLlegada[0].CodRegion),
+            await this.CargarDistritosLlegada(UbigeoLlegada[0].CodProvincia)
+        ]).then(() => {
+            this.setState({
+                IdUbiLlegada: UbigeoLlegada[0].IdUbigeo,
+                RegionLlegada:UbigeoLlegada[0].CodRegion,
+                ProvinciaLlegada:UbigeoLlegada[0].CodProvincia,
+                DistritoLlegada: UbigeoLlegada[0].IdUbigeo,
+            })
+
+        })
+    }
+
+    CargarProvinciasLlegada = async (codreg)=>{
+        // console.log("codreg",codreg)
+        const dataP = await this.state.dataUbigeos.results.filter((item)=>{
+            return item.CodRegion===codreg && item.CodDistrito==="00" && item.CodProvincia!="00"
+        });
+        // console.log(dataP);
+        this.setState({
+            dataprovLlegada: dataP,
+            RegionLlegada: codreg,
+            ProvinciaLlegada: null,
+            datadistLlegada:[],
+        });
+        //console.log(this.state);
+    };
+    
+    CargarDistritosLlegada = async (codprov)=>{
+        // console.log("codprov",codprov)
+        const dataD = await this.state.dataUbigeos.results.filter((item)=>{
+            return item.CodRegion===this.state.RegionLlegada && item.CodProvincia===codprov && item.CodDistrito!="00"
+        });
+
+        // console.log(this.state.DistritoLlegada)
+        this.setState({
+            datadistLlegada: dataD,
+            ProvinciaLlegada: codprov,
+            DistritoLlegada:dataD.CodDistrito,
+            IdUbigeoLlegada: this.state.IdUbigeoLlegada
+            
+        });
+    };
+
+
         ObtenerDetalleVenta = async(IdRegistroVentas) => {
             fetch(`/api/ventas/detalles/${IdRegistroVentas}`)
             .then(response => response.json())
             .then(async DetallesVenta =>{
-                console.log(DetallesVenta.respuesta[0].IdStock)
+                // console.log(DetallesVenta.respuesta[0].IdStock)
                 await this.ObtenerIdAlmacenPorIdStock(DetallesVenta.respuesta[0].IdStock)
                 //Debo mandarlo al back para que el mysql pueda traer el IdAlmacn, guardarlo y actualizar el ubigeo copiarlo abajo en detalle vale
                 this.setState({
@@ -617,7 +677,7 @@ class GuiaRemision extends React.Component{
     }
 
     handleAlmacenChange(e){
-        console.log(e.value) 
+        // console.log(e.value) 
         this.state.IdAlmacen = e.value
 
         this.cargarUbigeoAlmacen(e.value)
@@ -836,6 +896,8 @@ class GuiaRemision extends React.Component{
         this.setState({loading:true, error:null});
         if(this.state.Peso <= 0){
             return Notify ("Debe ingresar el peso total","warning",1500)
+        }else if(this.state.FechaDeInicioDeTraslado == ''){
+            return Notify ("Debe ingresar la fecha de inicio de traslado","warning",1500)
         }else{
         if(this.state.IdTipoDocumentoSunat == 2 || this.state.IdTipoDocumentoSunat == 4){
             try{
