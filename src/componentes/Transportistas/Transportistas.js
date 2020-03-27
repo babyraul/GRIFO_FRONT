@@ -5,7 +5,12 @@ import {Link} from 'react-router-dom';
 import PageLoading from '../PageLoading.js';
 import jsPDF from "jspdf";
 import TransportistasDeEmpresaList from './TransportistasDeEmpresaList.js';
-import { BotonGuardarLetras,BotonAdd, BotonCancelar, BotonPDF } from "../Plantillas/Botones";
+import { BotonGuardarLetras,BotonAdd, BotonCancelar, BotonPDF, BotonExcel } from "../Plantillas/Botones";
+
+import ReactExport from "react-data-export";
+
+const ExcelFile = ReactExport.ExcelFile;
+const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
 
 class Transportistas extends React.Component{
 
@@ -104,6 +109,89 @@ class Transportistas extends React.Component{
         doc.save("relación_Conductores.pdf");
       }
 
+      getDataExportExcel(dataSet) {
+        return [
+          {
+            columns: [
+              {
+                title: `RELACION DE CONDUCTORES`,
+                width: { wpx: 80 }
+              }
+            ],
+            data:[]
+          },
+          {
+            columns:[
+              {
+                title: `EMPLEADO`,
+                width: { wpx: 150 }
+              },
+              {
+                title: `CATEGORIA`,
+                width: { wpx: 150 }
+              },
+              {
+                title: `NUMERO DE LICENCIA`,
+                width: { wpx: 150 }
+              },
+              {
+                title: `ESTADO`,
+                width: { wpx: 150 }
+              },
+              {
+                title: `DNI`,
+                width: { wpx: 80 }
+              },
+              {
+                title: `CELULAR`,
+                width: { wpx: 150 }
+              }
+            ],
+            data: dataSet.map(row => {
+              return [
+                {
+                  value: row.Empleado,
+                  style: {
+                    fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+                  }
+                },
+                {
+                  value: row.Categoria,
+                  style: {
+                    fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+                  }
+                },
+                {
+                  value: row.NumeroLicencia,
+                  style: {
+                    fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+                  }
+                },
+                {
+                  value: row.Estado,
+                  style: {
+                    fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+                  }
+                },
+                {
+                  value: row.DNI,
+                  style: {
+                    fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+                  }
+                },
+                {
+                  value: row.Celular,
+                  style: {
+                    fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+                  }
+                }
+              ];
+            })
+          }
+        ];
+      }
+
+
     render(){
         // if(this.state.loading === true && this.state.dataTransportistas=== undefined){
         //     return <PageLoading/>;
@@ -121,6 +209,8 @@ class Transportistas extends React.Component{
             const transportistasFiltrados = this.state.dataTransportistas.Transportistas.filter((transportista) => {
                 return transportista.Estado.includes(this.state.Estado)
             })
+
+            const dataExport = this.getDataExportExcel(transportistasFiltrados)
             
             if(this.state.dataTransportistas.error){
                 return `Error: ${this.state.error.message}`;
@@ -139,11 +229,29 @@ class Transportistas extends React.Component{
                                         title="Nuevo Transportista" className="ml-3" state={this.state} to={`/transportistas/add`}
                                     />
                                     <BotonPDF 
-                                                    hidden={this.state.mostrarButtonAdd} 
-                                                    title="Guardar PDF"
-                                                    onClick={this.handleSavePDF}
-                                                    className="ml-3"
-                                                />
+                                        hidden={this.state.mostrarButtonAdd} 
+                                        title="Guardar PDF"
+                                        onClick={this.handleSavePDF}
+                                        className="ml-3"
+                                    />
+                                    <ExcelFile
+                                        element={
+                                            <BotonExcel 
+                                            hidden={this.state.mostrarButtonAdd} 
+                                            className="ml-3"    
+                                                type="button" 
+                                                title="Guardar Excel" 
+                                                style={{display:`${this.state.displayButton}`}}/>
+                                        }
+                                        filename={`Relacion_Conductores`}
+                                    >
+                                        <ExcelSheet
+                                        
+                                            dataSet={dataExport}
+                                            name="ConductoresFile"
+                                        >
+                                        </ExcelSheet>
+                                    </ExcelFile>
                                     {/* <LinkButton title="Nuevo Transportista" className="btn btn-outline-primary ml-1 mr-1" to= "/transportistas/add"><i className="ml-1 fa fa-plus-square" ></i></LinkButton> */}
                                         {/* <button title="Guardar PDF" className="btn btn-outline-danger ml-1 mr-1" onClick={this.handleSavePDF}> <i className="fas fa-file-pdf" ></i></button> */}
                                     </div>

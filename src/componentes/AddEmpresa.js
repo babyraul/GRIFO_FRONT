@@ -20,6 +20,8 @@ import './styles/tabla.css';
 import apiFetch from '../helpers/apiFetch.js';
 import { BotonGuardarLetras, BotonCancelar } from "./Plantillas/Botones";
 import DatePicker from "react-datepicker";
+import "react-moment";
+import moment from "moment";
 import "react-datepicker/dist/react-datepicker.css";
 import Notify from './Notify.js';
 
@@ -109,7 +111,7 @@ constructor(){
             valueRegion:'01',
             valueProvincia:'01',
             valueDistrito:'01',
-
+            Hoy:'',
             pruebaLogo:new FormData(),
             pruebaFirma:new FormData(),
 
@@ -224,6 +226,10 @@ componentDidMount = () =>{
     this.getUbigeo();
     this.getPlanesSunat();
     this.getMoneda();
+    const Fecha = new Date();
+    this.setState({
+        Hoy:  moment(Fecha).format('YYYY-MM-DD')
+    });
     // this.retenedorPercepcion(this.state.Retenedor,this.state.Percepcion);
 }
 // componentWillMount = () => {

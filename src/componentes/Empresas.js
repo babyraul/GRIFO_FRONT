@@ -9,8 +9,12 @@ import PageLoading from './PageLoading.js';
 //Pdf
 import jsPDF from "jspdf";
 // import apiFetch from '../helpers/apiFetch';
+
 import ReactExport from "react-data-export";
 import { BotonPDF, BotonExcel,BotonConfiguracion, BotonAdd, BotonEditar, BotonMonedas, BotonVehiculos, BotonConductores } from "./Plantillas/Botones";
+
+const ExcelFile = ReactExport.ExcelFile;
+const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
 
 class Empresas extends React.Component{
     constructor(){
@@ -27,7 +31,6 @@ class Empresas extends React.Component{
             },
             loading: true,
             error:null,
-
             statusModal: false,
         }
         this.obtenerEmpresas=this.obtenerEmpresas.bind(this)
@@ -208,15 +211,108 @@ class Empresas extends React.Component{
         doc.save("relación_Empresas.pdf");
       }
 
+      getDataExportExcel(dataSet) {
+        return [
+          {
+            columns: [
+              {
+                title: `RELACION DE EMPRESAS`,
+                width: { wpx: 80 }
+              }
+            ],
+            data:[]
+          },
+          {
+            columns:[
+              {
+                title: `RUC`,
+                width: { wpx: 150 }
+              },
+              {
+                title: `RAZÓN SOCIAL`,
+                width: { wpx: 150 }
+              },
+              {
+                title: `REPRESENTANTE LEGAL`,
+                width: { wpx: 150 }
+              },
+              {
+                title: `DIRECCIÓN `,
+                width: { wpx: 150 }
+              },
+              {
+                title: `TELÉFONO `,
+                width: { wpx: 80 }
+              },
+              {
+                title: `UBIGEO  `,
+                width: { wpx: 150 }
+              },
+              {
+                title: `PLAN SUNAT`,
+                width: { wpx: 150 }
+              }
+            ],
+            data: dataSet.map(row => {
+              return [
+                {
+                  value: row.Ruc,
+                  style: {
+                    fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+                  }
+                },
+                {
+                  value: row.RazonSocial,
+                  style: {
+                    fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+                  }
+                },
+                {
+                  value: row.RepresentanteLegal,
+                  style: {
+                    fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+                  }
+                },
+                {
+                  value: row.Direccion,
+                  style: {
+                    fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+                  }
+                },
+                {
+                  value: row.Telefono,
+                  style: {
+                    fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+                  }
+                },
+                {
+                  value: row.Ubigeo,
+                  style: {
+                    fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+                  }
+                },
+                {
+                  value: row.Plan,
+                  style: {
+                    fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+                  }
+                }
+              ];
+            })
+          }
+        ];
+      }
+
     render(){
-            
+
             let empresasFiltradas = this.state.data.empresas.filter((empresa) => {
                 return empresa.Ruc.concat(empresa.RazonSocial).concat(empresa.NombreComercial).includes(this.state.buscar.toLowerCase()) 
                 && empresa.Estado.includes(this.state.Activo)
                 && empresa.Percepcion.includes(this.state.EstPercepcion)
                 && empresa.Retenedor.includes(this.state.EstRetenedor)
             })
-            
+            const dataExport = this.getDataExportExcel(empresasFiltradas)
+
             if(this.state.data.error){
                 return `Error: ${this.state.error.message}`;
             }
@@ -269,9 +365,26 @@ class Empresas extends React.Component{
                                     {/* <LinkButton title="Gestión de Vehículos" className="btn btn-outline-dark ml-1 mr-1" to= "/empresas/vehiculos"><i className="fas fa-car"></i></LinkButton> */}
                                     {/* <LinkButton title="Gestión de Transportistas" className="btn btn-outline-success ml-1 mr-1" to= "/empresas/transportistas"><i class="fas fa-biking"></i></LinkButton> */}
                                     <BotonPDF 
+                                        className="mr-3"
                                         title="Guardar PDF"
                                         onClick={this.handleSavePDF}
                                     />
+                                    <ExcelFile
+                                        element={
+                                            <BotonExcel 
+                                            className="mr-3"    
+                                                type="button" 
+                                                title="Guardar Excel" 
+                                                style={{display:`${this.state.displayButton}`}}/>
+                                        }
+                                        filename={`Relacion_Empresas`}
+                                    >
+                                        <ExcelSheet
+                                            dataSet={dataExport}
+                                            name="EmpresasFile"
+                                        >
+                                        </ExcelSheet>
+                                    </ExcelFile>
                                 </div>
                                 {/* <label className="m-3"> Retenedor: </label>
                                 <select onChange={this.RetenedorChange} className="btn btn-outline-dark dropdown-toggle m-3" aria-haspopup="true" aria-expanded="false">

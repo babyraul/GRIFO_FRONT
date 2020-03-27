@@ -874,8 +874,8 @@ class AperturarTurnosMovcaja extends React.Component{
             //             'ME: ',this.state.MontoEntradas, ' - ',
             //             'MS: ',this.state.MontoSalidas, ' - ',
             //             'MFVC: ', this.state.MontoVentasContadoTotalSistema
-            //             )
-            this.handleSavePDF();
+            //             )aaaaaaaaaaaaaaaaaa
+            // this.handleSavePDF();
         }catch(error){
             this.setState({loading: false, error: error})
         }
@@ -1106,7 +1106,7 @@ class AperturarTurnosMovcaja extends React.Component{
     }
 
     TraerInfoPDF = async() => {
-        this.setState({loading:true, error:null})
+        // this.setState({loading:true, error:null})
         try {
             const response = await fetch(`/api/cajas/cierreTurno/InfoPDF/`);
             const data = await response.json();
@@ -1441,37 +1441,37 @@ class AperturarTurnosMovcaja extends React.Component{
             TipoMontoTextoStyle,
             MontosSection.width
         );
-
+        console.log(this.state.MontoVentasEfectivoSistema)
         let TOTAL = parseFloat(this.state.MontoVentasContadoTotalSistema + this.state.MontoFinalCreditoSistema)
-        TipoMontoTextoSection.write(`Ventas Efectivo            ${this.state.dataPdf[0][0][0].Simbolo}`);
-        TipoMontoNumberSection.write(`${(this.state.MontoVentasEfectivoSistema).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2})}`);
+        TipoMontoTextoSection.write(`${this.state.MontoVentasEfectivoSistema != 0 ? "Ventas Efectivo            "+this.state.dataPdf[0][0][0].Simbolo : ''}`); //Ventas Efectivo            ${this.state.dataPdf[0][0][0].Simbolo}
+        TipoMontoNumberSection.write(`${this.state.MontoVentasEfectivoSistema != 0 ? (this.state.MontoVentasEfectivoSistema).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2}) : ''}`);
         
-        TipoMontoTextoSection.write(`T. MasterCard              ${this.state.dataPdf[0][0][0].Simbolo}`);
-        TipoMontoNumberSection.write(`${(this.state.MontoFinalTarjetaMasterCardSistema).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2})}`);
+        TipoMontoTextoSection.write(`${this.state.MontoFinalTarjetaMasterCardSistema != 0 ? "T. MasterCard              "+this.state.dataPdf[0][0][0].Simbolo:''}`);
+        TipoMontoNumberSection.write(`${this.state.MontoFinalTarjetaMasterCardSistema != 0 ? (this.state.MontoFinalTarjetaMasterCardSistema).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2}):''}`);
         
-        TipoMontoTextoSection.write(`T. Visa                          ${this.state.dataPdf[0][0][0].Simbolo}`);
-        TipoMontoNumberSection.write(`${(this.state.MontoFinalTarjetaVisaSistema).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2})}`);
+        TipoMontoTextoSection.write(`${this.state.MontoFinalTarjetaVisaSistema != 0 ? "T. Visa                          "+this.state.dataPdf[0][0][0].Simbolo:''}`);
+        TipoMontoNumberSection.write(`${this.state.MontoFinalTarjetaVisaSistema != 0 ? (this.state.MontoFinalTarjetaVisaSistema).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2}):''}`);
         
-        TipoMontoTextoSection.write(`T. American                  ${this.state.dataPdf[0][0][0].Simbolo}`);
-        TipoMontoNumberSection.write(`${(this.state.MontoFinalTarjetaAmericanSistema).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2})}`);
+        TipoMontoTextoSection.write(`${this.state.MontoFinalTarjetaAmericanSistema != 0 ? "T. American                  "+this.state.dataPdf[0][0][0].Simbolo:''}`);
+        TipoMontoNumberSection.write(`${this.state.MontoFinalTarjetaAmericanSistema != 0 ? (this.state.MontoFinalTarjetaAmericanSistema).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2}):''}`);
 
-        TipoMontoTextoSection.write(`Otra Tarjeta                  ${this.state.dataPdf[0][0][0].Simbolo}`);
-        TipoMontoNumberSection.write(`${(this.state.MontoFinalOtraTarjetaSistema).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2})}`);
+        TipoMontoTextoSection.write(`${this.state.MontoFinalOtraTarjetaSistema != 0 ? "Otra Tarjeta                  "+this.state.dataPdf[0][0][0].Simbolo:''}`);
+        TipoMontoNumberSection.write(`${this.state.MontoFinalOtraTarjetaSistema != 0 ? (this.state.MontoFinalOtraTarjetaSistema).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2}):''}`);
 
         TipoMontoTextoSection.write(` `); 
         TipoMontoNumberSection.write(` `); 
 
-        TipoMontoTextoSection.write(`Ventas Contado           ${this.state.dataPdf[0][0][0].Simbolo}`);
-        TipoMontoNumberSection.write(`${(this.state.MontoVentasContadoTotalSistema).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2})}`);
+        TipoMontoTextoSection.write(`${this.state.MontoVentasContadoTotalSistema != 0 ? "Ventas Contado           "+this.state.dataPdf[0][0][0].Simbolo:''}`);
+        TipoMontoNumberSection.write(`${this.state.MontoVentasContadoTotalSistema != 0 ? (this.state.MontoVentasContadoTotalSistema).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2}):''}`);
 
-        TipoMontoTextoSection.write(`Ventas Crédito             ${this.state.dataPdf[0][0][0].Simbolo}`);
-        TipoMontoNumberSection.write(`${(this.state.MontoFinalCreditoSistema).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2})}`);
+        TipoMontoTextoSection.write(`${this.state.MontoFinalCreditoSistema != 0 ? "Ventas Crédito             "+this.state.dataPdf[0][0][0].Simbolo:''}`);
+        TipoMontoNumberSection.write(`${this.state.MontoFinalCreditoSistema != 0 ? (this.state.MontoFinalCreditoSistema).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2}):''}`);
 
         TipoMontoTextoSection.write(` `); 
         TipoMontoNumberSection.write(` `); 
 
-        TipoMontoTextoSection.write(`TOTAL VENTAS          ${this.state.dataPdf[0][0][0].Simbolo}`);
-        TipoMontoNumberSection.write(`${(TOTAL).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2})}`);
+        TipoMontoTextoSection.write(`${TOTAL != 0 ? "TOTAL VENTAS          "+this.state.dataPdf[0][0][0].Simbolo:''}`);
+        TipoMontoNumberSection.write(`${TOTAL != 0 ? (TOTAL).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2}):''}`);
 
         // TipoMontoNumberSection.write(`Son          ${this.state.dataPdf[0][0][0].Simbolo} ${this.numeroALetras(TOTAL)}`); 
 
@@ -1489,7 +1489,7 @@ class AperturarTurnosMovcaja extends React.Component{
         // doc.setDrawColor(0, 0, 0); 
         // doc.line(4, TotalSection.endY, 76, TotalSection.endY);
 
-        TotalSection.write(`SON ${this.NumeroALetras(TOTAL)}`); 
+        TotalSection.write(`${TOTAL != 0 ? "SON "+this.NumeroALetras(TOTAL):'No se realizaron Ventas'}`); 
 
         // doc.setDrawColor(0, 0, 0); 
         // doc.line(4, TotalSection.endY, 76, TotalSection.endY);
@@ -1528,14 +1528,14 @@ class AperturarTurnosMovcaja extends React.Component{
             EfectivoEnCajaSection.width
         );
 
-        DatosTextoSection.write(`Monto Inicial                 ${this.state.dataPdf[0][0][0].Simbolo}`);
-        DatosNumberSection.write(`${(this.state.MontoInicial).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2})}`);
+        DatosTextoSection.write(`${this.state.MontoInicial != 0 ? "Monto Inicial                 "+this.state.dataPdf[0][0][0].Simbolo:''}`);
+        DatosNumberSection.write(`${this.state.MontoInicial != 0 ? (this.state.MontoInicial).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2}):''}`);
         
-        DatosTextoSection.write(`Entradas                       ${this.state.dataPdf[0][0][0].Simbolo}`);
-        DatosNumberSection.write(`${(this.state.MontoEntradas).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2})}`);
+        DatosTextoSection.write(`${this.state.MontoEntradas != 0 ? "Entradas                       "+this.state.dataPdf[0][0][0].Simbolo:''}`);
+        DatosNumberSection.write(`${this.state.MontoEntradas != 0 ? (this.state.MontoEntradas).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2}):''}`);
 
-        DatosTextoSection.write(`Salidas                          ${this.state.dataPdf[0][0][0].Simbolo}`);
-        DatosNumberSection.write(`${(this.state.MontoSalidas).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2})}`);
+        DatosTextoSection.write(`${this.state.MontoSalidas != 0 ? "Salidas                          "+this.state.dataPdf[0][0][0].Simbolo:''}`);
+        DatosNumberSection.write(`${this.state.MontoSalidas != 0 ? (this.state.MontoSalidas).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2}):''}`);
 
         
 
@@ -1547,8 +1547,8 @@ class AperturarTurnosMovcaja extends React.Component{
         DatosTextoSection.write(` `);
         DatosNumberSection.write(` `);
 
-        DatosTextoSection.write(`EN CAJA                      ${this.state.dataPdf[0][0][0].Simbolo}`);
-        DatosNumberSection.write(`${(this.state.MontoFinalEfectivoSistema).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2})}`);
+        DatosTextoSection.write(`${this.state.MontoFinalEfectivoSistema != 0 ? "EN CAJA                      "+this.state.dataPdf[0][0][0].Simbolo:''}`);
+        DatosNumberSection.write(`${this.state.MontoFinalEfectivoSistema != 0 ? (this.state.MontoFinalEfectivoSistema).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2}):''}`);
 
         // doc.setDrawColor(0, 0, 0); 
         // doc.line(4, DatosNumberSection.endY, 76, DatosNumberSection.endY);
@@ -1586,20 +1586,20 @@ class AperturarTurnosMovcaja extends React.Component{
             MFisicoTitleSection.width
         );
 
-        MFisicoTextoSection.write(`Arqueo                         ${this.state.dataPdf[0][0][0].Simbolo}`);
-        MFisicoNumberSection.write(`${this.state.MontoFinalEfectivoFisico.toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2})}`);
+        MFisicoTextoSection.write(`${this.state.MontoFinalEfectivoFisico != 0 ? "Arqueo                         "+this.state.dataPdf[0][0][0].Simbolo:''}`);
+        MFisicoNumberSection.write(`${this.state.MontoFinalEfectivoFisico != 0 ? this.state.MontoFinalEfectivoFisico.toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2}):''}`);
 
-        MFisicoTextoSection.write(`T. Mastercard              ${this.state.dataPdf[0][0][0].Simbolo}`);
-        MFisicoNumberSection.write(`${this.state.MontoFinalTarjetaMasterCardFisico.toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2})}`);
+        MFisicoTextoSection.write(`${this.state.MontoFinalTarjetaMasterCardFisico != 0 ? "T. Mastercard              "+this.state.dataPdf[0][0][0].Simbolo:''}`);
+        MFisicoNumberSection.write(`${this.state.MontoFinalTarjetaMasterCardFisico != 0 ? this.state.MontoFinalTarjetaMasterCardFisico.toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2}):''}`);
 
-        MFisicoTextoSection.write(`T. Visa                         ${this.state.dataPdf[0][0][0].Simbolo}`);
-        MFisicoNumberSection.write(`${this.state.MontoFinalTarjetaVisaFisico.toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2})}`);
+        MFisicoTextoSection.write(`${this.state.MontoFinalTarjetaVisaFisico != 0 ? "T. Visa                         "+this.state.dataPdf[0][0][0].Simbolo:''}`);
+        MFisicoNumberSection.write(`${this.state.MontoFinalTarjetaVisaFisico != 0 ? this.state.MontoFinalTarjetaVisaFisico.toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2}):''}`);
 
-        MFisicoTextoSection.write(`T. American                 ${this.state.dataPdf[0][0][0].Simbolo}`);
-        MFisicoNumberSection.write(`${this.state.MontoFinalTarjetaAmericanFisico.toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2})}`);
+        MFisicoTextoSection.write(`${this.state.MontoFinalTarjetaAmericanFisico != 0 ? "T. American                 "+this.state.dataPdf[0][0][0].Simbolo:''}`);
+        MFisicoNumberSection.write(`${this.state.MontoFinalTarjetaAmericanFisico != 0 ? this.state.MontoFinalTarjetaAmericanFisico.toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2}):''}`);
 
-        MFisicoTextoSection.write(`Otra Tarjeta                 ${this.state.dataPdf[0][0][0].Simbolo}`);
-        MFisicoNumberSection.write(`${this.state.MontoFinalOtraTarjetaFisico.toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2})}`);
+        MFisicoTextoSection.write(`${this.state.MontoFinalOtraTarjetaFisico != 0 ? "Otra Tarjeta                 "+this.state.dataPdf[0][0][0].Simbolo:''}`);
+        MFisicoNumberSection.write(`${this.state.MontoFinalOtraTarjetaFisico != 0 ? this.state.MontoFinalOtraTarjetaFisico.toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2}):''}`);
 
         // doc.setDrawColor(0, 0, 0);
         // doc.line(4, MFisicoNumberSection.endY, 76, MFisicoNumberSection.endY);
@@ -1638,20 +1638,20 @@ class AperturarTurnosMovcaja extends React.Component{
             DiferenciaTitleSection.width
         );
 
-        DiferenciaTextoSection.write(`Efectivo                      ${this.state.dataPdf[0][0][0].Simbolo}`);
-        DiferenciaNumberSection.write(`${(this.state.MontoFinalEfectivoSistema - this.state.MontoFinalEfectivoFisico).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2})}`);
+        DiferenciaTextoSection.write(`${(this.state.MontoFinalEfectivoSistema - this.state.MontoFinalEfectivoFisico) != 0 ? "Efectivo                      "+this.state.dataPdf[0][0][0].Simbolo:''}`);
+        DiferenciaNumberSection.write(`${(this.state.MontoFinalEfectivoSistema - this.state.MontoFinalEfectivoFisico) != 0 ? (this.state.MontoFinalEfectivoSistema - this.state.MontoFinalEfectivoFisico).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2}):''}`);
 
-        DiferenciaTextoSection.write(`T. Mastercard             ${this.state.dataPdf[0][0][0].Simbolo}`);
-        DiferenciaNumberSection.write(`${(this.state.MontoFinalTarjetaMasterCardSistema - this.state.MontoFinalTarjetaMasterCardFisico).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2})}`);
+        DiferenciaTextoSection.write(`${(this.state.MontoFinalTarjetaMasterCardSistema - this.state.MontoFinalTarjetaMasterCardFisico) != 0 ? "T. Mastercard             "+this.state.dataPdf[0][0][0].Simbolo:''}`);
+        DiferenciaNumberSection.write(`${(this.state.MontoFinalTarjetaMasterCardSistema - this.state.MontoFinalTarjetaMasterCardFisico) != 0 ? (this.state.MontoFinalTarjetaMasterCardSistema - this.state.MontoFinalTarjetaMasterCardFisico).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2}):''}`);
 
-        DiferenciaTextoSection.write(`T. Visa                        ${this.state.dataPdf[0][0][0].Simbolo}`);
-        DiferenciaNumberSection.write(`${(this.state.MontoFinalTarjetaVisaSistema - this.state.MontoFinalTarjetaVisaFisico).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2})}`);
+        DiferenciaTextoSection.write(`${(this.state.MontoFinalTarjetaVisaSistema - this.state.MontoFinalTarjetaVisaFisico) != 0 ? "T. Visa                        "+this.state.dataPdf[0][0][0].Simbolo:''}`);
+        DiferenciaNumberSection.write(`${(this.state.MontoFinalTarjetaVisaSistema - this.state.MontoFinalTarjetaVisaFisico) != 0 ? (this.state.MontoFinalTarjetaVisaSistema - this.state.MontoFinalTarjetaVisaFisico).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2}):''}`);
 
-        DiferenciaTextoSection.write(`T. American                ${this.state.dataPdf[0][0][0].Simbolo}`);
-        DiferenciaNumberSection.write(`${(this.state.MontoFinalTarjetaAmericanSistema - this.state.MontoFinalTarjetaAmericanFisico).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2})}`);
+        DiferenciaTextoSection.write(`${(this.state.MontoFinalTarjetaAmericanSistema - this.state.MontoFinalTarjetaAmericanFisico) != 0 ? "T. American                "+this.state.dataPdf[0][0][0].Simbolo:''}`);
+        DiferenciaNumberSection.write(`${(this.state.MontoFinalTarjetaAmericanSistema - this.state.MontoFinalTarjetaAmericanFisico) != 0 ? (this.state.MontoFinalTarjetaAmericanSistema - this.state.MontoFinalTarjetaAmericanFisico).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2}):''}`);
 
-        DiferenciaTextoSection.write(`Otra Tarjeta                ${this.state.dataPdf[0][0][0].Simbolo}`);
-        DiferenciaNumberSection.write(`${(this.state.MontoFinalOtraTarjetaSistema - this.state.MontoFinalOtraTarjetaFisico).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2})}`);
+        DiferenciaTextoSection.write(`${(this.state.MontoFinalOtraTarjetaSistema - this.state.MontoFinalOtraTarjetaFisico) != 0 ? "Otra Tarjeta                "+this.state.dataPdf[0][0][0].Simbolo:''}`);
+        DiferenciaNumberSection.write(`${(this.state.MontoFinalOtraTarjetaSistema - this.state.MontoFinalOtraTarjetaFisico) != 0 ? (this.state.MontoFinalOtraTarjetaSistema - this.state.MontoFinalOtraTarjetaFisico).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2}):''}`);
 
         // doc.setDrawColor(0, 0, 0);
         // doc.line(4, DiferenciaNumberSection.endY, 76, DiferenciaNumberSection.endY);
@@ -1805,10 +1805,10 @@ class AperturarTurnosMovcaja extends React.Component{
 }
 
     render(){
-        // if(this.state.loading === true){
-        //     return <PageLoading/>;
-        // }
-        // else{
+        if(this.state.loading === true){
+            return <PageLoading/>;
+        }
+        else{
             if(this.state.data.error){
                 return `Error: ${this.state.error.message}`;
             }
@@ -1874,7 +1874,7 @@ class AperturarTurnosMovcaja extends React.Component{
                 </React.Fragment>
             )
         }
-    // }
+    }
 }
 
 // class ConfirmacionSupervisor extends React.Component{
