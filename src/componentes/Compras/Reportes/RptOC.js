@@ -395,7 +395,7 @@ function RptOC (props) {
                             { 
                             props.detoc.map((item)=>{
                               return (
-                                    <View style={Estilos.tableRow}>
+                                    <View key={item.Correlativo} style={Estilos.tableRow}>
                                         <View style={[Estilos.tableCol, {width:"6%"}]}>
                                           <Text style={[Estilos.tableCell, {textAlign:"center"}]}>{item.Correlativo}</Text>
                                         </View>

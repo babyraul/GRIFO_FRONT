@@ -472,7 +472,7 @@ async sendemail(data) {
                                             Header: "Acciones",
                                             accessor: "IdOrdenCompra",
                                             // headerClassName:'card-header bg-dark text-white',
-                                            width:'300',
+                                            width:'230',
                                             filterable: false,
                                             Cell: (f) => {
                                                 if(!f){
@@ -532,7 +532,7 @@ async sendemail(data) {
                                                                         this.handleClickEliminarOC(f.original)
                                                                     }
                                                                 } 
-                                                                title="Eliminar"
+                                                                title="Anular"
                                                             />
 
                                                             {/* <BotonDelete 
@@ -547,12 +547,64 @@ async sendemail(data) {
                                                 )                                            
                                             },
                                         },
+                                        {
+                                            Header: "Estado",
+                                            id:"Estado",
+                                            accessor: "Estado",
+                                            // headerClassName:'card-header bg-dark text-white',
+                                            width:'125',
+                                            Cell: row => <div style={{ textAlign: "center" }}>{row.value}</div>,
+
+                                            getProps: (state, rowInfo, column) => {
+                                                return {
+                                                    style: {
+                                                        background: rowInfo && rowInfo.row.Estado === 'Por Procesar' ? '#FEEBEB' : null,
+                                                    },
+                                                };
+                                            },
+                                            filterMethod: (filter, row) =>{
+                                                if(filter.value==='Todos'){
+                                                    return true;
+                                                }
+                                                if(filter.value==="Sin Generar"){
+                                                    return row[filter.id]==='Sin Procesar';
+                                                }
+                                                if(filter.value==="Generada"){
+                                                    return row[filter.id]==='Generada';
+                                                }
+                                                if(filter.value==="Atendida"){
+                                                    return row[filter.id]==='Atendida';
+                                                }
+                                                if(filter.value==="Parcial"){
+                                                    return row[filter.id]==='Parcial';
+                                                }
+                                                if(filter.value==="Anulada"){
+                                                    return row[filter.id]==='Anulada';
+                                                }
+                                            },
+                                            Filter: ({ filter, onChange }) =>
+                                                <select
+                                                onChange={event => onChange(event.target.value)}
+                                                style={{ width: "100%" }}
+                                                value={filter ? filter.value : "Todos"}
+                                                
+                                                >
+                                                    <option value="Todos">Todos</option>
+                                                    <option value="Sin Generar">Sin Generar</option>
+                                                    <option value="Generada">Generada</option>
+                                                    <option value="Atendida">Atendida</option>
+                                                    <option value="Parcial">Parcial</option>
+                                                    <option value="Anulada">Anulada</option>
+                                                </select>
+                                                
+                                            // filterAll: true
+                                        },
 
                                         {
                                             Header: "Código",
                                             id:"Numero",
                                             // accessor: "NombreCliente",
-                                            width:'120',
+                                            width:'130',
                                             accessor: d => d.Numero,
                                             filterMethod: (filter, rows) =>
                                                 matchSorter(rows, filter.value, { keys: ["Numero"] }),
@@ -569,7 +621,7 @@ async sendemail(data) {
                                                 Header: "RUC Proveedor",
                                                 id:"Ruc",
                                                 // accessor: "NroTipoDocumento",
-                                                width:'150',
+                                                width:'130',
                                                 accessor: d => d.RucProveedor,
                                                 filterMethod: (filter, rows) =>
                                                     matchSorter(rows, filter.value, { keys: ["RucProveedor"] }),
@@ -588,7 +640,7 @@ async sendemail(data) {
                                                 Header: "Proveedor",
                                                 id:"NombreProveedor",
                                                 // accessor: "NombreCliente",
-                                                width:'500',
+                                                width:'250',
                                                 accessor: d => d.NombreProveedor,
                                                 filterMethod: (filter, rows) =>
                                                     matchSorter(rows, filter.value, { keys: ["NombreProveedor"] }),
@@ -719,59 +771,6 @@ async sendemail(data) {
                                                 },
                                             },
 
-                                            {
-                                                Header: "Estado",
-                                                id:"Estado",
-                                                accessor: "Estado",
-
-                                                // headerClassName:'card-header bg-dark text-white',
-                                                width:'150',
-                                                Cell: row => <div style={{ textAlign: "center" }}>{row.value}</div>,
-
-                                                getProps: (state, rowInfo, column) => {
-                                                    return {
-                                                        style: {
-                                                            background: rowInfo && rowInfo.row.Estado === 'Por Procesar' ? '#FEEBEB' : null,
-                                                        },
-                                                    };
-                                                },
-                                                filterMethod: (filter, row) =>{
-                                                    if(filter.value==='Todos'){
-                                                        return true;
-                                                    }
-                                                    if(filter.value==="Sin Generar"){
-                                                        return row[filter.id]==='Sin Procesar';
-                                                    }
-                                                    if(filter.value==="Generada"){
-                                                        return row[filter.id]==='Generada';
-                                                    }
-                                                    if(filter.value==="Atendida"){
-                                                        return row[filter.id]==='Atendida';
-                                                    }
-                                                    if(filter.value==="Parcial"){
-                                                        return row[filter.id]==='Parcial';
-                                                    }
-                                                    if(filter.value==="Anulada"){
-                                                        return row[filter.id]==='Anulada';
-                                                    }
-                                                },
-                                                Filter: ({ filter, onChange }) =>
-                                                    <select
-                                                    onChange={event => onChange(event.target.value)}
-                                                    style={{ width: "100%" }}
-                                                    value={filter ? filter.value : "Todos"}
-                                                    
-                                                    >
-                                                        <option value="Todos">Todos</option>
-                                                        <option value="Sin Generar">Sin Generar</option>
-                                                        <option value="Generada">Generada</option>
-                                                        <option value="Atendida">Atendida</option>
-                                                        <option value="Parcial">Parcial</option>
-                                                        <option value="Anulada">Anulada</option>
-                                                    </select>
-                                                    
-                                                // filterAll: true
-                                            },
                                             
                                         ]
                                     },

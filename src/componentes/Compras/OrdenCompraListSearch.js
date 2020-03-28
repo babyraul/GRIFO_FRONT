@@ -33,7 +33,7 @@ class OrdenCompraListSearch extends React.Component {
         try {
             this.setState({ loading: true, error: null });
 
-            const response = await fetch(`/api/ordenescompra/list/suc`);
+            const response = await fetch(`/api/ordenescompra/list/suc/poratender`);
             const data = await response.json();
 
             this.setState({
