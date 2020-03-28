@@ -68,11 +68,11 @@ export class Section {
       this.doc.setFontType(type);
       this.doc.setLineHeightFactor(lineHeightFactor);
 
-      // Corregir altura de texto
+      // Corregir altura de texto en la primera escritura del texto
       if (this.flagFirstDraw) {
         this.flagFirstDraw = false;
         // this.doc.line(this.startX, this.y, this.endX, this.y);
-        this.y += this.doc.getTextDimensions("T").h * heightCorrection;  // Se le resta la altura de una linea de texto ya que `doc.text()` escribe desde la Coord-Y hacia arriba.;
+        this.y += this.doc.getTextDimensions("T").h * heightCorrection;  // Se le suma la altura de una linea de texto ya que `doc.text()` escribe desde la Coord-Y hacia arriba.;
       }
 
       let wrappedText;
@@ -97,12 +97,13 @@ export class Section {
       // Escribir texto
       this.doc.text(wrappedText, x, this.y, {align});
       // this.doc.line(this.startX, this.y, this.endX, this.y);
+      
+      // Calcular el alto de una linea
+      const lineHeight = lineHeightFactor * this.doc.getTextDimensions(text).h;
 
       // Actualizar el fin actual de la coordenada Y
-      this.endY = this.y;
-
-      // Calcular el alto de la linea
-      const lineHeight = lineHeightFactor * this.doc.getTextDimensions(text).h;
+      const extraLines = wrappedText.length > 1 ? wrappedText.length - 1 : 0;
+      this.endY = this.y + extraLines * lineHeight;
       // Actualizar la coordenada Y para escribir desde una linea nueva
       this.y += lineHeight * wrappedText.length;
     });

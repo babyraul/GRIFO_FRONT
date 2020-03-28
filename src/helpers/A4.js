@@ -260,6 +260,7 @@ export async function crearDocPDF(DetallesVenta, Venta) {
       ObservacionesSection.getHeight(observaciones) + 17;
     ObservacionesSection.y = pageHeight - observacionesSectionHeight;
   }
+  
 
   const LetrasStyle = new Style(9, "bold");
   const LetrasSection = new Section(doc, 20, 0, LetrasStyle, 60);
@@ -291,11 +292,17 @@ export async function crearDocPDF(DetallesVenta, Venta) {
   doc.setFontSize(8);
   doc.setFontType("italic");
   doc.text("PARA CONSULTAR EL DOCUMENTO VISITA WWW.MIFACTURAPERU.COM", pageWidth - 16, pageHeight - 7, "right");
+  const logom = loadImagePublic("/mifacturaperu.png"); 
+  const logoMFP = await logom;
+
+  doc.addImage(logoMFP, "PNG",  pageWidth - 124,  pageHeight - 14, 8, 12); 
 
   LetrasSection.write(letras);
   observaciones && ObservacionesSection.write(observaciones);
   totalesTittleSection.write(totalesTitle);
   totalesMontoSection.write(totales);
+
+ 
 
   const finalA4 = totalesMontoSection.endY + 4;
 

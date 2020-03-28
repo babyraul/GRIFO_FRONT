@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { BotonLetras } from '../Plantillas/Botones';
+import { BotonLetras, BotonLetrasVerdeOscuro } from '../Plantillas/Botones';
 import useFetch from '../../helpers/useFetch';
 import { CampoVer } from '../Campos';
 import { RUC, DNI, CARNE_EXTRANJERIA, PASAPORTE, GENERICO, CEDULA_DIPLOMATICA_IDENTIDAD } from '../../Global';
@@ -45,11 +45,14 @@ const New = () => {
 
     return (
         <div className="container d-flex flex-column justify-content-center align-items-center">
-            <div className="d-flex justify-content-center align-items-center mt-5">
-                <BotonLetras className="m-2" onClick={handleAnular} >Anular</BotonLetras>
-                <BotonLetras className="m-2" disabled>Devolucion Parcial</BotonLetras>
+             <div className="d-flex justify-content-end align-items-center mt-5">
+                <BotonLetrasVerdeOscuro className="m-2" onClick={handleAnular} >Anular</BotonLetrasVerdeOscuro>
+
+                {/* Comentado hasta que funcionen */}
+                
+                {/* <BotonLetras className="m-2" disabled>Devolucion Parcial</BotonLetras>
                 <BotonLetras className="m-2" disabled>Descuento por Item</BotonLetras>
-                <BotonLetras className="m-2" disabled>Descuento Global</BotonLetras>
+                <BotonLetras className="m-2" disabled>Descuento Global</BotonLetras> */}
             </div>
             { venta && (
                 <div className="my-4">
@@ -57,9 +60,10 @@ const New = () => {
                     <CampoVer label={`${venta.TipoDocumento}:`} value={venta.NroTipoDocumento} />
                     <CampoVer label="Comprobante:" value={`${venta.Serie}-${venta.NumeroComprobante}`} />
                     <CampoVer label="Total:" value={venta.Total} />
-                    <div className="text-center"><BotonLetras to={`/detalleregistroventas/${IdRegistroVenta}`}>Ver Comprobante</BotonLetras></div>
+                    <div className="text-center"><BotonLetras to={`/detalleregistroventas/${IdRegistroVenta}`}>Ver más detalles del comprobante</BotonLetras></div>
                 </div>
             )}
+           
         </div>
     )
 }
