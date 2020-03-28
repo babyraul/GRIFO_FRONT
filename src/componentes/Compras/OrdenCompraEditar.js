@@ -274,6 +274,7 @@ class OrdenCompraEditar extends React.Component {
                     }
                 })
                 await this.props.cambiarAccion('Editar');
+                await this.props.listaOrdenesCompraPorSucursal();
                 debugger
                 swal({
                     title: 'Atención..!',
@@ -281,8 +282,6 @@ class OrdenCompraEditar extends React.Component {
                     icon:'success'
                 })
                 
-                await this.props.listaOrdenesCompraPorSucursal();
-
             }else{
                 swal({
                     title: 'Atención..!',
@@ -339,12 +338,12 @@ class OrdenCompraEditar extends React.Component {
 
             if(parseInt(rpta.respuesta) != -1) // actualizó correctamente
             {
+                await this.props.listaOrdenesCompraPorSucursal();
                 swal({
                     title: 'Atención..!',
                     text: `Se Actualizó correctamente la Orden de Compra...`,
                     icon:'success'
                 })
-                this.props.listaOrdenesCompraPorSucursal();
             }else{
                 swal({
                     title: 'Atención..!',
@@ -383,7 +382,8 @@ class OrdenCompraEditar extends React.Component {
                         text: `Orden de Compra cancelado correctamente...`,
                         icon:'info'
                     })
-                    this.listaDetalleOC();
+                    // this.listaDetalleOC();
+                    await this.props.listaOrdenesCompraPorSucursal();
                 }
                 debugger
                 console.log(rpta);

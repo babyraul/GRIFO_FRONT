@@ -14,9 +14,9 @@ import swal from "sweetalert";
 import SelectAlmacenes from "./selectAlmacenes";
 
 // para generar reporte en pdf
-// import ModalPDF from './Reportes/modalPDF';
-// import VisorPDF from './Reportes/visorPDF'
-// import ReporteOC from './Reportes/RptOC'
+import ModalPDF from '../Compras/Reportes/modalPDF';
+import VisorPDF from '../Compras/Reportes/visorPDF'
+import ReporteMA from './Reportes/RptMA'
 
 // import { PDFDownloadLink } from '@react-pdf/renderer';
 
@@ -31,7 +31,7 @@ class MovimientoAlmacenLista extends React.Component{
             modalIsOpen:false,
             modalIsOpenPDF:false,
             accion: '',
-            nroOC_Seleccionado:'',
+            nroMA_Seleccionado:'',
 
             loading: true,
             error:null,
@@ -49,8 +49,8 @@ class MovimientoAlmacenLista extends React.Component{
                 idproveedor: null,
             },
 
-            caboc: {},
-            detoc: []
+            cabma: {},
+            detma: []
         }
     }
 
@@ -342,16 +342,16 @@ class MovimientoAlmacenLista extends React.Component{
         })
     }
     handleOpenModalPDF = async (reg) => {
-        await this.cabeceraOC(reg.IdOrdenCompra)
-        await this.detalleOC(reg.IdOrdenCompra)
-
+        debugger
+        await this.cabeceraMA(reg.IdMovimientoAlmacen)
+        await this.detalleMA(reg.IdMovimientoAlmacen)
+        debugger
         this.setState({
             modalIsOpenPDF:true,
-            nroOC_Seleccionado: reg.Numero, 
-            itemordencompra:{
-                idordencompra: reg.IdOrdenCompra,
+            nroMA_Seleccionado: reg.Numero, 
+            itemmovimientoalmacen:{
+                idmovimientoalmacen: reg.IdMovimientoAlmacen,
                 nroserie: reg.Numero,
-                
             },
         })
         
@@ -395,29 +395,29 @@ class MovimientoAlmacenLista extends React.Component{
         // )
     }
 
-    cabeceraOC = async (idoc) =>{
+    cabeceraMA = async (idma) =>{
         try {
-            // debugger
-            const response = await fetch(`/api/ordenescompra/item/${idoc}`);
-            const regoc = await response.json();
+            debugger
+            const response = await fetch(`/api/movimientosalmacen/item/${idma}`);
+            const regma = await response.json();
             this.setState({
-              caboc: regoc[0][0]
+              cabma: regma[1][0]
             })
-            console.log("cabecera", this.state.caboc)
+            console.log("cabecera", this.state.cabma)
       
         }catch(error){
             console.error(error);
         }
       }
       
-      detalleOC = async (idoc) =>{
+      detalleMA = async (idma) =>{
         try {
-            // debugger
-            const response = await fetch(`/api/ordenescompra/detalleoc/${idoc}`);
+            debugger
+            const response = await fetch(`/api/movimientosalmacen/detallema/${idma}`);
             const data = await response.json();
             console.log("detalle", data[1])
             this.setState({
-              detoc: data[1]
+              detma: data[1]
             })
       
         }catch(error){
@@ -488,7 +488,7 @@ class MovimientoAlmacenLista extends React.Component{
                                             Header: "Acciones",
                                             accessor: "IdMovimientoAlmacen",
                                             // headerClassName:'card-header bg-dark text-white',
-                                            width:'300',
+                                            width:'230',
                                             filterable: false,
                                             Cell: (f) => {
                                                 if(!f){
@@ -786,13 +786,13 @@ class MovimientoAlmacenLista extends React.Component{
                                     
                                 }
                                 {
-                                    // this.state.modalIsOpenPDF &&
-                                    // <ModalPDF  isOpen={this.state.modalIsOpenPDF} onClose={this.handleCloseModalPDF} width='900px'
-                                    //     title="Visor PDF">
-                                    //     <VisorPDF fileName={`${this.state.nroOC_Seleccionado}.pdf`}>
-                                    //         <ReporteOC itemordencompra = {this.state.itemordencompra} caboc={this.state.caboc} detoc={this.state.detoc}/>
-                                    //     </VisorPDF>
-                                    // </ModalPDF>
+                                    this.state.modalIsOpenPDF &&
+                                    <ModalPDF  isOpen={this.state.modalIsOpenPDF} onClose={this.handleCloseModalPDF} width='900px'
+                                        title="Visor PDF">
+                                        <VisorPDF fileName={`${this.state.nroMA_Seleccionado}.pdf`}>
+                                            <ReporteMA itemma = {this.state.itemmovimientoalmacen} cabma={this.state.cabma} detma={this.state.detma}/>
+                                        </VisorPDF>
+                                    </ModalPDF>
                                 }
                             </div>
                         

@@ -64,7 +64,7 @@ class MovimientoAlmacenForm extends React.Component {
 
                             <div className="form-row">
                                 <div className="form-group col-md-2">
-                                    <label for="FechaMovimiento">Fecha Movimiento</label>
+                                    <label htmlFor="FechaMovimiento">Fecha Movimiento</label>
                                     <DatePicker
                                             id="FechaMovimiento"
                                             name="FechaMovimiento"
@@ -76,7 +76,7 @@ class MovimientoAlmacenForm extends React.Component {
                                     />
                                 </div>
                                 <div className="form-group col-md-2">
-                                    <label for="IdTipoMovimientoAlmacen">Tipo Movimiento</label>
+                                    <label htmlFor="IdTipoMovimientoAlmacen">Tipo Movimiento</label>
                                     <select className="selectpicker form-control" 
                                             id="IdTipoMovimientoAlmacen" 
                                             value={this.props.form.IdTipoMovimientoAlmacen}
@@ -90,7 +90,7 @@ class MovimientoAlmacenForm extends React.Component {
                                     </select>
                                 </div>
                                 <div className="form-group col-md-4">
-                                    <label for="IdTipoTransaccionAlmacen">Tipo Transacción</label>
+                                    <label htmlFor="IdTipoTransaccionAlmacen">Tipo Transacción</label>
                                     <select className="selectpicker form-control" 
                                             id="IdTipoTransaccionAlmacen" 
                                             value={this.props.form.IdTipoTransaccionAlmacen}
@@ -121,7 +121,7 @@ class MovimientoAlmacenForm extends React.Component {
                                     </select>
                                 </div>
                                 <div className="form-group col-md-2">
-                                    <label for="NroDocumentoSunat"> Nro Documento</label>
+                                    <label htmlFor="NroDocumentoSunat"> Nro Documento</label>
                                     <input  name="NroDocumentoSunat" 
                                             id="NroDocumentoSunat"
                                             className="form-control" 
@@ -132,7 +132,7 @@ class MovimientoAlmacenForm extends React.Component {
                                     />
                                 </div>
                                 { this.props.form.EsCompraLocal &&
-                                <div className="input-group col-md-2">
+                                <div className="input-group col-md-3">
                                     <label> Nro Orden Compra</label>
                                     <div className="input-group">
                                         <input  name="NroDocumentoSunat" 
@@ -255,6 +255,7 @@ class MovimientoAlmacenForm extends React.Component {
                         title="Lista Ordenes de Compra" >
                     <ListaOC 
                         onClose={this.handleCloseModalLOC} 
+                        form = {this.props.form}
                     />
                 </Modal>
     
