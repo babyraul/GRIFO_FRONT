@@ -21,7 +21,7 @@ function listCommodities(commodities) {
 function listProductosOsce(osces) {
   return osces.map(osce => {
     return {
-      name: osce.Codigo.concat("-", osce.Descripcion),
+      name: osce.Descripcion.concat("-", osce.Codigo),
       value: osce.IdProductoOsce
     };
   });
