@@ -45,8 +45,6 @@ class MovimientoAlmacenEditar extends React.Component{
                 id_SelectSearch: null,
                 Precio: 0.00,
                 Cantidad: 0.00,
-                IdUnidad: null,
-                IdPresentacion: null,
             }
 
         }
@@ -93,7 +91,7 @@ class MovimientoAlmacenEditar extends React.Component{
     }
 
     listaTipoTransaccion= async (id)=>{
-        // debugger
+        debugger
         this.setState({ loading: true, error: null });
         try {
             const response = await fetch(`/api/movimientosalmacen/tipotransaccion/list/${id}`);
@@ -105,6 +103,9 @@ class MovimientoAlmacenEditar extends React.Component{
                     form:{
                         ...this.state.form,
                         IdTipoTransaccionAlmacen: data[1][0].IdTipoTransaccionAlmacen,
+                        EsCompraLocal: parseInt(data[1][0].IdTipoTransaccionAlmacen) === 2 ? true : false ,
+                        IdOrdenCompra: parseInt(data[1][0].IdTipoTransaccionAlmacen) === 2 ? this.state.form.IdOrdenCompra : null,
+                        NroOrdenCompra: parseInt(data[1][0].IdTipoTransaccionAlmacen) === 2 ? this.state.form.NroOrdenCompra : null,
                     }
                 });
             }else{
@@ -298,6 +299,7 @@ class MovimientoAlmacenEditar extends React.Component{
                         // accion: 'Editar'
                     }
                 })
+                await this.listaDetalleMovimientoAlmacen()
                 await this.props.cambiarAccion('Editar');
                 debugger
                 swal({
@@ -416,7 +418,11 @@ class MovimientoAlmacenEditar extends React.Component{
             form:{
                 ...this.state.form,
                 IdTipoTransaccionAlmacen: parseInt(e.target.value),
-                EsCompraLocal: parseInt(e.target.value) === 1 ? true : false ,
+                EsCompraLocal: parseInt(e.target.value) === 2 ? true : false ,
+                IdOrdenCompra: parseInt(e.target.value) === 2 ? this.state.form.IdOrdenCompra : null,
+                NroOrdenCompra: parseInt(e.target.value) === 2 ? this.state.form.NroOrdenCompra : null,
+
+                
             }        
         });
     }

@@ -71,40 +71,34 @@ class ConfigComprobantePuntoVenta extends React.Component{
         console.log('PVs: ',this.state.dataDocSunatPV);
     };
     
-    handleOnClick = (e) => {
+    agregarCajaComprobanteElectronico = async () => {
+        debugger
         if(this.state.itemCajaComprobante.IdTipoDocumentoSunat && this.state.itemCajaComprobante.Serie && this.state.itemCajaComprobante.UltimoCorrelativo){
             // console.log('INSERTAR');
-            this.crearCajaComprobanteElectronico();
-            swal("El item fue Insertado con Éxito!", {
-                icon: "success",
-            });
+            await this.crearCajaComprobanteElectronico();
         }else{
             swal("Falta Información!");
             // console.log('FALTA INFORMACION');
         }
     }
 
-    handleOnClickDelete = (e) => {
+    handleOnClickDelete =  (e) => {
         const v=e.target.value;
         swal({
-            title: "Desea Quitar el Item?",
-            text: "Si desao soporte contáctenos",
+            title: "Cuidado...!",
+            text: "Desea quitar el registro?",
             icon: "warning",
-            buttons: true,
-            dangerMode: true,
+            buttons: [
+                'No',
+                'Si'
+              ],
           })
-          .then((willDelete) => {
-            if (willDelete) {
-                // console.log("idcce: ",e.target.value );
+          .then((isConfirm) => {
+            if (isConfirm) {
                 if(v){
-                    //console.log("v",v);
                     this.quitarCajaComprobanteElectronico(v);
-                    this.TraerDocumentosSunatPV(parseInt(this.props.itemPV.IdPuntoVenta));
-                    swal("El item fue Retirado!");
                 }
-            } else {
-                // swal("Your imaginary file is safe!");
-            }
+            } 
           });
     }
 
@@ -112,6 +106,7 @@ class ConfigComprobantePuntoVenta extends React.Component{
         FUNCION: CREA UN NUEVO CAJA_COMPROBANTE_ELECTRONICO
     * ******************************************************************/
     crearCajaComprobanteElectronico = async ()=>{ 
+        debugger
         this.setState({loading:true, error:null});
         try{
             const config = {
@@ -127,12 +122,22 @@ class ConfigComprobantePuntoVenta extends React.Component{
                     UltimoCorrelativo: this.state.itemCajaComprobante.UltimoCorrelativo, 
                 })
             };
+            debugger
             console.log(config);
             const response = await fetch(`/api/puntosVenta/docsunat`, config) ;
             const rpta = await response.json();
-            this.setState({
-                loading: false,
-            });
+            if(rpta[0][0].Estado === 'Duplicado'){
+                swal("El item Duplicado!", {
+                    icon: "error",
+                });    
+            }else{
+                this.setState({
+                    loading: false,
+                });
+                swal("El item fue Insertado con Éxito!", {
+                    icon: "success",
+                });    
+            }
 
             // ACTUALIZAR LISTA
             await this.TraerDocumentosSunatPV(this.props.itemPV.IdPuntoVenta);
@@ -157,13 +162,23 @@ class ConfigComprobantePuntoVenta extends React.Component{
            
             const response = await fetch(`/api/puntosVenta/docsunat/delete/${idcce}`, config) ;
             const rpta = await response.json();
-            this.setState({
-                loading: false,
-            });
-
-            // ACTUALIZAR LISTA
-            // console.log("actualiza lista");
-            // await this.TraerDocumentosSunatPV(parseInt(this.props.itemPV.IdPuntoVenta));
+            debugger
+            if(rpta[0][0][0].Estado === 'TieneTurno'){
+                // await this.TraerDocumentosSunatPV(parseInt(this.props.itemPV.IdPuntoVenta));
+                swal("El item está en Uso!", {
+                    icon: "error",
+                }); 
+            }else{
+                if(rpta[0][0][0].Estado === 'Eliminado'){
+                    await this.TraerDocumentosSunatPV(parseInt(this.props.itemPV.IdPuntoVenta));
+                    this.setState({
+                        loading: false,
+                    });
+                    swal("El item fue Retirado!", {
+                        icon: "success",
+                    }); 
+                }
+            }
             
         }catch (error){
             console.log("error");
@@ -197,13 +212,13 @@ class ConfigComprobantePuntoVenta extends React.Component{
     render(){
         return (
             <div className="container">
-                <div className="row">
+                {/* <div className="row">
                     <div className="col alert alert-primary" role="alert">
                             Configuración comprobantes electrónicos y número de series que manejará el Punto de Venta, si desea apoyo <a href="#" className="alert-link">contáctenos</a>.
                     </div>  
-                </div>
+                </div> */}
                 <div className="row">
-                    <div className="col">
+                    <div className="col-7">
                         <SelectSearch
                             options={this.state.dataDocSunat} 
                             className='select-search-box'
@@ -226,7 +241,7 @@ class ConfigComprobantePuntoVenta extends React.Component{
                     <div className="col">
                         <button className="btn btn-outline-success fas fa-plus-square mr-1"
                                 title="Agregar Tipo Comprobante"
-                                onClick={this.handleOnClick}/>
+                                onClick={this.agregarCajaComprobanteElectronico}/>
                     </div>
                 </div>
                 <div className="row">
