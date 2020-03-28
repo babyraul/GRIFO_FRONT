@@ -173,7 +173,7 @@ class PreVentaEdit extends React.Component{
             /************* 2 = CONFIG. PERMITE VER LA LISTA DE PRECIOS EN EL DETALLE (HOVER) ************* */
             const response = await fetch(`/api/preVentas/getConfEmpresa/${2}`);
             const data = await response.json();
-            console.log(data[0].Estado)
+            //console.log(data[0].Estado)
             this.setState({venderConListaPrecios:data[0].Estado})
         } catch (error) {
             this.setState({ loading: false, error: error });
@@ -389,6 +389,7 @@ class PreVentaEdit extends React.Component{
             await this.TributosInProductos(this.state.dataProductos.productos)
         } catch (error) {
             this.setState({ loading: false, error: error });
+            console.log("getProductos error: ",error)
         }
         //console.log(this.state.dataProductos)
         //console.log(this.state.IdAlmacen)

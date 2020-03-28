@@ -214,11 +214,12 @@ class Kardex extends React.Component{
                 lineWidth: 0.1,
                 tableWidth: "auto",
                 columnWidth: "auto",
-                halign: "center"
+                halign: "center",
+                fontSize:8
             },
             theme: "plain"
         })
-
+        doc.text(`(1) Dirección del Establecimiento o Código según el Registro Único de Contribuyentes.`, 10, doc.autoTable.previous.finalY+10)
         doc.save(`${this.state.nombreProducto} / ${this.state.FechaInicio} - ${this.state.FechaFin}.pdf`)
     }
 
@@ -281,6 +282,21 @@ class Kardex extends React.Component{
                 if ( isNaN(items[i].CostoUnitarioSaldo) ) {
                     items[i].CostoUnitarioSaldo = 0
                 }
+            }else{
+                items[i].CostoTotalEntrada = items[i].CantidadEntrada * items[i].CostoUnitarioEntrada
+                if (i==1) {
+                    items[i].CantidadSaldo = items[i].CantidadEntrada
+                    items[i].CostoUnitarioSaldo = items[i].CostoUnitarioEntrada
+                    items[i].CostoTotalSaldo = items[i].CantidadSaldo * items[i].CostoUnitarioSaldo
+                } else {
+                    items[i].CantidadSaldo = items[i].CantidadEntrada + items[i-1].CantidadSaldo
+                    items[i].CostoTotalSaldo = items[i].CostoTotalEntrada + items[i-1].CostoTotalSaldo
+                    items[i].CostoUnitarioSaldo = items[i].CostoTotalSaldo / items[i].CantidadSaldo
+                }
+                if ( isNaN(items[0].CostoUnitarioSaldo) ) {
+                    items[0].CostoUnitarioSaldo = 0
+                }
+                ultimoCosto = items[i].CostoUnitarioSaldo
             }
         }
     }
@@ -969,33 +985,33 @@ class Kardex extends React.Component{
                         </tr>
                             
                         <tr>
-                            <th>
+                            <th rowSpan="2">
                                 CANTIDAD
                             </th>
-                            <th>
+                            <th rowSpan="2">
                                 COSTO UNITARIO
                             </th>
-                            <th>
+                            <th rowSpan="2">
                                 COSTO TOTAL
                             </th>
 
-                            <th>
+                            <th rowSpan="2">
                                 CANTIDAD
                             </th>
-                            <th>
+                            <th rowSpan="2">
                                 COSTO UNITARIO
                             </th>
-                            <th>
+                            <th rowSpan="2">
                                 COSTO TOTAL
                             </th>
 
-                            <th>
+                            <th rowSpan="2">
                                 CANTIDAD
                             </th>
-                            <th>
+                            <th rowSpan="2">
                                 COSTO UNITARIO
                             </th>
-                            <th>
+                            <th rowSpan="2">
                                 COSTO TOTAL
                             </th>
                         </tr>
