@@ -162,7 +162,7 @@ const reporteChart = this.state.ReporteVentasRango.map(venta => {
     return (
       <>
         <div className="dashboard">
-          <h4 className="align-self-center mt-5">Ventas del Último Mes</h4>
+          <h4 className="align-self-center mt-5">Ventas de los últimos 30 días</h4>
             {renderLineChart}
           <div className="dashboard__content">
             <div type="button" className="dashboard__content--item-g" title ="Haz clic para ver detalles"onClick={this.handleVerVentasTurnosActivosEmpresa}>
@@ -191,10 +191,7 @@ const reporteChart = this.state.ReporteVentasRango.map(venta => {
               </div>
               <span>
                 {this.state.TotalProductosAgotarStock &&
-                  this.state.TotalProductosAgotarStock.toLocaleString("en", {
-                    minimumFractionDigits: 2,
-                    maximumFractionDigits: 2
-                  })}
+                  this.state.TotalProductosAgotarStock}
               </span>
             </div>
             <div className="dashboard__content--item-g" type="button" title="Haz click para ir a Procesar Vales" onClick={this.handleIrProcesarVales}>
@@ -204,10 +201,7 @@ const reporteChart = this.state.ReporteVentasRango.map(venta => {
               </div>
               <span>
                 {this.state.TotalProductosVales &&
-                  this.state.TotalProductosVales.toLocaleString("en", {
-                    minimumFractionDigits: 2,
-                    maximumFractionDigits: 2
-                  })}
+                  this.state.TotalProductosVales}
               </span>
             </div>
 
