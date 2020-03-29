@@ -25,7 +25,7 @@ class Transportistas extends React.Component{
             },
             IdEmpresa:'',
             dataEmpresas: [],
-            loading: true,
+            loading: false,
             error:null,
         }
         this.handleSavePDF = this.handleSavePDF.bind(this);
@@ -46,7 +46,7 @@ class Transportistas extends React.Component{
     }
     
     getEmpresas = async () => {
-        this.setState({ loading: true, error: null });
+        // this.setState({ loading: true, error: null });
         try {
           const response = await fetch("/api/empresas");
           const data = await response.json();
@@ -54,7 +54,7 @@ class Transportistas extends React.Component{
             return act.Estado == "Activo";
           });
           this.setState({
-            loading: false,
+            loading: true,
             dataEmpresas: empresas
           });
         } catch (error) {
@@ -64,12 +64,12 @@ class Transportistas extends React.Component{
     
 
     obtenerTransportistas = async (IdEmpresa) =>{
-        this.setState({loading:true, error:null})
+        // this.setState({loading:true, error:null})
         try {
             const response = await fetch(`/api/transportistas/porEmpresa/${IdEmpresa}`);
             const data = await response.json();
             this.setState({
-                loading: false,
+                // loading: false,
                 dataTransportistas: data
             })
             // console.log(data)
@@ -240,14 +240,9 @@ class Transportistas extends React.Component{
         // }
 
 
-        // if(this.state.dataTransportistas.Transportistas.length == 0){
-        //     return (
-        //         <div>
-        //             <h4>No se encontraron registros...</h4>
-        //             <Link className="btn btn-primary" to= "/transportistas/add">Crear Nuevo Transportistas</Link>
-        //         </div>
-        //     );
-        // }else{
+        if(this.state.loading == false){
+          return <PageLoading/>;
+        }else{
             const transportistasFiltrados = this.state.dataTransportistas.Transportistas.filter((transportista) => {
                 return transportista.Estado.includes(this.state.Estado)
             })
@@ -356,7 +351,7 @@ class Transportistas extends React.Component{
                 </React.Fragment>
             )
         }
-    // }
+    }
 
 }
 

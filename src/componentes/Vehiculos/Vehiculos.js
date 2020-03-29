@@ -223,7 +223,29 @@ class Vehiculos extends React.Component{
                                 onChange={this.handleChange}/> */}
                                     <div align ="right" className="mr-4 mb-2">
                                     {/* <label>AQUI FALTA REVISAR DONDE PONER EL ACCESO A ESTA VENTANA (QUE ES LA LISTA POR EMPRESA DEL USUARIO REGISTRADO)</label> */}
-                                        <BotonAdd
+                                        
+                                        {/* <LinkButton title="Nuevo Vehiculo" className="btn btn-outline-primary ml-1 mr-1" to= "/vehiculos/add"><i className="ml-1 fa fa-plus-square" ></i></LinkButton> */}
+                                        {/* <button title="Guardar PDF" className="btn btn-outline-danger ml-1 mr-1" onClick={this.handleSavePDF}> <i className="fas fa-file-pdf" ></i></button> */}
+                                    </div>
+                                </div>
+                                <div className="almacenDiv">
+                                        
+                                        <div align="right"><b>Activos</b>
+                                            <label className="checkbox-toggle">
+                                                <div className="toggle">
+                                                    <input
+                                                    type="checkbox"
+                                                    name="Estado"
+                                                    className="toggle-state"
+                                                    onChange={this.EstadoChange}
+                                                    defaultChecked={this.state.Estado}
+                                                    />
+                                                    <div className="toggle-inner">
+                                                    <div className="indicator"/>
+                                                    </div>
+                                                    <div className="active-bg"/>
+                                                </div>
+                                            </label><BotonAdd
                                             title="Nuevo Vehiculo" className="ml-3" state={this.state} to={`/vehiculos/add`}
                                         />
                                         <BotonPDF
@@ -250,28 +272,6 @@ class Vehiculos extends React.Component{
                                             >
                                             </ExcelSheet>
                                         </ExcelFile>
-                                        {/* <LinkButton title="Nuevo Vehiculo" className="btn btn-outline-primary ml-1 mr-1" to= "/vehiculos/add"><i className="ml-1 fa fa-plus-square" ></i></LinkButton> */}
-                                        {/* <button title="Guardar PDF" className="btn btn-outline-danger ml-1 mr-1" onClick={this.handleSavePDF}> <i className="fas fa-file-pdf" ></i></button> */}
-                                    </div>
-                                </div>
-                                <div className="almacenDiv">
-                                        <b>Activos</b>
-                                        <div className="input__Almacen">
-                                            <label className="checkbox-toggle">
-                                                <div className="toggle">
-                                                    <input
-                                                    type="checkbox"
-                                                    name="Estado"
-                                                    className="toggle-state"
-                                                    onChange={this.EstadoChange}
-                                                    defaultChecked={this.state.Estado}
-                                                    />
-                                                    <div className="toggle-inner">
-                                                    <div className="indicator"/>
-                                                    </div>
-                                                    <div className="active-bg"/>
-                                                </div>
-                                            </label>
                                             {/* <select onChange={this.EstadoChange} className="btn btn-outline-dark dropdown-toggle m-5" aria-haspopup="true" aria-expanded="false">
                                                 <option value="activo">Activos</option>
                                                 <option value="inactivo">Inactivos</option>
