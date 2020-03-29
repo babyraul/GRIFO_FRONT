@@ -16,7 +16,7 @@ import matchSorter from 'match-sorter';
 import ReactExport from "react-data-export";
 import "react-moment";
 import moment from "moment";
-import { BotonPDF, BotonExcel, BotonAdd, BotonRemovePequeño ,BotonPDFList, BotonEditar, BotonDelete } from "../Plantillas/Botones";
+import { BotonPDFpequeno, BotonExcel, BotonAdd, BotonRemovePequeño ,BotonPDF, BotonEditar, BotonDelete } from "../Plantillas/Botones";
 import Notify from '../Notify';
 import { loadLogoByRUC } from '../../helpers/funcionesGlobales';
 const ExcelFile = ReactExport.ExcelFile;
@@ -853,7 +853,7 @@ class Empresas extends React.Component{
                                                     title="Editar"
                                                     className="mr-2"
                                                    />
-                                                  <BotonPDFList
+                                                  <BotonPDFpequeno
                                                     // to={"/almacenes/edit/" + f.original.IdAlmacen}
                                                     title="Guardar PDF"
                                                     onClick={() => this.handleSavePDFitem(f.original.IdGuiaRemision)}
