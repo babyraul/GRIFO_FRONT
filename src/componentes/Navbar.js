@@ -9,7 +9,7 @@ import logo from "./images/mifacturaperublanco.png";
 import opciones from "./images/icons8-menú-en-círculos-1002.png";
 import menu_hamburguesa from "./images/icons8-menu-100.png";
 
-const ProfileView = ({ Usuario, Nombres }) => {
+const ProfileView = ({ Usuario, Nombres, RazonSocial }) => {
   const dispatch = useDispatch();
   const history = useHistory();
 
@@ -36,7 +36,7 @@ const ProfileView = ({ Usuario, Nombres }) => {
       <span className="navbar_titulo" src="">
         <strong>{Usuario}</strong>
         <br />
-        {`${Nombres}`}
+        {`${RazonSocial}` + " - " + `${Nombres}`}
       </span>
       <div className="dropdown">
         <button
@@ -73,7 +73,7 @@ const LoginButton = () => {
 
 const Navbar = ({menuList}) => {
   const [titulo, setTitulo] = useState("")
-  const { isLoggedIn, Usuario, Nombres } = useSelector(state => state.sesion);
+  const { isLoggedIn, Usuario, Nombres, RazonSocial } = useSelector(state => state.sesion);
   const {pathname} = useLocation();
 
   useEffect( () => {
@@ -107,7 +107,7 @@ const Navbar = ({menuList}) => {
           </div>
           <div className="navbar__login">
             {isLoggedIn ? (
-              <ProfileView Usuario={Usuario} Nombres={Nombres} />
+              <ProfileView Usuario={Usuario} Nombres={Nombres} RazonSocial={RazonSocial} />
             ) : (
               <LoginButton />
             )}

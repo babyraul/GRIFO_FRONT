@@ -164,7 +164,7 @@ function getPresentacionData(
               aria-describedby="basic-addon3"
               required
               type="number"
-              placeholder="Ingresa el valor de conversión según la unidad de medida. Ejemplo: si es la presentación de 1/2 saco de arroz seria 0.5"
+              placeholder="Ingresa el valor de conversión según la unidad de medida."
             />
           </div>
         </div>
