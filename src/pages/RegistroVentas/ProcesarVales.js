@@ -86,7 +86,7 @@ class ProcesarVales extends Component {
     tipoLista:1,
     IdTipoDocumentoSunat:4,
     modalClienteIsOpen:false,
-    VenderConStock:1,
+    // VenderConStock:1,
     newPreProcesarValeId:"",
     totalMonto:0,
     Gravado:0,
@@ -1006,10 +1006,12 @@ InputCantidadDetalleChange = (event,item) => {
     this.setState({
         Documento: e.target.value
     },()=>{
-        if (this.state.Documento.length==8 || this.state.Documento.length==11  || 
+        if (this.state.Documento.length==8 || 
+          this.state.Documento.length==11  || 
           this.state.Documento.length==9) {
             this.TraerClientePorDoc(this.state.Documento)
-            if (this.state.Documento.length==8 || this.state.Documento.length == 9) {
+            if (this.state.Documento.length==8 || 
+              this.state.Documento.length == 9) {
                 this.handleTipoComprobante(4)
             }
         }
@@ -1060,8 +1062,11 @@ TraerClientePorDoc = async (DNI) => {
            * VOLVERLA A LLENAR CON EL NUEVO IDCLIENTE A TRAER
            */
           });
+          if (data[0]) {
+            this.saveClienteInProcesarVale(this.state.IdCliente)
+          }
       });
-      this.saveClienteInProcesarVale(this.state.IdCliente)
+      
       //Mandar a guardar este Id a la base
       // console.log(this.state.newPreProcesarValeId)
       
@@ -1565,6 +1570,15 @@ handleCloseBuscar = ()=>{
       );
   }
 
+  if (this.state.dataProductos.productosVale.length===0){
+    return(
+        <React.Fragment>
+            <div>
+                <PageLoading />
+            </div>
+        </React.Fragment>
+    )
+    }
     let filtrarProductos = this.state.dataProductos.productosVale.filter((Listproductos) => {
         return (
             Listproductos.NombreProducto.concat(Listproductos.NombrePresentacion)
@@ -1642,20 +1656,6 @@ if (filtrarProductos.length === 0) {
                                      
                                 </div>
                                 <div className="encabezado">
-                                    {/* <div className="collapse" id="collapseTecladoNumeros">
-                                        {/* <Keyboard
-                                            keyboardRef={r => (this.keyboard = r)}
-                                            layout={{
-                                                'default': [
-                                                    "1 2 3", "4 5 6", "7 8 9", "{bksp} 0 ."
-                                                ]
-                                            }}
-                                            display={{
-                                                '{bksp}': `x`,
-                                            }}
-                                            inputName={this.state.inputName}
-                                            //onKeyPress={button => this.onKeyPress(button)}
-                                    </div> */}
                                         {/* *******TIPOS DE COMPROBANTES DE PAGO********* */}
                                         <div className="preventa__tipo--comprobante">
                                             { this.getBotonTipoComprobante(FACTURA,"Factura") }
@@ -1669,14 +1669,6 @@ if (filtrarProductos.length === 0) {
                                         value={this.state.buscar}
                                         onChange={this.handleChange} 
                                         autoFocus/>
-                                            {/* <button 
-                                                onClick={this.handleOpenModal}
-                                                type="button"
-                                                className="btn btn-outline-info btn-sm"
-                                                title="Seleccionar Almacén"
-                                            >
-                                                <i className="fa fa-warehouse" title="Seleccionar Almacén"></i>
-                                            </button> */}
                                     </div>
                                     <div className="form-group encabezadoPV">
                                         {/* PESTAÑAS LISTAS DE PRODUCTOS CON BOTONES*/}
@@ -1695,9 +1687,11 @@ if (filtrarProductos.length === 0) {
                                             No hay coincidencias:
                                             <BotonAdd  
                                                 className = "ml-2"  
-                                                to="/productos/new" 
+                                                to="/preVentas/add" 
                                                 title="Agregar Nuevo Producto"
-                                            > Procesar producto</BotonAdd>
+                                            > 
+                                            <i className="fas fa-plus mr-2"/>
+                                            Procesar productos</BotonAdd>
                                             </tbody>
                                         </table>
                                     </div>
@@ -1918,20 +1912,6 @@ if (filtrarProductos.length === 0) {
                                      
                                 </div>
                                 <div className="encabezado">
-                                    {/* <div className="collapse" id="collapseTecladoNumeros">
-                                        {/* <Keyboard
-                                            keyboardRef={r => (this.keyboard = r)}
-                                            layout={{
-                                                'default': [
-                                                    "1 2 3", "4 5 6", "7 8 9", "{bksp} 0 ."
-                                                ]
-                                            }}
-                                            display={{
-                                                '{bksp}': `x`,
-                                            }}
-                                            inputName={this.state.inputName}
-                                            //onKeyPress={button => this.onKeyPress(button)}
-                                    </div> */}
                                         {/* *******TIPOS DE COMPROBANTES DE PAGO********* */}
                                         <div className="preventa__tipo--comprobante">
                                             { this.getBotonTipoComprobante(FACTURA,"Factura") }
@@ -1945,14 +1925,6 @@ if (filtrarProductos.length === 0) {
                                         value={this.state.buscar}
                                         onChange={this.handleChange} 
                                         autoFocus/>
-                                            {/* <button 
-                                                onClick={this.handleOpenModal}
-                                                type="button"
-                                                className="btn btn-outline-info btn-sm"
-                                                title="Seleccionar Almacén"
-                                            >
-                                                <i className="fa fa-warehouse" title="Seleccionar Almacén"></i>
-                                            </button> */}
                                     </div>
                                     <div className="form-group encabezadoPV">
                                         {/* PESTAÑAS LISTAS DE PRODUCTOS CON BOTONES*/}

@@ -31,12 +31,13 @@ class Kardex extends React.Component{
             },
             RUC:"",
             RazonSocial:"",
-            Codigo:"",
+            Establecimiento:"",
             stockInicial:0,
             costoInicial:0,
             CodigoExistencia:"",
             CodigoUnidad:"",
             Descripcion:"",
+            CodigoProducto:"",
             TotalCantidadEntradas:0,
             TotalCostoUnitarioEntradas:0,
             TotalCostoTotalEntradas:0,
@@ -78,7 +79,8 @@ class Kardex extends React.Component{
                 loading:false,
                 CodigoExistencia:data[0].CodigoExistencia,
                 CodigoUnidad:data[0].CodigoUnidad,
-                Descripcion:data[0].Descripcion
+                Descripcion:data[0].Descripcion,
+                CodigoProducto:data[0].CodigoProducto
             })
           });
         } catch (error) {
@@ -110,7 +112,7 @@ class Kardex extends React.Component{
                 loading:false,
                 RUC:data[0].Ruc,
                 RazonSocial:data[0].RazonSocial,
-                Codigo:data[0].Codigo
+                Establecimiento:data[0].NombreUbigeo.concat(`- ${data[0].Direccion}`)
             })
           });
         } catch (error) {
@@ -199,10 +201,10 @@ class Kardex extends React.Component{
         doc.text(`PERIODO: ${moment(this.state.FechaInicio).format("DD/MM/YYYY")} - ${moment(this.state.FechaFin).format("DD/MM/YYYY")}`,10,20)
         doc.text(`RUC: ${this.state.RUC}`, 10, 25)
         doc.text(`APELLIDOS Y NOMBRES, DENOMINACIÓN O RAZÓN SOCIAL: ${this.state.RazonSocial}`, 10, 30)
-        doc.text(`ESTABLECIMIENTO: ${this.state.Codigo}`, 10, 35)
-        doc.text(`CÓDIGO DE LA EXISTENCIA: ${this.state.CodigoExistencia}`, 10, 40)
-        doc.text(`TIPO: `, 10, 45)
-        doc.text(`DESCRIPCIÓN: ${this.state.Descripcion}`, 10, 50)
+        doc.text(`ESTABLECIMIENTO: ${this.state.Establecimiento}`, 10, 35)
+        doc.text(`CÓDIGO DE LA EXISTENCIA:  ${this.state.CodigoProducto}`, 10, 40)
+        doc.text(`TIPO: (TABLA 5): ${this.state.CodigoExistencia} ${this.state.Descripcion}`, 10, 45)
+        doc.text(`DESCRIPCIÓN: ${this.state.nombreProducto}`, 10, 50)
         doc.text(`CÓDIGO DE LA UNIDAD DE MEDIDA: ${this.state.CodigoUnidad}`, 10, 55)
         doc.text(`MÉTODO DE EVALUACIÓN: `, 10, 60)
         //doc.setFontSize(5);
@@ -220,7 +222,7 @@ class Kardex extends React.Component{
             theme: "plain"
         })
         doc.text(`(1) Dirección del Establecimiento o Código según el Registro Único de Contribuyentes.`, 10, doc.autoTable.previous.finalY+10)
-        doc.save(`${this.state.nombreProducto} / ${this.state.FechaInicio} - ${this.state.FechaFin}.pdf`)
+        doc.save(`${moment(this.state.FechaInicio).format("DD/MM/YYYY")} - ${moment(this.state.FechaFin).format("DD/MM/YYYY")}.pdf`)
     }
 
     MostrarListaSalidas = async() => {
@@ -282,6 +284,12 @@ class Kardex extends React.Component{
                 if ( isNaN(items[i].CostoUnitarioSaldo) ) {
                     items[i].CostoUnitarioSaldo = 0
                 }
+                if ( items[i].CostoTotalSaldo < 0 ) {
+                    items[i].CostoTotalSaldo *= -1
+                }
+                if ( items[i].CostoUnitarioSaldo < 0 ) {
+                    items[i].CostoUnitarioSaldo *= -1
+                }
             }else{
                 items[i].CostoTotalEntrada = items[i].CantidadEntrada * items[i].CostoUnitarioEntrada
                 if (i==1) {
@@ -295,6 +303,12 @@ class Kardex extends React.Component{
                 }
                 if ( isNaN(items[0].CostoUnitarioSaldo) ) {
                     items[0].CostoUnitarioSaldo = 0
+                }
+                if ( items[i].CostoTotalSaldo < 0 ) {
+                    items[i].CostoTotalSaldo *= -1
+                }
+                if ( items[i].CostoUnitarioSaldo < 0 ) {
+                    items[i].CostoUnitarioSaldo *= -1
                 }
                 ultimoCosto = items[i].CostoUnitarioSaldo
             }
@@ -400,7 +414,7 @@ class Kardex extends React.Component{
                         },
                         null,null,
                         { 
-                            value:`${this.state.Codigo}` 
+                            value:`${this.state.Establecimiento}` 
                         }
                     ],
                     [   
@@ -412,13 +426,16 @@ class Kardex extends React.Component{
                         },
                         null,null,
                         { 
-                            value:`${this.state.CodigoExistencia}` 
+                            value:`${this.state.CodigoProducto}` 
                         }
                     ],
                     [
                         { 
-                            value:"TIPO:", 
+                            value:"TIPO (TABLA 5):", 
                             style:{font:{bold:true}} 
+                        },null,null,
+                        { 
+                            value:`${this.state.CodigoExistencia} ${this.state.Descripcion}` 
                         }
                     ],
                     [
@@ -430,7 +447,7 @@ class Kardex extends React.Component{
                         },
                         null,null,
                         { 
-                            value:`${this.state.Descripcion}` 
+                            value:`${this.state.nombreProducto}` 
                         }
                     ],
                     [
@@ -1259,7 +1276,7 @@ class Kardex extends React.Component{
                                                 title="Guardar Excel" 
                                                 style={{display:`${this.state.displayButton}`}}/>
                                         }
-                                        filename={`${this.state.nombreProducto} / ${this.state.FechaInicio} - ${this.state.FechaFin}`}
+                                        filename={`${this.state.nombreProducto} / ${moment(this.state.FechaInicio).format("DD/MM/YYYY")} - ${moment(this.state.FechaFin).format("DD/MM/YYYY")}`}
                                     >
                                         <ExcelSheet
                                             dataSet={dataExport}

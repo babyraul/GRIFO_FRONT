@@ -17,7 +17,7 @@ import { Style, Section } from "../../pages/RegistroVentas/ClasesImpresion.js";
 import moment from 'moment';
 import Notify from '../Notify.js';
 import Moment from 'react-moment';
-import { BotonLetrasVerdeOscuro, BotonCancelar } from "../Plantillas/Botones";
+import { BotonLetras, BotonCancelar } from "../Plantillas/Botones";
 import { loadLogoByRUC } from '../../helpers/funcionesGlobales.js';
 
 class turnosDetalle extends React.Component{
@@ -442,7 +442,7 @@ class turnosDetalle extends React.Component{
                         />
                         <div className="input__Almacen">
                         
-                            <b className="ml-4">*Inicio: </b>
+                            <b className="ml-4 col-1">*Inicio: </b>
                             <input required 
                                 name="fechaBusquedaInicio" 
                                 className="input__linea col-3" 
@@ -450,7 +450,7 @@ class turnosDetalle extends React.Component{
                                 defaultValue={this.state.fechaBusquedaInicio} 
                                 type="date" 
                                 max={this.ToDay()} />
-                            <b className="ml-4">*Fin: </b>
+                            <b className="col-1">*Fin: </b>
                             <input required 
                                 name="fechaBusquedaFin" 
                                 className="input__linea col-3" 
@@ -464,8 +464,8 @@ class turnosDetalle extends React.Component{
                     </div>
                     <div className="almacenDiv">
                         <div className="input__Almacen">
-                            <b className="ml-4">*Cajas: </b>
-                            <select required className="input__linea col-6" name="IdCaja" onChange={this.handleChangeCaja} defaultValue={this.state.IdCaja}>
+                            <b className="ml-4 col-1">*Cajas: </b>
+                            <select required className="input__linea col-7" name="IdCaja" onChange={this.handleChangeCaja} defaultValue={this.state.IdCaja}>
                                 <option defaultValue value={0}>Seleccionar Caja</option>
                                 {
                                     this.state.dataCaj.cajasSucursal.map((obj) => {
@@ -476,20 +476,27 @@ class turnosDetalle extends React.Component{
                     </div>
                     <div className="almacenDiv">
                         <div className="input__Almacen">
-                            <b className="ml-4">*Usuario: </b>
-                            <select required className="input__linea col-5" name="IdUsuario" onChange={this.handleChangeUsuario} defaultValue={this.state.IdUsuario} aria-haspopup="true" aria-expanded="false" >
+                            <b className="ml-4 col-1">*Usuario: </b>
+                            <select required className="input__linea col-7" name="IdUsuario" onChange={this.handleChangeUsuario} defaultValue={this.state.IdUsuario} aria-haspopup="true" aria-expanded="false" >
                                 <option defaultValue value={0}>Seleccionar Usuario</option>
                                 {this.state.dataUser.usuariosSucursal.map((obj) => {
                                     return <option key={obj.IdUsuario} value={obj.IdUsuario}>{obj.Usuario}</option>
                                 })}
                             </select>
-                            <BotonLetrasVerdeOscuro className="ml-1"
+                            
+                        </div>
+                        
+                    </div> 
+
+                    <div className="almacenDiv">
+                        <div className="input__Almacen">
+                            <BotonLetras className="ml-4 col-2"
                                 onClick={() => {this.obtenerTurnos(this.state.IdCaja, true)}}
                             >
                                 Cargar Turnos
-                            </BotonLetrasVerdeOscuro>
-                        </div>
-                    </div>  
+                            </BotonLetras>
+                        </div> 
+                    </div> 
                     
                     <div hidden={this.state.mostrarTurno}>
                         <div className="almacenDiv">

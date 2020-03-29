@@ -399,7 +399,7 @@ class Empresas extends React.Component{
                                     <option value="Activo">Activo</option>
                                     <option value="Inactivo">Inactivo</option>
                                 </select> */}
-                            <br></br>
+                            <div className="mt-3">
                             <EmpresasTablaList 
                                 ID = {this.state.ID}
                                 empresasFiltradas = {empresasFiltradas}
@@ -409,7 +409,7 @@ class Empresas extends React.Component{
                                 handleOnClick = {this.handleOnClick}
                                 handleKeyUp = {this.handleKeyUp}
                             />
-                            
+                            </div>
                             {/* <div align ="right" >
                                 <label>Estado de Empresa</label>
                                     <select onChange={this.EstadoChange} className="btn btn-outline-dark dropdown-toggle m-5" aria-haspopup="true" aria-expanded="false">
