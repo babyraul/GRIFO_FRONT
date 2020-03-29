@@ -27,7 +27,7 @@ class Vehiculos extends React.Component{
             },
             IdEmpresa:'',
             dataEmpresas: [],
-            loading: true,
+            loading: false,
             error:null,
             return:"/vehiculos/editPorEmpresa/"
         }
@@ -45,7 +45,7 @@ class Vehiculos extends React.Component{
     }
 
     getEmpresas = async () => {
-        this.setState({ loading: true, error: null });
+        // this.setState({ loading: true, error: null });
         try {
           const response = await fetch("/api/empresas");
           const data = await response.json();
@@ -53,7 +53,7 @@ class Vehiculos extends React.Component{
             return act.Estado == "Activo";
           });
           this.setState({
-            loading: false,
+            loading: true,
             dataEmpresas: empresas
           });
         } catch (error) {
@@ -67,7 +67,7 @@ class Vehiculos extends React.Component{
             const response = await fetch(`/api/vehiculos/porEmpresa/${IdEmpresa}`);
             const data = await response.json();
             this.setState({
-                loading: false,
+                // loading: false,
                 dataVehiculos: data
             })
             // console.log(data)
@@ -233,7 +233,7 @@ class Vehiculos extends React.Component{
       }
 
     render(){
-        if(this.state.loading === true && this.state.dataVehiculos=== undefined){
+        if(this.state.loading == false){
             return <PageLoading/>;
         }
 

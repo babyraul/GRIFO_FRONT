@@ -6,7 +6,7 @@ class ProcesarValesListCarrito extends React.Component {
     // console.log(this.props)
     return (
       <React.Fragment>
-        <div id="tableDetProdPreventa">
+        <div id="tableDetProdPreventa" className="preventa__carrito">
           <table className="table table-hover" /*style={{border:"2px solid #C2C2C2"}}*/>
             <thead>
               <tr>
