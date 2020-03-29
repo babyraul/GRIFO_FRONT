@@ -22,7 +22,7 @@ class Vehiculos extends React.Component{
                 Vehiculos:[]
             },
             return: "/vehiculos/edit/",
-            loading: true,
+            loading: false,
             error:null,
         }
         this.handleSavePDF = this.handleSavePDF.bind(this);
@@ -39,13 +39,14 @@ class Vehiculos extends React.Component{
     }
 
     obtenerVehiculos = async () =>{
-        this.setState({loading:true, error:null})
+        // this.setState({loading:true, error:null})
         try {
             const response = await fetch('/api/vehiculos/');
             const data = await response.json();
             this.setState({
-                loading: false,
-                dataVehiculos: data
+               
+                dataVehiculos: data,
+                loading: true,
             })
             // console.log(data)
         }catch(error){
@@ -193,9 +194,9 @@ class Vehiculos extends React.Component{
         ];
       }
     render(){
-        // if(this.state.loading === true && this.state.dataVehiculos=== undefined){
-        //     return <PageLoading/>;
-        // }
+        if(this.state.loading === false){
+            return <PageLoading/>;
+        }
 
 
         // if(this.state.dataVehiculos.Vehiculos.length == 0){
@@ -221,7 +222,7 @@ class Vehiculos extends React.Component{
                                 <div className="input__Almacen">
                                 {/* <input id="buscar" type="text" placeholder="Buscar" value={this.state.buscar}
                                 onChange={this.handleChange}/> */}
-                                    <div align ="right" className="mr-4 mb-2">
+                                    <div align ="right" className="mr-4">
                                     {/* <label>AQUI FALTA REVISAR DONDE PONER EL ACCESO A ESTA VENTANA (QUE ES LA LISTA POR EMPRESA DEL USUARIO REGISTRADO)</label> */}
                                         
                                         {/* <LinkButton title="Nuevo Vehiculo" className="btn btn-outline-primary ml-1 mr-1" to= "/vehiculos/add"><i className="ml-1 fa fa-plus-square" ></i></LinkButton> */}
@@ -279,11 +280,12 @@ class Vehiculos extends React.Component{
                                         </div>
                                 </div>
                             </div>
+                            <div >
                             <VehiculosDeEmpresaList
                                 state = {this.state}
                                 vehiculosFiltrados = {vehiculosFiltrados}
                                 RemoveVehiculo = {this.RemoveVehiculo}
-                            />
+                            /></div>
                             {/* <div align ="right" >
                                 <label>Estado de Vehículos</label>
                                     <select onChange={this.EstadoChange} className="btn btn-outline-dark dropdown-toggle m-5" aria-haspopup="true" aria-expanded="false">

@@ -23,7 +23,7 @@ class Transportistas extends React.Component{
                 Transportistas:[]
             },
             return: "/transportistas/edit/",
-            loading: true,
+            loading: false,
             error:null,
         }
         this.handleSavePDF = this.handleSavePDF.bind(this);
@@ -40,13 +40,14 @@ class Transportistas extends React.Component{
     }
 
     obtenerTransportistas = async () =>{
-        this.setState({loading:true, error:null})
+        // this.setState({loading:true, error:null})
         try {
             const response = await fetch('/api/transportistas/');
             const data = await response.json();
             this.setState({
-                loading: false,
-                dataTransportistas: data
+                
+                dataTransportistas: data,
+                loading: true,
             })
             // console.log(data)
         }catch(error){
@@ -193,9 +194,9 @@ class Transportistas extends React.Component{
 
 
     render(){
-        // if(this.state.loading === true && this.state.dataTransportistas=== undefined){
-        //     return <PageLoading/>;
-        // }
+        if(this.state.loading === false ){
+            return <PageLoading/>;
+        }
 
 
         // if(this.state.dataTransportistas.Transportistas.length == 0){
@@ -277,10 +278,11 @@ class Transportistas extends React.Component{
                                     </div>
                                 </div>
                             </div>
+                            <div className="mt-1">
                         <TransportistasDeEmpresaList
                             state = {this.state}
                             transportistasFiltrados = {transportistasFiltrados}
-                        />
+                        /></div>
                         {/* <div align ="right" >
                             <label>Estado de Transportistas</label>
                                 <select onChange={this.EstadoChange} className="btn btn-outline-dark dropdown-toggle m-5" aria-haspopup="true" aria-expanded="false">
