@@ -9,6 +9,7 @@ import Modal from '../clientes/ClienteModal';
 // import Modal from '../Modal';
 import ProveedorEditar from './ProveedorEditar';
 import ProveedorNuevo from './ProveedorNuevo';
+import { BotonAdd, BotonEditar } from '../Plantillas/Botones';
 
 
 class ProveedoresLista extends React.Component{
@@ -43,7 +44,7 @@ class ProveedoresLista extends React.Component{
             this.setState({loading:true, error:null});
             try {
                 // const response = await fetch(`/api/clientes/${this.state.buscar}`);
-                const response = await fetch(`/api/proveedores/list/382`,[]);
+                const response = await fetch(`/api/proveedores/list/`,[]);
                 const data = await response.json();
                 //console.log(response.headers);
                 this.setState({
@@ -65,14 +66,14 @@ class ProveedoresLista extends React.Component{
         });
     }
 
-    handleOpenModal = (e) => {
-        console.log("Nombre Proveedor: ",e.target.value);
+    handleOpenModal = (reg) => {
+        console.log("Nombre Proveedor: ", reg.RazonSocial);
         this.setState({
             modalIsOpen:true,
             itemproveedor:{
                 ... this.state.itemproveedor,
-                nomproveedor: e.target.value,
-                idproveedor: e.target.id,
+                nomproveedor: reg.RazonSocial,
+                idproveedor: reg.IdProveedor,
             }
         })
     }
@@ -132,12 +133,17 @@ class ProveedoresLista extends React.Component{
                     <div className="m-5">
                             <div align ="right" className="mr-4 mb-2">
                                 {/* <Link className="btn btn-primary " to= "/nuevocliente">+ Nuevo Cliente</Link> */}
-                                <button 
+                                <BotonAdd 
+                                    title="Nuevo Proveedor"
+                                    type="button"
+                                    onClick={this.handleClickNuevo}>
+                                </BotonAdd>
+                                {/* <button 
                                 className="btn btn-outline-primary" 
                                 title="Nuevo Proveedor"
                                 onClick={this.handleClickNuevo}>
                                     <i className="fa fa-user-plus"></i>    
-                                </button>
+                                </button> */}
                             </div>
                             <div>
                                 <ReactTable
@@ -149,6 +155,38 @@ class ProveedoresLista extends React.Component{
                                 columns={[
                                     {
                                     columns: [
+                                        {
+                                            Header: "Acciones",
+                                            accessor: "IdProveedor",
+                                            // headerClassName:'card-header bg-dark text-white',
+                                            width:'90',
+                                            filterable: false,
+                                            Cell: (f) => {
+                                                
+                                                return (
+                                                    <div align="center">
+                                                        {/* <a href={`/cliente/${f.value}/editar`} className="badge badge-light">Ver Detalle</a> */}
+                                                        <BotonEditar 
+                                                            id={f.value} 
+                                                            value={f.original.RazonSocial} 
+                                                            onClick={
+                                                                ()=>{this.handleOpenModal(f.original)}
+                                                            } 
+                                                            title="Ver"
+                                                        />
+                                                        {/* <button 
+                                                        id={f.value} 
+                                                        value={f.original.RazonSocial} 
+                                                        onClick={this.handleOpenModal} 
+                                                        className="btn btn-outline-primary fas fa-eye"
+                                                        title="Ver"
+                                                        >
+                                                        </button> */}
+                                                    </div>
+                                                );
+                                            },
+                                        },
+
                                             {
                                                 Header: "RUC",
                                                 id:"Ruc",
@@ -238,30 +276,6 @@ class ProveedoresLista extends React.Component{
                                                     
                                                 // filterAll: true
                                             },
-                                            {
-                                                Header: "Acciones",
-                                                accessor: "IdProveedor",
-                                                // headerClassName:'card-header bg-dark text-white',
-                                                width:'90',
-                                                filterable: false,
-                                                Cell: (f) => {
-                                                    
-                                                    return (
-                                                        <div align="center">
-                                                            {/* <a href={`/cliente/${f.value}/editar`} className="badge badge-light">Ver Detalle</a> */}
-                                                            
-                                                            <button 
-                                                            id={f.value} 
-                                                            value={f.original.RazonSocial} 
-                                                            onClick={this.handleOpenModal} 
-                                                            className="btn btn-outline-primary fas fa-eye"
-                                                            title="Ver"
-                                                            >
-                                                            </button>
-                                                        </div>
-                                                    );
-                                                },
-                                            },
                                             
                                         ]
                                     },
@@ -295,7 +309,11 @@ class ProveedoresLista extends React.Component{
                                     :
                                     <Modal  isOpen={this.state.modalIsOpen} onClose={this.handleCloseModal}
                                         title="NUEVO PROVEEDOR" >
-                                        <ProveedorNuevo onClose={this.handleCloseModal} listaProveedores={this.listaProveedores}/>
+                                        <ProveedorNuevo 
+                                            onClose={this.handleCloseModal} 
+                                            listaProveedores={this.listaProveedores}
+                                            sw = 'ls_nuevo'
+                                        />
                                     </Modal>
 
                                 }

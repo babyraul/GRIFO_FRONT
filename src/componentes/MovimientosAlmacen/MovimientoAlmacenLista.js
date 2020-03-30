@@ -119,7 +119,7 @@ class MovimientoAlmacenLista extends React.Component{
             
             itemmovimientoalmacen:{
                 idmovimientoalmacen: reg.IdMovimientoAlmacen,
-                // nroserie: reg.Numero,
+                nroserie: reg.Numero,
             },
         })
 
@@ -761,7 +761,7 @@ class MovimientoAlmacenLista extends React.Component{
                                 {
                                     this.state.modalIsOpen && this.state.accion == 'Editar' ?
                                     <Modal   isOpen={this.state.modalIsOpen} onClose={this.handleCloseModal} width='900px'
-                                        title={`MODIFICAR: ${this.state.nroOC_Seleccionado}` }  >
+                                        title={`MODIFICAR: ${this.state.itemmovimientoalmacen.nroserie}` }  >
                                         <MovimientoAlmacenEditar 
                                                 onClose={this.handleCloseModal} 
                                                 cambiarAccion={this.cambiarAccion}

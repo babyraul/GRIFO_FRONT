@@ -22,7 +22,7 @@ class OrdenCompraEditar extends React.Component {
             dataDetalleOC: [],
             
             form: {
-                // accion: null,
+                accion: null,
                 modalProveedorIsOpen:false,
                 FechaActual: new Date(),
                 //datos item seleccionado
@@ -541,16 +541,27 @@ class OrdenCompraEditar extends React.Component {
     }
     
     
-    handleClickNuevoProveedor = (e)=>{
+    handleClickNuevoProveedor = ()=>{
         // e.preventDefault();
-        console.log('ingreso')
+        // console.log('ingreso')
         this.setState({
             form: {
                 ... this.state.form,
-                modalProveedorIsOpen:true
+                modalProveedorIsOpen:true,
+                accion: 'NuevoProveedor'
             }
         })
 
+    }
+    handleClickBuscarProveedor = ()=>{
+        // console.log('ingreso')
+        this.setState({
+            form: {
+                ... this.state.form,
+                modalProveedorIsOpen:true,
+                accion: 'BuscarProveedor'
+            }
+        })
     }
     
     AsignarValorDoc = (dataProveedor)=>{
@@ -730,9 +741,21 @@ class OrdenCompraEditar extends React.Component {
 
     }
 
-    handleAgregarItem = async (e) => {
-        e.preventDefault();
-        if(this.state.form.IdProducto){
+    handleAgregarItem = async () => {
+        if(! this.state.form.IdProducto){
+            swal({
+                title: 'Atención...! ',
+                text: `Elija un Producto...`,
+                icon:'error'
+            })
+
+        }else if(parseFloat(this.state.form.Cantidad) <= 0 || parseFloat(this.state.form.Precio) <= 0 ){
+            swal({
+                title: 'Atención...! ',
+                text: `Verifique valores de Precio y Cantidad...`,
+                icon:'error'
+            })
+        }else{
             try {
                 const config = {
                     method: 'POST',
@@ -755,7 +778,7 @@ class OrdenCompraEditar extends React.Component {
                 const response = await fetch(`/api/ordenescompra/detalleoc/add/`, config);
                 const rpta = await response.json();
                 if(rpta[0][0][0].estado == 'Insertado'){
-                    this.listaDetalleOC();
+                    await this.listaDetalleOC();
                     swal({
                         title: 'Atención...! ',
                         text: `Item agregado con éxito...`,
@@ -776,13 +799,7 @@ class OrdenCompraEditar extends React.Component {
                 });
             }
 
-        } else {
-            swal({
-                title: 'Atención.!',
-                text: `Elija un item para agregar...`,
-                icon:'info'
-            })
-        }
+        } 
     };
 
     handleCloseModalProv= ()=>{
@@ -824,6 +841,7 @@ class OrdenCompraEditar extends React.Component {
                 
                 handleClickRuc = {this.handleClickRuc}
                 handleClickNuevoProveedor = {this.handleClickNuevoProveedor}
+                handleClickBuscarProveedor = {this.handleClickBuscarProveedor}
                 AsignarValorDoc = {this.AsignarValorDoc}
                 listaProductos = {this.listaProductos}
                 listaAlmacenes = {this.listaAlmacenes}

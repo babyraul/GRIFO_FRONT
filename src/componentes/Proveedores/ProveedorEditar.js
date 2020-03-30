@@ -1,6 +1,6 @@
 import React from 'react';
 import ProveedorForm from './ProveedorForm';
-
+import swal from "sweetalert";
 
 class ProveedorEditar extends React.Component{
     
@@ -145,8 +145,8 @@ class ProveedorEditar extends React.Component{
     }
 
 
-    handleSubmit = async (e) => {
-        e.preventDefault();
+    handleSubmit = async () => {
+        // e.preventDefault();
         debugger;
         this.ActualizarProveedor();
     }
@@ -257,8 +257,14 @@ class ProveedorEditar extends React.Component{
             /* LUEGO DE REALIZAR LA ACTULIZACION REGRESAMOS A LA PAGINA DONDE LISTA LOS CLIENTES */
             /* ================================================================================= */
             // this.props.history.push('/listaclientes');
-            this.props.listaProveedores();
             this.props.onClose();
+            await this.props.listaProveedores();
+            swal({
+                title: 'Atención.!',
+                text: `Item actualizado exitosamente...`,
+                icon:'success'
+            })
+
 
 
         } catch (error) {
