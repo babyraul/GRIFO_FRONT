@@ -228,9 +228,13 @@ class MovimientoAlmacenForm extends React.Component {
                             {/* footer */}
                             <div className="form-row mt-1">
                                 <div className="col">
-                                    <div class="card">
-                                        <div class="card-body" >
-                                            Aqui va los subtotales y totales
+                                    <div className="card">
+                                        <div className="card-body" >
+                                            <div className="d-flex justify-content-around p-2">
+                                                <p> {`Sub Total: ${this.props.form.SubTotal}`} </p>
+                                                <p> {`IGV: ${this.props.form.IGV}`} </p>
+                                                <p> {`Total: ${this.props.form.Total}`} </p>                                                    
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
