@@ -222,7 +222,10 @@ class MovimientoAlmacenForm extends React.Component {
 
                             {/* lista de items */}
                             <div className="form-row">
-                                <MovimientoAlmacenDetalle data = {this.props.dataDetalleMovimientoAlmacen} />
+                                <MovimientoAlmacenDetalle 
+                                    data = {this.props.dataDetalleMovimientoAlmacen}
+                                    handleEliminarItem = {this.props.handleEliminarItem}
+                                 />
                             </div>
 
                             {/* footer */}

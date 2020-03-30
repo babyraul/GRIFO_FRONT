@@ -1,6 +1,6 @@
 import React from 'react';
 import ProveedorForm from './ProveedorForm';
-
+import swal from "sweetalert";
 
 class ProveedorNuevo extends React.Component{
     
@@ -147,8 +147,8 @@ class ProveedorNuevo extends React.Component{
     }
 
 
-    handleSubmit = async (e) => {
-        e.preventDefault();
+    handleSubmit = async () => {
+        // e.preventDefault();
         debugger;
         this.crearProveedor();
     }
@@ -212,12 +212,18 @@ class ProveedorNuevo extends React.Component{
                     }
                 })
                 const obtForm = this.state.form
-                if (this.props.sw) {
-                    this.props.listaProveedores();
-                }else{
+                if (this.props.sw === 'ls_nuevo') {
+                    await this.props.listaProveedores();
+                    this.props.onClose();
+                    swal({
+                        title: 'Atención.!',
+                        text: `Item creado exitosamente...`,
+                        icon:'success'
+                    })
+                }else if(this.props.sw === 'oc_nuevo'){
                     this.props.AsignarValorDoc(obtForm);
+                    this.props.onClose();
                 }
-                await this.props.onClose();
             }
 
 

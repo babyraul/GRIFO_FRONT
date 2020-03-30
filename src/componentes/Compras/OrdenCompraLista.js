@@ -624,7 +624,7 @@ async sendemail(data) {
                                                 width:'130',
                                                 accessor: d => d.RucProveedor,
                                                 filterMethod: (filter, rows) =>
-                                                    matchSorter(rows, filter.value, { keys: ["RucProveedor"] }),
+                                                    matchSorter(rows, filter.value, { keys: ["Ruc"] }),
                                                 filterAll: true,
                                                 getProps: (state, rowInfo, column) => {
                                                     return {

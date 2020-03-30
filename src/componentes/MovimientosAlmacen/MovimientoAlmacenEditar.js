@@ -481,53 +481,122 @@ class MovimientoAlmacenEditar extends React.Component{
         });
     }
 
-    handleAgregarItem = async (e) => {
-        e.preventDefault();
-        debugger
-        try {
-            const config = {
-                method: 'POST',
-                headers: {
-                    'Accept': 'application/json',
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({
-                    IdDetalleMovimientosAlmacen: "1",
-                    FechaCaducidad: null,
-                    IdMovimientoAlmacen: this.state.form.IdMovimientoAlmacen,
-                    IdProducto: this.state.form.IdProducto,
-                    IdLote: this.state.form.IdLote,
-                    IdPresentacion: this.state.form.IdPresentacion,
-                    IdUnidad: this.state.form.IdUnidad,
-                    IdStock: this.state.form.IdStock,
-                    Cantidad: this.state.form.Cantidad,
-                    Precio: this.state.form.Precio,
-                    Total: parseFloat(this.state.form.Precio) * parseFloat(this.state.form.Cantidad),
-                })
-            };
+    handleEliminarItem =  (reg) => {
+        debugger   
+        // reg.preventDefault();
+        swal({
+            title: 'Atención...! ',
+            text: `Desea Eliminar el item ${reg.NomProducto}?`,
+            icon:'error',
+            buttons: [
+                'No',
+                'Si'
+              ],
+        }).then((isConfirm)=>{
             debugger
-            const response = await fetch(`/api/movimientosalmacen/detallemovimiento/add/`, config);
-            const rpta = await response.json();
-            if(rpta[0][0][0].estado == 'Insertado'){
-                this.listaDetalleMovimientoAlmacen()
-                swal({
-                    title: 'Atención...! ',
-                    text: `Item agregado con éxito...`,
-                    icon:'success'
-                })
-            }else if(rpta[0][0][0].estado == 'Duplicado') {
-                swal({
-                    title: 'Atención...! ',
-                    text: `El item elegido ya está en lista...`,
-                    icon:'error'
-                })
+            if(isConfirm){
+                this.eliminarItem(reg);
             }
+        })
 
+    }
+
+    eliminarItem = async (reg) => {
+        var id = reg.IdDetalleMovimientosAlmacen
+        console.log(reg);
+        try {
+            if(id){
+                const response= await fetch(`/api/movimientosalmacen/detallemovimiento/delete/${id}`,{
+                    method:"DELETE",
+                    headers: {
+                        Accept: "application/json",
+                        "Content-Type": "application/json"
+                    }
+                });
+                const rpta = await response.json();
+                debugger
+
+                if(rpta){
+                    await this.listaDetalleMovimientoAlmacen();
+                    swal({
+                        title: 'Atención...! ',
+                        text: `Item eliminado correctamente...`,
+                        icon:'success'
+                    })
+                }
+                console.log(rpta);
+            }
         } catch (error) {
-            // this.setState({
-            //     loading: false,
-            //     error: error,
-            // });
+            this.setState({
+                loading: false,
+                error: error
+            });
+        }
+
+    }
+
+    handleAgregarItem = async () => {
+        if(! this.state.form.IdProducto){
+            swal({
+                title: 'Atención...! ',
+                text: `Elija un Producto...`,
+                icon:'error'
+            })
+
+        }else if(parseFloat(this.state.form.Cantidad) <= 0 || parseFloat(this.state.form.Precio) <= 0 ){
+            swal({
+                title: 'Atención...! ',
+                text: `Verifique valores de Precio y Cantidad...`,
+                icon:'error'
+            })
+        }else{
+            debugger
+            try {
+                const config = {
+                    method: 'POST',
+                    headers: {
+                        'Accept': 'application/json',
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        IdDetalleMovimientosAlmacen: "1",
+                        FechaCaducidad: null,
+                        IdMovimientoAlmacen: this.state.form.IdMovimientoAlmacen,
+                        IdProducto: this.state.form.IdProducto,
+                        IdLote: this.state.form.IdLote,
+                        IdPresentacion: this.state.form.IdPresentacion,
+                        IdUnidad: this.state.form.IdUnidad,
+                        IdStock: this.state.form.IdStock,
+                        Cantidad: this.state.form.Cantidad,
+                        Precio: this.state.form.Precio,
+                        Total: parseFloat(this.state.form.Precio) * parseFloat(this.state.form.Cantidad),
+                    })
+                };
+                debugger
+                const response = await fetch(`/api/movimientosalmacen/detallemovimiento/add/`, config);
+                const rpta = await response.json();
+                if(rpta[0][0][0].estado == 'Insertado'){
+                    await this.listaDetalleMovimientoAlmacen()
+                    swal({
+                        title: 'Atención...! ',
+                        text: `Item agregado con éxito...`,
+                        icon:'success'
+                    })
+                }else if(rpta[0][0][0].estado == 'Duplicado') {
+                    swal({
+                        title: 'Atención...! ',
+                        text: `El item elegido ya está en lista...`,
+                        icon:'error'
+                    })
+                }
+    
+            } catch (error) {
+                console.error(error.message)
+                // this.setState({
+                //     loading: false,
+                //     error: error,
+                // });
+            }
         }
     };
 
@@ -640,6 +709,7 @@ class MovimientoAlmacenEditar extends React.Component{
                         handleSubmit = {this.handleSubmit}
                         handleChangeForm = {this.handleChangeForm}
                         handleChange_SelectSearch = {this.handleChange_SelectSearch}
+                        handleEliminarItem = {this.handleEliminarItem}
     
                     />
                 </div>

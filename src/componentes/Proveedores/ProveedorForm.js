@@ -200,8 +200,8 @@ class ProveedorForm extends React.Component{
                     </div>
                 </div>
                 <div className="m-2" align="center">
-                    <button type="submit" onClick={this.props.onClose} className="btn btn-secondary mr-2">Cancelar</button>
-                    <button type="submit" onClick={this.props.onSubmit} className="btn btn-primary">{this.props.accion}</button>
+                    <button type="button" onClick={this.props.onClose} className="btn btn-secondary mr-2">Cancelar</button>
+                    <button type="button" onClick={this.props.onSubmit} className="btn btn-primary">{this.props.accion}</button>
                     {this.props.respuestaInsert== -1 && <p className="text-danger">Proveedor Duplicado !!!</p>}
                 </div>
                 {this.props.error && <p className="text-danger">{this.props.error.message}</p>}
