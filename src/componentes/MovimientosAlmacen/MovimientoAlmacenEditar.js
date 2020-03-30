@@ -3,6 +3,7 @@ import MovimientoAlmacenForm from "./MovimientoAlmacenForm"
 import swal from "sweetalert";
 import PageLoading from '../PageLoading';
 
+import { calcularVenta} from "../../helpers/calcularVenta";
 
 class MovimientoAlmacenEditar extends React.Component{
 
@@ -45,6 +46,14 @@ class MovimientoAlmacenEditar extends React.Component{
                 id_SelectSearch: null,
                 Precio: 0.00,
                 Cantidad: 0.00,
+
+                Total: 0.00,
+                SubTotal: 0.00,
+                IGV: 0.00,
+
+                vTotal: 0.00,
+                vSubTotal: 0.00,
+                vIGV: 0.00
             }
 
         }
@@ -150,6 +159,7 @@ class MovimientoAlmacenEditar extends React.Component{
                     loading: false,
                     dataDetalleMovimientoAlmacen: data[1],
                 });
+                this.calcularTotales(data[1])
             }else{
                 console.log("data vacia")
             }
@@ -520,6 +530,62 @@ class MovimientoAlmacenEditar extends React.Component{
             // });
         }
     };
+
+    calcularTotales (items) {
+        // debugger
+          var lista = items.map(item=>{
+              const {
+                  Cantidad,
+                  Precio,
+                  } = item
+              return({
+                  PrecioVenta: parseFloat(Precio),
+                  Tributos: [1],
+                  TasaISC: 0,
+                  Cantidad: parseFloat(Cantidad),
+                  Gratuito: 0,
+                  Descuento: 0,
+                  IdAfectacionIgv: 1
+              })
+          })
+      
+        const detalle ={
+            Items:lista
+        }
+      
+        const totalesMA = calcularVenta(detalle);
+
+        this.setState({
+            form: {
+                ... this.state.form,
+                vSubTotal: totalesMA.Gravadas, 
+                vIGV: totalesMA.IGV, 
+                vTotal: totalesMA.Total, 
+
+                SubTotal: totalesMA.Gravadas.toLocaleString("en", {
+                                            minimumFractionDigits: 2,
+                                            maximumFractionDigits: 2
+                                            }
+                ),
+                IGV: totalesMA.IGV.toLocaleString("en", {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                    }
+                ),
+                Total: totalesMA.Total.toLocaleString("en", {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                    }
+                ),
+
+            }
+        })
+    }
+
+
+
+
+
     render(){
         // debugger
         if(this.state.error){
