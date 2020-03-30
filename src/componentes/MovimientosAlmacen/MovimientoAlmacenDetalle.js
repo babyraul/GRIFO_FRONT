@@ -49,10 +49,9 @@ function MovimientoAlmacenDetalle(props){
                                         <BotonDeletePequeno
                                             title = "Eliminar"
                                             type = 'button'
-                                            // onClick={
-                                            //     ()=>props.handleEliminarItem(
-                                            //     f.original)
-                                            // }
+                                            onClick={
+                                                ()=>props.handleEliminarItem(f.original)
+                                            }
                                         />
                                 </div>
                             )                                            

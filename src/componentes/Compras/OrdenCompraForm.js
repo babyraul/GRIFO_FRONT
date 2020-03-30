@@ -4,15 +4,12 @@ import ListItems from './ListItems'
 import DatePicker from "react-datepicker";
 import NumericInput from 'react-numeric-input';
 import ProveedorNuevo from "../Proveedores/ProveedorNuevo";
+import ProveedorSearch from "../Proveedores/ProveedoresListaSearch";
 import ModalProveedor from "../clientes/ClienteModal";
 import { 
-        BotonEditar, 
-        BotonDelete, 
-        BotonAdd, 
-        BotonLetras,
-        BotonAddCliente, 
         BotonAddProveedor,
-        BotonAddPequeño
+        BotonAddPequeño,
+        BotonSearchProveedor,
     } from '../Plantillas/Botones';
 
 class OrdenCompraForm extends React.Component{
@@ -57,10 +54,10 @@ class OrdenCompraForm extends React.Component{
                                                         onChange={this.props.handleChangeForm} 
                                                         type="text" 
                                                         value= {this.props.form.Ruc}
-                                                        disabled={this.props.form.inactivo}
+                                                        disabled= {true}//{this.props.form.inactivo}
                                                         maxLength="11"
                                                 />
-                                                <div className="form-group-append">
+                                                {/* <div className="form-group-append">
                                                     <button 
                                                         type="button" 
                                                         className="btn btn-outline-secondary "
@@ -69,15 +66,23 @@ class OrdenCompraForm extends React.Component{
                                                     >
                                                     <i className="fas fa-search"/>
                                                     </button>
-                                                </div>
+                                                </div> */}
                                             </div>
                                         </div>
                                         <div className="col-3 mt-4">
                                                 <BotonAddProveedor
                                                     type="button"
                                                     name="BtnAddProveedor"
+                                                    className="mr-2 mt-2"
                                                     onClick={this.props.handleClickNuevoProveedor}
                                                     title="agregar proveedor"
+                                                />
+                                                <BotonSearchProveedor
+                                                    type="button"
+                                                    name="BtnAddProveedor"
+                                                    className="mt-2"
+                                                    onClick={this.props.handleClickBuscarProveedor}
+                                                    title="buscar proveedor"                                                
                                                 />
                                         </div>
                                     </div>
@@ -264,10 +269,11 @@ class OrdenCompraForm extends React.Component{
                                                 onFocus={e=> e.target.select()}
                                             />
                                         </div>
-                                        <div className="col-1 mt-4">
+                                        <div className="col-1">
                                             <BotonAddPequeño 
                                                 title="agregar item"
                                                 type="button"
+                                                className="mt-4"
                                                 onClick={this.props.handleAgregarItem}
                                             />
                                         </div>                        
@@ -306,15 +312,25 @@ class OrdenCompraForm extends React.Component{
                     <button type="button" className="btn btn-secondary mr-2" onClick={this.props.handleCloseModalOC}>Cancelar</button>
                     <button type="button" className="btn btn-info" onClick={this.props.handleSubmit}>{this.props.accion=='Nuevo'? 'Crear OC': 'Actualizar OC'}</button>
                 </div>
-            
-                {<ModalProveedor  isOpen={this.props.form.modalProveedorIsOpen} onClose={this.props.handleCloseModalProv}
-                                title="NUEVO PROVEEDOR" >
-                                <ProveedorNuevo 
-                                    onClose={this.props.handleCloseModalProv} 
-                                    NumeroDocumento={this.props.form.Ruc}
-                                    AsignarValorDoc = {this.props.AsignarValorDoc}
-                                />
-                </ModalProveedor>}
+                {
+                    this.props.form.accion === 'NuevoProveedor' ?
+                    <ModalProveedor  isOpen={this.props.form.modalProveedorIsOpen} onClose={this.props.handleCloseModalProv}
+                                    title="NUEVO PROVEEDOR" >
+                                    <ProveedorNuevo 
+                                        onClose={this.props.handleCloseModalProv} 
+                                        NumeroDocumento={this.props.form.Ruc}
+                                        AsignarValorDoc = {this.props.AsignarValorDoc}
+                                        sw = 'oc_nuevo'
+                                    />
+                    </ModalProveedor> :
+                    <ModalProveedor  isOpen={this.props.form.modalProveedorIsOpen} onClose={this.props.handleCloseModalProv}
+                                    title="BUSCAR PROVEEDOR" >
+                                    <ProveedorSearch 
+                                        onClose={this.props.handleCloseModalProv}
+                                        form = {this.props.form}
+                                    />
+                    </ModalProveedor>
+                }
 
             </div>
 
