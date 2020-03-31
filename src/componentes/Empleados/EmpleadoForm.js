@@ -175,6 +175,11 @@ class EmpleadoForm extends React.Component {
                 </div>
               </div>
 
+              <div className="EmpleadoBoton">
+                {this.props.CambiarEstadoEmpleado?this.props.CambiarEstadoEmpleado:null}
+                <BotonGuardarLetras type="submit" className="ml-2"/>
+              </div>
+
             </div>
           </form>
         
