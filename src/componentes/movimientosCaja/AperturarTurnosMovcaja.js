@@ -1833,7 +1833,7 @@ class AperturarTurnosMovcaja extends React.Component{
                                 {/* <option value="Entrada" >Entrada</option>
                                 <option value="Salida" >Salida</option> */}
                             {/* </select> */}
-                            <BotonCerrarCajaLetras className="ml-5 mt-1" onClick={this.handleClickNuevoCierre}/>
+                            <BotonCerrarCajaLetras className="ml-5 mt-1" onClick={this.handleClickNuevoCierre} title="Cerrar Caja"/>
                         </div>
                         <div className="preventa__tipo--comprobante">
                                     <MovimientosCaja 
@@ -2104,55 +2104,55 @@ class TurnoCierre extends React.Component{ //Va todo el formulario de cierre de 
                     <div className="tab-content" id="pills-tabContent">
                     {/* Se va a mostrar el MONTO INICIAL, LOS MONTOS FINALES DEL SISTEMA y se va a ingresa MONTOS FISICOS, En una TABLA, para saber si cuadran */}
                     <div className="tab-pane fade show active" id="pills-montos" role="tabpanel" aria-labelledby="pills-Montos-tab">
-                        <div className="row form-group col-12">
-                            <div className="col-5"></div>
+                        
+                            <div align="center">
                                 <b>Monto Apertura: {this.props.state.MontoInicial} </b> 
-                            <table className="table table-hover">
-                                <thead className="text-center col-12">
+                            </div><table className="table table-hover">
+                                <thead className="text-center">
                                     <tr>
-                                        <th width="75%" text="center" align="center" scope="col">Tipo de monto</th>
-                                        <th width="15%" scope="col" align="center">Monto Sistema</th>
-                                        <th width="10%" scope="col" > Monto Físico</th>
+                                        <th text="center" align="center" scope="col-6">Tipo de monto</th>
+                                        <th scope="col-2" align="center">Monto Sistema</th>
+                                        <th scope="col-1" > Monto Físico</th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     <tr>
-                                        <td align="center"><img src={EfectivoLogo}/>Efectivo</td>
+                                        <td><img src={EfectivoLogo}/>Efectivo</td>
                                         <td align="center">S/. {this.props.state.MontoFinalEfectivoSistema.toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2})}</td>
                                         <td>
                                             <input onFocus={(e) => e.target.select()}className="input__linea" disabled={!this.props.state.ArqueoShow} onChange={this.props.handleChange} type="number" placeholder="Monto Físico" name="MontoFinalEfectivoFisico" value={this.props.state.MontoFinalEfectivoFisico}></input>
                                         </td>
                                     </tr>
                                     <tr>
-                                        <td align="center"><img src={MasterCardLogo}/>Tarjeta MasterCard  </td>
+                                        <td><img src={MasterCardLogo}/>Tarjeta MasterCard  </td>
                                         <td align="center">S/. {this.props.state.MontoFinalTarjetaMasterCardSistema.toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2})}</td>
                                         <td>
                                             <input onFocus={(e) => e.target.select()}className="input__linea" onChange={this.props.handleChange} type="number" placeholder="MasterCard" name="MontoFinalTarjetaMasterCardFisico"  defaultValue={this.props.state.MontoFinalTarjetaMasterCardFisico}></input>
                                         </td>
                                     </tr>
                                     <tr>
-                                        <td align="center"><img src={VisaLogo}/>Tarjeta Visa </td>
+                                        <td><img src={VisaLogo}/>Tarjeta Visa </td>
                                         <td align="center">S/. {this.props.state.MontoFinalTarjetaVisaSistema.toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2})}</td>
                                         <td>
                                             <input onFocus={(e) => e.target.select()}className="input__linea" onChange={this.props.handleChange} type="number" placeholder="Visa" name="MontoFinalTarjetaVisaFisico"  defaultValue={this.props.state.MontoFinalTarjetaVisaFisico}></input>
                                         </td>
                                     </tr>
                                     <tr>
-                                        <td align="center"><img src={AmericanLogo}/>Tarjeta American Express </td>
+                                        <td><img src={AmericanLogo}/>Tarjeta American Express </td>
                                         <td align="center">S/. {this.props.state.MontoFinalTarjetaAmericanSistema.toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2})}</td>
                                         <td>
                                             <input onFocus={(e) => e.target.select()}className="input__linea" onChange={this.props.handleChange} type="number" placeholder="American Express" name="MontoFinalTarjetaAmericanFisico"  defaultValue={this.props.state.MontoFinalTarjetaAmericanFisico}></input>
                                         </td>
                                     </tr>
                                     <tr>
-                                        <td align="center"><img src={otrasTarjetas}/>Otra Tarjeta </td>
+                                        <td><img src={otrasTarjetas}/>Otra Tarjeta </td>
                                         <td align="center">S/. {this.props.state.MontoFinalOtraTarjetaSistema.toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2})}</td>
                                         <td>
                                             <input onFocus={(e) => e.target.select()}className="input__linea" onChange={this.props.handleChange} type="number" placeholder="Otra Tarjeta" name="MontoFinalOtraTarjetaFisico"  defaultValue={this.props.state.MontoFinalOtraTarjetaFisico}></input>
                                         </td>
                                     </tr>
                                     <tr>
-                                        <td align="center"><img src={credito}/>Ventas a Crèdito </td>
+                                        <td><img src={credito}/>Ventas a Crèdito </td>
                                         <td align="center">S/. {this.props.state.MontoFinalCreditoSistema.toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2})}</td>
                                         {/* <td>
                                             <input onChange={this.props.handleChange} type="number" placeholder="Otra Tarjeta" name="MontoFinalOtraTarjetaFisico"  defaultValue={this.props.state.MontoFinalOtraTarjetaFisico}></input>
@@ -2160,84 +2160,91 @@ class TurnoCierre extends React.Component{ //Va todo el formulario de cierre de 
                                     </tr>
                                 </tbody>
                             </table>  
-                            <div className="col-3"></div>
-                            <label>Monto Final Total Sistema:  {(parseFloat(this.props.state.MontoFinalTotal)).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2})} </label> 
-                            <div className="col-3"></div>
-                                <label>Monto Final Total Físico:  {( parseFloat(this.props.state.MontoFinalEfectivoFisico) +
+                            <div align="center">
+                                <label >Monto Final Total Sistema:  {(parseFloat(this.props.state.MontoFinalTotal)).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2})} </label> 
+                            </div>
+                            <div align="center">
+                                <label >Monto Final Total Físico:  {( parseFloat(this.props.state.MontoFinalEfectivoFisico) +
                                                             parseFloat(this.props.state.MontoFinalTarjetaMasterCardFisico) +
                                                             parseFloat(this.props.state.MontoFinalTarjetaVisaFisico) +
                                                             parseFloat(this.props.state.MontoFinalTarjetaAmericanFisico) +
                                                             parseFloat(this.props.state.MontoFinalOtraTarjetaFisico)).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2})} </label>      
+                            </div>
                             <div className="col-3"></div>
-                            <div className="row form-group col-12">
-                                <div className="col-6"></div>
+                            <div align="center" className="mb-4">
                                 <BotonCerrarCajaLetras type="submit"/>   
                             </div>
-                            
-                        </div>
                     </div>
                     
                     {/* Aqui va el arqueo de caja, donde se van a colocar la cantidad de cada moneda/billete */}
                     <div  className="tab-pane fade" id="pills-arqueo" role="tabpanel" aria-labelledby="pills-Arqueo-tab">
-                        <div className="row form-group col-12">
+                            <div align="right">
+                                <BotonLetrasVerdeOscuro
+                                    onClick={this.props.CalcularArqueo}
+                                    className="mt-2 mb-2 mr-2"
+                                >
+                                    Calcular
+                                </BotonLetrasVerdeOscuro>
+                                {/* <button className="btn btn-outline-primary fas fa-arrow-alt-circle-up" > Calcular</button> */}
+                            </div>
                             <table className="table table-hover">
-                                <thead className="text-center col-12">
+                                <thead className="text-center">
                                     <tr>
-                                        <th width="40%" text="center" align="center" scope="col">Billete</th>
-                                        <th width="10%" scope="col" align="center">Cantidad</th>
-                                        <th width="40%" text="center" align="center" scope="col">Monedas</th>
-                                        <th width="10%" scope="col" align="center">Cantidad</th>
+                                        <th scope="col-1" text="center" align="center">Billete</th>
+                                        <th scope="col-1" align="center">Cantidad</th>
+                                        <th scope="col-1" text="center" align="center">Monedas</th>
+                                        <th scope="col-1" align="center">Cantidad</th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     <tr>
                                         <td align="center"><img src={Doscientos}/></td>
                                         <td align="center">
-                                            <input onFocus={(e) => e.target.select()}className="input__linea" placeholder="Billetes de S/200" type="number" name="billetes200" defaultValue={this.props.state.billetes200} onChange={this.props.handleChangeArqueo} min={0}></input>
+                                            <input onFocus={(e) => e.target.select()}className="input__linea col-6" placeholder="Billetes de S/200" type="number" name="billetes200" defaultValue={this.props.state.billetes200} onChange={this.props.handleChangeArqueo} min={0}></input>
                                         </td>
                                         <td align="center"><img src={Cinco}/></td>
                                         <td align="center">
-                                            <input onFocus={(e) => e.target.select()}className="input__linea" placeholder="Monedas de S/5" type="number" name="monedas5" defaultValue={this.props.state.monedas5} onChange={this.props.handleChangeArqueo}  min={0}></input>
+                                            <input onFocus={(e) => e.target.select()}className="input__linea col-6" placeholder="Monedas de S/5" type="number" name="monedas5" defaultValue={this.props.state.monedas5} onChange={this.props.handleChangeArqueo}  min={0}></input>
                                         </td>
                                     </tr>
                                     <tr>
                                         <td align="center"><img src={Cien}/></td>
                                         <td align="center">
-                                            <input onFocus={(e) => e.target.select()}className="input__linea" placeholder="Billetes de S/100" type="number" name="billetes100" defaultValue={this.props.state.billetes100} onChange={this.props.handleChangeArqueo} min={0}></input>
+                                            <input onFocus={(e) => e.target.select()}className="input__linea col-6" placeholder="Billetes de S/100" type="number" name="billetes100" defaultValue={this.props.state.billetes100} onChange={this.props.handleChangeArqueo} min={0}></input>
                                         </td>
                                         <td align="center"><img src={Dos}/></td>
                                         <td align="center">
-                                            <input onFocus={(e) => e.target.select()}className="input__linea" placeholder="Monedas de S/2"type="number" name="monedas2" defaultValue={this.props.state.monedas2} onChange={this.props.handleChangeArqueo}  min={0}></input>
+                                            <input onFocus={(e) => e.target.select()}className="input__linea col-6" placeholder="Monedas de S/2"type="number" name="monedas2" defaultValue={this.props.state.monedas2} onChange={this.props.handleChangeArqueo}  min={0}></input>
                                         </td>
                                     </tr>
                                     <tr>
                                         <td align="center"><img src={Cincuenta}/></td>
                                         <td align="center">
-                                            <input onFocus={(e) => e.target.select()}className="input__linea" placeholder="Billetes de S/50" type="number" name="billetes50" defaultValue={this.props.state.billetes50} onChange={this.props.handleChangeArqueo}  min={0} ></input>
+                                            <input onFocus={(e) => e.target.select()}className="input__linea col-6" placeholder="Billetes de S/50" type="number" name="billetes50" defaultValue={this.props.state.billetes50} onChange={this.props.handleChangeArqueo}  min={0} ></input>
                                         </td>
                                         <td align="center"><img src={Uno}/></td>
                                         <td align="center">
-                                            <input onFocus={(e) => e.target.select()}className="input__linea" placeholder="Monedas de S/1"type="number" name="monedas1" defaultValue={this.props.state.monedas1} onChange={this.props.handleChangeArqueo}  min={0}></input>
+                                            <input onFocus={(e) => e.target.select()}className="input__linea col-6" placeholder="Monedas de S/1"type="number" name="monedas1" defaultValue={this.props.state.monedas1} onChange={this.props.handleChangeArqueo}  min={0}></input>
                                         </td>
                                     </tr>
                                     <tr>
                                         <td align="center"><img src={Veinte}/></td>
                                         <td align="center">
-                                            <input onFocus={(e) => e.target.select()}className="input__linea" placeholder="Billetes de S/20" type="number" name="billetes20" defaultValue={this.props.state.billetes20} onChange={this.props.handleChangeArqueo}  min={0}></input>
+                                            <input onFocus={(e) => e.target.select()}className="input__linea col-6" placeholder="Billetes de S/20" type="number" name="billetes20" defaultValue={this.props.state.billetes20} onChange={this.props.handleChangeArqueo}  min={0}></input>
                                         </td>
                                         <td align="center"><img src={CincuentaM}/></td>
                                         <td align="center">
-                                            <input onFocus={(e) => e.target.select()}className="input__linea" placeholder="Monedas de S/0.50" type="number" name="monedas05" defaultValue={this.props.state.monedas05} onChange={this.props.handleChangeArqueo}  min={0}></input>
+                                            <input onFocus={(e) => e.target.select()}className="input__linea col-6" placeholder="Monedas de S/0.50" type="number" name="monedas05" defaultValue={this.props.state.monedas05} onChange={this.props.handleChangeArqueo}  min={0}></input>
                                         </td>
                                     </tr>
                                     <tr>
                                         <td align="center"><img src={Diez}/></td>
                                         <td align="center"> 
-                                            <input onFocus={(e) => e.target.select()}className="input__linea" placeholder="Billetes de S/10" type="number" name="billetes10" defaultValue={this.props.state.billetes10} onChange={this.props.handleChangeArqueo} min={0}></input>
+                                            <input onFocus={(e) => e.target.select()}className="input__linea col-6" placeholder="Billetes de S/10" type="number" name="billetes10" defaultValue={this.props.state.billetes10} onChange={this.props.handleChangeArqueo} min={0}></input>
                                         </td>
                                         <td align="center"><img src={VeinteM}/></td>
                                         <td align="center">
-                                            <input onFocus={(e) => e.target.select()}className="input__linea" placeholder="Monedas de S/0.20" type="number" name="monedas02" defaultValue={this.props.state.monedas02} onChange={this.props.handleChangeArqueo}  min={0}></input>
+                                            <input onFocus={(e) => e.target.select()}className="input__linea col-6" placeholder="Monedas de S/0.20" type="number" name="monedas02" defaultValue={this.props.state.monedas02} onChange={this.props.handleChangeArqueo}  min={0}></input>
                                         </td>
                                     </tr>
                                     <tr>
@@ -2245,21 +2252,12 @@ class TurnoCierre extends React.Component{ //Va todo el formulario de cierre de 
                                         <td align="center"></td>
                                         <td align="center"><img src={DiezM}/></td>
                                         <td align="center">
-                                            <input onFocus={(e) => e.target.select()} className="input__linea" placeholder="Monedas de S/0.10" type="number" name="monedas01" defaultValue={this.props.state.monedas01} onChange={this.props.handleChangeArqueo}  min={0}></input>
+                                            <input onFocus={(e) => e.target.select()} className="input__linea col-6" placeholder="Monedas de S/0.10" type="number" name="monedas01" defaultValue={this.props.state.monedas01} onChange={this.props.handleChangeArqueo}  min={0}></input>
                                         </td>
                                     </tr>
                                 </tbody>
                             </table> 
-                            <div className="row form-group col-12">
-                                <div className="col-6"></div>
-                                <BotonLetrasVerdeOscuro
-                                    onClick={this.props.CalcularArqueo}
-                                >
-                                    Calcular
-                                </BotonLetrasVerdeOscuro>
-                                {/* <button className="btn btn-outline-primary fas fa-arrow-alt-circle-up" > Calcular</button> */}
-                            </div>
-                        </div> 
+                            
                     </div>  
                 </div>
             </form>
