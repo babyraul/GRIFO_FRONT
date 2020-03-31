@@ -292,7 +292,7 @@ class Kardex extends React.Component{
                 }
             }else{
                 items[i].CostoTotalEntrada = items[i].CantidadEntrada * items[i].CostoUnitarioEntrada
-                if (i==1) {
+                if (!items[i-1]) {
                     items[i].CantidadSaldo = items[i].CantidadEntrada
                     items[i].CostoUnitarioSaldo = items[i].CostoUnitarioEntrada
                     items[i].CostoTotalSaldo = items[i].CantidadSaldo * items[i].CostoUnitarioSaldo
