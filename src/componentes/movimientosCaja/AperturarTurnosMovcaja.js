@@ -1967,7 +1967,7 @@ class MovimientosCaja extends React.Component{
                                     {/* Si es configurable, se debe cambiar la confirmacion de dos lineas de abajo */}
                                     {/* <div className="col-10"></div> */}
                                     <div align="right">
-                                        <BotonAdd className=""/>
+                                        <BotonAdd className="mt-2 mb-2"/>
                                     </div> 
                                 </div>
                                 
@@ -2073,7 +2073,13 @@ class TurnoApertura extends React.Component{ //Va todo el formulario de apertura
                                     onChange={this.props.handleChange}
                                     />
                             </div>
-                                <BotonAperturar title="Aperturar Caja" className="ml-4 mt-2" hidden={this.props.state.GuardarEnAperturarCaja} type="button" onClick={this.props.AperturarTurno}/>
+                                </div>
+                            <div align="right">
+                                <BotonAperturar title="Aperturar Caja" 
+                                className="ml-4 mt-2" 
+                                // hidden={this.props.state.GuardarEnAperturarCaja} 
+                                type="button" 
+                                onClick={this.props.AperturarTurno}/> 
                             </div>
                     </div>
                 </form>
