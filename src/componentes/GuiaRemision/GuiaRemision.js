@@ -324,7 +324,7 @@ class GuiaRemision extends React.Component{
             fetch(`/api/ventas/detalles/${IdRegistroVentas}`)
             .then(response => response.json())
             .then(async DetallesVenta =>{
-                // console.log(DetallesVenta.respuesta[0].IdStock)
+                console.log(DetallesVenta)
                 await this.ObtenerIdAlmacenPorIdStock(DetallesVenta.respuesta[0].IdStock)
                 //Debo mandarlo al back para que el mysql pueda traer el IdAlmacn, guardarlo y actualizar el ubigeo copiarlo abajo en detalle vale
                 this.setState({

@@ -852,7 +852,7 @@ InputCantidadDetalleChange = (event,item) => {
         try {
             const response = await fetch(`/api/vales/productosVale`);
             const data = await response.json();
-            // console.log(data)
+            console.log(data)
             this.setState({
               loading: false,
                 dataProductos: data

@@ -102,6 +102,7 @@ class AperturarTurnosMovcaja extends React.Component{
             TipoMovimiento:'Entrada',
             Monto:0,
             Observacion:'',
+            cargaronMovimientos:false,
 //Billetes
             billetes200:0,
             billetes100:0,
@@ -210,7 +211,6 @@ class AperturarTurnosMovcaja extends React.Component{
                 method:'POST',
                 body: JSON.stringify({
                     IdCaja: this.state.IdCaja,  
-                    IdSupervisor: this.state.IdSupervisorTurno, 
                     MontoInicial: this.state.MontoInicial,  
                     Observacion: this.state.ObservacionApertura         
                 }),
@@ -231,15 +231,15 @@ class AperturarTurnosMovcaja extends React.Component{
                 })
             }
 
-            if (rpta[2][0] == 1) {
-                this.setState({
-                    SupEnMov: false
-                })
-            }else {
-                this.setState({
-                    SupEnMov: true
-                })
-            }
+            // if (rpta[2][0] == 1) {
+            //     this.setState({
+            //         SupEnMov: false
+            //     })
+            // }else {
+            //     this.setState({
+            //         SupEnMov: true
+            //     })
+            // }
 
         }
         catch (err) {console.log(err)}
@@ -275,7 +275,7 @@ class AperturarTurnosMovcaja extends React.Component{
                     show: true,
                     tipoObtenerMovimientos: "verificarTurno",
                     IdCaja: data.Turno[0][0].IdCaja, 
-                    IdSupervisor: data.Turno[0][0].IdSupervisorTurno, 
+                    // IdSupervisor: data.Turno[0][0].IdSupervisorTurno, 
                     MontoInicial: parseFloat(data.Turno[0][0].MontoInicial),
                     MontoFinalEfectivoSistema: parseFloat(data.Turno[0][0].MontoFinalEfectivoSistema), 
                     MontoFinalEfectivoSistemaTemp:parseFloat(data.Turno[0][0].MontoFinalEfectivoSistema),
@@ -324,10 +324,11 @@ class AperturarTurnosMovcaja extends React.Component{
             const response = await fetch(`/api/cajas/`);// ${this.state.IdTurno}El idTurno debe ser dinámico, se debe capturar el Idturno ni bien se crea una apertura - Puede ser enviado por props
             const data = await response.json();
             this.setState({
-                // loading: false,
-                data: data
+                data: data,
+                cargaronMovimientos: true
+                
             })
-            //console.log(data)
+            console.log(data)
             await this.getMontosEntradasSalidas();
             
         }catch(error){
@@ -428,7 +429,7 @@ class AperturarTurnosMovcaja extends React.Component{
                     method:'POST',
                     body: JSON.stringify({
                         //IdTurno: this.state.IdTurno,
-                        IdSupervisor: this.state.IdSupervisorMov,
+                        // IdSupervisor: this.state.IdSupervisorMov,
                         TipoMovimiento:this.state.TipoMovimiento,
                         Monto:this.state.Monto,
                         Saldo:parseFloat(this.state.MontoFinalEfectivoSistema) + parseFloat(this.state.Monto),
@@ -455,7 +456,7 @@ class AperturarTurnosMovcaja extends React.Component{
                         method:'POST',
                         body: JSON.stringify({
                             //IdTurno: this.state.IdTurno,
-                            IdSupervisor: this.state.IdSupervisorMov,
+                            // IdSupervisor: this.state.IdSupervisorMov,
                             TipoMovimiento:this.state.TipoMovimiento,
                             Monto:this.state.Monto,
                             Saldo:parseFloat(this.state.MontoFinalEfectivoSistema) - parseFloat(this.state.Monto),
@@ -1027,12 +1028,20 @@ class AperturarTurnosMovcaja extends React.Component{
 
     }
 
-    handleClickNuevo = ()=>{
-        this.setState({
-            modalIsOpen:true
-        })
-        //this.obtenerUsuarios() Cuando le das click al boton recien te trae los usuarios
-        this.obtenerCajas()
+    handleClickNuevo = async()=>{
+        //AQUIIIIIII
+        try {
+            const response = await fetch(`/api/cajas//user/validar`);
+            const data = await response.json();
+            console.log(data)
+                this.setState({
+                    modalIsOpen:true
+                })
+                this.obtenerCajas() 
+        }catch(error){
+            this.setState({loading: false, error: error})
+            return Notify("No tienes permiso para aperturar caja. Revisar la configuración de tu rol","warning",2500)
+        }
         
     }
 
@@ -1084,7 +1093,7 @@ class AperturarTurnosMovcaja extends React.Component{
             this.setState({
                 MontoInicial: 0
             })
-            return Notify("El monto inicial no puede esta vacío", "warning", 1500);
+            // return Notify("El monto inicial no puede esta vacío", "warning", 1500);
         }
     }
 
@@ -1718,7 +1727,7 @@ class AperturarTurnosMovcaja extends React.Component{
     }
     confirmacionSupervisor = () =>{
         //console.log("funcion ",this.state.SupEnMov)
-        if(this.state.SupEnMov == 1)
+        // if(this.state.SupEnMov == 1)
             return (<React.Fragment>
                 <div className="almacenForm">
                     <div className="almacenDiv">     
@@ -1735,14 +1744,14 @@ class AperturarTurnosMovcaja extends React.Component{
                     </div>
                 </div>
             </React.Fragment>)
-        else {
+        // else {
             //Acá debe ir el que hacer cuando la empresa configura que el vendedor no puede realizar un movimiento sin la aprobacion del supervisor 
             
             // this.state.ConfirmacionMov = true;
             // return (
             //     <label className="col-12">No hay confirmación </label>
             // )
-        }
+        // }
     }
 
     openModalConfirmarSupervisor = () => {
@@ -1809,8 +1818,8 @@ class AperturarTurnosMovcaja extends React.Component{
             return <PageLoading/>;
         }
         else{
-            if(this.state.data.error){
-                return `Error: ${this.state.error.message}`;
+            if(this.state.cargaronMovimientos == false){
+                return <PageLoading/>;
             }
             return(
                 <React.Fragment>
@@ -1932,7 +1941,7 @@ class MovimientosCaja extends React.Component{
                                         onChange={this.props.handleChangeMonto} 
                                         onBlur={this.props.montoEntradasVacio}
                                         onFocus={(e) => e.target.select()}
-                                        type="number" step="any" min="1" max="1000" 
+                                        type="number" step="any" min="0.01" 
                                         value={this.props.state.Monto}>
                                     </input>
                                     {/* <label className="col-3">Movimiento:</label>
@@ -1952,15 +1961,14 @@ class MovimientosCaja extends React.Component{
                                         <input className="input__linea"  onChange={this.props.handleChange} name="Observacion" value={this.props.state.Observacion}></input>
                                     </div>
                                     {/* CONFIRMACION SUPERVISOR - Se debe configurar la empresa o por permisos de roles de usuario */}
-                                    {this.props.confirmacionSupervisor()}
+                                    {/* {this.props.confirmacionSupervisor()} */}
                                     
                                     
                                     {/* Si es configurable, se debe cambiar la confirmacion de dos lineas de abajo */}
                                     {/* <div className="col-10"></div> */}
-                                    { this.props.state.ConfirmacionMov && 
                                     <div align="right">
                                         <BotonAdd className=""/>
-                                    </div> }
+                                    </div> 
                                 </div>
                                 
                                         <ListMovimientos 
@@ -2007,55 +2015,44 @@ class TurnoApertura extends React.Component{ //Va todo el formulario de apertura
         return(
             <React.Fragment>
                 <form >
-                    <div className="almacenForm">
-                        <div className="almacenDiv">
-                            <b className="ml-4">Caja: </b>
-                            <div className="input__Almacen">
-                                <select required className="input__linea" name="IdCaja" onChange={this.props.handleChange} value={this.props.state.IdCaja}>{
+                    <div className="">
+                        <div className="mt-4">
+                            <b className="ml-2 mt-4 mr-2">Caja: </b>
+                            <div className="input__Almacen mr-2 ml-2">
+                                <select required className="input__linea mt-2 ml-2 mr-2 col-11" name="IdCaja" onChange={this.props.handleChange} value={this.props.state.IdCaja}>{
                                     this.props.state.dataC.Cajas.map((obj) => {
                                         return <option key={obj.IdCaja} value={obj.IdCaja}>{obj.Nombre}</option> 
                                     })}
                                 </select>
                             </div>
                         </div>
-                        {/* <div className="row form-group col-12">
-                            <label className="col-5">Usuario: </label>
-                            <select required className="btn btn-outline-dark dropdown-toggle col-7" name="IdUsuario" onChange={this.props.handleChange} value={this.props.state.IdUsuario} aria-haspopup="true" aria-expanded="false" >{
-                                this.props.state.dataU.Usuarios.map((obj) => {
-                                    return <option key={obj.IdUsuario} value={obj.IdUsuario}>{obj.Usuario}</option> 
-                                })}
-                            </select>
-                        </div> */}
 
-                        <div className="almacenDiv">
-                            <b className="col-5">Supervisor: </b>
-                            <div className="input__Almacen">
+                        {/* <div className="">
+                            <b className="ml-2 mt-4 mr-2">Supervisor: </b>
+                            <div className="input__Almacen mr-2 ml-2">
                                 <input type="text" 
-                                className="input__linea" 
+                                className="input__linea mt-2 ml-2 mr-2 col-11" 
                                 name="SupervisorTurno" 
                                 placeholder="Usuario" 
                                 onChange={this.props.handleChange}></input>
                             </div>
                         </div>
 
-                        <div className="almacenDiv">
-                            <b className="col-5">Contraseña: </b>
-                            <div className="input__Almacen">
-                                <input type="password" className="input__linea" name="Password" placeholder="Contraseña" onChange={this.props.handleChange}></input>
-                                {/* <div className="col-1"></div> */}
-                                <BotonCheck title="Confirmar Supervisor" type="button" onClick={this.props.confirmaSupervisor}/> {/* Si la contraseña del supervisor esta correcta, va a cambiar un estado para que se muestre el boton guardar */}
+                        <div className="">
+                            <b className="ml-2 mt-4 mr-2">Contraseña: </b>
+                            <div className="input__Almacen mr-2 ml-2">
+                                <input type="password" className="input__linea mt-2 ml-2 mr-2 col-11" name="Password" placeholder="Contraseña" onChange={this.props.handleChange}></input>
+                                {/* <div className="col-1"></div> 
+                                <BotonCheck title="Confirmar Supervisor" type="button" onClick={this.props.confirmaSupervisor}/> {/* Si la contraseña del supervisor esta correcta, va a cambiar un estado para que se muestre el boton guardar 
                             </div>
-                        </div>
+                        </div> */}
                     
-                        
-                        { this.props.state.Confirmacion && 
-                        <div>
-                        <div className="almacenDiv">
-                            <b className="ml-4" >Monto Apertura: </b> 
-                            <div className="input__Almacen">
+                        <div className="">
+                            <b className="ml-2 mt-4 mr-2" >Monto Apertura: </b> 
+                            <div className="input__Almacen mr-2 ml-2">
                                 <input 
                                     name="MontoInicial" 
-                                    className="input__linea" 
+                                    className="input__linea mt-2 ml-2 mr-2 col-11" 
                                     type="number" step="any" min="0" 
                                     value={this.props.state.MontoInicial}
                                     onFocus={(e) => e.target.select()}
@@ -2066,20 +2063,18 @@ class TurnoApertura extends React.Component{ //Va todo el formulario de apertura
                         </div>
 
                         <div className="almacenDiv">
-                            <b className="ml-4" >Observación: </b> 
-                            <div className="input__Almacen">
+                            <b className="ml-2 mt-4 mr-2" >Observación: </b> 
+                            <div className="input__Almacen mr-2 ml-2">
                                 <input 
                                     type="text"
                                     name="ObservacionApertura" 
-                                    className="input__linea" 
+                                    className="input__linea mt-2 ml-2 mr-2 col-11" 
                                     value={this.props.state.ObservacionApertura}
                                     onChange={this.props.handleChange}
                                     />
                             </div>
-                                <BotonAperturar title="Aperturar Caja" hidden={this.props.state.GuardarEnAperturarCaja} type="button" onClick={this.props.AperturarTurno}/>
+                                <BotonAperturar title="Aperturar Caja" className="ml-4 mt-2" hidden={this.props.state.GuardarEnAperturarCaja} type="button" onClick={this.props.AperturarTurno}/>
                             </div>
-                        </div>
-                        }
                     </div>
                 </form>
             </React.Fragment>
