@@ -129,6 +129,7 @@ class EditarEmpleado extends React.Component {
           loading: false,
           error: error,
         });
+        console.log(error)
       }
         
     } else {
@@ -183,6 +184,10 @@ class EditarEmpleado extends React.Component {
             .trim();
 
         const nombres = vNombre.split(" ");
+
+        if (nombres[1] == undefined) {
+          nombres[1] = ""
+        }
 
         this.setState({
           Apellidos:`${vPaterno} ${vMaterno}`,
