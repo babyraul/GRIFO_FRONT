@@ -1,6 +1,7 @@
 import React from 'react';
 import SelectSearch from "react-select-search";
 import "../../pages/styles/SelectSearch.css";
+import "../styles/Caja.css";
 import Notify from '../Notify';
 import Modal from "../../componentes/Modal.js";
 import RegistroVentaList from "./RegistrosVenta.js"
@@ -1009,11 +1010,11 @@ class GuiaRemision extends React.Component{
                 <div className="ml-4 mt-4">
                     <BotonCancelar to="/GuiaRemision/List"/>
                 </div>
-                <form onSubmit={this.newGuíaRemisión} className="d-flex justify-content-center">
+                <form onSubmit={this.newGuiaRemision} className="d-flex justify-content-center">
                     <div className="almacenForm">
                         <div className="AlmacenBoton">
                             Guía de Remisión - Remitente {this.state.Serie} - {this.state.NumeroComprobante}
-                            <BotonGuardarLetras type="submit" onClick={this.newGuiaRemision} /> 
+                            <BotonGuardarLetras className="ml-3" type="submit" onClick={this.newGuiaRemision} /> 
                         </div>                 
                             {/* <div className=" bg-dark text-white text-center card-header">
                                 Guía de Remisión - Remitente {this.state.Serie} - {this.state.NumeroComprobante}
@@ -1021,40 +1022,48 @@ class GuiaRemision extends React.Component{
                             
                             {/* Ruc y Razon Social */}
                             <div className="almacenDiv">
-                                <div className="input__Almacen">
-                                <b className="ml-1" >Ruc</b> 
-                                <input required
-                                name="Ruc" 
-                                className="input__linea col-2" 
-                                disabled 
-                                type="text"
-                                value={this.state.Ruc}
-                                />
-                                <b className="ml-4" >Razón Social</b> 
-                                <input required
-                                    name="RazonSocial" 
-                                    className="input__linea col-5" 
+                                <b className="ml-4" >Ruc</b> 
+                                <div className="input__Almacen">                                
+                                    <input required
+                                    name="Ruc" 
+                                    className="input__linea" 
                                     disabled 
                                     type="text"
-                                    value={this.state.RazonSocial}
-                                />
+                                    value={this.state.Ruc}
+                                    />
+                                </div>
+                            </div>
+                            <div className="almacenDiv">
+                                <b className="ml-4" >Razón Social</b> 
+                                <div className="input__Almacen">
+                                    <input required
+                                        name="RazonSocial" 
+                                        className="input__linea " 
+                                        disabled 
+                                        type="text"
+                                        value={this.state.RazonSocial}
+                                    />
                                 </div>
                             </div>
                                         {/* Info de la empresa */}
                             <div className="almacenDiv">
+                                <b className="ml-4" >Sucursal</b> 
                                 <div className="input__Almacen">
-                                    <b className="ml-1" >Sucursal</b> 
                                     <input required
                                         name="Sucursal" 
-                                        className="input__linea col-3" 
+                                        className="input__linea" 
                                         disabled 
                                         type="text"
                                         value={this.state.Sucursal}
                                     />
-                                    <b className="ml-4" >Dirección</b> 
+                                </div>
+                            </div>
+                            <div className="almacenDiv">
+                                <b className="ml-4" >Dirección</b> 
+                                <div className="input__Almacen">
                                     <input required
                                         name="Direccion" 
-                                        className="input__linea col-4" 
+                                        className="input__linea" 
                                         disabled 
                                         type="text"
                                         value={this.state.Direccion}
@@ -1063,23 +1072,27 @@ class GuiaRemision extends React.Component{
                             </div>
                                         {/* Fechas (Emision e Inicio de traslado) */}
                                         <div className="almacenDiv">
+                                            <b className="ml-4">Fecha de Emisión </b>
                                             <div className="input__Almacen">
-                                                <b className="ml-1">Fecha de Emisión </b>
                                                 <input 
                                                     required
                                                     disabled
                                                     name="FechaDeEmision" 
                                                     onChange={this.handleChangeUnicos} 
                                                     value={this.state.FechaDeEmision}
-                                                    className="input__linea col-2" 
+                                                    className="input__linea" 
                                                     type="date"  
                                                 />
-                                                <b className="ml-1">*Fecha de Inicio de Traslado</b>
+                                            </div>
+                                        </div>
+                                        <div className="almacenDiv">
+                                            <b className="ml-4">*Fecha de Inicio de Traslado</b>
+                                            <div className="input__Almacen">
                                                 <input 
                                                     required 
                                                     name="FechaDeInicioDeTraslado"
                                                     onChange={this.handleChangeUnicos} 
-                                                    className="input__linea col-2"
+                                                    className="input__linea"
                                                     value={this.state.FechaDeInicioDeTraslado}
                                                     min={this.state.Hoy}
                                                     type="date"/>
@@ -1088,7 +1101,7 @@ class GuiaRemision extends React.Component{
                                         {/* Documento */}
                                         <div className="almacenDiv">
                                             <b className="ml-4" >Tipo de Documento de Origen</b> 
-                                            <div className="input__Almacen col-9"> 
+                                            <div className="input__Almacen col-8"> 
                                                 <SelectSearch
                                                     name="IdTipoDocumentoSunat"
                                                     value={this.state.IdTipoDocumentoSunat}
@@ -1100,25 +1113,25 @@ class GuiaRemision extends React.Component{
                                             </div>
                                         </div>
                                         <div className="almacenDiv">
-                                                <div className="input__Almacen">
-                                                    <b className="ml-1" >Seleccionar Documento de Origen</b> 
-                                                    <BotonAdd
-                                                        className="ml-2 mr-2"
-                                                        name="docOrigen" 
-                                                        type="button"
-                                                        onClick={this.handleOpenModal}
-                                                    />
-                                                    {/* <button  id="docOrigen" 
-                                                        type="button"
-                                                        className="btn btn-outline-dark" 
-                                                        name="docOrigen" 
-                                                        onClick={this.handleOpenModal}>
-                                                        <i className="fas fa-search"></i>
-                                                    </button> */}
-                                                    <input type="text" 
-                                                    className="input__linea col-2" 
-                                                    disabled 
-                                                    value={this.state.numYCorrelativoRV}/>
+                                            <div className="input__Almacen">
+                                                <b className="ml-1" >Seleccionar Documento de Origen</b> 
+                                                <BotonAdd
+                                                    className="ml-2 mr-2"
+                                                    name="docOrigen" 
+                                                    type="button"
+                                                    onClick={this.handleOpenModal}
+                                                />
+                                                {/* <button  id="docOrigen" 
+                                                    type="button"
+                                                    className="btn btn-outline-dark" 
+                                                    name="docOrigen" 
+                                                    onClick={this.handleOpenModal}>
+                                                    <i className="fas fa-search"></i>
+                                                </button> */}
+                                                <input type="text" 
+                                                className="input__linea col-5" 
+                                                disabled 
+                                                value={this.state.numYCorrelativoRV}/>
                                             </div>
                                         </div>
                                         {/* Motivo de translado */}
@@ -1151,7 +1164,7 @@ class GuiaRemision extends React.Component{
                                         </div>
                                         <div className="almacenDiv">
                                             <b className="ml-4" >*Punto de Partida</b>
-                                            <div className="input__Almacen col-9">
+                                            <div className="input__Almacen col-8">
                                                 <SelectSearch
                                                     name="IdAlmacen"
                                                     value={this.state.IdAlmacen}
@@ -1167,12 +1180,12 @@ class GuiaRemision extends React.Component{
                                         {/* Descripcion del Motivo de translado */}
                                         <div className="almacenDiv">
                                             <b className="ml-4">Ubigeo de Salida</b> 
-                                            <div className="input__Almacen">
+                                            <div className="input__Almacen col-8">
                                                 <select 
                                                 required 
                                                 disabled
                                                 // onChange ={this.handleChangeRegionSalida} 
-                                                className="input__linea col-3" 
+                                                className="input__linea col-4" 
                                                 name="RegionSalida"
                                                 value={this.state.RegionSalida}>
                                                     <option value={null}>Selecccione región</option>
@@ -1186,7 +1199,7 @@ class GuiaRemision extends React.Component{
                                                 required 
                                                 disabled
                                                 // onChange={this.handleChangeProvinciaSalida} 
-                                                className="input__linea col-3" 
+                                                className="input__linea col-4" 
                                                 name="ProvinciaSalida"
                                                 value={this.state.ProvinciaSalida}>
                                                     <option value={null}>Selecccione provincia</option>
@@ -1200,7 +1213,7 @@ class GuiaRemision extends React.Component{
                                                 required 
                                                 disabled
                                                 // onChange={this.handleChangeDistritoSalida} 
-                                                className="input__linea col-3" 
+                                                className="input__linea col-4" 
                                                 name="DistritoSalida" 
                                                 value={this.state.DistritoSalida}>
                                                     <option value={null}>Selecccione distrito</option>
@@ -1230,18 +1243,19 @@ class GuiaRemision extends React.Component{
                                         <div className="row form-group col-12">
                                             <b className="ml-4" >DESTINATARIO</b> 
                                         </div>
-                                        <div className="almacenDiv">
+                                        <div className="almacenDiv"> 
+                                            <b className="ml-4" >Número de Documento</b> 
                                             <div className="input__Almacen">
                                                 {/* <label className="col-2" >Tipo de Documento</label> 
                                                 <select className="btn btn-outline-dark dropdown-toggle col-3" name="TipoDocDestinatario" onChange={this.handleChangeUnicos} aria-haspopup="true" aria-expanded="false" >
                                                     <option value="RUC" defaultValue>RUC</option> 
                                                     <option value="DNI">DNI</option>
                                                 </select> */}
-                                                <b className="ml-1" >Num. Documento</b> 
+                                               
                                                 <input required
                                                     disabled={this.state.destinatarioDisabled}
                                                     name="NumeroDocDestinatario" 
-                                                    className="input__linea col-3" 
+                                                    className="input__linea" 
                                                     type="text"
                                                     value={this.state.NumeroDocDestinatario}
                                                     onChange={this.handleChangeUnicos} 
@@ -1265,8 +1279,8 @@ class GuiaRemision extends React.Component{
                                         {/* Ubigeo de llegada */}
                                         <div className="almacenDiv">
                                             <b className="ml-4" >*Ubigeo de Llegada</b>
-                                            <div className="input__Almacen">
-                                                <select required onChange ={this.handleChangeRegionLlegada} className="input__linea col-3" name="RegionLlegada"
+                                            <div className="input__Almacen col-8">
+                                                <select required onChange ={this.handleChangeRegionLlegada} className="input__linea col-4" name="RegionLlegada"
                                                 value={this.state.RegionLlegada}>
                                                     <option value={null}>Selecccione región</option>
                                                     {
@@ -1275,7 +1289,7 @@ class GuiaRemision extends React.Component{
                                                         })
                                                     }
                                                 </select>
-                                                <select required onChange={this.handleChangeProvinciaLlegada} className="input__linea col-3" name="ProvinciaLlegada"
+                                                <select required onChange={this.handleChangeProvinciaLlegada} className="input__linea col-4" name="ProvinciaLlegada"
                                                 value={this.state.ProvinciaLlegada}>
                                                     <option value={null}>Selecccione provincia</option>
                                                     {
@@ -1284,7 +1298,7 @@ class GuiaRemision extends React.Component{
                                                         })
                                                     }
                                                 </select>
-                                                <select required onChange={this.handleChangeDistritoLlegada} className="input__linea col-3" name="DistritoLlegada" 
+                                                <select required onChange={this.handleChangeDistritoLlegada} className="input__linea col-4" name="DistritoLlegada" 
                                                 value={this.state.DistritoLlegada}>
                                                     <option value={null}>Selecccione distrito</option>
                                                     {
@@ -1414,17 +1428,16 @@ class GuiaRemision extends React.Component{
                                             </div>
                                         </div>
                                         <div className="row form-group col-12">
-                                            <div className="col-2"></div>
                                             <div className="col-8">
-                                                <table className="table table-hover text-center">
+                                                <table className="table table-hover text-center col-12">
                                                     <thead className="text-center bg-dark text-white">
                                                         <tr>
-                                                            <th scope="col">Cantidad</th>
-                                                            <th scope="col">Item</th>
-                                                            <th scope="col">Precio</th>
-                                                            <th scope="col">Importe</th>
-                                                            <th scope="col">Peso (Kg)</th>
-                                                            <th scope="col">Observación</th>
+                                                            <th scope="col-1">Cantidad</th>
+                                                            <th scope="col-4">Item</th>
+                                                            <th scope="col-1">Precio</th>
+                                                            <th scope="col-1">Importe</th>
+                                                            <th scope="col-2">Peso(Kg)</th>
+                                                            <th scope="col-2">Observación</th>
                                                         </tr>
                                                     </thead>
                                                     <tbody>
@@ -1435,8 +1448,8 @@ class GuiaRemision extends React.Component{
                                                                     <td>{item.NombreProducto}</td>
                                                                     <td>{item.PrecioVenta}</td>
                                                                     <td>{item.Importe}</td>
-                                                                    <td>
-                                                                        <input className="input__linea col-10"  
+                                                                    <td className="input__Almacen" >
+                                                                        <input className="input__lineaaaa" style={{padding:0}} 
                                                                             name="Peso" 
                                                                             value={item.Peso} 
                                                                             onFocus={(e) => e.target.select()}
@@ -1445,7 +1458,7 @@ class GuiaRemision extends React.Component{
                                                                             type="number" min={0}/>
                                                                     </td>
                                                                     <td>
-                                                                        <input className="input__linea col-10"  name={item.Observacion} onChange={(e) => this.handleChangeObservacion(e,item)} value={item.Observacion} type="text" />
+                                                                        <input className="input__linea"  name={item.Observacion} onChange={(e) => this.handleChangeObservacion(e,item)} value={item.Observacion} type="text" />
                                                                     </td>
                                                                 </tr>
                                                             )

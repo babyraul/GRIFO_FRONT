@@ -1231,6 +1231,7 @@ async handleGenerarPreProcesarVales(IdPreProcesarVale){
 
 GenerarPreProcesarVales = async(IdPreProcesarVale) => {
   // console.log(IdPreProcesarVale)
+  
   this.setState({ loading: true, error: null });
   if (this.state.dataProductosMostrar.productosVale.length == 0) {
     notificationPreProcesarValeVacia()
@@ -1261,6 +1262,7 @@ GenerarPreProcesarVales = async(IdPreProcesarVale) => {
                       Estado:"GENERADO"
                   })
                   // console.log(respuesta)
+                  Notify("Procesando... por favor esperar","warning",2000);
                   const ventacalculada = await this.calcularVenta(respuesta) //Descuento = Input Descuento
                   // console.log("ventacalculada ", ventacalculada)
                   this.registrarVenta(ventacalculada)
