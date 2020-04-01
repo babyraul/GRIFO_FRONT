@@ -69,7 +69,7 @@ export const BotonCancelarSinLetras = botonGenerator (
 
 export const BotonCerrarCajaLetras = botonGenerator (
                                                     "boton__Rojo--letras",
-                                                    (<span>Cerrar Caja</span>),
+                                                    (<span>Cerrar</span>),
                                                     "Cancelar"
                                                   );
 

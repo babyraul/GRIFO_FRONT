@@ -1818,7 +1818,7 @@ class AperturarTurnosMovcaja extends React.Component{
             return <PageLoading/>;
         }
         else{
-            if(this.state.cargaronMovimientos == false){
+            if(this.state.show == true && this.state.cargaronMovimientos == false){
                 return <PageLoading/>;
             }
             return(
@@ -1833,7 +1833,7 @@ class AperturarTurnosMovcaja extends React.Component{
                                 {/* <option value="Entrada" >Entrada</option>
                                 <option value="Salida" >Salida</option> */}
                             {/* </select> */}
-                            <BotonCerrarCajaLetras className="ml-5 mt-1" onClick={this.handleClickNuevoCierre} title="Cerrar Caja"/>
+                            <BotonCerrarCajaLetras className="ml-2 mt-1" onClick={this.handleClickNuevoCierre} title="Cerrar Caja"/>
                         </div>
                         <div className="preventa__tipo--comprobante">
                                     <MovimientosCaja 
@@ -2074,7 +2074,7 @@ class TurnoApertura extends React.Component{ //Va todo el formulario de apertura
                                     />
                             </div>
                                 </div>
-                            <div align="right">
+                            <div align="center"className="mb-2" >
                                 <BotonAperturar title="Aperturar Caja" 
                                 className="ml-4 mt-2" 
                                 // hidden={this.props.state.GuardarEnAperturarCaja} 
