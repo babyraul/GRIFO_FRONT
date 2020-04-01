@@ -1411,11 +1411,11 @@ class AperturarTurnosMovcaja extends React.Component{
        
         usuarioSection.write(`FECHA DE EMISIÓN: ${this.ToDay()}`);
         usuarioSection.write(`USUARIO: ${this.state.dataPdf[0][0][0].Usuario}`);
-        usuarioSection.write(`SUPERVISOR: ${this.state.dataPdf[0][0][0].Supervisor}`);
+        usuarioSection.write(`EMPLEADO: ${this.state.dataPdf[0][0][0].nomEmpleado}`);
         usuarioSection.write(` `);
 
         // doc.setDrawColor(0, 0, 0); 
-        // doc.line(4, usuarioSection.endY, 76, usuarioSection.endY);
+        // doc.line(4, usuarioSection.endY, 76, usuarioSection.endY); supervisor
 
         const MontosStyle = new Style(9, "normal", 1.3, 'center');
         const MontosSection = new Section(
@@ -1676,7 +1676,7 @@ class AperturarTurnosMovcaja extends React.Component{
             1
         );
 
-        CorrelativosTitleSection.write("   COMPROBANTES ");
+        CorrelativosTitleSection.write("COMPROBANTES EMITIDOS");
         CorrelativosTitleSection.drawBorder(false,true);
         
         // doc.setDrawColor(0, 0, 0);
