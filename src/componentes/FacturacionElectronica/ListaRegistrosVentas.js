@@ -215,7 +215,7 @@ class RegistrosVentas extends Component {
   // ENVIAR CORREO
   async handleEnviarCorreo(data){
     console.log(data)
-    debugger
+    // debugger
     if (data.CorreoElectronico) {
       let rpta = await this.sendemail(data);
       await this.getVentas(this.state.Mes,this.state.Year);
