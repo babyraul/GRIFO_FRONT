@@ -290,7 +290,6 @@ class RegistrosVentas extends Component {
           if(isConfirm){
               this.sendxmlanulacion(objAnular);
               this.getVentas(this.state.Mes,this.state.Year);              
-          }else{
           }
       })
 
