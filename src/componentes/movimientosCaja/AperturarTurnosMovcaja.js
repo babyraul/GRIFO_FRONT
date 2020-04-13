@@ -102,6 +102,7 @@ class AperturarTurnosMovcaja extends React.Component{
             TipoMovimiento:'Entrada',
             Monto:0,
             Observacion:'',
+            cargaronMovimientos:false,
 //Billetes
             billetes200:0,
             billetes100:0,
@@ -210,7 +211,6 @@ class AperturarTurnosMovcaja extends React.Component{
                 method:'POST',
                 body: JSON.stringify({
                     IdCaja: this.state.IdCaja,  
-                    IdSupervisor: this.state.IdSupervisorTurno, 
                     MontoInicial: this.state.MontoInicial,  
                     Observacion: this.state.ObservacionApertura         
                 }),
@@ -231,15 +231,15 @@ class AperturarTurnosMovcaja extends React.Component{
                 })
             }
 
-            if (rpta[2][0] == 1) {
-                this.setState({
-                    SupEnMov: false
-                })
-            }else {
-                this.setState({
-                    SupEnMov: true
-                })
-            }
+            // if (rpta[2][0] == 1) {
+            //     this.setState({
+            //         SupEnMov: false
+            //     })
+            // }else {
+            //     this.setState({
+            //         SupEnMov: true
+            //     })
+            // }
 
         }
         catch (err) {console.log(err)}
@@ -275,7 +275,7 @@ class AperturarTurnosMovcaja extends React.Component{
                     show: true,
                     tipoObtenerMovimientos: "verificarTurno",
                     IdCaja: data.Turno[0][0].IdCaja, 
-                    IdSupervisor: data.Turno[0][0].IdSupervisorTurno, 
+                    // IdSupervisor: data.Turno[0][0].IdSupervisorTurno, 
                     MontoInicial: parseFloat(data.Turno[0][0].MontoInicial),
                     MontoFinalEfectivoSistema: parseFloat(data.Turno[0][0].MontoFinalEfectivoSistema), 
                     MontoFinalEfectivoSistemaTemp:parseFloat(data.Turno[0][0].MontoFinalEfectivoSistema),
@@ -324,10 +324,11 @@ class AperturarTurnosMovcaja extends React.Component{
             const response = await fetch(`/api/cajas/`);// ${this.state.IdTurno}El idTurno debe ser dinámico, se debe capturar el Idturno ni bien se crea una apertura - Puede ser enviado por props
             const data = await response.json();
             this.setState({
-                // loading: false,
-                data: data
+                data: data,
+                cargaronMovimientos: true
+                
             })
-            //console.log(data)
+            console.log(data)
             await this.getMontosEntradasSalidas();
             
         }catch(error){
@@ -428,7 +429,7 @@ class AperturarTurnosMovcaja extends React.Component{
                     method:'POST',
                     body: JSON.stringify({
                         //IdTurno: this.state.IdTurno,
-                        IdSupervisor: this.state.IdSupervisorMov,
+                        // IdSupervisor: this.state.IdSupervisorMov,
                         TipoMovimiento:this.state.TipoMovimiento,
                         Monto:this.state.Monto,
                         Saldo:parseFloat(this.state.MontoFinalEfectivoSistema) + parseFloat(this.state.Monto),
@@ -455,7 +456,7 @@ class AperturarTurnosMovcaja extends React.Component{
                         method:'POST',
                         body: JSON.stringify({
                             //IdTurno: this.state.IdTurno,
-                            IdSupervisor: this.state.IdSupervisorMov,
+                            // IdSupervisor: this.state.IdSupervisorMov,
                             TipoMovimiento:this.state.TipoMovimiento,
                             Monto:this.state.Monto,
                             Saldo:parseFloat(this.state.MontoFinalEfectivoSistema) - parseFloat(this.state.Monto),
@@ -1027,12 +1028,20 @@ class AperturarTurnosMovcaja extends React.Component{
 
     }
 
-    handleClickNuevo = ()=>{
-        this.setState({
-            modalIsOpen:true
-        })
-        //this.obtenerUsuarios() Cuando le das click al boton recien te trae los usuarios
-        this.obtenerCajas()
+    handleClickNuevo = async()=>{
+        //AQUIIIIIII
+        try {
+            const response = await fetch(`/api/cajas//user/validar`);
+            const data = await response.json();
+            console.log(data)
+                this.setState({
+                    modalIsOpen:true
+                })
+                this.obtenerCajas() 
+        }catch(error){
+            this.setState({loading: false, error: error})
+            return Notify("No tienes permiso para aperturar caja. Revisar la configuración de tu rol","warning",2500)
+        }
         
     }
 
@@ -1084,7 +1093,7 @@ class AperturarTurnosMovcaja extends React.Component{
             this.setState({
                 MontoInicial: 0
             })
-            return Notify("El monto inicial no puede esta vacío", "warning", 1500);
+            // return Notify("El monto inicial no puede esta vacío", "warning", 1500);
         }
     }
 
@@ -1402,11 +1411,11 @@ class AperturarTurnosMovcaja extends React.Component{
        
         usuarioSection.write(`FECHA DE EMISIÓN: ${this.ToDay()}`);
         usuarioSection.write(`USUARIO: ${this.state.dataPdf[0][0][0].Usuario}`);
-        usuarioSection.write(`SUPERVISOR: ${this.state.dataPdf[0][0][0].Supervisor}`);
+        usuarioSection.write(`EMPLEADO: ${this.state.dataPdf[0][0][0].nomEmpleado}`);
         usuarioSection.write(` `);
 
         // doc.setDrawColor(0, 0, 0); 
-        // doc.line(4, usuarioSection.endY, 76, usuarioSection.endY);
+        // doc.line(4, usuarioSection.endY, 76, usuarioSection.endY); supervisor
 
         const MontosStyle = new Style(9, "normal", 1.3, 'center');
         const MontosSection = new Section(
@@ -1667,7 +1676,7 @@ class AperturarTurnosMovcaja extends React.Component{
             1
         );
 
-        CorrelativosTitleSection.write("   COMPROBANTES ");
+        CorrelativosTitleSection.write("COMPROBANTES EMITIDOS");
         CorrelativosTitleSection.drawBorder(false,true);
         
         // doc.setDrawColor(0, 0, 0);
@@ -1718,7 +1727,7 @@ class AperturarTurnosMovcaja extends React.Component{
     }
     confirmacionSupervisor = () =>{
         //console.log("funcion ",this.state.SupEnMov)
-        if(this.state.SupEnMov == 1)
+        // if(this.state.SupEnMov == 1)
             return (<React.Fragment>
                 <div className="almacenForm">
                     <div className="almacenDiv">     
@@ -1735,14 +1744,14 @@ class AperturarTurnosMovcaja extends React.Component{
                     </div>
                 </div>
             </React.Fragment>)
-        else {
+        // else {
             //Acá debe ir el que hacer cuando la empresa configura que el vendedor no puede realizar un movimiento sin la aprobacion del supervisor 
             
             // this.state.ConfirmacionMov = true;
             // return (
             //     <label className="col-12">No hay confirmación </label>
             // )
-        }
+        // }
     }
 
     openModalConfirmarSupervisor = () => {
@@ -1809,8 +1818,8 @@ class AperturarTurnosMovcaja extends React.Component{
             return <PageLoading/>;
         }
         else{
-            if(this.state.data.error){
-                return `Error: ${this.state.error.message}`;
+            if(this.state.show == true && this.state.cargaronMovimientos == false){
+                return <PageLoading/>;
             }
             return(
                 <React.Fragment>
@@ -1824,7 +1833,7 @@ class AperturarTurnosMovcaja extends React.Component{
                                 {/* <option value="Entrada" >Entrada</option>
                                 <option value="Salida" >Salida</option> */}
                             {/* </select> */}
-                            <BotonCerrarCajaLetras className="ml-5 mt-1" onClick={this.handleClickNuevoCierre}/>
+                            <BotonCerrarCajaLetras className="ml-2 mt-1" onClick={this.handleClickNuevoCierre} title="Cerrar Caja"/>
                         </div>
                         <div className="preventa__tipo--comprobante">
                                     <MovimientosCaja 
@@ -1932,7 +1941,7 @@ class MovimientosCaja extends React.Component{
                                         onChange={this.props.handleChangeMonto} 
                                         onBlur={this.props.montoEntradasVacio}
                                         onFocus={(e) => e.target.select()}
-                                        type="number" step="any" min="1" max="1000" 
+                                        type="number" step="any" min="0.01" 
                                         value={this.props.state.Monto}>
                                     </input>
                                     {/* <label className="col-3">Movimiento:</label>
@@ -1952,15 +1961,14 @@ class MovimientosCaja extends React.Component{
                                         <input className="input__linea"  onChange={this.props.handleChange} name="Observacion" value={this.props.state.Observacion}></input>
                                     </div>
                                     {/* CONFIRMACION SUPERVISOR - Se debe configurar la empresa o por permisos de roles de usuario */}
-                                    {this.props.confirmacionSupervisor()}
+                                    {/* {this.props.confirmacionSupervisor()} */}
                                     
                                     
                                     {/* Si es configurable, se debe cambiar la confirmacion de dos lineas de abajo */}
                                     {/* <div className="col-10"></div> */}
-                                    { this.props.state.ConfirmacionMov && 
                                     <div align="right">
-                                        <BotonAdd className=""/>
-                                    </div> }
+                                        <BotonAdd className="mt-2 mb-2"/>
+                                    </div> 
                                 </div>
                                 
                                         <ListMovimientos 
@@ -2007,55 +2015,44 @@ class TurnoApertura extends React.Component{ //Va todo el formulario de apertura
         return(
             <React.Fragment>
                 <form >
-                    <div className="almacenForm">
-                        <div className="almacenDiv">
-                            <b className="ml-4">Caja: </b>
-                            <div className="input__Almacen">
-                                <select required className="input__linea" name="IdCaja" onChange={this.props.handleChange} value={this.props.state.IdCaja}>{
+                    <div className="">
+                        <div className="mt-4">
+                            <b className="ml-2 mt-4 mr-2">Caja: </b>
+                            <div className="input__Almacen mr-2 ml-2">
+                                <select required className="input__linea mt-2 ml-2 mr-2 col-11" name="IdCaja" onChange={this.props.handleChange} value={this.props.state.IdCaja}>{
                                     this.props.state.dataC.Cajas.map((obj) => {
                                         return <option key={obj.IdCaja} value={obj.IdCaja}>{obj.Nombre}</option> 
                                     })}
                                 </select>
                             </div>
                         </div>
-                        {/* <div className="row form-group col-12">
-                            <label className="col-5">Usuario: </label>
-                            <select required className="btn btn-outline-dark dropdown-toggle col-7" name="IdUsuario" onChange={this.props.handleChange} value={this.props.state.IdUsuario} aria-haspopup="true" aria-expanded="false" >{
-                                this.props.state.dataU.Usuarios.map((obj) => {
-                                    return <option key={obj.IdUsuario} value={obj.IdUsuario}>{obj.Usuario}</option> 
-                                })}
-                            </select>
-                        </div> */}
 
-                        <div className="almacenDiv">
-                            <b className="col-5">Supervisor: </b>
-                            <div className="input__Almacen">
+                        {/* <div className="">
+                            <b className="ml-2 mt-4 mr-2">Supervisor: </b>
+                            <div className="input__Almacen mr-2 ml-2">
                                 <input type="text" 
-                                className="input__linea" 
+                                className="input__linea mt-2 ml-2 mr-2 col-11" 
                                 name="SupervisorTurno" 
                                 placeholder="Usuario" 
                                 onChange={this.props.handleChange}></input>
                             </div>
                         </div>
 
-                        <div className="almacenDiv">
-                            <b className="col-5">Contraseña: </b>
-                            <div className="input__Almacen">
-                                <input type="password" className="input__linea" name="Password" placeholder="Contraseña" onChange={this.props.handleChange}></input>
-                                {/* <div className="col-1"></div> */}
-                                <BotonCheck title="Confirmar Supervisor" type="button" onClick={this.props.confirmaSupervisor}/> {/* Si la contraseña del supervisor esta correcta, va a cambiar un estado para que se muestre el boton guardar */}
+                        <div className="">
+                            <b className="ml-2 mt-4 mr-2">Contraseña: </b>
+                            <div className="input__Almacen mr-2 ml-2">
+                                <input type="password" className="input__linea mt-2 ml-2 mr-2 col-11" name="Password" placeholder="Contraseña" onChange={this.props.handleChange}></input>
+                                {/* <div className="col-1"></div> 
+                                <BotonCheck title="Confirmar Supervisor" type="button" onClick={this.props.confirmaSupervisor}/> {/* Si la contraseña del supervisor esta correcta, va a cambiar un estado para que se muestre el boton guardar 
                             </div>
-                        </div>
+                        </div> */}
                     
-                        
-                        { this.props.state.Confirmacion && 
-                        <div>
-                        <div className="almacenDiv">
-                            <b className="ml-4" >Monto Apertura: </b> 
-                            <div className="input__Almacen">
+                        <div className="">
+                            <b className="ml-2 mt-4 mr-2" >Monto Apertura: </b> 
+                            <div className="input__Almacen mr-2 ml-2">
                                 <input 
                                     name="MontoInicial" 
-                                    className="input__linea" 
+                                    className="input__linea mt-2 ml-2 mr-2 col-11" 
                                     type="number" step="any" min="0" 
                                     value={this.props.state.MontoInicial}
                                     onFocus={(e) => e.target.select()}
@@ -2066,20 +2063,24 @@ class TurnoApertura extends React.Component{ //Va todo el formulario de apertura
                         </div>
 
                         <div className="almacenDiv">
-                            <b className="ml-4" >Observación: </b> 
-                            <div className="input__Almacen">
+                            <b className="ml-2 mt-4 mr-2" >Observación: </b> 
+                            <div className="input__Almacen mr-2 ml-2">
                                 <input 
                                     type="text"
                                     name="ObservacionApertura" 
-                                    className="input__linea" 
+                                    className="input__linea mt-2 ml-2 mr-2 col-11" 
                                     value={this.props.state.ObservacionApertura}
                                     onChange={this.props.handleChange}
                                     />
                             </div>
-                                <BotonAperturar title="Aperturar Caja" hidden={this.props.state.GuardarEnAperturarCaja} type="button" onClick={this.props.AperturarTurno}/>
+                                </div>
+                            <div align="center"className="mb-2" >
+                                <BotonAperturar title="Aperturar Caja" 
+                                className="ml-4 mt-2" 
+                                // hidden={this.props.state.GuardarEnAperturarCaja} 
+                                type="button" 
+                                onClick={this.props.AperturarTurno}/> 
                             </div>
-                        </div>
-                        }
                     </div>
                 </form>
             </React.Fragment>
@@ -2103,55 +2104,55 @@ class TurnoCierre extends React.Component{ //Va todo el formulario de cierre de 
                     <div className="tab-content" id="pills-tabContent">
                     {/* Se va a mostrar el MONTO INICIAL, LOS MONTOS FINALES DEL SISTEMA y se va a ingresa MONTOS FISICOS, En una TABLA, para saber si cuadran */}
                     <div className="tab-pane fade show active" id="pills-montos" role="tabpanel" aria-labelledby="pills-Montos-tab">
-                        <div className="row form-group col-12">
-                            <div className="col-5"></div>
+                        
+                            <div align="center">
                                 <b>Monto Apertura: {this.props.state.MontoInicial} </b> 
-                            <table className="table table-hover">
-                                <thead className="text-center col-12">
+                            </div><table className="table table-hover">
+                                <thead className="text-center">
                                     <tr>
-                                        <th width="75%" text="center" align="center" scope="col">Tipo de monto</th>
-                                        <th width="15%" scope="col" align="center">Monto Sistema</th>
-                                        <th width="10%" scope="col" > Monto Físico</th>
+                                        <th text="center" align="center" scope="col-6">Tipo de monto</th>
+                                        <th scope="col-2" align="center">Monto Sistema</th>
+                                        <th scope="col-1" > Monto Físico</th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     <tr>
-                                        <td align="center"><img src={EfectivoLogo}/>Efectivo</td>
+                                        <td><img src={EfectivoLogo}/>Efectivo</td>
                                         <td align="center">S/. {this.props.state.MontoFinalEfectivoSistema.toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2})}</td>
                                         <td>
                                             <input onFocus={(e) => e.target.select()}className="input__linea" disabled={!this.props.state.ArqueoShow} onChange={this.props.handleChange} type="number" placeholder="Monto Físico" name="MontoFinalEfectivoFisico" value={this.props.state.MontoFinalEfectivoFisico}></input>
                                         </td>
                                     </tr>
                                     <tr>
-                                        <td align="center"><img src={MasterCardLogo}/>Tarjeta MasterCard  </td>
+                                        <td><img src={MasterCardLogo}/>Tarjeta MasterCard  </td>
                                         <td align="center">S/. {this.props.state.MontoFinalTarjetaMasterCardSistema.toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2})}</td>
                                         <td>
                                             <input onFocus={(e) => e.target.select()}className="input__linea" onChange={this.props.handleChange} type="number" placeholder="MasterCard" name="MontoFinalTarjetaMasterCardFisico"  defaultValue={this.props.state.MontoFinalTarjetaMasterCardFisico}></input>
                                         </td>
                                     </tr>
                                     <tr>
-                                        <td align="center"><img src={VisaLogo}/>Tarjeta Visa </td>
+                                        <td><img src={VisaLogo}/>Tarjeta Visa </td>
                                         <td align="center">S/. {this.props.state.MontoFinalTarjetaVisaSistema.toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2})}</td>
                                         <td>
                                             <input onFocus={(e) => e.target.select()}className="input__linea" onChange={this.props.handleChange} type="number" placeholder="Visa" name="MontoFinalTarjetaVisaFisico"  defaultValue={this.props.state.MontoFinalTarjetaVisaFisico}></input>
                                         </td>
                                     </tr>
                                     <tr>
-                                        <td align="center"><img src={AmericanLogo}/>Tarjeta American Express </td>
+                                        <td><img src={AmericanLogo}/>Tarjeta American Express </td>
                                         <td align="center">S/. {this.props.state.MontoFinalTarjetaAmericanSistema.toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2})}</td>
                                         <td>
                                             <input onFocus={(e) => e.target.select()}className="input__linea" onChange={this.props.handleChange} type="number" placeholder="American Express" name="MontoFinalTarjetaAmericanFisico"  defaultValue={this.props.state.MontoFinalTarjetaAmericanFisico}></input>
                                         </td>
                                     </tr>
                                     <tr>
-                                        <td align="center"><img src={otrasTarjetas}/>Otra Tarjeta </td>
+                                        <td><img src={otrasTarjetas}/>Otra Tarjeta </td>
                                         <td align="center">S/. {this.props.state.MontoFinalOtraTarjetaSistema.toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2})}</td>
                                         <td>
                                             <input onFocus={(e) => e.target.select()}className="input__linea" onChange={this.props.handleChange} type="number" placeholder="Otra Tarjeta" name="MontoFinalOtraTarjetaFisico"  defaultValue={this.props.state.MontoFinalOtraTarjetaFisico}></input>
                                         </td>
                                     </tr>
                                     <tr>
-                                        <td align="center"><img src={credito}/>Ventas a Crèdito </td>
+                                        <td><img src={credito}/>Ventas a Crèdito </td>
                                         <td align="center">S/. {this.props.state.MontoFinalCreditoSistema.toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2})}</td>
                                         {/* <td>
                                             <input onChange={this.props.handleChange} type="number" placeholder="Otra Tarjeta" name="MontoFinalOtraTarjetaFisico"  defaultValue={this.props.state.MontoFinalOtraTarjetaFisico}></input>
@@ -2159,84 +2160,91 @@ class TurnoCierre extends React.Component{ //Va todo el formulario de cierre de 
                                     </tr>
                                 </tbody>
                             </table>  
-                            <div className="col-3"></div>
-                            <label>Monto Final Total Sistema:  {(parseFloat(this.props.state.MontoFinalTotal)).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2})} </label> 
-                            <div className="col-3"></div>
-                                <label>Monto Final Total Físico:  {( parseFloat(this.props.state.MontoFinalEfectivoFisico) +
+                            <div align="center">
+                                <label >Monto Final Total Sistema:  {(parseFloat(this.props.state.MontoFinalTotal)).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2})} </label> 
+                            </div>
+                            <div align="center">
+                                <label >Monto Final Total Físico:  {( parseFloat(this.props.state.MontoFinalEfectivoFisico) +
                                                             parseFloat(this.props.state.MontoFinalTarjetaMasterCardFisico) +
                                                             parseFloat(this.props.state.MontoFinalTarjetaVisaFisico) +
                                                             parseFloat(this.props.state.MontoFinalTarjetaAmericanFisico) +
                                                             parseFloat(this.props.state.MontoFinalOtraTarjetaFisico)).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2})} </label>      
+                            </div>
                             <div className="col-3"></div>
-                            <div className="row form-group col-12">
-                                <div className="col-6"></div>
+                            <div align="center" className="mb-4">
                                 <BotonCerrarCajaLetras type="submit"/>   
                             </div>
-                            
-                        </div>
                     </div>
                     
                     {/* Aqui va el arqueo de caja, donde se van a colocar la cantidad de cada moneda/billete */}
                     <div  className="tab-pane fade" id="pills-arqueo" role="tabpanel" aria-labelledby="pills-Arqueo-tab">
-                        <div className="row form-group col-12">
+                            <div align="right">
+                                <BotonLetrasVerdeOscuro
+                                    onClick={this.props.CalcularArqueo}
+                                    className="mt-2 mb-2 mr-2"
+                                >
+                                    Calcular
+                                </BotonLetrasVerdeOscuro>
+                                {/* <button className="btn btn-outline-primary fas fa-arrow-alt-circle-up" > Calcular</button> */}
+                            </div>
                             <table className="table table-hover">
-                                <thead className="text-center col-12">
+                                <thead className="text-center">
                                     <tr>
-                                        <th width="40%" text="center" align="center" scope="col">Billete</th>
-                                        <th width="10%" scope="col" align="center">Cantidad</th>
-                                        <th width="40%" text="center" align="center" scope="col">Monedas</th>
-                                        <th width="10%" scope="col" align="center">Cantidad</th>
+                                        <th scope="col-1" text="center" align="center">Billete</th>
+                                        <th scope="col-1" align="center">Cantidad</th>
+                                        <th scope="col-1" text="center" align="center">Monedas</th>
+                                        <th scope="col-1" align="center">Cantidad</th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     <tr>
                                         <td align="center"><img src={Doscientos}/></td>
                                         <td align="center">
-                                            <input onFocus={(e) => e.target.select()}className="input__linea" placeholder="Billetes de S/200" type="number" name="billetes200" defaultValue={this.props.state.billetes200} onChange={this.props.handleChangeArqueo} min={0}></input>
+                                            <input onFocus={(e) => e.target.select()}className="input__linea col-6" placeholder="Billetes de S/200" type="number" name="billetes200" defaultValue={this.props.state.billetes200} onChange={this.props.handleChangeArqueo} min={0}></input>
                                         </td>
                                         <td align="center"><img src={Cinco}/></td>
                                         <td align="center">
-                                            <input onFocus={(e) => e.target.select()}className="input__linea" placeholder="Monedas de S/5" type="number" name="monedas5" defaultValue={this.props.state.monedas5} onChange={this.props.handleChangeArqueo}  min={0}></input>
+                                            <input onFocus={(e) => e.target.select()}className="input__linea col-6" placeholder="Monedas de S/5" type="number" name="monedas5" defaultValue={this.props.state.monedas5} onChange={this.props.handleChangeArqueo}  min={0}></input>
                                         </td>
                                     </tr>
                                     <tr>
                                         <td align="center"><img src={Cien}/></td>
                                         <td align="center">
-                                            <input onFocus={(e) => e.target.select()}className="input__linea" placeholder="Billetes de S/100" type="number" name="billetes100" defaultValue={this.props.state.billetes100} onChange={this.props.handleChangeArqueo} min={0}></input>
+                                            <input onFocus={(e) => e.target.select()}className="input__linea col-6" placeholder="Billetes de S/100" type="number" name="billetes100" defaultValue={this.props.state.billetes100} onChange={this.props.handleChangeArqueo} min={0}></input>
                                         </td>
                                         <td align="center"><img src={Dos}/></td>
                                         <td align="center">
-                                            <input onFocus={(e) => e.target.select()}className="input__linea" placeholder="Monedas de S/2"type="number" name="monedas2" defaultValue={this.props.state.monedas2} onChange={this.props.handleChangeArqueo}  min={0}></input>
+                                            <input onFocus={(e) => e.target.select()}className="input__linea col-6" placeholder="Monedas de S/2"type="number" name="monedas2" defaultValue={this.props.state.monedas2} onChange={this.props.handleChangeArqueo}  min={0}></input>
                                         </td>
                                     </tr>
                                     <tr>
                                         <td align="center"><img src={Cincuenta}/></td>
                                         <td align="center">
-                                            <input onFocus={(e) => e.target.select()}className="input__linea" placeholder="Billetes de S/50" type="number" name="billetes50" defaultValue={this.props.state.billetes50} onChange={this.props.handleChangeArqueo}  min={0} ></input>
+                                            <input onFocus={(e) => e.target.select()}className="input__linea col-6" placeholder="Billetes de S/50" type="number" name="billetes50" defaultValue={this.props.state.billetes50} onChange={this.props.handleChangeArqueo}  min={0} ></input>
                                         </td>
                                         <td align="center"><img src={Uno}/></td>
                                         <td align="center">
-                                            <input onFocus={(e) => e.target.select()}className="input__linea" placeholder="Monedas de S/1"type="number" name="monedas1" defaultValue={this.props.state.monedas1} onChange={this.props.handleChangeArqueo}  min={0}></input>
+                                            <input onFocus={(e) => e.target.select()}className="input__linea col-6" placeholder="Monedas de S/1"type="number" name="monedas1" defaultValue={this.props.state.monedas1} onChange={this.props.handleChangeArqueo}  min={0}></input>
                                         </td>
                                     </tr>
                                     <tr>
                                         <td align="center"><img src={Veinte}/></td>
                                         <td align="center">
-                                            <input onFocus={(e) => e.target.select()}className="input__linea" placeholder="Billetes de S/20" type="number" name="billetes20" defaultValue={this.props.state.billetes20} onChange={this.props.handleChangeArqueo}  min={0}></input>
+                                            <input onFocus={(e) => e.target.select()}className="input__linea col-6" placeholder="Billetes de S/20" type="number" name="billetes20" defaultValue={this.props.state.billetes20} onChange={this.props.handleChangeArqueo}  min={0}></input>
                                         </td>
                                         <td align="center"><img src={CincuentaM}/></td>
                                         <td align="center">
-                                            <input onFocus={(e) => e.target.select()}className="input__linea" placeholder="Monedas de S/0.50" type="number" name="monedas05" defaultValue={this.props.state.monedas05} onChange={this.props.handleChangeArqueo}  min={0}></input>
+                                            <input onFocus={(e) => e.target.select()}className="input__linea col-6" placeholder="Monedas de S/0.50" type="number" name="monedas05" defaultValue={this.props.state.monedas05} onChange={this.props.handleChangeArqueo}  min={0}></input>
                                         </td>
                                     </tr>
                                     <tr>
                                         <td align="center"><img src={Diez}/></td>
                                         <td align="center"> 
-                                            <input onFocus={(e) => e.target.select()}className="input__linea" placeholder="Billetes de S/10" type="number" name="billetes10" defaultValue={this.props.state.billetes10} onChange={this.props.handleChangeArqueo} min={0}></input>
+                                            <input onFocus={(e) => e.target.select()}className="input__linea col-6" placeholder="Billetes de S/10" type="number" name="billetes10" defaultValue={this.props.state.billetes10} onChange={this.props.handleChangeArqueo} min={0}></input>
                                         </td>
                                         <td align="center"><img src={VeinteM}/></td>
                                         <td align="center">
-                                            <input onFocus={(e) => e.target.select()}className="input__linea" placeholder="Monedas de S/0.20" type="number" name="monedas02" defaultValue={this.props.state.monedas02} onChange={this.props.handleChangeArqueo}  min={0}></input>
+                                            <input onFocus={(e) => e.target.select()}className="input__linea col-6" placeholder="Monedas de S/0.20" type="number" name="monedas02" defaultValue={this.props.state.monedas02} onChange={this.props.handleChangeArqueo}  min={0}></input>
                                         </td>
                                     </tr>
                                     <tr>
@@ -2244,21 +2252,12 @@ class TurnoCierre extends React.Component{ //Va todo el formulario de cierre de 
                                         <td align="center"></td>
                                         <td align="center"><img src={DiezM}/></td>
                                         <td align="center">
-                                            <input onFocus={(e) => e.target.select()} className="input__linea" placeholder="Monedas de S/0.10" type="number" name="monedas01" defaultValue={this.props.state.monedas01} onChange={this.props.handleChangeArqueo}  min={0}></input>
+                                            <input onFocus={(e) => e.target.select()} className="input__linea col-6" placeholder="Monedas de S/0.10" type="number" name="monedas01" defaultValue={this.props.state.monedas01} onChange={this.props.handleChangeArqueo}  min={0}></input>
                                         </td>
                                     </tr>
                                 </tbody>
                             </table> 
-                            <div className="row form-group col-12">
-                                <div className="col-6"></div>
-                                <BotonLetrasVerdeOscuro
-                                    onClick={this.props.CalcularArqueo}
-                                >
-                                    Calcular
-                                </BotonLetrasVerdeOscuro>
-                                {/* <button className="btn btn-outline-primary fas fa-arrow-alt-circle-up" > Calcular</button> */}
-                            </div>
-                        </div> 
+                            
                     </div>  
                 </div>
             </form>

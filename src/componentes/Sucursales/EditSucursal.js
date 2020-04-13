@@ -315,6 +315,7 @@ class EditSucursal extends React.Component {
           loading: false,
           error: error,
         });
+        console.log(error)
       }
       
     }else {

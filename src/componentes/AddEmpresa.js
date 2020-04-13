@@ -749,9 +749,7 @@ render = () =>{
             </div>
             <form onSubmit={this.newEmpresa} className="d-flex justify-content-center" >
                 <div className="almacenForm">
-                    <div className="AlmacenBoton">
-                        <BotonGuardarLetras type="submit"/>
-                    </div>
+                    
             
                     <EmpresasAddFormDatosSunat
                     onSubmit={this.newEmpresa}
@@ -800,6 +798,9 @@ render = () =>{
                         {/* <div align="center">
                             <button className="btn btn-primary" type="submit">Guardar <i className="ml-1 fa fa-save"></i></button>
                         </div> */}
+                        <div className="AlmacenBoton mt-2 mb-2">
+                            <BotonGuardarLetras type="submit"/>
+                        </div>
                     </div>
                 </form>
         </React.Fragment>

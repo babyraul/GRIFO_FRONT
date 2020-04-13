@@ -1,6 +1,7 @@
 import React from 'react';
 import SelectSearch from "react-select-search";
 import "../../pages/styles/SelectSearch.css";
+import "../styles/Caja.css";
 import Notify from '../Notify';
 import Modal from "../../componentes/Modal.js";
 import RegistroVentaList from "./RegistrosVenta.js"
@@ -1013,49 +1014,57 @@ componentWillUnmount = () => {
                 <div className="ml-4 mt-4">
                     <BotonCancelar to="/GuiaRemision/List"/>
                 </div>
-                            <form onSubmit={this.newGuíaRemisión} className="d-flex justify-content-center">
+                            <form onSubmit={this.newGuiaRemision} className="d-flex justify-content-center">
                                 <div className="almacenForm">
                                     <div className="AlmacenBoton">
                                         Guía de Remisión - Remitente {this.state.Serie} - {this.state.NumeroComprobante}
-                                        <BotonGuardarLetras type="submit" onClick={this.editGuiaRemision} /> 
+                                        <BotonGuardarLetras className="ml-3" type="submit" onClick={this.editGuiaRemision} /> 
                                     </div>  
                                         {/*  */}
                                         {/* Ruc y Razon Social */}
                                         <div className="almacenDiv">
-                                            <div className="input__Almacen">
-                                            <b className="ml-1" >Ruc</b> 
-                                            <input required
-                                            name="Ruc" 
-                                            className="input__linea col-2" 
-                                            disabled 
-                                            type="text"
-                                            value={this.state.Ruc}
-                                            />
-                                            <b className="ml-4" >Razón Social</b> 
-                                            <input required
-                                                name="RazonSocial" 
-                                                className="input__linea col-5" 
+                                            <b className="ml-4" >Ruc</b> 
+                                            <div className="input__Almacen">                                
+                                                <input required
+                                                name="Ruc" 
+                                                className="input__linea" 
                                                 disabled 
                                                 type="text"
-                                                value={this.state.RazonSocial}
-                                            />
+                                                value={this.state.Ruc}
+                                                />
+                                            </div>
+                                        </div>
+                                        <div className="almacenDiv">
+                                            <b className="ml-4" >Razón Social</b> 
+                                            <div className="input__Almacen">
+                                                <input required
+                                                    name="RazonSocial" 
+                                                    className="input__linea " 
+                                                    disabled 
+                                                    type="text"
+                                                    value={this.state.RazonSocial}
+                                                />
                                             </div>
                                         </div>
                                         {/* Info de la empresa */}
                                         <div className="almacenDiv">
+                                            <b className="ml-4" >Sucursal</b> 
                                             <div className="input__Almacen">
-                                                <b className="ml-1" >Sucursal</b> 
                                                 <input required
                                                     name="Sucursal" 
-                                                    className="input__linea col-3" 
+                                                    className="input__linea" 
                                                     disabled 
                                                     type="text"
                                                     value={this.state.Sucursal}
                                                 />
-                                                <b className="ml-4" >Dirección</b> 
+                                            </div>
+                                        </div>
+                                        <div className="almacenDiv">
+                                            <b className="ml-4" >Dirección</b> 
+                                            <div className="input__Almacen">
                                                 <input required
                                                     name="Direccion" 
-                                                    className="input__linea col-4" 
+                                                    className="input__linea" 
                                                     disabled 
                                                     type="text"
                                                     value={this.state.Direccion}
@@ -1064,24 +1073,29 @@ componentWillUnmount = () => {
                                         </div>
                                         {/* Fechas (Emision e Inicio de traslado) */}
                                         <div className="almacenDiv">
+                                            <b className="ml-4">Fecha de Emisión </b>
                                             <div className="input__Almacen">
-                                                <b className="ml-1">Fecha de Emisión </b>
                                                 <input 
                                                     required
                                                     disabled
                                                     name="FechaDeEmision" 
                                                     onChange={this.handleChangeUnicos} 
                                                     value={this.state.FechaDeEmision}
-                                                    className="input__linea col-2" 
+                                                    className="input__linea" 
                                                     type="date"  
                                                 />
-                                                <b className="ml-1">*Fecha de Inicio de Traslado</b>
+                                            </div>
+                                        </div>
+                                        <div className="almacenDiv">
+                                            <b className="ml-4">*Fecha de Inicio de Traslado</b>
+                                            <div className="input__Almacen">
                                                 <input 
                                                     required 
                                                     name="FechaDeInicioDeTraslado"
                                                     onChange={this.handleChangeUnicos} 
-                                                    className="input__linea col-2"
+                                                    className="input__linea"
                                                     value={this.state.FechaDeInicioDeTraslado}
+                                                    min={this.state.Hoy}
                                                     type="date"/>
                                             </div>
                                         </div>
@@ -1404,17 +1418,16 @@ componentWillUnmount = () => {
                                             </div>
                                         </div>
                                         <div className="row form-group col-12">
-                                            <div className="col-2"></div>
                                             <div className="col-8">
-                                                <table className="table table-hover text-center">
+                                                <table className="table table-hover text-center col-12">
                                                     <thead className="text-center bg-dark text-white">
                                                         <tr>
-                                                            <th scope="col">Cantidad</th>
-                                                            <th scope="col">Item</th>
-                                                            <th scope="col">Precio</th>
-                                                            <th scope="col">Importe</th>
-                                                            <th scope="col">Peso (Kg)</th>
-                                                            <th scope="col">Observación</th>
+                                                            <th scope="col-1">Cantidad</th>
+                                                            <th scope="col-4">Item</th>
+                                                            <th scope="col-1">Precio</th>
+                                                            <th scope="col-1">Importe</th>
+                                                            <th scope="col-2">Peso(Kg)</th>
+                                                            <th scope="col-2">Observación</th>
                                                         </tr>
                                                     </thead>
                                                     <tbody>
@@ -1425,8 +1438,8 @@ componentWillUnmount = () => {
                                                                     <td>{item.NombreProducto}</td>
                                                                     <td>{item.PrecioVenta}</td>
                                                                     <td>{item.Importe}</td>
-                                                                    <td>
-                                                                        <input className="empresa_input form-control col-10"  
+                                                                    <td className="input__Almacen" >
+                                                                        <input className="input__lineaaaa"  
                                                                         name="Peso" 
                                                                         value={item.Peso} 
                                                                         onFocus={(e) => e.target.select()}
@@ -1435,7 +1448,7 @@ componentWillUnmount = () => {
                                                                         type="number" min={0}/>
                                                                     </td>
                                                                     <td>
-                                                                        <input className="empresa_input form-control col-10"  name={item.Observacion} onChange={(e) => this.handleChangeObservacion(e,item)} value={item.Observacion} type="text" />
+                                                                        <input className="input__linea"  name={item.Observacion} onChange={(e) => this.handleChangeObservacion(e,item)} value={item.Observacion} type="text" />
                                                                     </td>
                                                                 </tr>
                                                             )
