@@ -128,6 +128,10 @@ class AddEmpleados extends React.Component {
 
         const nombres = vNombre.split(" ");
 
+        if (nombres[1] == undefined) {
+          nombres[1] = ""
+        }
+
         this.setState({
           Apellidos:`${vPaterno} ${vMaterno}`,
           Nombres:`${nombres[0]} ${nombres[1]}`

@@ -292,7 +292,7 @@ class Kardex extends React.Component{
                 }
             }else{
                 items[i].CostoTotalEntrada = items[i].CantidadEntrada * items[i].CostoUnitarioEntrada
-                if (i==1) {
+                if (!items[i-1]) {
                     items[i].CantidadSaldo = items[i].CantidadEntrada
                     items[i].CostoUnitarioSaldo = items[i].CostoUnitarioEntrada
                     items[i].CostoTotalSaldo = items[i].CantidadSaldo * items[i].CostoUnitarioSaldo
@@ -872,8 +872,8 @@ class Kardex extends React.Component{
                               fill: { patternType: "none", fgColor: { rgb: "F6F8FA" } },
                               alignment:{horizontal:"right"}
                             }
-                        },
-                        {
+                        },null
+                        /*{
                             value: this.state.TotalCostoUnitarioEntradas.toLocaleString("en", {
                                 minimumFractionDigits: 6,
                                 maximumFractionDigits: 6
@@ -882,7 +882,7 @@ class Kardex extends React.Component{
                               fill: { patternType: "solid", fgColor: { rgb: "A4A4A4" } },
                               alignment:{horizontal:"right"}
                             }
-                        },
+                        }*/,
                         {
                             value: this.state.TotalCostoTotalEntradas.toLocaleString("en", {
                                 minimumFractionDigits: 6,
@@ -902,8 +902,8 @@ class Kardex extends React.Component{
                               fill: { patternType: "none", fgColor: { rgb: "F6F8FA" } },
                               alignment:{horizontal:"right"}
                             }
-                        },
-                        {
+                        },null
+                        /*{
                             value: this.state.TotalCostoUnitarioSalidas.toLocaleString("en", {
                                 minimumFractionDigits: 6,
                                 maximumFractionDigits: 6
@@ -912,7 +912,7 @@ class Kardex extends React.Component{
                               fill: { patternType: "solid", fgColor: { rgb: "A4A4A4" } },
                               alignment:{horizontal:"right"}
                             }
-                        },
+                        }*/,
                         {
                             value: this.state.TotalCostoTotalSalidas.toLocaleString("en", {
                                 minimumFractionDigits: 6,
@@ -922,8 +922,8 @@ class Kardex extends React.Component{
                               fill: { patternType: "none", fgColor: { rgb: "F6F8FA" } },
                               alignment:{horizontal:"right"}
                             }
-                        },
-                        {
+                        },null
+                        /*{
                             value: this.state.TotalCantidadSaldo.toLocaleString("en", {
                                 minimumFractionDigits: 6,
                                 maximumFractionDigits: 6
@@ -932,8 +932,8 @@ class Kardex extends React.Component{
                               fill: { patternType: "solid", fgColor: { rgb: "A4A4A4" } },
                               alignment:{horizontal:"right"}
                             }
-                        },
-                        {
+                        }*/,null
+                        /*{
                             value: this.state.TotalCostoUnitarioSaldo.toLocaleString("en", {
                                 minimumFractionDigits: 6,
                                 maximumFractionDigits: 6
@@ -946,8 +946,8 @@ class Kardex extends React.Component{
                                   right:{style: "thin", color: { rgb: "80000000" }}
                               }
                             }
-                        },
-                        {
+                        }*/,null
+                        /*{
                             value: this.state.TotalCostoTotalSaldo.toLocaleString("en", {
                                 minimumFractionDigits: 6,
                                 maximumFractionDigits: 6
@@ -956,7 +956,7 @@ class Kardex extends React.Component{
                               fill: { patternType: "solid", fgColor: { rgb: "A4A4A4" } },
                               alignment:{horizontal:"right"}
                             }
-                        },
+                        }*/,
                     ]
                 ]
             },
@@ -1116,10 +1116,10 @@ class Kardex extends React.Component{
                                 })}
                             </td>
                             <td>
-                                {this.state.TotalCostoUnitarioEntradas.toLocaleString("en", {
+                                {/*this.state.TotalCostoUnitarioEntradas.toLocaleString("en", {
                                     minimumFractionDigits: 6,
                                     maximumFractionDigits: 6
-                                })}
+                                })*/}
                             </td>
                             <td>
                                 {this.state.TotalCostoTotalEntradas.toLocaleString("en", {
@@ -1134,10 +1134,10 @@ class Kardex extends React.Component{
                                 })}
                             </td>
                             <td>
-                                {this.state.TotalCostoUnitarioSalidas.toLocaleString("en", {
+                                {/*this.state.TotalCostoUnitarioSalidas.toLocaleString("en", {
                                     minimumFractionDigits: 6,
                                     maximumFractionDigits: 6
-                                })}
+                                })*/}
                             </td>
                             <td>
                                 {this.state.TotalCostoTotalSalidas.toLocaleString("en", {
@@ -1146,22 +1146,22 @@ class Kardex extends React.Component{
                                 })}
                             </td>
                             <td>
-                                {this.state.TotalCantidadSaldo.toLocaleString("en", {
+                                {/*this.state.TotalCantidadSaldo.toLocaleString("en", {
                                     minimumFractionDigits: 6,
                                     maximumFractionDigits: 6
-                                })}
+                                })*/}
                             </td>
                             <td>
-                                {this.state.TotalCostoUnitarioSaldo.toLocaleString("en", {
+                                {/*this.state.TotalCostoUnitarioSaldo.toLocaleString("en", {
                                     minimumFractionDigits: 6,
                                     maximumFractionDigits: 6
-                                })}
+                                })*/}
                             </td>
                             <td>
-                                {this.state.TotalCostoTotalSaldo.toLocaleString("en", {
+                                {/*this.state.TotalCostoTotalSaldo.toLocaleString("en", {
                                     minimumFractionDigits: 6,
                                     maximumFractionDigits: 6
-                                })}
+                                })*/}
                             </td>
                         </tr>
                     </tbody>
