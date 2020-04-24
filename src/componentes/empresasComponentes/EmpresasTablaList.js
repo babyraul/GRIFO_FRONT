@@ -65,6 +65,19 @@ class EmpresasTablaList extends React.Component {
                 columns={[
                     {
                     columns: [
+                        {
+                            Header: "Editar",
+                            accessor: "Editar",
+                            width:190,
+                            filterable: false,
+                            Cell: (f) => {
+                                return (
+                                    <div align="center">
+                                        {listEmpresas(f.original.ID, this.props.handleOnClick)}
+                                    </div>
+                                );
+                            },
+                        },
                             {
                             Header: "RUC",
                             id:"Ruc",
@@ -174,20 +187,7 @@ class EmpresasTablaList extends React.Component {
                             filterMethod: (filter, rows) =>
                                 matchSorter(rows, filter.value, { keys: ["Plan"] }),
                             filterAll: true
-                        },
-                        {
-                            Header: "Editar",
-                            accessor: "Editar",
-                            width:190,
-                            filterable: false,
-                            Cell: (f) => {
-                                return (
-                                    <div align="center">
-                                        {listEmpresas(f.original.ID, this.props.handleOnClick)}
-                                    </div>
-                                );
-                            },
-                        },
+                        }
                                         ]
                                     },
                                 ]}

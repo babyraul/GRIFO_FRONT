@@ -175,7 +175,7 @@ class EmpresasAddFormDatosGenerales extends React.Component {
                                     type="radio"
                                     className="ml-4"
                                     value="Manual"
-                                    name="groupOfDefaultRadios2"
+                                    name="SistemaContabilidad"
                                     defaultChecked={
                                         this.props.ContabilidadChecked("MANUAL")
                                     }
@@ -188,7 +188,7 @@ class EmpresasAddFormDatosGenerales extends React.Component {
                                     type="radio"
                                     className="ml-4"
                                     value="Computarizado"
-                                    name="groupOfDefaultRadios2"
+                                    name="SistemaContabilidad"
                                     defaultChecked={
                                         this.props.ContabilidadChecked("COMPUTARIZADO")
                                     }
@@ -562,8 +562,8 @@ class EmpresasAddFormDatosGenerales extends React.Component {
                                     className="ml-4"
                                     value="Manual"
                                     name="groupOfDefaultRadios2"
-                                    defaultChecked={
-                                        this.props.ContabilidadChecked("MANUAL")
+                                    checked={
+                                        this.props.ContabilidadChecked("Manual")
                                     }
                                     onClick={
                                         this.props.handleChangeSistemaContabilidad
@@ -575,8 +575,8 @@ class EmpresasAddFormDatosGenerales extends React.Component {
                                     className="ml-4"
                                     value="Computarizado"
                                     name="groupOfDefaultRadios2"
-                                    defaultChecked={
-                                        this.props.ContabilidadChecked("COMPUTARIZADO")
+                                    checked={
+                                        this.props.ContabilidadChecked("Computarizado")
                                     }
                                     onClick={
                                         this.props.handleChangeSistemaContabilidad
@@ -588,8 +588,8 @@ class EmpresasAddFormDatosGenerales extends React.Component {
                                     className="ml-4"
                                     value="Mixto"
                                     name="groupOfDefaultRadios2"
-                                    defaultChecked={
-                                        this.props.ContabilidadChecked("MIXTO")
+                                    checked={
+                                        this.props.ContabilidadChecked("Mixto")
                                     }
                                     onClick={
                                         this.props.handleChangeSistemaContabilidad
@@ -606,9 +606,9 @@ class EmpresasAddFormDatosGenerales extends React.Component {
                                     type="radio"
                                     className="ml-4"
                                     value="Manual"
-                                    name="groupOfDefaultRadios3"
+                                    name="SistemaEmision"
                                     defaultChecked={
-                                        this.props.EmisionChecked("MANUAL")
+                                        this.props.EmisionChecked("Manual")
                                     }
                                     onClick={
                                         this.props.handleChangeSistemaEmision
@@ -619,9 +619,9 @@ class EmpresasAddFormDatosGenerales extends React.Component {
                                     type="radio"
                                     className="ml-4"
                                     value="Electronico"
-                                    name="groupOfDefaultRadios3"
+                                    name="SistemaEmision"
                                     defaultChecked={
-                                        this.props.EmisionChecked("ELECTRONICO")
+                                        this.props.EmisionChecked("Electronico")
                                     }
                                     onClick={
                                         this.props.handleChangeSistemaEmision
