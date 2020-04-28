@@ -173,9 +173,9 @@ class AperturarTurnosMovcaja extends React.Component{
         this.Centenas = this.Centenas.bind(this)
     }
 
-    componentDidMount(){
+    componentDidMount = async() => {
         //si la sesión está iniciada traer su información. Enviar el IdTurnoCaja y verifico si la fecha fin esta null, si esta null quiere decir que no esta cerrado el turno y se debe montar todo el contenido
-        this.verificarTurno();
+        await this.verificarTurno();
         
         //this.getMontoFinalSistema();
         
@@ -1818,9 +1818,7 @@ class AperturarTurnosMovcaja extends React.Component{
             return <PageLoading/>;
         }
         else{
-            if(this.state.show == true && this.state.cargaronMovimientos == false){
-                return <PageLoading/>;
-            }
+            
             return(
                 <React.Fragment>
                 { this.state.show && <div className="preventa__container">
