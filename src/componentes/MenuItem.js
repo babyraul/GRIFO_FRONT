@@ -7,7 +7,7 @@ function MenuItem({ children, Ruta, Nombre }) {
   const itemLink = (
     Ruta === null
     ? <span>{Nombre}</span>
-    : <Link to={Ruta}>{Nombre}</Link>
+    : <div href="#Menu" data-toggle="collapse"><Link  to={Ruta}>{Nombre}</Link></div>
   )
 
   const subMenuList = (

@@ -250,9 +250,10 @@ class RegistrosVentas extends Component {
         await this.getDetalleVenta(data.IdRegistroVenta);
         // debugger;
         var doc = await crearDocPDF(this.state.DetallesVenta,this.state.Venta);
-        var blob = doc.output('blob');
+        var blob = await doc.output('blob');
 
         // enviar blob
+        debugger;
         let form=new FormData();
         form.append('pdf',blob,'mi.pdf');
         form.append('data',JSON.stringify( { tipo:'CE', data:data } ) );
@@ -260,6 +261,9 @@ class RegistrosVentas extends Component {
           method:'POST',
           body: form
         }
+        console.log(form);
+
+        console.log(process.env.LUIS)
         const res = await fetch(`${process.env.REACT_APP_API_FACTURADOR_URL}/sendemail`, config);
 
         const rpta = res.ok;
@@ -270,6 +274,7 @@ class RegistrosVentas extends Component {
         }
 
     } catch (error) {
+      console.error(error.message)
       this.setState({ error, isLoading: false });
       return false;
     }

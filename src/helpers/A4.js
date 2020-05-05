@@ -125,7 +125,7 @@ export async function crearDocPDF(DetallesVenta, Venta) {
       bottom: 10
     },
     columnStyles: {
-      NombreProducto: { columnWidth: 60 },
+      NombreProducto: { cellWidth: 60 },
       PrecioVenta:{halign:'right'},
       Importe:{halign:'right'},
     },
@@ -133,7 +133,7 @@ export async function crearDocPDF(DetallesVenta, Venta) {
       overflow: "linebreak",
       lineWidth: 0.1,
       tableWidth: "auto",
-      columnWidth: "auto",
+      cellWidth: "auto",
       halign: "center"
     },
     PageBreak: "avoid",
