@@ -473,6 +473,21 @@ class PreVentaEdit extends React.Component{
                 });
                 if (data[0]) {
                     this.ActualizarPreventaClienteInDB(data[0].IdCliente)
+                    if (this.state.RUSS=="Inactivo") {
+                        if (data[0].IdTipoDocumento===1 || data[0].IdTipoDocumento===7) {
+                            this.setState({
+                                IdTipoDocumentoSunat: BOLETA,
+                                filtroTipoStock:1,
+                                checkfiltroTipoStock:true
+                            })
+                        } else {
+                            this.setState({
+                                IdTipoDocumentoSunat: FACTURA,
+                                filtroTipoStock:1,
+                                checkfiltroTipoStock:true
+                            })
+                        }
+                    }
                 }
                 this.getProductosPorCliente()
             });
