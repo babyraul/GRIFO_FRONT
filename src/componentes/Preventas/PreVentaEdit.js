@@ -123,20 +123,20 @@ class PreVentaEdit extends React.Component{
         this.getPreventaById(IdPreventa)
         .then(()=>{
             this.TraerClientePorDoc(this.state.Documento)
-            this.getAlmacenes()
+            this.getProductos()
             .then(()=>{
-                this.getProductos()
+                this.getConfigBoletasRuc();
+                this.getAlmacenes()
+                this.getDetallePreventa(IdPreventa)
                 .then(()=>{
                     this.getProductosPorCliente()
                     this.getProductosMasVendidos()
-                    this.getDetallePreventa(IdPreventa)
-                    this.getConfigVendeConStock();
-                    this.getConfigBoletasRuc();
+                    this.getConfigVendeConStock()
+                    this.getAlmacenes()
                     this.getConfigVendeConListaPrecios();
                 })
             })
         })
-        
         this.intervalo=setInterval(this.getProductos,3000)
     };
 
