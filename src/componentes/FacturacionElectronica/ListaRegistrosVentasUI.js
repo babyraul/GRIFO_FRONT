@@ -5,9 +5,14 @@ import matchSorter from "match-sorter";
 import ReactExport from "react-data-export";
 import "react-moment";
 import moment from "moment";
+import SelectSucursal from '../PuntoVenta/SucursalesLista';
+import PageLoading from '../PageLoading';
+
 
 import MonthPickerInput from "react-month-picker-input";
 import("react-month-picker-input/dist/react-month-picker-input.css");
+
+
 
 const ExcelFile = ReactExport.ExcelFile;
 const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
@@ -279,7 +284,6 @@ const RegistrosVentasUI = props => {
   if (props.reportePLE) {
     var dataExport = getDataExportExcel(props.reportePLE);
   }
-
   return (
     <>
       <div className="m-5">
@@ -326,6 +330,17 @@ const RegistrosVentasUI = props => {
             </ExcelFile>
           </div>
         </div>
+        <div className="row">
+              <div className="col-5">
+                <SelectSucursal 
+                    id="cbSucursal" 
+                    dataSucursales = {props.dataSucursales}
+                    SucursalChange = {props.SucursalChange}
+                />
+              </div>
+        </div>
+
+
         <ReactTable
           id="ventas"
           data={props.ventas}
@@ -381,7 +396,7 @@ const RegistrosVentasUI = props => {
                         <a
                           className="btn btn-outline-success ml-1 "
                           disabled="true"
-                          target="_blank"
+                          target="blank"
                           href={`${process.env.REACT_APP_API_FACTURADOR_URL}/download/xml/${f.original.Ruc}-${f.original.CodigoTipoComprobante}-${f.original.Serie}-${f.original.NumeroComprobante}`}
                           title="Descargar XML"
                         >
@@ -390,7 +405,7 @@ const RegistrosVentasUI = props => {
 
                         <a
                           className="btn btn-outline-success ml-1"
-                          target="_blank"
+                          target="blank"
                           href={`${process.env.REACT_APP_API_FACTURADOR_URL}/download/cdr/${f.original.Ruc}-${f.original.CodigoTipoComprobante}-${f.original.Serie}-${f.original.NumeroComprobante}`}
                           title="Descargar CDR"
                         >
@@ -784,7 +799,7 @@ const RegistrosVentasUI = props => {
           className="-striped -highlight"
           previousText="Anterior"
           nextText="Siguiente"
-          noDataText="No se encontraron registros"
+          noDataText="Lista vacía"
           loadingText="Cargando..."
           ofText="de"
           rowsText="filas"

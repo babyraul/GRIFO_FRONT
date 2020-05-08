@@ -17,6 +17,7 @@ function SucursalesLista(props){
                     <option
                       key={sucursal.IdSucursal}
                       value={sucursal.IdSucursal}
+                      title={sucursal.Nombre}
                     >
                       {sucursal.Nombre}
                     </option>

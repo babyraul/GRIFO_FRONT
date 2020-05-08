@@ -23,6 +23,8 @@ class RegistrosVentas extends Component {
       xml: null,
       Venta: [],
       DetallesVenta: [],
+      dataSucursales: [],
+      IdSucursal: 0,
     };
     this.getVentas = this.getVentas.bind(this);
     this.handleVerVenta = this.handleVerVenta.bind(this);
@@ -34,30 +36,35 @@ class RegistrosVentas extends Component {
     this.handleEnviarVenta = this.handleEnviarVenta.bind(this);
     this.handleEnviarAnulacion = this.handleEnviarAnulacion.bind(this);
     this.handleEnviarCorreo = this.handleEnviarCorreo.bind(this);
+    this.TraerSucursales = this.TraerSucursales.bind(this);
   }
   componentDidMount() {
+    debugger
     const Fecha = new Date();
-    this.getReportePLE(Fecha.getMonth(), Fecha.getFullYear());
+    // await this.getReportePLE(Fecha.getMonth(), Fecha.getFullYear());
     this.setState({
       Mes: Fecha.getMonth(),
       Year: Fecha.getFullYear()
     });
+    
+    this.TraerSucursales();
 
-    //this.getVentas();
-    this.getVentas(Fecha.getMonth(), Fecha.getFullYear());
-    this.getRUC();
+    // //this.getVentas();
+    // this.getVentas(Fecha.getMonth(), Fecha.getFullYear());
+    // this.getRUC();
 
-    this.intervalId = setInterval(this.getVentas(Fecha.getMonth(), Fecha.getFullYear()), 5000);
+    // this.intervalId = setInterval(this.getVentas(Fecha.getMonth(), Fecha.getFullYear()), 5000);
+    
   }
 
   componentWillUnmount() {
     clearInterval(this.intervalId);
   }
 
-  async getVentas(Mes,Year) {
+  async getVentas(Mes, Year, IdSucursal) {
     debugger
     // await fetch("/api/ventas/listaCE")
-    await fetch(`/api/ventas/listaCE/${Mes + 1}/${Year}`)
+    await fetch(`/api/ventas/listaCE/${Mes + 1}/${Year}/${IdSucursal}`)
       .then(response => response.json())
       .then(ventas => {
         // console.log(ventas)
@@ -250,9 +257,10 @@ class RegistrosVentas extends Component {
         await this.getDetalleVenta(data.IdRegistroVenta);
         // debugger;
         var doc = await crearDocPDF(this.state.DetallesVenta,this.state.Venta);
-        var blob = doc.output('blob');
+        var blob = await doc.output('blob');
 
         // enviar blob
+        debugger;
         let form=new FormData();
         form.append('pdf',blob,'mi.pdf');
         form.append('data',JSON.stringify( { tipo:'CE', data:data } ) );
@@ -260,6 +268,9 @@ class RegistrosVentas extends Component {
           method:'POST',
           body: form
         }
+        console.log(form);
+
+        console.log(process.env.LUIS)
         const res = await fetch(`${process.env.REACT_APP_API_FACTURADOR_URL}/sendemail`, config);
 
         const rpta = res.ok;
@@ -270,6 +281,7 @@ class RegistrosVentas extends Component {
         }
 
     } catch (error) {
+      console.error(error.message)
       this.setState({ error, isLoading: false });
       return false;
     }
@@ -361,7 +373,46 @@ class RegistrosVentas extends Component {
     await printA4(this.state.DetallesVenta, this.state.Venta);
   }
 
+  // TRAER SUCURSALES
+  TraerSucursales = async ()=>{
+    debugger
+    this.setState({loading:true, error:null});
+    try {
+        const response = await fetch(`/api/sucursales/SucursalEmpresa`);
+        const dataSuc = await response.json();
+        //console.log(response.headers);
+        this.setState({
+            loading: false,
+            dataSucursales: dataSuc,
+        });
 
+    }catch(error){
+        this.setState({
+            loading: false,
+            error: error,
+        });
+    }
+    // console.log('Sucursales: ',this.state.dataSucursales);
+  };
+
+  SucursalChange = e => {
+    // console.log(e.target.value);
+    debugger
+    this.setState({
+        IdSucursal: parseInt(e.target.value),
+        ventas:[],
+    })
+    // filtramos las ventas por sucursal
+    
+
+    //this.getVentas();
+
+    this.getVentas(this.state.Mes, this.state.Year,parseInt(e.target.value));
+    this.getRUC();
+
+    this.intervalId = setInterval(this.getVentas(this.state.Mes, this.state.Year, parseInt(e.target.value)), 5000);
+
+  }
 
   render() {
     return (
@@ -385,6 +436,8 @@ class RegistrosVentas extends Component {
             handleDescargarPDF={this.handleDescargarPDF}
             handleEnviarAnulacion={this.handleEnviarAnulacion}
             handleEnviarCorreo={this.handleEnviarCorreo}
+            dataSucursales={this.state.dataSucursales}
+            SucursalChange={this.SucursalChange}
           />
         </div>
       </>
