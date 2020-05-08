@@ -1,6 +1,5 @@
 import React, { Component } from "react";
 import PagosUI from "./PagosUI";
-import swal from "sweetalert";
 import {
   IGV,
   ICBPER,
@@ -24,6 +23,7 @@ import printTicket from "./Ticket";
 import "react-moment";
 import moment from "moment";
 import calcularVenta from "../../helpers/calcularVenta";
+import Notify from "../../componentes/Notify";
 
 class Pagos extends Component {
   constructor(props) {
@@ -58,7 +58,8 @@ class Pagos extends Component {
       PlazoCredito: 1,
       Gratuitas: 0.0,
       ISC: 0.0,
-      IVAP: 0.0
+      IVAP: 0.0,
+      BotonPagado: false
     };
 
     this.handleTipoPago = this.handleTipoPago.bind(this);
@@ -338,16 +339,21 @@ class Pagos extends Component {
   }
 
   async handlePagar() {
-    this.setState({
+      this.setState({
+      BotonPagado:true,
       loading: true,
       error: null
     });
+    if (this.state.BotonPagado) return;
     try {
       if (this.state.TotalPagado < this.state.Total) {
-        swal("ERROR", "Monto Pagado menor al Monto a Pagar", "error");
+        Notify("¡ERROR! Monto Pagado menor al Monto a Pagar");
       } else {
+      
         const ventacalculada = await this.calcularVenta(this.state.Descuento);
+       
         await this.registrarVenta(ventacalculada);
+     
       }
     } catch (error) {
       this.setState({
@@ -379,6 +385,7 @@ class Pagos extends Component {
   }
 
   async registrarVenta(ventaCalculada) {
+   
     try {
       const response = await fetch("/api/ventas/new", {
         method: "POST",
@@ -428,14 +435,16 @@ class Pagos extends Component {
       else if (header._estadoRegistroVentas !== true)
         error = header._estadoRegistroVentas;
       if (error) {
-        swal("ERROR", error, "error");
+        Notify("ERROR " + error, "error");
       } else {
+   
         const [{ IdRegistroVenta }] = table_data;
+        
 
         this.setState({ IdRegistroVenta: IdRegistroVenta });
 
         this.registrarPago(IdRegistroVenta);
-
+      
         if (this.state.TipoComprobante !== VALE) {
           await this.saveDetalleVenta(ventaCalculada, IdRegistroVenta);
 
@@ -452,6 +461,7 @@ class Pagos extends Component {
             this.getDetalleVale(IdRegistroVenta)
           ]);
         }
+
        this.printTicketVenta(Venta, DetalleVenta);
       }
     } catch (error) {
@@ -564,7 +574,7 @@ class Pagos extends Component {
         Venta: Venta.respuesta[0],
         isLoading: false
       });
-      swal("¡CORRECTO!", "Venta Registrada", "success");
+      Notify("¡CORRECTO! Venta Registrada");
       return Venta.respuesta[0];
     } catch (error) {
       this.setState({ error, isLoading: false });
@@ -593,7 +603,7 @@ class Pagos extends Component {
         Venta: Venta.respuesta[0],
         isLoading: false
       });
-      swal("¡CORRECTO!", "Venta Registrada", "success");
+      Notify("¡CORRECTO! Venta Registrada");
       return Venta.respuesta[0];
     } catch (error) {
       this.setState({ error, isLoading: false });
@@ -646,7 +656,7 @@ class Pagos extends Component {
           else if (header._estadoRegistroVentas !== true)
             error = header._estadoRegistroVentas;
           if (error) {
-            swal("ERROR", error, "error");
+            Notify("ERROR " + error, "error");
           }
         })
         .catch(error => {
@@ -673,7 +683,7 @@ class Pagos extends Component {
           else if (header._estadoRegistroVentas !== true)
             error = header._estadoRegistroVentas;
           if (error) {
-            swal("ERROR", error, "error");
+            Notify("ERROR" + error, "error");
           }
         })
         .catch(error => {
@@ -730,7 +740,7 @@ class Pagos extends Component {
   }
 
   async printTicketVenta(Venta, DetalleVenta) {
-    printTicket(DetalleVenta, Venta);
+    await printTicket(DetalleVenta, Venta);
     this.props.history.push("/gestionpreventas");
   }
 
