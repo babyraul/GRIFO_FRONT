@@ -88,6 +88,7 @@ class Kardex extends React.Component{
             loading: false,
             error: error,
           });
+          console.log(error)
         }
         //console.log()
     }
@@ -120,6 +121,7 @@ class Kardex extends React.Component{
             loading: false,
             error: error,
           });
+          console.log(error)
         }
     }
 
@@ -169,9 +171,9 @@ class Kardex extends React.Component{
                 try {
                     const response = await fetch(
                         `/api/kardex/getProductoKardex/IdProducto=${this.state.IdProducto}&FechaInicio=${this.state.FechaInicio}&FechaFin=${this.state.FechaFin}`
-                    )/*.then(res => res.json())
+                    ).then(res => res.json())
                     .then(data => console.log(data))
-                    .catch(err => console.log(err));*/
+                    .catch(err => console.log(err));
                     const items = await response.json();
                     // console.log(items)
                     this.setState({
@@ -186,6 +188,7 @@ class Kardex extends React.Component{
                         loading: false,
                         error: error,
                     });
+                    console.log(error)
                 }
             }
         }
@@ -1172,6 +1175,7 @@ class Kardex extends React.Component{
 
     render(){
         const kardex = this.state.dataVentas.items
+        console.log(kardex)
         const dataExport = this.getDataExportExcel(kardex)
         if (this.state.dataProductos.length == 0) {
             return(

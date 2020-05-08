@@ -119,20 +119,21 @@ class PreVentaEdit extends React.Component{
 
     componentDidMount = async () => {
         const IdPreventa = this.props.match.params.IdPreventa;
-        this.getConfigVendeConStock();
-        this.getConfigBoletasRuc();
-        this.getConfigVendeConListaPrecios();
-        this.getRUSS();
+        this.getRUSS()
         this.getPreventaById(IdPreventa)
         .then(()=>{
             this.TraerClientePorDoc(this.state.Documento)
-            this.getAlmacenes()
+            this.getProductos()
             .then(()=>{
-                this.getProductos()
+                this.getConfigBoletasRuc();
+                this.getAlmacenes()
+                this.getDetallePreventa(IdPreventa)
                 .then(()=>{
                     this.getProductosPorCliente()
                     this.getProductosMasVendidos()
-                    this.getDetallePreventa(IdPreventa)
+                    this.getConfigVendeConStock()
+                    this.getAlmacenes()
+                    this.getConfigVendeConListaPrecios();
                 })
             })
         })
@@ -144,31 +145,31 @@ class PreVentaEdit extends React.Component{
     }
 
     getConfigVendeConStock = async () => {
-        this.setState({ loading: true, error: null });
+        this.setState({ error: null });
         try {
             /************* 9 = CONFIG. PERMITIR VENDER SIN STOCK ************* */
             const response = await fetch(`/api/preVentas/getConfEmpresa/${9}`);
             const data = await response.json();
             this.setState({VenderConStock:data[0].Estado})
         } catch (error) {
-            this.setState({ loading: false, error: error });
+            this.setState({ error: error });
         }
     }
 
     getConfigBoletasRuc = async () => {
-        this.setState({ loading: true, error: null });
+        this.setState({ error: null });
         try {
             /************* 45 = CONFIG. PERMITIR VENDER BOLETA CON RUC ************* */
             const response = await fetch(`/api/preVentas/getConfEmpresa/${45}`);
             const data = await response.json();
             this.setState({BoletaRuc:data[0].Estado})
         } catch (error) {
-            this.setState({ loading: false, error: error });
+            this.setState({ error: error });
         }
     }
 
     getConfigVendeConListaPrecios = async () =>{
-        this.setState({ loading: true, error: null });
+        this.setState({ error: null });
         try {
             /************* 2 = CONFIG. PERMITE VER LA LISTA DE PRECIOS EN EL DETALLE (HOVER) ************* */
             const response = await fetch(`/api/preVentas/getConfEmpresa/${2}`);
@@ -176,23 +177,23 @@ class PreVentaEdit extends React.Component{
             //console.log(data[0].Estado)
             this.setState({venderConListaPrecios:data[0].Estado})
         } catch (error) {
-            this.setState({ loading: false, error: error });
+            this.setState({ error: error });
         }
     }
 
     getRUSS = async () => {
-        this.setState({ loading: true, error: null });
+        this.setState({ error: null });
         try {
             const response = await fetch(`/api/preVentas/getEmpresaByUser`);
             const data = await response.json();
             this.setState({RUSS:data[0].EsRuss})
         } catch (error) {
-            this.setState({ loading: false, error: error });
+            this.setState({ error: error });
         }
     }
 
     async getPreventaById(IdPreventa){
-        this.setState({ loading: true, error: null });
+        this.setState({ error: null });
         try {
             const response = await fetch(
                 `/api/gestionPreventas/preventa/${IdPreventa}`
@@ -207,8 +208,7 @@ class PreVentaEdit extends React.Component{
                 TasaICBPER:preventa.respuesta[0].TasaICBPER,
                 TasaIGV:preventa.respuesta[0].TasaIGV,
                 Alias:preventa.respuesta[0].Alias,
-                Documento:preventa.respuesta[0].NroTipoDocumento,
-                loading: false,                
+                Documento:preventa.respuesta[0].NroTipoDocumento,              
                 IdTipoDocumentoSunat: preventa.respuesta[0].IdTipoDocumentoSunat
             })
         } catch (error) {
@@ -221,12 +221,11 @@ class PreVentaEdit extends React.Component{
     }
 
     async getAlmacenes(){
-        this.setState({ loading: true, error: null });
+        this.setState({ error: null });
         try {
             const response = await fetch("/api/almacenes/AlmacenBySucursal");
             const data = await response.json();
             this.setState({
-                loading: false,
                 almacenes: data,
                 IdAlmacen: data.results[0].IdAlmacen
             });
@@ -373,22 +372,21 @@ class PreVentaEdit extends React.Component{
             .then(res => res.json()/*,console.log(this.state.totalMonto)*/)
             .catch(err => console.log(err));
         } catch (error) {
-            this.setState({ loading: false, error: error });
+            this.setState({ error: error });
         }
     }
 
     getProductos = async () =>{
-        this.setState({ loading: true, error: null });
+        this.setState({ error: null });
         try {
             const response = await fetch(`/api/preVentas/`);
             const productos = await response.json();
             this.setState({
-                loading: false,
                 dataProductos: productos
             });
             await this.TributosInProductos(this.state.dataProductos.productos)
         } catch (error) {
-            this.setState({ loading: false, error: error });
+            this.setState({ error: error });
             console.log("getProductos error: ",error)
         }
         //console.log(this.state.dataProductos)
@@ -396,19 +394,19 @@ class PreVentaEdit extends React.Component{
     }
 
     getProductosMasVendidos = async () =>{
-        this.setState({ loading: true, error: null });
+        this.setState({ error: null });
         try {
             const response = await fetch(`/api/preVentas/getProductosMasVendidos`);
             const data = await response.json();
             this.ListaStockMasVendido(data.productos)
 
         } catch (error) {
-            this.setState({ loading: false, error: error });
+            this.setState({ error: error });
         }
     }
 
     getProductosPorCliente = async () =>{
-        this.setState({ loading: true, error: null });
+        this.setState({ error: null });
         
         try {
             const response = await fetch(`/api/preVentas/getProductosPorCliente/${this.state.IdCliente}`);
@@ -416,7 +414,7 @@ class PreVentaEdit extends React.Component{
             
             this.ListaStockPorCliente(data.productos)
         } catch (error) {
-            this.setState({ loading: false, error: error });
+            this.setState({ error: error });
         }
     }
 
@@ -462,7 +460,6 @@ class PreVentaEdit extends React.Component{
             .then(data => {
                 
                 this.setState({
-                loading:false,
                 /**SI EXISTE EL CLIENTE ES = A DATA[0] Y SI NO, ES 0*/
                 dataCliente:data[0]? data[0] : 0,
                 IdCliente:data[0]? data[0].IdCliente : 0,
@@ -473,6 +470,21 @@ class PreVentaEdit extends React.Component{
                 });
                 if (data[0]) {
                     this.ActualizarPreventaClienteInDB(data[0].IdCliente)
+                    if (this.state.RUSS=="Inactivo") {
+                        if (data[0].IdTipoDocumento===1 || data[0].IdTipoDocumento===7) {
+                            this.setState({
+                                IdTipoDocumentoSunat: BOLETA,
+                                filtroTipoStock:1,
+                                checkfiltroTipoStock:true
+                            })
+                        } else {
+                            this.setState({
+                                IdTipoDocumentoSunat: FACTURA,
+                                filtroTipoStock:1,
+                                checkfiltroTipoStock:true
+                            })
+                        }
+                    }
                 }
                 this.getProductosPorCliente()
             });
@@ -502,7 +514,7 @@ class PreVentaEdit extends React.Component{
             //.then(data => console.log(data))
             .catch(err => {console.log(err)})
         } catch (error) {
-            this.setState({ loading: false, error: error });
+            this.setState({ error: error });
         }
     }
 
@@ -879,7 +891,7 @@ class PreVentaEdit extends React.Component{
     }
 
     getAfectacionIdGratuita = async(item) =>{
-        this.setState({ loading: true, error: null });
+        this.setState({ error: null });
         try {
             const response = await fetch(`/api/preVentas/getIdAfectacionIgvByGrupoIgv/${item.IdGrupoClasificacionIgv}`);
             const IdAfectacionIgv = await response.json();
@@ -1347,7 +1359,7 @@ class PreVentaEdit extends React.Component{
     }
 
     AddDetallePreVenta=async (item)=>{
-        this.setState({ loading: true, error: null });
+        this.setState({ error: null });
             try {
                 await fetch("/api/preVentas/addDetalle",{
                     method: "POST",
@@ -1388,7 +1400,7 @@ class PreVentaEdit extends React.Component{
     }
 
     RemoveDetallePreVenta = item => {
-        this.setState({ loading: true, error: null });
+        this.setState({ error: null });
 
         try {
             fetch(`/api/preVentas/deleteDetPreVenta/${item.IdDetallePreventa}`,{
@@ -1469,7 +1481,7 @@ class PreVentaEdit extends React.Component{
     }
 
     GenerarPreVenta = async(IdPreventa) => {
-        this.setState({ loading: true, error: null });
+        this.setState({ error: null });
         //console.log(this.state.Total,"asdasd",this.state.totalMonto)
         if (this.state.detallePreventa.detalleItem.length == 0) {
             notificationPreventaVacia()
@@ -1562,19 +1574,7 @@ class PreVentaEdit extends React.Component{
     }
 
     render(){
-        if (this.state.loading === true && this.state.dataProductos === undefined) {
-            return (
-              <React.Fragment>
-                <div className="d-flex justify-content-center">
-                  <label>Cargando...</label>
-                  <div className="spinner-border text-primary ml-3" role="status">
-                    <span className="sr-only">Loading...</span>
-                  </div>
-                </div>
-              </React.Fragment>
-            );
-        }
-        if (this.state.dataProductos.productos.length===0 /*&& this.state.dataDetalle.respuesta.length===0*/){
+        if (this.state.loading===true/*this.state.dataProductos.productos.length===0 && this.state.dataDetalle.respuesta.length===0*/){
             // console.log(this.state.dataProductos.productos)
             return(
                 <React.Fragment>
