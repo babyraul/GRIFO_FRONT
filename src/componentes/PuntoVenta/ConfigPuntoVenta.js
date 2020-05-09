@@ -200,15 +200,22 @@ class ConfigPuntoVenta extends React.Component{
 
         // if(this.state.dataPuntosVenta.length === 0 || this.state.dataPuntosVenta=== undefined){
         return(
-            <div className="container m-4">
-                <div className="row">
+            <div style={{
+                        alignContent: 'center',
+                        marginTop: 20,
+                        marginRight: 30,
+                        marginLeft: 30,
+                        marginBottom: 20
+                    }}
+            >
+                {/* <div className="row">
                     <h1>Configuración de Puntos de Venta</h1>
                 </div>
                 <div className="row ">
                     <div className=" col alert alert-primary" role="alert">
                         Módulo de configuración y gestión de Puntos de Venta por Sucursal, si desea apoyo <a href="#" className="alert-link">contáctenos</a>.
                     </div>                    
-                </div>
+                </div> */}
                 <div className="row">
                     <div className="col">
                         <label for="cbEmpresa">Empresa:</label>
@@ -224,6 +231,7 @@ class ConfigPuntoVenta extends React.Component{
                                 id="cbSucursal" 
                                 dataSucursales = {this.state.dataSucursales}
                                 SucursalChange = {this.SucursalChange}
+                                disabled = {true}
                         />
                     </div>                    
                 </div>
@@ -243,31 +251,6 @@ class ConfigPuntoVenta extends React.Component{
                                 {
                                     // Header: "Lista Puntos de Venta",
                                     columns:[
-                                        {
-                                            Header:"Id",
-                                            accessor:"IdPuntoVenta",
-                                            width:50,
-                                        },
-                                        {
-                                            Header:"Nombre / Alias",
-                                            accessor:"Nombre",
-                                            width:560,
-                                        },
-                                        {
-                                            Header:"MAC",
-                                            accessor:"MAC",
-                                            width:200,
-                                        },
-                                        {
-                                            Header:"Función",
-                                            accessor:"Funcion",
-                                            width:100,
-                                        },
-                                        {
-                                            Header:"Estado",
-                                            accessor:"Estado",
-                                            width:100,
-                                        },
                                         {
                                             Header:"Acciones",
                                             accessor:"IdPuntoVenta",
@@ -296,7 +279,32 @@ class ConfigPuntoVenta extends React.Component{
                                                     </div>
                                                 );
                                             },
-                                        }
+                                        },
+                                        // {
+                                        //     Header:"Id",
+                                        //     accessor:"IdPuntoVenta",
+                                        //     width:50,
+                                        // },
+                                        {
+                                            Header:"Nombre / Alias",
+                                            accessor:"Nombre",
+                                            width:500,
+                                        },
+                                        {
+                                            Header:"MAC",
+                                            accessor:"MAC",
+                                            width:200,
+                                        },
+                                        {
+                                            Header:"Función",
+                                            accessor:"Funcion",
+                                            width:100,
+                                        },
+                                        {
+                                            Header:"Estado",
+                                            accessor:"Estado",
+                                            width:100,
+                                        },
                                     ]
                                 }
                             ]}
@@ -311,7 +319,7 @@ class ConfigPuntoVenta extends React.Component{
                             pageText= 'Pág.'
                             ofText= 'de'
                             rowsText= 'filas'    
-                            width='100%'                    
+                            width='90%'                    
                             pageSizeOptions= {[5, 10, 15, 20, 25, 50, 100]}
                             
                         />

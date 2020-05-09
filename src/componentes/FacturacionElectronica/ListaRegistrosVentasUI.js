@@ -286,7 +286,15 @@ const RegistrosVentasUI = props => {
   }
   return (
     <>
-      <div className="m-5">
+      <div 
+          style={{
+            alignContent: 'center',
+            marginTop: 20,
+            marginRight: 30,
+            marginLeft: 30,
+            marginBottom: 20
+          }}      
+      >
         <div className="d-flex justify-content-end">
           <div className="p-1">
             <MonthPickerInput
@@ -331,11 +339,13 @@ const RegistrosVentasUI = props => {
           </div>
         </div>
         <div className="row">
-              <div className="col-5">
+              <div className="col-7">
+                Sucursal:
                 <SelectSucursal 
-                    id="cbSucursal" 
+                    id={props.IdSucursal}
                     dataSucursales = {props.dataSucursales}
                     SucursalChange = {props.SucursalChange}
+                    disabled = {props.FiltrarSucursal}
                 />
               </div>
         </div>

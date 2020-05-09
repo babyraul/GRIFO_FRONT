@@ -25,6 +25,7 @@ class RegistrosVentas extends Component {
       DetallesVenta: [],
       dataSucursales: [],
       IdSucursal: 0,
+      FiltrarSucursal: false,
     };
     this.getVentas = this.getVentas.bind(this);
     this.handleVerVenta = this.handleVerVenta.bind(this);
@@ -39,31 +40,56 @@ class RegistrosVentas extends Component {
     this.TraerSucursales = this.TraerSucursales.bind(this);
   }
   componentDidMount() {
-    debugger
+    //debugger
     const Fecha = new Date();
     // await this.getReportePLE(Fecha.getMonth(), Fecha.getFullYear());
     this.setState({
       Mes: Fecha.getMonth(),
       Year: Fecha.getFullYear()
     });
-    
-    this.TraerSucursales();
+    this.DatosUser();
+    // this.ValidarRol();
 
-    // //this.getVentas();
-    // this.getVentas(Fecha.getMonth(), Fecha.getFullYear());
-    // this.getRUC();
-
-    // this.intervalId = setInterval(this.getVentas(Fecha.getMonth(), Fecha.getFullYear()), 5000);
-    
   }
 
   componentWillUnmount() {
     clearInterval(this.intervalId);
   }
 
+  async DatosUser() {
+    try {
+      //debugger
+      const response = await fetch(`/api/configFactElectronica/User`);
+      const data = await response.json();      
+      console.log(data.objuser)
+      this.setState({
+        IdSucursal: data.objuser.IdSucursal
+      })
+
+      await this.ValidarRol()
+    } catch (error) {
+      console.error(error.message)
+    }
+  }
+  async ValidarRol() {
+    //debugger
+    try {
+      const response = await fetch(`/api/configFactElectronica/ChangeSucursal`);
+      const data = await response.json();
+      console.log(data)
+      this.setState({
+          FiltrarSucursal: true
+      })
+    }catch(error){
+      this.setState({
+          FiltrarSucursal: false
+      })
+    }
+    await this.TraerSucursales();
+
+  }
   async getVentas(Mes, Year, IdSucursal) {
-    debugger
-    // await fetch("/api/ventas/listaCE")
+
     await fetch(`/api/ventas/listaCE/${Mes + 1}/${Year}/${IdSucursal}`)
       .then(response => response.json())
       .then(ventas => {
@@ -175,10 +201,11 @@ class RegistrosVentas extends Component {
   async handleMonthPickerChange(maskedValue, selectedYear, selectedMonth) {
     this.setState({
       Year: selectedYear,
-      Mes: selectedMonth
+      Mes: selectedMonth,
+      ventas: [],
     });
     await this.getReportePLE(selectedMonth, selectedYear);
-    await this.getVentas(selectedMonth, selectedYear);
+    await this.getVentas(selectedMonth, selectedYear, this.state.IdSucursal);
   }
 
   handleVerVenta(IdRegistroVentas) {
@@ -190,7 +217,7 @@ class RegistrosVentas extends Component {
   handleEnviarVenta(IdRegistroVentas) {
     return async () => {
       await this.sendxml(IdRegistroVentas);
-      await this.getVentas(this.state.Mes,this.state.Year);
+      await this.getVentas(this.state.Mes,this.state.Year, this.state.IdSucursal);
     };
   }
 
@@ -225,7 +252,7 @@ class RegistrosVentas extends Component {
     // debugger
     if (data.CorreoElectronico) {
       let rpta = await this.sendemail(data);
-      await this.getVentas(this.state.Mes,this.state.Year);
+      await this.getVentas(this.state.Mes,this.state.Year, this.state.IdSucursal);
       if(rpta){
         swal({
           title: 'El correo fue enviado con éxito...! ',
@@ -250,7 +277,7 @@ class RegistrosVentas extends Component {
 
   async sendemail(data) {
     try {
-        debugger
+        //debugger
         console.log("Data",data);
         
         await this.getVenta(data.IdRegistroVenta);
@@ -260,7 +287,7 @@ class RegistrosVentas extends Component {
         var blob = await doc.output('blob');
 
         // enviar blob
-        debugger;
+        //debugger;
         let form=new FormData();
         form.append('pdf',blob,'mi.pdf');
         form.append('data',JSON.stringify( { tipo:'CE', data:data } ) );
@@ -289,7 +316,7 @@ class RegistrosVentas extends Component {
 
   // ANULACION DE COMPROBANTE
   handleEnviarAnulacion(objAnular) {
-    debugger
+    //debugger
       swal({
         title: 'Cuidado...! ',
         text: `Desea Anular el Comprobante: ${objAnular.items[0].Serie}-${objAnular.items[0].NroComprobante}?`,
@@ -301,7 +328,7 @@ class RegistrosVentas extends Component {
       }).then((isConfirm)=>{
           if(isConfirm){
               this.sendxmlanulacion(objAnular);
-              this.getVentas(this.state.Mes,this.state.Year);              
+              this.getVentas(this.state.Mes,this.state.Year, this.state.IdSucursal);              
           }
       })
 
@@ -375,7 +402,7 @@ class RegistrosVentas extends Component {
 
   // TRAER SUCURSALES
   TraerSucursales = async ()=>{
-    debugger
+    //debugger
     this.setState({loading:true, error:null});
     try {
         const response = await fetch(`/api/sucursales/SucursalEmpresa`);
@@ -385,7 +412,8 @@ class RegistrosVentas extends Component {
             loading: false,
             dataSucursales: dataSuc,
         });
-
+        this.getVentas(this.state.Mes, this.state.Year, this.state.IdSucursal);
+        // this.getRUC();
     }catch(error){
         this.setState({
             loading: false,
@@ -397,7 +425,7 @@ class RegistrosVentas extends Component {
 
   SucursalChange = e => {
     // console.log(e.target.value);
-    debugger
+    //debugger
     this.setState({
         IdSucursal: parseInt(e.target.value),
         ventas:[],
@@ -408,7 +436,7 @@ class RegistrosVentas extends Component {
     //this.getVentas();
 
     this.getVentas(this.state.Mes, this.state.Year,parseInt(e.target.value));
-    this.getRUC();
+    // this.getRUC();
 
     this.intervalId = setInterval(this.getVentas(this.state.Mes, this.state.Year, parseInt(e.target.value)), 5000);
 
@@ -438,6 +466,8 @@ class RegistrosVentas extends Component {
             handleEnviarCorreo={this.handleEnviarCorreo}
             dataSucursales={this.state.dataSucursales}
             SucursalChange={this.SucursalChange}
+            FiltrarSucursal={this.state.FiltrarSucursal}
+            IdSucursal={this.state.IdSucursal}
           />
         </div>
       </>
