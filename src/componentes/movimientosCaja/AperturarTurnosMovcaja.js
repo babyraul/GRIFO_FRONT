@@ -1031,7 +1031,7 @@ class AperturarTurnosMovcaja extends React.Component{
     handleClickNuevo = async()=>{
         //AQUIIIIIII
         try {
-            const response = await fetch(`/api/cajas//user/validar`);
+            const response = await fetch(`/api/cajas/user/validar`);
             const data = await response.json();
             console.log(data)
                 this.setState({
