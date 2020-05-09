@@ -4,7 +4,7 @@ import { Style, Section } from "../pages/RegistroVentas/ClasesImpresion";
 import { VALE } from "../Global";
 import "react-moment";
 import moment from "moment";
-import {loadLogoByRUC,loadImagePublic} from "./funcionesGlobales";
+import {loadLogoByRUC,loadImagePublic,getLoadImage} from "./funcionesGlobales";
 import printBlob from "./printBlob";
 
 export async function crearDocPDF(DetallesVenta, Venta) {
@@ -174,7 +174,7 @@ export async function crearDocPDF(DetallesVenta, Venta) {
       Venta.NroTipoDocumento +
       "|"
   );
-  const imgQR = await loadImagePublic(QR);
+  const imgQR = await getLoadImage(QR)
   const imgQRmmHeight = imgQR.height / 3.779528 + 13; // conversión de tamaño de la imagen de pixeles a milimetros
 
   /** TOTALES**/
@@ -292,8 +292,7 @@ export async function crearDocPDF(DetallesVenta, Venta) {
   doc.setFontSize(8);
   doc.setFontType("italic");
   doc.text("PARA CONSULTAR EL DOCUMENTO VISITA WWW.MIFACTURAPERU.COM", pageWidth - 16, pageHeight - 7, "right");
-  const logom = loadImagePublic("/mifacturaperu.png"); 
-  const logoMFP = await logom;
+  const logoMFP = await loadImagePublic("/mifacturaperu.png")
 
   doc.addImage(logoMFP, "PNG",  pageWidth - 124,  pageHeight - 14, 8, 12); 
 
