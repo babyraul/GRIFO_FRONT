@@ -443,6 +443,7 @@ function VerDetallesPresentacionUI(props) {
                         value={props.precio.Porcentaje}
                         className="input__linea"
                         type="text"
+                        required
                       />
                     </div>
                   )}
