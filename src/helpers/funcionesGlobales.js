@@ -1,5 +1,35 @@
 import matchSorter from "match-sorter";
 
+
+export const enviaremail= async(data, docpdf) => {
+  try {
+      var blob = await docpdf.output('blob');
+      debugger
+      console.log("Data", data);
+      // adjuntar blob al formdata
+      let form=new FormData();
+      form.append('pdf',blob,'mi.pdf');
+      form.append('data',JSON.stringify( { tipo:'CE', data:data } ) );
+      let config = {
+        method:'POST',
+        body: form
+      }
+      const res = await fetch(`${process.env.REACT_APP_API_FACTURADOR_URL}/sendemail`, config);
+
+      const rpta = res.ok;
+
+      if(rpta) {
+        console.log("correo enviado safisfactoriamente...")
+        return true;
+      }
+
+  } catch (error) {
+    console.error(error.message)
+    this.setState({ error, isLoading: false });
+    return false;
+  }
+}
+
 export const loadLogoByRUC = async(RUC,tipoImagen) => {
     return new Promise(resolve => {
       let img = new Image();
