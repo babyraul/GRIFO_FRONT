@@ -5,7 +5,7 @@ import parent_icon_header from "../../componentes/images/icons8-barcode-52.png";
 import child_icon_header from "../../componentes/images/icons8-clipboard-52.png";
 import swal from "sweetalert";
 import printA4, {crearDocPDF} from "../../helpers/A4";
-
+import {enviaremail} from "../../helpers/funcionesGlobales";
 
 class RegistrosVentas extends Component {
   constructor(props) {
@@ -251,7 +251,12 @@ class RegistrosVentas extends Component {
     console.log(data)
     // debugger
     if (data.CorreoElectronico) {
-      let rpta = await this.sendemail(data);
+      await this.getVenta(data.IdRegistroVenta);
+      await this.getDetalleVenta(data.IdRegistroVenta);
+      var docpdf = await crearDocPDF(this.state.DetallesVenta,this.state.Venta);
+
+      // let rpta = await this.sendemail(data, docpdf);
+      let rpta = await enviaremail(data,docpdf);
       await this.getVentas(this.state.Mes,this.state.Year, this.state.IdSucursal);
       if(rpta){
         swal({
@@ -275,44 +280,33 @@ class RegistrosVentas extends Component {
     }
   }
 
-  async sendemail(data) {
-    try {
-        //debugger
-        console.log("Data",data);
-        
-        await this.getVenta(data.IdRegistroVenta);
-        await this.getDetalleVenta(data.IdRegistroVenta);
-        // debugger;
-        var doc = await crearDocPDF(this.state.DetallesVenta,this.state.Venta);
-        var blob = await doc.output('blob');
+  // async sendemail(data, docpdf) {
+  //   try {
+  //       var blob = await docpdf.output('blob');
 
-        // enviar blob
-        //debugger;
-        let form=new FormData();
-        form.append('pdf',blob,'mi.pdf');
-        form.append('data',JSON.stringify( { tipo:'CE', data:data } ) );
-        let config = {
-          method:'POST',
-          body: form
-        }
-        console.log(form);
+  //       // enviar blob
+  //       let form=new FormData();
+  //       form.append('pdf',blob,'mi.pdf');
+  //       form.append('data',JSON.stringify( { tipo:'CE', data:data } ) );
+  //       let config = {
+  //         method:'POST',
+  //         body: form
+  //       }
+  //       const res = await fetch(`${process.env.REACT_APP_API_FACTURADOR_URL}/sendemail`, config);
 
-        console.log(process.env.LUIS)
-        const res = await fetch(`${process.env.REACT_APP_API_FACTURADOR_URL}/sendemail`, config);
+  //       const rpta = res.ok;
 
-        const rpta = res.ok;
+  //       if(rpta) {
+  //         console.log("correo enviado safisfactoriamente...")
+  //         return true;
+  //       }
 
-        if(rpta) {
-          console.log("correo enviado safisfactoriamente...")
-          return true;
-        }
-
-    } catch (error) {
-      console.error(error.message)
-      this.setState({ error, isLoading: false });
-      return false;
-    }
-  }
+  //   } catch (error) {
+  //     console.error(error.message)
+  //     this.setState({ error, isLoading: false });
+  //     return false;
+  //   }
+  // }
 
   // ANULACION DE COMPROBANTE
   handleEnviarAnulacion(objAnular) {

@@ -24,6 +24,8 @@ import "react-moment";
 import moment from "moment";
 import calcularVenta from "../../helpers/calcularVenta";
 import Notify from "../../componentes/Notify";
+import { enviaremail } from "../../helpers/funcionesGlobales";
+import { crearDocPDF } from "../../helpers/A4";
 
 class Pagos extends Component {
   constructor(props) {
@@ -451,18 +453,29 @@ class Pagos extends Component {
           var [Venta, DetalleVenta] = await Promise.all([
             this.getVenta(IdRegistroVenta),
             this.getDetalleVenta(IdRegistroVenta),
-            this.handleEnviarVenta(IdRegistroVenta)
+            // this.handleEnviarVenta(IdRegistroVenta),
           ]);
+          
+          await this.printTicketVenta(Venta, DetalleVenta);
+          await this.handleEnviarVenta(this.state.IdRegistroVenta);
+          //ENVIAR CORREO *******
+          //traer registro de venta para cuerpo de email
+          const response = await fetch(`/api/configFactElectronica/RegistroVenta/${this.state.IdRegistroVenta}`);
+          const dataCorreo = await response.json();
+          var docpdf = await crearDocPDF(this.state.DetallesVenta,this.state.Venta);
+          await enviaremail(dataCorreo.data[0],docpdf)
+          // FIN ENVIAR CORREO
+          
         } else {
           await this.saveDetalleVale(ventaCalculada, IdRegistroVenta);
-
+          
           var [Venta, DetalleVenta] = await Promise.all([
             this.getVale(IdRegistroVenta),
             this.getDetalleVale(IdRegistroVenta)
           ]);
+          await this.printTicketVenta(Venta, DetalleVenta);
         }
-
-       this.printTicketVenta(Venta, DetalleVenta);
+        
       }
     } catch (error) {
       console.log(error);
