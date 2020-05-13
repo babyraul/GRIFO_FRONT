@@ -582,6 +582,14 @@ class DetalleRegistroVenta extends Component {
                 tabindex="0"
               ></BotonCancelar>
           <div className="opciones__venta">
+          <h4 className="mr-5 align-self-center">
+              {String(this.state.Venta.Serie).toUpperCase() +
+                " - " +
+                this.state.Venta.NumeroComprobante +
+                " - " +
+                "ESTADO: " +
+                this.state.Venta.Estado}
+            </h4>
             {this.state.Venta.Estado === "ACEPTADO" && (
               <BotonLetras
                 className="boton__Rojo--letras ml-1 mr-1"
@@ -590,14 +598,7 @@ class DetalleRegistroVenta extends Component {
                 Nota de Crédito
               </BotonLetras>
             )}
-            <h4 className="mr-5 align-self-center">
-              {String(this.state.Venta.Serie).toUpperCase() +
-                " - " +
-                this.state.Venta.NumeroComprobante +
-                " - " +
-                "ESTADO: " +
-                this.state.Venta.Estado}
-            </h4>
+           
             <button
               className="boton__verdeOscuro--letras ml-1 mr-1"
               onClick={this.handleSavePDF}

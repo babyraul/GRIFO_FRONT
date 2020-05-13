@@ -280,33 +280,33 @@ class RegistrosVentas extends Component {
     }
   }
 
-  async sendemail(data, docpdf) {
-    try {
-        var blob = await docpdf.output('blob');
+  // async sendemail(data, docpdf) {
+  //   try {
+  //       var blob = await docpdf.output('blob');
 
-        // enviar blob
-        let form=new FormData();
-        form.append('pdf',blob,'mi.pdf');
-        form.append('data',JSON.stringify( { tipo:'CE', data:data } ) );
-        let config = {
-          method:'POST',
-          body: form
-        }
-        const res = await fetch(`${process.env.REACT_APP_API_FACTURADOR_URL}/sendemail`, config);
+  //       // enviar blob
+  //       let form=new FormData();
+  //       form.append('pdf',blob,'mi.pdf');
+  //       form.append('data',JSON.stringify( { tipo:'CE', data:data } ) );
+  //       let config = {
+  //         method:'POST',
+  //         body: form
+  //       }
+  //       const res = await fetch(`${process.env.REACT_APP_API_FACTURADOR_URL}/sendemail`, config);
 
-        const rpta = res.ok;
+  //       const rpta = res.ok;
 
-        if(rpta) {
-          console.log("correo enviado safisfactoriamente...")
-          return true;
-        }
+  //       if(rpta) {
+  //         console.log("correo enviado safisfactoriamente...")
+  //         return true;
+  //       }
 
-    } catch (error) {
-      console.error(error.message)
-      this.setState({ error, isLoading: false });
-      return false;
-    }
-  }
+  //   } catch (error) {
+  //     console.error(error.message)
+  //     this.setState({ error, isLoading: false });
+  //     return false;
+  //   }
+  // }
 
   // ANULACION DE COMPROBANTE
   handleEnviarAnulacion(objAnular) {

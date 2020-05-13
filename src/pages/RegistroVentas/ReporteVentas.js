@@ -27,7 +27,10 @@ class ReporteVentas extends Component {
       TipoReporte: "VentaRango",
       Clientes: [],
       Credito: false,
-      Contado: true
+      Contado: true,
+      listaSucursales: [],
+      ReporteVentasSucursal:[],
+      IdSucursal: null
     };
 
     this.getReporteVentasRango = this.getReporteVentasRango.bind(this);
@@ -49,13 +52,73 @@ class ReporteVentas extends Component {
     this.handleContado = this.handleContado.bind(this);
     this.handleSavePDF = this.handleSavePDF.bind(this);
     this.getDataExportExcel = this.getDataExportExcel.bind(this);
+    this.getSucursales = this.getSucursales.bind(this);
+    this.getReporteVentasSucursal = this.getReporteVentasSucursal.bind(this);
+    this.handleSelectSucursal = this.handleSelectSucursal.bind(this);
+    this.listSucursales = this.listSucursales.bind(this);
   }
+
+
+
+
   componentDidMount() {
     let Inicio = moment(this.state.FechaInicio).format("YYYY-MM-DD");
     let Fin = moment(this.state.FechaFin).format("YYYY-MM-DD");
     this.getReporteVentasRango(Inicio, Fin);
     this.getClientes();
+    this.getSucursales();
   }
+  async getSucursales()  {
+    this.setState({ loading: true, error: null });
+    try {
+      const response = await fetch("/api/ventas/reporte/sucursal/listado");
+      const data = await response.json();
+      this.setState({
+        loading: false,
+        listaSucursales: data.sucursales
+      });
+      
+    } catch (error) {
+      this.setState({ loading: false, error: error });
+    }
+  };
+  listSucursales(sucursales) {
+    return sucursales.map(sucursal => {
+      return {
+        name: sucursal.Nombre,
+        value: sucursal.IdSucursal
+      };
+    });
+  }
+
+
+  async getReporteVentasSucursal(Inicio, Fin, IdSucursal) {
+    try {
+      const response = await fetch(
+        `/api/ventas/reporte/sucursal/fecha/${Inicio}/${Fin}/${IdSucursal}`
+      );
+      const ReporteVentasSucursal = await response.json();
+      this.setState({
+        ReporteVentasSucursal: ReporteVentasSucursal.respuesta,
+        isLoading: false
+      });
+
+      await this.getReporteTotalVentas(ReporteVentasSucursal.respuesta);
+      return ReporteVentasSucursal;
+    } catch (error) {
+      this.setState({ error, isLoading: false });
+    }
+  }
+
+  handleSelectSucursal(e) {
+    this.setState({ IdSucursal: e.value });
+
+    let Inicio = moment(this.state.FechaInicio).format("YYYY-MM-DD");
+    let Fin = moment(this.state.FechaFin).format("YYYY-MM-DD");
+
+    this.getReporteVentasSucursal(Inicio, Fin, e.value);
+  }
+
   async getReporteVentasRango(Inicio, Fin) {
     try {
       const response = await fetch(
@@ -180,6 +243,11 @@ class ReporteVentas extends Component {
       let IdModalidadPago = this.state.Contado === true ? 1 : 2;
       this.getReporteVentasModalidadPago(Inicio, Fin, IdModalidadPago);
     }
+
+    if (TipoReporte === "Sucursal") {
+      let IdSucursal = this.state.IdSucursal;
+      this.getReporteVentasSucursal(Inicio, Fin, IdSucursal);
+    }
   }
 
   handleFechaFin(e) {
@@ -203,6 +271,10 @@ class ReporteVentas extends Component {
       let IdModalidadPago = this.state.Contado === true ? 1 : 2;
       this.getReporteVentasModalidadPago(Inicio, Fin, IdModalidadPago);
     }
+    if (TipoReporte === "Sucursal") {
+      let IdSucursal = this.state.IdSucursal;
+      this.getReporteVentasSucursal(Inicio, Fin, IdSucursal);
+    }
   }
 
   handleTipoReporte(TipoReporte) {
@@ -224,6 +296,12 @@ class ReporteVentas extends Component {
     if (TipoReporte === "Modalidad") {
       let IdModalidadPago = this.state.Contado === true ? 1 : 2;
       this.getReporteVentasModalidadPago(Inicio, Fin, IdModalidadPago);
+    }
+
+  
+    if (TipoReporte === "Sucursal") {
+      let IdSucursal = this.state.IdSucursal;
+      this.getReporteVentasSucursal(Inicio, Fin, IdSucursal);
     }
   }
 
@@ -659,6 +737,9 @@ class ReporteVentas extends Component {
     }
     if (OpcionFiltro === "Modalidad") {
       Reporte = this.state.ReporteVentasModalidadPago;
+    } 
+    if (OpcionFiltro === "Sucursal") {
+      Reporte = this.state.ReporteVentasSucursal;
     }
     if (Reporte) {
       var dataExport = this.getDataExportExcel(Reporte);
@@ -749,6 +830,20 @@ class ReporteVentas extends Component {
             >
               Por Modalidad de Pago
             </button>
+            <button
+              type="button"
+              className={
+                this.state.TipoReporte === "Sucursal"
+                  ? "pagos__tipo--comprobante--item--active"
+                  : "pagos__tipo--comprobante--item"
+              }
+              value={this.state.TipoReporte}
+              onClick={() => {
+                this.handleTipoReporte("Sucursal");
+              }}
+            >
+              Por Sucursal
+            </button>
           </div>
         </div>
         {Reporte ? (
@@ -802,6 +897,20 @@ class ReporteVentas extends Component {
                 />
               </>
             )}
+             {OpcionFiltro === "Sucursal" && (
+              <>
+                <h4>Selecciona la Sucursal</h4>
+                <SelectSearch
+                  name="IdSucursal"
+                  value={this.state.IdSucursal}
+                  onChange={this.handleSelectSucursal}
+                  options={this.listSucursales(this.state.listaSucursales)}
+                  className="select-search-box"
+                  placeholder="Selecciona"
+                  required
+                />
+              </>
+            )}
             {OpcionFiltro === "Modalidad" && (
               <>
                 <div className="input-group">
@@ -844,6 +953,7 @@ class ReporteVentas extends Component {
                 </div>
               </>
             )}
+              
             <ReactTable
               id="ventas"
               data={Reporte}
