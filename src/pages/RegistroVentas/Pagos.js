@@ -444,36 +444,36 @@ class Pagos extends Component {
         
 
         this.setState({ IdRegistroVenta: IdRegistroVenta });
-
-        this.registrarPago(IdRegistroVenta);
-      
+        debugger
+        await this.registrarPago(IdRegistroVenta);
+        
         if (this.state.TipoComprobante !== VALE) {
           await this.saveDetalleVenta(ventaCalculada, IdRegistroVenta);
 
-          var [Venta, DetalleVenta] = await Promise.all([
+          let [Venta, DetalleVenta] = await Promise.all([
             this.getVenta(IdRegistroVenta),
             this.getDetalleVenta(IdRegistroVenta),
             // this.handleEnviarVenta(IdRegistroVenta),
           ]);
           
           await this.printTicketVenta(Venta, DetalleVenta);
-          await this.handleEnviarVenta(this.state.IdRegistroVenta);
+          await this.handleEnviarVenta(IdRegistroVenta);
           //ENVIAR CORREO *******
           //traer registro de venta para cuerpo de email
-          const response = await fetch(`/api/configFactElectronica/RegistroVenta/${this.state.IdRegistroVenta}`);
+          const response = await fetch(`/api/configFactElectronica/RegistroVenta/${IdRegistroVenta}`);
           const dataCorreo = await response.json();
-          var docpdf = await crearDocPDF(this.state.DetallesVenta,this.state.Venta);
+          var docpdf = await crearDocPDF(DetalleVenta,Venta);
           await enviaremail(dataCorreo.data[0],docpdf)
           // FIN ENVIAR CORREO
           
         } else {
           await this.saveDetalleVale(ventaCalculada, IdRegistroVenta);
           
-          var [Venta, DetalleVenta] = await Promise.all([
+          let [VentaV, DetalleVentaV] = await Promise.all([
             this.getVale(IdRegistroVenta),
             this.getDetalleVale(IdRegistroVenta)
           ]);
-          await this.printTicketVenta(Venta, DetalleVenta);
+          await this.printTicketVenta(VentaV, DetalleVentaV);
         }
         
       }
@@ -522,7 +522,7 @@ class Pagos extends Component {
       });
       const respuesta = await response.json();
       this.setState({
-        respuestaDetallesVenta: respuesta.respuesta,
+        // respuestaDetallesVenta: respuesta.respuesta,
         isLoading: false
       });
       return respuesta;
@@ -532,6 +532,7 @@ class Pagos extends Component {
   }
 
   async saveDetalleVale(detallesCalculados, IdVale) {
+    debugger
     const Items = detallesCalculados.Items.map(detalle => {
       return [
         IdVale,
@@ -570,7 +571,7 @@ class Pagos extends Component {
       });
       const respuesta = await response.json();
       this.setState({
-        respuestaDetallesVenta: respuesta.respuesta,
+        // respuestaDetallesVenta: respuesta.respuesta,
         isLoading: false
       });
       return respuesta;
@@ -609,6 +610,7 @@ class Pagos extends Component {
   }
 
   async getVale(IdVale) {
+    debugger
     try {
       const response = await fetch(`/api/vales/get/${IdVale}`);
       const Venta = response.json();
