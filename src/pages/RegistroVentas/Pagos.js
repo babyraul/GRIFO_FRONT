@@ -14,7 +14,7 @@ import {
   CREDITO,
   IVAP,
   PASAPORTE,
-  CARNE_EXTRANJERIA
+  CARNE_EXTRANJERIA,
 } from "../../Global";
 import jsPDF from "jspdf";
 import { Redirect } from "react-router-dom";
@@ -61,7 +61,7 @@ class Pagos extends Component {
       Gratuitas: 0.0,
       ISC: 0.0,
       IVAP: 0.0,
-      BotonPagado: false
+      BotonPagado: false,
     };
 
     this.handleTipoPago = this.handleTipoPago.bind(this);
@@ -86,6 +86,7 @@ class Pagos extends Component {
     this.handleEnviarVenta = this.handleEnviarVenta.bind(this);
     this.handlePagoEnterKeyUp = this.handlePagoEnterKeyUp.bind(this);
     this.removePago = this.removePago.bind(this);
+    this.handleEnviarEmail = this.handleEnviarEmail.bind(this);
   }
 
   verificarTurno = async () => {
@@ -97,7 +98,7 @@ class Pagos extends Component {
       //console.log(data)
       this.setState({
         loading: false,
-        IdTurno: data.Turno ? data.Turno[0][0].IdTurnoCaja : null
+        IdTurno: data.Turno ? data.Turno[0][0].IdTurnoCaja : null,
       });
       if (this.state.IdTurno === null) {
         this.props.history.push(`/AperturarTurnosMovcaja`);
@@ -119,32 +120,30 @@ class Pagos extends Component {
   }
 
   async setTotalPagado(Pagos) {
-   
-      let pagado = await Pagos.map(pago => {
-        if (pago.Monto > 0) {
-          return round(pago.Monto, 2);
-        } else {
-          return 0.0;
-        }
-      });
+    let pagado = await Pagos.map((pago) => {
+      if (pago.Monto > 0) {
+        return round(pago.Monto, 2);
+      } else {
+        return 0.0;
+      }
+    });
 
-      let reducer_pagos = (totalpagos, pagado) => totalpagos + pagado;
+    let reducer_pagos = (totalpagos, pagado) => totalpagos + pagado;
 
-      this.setState({
-        TotalPagado: round(pagado.reduce(reducer_pagos,0), 2)
-      });
-    
+    this.setState({
+      TotalPagado: round(pagado.reduce(reducer_pagos, 0), 2),
+    });
   }
 
   getVuelto() {
     if (this.state.TotalPagado > this.state.Total) {
       let vuelto = this.state.TotalPagado - this.state.Total;
       this.setState({
-        Vuelto: round(vuelto, 2)
+        Vuelto: round(vuelto, 2),
       });
     } else {
       this.setState({
-        Vuelto: 0.0
+        Vuelto: 0.0,
       });
     }
   }
@@ -161,7 +160,7 @@ class Pagos extends Component {
       TotalICBPER: ventaCalculada.ICBPER,
       ISC: ventaCalculada.ISC,
       IVAP: ventaCalculada.IVAP,
-      Gratuitas: ventaCalculada.Gratuitas
+      Gratuitas: ventaCalculada.Gratuitas,
     });
 
     return;
@@ -193,7 +192,7 @@ class Pagos extends Component {
             : preventa.respuesta[0].TipoDocumentoCliente === DNI &&
               preventa.respuesta[0].IdTipoDocumentoSunat !== FACTURA
             ? preventa.respuesta[0].IdTipoDocumentoSunat
-            : null
+            : null,
       });
     } catch (error) {
       this.setState({ error, isLoading: false });
@@ -202,14 +201,14 @@ class Pagos extends Component {
 
   async getDetallePreventa(IdPreventa) {
     await fetch(`/api/gestionPreventas/detallepreventa/${IdPreventa}`)
-      .then(response => response.json())
-      .then(detallePreventa =>
+      .then((response) => response.json())
+      .then((detallePreventa) =>
         this.setState({
           detallePreventa: detallePreventa.respuesta,
-          isLoading: false
+          isLoading: false,
         })
       )
-      .catch(error => this.setState({ error, isLoading: false }));
+      .catch((error) => this.setState({ error, isLoading: false }));
   }
   handleTipoPago(IdTipoPago) {
     return () => this.addDetallePago(IdTipoPago);
@@ -227,9 +226,9 @@ class Pagos extends Component {
             IdTipoPago === PAGO_CREDITO
               ? new Date(new Date().setDate(new Date().getDate()))
               : new Date(new Date().setDate(new Date().getDate())),
-          PlazoCredito: IdTipoPago === PAGO_CREDITO && 1
-        }
-      ]
+          PlazoCredito: IdTipoPago === PAGO_CREDITO && 1,
+        },
+      ],
     });
   }
 
@@ -241,17 +240,17 @@ class Pagos extends Component {
     Pagos[Index].FechaPago = await Fecha;
     Pagos[Index].PlazoCredito = Number(PlazoCredito);
     this.setState({
-      Pagos: Pagos
+      Pagos: Pagos,
     });
   }
 
-  async removePago(Index) {    
+  async removePago(Index) {
     let Pagos = [...this.state.Pagos];
     Pagos.splice(Index, 1);
     this.setState({
-      Pagos: Pagos
+      Pagos: Pagos,
     });
-    await this.setTotalPagado(Pagos)
+    await this.setTotalPagado(Pagos);
   }
 
   async handleFocus(event) {
@@ -262,7 +261,7 @@ class Pagos extends Component {
         ({ IdTipoPago }) => IdTipoPago === PAGO_CREDITO
       )
         ? "CRÉDITO"
-        : "CONTADO"
+        : "CONTADO",
     });
   }
 
@@ -270,7 +269,7 @@ class Pagos extends Component {
     let Pagos = [...this.state.Pagos];
     Pagos[Index].Monto = await Monto;
     this.setState({
-      Pagos: Pagos
+      Pagos: Pagos,
     });
     await this.setTotalPagado(this.state.Pagos);
     await this.getVuelto();
@@ -279,18 +278,18 @@ class Pagos extends Component {
     let Pagos = [...this.state.Pagos];
     Pagos[Index].Referencia = Referencia;
     this.setState({
-      Pagos: Pagos
+      Pagos: Pagos,
     });
   }
 
   handleTipoComprobante(TipoComprobante) {
     this.setState({
-      TipoComprobante: TipoComprobante
+      TipoComprobante: TipoComprobante,
     });
   }
   async handleDescuento(e) {
     this.setState({
-      Descuento: Number(e.target.value)
+      Descuento: Number(e.target.value),
     });
 
     await this.getTotales(e.target.value);
@@ -302,7 +301,7 @@ class Pagos extends Component {
 
   async handleObservaciones(e) {
     this.setState({
-      Observaciones: e.target.value
+      Observaciones: e.target.value,
     });
   }
 
@@ -316,7 +315,7 @@ class Pagos extends Component {
       TasaIGV,
       TasaICBPER,
       TasaIVAP,
-      Items: this.state.detallePreventa.map(detalle => {
+      Items: this.state.detallePreventa.map((detalle) => {
         return {
           ValorUnitario: detalle.ValorUnitario,
           Cantidad: detalle.Cantidad,
@@ -328,9 +327,9 @@ class Pagos extends Component {
           IdAfectacionIgv: detalle.IdAfectacionIgv,
           IdPresentacion: detalle.IdPresentacion,
           TipoCambio: detalle.TipoCambio,
-          Gratuito: detalle.Gratuito
+          Gratuito: detalle.Gratuito,
         };
-      })
+      }),
     };
 
     console.log(datosParaCalculo);
@@ -341,31 +340,29 @@ class Pagos extends Component {
   }
 
   async handlePagar() {
-      this.setState({
-      BotonPagado:true,
+    this.setState({
+      BotonPagado: true,
       loading: true,
-      error: null
+      error: null,
     });
     if (this.state.BotonPagado) return;
     try {
       if (this.state.TotalPagado < this.state.Total) {
         Notify("¡ERROR! Monto Pagado menor al Monto a Pagar");
       } else {
-      
         const ventacalculada = await this.calcularVenta(this.state.Descuento);
-       
+
         await this.registrarVenta(ventacalculada);
-     
       }
     } catch (error) {
       this.setState({
         loading: false,
-        error: error
+        error: error,
       });
     }
 
     this.setState({
-      loading: false
+      loading: false,
     });
   }
 
@@ -373,6 +370,17 @@ class Pagos extends Component {
     await this.sendxml(IdRegistroVentas);
   }
 
+  async handleEnviarEmail(IdRegistroVenta,DetalleVenta,Venta) {
+    //ENVIAR CORREO *******
+    //traer registro de venta para cuerpo de email
+    const response = await fetch(
+      `/api/configFactElectronica/RegistroVenta/${IdRegistroVenta}`
+    );
+    const dataCorreo = await response.json();
+    var docpdf = await crearDocPDF(DetalleVenta, Venta);
+    await enviaremail(dataCorreo.data[0], docpdf);
+    // FIN ENVIAR CORREO
+  }
   async sendxml(IdRegistroVentas) {
     try {
       const response = await fetch(
@@ -387,7 +395,6 @@ class Pagos extends Component {
   }
 
   async registrarVenta(ventaCalculada) {
-   
     try {
       const response = await fetch("/api/ventas/new", {
         method: "POST",
@@ -420,12 +427,12 @@ class Pagos extends Component {
           Gratuitas: ventaCalculada.Gratuitas,
           PorcentajeDescuento: ventaCalculada.PorcentajeDescuento,
           IVAP: ventaCalculada.IVAP,
-          TasaIVAP: ventaCalculada.TasaIVAP
+          TasaIVAP: ventaCalculada.TasaIVAP,
         }),
         headers: {
           Accept: "application/json",
-          "Content-Type": "application/json"
-        }
+          "Content-Type": "application/json",
+        },
       });
       this.setState({ isLoading: false });
 
@@ -439,39 +446,31 @@ class Pagos extends Component {
       if (error) {
         Notify("ERROR " + error, "error");
       } else {
-   
         const [{ IdRegistroVenta }] = table_data;
-        
 
         this.setState({ IdRegistroVenta: IdRegistroVenta });
+        
+        await this.registrarPago(IdRegistroVenta);
 
-        this.registrarPago(IdRegistroVenta);
-      
+       
+
         if (this.state.TipoComprobante !== VALE) {
           await this.saveDetalleVenta(ventaCalculada, IdRegistroVenta);
 
-          var [Venta, DetalleVenta] = await Promise.all([
+         let [Venta, DetalleVenta] = await Promise.all([
             this.getVenta(IdRegistroVenta),
             this.getDetalleVenta(IdRegistroVenta),
-            // this.handleEnviarVenta(IdRegistroVenta),
-          ]);
-          
-          await this.printTicketVenta(Venta, DetalleVenta);
-          await this.handleEnviarVenta(this.state.IdRegistroVenta);
-          //ENVIAR CORREO *******
-          //traer registro de venta para cuerpo de email
-          const response = await fetch(`/api/configFactElectronica/RegistroVenta/${this.state.IdRegistroVenta}`);
-          const dataCorreo = await response.json();
-          var docpdf = await crearDocPDF(this.state.DetallesVenta,this.state.Venta);
-          await enviaremail(dataCorreo.data[0],docpdf)
-          // FIN ENVIAR CORREO
-          
+           
+          ]);   
+          await this.printTicketVenta(Venta, DetalleVenta);     
+         await this.handleEnviarVenta(IdRegistroVenta)
+         await  this.handleEnviarEmail(IdRegistroVenta,DetalleVenta,Venta)
         } else {
           await this.saveDetalleVale(ventaCalculada, IdRegistroVenta);
-          
-          var [Venta, DetalleVenta] = await Promise.all([
+          debugger
+          let  [Venta, DetalleVenta] = await Promise.all([
             this.getVale(IdRegistroVenta),
-            this.getDetalleVale(IdRegistroVenta)
+            this.getDetalleVale(IdRegistroVenta),
           ]);
           await this.printTicketVenta(Venta, DetalleVenta);
         }
@@ -484,7 +483,7 @@ class Pagos extends Component {
   }
 
   async saveDetalleVenta(detallesCalculados, IdRegistroVenta) {
-    const Items = detallesCalculados.Items.map(detalle => {
+    const Items = detallesCalculados.Items.map((detalle) => {
       return [
         IdRegistroVenta,
         detalle.IdStock,
@@ -503,7 +502,7 @@ class Pagos extends Component {
         detalle.TasaISC,
         detalle.ValorUnitario,
         detalle.DescuentoSI,
-        detalle.Gratuito
+        detalle.Gratuito,
       ];
     });
 
@@ -513,17 +512,17 @@ class Pagos extends Component {
       const response = await fetch(`/api/ventas/detalles/new`, {
         method: "POST",
         body: JSON.stringify({
-          Items
+          Items,
         }),
         headers: {
           Accept: "application/json",
-          "Content-Type": "application/json"
-        }
+          "Content-Type": "application/json",
+        },
       });
       const respuesta = await response.json();
       this.setState({
-        respuestaDetallesVenta: respuesta.respuesta,
-        isLoading: false
+        // respuestaDetallesVenta: respuesta.respuesta,
+        isLoading: false,
       });
       return respuesta;
     } catch (error) {
@@ -532,7 +531,8 @@ class Pagos extends Component {
   }
 
   async saveDetalleVale(detallesCalculados, IdVale) {
-    const Items = detallesCalculados.Items.map(detalle => {
+    
+    const Items = detallesCalculados.Items.map((detalle) => {
       return [
         IdVale,
         detalle.IdStock,
@@ -551,7 +551,7 @@ class Pagos extends Component {
         detalle.TasaISC,
         detalle.ValorUnitario,
         detalle.DescuentoSI,
-        detalle.Gratuito
+        detalle.Gratuito,
       ];
     });
 
@@ -561,17 +561,17 @@ class Pagos extends Component {
       const response = await fetch(`/api/ventas/detalles/vales/new`, {
         method: "POST",
         body: JSON.stringify({
-          Items
+          Items,
         }),
         headers: {
           Accept: "application/json",
-          "Content-Type": "application/json"
-        }
+          "Content-Type": "application/json",
+        },
       });
       const respuesta = await response.json();
       this.setState({
-        respuestaDetallesVenta: respuesta.respuesta,
-        isLoading: false
+        // respuestaDetallesVenta: respuesta.respuesta,
+        isLoading: false,
       });
       return respuesta;
     } catch (error) {
@@ -585,7 +585,7 @@ class Pagos extends Component {
       const Venta = await response.json();
       this.setState({
         Venta: Venta.respuesta[0],
-        isLoading: false
+        isLoading: false,
       });
       Notify("¡CORRECTO! Venta Registrada");
       return Venta.respuesta[0];
@@ -600,7 +600,7 @@ class Pagos extends Component {
       const DetallesVenta = await response.json();
       this.setState({
         DetallesVenta: DetallesVenta.respuesta,
-        isLoading: false
+        isLoading: false,
       });
       return DetallesVenta.respuesta;
     } catch (error) {
@@ -609,12 +609,13 @@ class Pagos extends Component {
   }
 
   async getVale(IdVale) {
+    
     try {
       const response = await fetch(`/api/vales/get/${IdVale}`);
-      const Venta = response.json();
+      const Venta = await response.json();
       this.setState({
         Venta: Venta.respuesta[0],
-        isLoading: false
+        isLoading: false,
       });
       Notify("¡CORRECTO! Venta Registrada");
       return Venta.respuesta[0];
@@ -626,11 +627,11 @@ class Pagos extends Component {
   async getDetalleVale(IdVale) {
     try {
       const response = await fetch(`/api/vales/detalles/${IdVale}`);
-      const DetallesVenta = response.json();
+      const DetallesVenta = await response.json();
 
       this.setState({
         DetallesVenta: DetallesVenta.respuesta,
-        isLoading: false
+        isLoading: false,
       });
       return DetallesVenta.respuesta;
     } catch (error) {
@@ -639,30 +640,30 @@ class Pagos extends Component {
   }
 
   registrarPago(IdRegistroVenta) {
-    const DetallesPagos = this.state.Pagos.map(pago => {
+    const DetallesPagos = this.state.Pagos.map((pago) => {
       return [
         IdRegistroVenta,
         pago.IdTipoPago,
         Number(pago.Monto),
         pago.IdTipoPago === PAGO_CREDITO ? "PENDIENTE" : "PAGADO",
         pago.Referencia,
-        pago.FechaPago && moment(pago.FechaPago).format("YYYY-MM-DD")
+        pago.FechaPago && moment(pago.FechaPago).format("YYYY-MM-DD"),
       ];
     });
     if (this.state.TipoComprobante !== VALE) {
       fetch("/api/pagos/new", {
         method: "POST",
         body: JSON.stringify({
-          DetallesPagos
+          DetallesPagos,
         }),
         headers: {
           Accept: "application/json",
-          "Content-Type": "application/json"
-        }
+          "Content-Type": "application/json",
+        },
       })
         .then(this.setState({ isLoading: false }))
-        .then(response => response.json())
-        .then(responseData => {
+        .then((response) => response.json())
+        .then((responseData) => {
           const [[table_data], [header]] = responseData;
           let error = false;
           if (header._estado) error = header._estado;
@@ -672,7 +673,7 @@ class Pagos extends Component {
             Notify("ERROR " + error, "error");
           }
         })
-        .catch(error => {
+        .catch((error) => {
           console.log(error);
           this.setState({ error, isLoading: false });
         });
@@ -680,16 +681,16 @@ class Pagos extends Component {
       fetch("/api/pagos/vale/new", {
         method: "POST",
         body: JSON.stringify({
-          DetallesPagos
+          DetallesPagos,
         }),
         headers: {
           Accept: "application/json",
-          "Content-Type": "application/json"
-        }
+          "Content-Type": "application/json",
+        },
       })
         .then(this.setState({ isLoading: false }))
-        .then(response => response.json())
-        .then(responseData => {
+        .then((response) => response.json())
+        .then((responseData) => {
           const [[table_data], [header]] = responseData;
           let error = false;
           if (header._estado) error = header._estado;
@@ -699,7 +700,7 @@ class Pagos extends Component {
             Notify("ERROR" + error, "error");
           }
         })
-        .catch(error => {
+        .catch((error) => {
           console.log(error);
           this.setState({ error, isLoading: false });
         });
@@ -730,9 +731,9 @@ class Pagos extends Component {
         { header: "PRODUCTO", dataKey: "NombreProducto" },
         { header: "PRESENTACIÓN", dataKey: "NombrePresentacion" },
         { header: "PRECIO", dataKey: "PrecioVenta" },
-        { header: "IMPORTE", dataKey: "Importe" }
+        { header: "IMPORTE", dataKey: "Importe" },
       ],
-      theme: "plain"
+      theme: "plain",
     });
     doc.setFontSize(10);
     doc.setFontType("italic");
@@ -748,7 +749,7 @@ class Pagos extends Component {
 
   setRedirect(ruta) {
     this.setState({
-      Redirect: ruta
+      Redirect: ruta,
     });
   }
 
@@ -769,7 +770,7 @@ class Pagos extends Component {
         <Redirect
           to={{
             pathname: this.state.Redirect,
-            from: this.props.location
+            from: this.props.location,
           }}
         />
       );
