@@ -449,13 +449,15 @@ class Pagos extends Component {
         const [{ IdRegistroVenta }] = table_data;
 
         this.setState({ IdRegistroVenta: IdRegistroVenta });
-        debugger;
+        
         await this.registrarPago(IdRegistroVenta);
+
+       
 
         if (this.state.TipoComprobante !== VALE) {
           await this.saveDetalleVenta(ventaCalculada, IdRegistroVenta);
 
-          let [Venta, DetalleVenta] = await Promise.all([
+         let [Venta, DetalleVenta] = await Promise.all([
             this.getVenta(IdRegistroVenta),
             this.getDetalleVenta(IdRegistroVenta),
            
@@ -463,12 +465,10 @@ class Pagos extends Component {
           await this.printTicketVenta(Venta, DetalleVenta);     
          await this.handleEnviarVenta(IdRegistroVenta)
          await  this.handleEnviarEmail(IdRegistroVenta,DetalleVenta,Venta)
-        } 
-        debugger
-        if (this.state.TipoComprobante === VALE) {
+        } else {
           await this.saveDetalleVale(ventaCalculada, IdRegistroVenta);
-
-          let [Venta, DetalleVenta] = await Promise.all([
+          debugger
+          let  [Venta, DetalleVenta] = await Promise.all([
             this.getVale(IdRegistroVenta),
             this.getDetalleVale(IdRegistroVenta),
           ]);
@@ -531,7 +531,7 @@ class Pagos extends Component {
   }
 
   async saveDetalleVale(detallesCalculados, IdVale) {
-    debugger;
+    
     const Items = detallesCalculados.Items.map((detalle) => {
       return [
         IdVale,
@@ -609,10 +609,10 @@ class Pagos extends Component {
   }
 
   async getVale(IdVale) {
-    debugger;
+    
     try {
       const response = await fetch(`/api/vales/get/${IdVale}`);
-      const Venta = response.json();
+      const Venta = await response.json();
       this.setState({
         Venta: Venta.respuesta[0],
         isLoading: false,
@@ -627,7 +627,7 @@ class Pagos extends Component {
   async getDetalleVale(IdVale) {
     try {
       const response = await fetch(`/api/vales/detalles/${IdVale}`);
-      const DetallesVenta = response.json();
+      const DetallesVenta = await response.json();
 
       this.setState({
         DetallesVenta: DetallesVenta.respuesta,
