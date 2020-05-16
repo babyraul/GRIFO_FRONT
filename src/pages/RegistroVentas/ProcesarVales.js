@@ -20,6 +20,7 @@ import {notificationPrecioCosto, notificationStock0,
   import PreProcesarValesModalDescuentos from "./PreProcesarValesModalDescuentos.js";
 import jsPDF from "jspdf";
 import { Redirect } from "react-router-dom";
+import printA4 from "../../helpers/A4";
 import printTicket from "./Ticket";
 import BuscarClientePorDoc from '../../componentes/Preventas/BuscarClientePorDoc'
 import DetalleProductoCarrito from '../../componentes/Preventas/DetalleProductoCarrito'
@@ -170,6 +171,8 @@ class ProcesarVales extends Component {
     this.onChangeCheckBoxGratuito = this.onChangeCheckBoxGratuito.bind(this)
     this.AsignarValorDoc = this.AsignarValorDoc.bind(this)
     this.handleCloseImprimirReporte = this.handleCloseImprimirReporte.bind(this)
+    this.handleSavePDF = this.handleSavePDF.bind(this);
+    this.handlePrintTicket = this.handlePrintTicket.bind(this);
   }
 
   componentDidMount = async () => {
@@ -1393,10 +1396,11 @@ async getVenta(IdRegistroVenta) {
               ],
         }).then((isConfirm)=>{
             if(isConfirm){
-              console.log("ver que se hace")
+              // console.log("ver que se hace")
               this.setState({
                 statusModalImprimirReporte:true,
               })
+              //this.props.history.push(`/registrosventas`) se hace para un tema de vista, para que no se redirija antes de 
             }else{
               this.props.history.push(`/registrosventas`)
             }
@@ -1581,8 +1585,14 @@ handleCloseImprimirReporte = ()=>{
   this.setState({
       statusModalImprimirReporte:false
   })
+  this.props.history.push(`/registrosventas`)
 }
-
+async handleSavePDF() {
+  printA4(this.state.DetallesVenta, this.state.Venta);
+}
+async handlePrintTicket() {
+  printTicket(this.state.DetallesVenta, this.state.Venta);
+}
   render() {
     if (this.state.loading === true && this.state.dataProductos === undefined) {
       return (
@@ -2000,6 +2010,8 @@ if (filtrarProductos.length === 0) {
                                             >
                                                 <ModalImprimirReporte
                                                   state={this.state}
+                                                  handleSavePDF = {this.handleSavePDF}
+                                                  handlePrintTicket = {this.handlePrintTicket}
                                                     // GetCliente={this.GetCliente}
                                                 />
                                             </Modal>}
