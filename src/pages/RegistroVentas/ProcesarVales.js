@@ -39,6 +39,7 @@ import PageLoading from "../../componentes/PageLoading";
 import ModalBuscarCliente from "../../componentes/Preventas/ModalBuscarCliente";
 import { BotonAdd, BotonCancelar } from "../../componentes/Plantillas/Botones";
 import Notify from "../../componentes/Notify";
+import ModalImprimirReporte from "./ModalImprimirReporte";
 
 class ProcesarVales extends Component {
   constructor(props) {
@@ -102,7 +103,7 @@ class ProcesarVales extends Component {
     ItemDescuento:"",
     DescuentoTotal: null,
     Observacion:null,
-
+    statusModalImprimirReporte:false,
 
       preventa: {},
       detallePreventa: [],
@@ -168,7 +169,7 @@ class ProcesarVales extends Component {
     this.cambiarStockPorPresentacion = this.cambiarStockPorPresentacion.bind(this)
     this.onChangeCheckBoxGratuito = this.onChangeCheckBoxGratuito.bind(this)
     this.AsignarValorDoc = this.AsignarValorDoc.bind(this)
-
+    this.handleCloseImprimirReporte = this.handleCloseImprimirReporte.bind(this)
   }
 
   componentDidMount = async () => {
@@ -1375,28 +1376,32 @@ async getVenta(IdRegistroVenta) {
   await fetch(`/api/ventas/get/${IdRegistroVenta}`)
     .then(response => response.json())
     .then(
-      Venta =>
+      Venta =>{
         this.setState({
           Venta: Venta.respuesta[0],
           isLoading: false
-        }),
-      swal("¡CORRECTO!", "Venta Registrada", "success")
-      // swal({
-      //       title: '¡CORRECTO!',
-      //       text: `Venta Registrada. ¿Desea imprimir el boucher?`,
-      //       icon:'error',
-      //       buttons: [
-      //           'Ticket',
-      //           'A4',
-      //           'Cerrar'
-      //         ],
-      //   }).then((isConfirm)=>{
-      //       if(isConfirm){
-      //         console.log("ver que se hace")
-      //           // this.anularMA(reg);
-      //       }
-      //   })
-    )
+        })
+      // swal("¡CORRECTO!", "Venta Registrada", "success")
+      
+      swal({
+            title: '¡CORRECTO!',
+            text: `Venta Registrada. ¿Desea imprimir el boucher?`,
+            icon:'success',
+            buttons: [
+                'No',
+                'Si'
+              ],
+        }).then((isConfirm)=>{
+            if(isConfirm){
+              console.log("ver que se hace")
+              this.setState({
+                statusModalImprimirReporte:true,
+              })
+            }else{
+              this.props.history.push(`/registrosventas`)
+            }
+        })
+    })
     .catch(error => this.setState({ error, isLoading: false }));
 }
 async getDetalleVenta(IdRegistroVenta) {    
@@ -1411,7 +1416,7 @@ async getDetalleVenta(IdRegistroVenta) {
       
     )
     .catch(error => this.setState({ error, isLoading: false }));
-    this.props.history.push(`/registrosventas`)
+    // this.props.history.push(`/registrosventas`)
 }
 
 async saveDetalleVenta(ventaCalculada, IdRegistroVenta) {
@@ -1569,6 +1574,12 @@ GetCliente = (cliente)=>{
 handleCloseBuscar = ()=>{
   this.setState({
       statusModalSearchCliente:false
+  })
+}
+
+handleCloseImprimirReporte = ()=>{
+  this.setState({
+      statusModalImprimirReporte:false
   })
 }
 
@@ -1972,14 +1983,26 @@ if (filtrarProductos.length === 0) {
                                               />
                                              </Modal>}
                                              {<Modal
-                                isOpen={this.state.statusModalSearchCliente}
-                                onClose={this.handleCloseBuscar}
-                                handleKeyUp={this.handleKeyUp}
-                            >
-                                <ModalBuscarCliente
-                                    GetCliente={this.GetCliente}
-                                />
-                            </Modal>}
+                                                isOpen={this.state.statusModalSearchCliente}
+                                                onClose={this.handleCloseBuscar}
+                                                handleKeyUp={this.handleKeyUp}
+                                            >
+                                                <ModalBuscarCliente
+                                                    GetCliente={this.GetCliente}
+                                                />
+                                            </Modal>}
+
+                                            {<Modal
+                                                isOpen={this.state.statusModalImprimirReporte}
+                                                onClose={this.handleCloseImprimirReporte}
+                                                handleKeyUp={this.handleKeyUp}
+                                                title="Opciones de impresión"
+                                            >
+                                                <ModalImprimirReporte
+                                                  state={this.state}
+                                                    // GetCliente={this.GetCliente}
+                                                />
+                                            </Modal>}
                                         
                                 </div>
                                 <div className="totals__container">
