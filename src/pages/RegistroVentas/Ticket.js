@@ -314,7 +314,8 @@ async function printTicket(DetallesVenta, Venta) {
   doc.setDrawColor(0, 0, 0);
   doc.line(4, LetrasSection.y, 76, LetrasSection.y);
 
-  Venta.Alias && AliasSection.write(`ALIAS: ${Venta.Alias.toUpperCase()}`);
+  // Venta.Alias && AliasSection.write(`ALIAS: ${Venta.Alias.toUpperCase()}`);
+  AliasSection.write(`${Venta.Alias ? 'ALIAS: ' + Venta.Alias.toUpperCase() : ''} \n ${Venta.Observacion ? 'OBS: ' + Venta.Observacion.toUpperCase() : ''}`);
 
   if (Venta.IdTipoDocumentoSunat !== VALE) {
     let QR = await QRCode.toDataURL(
