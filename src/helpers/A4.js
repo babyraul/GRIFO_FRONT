@@ -12,7 +12,7 @@ export async function crearDocPDF(DetallesVenta, Venta) {
   // --kiosk-printing
   // --disable-print-preview
   //window.print();
-  debugger;
+  // debugger;
 
   const DetalleVentaFormateado = DetallesVenta.map((producto)=> {
     return {
