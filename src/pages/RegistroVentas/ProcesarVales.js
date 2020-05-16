@@ -1381,8 +1381,22 @@ async getVenta(IdRegistroVenta) {
           isLoading: false
         }),
       swal("¡CORRECTO!", "Venta Registrada", "success")
+      // swal({
+      //       title: '¡CORRECTO!',
+      //       text: `Venta Registrada. ¿Desea imprimir el boucher?`,
+      //       icon:'error',
+      //       buttons: [
+      //           'Ticket',
+      //           'A4',
+      //           'Cerrar'
+      //         ],
+      //   }).then((isConfirm)=>{
+      //       if(isConfirm){
+      //         console.log("ver que se hace")
+      //           // this.anularMA(reg);
+      //       }
+      //   })
     )
-
     .catch(error => this.setState({ error, isLoading: false }));
 }
 async getDetalleVenta(IdRegistroVenta) {    
@@ -1397,7 +1411,7 @@ async getDetalleVenta(IdRegistroVenta) {
       
     )
     .catch(error => this.setState({ error, isLoading: false }));
-    this.props.history.push(`/procesarvales/PreProcesarValesList`)
+    this.props.history.push(`/registrosventas`)
 }
 
 async saveDetalleVenta(ventaCalculada, IdRegistroVenta) {
@@ -1692,7 +1706,6 @@ if (filtrarProductos.length === 0) {
                                                 to="/preVentas/add" 
                                                 title="Agregar Nuevo Producto"
                                             > 
-                                            <i className="fas fa-plus mr-2"/>
                                             Procesar productos</BotonAdd>
                                             </tbody>
                                         </table>

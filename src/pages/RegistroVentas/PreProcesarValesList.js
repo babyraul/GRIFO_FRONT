@@ -144,17 +144,17 @@ class PreProcesarValesList extends React.Component{
               </React.Fragment>
             );
         }
-        if (this.state.datapreProcesarVales.preProcesarVales.length === 0) {
-            return (
-                <React.Fragment>
-                  <div className="p-5">
-                    <div>
-                      Lista Vacía
-                    </div>
-                  </div>
-                </React.Fragment>
-            )
-        }else{
+        // if (this.state.datapreProcesarVales.preProcesarVales.length === 0) {
+        //     return (
+        //         <React.Fragment>
+        //           <div className="p-5">
+        //             <div>
+        //               Lista Vacía
+        //             </div>
+        //           </div>
+        //         </React.Fragment>
+        //     )
+        // }else{
             const filtrarPreProcesarVales = this.state.datapreProcesarVales.preProcesarVales
 
             if (this.state.error) {
@@ -296,7 +296,7 @@ class PreProcesarValesList extends React.Component{
                     </div>
                 </React.Fragment>
             )
-        }
+        // }
     }
 }
 
