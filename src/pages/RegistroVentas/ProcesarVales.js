@@ -1588,10 +1588,11 @@ handleCloseImprimirReporte = ()=>{
   this.props.history.push(`/registrosventas`)
 }
 async handleSavePDF() {
-  printA4(this.state.DetallesVenta, this.state.Venta);
+  await printA4(this.state.DetallesVenta, this.state.Venta).then(Notify("Abriendo... espere por favor.","success",1500)).then(this.handleCloseImprimirReporte())
+  
 }
 async handlePrintTicket() {
-  printTicket(this.state.DetallesVenta, this.state.Venta);
+  await printTicket(this.state.DetallesVenta, this.state.Venta).then(Notify("Abriendo... espere por favor.","success",1500)).then(this.handleCloseImprimirReporte())
 }
   render() {
     if (this.state.loading === true && this.state.dataProductos === undefined) {
