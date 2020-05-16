@@ -1012,6 +1012,7 @@ class AperturarTurnosMovcaja extends React.Component{
                                         (parseFloat(this.state.monedas02 * 0.2)) +
                                         (parseFloat(this.state.monedas01 * 0.1)))
         })
+        Notify("Se ha calculado el arqueo","success",1500);
     }
 
     handleOpenModal = () => {
@@ -1031,7 +1032,7 @@ class AperturarTurnosMovcaja extends React.Component{
     handleClickNuevo = async()=>{
         //AQUIIIIIII
         try {
-            const response = await fetch(`/api/cajas//user/validar`);
+            const response = await fetch(`/api/cajas/user/validar`);
             const data = await response.json();
             console.log(data)
                 this.setState({
