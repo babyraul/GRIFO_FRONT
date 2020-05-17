@@ -274,74 +274,70 @@ class Almacenes extends React.Component {
       return (
         <React.Fragment>
           <div className="p-5">
-          <form className="mb-3">
-              <div className="form-group">
-                <label className="mr-3">Buscar por Empresa</label>
-                <select
-                  required
-                  className="dropdown-toggle col-xs-2 mr-4 input__linea"
-                  aria-haspopup="true"
-                  name="empresa"
-                  value={this.state.buscarEmpresa}
-                  onChange={this.EmpresaChange}
-                >
-                  <option>Seleccionar Empresa</option>
-                  {this.state.dataEmpresas.map(empresa => {
-                    return (
-                      <option
-                        key={empresa.RazonSocial}
-                        value={empresa.RazonSocial}
-                      >
-                        {empresa.RazonSocial}
-                      </option>
-                    );
-                  })}
-                </select>
-              </div>
-              <div className="form-group">
-                <label className="mr-3">Activos</label>
-                <label className="checkbox-toggle">
-                  <div className="toggle">
-                    <input
-                      type="checkbox"
-                      name="Valorizacion"
-                      className="toggle-state"
-                      onChange={this.EstadoChange}
-                      checked={this.state.Activo}
+          <div className="form-group">
+                  <label className="mr-3">Buscar por Empresa</label>
+                  <select
+                    required
+                    className="dropdown-toggle input__lineaMediana"
+                    aria-haspopup="true"
+                    name="empresa"
+                    value={this.state.buscarEmpresa}
+                    onChange={this.EmpresaChange}
+                  >
+                    <option>Seleccionar Empresa</option>
+                    {this.state.dataEmpresas.map(empresa => {
+                      return (
+                        <option
+                          key={empresa.RazonSocial}
+                          value={empresa.RazonSocial}
+                        >
+                          {empresa.RazonSocial}
+                        </option>
+                      );
+                    })}
+                  </select>
+                  <label className="mr-3 ml-3">Activos</label>
+                  <label className="checkbox-toggle">
+                    <div className="toggle">
+                      <input
+                        type="checkbox"
+                        name="Valorizacion"
+                        className="toggle-state"
+                        onChange={this.EstadoChange}
+                        checked={this.state.Activo}
+                      />
+                      <div className="toggle-inner">
+                        <div className="indicator"/>
+                        </div>
+                      <div className="active-bg"/>
+                    </div>
+                  </label>
+                  <BotonAdd
+                    className = "ml-2"  
+                    to="/almacenes/add/" 
+                    title="Nuevo Almacén"
                     />
-                    <div className="toggle-inner">
-                      <div className="indicator"/>
-                      </div>
-                    <div className="active-bg"/>
-                  </div>
-                </label>
-                
-                <BotonAdd
-                  className = "ml-2"  
-                  to="/almacenes/add/" 
-                  title="Nuevo Almacén"
-                />
 
-                <BotonPDF
-                  className = "ml-2 mr-2"  
+                  <BotonPDF
+                    className = "ml-2 mr-2"  
                   title="Guardar PDF"
                   onClick={this.handleSavePDF}
                   />
 
-                <ExcelFile
+                  <ExcelFile
                     element={
                       <BotonExcel type="button" title="Guardar Excel"/>
                     }
                     filename={`relación_Almacenes_${this.state.nombreEmpresa}`}
-                >
-                  <ExcelSheet
+                  >
+                    <ExcelSheet
                       dataSet={dataExport}
                       name="AlmacenesFile"
-                  >
-                  </ExcelSheet>
-                </ExcelFile>
-              </div>
-            </form>
+                    >
+                    </ExcelSheet>
+                  </ExcelFile>
+
+                </div>
             <div>
               <PageLoading />
             </div>
@@ -369,12 +365,11 @@ class Almacenes extends React.Component {
         return (
           <React.Fragment>
             <div className="p-5">
-              <form className="mb-3">
                 <div className="form-group">
                   <label className="mr-3">Buscar por Empresa</label>
                   <select
                     required
-                    className="dropdown-toggle col-xs-2 mr-4 input__linea"
+                    className="dropdown-toggle input__lineaMediana"
                     aria-haspopup="true"
                     name="empresa"
                     value={this.state.buscarEmpresa}
@@ -392,25 +387,22 @@ class Almacenes extends React.Component {
                       );
                     })}
                   </select>
-                </div>
-                <div className="form-group">
-                  <label className="mr-3">Activos</label>
+                  <label className="mr-3 ml-3">Activos</label>
                   <label className="checkbox-toggle">
-                  <div className="toggle">
-                    <input
-                      type="checkbox"
-                      name="Valorizacion"
-                      className="toggle-state"
-                      onChange={this.EstadoChange}
-                      checked={this.state.Activo}
-                    />
-                    <div className="toggle-inner">
-                      <div className="indicator"/>
-                      </div>
-                    <div className="active-bg"/>
-                  </div>
-                </label>
-
+                    <div className="toggle">
+                      <input
+                        type="checkbox"
+                        name="Valorizacion"
+                        className="toggle-state"
+                        onChange={this.EstadoChange}
+                        checked={this.state.Activo}
+                      />
+                      <div className="toggle-inner">
+                        <div className="indicator"/>
+                        </div>
+                      <div className="active-bg"/>
+                    </div>
+                  </label>
                   <BotonAdd
                     className = "ml-2"  
                     to="/almacenes/add/" 
@@ -435,8 +427,8 @@ class Almacenes extends React.Component {
                     >
                     </ExcelSheet>
                   </ExcelFile>
+
                 </div>
-              </form>
               <div>
                 <h3>No se encontraron almacenes</h3>
               </div>
@@ -448,74 +440,70 @@ class Almacenes extends React.Component {
       return (
         <React.Fragment>
           <div className="p-5">
-            <form className="mb-3">
-              <div className="form-group">
-                <label className="mr-3">Buscar por Empresa</label>
-                <select
-                  required
-                  className="dropdown-toggle col-xs-2 mr-4 input__linea"
-                  aria-haspopup="true"
-                  name="empresa"
-                  value={this.state.buscarEmpresa}
-                  onChange={this.EmpresaChange}
-                >
-                  <option>Seleccionar Empresa</option>
-                  {this.state.dataEmpresas.map(empresa => {
-                    return (
-                      <option
-                        key={empresa.RazonSocial}
-                        value={empresa.RazonSocial}
-                      >
-                        {empresa.RazonSocial}
-                      </option>
-                    );
-                  })}
-                </select>
-              </div>
-              <div className="form-group">
-                <label className="mr-3">Activos</label>
-                <label className="checkbox-toggle">
-                  <div className="toggle">
-                    <input
-                      type="checkbox"
-                      name="Valorizacion"
-                      className="toggle-state"
-                      onChange={this.EstadoChange}
-                      checked={this.state.Activo}
+            <div className="form-group">
+                  <label className="mr-3">Buscar por Empresa</label>
+                  <select
+                    required
+                    className="dropdown-toggle input__lineaMediana"
+                    aria-haspopup="true"
+                    name="empresa"
+                    value={this.state.buscarEmpresa}
+                    onChange={this.EmpresaChange}
+                  >
+                    <option>Seleccionar Empresa</option>
+                    {this.state.dataEmpresas.map(empresa => {
+                      return (
+                        <option
+                          key={empresa.RazonSocial}
+                          value={empresa.RazonSocial}
+                        >
+                          {empresa.RazonSocial}
+                        </option>
+                      );
+                    })}
+                  </select>
+                  <label className="mr-3 ml-3">Activos</label>
+                  <label className="checkbox-toggle">
+                    <div className="toggle">
+                      <input
+                        type="checkbox"
+                        name="Valorizacion"
+                        className="toggle-state"
+                        onChange={this.EstadoChange}
+                        checked={this.state.Activo}
+                      />
+                      <div className="toggle-inner">
+                        <div className="indicator"/>
+                        </div>
+                      <div className="active-bg"/>
+                    </div>
+                  </label>
+                  <BotonAdd
+                    className = "ml-2"  
+                    to="/almacenes/add/" 
+                    title="Nuevo Almacén"
                     />
-                    <div className="toggle-inner">
-                      <div className="indicator"/>
-                      </div>
-                    <div className="active-bg"/>
-                  </div>
-                </label>
 
-                <BotonAdd
-                  className = "ml-2"  
-                  to="/almacenes/add/" 
-                  title="Nuevo Almacén"
-                />
-
-                <BotonPDF
-                  className = "ml-2 mr-2"  
+                  <BotonPDF
+                    className = "ml-2 mr-2"  
                   title="Guardar PDF"
                   onClick={this.handleSavePDF}
-                />
+                  />
 
-                <ExcelFile
-                  element={
-                    <BotonExcel type="button" title="Guardar Excel"/>
-                  }
-                  filename={`relación_Almacenes_${this.state.nombreEmpresa}`}
-                >
-                  <ExcelSheet
-                    dataSet={dataExport}
-                    name="AlmacenesFile"
+                  <ExcelFile
+                    element={
+                      <BotonExcel type="button" title="Guardar Excel"/>
+                    }
+                    filename={`relación_Almacenes_${this.state.nombreEmpresa}`}
                   >
-                  </ExcelSheet>
-                </ExcelFile>
-              </div>
-            </form>
+                    <ExcelSheet
+                      dataSet={dataExport}
+                      name="AlmacenesFile"
+                    >
+                    </ExcelSheet>
+                  </ExcelFile>
+
+            </div>
             
             <div className="row">
               <ReactTable
