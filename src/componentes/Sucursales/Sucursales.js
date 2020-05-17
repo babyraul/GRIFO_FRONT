@@ -516,6 +516,19 @@ class Sucursales extends React.Component{
                                 {
                                     columns:[
                                         {
+                                          Header: "Acción",
+                                          filterable:false,
+                                          headerClassName: "",
+                                          width:80,
+                                          Cell: original => {
+                                            return (
+                                              <BotonEditar
+                                                to={"/sucursales/edit/" + original.original.IdSucursal}
+                                              />
+                                            );
+                                          }
+                                        },
+                                        {
                                             Header: "Nombre Localidad",
                                             id: "Nombre",
                                             // accessor: "Nombre",
@@ -566,20 +579,8 @@ class Sucursales extends React.Component{
                                             filterMethod: (filter, rows) =>
                                               matchSorter(rows, filter.value, { keys: ["Codigo"] }),
                                             filterAll: true                    
-                                        },
-                                        {
-                                            Header: "Acción",
-                                            filterable:false,
-                                            headerClassName: "",
-                                            width:80,
-                                            Cell: original => {
-                                              return (
-                                                <BotonEditar
-                                                  to={"/sucursales/edit/" + original.original.IdSucursal}
-                                                />
-                                              );
-                                            }
-                                        }                    
+                                        }
+                                                          
                                     ]
                                 }
                             ]}

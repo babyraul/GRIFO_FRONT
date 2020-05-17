@@ -20,6 +20,19 @@ class EmpleadosList extends React.Component {
             {
               columns: [
                 {
+                  Header: "Editar",
+                  filterable: false,
+                  headerClassName: "",
+                  width: 80,
+                  Cell: original => {
+                    return (
+                      <BotonEditar
+                        to={`${this.props.link}` + original.original.IdEmpleado}
+                      />
+                    );
+                  }
+                },
+                {
                   Header: "Nombres y Apellidos",
                   id: "Nombres",
                   // accessor: "Nombre",
@@ -77,19 +90,7 @@ class EmpleadosList extends React.Component {
                 //     matchSorter(rows, filter.value, { keys: ["FechaIngreso"] }),
                 //   filterAll: true
                 // },
-                {
-                  Header: "Editar",
-                  filterable: false,
-                  headerClassName: "",
-                  width: 80,
-                  Cell: original => {
-                    return (
-                      <BotonEditar
-                        to={`${this.props.link}` + original.original.IdEmpleado}
-                      />
-                    );
-                  }
-                }
+                
               ]
             }
           ]}

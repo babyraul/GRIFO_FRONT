@@ -210,6 +210,21 @@ class PreventasList extends React.Component{
                                     {
                                         columns:[
                                             {
+                                              Header: "",
+                                              filterable:false,
+                                              headerClassName: "",
+                                              width:80,
+                                              Cell: original => {
+                                                return (
+                                                  <BotonRemovePequeño
+                                                    onClick={this.handleOnDeletePreventa(original.original.IdPreventa)}
+                                                    //to={ "/preVentas/edit/" + original.original.IdPreventa }
+                                                    title="Eliminar PreVenta"
+                                                  />
+                                                );
+                                              }
+                                            },
+                                            {
                                                 Header: "Cliente",
                                                 id: "RazonSocial",
                                                 headerClassName: "",
@@ -286,22 +301,8 @@ class PreventasList extends React.Component{
                                                     />
                                                   );
                                                 }
-                                            },
-                                            {
-                                              Header: "",
-                                              filterable:false,
-                                              headerClassName: "",
-                                              width:80,
-                                              Cell: original => {
-                                                return (
-                                                  <BotonRemovePequeño
-                                                    onClick={this.handleOnDeletePreventa(original.original.IdPreventa)}
-                                                    //to={ "/preVentas/edit/" + original.original.IdPreventa }
-                                                    title="Eliminar PreVenta"
-                                                  />
-                                                );
-                                              }
-                                          }
+                                            }
+                                            
                                         ]
                                     }
                                 ]}

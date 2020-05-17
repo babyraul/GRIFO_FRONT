@@ -88,6 +88,7 @@ class AlmacenEdit extends React.Component {
       await fetch(`/api/almacenes/edit/${IdAlmacen}`)
       .then(res => res.json())
       .then(data => {
+        console.log(data)
         this.getEmpresas();
         this.getEmpleados(data.results[0].IdEmpresa);
         this.getSucursales(data.results[0].IdEmpresa);
@@ -118,6 +119,7 @@ class AlmacenEdit extends React.Component {
         loading: false,
         error: error,
       });
+      console.log(error)
     }
     
   }
