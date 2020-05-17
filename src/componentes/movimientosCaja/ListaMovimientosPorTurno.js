@@ -20,12 +20,12 @@ class ListMovimientos extends React.Component{
                 <table className="table table-hover">
                     <thead>
                         <tr>
+                            <th hidden={!this.props.state.btnVerDetallesMov}>Detalles</th>
                             <th >Día</th>
                             <th >Hora</th>
                             <th >Tipo</th>
                             <th >Monto</th>
                             <th >Observacion</th>
-                            <th hidden={!this.props.state.btnVerDetallesMov}>Detalles</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -43,15 +43,16 @@ class ListMovimientos extends React.Component{
                         } else {
                             return( 
                                 <tr className="prodPreventaTr" key={obj.IdMovimientoCaja}>
+                                    <td>
+                                        <BotonInformacion onClick={this.props.handleClickNuevo} name="IdMovimientos" value={obj.IdMovimientoCaja}/>
+                                        
+                                    </td>
                                     <td><Moment locale="es" format="DD-MMM-YYYY">{obj.FechaHora}</Moment></td>
                                     <td><Moment locale="es-ES" format="h:mm:ss a">{obj.FechaHora}</Moment></td>
                                     <td>{obj.Tipo}</td>
                                     <td>S/. {obj.Monto}</td>
                                     <td>{obj.Observacion}</td>
-                                    <td>
-                                        <BotonInformacion onClick={this.props.handleClickNuevo} name="IdMovimientos" value={obj.IdMovimientoCaja}/>
-                                        
-                                    </td>
+                                    
                                 </tr>)
                         }
                     

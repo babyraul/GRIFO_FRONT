@@ -678,7 +678,7 @@ ActualizarStockValePreProcesarVale = async( item,variacionStock ) => {
     }
 
     GenerarPreProcesarVales = async(IdPreProcesarVale) => {
-        // console.log(IdPreProcesarVale)
+        console.log(IdPreProcesarVale)
         this.setState({ loading: true, error: null });
         if (this.state.detallePreProcesarVale.productosVale.length == 0) {
             notificationPreProcesarValeVacia()
@@ -708,11 +708,12 @@ ActualizarStockValePreProcesarVale = async( item,variacionStock ) => {
                         this.setState({
                             Estado:"GENERADO"
                         })
+                        console.log(respuesta)
                         Notify("Procesando... por favor esperar","warning",2000);
                         // console.log(respuesta)
                         const ventacalculada = await this.calcularVenta(respuesta) //Descuento = Input Descuento
                         // console.log(ventacalculada)
-                        this.registrarVenta(ventacalculada)
+                        await this.registrarVenta(ventacalculada)
                         
                     }) // /pagos/${IdPreProcesarVale}
                     .catch(err => console.log(err));
@@ -738,28 +739,28 @@ ActualizarStockValePreProcesarVale = async( item,variacionStock ) => {
             IdCliente: this.state.IdCliente,
             IdTipoOperacion: this.state.IdPreProcesarVale,
             TipoTabla: "PreProcesarVales",
-            Estado: this.state.Estado,
-            IdModalidadPago: CONTADO,
-            IdTipoComprobante: this.state.IdTipoDocumentoSunat,
-            IdMoneda: this.state.IdMoneda,
-            TipoCambio: this.state.TipoCambio,
-            TasaIGV: this.state.TasaIGV,
-            TasaICBPER: this.state.TasaICBPER,
-            DescuentoTotal: ventaCalculada.Descuento,
-            Gravadas: ventaCalculada.Gravadas,
-            Exoneradas: ventaCalculada.Exoneradas,
-            Inafectas: ventaCalculada.Inafectas,
-            ICBPER: ventaCalculada.ICBPER,
-            Exportacion: 0.0,
-            Total: ventaCalculada.Total,
-            Vuelto: 0.0,
-            Observacion: "",
-            IGV: ventaCalculada.IGV,
-            ISC: ventaCalculada.ISC,
-            Gratuitas: ventaCalculada.Gratuitas,
-            PorcentajeDescuento: ventaCalculada.PorcentajeDescuento,
-            IVAP: ventaCalculada.IVAP,
-            TasaIVAP: ventaCalculada.TasaIVAP
+      Estado: this.state.Estado,
+      IdModalidadPago: CONTADO,
+      IdTipoComprobante: this.state.IdTipoDocumentoSunat,
+      IdMoneda: this.state.IdMoneda,
+      TipoCambio: this.state.TipoCambio,
+      TasaIGV: this.state.TasaIGV,
+      TasaICBPER: this.state.TasaICBPER,
+      DescuentoTotal: ventaCalculada.Descuento,
+      Gravadas: ventaCalculada.Gravadas,
+      Exoneradas: ventaCalculada.Exoneradas,
+      Inafectas: ventaCalculada.Inafectas,
+      ICBPER: ventaCalculada.ICBPER,
+      Exportacion: 0.0,
+      Total: ventaCalculada.Total,
+      Vuelto: 0.0,
+      Observacion: "",
+      IGV: ventaCalculada.IGV,
+      ISC: ventaCalculada.ISC,
+      Gratuitas: ventaCalculada.Gratuitas,
+      PorcentajeDescuento: ventaCalculada.PorcentajeDescuento,
+      IVAP: ventaCalculada.IVAP,
+      TasaIVAP: ventaCalculada.TasaIVAP
           }),
           headers: {
             Accept: "application/json",
@@ -807,6 +808,24 @@ ActualizarStockValePreProcesarVale = async( item,variacionStock ) => {
             console.log(error);
             this.setState({ error, isLoading: false });
           });
+      }
+
+      async handleEnviarVenta(IdRegistroVentas) {
+        await  this.sendxml(IdRegistroVentas);
+      
+      }
+
+      async sendxml(IdRegistroVentas){
+        // console.log(IdRegistroVentas)
+      try {
+       const response = await fetch(`/api/configFactElectronica/ce/${IdRegistroVentas}`);
+       const xmlresponse = await response.json();
+      //  console.log(xmlresponse)
+       this.setState({ xmlresponse: xmlresponse.respuesta, isLoading: false });
+       return xmlresponse;
+      } catch (error) {
+       this.setState({ error, isLoading: false });
+      }
       }
 
       async handleEnviarEmail(IdRegistroVenta,DetalleVenta,Venta) {
@@ -938,57 +957,29 @@ ActualizarStockValePreProcesarVale = async( item,variacionStock ) => {
 
  calcularVenta = async(respuesta) => {
     
-    // const TasaIGV = this.state.TasaIGV;
-    // const TasaICBPER = this.state.TasaICBPER;
-    // const TasaIVAP = this.state.IVAP;
-
-    // let datosParaCalculo = {
-    //   Descuento,
-    //   TasaIGV,
-    //   TasaICBPER,
-    //   TasaIVAP,
-    //   Items:this.state.detallePreProcesarVale.productosVale.map(item => {
-    //     return {
-    //       ValorUnitario: item.ValorUnitario,
-    //       Cantidad: item.Cantidad,
-    //       Descuento: item.Descuento,
-    //       Tributos: JSON.parse(item.Tributos),
-    //       TasaISC: item.TasaIsc,
-    //       IdStock: item.IdStock,
-    //       PrecioReferencial: item.PrecioReferencial,
-    //       IdAfectacionIgv: item.IdAfectacionIgv,
-    //       IdPresentacion: item.IdPresentacion,
-    //       TipoCambio: item.TipoCambio,
-    //       Gratuito: item.Gratuito
-    //     };
-    //   })
-    // };
-
-    // console.log(datosParaCalculo);
-    // const venta = calcularVenta(datosParaCalculo);
-        const TasaIGV = respuesta.TasaIGV;
-        const TasaICBPER = respuesta.TasaICBPER;
-        const TasaIVAP = IVAP;
-        const Descuento = 0;
+    const TasaIGV = respuesta.respuesta[0].TasaIGV;
+    const TasaICBPER = respuesta.respuesta[0].TasaICBPER;
+    const TasaIVAP = IVAP;
+    const Descuento = this.state.DescuentoTotal;
     
     const datosParaCalculo ={
         Descuento,
         TasaIGV,
         TasaICBPER,
         TasaIVAP,
-        Items: this.state.dataProductosPreMostrar.respuesta.map(detalle=>{
+        Items: this.state.detallePreProcesarVale.productosVale.map(detalle=>{
             return{
                 ValorUnitario: detalle.ValorUnitario,
-                Cantidad: detalle.Cantidad,
-                Descuento: detalle.Descuento,
-                Tributos: JSON.parse(detalle.Tributos),
-                TasaISC: detalle.TasaIsc,
-                IdStock: detalle.IdStock,
-                PrecioReferencial: detalle.PrecioReferencial,
-                IdAfectacionIgv: detalle.IdAfectacionIgv,
-                IdPresentacion: detalle.IdPresentacion,
-                TipoCambio: detalle.TipoCambio,
-                Gratuito: detalle.Gratuito
+              Cantidad: detalle.Cantidad,
+              Descuento: detalle.Descuento,
+              Tributos: detalle.Tributos,
+              TasaISC: detalle.TasaISC,
+              IdStock: detalle.IdStock,
+              // PrecioReferencial: detalle.PrecioReferencial,
+              IdAfectacionIgv: detalle.IdAfectacionIgv,
+              IdPresentacion: detalle.IdPresentacion,
+              TipoCambio: detalle.TipoCambio,
+              Gratuito: detalle.Gratuito
             } 
         })
     }

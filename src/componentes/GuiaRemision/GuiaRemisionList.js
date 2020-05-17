@@ -770,6 +770,35 @@ class Empresas extends React.Component{
                                 columns={[
                                     {
                                     columns: [
+                                      {
+                                        Header: "Acciones",
+                                        accessor: "Editar",
+                                        width:250,
+                                        filterable: false,
+                                        Cell: (f) => {
+                                            return (
+                                              <React.Fragment>
+                                                  <BotonEditar
+                                                  to={"/guiaRemision/Edit/" + f.original.IdGuiaRemision}
+                                                  title="Editar"
+                                                  className="mr-2"
+                                                 />
+                                                <BotonPDFpequeno
+                                                  // to={"/almacenes/edit/" + f.original.IdAlmacen}
+                                                  title="Guardar PDF"
+                                                  onClick={() => this.handleSavePDFitem(f.original.IdGuiaRemision)}
+                                                  className="mr-2"
+                                                />
+                                                <BotonDelete
+                                                    // to={"/almacenes/edit/" + f.original.IdAlmacen}
+                                                    title="Eliminar Guia de Remisión"
+                                                    onClick={() => this.deleteGuia(f.original.IdGuiaRemision)}
+                                                    className="mr-2"
+                                                />   
+                                                </React.Fragment>                                               
+                                            );
+                                        },
+                                    },
                                             {
                                             Header: "Guía",
                                             id:"SerieNumeroComprobante",
@@ -840,35 +869,7 @@ class Empresas extends React.Component{
                                                 matchSorter(rows, filter.value, { keys: ["DireccionLlegada"] }),
                                             filterAll: true
                                         }
-                                        ,{
-                                          Header: "Acciones",
-                                          accessor: "Editar",
-                                          width:250,
-                                          filterable: false,
-                                          Cell: (f) => {
-                                              return (
-                                                <React.Fragment>
-                                                    <BotonEditar
-                                                    to={"/guiaRemision/Edit/" + f.original.IdGuiaRemision}
-                                                    title="Editar"
-                                                    className="mr-2"
-                                                   />
-                                                  <BotonPDFpequeno
-                                                    // to={"/almacenes/edit/" + f.original.IdAlmacen}
-                                                    title="Guardar PDF"
-                                                    onClick={() => this.handleSavePDFitem(f.original.IdGuiaRemision)}
-                                                    className="mr-2"
-                                                  />
-                                                  <BotonDelete
-                                                      // to={"/almacenes/edit/" + f.original.IdAlmacen}
-                                                      title="Eliminar Guia de Remisión"
-                                                      onClick={() => this.deleteGuia(f.original.IdGuiaRemision)}
-                                                      className="mr-2"
-                                                  />   
-                                                  </React.Fragment>                                               
-                                              );
-                                          },
-                                      }
+                                        ,
                                         ]
                                     },
                                 ]}

@@ -190,6 +190,30 @@ class PreProcesarValesList extends React.Component{
                                 columns={[
                                     {
                                         columns:[
+                                          {
+                                            Header: "Acción",
+                                            filterable:false,
+                                            headerClassName: "card-header ",
+                                            width:80,
+                                            Cell: original => {
+                                              return (
+                                                <BotonEditar
+                                                  to={
+                                                    "/procesarvales/edit/" + original.original.IdPreProcesarVale
+                                                  }
+                                                  title="Ir al Vale"
+                                                />
+                                                // <Link className="btn btn-outline-info ml-1 mr-1" 
+                                                // to={
+                                                //   "/procesarvales/edit/" + original.original.IdPreProcesarVale
+                                                // }>
+
+                                                //   <i class="fas fa-eye " title="Editar Vale para Procesar"></i>
+                                                  
+                                                // </Link>
+                                              );
+                                            }
+                                        },
                                             {
                                                 Header: "Cliente",
                                                 id: "RazonSocial",
@@ -254,30 +278,7 @@ class PreProcesarValesList extends React.Component{
                                                 matchSorter(rows, filter.value, { keys: ["Usuario"] }),
                                               filterAll: true
                                             },
-                                            {
-                                                Header: "Acción",
-                                                filterable:false,
-                                                headerClassName: "card-header ",
-                                                width:80,
-                                                Cell: original => {
-                                                  return (
-                                                    <BotonEditar
-                                                      to={
-                                                        "/procesarvales/edit/" + original.original.IdPreProcesarVale
-                                                      }
-                                                      title="Ir al Vale"
-                                                    />
-                                                    // <Link className="btn btn-outline-info ml-1 mr-1" 
-                                                    // to={
-                                                    //   "/procesarvales/edit/" + original.original.IdPreProcesarVale
-                                                    // }>
-
-                                                    //   <i class="fas fa-eye " title="Editar Vale para Procesar"></i>
-                                                      
-                                                    // </Link>
-                                                  );
-                                                }
-                                            }
+                                            
                                         ]
                                     }
                                 ]}

@@ -1268,11 +1268,11 @@ GenerarPreProcesarVales = async(IdPreProcesarVale) => {
                   this.setState({
                       Estado:"GENERADO"
                   })
-                  // console.log(respuesta)
+                  console.log(respuesta)
                   Notify("Procesando... por favor esperar","warning",2000);
                   const ventacalculada = await this.calcularVenta(respuesta) //Descuento = Input Descuento
                   // console.log("ventacalculada ", ventacalculada)
-                  this.registrarVenta(ventacalculada)
+                  await this.registrarVenta(ventacalculada)
                   
               }) // /pagos/${IdPreProcesarVale}
               .catch(err => console.log(err));
@@ -1326,22 +1326,22 @@ async registrarVenta(ventaCalculada) {
       "Content-Type": "application/json"
     }
   })
-    .then(this.setState({ isLoading: false }))
-    .then(response => response.json())
-    .then(async responseData => {
-      const [[table_data], [header]] = responseData;
-      let error = false;
-      if (header._estado) error = header._estado;
-      else if (header._estadoRegistroVentas !== true)
-        error = header._estadoRegistroVentas;
-      if (error) {
-        swal("ERROR", error, "error");
-      } else {
-        const [{ IdRegistroVenta }] = table_data;
+  .then(this.setState({ isLoading: false }))
+  .then(response => response.json())
+  .then(async responseData => {
+    const [[table_data], [header]] = responseData;
+    let error = false;
+    if (header._estado) error = header._estado;
+    else if (header._estadoRegistroVentas !== true)
+      error = header._estadoRegistroVentas;
+    if (error) {
+      swal("ERROR", error, "error");
+    } else {
+      const [{ IdRegistroVenta }] = table_data;
 
-        this.setState({ IdRegistroVenta: IdRegistroVenta });
+      this.setState({ IdRegistroVenta: IdRegistroVenta });
 
-      //   this.registrarPago(IdRegistroVenta);
+    //   this.registrarPago(IdRegistroVenta);
 
           await this.saveDetalleVenta(ventaCalculada, IdRegistroVenta);
 
