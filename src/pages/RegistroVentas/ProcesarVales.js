@@ -42,6 +42,9 @@ import { BotonAdd, BotonCancelar } from "../../componentes/Plantillas/Botones";
 import Notify from "../../componentes/Notify";
 import ModalImprimirReporte from "./ModalImprimirReporte";
 
+import { enviaremail } from "../../helpers/funcionesGlobales";
+import { crearDocPDF } from "../../helpers/A4";
+
 class ProcesarVales extends Component {
   constructor(props) {
     super(props);
@@ -1342,12 +1345,20 @@ async registrarVenta(ventaCalculada) {
 
           await this.saveDetalleVenta(ventaCalculada, IdRegistroVenta);
 
-          Promise.all([
+          // Promise.all([
+          //   this.getVenta(IdRegistroVenta),
+          //   this.getDetalleVenta(IdRegistroVenta),
+            
+          // ]);
+          debugger
+          let [Venta, DetalleVenta] = await Promise.all([
             this.getVenta(IdRegistroVenta),
             this.getDetalleVenta(IdRegistroVenta),
-            this.handleEnviarVenta(IdRegistroVenta)
-          ]);
+           
+          ]);   
+          await this.handleEnviarVenta(IdRegistroVenta)
 
+          await  this.handleEnviarEmail(IdRegistroVenta,DetalleVenta,Venta)
         //this.props.history.push('/gestionpreventas')
       }
     })
@@ -1375,52 +1386,71 @@ try {
 }
 }
 
+async handleEnviarEmail(IdRegistroVenta,DetalleVenta,Venta) {
+  //ENVIAR CORREO *******
+  //traer registro de venta para cuerpo de email
+  const response = await fetch(
+    `/api/configFactElectronica/RegistroVenta/${IdRegistroVenta}`
+  );
+  const dataCorreo = await response.json();
+  var docpdf = await crearDocPDF(DetalleVenta, Venta);
+  await enviaremail(dataCorreo.data[0], docpdf);
+  // FIN ENVIAR CORREO
+}
 async getVenta(IdRegistroVenta) {
-  await fetch(`/api/ventas/get/${IdRegistroVenta}`)
-    .then(response => response.json())
-    .then(
-      Venta =>{
-        this.setState({
-          Venta: Venta.respuesta[0],
-          isLoading: false
-        })
-      // swal("¡CORRECTO!", "Venta Registrada", "success")
-      
-      swal({
-            title: '¡CORRECTO!',
-            text: `Venta Registrada. ¿Desea imprimir el boucher?`,
-            icon:'success',
-            buttons: [
-                'No',
-                'Si'
-              ],
-        }).then((isConfirm)=>{
-            if(isConfirm){
-              // console.log("ver que se hace")
-              this.setState({
-                statusModalImprimirReporte:true,
-              })
-              //this.props.history.push(`/registrosventas`) se hace para un tema de vista, para que no se redirija antes de 
-            }else{
-              this.props.history.push(`/registrosventas`)
-            }
-        })
-    })
-    .catch(error => this.setState({ error, isLoading: false }));
+  // await fetch(`/api/ventas/get/${IdRegistroVenta}`)
+  //   .then(response => response.json())
+  //   .then(
+  //     Venta =>{
+  //       this.setState({
+  //         Venta: Venta.respuesta[0],
+  //         isLoading: false
+  //       })
+  //     // swal("¡CORRECTO!", "Venta Registrada", "success")
+  try {
+    const response = await fetch(`/api/ventas/get/${IdRegistroVenta}`);
+    const Venta = await response.json();
+    this.setState({
+      Venta: Venta.respuesta[0],
+      isLoading: false,
+    });
+    // Notify("¡CORRECTO! Venta Registrada");
+    swal({
+          title: '¡CORRECTO!',
+          text: `Venta Registrada. ¿Desea imprimir el boucher?`,
+          icon:'success',
+          buttons: [
+              'No',
+              'Si'
+            ],
+      }).then((isConfirm)=>{
+          if(isConfirm){
+            // console.log("ver que se hace")
+            this.setState({
+              statusModalImprimirReporte:true,
+            })
+            //this.props.history.push(`/registrosventas`) se hace para un tema de vista, para que no se redirija antes de 
+          }else{
+            this.props.history.push(`/registrosventas`)
+          }
+      })
+    return Venta.respuesta[0];
+  }  catch (error) {
+    this.setState({ error, isLoading: false });
+  }
 }
 async getDetalleVenta(IdRegistroVenta) {    
-
-  await fetch(`/api/ventas/detalles/${IdRegistroVenta}`)
-    .then(response => response.json())
-    .then(DetallesVenta =>
-      this.setState({
-        DetallesVenta: DetallesVenta.respuesta,
-        isLoading: false
-      })
-      
-    )
-    .catch(error => this.setState({ error, isLoading: false }));
-    // this.props.history.push(`/registrosventas`)
+  try {
+    const response = await fetch(`/api/ventas/detalles/${IdRegistroVenta}`);
+    const DetallesVenta = await response.json();
+    this.setState({
+      DetallesVenta: DetallesVenta.respuesta,
+      isLoading: false,
+    });
+    return DetallesVenta.respuesta;
+  } catch (error) {
+    this.setState({ error, isLoading: false });
+  }
 }
 
 async saveDetalleVenta(ventaCalculada, IdRegistroVenta) {
