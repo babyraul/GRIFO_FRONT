@@ -162,6 +162,44 @@ const GestionPreventasUI = props => {
             {
               columns: [
                 {
+                  Header: "Opciones",
+                  id: "IdPreventa",
+                  accessor: d => d.IdPreventa,
+                  filterMethod: (filter, rows) =>
+                    matchSorter(rows, filter.value, {
+                      keys: ["IdPreventa"]
+                    }),
+                  Cell: f => {
+                    return (
+                      <div align="center">
+                        <button
+                          className="boton__outline-pequeno--c"
+                          title="procesar pre-venta"
+                          onClick={props.handleProcesaPreventa(
+                            f.original.IdPreventa
+                          )}
+                        >
+                          {<i className="fas fa-cash-register"></i>}
+                        </button>
+                        <button
+                          // IdPreventa={f.value}
+                          value={f.original.IdPreventa}
+                          type="button"
+                          className="boton__outline-pequeno--r ml-3"
+                          title="eliminar pre-venta"
+                          onClick={props.handleOnDeletePreventa(
+                            f.original.IdPreventa
+                          )}
+                        >
+                          {<i className="fas fa-trash-alt"></i>}
+                        </button>
+                      </div>
+                    );
+                  },
+
+                  filterAll: true
+                },
+                {
                   Header: "Fecha",
                   id: "fecha",
                   accessor: d => moment(d.FechaEmision).format("DD-MM-YYYY"),
@@ -245,42 +283,7 @@ const GestionPreventasUI = props => {
                     }),
                   filterAll: true
                 },
-                {
-                  Header: "Opciones",
-                  id: "IdPreventa",
-                  accessor: d => d.IdPreventa,
-                  filterMethod: (filter, rows) =>
-                    matchSorter(rows, filter.value, {
-                      keys: ["IdPreventa"]
-                    }),
-                  Cell: f => {
-                    return (
-                      <div align="center">
-                        <button
-                          className="boton__outline-pequeno--c"
-                          onClick={props.handleProcesaPreventa(
-                            f.original.IdPreventa
-                          )}
-                        >
-                          {<i className="fas fa-cash-register"></i>}
-                        </button>
-                        <button
-                          // IdPreventa={f.value}
-                          value={f.original.IdPreventa}
-                          type="button"
-                          className="boton__outline-pequeno--r ml-3"
-                          onClick={props.handleOnDeletePreventa(
-                            f.original.IdPreventa
-                          )}
-                        >
-                          {<i className="fas fa-trash-alt"></i>}
-                        </button>
-                      </div>
-                    );
-                  },
 
-                  filterAll: true
-                }
               ]
             }
           ]}
