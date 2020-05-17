@@ -1095,7 +1095,7 @@ console.log(Almacen)
                                                     name="FechaDeInicioDeTraslado"
                                                     onChange={this.handleChangeUnicos} 
                                                     className="input__linea"
-                                                    value={this.state.FechaDeInicioDeTraslado}
+                                                    defaultValue={this.state.FechaDeEmision}
                                                     min={this.state.Hoy}
                                                     type="date"/>
                                             </div>
