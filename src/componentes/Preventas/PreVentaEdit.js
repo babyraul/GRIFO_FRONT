@@ -470,21 +470,7 @@ class PreVentaEdit extends React.Component{
                 });
                 if (data[0]) {
                     this.ActualizarPreventaClienteInDB(data[0].IdCliente)
-                    if (this.state.RUSS=="Inactivo") {
-                        if (data[0].IdTipoDocumento===1 || data[0].IdTipoDocumento===7) {
-                            this.setState({
-                                IdTipoDocumentoSunat: BOLETA,
-                                filtroTipoStock:1,
-                                checkfiltroTipoStock:true
-                            })
-                        } else {
-                            this.setState({
-                                IdTipoDocumentoSunat: FACTURA,
-                                filtroTipoStock:1,
-                                checkfiltroTipoStock:true
-                            })
-                        }
-                    }
+                    
                 }
                 this.getProductosPorCliente()
             });
@@ -662,6 +648,23 @@ class PreVentaEdit extends React.Component{
             Documento:cliente.NroTipoDocumento
         })
         this.TraerClientePorDoc(cliente.NroTipoDocumento)
+        .then(()=>{
+            if (this.state.RUSS=="Inactivo") {
+                if (this.state.dataCliente.IdTipoDocumento===1 || this.state.dataCliente.IdTipoDocumento===7) {
+                    this.setState({
+                        IdTipoDocumentoSunat: BOLETA,
+                        filtroTipoStock:1,
+                        checkfiltroTipoStock:true
+                    })
+                } else {
+                    this.setState({
+                        IdTipoDocumentoSunat: FACTURA,
+                        filtroTipoStock:1,
+                        checkfiltroTipoStock:true
+                    })
+                }
+            }
+        })
     }
 
     handleCloseBuscar = ()=>{
@@ -774,6 +777,23 @@ class PreVentaEdit extends React.Component{
                 this.state.Documento.length==9) 
                 {
                 this.TraerClientePorDoc(this.state.Documento)
+                .then(()=>{
+                    if (this.state.RUSS=="Inactivo") {
+                        if (this.state.dataCliente.IdTipoDocumento===1 || this.state.dataCliente.IdTipoDocumento===7) {
+                            this.setState({
+                                IdTipoDocumentoSunat: BOLETA,
+                                filtroTipoStock:1,
+                                checkfiltroTipoStock:true
+                            })
+                        } else {
+                            this.setState({
+                                IdTipoDocumentoSunat: FACTURA,
+                                filtroTipoStock:1,
+                                checkfiltroTipoStock:true
+                            })
+                        }
+                    }
+                })
                 if (this.state.Documento.length==8 || this.state.Documento.length == 9) {
                     this.handleTipoComprobante(4)
                 }
