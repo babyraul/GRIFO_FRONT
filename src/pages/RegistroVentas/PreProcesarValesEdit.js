@@ -25,6 +25,7 @@ import {notificationPrecioCosto, notificationStock0,
     import PreProcesarValesModalDescuentos from "./PreProcesarValesModalDescuentos.js";
 import jsPDF from "jspdf";
 import { Redirect } from "react-router-dom";
+import printA4 from "../../helpers/A4";
 import printTicket from "./Ticket";
 import BuscarClientePorDoc from '../../componentes/Preventas/BuscarClientePorDoc'
 import ListaProductos from '../../componentes/Preventas/ListaProductos'
@@ -43,6 +44,8 @@ import { BotonAdd, BotonCancelar } from "../../componentes/Plantillas/Botones";
 import Notify from "../../componentes/Notify";
 import ModalImprimirReporte from "./ModalImprimirReporte";
 
+import { enviaremail } from "../../helpers/funcionesGlobales";
+import { crearDocPDF } from "../../helpers/A4";
 class PreProcesarValesEdit extends React.Component{
 
     constructor(){
@@ -143,6 +146,20 @@ class PreProcesarValesEdit extends React.Component{
             this.setState({ loading: false, error: error });
         }
     }
+
+    handleCloseImprimirReporte = ()=>{
+        this.setState({
+            statusModalImprimirReporte:false
+        })
+        this.props.history.push(`/registrosventas`)
+      }
+      async handleSavePDF() {
+        await printA4(this.state.DetallesVenta, this.state.Venta).then(Notify("Abriendo... espere por favor.","success",1500)).then(this.handleCloseImprimirReporte())
+        
+      }
+      async handlePrintTicket() {
+        await printTicket(this.state.DetallesVenta, this.state.Venta).then(Notify("Abriendo... espere por favor.","success",1500)).then(this.handleCloseImprimirReporte())
+      }
 
     getRUSS = async () => {
         this.setState({ loading: true, error: null });
@@ -663,7 +680,7 @@ ActualizarStockValePreProcesarVale = async( item,variacionStock ) => {
     GenerarPreProcesarVales = async(IdPreProcesarVale) => {
         // console.log(IdPreProcesarVale)
         this.setState({ loading: true, error: null });
-        if (this.state.dataProductosMostrar.productosVale.length == 0) {
+        if (this.state.detallePreProcesarVale.productosVale.length == 0) {
             notificationPreProcesarValeVacia()
         }else{
         if (this.state.IdCliente!=0) {
@@ -691,6 +708,7 @@ ActualizarStockValePreProcesarVale = async( item,variacionStock ) => {
                         this.setState({
                             Estado:"GENERADO"
                         })
+                        Notify("Procesando... por favor esperar","warning",2000);
                         // console.log(respuesta)
                         const ventacalculada = await this.calcularVenta(respuesta) //Descuento = Input Descuento
                         // console.log(ventacalculada)
@@ -767,11 +785,20 @@ ActualizarStockValePreProcesarVale = async( item,variacionStock ) => {
     
                 await this.saveDetalleVenta(ventaCalculada, IdRegistroVenta);
     
-                Promise.all([
-                  this.getVenta(IdRegistroVenta),
-                  this.getDetalleVenta(IdRegistroVenta),
+                // Promise.all([
+                //   this.getVenta(IdRegistroVenta),
+                //   this.getDetalleVenta(IdRegistroVenta),
                 //   this.handleEnviarVenta(IdRegistroVenta)
-                ]);
+                // ]);
+
+                let [Venta, DetalleVenta] = await Promise.all([
+                    this.getVenta(IdRegistroVenta),
+                    this.getDetalleVenta(IdRegistroVenta),
+                   
+                  ]);   
+                  await this.handleEnviarVenta(IdRegistroVenta)
+        
+                  await  this.handleEnviarEmail(IdRegistroVenta,DetalleVenta,Venta)
     
               //this.props.history.push('/gestionpreventas')
             }
@@ -780,6 +807,18 @@ ActualizarStockValePreProcesarVale = async( item,variacionStock ) => {
             console.log(error);
             this.setState({ error, isLoading: false });
           });
+      }
+
+      async handleEnviarEmail(IdRegistroVenta,DetalleVenta,Venta) {
+        //ENVIAR CORREO *******
+        //traer registro de venta para cuerpo de email
+        const response = await fetch(
+          `/api/configFactElectronica/RegistroVenta/${IdRegistroVenta}`
+        );
+        const dataCorreo = await response.json();
+        var docpdf = await crearDocPDF(DetalleVenta, Venta);
+        await enviaremail(dataCorreo.data[0], docpdf);
+        // FIN ENVIAR CORREO
       }
 
 //       async handleEnviarVenta(IdRegistroVentas) {
@@ -799,32 +838,54 @@ ActualizarStockValePreProcesarVale = async( item,variacionStock ) => {
 //   }
 
       async getVenta(IdRegistroVenta) {
-        await fetch(`/api/ventas/get/${IdRegistroVenta}`)
-          .then(response => response.json())
-          .then(
-            Venta =>
-              this.setState({
-                Venta: Venta.respuesta[0],
-                isLoading: false
-              }),
-            swal("¡CORRECTO!", "Venta Registrada", "success")
-          )
-    
-          .catch(error => this.setState({ error, isLoading: false }));
+        try {
+            const response = await fetch(`/api/ventas/get/${IdRegistroVenta}`);
+            const Venta = await response.json();
+            this.setState({
+              Venta: Venta.respuesta[0],
+              isLoading: false,
+            });
+            // Notify("¡CORRECTO! Venta Registrada");
+            swal({
+                  title: '¡CORRECTO!',
+                  text: `Venta Registrada. ¿Desea imprimir el boucher?`,
+                  icon:'success',
+                  buttons: [
+                      'No',
+                      'Si'
+                    ],
+              }).then((isConfirm)=>{
+                  if(isConfirm){
+                    // console.log("ver que se hace")
+                    this.setState({
+                      statusModalImprimirReporte:true,
+                    })
+                    //this.props.history.push(`/registrosventas`) se hace para un tema de vista, para que no se redirija antes de 
+                  }else{
+                    this.props.history.push(`/registrosventas`)
+                  }
+              })
+            return Venta.respuesta[0];
+          }  catch (error) {
+            this.setState({ error, isLoading: false });
+          }
       }
+
+
+
       async getDetalleVenta(IdRegistroVenta) {    
     
-        await fetch(`/api/ventas/detalles/${IdRegistroVenta}`)
-          .then(response => response.json())
-          .then(DetallesVenta =>
+        try {
+            const response = await fetch(`/api/ventas/detalles/${IdRegistroVenta}`);
+            const DetallesVenta = await response.json();
             this.setState({
               DetallesVenta: DetallesVenta.respuesta,
-              isLoading: false
-            })
-            
-          )
-          .catch(error => this.setState({ error, isLoading: false }));
-          this.props.history.push(`/procesarvales/PreProcesarValesList`)
+              isLoading: false,
+            });
+            return DetallesVenta.respuesta;
+          } catch (error) {
+            this.setState({ error, isLoading: false });
+          }
       }
 
       async saveDetalleVenta(ventaCalculada, IdRegistroVenta) {
@@ -1321,19 +1382,6 @@ AgregarCantidadDet(item){
             statusModalSearchCliente:false
         })
     }
-    handleCloseImprimirReporte = ()=>{
-        this.setState({
-            statusModalImprimirReporte:false
-        })
-        this.props.history.push(`/registrosventas`)
-      }
-      async handleSavePDF() {
-        await printA4(this.state.DetallesVenta, this.state.Venta).then(Notify("Abriendo... espere por favor.","success",1500)).then(this.handleCloseImprimirReporte())
-        
-      }
-      async handlePrintTicket() {
-        await printTicket(this.state.DetallesVenta, this.state.Venta).then(Notify("Abriendo... espere por favor.","success",1500)).then(this.handleCloseImprimirReporte())
-      }
 
     render () {
         if (this.state.loading === true && this.state.dataProductos === undefined) {
@@ -1515,7 +1563,6 @@ AgregarCantidadDet(item){
                                                         GetCliente={this.GetCliente}
                                                     />
                                                 </Modal>}
-                                                
                                 </div> 
                     
                     <div className="totals__container">

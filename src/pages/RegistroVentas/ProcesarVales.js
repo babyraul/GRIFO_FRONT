@@ -1350,7 +1350,7 @@ async registrarVenta(ventaCalculada) {
           //   this.getDetalleVenta(IdRegistroVenta),
             
           // ]);
-          debugger
+          // debugger
           let [Venta, DetalleVenta] = await Promise.all([
             this.getVenta(IdRegistroVenta),
             this.getDetalleVenta(IdRegistroVenta),
