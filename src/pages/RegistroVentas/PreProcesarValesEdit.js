@@ -40,6 +40,8 @@ import parent_icon_header from "../../componentes/images/icons8-barcode-52.png";
 import child_icon_header from "../../componentes/images/icons8-clipboard-52.png";
 import ModalBuscarCliente from "../../componentes/Preventas/ModalBuscarCliente";
 import { BotonAdd, BotonCancelar } from "../../componentes/Plantillas/Botones";
+import Notify from "../../componentes/Notify";
+import ModalImprimirReporte from "./ModalImprimirReporte";
 
 class PreProcesarValesEdit extends React.Component{
 
@@ -90,6 +92,7 @@ class PreProcesarValesEdit extends React.Component{
             IdTipoDocumentoSunat:"",
             ItemDescuento:"",
             statusModalDescuento:false,
+            statusModalImprimirReporte:false,
         }
 
         this.getProductosPorProcesar = this.getProductosPorProcesar.bind(this);
@@ -102,7 +105,9 @@ class PreProcesarValesEdit extends React.Component{
     this.AsignarValorDoc = this.AsignarValorDoc.bind(this)
     this.handleClickBuscar = this.handleClickBuscar.bind(this)
     this.handleCloseBuscar = this.handleCloseBuscar.bind(this)
-
+    this.handleCloseImprimirReporte = this.handleCloseImprimirReporte.bind(this)
+    this.handleSavePDF = this.handleSavePDF.bind(this);
+    this.handlePrintTicket = this.handlePrintTicket.bind(this);
     }
 
     componentDidMount = async () => {
@@ -1316,6 +1321,19 @@ AgregarCantidadDet(item){
             statusModalSearchCliente:false
         })
     }
+    handleCloseImprimirReporte = ()=>{
+        this.setState({
+            statusModalImprimirReporte:false
+        })
+        this.props.history.push(`/registrosventas`)
+      }
+      async handleSavePDF() {
+        await printA4(this.state.DetallesVenta, this.state.Venta).then(Notify("Abriendo... espere por favor.","success",1500)).then(this.handleCloseImprimirReporte())
+        
+      }
+      async handlePrintTicket() {
+        await printTicket(this.state.DetallesVenta, this.state.Venta).then(Notify("Abriendo... espere por favor.","success",1500)).then(this.handleCloseImprimirReporte())
+      }
 
     render () {
         if (this.state.loading === true && this.state.dataProductos === undefined) {
@@ -1497,6 +1515,7 @@ AgregarCantidadDet(item){
                                                         GetCliente={this.GetCliente}
                                                     />
                                                 </Modal>}
+                                                
                                 </div> 
                     
                     <div className="totals__container">
@@ -1768,6 +1787,19 @@ AgregarCantidadDet(item){
                                                         GetCliente={this.GetCliente}
                                                     />
                                                 </Modal>}
+                                                {<Modal
+                                                isOpen={this.state.statusModalImprimirReporte}
+                                                onClose={this.handleCloseImprimirReporte}
+                                                handleKeyUp={this.handleKeyUp}
+                                                title="Opciones de impresión"
+                                            >
+                                                <ModalImprimirReporte
+                                                  state={this.state}
+                                                  handleSavePDF = {this.handleSavePDF}
+                                                  handlePrintTicket = {this.handlePrintTicket}
+                                                    // GetCliente={this.GetCliente}
+                                                />
+                                            </Modal>}
                                 </div> 
                     
                     <div className="totals__container">
