@@ -25,6 +25,7 @@ import {notificationPrecioCosto, notificationStock0,
     import PreProcesarValesModalDescuentos from "./PreProcesarValesModalDescuentos.js";
 import jsPDF from "jspdf";
 import { Redirect } from "react-router-dom";
+import printA4 from "../../helpers/A4";
 import printTicket from "./Ticket";
 import BuscarClientePorDoc from '../../componentes/Preventas/BuscarClientePorDoc'
 import ListaProductos from '../../componentes/Preventas/ListaProductos'
@@ -40,7 +41,11 @@ import parent_icon_header from "../../componentes/images/icons8-barcode-52.png";
 import child_icon_header from "../../componentes/images/icons8-clipboard-52.png";
 import ModalBuscarCliente from "../../componentes/Preventas/ModalBuscarCliente";
 import { BotonAdd, BotonCancelar } from "../../componentes/Plantillas/Botones";
+import Notify from "../../componentes/Notify";
+import ModalImprimirReporte from "./ModalImprimirReporte";
 
+import { enviaremail } from "../../helpers/funcionesGlobales";
+import { crearDocPDF } from "../../helpers/A4";
 class PreProcesarValesEdit extends React.Component{
 
     constructor(){
@@ -90,6 +95,7 @@ class PreProcesarValesEdit extends React.Component{
             IdTipoDocumentoSunat:"",
             ItemDescuento:"",
             statusModalDescuento:false,
+            statusModalImprimirReporte:false,
         }
 
         this.getProductosPorProcesar = this.getProductosPorProcesar.bind(this);
@@ -102,7 +108,9 @@ class PreProcesarValesEdit extends React.Component{
     this.AsignarValorDoc = this.AsignarValorDoc.bind(this)
     this.handleClickBuscar = this.handleClickBuscar.bind(this)
     this.handleCloseBuscar = this.handleCloseBuscar.bind(this)
-
+    this.handleCloseImprimirReporte = this.handleCloseImprimirReporte.bind(this)
+    this.handleSavePDF = this.handleSavePDF.bind(this);
+    this.handlePrintTicket = this.handlePrintTicket.bind(this);
     }
 
     componentDidMount = async () => {
@@ -138,6 +146,20 @@ class PreProcesarValesEdit extends React.Component{
             this.setState({ loading: false, error: error });
         }
     }
+
+    handleCloseImprimirReporte = ()=>{
+        this.setState({
+            statusModalImprimirReporte:false
+        })
+        this.props.history.push(`/registrosventas`)
+      }
+      async handleSavePDF() {
+        await printA4(this.state.DetallesVenta, this.state.Venta).then(Notify("Abriendo... espere por favor.","success",1500)).then(this.handleCloseImprimirReporte())
+        
+      }
+      async handlePrintTicket() {
+        await printTicket(this.state.DetallesVenta, this.state.Venta).then(Notify("Abriendo... espere por favor.","success",1500)).then(this.handleCloseImprimirReporte())
+      }
 
     getRUSS = async () => {
         this.setState({ loading: true, error: null });
@@ -656,9 +678,9 @@ ActualizarStockValePreProcesarVale = async( item,variacionStock ) => {
     }
 
     GenerarPreProcesarVales = async(IdPreProcesarVale) => {
-        // console.log(IdPreProcesarVale)
+        console.log(IdPreProcesarVale)
         this.setState({ loading: true, error: null });
-        if (this.state.dataProductosMostrar.productosVale.length == 0) {
+        if (this.state.detallePreProcesarVale.productosVale.length == 0) {
             notificationPreProcesarValeVacia()
         }else{
         if (this.state.IdCliente!=0) {
@@ -686,10 +708,12 @@ ActualizarStockValePreProcesarVale = async( item,variacionStock ) => {
                         this.setState({
                             Estado:"GENERADO"
                         })
+                        console.log(respuesta)
+                        Notify("Procesando... por favor esperar","warning",2000);
                         // console.log(respuesta)
                         const ventacalculada = await this.calcularVenta(respuesta) //Descuento = Input Descuento
                         // console.log(ventacalculada)
-                        this.registrarVenta(ventacalculada)
+                        await this.registrarVenta(ventacalculada)
                         
                     }) // /pagos/${IdPreProcesarVale}
                     .catch(err => console.log(err));
@@ -715,28 +739,28 @@ ActualizarStockValePreProcesarVale = async( item,variacionStock ) => {
             IdCliente: this.state.IdCliente,
             IdTipoOperacion: this.state.IdPreProcesarVale,
             TipoTabla: "PreProcesarVales",
-            Estado: this.state.Estado,
-            IdModalidadPago: CONTADO,
-            IdTipoComprobante: this.state.IdTipoDocumentoSunat,
-            IdMoneda: this.state.IdMoneda,
-            TipoCambio: this.state.TipoCambio,
-            TasaIGV: this.state.TasaIGV,
-            TasaICBPER: this.state.TasaICBPER,
-            DescuentoTotal: ventaCalculada.Descuento,
-            Gravadas: ventaCalculada.Gravadas,
-            Exoneradas: ventaCalculada.Exoneradas,
-            Inafectas: ventaCalculada.Inafectas,
-            ICBPER: ventaCalculada.ICBPER,
-            Exportacion: 0.0,
-            Total: ventaCalculada.Total,
-            Vuelto: 0.0,
-            Observacion: "",
-            IGV: ventaCalculada.IGV,
-            ISC: ventaCalculada.ISC,
-            Gratuitas: ventaCalculada.Gratuitas,
-            PorcentajeDescuento: ventaCalculada.PorcentajeDescuento,
-            IVAP: ventaCalculada.IVAP,
-            TasaIVAP: ventaCalculada.TasaIVAP
+      Estado: this.state.Estado,
+      IdModalidadPago: CONTADO,
+      IdTipoComprobante: this.state.IdTipoDocumentoSunat,
+      IdMoneda: this.state.IdMoneda,
+      TipoCambio: this.state.TipoCambio,
+      TasaIGV: this.state.TasaIGV,
+      TasaICBPER: this.state.TasaICBPER,
+      DescuentoTotal: ventaCalculada.Descuento,
+      Gravadas: ventaCalculada.Gravadas,
+      Exoneradas: ventaCalculada.Exoneradas,
+      Inafectas: ventaCalculada.Inafectas,
+      ICBPER: ventaCalculada.ICBPER,
+      Exportacion: 0.0,
+      Total: ventaCalculada.Total,
+      Vuelto: 0.0,
+      Observacion: "",
+      IGV: ventaCalculada.IGV,
+      ISC: ventaCalculada.ISC,
+      Gratuitas: ventaCalculada.Gratuitas,
+      PorcentajeDescuento: ventaCalculada.PorcentajeDescuento,
+      IVAP: ventaCalculada.IVAP,
+      TasaIVAP: ventaCalculada.TasaIVAP
           }),
           headers: {
             Accept: "application/json",
@@ -762,11 +786,20 @@ ActualizarStockValePreProcesarVale = async( item,variacionStock ) => {
     
                 await this.saveDetalleVenta(ventaCalculada, IdRegistroVenta);
     
-                Promise.all([
-                  this.getVenta(IdRegistroVenta),
-                  this.getDetalleVenta(IdRegistroVenta),
+                // Promise.all([
+                //   this.getVenta(IdRegistroVenta),
+                //   this.getDetalleVenta(IdRegistroVenta),
                 //   this.handleEnviarVenta(IdRegistroVenta)
-                ]);
+                // ]);
+
+                let [Venta, DetalleVenta] = await Promise.all([
+                    this.getVenta(IdRegistroVenta),
+                    this.getDetalleVenta(IdRegistroVenta),
+                   
+                  ]);   
+                  await this.handleEnviarVenta(IdRegistroVenta)
+        
+                  await  this.handleEnviarEmail(IdRegistroVenta,DetalleVenta,Venta)
     
               //this.props.history.push('/gestionpreventas')
             }
@@ -775,6 +808,36 @@ ActualizarStockValePreProcesarVale = async( item,variacionStock ) => {
             console.log(error);
             this.setState({ error, isLoading: false });
           });
+      }
+
+      async handleEnviarVenta(IdRegistroVentas) {
+        await  this.sendxml(IdRegistroVentas);
+      
+      }
+
+      async sendxml(IdRegistroVentas){
+        // console.log(IdRegistroVentas)
+      try {
+       const response = await fetch(`/api/configFactElectronica/ce/${IdRegistroVentas}`);
+       const xmlresponse = await response.json();
+      //  console.log(xmlresponse)
+       this.setState({ xmlresponse: xmlresponse.respuesta, isLoading: false });
+       return xmlresponse;
+      } catch (error) {
+       this.setState({ error, isLoading: false });
+      }
+      }
+
+      async handleEnviarEmail(IdRegistroVenta,DetalleVenta,Venta) {
+        //ENVIAR CORREO *******
+        //traer registro de venta para cuerpo de email
+        const response = await fetch(
+          `/api/configFactElectronica/RegistroVenta/${IdRegistroVenta}`
+        );
+        const dataCorreo = await response.json();
+        var docpdf = await crearDocPDF(DetalleVenta, Venta);
+        await enviaremail(dataCorreo.data[0], docpdf);
+        // FIN ENVIAR CORREO
       }
 
 //       async handleEnviarVenta(IdRegistroVentas) {
@@ -794,32 +857,54 @@ ActualizarStockValePreProcesarVale = async( item,variacionStock ) => {
 //   }
 
       async getVenta(IdRegistroVenta) {
-        await fetch(`/api/ventas/get/${IdRegistroVenta}`)
-          .then(response => response.json())
-          .then(
-            Venta =>
-              this.setState({
-                Venta: Venta.respuesta[0],
-                isLoading: false
-              }),
-            swal("¡CORRECTO!", "Venta Registrada", "success")
-          )
-    
-          .catch(error => this.setState({ error, isLoading: false }));
+        try {
+            const response = await fetch(`/api/ventas/get/${IdRegistroVenta}`);
+            const Venta = await response.json();
+            this.setState({
+              Venta: Venta.respuesta[0],
+              isLoading: false,
+            });
+            // Notify("¡CORRECTO! Venta Registrada");
+            swal({
+                  title: '¡CORRECTO!',
+                  text: `Venta Registrada. ¿Desea imprimir el boucher?`,
+                  icon:'success',
+                  buttons: [
+                      'No',
+                      'Si'
+                    ],
+              }).then((isConfirm)=>{
+                  if(isConfirm){
+                    // console.log("ver que se hace")
+                    this.setState({
+                      statusModalImprimirReporte:true,
+                    })
+                    //this.props.history.push(`/registrosventas`) se hace para un tema de vista, para que no se redirija antes de 
+                  }else{
+                    this.props.history.push(`/registrosventas`)
+                  }
+              })
+            return Venta.respuesta[0];
+          }  catch (error) {
+            this.setState({ error, isLoading: false });
+          }
       }
+
+
+
       async getDetalleVenta(IdRegistroVenta) {    
     
-        await fetch(`/api/ventas/detalles/${IdRegistroVenta}`)
-          .then(response => response.json())
-          .then(DetallesVenta =>
+        try {
+            const response = await fetch(`/api/ventas/detalles/${IdRegistroVenta}`);
+            const DetallesVenta = await response.json();
             this.setState({
               DetallesVenta: DetallesVenta.respuesta,
-              isLoading: false
-            })
-            
-          )
-          .catch(error => this.setState({ error, isLoading: false }));
-          this.props.history.push(`/procesarvales/PreProcesarValesList`)
+              isLoading: false,
+            });
+            return DetallesVenta.respuesta;
+          } catch (error) {
+            this.setState({ error, isLoading: false });
+          }
       }
 
       async saveDetalleVenta(ventaCalculada, IdRegistroVenta) {
@@ -872,57 +957,29 @@ ActualizarStockValePreProcesarVale = async( item,variacionStock ) => {
 
  calcularVenta = async(respuesta) => {
     
-    // const TasaIGV = this.state.TasaIGV;
-    // const TasaICBPER = this.state.TasaICBPER;
-    // const TasaIVAP = this.state.IVAP;
-
-    // let datosParaCalculo = {
-    //   Descuento,
-    //   TasaIGV,
-    //   TasaICBPER,
-    //   TasaIVAP,
-    //   Items:this.state.detallePreProcesarVale.productosVale.map(item => {
-    //     return {
-    //       ValorUnitario: item.ValorUnitario,
-    //       Cantidad: item.Cantidad,
-    //       Descuento: item.Descuento,
-    //       Tributos: JSON.parse(item.Tributos),
-    //       TasaISC: item.TasaIsc,
-    //       IdStock: item.IdStock,
-    //       PrecioReferencial: item.PrecioReferencial,
-    //       IdAfectacionIgv: item.IdAfectacionIgv,
-    //       IdPresentacion: item.IdPresentacion,
-    //       TipoCambio: item.TipoCambio,
-    //       Gratuito: item.Gratuito
-    //     };
-    //   })
-    // };
-
-    // console.log(datosParaCalculo);
-    // const venta = calcularVenta(datosParaCalculo);
-        const TasaIGV = respuesta.TasaIGV;
-        const TasaICBPER = respuesta.TasaICBPER;
-        const TasaIVAP = IVAP;
-        const Descuento = 0;
+    const TasaIGV = respuesta.respuesta[0].TasaIGV;
+    const TasaICBPER = respuesta.respuesta[0].TasaICBPER;
+    const TasaIVAP = IVAP;
+    const Descuento = this.state.DescuentoTotal;
     
     const datosParaCalculo ={
         Descuento,
         TasaIGV,
         TasaICBPER,
         TasaIVAP,
-        Items: this.state.dataProductosPreMostrar.respuesta.map(detalle=>{
+        Items: this.state.detallePreProcesarVale.productosVale.map(detalle=>{
             return{
                 ValorUnitario: detalle.ValorUnitario,
-                Cantidad: detalle.Cantidad,
-                Descuento: detalle.Descuento,
-                Tributos: JSON.parse(detalle.Tributos),
-                TasaISC: detalle.TasaIsc,
-                IdStock: detalle.IdStock,
-                PrecioReferencial: detalle.PrecioReferencial,
-                IdAfectacionIgv: detalle.IdAfectacionIgv,
-                IdPresentacion: detalle.IdPresentacion,
-                TipoCambio: detalle.TipoCambio,
-                Gratuito: detalle.Gratuito
+              Cantidad: detalle.Cantidad,
+              Descuento: detalle.Descuento,
+              Tributos: detalle.Tributos,
+              TasaISC: detalle.TasaISC,
+              IdStock: detalle.IdStock,
+              // PrecioReferencial: detalle.PrecioReferencial,
+              IdAfectacionIgv: detalle.IdAfectacionIgv,
+              IdPresentacion: detalle.IdPresentacion,
+              TipoCambio: detalle.TipoCambio,
+              Gratuito: detalle.Gratuito
             } 
         })
     }
@@ -1768,6 +1825,19 @@ AgregarCantidadDet(item){
                                                         GetCliente={this.GetCliente}
                                                     />
                                                 </Modal>}
+                                                {<Modal
+                                                isOpen={this.state.statusModalImprimirReporte}
+                                                onClose={this.handleCloseImprimirReporte}
+                                                handleKeyUp={this.handleKeyUp}
+                                                title="Opciones de impresión"
+                                            >
+                                                <ModalImprimirReporte
+                                                  state={this.state}
+                                                  handleSavePDF = {this.handleSavePDF}
+                                                  handlePrintTicket = {this.handlePrintTicket}
+                                                    // GetCliente={this.GetCliente}
+                                                />
+                                            </Modal>}
                                 </div> 
                     
                     <div className="totals__container">
