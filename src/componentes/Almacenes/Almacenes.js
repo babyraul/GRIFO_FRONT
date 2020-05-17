@@ -528,6 +528,19 @@ class Almacenes extends React.Component {
                   {
                     columns: [
                       {
+                        Header: "Acción",
+                        filterable:false,
+                        headerClassName: "",
+                        width:80,
+                        Cell: original => {
+                          return (
+                            <BotonEditar
+                              to={"/almacenes/edit/" + original.original.IdAlmacen}
+                            />
+                          );
+                        }
+                      },
+                      {
                         Header: "Nombre/Descripcion",
                         id: "Nombre",
                         // accessor: "Nombre",
@@ -603,20 +616,6 @@ class Almacenes extends React.Component {
                             keys: ["EsPrincipal"]
                           }),
                         filterAll: true
-                      },
-                      
-                      {
-                        Header: "Acción",
-                        filterable:false,
-                        headerClassName: "",
-                        width:80,
-                        Cell: original => {
-                          return (
-                            <BotonEditar
-                              to={"/almacenes/edit/" + original.original.IdAlmacen}
-                            />
-                          );
-                        }
                       }
                     ]
                   }
