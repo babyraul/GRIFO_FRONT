@@ -197,6 +197,7 @@ class PreventasList extends React.Component{
                     <div className="p-5">
                       <BotonLetrasRojo 
                         onClick={this.handleOnDeleteAllPreventas(this.state.datapreventas.preventas)}
+                        className="mb-2"
                       >Cancelar Todo
                       </BotonLetrasRojo>
                         <div className="row">
@@ -213,14 +214,20 @@ class PreventasList extends React.Component{
                                               Header: "",
                                               filterable:false,
                                               headerClassName: "",
-                                              width:80,
+                                              width:120,
                                               Cell: original => {
                                                 return (
-                                                  <BotonRemovePequeño
-                                                    onClick={this.handleOnDeletePreventa(original.original.IdPreventa)}
-                                                    //to={ "/preVentas/edit/" + original.original.IdPreventa }
-                                                    title="Eliminar PreVenta"
-                                                  />
+                                                  <React.Fragment>
+                                                    <BotonRemovePequeño
+                                                      onClick={this.handleOnDeletePreventa(original.original.IdPreventa)}
+                                                      //to={ "/preVentas/edit/" + original.original.IdPreventa }
+                                                      title="Eliminar PreVenta" 
+                                                    />
+                                                    <BotonEditar
+                                                      to={ "/preVentas/edit/" + original.original.IdPreventa }
+                                                      title="Ir a la PreVenta" className="ml-2"
+                                                    />
+                                                  </React.Fragment>
                                                 );
                                               }
                                             },
@@ -287,20 +294,6 @@ class PreventasList extends React.Component{
                                               filterMethod: (filter, rows) =>
                                                 matchSorter(rows, filter.value, { keys: ["Usuario"] }),
                                               filterAll: true
-                                            },
-                                            {
-                                                Header: "",
-                                                filterable:false,
-                                                headerClassName: "",
-                                                width:80,
-                                                Cell: original => {
-                                                  return (
-                                                    <BotonEditar
-                                                      to={ "/preVentas/edit/" + original.original.IdPreventa }
-                                                      title="Ir a la PreVenta"
-                                                    />
-                                                  );
-                                                }
                                             }
                                             
                                         ]
