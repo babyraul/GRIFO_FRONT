@@ -548,6 +548,7 @@ class GuiaRemision extends React.Component{
         try {
             const response = await fetch(`/api/clientes/ubigeos/`);
             const data = await response.json();
+            // console.log(data)
             this.setState({
                 // loading: false,
                 dataUbigeos: data,
@@ -677,22 +678,23 @@ class GuiaRemision extends React.Component{
         });
     }
 
-    handleAlmacenChange(e){
-        // console.log(e.value) 
+    handleAlmacenChange = async(e) =>{
+        console.log(e.value) 
         this.state.IdAlmacen = e.value
 
-        this.cargarUbigeoAlmacen(e.value)
+        await this.cargarUbigeoAlmacen(e.value)
         // console.log("IdAlmacen ", e.value)
     }
 
     cargarUbigeoAlmacen = async(IdAlmacen) => {
         const Almacen = this.state.dataAlmacenes.Almacenes.filter(obj => {
-            return obj.IdAlmacen == IdAlmacen && obj.IdSucursal == this.state.IdSucursal
+            return obj.IdAlmacen == IdAlmacen //&& obj.IdSucursal == this.state.IdSucursal no recuerdo para que fue esta condicional
         })
-        
+console.log(Almacen)        
         const UbigeoSalida = this.state.dataUbigeos.results.filter(obj => {
             return obj.IdUbigeo == Almacen[0].IdUbigeo
         })
+
 
         await this.CargarProvincias(UbigeoSalida[0].CodRegion); 
         await this.CargarDistritos(UbigeoSalida[0].CodProvincia); 
