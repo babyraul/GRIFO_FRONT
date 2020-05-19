@@ -714,7 +714,7 @@ class Empresas extends React.Component{
             const data = await response.json();
             // console.log(data.ExisteGR)
             if(data.ExisteGR == 0)
-              return Notify ("Agregar 'Guia de Remisión' en Puntos de Venta.","warning",1500);
+              return Notify ("Configurar 'Guia de Remisión' para esta caja en Puntos de Venta.","warning",2000);
             else
               this.props.history.push('/GuiaRemision')
         } catch (error) {
