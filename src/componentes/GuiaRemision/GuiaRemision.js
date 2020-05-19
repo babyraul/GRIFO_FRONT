@@ -116,6 +116,7 @@ class GuiaRemision extends React.Component{
             Mes: Fecha.getMonth(),
             Year: Fecha.getFullYear(),
             FechaDeEmision: moment(Fecha).format('YYYY-MM-DD'),
+            FechaDeInicioDeTraslado: moment(Fecha).format('YYYY-MM-DD'),
             Hoy:  moment(Fecha).format('YYYY-MM-DD')
         });
         await Promise.all([
@@ -884,7 +885,8 @@ console.log(Almacen)
           .then(res => res.json())
           .then(data => console.log(data))
           .catch(err => console.log(err));
-            })            
+            }) 
+            Notify("Guía de Remisión registrada.","success",1500)           
         } catch (error) {
             this.setState({
               loading: false,
@@ -1095,7 +1097,7 @@ console.log(Almacen)
                                                     name="FechaDeInicioDeTraslado"
                                                     onChange={this.handleChangeUnicos} 
                                                     className="input__linea"
-                                                    defaultValue={this.state.FechaDeEmision}
+                                                    defaultValue={this.state.FechaDeInicioDeTraslado}
                                                     min={this.state.Hoy}
                                                     type="date"/>
                                             </div>
@@ -1430,7 +1432,7 @@ console.log(Almacen)
                                             </div>
                                         </div>
                                         <div className="row form-group col-12">
-                                            <div className="col-8">
+                                            <div className="col-11">
                                                 <table className="table table-hover text-center col-12">
                                                     <thead className="text-center bg-dark text-white">
                                                         <tr>
@@ -1438,8 +1440,8 @@ console.log(Almacen)
                                                             <th scope="col-4">Item</th>
                                                             <th scope="col-1">Precio</th>
                                                             <th scope="col-1">Importe</th>
-                                                            <th scope="col-2">Peso(Kg)</th>
-                                                            <th scope="col-2">Observación</th>
+                                                            <th scope="col-1">Peso(Kg)</th>
+                                                            <th scope="col-3">Observación</th>
                                                         </tr>
                                                     </thead>
                                                     <tbody>
@@ -1603,6 +1605,9 @@ console.log(Almacen)
                                                     onChange={this.handleChangeUnicos} 
                                                 />
                                             </div>
+                                        </div>
+                                        <div className="AlmacenBoton">
+                                            <BotonGuardarLetras className="ml-3" type="submit" onClick={this.newGuiaRemision} /> 
                                         </div>
                                         {/* <div className="row form-group col-12">
                                             <Link className="btn btn-secondary m-3" to="/GuiaRemision/List">
