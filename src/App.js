@@ -67,6 +67,7 @@ import NewProduct from './pages/NewProduct';
 import Presentaciones from './pages/Presentaciones';
 import AperturarTurnosMovcaja from './componentes/movimientosCaja/AperturarTurnosMovcaja.js';
 import turnosDetalle from './componentes/turnosDetalle/turnosDetalle.js';
+import turnosDetalleList from './componentes/turnosDetalle/turnosDetalleList.js';
 import PreVentaAdd from './componentes/Preventas/PreVentaAdd';
 import PreVentaEdit from './componentes/Preventas/PreVentaEdit';
 import PreventasList from './componentes/Preventas/PreventasList'
@@ -152,6 +153,7 @@ function App() {
             <RouterConLogin exact path="/presentaciones/:IdProducto" component={Presentaciones} />
             <RouterConLogin exact path="/AperturarTurnosMovcaja/" component={AperturarTurnosMovcaja} />
             <RouterConLogin exact path="/TurnosDetalle/" component={turnosDetalle} />
+            <RouterConLogin exact path="/TurnosDetalleList/" component={turnosDetalleList} />
             <RouterConLogin exact path="/productos/edit/:IdProducto" component={NewProduct} />
             <RouterConLogin exact path="/preVentas/add" component={PreVentaAdd} />
             <RouterConLogin exact path="/preVentas/edit/:IdPreventa" component={PreVentaEdit} />

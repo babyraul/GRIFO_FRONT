@@ -790,16 +790,17 @@ class Empresas extends React.Component{
                                       {
                                         Header: "Acciones",
                                         accessor: "Editar",
-                                        width:250,
+                                        width:180,
                                         filterable: false,
                                         Cell: (f) => {
                                             return (
                                               <React.Fragment>
-                                                  <BotonEditar
+                                                <div align="center">
+                                                  {/* <BotonEditar Revisar que no esta funcionando
                                                   to={"/guiaRemision/Edit/" + f.original.IdGuiaRemision}
                                                   title="Editar"
                                                   className="mr-2"
-                                                 />
+                                                 /> */}
                                                 <BotonPDFpequeno
                                                   // to={"/almacenes/edit/" + f.original.IdAlmacen}
                                                   title="Guardar PDF"
@@ -811,7 +812,7 @@ class Empresas extends React.Component{
                                                     title="Eliminar Guia de Remisión"
                                                     onClick={() => this.deleteGuia(f.original.IdGuiaRemision)}
                                                     className="mr-2"
-                                                />   
+                                                />   </div>
                                                 </React.Fragment>                                               
                                             );
                                         },
