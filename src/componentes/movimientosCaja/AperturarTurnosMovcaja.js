@@ -1451,8 +1451,8 @@ class AperturarTurnosMovcaja extends React.Component{
             TipoMontoTextoStyle,
             MontosSection.width
         );
-        console.log(this.state.MontoVentasEfectivoSistema)
-        let TOTAL = parseFloat(this.state.MontoVentasContadoTotalSistema + this.state.MontoFinalCreditoSistema)
+        // console.log(this.state.MontoVentasEfectivoSistema)
+        let TOTAL = parseFloat(this.state.MontoVentasContadoTotalSistema) + parseFloat(this.state.MontoFinalCreditoSistema)
         TipoMontoTextoSection.write(`${this.state.MontoVentasEfectivoSistema != 0 ? "Ventas Efectivo            "+this.state.dataPdf[0][0][0].Simbolo : ''}`); //Ventas Efectivo            ${this.state.dataPdf[0][0][0].Simbolo}
         TipoMontoNumberSection.write(`${this.state.MontoVentasEfectivoSistema != 0 ? (this.state.MontoVentasEfectivoSistema).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2}) : ''}`);
         
