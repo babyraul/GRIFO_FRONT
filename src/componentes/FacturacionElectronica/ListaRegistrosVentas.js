@@ -1,4 +1,5 @@
 import React, { Component } from "react";
+import ReactDOM from 'react-dom';
 import RegistrosVentasUI from "./ListaRegistrosVentasUI";
 import Header from "../../componentes/Header";
 import parent_icon_header from "../../componentes/images/icons8-barcode-52.png";
@@ -58,7 +59,7 @@ class RegistrosVentas extends Component {
 
   async DatosUser() {
     try {
-      //debugger
+      debugger
       const response = await fetch(`/api/configFactElectronica/User`);
       const data = await response.json();      
       console.log(data.objuser)
@@ -396,17 +397,17 @@ class RegistrosVentas extends Component {
 
   // TRAER SUCURSALES
   TraerSucursales = async ()=>{
-    //debugger
+    debugger
     this.setState({loading:true, error:null});
     try {
-        const response = await fetch(`/api/sucursales/SucursalEmpresa`);
+        const response = await fetch(`/api/configFactElectronica/SucursalEmpresa`);
         const dataSuc = await response.json();
         //console.log(response.headers);
         this.setState({
             loading: false,
             dataSucursales: dataSuc,
         });
-        this.getVentas(this.state.Mes, this.state.Year, this.state.IdSucursal);
+        await this.getVentas(this.state.Mes, this.state.Year, this.state.IdSucursal);
         // this.getRUC();
     }catch(error){
         this.setState({
