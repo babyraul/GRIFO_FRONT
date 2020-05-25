@@ -497,8 +497,8 @@ class PreVentaEdit extends React.Component{
                 }
             })
             .then(res => res.json())
-            //.then(data => console.log(data))
-            .catch(err => {console.log(err)})
+            .then(data => console.log(data))
+            .catch(err => {this.ActualizarPreventaClienteInDB(IdCliente)})
         } catch (error) {
             this.setState({ error: error });
         }
