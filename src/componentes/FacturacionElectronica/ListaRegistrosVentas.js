@@ -1,3 +1,4 @@
+import moment from 'moment';
 import React, { Component } from "react";
 import ReactDOM from 'react-dom';
 import RegistrosVentasUI from "./ListaRegistrosVentasUI";
@@ -237,11 +238,26 @@ class RegistrosVentas extends Component {
 
       const response = await fetch(`/api/configFactElectronica/ce/${IdRegistroVentas}`);
       // console.log("Before2");
-      const xmlresponse = await response.json();
-      this.setState({ xmlresponse: xmlresponse.respuesta, isLoading: false });
+      const rpta = await response.json();
+      // this.setState({ xmlresponse: rpta.respuesta, isLoading: false });
       // console.log("Respuesta: ", xmlresponse.respuesta);
       // console.log(xmlresponse);
-      return xmlresponse;
+      debugger
+      // return xmlresponse;
+      if(!rpta.success){
+        swal({
+          title: 'Error de Envío ',
+          text: `El Comprobante Electrónico no fué enviado al Operador`,
+          icon:'warning'
+        })
+      }else{
+        swal({
+          title: 'Envío Satisfactorio...! ',
+          text: `El Comprobante fué enviado al Operador verifique el Código de Respuesta`,
+          icon:'success'
+        })
+      }
+
     } catch (error) {
       this.setState({ error, isLoading: false });
     }
@@ -281,38 +297,24 @@ class RegistrosVentas extends Component {
     }
   }
 
-  // async sendemail(data, docpdf) {
-  //   try {
-  //       var blob = await docpdf.output('blob');
-
-  //       // enviar blob
-  //       let form=new FormData();
-  //       form.append('pdf',blob,'mi.pdf');
-  //       form.append('data',JSON.stringify( { tipo:'CE', data:data } ) );
-  //       let config = {
-  //         method:'POST',
-  //         body: form
-  //       }
-  //       const res = await fetch(`${process.env.REACT_APP_API_FACTURADOR_URL}/sendemail`, config);
-
-  //       const rpta = res.ok;
-
-  //       if(rpta) {
-  //         console.log("correo enviado safisfactoriamente...")
-  //         return true;
-  //       }
-
-  //   } catch (error) {
-  //     console.error(error.message)
-  //     this.setState({ error, isLoading: false });
-  //     return false;
-  //   }
-  // }
-
   // ANULACION DE COMPROBANTE
-  handleEnviarAnulacion(objAnular) {
-    //debugger
+  async handleEnviarAnulacion(objAnular) {
+    debugger
+
+    //verificando si está en el plazo previsto de 6 días para poder enviar la comunicación de baja
+    console.log("Fecha emision",objAnular.items[0].FechaEmision)
+    const ff = moment(new Date());
+    const fi = moment(objAnular.items[0].FechaEmision,'DD-MM-YYYY')
+    const diferencia = ff.diff(fi, 'days')
+    console.log(diferencia)
+    if(diferencia >= 6){
       swal({
+        title:`Anulación de Comprobante`,
+        text: `El Comprobante ${objAnular.items[0].Serie}-${objAnular.items[0].NroComprobante}, tiene Fecha de Emisión ${objAnular.items[0].FechaEmision} y supera el período de envío dentro de los (6) días.`,
+        icon:'info'
+      })
+    }else{
+      let isOK = await swal({
         title: 'Cuidado...! ',
         text: `Desea Anular el Comprobante: ${objAnular.items[0].Serie}-${objAnular.items[0].NroComprobante}?`,
         icon:'error',
@@ -320,17 +322,37 @@ class RegistrosVentas extends Component {
             'No',
             'Si'
           ],
-      }).then((isConfirm)=>{
-          if(isConfirm){
-              this.sendxmlanulacion(objAnular);
-              this.getVentas(this.state.Mes,this.state.Year, this.state.IdSucursal);              
-          }
       })
+      // debugger
+      if(isOK){
+        let rpta = await this.sendxmlanulacion(objAnular);
+        console.log(rpta);
+        // debugger
+
+        if(rpta.success){
+          await this.getVentas(this.state.Mes,this.state.Year, this.state.IdSucursal);  
+          swal({
+            title:`Anulación de Comprobante ${objAnular.items[0].Serie}-${objAnular.items[0].NroComprobante} Exitosa...! `,
+            text: `Nro Ticket de Anulación: ${rpta.message}`,
+            icon:'success'
+          })
+        }else{
+          swal({
+            title: 'Anulación de Comprobante Fallida...!',
+            text: rpta.message,
+            icon:'warning'
+          })
+        }
+
+      }
+    }
+
 
     
   }
 
   async sendxmlanulacion(comprobante) {
+    debugger
     try {
       const config = {
         method: 'POST',

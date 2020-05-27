@@ -295,7 +295,8 @@ export async function crearDocPDF(DetallesVenta, Venta) {
   doc.text("PARA CONSULTAR EL DOCUMENTO VISITA WWW.MIFACTURAPERU.COM", pageWidth - 16, pageHeight - 7, "right");
   // const logom = loadImagePublic("/mifacturaperu.png"); 
   // const logoMFP = await logom;
-  const logom = loadLogoByRUC('20539952413','mifacturaperu_lite');
+  debugger
+  const logom = await loadLogoByRUC('20539952413','mifacturaperu_lite');
   const logoMFP = await logom;
 
   doc.addImage(logoMFP, "PNG",  pageWidth - 124,  pageHeight - 14, 8, 12); 
