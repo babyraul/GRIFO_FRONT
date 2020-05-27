@@ -396,6 +396,7 @@ class PreVentaAdd extends React.Component{
             this.setState({ loading: false, error: error });
             console.log("getProductos error: ",error)
         }
+        console.log(this.state.dataProductos.productos)
     }
 
     /********************************************* */
@@ -828,7 +829,7 @@ class PreVentaAdd extends React.Component{
     }
 
     ActualizarPreventaClienteInDB = async(IdCliente) => {
-        //console.log(IdCliente,this.state.IdPreventa)
+        //console.log(this.state.dataProductos.productos)
         try {
             await fetch(`/api/preVentas/PreventaUpdateCliente/${this.state.newPreventaId}`,{
                 method:"PUT",
@@ -841,8 +842,8 @@ class PreVentaAdd extends React.Component{
                 }
             })
             .then(res => res.json())
-            //.then(data => console.log(data))
-            .catch(err => {console.log(err)})
+            .then(data => console.log(data))
+            .catch(err => {this.ActualizarPreventaClienteInDB(IdCliente)})
         } catch (error) {
             this.setState({ loading: false, error: error });
         }
