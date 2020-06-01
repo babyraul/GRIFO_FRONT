@@ -93,7 +93,8 @@ class PreVentaAdd extends React.Component{
             tipoLista:1,
             statusModalDescuento:false,
             statusModalSearchCliente:false,
-            ItemDescuento:""
+            ItemDescuento:"",
+            IdTurno:null
         }
         this.getProductos = this.getProductos.bind(this);
         this.handleChange = this.handleChange.bind(this);
@@ -118,9 +119,11 @@ class PreVentaAdd extends React.Component{
         this.AlmacenChange = this.AlmacenChange.bind(this)
         this.onChangeCheckBoxGratuito = this.onChangeCheckBoxGratuito.bind(this)
         this.AsignarValorDoc = this.AsignarValorDoc.bind(this)
+        this.verificarTurno = this.verificarTurno.bind(this);
     }
     
     componentDidMount = async () => {
+        await this.verificarTurno();
         this.getRUSS();
         this.getAlmacenes()
         .then(()=>{
@@ -144,6 +147,25 @@ class PreVentaAdd extends React.Component{
     componentWillUnmount(){
         clearInterval(this.intervalo)
     }
+
+    verificarTurno = async () => {
+        this.setState({ error: null });
+        try {
+          const response = await fetch(`/api/cajas/verificar/Turno`);
+          //console.log(response)
+          const data = await response.json();
+          //console.log(data)
+          this.setState({
+            loading: false,
+            IdTurno: data.Turno ? data.Turno[0][0].IdTurnoCaja : null,
+          });
+        //   if (this.state.IdTurno === null) {
+        //     this.props.history.push(`/AperturarTurnosMovcaja`);
+        //   }
+        } catch (error) {
+          this.setState({ loading: false, error: error });
+        }
+      };
 
     BotonTipoLista = (tipoLista,NombreTipoLista) => {
         return(
@@ -1462,7 +1484,14 @@ class PreVentaAdd extends React.Component{
                             }
                         })
                         .then(res => res.json())
-                        .then(() => /*window.location.reload(true)*/this.props.history.push(`/pagos/${IdPreventa}`))
+                        .then(() => {
+                            if (this.state.IdTurno != null) {
+                                this.props.history.push(`/pagos/${IdPreventa}`)
+                            } else {
+                                this.props.history.push(`/gestionpreventas`)
+                            }
+                            
+                        })
                         .catch(err => console.log(err));
                         
                     } catch (error) {

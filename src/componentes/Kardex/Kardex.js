@@ -171,9 +171,9 @@ class Kardex extends React.Component{
                 try {
                     const response = await fetch(
                         `/api/kardex/getProductoKardex/IdProducto=${this.state.IdProducto}&FechaInicio=${this.state.FechaInicio}&FechaFin=${this.state.FechaFin}`
-                    ).then(res => res.json())
+                    )/*.then(res => res.json())
                     .then(data => console.log(data))
-                    .catch(err => console.log(err));
+                    .catch(err => console.log(err));*/
                     const items = await response.json();
                     // console.log(items)
                     this.setState({
