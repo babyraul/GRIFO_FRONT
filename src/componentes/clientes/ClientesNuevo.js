@@ -4,6 +4,7 @@ import PageLoading from './PageLoading';
 import ClienteForm from "./ClientesForm";
 import { async } from 'q';
 import cheerio from "cheerio";
+import swal from "sweetalert";
 
 class ClientesNuevo extends React.Component {
     constructor() {
@@ -448,7 +449,15 @@ class ClientesNuevo extends React.Component {
 
     handleSubmit = async (e) => {
         e.preventDefault();
-        this.crearCliente();
+        if(this.state.form.NroTipoDocumento === "" || !this.state.form.NroTipoDocumento){
+            swal({
+                title: 'Atención',
+                text: `El cliente debe tener nro de documento`,
+                icon:'info'
+              })
+        }else{
+            this.crearCliente();
+        }
     };
 
     handleSubmitVolver = async (e) => {
@@ -460,17 +469,33 @@ class ClientesNuevo extends React.Component {
 
     handleSubmitDNI = async (e) => {
         e.preventDefault();
-        this.TraerClientePorDNI(this.state.form.NroTipoDocumento);
+        if(this.state.form.NroTipoDocumento === "" || !this.state.form.NroTipoDocumento){
+            swal({
+                title: 'Atención',
+                text: `Ingrese nro de documento`,
+                icon:'info'
+              })
+        }else{
+            this.TraerClientePorDNI(this.state.form.NroTipoDocumento);
+        }
     };
 
     handleSubmitRUC = async (e) => {
         e.preventDefault();
-        // this.TraerClientePorRUC(this.state.form.NroTipoDocumento);
-        this.setState({
-            error: null,
-            msjerror: ""
-        });
-        this.TraerClientePorRUC_API(this.state.form.NroTipoDocumento);
+        if(this.state.form.NroTipoDocumento === "" || !this.state.form.NroTipoDocumento){
+            swal({
+                title: 'Atención',
+                text: `Ingrese nro de documento`,
+                icon:'info'
+              })
+        }else{
+            this.setState({
+                error: null,
+                msjerror: ""
+            });
+            await this.TraerClientePorRUC_API(this.state.form.NroTipoDocumento);
+        }
+
     };
 
     render() {
