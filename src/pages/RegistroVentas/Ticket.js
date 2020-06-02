@@ -75,6 +75,7 @@ async function printTicket(DetallesVenta, Venta) {
   );
   EmpresaDataSection.write(Venta.Direccion.toUpperCase());
   EmpresaDataSection.write(Venta.Sucursal.toUpperCase());
+  EmpresaDataSection.write(Venta.DireccionSucursal.toUpperCase());
 
   doc.line(4, EmpresaDataSection.y, 76, EmpresaDataSection.y);
 
