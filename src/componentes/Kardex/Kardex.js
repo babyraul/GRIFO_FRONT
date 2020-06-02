@@ -177,7 +177,7 @@ class Kardex extends React.Component{
                     // .then(data => console.log(data))
                     // .catch(err => console.log(err));
                     const items = await response.json();
-                    console.log(items)
+                    // console.log(items)
                     this.setState({
                         dataVentas:items
                     })
