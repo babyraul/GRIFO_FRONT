@@ -252,6 +252,7 @@ function getDataExportExcel(dataSet) {
 }
 
 function getCEAnulacion(row) {
+  debugger
   return {
     cabecera:
     {
@@ -266,6 +267,7 @@ function getCEAnulacion(row) {
     items: [
       {
         TipoComprobante: row.CodTipoComprobante,
+        FechaEmision: row.FechaEmision,
         Serie: row.Serie,
         NroComprobante: row.NumeroComprobante,
         Motivo: "CANCELACION",
@@ -386,7 +388,7 @@ const RegistrosVentasUI = props => {
                         <button
                           className="btn btn-primary"
                           title="Enviar a Operador"
-                          disabled={f.original.EstadoCE === "Aceptado" && "true"}
+                          disabled={f.original.EstadoCE === "Aceptado" || f.original.EstadoCE === "Anulado" && "true"}
                           onClick={props.handleEnviarVenta(
                             f.original.IdRegistroVenta
                           )}
@@ -434,6 +436,7 @@ const RegistrosVentasUI = props => {
                         
                         <button
                           className="btn btn-info ml-1"
+                          disabled={f.original.EstadoCE === "Anulado" && "true"}
                           title="Enviar Correo"
                           // hidden={f.original.EstadoCE === "Pendiente"? "hidden" : ""}
                           onClick={

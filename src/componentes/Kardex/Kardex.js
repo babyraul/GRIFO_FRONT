@@ -169,13 +169,15 @@ class Kardex extends React.Component{
                 notificationKardexFechas()
             } else {
                 try {
+                    debugger
                     const response = await fetch(
                         `/api/kardex/getProductoKardex/IdProducto=${this.state.IdProducto}&FechaInicio=${this.state.FechaInicio}&FechaFin=${this.state.FechaFin}`
-                    )/*.then(res => res.json())
-                    .then(data => console.log(data))
-                    .catch(err => console.log(err));*/
+                    )
+                    // .then(res => res.json())
+                    // .then(data => console.log(data))
+                    // .catch(err => console.log(err));
                     const items = await response.json();
-                    // console.log(items)
+                    console.log(items)
                     this.setState({
                         dataVentas:items
                     })
