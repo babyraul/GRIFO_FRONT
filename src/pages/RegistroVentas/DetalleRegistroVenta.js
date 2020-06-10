@@ -14,12 +14,14 @@ import moment from "moment";
 import { BotonCancelar } from "../../componentes/Plantillas/Botones";
 import { BotonLetras } from "../../componentes/Plantillas/Botones";
 import { withRouter } from "react-router-dom";
+import PageLoading from "../../componentes/PageLoading";
 
 class DetalleRegistroVenta extends Component {
   constructor(props) {
     super(props);
     this.state = {
       Venta: [],
+      ValidarImpresion: false,
       isLoading: null,
       error: null,
       Pagos: [],
@@ -87,6 +89,8 @@ class DetalleRegistroVenta extends Component {
       .catch(error => this.setState({ error, isLoading: false }));
   }
   async getVenta(IdRegistroVenta) {
+   
+
     var IdRegistroVenta = this.props.match.params.IdRegistroVenta;
 
     await fetch(`/api/ventas/get/${IdRegistroVenta}`)
@@ -98,6 +102,16 @@ class DetalleRegistroVenta extends Component {
         })
       )
       .catch(error => this.setState({ error, isLoading: false }));
+      try{
+        const response = await fetch(`/api/ventas/puede/imprimir`)// ${this.state.IdTurno}El idTurno debe ser dinámico, se debe capturar el Idturno ni bien se crea una apertura - Puede ser enviado por props
+        const data = await response.json();
+        console.log(data.ValidarImpresion)
+        this.setState({
+          ValidarImpresion: data.ValidarImpresion,
+          // isLoading: true
+        })
+      }
+      catch (err) {console.log(err)}
   }
 
   getVentaJSX(venta) {
@@ -559,6 +573,9 @@ class DetalleRegistroVenta extends Component {
   }
 
   render() {
+  //   if(this.state.isLoading !== true){
+  //     return <PageLoading/>;
+  // }
     return (
       <>
         {/* <Header
@@ -600,6 +617,7 @@ class DetalleRegistroVenta extends Component {
             )}
            
             <button
+              hidden={!this.state.ValidarImpresion}
               className="boton__verdeOscuro--letras ml-1 mr-1"
               onClick={this.handleSavePDF}
               title="Haz click para imprimir"

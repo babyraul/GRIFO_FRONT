@@ -45,10 +45,10 @@ async function printTicket(DetallesVenta, Venta) {
 
   const logoP = loadLogoByRUC(Venta.Ruc,'logo');
   const logo = await logoP;
-  doc.addImage(logo, "PNG", 20, 1, 40, 30);
+  doc.addImage(logo, "PNG", 25, 1, 30, 19);
 
   doc.setDrawColor(0, 0, 0);
-  doc.line(4, 31, 76, 31);
+  doc.line(4, 20, 76, 21);
 
   /** Empresa Info**/
 
@@ -56,7 +56,7 @@ async function printTicket(DetallesVenta, Venta) {
   const EmpresaTittleSection = new Section(
     doc,
     10,
-    34,
+    21,
     EmpresaTittleStyle,
     60
     
@@ -69,7 +69,7 @@ async function printTicket(DetallesVenta, Venta) {
   const EmpresaDataSection = new Section(
     doc,
     EmpresaTittleSection.x,
-    EmpresaTittleSection.y,
+    EmpresaTittleSection.y-2,
     EmpresaDataStyle,
     EmpresaTittleSection.width
   );
@@ -77,17 +77,17 @@ async function printTicket(DetallesVenta, Venta) {
   EmpresaDataSection.write(Venta.Sucursal.toUpperCase());
   EmpresaDataSection.write(Venta.DireccionSucursal.toUpperCase());
 
-  doc.line(4, EmpresaDataSection.y, 76, EmpresaDataSection.y);
+  doc.line(4, EmpresaDataSection.y-2, 76, EmpresaDataSection.y-2);
 
 /** Comprobante Info**/
 
   const ComprobanteStyle = new Style(10, "bold", 1);
-  const ComprobanteSection = new Section(doc, 24, EmpresaDataSection.y + 4.2, ComprobanteStyle, 55);
+  const ComprobanteSection = new Section(doc, 24, EmpresaDataSection.y-1, ComprobanteStyle, 55);
 
   const ComprobanteSection2 = new Section(
     doc,
     28,
-    ComprobanteSection.y + 4,
+    ComprobanteSection.y + 3.5,
     ComprobanteStyle,
     ComprobanteSection.width
   );
@@ -99,7 +99,7 @@ async function printTicket(DetallesVenta, Venta) {
   );
 
   doc.setDrawColor(0, 0, 0);
-  doc.line(4, ComprobanteSection.y + 2.5, 76, ComprobanteSection.y + 2.5);
+  doc.line(4, ComprobanteSection.y+0.5 , 76, ComprobanteSection.y+0.5 );
   
 
   /** Cliente */
@@ -108,7 +108,7 @@ async function printTicket(DetallesVenta, Venta) {
   const clienteSection = new Section(
     doc,
     4,
-    ComprobanteSection2.y + 3,
+    ComprobanteSection2.y-2,
     clienteStyle,
     ComprobanteSection2.width + 20
   );
@@ -129,10 +129,10 @@ async function printTicket(DetallesVenta, Venta) {
   }
 
   doc.setDrawColor(0, 0, 0);
-  doc.line(4, clienteSection.y, 76, clienteSection.y);
+  doc.line(4, clienteSection.y-1, 76, clienteSection.y-1);
 
   doc.setDrawColor(0, 0, 0);
-  doc.line(4, clienteSection.y + 5.5, 76, clienteSection.y + 5.5);
+  doc.line(4, clienteSection.y + 4.5, 76, clienteSection.y + 4.5);
 
   /** */
 
@@ -143,12 +143,12 @@ async function printTicket(DetallesVenta, Venta) {
       fontStyle: "bold"
     },
     headStyles: { fontSize: 6.9 },
-    startY: clienteSection.y,
+    startY: clienteSection.y-2,
     showHead: "firstPage",
     margin: {
-      right: 4,
-      left: 4,
-      bottom: 4
+      right: 3,
+      left: 3,
+      bottom: 1
     },
     rowPageBreak: "avoid",
     columnStyles: {
@@ -172,7 +172,7 @@ async function printTicket(DetallesVenta, Venta) {
   doc.setFontSize(10);
   doc.setFontType("italic");
 
-  let finalTable = doc.autoTable.previous.finalY;
+  let finalTable = doc.autoTable.previous.finalY -1;
   doc.setDrawColor(0, 0, 0);
   doc.line(4, finalTable, 76, finalTable);
 
@@ -200,11 +200,11 @@ async function printTicket(DetallesVenta, Venta) {
     totalesTitle = [...ImpuestosTitle, ...totalesTitle];
   }
 
-  totalesTittleSection.y = finalTable + 4;
+  totalesTittleSection.y = finalTable + 1;
 
   totalesTittleSection.write(totalesTitle);
 
-  const totalesMontoSection = new Section(doc, 50, 0, totalesStyle, 25);
+  const totalesMontoSection = new Section(doc, 50, 50, totalesStyle, 25);
   let gravadas =
     Venta.Gravadas.toLocaleString("en", {
       minimumFractionDigits: 2,
@@ -286,7 +286,7 @@ async function printTicket(DetallesVenta, Venta) {
     totales = [...Impuestos, ...totales];
   }
 
-  totalesMontoSection.y = finalTable + 4;
+  totalesMontoSection.y = finalTable + 1;
 
   totalesMontoSection.write(totales);
 
@@ -294,7 +294,7 @@ async function printTicket(DetallesVenta, Venta) {
   const LetrasSection = new Section(
     doc,
     4,
-    totalesMontoSection.y + 4,
+    totalesMontoSection.y + 1,
     LetrasStyle,
     72
   );
@@ -302,13 +302,13 @@ async function printTicket(DetallesVenta, Venta) {
   LetrasSection.write(`SON: ${Venta.Letras}`);
 
   doc.setDrawColor(0, 0, 0);
-  doc.line(4, totalesMontoSection.y, 76, totalesMontoSection.y);
+  doc.line(4, totalesMontoSection.y-1, 76, totalesMontoSection.y-1);
 
   const AliasStyle = new Style(8, "normal", 1);
   const AliasSection = new Section(
     doc,
     22,
-    LetrasSection.y + 4,
+    LetrasSection.y + 1,
     AliasStyle,
     40
   );
@@ -341,20 +341,23 @@ async function printTicket(DetallesVenta, Venta) {
     );
     const imgQR = await loadImagePublic(QR);
 
-    doc.addImage(imgQR, "PNG", 18, AliasSection.y + 1);
+    doc.addImage(imgQR, "PNG", 4, AliasSection.y-5);
+const logom = loadImagePublic("/mifacturaperu.png"); 
+  const logoMFP = await logom;
 
+  doc.addImage(logoMFP, "PNG", 51, LetrasSection.y + 17, 17, 20); 
     const FirmaStyle = new Style(6, "normal", 1);
     const FirmaSection = new Section(
       doc,
       12,
-      LetrasSection.y + 55,
+      LetrasSection.y + 50,
       FirmaStyle,
       60
     );
     const FirmaSection1 = new Section(
       doc,
       18,
-      LetrasSection.y + 58,
+      LetrasSection.y + 52,
       FirmaStyle,
       72
     );
@@ -362,7 +365,7 @@ async function printTicket(DetallesVenta, Venta) {
     const FirmaSection2 = new Section(
       doc,
       15,
-      LetrasSection.y + 64,
+      LetrasSection.y + 54,
       FirmaStyle,
       60
     );
@@ -370,7 +373,7 @@ async function printTicket(DetallesVenta, Venta) {
     const FirmaSection3 = new Section(
       doc,
       24,
-      LetrasSection.y + 61,
+      LetrasSection.y + 56,
       FirmaStyle,
       60
     );
@@ -385,10 +388,7 @@ async function printTicket(DetallesVenta, Venta) {
 
     FirmaSection3.write(`WWW.MIFACTURAPERU.COM`);
 
-  const logom = loadImagePublic("/mifacturaperu.png"); 
-  const logoMFP = await logom;
-
-  doc.addImage(logoMFP, "PNG", 32, LetrasSection.y + 67, 17, 20); 
+  
   
   }
 
