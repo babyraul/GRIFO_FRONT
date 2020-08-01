@@ -1,18 +1,15 @@
 import React from "react";
-import { BotonAddCliente, BotonSearchCliente } from "../Plantillas/Botones";
+import { BotonAddCliente, BotonSearchCliente, BotonCancelar } from "../Plantillas/Botones";
 
 class BuscarClientePorDoc extends React.Component {
   render() {
     return (
       <React.Fragment>
         <div className="preventa__cliente">
-            {/* <button
-              className="btn btn-outline-primary mr-2"
-              onClick={this.props.handleClickNuevo}
-              title="Nuevo Cliente"
-            >
-              <i className="fa fa-user-plus" title="Nuevo Cliente"></i>
-            </button> */}
+            <BotonCancelar 
+                onClick={this.props.goBack}
+                className="mr-2"
+            />
             
             <BotonAddCliente
               onClick={this.props.handleClickNuevo}
