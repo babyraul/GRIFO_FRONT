@@ -1658,8 +1658,8 @@ class PreVentaAdd extends React.Component{
                                     onChange={this.handleChange} autoFocus/>
                                     
                                 <label className="mr-2 mt-1">Stock con Comprobante</label>
-                                <label className="checkbox-toggle">
-                                    <div className="toggle">
+                                <label className="checkbox-togglePreventa">
+                                    <div className="togglePreventa">
                                         <input
                                             type="checkbox"
                                             name="filtroTipoStock"
@@ -1667,7 +1667,7 @@ class PreVentaAdd extends React.Component{
                                             onChange={this.onChangeCheckBox}
                                             checked={this.state.checkfiltroTipoStock}
                                         />
-                                        <div className="toggle-inner">
+                                        <div className="togglePreventa-inner">
                                             <div className="indicator"/>
                                         </div>
                                         <div className="active-bg"/>
@@ -1955,8 +1955,8 @@ class PreVentaAdd extends React.Component{
                                     onChange={this.handleChange} autoFocus/>
                                     
                                 <label className="mr-2 mt-1">Stock con Comprobante</label>
-                                <label className="checkbox-toggle">
-                                    <div className="toggle">
+                                <label className="checkbox-togglePreventa">
+                                    <div className="togglePreventa">
                                         <input
                                             type="checkbox"
                                             name="filtroTipoStock"
@@ -1964,7 +1964,7 @@ class PreVentaAdd extends React.Component{
                                             onChange={this.onChangeCheckBox}
                                             checked={this.state.checkfiltroTipoStock}
                                         />
-                                        <div className="toggle-inner">
+                                        <div className="togglePreventa-inner">
                                             <div className="indicator"/>
                                         </div>
                                         <div className="active-bg"/>
