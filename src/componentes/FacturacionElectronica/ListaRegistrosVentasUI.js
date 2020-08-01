@@ -299,7 +299,7 @@ const RegistrosVentasUI = props => {
       >
         <div className="d-flex justify-content-end">
           <div className="p-1">
-            <MonthPickerInput
+            <MonthPickerInput //Cambiar formato de fecha (no por mes sino por día)
               year={props.Year}
               month={props.Mes}
               onChange={props.handleMonthPickerChange}
@@ -314,11 +314,12 @@ const RegistrosVentasUI = props => {
               {<i className="fas fa-file-export"></i>}
             </button>
           </div> */}
-          <div className="p-1">
+          <div className="p-1" >
             <button
               className="btn btn-outline-danger ml-1 mr-1"
-              onClick={props.pdfViewer}
+              onClick={e => props.pdfViewer(props.reportePLE)}
               title="Exportar a PDF"
+              hidden={!props.mostrarBotonesImpresion} disabled={!props.mostrarBotonesImpresion}
             >
               {<i className="fas fa-file-pdf"></i>}
             </button>
@@ -330,11 +331,13 @@ const RegistrosVentasUI = props => {
                 <button
                   className="btn btn-outline-success"
                   title="Exportar a Excel"
+                  hidden={!props.mostrarBotonesImpresion} disabled={!props.mostrarBotonesImpresion}
                 >
                   <i className="fas fa-file-excel"></i>
                 </button>
               }
               filename="ReporteVentas"
+              
             >
               <ExcelSheet dataSet={dataExport} name="Ventas"></ExcelSheet>
             </ExcelFile>
@@ -364,7 +367,7 @@ const RegistrosVentasUI = props => {
             {
               columns: [
                 {
-                  Header: "Opcioness",
+                  Header: "Opciones",
                   id: "IdRegistroVenta",
                   width: 280,
                   accessor: d => d.IdRegistroVenta,
