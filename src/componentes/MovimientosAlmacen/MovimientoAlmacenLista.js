@@ -55,7 +55,7 @@ class MovimientoAlmacenLista extends React.Component{
     }
 
     componentDidMount(){
-        debugger
+       //debugger
         this.inicio();
     }
 
@@ -77,7 +77,7 @@ class MovimientoAlmacenLista extends React.Component{
     }
     
     listaAlmacenes= async ()=>{
-        debugger
+       //debugger
         this.setState({ loading: true, error: null });
         try {
             const response = await fetch("/api/almacenes/AlmacenBySucursal");
@@ -150,7 +150,7 @@ class MovimientoAlmacenLista extends React.Component{
                     IdProveedor : null,             
                 })
             };
-            debugger
+           //debugger
             const response = await fetch(`/api/ordenescompra/add/`, config);
             const rpta = await response.json();
             this.setState({
@@ -167,7 +167,7 @@ class MovimientoAlmacenLista extends React.Component{
     };
 
     listaMovimientosAlmacenPorAlmacen = async (id) =>{
-        debugger
+       //debugger
             this.setState({loading:true, error:null});
             try {
                 const response = await fetch(`/api/movimientosalmacen/list/${id}`);
@@ -183,7 +183,7 @@ class MovimientoAlmacenLista extends React.Component{
                     error: error,
                 });
             }
-            debugger
+           //debugger
     }
 
     handleInput=(e)=>{ 
@@ -211,7 +211,7 @@ class MovimientoAlmacenLista extends React.Component{
 
     anularMA = async (reg) =>{
         try {
-            debugger
+           //debugger
             const config = {
                 method: 'PUT',
                 headers: {
@@ -223,7 +223,7 @@ class MovimientoAlmacenLista extends React.Component{
                     Estado: 'Anulado',
                 })
             };
-            debugger
+           //debugger
             const res = await fetch(`/api/movimientosalmacen/actualizarestado/`, config);
             const rpta = await res.json();
 
@@ -273,7 +273,7 @@ class MovimientoAlmacenLista extends React.Component{
 
     ProcesarMA = async (reg) => {
         try {
-            debugger
+           //debugger
             const config = {
                 method: 'PUT',
                 headers: {
@@ -286,7 +286,7 @@ class MovimientoAlmacenLista extends React.Component{
                     IdTipoMovimientoAlmacen: reg.IdTipoMovimientoAlmacen, 
                 })
             };
-            debugger
+           //debugger
             const res = await fetch(`/api/movimientosalmacen/actualizarstocks/`, config);
             const rpta = await res.json();
 
@@ -330,22 +330,22 @@ class MovimientoAlmacenLista extends React.Component{
     }
   
     handleCloseModal = (e) => {
-        debugger
+       //debugger
         this.setState({
             modalIsOpen:false
         })
     }
     handleCloseModalPDF = (e) => {
-        debugger
+       //debugger
         this.setState({
             modalIsOpenPDF:false
         })
     }
     handleOpenModalPDF = async (reg) => {
-        debugger
+       //debugger
         await this.cabeceraMA(reg.IdMovimientoAlmacen)
         await this.detalleMA(reg.IdMovimientoAlmacen)
-        debugger
+       //debugger
         this.setState({
             modalIsOpenPDF:true,
             nroMA_Seleccionado: reg.Numero, 
@@ -382,7 +382,7 @@ class MovimientoAlmacenLista extends React.Component{
         )
     }
     GenerarPDF = ()=>{
-        // debugger
+        ////debugger
         // const ref = React.createRef();
 
         // return (
@@ -397,7 +397,7 @@ class MovimientoAlmacenLista extends React.Component{
 
     cabeceraMA = async (idma) =>{
         try {
-            debugger
+           //debugger
             const response = await fetch(`/api/movimientosalmacen/item/${idma}`);
             const regma = await response.json();
             this.setState({
@@ -412,7 +412,7 @@ class MovimientoAlmacenLista extends React.Component{
       
       detalleMA = async (idma) =>{
         try {
-            debugger
+           //debugger
             const response = await fetch(`/api/movimientosalmacen/detallema/${idma}`);
             const data = await response.json();
             console.log("detalle", data[1])
@@ -426,7 +426,7 @@ class MovimientoAlmacenLista extends React.Component{
         }
       }
     render(){
-        debugger
+       //debugger
         /* SI HUBO ERROR AL CARGAR LA DATA MOSTRAMOS EL ERROR */
         /* ================================================== */
         if(this.state.error){

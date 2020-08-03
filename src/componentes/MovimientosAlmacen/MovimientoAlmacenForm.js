@@ -104,6 +104,33 @@ class MovimientoAlmacenForm extends React.Component {
                                     </select>
                                 </div>
                             </div>
+
+                            <div className="form-row">
+                                <div className="form-group">
+                                    <label htmlFor="IdTipoTransaccionAlmacen">Proveedor</label>
+                                    <select className="selectpicker form-control" 
+                                            id="IdProveedor" 
+                                            value={this.props.form.IdProveedor}
+                                            onChange={this.props.handleChangeProveedor}
+                                    >
+                                        <option 
+                                            key={this.props.form.IdProveedor} 
+                                            value={null}
+                                        >SELECCIONAR
+                                        </option>
+                                        {this.props.dataListaProveedores.map(item=>{
+                                            return(
+                                                <option  
+                                                    key={item.IdProveedor} 
+                                                    value={item.IdProveedor} 
+                                                    title={item.NombreComercial} 
+                                                >{item.NombreComercial}
+                                                </option>
+                                            )    
+                                        })}
+                                    </select>
+                                </div>
+                            </div>
                             
                             <div className="form-row">
                                 <div className="form-group col-md-5">
