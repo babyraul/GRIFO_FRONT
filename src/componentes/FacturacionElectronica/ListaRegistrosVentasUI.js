@@ -9,7 +9,7 @@ import SelectSucursal from '../PuntoVenta/SucursalesLista';
 import PageLoading from '../PageLoading';
 
 
-import MonthPickerInput from "react-month-picker-input";
+// import MonthPickerInput from "react-month-picker-input";
 import("react-month-picker-input/dist/react-month-picker-input.css");
 
 
@@ -43,6 +43,14 @@ function getDataExportExcel(dataSet) {
         },
         {
           title: "Numero Comprobante",
+          width: { wpx: 100 }
+        },
+        {
+          title: "Modalidad de Pago",
+          width: { wpx: 100 }
+        },
+        {
+          title: "Estado del Comprobante",
           width: { wpx: 100 }
         },
         {
@@ -145,6 +153,18 @@ function getDataExportExcel(dataSet) {
           },
           {
             value: row.NumeroComprobante,
+            style: {
+              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+            }
+          },
+          {
+            value: row.IdModalidadPago,
+            style: {
+              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+            }
+          },
+          {
+            value: row.Estado,
             style: {
               fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
             }
@@ -299,14 +319,21 @@ const RegistrosVentasUI = props => {
       >
         <div className="d-flex justify-content-end">
           <div className="p-1">
-            <MonthPickerInput //Cambiar formato de fecha (no por mes sino por día)
+          <input 
+              name="fechaBusqueda" 
+              onChange={props.handlefechaBusquedaChange}
+              value={props.fechaBusqueda}
+              className="input__linea" 
+              type="date"  
+          />
+            {/* <MonthPickerInput //Cambiar formato de fecha (no por mes sino por día)
               year={props.Year}
               month={props.Mes}
               onChange={props.handleMonthPickerChange}
               closeOnSelect="true"
               lang="es"
               mode="calendarOnly"
-            />
+            /> */}
           </div>
           {/* <div className="p-1">
             <button className="btn btn-outline-warning" 

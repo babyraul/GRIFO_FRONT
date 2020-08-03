@@ -45,8 +45,10 @@ class RegistrosVentas extends Component {
   async getVentas(Mes, Year) {
     await fetch(`/api/ventas/lista/${Mes + 1}/${Year}`)
       .then(response => response.json())
-      .then(ventas =>
+      .then(ventas => {
         this.setState({ ventas: ventas.respuesta, isLoading: false })
+        console.log(ventas)
+      }
       )
       .catch(error => this.setState({ error, isLoading: false }));
   }
@@ -69,6 +71,7 @@ class RegistrosVentas extends Component {
       );
       const reportePLE = await response.json();
       this.setState({ reportePLE: reportePLE.respuesta, isLoading: false });
+      console.log('reportePLE', reportePLE)
       return reportePLE;
     } catch (error) {
       this.setState({ error, isLoading: false });
@@ -248,6 +251,18 @@ month = month.toString()
             styles: { halign: "center", valign: "middle" }
           },
           {
+            content: "ESTADO DEL COMPROBANTE",
+            colSpan: 1,
+            rowSpan : 2,
+            styles: { halign: "center", valign: "middle" }
+          },
+          {
+            content: "MODALIDAD DE PAGO",
+            colSpan: 1,
+            rowSpan : 2,
+            styles: { halign: "center", valign: "middle" }
+          },
+          {
             content: "VALOR FACTURADO DE LA EXPORTACIÓN",
             colSpan: 1,
             rowSpan : 2,
@@ -415,6 +430,22 @@ month = month.toString()
           cellWidth: 80,
           halign: "right"
         },
+
+
+        Estado:{
+          cellWidth: 32,
+          halign: "right",
+          valign: "middle",
+          overflow: "linebreak"
+        },
+        IdModalidadPago:{
+          cellWidth: 25,
+          halign: "right",
+          valign: "middle",
+          overflow: "linebreak"
+        },
+
+
         Exportacion: {
           cellWidth: 30,
           halign: "right"
@@ -424,31 +455,31 @@ month = month.toString()
           halign: "right"
         },
         Exoneradas: {
-          cellWidth: 30,
+          cellWidth: 25,
           halign: "right"
         },
         Inafectas: {
-          cellWidth: 30,
+          cellWidth: 25,
           halign: "right"
         },
         ISC: {
-          cellWidth: 30,
+          cellWidth: 25,
           halign: "right"
         },
         IGV: {
-          cellWidth: 30,
+          cellWidth: 25,
           halign: "right"
         },
         ICBPER: {
-          cellWidth: 30,
+          cellWidth: 25,
           halign: "right"
         },
         Total: {
-          cellWidth: 30,
+          cellWidth: 25,
           halign: "right"
         },
         TipoCambio: {
-          cellWidth: 30,
+          cellWidth: 25,
           halign: "right"
         },
         FechaComprobanteModificado: {
@@ -477,11 +508,12 @@ month = month.toString()
         { header: "SERIE", dataKey: "Serie" },
         { header: "NÚMERO", dataKey: "NumeroComprobante" },
         { header: "TIPO CLIENTE", dataKey: "TipoDocumentoCliente" },
-        {
-          header: "NRO. DOCUMENTO",
-          dataKey: "NroTipoDocumentoCliente"
-        },
+        { header: "NRO. DOCUMENTO", dataKey: "NroTipoDocumentoCliente" },
         { header: "RAZÓN SOCIAL", dataKey: "RazonSocial" },
+
+        { header: "ESTADO DEL COMPROBANTE", dataKey: "Estado" },
+        { header: "MODALIDAD DE PAGO", dataKey: "IdModalidadPago" },
+        
         { header: "EXPORTACIÓN", dataKey: "Exportacion" },
         { header: "GRAVADAS", dataKey: "Gravadas" },
         { header: "EXONERADAS", dataKey: "Exoneradas" },

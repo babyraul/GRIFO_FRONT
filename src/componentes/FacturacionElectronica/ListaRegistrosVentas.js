@@ -31,15 +31,16 @@ class RegistrosVentas extends Component {
       FiltrarSucursal: false,
 
       mostrarBotonesImpresion: false,
+      fechaBusqueda: moment(new Date).format("YYYY-MM-DD")
     };
-    this.getVentas = this.getVentas.bind(this);
+    // this.getVentas = this.getVentas.bind(this);
     this.handleVerVenta = this.handleVerVenta.bind(this);
     this.handleSavePDFList = this.handleSavePDFList.bind(this);
     this.handleDescargarPDF = this.handleDescargarPDF.bind(this);
     this.exportTxtPLE = this.exportTxtPLE.bind(this);
     this.getRUC = this.getRUC.bind(this);
     this.downloadPLE = this.downloadPLE.bind(this);
-    this.handleMonthPickerChange = this.handleMonthPickerChange.bind(this);
+    // this.handleMonthPickerChange = this.handleMonthPickerChange.bind(this);
     this.handleEnviarVenta = this.handleEnviarVenta.bind(this);
     this.handleEnviarAnulacion = this.handleEnviarAnulacion.bind(this);
     this.handleEnviarCorreo = this.handleEnviarCorreo.bind(this);
@@ -94,9 +95,25 @@ class RegistrosVentas extends Component {
     await this.TraerSucursales();
 
   }
-  async getVentas(Mes, Year, IdSucursal) {
+  // async getVentas(Mes, Year, IdSucursal) {
 
-    await fetch(`/api/ventas/listaCE/${Mes + 1}/${Year}/${IdSucursal}`)
+  //   await fetch(`/api/ventas/listaCE/${Mes + 1}/${Year}/${IdSucursal}`)
+  //     .then(response => response.json())
+  //     .then(ventas => {
+  //       // console.log(ventas.respuesta.length) // ver si son con corchetes [] o no
+  //       this.setState({ 
+  //         ventas: ventas.respuesta, 
+  //         isLoading: false ,
+  //         mostrarBotonesImpresion: ventas.respuesta.length > 0 ? true : false //verificar si basta con esto o tengo que meter una condicional con null
+  //       })
+  //     }
+  //     )
+  //     .catch(error => this.setState({ error, isLoading: false }));
+  // }
+
+  async getVentas2(fechaBusqueda, IdSucursal) {
+
+    await fetch(`/api/ventas/listaCE2/${fechaBusqueda}/${IdSucursal}`)
       .then(response => response.json())
       .then(ventas => {
         // console.log(ventas.respuesta.length) // ver si son con corchetes [] o no
@@ -121,13 +138,27 @@ class RegistrosVentas extends Component {
     }
   }
 
-  async getReportePLE(Mes, Year) {
+  // async getReportePLE(Mes, Year) {
+  //   try {
+  //     const response = await fetch(
+  //       `/api/ventas/ple/reporte/${Mes + 1}/${Year}`
+  //     );
+  //     const reportePLE = await response.json();
+  //     this.setState({ reportePLE: reportePLE.respuesta, isLoading: false });
+  //     return reportePLE;
+  //   } catch (error) {
+  //     this.setState({ error, isLoading: false });
+  //   }
+  // }
+
+  async getReportePLE2(fechaBusqueda) {
     try {
       const response = await fetch(
-        `/api/ventas/ple/reporte/${Mes + 1}/${Year}`
+        `/api/ventas/ple2/reporte2/${fechaBusqueda}`
       );
       const reportePLE = await response.json();
       this.setState({ reportePLE: reportePLE.respuesta, isLoading: false });
+      console.log("aaaaaaa",reportePLE)
       return reportePLE;
     } catch (error) {
       this.setState({ error, isLoading: false });
@@ -208,14 +239,28 @@ class RegistrosVentas extends Component {
       );
     }
   }
-  async handleMonthPickerChange(maskedValue, selectedYear, selectedMonth) {
+  // async handleMonthPickerChange(maskedValue, selectedYear, selectedMonth) {
+  //   this.setState({
+  //     Year: selectedYear,
+  //     Mes: selectedMonth,
+  //     ventas: [],
+  //     mostrarBotonesImpresion: false
+  //   });
+  //   await this.getReportePLE(selectedMonth, selectedYear);
+  //   await this.getVentas(selectedMonth, selectedYear, this.state.IdSucursal);
+  // }
+
+  handlefechaBusquedaChange = async(e) => {
+   
+    let fechaBusqueda = e.target.value 
+    console.log(fechaBusqueda)
     this.setState({
-      Year: selectedYear,
-      Mes: selectedMonth,
+      fechaBusqueda: fechaBusqueda,
       ventas: [],
-    });
-    await this.getReportePLE(selectedMonth, selectedYear);
-    await this.getVentas(selectedMonth, selectedYear, this.state.IdSucursal);
+      mostrarBotonesImpresion: false
+  });
+  await this.getReportePLE2(fechaBusqueda);
+  await this.getVentas2(fechaBusqueda, this.state.IdSucursal);
   }
 
   handleVerVenta(IdRegistroVentas) {
@@ -227,7 +272,8 @@ class RegistrosVentas extends Component {
   handleEnviarVenta(IdRegistroVentas) {
     return async () => {
       await this.sendxml(IdRegistroVentas);
-      await this.getVentas(this.state.Mes,this.state.Year, this.state.IdSucursal);
+      // await this.getVentas(this.state.Mes,this.state.Year, this.state.IdSucursal);
+      await this.getVentas2(this.state.fechaBusqueda, this.state.IdSucursal);
     };
   }
 
@@ -282,7 +328,8 @@ class RegistrosVentas extends Component {
 
       // let rpta = await this.sendemail(data, docpdf);
       let rpta = await enviaremail(data,docpdf);
-      await this.getVentas(this.state.Mes,this.state.Year, this.state.IdSucursal);
+      // await this.getVentas(this.state.Mes,this.state.Year, this.state.IdSucursal);
+      await this.getVentas2(this.state.fechaBusqueda, this.state.IdSucursal);
       if(rpta){
         swal({
           title: 'El correo fue enviado con éxito...! ',
@@ -338,7 +385,8 @@ class RegistrosVentas extends Component {
         // debugger
 
         if(rpta.success){
-          await this.getVentas(this.state.Mes,this.state.Year, this.state.IdSucursal);  
+          // await this.getVentas(this.state.Mes,this.state.Year, this.state.IdSucursal); 
+          await this.getVentas2(this.state.fechaBusqueda, this.state.IdSucursal);  
           swal({
             title:`Anulación de Comprobante ${objAnular.items[0].Serie}-${objAnular.items[0].NroComprobante} Exitosa...! `,
             text: `Nro Ticket de Anulación: ${rpta.message}`,
@@ -353,10 +401,7 @@ class RegistrosVentas extends Component {
         }
 
       }
-    }
-
-
-    
+    }    
   }
 
   async sendxmlanulacion(comprobante) {
@@ -437,8 +482,9 @@ class RegistrosVentas extends Component {
             loading: false,
             dataSucursales: dataSuc,
         });
-        await this.getVentas(this.state.Mes, this.state.Year, this.state.IdSucursal);
-        // this.getRUC();
+        // await this.getVentas(this.state.Mes, this.state.Year, this.state.IdSucursal);
+        await this.getVentas2(this.state.fechaBusqueda, this.state.IdSucursal);
+        
     }catch(error){
         this.setState({
             loading: false,
@@ -456,14 +502,14 @@ class RegistrosVentas extends Component {
         ventas:[],
     })
     // filtramos las ventas por sucursal
-    
 
-    //this.getVentas();
+    // this.getVentas(this.state.Mes, this.state.Year,parseInt(e.target.value));
+    this.getVentas2(this.state.fechaBusqueda,parseInt(e.target.value));
 
-    this.getVentas(this.state.Mes, this.state.Year,parseInt(e.target.value));
-    // this.getRUC();
-
-    this.intervalId = setInterval(this.getVentas(this.state.Mes, this.state.Year, parseInt(e.target.value)), 5000);
+    this.intervalId = setInterval(
+      // this.getVentas(this.state.Mes, this.state.Year,parseInt(e.target.value))
+    this.getVentas2(this.state.fechaBusqueda,parseInt(e.target.value)
+      ), 5000);
 
   }
 
@@ -484,8 +530,8 @@ class RegistrosVentas extends Component {
     //     && empresa.Retenedor.includes(this.state.EstRetenedor)
     // })
     doc.setFontSize(10);
-    doc.text('"RELACIÓN DE FACTURAS ELECTRÓNICAS"', 10, 10)
-    doc.text(`Facturas realizadas en la fecha: `,10,20) //${this.state.fechaBusqueda} //Esta fecha será la que reemplazará al mes y año
+    doc.text('"RELACIÓN DEL LIBRO ELECTRÓNICO DE VENTAS"', 10, 10)
+    doc.text(`En la fecha: ${this.state.fechaBusqueda}`,10,20) //${this.state.fechaBusqueda} //Esta fecha será la que reemplazará al mes y año
     doc.autoTable({
       body: vEntas,
       startY: 25,
@@ -531,6 +577,8 @@ class RegistrosVentas extends Component {
     doc.save("relación_Ventas.pdf");
   }
 
+
+
   render() {
     return (
       <>
@@ -544,10 +592,12 @@ class RegistrosVentas extends Component {
         <div>
           <RegistrosVentasUI
             {...this.state}
+            handlefechaBusquedaChange = {this.handlefechaBusquedaChange}
+
             handleVerVenta={this.handleVerVenta}
             pdfViewer={this.handleSavePDFList}
-            txtPLE={this.exportTxtPLE}
-            handleMonthPickerChange={this.handleMonthPickerChange}
+            // txtPLE={this.exportTxtPLE}
+            // handleMonthPickerChange={this.handleMonthPickerChange}
             handleEnviarVenta={this.handleEnviarVenta}
             handleDescargarXML={this.handleDescargarXML}
             handleDescargarPDF={this.handleDescargarPDF}

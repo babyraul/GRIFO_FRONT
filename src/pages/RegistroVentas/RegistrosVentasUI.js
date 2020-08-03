@@ -54,6 +54,14 @@ function getDataExportExcel(dataSet) {
           width: { wpx: 200 }
         },
         {
+          title: "Estado del Comprobante",
+          width: { wpx: 100 }
+        },
+        {
+          title: "Modalidad de Pago",
+          width: { wpx: 100 }
+        },
+        {
           title: "Exportacion",
           width: { wpx: 100 }
         },
@@ -163,6 +171,22 @@ function getDataExportExcel(dataSet) {
               fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
             }
           },
+
+
+          {
+            value: row.Estado,
+            style: {
+              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+            }
+          },
+          {
+            value: row.IdModalidadPago,
+            style: {
+              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+            }
+          },
+
+
           {
             value: row.Exportacion || 0.0,
             style: {
@@ -317,6 +341,7 @@ const RegistrosVentasUI = props => {
         </div>
         <ReactTable
           id="ventas"
+          // width='1720'
           data={props.ventas}
           filterable
           defaultFilterMethod={(filter, row) =>
@@ -328,6 +353,8 @@ const RegistrosVentasUI = props => {
                 {
                   Header: "Opciones",
                   id: "IdRegistroVenta",
+                  width:90,
+                  filterable: false,
                   accessor: d => d.IdRegistroVenta,
                   filterMethod: (filter, rows) =>
                     matchSorter(rows, filter.value, {
@@ -371,6 +398,7 @@ const RegistrosVentasUI = props => {
                 {
                   Header: "Cliente",
                   id: "RazonSocial",
+                  width:290,
                   accessor: d => d.RazonSocial,
                   filterMethod: (filter, rows) =>
                     matchSorter(rows, filter.value, { keys: ["RazonSocial"] }),
@@ -389,6 +417,7 @@ const RegistrosVentasUI = props => {
                 {
                   Header: "Fecha",
                   id: "FechaEmision",
+                  width:100,
                   accessor: d => moment(d.FechaEmision).format("DD-MM-YYYY"),
                   filterMethod: (filter, rows) =>
                     matchSorter(rows, filter.value, { keys: ["FechaEmision"] }),
@@ -407,6 +436,7 @@ const RegistrosVentasUI = props => {
                 {
                   Header: "Sucursal",
                   id: "Sucursal",
+                  width:120,
                   accessor: d => d.Sucursal,
                   filterMethod: (filter, rows) =>
                     matchSorter(rows, filter.value, { keys: ["Sucursal"] }),
@@ -425,6 +455,7 @@ const RegistrosVentasUI = props => {
                 {
                   Header: "Modalidad Pago",
                   id: "IdModalidadPago",
+                  width:100,
                   accessor: d => d.IdModalidadPago,
                   filterMethod: (filter, rows) =>
                     matchSorter(rows, filter.value, {
@@ -445,6 +476,7 @@ const RegistrosVentasUI = props => {
                 {
                   Header: "Estado",
                   id: "Estado",
+                  width:100,
                   accessor: d => d.Estado,
                   filterMethod: (filter, rows) =>
                     matchSorter(rows, filter.value, {
@@ -465,6 +497,7 @@ const RegistrosVentasUI = props => {
                 {
                   Header: "Tipo Comprobante",
                   id: "TipoComprobante",
+                  width:110,
                   accessor: d => d.TipoComprobante,
                   filterMethod: (filter, rows) =>
                     matchSorter(rows, filter.value, {
@@ -485,6 +518,7 @@ const RegistrosVentasUI = props => {
                 {
                   Header: "Serie",
                   id: "Serie",
+                  width:90,
                   accessor: d => d.Serie,
                   filterMethod: (filter, rows) =>
                     matchSorter(rows, filter.value, {
@@ -505,6 +539,7 @@ const RegistrosVentasUI = props => {
                 {
                   Header: "Numero Comprobante",
                   id: "NumeroComprobante",
+                  width:90,
                   accessor: d => d.NumeroComprobante,
                   filterMethod: (filter, rows) =>
                     matchSorter(rows, filter.value, {
@@ -525,6 +560,7 @@ const RegistrosVentasUI = props => {
                 {
                   Header: "Moneda",
                   id: "Abreviatura",
+                  width:90,
                   accessor: d => d.Abreviatura,
                   filterMethod: (filter, rows) =>
                     matchSorter(rows, filter.value, {
@@ -545,6 +581,7 @@ const RegistrosVentasUI = props => {
                 {
                   Header: "Total",
                   id: "Total",
+                  width:90,
                   accessor: d =>
                     d.Total.toLocaleString("en", {
                       minimumFractionDigits: 2,
@@ -570,6 +607,7 @@ const RegistrosVentasUI = props => {
                 {
                   Header: "Gravadas",
                   id: "Gravadas",
+                  width:90,
                   accessor: d =>
                     d.Gravadas.toLocaleString("en", {
                       minimumFractionDigits: 2,
@@ -595,6 +633,7 @@ const RegistrosVentasUI = props => {
                 {
                   Header: "Exoneradas",
                   id: "Exoneradas",
+                  width:90,
                   accessor: d =>
                     d.Exoneradas.toLocaleString("en", {
                       minimumFractionDigits: 2,
@@ -620,6 +659,7 @@ const RegistrosVentasUI = props => {
                 {
                   Header: "Inafectas",
                   id: "Inafectas",
+                  width:90,
                   accessor: d =>
                     d.Inafectas.toLocaleString("en", {
                       minimumFractionDigits: 2,
@@ -645,6 +685,7 @@ const RegistrosVentasUI = props => {
                 {
                   Header: "IGV",
                   id: "IGV",
+                  width:90,
                   accessor: d =>
                     d.IGV.toLocaleString("en", {
                       minimumFractionDigits: 2,
@@ -670,6 +711,7 @@ const RegistrosVentasUI = props => {
                 {
                   Header: "ICBPER",
                   id: "ICBPER",
+                  width:90,
                   accessor: d =>
                     d.ICBPER.toLocaleString("en", {
                       minimumFractionDigits: 2,
@@ -695,6 +737,7 @@ const RegistrosVentasUI = props => {
                 {
                   Header: "Descuento",
                   id: "DescuentoTotal",
+                  width:90,
                   accessor: d =>
                     d.DescuentoTotal.toLocaleString("en", {
                       minimumFractionDigits: 2,
@@ -720,16 +763,25 @@ const RegistrosVentasUI = props => {
               ]
             }
           ]}
-          defaultPageSize={10}
-          className="-striped -highlight"
-          previousText="Anterior"
-          nextText="Siguiente"
-          noDataText="No se encontraron registros"
-          loadingText="Cargando..."
-          ofText="de"
-          rowsText="filas"
-          pageText="Página"
-          pageSizeOptions={[10, 20, 25, 50, 100]}
+        defaultPageSize={10}
+        // showPagination={false}
+        //pageSize={10}
+        className="-striped -highlight"
+        // Text de paginación
+        showPageJump ={false}
+        previousText= 'Anterior'
+        nextText= 'Siguiente'
+        loadingText= 'Cargando...'
+        noDataText= 'No se encontraron registros'
+        pageText= 'Página'
+        ofText= 'de'
+        rowsText= 'filas'    
+        // width='100%'  
+        style={{
+            // width: "2000",
+            fontSize: "14px"
+        }}                  
+        pageSizeOptions= {[5, 10, 20, 25, 50, 100]}
         />
       </div>
     </>
