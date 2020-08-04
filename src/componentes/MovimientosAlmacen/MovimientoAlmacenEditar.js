@@ -156,18 +156,32 @@ class MovimientoAlmacenEditar extends React.Component{
         try {
             const response = await fetch(`/api/movimientosalmacen/detallemovimiento/list/${this.state.form.IdMovimientoAlmacen}`);
             const data = await response.json();
+            //console.log(data[1])
             if(data){
                 this.setState({
                     loading: false,
-                    dataDetalleMovimientoAlmacen: data[1],
+                    // dataDetalleMovimientoAlmacen: data[1],
                 });
-                this.calcularTotales(data[1])
+                //this.calcularTotales(data[1])
+                await this.TributosInProductos(data[1])
             }else{
                 console.log("data vacia")
             }
         } catch (error) {
             this.setState({ loading: false, error: error });
         }
+    }
+
+    TributosInProductos = async(detalle) =>{
+        for (let i = 0; i < detalle.length; i++) {
+            detalle[i].Tributos = JSON.parse(detalle[i].Tributos)
+        }
+        //console.log(detalle)
+        this.setState({
+            loading: false,
+            dataDetalleMovimientoAlmacen: detalle
+        })
+        this.calcularTotales(detalle)
     }
 
     listaProductos = async () =>{
@@ -217,7 +231,7 @@ class MovimientoAlmacenEditar extends React.Component{
             const response = await fetch(`/api/movimientosalmacen/item/${this.props.itemmovimientoalmacen.idmovimientoalmacen}`);
             ////debugger
             const obj = await response.json();
-            console.log(obj);
+            //console.log(obj);
             this.setState({
                 // loading: false,
                 form:{
@@ -639,10 +653,11 @@ class MovimientoAlmacenEditar extends React.Component{
               const {
                   Cantidad,
                   Precio,
+                  Tributos
                   } = item
               return({
                   PrecioVenta: parseFloat(Precio),
-                  Tributos: [1],
+                  Tributos,
                   TasaISC: 0,
                   Cantidad: parseFloat(Cantidad),
                   Gratuito: 0,
