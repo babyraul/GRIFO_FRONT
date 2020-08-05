@@ -23,6 +23,8 @@ class MovimientoAlmacenEditar extends React.Component{
             dataDetalleMovimientoAlmacen: [],
 
             form: {
+                accion: null,
+                modalProveedorIsOpen:false,
                 EsCompraLocal: true,
                 IdProveedor: null,
                 IdMovimientoAlmacen: null,
@@ -249,7 +251,7 @@ class MovimientoAlmacenEditar extends React.Component{
                     IdOrdenCompra: obj[1][0].IdOrdenCompra,
                     NroOrdenCompra: obj[1][0].NroOrdenCompra,
                     Estado:obj[1][0].Estado,
-
+                    IdProveedor:obj[1][0].IdProveedor,
                     Glosa: obj[1][0].Glosa,
                     SubTotal: obj[1][0].SubTotal,
                     IGV: obj[1][0].IGV,
@@ -492,6 +494,54 @@ class MovimientoAlmacenEditar extends React.Component{
                 IdProveedor: parseInt(e.target.value),
             }        
         });
+    }
+
+    handleClickNuevoProveedor = (e)=>{
+        // e.preventDefault();
+        console.log('ingreso')
+        this.setState({
+            form: {
+                ... this.state.form,
+                modalProveedorIsOpen:true,
+                accion: 'NuevoProveedor'
+            }
+        })
+
+    }
+
+    handleClickBuscarProveedor = ()=>{
+        // console.log('ingreso')
+        this.setState({
+            form: {
+                ... this.state.form,
+                modalProveedorIsOpen:true,
+                accion: 'BuscarProveedor'
+            }
+        })
+    }
+
+    handleCloseModalProv= ()=>{
+        this.setState({
+            form:{
+                ... this.state.form,
+                modalProveedorIsOpen:false,
+            }
+        })
+    }
+
+    AsignarValorDoc = (dataProveedor)=>{
+        //console.log(dataProveedor)
+        // debugger
+        this.listaProveedores().then(()=>{
+           this.setState({
+                form: {
+                    ... this.state.form,
+                    IdProveedor: dataProveedor.IdProveedor
+                },
+            }); 
+        })
+        
+        
     }
 
     handleChange_SelectSearch = (selectedOption) => {
@@ -748,6 +798,12 @@ class MovimientoAlmacenEditar extends React.Component{
                         form = {this.state.form}
                         
                         handleChangeFechaMovimiento={this.handleChangeFechaMovimiento}
+
+                        handleClickNuevoProveedor = {this.handleClickNuevoProveedor}
+                        handleClickBuscarProveedor = {this.handleClickBuscarProveedor}
+                        handleCloseModalProv= {this.handleCloseModalProv}
+
+                        AsignarValorDoc = {this.AsignarValorDoc}
     
                         handleChangeTipoMovimiento={this.handleChangeTipoMovimiento}
                         handleChangeTipoTransaccion={this.handleChangeTipoTransaccion}
