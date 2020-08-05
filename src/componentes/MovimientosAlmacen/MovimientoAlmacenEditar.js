@@ -540,8 +540,6 @@ class MovimientoAlmacenEditar extends React.Component{
                 },
             }); 
         })
-        
-        
     }
 
     handleChange_SelectSearch = (selectedOption) => {
