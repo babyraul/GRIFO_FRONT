@@ -25,7 +25,7 @@ import moment from "moment";
 import calcularVenta from "../../helpers/calcularVenta";
 import Notify from "../../componentes/Notify";
 import { enviaremail } from "../../helpers/funcionesGlobales";
-import { crearDocPDF } from "../../helpers/A4";
+import printA4, { crearDocPDF } from "../../helpers/A4";
 
 class Pagos extends Component {
   constructor(props) {
@@ -62,6 +62,7 @@ class Pagos extends Component {
       ISC: 0.0,
       IVAP: 0.0,
       BotonPagado: false,
+      ImprimirA4: false,
     };
 
     this.handleTipoPago = this.handleTipoPago.bind(this);
@@ -87,6 +88,31 @@ class Pagos extends Component {
     this.handlePagoEnterKeyUp = this.handlePagoEnterKeyUp.bind(this);
     this.removePago = this.removePago.bind(this);
     this.handleEnviarEmail = this.handleEnviarEmail.bind(this);
+
+    this.consultarConfiguracioImprimeA4 = this.consultarConfiguracioImprimeA4.bind(this); //Analizar si es posible ponerlo global y en cada impresion revisar
+  }
+
+  consultarConfiguracioImprimeA4 = async() => {
+    this.setState({ loading: true, error: null });
+    try {
+      const response = await fetch(`/api/ventas/revisar/ImprimirA4`);
+      const ImprimirA4 = await response.json();
+      console.log(ImprimirA4.ImprimirA4[0])
+      this.setState({
+        ImprimirA4: ImprimirA4.ImprimirA4[0]
+      })
+      // const data = await response.json();
+      // //console.log(data)
+      // this.setState({
+      //   loading: false,
+      //   IdTurno: data.Turno ? data.Turno[0][0].IdTurnoCaja : null,
+      // });
+      // if (this.state.IdTurno === null) {
+      //   this.props.history.push(`/AperturarTurnosMovcaja`);
+      // }
+    } catch (error) {
+      this.setState({ loading: false, error: error });
+    }
   }
 
   verificarTurno = async () => {
@@ -110,6 +136,7 @@ class Pagos extends Component {
 
   async componentDidMount() {
     await this.verificarTurno();
+    await this.consultarConfiguracioImprimeA4();
     if (this.state.IdTurno !== null) {
       const IdPreventa = this.state.IdPreventa;
       await this.getPreventa(IdPreventa);
@@ -462,17 +489,37 @@ class Pagos extends Component {
             this.getDetalleVenta(IdRegistroVenta),
            
           ]);   
-          await this.printTicketVenta(Venta, DetalleVenta);     
+          //Consultar que imprime, A4 u 80mm (realizar esto en el else también, para vales)
+          console.log("this.state.ImprimirA4.Estado - ",this.state.ImprimirA4.Estado)
+          debugger
+          if (this.state.ImprimirA4.Estado == 1){
+            await printA4(DetalleVenta, Venta);
+            this.props.history.push("/gestionpreventas");
+          } else {
+            await this.printTicketVenta(Venta, DetalleVenta);
+            // await this.printTicketVenta(Venta, DetalleVenta);
+          }
+          // await this.printTicketVenta(Venta, DetalleVenta);     //Aqui imprime por defecto ticket (Descomentar esto y comentar el siguiente si se quiere imprimir por defecto el ticket)
+          // await this.crearDocPDF(Venta, DetalleVenta); //Aqui imprime por defecto A4
+          
          await this.handleEnviarVenta(IdRegistroVenta)
          await  this.handleEnviarEmail(IdRegistroVenta,DetalleVenta,Venta)
         } else {
           await this.saveDetalleVale(ventaCalculada, IdRegistroVenta);
-          debugger
+          
           let  [Venta, DetalleVenta] = await Promise.all([
             this.getVale(IdRegistroVenta),
             this.getDetalleVale(IdRegistroVenta),
           ]);
-          await this.printTicketVenta(Venta, DetalleVenta);
+          
+          if (this.state.ImprimirA4 == 1){
+            await printA4(DetalleVenta,Venta);
+            this.props.history.push("/gestionpreventas");
+          } else {
+            await this.printTicketVenta(Venta, DetalleVenta);
+          }
+          // await this.printTicketVenta(Venta, DetalleVenta);     //Aqui imprime por defecto ticket (Descomentar esto y comentar el siguiente si se quiere imprimir por defecto el ticket)
+          // await this.crearDocPDF(Venta, DetalleVenta); //Aqui imprime por defecto A4
         }
         
       }

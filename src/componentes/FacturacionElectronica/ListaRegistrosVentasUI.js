@@ -456,7 +456,7 @@ const RegistrosVentasUI = props => {
 
                         <button
                           className="btn btn-outline-danger ml-1"
-                          title="Descargar PDF"
+                          title="Imprimir PDF"
                           onClick={
                             props.handleDescargarPDF(f.original.IdRegistroVenta)
                           }

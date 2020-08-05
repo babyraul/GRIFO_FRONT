@@ -103,11 +103,11 @@ class DetalleRegistroVenta extends Component {
       )
       .catch(error => this.setState({ error, isLoading: false }));
       try{
-        const response = await fetch(`/api/ventas/puede/imprimir`)// ${this.state.IdTurno}El idTurno debe ser dinámico, se debe capturar el Idturno ni bien se crea una apertura - Puede ser enviado por props
+        const response = await fetch(`/api/ventas/puede/imprimir`)// Si tiene el permiso te carga esto, sino no
         const data = await response.json();
         console.log(data.ValidarImpresion)
         this.setState({
-          ValidarImpresion: data.ValidarImpresion,
+          // ValidarImpresion: data.ValidarImpresion, //descomentar solo esto si no funciona imprimir a4
           // isLoading: true
         })
       }

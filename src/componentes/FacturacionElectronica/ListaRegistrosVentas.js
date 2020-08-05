@@ -65,7 +65,7 @@ class RegistrosVentas extends Component {
 
   async DatosUser() {
     try {
-      debugger
+      // debugger
       const response = await fetch(`/api/configFactElectronica/User`);
       const data = await response.json();      
       console.log(data.objuser)
@@ -296,7 +296,7 @@ class RegistrosVentas extends Component {
       // this.setState({ xmlresponse: rpta.respuesta, isLoading: false });
       // console.log("Respuesta: ", xmlresponse.respuesta);
       // console.log(xmlresponse);
-      debugger
+      // debugger
       // return xmlresponse;
       if(!rpta.success){
         swal({
@@ -354,7 +354,7 @@ class RegistrosVentas extends Component {
 
   // ANULACION DE COMPROBANTE
   async handleEnviarAnulacion(objAnular) {
-    debugger
+    // debugger
 
     //verificando si está en el plazo previsto de 6 días para poder enviar la comunicación de baja
     console.log("Fecha emision",objAnular.items[0].FechaEmision)
@@ -405,7 +405,7 @@ class RegistrosVentas extends Component {
   }
 
   async sendxmlanulacion(comprobante) {
-    debugger
+    // debugger
     try {
       const config = {
         method: 'POST',
@@ -472,7 +472,7 @@ class RegistrosVentas extends Component {
 
   // TRAER SUCURSALES
   TraerSucursales = async ()=>{
-    debugger
+    // debugger
     this.setState({loading:true, error:null});
     try {
         const response = await fetch(`/api/configFactElectronica/SucursalEmpresa`);
@@ -544,6 +544,7 @@ class RegistrosVentas extends Component {
         {header: 'TipoComprobante', dataKey: 'TipoComprobante'},
         {header: 'Serie', dataKey: 'Serie'},
         {header: 'NumeroComprobante', dataKey: 'NumeroComprobante'},
+        {header: 'Estado CE', dataKey: 'Estado'},
         {header: 'TipoDocumentoCliente', dataKey: 'TipoDocumentoCliente'},
         {header: 'NroTipoDocumentoCliente', dataKey: 'NroTipoDocumentoCliente'},
         {header: 'RazonSocial', dataKey: 'RazonSocial'},
