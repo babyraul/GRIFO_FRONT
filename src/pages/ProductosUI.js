@@ -244,9 +244,9 @@ function ProductosUI(props) {
                   filterAll: true
                 },
                 {
-                  Header: "P. Menor", //Con IGV
+                  Header: "P. Menor con IGV", //Con IGV
                   id: "PrecioConIgv",
-                  width:90,
+                  width:150,
                   accessor: d => d.Simbolo + " " + d.PrecioConIgv.toLocaleString("en", {
                     minimumFractionDigits: 2,
                     maximumFractionDigits: 2
@@ -265,9 +265,9 @@ function ProductosUI(props) {
                   }
                 },
                 {
-                  Header: "P. Mayor", //Con IGV
+                  Header: "P. Mayor con IGV", //Con IGV
                   id: "PrecioMayorConIgv",
-                  width:90,
+                  width:150,
                   accessor: d => d.Simbolo + " " + d.PrecioMayorConIgv.toLocaleString("en", {
                     minimumFractionDigits: 2,
                     maximumFractionDigits: 2

@@ -8,7 +8,7 @@ import child_icon_header from "../../componentes/images/icons8-clipboard-52.png"
 import jsPDF from "jspdf";
 import swal from "sweetalert";
 import printA4, {crearDocPDF} from "../../helpers/A4";
-import {enviaremail} from "../../helpers/funcionesGlobales";
+import {loadLogoByRUC, enviaremail} from "../../helpers/funcionesGlobales";
 
 class RegistrosVentas extends Component {
   constructor(props) {
@@ -49,12 +49,14 @@ class RegistrosVentas extends Component {
   componentDidMount() {
     //debugger
     const Fecha = new Date();
+
     // await this.getReportePLE(Fecha.getMonth(), Fecha.getFullYear());
     this.setState({
       Mes: Fecha.getMonth(),
       Year: Fecha.getFullYear()
     });
     this.DatosUser();
+    this.getRUC();
     // this.ValidarRol();
 
   }
@@ -115,13 +117,14 @@ class RegistrosVentas extends Component {
 
     await fetch(`/api/ventas/listaCE2/${fechaBusqueda}/${IdSucursal}`)
       .then(response => response.json())
-      .then(ventas => {
+      .then(async ventas => {
         // console.log(ventas.respuesta.length) // ver si son con corchetes [] o no
         this.setState({ 
           ventas: ventas.respuesta, 
           isLoading: false ,
           mostrarBotonesImpresion: ventas.respuesta.length > 0 ? true : false //verificar si basta con esto o tengo que meter una condicional con null
         })
+        await this.getReportePLE2(fechaBusqueda);
       }
       )
       .catch(error => this.setState({ error, isLoading: false }));
@@ -513,10 +516,13 @@ class RegistrosVentas extends Component {
 
   }
 
-  handleSavePDFList(vEntas) {
+  handleSavePDFList = async(vEntas) => {
     // e.preventDefault();
+    const mmPageSize = [760, 450];
+    const ptPageSize = mmPageSize.map(coord => coord * 2.83465);
     let doc = new jsPDF({
-      orientation: "landscape"
+      orientation: "landscape",
+      format: ptPageSize
     });
     
     var pageHeight =
@@ -529,25 +535,42 @@ class RegistrosVentas extends Component {
     //     && empresa.Percepcion.includes(this.state.EstPercepcion)
     //     && empresa.Retenedor.includes(this.state.EstRetenedor)
     // })
-    doc.setFontSize(10);
+
+    doc.setFontSize(14);
+    doc.setFontType("bold");
     doc.text('"RELACIÓN DEL LIBRO ELECTRÓNICO DE VENTAS"', 10, 10)
-    doc.text(`En la fecha: ${this.state.fechaBusqueda}`,10,20) //${this.state.fechaBusqueda} //Esta fecha será la que reemplazará al mes y año
+    doc.setFontType("normal");
+    doc.text(`FECHA: ${this.state.fechaBusqueda}`,10,20) //${this.state.fechaBusqueda} //Esta fecha será la que reemplazará al mes y año
+    doc.text("RUC: " + this.state.Ruc, 10, 30);
+    doc.text("APELLIDOS Y NOMBRES, DENOMINACIÓN O RAZÓN SOCIAL: " + this.props.sesion.RazonSocial, 10, 40);
+
+    const logoP = loadLogoByRUC(this.state.Ruc,'logo');
+    const logo = await logoP;
+    doc.addImage(logo, "PNG",pageWidth - 110, 10, 90, 20);
+
+    doc.setFontSize(10);
+    
+    
     doc.autoTable({
+      startY: 50,
       body: vEntas,
-      startY: 25,
-      margin: 3,
+      theme: "plain",
+      styles: {lineWidth:0.5},
+
+
+
       columns:[
         //Revisar campos correctos y comparar con excel
-        {header: 'CodigoUnicoOperacion', dataKey: 'CodigoUnicoOperacion'},
-        {header: 'FechaEmision', dataKey: 'FechaEmision'},
-        {header: 'FechaVencimiento', dataKey: 'FechaVencimiento'},
-        {header: 'TipoComprobante', dataKey: 'TipoComprobante'},
+        {header: 'Codigo Unico Operacion', dataKey: 'CodigoUnicoOperacion'},
+        {header: 'Fecha Emision', dataKey: 'FechaEmision'},
+        {header: 'Fecha Vencimiento', dataKey: 'FechaVencimiento'},
+        {header: 'Tipo Comprobante', dataKey: 'TipoComprobante'},
         {header: 'Serie', dataKey: 'Serie'},
-        {header: 'NumeroComprobante', dataKey: 'NumeroComprobante'},
-        {header: 'Estado CE', dataKey: 'Estado'},
-        {header: 'TipoDocumentoCliente', dataKey: 'TipoDocumentoCliente'},
-        {header: 'NroTipoDocumentoCliente', dataKey: 'NroTipoDocumentoCliente'},
-        {header: 'RazonSocial', dataKey: 'RazonSocial'},
+        {header: 'Numero Comprobante', dataKey: 'NumeroComprobante'},
+        {header: 'Estado', dataKey: 'Estado'},
+        {header: 'Tipo Doc. Cliente', dataKey: 'TipoDocumentoCliente'},
+        {header: 'Nro Tipo Doc. Cliente', dataKey: 'NroTipoDocumentoCliente'},
+        {header: 'Razon Social', dataKey: 'RazonSocial'},
         {header: 'Exportacion', dataKey: 'Exportacion'},
         {header: 'Gravadas', dataKey: 'Gravadas'},
         {header: 'Exoneradas', dataKey: 'Exoneradas'},
@@ -557,10 +580,10 @@ class RegistrosVentas extends Component {
         {header: 'ICBPER', dataKey: 'ICBPER'},
         {header: 'Total', dataKey: 'Total'},
         {header: 'TipoCambio', dataKey: 'TipoCambio'},
-        {header: 'FechaComprobanteModificado', dataKey: 'FechaComprobanteModificado'},
-        {header: 'CodigoTipoComprobanteModificado', dataKey: 'CodigoTipoComprobanteModificado'},
-        {header: 'SerieComprobanteModificado', dataKey: 'SerieComprobanteModificado'},
-        {header: 'NumeroComprobanteModificado', dataKey: 'NumeroComprobanteModificado'}
+        {header: 'Fecha Comprobante Modificado', dataKey: 'FechaComprobanteModificado'},
+        {header: 'Codigo Tipo Comprobante Modificado', dataKey: 'CodigoTipoComprobanteModificado'},
+        {header: 'Serie Comprobante Modificado', dataKey: 'SerieComprobanteModificado'},
+        {header: 'Numero Comprobante Modificado', dataKey: 'NumeroComprobanteModificado'}
       ],
       styles: {
         overflow: "linebreak",
@@ -573,7 +596,7 @@ class RegistrosVentas extends Component {
     }).setFontSize(11);
     doc.setFontSize(10);
     doc.setFontType("italic");
-    doc.text("Contatrib ERP", pageWidth - 7, pageHeight - 7, "right");
+    doc.text("MiFacturaPeru ERP", pageWidth - 7, pageHeight - 7, "right");
 
     doc.save("relación_Ventas.pdf");
   }

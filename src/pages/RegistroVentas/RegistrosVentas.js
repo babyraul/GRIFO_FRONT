@@ -5,6 +5,7 @@ import parent_icon_header from "../../componentes/images/icons8-barcode-52.png";
 import child_icon_header from "../../componentes/images/icons8-clipboard-52.png";
 import jsPDF from "jspdf";
 import swal from "sweetalert";
+import {loadLogoByRUC} from "../../helpers/funcionesGlobales";
 
 class RegistrosVentas extends Component {
   constructor(props) {
@@ -190,7 +191,7 @@ class RegistrosVentas extends Component {
     this.props.history.push("/registrosventas/reportes");
   }
 
-  handleSavePDF() {
+  handleSavePDF = async() => {
     const mmPageSize = [760, 450];
     const ptPageSize = mmPageSize.map(coord => coord * 2.83465);
 let month = this.state.Mes  + 1
@@ -210,6 +211,10 @@ month = month.toString()
     doc.text("PERÍODO: " + this.state.Year + month.padStart(2, "0") + "00", 17, 30);
     doc.text("RUC: " + this.state.Ruc, 17, 36);
     doc.text("APELLIDOS Y NOMBRES, DENOMINACIÓN O RAZÓN SOCIAL: " + this.props.sesion.RazonSocial, 17, 42);
+
+    const logoP = loadLogoByRUC(this.state.Ruc,'logo');
+    const logo = await logoP;
+    doc.addImage(logo, "PNG",pageWidth - 110, 10, 90, 20);
 
     doc.autoTable({
       startY: 50,
