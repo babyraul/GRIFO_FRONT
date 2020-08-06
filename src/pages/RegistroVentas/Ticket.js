@@ -349,15 +349,15 @@ const logom = loadImagePublic("/mifacturaperu.png");
     const FirmaStyle = new Style(6, "normal", 1);
     const FirmaSection = new Section(
       doc,
-      12,
+      9,
       LetrasSection.y + 50,
       FirmaStyle,
-      60
+      70
     );
     const FirmaSection1 = new Section(
       doc,
       18,
-      LetrasSection.y + 52,
+      LetrasSection.y + 54,
       FirmaStyle,
       72
     );
@@ -365,7 +365,7 @@ const logom = loadImagePublic("/mifacturaperu.png");
     const FirmaSection2 = new Section(
       doc,
       15,
-      LetrasSection.y + 54,
+      LetrasSection.y + 56,
       FirmaStyle,
       60
     );
@@ -373,7 +373,7 @@ const logom = loadImagePublic("/mifacturaperu.png");
     const FirmaSection3 = new Section(
       doc,
       24,
-      LetrasSection.y + 56,
+      LetrasSection.y + 58,
       FirmaStyle,
       60
     );

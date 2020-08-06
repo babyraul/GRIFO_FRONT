@@ -206,11 +206,12 @@ month = month.toString()
       doc.internal.pageSize.width || doc.internal.pageSize.getWidth();
     doc.setFontSize(14);
     doc.setFontType("bold");
-    doc.text("FORMATO 14.1: REGISTRO DE VENTAS E INGRESOS", 17, 20);
+    doc.text("FORMATO 14.1: REGISTRO DE VENTAS E INGRESOS "+ this.props.sesion.RazonSocial, 17, 20);
+    doc.text("RUC: " + this.state.Ruc, 17, 30);
     doc.setFontType("normal");
-    doc.text("PERÍODO: " + this.state.Year + month.padStart(2, "0") + "00", 17, 30);
-    doc.text("RUC: " + this.state.Ruc, 17, 36);
-    doc.text("APELLIDOS Y NOMBRES, DENOMINACIÓN O RAZÓN SOCIAL: " + this.props.sesion.RazonSocial, 17, 42);
+    doc.text("PERÍODO: " + this.state.Year + month.padStart(2, "0") + "00", 17, 40);
+    
+    // doc.text("APELLIDOS Y NOMBRES, DENOMINACIÓN O RAZÓN SOCIAL: " , 17, 42);
 
     const logoP = loadLogoByRUC(this.state.Ruc,'logo');
     const logo = await logoP;

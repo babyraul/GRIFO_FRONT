@@ -438,11 +438,13 @@ class RegistrosVentas extends Component {
 
     await fetch(`/api/ventas/get/${IdRegistroVenta}`)
       .then(response => response.json())
-      .then(Venta =>
-        this.setState({
-          Venta: Venta.respuesta[0],
-          isLoading: false
-        })
+      .then(Venta => {
+          // console.log("Aqui debe legar los telefonos", Venta)
+          this.setState({
+            Venta: Venta.respuesta[0],
+            isLoading: false
+          })
+        }
       )
       .catch(error => this.setState({ error, isLoading: false }));
   }
@@ -538,11 +540,12 @@ class RegistrosVentas extends Component {
 
     doc.setFontSize(14);
     doc.setFontType("bold");
-    doc.text('"RELACIÓN DEL LIBRO ELECTRÓNICO DE VENTAS"', 10, 10)
+    doc.text('RELACIÓN DEL LIBRO ELECTRÓNICO DE VENTAS ' + this.props.sesion.RazonSocial, 17, 20)
+    doc.text("RUC: " + this.state.Ruc, 17, 30);
     doc.setFontType("normal");
-    doc.text(`FECHA: ${this.state.fechaBusqueda}`,10,20) //${this.state.fechaBusqueda} //Esta fecha será la que reemplazará al mes y año
-    doc.text("RUC: " + this.state.Ruc, 10, 30);
-    doc.text("APELLIDOS Y NOMBRES, DENOMINACIÓN O RAZÓN SOCIAL: " + this.props.sesion.RazonSocial, 10, 40);
+    doc.text(`FECHA: ${this.state.fechaBusqueda}`,17,40) //${this.state.fechaBusqueda} //Esta fecha será la que reemplazará al mes y año
+    
+    // doc.text("APELLIDOS Y NOMBRES, DENOMINACIÓN O RAZÓN SOCIAL: ", 10, 40);
 
     const logoP = loadLogoByRUC(this.state.Ruc,'logo');
     const logo = await logoP;

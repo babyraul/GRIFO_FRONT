@@ -28,7 +28,7 @@ export async function crearDocPDF(DetallesVenta, Venta) {
   const logoP = loadLogoByRUC(Venta.Ruc,"logo");
 
   const logo = await logoP;
-  doc.addImage(logo, "JPEG", 10, 10, 50, 13);
+  doc.addImage(logo, "JPEG", 10, 11, 50, 13);
 
   const pageHeight =
     doc.internal.pageSize.height || doc.internal.pageSize.getHeight();
@@ -36,18 +36,18 @@ export async function crearDocPDF(DetallesVenta, Venta) {
     doc.internal.pageSize.width || doc.internal.pageSize.getWidth();
 
   /** Empresa Info**/
-  const EmpresaTittleStyle = new Style(7, "bold", 1.5);
+  const EmpresaTittleStyle = new Style(9, "bold", 1.5);
   const EmpresaTittleSection = new Section(
     doc,
     65,
-    12,
+    10,
     EmpresaTittleStyle,
     60
   );
 
   EmpresaTittleSection.write(Venta.Empresa.toUpperCase(), EmpresaTittleStyle);
   // EmpresaTittleSection.write(Venta.Ruc)
-  const EmpresaDataStyle = new Style(6, "normal", 1.5);
+  const EmpresaDataStyle = new Style(8, "normal", 1.5);
   //   const EmpresaDataSection = new Section(doc, 145, 44, 60);
   const EmpresaDataSection = new Section(
     doc,
@@ -58,8 +58,14 @@ export async function crearDocPDF(DetallesVenta, Venta) {
   );
   
   EmpresaDataSection.write(Venta.Direccion.toUpperCase());
-  EmpresaDataSection.write(Venta.Sucursal.toUpperCase());  
-
+  EmpresaDataSection.write(Venta.Sucursal.toUpperCase()); 
+  if (Venta.TelefonoDos != 0 && Venta.TelefonoTres != 0) {
+      EmpresaDataSection.write("Teléfonos: " + Venta.TelefonoDos + " | " + Venta.TelefonoTres); 
+  } else if (Venta.TelefonoDos != 0 && Venta.TelefonoTres == 0){
+        EmpresaDataSection.write("Teléfono: " + Venta.TelefonoDos); 
+  } else if (Venta.TelefonoDos == 0 && Venta.TelefonoTres != 0){
+        EmpresaDataSection.write("Teléfono: " + Venta.TelefonoTres); 
+  }
  
   const ComprobanteStyle = new Style(15, "bold", 1.5, 'center');
   const ComprobanteSection = new Section(
@@ -75,7 +81,7 @@ export async function crearDocPDF(DetallesVenta, Venta) {
   ComprobanteSection.write([
     "R.U.C. " + Venta.Ruc,
     " ",
-    "   " + Venta.TipoComprobante.toUpperCase() + "   ", //Desde la base de datos llega con factura de venta ya que así está en la tabla SUNAT de nuestra BD.
+    Venta.TipoComprobante.toUpperCase(), //Desde la base de datos llega con factura de venta ya que así está en la tabla SUNAT de nuestra BD.
                                          //¿Que se debe hacer para que muestre Factura Electronica? simplemente a todas las
                                          // facturas de venta se les cambia el nombre?
                                          // SELECT * FROM ERP.TipoDocumentosSunat;
