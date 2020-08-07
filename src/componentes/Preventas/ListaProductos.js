@@ -61,7 +61,7 @@ class ListaProductos extends React.Component {
                           title={producto.DescripcionProducto?producto.DescripcionProducto.concat(" ",producto.DescripcionUnidad)
                           :producto.DescripcionUnidad}
                         >
-                          <td bgcolor="#CEF6CE" style={{  fontSize: "14px" }}>
+                          <td bgcolor="#f78b2d" style={{  fontSize: "14px" }}>
                             {producto.NombreProducto} {producto.DescripcionUnidad} {producto.NombrePresentacion}
                           </td>
                           <td bgcolor="#01a59c" style={{ padding: 0 }}>
@@ -126,7 +126,7 @@ class ListaProductos extends React.Component {
                           title={producto.DescripcionProducto?producto.DescripcionProducto.concat(" ",producto.DescripcionUnidad)
                           :producto.DescripcionUnidad}
                         >
-                            <td bgcolor="#CEF6CE"  style={{ fontSize: "14px" }}>
+                            <td bgcolor="#f78b2d"  style={{ fontSize: "14px" }}>
                             {producto.NombreProducto} {producto.DescripcionUnidad} {producto.NombrePresentacion}
                             </td>
                             <td bgcolor="#01a59c" style={{ padding: 0 }}>
