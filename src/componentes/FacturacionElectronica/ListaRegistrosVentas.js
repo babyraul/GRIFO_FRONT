@@ -45,6 +45,8 @@ class RegistrosVentas extends Component {
     this.handleEnviarAnulacion = this.handleEnviarAnulacion.bind(this);
     this.handleEnviarCorreo = this.handleEnviarCorreo.bind(this);
     this.TraerSucursales = this.TraerSucursales.bind(this);
+
+    this.RestarMontoComoMovimientoSalida = this.RestarMontoComoMovimientoSalida.bind(this);
   }
   componentDidMount() {
     //debugger
@@ -59,6 +61,31 @@ class RegistrosVentas extends Component {
     this.getRUC();
     // this.ValidarRol();
 
+  }
+
+  RestarMontoComoMovimientoSalida = async(objAnular) => {
+        //Aqui se va agregar el movimiento en base al turno
+        try{
+            const res = await fetch(`/api/cajas/addMov/anulacionMov`,{
+                method:'POST',
+                body: JSON.stringify({
+                    //IdTurno: this.state.IdTurno,
+                    IdRegistroVenta: objAnular.cabecera.IdRegistroVenta,
+                    // TipoMovimiento:"Salida",
+
+                    // Monto:this.state.Monto,
+                    // Saldo:parseFloat(this.state.MontoFinalEfectivoSistema) - parseFloat(this.state.Monto),
+                    // MontoFinalEfectivoSistema: parseFloat(this.state.MontoFinalEfectivoSistema) - parseFloat(this.state.Monto),
+                    Observacion: "Anulación del comprobante: " + objAnular.items[0].Serie + " - " + objAnular.items[0].NroComprobante           
+                }),
+                headers: {
+                'Accept': 'application/json',
+                'Content-Type': 'application/json'
+                }
+            })        
+            //console.log(res.json())    
+        }
+        catch (err) {console.log(err)}
   }
 
   componentWillUnmount() {
@@ -360,11 +387,13 @@ class RegistrosVentas extends Component {
     // debugger
 
     //verificando si está en el plazo previsto de 6 días para poder enviar la comunicación de baja
-    console.log("Fecha emision",objAnular.items[0].FechaEmision)
+    // console.log("Fecha emision",objAnular.items[0].FechaEmision)
     const ff = moment(new Date());
     const fi = moment(objAnular.items[0].FechaEmision,'DD-MM-YYYY')
     const diferencia = ff.diff(fi, 'days')
-    console.log(diferencia)
+    await this.RestarMontoComoMovimientoSalida(objAnular); //Si está bien, comentar y descomentar despues del if(rpta.success){
+    // console.log("Anulación del comprobante: " + objAnular.items[0].Serie + " - " + objAnular.items[0].NroComprobante)
+    // console.log(objAnular.cabecera.IdRegistroVenta)
     if(diferencia >= 6){
       swal({
         title:`Anulación de Comprobante`,
@@ -388,8 +417,12 @@ class RegistrosVentas extends Component {
         // debugger
 
         if(rpta.success){
+          // Aqui realizar el movimiento de salida con ese IdRegistroVenta (objAnular.cabecera.IdRegistroVenta)
+          // await this.RestarMontoComoMovimientoSalida(objAnular); //Si todo sale bien, resta el monto del registro de venta al monto total del turno.
+
           // await this.getVentas(this.state.Mes,this.state.Year, this.state.IdSucursal); 
           await this.getVentas2(this.state.fechaBusqueda, this.state.IdSucursal);  
+          
           swal({
             title:`Anulación de Comprobante ${objAnular.items[0].Serie}-${objAnular.items[0].NroComprobante} Exitosa...! `,
             text: `Nro Ticket de Anulación: ${rpta.message}`,
@@ -628,7 +661,7 @@ class RegistrosVentas extends Component {
             handleEnviarVenta={this.handleEnviarVenta}
             handleDescargarXML={this.handleDescargarXML}
             handleDescargarPDF={this.handleDescargarPDF}
-            handleEnviarAnulacion={this.handleEnviarAnulacion}
+            handleEnviarAnulacion={this.handleEnviarAnulacion} //Anula el comprobante
             handleEnviarCorreo={this.handleEnviarCorreo}
             dataSucursales={this.state.dataSucursales}
             SucursalChange={this.SucursalChange}
