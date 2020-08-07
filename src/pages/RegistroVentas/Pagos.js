@@ -101,15 +101,6 @@ class Pagos extends Component {
       this.setState({
         ImprimirA4: ImprimirA4.ImprimirA4[0]
       })
-      // const data = await response.json();
-      // //console.log(data)
-      // this.setState({
-      //   loading: false,
-      //   IdTurno: data.Turno ? data.Turno[0][0].IdTurnoCaja : null,
-      // });
-      // if (this.state.IdTurno === null) {
-      //   this.props.history.push(`/AperturarTurnosMovcaja`);
-      // }
     } catch (error) {
       this.setState({ loading: false, error: error });
     }
