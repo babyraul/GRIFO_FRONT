@@ -124,87 +124,101 @@ class ClientesNuevo extends React.Component {
     * ******************************************************************/
     crearCliente = async () => {
         this.setState({ loading: true, error: null });
-        try {
-            const config = {
-                method: 'POST',
-                headers: {
-                    'Accept': 'application/json',
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({
-                    IdCliente: "1",
-                    IdTipoCliente: this.state.form.IdTipoCliente,
-                    IdTipoPersona: this.state.form.IdTipoPersona,
-                    IdTipoDocumento: this.state.form.IdTipoDocumento,
-                    NroTipoDocumento: this.state.form.NroTipoDocumento,
-                    RazonSocial: this.state.form.RazonSocial,
-                    NombreComercial: this.state.form.NombreComercial,
-                    ApellidoPaterno: this.state.form.ApellidoPaterno,
-                    ApellidoMaterno: this.state.form.ApellidoMaterno,
-                    PrimerNombre: this.state.form.PrimerNombre,
-                    SegundoNombre: this.state.form.SegundoNombre,
-                    Ubigeo: this.state.form.Ubigeo,
-                    Direccion: this.state.form.Direccion,
-                    Telefono: this.state.form.Telefono,
-                    Celular: this.state.form.Celular,
-                    CorreoElectronico: this.state.form.CorreoElectronico,
-                    PersonaContacto: this.state.form.PersonaContacto,
-                    BuenContribuyente: this.state.form.BuenContribuyente ? 'Si' : 'No',
-                    AgentePercepcion: this.state.form.AgentePercepcion ? 'Si' : 'No',
-                    AgenteRetencion: this.state.form.AgenteRetencion ? 'Si' : 'No',
-                    Prico: this.state.form.Prico ? 'Si' : 'No',
-                    DAOT: this.state.form.DAOT ? 'Si' : 'No',
-                    CIIU: this.state.form.CIIU,
-                    IdTipoMoneda: this.state.form.IdTipoMoneda ? this.state.form.IdTipoMoneda : null,
-                    LineaCredito: this.state.form.LineaCredito,
-                    FormaPago: this.state.form.FormaPago ? this.state.form.FormaPago : null,
-                    EstadoSunat: this.state.form.EstadoSunat ? this.state.form.EstadoSunat : null,
-                    Situacion: this.state.form.Situacion ? this.state.form.Situacion : null,
-                    IdEmpresa: 1,
-                    Estado: this.state.form.Estado,
-                })
-            };
-            console.log(config);
-            const response = await fetch(`/api/clientes`, config);
-            const rpta = await response.json();
-            this.setState({
-                loading: false,
-                respuestaInsert: rpta[0][0].estado,
-            });
-            /* LUEGO DE REALIZAR EL REGISTRO REGRESAMOS A LA PAGINA DONDE LISTA LOS CLIENTES */
-            /* ============================================================================= */
-            // console.log("Hola");
-            // console.log(rpta);
-            // console.log(this.state.respuestaInsert);
-            if (this.state.respuestaInsert == 'Insertado') {
-                if (this.props.sw) {
-                    this.props.listaClientes();
-                }else{
-                    this.props.AsignarValorDoc(this.state.form);
+        if (this.state.form.PrimerNombre.length > 0 || this.state.form.RazonSocial.length > 0) {
+            try {
+                const config = {
+                    method: 'POST',
+                    headers: {
+                        'Accept': 'application/json',
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        IdCliente: "1",
+                        IdTipoCliente: this.state.form.IdTipoCliente,
+                        IdTipoPersona: this.state.form.IdTipoPersona,
+                        IdTipoDocumento: this.state.form.IdTipoDocumento,
+                        NroTipoDocumento: this.state.form.NroTipoDocumento,
+                        RazonSocial: this.state.form.RazonSocial,
+                        NombreComercial: this.state.form.NombreComercial,
+                        ApellidoPaterno: this.state.form.ApellidoPaterno,
+                        ApellidoMaterno: this.state.form.ApellidoMaterno,
+                        PrimerNombre: this.state.form.PrimerNombre,
+                        SegundoNombre: this.state.form.SegundoNombre,
+                        Ubigeo: this.state.form.Ubigeo,
+                        Direccion: this.state.form.Direccion,
+                        Telefono: this.state.form.Telefono,
+                        Celular: this.state.form.Celular,
+                        CorreoElectronico: this.state.form.CorreoElectronico,
+                        PersonaContacto: this.state.form.PersonaContacto,
+                        BuenContribuyente: this.state.form.BuenContribuyente ? 'Si' : 'No',
+                        AgentePercepcion: this.state.form.AgentePercepcion ? 'Si' : 'No',
+                        AgenteRetencion: this.state.form.AgenteRetencion ? 'Si' : 'No',
+                        Prico: this.state.form.Prico ? 'Si' : 'No',
+                        DAOT: this.state.form.DAOT ? 'Si' : 'No',
+                        CIIU: this.state.form.CIIU,
+                        IdTipoMoneda: this.state.form.IdTipoMoneda ? this.state.form.IdTipoMoneda : null,
+                        LineaCredito: this.state.form.LineaCredito,
+                        FormaPago: this.state.form.FormaPago ? this.state.form.FormaPago : null,
+                        EstadoSunat: this.state.form.EstadoSunat ? this.state.form.EstadoSunat : null,
+                        Situacion: this.state.form.Situacion ? this.state.form.Situacion : null,
+                        IdEmpresa: 1,
+                        Estado: this.state.form.Estado,
+                    })
+                };
+                console.log(config);
+                const response = await fetch(`/api/clientes`, config);
+                const rpta = await response.json();
+                this.setState({
+                    loading: false,
+                    respuestaInsert: rpta[0][0].estado,
+                });
+                /* LUEGO DE REALIZAR EL REGISTRO REGRESAMOS A LA PAGINA DONDE LISTA LOS CLIENTES */
+                /* ============================================================================= */
+                // console.log("Hola");
+                // console.log(rpta);
+                // console.log(this.state.respuestaInsert);
+                if (this.state.respuestaInsert == 'Insertado') {
+                    if (this.props.sw) {
+                        this.props.listaClientes();
+                    }else{
+                        this.props.AsignarValorDoc(this.state.form);
+                    }
+                    this.props.onClose();
                 }
-                this.props.onClose();
+
+
+            } catch (error) {
+                this.setState({
+                    loading: false,
+                    error: error,
+                });
             }
-
-
-        } catch (error) {
-            this.setState({
-                loading: false,
-                error: error,
-            });
-        }
+        } 
+        
     };
 
     /* ******************************************************************
             FUNCION: CONTROLA EVENTOS CHANGE
     * ******************************************************************/
     handleChange = (e) => {
-        this.setState({
-            form: {
-                ... this.state.form,
-                [e.target.name]: e.target.value,
+        if (e.target.name == "NroTipoDocumento" && /[a-zA-Z]/.test(e.target.value)) {
+            
+        } else {
+            this.setState({
+                form: {
+                    ... this.state.form,
+                    [e.target.name]: e.target.value,
+    
+                },
+            });
+        }
+        // this.setState({
+        //     form: {
+        //         ... this.state.form,
+        //         [e.target.name]: e.target.value,
 
-            },
-        });
+        //     },
+        // });
         
     }
 

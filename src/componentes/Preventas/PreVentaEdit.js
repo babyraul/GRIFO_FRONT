@@ -1686,22 +1686,7 @@ class PreVentaEdit extends React.Component{
                             FindPrecioCosto = {this.FindPrecioCosto}
                             PrecioChange = {this.PrecioChange}
                         />
-                        {/* <div className="collapse" id="collapseTecladoNumeros">
-                            <Keyboard
-                                keyboardRef={r => (this.keyboard = r)}
-                                layout={{
-                                    'default': [
-                                        "1 2 3", "4 5 6", "7 8 9", "{bksp} 0 ."
-                                    ]
-                                }}
-                                display={{
-                                    '{bksp}': `x`,
-                                }}
-                                inputName={this.state.inputName}
-                                onChangeAll={inputObj => this.onChangeAll(inputObj)}
-                                //onKeyPress={button => this.onKeyPress(button)}
-                            />                                   
-                        </div> */}
+
                         </div>
 
                         <div className="encabezado">
@@ -1967,10 +1952,7 @@ class PreVentaEdit extends React.Component{
                         {/* *************************
                           ***BUSCAR CLIENTE POR DOC**
                         ***************************/}
-                        {/* <BotonCancelar 
-                            onClick={()=>this.props.history.goBack()}
-                            className="mb-2 mt-2"
-                        /> */}
+
                         <BuscarClientePorDoc
                             goBack={this.props.history.goBack}
                             DocChange={this.DocChange}
@@ -2001,22 +1983,7 @@ class PreVentaEdit extends React.Component{
                             FindPrecioCosto = {this.FindPrecioCosto}
                             PrecioChange = {this.PrecioChange}
                         />
-                        {/* <div className="collapse" id="collapseTecladoNumeros">
-                            <Keyboard
-                                keyboardRef={r => (this.keyboard = r)}
-                                layout={{
-                                    'default': [
-                                        "1 2 3", "4 5 6", "7 8 9", "{bksp} 0 ."
-                                    ]
-                                }}
-                                display={{
-                                    '{bksp}': `x`,
-                                }}
-                                inputName={this.state.inputName}
-                                onChangeAll={inputObj => this.onChangeAll(inputObj)}
-                                //onKeyPress={button => this.onKeyPress(button)}
-                            />                                   
-                        </div> */}
+
                         </div>
 
                         <div className="encabezado">

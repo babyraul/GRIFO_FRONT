@@ -172,7 +172,7 @@ class MovimientoAlmacenLista extends React.Component{
             try {
                 const response = await fetch(`/api/movimientosalmacen/list/${id}`);
                 const data = await response.json();
-                //console.log(response.headers);
+                console.log(data);
                 this.setState({
                     loading: false,
                     dataLista: data,
@@ -564,7 +564,7 @@ class MovimientoAlmacenLista extends React.Component{
                                             accessor: "Estado",
 
                                             // headerClassName:'card-header bg-dark text-white',
-                                            width:'150',
+                                            width:'110',
                                             Cell: row => <div style={{ textAlign: "center" }}>{row.value}</div>,
 
                                             getProps: (state, rowInfo, column) => {
@@ -603,7 +603,7 @@ class MovimientoAlmacenLista extends React.Component{
                                             Header: "Tipo",
                                             id:"NomTipoMovimiento",
                                             // accessor: "NroTipoDocumento",
-                                            width:'110',
+                                            width:'80',
                                             accessor: d => d.NomTipoMovimiento,
                                             filterMethod: (filter, rows) =>
                                                 matchSorter(rows, filter.value, { keys: ["NomTipoMovimiento"] }),
@@ -654,30 +654,11 @@ class MovimientoAlmacenLista extends React.Component{
                                             },
                                         },
 
-                                            // {
-                                            //     Header: "Serie",
-                                            //     id:"Serie",
-                                            //     // accessor: "NombreCliente",
-                                            //     width:'90',
-                                            //     accessor: d => d.Serie,
-                                            //     filterMethod: (filter, rows) =>
-                                            //         matchSorter(rows, filter.value, { keys: ["Serie"] }),
-                                            //     filterAll: true,
-                                            //     getProps: (state, rowInfo, column) => {
-                                            //         return {
-                                            //             style: {
-                                            //                 background: rowInfo && rowInfo.row.Estado === 'Por Procesar' ? '#FEEBEB' : null,
-                                            //             },
-                                            //         };
-                                            //     },
-                                            // },
-
-
                                             {
                                                 Header: "Fecha Movimiento",
                                                 id:"FechaMovimiento",
                                                 // accessor: "NombreCliente",
-                                                width:'130',
+                                                width:'90',
                                                 accessor: d => d.FechaMovimiento,
                                                 filterMethod: (filter, rows) =>
                                                     matchSorter(rows, filter.value, { keys: ["FechaMovimiento"] }),
@@ -687,6 +668,26 @@ class MovimientoAlmacenLista extends React.Component{
                                                         style: {
                                                             background: rowInfo && rowInfo.row.Estado === 'Por Procesar' ? '#FEEBEB' : null,
                                                             textAlign: "center"
+                                                        },
+                                                    };
+                                                },
+                                            },
+
+                                            {
+                                                Header: "Proveedor",
+                                                id:"RazonSocial",
+                                                // accessor: "NombreCliente",
+                                                width:'150',
+                                                align: 'center',
+                                                accessor: d => d.RazonSocial,
+                                                filterMethod: (filter, rows) =>
+                                                    matchSorter(rows, filter.value, { keys: ["RazonSocial"] }),
+                                                filterAll: true,
+                                                getProps: (state, rowInfo, column) => {
+                                                    return {
+                                                        style: {
+                                                            background: rowInfo && rowInfo.row.Estado === 'Por Procesar' ? '#FEEBEB' : null,
+                                                            textAlign: "right"
                                                         },
                                                     };
                                                 },
@@ -711,27 +712,25 @@ class MovimientoAlmacenLista extends React.Component{
                                                 },
                                             },
 
-                                            // {
-                                            //     Header: "Total",
-                                            //     id:"Total",
-                                            //     // accessor: "NombreCliente",
-                                            //     width:'150',
-                                            //     align: 'center',
-                                            //     accessor: d => d.Total,
-                                            //     filterMethod: (filter, rows) =>
-                                            //         matchSorter(rows, filter.value, { keys: ["Total"] }),
-                                            //     filterAll: true,
-                                            //     getProps: (state, rowInfo, column) => {
-                                            //         return {
-                                            //             style: {
-                                            //                 background: rowInfo && rowInfo.row.Estado === 'Por Procesar' ? '#FEEBEB' : null,
-                                            //                 textAlign: "right"
-                                            //             },
-                                            //         };
-                                            //     },
-                                            // },
-
-                                            
+                                            {
+                                                Header: "Total",
+                                                id:"Total",
+                                                // accessor: "NombreCliente",
+                                                width:'100',
+                                                align: 'center',
+                                                accessor: d => d.Total,
+                                                filterMethod: (filter, rows) =>
+                                                    matchSorter(rows, filter.value, { keys: ["Total"] }),
+                                                filterAll: true,
+                                                getProps: (state, rowInfo, column) => {
+                                                    return {
+                                                        style: {
+                                                            background: rowInfo && rowInfo.row.Estado === 'Por Procesar' ? '#FEEBEB' : null,
+                                                            textAlign: "right"
+                                                        },
+                                                    };
+                                                },
+                                            },
                                             
                                         ]
                                     },
