@@ -233,6 +233,7 @@ class Pagos extends Component {
   }
 
   addDetallePago(IdTipoPago) {
+    
     this.setState({
       Pagos: [
         ...this.state.Pagos,
@@ -248,6 +249,11 @@ class Pagos extends Component {
         },
       ],
     });
+    //Aqui tengo que hacer la validacion del tipo de pago, si es diferente a EFECTIVO que no haga el redondeo
+    this.state.Pagos.map(pago => { //Este map puede servir para evaluar si en la lista de pagos hay un tipo de pago diferente a 1
+                                     //Si hay, que una variable pase a "Redondeo: false", si solo hay efectivo, es "Redondeo: true"
+      return console.log(pago.IdTipoPago)
+    })
   }
 
   async updateFechaPago(Index, PlazoCredito) {
@@ -368,6 +374,7 @@ class Pagos extends Component {
       if (this.state.TotalPagado < this.state.Total) {
         Notify("¡ERROR! Monto Pagado menor al Monto a Pagar");
       } else {
+        //Aqui verificar tipo de pago para hacer el redondeo
         const ventacalculada = await this.calcularVenta(this.state.Descuento);
 
         await this.registrarVenta(ventacalculada);
@@ -437,7 +444,8 @@ class Pagos extends Component {
           Inafectas: ventaCalculada.Inafectas,
           ICBPER: ventaCalculada.ICBPER,
           Exportacion: 0.0,
-          Total: ventaCalculada.Total,
+          Total: ventaCalculada.Total, //ventaCalculada.Total - this.state.Redondeo //Este es el total pagado
+          //Redondeo: this.state.Redondeo //Añadir back, añadir sp
           Vuelto: this.state.Vuelto || 0.0,
           Observacion: this.state.Observaciones,
           IGV: ventaCalculada.IGV,
