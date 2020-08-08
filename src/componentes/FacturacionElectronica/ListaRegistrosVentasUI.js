@@ -50,13 +50,22 @@ function getDataExportExcel(dataSet) {
           width: { wpx: 100 }
         },
         {
-          title: "Estado del Comprobante",
+          title: "Cantidad de Días",
           width: { wpx: 100 }
         },
         {
-          title: "TipoDocumentoCliente",
+          title: "Fecha Pago Crédito",
           width: { wpx: 100 }
         },
+        {
+          title: "Estado del Comprobante",
+          width: { wpx: 100 }
+        },
+        
+        // {
+        //   title: "TipoDocumentoCliente",
+        //   width: { wpx: 100 }
+        // },
         {
           title: "NroTipoDocumentoCliente",
           width: { wpx: 120 }
@@ -164,17 +173,29 @@ function getDataExportExcel(dataSet) {
             }
           },
           {
-            value: row.Estado,
+            value: row.CantidadDiasCredito,
             style: {
               fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
             }
           },
           {
-            value: row.TipoDocumentoCliente,
+            value: row.FechaPago,
             style: {
               fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
             }
           },
+          {
+            value: row.Estado,
+            style: {
+              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+            }
+          },
+          // {
+          //   value: row.TipoDocumentoCliente,
+          //   style: {
+          //     fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+          //   }
+          // },
           {
             value: row.NroTipoDocumentoCliente,
             style: {
