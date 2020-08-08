@@ -51,6 +51,7 @@ async function printTicket(DetallesVenta, Venta) {
   doc.line(4, 20, 76, 21);
 
   /** Empresa Info**/
+  console.log(Venta)
 
   const EmpresaTittleStyle = new Style(9, "normal", 1,"center");
   const EmpresaTittleSection = new Section(
@@ -289,6 +290,7 @@ async function printTicket(DetallesVenta, Venta) {
   totalesMontoSection.y = finalTable + 1;
 
   totalesMontoSection.write(totales);
+  
 
   const LetrasStyle = new Style(7, "normal", 1);
   const LetrasSection = new Section(
@@ -298,9 +300,14 @@ async function printTicket(DetallesVenta, Venta) {
     LetrasStyle,
     72
   );
-
+  
   LetrasSection.write(`SON: ${Venta.Letras}`);
-
+  LetrasSection.write(`MODALIDAD DE PAGO: ${Venta.IdModalidadPago}`);
+  // LetrasSection.write(` `);
+  if(Venta.IdModalidadPago == "CRÉDITO"){
+    LetrasSection.write(`CANTIDAD DE DÍAS: ${Venta.CantidadDiasCredito}`)
+    LetrasSection.write(`FECHA DE PAGO: ${moment(Venta.FechaPago).format("DD-MM-YYYY")}`)
+  }
   doc.setDrawColor(0, 0, 0);
   doc.line(4, totalesMontoSection.y-1, 76, totalesMontoSection.y-1);
 

@@ -277,11 +277,14 @@ export async function crearDocPDF(DetallesVenta, Venta) {
 
   const LetrasStyle = new Style(9, "bold");
   const LetrasSection = new Section(doc, (imgQR.width / 3.779528 + 13)-10, pageHeight - (imgQR.height / 3.779528 + 13), LetrasStyle, 82); //(doc, 10, 0, LetrasStyle, 70))
-
+  // console.log(moment(Venta.FechaPago).format("DD-MM-YYYY"))
   let LetrasSectionHeight;
   let letras;
   if (Venta.Letras) {
-    letras = `SON: ${Venta.Letras}`;
+    letras = `SON: ${Venta.Letras}\nMODALIDAD DE PAGO: ${Venta.IdModalidadPago}` //salto de linea jspdf text
+    if(Venta.IdModalidadPago == "CRÉDITO"){
+      letras = letras + `\nCANTIDAD DE DÍAS: ${Venta.CantidadDiasCredito}\nFECHA DE PAGO: ${Venta.FechaPago}`
+    }
     LetrasSectionHeight = LetrasSection.getHeight(letras) + 5;
     observacionesSectionHeight
       ? (LetrasSection.y =
@@ -314,6 +317,12 @@ export async function crearDocPDF(DetallesVenta, Venta) {
   doc.addImage(logoMFP, "PNG",  10,  pageHeight - 12, 7, 9); 
   doc.text("PARA CONSULTAR EL DOCUMENTO VISITA WWW.MIFACTURAPERU.COM", 20, pageHeight - 7);
   LetrasSection.write(letras);
+  // ObservacionesSection.write(`MODALIDAD DE PAGO: ${Venta.IdModalidadPago}`);
+  // LetrasSection.write(` `);
+  // if(Venta.IdModalidadPago == "CRÉDITO"){
+  //   ObservacionesSection.write(`CANTIDAD DE DÍAS: ${Venta.CantidadDiasCredito}`)
+  //   ObservacionesSection.write(`FECHA DE PAGO: ${moment(Venta.FechaPago).format("DD-MM-YYYY")}`)
+  // }
   // LetrasSection.drawBox(1);
   observaciones && ObservacionesSection.write(observaciones);
   // ObservacionesSection.drawBox(1);
