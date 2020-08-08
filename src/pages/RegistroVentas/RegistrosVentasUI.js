@@ -62,7 +62,11 @@ function getDataExportExcel(dataSet) {
           width: { wpx: 100 }
         },
         {
-          title: "Exportacion",
+          title: "Cantidad de Días",
+          width: { wpx: 100 }
+        },
+        {
+          title: "Fecha Pago Crédito",
           width: { wpx: 100 }
         },
         {
@@ -181,6 +185,18 @@ function getDataExportExcel(dataSet) {
           },
           {
             value: row.IdModalidadPago,
+            style: {
+              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+            }
+          },
+          {
+            value: row.CantidadDiasCredito,
+            style: {
+              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+            }
+          },
+          {
+            value: row.FechaPago,
             style: {
               fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
             }
@@ -415,12 +431,12 @@ const RegistrosVentasUI = props => {
                   }
                 },
                 {
-                  Header: "Fecha",
-                  id: "FechaEmision",
-                  width:100,
-                  accessor: d => moment(d.FechaEmision).format("DD-MM-YYYY"),
+                  Header: "Sucursal",
+                  id: "Sucursal",
+                  width:120,
+                  accessor: d => d.Sucursal,
                   filterMethod: (filter, rows) =>
-                    matchSorter(rows, filter.value, { keys: ["FechaEmision"] }),
+                    matchSorter(rows, filter.value, { keys: ["Sucursal"] }),
                   filterAll: true,
                   getProps: (state, rowInfo, column) => {
                     return {
@@ -434,12 +450,12 @@ const RegistrosVentasUI = props => {
                   }
                 },
                 {
-                  Header: "Sucursal",
-                  id: "Sucursal",
-                  width:120,
-                  accessor: d => d.Sucursal,
+                  Header: "Fecha Emisión",
+                  id: "FechaEmision",
+                  width:100,
+                  accessor: d => moment(d.FechaEmision).format("DD-MM-YYYY"),
                   filterMethod: (filter, rows) =>
-                    matchSorter(rows, filter.value, { keys: ["Sucursal"] }),
+                    matchSorter(rows, filter.value, { keys: ["FechaEmision"] }),
                   filterAll: true,
                   getProps: (state, rowInfo, column) => {
                     return {
@@ -461,6 +477,44 @@ const RegistrosVentasUI = props => {
                     matchSorter(rows, filter.value, {
                       keys: ["IdModalidadPago"]
                     }),
+                  filterAll: true,
+                  getProps: (state, rowInfo, column) => {
+                    return {
+                      style: {
+                        background:
+                          rowInfo && rowInfo.row.Estado === "ANULADA"
+                            ? "#ffcccc"
+                            : null
+                      }
+                    };
+                  }
+                },
+                {
+                  Header: "Días Crédito",
+                  id: "CantidadDiasCredito",
+                  width:120,
+                  accessor: d => d.CantidadDiasCredito,
+                  filterMethod: (filter, rows) =>
+                    matchSorter(rows, filter.value, { keys: ["CantidadDiasCredito"] }),
+                  filterAll: true,
+                  getProps: (state, rowInfo, column) => {
+                    return {
+                      style: {
+                        background:
+                          rowInfo && rowInfo.row.Estado === "ANULADA"
+                            ? "#ffcccc"
+                            : null
+                      }
+                    };
+                  }
+                },
+                {
+                  Header: "Fecha de Pago",
+                  id: "FechaPago",
+                  width:120,
+                  accessor: d => d.FechaPago != '-' ? moment(d.FechaPago).format("DD-MM-YYYY") : '-',
+                  filterMethod: (filter, rows) =>
+                    matchSorter(rows, filter.value, { keys: ["FechaPago"] }),
                   filterAll: true,
                   getProps: (state, rowInfo, column) => {
                     return {

@@ -498,7 +498,7 @@ class RegistrosVentas extends Component {
 
   handleDescargarPDF(IdRegistroVenta) {
     return async () => {
-      console.log("handleDescargarPDF: ", IdRegistroVenta);
+      // console.log("handleDescargarPDF: ", IdRegistroVenta);
       await this.DescargarPDF(IdRegistroVenta);
     }
   }

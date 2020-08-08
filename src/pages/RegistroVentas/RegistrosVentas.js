@@ -268,6 +268,20 @@ month = month.toString()
             rowSpan : 2,
             styles: { halign: "center", valign: "middle" }
           },
+
+          {
+            content: "CANTIDAD DE DÍAS",
+            colSpan: 1,
+            rowSpan : 2,
+            styles: { halign: "center", valign: "middle" }
+          },
+          {
+            content: "FECHA DE PAGO DEL CRÉDITO",
+            colSpan: 1,
+            rowSpan : 2,
+            styles: { halign: "center", valign: "middle" }
+          },
+
           {
             content: "VALOR FACTURADO DE LA EXPORTACIÓN",
             colSpan: 1,
@@ -450,6 +464,18 @@ month = month.toString()
           valign: "middle",
           overflow: "linebreak"
         },
+        CantidadDiasCredito:{
+          cellWidth: 25,
+          halign: "right",
+          valign: "middle",
+          overflow: "linebreak"
+        },
+        FechaPago:{
+          cellWidth: 25,
+          halign: "right",
+          valign: "middle",
+          overflow: "linebreak"
+        },
 
 
         Exportacion: {
@@ -519,6 +545,8 @@ month = month.toString()
 
         { header: "ESTADO DEL COMPROBANTE", dataKey: "Estado" },
         { header: "MODALIDAD DE PAGO", dataKey: "IdModalidadPago" },
+        { header: "DIAS DE CREDITO", dataKey: "CantidadDiasCredito" },
+        { header: "FECHA DE PAGO DEL CREDITO", dataKey: "FechaPago" },
         
         { header: "EXPORTACIÓN", dataKey: "Exportacion" },
         { header: "GRAVADAS", dataKey: "Gravadas" },
