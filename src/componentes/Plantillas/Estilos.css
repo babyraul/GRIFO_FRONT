@@ -269,6 +269,28 @@
   color: white;
 }
 
+.input__lineaTablePrecios {
+  flex-basis: 100% !important;
+  background-color: transparent !important;
+  border-top: 0px !important;
+  border-left: 0px !important;
+  border-right: 0px !important;
+  /* border-bottom: 2px solid #a4a1a1 !important; */
+  font-size: 13px !important;
+  /* padding: 0px 20px !important; */
+  outline: none !important;
+  height: 40px !important;
+  border-radius: 0 !important;
+  color: #464646 !important;
+  text-align: left !important;
+  width: 100%;
+}
+
+.input__lineaTablePrecios:focus {
+  border-bottom: 2px solid #464646 !important ;
+  box-shadow: 0 3px 2px -2px #20212447;
+}
+
 .input__linea {
   flex-basis: 70% !important;
   background-color: transparent !important;
