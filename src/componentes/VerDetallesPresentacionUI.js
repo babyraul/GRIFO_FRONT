@@ -411,7 +411,8 @@ function VerDetallesPresentacionUI(props) {
             role="tabpanel"
             aria-labelledby="pills-precios-tab"
           >
-            <div className="card-body">
+            <h6 className="ml-4" style={{fontSize: '12px',color: 'red'}}>*No se olviden darle al botón + una vez haya modificado un precio (hacer esto por precio)</h6>
+            <div className="card-body" style={{padding: 0}}>
               <div align="right" className="mb-1 mr-3">
                 <button
                   className="boton__Rojo mr-2"
