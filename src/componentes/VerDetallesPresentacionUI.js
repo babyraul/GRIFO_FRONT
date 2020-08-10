@@ -220,8 +220,8 @@ function listPrecios(
             {/* {precio.Precio.toLocaleString("en", {minimumFractionDigits: 2, maximumFractionDigits: 2})} */}
             <input
               name="Precio"
-              onChange={handlePrecio}
-              defaultValue={
+              onChange={e => handlePrecio(e,precio)}
+              value={
                 precio.Precio &&
                 precio.Precio.toLocaleString("en", {
                   minimumFractionDigits: 2,
@@ -238,8 +238,8 @@ function listPrecios(
               {/* {parseFloat(precio.PrecioIGV).toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2})} */}
               <input
                 name="PrecioIGV"
-                onChange={handlePrecioIGV}
-                defaultValue={
+                onChange={e => handlePrecioIGV(e,precio)}
+                value={
                   precio.PrecioIGV &&
                   precio.PrecioIGV.toLocaleString("en", {
                     minimumFractionDigits: 2,
@@ -256,12 +256,16 @@ function listPrecios(
           <td>
             <input
               name="PorcentajePrecio"
-              onChange={handlePorcentaje}
-              defaultValue={precio.Porcentaje}
+              onChange={e => handlePorcentaje(e, precio)}
+              value={precio.Porcentaje}
               className="input__linea"
               type="text"
               required
             />
+          </td>)}
+          {precio.IdPrecioPlantilla === 1 && (
+          <td>
+            -
           </td>)}
           <td>
             {precio.Abreviatura}
