@@ -191,30 +191,111 @@ function listPrecios(
   onClick,
   onDelete,
   IdPresentacion,
-  AfectacionProducto
+  AfectacionProducto,
+  handleNombrePrecio,
+  handlePrecio,
+  handlePrecioIGV,
+  handleCantidad,
+  handlePorcentaje,
+  handleObservacionesPrecio,
+  actualizarPrecio2
+  // listMonedas
 ) {
   return data.map(precio => {
     return (
       <>
         <tr key={precio.IdPrecio}>
-          <td>{precio.Nombre}</td>
           <td>
-            {precio.Precio.toLocaleString("en", {
-              minimumFractionDigits: 2,
-              maximumFractionDigits: 2
-            })}
+            {/* {precio.Nombre} */}
+            <input
+              name="NombrePrecio"
+              onChange={e => handleNombrePrecio(e,precio)}
+              defaultValue={precio.Nombre}
+              className="input__linea"
+              // readOnly
+              type="text"
+            />
+            </td>
+          <td>
+            {/* {precio.Precio.toLocaleString("en", {minimumFractionDigits: 2, maximumFractionDigits: 2})} */}
+            <input
+              name="Precio"
+              onChange={handlePrecio}
+              defaultValue={
+                precio.Precio &&
+                precio.Precio.toLocaleString("en", {
+                  minimumFractionDigits: 2,
+                  maximumFractionDigits: 2
+                })
+              }
+              className="input__linea"
+              required
+              type="text"
+            />
           </td>
           {AfectacionProducto && (
             <td>
-              {parseFloat(precio.PrecioIGV).toLocaleString("en", {
-                minimumFractionDigits: 2,
-                maximumFractionDigits: 2
-              })}
+              {/* {parseFloat(precio.PrecioIGV).toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2})} */}
+              <input
+                name="PrecioIGV"
+                onChange={handlePrecioIGV}
+                defaultValue={
+                  precio.PrecioIGV &&
+                  precio.PrecioIGV.toLocaleString("en", {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                  })
+                }
+                className="input__linea"
+                required
+                type="text"
+              />
             </td>
           )}
-          <td>{precio.Abreviatura}</td>
-          <td>{precio.Cantidad}</td>
+          {precio.IdPrecioPlantilla !== 1 && (
           <td>
+            <input
+              name="PorcentajePrecio"
+              onChange={handlePorcentaje}
+              defaultValue={precio.Porcentaje}
+              className="input__linea"
+              type="text"
+              required
+            />
+          </td>)}
+          <td>
+            {precio.Abreviatura}
+            {/* {listMonedas(
+              precio.precio.IdMoneda,
+              precio.monedas,
+              precio.handleMoneda
+            )} */}
+            </td>
+          <td>
+            {/* {precio.Cantidad} */}
+            <input
+              name="CantidadPrecio"
+              onChange={e => handleCantidad(e,precio)}
+              defaultValue={precio.Cantidad}
+              className="input__linea"
+              type="text"
+            />
+          </td>
+          <td>
+            {/* {precio.Cantidad} */}
+            <textarea
+              name="Observaciones"
+              defaultValue={precio.Observaciones}
+              onChange={e => handleObservacionesPrecio(e,precio)}
+              className="input__linea"
+              rows="3"
+              type="text"
+            />
+            </td>
+          <td>
+            <button onClick={e => actualizarPrecio2(e,precio)}>
+              Prueba
+            </button>
             <button
               type="button"
               className="boton__outline-pequeno--y  mr-3 pr-2"
@@ -363,8 +444,12 @@ function VerDetallesPresentacionUI(props) {
                     {props.AfectacionProducto && (
                       <th scope="col">Precio con IGV</th>
                     )}
+                    {props.precio.IdPrecioPlantilla !== 1 && (
+                      <th scope="col">Porcentaje</th>
+                    )}
                     <th scope="col">Moneda</th>
                     <th scope="col">Cantidad</th>
+                    <th scope="col">Observaciones</th>
                     <th scope="col"></th>
                   </tr>
                 </thead>
@@ -374,7 +459,16 @@ function VerDetallesPresentacionUI(props) {
                     props.onClick,
                     props.handleOnDeletePrecio,
                     props.presentacion.IdPresentacion,
-                    props.AfectacionProducto
+                    props.AfectacionProducto,
+
+                    props.handleNombrePrecio,
+                    props.handlePrecio,
+                    props.handlePrecioIGV,
+                    props.handleCantidad,
+                    props.handlePorcentaje,
+                    props.handleObservacionesPrecio,
+                    props.actualizarPrecio2
+                    // props.listMonedas
                   )}
                 </tbody>
               </table>
