@@ -9,6 +9,7 @@ import jsPDF from "jspdf";
 import swal from "sweetalert";
 import printA4, {crearDocPDF} from "../../helpers/A4";
 import {loadLogoByRUC, enviaremail} from "../../helpers/funcionesGlobales";
+import printTicket from '../../pages/RegistroVentas/Ticket';
 
 class RegistrosVentas extends Component {
   constructor(props) {
@@ -16,6 +17,7 @@ class RegistrosVentas extends Component {
     this.state = {
       ventas: [],
       IdRegistroVentas: null,
+      ValidarImpresion: null,
       ple: null,
       Mes: null,
       Year: null,
@@ -47,6 +49,7 @@ class RegistrosVentas extends Component {
     this.TraerSucursales = this.TraerSucursales.bind(this);
 
     this.RestarMontoComoMovimientoSalida = this.RestarMontoComoMovimientoSalida.bind(this);
+    this.consultarConfiguracioImprimeA4 = this.consultarConfiguracioImprimeA4.bind(this); //Analizar si es posible ponerlo global y en cada impresion revisar
   }
   componentDidMount() {
     //debugger
@@ -59,8 +62,23 @@ class RegistrosVentas extends Component {
     });
     this.DatosUser();
     this.getRUC();
+    this.consultarConfiguracioImprimeA4();
     // this.ValidarRol();
 
+  }
+
+  consultarConfiguracioImprimeA4 = async() => {
+    this.setState({ loading: true, error: null });
+    try {
+      const response = await fetch(`/api/ventas/revisar/ImprimirA4`);
+      const ImprimirA4 = await response.json();
+      console.log(ImprimirA4.ImprimirA4[0].Estado)
+      this.setState({
+        ValidarImpresion: ImprimirA4.ImprimirA4[0].Estado
+      })
+    } catch (error) {
+      this.setState({ loading: false, error: error });
+    }
   }
 
   RestarMontoComoMovimientoSalida = async(objAnular) => {
@@ -505,7 +523,11 @@ class RegistrosVentas extends Component {
   async DescargarPDF(IdRegistroVenta) {
     await this.getVenta(IdRegistroVenta);
     await this.getDetalleVenta(IdRegistroVenta);
-    await printA4(this.state.DetallesVenta, this.state.Venta);
+    // console.log(this.state.ValidarImpresion)
+    if(this.state.ValidarImpresion == 1)
+      await printA4(this.state.DetallesVenta, this.state.Venta);
+    else
+      await printTicket(this.state.DetallesVenta, this.state.Venta);
   }
 
   // TRAER SUCURSALES
