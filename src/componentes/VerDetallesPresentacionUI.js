@@ -354,6 +354,7 @@ function VerDetallesPresentacionUI(props) {
                   </ExcelSheet>
                 </ExcelFile>
               </div>
+              {/* Cambiar aqui la vista de los precios */}
               <table id="precios-to-xls" className="table table-hover">
                 <thead>
                   <tr>
