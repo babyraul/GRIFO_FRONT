@@ -6,7 +6,7 @@ import "react-table/react-table.css";
 import matchSorter from "match-sorter";
 import "../../pages/styles/SelectSearch.css";
 import '../styles/Kardex.css';
-import { BotonLetras, BotonUp } from "../Plantillas/Botones.js";
+import { BotonLetras, BotonUp, BotonCancelar } from "../Plantillas/Botones.js";
 import { notificationStockInicial } from "./KardexNotify.js";
 import "react-moment";
 import moment from "moment";
@@ -185,6 +185,16 @@ class StockInicial extends React.Component{
         }
     }
 
+    async ProcesarTodo(){
+        const items = this.state.data.productos
+
+        for (let i = 0; i < items.length; i++) {
+            
+            this.AddMA(items[i])
+            
+        }
+    }
+
     renderEditable = (cellInfo) => {
         const cellValue = this.state.data.productos[cellInfo.index][cellInfo.column.id];
     
@@ -227,7 +237,22 @@ class StockInicial extends React.Component{
             const data = this.state.data.productos
             return(
                 <React.Fragment>
+
+                    <div className="preventa__cliente mt-1">
+                        <BotonCancelar 
+                            onClick={this.props.history.goBack}
+                            className="mr-2 ml-4"
+                        />
+
+                        <BotonLetras
+                            onClick={()=>this.ProcesarTodo()}
+                            className="mt-1"
+                        >Procesar Todo
+                        </BotonLetras>
+                    </div>
+                    
                     <div className="kardex__container">
+
                         <div className="kardex">
 
                             <div className="KardexDocumento">
@@ -303,7 +328,7 @@ class StockInicial extends React.Component{
                                             }
                                         }
                                     ]}
-                                    defaultPageSize={5}
+                                    defaultPageSize={50}
                                     //pageSize={10}
                                     className="-striped -highlight"
                                     // Text de paginación
