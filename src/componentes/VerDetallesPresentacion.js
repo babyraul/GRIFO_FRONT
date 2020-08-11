@@ -1124,9 +1124,12 @@ updatePrecio2(precioModificado) {
         body: this.state.precios,
         columns: [
           { header: "Nombre del Precio", dataKey: "Nombre" },
-          { header: "Precio", dataKey: "Precio" },
-          { header: "IGV", dataKey: "IGV" },
-          { header: "Moneda", dataKey: "Abreviatura" }
+          { header: "Precio sin IGV", dataKey: "Precio" },
+          { header: "Precio con IGV", dataKey: "PrecioIGV" },
+          { header: "Porcentaje", dataKey: "Porcentaje"},
+          { header: "Cantidad", dataKey: "Cantidad"},
+          { header: "Moneda", dataKey: "Abreviatura" },
+          { header: "Observaciones", dataKey: "Observaciones" }
         ]
       });
       doc.setFontSize(10);

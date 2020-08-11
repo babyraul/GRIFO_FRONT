@@ -292,6 +292,7 @@ function listPrecios(
               onChange={e => handleCantidad(e,precio)}
               defaultValue={precio.Cantidad}
               className="input__lineaTablePrecios"
+              style={{width: 30}}
               type="text"
             />
           </td>
@@ -447,9 +448,12 @@ function VerDetallesPresentacionUI(props) {
                     name={"Precios de " + props.presentacion.Nombre}
                   >
                     <ExcelColumn label="Nombre del Precio" value="Nombre" />
-                    <ExcelColumn label="Precio" value="Precio" />
-                    <ExcelColumn label="IGV" value="IGV" />
+                    <ExcelColumn label="Precio sin IGV" value="Precio" />
+                    <ExcelColumn label="Precio con IGV" value="IGV" />
+                    <ExcelColumn label="Porcentaje" value="Porcentaje" />
+                    <ExcelColumn label="Cantidad" value="Cantidad" />
                     <ExcelColumn label="Moneda" value="Abreviatura" />
+                    <ExcelColumn label="Observación" value="Observaciones" />
                   </ExcelSheet>
                 </ExcelFile>
               </div>
