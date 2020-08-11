@@ -719,6 +719,7 @@ class MovimientoAlmacenEditar extends React.Component{
         }
       
         const totalesMA = calcularVenta(detalle);
+        console.log(totalesMA)
 
         this.setState({
             form: {
@@ -727,11 +728,13 @@ class MovimientoAlmacenEditar extends React.Component{
                 vIGV: totalesMA.IGV, 
                 vTotal: totalesMA.Total, 
 
-                SubTotal: totalesMA.Gravadas.toLocaleString("en", {
-                                            minimumFractionDigits: 2,
-                                            maximumFractionDigits: 2
-                                            }
-                ),
+                SubTotal: 
+                    (totalesMA.Gravadas + totalesMA.Inafectas + totalesMA.Exoneradas)
+                    .toLocaleString("en", {
+                        minimumFractionDigits: 2,
+                        maximumFractionDigits: 2
+                    }),
+            
                 IGV: totalesMA.IGV.toLocaleString("en", {
                     minimumFractionDigits: 2,
                     maximumFractionDigits: 2
