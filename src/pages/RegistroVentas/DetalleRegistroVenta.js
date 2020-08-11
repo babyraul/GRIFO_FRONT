@@ -633,7 +633,7 @@ class DetalleRegistroVenta extends Component {
             )}
            
             <button
-              hidden={this.state.ValidarImpresion == null? true: this.state.ValidarImpresion == 1? false:true}
+              // hidden={this.state.ValidarImpresion == null? true: this.state.ValidarImpresion == 1? false:true}
               className="boton__verdeOscuro--letras ml-1 mr-1"
               onClick={this.handleSavePDF}
               title="Haz click para imprimir"
@@ -641,7 +641,7 @@ class DetalleRegistroVenta extends Component {
               Imprimir A4 {<i className="fas fa-print"></i>}
             </button>
             <button
-              hidden={this.state.ValidarImpresion == null? true: this.state.ValidarImpresion == 0? false:true}
+              // hidden={this.state.ValidarImpresion == null? true: this.state.ValidarImpresion == 0? false:true}
               className="boton__verdeClaro--letras ml-1 mr-1"
               onClick={this.handlePrintTicket}
               title="Haz click para imprimir"

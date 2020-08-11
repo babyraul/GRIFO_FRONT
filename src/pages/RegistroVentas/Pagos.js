@@ -250,10 +250,10 @@ class Pagos extends Component {
       ],
     });
     //Aqui tengo que hacer la validacion del tipo de pago, si es diferente a EFECTIVO que no haga el redondeo
-    this.state.Pagos.map(pago => { //Este map puede servir para evaluar si en la lista de pagos hay un tipo de pago diferente a 1
-                                     //Si hay, que una variable pase a "Redondeo: false", si solo hay efectivo, es "Redondeo: true"
-      return console.log(pago.IdTipoPago)
-    })
+    // this.state.Pagos.map(pago => { //Este map puede servir para evaluar si en la lista de pagos hay un tipo de pago diferente a 1
+    //                                  //Si hay, que una variable pase a "Redondeo: false", si solo hay efectivo, es "Redondeo: true"
+    //   return console.log(pago)
+    // })
   }
 
   async updateFechaPago(Index, PlazoCredito) {

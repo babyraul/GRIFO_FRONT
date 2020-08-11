@@ -221,6 +221,22 @@
   opacity: 0.6;
 }
 
+.boton__outline-pequenoPreciosList {
+  width: 80px;
+  height: 35px;
+  border: 1px solid #5082ce;
+  background-color: white;
+  color: #000000;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.boton__outline-pequenoPreciosList:hover {
+  border-color: #5082ce;
+  background-color: #5082ce;
+  color: white;
+}
+
 .boton__outline-pequeno--y {
   width: 50px;
   height: 35px;

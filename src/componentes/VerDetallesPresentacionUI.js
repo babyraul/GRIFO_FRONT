@@ -295,8 +295,7 @@ function listPrecios(
               type="text"
             />
           </td>
-          <td>
-            {/* {precio.Cantidad} */}
+          {/* <td>
             <textarea
               name="Observaciones"
               defaultValue={precio.Observaciones}
@@ -305,32 +304,34 @@ function listPrecios(
               rows="3"
               type="text"
             />
-            </td>
+            </td> */}
           <td>
-            <button 
-              className="boton__outline-pequeno--y mr-1 pr-2" 
-              onClick={e => actualizarPrecio2(e,precio)}>
-              <i className="fa fa-plus-square"></i>
-            </button>
-            {/* <button
-              type="button"
-              className="boton__outline-pequeno--y  mr-3 pr-2"
-              onClick={onClick(precio.IdPrecio, IdPresentacion)}
-              data-toggle="collapse"
-              href="#multiCollapseExample2"
-              role="button"
-              aria-expanded="false"
-              aria-controls="multiCollapseExample2"
-            >
-              <i className="fa fa-edit"></i>
-            </button> */}
-            <button
-              type="button"
-              className="boton__outline-pequeno--r"
-              onClick={onDelete(precio.IdPrecio)}
-            >
-              <i class="fas fa-trash-alt"></i>
-            </button>
+            <div className="d-flex justify-content-start">
+              <button 
+                className="boton__outline-pequenoPreciosList pr-2" 
+                onClick={e => actualizarPrecio2(e,precio)}>
+                Actualizar
+              </button>
+              {/* <button
+                type="button"
+                className="boton__outline-pequeno--y  mr-3 pr-2"
+                onClick={onClick(precio.IdPrecio, IdPresentacion)}
+                data-toggle="collapse"
+                href="#multiCollapseExample2"
+                role="button"
+                aria-expanded="false"
+                aria-controls="multiCollapseExample2"
+              >
+                <i className="fa fa-edit"></i>
+              </button> */}
+              <button
+                type="button"
+                className="boton__outline-pequeno--r"
+                onClick={onDelete(precio.IdPrecio)}
+              >
+                <i class="fas fa-trash-alt"></i>
+              </button>
+            </div>
           </td>
         </tr>
       </>
@@ -411,7 +412,7 @@ function VerDetallesPresentacionUI(props) {
             role="tabpanel"
             aria-labelledby="pills-precios-tab"
           >
-            <h6 className="ml-4" style={{fontSize: '12px',color: 'red'}}>*No se olviden darle al botón + una vez haya modificado un precio (hacer esto por precio)</h6>
+            <h6 className="ml-4" style={{fontSize: '12px',color: 'red'}}>*No se olviden darle al botón 'Actualizar' una vez haya modificado un precio (hacer esto por precio)</h6>
             <div className="card-body" style={{padding: 0}}>
               <div align="right" className="mb-1 mr-3">
                 <button
@@ -466,8 +467,8 @@ function VerDetallesPresentacionUI(props) {
                     )}
                     <th scope="col">Mon.</th>
                     <th scope="col">Cant.</th>
-                    <th scope="col">Observaciones</th>
-                    <th scope="col"></th>
+                    {/* <th scope="col">Observaciones</th> */}
+                    <th scope="col" text-align="center">Acciones</th>
                   </tr>
                 </thead>
                 <tbody>

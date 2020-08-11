@@ -77,13 +77,20 @@ async function printTicket(DetallesVenta, Venta) {
   EmpresaDataSection.write(Venta.Direccion.toUpperCase());
   EmpresaDataSection.write(Venta.Sucursal.toUpperCase());
   EmpresaDataSection.write(Venta.DireccionSucursal.toUpperCase());
+  if (Venta.TelefonoDos != 0 && Venta.TelefonoTres != 0) {
+    EmpresaDataSection.write("TELEFONOS: " + Venta.TelefonoDos + " | " + Venta.TelefonoTres); 
+} else if (Venta.TelefonoDos != 0 && Venta.TelefonoTres == 0){
+      EmpresaDataSection.write("TELEFONO: " + Venta.TelefonoDos); 
+} else if (Venta.TelefonoDos == 0 && Venta.TelefonoTres != 0){
+      EmpresaDataSection.write("TELEFONO: " + Venta.TelefonoTres); 
+}
 
   doc.line(4, EmpresaDataSection.y-2, 76, EmpresaDataSection.y-2);
 
 /** Comprobante Info**/
 
   const ComprobanteStyle = new Style(10, "bold", 1);
-  const ComprobanteSection = new Section(doc, 24, EmpresaDataSection.y-1, ComprobanteStyle, 55);
+  const ComprobanteSection = new Section(doc, 20, EmpresaDataSection.y-1, ComprobanteStyle, 55);
 
   const ComprobanteSection2 = new Section(
     doc,
@@ -306,7 +313,7 @@ async function printTicket(DetallesVenta, Venta) {
   // LetrasSection.write(` `);
   if(Venta.IdModalidadPago == "CRÉDITO"){
     LetrasSection.write(`CANTIDAD DE DÍAS: ${Venta.CantidadDiasCredito}`)
-    LetrasSection.write(`FECHA DE PAGO: ${moment(Venta.FechaPago).format("DD-MM-YYYY")}`)
+    LetrasSection.write(`FECHA DE PAGO: ${Venta.FechaPago}`)
   }
   doc.setDrawColor(0, 0, 0);
   doc.line(4, totalesMontoSection.y-1, 76, totalesMontoSection.y-1);
