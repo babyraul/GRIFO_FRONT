@@ -1697,8 +1697,8 @@ class AperturarTurnosMovcaja extends React.Component{
         );
             // console.log("Redondeo RV Anulados: ",this.state.dataPdf[0][4][0].redondeoRVAnulados)
             // debugger
-        RedondeoTextoSection.write(`Redondeo RV Aceptados: ${this.state.dataPdf[0][3][0].redondeoRVAceptados.toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2})}`);
-        RedondeoTextoSection.write(`Redondeo RV Anulados: ${this.state.dataPdf[0][4][0].redondeoRVAnulados.toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2})}`);
+        RedondeoTextoSection.write(`Redondeo Comprobante Aceptados: ${this.state.dataPdf[0][3][0].redondeoRVAceptados.toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2})}`);
+        RedondeoTextoSection.write(`Redondeo Comprobante Anulados: ${this.state.dataPdf[0][4][0].redondeoRVAnulados.toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2})}`);
 
 
         const CorrelativosTitleStyle = new Style(10, "bold", 1,'center');
@@ -2193,14 +2193,14 @@ class TurnoCierre extends React.Component{ //Va todo el formulario de cierre de 
                                         </td> */}
                                     </tr>
                                     <tr>
-                                        <td><i class="fas fa-percent"></i> Redondeo RV Aceptados</td>
+                                        <td><i class="fas fa-percent"></i> Redondeo Comprobante Aceptados</td>
                                         <td align="center">S/. {this.props.state.redondeoRVAceptados.toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2})}</td>
                                         {/* <td>
                                             <input onFocus={(e) => e.target.select()}className="input__linea" onChange={this.props.handleChange} type="number"step="0.01" placeholder="Otra Tarjeta" name="MontoFinalOtraTarjetaFisico"  defaultValue={this.props.state.MontoFinalOtraTarjetaFisico}></input>
                                         </td> */}
                                     </tr>
                                     <tr>
-                                        <td><i class="fas fa-percent"></i> Redondeo RV Anulados</td>
+                                        <td><i class="fas fa-percent"></i> Redondeo Comprobante Anulados</td>
                                         <td align="center">S/. {this.props.state.redondeoRVAnulados.toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2})}</td>
                                         {/* <td>
                                             <input onFocus={(e) => e.target.select()}className="input__linea" onChange={this.props.handleChange} type="number"step="0.01" placeholder="Otra Tarjeta" name="MontoFinalOtraTarjetaFisico"  defaultValue={this.props.state.MontoFinalOtraTarjetaFisico}></input>

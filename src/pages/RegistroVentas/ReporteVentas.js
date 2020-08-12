@@ -18,7 +18,7 @@ class ReporteVentas extends Component {
     this.state = {
       ReporteVentasRango: [],
       ReporteTotalVentas: null,
-
+      ReporteTotalPagadoVentas: null,
       ReporteTotalRedondeos: null,
 
       ReporteVentasClienteRango: [],
@@ -147,12 +147,16 @@ class ReporteVentas extends Component {
     try {
       let ReporteTotalVentas = 0;
       let ReporteTotalRedondeos = 0;
+      let ReporteTotalPagadoVentas = 0;
 
       Ventas.forEach(element => {
-        ReporteTotalVentas += element.TotalRedondeo;
-        console.log(element.Redondeo)
-        ReporteTotalRedondeos += element.Redondeo;
+        console.log(element.TotalRedondeo)
+        
+        ReporteTotalVentas += element.Total; //Sumatoria de todos los montos totales (sin redondeo)
+        ReporteTotalRedondeos += element.Redondeo; //Sumatoria de todos los redondeos
+        ReporteTotalPagadoVentas += element.TotalRedondeo; //Sumatoria de pago real (Incluye redondeo)
       });
+
 
       this.setState({
         ReporteTotalVentas: ReporteTotalVentas.toLocaleString("en", {
@@ -162,7 +166,11 @@ class ReporteVentas extends Component {
         ReporteTotalRedondeos: ReporteTotalRedondeos.toLocaleString("en", {
           minimumFractionDigits: 2,
           maximumFractionDigits: 2
-        })
+        }),
+        ReporteTotalPagadoVentas: ReporteTotalPagadoVentas.toLocaleString("en", {
+          minimumFractionDigits: 4,
+          maximumFractionDigits: 4
+        }),
       });
     } catch (error) {
       this.setState({ error, isLoading: false });
@@ -536,11 +544,15 @@ class ReporteVentas extends Component {
     });
     let finalTable = doc.autoTable.previous.finalY;
     // let TotalVentasRango = this.state.ReporteTotalVentas;
-    // let ReporteTotalRango = this.state.ReporteTotalRedondeos;
+    // let ReporteTotalRedondeo = this.state.ReporteTotalRedondeos;
     console.log(this.state.ReporteTotalVentas, " - ", this.state.ReporteTotalRedondeos)
     debugger
-    doc.text(`TOTAL DE VENTAS: S/.${this.state.ReporteTotalVentas}`,pageWidth -90,finalTable+10)
-    doc.text(`TOTAL DE REDONDEO: S/.${this.state.ReporteTotalRedondeos}`,pageWidth - 90,finalTable+20)
+    doc.setFontSize(12);
+    doc.setFontStyle("bold")
+    doc.setFontType("bold");
+    doc.text(`TOTAL DE VENTAS:         S/. ${this.state.ReporteTotalVentas}`,15,finalTable+10) //pageWidth -90
+    doc.text(`TOTAL PAGADO:              S/. ${this.state.ReporteTotalPagadoVentas}`,15,finalTable+20) //pageWidth -90
+    doc.text(`TOTAL DE REDONDEO:   S/.   ${this.state.ReporteTotalRedondeos}`,15,finalTable+30) //pageWidth -90
     doc.setFontSize(10);
     doc.setFontType("italic");
     doc.text("Contatrib ERP", pageWidth - 7, pageHeight - 7, "right");
@@ -557,7 +569,7 @@ class ReporteVentas extends Component {
           //   width: { wpx: 90 }
           // },
           {
-            title: "FechaEmision",
+            title: "Fecha Emision",
             width: { wpx: 100 }
           },
           // {
@@ -565,7 +577,7 @@ class ReporteVentas extends Component {
           //   width: { wpx: 100 }
           // },
           {
-            title: "TipoComprobante",
+            title: "Tipo Comprobante",
             width: { wpx: 100 }
           },
           {
@@ -577,7 +589,7 @@ class ReporteVentas extends Component {
             width: { wpx: 100 }
           },
           {
-            title: "NroTipoDocumentoCliente",
+            title: "Nro Tipo Documento Cliente",
             width: { wpx: 120 }
           },
           {
@@ -615,15 +627,15 @@ class ReporteVentas extends Component {
           {
             title: "Total",
             width: { wpx: 100 }
-          }
-          // {
-          //   title: "TipoCambio",
-          //   width: { wpx: 100 }
-          // },
-          // {
-          //   title: "FechaComprobanteModificado",
-          //   width: { wpx: 100 }
-          // },
+          },
+          {
+            title: "Redondeo",
+            width: { wpx: 100 }
+          },
+          {
+            title: "Total Redondeado",
+            width: { wpx: 100 }
+          },
           // {
           //   title: "CodigoTipoComprobanteModificado",
           //   width: { wpx: 100 }
@@ -735,19 +747,19 @@ class ReporteVentas extends Component {
               style: {
                 fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
               }
+            },
+            {
+              value: row.Redondeo,
+              style: {
+                fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+              }
+            },
+            {
+              value: row.TotalRedondeo,
+              style: {
+                fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+              }
             }
-            // {
-            //   value: row.TipoCambio,
-            //   style: {
-            //     fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
-            //   }
-            // },
-            // {
-            //   value: row.FechaComprobanteModificado,
-            //   style: {
-            //     fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
-            //   }
-            // },
             // {
             //   value: row.CodigoTipoComprobanteModificado,
             //   style: {
@@ -768,6 +780,46 @@ class ReporteVentas extends Component {
             // }
           ];
         })
+      },
+      {
+        columns: [
+          {
+            title: "TOTAL DE VENTAS",
+            width: { wpx: 100 }
+          },
+          {
+            title: "TOTAL PAGADO",
+            width: { wpx: 100 }
+          },
+          {
+            title: "REDONDEO",
+            width: { wpx: 60 }
+          }
+        ],
+
+        data: [
+          [
+            {
+              value: this.state.ReporteTotalVentas,
+              style: {
+                fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+              }
+            },
+            {
+              value: this.state.ReporteTotalPagadoVentas,
+              style: {
+                fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+              }
+            },
+            {
+              value: this.state.ReporteTotalRedondeos,
+              style: {
+                fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+              }
+            }
+           ],
+          
+        ]
       }
     ];
   }
@@ -780,7 +832,8 @@ class ReporteVentas extends Component {
     let Reporte = null;
 
     let TotalVentasRango = this.state.ReporteTotalVentas;
-    let ReporteTotalRango = this.state.ReporteTotalRedondeos;
+    let ReporteTotalPagado = this.state.ReporteTotalPagadoVentas;
+    let ReporteTotalRedondeo = this.state.ReporteTotalRedondeos;
 
     if (OpcionFiltro === "Cliente") {
       Reporte = this.state.ReporteVentasClienteRango;
@@ -906,11 +959,17 @@ class ReporteVentas extends Component {
                 <div className="d-flex justify-content-between">
                   <h4 className="align-self-center">
                     {" "}
-                    Total ventas: {TotalVentasRango} 
+                    Total Ventas: {TotalVentasRango} 
                   </h4>
                   <h4 className="align-self-center">
-                    Total Redondeos: {ReporteTotalRango}
+                  {" "}
+                    Total Pagado: {ReporteTotalPagado}
                   </h4>
+                  <h4 className="align-self-center">
+                  {" "}
+                    Total Redondeos: {ReporteTotalRedondeo}
+                  </h4>
+
                   <div className="align-self-center mb-2">
                     <button
                       className="boton__Rojo"
