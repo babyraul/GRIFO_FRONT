@@ -62,7 +62,10 @@ class Pagos extends Component {
       ISC: 0.0,
       IVAP: 0.0,
       BotonPagado: false,
+
       ImprimirA4: false,
+      PagoEfectivoUnico: false,
+      Redondeo: 0
     };
 
     this.handleTipoPago = this.handleTipoPago.bind(this);
@@ -90,6 +93,41 @@ class Pagos extends Component {
     this.handleEnviarEmail = this.handleEnviarEmail.bind(this);
 
     this.consultarConfiguracioImprimeA4 = this.consultarConfiguracioImprimeA4.bind(this); //Analizar si es posible ponerlo global y en cada impresion revisar
+    this.VerificarRedondeo = this.VerificarRedondeo.bind(this)
+  }
+
+   decimalAdjust(type, value, exp) {
+		// Si el exp es indefinido o cero...
+		if (typeof exp === 'undefined' || +exp === 0) {
+			return Math[type](value);
+		}
+		value = +value;
+		exp = +exp;
+		// Si el valor no es un número o el exp no es un entero...
+		if (isNaN(value) || !(typeof exp === 'number' && exp % 1 === 0)) {
+			return NaN;
+		}
+		// Cambio
+		value = value.toString().split('e');
+		value = Math[type](+(value[0] + 'e' + (value[1] ? (+value[1] - exp) : -exp)));
+		// Volver a cambiar
+		value = value.toString().split('e');
+		return +(value[0] + 'e' + (value[1] ? (+value[1] + exp) : exp));
+	}
+
+  VerificarRedondeo = (VentaCalculada) => {
+    // console.log(VentaCalculada)
+    let totalUnDecimal = this.decimalAdjust('floor',VentaCalculada.Total, -1)// * 100) / 100
+    this.state.Pagos.map((pago) => {
+      if(pago.IdTipoPago == 1 && this.state.Pagos.length == 1){
+        console.log("Calcular Redondeo entre: ",round(VentaCalculada.Total,2)," - ", totalUnDecimal," = ",round(round(VentaCalculada.Total,2) - totalUnDecimal.toFixed(1),2 ))
+        this.setState({
+          Redondeo: round(round(VentaCalculada.Total,2) - totalUnDecimal.toFixed(1),2 )
+        })
+
+      }
+    })
+    debugger
   }
 
   consultarConfiguracioImprimeA4 = async() => {
@@ -233,7 +271,13 @@ class Pagos extends Component {
   }
 
   addDetallePago(IdTipoPago) {
-    
+    // console.log(IdTipoPago)
+    if(IdTipoPago == 1)
+      this.setState({
+        PagoEfectivoUnico: !this.state.PagoEfectivoUnico
+      })
+
+
     this.setState({
       Pagos: [
         ...this.state.Pagos,
@@ -269,7 +313,12 @@ class Pagos extends Component {
   }
 
   async removePago(Index) {
+    // console.log(Index)
     let Pagos = [...this.state.Pagos];
+    if(Pagos[Index].IdTipoPago == 1)
+      this.setState({
+        PagoEfectivoUnico: !this.state.PagoEfectivoUnico
+      })
     Pagos.splice(Index, 1);
     this.setState({
       Pagos: Pagos,
@@ -420,6 +469,7 @@ class Pagos extends Component {
   }
 
   async registrarVenta(ventaCalculada) {
+    await this.VerificarRedondeo(ventaCalculada);
     try {
       const response = await fetch("/api/ventas/new", {
         method: "POST",
@@ -445,7 +495,6 @@ class Pagos extends Component {
           ICBPER: ventaCalculada.ICBPER,
           Exportacion: 0.0,
           Total: ventaCalculada.Total, //ventaCalculada.Total - this.state.Redondeo //Este es el total pagado
-          //Redondeo: this.state.Redondeo //Añadir back, añadir sp
           Vuelto: this.state.Vuelto || 0.0,
           Observacion: this.state.Observaciones,
           IGV: ventaCalculada.IGV,
@@ -454,6 +503,8 @@ class Pagos extends Component {
           PorcentajeDescuento: ventaCalculada.PorcentajeDescuento,
           IVAP: ventaCalculada.IVAP,
           TasaIVAP: ventaCalculada.TasaIVAP,
+          
+          Redondeo: this.state.Redondeo
         }),
         headers: {
           Accept: "application/json",

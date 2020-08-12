@@ -410,6 +410,7 @@ class RegistrosVentas extends Component {
     const fi = moment(objAnular.items[0].FechaEmision,'DD-MM-YYYY')
     const diferencia = ff.diff(fi, 'days')
     // await this.RestarMontoComoMovimientoSalida(objAnular); //Si está bien, comentar y descomentar despues del if(rpta.success){
+      debugger
     // console.log("Anulación del comprobante: " + objAnular.items[0].Serie + " - " + objAnular.items[0].NroComprobante)
     // console.log(objAnular.cabecera.IdRegistroVenta)
     if(diferencia >= 6){
@@ -525,6 +526,7 @@ class RegistrosVentas extends Component {
     await this.getDetalleVenta(IdRegistroVenta);
     // console.log(this.state.ValidarImpresion)
     // if(this.state.ValidarImpresion == 1)
+    debugger
       await printA4(this.state.DetallesVenta, this.state.Venta);
     // else
     //   await printTicket(this.state.DetallesVenta, this.state.Venta);
@@ -621,14 +623,14 @@ class RegistrosVentas extends Component {
         //Revisar campos correctos y comparar con excel
         {header: 'Codigo Unico Operacion', dataKey: 'CodigoUnicoOperacion'},
         {header: 'Fecha Emision', dataKey: 'FechaEmision'},
-        {header: 'Fecha Vencimiento', dataKey: 'FechaVencimiento'},
+        // {header: 'Fecha Vencimiento', dataKey: 'FechaVencimiento'},
         {header: 'Tipo Comprobante', dataKey: 'TipoComprobante'},
         {header: 'Serie', dataKey: 'Serie'},
         {header: 'Numero Comprobante', dataKey: 'NumeroComprobante'},
         { header: "Estado Del Comprobante", dataKey: "Estado" },
         { header: "Modalidad de Pago", dataKey: "IdModalidadPago" },
         { header: "Dias de Credito", dataKey: "CantidadDiasCredito" },
-        { header: "Fecha de Pago de Credito", dataKey: "FechaPago" },
+        { header: "Fecha de Pago", dataKey: "FechaPago" },
         // {header: 'Tipo Doc. Cliente', dataKey: 'TipoDocumentoCliente'},
         {header: 'Nro Tipo Doc. Cliente', dataKey: 'NroTipoDocumentoCliente'},
         {header: 'Razon Social', dataKey: 'RazonSocial'},
@@ -640,6 +642,8 @@ class RegistrosVentas extends Component {
         {header: 'IGV', dataKey: 'IGV'},
         {header: 'ICBPER', dataKey: 'ICBPER'},
         {header: 'Total', dataKey: 'Total'},
+        {header: 'Redondeo', dataKey: 'Redondeo'},
+        {header: 'Total Redondeado', dataKey: 'TotalRedondeo'},
         {header: 'TipoCambio', dataKey: 'TipoCambio'},
         {header: 'Fecha Comprobante Modificado', dataKey: 'FechaComprobanteModificado'},
         {header: 'Codigo Tipo Comprobante Modificado', dataKey: 'CodigoTipoComprobanteModificado'},

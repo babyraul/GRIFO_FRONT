@@ -189,9 +189,11 @@ async function printTicket(DetallesVenta, Venta) {
 
   let totalesTitle = ["TOTAL:  "  + `${Venta.Simbolo}`];
 
+  if (Venta.Redondeo > 0) totalesTitle.push("REDONDEO:  " + `${Venta.Simbolo}`)
+  if (Venta.Redondeo > 0) totalesTitle.push("T.PAGAR:  " + `${Venta.Simbolo}`)
   if (Venta.DescuentoTotal > 0)  totalesTitle.push("DESCUENTO:  " + `${Venta.Simbolo}`)
   if (Venta.Vuelto > 0)  totalesTitle.push("VUELTO:  "  + `${Venta.Simbolo}`)
-
+  
 
   if (Venta.IdTipoDocumentoSunat !== VALE) {
     let ImpuestosTitle = [];
@@ -258,11 +260,30 @@ async function printTicket(DetallesVenta, Venta) {
       minimumFractionDigits: 2,
       maximumFractionDigits: 2
     }) || "0.00";
-  let vuelto =
-    Venta.Vuelto.toLocaleString("en", {
+  let Redondeo =
+  "- "+(Venta.Redondeo).toLocaleString("en", {
       minimumFractionDigits: 2,
       maximumFractionDigits: 2
     }) || "0.00";
+  let TotalRedondeo =
+    Venta.TotalRedondeo.toLocaleString("en", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    }) || "0.00";
+  let vuelto
+  if (Venta.Vuelto > 0){
+    if(Venta.Redondeo > 0){
+      vuelto = (Venta.VueltoRedondeo).toLocaleString("en", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      }) || "0.00";
+   }else {
+    vuelto = (Venta.Vuelto).toLocaleString("en", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    }) || "0.00";
+  }
+}
   let descuento =
     Venta.DescuentoTotal.toLocaleString("en", {
       minimumFractionDigits: 2,
@@ -274,6 +295,8 @@ async function printTicket(DetallesVenta, Venta) {
     `${total}`
   ];
 
+  if(Venta.Redondeo > 0) totales.push(Redondeo)
+  if(Venta.Redondeo > 0) totales.push(TotalRedondeo)
   if (Venta.DescuentoTotal > 0) totales.push(descuento)
   if (Venta.Vuelto > 0) totales.push(vuelto)
 

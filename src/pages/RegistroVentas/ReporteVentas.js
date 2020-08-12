@@ -18,6 +18,9 @@ class ReporteVentas extends Component {
     this.state = {
       ReporteVentasRango: [],
       ReporteTotalVentas: null,
+
+      ReporteTotalRedondeos: null,
+
       ReporteVentasClienteRango: [],
       ReporteVentasModalidadPago: [],
       IdCliente: null,
@@ -125,6 +128,8 @@ class ReporteVentas extends Component {
         `/api/ventas/reporte/ventas/fecha/${Inicio}/${Fin}`
       );
       const ReporteVentasRango = await response.json();
+      console.log(ReporteVentasRango)
+      debugger
       this.setState({
         ReporteVentasRango: ReporteVentasRango.respuesta,
         isLoading: false
@@ -141,15 +146,22 @@ class ReporteVentas extends Component {
   async getReporteTotalVentas(Ventas) {
     try {
       let ReporteTotalVentas = 0;
+      let ReporteTotalRedondeos = 0;
 
       Ventas.forEach(element => {
-        ReporteTotalVentas += element.Total;
+        ReporteTotalVentas += element.TotalRedondeo;
+        console.log(element.Redondeo)
+        ReporteTotalRedondeos += element.Redondeo;
       });
 
       this.setState({
         ReporteTotalVentas: ReporteTotalVentas.toLocaleString("en", {
           minimumFractionDigits: 4,
           maximumFractionDigits: 4
+        }),
+        ReporteTotalRedondeos: ReporteTotalRedondeos.toLocaleString("en", {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2
         })
       });
     } catch (error) {
@@ -343,7 +355,7 @@ class ReporteVentas extends Component {
     var pageWidth =
       doc.internal.pageSize.width || doc.internal.pageSize.getWidth();
     doc.setFontSize(14);
-    doc.text("REPORTE DE VENTAS", 115, 10);
+    doc.text(`REPORTE DE VENTAS`, 115, 10);
     doc.autoTable({
       body: Reporte,
       theme: "grid",
@@ -355,29 +367,29 @@ class ReporteVentas extends Component {
           valign: "middle"
         },
         CodigoUnicoOperacion: {
-          cellWidth: 25,
+          cellWidth: 20,
           halign: "right",
           valign: "middle",
           overflow: "linebreak"
         },
         FechaEmision: {
-          cellWidth: 25,
+          cellWidth: 20,
           halign: "right",
           valign: "middle",
           overflow: "linebreak"
         },
-        FechaVencimiento: {
-          cellWidth: 28,
-          halign: "right",
-          valign: "middle",
-          overflow: "linebreak"
-        },
+        // FechaVencimiento: {
+        //   cellWidth: 28,
+        //   halign: "right",
+        //   valign: "middle",
+        //   overflow: "linebreak"
+        // },
         TipoComprobante: {
           cellWidth: 20,
           halign: "right"
         },
         Serie: {
-          cellWidth: 20,
+          cellWidth: 15,
           halign: "right"
         },
         NumeroComprobante: {
@@ -396,36 +408,64 @@ class ReporteVentas extends Component {
           cellWidth: 80,
           halign: "right"
         },
+
+        IdModalidadPago:{
+          cellWidth: 25,
+          halign: "right",
+          valign: "middle",
+          overflow: "linebreak"
+        },
+        CantidadDiasCredito:{
+          cellWidth: 20,
+          halign: "right",
+          valign: "middle",
+          overflow: "linebreak"
+        },
+        FechaPago:{
+          cellWidth: 25,
+          halign: "right",
+          valign: "middle",
+          overflow: "linebreak"
+        },
+
         Exportacion: {
-          cellWidth: 30,
+          cellWidth: 20,
           halign: "right"
         },
         Gravadas: {
-          cellWidth: 30,
+          cellWidth: 20,
           halign: "right"
         },
         Exoneradas: {
-          cellWidth: 30,
+          cellWidth: 20,
           halign: "right"
         },
         Inafectas: {
-          cellWidth: 30,
+          cellWidth: 20,
           halign: "right"
         },
         ISC: {
-          cellWidth: 30,
+          cellWidth: 20,
           halign: "right"
         },
         IGV: {
-          cellWidth: 30,
+          cellWidth: 20,
           halign: "right"
         },
         ICBPER: {
-          cellWidth: 30,
+          cellWidth: 20,
           halign: "right"
         },
         Total: {
-          cellWidth: 30,
+          cellWidth: 20,
+          halign: "right"
+        },
+        Redondeo: {
+          cellWidth: 20,
+          halign: "right"
+        },
+        TotalRedondeo: {
+          cellWidth: 20,
           halign: "right"
         },
         TipoCambio: {
@@ -452,7 +492,7 @@ class ReporteVentas extends Component {
       columns: [
         { header: "CUO", dataKey: "CodigoUnicoOperacion" },
         { header: "EMISIÓN", dataKey: "FechaEmision" },
-        { header: "VENCIMIENTO", dataKey: "FechaVencimiento" },
+        // { header: "VENCIMIENTO", dataKey: "FechaVencimiento" },
         { header: "TIPO COMPROB.", dataKey: "TipoComprobante" },
         { header: "SERIE", dataKey: "Serie" },
         { header: "NÚMERO", dataKey: "NumeroComprobante" },
@@ -462,6 +502,9 @@ class ReporteVentas extends Component {
           dataKey: "NroTipoDocumentoCliente"
         },
         { header: "RAZÓN SOCIAL", dataKey: "RazonSocial" },
+        { header: "MODALIDAD DE PAGO", dataKey: "IdModalidadPago" },
+        { header: "DIAS DE CREDITO", dataKey: "CantidadDiasCredito" },
+        { header: "FECHA DE PAGO DEL CREDITO", dataKey: "FechaPago" },
         { header: "EXPORTACIÓN", dataKey: "Exportacion" },
         { header: "GRAVADAS", dataKey: "Gravadas" },
         { header: "EXONERADAS", dataKey: "Exoneradas" },
@@ -470,6 +513,8 @@ class ReporteVentas extends Component {
         { header: "IGV", dataKey: "IGV" },
         { header: "ICBPER", dataKey: "ICBPER" },
         { header: "TOTAL", dataKey: "Total" },
+        { header: "REDONDEO", dataKey: "Redondeo" },
+        { header: "TOTAL REDONDEO", dataKey: "TotalRedondeo" },
         { header: "TIPO CAMBIO", dataKey: "TipoCambio" },
         {
           header: "FECHA COMPROBANTE MODIFICADO",
@@ -489,6 +534,13 @@ class ReporteVentas extends Component {
         }
       ]
     });
+    let finalTable = doc.autoTable.previous.finalY;
+    // let TotalVentasRango = this.state.ReporteTotalVentas;
+    // let ReporteTotalRango = this.state.ReporteTotalRedondeos;
+    console.log(this.state.ReporteTotalVentas, " - ", this.state.ReporteTotalRedondeos)
+    debugger
+    doc.text(`TOTAL DE VENTAS: S/.${this.state.ReporteTotalVentas}`,pageWidth -90,finalTable+10)
+    doc.text(`TOTAL DE REDONDEO: S/.${this.state.ReporteTotalRedondeos}`,pageWidth - 90,finalTable+20)
     doc.setFontSize(10);
     doc.setFontType("italic");
     doc.text("Contatrib ERP", pageWidth - 7, pageHeight - 7, "right");
@@ -728,6 +780,7 @@ class ReporteVentas extends Component {
     let Reporte = null;
 
     let TotalVentasRango = this.state.ReporteTotalVentas;
+    let ReporteTotalRango = this.state.ReporteTotalRedondeos;
 
     if (OpcionFiltro === "Cliente") {
       Reporte = this.state.ReporteVentasClienteRango;
@@ -853,7 +906,10 @@ class ReporteVentas extends Component {
                 <div className="d-flex justify-content-between">
                   <h4 className="align-self-center">
                     {" "}
-                    Total ventas: {TotalVentasRango}
+                    Total ventas: {TotalVentasRango} 
+                  </h4>
+                  <h4 className="align-self-center">
+                    Total Redondeos: {ReporteTotalRango}
                   </h4>
                   <div className="align-self-center mb-2">
                     <button
@@ -1065,6 +1121,46 @@ class ReporteVentas extends Component {
                       }
                     },
                     {
+                      Header: "Estado",
+                      id: "Estado",
+                      accessor: d => d.Estado,
+                      filterMethod: (filter, rows) =>
+                        matchSorter(rows, filter.value, {
+                          keys: ["Estado"]
+                        }),
+                      filterAll: true,
+                      getProps: (state, rowInfo, column) => {
+                        return {
+                          style: {
+                            background:
+                              rowInfo && rowInfo.row.Estado === "ANULADA"
+                                ? "#ffcccc"
+                                : null
+                          }
+                        };
+                      }
+                    },
+                    {
+                      Header: "EstadoCE",
+                      id: "EstadoCE",
+                      accessor: d => d.EstadoCE,
+                      filterMethod: (filter, rows) =>
+                        matchSorter(rows, filter.value, {
+                          keys: ["Estado"]
+                        }),
+                      filterAll: true,
+                      getProps: (state, rowInfo, column) => {
+                        return {
+                          style: {
+                            background:
+                              rowInfo && rowInfo.row.Estado === "ANULADA"
+                                ? "#ffcccc"
+                                : null
+                          }
+                        };
+                      }
+                    },
+                    {
                       Header: "Modalidad Pago",
                       id: "IdModalidadPago",
                       accessor: d => d.IdModalidadPago,
@@ -1085,13 +1181,31 @@ class ReporteVentas extends Component {
                       }
                     },
                     {
-                      Header: "Estado",
-                      id: "Estado",
-                      accessor: d => d.Estado,
+                      Header: "Días Crédito",
+                      id: "CantidadDiasCredito",
+                      width:120,
+                      accessor: d => d.CantidadDiasCredito,
                       filterMethod: (filter, rows) =>
-                        matchSorter(rows, filter.value, {
-                          keys: ["Estado"]
-                        }),
+                        matchSorter(rows, filter.value, { keys: ["CantidadDiasCredito"] }),
+                      filterAll: true,
+                      getProps: (state, rowInfo, column) => {
+                        return {
+                          style: {
+                            background:
+                              rowInfo && rowInfo.row.Estado === "ANULADA"
+                                ? "#ffcccc"
+                                : null
+                          }
+                        };
+                      }
+                    },
+                    {
+                      Header: "Fecha de Pago",
+                      id: "FechaPago",
+                      width:120,
+                      accessor: d => d.FechaPago != '-' ? d.FechaPago : '-',
+                      filterMethod: (filter, rows) =>
+                        matchSorter(rows, filter.value, { keys: ["FechaPago"] }),
                       filterAll: true,
                       getProps: (state, rowInfo, column) => {
                         return {
@@ -1195,6 +1309,48 @@ class ReporteVentas extends Component {
                       filterMethod: (filter, rows) =>
                         matchSorter(rows, filter.value, {
                           keys: ["Total"]
+                        }),
+                      filterAll: true,
+                      getProps: (state, rowInfo, column) => {
+                        return {
+                          style: {
+                            textAlign: "right",
+                            background:
+                              rowInfo && rowInfo.row.Estado === "ANULADA"
+                                ? "#ffcccc"
+                                : null
+                          }
+                        };
+                      }
+                    },
+                    {
+                      Header: "Redondeo",
+                      id: "Redondeo",
+                      accessor: d => d.Redondeo.toLocaleString("en", { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
+                      filterMethod: (filter, rows) =>
+                        matchSorter(rows, filter.value, {
+                          keys: ["Redondeo"]
+                        }),
+                      filterAll: true,
+                      getProps: (state, rowInfo, column) => {
+                        return {
+                          style: {
+                            textAlign: "right",
+                            background:
+                              rowInfo && rowInfo.row.Estado === "ANULADA"
+                                ? "#ffcccc"
+                                : null
+                          }
+                        };
+                      }
+                    },
+                    {
+                      Header: "TotalRedondeo",
+                      id: "TotalRedondeo",
+                      accessor: d => d.TotalRedondeo.toLocaleString("en", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) ? d.TotalRedondeo.toLocaleString("en", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : 0.0,
+                      filterMethod: (filter, rows) =>
+                        matchSorter(rows, filter.value, {
+                          keys: ["TotalRedondeo"]
                         }),
                       filterAll: true,
                       getProps: (state, rowInfo, column) => {

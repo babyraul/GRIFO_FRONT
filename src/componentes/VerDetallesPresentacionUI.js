@@ -260,6 +260,7 @@ function listPrecios(
               onChange={e => handlePorcentaje(e, precio)}
               value={precio.Porcentaje}
               className="input__lineaTablePrecios"
+              style={{width: 30}}
               type="text"
               required
             />

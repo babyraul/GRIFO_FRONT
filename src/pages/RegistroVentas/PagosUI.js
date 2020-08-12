@@ -290,6 +290,7 @@ const PagosUI = props => {
                   data-placement="bottom"
                   title="Efectivo"
                   tabindex="1"
+                  disabled={props.PagoEfectivoUnico}
                   autoFocus
                 />
               </div>

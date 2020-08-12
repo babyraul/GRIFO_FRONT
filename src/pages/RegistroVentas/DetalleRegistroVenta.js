@@ -208,6 +208,40 @@ class DetalleRegistroVenta extends Component {
             />
           </div>
           <div className="form-group ml-5 mr-5">
+            <label className="">Redondeo</label>
+            <input
+              type="text"
+              name="Nombre"
+              value={
+                venta.Redondeo &&
+                venta.Redondeo.toLocaleString("en", {
+                  minimumFractionDigits: 2,
+                  maximumFractionDigits: 2
+                })
+              }
+              className="input__linea"
+              required
+              readOnly
+            />
+          </div>
+          <div className="form-group ml-5 mr-5">
+            <label className="">Total Redondeado</label>
+            <input
+              type="text"
+              name="Nombre"
+              value={
+                venta.TotalRedondeo &&
+                venta.TotalRedondeo.toLocaleString("en", {
+                  minimumFractionDigits: 2,
+                  maximumFractionDigits: 2
+                })
+              }
+              className="input__linea"
+              required
+              readOnly
+            />
+          </div>
+          <div className="form-group ml-5 mr-5">
             <label className="">Descuento</label>
             <input
               type="text"
@@ -230,8 +264,8 @@ class DetalleRegistroVenta extends Component {
               type="text"
               name="Nombre"
               value={
-                venta.Vuelto &&
-                venta.Vuelto.toLocaleString("en", {
+                venta.VueltoRedondeo &&
+                venta.VueltoRedondeo.toLocaleString("en", {
                   minimumFractionDigits: 2,
                   maximumFractionDigits: 2
                 })

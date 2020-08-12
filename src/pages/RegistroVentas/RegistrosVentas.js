@@ -239,12 +239,12 @@ month = month.toString()
             rowSpan : 2,
             styles: { halign: "center", valign: "middle", cellWidth: 32 }
           },
-          {
-            content: "FECHA DE VENCIMIENTO Y/O PAGO",
-            colSpan: 1,
-            rowSpan : 2,
-            styles: { halign: "center", valign: "middle", cellWidth: 32 }
-          },
+          // {
+          //   content: "FECHA DE VENCIMIENTO Y/O PAGO",
+          //   colSpan: 1,
+          //   rowSpan : 2,
+          //   styles: { halign: "center", valign: "middle", cellWidth: 32 }
+          // },
           {
             content: "COMPROBANTE DE PAGO O DOCUMENTO",
             colSpan: 3,
@@ -420,12 +420,12 @@ month = month.toString()
           valign: "middle",
           overflow: "linebreak"
         },
-        FechaVencimiento: {
-          cellWidth: 35,
-          halign: "right",
-          valign: "middle",
-          overflow: "linebreak"
-        },
+        // FechaVencimiento: {
+        //   cellWidth: 35,
+        //   halign: "right",
+        //   valign: "middle",
+        //   overflow: "linebreak"
+        // },
         TipoComprobante: {
           cellWidth: 20,
           halign: "right"
@@ -535,7 +535,7 @@ month = month.toString()
       columns: [
         { header: "CUO", dataKey: "CodigoUnicoOperacion" },
         { header: "EMISIÓN", dataKey: "FechaEmision" },
-        { header: "VENCIMIENTO", dataKey: "FechaVencimiento" },
+        // { header: "VENCIMIENTO", dataKey: "FechaVencimiento" },
         { header: "TIPO COMPROB.", dataKey: "TipoComprobante" },
         { header: "SERIE", dataKey: "Serie" },
         { header: "NÚMERO", dataKey: "NumeroComprobante" },

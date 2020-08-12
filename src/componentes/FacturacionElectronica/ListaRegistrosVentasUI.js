@@ -107,6 +107,14 @@ function getDataExportExcel(dataSet) {
           width: { wpx: 100 }
         },
         {
+          title: "Redondeo",
+          width: { wpx: 100 }
+        },
+        {
+          title: "TotalRedondeo",
+          width: { wpx: 100 }
+        },
+        {
           title: "TipoCambio",
           width: { wpx: 100 }
         },
@@ -252,6 +260,18 @@ function getDataExportExcel(dataSet) {
           },
           {
             value: row.Total || 0.0,
+            style: {
+              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+            }
+          },
+          {
+            value: row.Redondeo || 0.0,
+            style: {
+              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+            }
+          },
+          {
+            value: row.TotalRedondeo || 0.0,
             style: {
               fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
             }
@@ -729,6 +749,49 @@ const RegistrosVentasUI = props => {
                     };
                   }
                 },
+                {
+                  Header: "Redondeo",
+                  id: "Redondeo",
+                  accessor: d => d.Redondeo.toLocaleString("en", { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
+                  filterMethod: (filter, rows) =>
+                    matchSorter(rows, filter.value, {
+                      keys: ["Redondeo"]
+                    }),
+                  filterAll: true,
+                  getProps: (state, rowInfo, column) => {
+                    return {
+                      style: {
+                        textAlign: "right",
+                        background:
+                          rowInfo && rowInfo.row.Estado === "ANULADA"
+                            ? "#ffcccc"
+                            : null
+                      }
+                    };
+                  }
+                },
+                {
+                  Header: "TotalRedondeo",
+                  id: "TotalRedondeo",
+                  accessor: d => d.TotalRedondeo.toLocaleString("en", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) ? d.TotalRedondeo.toLocaleString("en", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : 0.0,
+                  filterMethod: (filter, rows) =>
+                    matchSorter(rows, filter.value, {
+                      keys: ["TotalRedondeo"]
+                    }),
+                  filterAll: true,
+                  getProps: (state, rowInfo, column) => {
+                    return {
+                      style: {
+                        textAlign: "right",
+                        background:
+                          rowInfo && rowInfo.row.Estado === "ANULADA"
+                            ? "#ffcccc"
+                            : null
+                      }
+                    };
+                  }
+                },
+
                 {
                   Header: "Gravadas",
                   id: "Gravadas",
