@@ -1554,8 +1554,7 @@ class AperturarTurnosMovcaja extends React.Component{
         DatosTextoSection.write(`${this.state.MontoSalidas != 0 ? "Salidas                          "+this.state.dataPdf[0][0][0].Simbolo:''}`);
         DatosNumberSection.write(`${this.state.MontoSalidas != 0 ? (this.state.MontoSalidas).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2}):''}`); //Contiene los movimientos de salida (Incluyen las anulaciones ya que se registran como movimientos de salida)
 
-        
-
+    
         //DatosTextoSection.write(`Efectivo                              ${this.state.dataPdf[0][0][0].Simbolo}${(this.state.MontoFinalEfectivoSistema).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2})}`);
         //DatosNumberSection.write(`Efectivo                              ${this.state.dataPdf[0][0][0].Simbolo}${(this.state.MontoFinalEfectivoSistema).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2})}`);
         
@@ -1564,7 +1563,7 @@ class AperturarTurnosMovcaja extends React.Component{
         DatosTextoSection.write(` `);
         DatosNumberSection.write(` `);
 
-        DatosTextoSection.write(`${this.state.MontoFinalEfectivoSistema != 0 ? "EFECTIVO EN CAJA             "+this.state.dataPdf[0][0][0].Simbolo:''}`);
+        DatosTextoSection.write(`${this.state.MontoFinalEfectivoSistema != 0 ? "EFECTIVO EN CAJA   "+this.state.dataPdf[0][0][0].Simbolo:''}`);
         DatosNumberSection.write(`${this.state.MontoFinalEfectivoSistema != 0 ? (this.state.MontoFinalEfectivoSistema).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2}):''}`); //Ventas efectivo + monto inicial - monto salidas
 
         // doc.setDrawColor(0, 0, 0); 
@@ -1603,7 +1602,20 @@ class AperturarTurnosMovcaja extends React.Component{
             MFisicoTitleSection.width
         );
 
-        MFisicoTextoSection.write(`${this.state.MontoFinalEfectivoFisico != 0 ? "Arqueo                         "+this.state.dataPdf[0][0][0].Simbolo:''}`);
+        let MontoTotalFisico =  parseFloat(this.state.MontoFinalEfectivoFisico) + 
+                                parseFloat(this.state.MontoFinalTarjetaMasterCardFisico) + 
+                                parseFloat(this.state.MontoFinalTarjetaVisaFisico) +
+                                parseFloat(this.state.MontoFinalTarjetaAmericanFisico) + 
+                                parseFloat(this.state.MontoFinalOtraTarjetaFisico)
+
+        let MontoTotalSistema =  parseFloat(this.state.MontoFinalEfectivoSistema) + 
+                                parseFloat(this.state.MontoFinalTarjetaMasterCardSistema) + 
+                                parseFloat(this.state.MontoFinalTarjetaVisaSistema) +
+                                parseFloat(this.state.MontoFinalTarjetaAmericanSistema) + 
+                                parseFloat(this.state.MontoFinalOtraTarjetaSistema)
+
+        
+        MFisicoTextoSection.write(`${this.state.MontoFinalEfectivoFisico != 0 ? "Arqueo(Efec.EnCaja)  "+this.state.dataPdf[0][0][0].Simbolo:''}`);
         MFisicoNumberSection.write(`${this.state.MontoFinalEfectivoFisico != 0 ? this.state.MontoFinalEfectivoFisico.toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2}):''}`);
 
         MFisicoTextoSection.write(`${this.state.MontoFinalTarjetaMasterCardFisico != 0 ? "T. Mastercard              "+this.state.dataPdf[0][0][0].Simbolo:''}`);
@@ -1618,7 +1630,15 @@ class AperturarTurnosMovcaja extends React.Component{
         MFisicoTextoSection.write(`${this.state.MontoFinalOtraTarjetaFisico != 0 ? "Otra Tarjeta                 "+this.state.dataPdf[0][0][0].Simbolo:''}`);
         MFisicoNumberSection.write(`${this.state.MontoFinalOtraTarjetaFisico != 0 ? this.state.MontoFinalOtraTarjetaFisico.toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2}):''}`);
 
-        // doc.setDrawColor(0, 0, 0);
+
+        // MFisicoTextoSection.write(` `); 
+        // MFisicoNumberSection.write(` `); 
+
+        
+        // MFisicoTextoSection.write(`${MontoTotalFisico != 0 ? "MONTO TOTAL          "+this.state.dataPdf[0][0][0].Simbolo:''}`);
+        // MFisicoNumberSection.write(`${MontoTotalFisico != 0 ? (parseFloat(MontoTotalFisico)).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2}):''}`);
+
+        // doc.setDrawColor(0, 0, 0); MontoFinalEfectivoFisico
         // doc.line(4, MFisicoNumberSection.endY, 76, MFisicoNumberSection.endY);
 
         const DiferenciaTitleStyle = new Style(10, "bold", 1,'center');
@@ -1654,6 +1674,15 @@ class AperturarTurnosMovcaja extends React.Component{
             DiferenciaNumberStyle,
             DiferenciaTitleSection.width
         );
+        
+
+        DiferenciaTextoSection.write(`${MontoTotalSistema != 0 ? "M. TOTAL SISTEMA  "+this.state.dataPdf[0][0][0].Simbolo:''}`);
+        DiferenciaNumberSection.write(`${MontoTotalSistema != 0 ? (parseFloat(MontoTotalSistema)).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2}):''}`);
+
+
+        DiferenciaTextoSection.write(`${MontoTotalFisico != 0 ? "M. TOTAL FISICO    "+this.state.dataPdf[0][0][0].Simbolo:''}`);
+        DiferenciaNumberSection.write(`${MontoTotalFisico != 0 ? (parseFloat(MontoTotalFisico)).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2}):''}`);
+
 
         DiferenciaTextoSection.write(`${(this.state.MontoFinalEfectivoSistema - this.state.MontoFinalEfectivoFisico) != 0 ? "Efectivo                      "+this.state.dataPdf[0][0][0].Simbolo:''}`);
         DiferenciaNumberSection.write(`${(this.state.MontoFinalEfectivoSistema - this.state.MontoFinalEfectivoFisico) != 0 ? (this.state.MontoFinalEfectivoSistema - this.state.MontoFinalEfectivoFisico).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2}):''}`);
@@ -1698,7 +1727,7 @@ class AperturarTurnosMovcaja extends React.Component{
             // console.log("Redondeo RV Anulados: ",this.state.dataPdf[0][4][0].redondeoRVAnulados)
             // debugger
         RedondeoTextoSection.write(`Redondeo Comprobante Aceptados: ${this.state.dataPdf[0][3][0].redondeoRVAceptados.toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2})}`);
-        RedondeoTextoSection.write(`Redondeo Comprobante Anulados: ${this.state.dataPdf[0][4][0].redondeoRVAnulados.toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2})}`);
+        RedondeoTextoSection.write(`Redondeo Comprobante Anulados:  ${this.state.dataPdf[0][4][0].redondeoRVAnulados.toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2})}`);
 
 
         const CorrelativosTitleStyle = new Style(10, "bold", 1,'center');
