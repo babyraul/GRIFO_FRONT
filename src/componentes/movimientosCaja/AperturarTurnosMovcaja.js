@@ -1680,7 +1680,7 @@ class AperturarTurnosMovcaja extends React.Component{
         DiferenciaNumberSection.write(`${MontoTotalSistema != 0 ? (parseFloat(MontoTotalSistema)).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2}):''}`);
 
 
-        DiferenciaTextoSection.write(`${MontoTotalFisico != 0 ? "M. TOTAL FISICO    "+this.state.dataPdf[0][0][0].Simbolo:''}`);
+        DiferenciaTextoSection.write(`${MontoTotalFisico != 0 ? "M. TOTAL FISICO     "+this.state.dataPdf[0][0][0].Simbolo:''}`);
         DiferenciaNumberSection.write(`${MontoTotalFisico != 0 ? (parseFloat(MontoTotalFisico)).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2}):''}`);
 
 
