@@ -44,6 +44,7 @@ class RegistrosVentas extends Component {
   }
 
   async getVentas(Mes, Year) {
+    console.log("Mes: ", Mes, " Año: ", Year)
     await fetch(`/api/ventas/lista/${Mes + 1}/${Year}`)
       .then(response => response.json())
       .then(ventas => {
