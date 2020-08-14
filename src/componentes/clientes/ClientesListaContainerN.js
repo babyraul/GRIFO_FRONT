@@ -42,11 +42,11 @@ class ClientesListaContainer extends React.Component{
     listaClientes = async () =>{
             this.setState({loading:true, error:null});
             try {
-                debugger;
+                //debugger;
                 // const response = await fetch(`/api/clientes/${this.state.buscar}`);
                 const response = await fetch(`/api/clientes/emp/`,[]);
                 const data = await response.json();
-                console.log(data);
+                //console.log(data);
                 this.setState({
                     loading: false,
                     data: data,
@@ -316,7 +316,7 @@ class ClientesListaContainer extends React.Component{
                                     :
                                     <Modal  isOpen={this.state.modalIsOpen} onClose={this.handleCloseModal}
                                         title="NUEVO CLIENTE" >
-                                        <ClienteNuevo onClose={this.handleCloseModal} listaClientes={this.listaClientes}/>
+                                        <ClienteNuevo onClose={this.handleCloseModal} listaClientes={this.listaClientes} sw="1"/>
                                     </Modal>
 
                                 }

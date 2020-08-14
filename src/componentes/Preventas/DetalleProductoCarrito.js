@@ -23,7 +23,7 @@ class DetalleProductoCarrito extends React.Component {
                         ""+DetItem.IdStock+DetItem.IdTipoStock+DetItem.IdProducto+
                         DetItem.IdPresentacion+DetItem.IdPrecioPlantilla+DetItem.IdPrecio+
                         DetItem.IdAlmacen}
-                        bgcolor="#CEF6CE"
+                        bgcolor="#f78b2d"
                         className="trDetallePreventa"
                     >
                       <td style={{ padding: 0 }}>

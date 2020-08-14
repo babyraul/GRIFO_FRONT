@@ -22,37 +22,7 @@ class ListaProductos extends React.Component {
                     * *****************Y GRIS EN EL STOCK****************    */
                    (this.props.VenderConStock == 1)?
                    (
-                    <tr onClick={() => this.props.AddProductoInList(producto)} className="prodPreventaTr"
-                      key={""+producto.IdStock+producto.IdTipoStock+producto.IdProducto+
-                      producto.IdPresentacion+producto.IdPrecioPlantilla+producto.IdPrecio+
-                      producto.IdAlmacen} 
-                      title={producto.DescripcionProducto?producto.DescripcionProducto.concat(" ",producto.DescripcionUnidad)
-                      :producto.DescripcionUnidad}
-                    >
-                      <td style={{ fontSize: "14px" }}>
-                        {producto.NombreProducto} {producto.DescripcionUnidad} {producto.NombrePresentacion}
-                      </td>
-                      <td bgcolor="#01a59c" style={{ padding: 0 }}>
-                        <td>
-                          <label style={{ color: "white"}}>{producto.Simbolo}</label>
-                        </td>
-                        <td className="col-12">
-                          <div style={{ color: "white", textAlign: "end" }}>
-                            {Math.round(producto.Precio * 100) / 100}
-                          </div>
-                        </td>
-                      </td>
-                      <td style={{backgroundColor:"rgb(53,96,90,0.18)" , borderTop:"1px solid white"}}>
-                        <div style={{ textAlign: "end" }}>
-                          {this.props.StockDisponible(producto)
-                            .toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2})
-                          }
-                        </div>
-                      </td>
-                    </tr>
-                   ):
-                   (
-                    (this.props.StockDisponible(producto) > producto.StockMinimo) ? 
+                    (this.props.filtroTipoStock == 1)?
                       (
                         <tr onClick={() => this.props.AddProductoInList(producto)} className="prodPreventaTr"
                           key={""+producto.IdStock+producto.IdTipoStock+producto.IdProducto+
@@ -62,6 +32,101 @@ class ListaProductos extends React.Component {
                           :producto.DescripcionUnidad}
                         >
                           <td style={{ fontSize: "14px" }}>
+                            {producto.NombreProducto} {producto.DescripcionUnidad} {producto.NombrePresentacion}
+                          </td>
+                          <td bgcolor="#01a59c" style={{ padding: 0 }}>
+                            <td>
+                              <label style={{ color: "white"}}>{producto.Simbolo}</label>
+                            </td>
+                            <td className="col-12">
+                              <div style={{ color: "white", textAlign: "end" }}>
+                                {Math.round(producto.Precio * 100) / 100}
+                              </div>
+                            </td>
+                          </td>
+                          <td style={{backgroundColor:"rgb(53,96,90,0.18)" , borderTop:"1px solid white"}}>
+                            <div style={{ textAlign: "end" }}>
+                              {this.props.StockDisponible(producto)
+                                .toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2})
+                              }
+                            </div>
+                          </td>
+                        </tr>
+                      ):
+                      (
+                        <tr onClick={() => this.props.AddProductoInList(producto)} className="prodPreventaTr"
+                          key={""+producto.IdStock+producto.IdTipoStock+producto.IdProducto+
+                          producto.IdPresentacion+producto.IdPrecioPlantilla+producto.IdPrecio+
+                          producto.IdAlmacen} 
+                          title={producto.DescripcionProducto?producto.DescripcionProducto.concat(" ",producto.DescripcionUnidad)
+                          :producto.DescripcionUnidad}
+                        >
+                          <td bgcolor="#f78b2d" style={{  fontSize: "14px" }}>
+                            {producto.NombreProducto} {producto.DescripcionUnidad} {producto.NombrePresentacion}
+                          </td>
+                          <td bgcolor="#01a59c" style={{ padding: 0 }}>
+                            <td>
+                              <label style={{ color: "white"}}>{producto.Simbolo}</label>
+                            </td>
+                            <td className="col-12">
+                              <div style={{ color: "white", textAlign: "end" }}>
+                                {Math.round(producto.Precio * 100) / 100}
+                              </div>
+                            </td>
+                          </td>
+                          <td style={{backgroundColor:"rgb(53,96,90,0.18)" , borderTop:"1px solid white"}}>
+                            <div style={{ textAlign: "end" }}>
+                              {this.props.StockDisponible(producto)
+                                .toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2})
+                              }
+                            </div>
+                          </td>
+                        </tr>
+                      )
+                   ):
+                   (
+                    (this.props.StockDisponible(producto) > producto.StockMinimo) ? 
+                      (
+                        (this.props.filtroTipoStock == 1)?
+                        (
+                          <tr onClick={() => this.props.AddProductoInList(producto)} className="prodPreventaTr"
+                            key={""+producto.IdStock+producto.IdTipoStock+producto.IdProducto+
+                            producto.IdPresentacion+producto.IdPrecioPlantilla+producto.IdPrecio+
+                            producto.IdAlmacen} 
+                            title={producto.DescripcionProducto?producto.DescripcionProducto.concat(" ",producto.DescripcionUnidad)
+                            :producto.DescripcionUnidad}
+                          >
+                              <td style={{ fontSize: "14px" }}>
+                              {producto.NombreProducto} {producto.DescripcionUnidad} {producto.NombrePresentacion}
+                              </td>
+                              <td bgcolor="#01a59c" style={{ padding: 0 }}>
+                                <td>
+                                  <label style={{ color: "white"}}>{producto.Simbolo}</label>
+                                </td>
+                                <td className="col-12">
+                                  <div style={{ color: "white", textAlign: "end" }}>
+                                    {Math.round(producto.Precio * 100) / 100}
+                                  </div>
+                                </td>
+                              </td>
+                              <td style={{backgroundColor:"rgb(53,96,90,0.18)"}}>
+                                <div style={{ textAlign: "end" }}>
+                                  {this.props.StockDisponible(producto)
+                                    .toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2})
+                                  }
+                                </div>
+                              </td>
+                          </tr>
+                        ):
+                        (
+                          <tr onClick={() => this.props.AddProductoInList(producto)} className="prodPreventaTr"
+                          key={""+producto.IdStock+producto.IdTipoStock+producto.IdProducto+
+                          producto.IdPresentacion+producto.IdPrecioPlantilla+producto.IdPrecio+
+                          producto.IdAlmacen} 
+                          title={producto.DescripcionProducto?producto.DescripcionProducto.concat(" ",producto.DescripcionUnidad)
+                          :producto.DescripcionUnidad}
+                        >
+                            <td bgcolor="#f78b2d"  style={{ fontSize: "14px" }}>
                             {producto.NombreProducto} {producto.DescripcionUnidad} {producto.NombrePresentacion}
                             </td>
                             <td bgcolor="#01a59c" style={{ padding: 0 }}>
@@ -81,8 +146,10 @@ class ListaProductos extends React.Component {
                                 }
                               </div>
                             </td>
-                          </tr>
-                        ) : 
+                        </tr>
+                        )
+                        
+                      ) : 
                       /* ******SI ES MENOR, LAS CELDAS SE MUESTRAN ROJIZAS ******* */
                         (
                           <tr onClick={() => this.props.AddProductoInList(producto)} className="prodPreventaTr"
@@ -92,7 +159,7 @@ class ListaProductos extends React.Component {
                             title={producto.DescripcionProducto?producto.DescripcionProducto.concat(" ",producto.DescripcionUnidad)
                             :producto.DescripcionUnidad}
                           >
-                            <td style={{ fontSize: "14px" }} >
+                            <td bgcolor="#ffb3b3" style={{ fontSize: "14px" }} >
                               {producto.NombreProducto} {producto.DescripcionUnidad} {producto.NombrePresentacion}
                             </td>
                             <td bgcolor="#01a59c" style={{ padding: 0 }}>
@@ -105,7 +172,7 @@ class ListaProductos extends React.Component {
                                 </div>
                               </td>
                             </td>
-                              <td>
+                              <td bgcolor="#ffb3b3">
                                 <div style={{ textAlign: "end" }}>
                                   {this.props.StockDisponible(producto)
                                     .toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2})
