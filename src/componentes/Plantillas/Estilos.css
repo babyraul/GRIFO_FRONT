@@ -224,17 +224,20 @@
 .boton__outline-pequenoPreciosList {
   width: 80px;
   height: 35px;
-  border: 1px solid #5082ce;
-  background-color: white;
-  color: #000000;
+  border: #5082ce;
+  background-color: #5082ce;
+  color: white;
+
+  
+
   font-size: 12px;
   cursor: pointer;
 }
 
 .boton__outline-pequenoPreciosList:hover {
-  border-color: #5082ce;
-  background-color: #5082ce;
-  color: white;
+  border: 1px solid #5082ce;
+  background-color: white;
+  color: #000000;
 }
 
 .boton__outline-pequeno--y {
