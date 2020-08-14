@@ -568,11 +568,11 @@ class turnosDetalleList extends React.Component{
                                 parseFloat(item.MontoFinalTarjetaVisaFisico) +
                                 parseFloat(item.MontoFinalTarjetaAmericanFisico) + 
                                 parseFloat(item.MontoFinalOtraTarjetaFisico)
-        let MontoTotalSistema =  parseFloat(this.state.MontoFinalEfectivoSistema) + 
-                                parseFloat(this.state.MontoFinalTarjetaMasterCardSistema) + 
-                                parseFloat(this.state.MontoFinalTarjetaVisaSistema) +
-                                parseFloat(this.state.MontoFinalTarjetaAmericanSistema) + 
-                                parseFloat(this.state.MontoFinalOtraTarjetaSistema)
+        let MontoTotalSistema =  parseFloat(item.MontoFinalEfectivoSistema) + 
+                                parseFloat(item.MontoFinalTarjetaMasterCardSistema) + 
+                                parseFloat(item.MontoFinalTarjetaVisaSistema) +
+                                parseFloat(item.MontoFinalTarjetaAmericanSistema) + 
+                                parseFloat(item.MontoFinalOtraTarjetaSistema)
 
         MFisicoTextoSection.write(`${item.MontoFinalEfectivoFisico != 0 ? "Arqueo(Efec.EnCaja)  "+this.state.dataPdf[0][0][0].Simbolo:''}`);
         MFisicoNumberSection.write(`${item.MontoFinalEfectivoFisico != 0 ? (parseFloat(item.MontoFinalEfectivoFisico)).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2}):''}`);
@@ -631,8 +631,8 @@ class turnosDetalleList extends React.Component{
             DiferenciaNumberStyle,
             DiferenciaTitleSection.width
         );
-
-
+console.log(item)
+debugger
         DiferenciaTextoSection.write(`${MontoTotalSistema != 0 ? "MONTO TOTAL SISTEMA  "+this.state.dataPdf[0][0][0].Simbolo:''}`);
         DiferenciaNumberSection.write(`${MontoTotalSistema != 0 ? (parseFloat(MontoTotalSistema)).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2}):''}`);
 
