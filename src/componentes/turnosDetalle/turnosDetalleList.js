@@ -726,6 +726,7 @@ class turnosDetalleList extends React.Component{
             return <PageLoading/>;
         }
         return(
+            
             <React.Fragment>
                 <div id="productosContainer">
                     <div className="container">

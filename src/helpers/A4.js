@@ -80,12 +80,9 @@ export async function crearDocPDF(DetallesVenta, Venta) {
 
   ComprobanteSection.write([
     "R.U.C. " + Venta.Ruc,
-    " ",
-    Venta.TipoComprobante.toUpperCase(), //Desde la base de datos llega con factura de venta ya que así está en la tabla SUNAT de nuestra BD.
-                                         //¿Que se debe hacer para que muestre Factura Electronica? simplemente a todas las
-                                         // facturas de venta se les cambia el nombre?
-                                         // SELECT * FROM ERP.TipoDocumentosSunat;
-    " ",
+    // " ",
+    Venta.TipoComprobante.toUpperCase(), 
+    // " ",
     Venta.Serie.toUpperCase() + " - " + Venta.NumeroComprobante
   ]);
 

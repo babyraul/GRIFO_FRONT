@@ -11,7 +11,7 @@ import "react-table/react-table.css";
 import matchSorter from "match-sorter";
 import "react-moment";
 import moment from "moment";
-import { BotonCancelar } from "../../componentes/Plantillas/Botones";
+import { BotonCancelar2 } from "../../componentes/Plantillas/Botones";
 import { BotonLetras } from "../../componentes/Plantillas/Botones";
 import { withRouter } from "react-router-dom";
 import PageLoading from "../../componentes/PageLoading";
@@ -643,11 +643,11 @@ class DetalleRegistroVenta extends Component {
         /> */}
 
         <div className="detalles__venta">
-            <BotonCancelar
+            <BotonCancelar2
                 to="/registrosventas"
                 title="Lista de Ventas"
                 tabindex="0"
-              ></BotonCancelar>
+              ></BotonCancelar2>
           <div className="opciones__venta">
           <h4 className="mr-5 align-self-center">
               {String(this.state.Venta.Serie).toUpperCase() +
