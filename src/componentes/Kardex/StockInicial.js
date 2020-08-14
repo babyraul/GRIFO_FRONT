@@ -238,19 +238,18 @@ class StockInicial extends React.Component{
             return(
                 <React.Fragment>
 
-                    <div className="preventa__cliente mt-1">
+                    <div className="ProcesarBoton mt-1">
                         <BotonCancelar 
                             onClick={this.props.history.goBack}
-                            className="mr-2 ml-4"
+                            className="ml-4"
                         />
-
                         <BotonLetras
                             onClick={()=>this.ProcesarTodo()}
-                            className="mt-1"
+                            className="mr-4"
                         >Procesar Todo
                         </BotonLetras>
-                    </div>
-                    
+                    </div>   
+
                     <div className="kardex__container">
 
                         <div className="kardex">
