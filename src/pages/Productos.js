@@ -132,7 +132,8 @@ class Productos extends React.Component {
     doc.setFontType("bold");
     doc.text("REPORTE DE PRODUCTOS", 115, 10);
     doc.setFontType("normal");
-
+    console.log(this.state.data)
+    debugger
     //Calcular los precios sin igv y con igv
     doc.autoTable({
       startY: 15,

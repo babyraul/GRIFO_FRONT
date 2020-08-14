@@ -226,6 +226,50 @@ function ProductosUI(props) {
             {
               columns: [
                 {
+                  Header: "Opciones",
+                  id: "id",
+                  width: 130,
+                  accessor: d => d.id,
+                  filterMethod: (filter, rows) =>
+                    matchSorter(rows, filter.value, {
+                      keys: ["id"]
+                    }),
+                  Cell: f => {
+                    return (
+                      <div align="center">
+                        <LinkButton
+                          to={`/productos/edit/${f.value}`}
+                          className="boton__outline-pequeno--y"
+                          onClick={props.handleOnClickProducto(f.original.id)}
+                        >
+                          {<i className="fas fa-edit"></i>}
+                        </LinkButton>
+                        {/* <button
+                          id={f.value}
+                          value={f.original.id}
+                          type="button"
+                          className="btn btn-outline-primary pr-2"
+                          onClick={props.handleOnClickProducto(f.original.id)}
+                        >
+                          {<i className="fas fa-edit"></i>}
+                        </button> */}
+
+                        <button
+                          id={f.value}
+                          value={f.original.id}
+                          type="button"
+                          className="boton__outline-pequeno--r ml-3"
+                          onClick={props.handleOnDeleteProducto(f.original.id)}
+                        >
+                          {<i className="fas fa-trash-alt"></i>}
+                        </button>
+                      </div>
+                    );
+                  },
+
+                  filterAll: true
+                },
+                {
                   Header: "Código",
                   id: "codigo",
                   width:90,
@@ -336,50 +380,8 @@ function ProductosUI(props) {
                       keys: ["tipo_de_afectacion_IGV"]
                     }),
                   filterAll: true
-                },
-                {
-                  Header: "Opciones",
-                  id: "id",
-                  accessor: d => d.id,
-                  filterMethod: (filter, rows) =>
-                    matchSorter(rows, filter.value, {
-                      keys: ["id"]
-                    }),
-                  Cell: f => {
-                    return (
-                      <div align="center">
-                        <LinkButton
-                          to={`/productos/edit/${f.value}`}
-                          className="boton__outline-pequeno--y"
-                          onClick={props.handleOnClickProducto(f.original.id)}
-                        >
-                          {<i className="fas fa-edit"></i>}
-                        </LinkButton>
-                        {/* <button
-                          id={f.value}
-                          value={f.original.id}
-                          type="button"
-                          className="btn btn-outline-primary pr-2"
-                          onClick={props.handleOnClickProducto(f.original.id)}
-                        >
-                          {<i className="fas fa-edit"></i>}
-                        </button> */}
-
-                        <button
-                          id={f.value}
-                          value={f.original.id}
-                          type="button"
-                          className="boton__outline-pequeno--r ml-3"
-                          onClick={props.handleOnDeleteProducto(f.original.id)}
-                        >
-                          {<i className="fas fa-trash-alt"></i>}
-                        </button>
-                      </div>
-                    );
-                  },
-
-                  filterAll: true
                 }
+                
               ]
             }
           ]}
