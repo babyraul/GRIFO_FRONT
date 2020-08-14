@@ -118,7 +118,7 @@ class StockInicial extends React.Component{
                     IdUnidad: null,
                     IdStock: item.IdStock,
                     Cantidad: parseFloat(item.Stock),
-                    Precio: item.Precio,
+                    Precio: parseFloat(item.Precio),
                     Total: parseFloat(item.Precio) * parseFloat(item.Stock),
                 })
             };
@@ -224,7 +224,7 @@ class StockInicial extends React.Component{
     };
 
     render(){
-        console.log(this.state.data)
+        //console.log(this.state.data)
         if (this.state.data.length == 0) {
             return(
                 <React.Fragment>
@@ -292,16 +292,7 @@ class StockInicial extends React.Component{
                                             headerClassName: "",
                                             width:100,
                                             accessor: d => d.Precio,
-                                            filterMethod: (filter, rows) =>
-                                              matchSorter(rows, filter.value, { keys: ["Precio"] }),
-                                            filterAll: true,
-                                            getProps: (state, rowInfo, column) => {
-                                                return {
-                                                  style: {
-                                                    textAlign: "right"                       
-                                                  }
-                                                };
-                                            }
+                                            Cell:this.renderEditable
                                         },
                                         {
                                             filterable:false,
