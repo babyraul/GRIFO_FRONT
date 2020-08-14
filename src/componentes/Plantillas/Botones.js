@@ -56,7 +56,7 @@ export const BotonCancelar = botonGenerator (
                                               "Cancelar"
                                             );
 export const BotonCancelar2 = botonGenerator (
-                                              "boton__pequeno--y",
+                                              "boton__pequeno--y2",
                                               (<i className="fas fa-arrow-left"/>),
                                               "Cancelar"
                                             );

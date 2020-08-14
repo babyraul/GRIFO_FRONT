@@ -206,6 +206,21 @@
   opacity: 0.6;
 }
 
+.boton__pequeno--y2 {
+  width: 62px;
+  height: 47px;
+
+  border: none;
+  background-color: #ab7437;
+  color: white;
+  font-size: 31px;
+  padding: 0;
+}
+
+.boton__pequeno--y2 :hover {
+  opacity: 0.6;
+}
+
 .boton__pequeno--g {
   width: 62px;
   height: 47px;
