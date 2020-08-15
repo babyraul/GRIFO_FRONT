@@ -1425,7 +1425,7 @@ class AperturarTurnosMovcaja extends React.Component{
         // doc.setDrawColor(0, 0, 0); 
         // doc.line(4, usuarioSection.endY, 76, usuarioSection.endY); supervisor
 
-        const MontosStyle = new Style(9, "bold", 1.3, 'center');
+        const MontosStyle = new Style(10, "bold", 1.3, 'center');
         const MontosSection = new Section(
             doc,
             3,
