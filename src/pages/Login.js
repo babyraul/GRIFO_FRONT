@@ -4,7 +4,7 @@ import Notify from "../componentes/Notify";
 import useLogin from "../helpers/useLogin";
 import "./styles/Login.css";
 import logo from "../componentes/images/mifacturaperu.png";
-import publicidad from "../pages/images/login.jpg";
+// import publicidad from "../pages/images/login.jpg";
 
 const Login = ({ location }) => {
   const login = useLogin();
@@ -29,9 +29,9 @@ const Login = ({ location }) => {
   return (
     <div className="login__padre">
       <div id="login__body">
-        <div className="login__publicidad">
+        {/* <div className="login__publicidad">
           <img src={publicidad} />
-        </div>
+        </div> */}
 
         <div className="login__principal">
           <div className="login__hijo__central">
@@ -84,11 +84,10 @@ const Login = ({ location }) => {
 
       <div id="login__footer">
         <div>
-          <span className="align-self-center mb-2 mr-5">
-            Contáctanos por los Teléfonos: (076) 633354 / 933 386 658 / 976 855
-            366
-          </span>
+          <span className="align-self-center mb-2">
+            Contáctanos (076) 283681 / 933 386 658</span>
         </div>
+        
         <div className="d-flex align-items-center mt-2">
           <span className="align-self-center mr-1">Powered by</span>
           <a
