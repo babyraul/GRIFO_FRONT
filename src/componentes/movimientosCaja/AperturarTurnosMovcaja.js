@@ -1425,13 +1425,13 @@ class AperturarTurnosMovcaja extends React.Component{
         // doc.setDrawColor(0, 0, 0); 
         // doc.line(4, usuarioSection.endY, 76, usuarioSection.endY); supervisor
 
-        const MontosStyle = new Style(9, "normal", 1.3, 'center');
+        const MontosStyle = new Style(9, "bold", 1.3, 'center');
         const MontosSection = new Section(
             doc,
             3,
             usuarioSection.endY + 2,
             MontosStyle,
-            usuarioSection.width,
+            pageWidth - 6,
             null,
             1
         );
@@ -1517,7 +1517,7 @@ class AperturarTurnosMovcaja extends React.Component{
             3,
             TotalSection.endY + 4,
             EfectivoEnCajaStyle,
-            TotalSection.width,
+            pageWidth - 6,
             null,
             1
         );
@@ -1575,7 +1575,8 @@ class AperturarTurnosMovcaja extends React.Component{
             3,
             DatosNumberSection.endY + 4,
             MFisicoTitleStyle,
-            DatosNumberSection.width,null,
+            pageWidth - 6,
+            null,
             1
         );
 
@@ -1647,7 +1648,7 @@ class AperturarTurnosMovcaja extends React.Component{
             3,
             MFisicoNumberSection.endY + 4,
             DiferenciaTitleStyle,
-            MFisicoNumberSection.width,
+            pageWidth - 6,
             null,
             1
         );
@@ -1708,7 +1709,7 @@ class AperturarTurnosMovcaja extends React.Component{
             3,
             DiferenciaTextoSection.endY + 4,
             RedondeoTitleStyle,
-            DiferenciaTextoSection.width,
+            pageWidth - 6,
             null,
             1
         );
@@ -1736,7 +1737,7 @@ class AperturarTurnosMovcaja extends React.Component{
             3,
             RedondeoTextoSection.endY + 4,
             CorrelativosTitleStyle,
-            RedondeoTextoSection.width,
+            pageWidth - 6,
             null,
             1
         );
