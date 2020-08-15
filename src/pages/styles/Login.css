@@ -118,12 +118,10 @@
   padding-top: 0px;
 }
 .mr-1{
-  font-size:x-small ;
-}
-
-}
+  font-size:x-small ;}
 
 @media (max-width: 700px){
+
   #login__body .login__hijo__central > div > img{
     height: 20vh;
     min-height: 130px;}
@@ -133,9 +131,8 @@
     flex-direction: column;
     justify-content: space-around;
     align-items: center;
-    width: 100%;
+    width: 100%;}
     
-  }
   #login__body .login__container{
     padding: 15px 40px;
    
@@ -181,5 +178,4 @@
   #login__body .login__principal {
     flex-basis: 40%;}
 
-}
 
