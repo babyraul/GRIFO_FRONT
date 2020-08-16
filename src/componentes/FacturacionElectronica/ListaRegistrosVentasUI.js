@@ -384,7 +384,7 @@ const RegistrosVentasUI = props => {
           </div> */}
           <div className="p-1" >
             <button
-              className="btn btn-outline-danger ml-1 mr-1"
+              className="btn btn-outline-danger"
               onClick={e => props.pdfViewer(props.reportePLE)}
               title="Exportar a PDF"
               hidden={!props.mostrarBotonesImpresion} disabled={!props.mostrarBotonesImpresion}
