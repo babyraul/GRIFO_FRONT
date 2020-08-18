@@ -101,7 +101,7 @@ class turnosDetalle extends React.Component{
                 loading: false,
                 dataCaj: data
             })
-           //console.log(data)
+           console.log(data)
         }catch(error){
             this.setState({loading: false, error: error})
         }
