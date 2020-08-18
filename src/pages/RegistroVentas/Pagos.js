@@ -120,11 +120,16 @@ class Pagos extends Component {
     let totalUnDecimal = this.decimalAdjust('floor',VentaCalculada.Total, -1)// * 100) / 100
     this.state.Pagos.map((pago) => {
       if(pago.IdTipoPago == 1 && this.state.Pagos.length == 1){
-        console.log("Calcular Redondeo entre: ",round(VentaCalculada.Total,2)," - ", totalUnDecimal," = ",round(round(VentaCalculada.Total,2) - totalUnDecimal.toFixed(1),2 ))
-        this.setState({
-          Redondeo: round(round(VentaCalculada.Total,2) - totalUnDecimal.toFixed(1),2 )
-        })
-
+        console.log(round(VentaCalculada.Total,2))
+        if( (round(VentaCalculada.Total,2) * 100) % 10 == 0 ){ //numero - Math.floor(numero) == 0
+          console.log("No aplicar redondeo")
+        }else{
+          console.log("Calcular Redondeo entre: ",round(VentaCalculada.Total,2)," - ", totalUnDecimal," = ",round(round(VentaCalculada.Total,2) - totalUnDecimal.toFixed(1),2 ))
+          debugger
+          this.setState({
+            Redondeo: round(round(VentaCalculada.Total,2) - totalUnDecimal.toFixed(1),2 )
+          })
+        }
       }
     })
     debugger
