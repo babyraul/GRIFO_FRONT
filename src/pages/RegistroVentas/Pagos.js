@@ -475,6 +475,9 @@ class Pagos extends Component {
 
   async registrarVenta(ventaCalculada) {
     await this.VerificarRedondeo(ventaCalculada);
+    console.log("ventaCalculada: ",ventaCalculada)
+    console.log("this.state: ",this.state)
+    debugger
     try {
       const response = await fetch("/api/ventas/new", {
         method: "POST",
@@ -508,7 +511,8 @@ class Pagos extends Component {
           PorcentajeDescuento: ventaCalculada.PorcentajeDescuento,
           IVAP: ventaCalculada.IVAP,
           TasaIVAP: ventaCalculada.TasaIVAP,
-          
+          TasaISC: ventaCalculada.ISC,
+
           Redondeo: this.state.Redondeo
         }),
         headers: {
@@ -529,7 +533,7 @@ class Pagos extends Component {
         Notify("ERROR " + error, "error");
       } else {
         const [{ IdRegistroVenta }] = table_data;
-
+        debugger
         this.setState({ IdRegistroVenta: IdRegistroVenta });
         
         await this.registrarPago(IdRegistroVenta);
@@ -633,7 +637,8 @@ class Pagos extends Component {
   }
 
   async saveDetalleVale(detallesCalculados, IdVale) {
-    
+    console.log("detallesCalculados: ", detallesCalculados)
+    debugger
     const Items = detallesCalculados.Items.map((detalle) => {
       return [
         IdVale,
@@ -650,13 +655,13 @@ class Pagos extends Component {
         detalle.IGV,
         detalle.ICBPER,
         detalle.IVAP,
-        detalle.TasaISC,
+        detalle.TasaISC, //detalles.TasaISC
         detalle.ValorUnitario,
         detalle.DescuentoSI,
         detalle.Gratuito,
       ];
     });
-
+    debugger
     console.log(Items);
 
     try {
@@ -711,7 +716,7 @@ class Pagos extends Component {
   }
 
   async getVale(IdVale) {
-    
+    console.log()
     try {
       const response = await fetch(`/api/vales/get/${IdVale}`);
       const Venta = await response.json();
@@ -719,6 +724,8 @@ class Pagos extends Component {
         Venta: Venta.respuesta[0],
         isLoading: false,
       });
+      console.log(Venta.respuesta[0])
+      debugger
       Notify("¡CORRECTO! Venta Registrada");
       return Venta.respuesta[0];
     } catch (error) {

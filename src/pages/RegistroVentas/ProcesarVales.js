@@ -1238,7 +1238,7 @@ async handleGenerarPreProcesarVales(IdPreProcesarVale){
 
 GenerarPreProcesarVales = async(IdPreProcesarVale) => {
   // console.log(IdPreProcesarVale)
-  
+  debugger
   this.setState({ loading: true, error: null });
   if (this.state.dataProductosMostrar.productosVale.length == 0) {
     notificationPreProcesarValeVacia()
@@ -1249,6 +1249,7 @@ GenerarPreProcesarVales = async(IdPreProcesarVale) => {
           notificationBoletaVarios()
       }else{
           try {
+            
               fetch(`/api/vales/GenerarPreProcesarVale/${IdPreProcesarVale}`,{
                   method:"PUT",
                   body: JSON.stringify({
@@ -1269,9 +1270,11 @@ GenerarPreProcesarVales = async(IdPreProcesarVale) => {
                       Estado:"GENERADO"
                   })
                   console.log(respuesta)
+                  debugger
                   Notify("Procesando... por favor esperar","warning",2000);
                   const ventacalculada = await this.calcularVenta(respuesta) //Descuento = Input Descuento
                   // console.log("ventacalculada ", ventacalculada)
+                  debugger
                   await this.registrarVenta(ventacalculada)
                   
               }) // /pagos/${IdPreProcesarVale}
@@ -1319,7 +1322,9 @@ async registrarVenta(ventaCalculada) {
       Gratuitas: ventaCalculada.Gratuitas,
       PorcentajeDescuento: ventaCalculada.PorcentajeDescuento,
       IVAP: ventaCalculada.IVAP,
-      TasaIVAP: ventaCalculada.TasaIVAP
+      TasaIVAP: ventaCalculada.TasaIVAP,
+      TasaISC: ventaCalculada.ISC,
+      Redondeo: 0 //Ya que deivy comenta que no importa el redondeo al procesar productos
     }),
     headers: {
       Accept: "application/json",

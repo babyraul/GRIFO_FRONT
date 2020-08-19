@@ -409,7 +409,7 @@ class RegistrosVentas extends Component {
     const ff = moment(new Date());
     const fi = moment(objAnular.items[0].FechaEmision,'DD-MM-YYYY')
     const diferencia = ff.diff(fi, 'days')
-    // await this.RestarMontoComoMovimientoSalida(objAnular); //Si está bien, comentar y descomentar despues del if(rpta.success){
+    await this.RestarMontoComoMovimientoSalida(objAnular); //Si está bien, comentar y descomentar despues del if(rpta.success){
       debugger
     // console.log("Anulación del comprobante: " + objAnular.items[0].Serie + " - " + objAnular.items[0].NroComprobante)
     // console.log(objAnular.cabecera.IdRegistroVenta)
@@ -437,7 +437,7 @@ class RegistrosVentas extends Component {
 
         if(rpta.success){
           // Aqui realizar el movimiento de salida con ese IdRegistroVenta (objAnular.cabecera.IdRegistroVenta)
-          await this.RestarMontoComoMovimientoSalida(objAnular); //Si todo sale bien, resta el monto del registro de venta al monto total del turno.
+          // await this.RestarMontoComoMovimientoSalida(objAnular); //Si todo sale bien, resta el monto del registro de venta al monto total del turno.
 
           // await this.getVentas(this.state.Mes,this.state.Year, this.state.IdSucursal); 
           await this.getVentas2(this.state.fechaBusqueda, this.state.IdSucursal);  

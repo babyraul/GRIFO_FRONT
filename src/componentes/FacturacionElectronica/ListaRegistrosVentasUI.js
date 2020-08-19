@@ -752,7 +752,7 @@ const RegistrosVentasUI = props => {
                 {
                   Header: "Redondeo",
                   id: "Redondeo",
-                  accessor: d => d.Redondeo.toLocaleString("en", { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
+                  accessor: d => d.Redondeo == null ? '0.00':d.Redondeo.toLocaleString("en", { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
                   filterMethod: (filter, rows) =>
                     matchSorter(rows, filter.value, {
                       keys: ["Redondeo"]
