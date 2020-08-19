@@ -274,7 +274,7 @@ class PreProcesarValesEdit extends React.Component{
       }
 
       async getDetallePreProcesarVales(IdPreProcesarVale) {
-
+        
         try {
           const response = await fetch(`/api/gestionPreProcesarVales/detallepreProcesarVale/${IdPreProcesarVale}`);
           const data = await response.json();
@@ -760,7 +760,9 @@ ActualizarStockValePreProcesarVale = async( item,variacionStock ) => {
       Gratuitas: ventaCalculada.Gratuitas,
       PorcentajeDescuento: ventaCalculada.PorcentajeDescuento,
       IVAP: ventaCalculada.IVAP,
-      TasaIVAP: ventaCalculada.TasaIVAP
+      TasaIVAP: ventaCalculada.TasaIVAP,
+      TasaISC: ventaCalculada.ISC,
+      Redondeo: 0
           }),
           headers: {
             Accept: "application/json",

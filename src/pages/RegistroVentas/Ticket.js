@@ -27,6 +27,8 @@ async function printTicket(DetallesVenta, Venta) {
     };
   });
 
+  debugger
+
   const mmPageSize = [80, 3276];
   const ptPageSize = mmPageSize.map(coord => coord * 2.83465);
 
@@ -260,6 +262,7 @@ async function printTicket(DetallesVenta, Venta) {
       minimumFractionDigits: 2,
       maximumFractionDigits: 2
     }) || "0.00";
+    debugger
   let Redondeo =
   "- "+(Venta.Redondeo).toLocaleString("en", {
       minimumFractionDigits: 2,
