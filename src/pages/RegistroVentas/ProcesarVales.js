@@ -1673,11 +1673,12 @@ if (filtrarProductos.length === 0) {
                                   {/* *************************
                                       ***BUSCAR CLIENTE POR DOC**
                                       ***************************/}
-                                      <BotonCancelar 
+                                      {/* <BotonCancelar 
                                           onClick={()=>this.props.history.goBack()}
                                           className="mb-2 mt-2"
-                                      />
+                                      /> */}
                                     <BuscarClientePorDoc
+                                      goBack={this.props.history.goBack}
                                         DocChange={this.DocChange}
                                         Documento={this.state.Documento}
                                         setActiveInputDoc={this.setActiveInputDoc}
@@ -1928,11 +1929,12 @@ if (filtrarProductos.length === 0) {
                                   {/* *************************
                                       ***BUSCAR CLIENTE POR DOC**
                                       ***************************/}
-                                      <BotonCancelar 
+                                      {/* <BotonCancelar 
                                         onClick={()=>this.props.history.goBack()}
                                         className="mb-2 mt-2"
-                                    />
+                                    /> */}
                                     <BuscarClientePorDoc
+                                      goBack={this.props.history.goBack}
                                         DocChange={this.DocChange}
                                         Documento={this.state.Documento}
                                         setActiveInputDoc={this.setActiveInputDoc}
