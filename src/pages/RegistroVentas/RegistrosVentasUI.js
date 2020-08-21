@@ -25,10 +25,10 @@ function getDataExportExcel(dataSet) {
           title: "FechaEmision",
           width: { wpx: 100 }
         },
-        {
-          title: "FechaVencimiento",
-          width: { wpx: 100 }
-        },
+        // {
+        //   title: "FechaVencimiento",
+        //   width: { wpx: 100 }
+        // },
         {
           title: "TipoComprobante",
           width: { wpx: 100 }
@@ -54,7 +54,23 @@ function getDataExportExcel(dataSet) {
           width: { wpx: 200 }
         },
         {
-          title: "Exportacion",
+          title: "Estado del Comprobante",
+          width: { wpx: 100 }
+        },
+        {
+          title: "Modalidad de Pago",
+          width: { wpx: 100 }
+        },
+        {
+          title: "Cantidad de Días",
+          width: { wpx: 100 }
+        },
+        {
+          title: "Fecha Pago Crédito",
+          width: { wpx: 100 }
+        },
+        {
+          title: "Exportación",
           width: { wpx: 100 }
         },
         {
@@ -83,6 +99,14 @@ function getDataExportExcel(dataSet) {
         },
         {
           title: "Total",
+          width: { wpx: 100 }
+        },
+        {
+          title: "Redondeo",
+          width: { wpx: 100 }
+        },
+        {
+          title: "TotalRedondeo",
           width: { wpx: 100 }
         },
         {
@@ -121,12 +145,12 @@ function getDataExportExcel(dataSet) {
               fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
             }
           },
-          {
-            value: row.FechaVencimiento,
-            style: {
-              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
-            }
-          },
+          // {
+          //   value: row.FechaVencimiento,
+          //   style: {
+          //     fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+          //   }
+          // },
           {
             value: row.TipoComprobante,
             style: {
@@ -163,6 +187,34 @@ function getDataExportExcel(dataSet) {
               fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
             }
           },
+
+
+          {
+            value: row.Estado,
+            style: {
+              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+            }
+          },
+          {
+            value: row.IdModalidadPago,
+            style: {
+              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+            }
+          },
+          {
+            value: row.CantidadDiasCredito,
+            style: {
+              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+            }
+          },
+          {
+            value: row.FechaPago,
+            style: {
+              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+            }
+          },
+
+
           {
             value: row.Exportacion || 0.0,
             style: {
@@ -207,6 +259,18 @@ function getDataExportExcel(dataSet) {
           },
           {
             value: row.Total || 0.0,
+            style: {
+              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+            }
+          },
+          {
+            value: row.Redondeo || 0.0,
+            style: {
+              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+            }
+          },
+          {
+            value: row.TotalRedondeo || 0.0,
             style: {
               fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
             }
@@ -317,6 +381,7 @@ const RegistrosVentasUI = props => {
         </div>
         <ReactTable
           id="ventas"
+          // width='1720'
           data={props.ventas}
           filterable
           defaultFilterMethod={(filter, row) =>
@@ -328,6 +393,8 @@ const RegistrosVentasUI = props => {
                 {
                   Header: "Opciones",
                   id: "IdRegistroVenta",
+                  width:90,
+                  filterable: false,
                   accessor: d => d.IdRegistroVenta,
                   filterMethod: (filter, rows) =>
                     matchSorter(rows, filter.value, {
@@ -371,6 +438,7 @@ const RegistrosVentasUI = props => {
                 {
                   Header: "Cliente",
                   id: "RazonSocial",
+                  width:290,
                   accessor: d => d.RazonSocial,
                   filterMethod: (filter, rows) =>
                     matchSorter(rows, filter.value, { keys: ["RazonSocial"] }),
@@ -387,26 +455,9 @@ const RegistrosVentasUI = props => {
                   }
                 },
                 {
-                  Header: "Fecha",
-                  id: "FechaEmision",
-                  accessor: d => moment(d.FechaEmision).format("DD-MM-YYYY"),
-                  filterMethod: (filter, rows) =>
-                    matchSorter(rows, filter.value, { keys: ["FechaEmision"] }),
-                  filterAll: true,
-                  getProps: (state, rowInfo, column) => {
-                    return {
-                      style: {
-                        background:
-                          rowInfo && rowInfo.row.Estado === "ANULADA"
-                            ? "#ffcccc"
-                            : null
-                      }
-                    };
-                  }
-                },
-                {
                   Header: "Sucursal",
                   id: "Sucursal",
+                  width:120,
                   accessor: d => d.Sucursal,
                   filterMethod: (filter, rows) =>
                     matchSorter(rows, filter.value, { keys: ["Sucursal"] }),
@@ -423,8 +474,28 @@ const RegistrosVentasUI = props => {
                   }
                 },
                 {
+                  Header: "Fecha Emisión",
+                  id: "FechaEmision",
+                  width:100,
+                  accessor: d => moment(d.FechaEmision).format("DD-MM-YYYY"),
+                  filterMethod: (filter, rows) =>
+                    matchSorter(rows, filter.value, { keys: ["FechaEmision"] }),
+                  filterAll: true,
+                  getProps: (state, rowInfo, column) => {
+                    return {
+                      style: {
+                        background:
+                          rowInfo && rowInfo.row.Estado === "ANULADA"
+                            ? "#ffcccc"
+                            : null
+                      }
+                    };
+                  }
+                },
+                {
                   Header: "Modalidad Pago",
                   id: "IdModalidadPago",
+                  width:100,
                   accessor: d => d.IdModalidadPago,
                   filterMethod: (filter, rows) =>
                     matchSorter(rows, filter.value, {
@@ -443,8 +514,47 @@ const RegistrosVentasUI = props => {
                   }
                 },
                 {
+                  Header: "Días Crédito",
+                  id: "CantidadDiasCredito",
+                  width:120,
+                  accessor: d => d.CantidadDiasCredito,
+                  filterMethod: (filter, rows) =>
+                    matchSorter(rows, filter.value, { keys: ["CantidadDiasCredito"] }),
+                  filterAll: true,
+                  getProps: (state, rowInfo, column) => {
+                    return {
+                      style: {
+                        background:
+                          rowInfo && rowInfo.row.Estado === "ANULADA"
+                            ? "#ffcccc"
+                            : null
+                      }
+                    };
+                  }
+                },
+                {
+                  Header: "Fecha de Pago",
+                  id: "FechaPago",
+                  width:120,
+                  accessor: d => d.FechaPago != '-' ? moment(d.FechaPago).format("DD-MM-YYYY") : '-',
+                  filterMethod: (filter, rows) =>
+                    matchSorter(rows, filter.value, { keys: ["FechaPago"] }),
+                  filterAll: true,
+                  getProps: (state, rowInfo, column) => {
+                    return {
+                      style: {
+                        background:
+                          rowInfo && rowInfo.row.Estado === "ANULADA"
+                            ? "#ffcccc"
+                            : null
+                      }
+                    };
+                  }
+                },
+                {
                   Header: "Estado",
                   id: "Estado",
+                  width:100,
                   accessor: d => d.Estado,
                   filterMethod: (filter, rows) =>
                     matchSorter(rows, filter.value, {
@@ -465,6 +575,7 @@ const RegistrosVentasUI = props => {
                 {
                   Header: "Tipo Comprobante",
                   id: "TipoComprobante",
+                  width:110,
                   accessor: d => d.TipoComprobante,
                   filterMethod: (filter, rows) =>
                     matchSorter(rows, filter.value, {
@@ -485,6 +596,7 @@ const RegistrosVentasUI = props => {
                 {
                   Header: "Serie",
                   id: "Serie",
+                  width:90,
                   accessor: d => d.Serie,
                   filterMethod: (filter, rows) =>
                     matchSorter(rows, filter.value, {
@@ -505,6 +617,7 @@ const RegistrosVentasUI = props => {
                 {
                   Header: "Numero Comprobante",
                   id: "NumeroComprobante",
+                  width:90,
                   accessor: d => d.NumeroComprobante,
                   filterMethod: (filter, rows) =>
                     matchSorter(rows, filter.value, {
@@ -525,6 +638,7 @@ const RegistrosVentasUI = props => {
                 {
                   Header: "Moneda",
                   id: "Abreviatura",
+                  width:90,
                   accessor: d => d.Abreviatura,
                   filterMethod: (filter, rows) =>
                     matchSorter(rows, filter.value, {
@@ -545,6 +659,7 @@ const RegistrosVentasUI = props => {
                 {
                   Header: "Total",
                   id: "Total",
+                  width:90,
                   accessor: d =>
                     d.Total.toLocaleString("en", {
                       minimumFractionDigits: 2,
@@ -568,8 +683,51 @@ const RegistrosVentasUI = props => {
                   }
                 },
                 {
+                  Header: "Redondeo",
+                  id: "Redondeo",
+                  accessor: d => d.Redondeo == null ? '0.00':d.Redondeo.toLocaleString("en", { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
+                  filterMethod: (filter, rows) =>
+                    matchSorter(rows, filter.value, {
+                      keys: ["Redondeo"]
+                    }),
+                  filterAll: true,
+                  getProps: (state, rowInfo, column) => {
+                    return {
+                      style: {
+                        textAlign: "right",
+                        background:
+                          rowInfo && rowInfo.row.Estado === "ANULADA"
+                            ? "#ffcccc"
+                            : null
+                      }
+                    };
+                  }
+                },
+                {
+                  Header: "TotalRedondeo",
+                  id: "TotalRedondeo",
+                  accessor: d => d.TotalRedondeo.toLocaleString("en", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) ? d.TotalRedondeo.toLocaleString("en", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : 0.0,
+                  filterMethod: (filter, rows) =>
+                    matchSorter(rows, filter.value, {
+                      keys: ["TotalRedondeo"]
+                    }),
+                  filterAll: true,
+                  getProps: (state, rowInfo, column) => {
+                    return {
+                      style: {
+                        textAlign: "right",
+                        background:
+                          rowInfo && rowInfo.row.Estado === "ANULADA"
+                            ? "#ffcccc"
+                            : null
+                      }
+                    };
+                  }
+                },
+                {
                   Header: "Gravadas",
                   id: "Gravadas",
+                  width:90,
                   accessor: d =>
                     d.Gravadas.toLocaleString("en", {
                       minimumFractionDigits: 2,
@@ -595,6 +753,7 @@ const RegistrosVentasUI = props => {
                 {
                   Header: "Exoneradas",
                   id: "Exoneradas",
+                  width:90,
                   accessor: d =>
                     d.Exoneradas.toLocaleString("en", {
                       minimumFractionDigits: 2,
@@ -620,6 +779,7 @@ const RegistrosVentasUI = props => {
                 {
                   Header: "Inafectas",
                   id: "Inafectas",
+                  width:90,
                   accessor: d =>
                     d.Inafectas.toLocaleString("en", {
                       minimumFractionDigits: 2,
@@ -645,6 +805,7 @@ const RegistrosVentasUI = props => {
                 {
                   Header: "IGV",
                   id: "IGV",
+                  width:90,
                   accessor: d =>
                     d.IGV.toLocaleString("en", {
                       minimumFractionDigits: 2,
@@ -670,6 +831,7 @@ const RegistrosVentasUI = props => {
                 {
                   Header: "ICBPER",
                   id: "ICBPER",
+                  width:90,
                   accessor: d =>
                     d.ICBPER.toLocaleString("en", {
                       minimumFractionDigits: 2,
@@ -695,6 +857,7 @@ const RegistrosVentasUI = props => {
                 {
                   Header: "Descuento",
                   id: "DescuentoTotal",
+                  width:90,
                   accessor: d =>
                     d.DescuentoTotal.toLocaleString("en", {
                       minimumFractionDigits: 2,
@@ -720,16 +883,25 @@ const RegistrosVentasUI = props => {
               ]
             }
           ]}
-          defaultPageSize={10}
-          className="-striped -highlight"
-          previousText="Anterior"
-          nextText="Siguiente"
-          noDataText="No se encontraron registros"
-          loadingText="Cargando..."
-          ofText="de"
-          rowsText="filas"
-          pageText="Página"
-          pageSizeOptions={[10, 20, 25, 50, 100]}
+        defaultPageSize={10}
+        // showPagination={false}
+        //pageSize={10}
+        className="-striped -highlight"
+        // Text de paginación
+        showPageJump ={false}
+        previousText= 'Anterior'
+        nextText= 'Siguiente'
+        loadingText= 'Cargando...'
+        noDataText= 'No se encontraron registros'
+        pageText= 'Página'
+        ofText= 'de'
+        rowsText= 'filas'    
+        // width='100%'  
+        style={{
+            // width: "2000",
+            fontSize: "14px"
+        }}                  
+        pageSizeOptions= {[5, 10, 20, 25, 50, 100]}
         />
       </div>
     </>

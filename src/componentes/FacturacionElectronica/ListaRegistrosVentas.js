@@ -5,9 +5,11 @@ import RegistrosVentasUI from "./ListaRegistrosVentasUI";
 import Header from "../../componentes/Header";
 import parent_icon_header from "../../componentes/images/icons8-barcode-52.png";
 import child_icon_header from "../../componentes/images/icons8-clipboard-52.png";
+import jsPDF from "jspdf";
 import swal from "sweetalert";
 import printA4, {crearDocPDF} from "../../helpers/A4";
-import {enviaremail} from "../../helpers/funcionesGlobales";
+import {loadLogoByRUC, enviaremail} from "../../helpers/funcionesGlobales";
+import printTicket from '../../pages/RegistroVentas/Ticket';
 
 class RegistrosVentas extends Component {
   constructor(props) {
@@ -15,6 +17,7 @@ class RegistrosVentas extends Component {
     this.state = {
       ventas: [],
       IdRegistroVentas: null,
+      ValidarImpresion: null,
       ple: null,
       Mes: null,
       Year: null,
@@ -28,30 +31,79 @@ class RegistrosVentas extends Component {
       dataSucursales: [],
       IdSucursal: 0,
       FiltrarSucursal: false,
+
+      mostrarBotonesImpresion: false,
+      fechaBusqueda: moment(new Date).format("YYYY-MM-DD")
     };
-    this.getVentas = this.getVentas.bind(this);
+    // this.getVentas = this.getVentas.bind(this);
     this.handleVerVenta = this.handleVerVenta.bind(this);
+    this.handleSavePDFList = this.handleSavePDFList.bind(this);
     this.handleDescargarPDF = this.handleDescargarPDF.bind(this);
     this.exportTxtPLE = this.exportTxtPLE.bind(this);
     this.getRUC = this.getRUC.bind(this);
     this.downloadPLE = this.downloadPLE.bind(this);
-    this.handleMonthPickerChange = this.handleMonthPickerChange.bind(this);
+    // this.handleMonthPickerChange = this.handleMonthPickerChange.bind(this);
     this.handleEnviarVenta = this.handleEnviarVenta.bind(this);
     this.handleEnviarAnulacion = this.handleEnviarAnulacion.bind(this);
     this.handleEnviarCorreo = this.handleEnviarCorreo.bind(this);
     this.TraerSucursales = this.TraerSucursales.bind(this);
+
+    this.RestarMontoComoMovimientoSalida = this.RestarMontoComoMovimientoSalida.bind(this);
+    // this.consultarConfiguracioImprimeA4 = this.consultarConfiguracioImprimeA4.bind(this); //Analizar si es posible ponerlo global y en cada impresion revisar
   }
   componentDidMount() {
     //debugger
     const Fecha = new Date();
+
     // await this.getReportePLE(Fecha.getMonth(), Fecha.getFullYear());
     this.setState({
       Mes: Fecha.getMonth(),
       Year: Fecha.getFullYear()
     });
     this.DatosUser();
+    this.getRUC();
+    // this.consultarConfiguracioImprimeA4();
     // this.ValidarRol();
 
+  }
+
+  // consultarConfiguracioImprimeA4 = async() => {
+  //   this.setState({ loading: true, error: null });
+  //   try {
+  //     const response = await fetch(`/api/ventas/revisar/ImprimirA4`);
+  //     const ImprimirA4 = await response.json();
+  //     console.log(ImprimirA4.ImprimirA4[0].Estado)
+  //     this.setState({
+  //       ValidarImpresion: ImprimirA4.ImprimirA4[0].Estado
+  //     })
+  //   } catch (error) {
+  //     this.setState({ loading: false, error: error });
+  //   }
+  // }
+
+  RestarMontoComoMovimientoSalida = async(objAnular) => {
+        //Aqui se va agregar el movimiento en base al turno
+        try{
+            const res = await fetch(`/api/cajas/addMov/anulacionMov`,{
+                method:'POST',
+                body: JSON.stringify({
+                    //IdTurno: this.state.IdTurno,
+                    IdRegistroVenta: objAnular.cabecera.IdRegistroVenta,
+                    // TipoMovimiento:"Salida",
+
+                    // Monto:this.state.Monto,
+                    // Saldo:parseFloat(this.state.MontoFinalEfectivoSistema) - parseFloat(this.state.Monto),
+                    // MontoFinalEfectivoSistema: parseFloat(this.state.MontoFinalEfectivoSistema) - parseFloat(this.state.Monto),
+                    Observacion: "Anulación del comprobante: " + objAnular.items[0].Serie + " - " + objAnular.items[0].NroComprobante           
+                }),
+                headers: {
+                'Accept': 'application/json',
+                'Content-Type': 'application/json'
+                }
+            })        
+            //console.log(res.json())    
+        }
+        catch (err) {console.log(err)}
   }
 
   componentWillUnmount() {
@@ -60,7 +112,7 @@ class RegistrosVentas extends Component {
 
   async DatosUser() {
     try {
-      debugger
+      // debugger
       const response = await fetch(`/api/configFactElectronica/User`);
       const data = await response.json();      
       console.log(data.objuser)
@@ -90,13 +142,34 @@ class RegistrosVentas extends Component {
     await this.TraerSucursales();
 
   }
-  async getVentas(Mes, Year, IdSucursal) {
+  // async getVentas(Mes, Year, IdSucursal) {
 
-    await fetch(`/api/ventas/listaCE/${Mes + 1}/${Year}/${IdSucursal}`)
+  //   await fetch(`/api/ventas/listaCE/${Mes + 1}/${Year}/${IdSucursal}`)
+  //     .then(response => response.json())
+  //     .then(ventas => {
+  //       // console.log(ventas.respuesta.length) // ver si son con corchetes [] o no
+  //       this.setState({ 
+  //         ventas: ventas.respuesta, 
+  //         isLoading: false ,
+  //         mostrarBotonesImpresion: ventas.respuesta.length > 0 ? true : false //verificar si basta con esto o tengo que meter una condicional con null
+  //       })
+  //     }
+  //     )
+  //     .catch(error => this.setState({ error, isLoading: false }));
+  // }
+
+  async getVentas2(fechaBusqueda, IdSucursal) {
+
+    await fetch(`/api/ventas/listaCE2/${fechaBusqueda}/${IdSucursal}`)
       .then(response => response.json())
-      .then(ventas => {
-        // console.log(ventas)
-        this.setState({ ventas: ventas.respuesta, isLoading: false })
+      .then(async ventas => {
+        // console.log(ventas.respuesta.length) // ver si son con corchetes [] o no
+        this.setState({ 
+          ventas: ventas.respuesta, 
+          isLoading: false ,
+          mostrarBotonesImpresion: ventas.respuesta.length > 0 ? true : false //verificar si basta con esto o tengo que meter una condicional con null
+        })
+        await this.getReportePLE2(fechaBusqueda);
       }
       )
       .catch(error => this.setState({ error, isLoading: false }));
@@ -113,13 +186,27 @@ class RegistrosVentas extends Component {
     }
   }
 
-  async getReportePLE(Mes, Year) {
+  // async getReportePLE(Mes, Year) {
+  //   try {
+  //     const response = await fetch(
+  //       `/api/ventas/ple/reporte/${Mes + 1}/${Year}`
+  //     );
+  //     const reportePLE = await response.json();
+  //     this.setState({ reportePLE: reportePLE.respuesta, isLoading: false });
+  //     return reportePLE;
+  //   } catch (error) {
+  //     this.setState({ error, isLoading: false });
+  //   }
+  // }
+
+  async getReportePLE2(fechaBusqueda) {
     try {
       const response = await fetch(
-        `/api/ventas/ple/reporte/${Mes + 1}/${Year}`
+        `/api/ventas/ple2/reporte2/${fechaBusqueda}`
       );
       const reportePLE = await response.json();
       this.setState({ reportePLE: reportePLE.respuesta, isLoading: false });
+      console.log("aaaaaaa",reportePLE)
       return reportePLE;
     } catch (error) {
       this.setState({ error, isLoading: false });
@@ -200,14 +287,28 @@ class RegistrosVentas extends Component {
       );
     }
   }
-  async handleMonthPickerChange(maskedValue, selectedYear, selectedMonth) {
+  // async handleMonthPickerChange(maskedValue, selectedYear, selectedMonth) {
+  //   this.setState({
+  //     Year: selectedYear,
+  //     Mes: selectedMonth,
+  //     ventas: [],
+  //     mostrarBotonesImpresion: false
+  //   });
+  //   await this.getReportePLE(selectedMonth, selectedYear);
+  //   await this.getVentas(selectedMonth, selectedYear, this.state.IdSucursal);
+  // }
+
+  handlefechaBusquedaChange = async(e) => {
+   
+    let fechaBusqueda = e.target.value 
+    console.log(fechaBusqueda)
     this.setState({
-      Year: selectedYear,
-      Mes: selectedMonth,
+      fechaBusqueda: fechaBusqueda,
       ventas: [],
-    });
-    await this.getReportePLE(selectedMonth, selectedYear);
-    await this.getVentas(selectedMonth, selectedYear, this.state.IdSucursal);
+      mostrarBotonesImpresion: false
+  });
+  await this.getReportePLE2(fechaBusqueda);
+  await this.getVentas2(fechaBusqueda, this.state.IdSucursal);
   }
 
   handleVerVenta(IdRegistroVentas) {
@@ -219,7 +320,8 @@ class RegistrosVentas extends Component {
   handleEnviarVenta(IdRegistroVentas) {
     return async () => {
       await this.sendxml(IdRegistroVentas);
-      await this.getVentas(this.state.Mes,this.state.Year, this.state.IdSucursal);
+      // await this.getVentas(this.state.Mes,this.state.Year, this.state.IdSucursal);
+      await this.getVentas2(this.state.fechaBusqueda, this.state.IdSucursal);
     };
   }
 
@@ -242,7 +344,7 @@ class RegistrosVentas extends Component {
       // this.setState({ xmlresponse: rpta.respuesta, isLoading: false });
       // console.log("Respuesta: ", xmlresponse.respuesta);
       // console.log(xmlresponse);
-      debugger
+      // debugger
       // return xmlresponse;
       if(!rpta.success){
         swal({
@@ -274,7 +376,8 @@ class RegistrosVentas extends Component {
 
       // let rpta = await this.sendemail(data, docpdf);
       let rpta = await enviaremail(data,docpdf);
-      await this.getVentas(this.state.Mes,this.state.Year, this.state.IdSucursal);
+      // await this.getVentas(this.state.Mes,this.state.Year, this.state.IdSucursal);
+      await this.getVentas2(this.state.fechaBusqueda, this.state.IdSucursal);
       if(rpta){
         swal({
           title: 'El correo fue enviado con éxito...! ',
@@ -299,14 +402,17 @@ class RegistrosVentas extends Component {
 
   // ANULACION DE COMPROBANTE
   async handleEnviarAnulacion(objAnular) {
-    debugger
+    // debugger
 
     //verificando si está en el plazo previsto de 6 días para poder enviar la comunicación de baja
-    console.log("Fecha emision",objAnular.items[0].FechaEmision)
+    // console.log("Fecha emision",objAnular.items[0].FechaEmision)
     const ff = moment(new Date());
     const fi = moment(objAnular.items[0].FechaEmision,'DD-MM-YYYY')
     const diferencia = ff.diff(fi, 'days')
-    console.log(diferencia)
+    // await this.RestarMontoComoMovimientoSalida(objAnular); //Si está bien, comentar y descomentar despues del if(rpta.success){
+      debugger
+    // console.log("Anulación del comprobante: " + objAnular.items[0].Serie + " - " + objAnular.items[0].NroComprobante)
+    // console.log(objAnular.cabecera.IdRegistroVenta)
     if(diferencia >= 6){
       swal({
         title:`Anulación de Comprobante`,
@@ -330,7 +436,12 @@ class RegistrosVentas extends Component {
         // debugger
 
         if(rpta.success){
-          await this.getVentas(this.state.Mes,this.state.Year, this.state.IdSucursal);  
+          // Aqui realizar el movimiento de salida con ese IdRegistroVenta (objAnular.cabecera.IdRegistroVenta)
+          await this.RestarMontoComoMovimientoSalida(objAnular); //Si todo sale bien, resta el monto del registro de venta al monto total del turno.
+
+          // await this.getVentas(this.state.Mes,this.state.Year, this.state.IdSucursal); 
+          await this.getVentas2(this.state.fechaBusqueda, this.state.IdSucursal);  
+          
           swal({
             title:`Anulación de Comprobante ${objAnular.items[0].Serie}-${objAnular.items[0].NroComprobante} Exitosa...! `,
             text: `Nro Ticket de Anulación: ${rpta.message}`,
@@ -345,14 +456,11 @@ class RegistrosVentas extends Component {
         }
 
       }
-    }
-
-
-    
+    }    
   }
 
   async sendxmlanulacion(comprobante) {
-    debugger
+    // debugger
     try {
       const config = {
         method: 'POST',
@@ -382,11 +490,13 @@ class RegistrosVentas extends Component {
 
     await fetch(`/api/ventas/get/${IdRegistroVenta}`)
       .then(response => response.json())
-      .then(Venta =>
-        this.setState({
-          Venta: Venta.respuesta[0],
-          isLoading: false
-        })
+      .then(Venta => {
+          // console.log("Aqui debe legar los telefonos", Venta)
+          this.setState({
+            Venta: Venta.respuesta[0],
+            isLoading: false
+          })
+        }
       )
       .catch(error => this.setState({ error, isLoading: false }));
   }
@@ -407,19 +517,24 @@ class RegistrosVentas extends Component {
 
   handleDescargarPDF(IdRegistroVenta) {
     return async () => {
-      console.log("handleDescargarPDF: ", IdRegistroVenta);
+      // console.log("handleDescargarPDF: ", IdRegistroVenta);
       await this.DescargarPDF(IdRegistroVenta);
     }
   }
   async DescargarPDF(IdRegistroVenta) {
     await this.getVenta(IdRegistroVenta);
     await this.getDetalleVenta(IdRegistroVenta);
-    await printA4(this.state.DetallesVenta, this.state.Venta);
+    // console.log(this.state.ValidarImpresion)
+    // if(this.state.ValidarImpresion == 1)
+    debugger
+      await printA4(this.state.DetallesVenta, this.state.Venta);
+    // else
+    //   await printTicket(this.state.DetallesVenta, this.state.Venta);
   }
 
   // TRAER SUCURSALES
   TraerSucursales = async ()=>{
-    debugger
+    // debugger
     this.setState({loading:true, error:null});
     try {
         const response = await fetch(`/api/configFactElectronica/SucursalEmpresa`);
@@ -429,8 +544,9 @@ class RegistrosVentas extends Component {
             loading: false,
             dataSucursales: dataSuc,
         });
-        await this.getVentas(this.state.Mes, this.state.Year, this.state.IdSucursal);
-        // this.getRUC();
+        // await this.getVentas(this.state.Mes, this.state.Year, this.state.IdSucursal);
+        await this.getVentas2(this.state.fechaBusqueda, this.state.IdSucursal);
+        
     }catch(error){
         this.setState({
             loading: false,
@@ -448,16 +564,109 @@ class RegistrosVentas extends Component {
         ventas:[],
     })
     // filtramos las ventas por sucursal
-    
 
-    //this.getVentas();
+    // this.getVentas(this.state.Mes, this.state.Year,parseInt(e.target.value));
+    this.getVentas2(this.state.fechaBusqueda,parseInt(e.target.value));
 
-    this.getVentas(this.state.Mes, this.state.Year,parseInt(e.target.value));
-    // this.getRUC();
-
-    this.intervalId = setInterval(this.getVentas(this.state.Mes, this.state.Year, parseInt(e.target.value)), 5000);
+    this.intervalId = setInterval(
+      // this.getVentas(this.state.Mes, this.state.Year,parseInt(e.target.value))
+    this.getVentas2(this.state.fechaBusqueda,parseInt(e.target.value)
+      ), 5000);
 
   }
+
+  handleSavePDFList = async(vEntas) => {
+    // e.preventDefault();
+    const mmPageSize = [760, 450];
+    const ptPageSize = mmPageSize.map(coord => coord * 2.83465);
+    let doc = new jsPDF({
+      orientation: "landscape",
+      format: ptPageSize
+    });
+    
+    var pageHeight =
+      doc.internal.pageSize.height || doc.internal.pageSize.getHeight();
+    var pageWidth =
+      doc.internal.pageSize.width || doc.internal.pageSize.getWidth();
+    //   let EFiltradas = this.state.ventas.filter((venta) => {
+    //     return empresa.Ruc.concat(empresa.RazonSocial).concat(empresa.NombreComercial).includes(this.state.buscar.toLowerCase()) 
+    //     && empresa.Estado.includes(this.state.Activo)
+    //     && empresa.Percepcion.includes(this.state.EstPercepcion)
+    //     && empresa.Retenedor.includes(this.state.EstRetenedor)
+    // })
+
+    doc.setFontSize(14);
+    doc.setFontType("bold");
+    doc.text('RELACIÓN DEL LIBRO ELECTRÓNICO DE VENTAS ' + this.props.sesion.RazonSocial, 17, 20)
+    doc.text("RUC: " + this.state.Ruc, 17, 30);
+    doc.setFontType("normal");
+    doc.text(`FECHA: ${this.state.fechaBusqueda}`,17,40) //${this.state.fechaBusqueda} //Esta fecha será la que reemplazará al mes y año
+    
+    // doc.text("APELLIDOS Y NOMBRES, DENOMINACIÓN O RAZÓN SOCIAL: ", 10, 40);
+
+    const logoP = loadLogoByRUC(this.state.Ruc,'logo');
+    const logo = await logoP;
+    doc.addImage(logo, "PNG",pageWidth - 110, 10, 90, 20);
+
+    doc.setFontSize(10);
+    
+    
+    doc.autoTable({
+      startY: 50,
+      body: vEntas,
+      theme: "plain",
+      styles: {lineWidth:0.5},
+
+
+
+      columns:[
+        //Revisar campos correctos y comparar con excel
+        {header: 'Codigo Unico Operacion', dataKey: 'CodigoUnicoOperacion'},
+        {header: 'Fecha Emision', dataKey: 'FechaEmision'},
+        // {header: 'Fecha Vencimiento', dataKey: 'FechaVencimiento'},
+        {header: 'Tipo Comprobante', dataKey: 'TipoComprobante'},
+        {header: 'Serie', dataKey: 'Serie'},
+        {header: 'Numero Comprobante', dataKey: 'NumeroComprobante'},
+        { header: "Estado Del Comprobante", dataKey: "Estado" },
+        { header: "Modalidad de Pago", dataKey: "IdModalidadPago" },
+        { header: "Dias de Credito", dataKey: "CantidadDiasCredito" },
+        { header: "Fecha de Pago", dataKey: "FechaPago" },
+        // {header: 'Tipo Doc. Cliente', dataKey: 'TipoDocumentoCliente'},
+        {header: 'Nro Tipo Doc. Cliente', dataKey: 'NroTipoDocumentoCliente'},
+        {header: 'Razon Social', dataKey: 'RazonSocial'},
+        {header: 'Exportacion', dataKey: 'Exportacion'},
+        {header: 'Gravadas', dataKey: 'Gravadas'},
+        {header: 'Exoneradas', dataKey: 'Exoneradas'},
+        {header: 'Inafectas', dataKey: 'Inafectas'},
+        {header: 'ISC', dataKey: 'ISC'},
+        {header: 'IGV', dataKey: 'IGV'},
+        {header: 'ICBPER', dataKey: 'ICBPER'},
+        {header: 'Total', dataKey: 'Total'},
+        {header: 'Redondeo', dataKey: 'Redondeo'},
+        {header: 'Total Redondeado', dataKey: 'TotalRedondeo'},
+        {header: 'TipoCambio', dataKey: 'TipoCambio'},
+        {header: 'Fecha Comprobante Modificado', dataKey: 'FechaComprobanteModificado'},
+        {header: 'Codigo Tipo Comprobante Modificado', dataKey: 'CodigoTipoComprobanteModificado'},
+        {header: 'Serie Comprobante Modificado', dataKey: 'SerieComprobanteModificado'},
+        {header: 'Numero Comprobante Modificado', dataKey: 'NumeroComprobanteModificado'}
+      ],
+      styles: {
+        overflow: "linebreak",
+        lineWidth: 0.1,
+        tableWidth: "auto",
+        columnWidth: "auto",
+        halign: "center"
+        },
+        theme: "plain"
+    }).setFontSize(11);
+    doc.setFontSize(10);
+    doc.setFontType("italic");
+    doc.text("MiFacturaPeru ERP", pageWidth - 7, pageHeight - 7, "right");
+
+    doc.save("relación_Ventas.pdf");
+  }
+
+
 
   render() {
     return (
@@ -472,14 +681,16 @@ class RegistrosVentas extends Component {
         <div>
           <RegistrosVentasUI
             {...this.state}
+            handlefechaBusquedaChange = {this.handlefechaBusquedaChange}
+
             handleVerVenta={this.handleVerVenta}
-            pdfViewer={this.handleSavePDF}
-            txtPLE={this.exportTxtPLE}
-            handleMonthPickerChange={this.handleMonthPickerChange}
+            pdfViewer={this.handleSavePDFList}
+            // txtPLE={this.exportTxtPLE}
+            // handleMonthPickerChange={this.handleMonthPickerChange}
             handleEnviarVenta={this.handleEnviarVenta}
             handleDescargarXML={this.handleDescargarXML}
             handleDescargarPDF={this.handleDescargarPDF}
-            handleEnviarAnulacion={this.handleEnviarAnulacion}
+            handleEnviarAnulacion={this.handleEnviarAnulacion} //Anula el comprobante
             handleEnviarCorreo={this.handleEnviarCorreo}
             dataSucursales={this.state.dataSucursales}
             SucursalChange={this.SucursalChange}

@@ -28,7 +28,7 @@ export async function crearDocPDF(DetallesVenta, Venta) {
   const logoP = loadLogoByRUC(Venta.Ruc,"logo");
 
   const logo = await logoP;
-  doc.addImage(logo, "JPEG", 20, 10, 80, 20);
+  doc.addImage(logo, "JPEG", 10, 11, 50, 13);
 
   const pageHeight =
     doc.internal.pageSize.height || doc.internal.pageSize.getHeight();
@@ -36,17 +36,17 @@ export async function crearDocPDF(DetallesVenta, Venta) {
     doc.internal.pageSize.width || doc.internal.pageSize.getWidth();
 
   /** Empresa Info**/
-  const EmpresaTittleStyle = new Style(10, "bold", 1.5);
+  const EmpresaTittleStyle = new Style(9, "bold", 1.5);
   const EmpresaTittleSection = new Section(
     doc,
-    145,
-    21,
+    65,
+    10,
     EmpresaTittleStyle,
-    55
+    60
   );
 
   EmpresaTittleSection.write(Venta.Empresa.toUpperCase(), EmpresaTittleStyle);
-  EmpresaTittleSection.write(Venta.Ruc)
+  // EmpresaTittleSection.write(Venta.Ruc)
   const EmpresaDataStyle = new Style(8, "normal", 1.5);
   //   const EmpresaDataSection = new Section(doc, 145, 44, 60);
   const EmpresaDataSection = new Section(
@@ -58,22 +58,31 @@ export async function crearDocPDF(DetallesVenta, Venta) {
   );
   
   EmpresaDataSection.write(Venta.Direccion.toUpperCase());
-  EmpresaDataSection.write(Venta.Sucursal.toUpperCase());  
-
+  EmpresaDataSection.write(Venta.Sucursal.toUpperCase()); 
+  if (Venta.TelefonoDos != 0 && Venta.TelefonoTres != 0) {
+      EmpresaDataSection.write("Teléfonos: " + Venta.TelefonoDos + " | " + Venta.TelefonoTres); 
+  } else if (Venta.TelefonoDos != 0 && Venta.TelefonoTres == 0){
+        EmpresaDataSection.write("Teléfono: " + Venta.TelefonoDos); 
+  } else if (Venta.TelefonoDos == 0 && Venta.TelefonoTres != 0){
+        EmpresaDataSection.write("Teléfono: " + Venta.TelefonoTres); 
+  }
  
-  const ComprobanteStyle = new Style(10, "bold", 1.5, 'center');
+  const ComprobanteStyle = new Style(15, "bold", 1.5, 'center');
   const ComprobanteSection = new Section(
     doc,
-    EmpresaDataSection.x,
-    EmpresaDataSection.endY + 3,
+    130,
+    8,
     ComprobanteStyle,
-    EmpresaDataSection.width,
+    70,
     null,
     2
   );
 
   ComprobanteSection.write([
-    Venta.TipoComprobante.toUpperCase(),
+    "R.U.C. " + Venta.Ruc,
+    // " ",
+    Venta.TipoComprobante.toUpperCase(), 
+    // " ",
     Venta.Serie.toUpperCase() + " - " + Venta.NumeroComprobante
   ]);
 
@@ -97,28 +106,27 @@ export async function crearDocPDF(DetallesVenta, Venta) {
   const clienteStyle = new Style(8, "normal", 1.5);
   const clienteSection = new Section(
     doc,
-    20,
-    40,
+    10,
+    EmpresaDataSection.endY + 5,
     clienteStyle,
-    EmpresaTittleSection.x - 20
+    110
   );
-
-  clienteSection.write(`FECHA DE EMISIÓN: ${moment(Venta.FechaEmision).format("DD-MM-YYYY")}`);
-  clienteSection.write(`DNI / RUC: ${Venta.NroTipoDocumento}`);
-  clienteSection.write(
-    `NOMBRE / RAZÓN SOCIAL: ${Venta.RazonSocial}`,
-    clienteStyle
-  );
+  clienteSection.write(`CLIENTE                       : ${Venta.RazonSocial}`,clienteStyle);
+  clienteSection.write(`DOC. IDENTIDAD         : ${Venta.NroTipoDocumento}`);
   if (Venta.ClienteDireccion) {
-    clienteSection.write(`DIRECCIÓN: ${Venta.ClienteDireccion}`);
+  clienteSection.write(`DIRECCIÓN                  : ${Venta.ClienteDireccion}`);
   }
+  clienteSection.write(`FECHA DE EMISIÓN    : ${moment(Venta.FechaEmision).format("DD-MM-YYYY")}`);
+  clienteSection.write(`TIPO MONEDA             : ${Venta.Abreviatura}`,clienteStyle);
+  
+  
 
   const startYTabla = Math.max(ComprobanteSection.endY, clienteSection.endY) + 3;
   doc.setFontSize(8);
   doc.autoTable({
     body: DetalleVentaFormateado,
     bodyStyles: { fontSize: 7 },
-    headStyles: { fontSize: 8 },
+    headStyles: { fontSize: 7 },
     startY: startYTabla,
     margin: {
       right: 10,
@@ -181,10 +189,12 @@ export async function crearDocPDF(DetallesVenta, Venta) {
   /** TOTALES**/
 
   const totalesStyle = new Style(10, "bold", 1.15, 'right');
-  const totalesTittleSection = new Section(doc, 130, 0, totalesStyle, 40);
+  const totalesTittleSection = new Section(doc, 130, pageHeight - (imgQR.height / 3.779528 + 13), totalesStyle, 40); //(doc, 130, 0, totalesStyle, 40)
 
   let totalesTitle = ["TOTAL:  "  + `${Venta.Simbolo}`];
 
+  if (Venta.Redondeo > 0) totalesTitle.push("REDONDEO:  " + `${Venta.Simbolo}`)
+  if (Venta.Redondeo > 0) totalesTitle.push("T.PAGAR:  " + `${Venta.Simbolo}`)
   if (Venta.DescuentoTotal > 0)  totalesTitle.push("DESCUENTO:  " + `${Venta.Simbolo}`)
   if (Venta.Vuelto > 0)  totalesTitle.push("VUELTO:  "  + `${Venta.Simbolo}`)
 
@@ -217,15 +227,43 @@ export async function crearDocPDF(DetallesVenta, Venta) {
   const isc = Venta.ISC.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2}) || "0.00";
   const ivap = Venta.IVAP.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2}) || "0.00";
   const total = Venta.Total.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2}) || "0.00";
-  const vuelto = Venta.Vuelto.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2}) || "0.00";
+  const Redondeo =
+    "- "+(Venta.Redondeo).toLocaleString("en", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    }) || "0.00";
+  const TotalRedondeo =
+    (""+Venta.TotalRedondeo).toLocaleString("en", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    }) || "0.00";
+    // const vuelto = Venta.Vuelto.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2}) || "0.00";
+    let vuelto
+  if (Venta.Vuelto > 0){
+    if(Venta.Redondeo > 0){
+      vuelto = (Venta.VueltoRedondeo).toLocaleString("en", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      }) || "0.00";
+   }else {
+    vuelto = (Venta.Vuelto).toLocaleString("en", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    }) || "0.00";
+  }
+}
+  
   const descuento = Venta.DescuentoTotal.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2}) || "0.00";
-
-  const totalesMontoSection = new Section(doc, 160, 0, totalesStyle, 40);
+  
+  
+  const totalesMontoSection = new Section(doc, 160, pageHeight - (imgQR.height / 3.779528 + 13), totalesStyle, 40); //(doc, 160, 0, totalesStyle, 40)
 
   let totales = [    
     `${total}`
   ];
 
+  if(Venta.Redondeo > 0) totales.push(Redondeo)
+  if(Venta.Redondeo > 0) totales.push(TotalRedondeo)
   if (Venta.DescuentoTotal > 0) totales.push(descuento)
   if (Venta.Vuelto > 0) totales.push(vuelto)
 
@@ -251,7 +289,7 @@ export async function crearDocPDF(DetallesVenta, Venta) {
   /***/
 
   const ObservacionesStyle = new Style(9, "normal");
-  const ObservacionesSection = new Section(doc, 20, 0, ObservacionesStyle, 60);
+  const ObservacionesSection = new Section(doc, (imgQR.width / 3.779528 + 13)-10, pageHeight - (imgQR.height / 3.779528 + 13), ObservacionesStyle, 82); //(doc, 10, 0, ObservacionesStyle, 70)
 
   let observacionesSectionHeight;
   let observaciones;
@@ -264,12 +302,15 @@ export async function crearDocPDF(DetallesVenta, Venta) {
   
 
   const LetrasStyle = new Style(9, "bold");
-  const LetrasSection = new Section(doc, 20, 0, LetrasStyle, 60);
-
+  const LetrasSection = new Section(doc, (imgQR.width / 3.779528 + 13)-10, pageHeight - (imgQR.height / 3.779528 + 13), LetrasStyle, 82); //(doc, 10, 0, LetrasStyle, 70))
+  // console.log(moment(Venta.FechaPago).format("DD-MM-YYYY"))
   let LetrasSectionHeight;
   let letras;
   if (Venta.Letras) {
-    letras = `SON: ${Venta.Letras}`;
+    letras = `SON: ${Venta.Letras}\nMODALIDAD DE PAGO: ${Venta.IdModalidadPago}` //salto de linea jspdf text
+    if(Venta.IdModalidadPago == "CRÉDITO"){
+      letras = letras + `\nCANTIDAD DE DÍAS: ${Venta.CantidadDiasCredito}\nFECHA DE PAGO: ${Venta.FechaPago}`
+    }
     LetrasSectionHeight = LetrasSection.getHeight(letras) + 5;
     observacionesSectionHeight
       ? (LetrasSection.y =
@@ -288,25 +329,36 @@ export async function crearDocPDF(DetallesVenta, Venta) {
     doc.addPage();
   }
   if (Venta.IdTipoDocumentoSunat !== VALE) {
-    doc.addImage(imgQR, "PNG", 82, pageHeight - imgQRmmHeight);
+    doc.addImage(imgQR, "PNG", 6, pageHeight - imgQRmmHeight+2,40,40);
   }
   doc.setFontSize(8);
   doc.setFontType("italic");
-  doc.text("PARA CONSULTAR EL DOCUMENTO VISITA WWW.MIFACTURAPERU.COM", pageWidth - 16, pageHeight - 7, "right");
+ 
   // const logom = loadImagePublic("/mifacturaperu.png"); 
   // const logoMFP = await logom;
-  debugger
+  // debugger
   const logom = await loadLogoByRUC('20539952413','mifacturaperu_lite');
   const logoMFP = await logom;
 
-  doc.addImage(logoMFP, "PNG",  pageWidth - 124,  pageHeight - 14, 8, 12); 
-
+  doc.addImage(logoMFP, "PNG",  10,  pageHeight - 12, 7, 9); 
+  doc.text("PARA CONSULTAR EL DOCUMENTO VISITA WWW.MIFACTURAPERU.COM", 20, pageHeight - 7);
   LetrasSection.write(letras);
+  // ObservacionesSection.write(`MODALIDAD DE PAGO: ${Venta.IdModalidadPago}`);
+  // LetrasSection.write(` `);
+  // if(Venta.IdModalidadPago == "CRÉDITO"){
+  //   ObservacionesSection.write(`CANTIDAD DE DÍAS: ${Venta.CantidadDiasCredito}`)
+  //   ObservacionesSection.write(`FECHA DE PAGO: ${moment(Venta.FechaPago).format("DD-MM-YYYY")}`)
+  // }
+  // LetrasSection.drawBox(1);
   observaciones && ObservacionesSection.write(observaciones);
+  // ObservacionesSection.drawBox(1);
   totalesTittleSection.write(totalesTitle);
+  // totalesTittleSection.drawBox(1);
   totalesMontoSection.write(totales);
+  // totalesMontoSection.drawBox(1);
 
- 
+  
+  // totalesMontoSection.drawBox(1)
 
   const finalA4 = totalesMontoSection.endY + 4;
 

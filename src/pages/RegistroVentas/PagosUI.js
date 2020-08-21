@@ -290,6 +290,7 @@ const PagosUI = props => {
                   data-placement="bottom"
                   title="Efectivo"
                   tabindex="1"
+                  disabled={props.PagoEfectivoUnico}
                   autoFocus
                 />
               </div>
@@ -528,7 +529,7 @@ const PagosUI = props => {
                 <button
                   className="boton__verdeClaro--letras ml-1 ml-5"
                   onClick={() =>
-                    props.printTicketVenta(props.DetallesVenta, props.Venta)
+                    props.printTicketVenta(props.Venta,props.DetallesVenta )
                   }
                   tabindex="4"
                 >

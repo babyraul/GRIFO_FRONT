@@ -215,7 +215,7 @@ class DetallesVentasTurnosActivosEmpresa extends Component {
     var pageWidth =
       doc.internal.pageSize.width || doc.internal.pageSize.getWidth();
     doc.setFontSize(14);
-    doc.text("REPORTE DE VENTAS TURNOS ACTIVOS EMPRESA", 275, 10);
+    doc.text("REPORTE DE TURNOS ACTIVOS EMPRESA", 275, 10);
     doc.autoTable({
       body: this.state.DetalleVentasTurnosActivosEmpresa,
       theme: "grid",

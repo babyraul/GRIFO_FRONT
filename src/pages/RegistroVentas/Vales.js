@@ -26,11 +26,13 @@ class Vales extends Component {
 
     fetch(`/api/vales/pendientes`)
       .then(response => response.json())
-      .then(vales =>
+      .then(vales =>{
         this.setState({
           vales: vales.respuesta,
           isLoading: false
         })
+        console.log(vales.respuesta)
+      }
       )
       .catch(error => this.setState({ error, isLoading: false }));
   }

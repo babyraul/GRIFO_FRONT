@@ -27,6 +27,8 @@ async function printTicket(DetallesVenta, Venta) {
     };
   });
 
+  debugger
+
   const mmPageSize = [80, 3276];
   const ptPageSize = mmPageSize.map(coord => coord * 2.83465);
 
@@ -51,6 +53,7 @@ async function printTicket(DetallesVenta, Venta) {
   doc.line(4, 20, 76, 21);
 
   /** Empresa Info**/
+  console.log(Venta)
 
   const EmpresaTittleStyle = new Style(9, "normal", 1,"center");
   const EmpresaTittleSection = new Section(
@@ -76,13 +79,20 @@ async function printTicket(DetallesVenta, Venta) {
   EmpresaDataSection.write(Venta.Direccion.toUpperCase());
   EmpresaDataSection.write(Venta.Sucursal.toUpperCase());
   EmpresaDataSection.write(Venta.DireccionSucursal.toUpperCase());
+  if (Venta.TelefonoDos != 0 && Venta.TelefonoTres != 0) {
+    EmpresaDataSection.write("TELEFONOS: " + Venta.TelefonoDos + " | " + Venta.TelefonoTres); 
+} else if (Venta.TelefonoDos != 0 && Venta.TelefonoTres == 0){
+      EmpresaDataSection.write("TELEFONO: " + Venta.TelefonoDos); 
+} else if (Venta.TelefonoDos == 0 && Venta.TelefonoTres != 0){
+      EmpresaDataSection.write("TELEFONO: " + Venta.TelefonoTres); 
+}
 
   doc.line(4, EmpresaDataSection.y-2, 76, EmpresaDataSection.y-2);
 
 /** Comprobante Info**/
 
   const ComprobanteStyle = new Style(10, "bold", 1);
-  const ComprobanteSection = new Section(doc, 24, EmpresaDataSection.y-1, ComprobanteStyle, 55);
+  const ComprobanteSection = new Section(doc, 20, EmpresaDataSection.y-1, ComprobanteStyle, 55);
 
   const ComprobanteSection2 = new Section(
     doc,
@@ -181,9 +191,11 @@ async function printTicket(DetallesVenta, Venta) {
 
   let totalesTitle = ["TOTAL:  "  + `${Venta.Simbolo}`];
 
+  if (Venta.Redondeo > 0) totalesTitle.push("REDONDEO:  " + `${Venta.Simbolo}`)
+  if (Venta.Redondeo > 0) totalesTitle.push("T.PAGAR:  " + `${Venta.Simbolo}`)
   if (Venta.DescuentoTotal > 0)  totalesTitle.push("DESCUENTO:  " + `${Venta.Simbolo}`)
   if (Venta.Vuelto > 0)  totalesTitle.push("VUELTO:  "  + `${Venta.Simbolo}`)
-
+  
 
   if (Venta.IdTipoDocumentoSunat !== VALE) {
     let ImpuestosTitle = [];
@@ -250,11 +262,31 @@ async function printTicket(DetallesVenta, Venta) {
       minimumFractionDigits: 2,
       maximumFractionDigits: 2
     }) || "0.00";
-  let vuelto =
-    Venta.Vuelto.toLocaleString("en", {
+    debugger
+  let Redondeo =
+  "- "+(Venta.Redondeo).toLocaleString("en", {
       minimumFractionDigits: 2,
       maximumFractionDigits: 2
     }) || "0.00";
+  let TotalRedondeo =
+    Venta.TotalRedondeo.toLocaleString("en", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    }) || "0.00";
+  let vuelto
+  if (Venta.Vuelto > 0){
+    if(Venta.Redondeo > 0){
+      vuelto = (Venta.VueltoRedondeo).toLocaleString("en", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      }) || "0.00";
+   }else {
+    vuelto = (Venta.Vuelto).toLocaleString("en", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    }) || "0.00";
+  }
+}
   let descuento =
     Venta.DescuentoTotal.toLocaleString("en", {
       minimumFractionDigits: 2,
@@ -266,6 +298,8 @@ async function printTicket(DetallesVenta, Venta) {
     `${total}`
   ];
 
+  if(Venta.Redondeo > 0) totales.push(Redondeo)
+  if(Venta.Redondeo > 0) totales.push(TotalRedondeo)
   if (Venta.DescuentoTotal > 0) totales.push(descuento)
   if (Venta.Vuelto > 0) totales.push(vuelto)
 
@@ -289,6 +323,7 @@ async function printTicket(DetallesVenta, Venta) {
   totalesMontoSection.y = finalTable + 1;
 
   totalesMontoSection.write(totales);
+  
 
   const LetrasStyle = new Style(7, "normal", 1);
   const LetrasSection = new Section(
@@ -298,9 +333,14 @@ async function printTicket(DetallesVenta, Venta) {
     LetrasStyle,
     72
   );
-
+  
   LetrasSection.write(`SON: ${Venta.Letras}`);
-
+  LetrasSection.write(`MODALIDAD DE PAGO: ${Venta.IdModalidadPago}`);
+  // LetrasSection.write(` `);
+  if(Venta.IdModalidadPago == "CRÉDITO"){
+    LetrasSection.write(`CANTIDAD DE DÍAS: ${Venta.CantidadDiasCredito}`)
+    LetrasSection.write(`FECHA DE PAGO: ${Venta.FechaPago}`)
+  }
   doc.setDrawColor(0, 0, 0);
   doc.line(4, totalesMontoSection.y-1, 76, totalesMontoSection.y-1);
 
@@ -349,15 +389,15 @@ const logom = loadImagePublic("/mifacturaperu.png");
     const FirmaStyle = new Style(6, "normal", 1);
     const FirmaSection = new Section(
       doc,
-      12,
+      9,
       LetrasSection.y + 50,
       FirmaStyle,
-      60
+      70
     );
     const FirmaSection1 = new Section(
       doc,
       18,
-      LetrasSection.y + 52,
+      LetrasSection.y + 54,
       FirmaStyle,
       72
     );
@@ -365,7 +405,7 @@ const logom = loadImagePublic("/mifacturaperu.png");
     const FirmaSection2 = new Section(
       doc,
       15,
-      LetrasSection.y + 54,
+      LetrasSection.y + 56,
       FirmaStyle,
       60
     );
@@ -373,7 +413,7 @@ const logom = loadImagePublic("/mifacturaperu.png");
     const FirmaSection3 = new Section(
       doc,
       24,
-      LetrasSection.y + 56,
+      LetrasSection.y + 58,
       FirmaStyle,
       60
     );
