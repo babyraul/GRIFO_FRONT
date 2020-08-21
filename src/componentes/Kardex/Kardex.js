@@ -1205,7 +1205,7 @@ class Kardex extends React.Component{
                                 />
                             </div>
                             
-                            <b className="ml-4">Stock Inicial</b>
+                            {/* <b className="ml-4">Stock Inicial</b>
                             <div className="KardexDocumento mb-4">       
                                 <div className="input__KardexDivSmall">
                                     <input
@@ -1219,9 +1219,9 @@ class Kardex extends React.Component{
                                         onFocus = {(e)=>e.target.select()}
                                     />
                                 </div>
-                            </div>
+                            </div> */}
 
-                            <b className="ml-4">Costo de Entradas</b>
+                            {/* <b className="ml-4">Costo de Entradas</b>
                             <div className="KardexDocumento mb-4" >
                                 <div className="input__KardexDivSmall">
                                     <input
@@ -1235,7 +1235,7 @@ class Kardex extends React.Component{
                                         onFocus = {(e)=>e.target.select()}
                                     />
                                 </div>
-                            </div>
+                            </div> */}
 
                             <b className="ml-4">*Fecha Inicio</b>
                             <div className="KardexDocumento mb-4" >

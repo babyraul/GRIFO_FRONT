@@ -21,3 +21,13 @@ export function notificationKardexFechas() {
       timeout: 3000
     }).show();
 }
+
+export function notificationStockInicial() {
+  new Noty({
+    type: "success",
+    theme: "bootstrap-v4",
+    layout: "topCenter",
+    text: "CANTIDAD AGREGADA",
+    timeout: 3000
+  }).show();
+}

@@ -192,9 +192,9 @@
 }
 
 .boton__pequeno--y {
-  width: 62px;
-  height: 47px;
-
+  min-width: 62px;
+  min-height: 47px;
+  
   border: none;
   background-color: #ab7437;
   color: white;

@@ -405,10 +405,12 @@ class PreVentaAdd extends React.Component{
     }
     
     getProductos = async () =>{
+        console.log("asd")
         this.setState({ loading: true, error: null });
         try {
             const response = await fetch(`/api/preVentas/`);
             const productos = await response.json();
+            console.log("123")
             this.setState({
                 loading: false,
                 dataProductos: productos
@@ -1582,11 +1584,8 @@ class PreVentaAdd extends React.Component{
                         {/* *************************
                           ***BUSCAR CLIENTE POR DOC**
                         ***************************/}
-                        <BotonCancelar
-                            onClick={()=>this.props.history.goBack()}
-                            className="mb-2 mt-2"
-                        />
                         <BuscarClientePorDoc
+                            goBack={this.props.history.goBack}
                             DocChange={this.DocChange}
                             Documento={this.state.Documento}
                             setActiveInputDoc={this.setActiveInputDoc}
@@ -1659,8 +1658,8 @@ class PreVentaAdd extends React.Component{
                                     onChange={this.handleChange} autoFocus/>
                                     
                                 <label className="mr-2 mt-1">Stock con Comprobante</label>
-                                <label className="checkbox-toggle">
-                                    <div className="toggle">
+                                <label className="checkbox-togglePreventa">
+                                    <div className="togglePreventa">
                                         <input
                                             type="checkbox"
                                             name="filtroTipoStock"
@@ -1668,7 +1667,7 @@ class PreVentaAdd extends React.Component{
                                             onChange={this.onChangeCheckBox}
                                             checked={this.state.checkfiltroTipoStock}
                                         />
-                                        <div className="toggle-inner">
+                                        <div className="togglePreventa-inner">
                                             <div className="indicator"/>
                                         </div>
                                         <div className="active-bg"/>
@@ -1882,11 +1881,8 @@ class PreVentaAdd extends React.Component{
                         {/* *************************
                           ***BUSCAR CLIENTE POR DOC**
                         ***************************/}
-                        <BotonCancelar 
-                            onClick={()=>this.props.history.goBack()}
-                            className="mb-2 mt-2"
-                        />
                         <BuscarClientePorDoc
+                            goBack={this.props.history.goBack}
                             DocChange={this.DocChange}
                             Documento={this.state.Documento}
                             setActiveInputDoc={this.setActiveInputDoc}
@@ -1959,8 +1955,8 @@ class PreVentaAdd extends React.Component{
                                     onChange={this.handleChange} autoFocus/>
                                     
                                 <label className="mr-2 mt-1">Stock con Comprobante</label>
-                                <label className="checkbox-toggle">
-                                    <div className="toggle">
+                                <label className="checkbox-togglePreventa">
+                                    <div className="togglePreventa">
                                         <input
                                             type="checkbox"
                                             name="filtroTipoStock"
@@ -1968,7 +1964,7 @@ class PreVentaAdd extends React.Component{
                                             onChange={this.onChangeCheckBox}
                                             checked={this.state.checkfiltroTipoStock}
                                         />
-                                        <div className="toggle-inner">
+                                        <div className="togglePreventa-inner">
                                             <div className="indicator"/>
                                         </div>
                                         <div className="active-bg"/>
@@ -1985,6 +1981,7 @@ class PreVentaAdd extends React.Component{
                                 </div>
 
                                 <ListaProductos
+                                    filtroTipoStock={this.state.filtroTipoStock}
                                     listaProductos={filtrarProductos}
                                     AddProductoInList={this.AddProductoInList}
                                     StockDisponible={this.StockDisponible}

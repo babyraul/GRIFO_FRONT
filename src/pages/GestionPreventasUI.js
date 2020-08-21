@@ -164,6 +164,7 @@ const GestionPreventasUI = props => {
                 {
                   Header: "Opciones",
                   id: "IdPreventa",
+                  width:150,
                   accessor: d => d.IdPreventa,
                   filterMethod: (filter, rows) =>
                     matchSorter(rows, filter.value, {
@@ -210,6 +211,7 @@ const GestionPreventasUI = props => {
                 {
                   Header: "Código",
                   id: "Codigo",
+                  width:150,
                   accessor: d => d.Codigo,
                   filterMethod: (filter, rows) =>
                     matchSorter(rows, filter.value, { keys: ["Codigo"] }),
@@ -227,7 +229,7 @@ const GestionPreventasUI = props => {
                   filterAll: true
                 },
                 {
-                  Header: "Número Documento",
+                  Header: "Documento",
                   id: "NroTipoDocumento",
                   accessor: d => d.NroTipoDocumento,
                   filterMethod: (filter, rows) =>
@@ -237,7 +239,7 @@ const GestionPreventasUI = props => {
                   filterAll: true
                 },
                 {
-                  Header: "Razón Social",
+                  Header: "Nombre/RS",
                   id: "RazonSocial",
                   accessor: d => d.RazonSocial,
                   filterMethod: (filter, rows) =>
@@ -249,6 +251,7 @@ const GestionPreventasUI = props => {
                 {
                   Header: "Moneda",
                   id: "Abreviatura",
+                  width:60,
                   accessor: d => d.Abreviatura,
                   filterMethod: (filter, rows) =>
                     matchSorter(rows, filter.value, {
@@ -274,8 +277,9 @@ const GestionPreventasUI = props => {
                   filterAll: true
                 },
                 {
-                  Header: "Tipo Comprobante",
+                  Header: "Comprobante",
                   id: "TipoComprobante",
+                  width:150,
                   accessor: d => d.TipoComprobante,
                   filterMethod: (filter, rows) =>
                     matchSorter(rows, filter.value, {

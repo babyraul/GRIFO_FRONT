@@ -28,3 +28,11 @@
     margin-left: 20px;
     width: 300px;
 }
+
+.ProcesarBoton{
+
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    flex-grow: 1;
+  }

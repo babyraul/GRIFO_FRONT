@@ -124,87 +124,102 @@ class ClientesNuevo extends React.Component {
     * ******************************************************************/
     crearCliente = async () => {
         this.setState({ loading: true, error: null });
-        try {
-            const config = {
-                method: 'POST',
-                headers: {
-                    'Accept': 'application/json',
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({
-                    IdCliente: "1",
-                    IdTipoCliente: this.state.form.IdTipoCliente,
-                    IdTipoPersona: this.state.form.IdTipoPersona,
-                    IdTipoDocumento: this.state.form.IdTipoDocumento,
-                    NroTipoDocumento: this.state.form.NroTipoDocumento,
-                    RazonSocial: this.state.form.RazonSocial,
-                    NombreComercial: this.state.form.NombreComercial,
-                    ApellidoPaterno: this.state.form.ApellidoPaterno,
-                    ApellidoMaterno: this.state.form.ApellidoMaterno,
-                    PrimerNombre: this.state.form.PrimerNombre,
-                    SegundoNombre: this.state.form.SegundoNombre,
-                    Ubigeo: this.state.form.Ubigeo,
-                    Direccion: this.state.form.Direccion,
-                    Telefono: this.state.form.Telefono,
-                    Celular: this.state.form.Celular,
-                    CorreoElectronico: this.state.form.CorreoElectronico,
-                    PersonaContacto: this.state.form.PersonaContacto,
-                    BuenContribuyente: this.state.form.BuenContribuyente ? 'Si' : 'No',
-                    AgentePercepcion: this.state.form.AgentePercepcion ? 'Si' : 'No',
-                    AgenteRetencion: this.state.form.AgenteRetencion ? 'Si' : 'No',
-                    Prico: this.state.form.Prico ? 'Si' : 'No',
-                    DAOT: this.state.form.DAOT ? 'Si' : 'No',
-                    CIIU: this.state.form.CIIU,
-                    IdTipoMoneda: this.state.form.IdTipoMoneda ? this.state.form.IdTipoMoneda : null,
-                    LineaCredito: this.state.form.LineaCredito,
-                    FormaPago: this.state.form.FormaPago ? this.state.form.FormaPago : null,
-                    EstadoSunat: this.state.form.EstadoSunat ? this.state.form.EstadoSunat : null,
-                    Situacion: this.state.form.Situacion ? this.state.form.Situacion : null,
-                    IdEmpresa: 1,
-                    Estado: this.state.form.Estado,
-                })
-            };
-            console.log(config);
-            const response = await fetch(`/api/clientes`, config);
-            const rpta = await response.json();
-            this.setState({
-                loading: false,
-                respuestaInsert: rpta[0][0].estado,
-            });
-            /* LUEGO DE REALIZAR EL REGISTRO REGRESAMOS A LA PAGINA DONDE LISTA LOS CLIENTES */
-            /* ============================================================================= */
-            // console.log("Hola");
-            // console.log(rpta);
-            // console.log(this.state.respuestaInsert);
-            if (this.state.respuestaInsert == 'Insertado') {
-                if (this.props.sw) {
-                    this.props.listaClientes();
-                }else{
-                    this.props.AsignarValorDoc(this.state.form);
+        if (this.state.form.PrimerNombre.length > 0 || this.state.form.RazonSocial.length > 0) {
+            try {
+                const config = {
+                    method: 'POST',
+                    headers: {
+                        'Accept': 'application/json',
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        IdCliente: "1",
+                        IdTipoCliente: this.state.form.IdTipoCliente,
+                        IdTipoPersona: this.state.form.IdTipoPersona,
+                        IdTipoDocumento: this.state.form.IdTipoDocumento,
+                        NroTipoDocumento: this.state.form.NroTipoDocumento,
+                        RazonSocial: this.state.form.RazonSocial,
+                        NombreComercial: this.state.form.NombreComercial,
+                        ApellidoPaterno: this.state.form.ApellidoPaterno,
+                        ApellidoMaterno: this.state.form.ApellidoMaterno,
+                        PrimerNombre: this.state.form.PrimerNombre,
+                        SegundoNombre: this.state.form.SegundoNombre,
+                        Ubigeo: this.state.form.Ubigeo,
+                        Direccion: this.state.form.Direccion,
+                        Telefono: this.state.form.Telefono,
+                        Celular: this.state.form.Celular,
+                        CorreoElectronico: this.state.form.CorreoElectronico,
+                        PersonaContacto: this.state.form.PersonaContacto,
+                        BuenContribuyente: this.state.form.BuenContribuyente ? 'Si' : 'No',
+                        AgentePercepcion: this.state.form.AgentePercepcion ? 'Si' : 'No',
+                        AgenteRetencion: this.state.form.AgenteRetencion ? 'Si' : 'No',
+                        Prico: this.state.form.Prico ? 'Si' : 'No',
+                        DAOT: this.state.form.DAOT ? 'Si' : 'No',
+                        CIIU: this.state.form.CIIU,
+                        IdTipoMoneda: this.state.form.IdTipoMoneda ? this.state.form.IdTipoMoneda : null,
+                        LineaCredito: this.state.form.LineaCredito,
+                        FormaPago: this.state.form.FormaPago ? this.state.form.FormaPago : null,
+                        EstadoSunat: this.state.form.EstadoSunat ? this.state.form.EstadoSunat : null,
+                        Situacion: this.state.form.Situacion ? this.state.form.Situacion : null,
+                        IdEmpresa: 1,
+                        Estado: this.state.form.Estado,
+                    })
+                };
+                console.log(config);
+                const response = await fetch(`/api/clientes`, config);
+                const rpta = await response.json();
+                this.setState({
+                    loading: false,
+                    respuestaInsert: rpta[0][0].estado,
+                });
+                /* LUEGO DE REALIZAR EL REGISTRO REGRESAMOS A LA PAGINA DONDE LISTA LOS CLIENTES */
+                /* ============================================================================= */
+                // console.log("Hola");
+                // console.log(rpta);
+                // console.log(this.state.respuestaInsert);
+                if (this.state.respuestaInsert == 'Insertado') {
+                    if (this.props.sw) {
+                        this.props.listaClientes();
+                    }else{
+                        this.props.AsignarValorDoc(this.state.form);
+                    }
+                    this.props.onClose();
                 }
-                this.props.onClose();
+
+
+            } catch (error) {
+                this.setState({
+                    loading: false,
+                    error: error,
+                });
             }
-
-
-        } catch (error) {
-            this.setState({
-                loading: false,
-                error: error,
-            });
-        }
+        } 
+        
     };
 
     /* ******************************************************************
             FUNCION: CONTROLA EVENTOS CHANGE
     * ******************************************************************/
     handleChange = (e) => {
-        this.setState({
-            form: {
-                ... this.state.form,
-                [e.target.name]: e.target.value,
+        if (e.target.name == "NroTipoDocumento" && /[a-zA-Z]/.test(e.target.value)) {
+            
+        } else {
+            this.setState({
+                form: {
+                    ... this.state.form,
+                    [e.target.name]: e.target.value,
+    
+                },
+            });
+        }
+        // this.setState({
+        //     form: {
+        //         ... this.state.form,
+        //         [e.target.name]: e.target.value,
 
-            },
-        });
+        //     },
+        // });
+        
     }
 
     /* ******************************************************************
@@ -306,37 +321,44 @@ class ClientesNuevo extends React.Component {
             FUNCION: API TRAE LOS DATOS DE UNA PERSONA POR DNI
     * ******************************************************************/
     TraerClientePorDNI = async (dni) => {
-        try {
+        if (dni.length == 8) {
+            try {
             
-            const prefijo = `https://cors-anywhere.herokuapp.com/`
-            const response = await fetch(`${prefijo}https://eldni.com/buscar-por-dni?dni=${dni}`);
-            const html = await response.text();
-
-            const $ = cheerio.load(html);
-            var vNombre = $('[class="table table-striped"] tr:last-child td:nth-last-child(3)')
-                .text()
-                .trim();
-            var vPaterno = $('[class="table table-striped"] tr:last-child td:nth-last-child(2)')
-                .text()
-                .trim();
-            var vMaterno = $('[class="table table-striped"] tr:last-child td:nth-last-child(1)')
-                .text()
-                .trim();
-
-            const nombres = vNombre.split(" ");
-            this.setState({
-                form: {
-                    ... this.state.form,
-                    ApellidoPaterno: vPaterno ? vPaterno : '---',
-                    ApellidoMaterno: vMaterno ? vMaterno : '---',
-                    PrimerNombre: nombres[0] ? nombres[0] : '',
-                    SegundoNombre: nombres[1] ? nombres[1] : '',
-                },
-            });
-
-        } catch (error) {
-            console.log(`Error --- >${error}`);
+                const prefijo = `https://cors-anywhere.herokuapp.com/`
+                const response = await fetch(`${prefijo}https://eldni.com/buscar-por-dni?dni=${dni}`);
+                const html = await response.text();
+    
+                const $ = cheerio.load(html);
+                var vNombre = $('[class="table table-striped"] tr:last-child td:nth-last-child(3)')
+                    .text()
+                    .trim();
+                var vPaterno = $('[class="table table-striped"] tr:last-child td:nth-last-child(2)')
+                    .text()
+                    .trim();
+                var vMaterno = $('[class="table table-striped"] tr:last-child td:nth-last-child(1)')
+                    .text()
+                    .trim();
+    
+                const nombres = vNombre.split(" ");
+                this.setState({
+                    form: {
+                        ... this.state.form,
+                        IdTipoPersona: "1",
+                        IdTipoDocumento: "1",
+                        ApellidoPaterno: vPaterno ? vPaterno : '---',
+                        ApellidoMaterno: vMaterno ? vMaterno : '---',
+                        PrimerNombre: nombres[0] ? nombres[0] : '',
+                        SegundoNombre: nombres[1] ? nombres[1] : '',
+                    },
+                });
+    
+            } catch (error) {
+                console.log(`Error --- >${error}`);
+            }
+        } else {
+            await this.TraerClientePorRUC_API(dni)
         }
+        console.log(this.state.form)
     };
 
     /* ******************************************************************
@@ -347,72 +369,125 @@ class ClientesNuevo extends React.Component {
             const prefijo = `https://cors-anywhere.herokuapp.com/`
             const response = await fetch(`${prefijo}https://api.sunat.cloud/ruc/${ruc}`, { mode: 'cors' });
             const cliente = await response.json();
-            console.log(cliente);
-            this.setState({
-                form: {
-                    ... this.state.form,
-                    NroTipoDocumento: cliente.ruc,
-                    RazonSocial: cliente.razon_social,
-                    NombreComercial: cliente.nombre_comercial,
-                    EstadoSunat: cliente.contribuyente_estado == 'ACTIVO' ? 'Activo' : '',
-                    Situacion: cliente.contribuyente_condicion == 'HABIDO' ? 'Habido' : '',
-                    Direccion: cliente.domicilio_fiscal
+            //console.log(cliente);
+            switch (ruc.charAt(0)) {
+                case "2":
+                    this.setState({
+                        form: {
+                            ... this.state.form,
+                            IdTipoPersona: "2",
+                            IdTipoDocumento: "6",
+                            NroTipoDocumento: cliente.ruc,
+                            RazonSocial: cliente.razon_social,
+                            NombreComercial: cliente.nombre_comercial,
+                            EstadoSunat: cliente.contribuyente_estado == 'ACTIVO' ? 'Activo' : '',
+                            Situacion: cliente.contribuyente_condicion == 'HABIDO' ? 'Habido' : '',
+                            Direccion: cliente.domicilio_fiscal
+                        },
+                    });
+                    break;
 
-                },
-            });
+                case "1":
+                    this.setState({
+                        form: {
+                            ... this.state.form,
+                            IdTipoPersona: "1",
+                            IdTipoDocumento: "6",
+                            NroTipoDocumento: cliente.ruc,
+                            RazonSocial: cliente.razon_social,
+                            NombreComercial: cliente.nombre_comercial,
+                            EstadoSunat: cliente.contribuyente_estado == 'ACTIVO' ? 'Activo' : '',
+                            Situacion: cliente.contribuyente_condicion == 'HABIDO' ? 'Habido' : '',
+                            Direccion: cliente.domicilio_fiscal
+                        },
+                    });
+                    break;
+
+                default:
+                    break;
+            }
 
         } catch (error) {
             console.log(`Error --- >${error}`);
         }
+        
     };
 
     /* ******************************************************************
             FUNCION: API TRAE LOS DATOS DE UN CONTRIBUYENTE POR RUC O DNI
     * ******************************************************************/
     TraerClientePorRUC_API = async (ruc) => {
-        try {
-            // const prefijo=`https://cors-anywhere.herokuapp.com/`
-            // const response = await fetch(`${prefijo}http://190.117.160.67:3000/contribuyente/ruc/${ruc}`,{mode: 'cors'});
-            const response = await fetch(`${process.env.REACT_APP_API_CONSULTA_RUC}/${ruc}`);
-            const cliente = await response.json();
-            //console.log(cliente.body[0]);
-
-            if (cliente.body[0]) {
-
-                this.setState({
-                    form: {
-                        ... this.state.form,
-                        NroTipoDocumento: cliente.body[0].RUC,
-                        RazonSocial: cliente.body[0].RAZON_SOCIAL,
-                        NombreComercial: cliente.body[0].RAZON_SOCIAL,
-                        EstadoSunat: cliente.body[0].ESTADO == 'ACTIVO' ? 'Activo' : '',
-                        Situacion: cliente.body[0].CONDICION_DOMICILIO == 'HABIDO' ? 'Habido' : '',
-                        Direccion: cliente.body[0].DIRECCION,
-                        Ubigeo: cliente.body[0].UBIGEO
-
-                    },
-                });
-
-
-                await this.CargarProvincias(cliente.body[0].UBIGEO.toString().substr(0, 2));
-                await this.CargarDistritos(cliente.body[0].UBIGEO.toString().substr(2, 2));
-                this.setState({
-                    form: {
-                        ... this.state.form,
-                        Region: this.state.form.Ubigeo.toString().substr(0, 2),
-                        Provincia: this.state.form.Ubigeo.toString().substr(2, 2),
-                        Distrito: this.state.form.Ubigeo.toString().substr(4, 2),
-                    },
-                });
-            } else {
-                this.setState({
-                    msjerror: "Contribuyente No Existe en BD SUNAT"
-                })
+        if (ruc.length == 11) {
+            try {
+                // const prefijo=`https://cors-anywhere.herokuapp.com/`
+                // const response = await fetch(`${prefijo}http://190.117.160.67:3000/contribuyente/ruc/${ruc}`,{mode: 'cors'});
+                const response = await fetch(`${process.env.REACT_APP_API_CONSULTA_RUC}/${ruc}`);
+                const cliente = await response.json();
+                //console.log(cliente.body[0]);
+    
+                if (cliente.body[0]) {
+                    switch (ruc.charAt(0)) {
+                        case "2":
+                            this.setState({
+                                form: {
+                                    ... this.state.form,
+                                    IdTipoPersona: "2",
+                                    IdTipoDocumento: "6",
+                                    NroTipoDocumento: cliente.body[0].RUC,
+                                    RazonSocial: cliente.body[0].RAZON_SOCIAL,
+                                    NombreComercial: cliente.body[0].RAZON_SOCIAL,
+                                    EstadoSunat: cliente.body[0].ESTADO == 'ACTIVO' ? 'Activo' : '',
+                                    Situacion: cliente.body[0].CONDICION_DOMICILIO == 'HABIDO' ? 'Habido' : '',
+                                    Direccion: cliente.body[0].DIRECCION,
+                                    Ubigeo: cliente.body[0].UBIGEO
+                                },
+                            });
+                            break;
+        
+                        case "1":
+                            this.setState({
+                                form: {
+                                    ... this.state.form,
+                                    IdTipoPersona: "1",
+                                    IdTipoDocumento: "6",
+                                    NroTipoDocumento: cliente.body[0].RUC,
+                                    RazonSocial: cliente.body[0].RAZON_SOCIAL,
+                                    NombreComercial: cliente.body[0].RAZON_SOCIAL,
+                                    EstadoSunat: cliente.body[0].ESTADO == 'ACTIVO' ? 'Activo' : '',
+                                    Situacion: cliente.body[0].CONDICION_DOMICILIO == 'HABIDO' ? 'Habido' : '',
+                                    Direccion: cliente.body[0].DIRECCION,
+                                    Ubigeo: cliente.body[0].UBIGEO
+                                },
+                            });
+                            break;
+        
+                        default:
+                            break;
+                    }
+    
+                    await this.CargarProvincias(cliente.body[0].UBIGEO.toString().substr(0, 2));
+                    await this.CargarDistritos(cliente.body[0].UBIGEO.toString().substr(2, 2));
+                    this.setState({
+                        form: {
+                            ... this.state.form,
+                            Region: this.state.form.Ubigeo.toString().substr(0, 2),
+                            Provincia: this.state.form.Ubigeo.toString().substr(2, 2),
+                            Distrito: this.state.form.Ubigeo.toString().substr(4, 2),
+                        },
+                    });
+                } else {
+                    this.setState({
+                        msjerror: "Contribuyente No Existe en BD SUNAT"
+                    })
+                }
+    
+            } catch (error) {
+                console.log(`Error --- >${error}`);
             }
-
-        } catch (error) {
-            console.log(`Error --- >${error}`);
+        } else {
+            await this.TraerClientePorDNI(ruc)
         }
+        console.log(this.state.form)
     };
 
     CargarProvincias = async (codreg) => {
@@ -494,6 +569,7 @@ class ClientesNuevo extends React.Component {
                 msjerror: ""
             });
             await this.TraerClientePorRUC_API(this.state.form.NroTipoDocumento);
+            
         }
 
     };

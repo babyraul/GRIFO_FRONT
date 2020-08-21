@@ -254,7 +254,7 @@
 
 .DocClientePreventa{
   padding: 4px 4px 4px 12px;
-  width: 150px;
+  width: 120px;
   border-top: 0px;
   border-left: 0px;
   border-right: 0px;
@@ -403,3 +403,70 @@
 **PARA EL TECLADO NUMERICO**
 ************FIN*************
 ****************************/
+.checkbox-togglePreventa {
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+  margin:0;
+  padding: 4px;
+}
+
+.checkbox-togglePreventa .togglePreventa{
+  isolation: isolate;
+  position: relative;
+  height: 16px;
+  width: 34px;
+  border-radius: 15px;
+  background: #b7b7b7;
+  overflow: hidden;
+}
+
+.checkbox-togglePreventa .togglePreventa-inner {
+  z-index: 2;
+  position: absolute;
+  top: 1px;
+  left: 1px;
+  height: 14px;
+  width: 32px;
+  border-radius: 15px;
+  overflow: hidden;
+}
+
+.checkbox-togglePreventa input:disabled ~ .togglePreventa-inner {
+  background: #eaeaea;
+}
+
+.checkbox-togglePreventa .active-bg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  width: 200%;
+  transform: translate3d(-100%, 0, 0);
+  transition: transform 0.05s linear 0.17s;
+}
+
+.checkbox-togglePreventa .toggle-state {
+  display: none;
+}
+
+.checkbox-togglePreventa .indicator {
+  height: 100%;
+  width: 200%;
+  background: white;
+  border-radius: 13px;
+  transform: translate3d(-75%, 0, 0);
+  transition: transform 0.2s cubic-bezier(0.85, 0.05, 0.18, 1.35);
+}
+
+.checkbox-togglePreventa .toggle-state:checked ~ .active-bg {
+  transform: translate3d(-50%, 0, 0);
+}
+
+.checkbox-togglePreventa .toggle-state:checked ~ .togglePreventa-inner .indicator {
+  transform: translate3d(25%, 0, 0);
+}
+
+.checkbox-togglePreventa .toggle-state:checked:enabled ~ .active-bg {
+  background: #01A59C
+}
