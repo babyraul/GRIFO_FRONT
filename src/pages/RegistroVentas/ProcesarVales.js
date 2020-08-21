@@ -1678,6 +1678,7 @@ if (filtrarProductos.length === 0) {
                                           className="mb-2 mt-2"
                                       /> */}
                                     <BuscarClientePorDoc
+                                      goBack={this.props.history.goBack}
                                         DocChange={this.DocChange}
                                         Documento={this.state.Documento}
                                         setActiveInputDoc={this.setActiveInputDoc}
@@ -1933,6 +1934,7 @@ if (filtrarProductos.length === 0) {
                                         className="mb-2 mt-2"
                                     /> */}
                                     <BuscarClientePorDoc
+                                      goBack={this.props.history.goBack}
                                         DocChange={this.DocChange}
                                         Documento={this.state.Documento}
                                         setActiveInputDoc={this.setActiveInputDoc}
