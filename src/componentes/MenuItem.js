@@ -31,7 +31,7 @@ function MenuItem({ children, Ruta, Nombre }) {
             aria-expanded="true"
             // onClick={e => SubMenuEmpresa()}
             >
-        <i className="fas fa-truck"></i> Reg. Empresas
+         <h5><i className="fas fa-truck"></i> Empresas</h5>
       </div>
       <div id="subMenuEmpresa" className="collapse">
         {subMenuList}
