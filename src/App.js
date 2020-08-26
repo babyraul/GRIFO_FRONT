@@ -198,7 +198,7 @@ function App() {
             
             <RouterConLogin exact path="/dashborad/reportesstock" component={ReportesStock} />
 
-            <RouterConLogin exact path="/ventasporproducto" component={VentasPorProducto} />
+            <RouterConLogin exact path="/VentasPorProducto" component={VentasPorProducto} />
                         
             {/*****************************
               *           RUTAS           *

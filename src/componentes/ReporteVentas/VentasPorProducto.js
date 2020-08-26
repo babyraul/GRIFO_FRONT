@@ -8,6 +8,12 @@ import '../styles/VentasPorProducto.css';
 import ReactExport from "react-data-export";
 import jsPDF from 'jspdf'
 import 'jspdf-autotable'
+import ReactTable from "react-table";
+import "react-table/react-table.css";
+import matchSorter from "match-sorter";
+
+import { BotonLetras, BotonExcel, BotonPDF } from "../Plantillas/Botones.js";
+import { notificationKardexProductoNull, notificationKardexFechas } from "../Kardex/KardexNotify.js";
 
 const ExcelFile = ReactExport.ExcelFile;
 const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
@@ -24,7 +30,9 @@ class VentasPorProducto extends React.Component{
             FechaFin:"",
             dataVentas:{
                 items:[]
-            }
+            },
+            StockConComprobante:true,
+            displayButton:"none"
         }
         this.FechaChange = this.FechaChange.bind(this)
         this.handleProductoChange = this.handleProductoChange.bind(this)
@@ -69,11 +77,50 @@ class VentasPorProducto extends React.Component{
         });
     }
 
+    onChangeCheckBox = e => {
+        const { name, checked } = e.target;
+        
+        this.setState({
+            [name]:checked
+        })
+        
+    };
+
+    async GetVentas (){
+        console.log(this.state.StockConComprobante)
+        if(this.state.IdProducto == null){
+            notificationKardexProductoNull()
+        } else {
+            if (this.state.FechaInicio > this.state.FechaFin) {
+                notificationKardexFechas()
+            } else {
+                try {
+                    this.setState({ isLoading: true, error: null });
+                    const response = await fetch(
+                        `/api/ventas/getVentasPorProductos/IdProducto=${this.state.IdProducto}&FechaInicio=${this.state.FechaInicio}&FechaFin=${this.state.FechaFin}&StockConComprobante=${this.state.StockConComprobante}`
+                    )
+                    const items = await response.json();
+                     //console.log(items)
+                    this.setState({
+                        isLoading: false,
+                        dataVentas:items
+                    })
+                } catch (error) {
+                    this.setState({
+                        isLoading: false,
+                        error: error,
+                    });
+                    console.log(error)
+                }
+            }
+        }
+    }
+
     render(){
         const data = this.state.dataVentas.items
         console.log(data)
-        //const dataExport = this.getDataExportExcel(data)
-        if (this.state.dataProductos.length == 0) {
+        // const dataExport = this.getDataExportExcel(data)
+        if (this.state.dataProductos.length == 0 || this.state.isLoading == true) {
             return(
                 <React.Fragment>
                     <div>
@@ -100,7 +147,7 @@ class VentasPorProducto extends React.Component{
                             <div className="form-group reporteVentasProd">
                                 <div>
                                     <b className="ml-4">*Fecha Inicio</b>
-                                    <div className="KardexDocumento mb-4" >
+                                    <div className="KardexDocumento " >
                                         <div className="input__KardexDivSmall">
                                             <input
                                                 className="FechaInicio input__linea"
@@ -116,7 +163,7 @@ class VentasPorProducto extends React.Component{
                                 
                                 <div>
                                     <b className="ml-4">*Fecha Fin</b>
-                                    <div className="KardexDocumento mb-4">
+                                    <div className="KardexDocumento ">
                                         <div className="input__KardexDivSmall">
                                             <input
                                                 className="FechaFin input__linea"
@@ -130,8 +177,175 @@ class VentasPorProducto extends React.Component{
                                     </div> 
                                 </div>
                             </div>
+
+                            <label className="checkbox-togglePreventa">
+                                <label className="mr-2 mt-1">Stock con Comprobante</label>
+                                <div className="togglePreventa">
+                                    <input
+                                        type="checkbox"
+                                        name="StockConComprobante"
+                                        className="toggle-state"
+                                        onChange={this.onChangeCheckBox}
+                                        checked={this.state.StockConComprobante}
+                                    />
+                                    <div className="togglePreventa-inner">
+                                        <div className="indicator"/>
+                                    </div>
+                                    <div className="active-bg"/>
+                                </div>
+                            </label>
                             
-                            
+                            <div className="KardexDocumento">
+                                <div className="input__KardexDivSmall mb-2">
+                                    <BotonLetras
+                                        className = "mr-2"
+                                        type="button"
+                                        onClick={()=>this.GetVentas()}
+                                    >
+                                    Cargar
+                                    </BotonLetras>
+
+                                    {/* <ExcelFile
+                                        element={
+                                            <BotonExcel
+                                                type="button" 
+                                                title="Guardar Excel" 
+                                                style={{display:`${this.state.displayButton}`}}/>
+                                        }
+                                        filename={`${this.state.nombreProducto} / ${moment(this.state.FechaInicio).format("DD/MM/YYYY")} - ${moment(this.state.FechaFin).format("DD/MM/YYYY")}`}
+                                    >
+                                        <ExcelSheet
+                                            dataSet={dataExport}
+                                            name="kardexFile"
+                                        >
+                                        </ExcelSheet>
+                                    </ExcelFile>
+
+                                    <BotonPDF
+                                        className = "ml-2 mr-2"  
+                                        title="Guardar PDF"
+                                        onClick={()=>this.handleSavePDF()}
+                                        style={{display:`${this.state.displayButton}`}}
+                                    /> */}
+                                </div>
+                            </div>
+
+                            <div className="row">
+                                <ReactTable
+                                    data={data}
+                                    filterable
+                                    defaultFilterMethod={(filter, row) =>
+                                    String(row[filter.id]) === filter.value
+                                    }
+                                    columns={[
+                                        {
+                                            columns: [
+                                                {
+                                                    Header: "Fecha Emisión",
+                                                    id: "FechaEmision",
+                                                    // accessor: "FechaEmision",
+                                                    headerClassName: "",
+                                                    width:100,
+                                                    accessor: d => moment(d.FechaEmision).format('DD-MM-YYYY'),
+                                                    filterMethod: (filter, rows) =>
+                                                    matchSorter(rows, filter.value, { keys: ["FechaEmision"] }),
+                                                    filterAll: true
+                                                },
+                                                {
+                                                    Header: "Cliente",
+                                                    id: "RazonSocial",
+                                                    // accessor: "RazonSocial",
+                                                    headerClassName: "",
+                                                    width:300,
+                                                    accessor: d => d.RazonSocial,
+                                                    filterMethod: (filter, rows) =>
+                                                    matchSorter(rows, filter.value, { keys: ["RazonSocial"] }),
+                                                    filterAll: true
+                                                },
+                                                {
+                                                    Header: "Documento",
+                                                    id: "TipoDocumento",
+                                                    // accessor: "TipoDocumento",
+                                                    headerClassName: "",
+                                                    width:80,
+                                                    accessor: d => d.TipoDocumento,
+                                                    filterMethod: (filter, rows) =>
+                                                    matchSorter(rows, filter.value, { keys: ["TipoDocumento"] }),
+                                                    filterAll: true
+                                                },
+                                                {
+                                                    Header: "Serie",
+                                                    id: "Serie",
+                                                    // accessor: "Serie",
+                                                    headerClassName: "",
+                                                    width:80,
+                                                    accessor: d => d.Serie,
+                                                    filterMethod: (filter, rows) =>
+                                                    matchSorter(rows, filter.value, { keys: ["Serie"] }),
+                                                    filterAll: true
+                                                },
+                                                {
+                                                    Header: "Num Comprobante",
+                                                    id: "NumeroComprobante",
+                                                    // accessor: "NumeroComprobante",
+                                                    headerClassName: "",
+                                                    width:100,
+                                                    accessor: d => d.NumeroComprobante,
+                                                    filterMethod: (filter, rows) =>
+                                                    matchSorter(rows, filter.value, { keys: ["NumeroComprobante"] }),
+                                                    filterAll: true
+                                                },
+                                                {
+                                                    Header: "Cantidad",
+                                                    id: "Cantidad",
+                                                    // accessor: "Cantidad",
+                                                    headerClassName: "",
+                                                    width:55,
+                                                    accessor: d => d.Cantidad,
+                                                    filterMethod: (filter, rows) =>
+                                                    matchSorter(rows, filter.value, { keys: ["Cantidad"] }),
+                                                    filterAll: true
+                                                },
+                                                {
+                                                    Header: "Precio",
+                                                    id: "Precio",
+                                                    // accessor: "Precio",
+                                                    headerClassName: "",
+                                                    width:100,
+                                                    accessor: d => d.Precio,
+                                                    filterMethod: (filter, rows) =>
+                                                    matchSorter(rows, filter.value, { keys: ["Precio"] }),
+                                                    filterAll: true
+                                                },
+                                                {
+                                                    Header: "Total",
+                                                    id: "Total",
+                                                    // accessor: "Total",
+                                                    headerClassName: "",
+                                                    width:100,
+                                                    accessor: d => d.Total,
+                                                    filterMethod: (filter, rows) =>
+                                                    matchSorter(rows, filter.value, { keys: ["Total"] }),
+                                                    filterAll: true
+                                                },
+                                            ]
+                                        }
+                                    ]}
+                                    defaultPageSize={20}
+                                    //pageSize={10}
+                                    className="-striped -highlight"
+                                    // Text de paginación
+                                    previousText="Anterior"
+                                    nextText="Siguiente"
+                                    loadingText="Cargando..."
+                                    noDataText="No se encontraron registros"
+                                    pageText="Página"
+                                    ofText="de"
+                                    rowsText="filas"
+                                    pageSizeOptions={[5, 10, 20, 25, 50, 100]}
+                                />
+                            </div>
+
                         </div>
                     </div>
                 </React.Fragment>

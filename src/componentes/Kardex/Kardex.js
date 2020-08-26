@@ -161,7 +161,7 @@ class Kardex extends React.Component{
 
     async GetKardex(){
         //console.log(this.state.dataEmpresa[0].Ruc)
-        this.setState({ loading: true, error: null });
+        this.setState({ isLoading: true, error: null });
         if(this.state.IdProducto == null){
             notificationKardexProductoNull()
         }else{
@@ -169,7 +169,7 @@ class Kardex extends React.Component{
                 notificationKardexFechas()
             } else {
                 try {
-                    debugger
+                    // debugger
                     const response = await fetch(
                         `/api/kardex/getProductoKardex/IdProducto=${this.state.IdProducto}&FechaInicio=${this.state.FechaInicio}&FechaFin=${this.state.FechaFin}`
                     )
@@ -179,6 +179,7 @@ class Kardex extends React.Component{
                     const items = await response.json();
                     // console.log(items)
                     this.setState({
+                        isLoading: false,
                         dataVentas:items
                     })
                     await this.MostrarListaSalidas()
@@ -187,7 +188,7 @@ class Kardex extends React.Component{
 
                 } catch (error) {
                     this.setState({
-                        loading: false,
+                        isLoading: false,
                         error: error,
                     });
                     console.log(error)
