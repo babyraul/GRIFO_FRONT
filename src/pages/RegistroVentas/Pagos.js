@@ -571,11 +571,12 @@ class Pagos extends Component {
             this.getDetalleVale(IdRegistroVenta),
           ]);
           
-          if (this.state.ImprimirA4 == 1){
-            await printA4(DetalleVenta,Venta);
+          if (this.state.ImprimirA4.Estado == 1){
+            await printA4(DetalleVenta, Venta);
             this.props.history.push("/gestionpreventas");
           } else {
             await this.printTicketVenta(Venta, DetalleVenta);
+            // await this.printTicketVenta(Venta, DetalleVenta);
           }
           // await this.printTicketVenta(Venta, DetalleVenta);     //Aqui imprime por defecto ticket (Descomentar esto y comentar el siguiente si se quiere imprimir por defecto el ticket)
           // await this.crearDocPDF(Venta, DetalleVenta); //Aqui imprime por defecto A4

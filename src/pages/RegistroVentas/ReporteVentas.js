@@ -813,6 +813,22 @@ class ReporteVentas extends Component {
             width: { wpx: 300 }
           },
           {
+            title: "Estado",
+            width: { wpx: 300 }
+          },
+          {
+            title: "Modalidad",
+            width: { wpx: 300 }
+          },
+          {
+            title: "Días crédito",
+            width: { wpx: 300 }
+          },
+          {
+            title: "Fecha de Pago",
+            width: { wpx: 300 }
+          },
+          {
             title: "Exportacion",
             width: { wpx: 100 }
           },
@@ -912,6 +928,30 @@ class ReporteVentas extends Component {
             },
             {
               value: row.RazonSocial,
+              style: {
+                fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+              }
+            },
+            {
+              value: row.EstadoCE,
+              style: {
+                fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+              }
+            },
+            {
+              value: row.IdModalidadPago,
+              style: {
+                fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+              }
+            },
+            {
+              value: row.CantidadDiasCredito,
+              style: {
+                fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+              }
+            },
+            {
+              value: row.FechaPago,
               style: {
                 fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
               }
