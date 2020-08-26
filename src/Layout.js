@@ -24,7 +24,7 @@ function Layout({ children, sesion }) {
     <>
       <Navbar {...{menuList}} />
       <div className="d-flex justify-content-start h-100">
-        <div id="Menu" className="p-3 align-self-stretch vh-height-overflow collapse">
+        <div id="Menu" className="pt-3 pb-3 pl-3 pr-1 align-self-stretch vh-height-overflow collapse">
           <div className="menuCompleto">
             <div className="menuDesplegable">
               <Menu menu={menuTree} />

@@ -1,9 +1,10 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import "./styles/Menu.css";
+  
 
 function MenuItem({ children, Ruta, Nombre }) {
-
+  
   const itemLink = (
     Ruta === null
     ? <span>{Nombre}</span>
@@ -26,6 +27,20 @@ function MenuItem({ children, Ruta, Nombre }) {
   if(Nombre == "Administrador")
   return (
     <>
+    {/* <div class="panel-group" id="accordion" role="tablist" aria-multiselectable="false">
+    <div class="panel panel-default">
+        <div class="panel-heading" role="tab" id="headingOne">
+             <h4 class="panel-title">
+                <a data-toggle="collapse" data-parent="#accordion" href="#collapseOne" aria-expanded="false" aria-controls="collapseOne">
+                  Collapsible Group Item #1
+                </a>
+              </h4>
+        </div>
+        <div id="collapseOne" class="panel-collapse collapse in" role="tabpanel" aria-labelledby="headingOne">
+            <div class="panel-body">.</div>
+        </div>
+    </div>
+</div> */}
       <div>
         {subMenuList}
       </div>
@@ -34,11 +49,12 @@ function MenuItem({ children, Ruta, Nombre }) {
   else if(Nombre == "Empresa")
   return (
     <>
-      <div className="menu__nombrePadre d-flex align-items-center" href="#subMenuEmpresa"
-            data-toggle="collapse"
-            aria-expanded="true"
-            >
-         <h5><i class="fas fa-building"></i> Empresas </h5>
+      <div className="menu__nombrePadre d-flex align-items-center" >
+              <div className="menu__nombreIcon collapsed" href="#subMenuEmpresa" /* d-flex w-100 align-items-center justify-content-between */
+              data-toggle="collapse"
+              aria-expanded="false">
+                  <a ><i class="fas fa-building"></i> Empresas                 </a>
+              </div>
       </div>
       <div id="subMenuEmpresa" className="collapse subMenus__container">
         {subMenuList}
@@ -105,11 +121,12 @@ function MenuItem({ children, Ruta, Nombre }) {
   else if(Nombre == "Almacén")
   return (
     <>
-      <div className="menu__nombrePadre d-flex align-items-center" href="#subMenuAlmacen"
-            data-toggle="collapse"
-            aria-expanded="true"
-            >
-         <h5><i class="fas fa-warehouse"></i> Almacen </h5>
+      <div className="menu__nombrePadre d-flex align-items-center">
+              <div className="menu__nombreIcon collapsed" href="#subMenuAlmacen"
+              data-toggle="collapse"
+              aria-expanded="false">
+                   <a><i class="fas fa-warehouse"></i> Almacen </a>
+              </div>
       </div>
       <div id="subMenuAlmacen" className="collapse subMenus__container">
         {subMenuList}
@@ -119,11 +136,13 @@ function MenuItem({ children, Ruta, Nombre }) {
   else if(Nombre == "Compras")
   return (
     <>
-      <div className="menu__nombrePadre d-flex align-items-center" href="#subMenuCompras"
-            data-toggle="collapse"
-            aria-expanded="true"
+      <div className="menu__nombrePadre d-flex align-items-center"
             >
-         <h5><i className="fas fa-truck"></i> Compras </h5>
+              <div className="menu__nombreIcon collapsed"  href="#subMenuCompras"
+            data-toggle="collapse"
+            aria-expanded="false">
+                   <a><i className="fas fa-truck"></i> Compras </a>
+              </div>
       </div>
       <div id="subMenuCompras" className="collapse subMenus__container">
         {subMenuList}
@@ -133,11 +152,12 @@ function MenuItem({ children, Ruta, Nombre }) {
   else if(Nombre == "Configuraciones")
   return (
     <>
-      <div className="menu__nombrePadre d-flex align-items-center" href="#subMenuAdministracion"
+      <div className="menu__nombrePadre d-flex align-items-center">
+              <div className="menu__nombreIcon collapsed" href="#subMenuAdministracion"
             data-toggle="collapse"
-            aria-expanded="true"
-            >
-         <h5><i class="fas fa-tools"></i> Administración </h5>
+            aria-expanded="false">
+                   <a><i class="fas fa-tools"></i> Administración </a>
+              </div>
       </div>
       <div id="subMenuAdministracion" className="collapse subMenus__container">
         {subMenuList}
@@ -149,7 +169,7 @@ function MenuItem({ children, Ruta, Nombre }) {
     <>
       <div className="menu__nombrePadre d-flex align-items-center"
             data-toggle="collapse"
-            aria-expanded="true"
+            aria-expanded="false"
             >
          <h5><i class="fas fa-chart-line"></i> <Link to={Ruta}>Dashboard</Link> </h5>
       </div>
@@ -161,11 +181,12 @@ function MenuItem({ children, Ruta, Nombre }) {
   else if(Nombre == "Kardex")
   return (
     <>
-      <div className="menu__nombrePadre d-flex align-items-center" href="#subMenuKardex"
+      <div className="menu__nombrePadre d-flex align-items-center">
+              <div className="menu__nombreIcon collapsed"  href="#subMenuKardex"
             data-toggle="collapse"
-            aria-expanded="true"
-            >
-         <h5><i className="fas fa-truck"></i> Stock </h5>
+            aria-expanded="false">
+                   <a><i className="fas fa-truck"></i> Stock </a>
+              </div>
       </div>
       <div id="subMenuKardex" className="collapse subMenus__container">
         {subMenuList}
@@ -175,13 +196,14 @@ function MenuItem({ children, Ruta, Nombre }) {
   else if(Nombre == "Ventas")
   return (
     <>
-      <div className="menu__nombrePadre d-flex align-items-center" href="#subMenuVentas"
+      <div className="menu__nombrePadre d-flex align-items-center">
+              <div className="menu__nombreIcon collapsed"href="#subMenuVentas"
             data-toggle="collapse"
-            aria-expanded="true"
-            >
-         <h5><i class="fas fa-shopping-cart"></i> Ventas </h5>
+            aria-expanded="false">
+                   <a><i class="fas fa-shopping-cart"></i> Ventas </a>
+              </div>
       </div>
-      <div id="subMenuVentas" className="collapse subMenus__container">
+      <div id="subMenuVentas" className="collapse subMenus__container"> {/*pb-2*/}
         {subMenuList}
       </div>
     </>
@@ -190,12 +212,15 @@ function MenuItem({ children, Ruta, Nombre }) {
   else if(Nombre == "Venta Rapida")
   return (
     <>
-      <div className="menu__nombrePadre d-flex align-items-center" href="#subMenuVentaRapida"
+      <div className="menu__nombrePadre d-flex align-items-center">
+              ・ <div className="menu__nombreIcon collapsed" href="#subMenuVentaRapida"
             data-toggle="collapse"
-            aria-expanded="true"
-            >
-         ・
-         {itemLink} 
+            aria-expanded="false">
+                  
+                  <a style={{fontSize:"16px"}}>
+         {itemLink} </a>
+              </div>
+         
       </div>
       <div id="subMenuVentaRapida" className="collapse subSubMenus__container">
         {subMenuList}

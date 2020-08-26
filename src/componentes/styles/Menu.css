@@ -10,7 +10,6 @@
      box-shadow: 5px 7px 10px 0 rgba(0, 0, 0, 0.16);
      color: #ffffff;
 }
-
 .menuCompleto {
     display: flex;
     flex-direction: column;
@@ -78,11 +77,43 @@
 .menu__nombrePadre a{
     color: #ffffff;
     text-decoration: none;
+    /* font-size: 20px; */
 }
 .menu__nombrePadre  :hover{
     background-color: #01A59C;
     color: #ffffff;
     padding: 0.5px;
+}
+
+.menu__nombreIcon{
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: space-between;
+}
+.menu__nombreIcon a{
+    color: #ffffff;
+    text-decoration: none;
+    font-size: 20px;
+}
+/* .panel-title > a:before {
+    font-family: "Font Awesome 5 Free"; font-weight: 900; content: "\f0d8";
+}
+.panel-title > a.collapsed:before {
+    content:"\f0d7";
+}
+.panel-title > a:hover, 
+.panel-title > a:active, 
+.panel-title > a:focus  {
+    text-decoration:none;
+} */
+.menu__nombrePadre div:after {
+    font-family: "Font Awesome 5 Free"; 
+    font-weight: 900; 
+    content: "\f0d8";
+}
+.menu__nombrePadre div.collapsed:after {
+    content:"\f0d7";
 }
 
 .menu__nombre{
