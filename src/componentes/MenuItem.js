@@ -46,30 +46,6 @@ function MenuItem({ children, Ruta, Nombre }) {
       </div>
     </>
   );
-  else if(Nombre == "Empresa")
-  return (
-    <>
-      <div className="menu__nombrePadre d-flex align-items-center" >
-              
-      </div>
-      <div id="subMenuEmpresa" className="collapse subMenus__container">
-        {subMenuList}
-      </div>
-    </>
-  );
-  else if(Nombre == "Empresas")
-  return (
-    <>
-      <div className="menu__nombre p-0 d-flex align-items-center">
-      ・
-      {/* <span>Reg. Empresas</span> */}
-      <Link  to={Ruta}>Reg. Empresas</Link>
-      </div>
-      <div id="subMenuEmpresa" className="collapse subMenus__container">
-        {subMenuList}
-      </div>
-    </>
-  );
   
   else if(Nombre == "Empresasss")
   return (
