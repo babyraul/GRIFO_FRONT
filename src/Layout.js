@@ -5,6 +5,7 @@ import "./componentes/styles/Menu.css";
 import useFetch from './helpers/useFetch';
 import convertMenuListToMenuTree from './helpers/convertMenuListToMenuTree';
 import { comprobarPermisos } from "contatrib-utils"
+import { Link } from 'react-router-dom';
 
 function Layout({ children, sesion }) {
 
@@ -24,7 +25,15 @@ function Layout({ children, sesion }) {
       <Navbar {...{menuList}} />
       <div className="d-flex justify-content-start h-100">
         <div id="Menu" className="p-3 align-self-stretch vh-height-overflow collapse">
-          <Menu menu={menuTree} />
+          <div className="menuCompleto">
+            <div className="menuDesplegable">
+              <Menu menu={menuTree} />
+            </div>
+            <div className="menuFijo align-items-center">
+            <div className="menu__nombre p-0 align-items-center"><Link to="/Dashboard">Manual</Link></div>
+            <div className="menu__nombre p-0 align-items-center"><Link to="/Dashboard">Soporte</Link></div>
+            </div>
+          </div>
         </div>
         <div className="w-100 vh-height-overflow">
           {children}

@@ -360,7 +360,7 @@ export async function crearDocPDF(DetallesVenta, Venta) {
   
   // totalesMontoSection.drawBox(1)
 
-  const finalA4 = totalesMontoSection.endY + 4;
+  const finalA4 = totalesMontoSection.endY  - 2;
 
   if (Venta.IdTipoDocumentoSunat === VALE) {
     const NoValidoStyle = new Style(10, "bold", 1);

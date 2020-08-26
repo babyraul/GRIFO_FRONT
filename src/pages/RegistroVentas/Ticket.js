@@ -91,12 +91,12 @@ async function printTicket(DetallesVenta, Venta) {
 
 /** Comprobante Info**/
 
-  const ComprobanteStyle = new Style(10, "bold", 1);
-  const ComprobanteSection = new Section(doc, 20, EmpresaDataSection.y-1, ComprobanteStyle, 55);
+  const ComprobanteStyle = new Style(10, "bold", 1, "center");
+  const ComprobanteSection = new Section(doc, 10, EmpresaDataSection.y-1, ComprobanteStyle, 60);
 
   const ComprobanteSection2 = new Section(
     doc,
-    28,
+    10,
     ComprobanteSection.y + 3.5,
     ComprobanteStyle,
     ComprobanteSection.width
