@@ -50,11 +50,7 @@ function MenuItem({ children, Ruta, Nombre }) {
   return (
     <>
       <div className="menu__nombrePadre d-flex align-items-center" >
-              <div className="menu__nombreIcon collapsed" href="#subMenuEmpresa" /* d-flex w-100 align-items-center justify-content-between */
-              data-toggle="collapse"
-              aria-expanded="false">
-                  <a ><i class="fas fa-building"></i> Empresas                 </a>
-              </div>
+              
       </div>
       <div id="subMenuEmpresa" className="collapse subMenus__container">
         {subMenuList}
