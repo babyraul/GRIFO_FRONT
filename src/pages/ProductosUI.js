@@ -380,6 +380,27 @@ function ProductosUI(props) {
                       keys: ["tipo_de_afectacion_IGV"]
                     }),
                   filterAll: true
+                },
+                {
+                  Header: "Stock Sunat",
+                  id: "StockDisponibleConComprobante",
+                  accessor: d => d.StockDisponibleConComprobante,
+                  filterMethod: (filter, rows) =>
+                    matchSorter(rows, filter.value, {
+                      keys: ["StockDisponibleConComprobante"]
+                    }),
+                  filterAll: true
+                },
+                {
+                  Header: "Stock",
+                  id: "StockDisponibleSinComprobante",
+                  width:70,
+                  accessor: d => d.StockDisponibleSinComprobante,
+                  filterMethod: (filter, rows) =>
+                    matchSorter(rows, filter.value, {
+                      keys: ["StockDisponibleSinComprobante"]
+                    }),
+                  filterAll: true
                 }
                 
               ]
