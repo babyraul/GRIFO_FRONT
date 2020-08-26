@@ -1237,8 +1237,9 @@ class Kardex extends React.Component{
                                 </div>
                             </div> */}
 
-                            <b className="ml-4">*Fecha Inicio</b>
-                            <div className="KardexDocumento mb-4" >
+                            <div className="reporteVentasProd">
+                                <div className="KardexDocumento mb-4" >
+                                <b className="ml-4">*Fecha Inicio</b>
                                 <div className="input__KardexDivSmall">
                                     <input
                                         className="FechaInicio input__linea"
@@ -1251,8 +1252,9 @@ class Kardex extends React.Component{
                                 </div>
                             </div>
 
-                            <b className="ml-4">*Fecha Fin</b>
+                            
                             <div className="KardexDocumento mb-4">
+                                <b className="ml-4">*Fecha Fin</b>
                                 <div className="input__KardexDivSmall">
                                     <input
                                         className="FechaFin input__linea"
@@ -1264,6 +1266,8 @@ class Kardex extends React.Component{
                                     />
                                 </div>
                             </div>
+                            </div>
+                            
 
                             <div className="KardexDocumento">
                                 <div className="input__KardexDivSmall">
