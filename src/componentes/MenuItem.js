@@ -13,15 +13,15 @@ function MenuItem({ children, Ruta, Nombre }) {
     // console.log(children)
   const subMenuList = (
     children.length === 0
-    ? null
-    : children[0].props.Nombre != 'Empresa'?(
+    ? null:
+    // : children[0].props.Nombre != 'Empresa'?(
         <ul className="pl-4">
           {children}
         </ul>
-      ) :
-      <ul className="pl-0">
-          {children}
-        </ul>
+      // ) :
+      // <ul className="pl-0">
+      //     {children}
+      //   </ul>
   )
 
 //   if(Nombre == "Administrador")
