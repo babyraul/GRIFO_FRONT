@@ -150,10 +150,120 @@ class VentasPorProducto extends React.Component{
 
     }
 
+    getDataExportExcel(dataSet) {
+        return [
+            {
+                columns: [
+                  {
+                    title: `VENTAS DE ${this.state.nombreProducto} -`,
+                    width: { wpx: 80 }
+                  }
+                ],
+                data:[]
+            },
+            {
+                columns: [
+                  {
+                    title: `DEL ${moment(this.state.FechaInicio).format("DD/MM/YYYY")} AL ${moment(this.state.FechaFin).format("DD/MM/YYYY")}`
+                  }
+                ],
+                data:[]
+            },
+            {
+                columns:[
+                  {
+                    title: `FECHA EMISIÓN`,
+                    width: { wpx: 100 }
+                  },
+                  {
+                    title: `CLIENTE`,
+                    width: { wpx: 300 }
+                  },
+                  {
+                    title: `DOCUMENTO `,
+                    width: { wpx: 80 }
+                  },
+                  {
+                    title: `SERIE`,
+                    width: { wpx: 80 }
+                  },
+                  {
+                    title: `NUM. COMPROBANTE `,
+                    width: { wpx: 100 }
+                  },
+                  {
+                    title: `CANTIDAD  `,
+                    width: { wpx: 55 }
+                  },
+                  {
+                    title: `PRECIO`,
+                    width: { wpx: 100 }
+                  },
+                  {
+                    title: `TOTAL`,
+                    width: { wpx: 100 }
+                  }
+                ],
+                data: dataSet.map(row => {
+                  return [
+                    {
+                      value: moment(row.FechaEmision).format("DD/MM/YYYY"),
+                      style: {
+                        fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+                      }
+                    },
+                    {
+                      value: row.RazonSocial,
+                      style: {
+                        fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+                      }
+                    },
+                    {
+                      value: row.TipoDocumento,
+                      style: {
+                        fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+                      }
+                    },
+                    {
+                      value: row.Serie,
+                      style: {
+                        fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+                      }
+                    },
+                    {
+                      value: row.NumeroComprobante,
+                      style: {
+                        fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+                      }
+                    },
+                    {
+                      value: row.Cantidad,
+                      style: {
+                        fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+                      }
+                    },
+                    {
+                      value: row.Precio,
+                      style: {
+                        fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+                      }
+                    },
+                    {
+                      value: row.Total,
+                      style: {
+                        fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+                      }
+                    }
+                  ];
+                })
+              }
+        ]
+    }
+
     render(){
         const data = this.state.dataVentas.items
         console.log(data)
-        // const dataExport = this.getDataExportExcel(data)
+        const dataExport = this.getDataExportExcel(data)
         if (this.state.dataProductos.length == 0 || this.state.isLoading == true) {
             return(
                 <React.Fragment>
@@ -239,21 +349,21 @@ class VentasPorProducto extends React.Component{
                                     Cargar
                                     </BotonLetras>
 
-                                    {/* <ExcelFile
+                                    <ExcelFile
                                         element={
                                             <BotonExcel
                                                 type="button" 
                                                 title="Guardar Excel" 
                                                 style={{display:`${this.state.displayButton}`}}/>
                                         }
-                                        filename={`${this.state.nombreProducto} / ${moment(this.state.FechaInicio).format("DD/MM/YYYY")} - ${moment(this.state.FechaFin).format("DD/MM/YYYY")}`}
+                                        filename={`VENTAS ${this.state.nombreProducto} / ${moment(this.state.FechaInicio).format("DD/MM/YYYY")} - ${moment(this.state.FechaFin).format("DD/MM/YYYY")}`}
                                     >
                                         <ExcelSheet
                                             dataSet={dataExport}
                                             name="kardexFile"
                                         >
                                         </ExcelSheet>
-                                    </ExcelFile> */}
+                                    </ExcelFile>
 
                                     <BotonPDF
                                         className = "ml-2 mr-2"  
