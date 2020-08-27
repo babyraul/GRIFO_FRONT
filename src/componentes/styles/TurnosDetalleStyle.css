@@ -1,0 +1,42 @@
+.contenedorAbsoluto{
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    margin-top: 15px;
+    align-self: center;
+  }
+
+  .turnosBotones {
+    display: flex;
+    width: 100%;
+    justify-content: space-between;
+}
+
+.turnosBusqueda {
+    display: flex;
+    width: 80%;
+    justify-content: space-between;
+}
+
+.turnosBotonesCargarImprimir {
+    display: flex;
+    width: 40%;
+    justify-content: flex-end;
+}
+
+.btnPDFTurnos{
+    /* display: flex; */
+    /* align-items: center; */
+    width: 47px;
+    height: 47px;
+    font-size: 23px;
+}
+
+.buttonDivPDF{
+    display: flex;
+    height: 100%;
+    flex-direction: row;
+    align-items: center;
+}

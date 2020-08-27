@@ -6,6 +6,8 @@ import useFetch from './helpers/useFetch';
 import convertMenuListToMenuTree from './helpers/convertMenuListToMenuTree';
 import { comprobarPermisos } from "contatrib-utils"
 import { Link } from 'react-router-dom';
+import Soporte from "./componentes/images/soporte.png";
+import Manual from "./componentes/images/Manual.png";
 
 function Layout({ children, sesion }) {
 
@@ -30,8 +32,14 @@ function Layout({ children, sesion }) {
               <Menu menu={menuTree} />
             </div>
             <div className="menuFijo align-items-center">
-            <div className="menu__nombre p-0 align-items-center"><Link to="/Dashboard">Manual</Link></div>
-            <div className="menu__nombre p-0 align-items-center"><Link to="/Dashboard">Soporte</Link></div>
+              <div className="menu__nombre p-0 align-items-center">
+                <img className="IconAlmacen" src={Manual} alt="Opciones" />
+                <Link to="/">Manual</Link>
+              </div>
+              <div className="menu__nombre p-0 align-items-center">
+                <img className="IconAlmacen" src={Soporte} alt="Opciones" />
+                <Link to="/">Soporte</Link>
+              </div>
             </div>
           </div>
         </div>

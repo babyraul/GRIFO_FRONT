@@ -4,21 +4,22 @@ import React from 'react';
 import ListMovimientos from "../movimientosCaja/ListaMovimientosPorTurno.js"
 
 //Header
-import Header from "../Header";
-import parent_icon_header from "../../componentes/images/icons8-barcode-52.png";
-import child_icon_header from "../../componentes/images/icons8-clipboard-52.png";
+// import Header from "../Header";
+// import parent_icon_header from "../../componentes/images/icons8-barcode-52.png";
+// import child_icon_header from "../../componentes/images/icons8-clipboard-52.png";
 //Pdf
 //Modales
 import Modal from "../../componentes/Modal.js";
 //Modal detalle movimientos
 import MovimientosDetalle from "../movimientosCaja/MovimientosDetalle.js";
 import jsPDF from "jspdf";
-import { Style, Section } from "../../pages/RegistroVentas/ClasesImpresion.js";
+// import { Style, Section } from "../../pages/RegistroVentas/ClasesImpresion.js";
 import moment from 'moment';
 import Notify from '../Notify.js';
 import Moment from 'react-moment';
 import { BotonLetras, BotonCancelar, BotonCancelar2 } from "../Plantillas/Botones";
 import { loadLogoByRUC } from '../../helpers/funcionesGlobales.js';
+import "../styles/TurnosDetalleStyle.css"
 
 class turnosDetalle extends React.Component{
     constructor(){
@@ -434,14 +435,25 @@ class turnosDetalle extends React.Component{
         
         return(
             <React.Fragment>
-                <div className="almacenForm">
-                    <div className="almacenDiv">
+                <div className="contenedorAbsoluto">
+                    <div className="turnosBotones">
                         <BotonCancelar2 
                             onClick={()=>this.props.history.goBack()}
                             className="ml-4 mb-2 mt-2"
-                        />
+                        />   
+                        <div className="turnosBotonesCargarImprimir">
+                            <div className="buttonDivPDF">
+                                <button hidden={this.state.PDF} title="Guardar PDF" className="btnPDFTurnos btn btn-danger" onClick={this.handleSavePDF}> <i className="fas fa-file-pdf" ></i></button>
+                            </div>
+                            <BotonLetras className="ml-4 mr-4"
+                                onClick={() => {this.obtenerTurnos(this.state.IdCaja, true)}}
+                            >
+                                Cargar Turnos
+                            </BotonLetras>
+                        </div>
+                    </div>
+                    <div className="turnosBusqueda">
                         <div className="input__Almacen">
-                        
                             <b className="ml-4 col-1">*Inicio: </b>
                             <input required 
                                 name="fechaBusquedaInicio" 
@@ -462,7 +474,7 @@ class turnosDetalle extends React.Component{
                                 />
                         </div>
                     </div>
-                    <div className="almacenDiv">
+                    <div className="turnosBusqueda">
                         <div className="input__Almacen">
                             <b className="ml-4 col-1">*Cajas: </b>
                             <select required className="input__linea col-7" name="IdCaja" onChange={this.handleChangeCaja} defaultValue={this.state.IdCaja}>
@@ -473,8 +485,6 @@ class turnosDetalle extends React.Component{
                                 })}
                             </select>
                         </div>
-                    </div>
-                    <div className="almacenDiv">
                         <div className="input__Almacen">
                             <b className="ml-4 col-1">*Usuario: </b>
                             <select required className="input__linea col-7" name="IdUsuario" onChange={this.handleChangeUsuario} defaultValue={this.state.IdUsuario} aria-haspopup="true" aria-expanded="false" >
@@ -485,18 +495,7 @@ class turnosDetalle extends React.Component{
                             </select>
                             
                         </div>
-                        
-                    </div> 
-
-                    <div className="almacenDiv">
-                        <div className="input__Almacen">
-                            <BotonLetras className="ml-4 col-2"
-                                onClick={() => {this.obtenerTurnos(this.state.IdCaja, true)}}
-                            >
-                                Cargar Turnos
-                            </BotonLetras>
-                        </div> 
-                    </div> 
+                    </div>
                     
                     <div hidden={this.state.mostrarTurno}>
                         <div className="almacenDiv">
@@ -555,9 +554,8 @@ class turnosDetalle extends React.Component{
                                         state={this.state}
                                     />
                                 </Modal>
-                            <div className="col-1">
-                                <button hidden={this.state.PDF} title="Guardar PDF" className="btn btn-outline-danger ml-1 mr-1" onClick={this.handleSavePDF}> <i className="fas fa-file-pdf" ></i></button>
-                            </div>
+                            {/* <div className="col-1">
+                                </div> */}
                         </div>
                     </div>
                 </div>
