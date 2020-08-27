@@ -23,6 +23,7 @@ class VentasPorProducto extends React.Component{
         super()
         this.state={
             dataProductos:[],
+            nombreProducto:"",
             isLoading: false,
             error: null,
             IdProducto: null,
@@ -36,6 +37,7 @@ class VentasPorProducto extends React.Component{
         }
         this.FechaChange = this.FechaChange.bind(this)
         this.handleProductoChange = this.handleProductoChange.bind(this)
+        this.handleSavePDF = this.handleSavePDF.bind(this)
     }
 
     componentDidMount(){
@@ -64,7 +66,8 @@ class VentasPorProducto extends React.Component{
         // console.log(e.name)
 
         this.setState({ 
-            IdProducto: e.value
+            IdProducto: e.value,
+            nombreProducto: e.name
         });
 
     }
@@ -103,7 +106,8 @@ class VentasPorProducto extends React.Component{
                      //console.log(items)
                     this.setState({
                         isLoading: false,
-                        dataVentas:items
+                        dataVentas:items,
+                        displayButton:"inline"
                     })
                 } catch (error) {
                     this.setState({
@@ -114,6 +118,36 @@ class VentasPorProducto extends React.Component{
                 }
             }
         }
+    }
+
+    async handleSavePDF() {
+        let doc = new jsPDF({
+            orientation: "landscape"
+        });
+
+        doc.setFontSize(14);
+        doc.text(`REPORTE DE VENTAS ${this.state.StockConComprobante==true?"SUNAT":""} DE:`, 10, 10);
+        doc.text(`${this.state.nombreProducto}`, 10, 15);
+        doc.text(`DEL ${this.state.FechaInicio} AL ${this.state.FechaFin}`, 10, 20)
+        doc.autoTable({
+            body: this.state.dataVentas.items,
+            columns:[
+              {header: 'FECHA EMISIÓN', dataKey: 'FechaEmision'},
+              {header: 'CLIENTE', dataKey: 'RazonSocial'},
+              {header: 'DOCUMENTO', dataKey: 'TipoDocumento'},
+              {header: 'SERIE', dataKey: 'Serie'},
+              {header: 'NUM. COMPROBANTE', dataKey: 'NumeroComprobante'},
+              {header: 'CANTIDAD', dataKey: 'Cantidad'},
+              {header: 'PRECIO', dataKey: `Precio`},
+              {header: 'TOTAL', dataKey: `Total`}
+            ],
+            styles: {
+              fontSize: 11,
+            },
+            startY: 25
+        })
+        doc.save(`${this.state.nombreProducto} ${moment(this.state.FechaInicio).format("DD/MM/YYYY")} - ${moment(this.state.FechaFin).format("DD/MM/YYYY")}.pdf`);
+
     }
 
     render(){
@@ -219,14 +253,14 @@ class VentasPorProducto extends React.Component{
                                             name="kardexFile"
                                         >
                                         </ExcelSheet>
-                                    </ExcelFile>
+                                    </ExcelFile> */}
 
                                     <BotonPDF
                                         className = "ml-2 mr-2"  
                                         title="Guardar PDF"
                                         onClick={()=>this.handleSavePDF()}
                                         style={{display:`${this.state.displayButton}`}}
-                                    /> */}
+                                    />
                                 </div>
                             </div>
 
