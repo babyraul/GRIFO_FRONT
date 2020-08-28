@@ -165,7 +165,7 @@ class turnosDetalle extends React.Component{
         try {
             const response = await fetch(`/api/turnos/movimientosTurno/${IdTurno}`);
             const data = await response.json();
-            // console.log(data)
+             console.log(data)
             if(data.movCajas.length == 0){
                 this.setState({
                     loading: true,
@@ -517,49 +517,51 @@ class turnosDetalle extends React.Component{
                                 </select>
                             </div>
                         </div> 
-                    
-                        <b>DETALLES DEL TURNO</b>
-                        <div className="almacenDiv" >
-                            <b className="ml-4">Fecha y hora de Inicio: </b>
-                            <div className="input__Almacen">
-                                <label>
-                                    {turnDetalle.length != 0?  this.fechaFin(turnDetalle[0].FechaInicio):""}
-                                </label>
-                            </div>
-                        </div>
-                        <div className="almacenDiv">
-                            <b className="ml-4">Fecha y hora de Cierre:  </b>
-                            <div className="input__Almacen">
-                                <label> 
-                                    {turnDetalle.length != 0?  this.fechaFin(turnDetalle[0].FechaFin):""}
-                                </label>
-                            </div>
-                        </div>
-
-                        <div className="almacenDiv">
-                            <b className="ml-4">Observación: </b>
-                            <div className="input__Almacen">
-                                <label> 
-                                    {turnDetalle.length != 0? turnDetalle[0].Observacion==''?"No hubo observaciones":turnDetalle[0].Observacion:""}
-                                </label> 
-                            </div>
-                        </div>
-                        <div className="almacenDiv">
-                                <ListMovimientos 
-                                    state = {this.state}
-                                    handleClickNuevo = {this.handleClickNuevo}
-                                    handleCloseModal = {this.handleCloseModal}
-                                    handleOpenModal = {this.handleOpenModal}
-                                />
-                                <Modal
-                                    isOpen={this.state.modalIsOpen} onClose={this.handleCloseModal} title="DETALLES"
-                                >
-                                    <MovimientosDetalle 
-                                        state={this.state}
+                        <div className='contendorInfoTablaDetalles'> 
+                            
+                            <div className="contendorInfoTabla">
+                                    <ListMovimientos 
+                                        state = {this.state}
+                                        handleClickNuevo = {this.handleClickNuevo}
+                                        handleCloseModal = {this.handleCloseModal}
+                                        handleOpenModal = {this.handleOpenModal}
                                     />
-                                </Modal>
-                            {/* <div className="col-1">
-                                </div> */}
+                                    <Modal
+                                        isOpen={this.state.modalIsOpen} onClose={this.handleCloseModal} title="DETALLES"
+                                    >
+                                        <MovimientosDetalle 
+                                            state={this.state}
+                                        />
+                                    </Modal>
+                            </div>
+                            <div className='contendorInfoDetalles'>                
+                                <b>DETALLES DEL TURNO</b>
+                                <div className="almacenDiv" >
+                                    <b className="ml-4">Fecha y hora de Inicio: </b>
+                                    <div className="input__Almacen">
+                                        <label>
+                                            {turnDetalle.length != 0?  this.fechaFin(turnDetalle[0].FechaInicio):""}
+                                        </label>
+                                    </div>
+                                </div>
+                                <div className="almacenDiv">
+                                    <b className="ml-4">Fecha y hora de Cierre:  </b>
+                                    <div className="input__Almacen">
+                                        <label> 
+                                            {turnDetalle.length != 0?  this.fechaFin(turnDetalle[0].FechaFin):""}
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <div className="almacenDiv">
+                                    <b className="ml-4">Observación: </b>
+                                    <div className="input__Almacen">
+                                        <label> 
+                                            {turnDetalle.length != 0? turnDetalle[0].Observacion==''?"No hubo observaciones":turnDetalle[0].Observacion:""}
+                                        </label> 
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>

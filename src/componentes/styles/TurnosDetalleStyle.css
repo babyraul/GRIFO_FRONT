@@ -14,8 +14,39 @@
     align-items: center;
     justify-content: center;
     flex-direction: column;
-    margin-top: 15px;
     align-self: center;
+  }
+  .contendorInfoTablaDetalles{
+    display: flex;
+    width: 100%;
+    justify-content: flex-start;
+    flex-direction: row;
+    margin-top: 10px;
+  }
+  .contendorInfoTabla{
+    display: flex;
+    width: 70%;
+    height: 100%;
+    flex-direction: column;
+    justify-content: flex-start;
+    
+    border: solid;
+    border-color: black;
+    border-radius:5px;
+    margin: 10px
+  }
+
+  .contendorInfoDetalles{
+    display: flex;
+    width: 30%;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    align-self: center;
+    border: solid;
+    border-color: black;
+    border-radius: 10%;
+    margin: 10px
   }
   
   .Infotexto {
