@@ -7,18 +7,43 @@
     margin-top: 15px;
     align-self: center;
   }
-
+  
   .turnosBotones {
     display: flex;
     width: 100%;
     justify-content: space-between;
 }
 
+
 .turnosBusqueda {
     display: flex;
+    flex-direction: row;
     width: 80%;
     justify-content: space-between;
 }
+
+.turnoBusquedaItem {
+    display: flex;
+
+    width: 50%;
+}
+
+.input__lineaTurnos {
+    flex-basis: 70%;
+    background-color: transparent;
+    border-top: 0px;
+    border-left: 0px;
+    border-right: 0px;
+    border-bottom: 2px solid #a4a1a1;
+    font-size: 16px;
+    padding: 0px 20px;
+    outline: none;
+    height: 40px;
+    border-radius: 0;
+    color: #464646;
+    text-align: left;
+    width: 100%;
+  }
 
 .turnosBotonesCargarImprimir {
     display: flex;

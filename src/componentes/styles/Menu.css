@@ -22,8 +22,8 @@
 .menuDesplegable {
     display: flex;
     flex-direction: column;
-    flex-basis: 90%;
-    max-height: 90%;
+    flex-basis: 85%;
+    max-height: 85%;
     overflow: auto;
 }
 
@@ -48,8 +48,8 @@
     flex-direction: column;
     flex-flow: column-reverse;
     align-items: flex-end;
-    flex-basis: 10%;
-    height: 10%;
+    flex-basis: 15%;
+    height: 15%;
     font-size: 20px;
     /* min-width: 480px; */
 }
@@ -168,4 +168,3 @@
     color: white;
     text-decoration: none;
 }
-

@@ -453,19 +453,21 @@ class turnosDetalle extends React.Component{
                         </div>
                     </div>
                     <div className="turnosBusqueda">
-                        <div className="input__Almacen">
-                            <b className="ml-4 col-1">*Inicio: </b>
+                        <div className="turnoBusquedaItem">
+                            * Inicio:
                             <input required 
                                 name="fechaBusquedaInicio" 
-                                className="input__linea col-3" 
+                                className="input__lineaTurnos" 
                                 onChange={this.handleChangeFechaBusqueda} 
                                 defaultValue={this.state.fechaBusquedaInicio} 
                                 type="date" 
                                 max={this.ToDay()} />
-                            <b className="col-1">*Fin: </b>
+                            </div>
+                            <div className="turnoBusquedaItem">
+                            * Fin:
                             <input required 
                                 name="fechaBusquedaFin" 
-                                className="input__linea col-3" 
+                                className="input__lineaTurnos" 
                                 onChange={this.handleChangeFechaBusqueda} 
                                 defaultValue={this.state.fechaBusquedaFin} 
                                 type="date" 
