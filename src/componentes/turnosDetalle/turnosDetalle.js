@@ -46,6 +46,7 @@ class turnosDetalle extends React.Component{
             dataUser: {
                 usuariosSucursal:[]
             },
+            logoUrl: null,
             modalIsOpen: false,
             PDF:true,
             btnVerDetallesMov:true, //Se encarga de ver si se muestra o no el boton ver detalles movimiento en la lista. Acá SI es necesario ver detalles el movimiento
@@ -79,20 +80,6 @@ class turnosDetalle extends React.Component{
         await  this.obtenerMovimientos(0);
     }
 
-    // loadImage = async(url,tipoImagen) => {
-    //     const response = await fetch(``);
-    //     const data = response
-    //     return new Promise(resolve => {
-    //       let img = new Image();
-    //       img.onload = () => resolve(img);
-    //       img.crossOrigin = "anonymous";
-    //       // img.style.height = "40px";
-    //       // img.style.width = "40px";
-    //     //   console.log("getLogos ",data)
-    //     img.src = `${process.env.REACT_APP_API_FACTURADOR_URL}/download/img/${this.state.Ruc}/${tipoImagen}`;
-    //     });
-    //   }
-
     obtenerCajas = async() => {
         // this.setState({loading:true, error:null})
         try {
@@ -102,7 +89,7 @@ class turnosDetalle extends React.Component{
                 loading: false,
                 dataCaj: data
             })
-           console.log(data)
+           //console.log(data)
         }catch(error){
             this.setState({loading: false, error: error})
         }
@@ -113,6 +100,7 @@ class turnosDetalle extends React.Component{
         try {
             const response = await fetch(`/api/turnos/usuarios`); //Trae turnos por Sucursal
             const data = await response.json();
+           // console.log(data)
             this.setState({
                 loading: false,
                 dataUser: data
@@ -147,10 +135,18 @@ class turnosDetalle extends React.Component{
                     dataTur: data
                 })
                 if(data.turnos != 0){
+                    const logoP = loadLogoByRUC(data.turnos[0].Ruc,"logo");
+                    const logo = await logoP;
                     this.setState({
-                        mostrarTurno: false
+                        mostrarTurno: false,
+                        logoUrl: logo.src
                     })
+                    //console.log(logo);
                 } else {
+                    this.setState({
+                        mostrarTurno: true,
+                        logoUrl: ''
+                    })
                     return Notify("No se han encontrado turnos, por favor revise los parámetros de búsqueda","warning",3500)
                 }
             //    console.log("turnos: ",data)
@@ -533,33 +529,36 @@ class turnosDetalle extends React.Component{
                                         />
                                     </Modal>
                             </div>
-                            <div className='contendorInfoDetalles'>                
-                                <b className='ml-3 mt-2'>DETALLES DEL TURNO</b>
-                                <div className="ml-4 mt-1" >
-                                    <b className="ml-3">Fecha y hora de Inicio: </b>
-                                    <div className="ml-3">
-                                        <label>
-                                            {turnDetalle.length != 0?  this.fechaFin(turnDetalle[0].FechaInicio):""}
-                                        </label>
+                            <div className='contendorInfoDetallesLogo'>
+                                <div className='contendorInfoDetalles'>                
+                                    <b className='ml-3 mt-2'>DETALLES DEL TURNO</b>
+                                    <div className="ml-4 mt-1" >
+                                        <b className="ml-2">Fecha y hora de Inicio: </b>
+                                        <div className="ml-2">
+                                            <label>
+                                                {turnDetalle.length != 0?  this.fechaFin(turnDetalle[0].FechaInicio):""}
+                                            </label>
+                                        </div>
                                     </div>
-                                </div>
-                                <div className="ml-4 mt-1">
-                                    <b className="ml-3">Fecha y hora de Cierre:  </b>
-                                    <div className="ml-3">
-                                        <label> 
-                                            {turnDetalle.length != 0?  this.fechaFin(turnDetalle[0].FechaFin):""}
-                                        </label>
+                                    <div className="ml-4 mt-1">
+                                        <b className="ml-2">Fecha y hora de Cierre:  </b>
+                                        <div className="ml-2">
+                                            <label> 
+                                                {turnDetalle.length != 0?  this.fechaFin(turnDetalle[0].FechaFin):""}
+                                            </label>
+                                        </div>
                                     </div>
-                                </div>
 
-                                <div className="ml-4 mt-1">
-                                    <b className="ml-3">Observación: </b>
-                                    <div className="ml-3">
-                                        <label> 
-                                            {turnDetalle.length != 0? turnDetalle[0].Observacion==''?"No hubo observaciones":turnDetalle[0].Observacion:""}
-                                        </label> 
+                                    <div className="ml-4 mt-1">
+                                        <b className="ml-2">Observación: </b>
+                                        <div className="ml-2">
+                                            <label> 
+                                                {turnDetalle.length != 0? turnDetalle[0].Observacion==''?"No hubo observaciones":turnDetalle[0].Observacion:""}
+                                            </label> 
+                                        </div>
                                     </div>
                                 </div>
+                                <img className="mt-3 " style={{width: '100%'}} src={this.state.logoUrl}></img>
                             </div>
                         </div>
                     </div>

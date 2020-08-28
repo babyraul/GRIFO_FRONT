@@ -38,12 +38,18 @@
 
   .contendorInfoDetalles{
     display: flex;
-    width: 30%;
     justify-content: flex-start;
     flex-direction: column;
     border: solid;
     border-color: black;
     border-radius: 10%;
+  }
+
+  .contendorInfoDetallesLogo{
+    display: flex;
+    width: 30%;
+    justify-content: flex-start;
+    flex-direction: column;    
     margin: 10px
   }
   
