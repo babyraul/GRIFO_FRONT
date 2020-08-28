@@ -518,7 +518,6 @@ class turnosDetalle extends React.Component{
                             </div>
                         </div> 
                         <div className='contendorInfoTablaDetalles'> 
-                            
                             <div className="contendorInfoTabla">
                                     <ListMovimientos 
                                         state = {this.state}
@@ -535,27 +534,27 @@ class turnosDetalle extends React.Component{
                                     </Modal>
                             </div>
                             <div className='contendorInfoDetalles'>                
-                                <b>DETALLES DEL TURNO</b>
-                                <div className="almacenDiv" >
-                                    <b className="ml-4">Fecha y hora de Inicio: </b>
-                                    <div className="input__Almacen">
+                                <b className='ml-3 mt-2'>DETALLES DEL TURNO</b>
+                                <div className="ml-4 mt-1" >
+                                    <b className="ml-3">Fecha y hora de Inicio: </b>
+                                    <div className="ml-3">
                                         <label>
                                             {turnDetalle.length != 0?  this.fechaFin(turnDetalle[0].FechaInicio):""}
                                         </label>
                                     </div>
                                 </div>
-                                <div className="almacenDiv">
-                                    <b className="ml-4">Fecha y hora de Cierre:  </b>
-                                    <div className="input__Almacen">
+                                <div className="ml-4 mt-1">
+                                    <b className="ml-3">Fecha y hora de Cierre:  </b>
+                                    <div className="ml-3">
                                         <label> 
                                             {turnDetalle.length != 0?  this.fechaFin(turnDetalle[0].FechaFin):""}
                                         </label>
                                     </div>
                                 </div>
 
-                                <div className="almacenDiv">
-                                    <b className="ml-4">Observación: </b>
-                                    <div className="input__Almacen">
+                                <div className="ml-4 mt-1">
+                                    <b className="ml-3">Observación: </b>
+                                    <div className="ml-3">
                                         <label> 
                                             {turnDetalle.length != 0? turnDetalle[0].Observacion==''?"No hubo observaciones":turnDetalle[0].Observacion:""}
                                         </label> 

@@ -39,10 +39,8 @@
   .contendorInfoDetalles{
     display: flex;
     width: 30%;
-    align-items: center;
-    justify-content: center;
+    justify-content: flex-start;
     flex-direction: column;
-    align-self: center;
     border: solid;
     border-color: black;
     border-radius: 10%;
