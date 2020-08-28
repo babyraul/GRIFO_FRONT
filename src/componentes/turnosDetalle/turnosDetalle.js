@@ -464,7 +464,7 @@ class turnosDetalle extends React.Component{
                                 max={this.ToDay()} />
                             </div>
                             <div className="turnoBusquedaItem">
-                            * Fin:
+                            * Cierre:
                             <input required 
                                 name="fechaBusquedaFin" 
                                 className="input__lineaTurnos" 
@@ -477,9 +477,9 @@ class turnosDetalle extends React.Component{
                         </div>
                     </div>
                     <div className="turnosBusqueda">
-                        <div className="input__Almacen">
-                            <b className="ml-4 col-1">*Cajas: </b>
-                            <select required className="input__linea col-7" name="IdCaja" onChange={this.handleChangeCaja} defaultValue={this.state.IdCaja}>
+                        <div className="turnoBusquedaItem">
+                            * Cajas:   
+                            <select required className="input__lineaTurnos" name="IdCaja" onChange={this.handleChangeCaja} defaultValue={this.state.IdCaja}>
                                 <option defaultValue value={0}>Seleccionar Caja</option>
                                 {
                                     this.state.dataCaj.cajasSucursal.map((obj) => {
@@ -487,9 +487,9 @@ class turnosDetalle extends React.Component{
                                 })}
                             </select>
                         </div>
-                        <div className="input__Almacen">
-                            <b className="ml-4 col-1">*Usuario: </b>
-                            <select required className="input__linea col-7" name="IdUsuario" onChange={this.handleChangeUsuario} defaultValue={this.state.IdUsuario} aria-haspopup="true" aria-expanded="false" >
+                        <div className="turnoBusquedaItem">
+                            * Usuario:
+                            <select required className="input__lineaTurnos" name="IdUsuario" onChange={this.handleChangeUsuario} defaultValue={this.state.IdUsuario} aria-haspopup="true" aria-expanded="false" >
                                 <option defaultValue value={0}>Seleccionar Usuario</option>
                                 {this.state.dataUser.usuariosSucursal.map((obj) => {
                                     return <option key={obj.IdUsuario} value={obj.IdUsuario}>{obj.Usuario}</option>
