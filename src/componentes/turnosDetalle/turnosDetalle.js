@@ -454,7 +454,7 @@ class turnosDetalle extends React.Component{
                     </div>
                     <div className="turnosBusqueda">
                         <div className="turnoBusquedaItem">
-                            * Inicio:
+                        <b style={{color: "red", marginRight:'7px'}}>* </b>  Inicio:
                             <input required 
                                 name="fechaBusquedaInicio" 
                                 className="input__lineaTurnos" 
@@ -464,10 +464,10 @@ class turnosDetalle extends React.Component{
                                 max={this.ToDay()} />
                             </div>
                             <div className="turnoBusquedaItem">
-                            * Cierre:
+                                <b style={{color: "red", marginRight:'7px'}}>* </b> Cierre:
                             <input required 
                                 name="fechaBusquedaFin" 
-                                className="input__lineaTurnos" 
+                                className="input__lineaTurnos ml-2" 
                                 onChange={this.handleChangeFechaBusqueda} 
                                 defaultValue={this.state.fechaBusquedaFin} 
                                 type="date" 
@@ -478,7 +478,7 @@ class turnosDetalle extends React.Component{
                     </div>
                     <div className="turnosBusqueda">
                         <div className="turnoBusquedaItem">
-                            * Cajas:   
+                        <b style={{color: "red", marginRight:'7px'}}>* </b> Cajas:   
                             <select required className="input__lineaTurnos" name="IdCaja" onChange={this.handleChangeCaja} defaultValue={this.state.IdCaja}>
                                 <option defaultValue value={0}>Seleccionar Caja</option>
                                 {
@@ -488,7 +488,7 @@ class turnosDetalle extends React.Component{
                             </select>
                         </div>
                         <div className="turnoBusquedaItem">
-                            * Usuario:
+                        <b style={{color: "red", marginRight:'7px'}}>* </b>  Usuario:
                             <select required className="input__lineaTurnos" name="IdUsuario" onChange={this.handleChangeUsuario} defaultValue={this.state.IdUsuario} aria-haspopup="true" aria-expanded="false" >
                                 <option defaultValue value={0}>Seleccionar Usuario</option>
                                 {this.state.dataUser.usuariosSucursal.map((obj) => {
@@ -499,11 +499,13 @@ class turnosDetalle extends React.Component{
                         </div>
                     </div>
                     
-                    <div hidden={this.state.mostrarTurno}>
-                        <div className="almacenDiv">
-                            <div className="input__Almacen">
-                                <b className="ml-4">*Turnos: </b>
-                                <select required className="input__linea" name="IdTurno" onChange={this.handleChangeTurno} value={this.state.IdTurno} aria-haspopup="true" aria-expanded="false" >
+                    <div className='contendorInfo' hidden={this.state.mostrarTurno}>
+                        <div className="turnosBusqueda">
+                            <div className="Infotexto">
+                                <b style={{color: "red", marginRight:'7px'}}>* </b>  Turnos:
+                            </div>
+                            <div className="Infoselect">
+                                <select required className="input__lineaTurnos" name="IdTurno" onChange={this.handleChangeTurno} value={this.state.IdTurno} aria-haspopup="true" aria-expanded="false" >
                                     <option defaultValue value={0}>Seleccionar Turno</option>
                                         {this.state.dataTur.turnos.map((obj) => {
                                             if(obj.FechaFin !== null){
