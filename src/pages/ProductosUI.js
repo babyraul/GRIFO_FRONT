@@ -70,6 +70,14 @@ function getDataExportExcel(dataSet) {
           title: "Existencia",
           width: { wpx: 250 }
         },
+        {
+          title: "Stock Sunat",
+          width: { wpx: 80 }
+        },
+        {
+          title: "Stock",
+          width: { wpx: 80 }
+        }
       ],
 
       data: dataSet.map(row => {
@@ -167,6 +175,18 @@ function getDataExportExcel(dataSet) {
           },
           {
             value: row.tipo_de_existencia,
+            style: {
+              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+            }
+          },
+          {
+            value: row.StockDisponibleConComprobante,
+            style: {
+              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+            }
+          },
+          {
+            value: row.StockDisponibleSinComprobante,
             style: {
               fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
             }

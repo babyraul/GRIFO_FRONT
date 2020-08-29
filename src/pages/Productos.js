@@ -198,6 +198,20 @@ class Productos extends React.Component {
             colSpan: 1,
             rowSpan : 2,
             styles: { halign: "center", valign: "middle", overflow: "linebreak", cellWidth: 50 }
+          },
+          {
+            content:
+              "STOCK SUNAT",
+            colSpan: 1,
+            rowSpan : 2,
+            styles: { halign: "center", valign: "middle", overflow: "linebreak", cellWidth: 50 }
+          },
+          {
+            content:
+              "STOCK",
+            colSpan: 1,
+            rowSpan : 2,
+            styles: { halign: "center", valign: "middle", overflow: "linebreak", cellWidth: 50 }
           }
         ],
         [
@@ -340,6 +354,18 @@ class Productos extends React.Component {
           valign: "middle",
           overflow: "linebreak"
         },
+        StockDisponibleConComprobante: {
+          cellWidth: 30,
+          halign: "center",
+          valign: "middle",
+          overflow: "linebreak"
+        },
+        StockDisponibleSinComprobante: {
+          cellWidth: 30,
+          halign: "center",
+          valign: "middle",
+          overflow: "linebreak"
+        }
       },
       //************************************************************ */
       columns:[
@@ -360,7 +386,9 @@ class Productos extends React.Component {
         {header: 'MONEDA', dataKey: 'Abreviatura'},
         {header: 'MEDIDA', dataKey: 'unidad_de_medida'},
         {header: 'AFECTACIÓN', dataKey: 'tipo_de_afectacion_IGV'},
-        {header: 'EXISTENCIA', dataKey: 'tipo_de_existencia'}
+        {header: 'EXISTENCIA', dataKey: 'tipo_de_existencia'},
+        {header: 'STOCK SUNAT', dataKey: 'StockDisponibleConComprobante'},
+        {header: 'STOCK', dataKey: 'StockDisponibleSinComprobante'}
       ]
     });
     doc.setFontSize(10);
