@@ -4,8 +4,53 @@
   justify-content: space-between;
   align-items: center;
   height: 100%;
- 
+  min-width: 1100px;
 }
+
+.dashboard__graphics {
+  flex-basis: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* width: 100%; */
+  margin-top: 0px;
+  flex-direction: column;
+  /* margin-bottom: 10%; */
+}
+
+.dashboard__graphicsDiaMes {
+  flex-basis: 100%;
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  margin-top: 0px;
+  flex-direction: row;
+}
+
+.dashboard__graphicsDia {
+  flex-basis: 50%;
+  display: flex;
+  justify-content: center;
+  /* width: 100%; */
+  flex-direction: column;
+}
+
+.cardGraphics {
+  display: flex;
+  flex-basis: 100%;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  background-color: rgb(255, 255, 255);
+    border-style: solid;
+    border-width: 0.5px 0.5px 0.5px 0.5px;
+    border-color:  rgb(165, 165, 165) rgb(165, 165, 165)  rgb(165, 165, 165)  ; 
+    /* border-radius: 30px;*/
+    -webkit-box-shadow: -15px 18px 18px -6px rgba(0,0,0,0.54);
+    -moz-box-shadow: -15px 18px 18px -6px rgba(0,0,0,0.54);
+    box-shadow: -15px 15px 18px -6px rgba(0,0,0,0.54);
+}
+
 .dashboard__content {
   flex-basis: 20%;
   display: flex;
