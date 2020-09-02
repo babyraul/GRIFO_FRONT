@@ -349,7 +349,8 @@ const reporteMeses = this.state.dataVentasPorMeses.map(venta => {
 
     return (
       <>
-        <div className="dashboard">
+      <div className="dashboard">
+        <div className="dashboardGraphicsBotons">
           <div className="dashboard__graphics">
             <div className="dashboard__graphicsDiaMes">
               <div className="dashboard__graphicsDia m-4">
@@ -367,9 +368,11 @@ const reporteMeses = this.state.dataVentasPorMeses.map(venta => {
             </div>
             <h4 className="align-self-center mt-3">VENTAS POR MES</h4>
             {renderBarChartMeses}
-          </div>
-          <h4 className="align-self-center mt-3">REPORTES PERSONALIZADOS</h4>
-          <div className="dashboard__content">
+            </div>
+        </div>
+        <div className="dashboardBotons">
+          <h4 className="dashboardBotonsEncabezado">REPORTES PERSONALIZADOS</h4>
+          {/* <div className="dashboard__content"> */}
             <div type="button" className="dashboard__content--item-g" title ="Haz clic para ver detalles"onClick={this.handleVerVentasTurnosActivosEmpresa}>
               <div className="d-flex">
                 <i className="fas fa-cash-register"></i>
@@ -425,11 +428,12 @@ const reporteMeses = this.state.dataVentasPorMeses.map(venta => {
               </div>            
             </div>
             
-          </div>
+          {/* </div> */}
           {/* <div className="dashboard__footer">
             <img src={logo} height="140" width="120"></img>
           </div> */}
         </div>
+      </div>
       </>
     );
   }

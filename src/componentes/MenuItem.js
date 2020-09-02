@@ -169,7 +169,7 @@ function MenuItem({ children, Ruta, Nombre }) {
               <div className="menu__nombreIcon collapsed"  href="#subMenuKardex"
             data-toggle="collapse"
             aria-expanded="false">
-                   <a><i className="fas fa-truck"></i> Stock </a>
+                   <a><i className="fas fa-truck"></i> <Link to={Ruta}>Kardex</Link> </a>
               </div>
       </div>
       <div id="subMenuKardex" className="collapse subMenus__container">
