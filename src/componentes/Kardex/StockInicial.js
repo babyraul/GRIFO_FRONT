@@ -168,7 +168,7 @@ class StockInicial extends React.Component{
             fetch(`/api/productos/editProdStockInicial`,{
                 method:"PUT",
                 body: JSON.stringify({
-                    IdProducto: item.IdProducto
+                    IdStock: item.IdStock
                 }),
                 headers: {
                   Accept: "application/json",
