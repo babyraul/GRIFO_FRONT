@@ -441,7 +441,7 @@ class turnosDetalle extends React.Component{
                             <div className="buttonDivPDF">
                                 <button hidden={this.state.PDF} title="Guardar PDF" className="btnPDFTurnos btn btn-danger" onClick={this.handleSavePDF}> <i className="fas fa-file-pdf" ></i></button>
                             </div>
-                            <BotonLetras className="ml-4 mr-4"
+                            <BotonLetras className="ml-4 mr-4 mt-2 mb-2"
                                 onClick={() => {this.obtenerTurnos(this.state.IdCaja, true)}}
                             >
                                 Cargar Turnos

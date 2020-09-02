@@ -34,12 +34,13 @@
 
 .boton__verdeClaro--letras {
   padding: 10px;
-
   min-width: 110px;
   border: none;
   background-color: #01a59c;
   color: white;
-  font-size: 20px;
+  font-size: 20px; 
+  
+  height: 47px;
 }
 
 .boton__verdeClaro--letras :hover {
