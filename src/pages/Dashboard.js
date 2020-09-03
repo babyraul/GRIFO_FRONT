@@ -38,16 +38,16 @@ const RADIAN = Math.PI / 180;
 
 const dataSemanas = [
   {
-    name: 'Sem. 1', Ventas: 4000, Compras: 2400,
+    name: 'Sem. 1', Ventas: 4000, Compras: 0,
   },
   {
-    name: 'Sem. 2', Ventas: 3000, Compras: 1398,
+    name: 'Sem. 2', Ventas: 3000, Compras: 0,
   },
   {
     name: 'Sem. 3', Ventas: 2000, Compras: 4800,
   },
   {
-    name: 'Sem. 4', Ventas: 2780, Compras: 3908,
+    name: 'Sem. 4', Ventas: 2780, Compras: 0,
   },
 ];
 
@@ -88,9 +88,11 @@ class Dashboard extends Component {
       TotalProductosVales: null,
       ReporteVentasRango: [],
       dataVentasDia:[],
+      dataSemanas:[],
       dataVentasPorMeses:[],
       FechaInicio: moment().add(-30, 'days'),
       FechaFin: new Date(),
+      MesActual: new Date().getMonth()
     };
 
     this.getTotalVentasTurnoEmpresa = this.getTotalVentasTurnoEmpresa.bind(
@@ -127,13 +129,15 @@ class Dashboard extends Component {
     this.getReporteVentasRango = this.getReporteVentasRango.bind(this);
     this.getVentasDelDia = this.getVentasDelDia.bind(this);
     this.getVentasPorMeses = this.getVentasPorMeses.bind(this);
+    this.getVentasPorSemanas = this.getVentasPorSemanas.bind(this);
   }
 
   componentDidMount() {
     let Inicio = moment(this.state.FechaInicio).format("YYYY-MM-DD");
     let Fin = moment(this.state.FechaFin).format("YYYY-MM-DD");
-
+    this.mesLetras(Fin)
     this.getVentasDelDia(Fin);
+    this.getVentasPorSemanas(Fin)
     this.getVentasPorMeses(Fin)
     
     this.getReporteVentasRango(Inicio, Fin);
@@ -141,6 +145,25 @@ class Dashboard extends Component {
     this.getTotalVentasTurnoEmpresa();
     this.getTotalProductosValesEmpresa();
     this.getTotalProductosPorAgotarStockEmpresa();
+  }
+
+  mesLetras = () => {
+    var month = new Array();
+    month[0] = "Enero";
+    month[1] = "Febrero";
+    month[2] = "Marzo";
+    month[3] = "Abril";
+    month[4] = "Mayo";
+    month[5] = "Junio";
+    month[6] = "Julio";
+    month[7] = "Agosto";
+    month[8] = "Setiembre";
+    month[9] = "Octubre";
+    month[10] = "Noviembre";
+    month[11] = "Diciembre";
+    this.setState({
+      MesActual: month[this.state.MesActual]
+    })
   }
 
   getVentasDelDia = async(Hoy) => {
@@ -157,6 +180,25 @@ class Dashboard extends Component {
       });
     
       return ReporteVentasDia;
+    } catch (error) {
+      this.setState({ error, isLoading: false });
+    }
+  }
+
+  getVentasPorSemanas = async(Hoy) => {
+    try {
+      const response = await fetch(
+        `/api/dashboard/get/ventasSemanas/${Hoy}`
+      );
+      const ReporteVentasSemana = await response.json();
+      console.log(ReporteVentasSemana.respuesta)
+      debugger
+      this.setState({
+        dataSemanas: ReporteVentasSemana.respuesta,
+        isLoading: false
+      });
+    
+      return ReporteVentasSemana;
     } catch (error) {
       this.setState({ error, isLoading: false });
     }
@@ -271,6 +313,10 @@ const reporteDia = this.state.dataVentasDia.map(venta => {
   return { name: 'Ventas del Dia', Facturas: venta.Facturas, Boletas: venta.Boletas, Vales: venta.Vales, }
 });
 
+const reporteSemana = this.state.dataSemanas.map(venta => {
+  return { name: venta.Semana, Ventas: venta.Ventas, Compras: venta.Compras }
+});
+
 const reporteMeses = this.state.dataVentasPorMeses.map(venta => {
   return { name: venta.Mes, Compras: venta.Compras, Ventas: venta.Total, Vales: venta.Vales, }
 });
@@ -311,7 +357,7 @@ const reporteMeses = this.state.dataVentasPorMeses.map(venta => {
       <LineChart
         width={400}
         height={250}
-        data={dataSemanas}
+        data={reporteSemana}
         margin={{
           top: 5, right: 30, left: 20, bottom: 5,
         }}
@@ -361,7 +407,7 @@ const reporteMeses = this.state.dataVentasPorMeses.map(venta => {
               </div>
               <div className="dashboard__graphicsDia m-3">
                 <div className="cardGraphics">
-                  <h4 className="mt-2">AGOSTO</h4>
+                  <h4 className="mt-2">{this.state.MesActual}</h4>
                   {renderLineChartVentaMes}
                 </div>
               </div>
