@@ -43,7 +43,7 @@
   align-items: center;
 
   justify-content: center;
-  /* width: 100%; */
+  width: 100%;
   margin-top: 0px;
   flex-direction: column;
   /* margin-bottom: 10%; */
@@ -60,7 +60,7 @@
 }
 
 .dashboard__graphicsDia {
-  flex-basis: 50%;
+  flex-basis: 40%;
   display: flex;
   justify-content: center;
   /* width: 100%; */
@@ -69,7 +69,7 @@
 
 .cardGraphics {
   display: flex;
-  flex-basis: 50%;
+  /* flex-basis: 50%; */
   flex-direction: column;
   justify-content: center;
   align-items: center;

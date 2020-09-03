@@ -289,7 +289,7 @@ const reporteMeses = this.state.dataVentasPorMeses.map(venta => {
     
       const renderBarChartVentasDia = (
         <BarChart
-          width={500}
+          width={400}
           height={250}
           data={reporteDia}
           margin={{
@@ -309,7 +309,7 @@ const reporteMeses = this.state.dataVentasPorMeses.map(venta => {
 
     const renderLineChartVentaMes = (
       <LineChart
-        width={500}
+        width={400}
         height={250}
         data={dataSemanas}
         margin={{
@@ -328,7 +328,7 @@ const reporteMeses = this.state.dataVentasPorMeses.map(venta => {
 
     const renderBarChartMeses = (
       <BarChart
-        width={800}
+        width={700}
         height={250}
         data={reporteMeses}
         margin={{
@@ -353,13 +353,13 @@ const reporteMeses = this.state.dataVentasPorMeses.map(venta => {
         <div className="dashboardGraphicsBotons">
           <div className="dashboard__graphics">
             <div className="dashboard__graphicsDiaMes">
-              <div className="dashboard__graphicsDia m-4">
+              <div className="dashboard__graphicsDia m-3">
                   <div className="cardGraphics">
                     <h4 className="mt-2">VENTAS DEL DIA</h4>
                     {renderBarChartVentasDia}
                   </div>
               </div>
-              <div className="dashboard__graphicsDia m-4">
+              <div className="dashboard__graphicsDia m-3">
                 <div className="cardGraphics">
                   <h4 className="mt-2">AGOSTO</h4>
                   {renderLineChartVentaMes}
