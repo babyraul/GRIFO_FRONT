@@ -12,7 +12,7 @@ import ReactTable from "react-table";
 import "react-table/react-table.css";
 import matchSorter from "match-sorter";
 
-import { BotonLetras, BotonExcel, BotonPDF } from "../Plantillas/Botones.js";
+import { BotonLetras, BotonExcel, BotonPDF, BotonCancelar } from "../Plantillas/Botones.js";
 import { notificationKardexProductoNull, notificationKardexFechas } from "../Kardex/KardexNotify.js";
 
 const ExcelFile = ReactExport.ExcelFile;
@@ -90,7 +90,7 @@ class VentasPorProducto extends React.Component{
     };
 
     async GetVentas (){
-        console.log(this.state.StockConComprobante)
+        //console.log(this.state.StockConComprobante)
         if(this.state.IdProducto == null){
             notificationKardexProductoNull()
         } else {
@@ -134,6 +134,7 @@ class VentasPorProducto extends React.Component{
             columns:[
               {header: 'FECHA EMISIÓN', dataKey: 'FechaEmision'},
               {header: 'CLIENTE', dataKey: 'RazonSocial'},
+              {header: 'NUM DOC', dataKey: 'NroTipoDocumento'},
               {header: 'DOCUMENTO', dataKey: 'TipoDocumento'},
               {header: 'SERIE', dataKey: 'Serie'},
               {header: 'NUM. COMPROBANTE', dataKey: 'NumeroComprobante'},
@@ -180,6 +181,10 @@ class VentasPorProducto extends React.Component{
                     width: { wpx: 300 }
                   },
                   {
+                    title: `NUM DOC`,
+                    width: { wpx: 150 }
+                  },
+                  {
                     title: `DOCUMENTO `,
                     width: { wpx: 80 }
                   },
@@ -217,6 +222,12 @@ class VentasPorProducto extends React.Component{
                       style: {
                         fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
                       }
+                    },
+                    {
+                        value: row.NroTipoDocumento,
+                        style: {
+                          fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+                        }
                     },
                     {
                       value: row.TipoDocumento,
@@ -275,21 +286,73 @@ class VentasPorProducto extends React.Component{
         } else {
             return(
                 <React.Fragment>
+
+                    <div className="ProcesarBoton mt-1">
+                        <BotonCancelar
+                            onClick={this.props.history.goBack}
+                            className="ml-4"
+                        />
+
+                        <div className="ProcesarBotones">
+
+                            <BotonPDF
+                                className = "ml-2 mr-2"  
+                                title="Guardar PDF"
+                                onClick={()=>this.handleSavePDF()}
+                                style={{display:`${this.state.displayButton}`}}
+                            />
+
+                            <ExcelFile
+                                element={
+                                    <BotonExcel
+                                        type="button" 
+                                        title="Guardar Excel" 
+                                        style={{display:`${this.state.displayButton}`}}/>
+                                }
+                                filename={`VENTAS ${this.state.nombreProducto} / ${moment(this.state.FechaInicio).format("DD/MM/YYYY")} - ${moment(this.state.FechaFin).format("DD/MM/YYYY")}`}
+                            >
+                                <ExcelSheet
+                                    dataSet={dataExport}
+                                    name="kardexFile"
+                                >
+                                </ExcelSheet>
+                            </ExcelFile>
+
+                            <BotonLetras
+                                className = "mr-2 ml-2"
+                                type="button"
+                                onClick={()=>this.GetVentas()}
+                            >
+                            Cargar
+                            </BotonLetras>
+                        </div>
+                        
+                    </div> 
+
+                    <div className="ProcesarBotones">
+                        <label className="checkbox-togglePreventa">
+                            <label className="mr-2 mt-1">Stock con Comprobante</label>
+                            <div className="togglePreventa mr-1">
+                                <input
+                                    type="checkbox"
+                                    name="StockConComprobante"
+                                    className="toggle-state"
+                                    onChange={this.onChangeCheckBox}
+                                    checked={this.state.StockConComprobante}
+                                />
+                                <div className="togglePreventa-inner">
+                                    <div className="indicator"/>
+                                </div>
+                                <div className="active-bg"/>
+                            </div>
+                        </label>
+                    </div>
+
                     <div className="kardex__container">
                         <div className="kardex">
-                            <SelectSearch
-                                name="IdProducto"
-                                value={this.state.IdProducto}
-                                onChange={this.handleProductoChange}
-                                //SI NO ESTA EN EL CONSTRUCTOR BIND(THIS) SE PONE (E)=>THIS.HANDLE(E)
-                                options={this.ListaProductos(this.state.dataProductos)}
-                                className="select-search-box"
-                                placeholder="Seleccionar Producto"
-                                required
-                            />
-                            
+
                             <div className="form-group reporteVentasProd">
-                                <div>
+                                <div className="mb-4">
                                     <b className="ml-4">*Fecha Inicio</b>
                                     <div className="KardexDocumento " >
                                         <div className="input__KardexDivSmall">
@@ -320,59 +383,20 @@ class VentasPorProducto extends React.Component{
                                         </div>
                                     </div> 
                                 </div>
+
                             </div>
 
-                            <label className="checkbox-togglePreventa">
-                                <label className="mr-2 mt-1">Stock con Comprobante</label>
-                                <div className="togglePreventa">
-                                    <input
-                                        type="checkbox"
-                                        name="StockConComprobante"
-                                        className="toggle-state"
-                                        onChange={this.onChangeCheckBox}
-                                        checked={this.state.StockConComprobante}
-                                    />
-                                    <div className="togglePreventa-inner">
-                                        <div className="indicator"/>
-                                    </div>
-                                    <div className="active-bg"/>
-                                </div>
-                            </label>
+                            <SelectSearch
+                                name="IdProducto"
+                                value={this.state.IdProducto}
+                                onChange={this.handleProductoChange}
+                                //SI NO ESTA EN EL CONSTRUCTOR BIND(THIS) SE PONE (E)=>THIS.HANDLE(E)
+                                options={this.ListaProductos(this.state.dataProductos)}
+                                className="select-search-box"
+                                placeholder="Seleccionar Producto"
+                                required
+                            />
                             
-                            <div className="KardexDocumento">
-                                <div className="input__KardexDivSmall mb-2">
-                                    <BotonLetras
-                                        className = "mr-2"
-                                        type="button"
-                                        onClick={()=>this.GetVentas()}
-                                    >
-                                    Cargar
-                                    </BotonLetras>
-
-                                    <ExcelFile
-                                        element={
-                                            <BotonExcel
-                                                type="button" 
-                                                title="Guardar Excel" 
-                                                style={{display:`${this.state.displayButton}`}}/>
-                                        }
-                                        filename={`VENTAS ${this.state.nombreProducto} / ${moment(this.state.FechaInicio).format("DD/MM/YYYY")} - ${moment(this.state.FechaFin).format("DD/MM/YYYY")}`}
-                                    >
-                                        <ExcelSheet
-                                            dataSet={dataExport}
-                                            name="kardexFile"
-                                        >
-                                        </ExcelSheet>
-                                    </ExcelFile>
-
-                                    <BotonPDF
-                                        className = "ml-2 mr-2"  
-                                        title="Guardar PDF"
-                                        onClick={()=>this.handleSavePDF()}
-                                        style={{display:`${this.state.displayButton}`}}
-                                    />
-                                </div>
-                            </div>
 
                             <div className="row">
                                 <ReactTable
@@ -404,6 +428,17 @@ class VentasPorProducto extends React.Component{
                                                     accessor: d => d.RazonSocial,
                                                     filterMethod: (filter, rows) =>
                                                     matchSorter(rows, filter.value, { keys: ["RazonSocial"] }),
+                                                    filterAll: true
+                                                },
+                                                {
+                                                    Header: "Num Documento",
+                                                    id: "NroTipoDocumento",
+                                                    // accessor: "NroTipoDocumento",
+                                                    headerClassName: "",
+                                                    width:150,
+                                                    accessor: d => d.NroTipoDocumento,
+                                                    filterMethod: (filter, rows) =>
+                                                    matchSorter(rows, filter.value, { keys: ["NroTipoDocumento"] }),
                                                     filterAll: true
                                                 },
                                                 {

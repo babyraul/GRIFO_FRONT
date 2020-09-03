@@ -6,7 +6,7 @@ import "react-moment";
 import moment from "moment";
 import { BOLETA } from "../../Global.js";
 import ReactExport from "react-data-export";
-import { BotonExcel, BotonLetras, BotonPDF } from "../Plantillas/Botones.js";
+import { BotonExcel, BotonLetras, BotonPDF, BotonCancelar } from "../Plantillas/Botones.js";
 import { notificationKardexProductoNull, notificationKardexFechas } from "./KardexNotify.js";
 import '../styles/Kardex.css';
 import jsPDF from 'jspdf'
@@ -69,14 +69,14 @@ class Kardex extends React.Component{
     }
 
     async getProductosById(IdProducto){
-        this.setState({ loading: true, error: null });
+        this.setState({ isLoading: true, error: null });
         try {
           await fetch(`/api/kardex/InfoProducto/${IdProducto}`)
           .then(res => res.json())
           .then(data => {
             //console.log(data)
             this.setState({
-                loading:false,
+                isLoading:false,
                 CodigoExistencia:data[0].CodigoExistencia,
                 CodigoUnidad:data[0].CodigoUnidad,
                 Descripcion:data[0].Descripcion,
@@ -85,7 +85,7 @@ class Kardex extends React.Component{
           });
         } catch (error) {
           this.setState({
-            loading: false,
+            isLoading: false,
             error: error,
           });
           console.log(error)
@@ -110,7 +110,7 @@ class Kardex extends React.Component{
           .then(data => {
             //console.log(data)
             this.setState({
-                loading:false,
+                isLoading:false,
                 RUC:data[0].Ruc,
                 RazonSocial:data[0].RazonSocial,
                 Establecimiento:data[0].NombreUbigeo.concat(`- ${data[0].Direccion}`)
@@ -169,6 +169,7 @@ class Kardex extends React.Component{
                 notificationKardexFechas()
             } else {
                 try {
+                    this.setState({ isLoading: true, error: null });
                     // debugger
                     const response = await fetch(
                         `/api/kardex/getProductoKardex/IdProducto=${this.state.IdProducto}&FechaInicio=${this.state.FechaInicio}&FechaFin=${this.state.FechaFin}`
@@ -1180,7 +1181,7 @@ class Kardex extends React.Component{
         const kardex = this.state.dataVentas.items
         console.log(kardex)
         const dataExport = this.getDataExportExcel(kardex)
-        if (this.state.dataProductos.length == 0) {
+        if (this.state.dataProductos.length == 0 || this.state.isLoading == true) {
             return(
                 <React.Fragment>
                     <div>
@@ -1191,52 +1192,49 @@ class Kardex extends React.Component{
         } else {
             return(
                 <React.Fragment>
+
+                    <div className="ProcesarBoton mt-1">
+                        <BotonCancelar
+                            onClick={this.props.history.goBack}
+                            className="ml-4"
+                        />
+                        
+                        <div className="ProcesarBotones">
+                            <BotonPDF
+                                className = "ml-2 mr-2"  
+                                title="Guardar PDF"
+                                onClick={()=>this.handleSavePDF()}
+                                style={{display:`${this.state.displayButton}`}}
+                            />
+
+                            <ExcelFile
+                                element={
+                                    <BotonExcel 
+                                        type="button" 
+                                        title="Guardar Excel" 
+                                        style={{display:`${this.state.displayButton}`}}/>
+                                }
+                                filename={`${this.state.nombreProducto} / ${moment(this.state.FechaInicio).format("DD/MM/YYYY")} - ${moment(this.state.FechaFin).format("DD/MM/YYYY")}`}
+                            >
+                                <ExcelSheet
+                                    dataSet={dataExport}
+                                    name="kardexFile"
+                                >
+                                </ExcelSheet>
+                            </ExcelFile>
+
+                            <BotonLetras 
+                                className = "mr-2 ml-2"
+                                type="button"
+                                onClick={()=>this.GetKardex()}
+                            >
+                            Cargar
+                            </BotonLetras>
+                        </div>
+                    </div>
+
                     <div className="kardex__container">
                         <div className="kardex">
-                            <div className="KardexDocumento">
-                                <SelectSearch
-                                    name="IdProducto"
-                                    value={this.state.IdProducto}
-                                    onChange={this.handleProductoChange}
-                                    //SI NO ESTA EN EL CONSTRUCTOR BIND(THIS) SE PONE (E)=>THIS.HANDLE(E)
-                                    options={this.ListaProductos(this.state.dataProductos)}
-                                    className="select-search-box"
-                                    placeholder="Seleccionar Producto"
-                                    required
-                                />
-                            </div>
-                            
-                            {/* <b className="ml-4">Stock Inicial</b>
-                            <div className="KardexDocumento mb-4">       
-                                <div className="input__KardexDivSmall">
-                                    <input
-                                        className="input__linea"
-                                        name = "stockInicial"
-                                        type = "number"
-                                        step = "any"
-                                        min = "0"
-                                        onChange = {this.handleChange}
-                                        value = {this.state.stockInicial}
-                                        onFocus = {(e)=>e.target.select()}
-                                    />
-                                </div>
-                            </div> */}
-
-                            {/* <b className="ml-4">Costo de Entradas</b>
-                            <div className="KardexDocumento mb-4" >
-                                <div className="input__KardexDivSmall">
-                                    <input
-                                        className="input__linea"
-                                        name = "costoInicial"
-                                        type = "number"
-                                        step = "any"
-                                        min = "0"
-                                        onChange = {this.handleChange}
-                                        value = {this.state.costoInicial}
-                                        onFocus = {(e)=>e.target.select()}
-                                    />
-                                </div>
-                            </div> */}
 
                             <div className="reporteVentasProd">
                                 <div className="KardexDocumento mb-4" >
@@ -1251,58 +1249,34 @@ class Kardex extends React.Component{
                                         required
                                     />
                                 </div>
-                            </div>
+                                </div>
 
-                            
-                            <div className="KardexDocumento mb-4">
-                                <b className="ml-4">*Fecha Fin</b>
-                                <div className="input__KardexDivSmall">
-                                    <input
-                                        className="FechaFin input__linea"
-                                        name="FechaFin"
-                                        onChange={this.FechaChange}
-                                        type="date"
-                                        value={this.state.FechaFin}
-                                        required
-                                    />
+                                <div className="KardexDocumento mb-4">
+                                    <b className="ml-4">*Fecha Fin</b>
+                                    <div className="input__KardexDivSmall">
+                                        <input
+                                            className="FechaFin input__linea"
+                                            name="FechaFin"
+                                            onChange={this.FechaChange}
+                                            type="date"
+                                            value={this.state.FechaFin}
+                                            required
+                                        />
+                                    </div>
                                 </div>
                             </div>
-                            </div>
-                            
 
                             <div className="KardexDocumento">
-                                <div className="input__KardexDivSmall">
-                                    <BotonLetras 
-                                        className = "mr-2"
-                                        type="button"
-                                        onClick={()=>this.GetKardex()}
-                                    >
-                                    Cargar
-                                    </BotonLetras>
-
-                                    <ExcelFile
-                                        element={
-                                            <BotonExcel 
-                                                type="button" 
-                                                title="Guardar Excel" 
-                                                style={{display:`${this.state.displayButton}`}}/>
-                                        }
-                                        filename={`${this.state.nombreProducto} / ${moment(this.state.FechaInicio).format("DD/MM/YYYY")} - ${moment(this.state.FechaFin).format("DD/MM/YYYY")}`}
-                                    >
-                                        <ExcelSheet
-                                            dataSet={dataExport}
-                                            name="kardexFile"
-                                        >
-                                        </ExcelSheet>
-                                    </ExcelFile>
-
-                                    <BotonPDF
-                                        className = "ml-2 mr-2"  
-                                        title="Guardar PDF"
-                                        onClick={()=>this.handleSavePDF()}
-                                        style={{display:`${this.state.displayButton}`}}
-                                    />
-                                </div>
+                                <SelectSearch
+                                    name="IdProducto"
+                                    value={this.state.IdProducto}
+                                    onChange={this.handleProductoChange}
+                                    //SI NO ESTA EN EL CONSTRUCTOR BIND(THIS) SE PONE (E)=>THIS.HANDLE(E)
+                                    options={this.ListaProductos(this.state.dataProductos)}
+                                    className="select-search-box"
+                                    placeholder="Seleccionar Producto"
+                                    required
+                                />
                             </div>
 
                         </div>
