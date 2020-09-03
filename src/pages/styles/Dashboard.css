@@ -38,7 +38,7 @@
 }
 
 .dashboard__graphics {
-  /* flex-basis: 100%; */
+  flex-basis: 100%;
   display: flex;
   align-items: center;
 
@@ -184,6 +184,9 @@
 }
 
 @media (max-width: 1357px) {
+  .dashboard__graphics {
+    flex-basis: none;
+  }
   .dashboardBotons {
     flex-basis: 100%;
     display: flex;
