@@ -4,7 +4,7 @@ import PageLoading from "../PageLoading.js";
 import EmpleadosList from './EmpleadosList'
 import jsPDF from "jspdf";
 import ReactExport from "react-data-export";
-import { BotonPDF,BotonExcel, BotonAdd } from '../Plantillas/Botones';
+import { BotonPDF,BotonExcel, BotonAdd, BotonCancelar } from '../Plantillas/Botones';
 
 const ExcelFile = ReactExport.ExcelFile;
 const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
@@ -61,26 +61,6 @@ class Empleados extends React.Component{
           buscarEstado: estado      
       });
     }
-
-    getBotonTipoEstado = (estado,texto) => {
-      /********LOS BOTONES DE BOLETA Y FACTURA SE MUESTRAN NORMAL**** */
-      return(
-          <React.Fragment>
-              <button
-                  type="button"
-                  className={
-                  this.state.buscarEstado == estado.toLowerCase()
-                  ? "empleado__tipo--estado--item--active"
-                  : "empleado__tipo--estado--item"
-                  }
-                  value={this.state.buscarEstado}
-                  onClick={()=>this.EstadoChange(estado.toLowerCase())}
-              >
-              {texto}
-              </button>
-          </React.Fragment>
-      )
-  }
 
     handleSavePDF(e) {
         e.preventDefault();
@@ -248,119 +228,13 @@ class Empleados extends React.Component{
             return(
                 <React.Fragment>
                     <div className="p-5">
-                      <div className="empleados__container_data">
-                        <div className="form-group">
-                          <div className="preventa__tipo--comprobante">
-                              {/* *******TIPOS DE COMPROBANTES DE PAGO********* */}
-                                  { this.getBotonTipoEstado("activo","Activos") }
-                                  { this.getBotonTipoEstado("inactivo","Inactivos") }
-                                  { this.getBotonTipoEstado("suspendido","Suspendidos") }
-                              {/* ********************************************* */}
-                          </div>
-                          <div className="mr-4 mb-2">
-                            <BotonAdd
-                              className = "ml-2" 
-                              to="/empleados/add/" 
-                              title="Nuevo Empleado"
-                            />
-                            <BotonPDF
-                              className = "ml-2 mr-2"  
-                              title="Guardar PDF"
-                              onClick={(e)=>this.handleSavePDF(e)}
-                            />
-                            <ExcelFile
-                                element={
-                                    <BotonExcel type="button" title="Guardar Excel"/>
-                                }
-                                filename={`relación_Empleados`}
-                                >
-                                <ExcelSheet
-                                    dataSet={dataExport}
-                                    name="EmpleadosFile"
-                                >
-                                </ExcelSheet>
-                            </ExcelFile>
-                          </div>
-                        </div>
-                      </div>
-                        
-                            
-                        <div>
-                            <PageLoading />
-                        </div>
-                    </div>
-                </React.Fragment>
-            )
-        }else{
-            const filtrarEmpleados = this.state.data.empleados.filter((empleados) => {
-                return empleados.Nombres.concat(empleados.Apellidos).toLowerCase().includes(this.state.buscar.toLowerCase()) && empleados.Estado===this.state.buscarEstado
-            })
-            
-            if(this.state.data.error){
-                return `Error: ${this.state.error.message}`;
-            }
+                      <div className="ProcesarBoton mt-1">
+                        <BotonCancelar
+                          onClick={this.props.history.goBack}
+                          className="ml-4"
+                        />
 
-            //no hay coincidencias con la busqueda
-            if (filtrarEmpleados.length === 0) {
-                return(
-                    <React.Fragment>
-                        <div className="p-5">
-                          <div className="empleados__container_data">
-                            <div className="form-group">
-                              <div className="preventa__tipo--comprobante">
-                                  {/* *******TIPOS DE COMPROBANTES DE PAGO********* */}
-                                      { this.getBotonTipoEstado("activo","Activos") }
-                                      { this.getBotonTipoEstado("inactivo","Inactivos") }
-                                      { this.getBotonTipoEstado("suspendido","Suspendidos") }
-                                  {/* ********************************************* */}
-                              </div>
-                              <div className="mr-4 mb-2">
-                                <BotonAdd
-                                  className = "ml-2" 
-                                  to="/empleados/add/" 
-                                  title="Nuevo Empleado"
-                                />
-                                <BotonPDF
-                                  className = "ml-2 mr-2"  
-                                  title="Guardar PDF"
-                                  onClick={(e)=>this.handleSavePDF(e)}
-                                />
-                                <ExcelFile
-                                    element={
-                                        <BotonExcel type="button" title="Guardar Excel"/>
-                                    }
-                                    filename={`relación_Empleados`}
-                                    >
-                                    <ExcelSheet
-                                        dataSet={dataExport}
-                                        name="EmpleadosFile"
-                                    >
-                                    </ExcelSheet>
-                                </ExcelFile>
-                              </div>
-                            </div>
-                          </div>
-
-                            <div className="p-5">
-                                <h3>No hay Resultados</h3>
-                            </div>
-                        </div>
-                    </React.Fragment>
-                )
-            }
-            return(
-            <React.Fragment>
-                <div className="p-5">
-                  <div className="empleados__container_data">
-                      <div className="form-group">
-                        <div className="preventa__tipo--comprobante">
-                            {/* *******TIPOS DE COMPROBANTES DE PAGO********* */}
-                                { this.getBotonTipoEstado("activo","Activos") }
-                                { this.getBotonTipoEstado("inactivo","Inactivos") }
-                                { this.getBotonTipoEstado("suspendido","Suspendidos") }
-                            {/* ********************************************* */}
-                        </div>
-                        <div className="docEmp">
+                        <div className="ProcesarBotones">
                           <BotonAdd
                             className = "ml-2" 
                             to="/empleados/add/" 
@@ -385,8 +259,279 @@ class Empleados extends React.Component{
                           </ExcelFile>
                         </div>
                       </div>
+
+                      <div className="RadioEstadoEmpl">
+                        <div className="custom-control custom-radio mr-2">
+                            <input
+                                type="radio"
+                                className="custom-control-input"
+                                value={this.state.buscarEstado}
+                                name="groupOfDefaultRadios"
+                                id="EmpActivo"
+                                checked={this.state.buscarEstado==="activo"}
+                                onClick={()=>this.EstadoChange("activo")}
+                            />
+                            <label
+                                className="custom-control-label"
+                                htmlFor={"EmpActivo"}
+                                style={{fontWeight:"bold"}}
+                            >
+                                Activos
+                            </label> 
+                        </div>
+                        
+                        <div className="custom-control custom-radio mr-2">
+                          <input
+                              type="radio"
+                              className="custom-control-input"
+                              value={this.state.buscarEstado}
+                              name="groupOfDefaultRadios"
+                              id="EmpInactivo"
+                              checked={this.state.buscarEstado==="inactivo"}
+                              onClick={()=>this.EstadoChange("inactivo")}
+                          />
+                          <label
+                              className="custom-control-label"
+                              htmlFor={"EmpInactivo"}
+                              style={{fontWeight:"bold"}}
+                          >
+                              Inactivos
+                          </label> 
+                        </div>
+
+                        <div className="custom-control custom-radio">
+                            <input
+                                type="radio"
+                                className="custom-control-input"
+                                value={this.state.buscarEstado}
+                                name="groupOfDefaultRadios"
+                                id="EmpSuspendido"
+                                checked={this.state.buscarEstado==="suspendido"}
+                                onClick={()=>this.EstadoChange("suspendido")}
+                            />
+                            <label
+                                className="custom-control-label"
+                                htmlFor={"EmpSuspendido"}
+                                style={{fontWeight:"bold"}}
+                            >
+                                Suspendidos
+                            </label> 
+                        </div>
+                      </div>
+                            
+                      <div>
+                          <PageLoading />
+                      </div>
                     </div>
-                  <div className="p-5">
+                </React.Fragment>
+            )
+        }else{
+            const filtrarEmpleados = this.state.data.empleados.filter((empleados) => {
+                return empleados.Nombres.concat(empleados.Apellidos).toLowerCase().includes(this.state.buscar.toLowerCase()) && empleados.Estado===this.state.buscarEstado
+            })
+            
+            if(this.state.data.error){
+                return `Error: ${this.state.error.message}`;
+            }
+
+            //no hay coincidencias con la busqueda
+            if (filtrarEmpleados.length === 0) {
+                return(
+                    <React.Fragment>
+                        <div className="p-5">
+                          <div className="ProcesarBoton mt-1">
+                            <BotonCancelar
+                              onClick={this.props.history.goBack}
+                              className="ml-4"
+                            />
+
+                            <div className="ProcesarBotones">
+                              <BotonAdd
+                                className = "ml-2" 
+                                to="/empleados/add/" 
+                                title="Nuevo Empleado"
+                              />
+                              <BotonPDF
+                                className = "ml-2 mr-2"  
+                                title="Guardar PDF"
+                                onClick={(e)=>this.handleSavePDF(e)}
+                              />
+                              <ExcelFile
+                                  element={
+                                      <BotonExcel type="button" title="Guardar Excel"/>
+                                  }
+                                  filename={`relación_Empleados`}
+                                  >
+                                  <ExcelSheet
+                                      dataSet={dataExport}
+                                      name="EmpleadosFile"
+                                  >
+                                  </ExcelSheet>
+                              </ExcelFile>
+                            </div>
+                          </div>
+
+                          <div className="RadioEstadoEmpl">
+                            <div className="custom-control custom-radio mr-2">
+                                <input
+                                    type="radio"
+                                    className="custom-control-input"
+                                    value={this.state.buscarEstado}
+                                    name="groupOfDefaultRadios"
+                                    id="EmpActivo"
+                                    checked={this.state.buscarEstado==="activo"}
+                                    onClick={()=>this.EstadoChange("activo")}
+                                />
+                                <label
+                                    className="custom-control-label"
+                                    htmlFor={"EmpActivo"}
+                                    style={{fontWeight:"bold"}}
+                                >
+                                    Activos
+                                </label> 
+                            </div>
+                            
+                            <div className="custom-control custom-radio mr-2">
+                              <input
+                                  type="radio"
+                                  className="custom-control-input"
+                                  value={this.state.buscarEstado}
+                                  name="groupOfDefaultRadios"
+                                  id="EmpInactivo"
+                                  checked={this.state.buscarEstado==="inactivo"}
+                                  onClick={()=>this.EstadoChange("inactivo")}
+                              />
+                              <label
+                                  className="custom-control-label"
+                                  htmlFor={"EmpInactivo"}
+                                  style={{fontWeight:"bold"}}
+                              >
+                                  Inactivos
+                              </label> 
+                            </div>
+
+                            <div className="custom-control custom-radio">
+                                <input
+                                    type="radio"
+                                    className="custom-control-input"
+                                    value={this.state.buscarEstado}
+                                    name="groupOfDefaultRadios"
+                                    id="EmpSuspendido"
+                                    checked={this.state.buscarEstado==="suspendido"}
+                                    onClick={()=>this.EstadoChange("suspendido")}
+                                />
+                                <label
+                                    className="custom-control-label"
+                                    htmlFor={"EmpSuspendido"}
+                                    style={{fontWeight:"bold"}}
+                                >
+                                    Suspendidos
+                                </label> 
+                            </div>
+                          </div>
+
+                          <div className="mt-2">
+                              <h3>No hay Resultados</h3>
+                          </div>
+                        </div>
+                    </React.Fragment>
+                )
+            }
+            return(
+            <React.Fragment>
+                <div className="p-5">
+                  <div className="ProcesarBoton mt-1">
+                    <BotonCancelar
+                      onClick={this.props.history.goBack}
+                      className="ml-4"
+                    />
+
+                    <div className="ProcesarBotones">
+                      <BotonAdd
+                        className = "ml-2" 
+                        to="/empleados/add/" 
+                        title="Nuevo Empleado"
+                      />
+                      <BotonPDF
+                        className = "ml-2 mr-2"  
+                        title="Guardar PDF"
+                        onClick={(e)=>this.handleSavePDF(e)}
+                      />
+                      <ExcelFile
+                          element={
+                              <BotonExcel type="button" title="Guardar Excel"/>
+                          }
+                          filename={`relación_Empleados`}
+                          >
+                          <ExcelSheet
+                              dataSet={dataExport}
+                              name="EmpleadosFile"
+                          >
+                          </ExcelSheet>
+                      </ExcelFile>
+                    </div>
+                  </div>
+
+                  <div className="RadioEstadoEmpl">
+                    <div className="custom-control custom-radio mr-2">
+                        <input
+                            type="radio"
+                            className="custom-control-input"
+                            value={this.state.buscarEstado}
+                            name="groupOfDefaultRadios"
+                            id="EmpActivo"
+                            checked={this.state.buscarEstado==="activo"}
+                            onClick={()=>this.EstadoChange("activo")}
+                        />
+                        <label
+                            className="custom-control-label"
+                            htmlFor={"EmpActivo"}
+                            style={{fontWeight:"bold"}}
+                        >
+                            Activos
+                        </label> 
+                    </div>
+                    
+                    <div className="custom-control custom-radio mr-2">
+                      <input
+                          type="radio"
+                          className="custom-control-input"
+                          value={this.state.buscarEstado}
+                          name="groupOfDefaultRadios"
+                          id="EmpInactivo"
+                          checked={this.state.buscarEstado==="inactivo"}
+                          onClick={()=>this.EstadoChange("inactivo")}
+                      />
+                      <label
+                          className="custom-control-label"
+                          htmlFor={"EmpInactivo"}
+                          style={{fontWeight:"bold"}}
+                      >
+                          Inactivos
+                      </label> 
+                    </div>
+
+                    <div className="custom-control custom-radio">
+                        <input
+                            type="radio"
+                            className="custom-control-input"
+                            value={this.state.buscarEstado}
+                            name="groupOfDefaultRadios"
+                            id="EmpSuspendido"
+                            checked={this.state.buscarEstado==="suspendido"}
+                            onClick={()=>this.EstadoChange("suspendido")}
+                        />
+                        <label
+                            className="custom-control-label"
+                            htmlFor={"EmpSuspendido"}
+                            style={{fontWeight:"bold"}}
+                        >
+                            Suspendidos
+                        </label> 
+                    </div>
+                  </div>
+                  
+                  <div className="mt-2">
                       {/* ******************************
                       *****TABLA LISTA DE EMPLEADOS*****
                       **********************************/}

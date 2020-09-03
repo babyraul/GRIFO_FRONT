@@ -8,7 +8,7 @@ import ReactTable from "react-table";
 import "react-table/react-table.css";
 import matchSorter from "match-sorter";
 import ReactExport from "react-data-export";
-import { BotonEditar } from "../componentes/Plantillas/Botones";
+import { BotonEditar, BotonCancelar } from "../componentes/Plantillas/Botones";
 
 const ExcelFile = ReactExport.ExcelFile;
 const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
@@ -201,8 +201,12 @@ function ProductosUI(props) {
   const dataExport = getDataExportExcel(props.data);
   return (
     <div className="container">
-      <div className="row mb-3" align="right">
-        <div className="col-12">
+      <div className="ProcesarBoton mt-1 mb-2">
+        <BotonCancelar
+          onClick={props.history.goBack}
+          className="ml-4"
+        />
+        <div className="ProcesarBotones"> 
           <LinkButton to="/productos/new" className="boton__verdeClaro mr-2"
           title="Añadir Nuevo Producto">
           <i class="fas fa-plus"></i>
@@ -233,6 +237,7 @@ function ProductosUI(props) {
             </ExcelSheet>
           </ExcelFile>
         </div>
+          
       </div>
       {
         <ReactTable
