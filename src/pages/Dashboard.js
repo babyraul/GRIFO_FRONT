@@ -36,45 +36,45 @@ const RADIAN = Math.PI / 180;
 //   }
 // ];
 
-const dataSemanas = [
-  {
-    name: 'Sem. 1', Ventas: 4000, Compras: 0,
-  },
-  {
-    name: 'Sem. 2', Ventas: 3000, Compras: 0,
-  },
-  {
-    name: 'Sem. 3', Ventas: 2000, Compras: 4800,
-  },
-  {
-    name: 'Sem. 4', Ventas: 2780, Compras: 0,
-  },
-];
+// const dataSemanas = [
+//   {
+//     name: 'Sem. 1', Ventas: 4000, Compras: 0,
+//   },
+//   {
+//     name: 'Sem. 2', Ventas: 3000, Compras: 0,
+//   },
+//   {
+//     name: 'Sem. 3', Ventas: 2000, Compras: 4800,
+//   },
+//   {
+//     name: 'Sem. 4', Ventas: 2780, Compras: 0,
+//   },
+// ];
 
 
-const dataMeses = [
-  {
-    name: 'Enero', Compras: 4000, Ventas: 2400, Vales: 2400,
-  },
-  {
-    name: 'Febrero', Compras: 3000, Ventas: 1398, Vales: 2210,
-  },
-  {
-    name: 'Marzo', Compras: 2000, Ventas: 9800, Vales: 2290,
-  },
-  {
-    name: 'Abril', Compras: 2780, Ventas: 3908, Vales: 2000,
-  },
-  {
-    name: 'Mayo', Compras: 1890, Ventas: 4800, Vales: 2181,
-  },
-  {
-    name: 'Junio', Compras: 2390, Ventas: 3800, Vales: 2500,
-  },
-  {
-    name: 'Julio', Compras: 3490, Ventas: 4300, Vales: 2100,
-  },
-];
+// const dataMeses = [
+//   {
+//     name: 'Enero', Compras: 4000, Ventas: 2400, Vales: 2400,
+//   },
+//   {
+//     name: 'Febrero', Compras: 3000, Ventas: 1398, Vales: 2210,
+//   },
+//   {
+//     name: 'Marzo', Compras: 2000, Ventas: 9800, Vales: 2290,
+//   },
+//   {
+//     name: 'Abril', Compras: 2780, Ventas: 3908, Vales: 2000,
+//   },
+//   {
+//     name: 'Mayo', Compras: 1890, Ventas: 4800, Vales: 2181,
+//   },
+//   {
+//     name: 'Junio', Compras: 2390, Ventas: 3800, Vales: 2500,
+//   },
+//   {
+//     name: 'Julio', Compras: 3490, Ventas: 4300, Vales: 2100,
+//   },
+// ];
 
 
 
@@ -206,9 +206,9 @@ class Dashboard extends Component {
 
   getVentasPorMeses = async(Hoy) => {
     try {
-      const year = moment(Hoy).format("YYYY")
+      // const year = moment(Hoy).format("YYYY")
       const response = await fetch(
-        `/api/dashboard/get/ventasMeses/${year}`
+        `/api/dashboard/get/ventasMeses/${Hoy}`
       );
       const ReporteVentasPorMeses = await response.json();
       console.log(ReporteVentasPorMeses.respuesta)
@@ -412,7 +412,7 @@ const reporteMeses = this.state.dataVentasPorMeses.map(venta => {
                 </div>
               </div>
             </div>
-            <h4 className="align-self-center mt-3">VENTAS POR MES</h4>
+            <h4 className="align-self-center mt-3">VENTAS 3 ÚLTIMOS MESES </h4>
             {renderBarChartMeses}
             </div>
         </div>
