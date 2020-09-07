@@ -397,133 +397,130 @@ class VentasPorProducto extends React.Component{
                                 required
                             />
                             
-
-                            <div className="row">
-                                <ReactTable
-                                    data={data}
-                                    filterable
-                                    defaultFilterMethod={(filter, row) =>
-                                    String(row[filter.id]) === filter.value
+                            <ReactTable
+                                data={data}
+                                filterable
+                                defaultFilterMethod={(filter, row) =>
+                                String(row[filter.id]) === filter.value
+                                }
+                                columns={[
+                                    {
+                                        columns: [
+                                            {
+                                                Header: "Fecha Emisión",
+                                                id: "FechaEmision",
+                                                // accessor: "FechaEmision",
+                                                headerClassName: "",
+                                                width:100,
+                                                accessor: d => moment(d.FechaEmision).format('DD-MM-YYYY'),
+                                                filterMethod: (filter, rows) =>
+                                                matchSorter(rows, filter.value, { keys: ["FechaEmision"] }),
+                                                filterAll: true
+                                            },
+                                            {
+                                                Header: "Cliente",
+                                                id: "RazonSocial",
+                                                // accessor: "RazonSocial",
+                                                headerClassName: "",
+                                                width:300,
+                                                accessor: d => d.RazonSocial,
+                                                filterMethod: (filter, rows) =>
+                                                matchSorter(rows, filter.value, { keys: ["RazonSocial"] }),
+                                                filterAll: true
+                                            },
+                                            {
+                                                Header: "Num Documento",
+                                                id: "NroTipoDocumento",
+                                                // accessor: "NroTipoDocumento",
+                                                headerClassName: "",
+                                                width:150,
+                                                accessor: d => d.NroTipoDocumento,
+                                                filterMethod: (filter, rows) =>
+                                                matchSorter(rows, filter.value, { keys: ["NroTipoDocumento"] }),
+                                                filterAll: true
+                                            },
+                                            {
+                                                Header: "Documento",
+                                                id: "TipoDocumento",
+                                                // accessor: "TipoDocumento",
+                                                headerClassName: "",
+                                                width:80,
+                                                accessor: d => d.TipoDocumento,
+                                                filterMethod: (filter, rows) =>
+                                                matchSorter(rows, filter.value, { keys: ["TipoDocumento"] }),
+                                                filterAll: true
+                                            },
+                                            {
+                                                Header: "Serie",
+                                                id: "Serie",
+                                                // accessor: "Serie",
+                                                headerClassName: "",
+                                                width:80,
+                                                accessor: d => d.Serie,
+                                                filterMethod: (filter, rows) =>
+                                                matchSorter(rows, filter.value, { keys: ["Serie"] }),
+                                                filterAll: true
+                                            },
+                                            {
+                                                Header: "Num Comprobante",
+                                                id: "NumeroComprobante",
+                                                // accessor: "NumeroComprobante",
+                                                headerClassName: "",
+                                                width:100,
+                                                accessor: d => d.NumeroComprobante,
+                                                filterMethod: (filter, rows) =>
+                                                matchSorter(rows, filter.value, { keys: ["NumeroComprobante"] }),
+                                                filterAll: true
+                                            },
+                                            {
+                                                Header: "Cantidad",
+                                                id: "Cantidad",
+                                                // accessor: "Cantidad",
+                                                headerClassName: "",
+                                                width:55,
+                                                accessor: d => d.Cantidad,
+                                                filterMethod: (filter, rows) =>
+                                                matchSorter(rows, filter.value, { keys: ["Cantidad"] }),
+                                                filterAll: true
+                                            },
+                                            {
+                                                Header: "Precio",
+                                                id: "Precio",
+                                                // accessor: "Precio",
+                                                headerClassName: "",
+                                                width:100,
+                                                accessor: d => d.Precio,
+                                                filterMethod: (filter, rows) =>
+                                                matchSorter(rows, filter.value, { keys: ["Precio"] }),
+                                                filterAll: true
+                                            },
+                                            {
+                                                Header: "Total",
+                                                id: "Total",
+                                                // accessor: "Total",
+                                                headerClassName: "",
+                                                width:100,
+                                                accessor: d => d.Total,
+                                                filterMethod: (filter, rows) =>
+                                                matchSorter(rows, filter.value, { keys: ["Total"] }),
+                                                filterAll: true
+                                            },
+                                        ]
                                     }
-                                    columns={[
-                                        {
-                                            columns: [
-                                                {
-                                                    Header: "Fecha Emisión",
-                                                    id: "FechaEmision",
-                                                    // accessor: "FechaEmision",
-                                                    headerClassName: "",
-                                                    width:100,
-                                                    accessor: d => moment(d.FechaEmision).format('DD-MM-YYYY'),
-                                                    filterMethod: (filter, rows) =>
-                                                    matchSorter(rows, filter.value, { keys: ["FechaEmision"] }),
-                                                    filterAll: true
-                                                },
-                                                {
-                                                    Header: "Cliente",
-                                                    id: "RazonSocial",
-                                                    // accessor: "RazonSocial",
-                                                    headerClassName: "",
-                                                    width:300,
-                                                    accessor: d => d.RazonSocial,
-                                                    filterMethod: (filter, rows) =>
-                                                    matchSorter(rows, filter.value, { keys: ["RazonSocial"] }),
-                                                    filterAll: true
-                                                },
-                                                {
-                                                    Header: "Num Documento",
-                                                    id: "NroTipoDocumento",
-                                                    // accessor: "NroTipoDocumento",
-                                                    headerClassName: "",
-                                                    width:150,
-                                                    accessor: d => d.NroTipoDocumento,
-                                                    filterMethod: (filter, rows) =>
-                                                    matchSorter(rows, filter.value, { keys: ["NroTipoDocumento"] }),
-                                                    filterAll: true
-                                                },
-                                                {
-                                                    Header: "Documento",
-                                                    id: "TipoDocumento",
-                                                    // accessor: "TipoDocumento",
-                                                    headerClassName: "",
-                                                    width:80,
-                                                    accessor: d => d.TipoDocumento,
-                                                    filterMethod: (filter, rows) =>
-                                                    matchSorter(rows, filter.value, { keys: ["TipoDocumento"] }),
-                                                    filterAll: true
-                                                },
-                                                {
-                                                    Header: "Serie",
-                                                    id: "Serie",
-                                                    // accessor: "Serie",
-                                                    headerClassName: "",
-                                                    width:80,
-                                                    accessor: d => d.Serie,
-                                                    filterMethod: (filter, rows) =>
-                                                    matchSorter(rows, filter.value, { keys: ["Serie"] }),
-                                                    filterAll: true
-                                                },
-                                                {
-                                                    Header: "Num Comprobante",
-                                                    id: "NumeroComprobante",
-                                                    // accessor: "NumeroComprobante",
-                                                    headerClassName: "",
-                                                    width:100,
-                                                    accessor: d => d.NumeroComprobante,
-                                                    filterMethod: (filter, rows) =>
-                                                    matchSorter(rows, filter.value, { keys: ["NumeroComprobante"] }),
-                                                    filterAll: true
-                                                },
-                                                {
-                                                    Header: "Cantidad",
-                                                    id: "Cantidad",
-                                                    // accessor: "Cantidad",
-                                                    headerClassName: "",
-                                                    width:55,
-                                                    accessor: d => d.Cantidad,
-                                                    filterMethod: (filter, rows) =>
-                                                    matchSorter(rows, filter.value, { keys: ["Cantidad"] }),
-                                                    filterAll: true
-                                                },
-                                                {
-                                                    Header: "Precio",
-                                                    id: "Precio",
-                                                    // accessor: "Precio",
-                                                    headerClassName: "",
-                                                    width:100,
-                                                    accessor: d => d.Precio,
-                                                    filterMethod: (filter, rows) =>
-                                                    matchSorter(rows, filter.value, { keys: ["Precio"] }),
-                                                    filterAll: true
-                                                },
-                                                {
-                                                    Header: "Total",
-                                                    id: "Total",
-                                                    // accessor: "Total",
-                                                    headerClassName: "",
-                                                    width:100,
-                                                    accessor: d => d.Total,
-                                                    filterMethod: (filter, rows) =>
-                                                    matchSorter(rows, filter.value, { keys: ["Total"] }),
-                                                    filterAll: true
-                                                },
-                                            ]
-                                        }
-                                    ]}
-                                    defaultPageSize={20}
-                                    //pageSize={10}
-                                    className="-striped -highlight"
-                                    // Text de paginación
-                                    previousText="Anterior"
-                                    nextText="Siguiente"
-                                    loadingText="Cargando..."
-                                    noDataText="No se encontraron registros"
-                                    pageText="Página"
-                                    ofText="de"
-                                    rowsText="filas"
-                                    pageSizeOptions={[5, 10, 20, 25, 50, 100]}
-                                />
-                            </div>
+                                ]}
+                                defaultPageSize={20}
+                                //pageSize={10}
+                                className="-striped -highlight"
+                                // Text de paginación
+                                previousText="Anterior"
+                                nextText="Siguiente"
+                                loadingText="Cargando..."
+                                noDataText="No se encontraron registros"
+                                pageText="Página"
+                                ofText="de"
+                                rowsText="filas"
+                                pageSizeOptions={[5, 10, 20, 25, 50, 100]}
+                            />
 
                         </div>
                     </div>
