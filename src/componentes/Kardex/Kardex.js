@@ -11,6 +11,7 @@ import { notificationKardexProductoNull, notificationKardexFechas } from "./Kard
 import '../styles/Kardex.css';
 import jsPDF from 'jspdf'
 import 'jspdf-autotable'
+import TablaPDF from "./TablaPDF.js";
 
 const ExcelFile = ReactExport.ExcelFile;
 const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
@@ -32,8 +33,6 @@ class Kardex extends React.Component{
             RUC:"",
             RazonSocial:"",
             Establecimiento:"",
-            stockInicial:0,
-            costoInicial:0,
             CodigoExistencia:"",
             CodigoUnidad:"",
             Descripcion:"",
@@ -49,7 +48,7 @@ class Kardex extends React.Component{
             TotalCostoTotalSaldo:0,
             displayButton:"none"
         }
-        this.handleChange = this.handleChange.bind(this)
+        
         this.FechaChange = this.FechaChange.bind(this)
         this.handleProductoChange = this.handleProductoChange.bind(this)
     }
@@ -131,31 +130,18 @@ class Kardex extends React.Component{
 
         this.setState({ 
             IdProducto: e.value,
-            nombreProducto: e.name
+            nombreProducto: e.name,
+            displayButton:"none"
         });
         this.getProductosById(e.value)
-    }
-    
-    handleChange(e) {
-        const { name,value } = e.target;
-        //console.log(name,value)
-        if (value == "") {
-            this.setState({
-                [name]: 0
-            });
-        } else {
-            this.setState({
-                [name]: parseFloat(value)
-            });
-        }
-        
     }
 
     FechaChange(e) {
         const { name,value } = e.target;
         //console.log(name,value)
         this.setState({
-            [name]: value
+            [name]: value,
+            displayButton:"none"
         });
     }
 
@@ -183,8 +169,11 @@ class Kardex extends React.Component{
                         isLoading: false,
                         dataVentas:items
                     })
-                    await this.MostrarListaSalidas()
-                        .then(()=>this.calculoTotales())
+                    await Promise.all([
+                        this.calculoCostos(this.state.dataVentas.items),
+                        this.setState(this.state.dataVentas)
+                    ]).then(()=>this.calculoTotales())
+
                     this.setState({displayButton:"inline"})
 
                 } catch (error) {
@@ -230,41 +219,6 @@ class Kardex extends React.Component{
         })
         doc.text(`(1) Dirección del Establecimiento o Código según el Registro Único de Contribuyentes.`, 10, doc.autoTable.previous.finalY+10)
         doc.save(`${moment(this.state.FechaInicio).format("DD/MM/YYYY")} - ${moment(this.state.FechaFin).format("DD/MM/YYYY")}.pdf`)
-    }
-
-    MostrarListaSalidas = async() => {
-        /*this.state.lista.items=[]
-        let lista = items
-        
-        this.state.lista.items=(lista)*/
-        //this.setState(this.state.lista)
-        // debugger
-        //console.log(this.state.FechaInicio)
-        const inicial = {
-            FechaEmision:this.state.FechaInicio,
-            TipoDocumento:BOLETA,
-            Serie:"b001",
-            NumeroComprobante:"0000000",
-            TipoOperacion:2,
-            CantidadEntrada:this.state.stockInicial,
-            CostoUnitarioEntrada:this.state.costoInicial,
-            CostoTotalEntrada:0,
-            CantidadSalida:0,
-            CostoUnitarioSalida:0,
-            CostoTotalSalida:0,
-            CantidadSaldo:0,
-            CostoUnitarioSaldo:0,
-            CostoTotalSaldo:0
-        }
-        if (inicial.CantidadEntrada == 0 && inicial.CostoUnitarioEntrada == 0) {
-            this.calculoCostos(this.state.dataVentas.items)
-            this.setState(this.state.dataVentas)
-        } else {
-            this.state.dataVentas.items.splice(0,0,inicial)
-            this.calculoCostos(this.state.dataVentas.items)
-            this.setState(this.state.dataVentas)
-        }
-        //console.log(this.state.dataVentas.items)
     }
 
     calculoCostos(items){
@@ -983,200 +937,6 @@ class Kardex extends React.Component{
         ]
     }
 
-    tabla () {
-        const kardex = this.state.dataVentas.items
-        return(
-            <React.Fragment>
-                <table id="tableKardex" className="table" hidden>
-                    <thead>
-                        <tr>
-                            <th colSpan="4" rowSpan="2">
-                                DOCUMENTO DE TRASLADO, COMPROBANTE DE PAGO, 
-                                DOCUMENTO INTERNO O SIMILAR
-                            </th>
-
-                            <th rowSpan="3">TIPO OPERACIÓN (TABLA 12)</th>
-
-                            <th colSpan="3">
-                                ENTRADAS
-                            </th>
-                            <th colSpan="3">
-                                SALIDAS
-                            </th>
-                            <th colSpan="3">
-                                SALDO
-                            </th>
-                        </tr>
-                            
-                        <tr>
-                            <th rowSpan="2">
-                                CANTIDAD
-                            </th>
-                            <th rowSpan="2">
-                                COSTO UNITARIO
-                            </th>
-                            <th rowSpan="2">
-                                COSTO TOTAL
-                            </th>
-
-                            <th rowSpan="2">
-                                CANTIDAD
-                            </th>
-                            <th rowSpan="2">
-                                COSTO UNITARIO
-                            </th>
-                            <th rowSpan="2">
-                                COSTO TOTAL
-                            </th>
-
-                            <th rowSpan="2">
-                                CANTIDAD
-                            </th>
-                            <th rowSpan="2">
-                                COSTO UNITARIO
-                            </th>
-                            <th rowSpan="2">
-                                COSTO TOTAL
-                            </th>
-                        </tr>
-
-                        <tr>
-                            <th>Fecha</th>
-                            <th>Tipo Documento</th>
-                            <th>Serie</th>
-                            <th>Número</th>
-                        </tr>
-                    </thead>
-                    
-                    <tbody>
-                        {kardex.map(item=>{
-                            return(
-                                <tr key={"123"}>
-                                    <td>{moment(item.FechaEmision).format("DD/MM/YYYY")}</td>
-                                    <td>{item.TipoDocumento}</td>
-                                    <td>{item.Serie}</td>
-                                    <td>{item.NumeroComprobante}</td>
-                                    <td>{item.TipoOperacion}</td>
-                                    <td>
-                                        {item.CantidadEntrada.toLocaleString("en", {
-                                            minimumFractionDigits: 6,
-                                            maximumFractionDigits: 6
-                                        })}
-                                    </td>
-                                    <td>
-                                        {item.CostoUnitarioEntrada.toLocaleString("en", {
-                                            minimumFractionDigits: 6,
-                                            maximumFractionDigits: 6
-                                        })}
-                                    </td>
-                                    <td>
-                                        {item.CostoTotalEntrada.toLocaleString("en", {
-                                            minimumFractionDigits: 6,
-                                            maximumFractionDigits: 6
-                                        })}
-                                    </td>
-                                    <td>
-                                        {item.CantidadSalida.toLocaleString("en", {
-                                            minimumFractionDigits: 6,
-                                            maximumFractionDigits: 6
-                                        })}
-                                    </td>
-                                    <td>
-                                        {item.CostoUnitarioSalida.toLocaleString("en", {
-                                            minimumFractionDigits: 6,
-                                            maximumFractionDigits: 6
-                                        })}
-                                    </td>
-                                    <td>
-                                        {item.CostoTotalSalida.toLocaleString("en", {
-                                            minimumFractionDigits: 6,
-                                            maximumFractionDigits: 6
-                                        })}
-                                    </td>
-                                    <td>
-                                        {item.CantidadSaldo.toLocaleString("en", {
-                                            minimumFractionDigits: 6,
-                                            maximumFractionDigits: 6
-                                        })}
-                                    </td>
-                                    <td>
-                                        {item.CostoUnitarioSaldo.toLocaleString("en", {
-                                            minimumFractionDigits: 6,
-                                            maximumFractionDigits: 6
-                                        })}
-                                    </td>
-                                    <td>
-                                        {item.CostoTotalSaldo.toLocaleString("en", {
-                                            minimumFractionDigits: 6,
-                                            maximumFractionDigits: 6
-                                        })}
-                                    </td> 
-                                </tr>
-                            )
-                        })}
-                        <tr>
-                            <th colSpan="5">TOTALES</th>
-                            <td>
-                                {this.state.TotalCantidadEntradas.toLocaleString("en", {
-                                    minimumFractionDigits: 6,
-                                    maximumFractionDigits: 6
-                                })}
-                            </td>
-                            <td>
-                                {/*this.state.TotalCostoUnitarioEntradas.toLocaleString("en", {
-                                    minimumFractionDigits: 6,
-                                    maximumFractionDigits: 6
-                                })*/}
-                            </td>
-                            <td>
-                                {this.state.TotalCostoTotalEntradas.toLocaleString("en", {
-                                    minimumFractionDigits: 6,
-                                    maximumFractionDigits: 6
-                                })}
-                            </td>
-                            <td>
-                                {this.state.TotalCantidadSalidas.toLocaleString("en", {
-                                    minimumFractionDigits: 6,
-                                    maximumFractionDigits: 6
-                                })}
-                            </td>
-                            <td>
-                                {/*this.state.TotalCostoUnitarioSalidas.toLocaleString("en", {
-                                    minimumFractionDigits: 6,
-                                    maximumFractionDigits: 6
-                                })*/}
-                            </td>
-                            <td>
-                                {this.state.TotalCostoTotalSalidas.toLocaleString("en", {
-                                    minimumFractionDigits: 6,
-                                    maximumFractionDigits: 6
-                                })}
-                            </td>
-                            <td>
-                                {/*this.state.TotalCantidadSaldo.toLocaleString("en", {
-                                    minimumFractionDigits: 6,
-                                    maximumFractionDigits: 6
-                                })*/}
-                            </td>
-                            <td>
-                                {/*this.state.TotalCostoUnitarioSaldo.toLocaleString("en", {
-                                    minimumFractionDigits: 6,
-                                    maximumFractionDigits: 6
-                                })*/}
-                            </td>
-                            <td>
-                                {/*this.state.TotalCostoTotalSaldo.toLocaleString("en", {
-                                    minimumFractionDigits: 6,
-                                    maximumFractionDigits: 6
-                                })*/}
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
-            </React.Fragment>
-        )
-    }
-
     render(){
         const kardex = this.state.dataVentas.items
         console.log(kardex)
@@ -1224,7 +984,7 @@ class Kardex extends React.Component{
                             </ExcelFile>
 
                             <BotonLetras 
-                                className = "mr-2 ml-2"
+                                className = "mr-4 ml-2"
                                 type="button"
                                 onClick={()=>this.GetKardex()}
                             >
@@ -1283,7 +1043,13 @@ class Kardex extends React.Component{
                     </div>
                     
                     
-                    {this.tabla()}
+                    <TablaPDF
+                        data={this.state.dataVentas.items}
+                        TotalCantidadEntradas={this.state.TotalCantidadEntradas}
+                        TotalCostoTotalEntradas={this.state.TotalCostoTotalEntradas}
+                        TotalCantidadSalidas={this.state.TotalCantidadSalidas}
+                        TotalCostoTotalSalidas={this.state.TotalCostoTotalSalidas}
+                    />
                     
                 </React.Fragment>
             )
