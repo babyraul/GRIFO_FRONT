@@ -165,16 +165,31 @@ function MenuItem({ children, Ruta, Nombre }) {
   else if(Nombre == "Kardex")
   return (
     <>
-      <div className="menu__nombrePadre d-flex align-items-center">
-              <div className="menu__nombreIcon collapsed"  href="#subMenuKardex"
+      <div className="menu__nombrePadre d-flex align-items-center"
+            //  <div className="menu__nombreIcon collapsed"  href="#subMenuKardex"
             data-toggle="collapse"
             aria-expanded="false">
-                   <a><i className="fas fa-truck"></i> <Link to={Ruta}>Kardex</Link> </a>
-              </div>
+
+            <h5><i className="fas fa-truck"></i> <Link to={Ruta}>Kardex</Link> </h5>
       </div>
-      <div id="subMenuKardex" className="collapse subMenus__container">
+      {/* <div id="subMenuKardex" className="collapse subMenus__container">
         {subMenuList}
+      </div> */}
+    </>
+  );
+  else if(Nombre == "Stock Inicial")
+  return (
+    <>
+      <div className="menu__nombrePadre d-flex align-items-center"
+            //  <div className="menu__nombreIcon collapsed"  href="#subMenuKardex"
+            data-toggle="collapse"
+            aria-expanded="false">
+              
+            <h5><i className="fas fa-truck"></i> <Link to={Ruta}>Stock Inicial</Link> </h5>
       </div>
+      {/* <div id="subMenuKardex" className="collapse subMenus__container">
+        {subMenuList}
+      </div> */}
     </>
   );
   else if(Nombre == "Ventas")

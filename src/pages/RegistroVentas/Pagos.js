@@ -62,6 +62,7 @@ class Pagos extends Component {
       ISC: 0.0,
       IVAP: 0.0,
       BotonPagado: false,
+      ClickPagar: true,
 
       ImprimirA4: false,
       PagoEfectivoUnico: false,
@@ -423,11 +424,14 @@ class Pagos extends Component {
       loading: true,
       error: null,
     });
-    if (this.state.BotonPagado) return;
+    // if (this.state.BotonPagado) return;
     try {
       if (this.state.TotalPagado < this.state.Total) {
         Notify("¡ERROR! Monto Pagado menor al Monto a Pagar");
       } else {
+        this.setState({
+          ClickPagar: false
+        })
         //Aqui verificar tipo de pago para hacer el redondeo
         const ventacalculada = await this.calcularVenta(this.state.Descuento);
 
@@ -531,6 +535,9 @@ class Pagos extends Component {
         error = header._estadoRegistroVentas;
       if (error) {
         Notify("ERROR " + error, "error");
+        this.setState({
+          ClickPagar: true
+        })
       } else {
         const [{ IdRegistroVenta }] = table_data;
         debugger
@@ -781,6 +788,9 @@ class Pagos extends Component {
             error = header._estadoRegistroVentas;
           if (error) {
             Notify("ERROR " + error, "error");
+            this.setState({
+              ClickPagar: true
+            })
           }
         })
         .catch((error) => {
@@ -808,6 +818,9 @@ class Pagos extends Component {
             error = header._estadoRegistroVentas;
           if (error) {
             Notify("ERROR" + error, "error");
+            this.setState({
+              ClickPagar: true
+            })
           }
         })
         .catch((error) => {

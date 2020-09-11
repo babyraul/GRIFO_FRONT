@@ -33,7 +33,7 @@ class RegistrosVentas extends Component {
       FiltrarSucursal: false,
 
       mostrarBotonesImpresion: false,
-      fechaBusqueda: moment(new Date).format("YYYY-MM-DD")
+      fechaBusqueda: null
     };
     // this.getVentas = this.getVentas.bind(this);
     this.handleVerVenta = this.handleVerVenta.bind(this);
@@ -47,15 +47,15 @@ class RegistrosVentas extends Component {
     this.handleEnviarAnulacion = this.handleEnviarAnulacion.bind(this);
     this.handleEnviarCorreo = this.handleEnviarCorreo.bind(this);
     this.TraerSucursales = this.TraerSucursales.bind(this);
-
+    this.traerFechaBase = this.traerFechaBase.bind(this);
     this.RestarMontoComoMovimientoSalida = this.RestarMontoComoMovimientoSalida.bind(this);
     // this.consultarConfiguracioImprimeA4 = this.consultarConfiguracioImprimeA4.bind(this); //Analizar si es posible ponerlo global y en cada impresion revisar
   }
   componentDidMount() {
     //debugger
     const Fecha = new Date();
+    this.traerFechaBase()
 
-    // await this.getReportePLE(Fecha.getMonth(), Fecha.getFullYear());
     this.setState({
       Mes: Fecha.getMonth(),
       Year: Fecha.getFullYear()
@@ -80,7 +80,19 @@ class RegistrosVentas extends Component {
   //     this.setState({ loading: false, error: error });
   //   }
   // }
-
+traerFechaBase = async() => {
+    try {
+      const response = await fetch(`/api/ventas/traerFecha/Base`);
+      const fechaBusqueda = await response.json();
+      console.log("fechaBusquedaDB: ", fechaBusqueda.respuesta[0].fechaBusqueda)
+      debugger
+      this.setState({
+        fechaBusqueda: fechaBusqueda.respuesta[0].fechaBusqueda
+      })
+    } catch (error) {
+      this.setState({ loading: false, error: error });
+    }
+}
   RestarMontoComoMovimientoSalida = async(objAnular) => {
         //Aqui se va agregar el movimiento en base al turno
         try{
