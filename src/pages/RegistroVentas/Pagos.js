@@ -26,6 +26,7 @@ import calcularVenta from "../../helpers/calcularVenta";
 import Notify from "../../componentes/Notify";
 import { enviaremail } from "../../helpers/funcionesGlobales";
 import printA4, { crearDocPDF } from "../../helpers/A4";
+import PageLoading from "../../componentes/PageLoading";
 
 class Pagos extends Component {
   constructor(props) {
@@ -64,6 +65,8 @@ class Pagos extends Component {
       BotonPagado: false,
       ClickPagar: true,
 
+      clicksEnter: 0,
+      MostrarPagina: false,
       ImprimirA4: false,
       PagoEfectivoUnico: false,
       Redondeo: 0
@@ -223,6 +226,7 @@ class Pagos extends Component {
       ISC: ventaCalculada.ISC,
       IVAP: ventaCalculada.IVAP,
       Gratuitas: ventaCalculada.Gratuitas,
+      MostrarPagina: true,
     });
 
     return;
@@ -882,9 +886,13 @@ class Pagos extends Component {
   }
 
   handlePagoEnterKeyUp(event) {
-    if (event.key === "Enter") {
+    
+    if (event.key === "Enter" && this.state.clicksEnter == 0) {
       this.handlePagar();
     }
+    this.setState({
+      clicksEnter: this.state.clicksEnter + 1
+    })
   }
 
   render() {
@@ -897,6 +905,15 @@ class Pagos extends Component {
           }}
         />
       );
+    }
+    if(this.state.MostrarPagina == false){
+      return(
+        <React.Fragment>
+            <div>
+                <PageLoading />
+            </div>
+        </React.Fragment>
+      )
     }
     return (
       <PagosUI

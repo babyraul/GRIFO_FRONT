@@ -291,7 +291,7 @@ const PagosUI = props => {
                   title="Efectivo"
                   tabindex="1"
                   disabled={props.PagoEfectivoUnico}
-                  autoFocus
+                  autoFocus//={props.addEfectivoEnter}
                 />
               </div>
               <div className="pagos__methods">
