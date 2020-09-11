@@ -221,10 +221,10 @@
   /* border: solid 0.5px #464646;
   border-radius: 40px; */
 }
-.pagos__container #carrito {
+/* .pagos__container #carrito {
 }
 .pagos__container .calculadora {
-}
+} */
 .pagos__container .items__carrito {
   display: flex;
   flex-flow: column;
