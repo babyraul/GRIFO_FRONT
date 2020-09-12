@@ -5,6 +5,7 @@
   justify-content: space-between;
   /* align-items: center; */
   height: 100%;
+  margin-top: 40px;
   /* min-width: 1000px; */
 }
 
@@ -47,7 +48,7 @@
   margin-top: 0px;
   flex-direction: column;
   /* margin-bottom: 10%; */
-}
+} 
 
 .dashboard__graphicsDiaMes {
   flex-basis: 100%;  
