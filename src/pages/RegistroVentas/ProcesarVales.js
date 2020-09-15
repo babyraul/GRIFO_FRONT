@@ -108,6 +108,7 @@ class ProcesarVales extends Component {
     DescuentoTotal: null,
     Observacion:null,
     statusModalImprimirReporte:false,
+    aperturarCaja: false,
 
       preventa: {},
       detallePreventa: [],
@@ -176,9 +177,11 @@ class ProcesarVales extends Component {
     this.handleCloseImprimirReporte = this.handleCloseImprimirReporte.bind(this)
     this.handleSavePDF = this.handleSavePDF.bind(this);
     this.handlePrintTicket = this.handlePrintTicket.bind(this);
+    this.asignarTurno = this.asignarTurno.bind(this);
   }
 
   componentDidMount = async () => {
+    this.asignarTurno();
     this.getRUSS();
     this.getAlmacenes()
         .then(()=>{
@@ -210,6 +213,22 @@ class ProcesarVales extends Component {
 // }
   componentWillUnmount(){
     clearInterval(this.intervalo)
+}
+
+asignarTurno = async() => {
+  const response = await fetch(`/api/vales/asignarTurno`);
+  const data = await response.json();
+  // console.log(data.respuesta)
+  this.setState({
+    aperturarCaja: data.respuesta
+  })
+  if (data.respuesta == false){
+    Notify("Por favor, debe aperturar una caja","error", 2000)
+    this.props.history.push('/AperturarTurnosMovcaja')
+    
+  }
+  debugger
+  
 }
 
 onChangeCheckBoxGratuito = (e,item) => {
@@ -1643,7 +1662,7 @@ async handlePrintTicket() {
       );
   }
 
-  if (this.state.dataProductos.productosVale.length===0){
+  if (this.state.dataProductos.productosVale.length===0 || this.state.aperturarCaja == false){
     return(
         <React.Fragment>
             <div>
