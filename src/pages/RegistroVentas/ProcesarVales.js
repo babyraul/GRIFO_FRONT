@@ -1669,14 +1669,17 @@ if (filtrarProductos.length === 0) {
   <React.Fragment>
                 <div className="preventa__container">
                     <div className="preventa">
-                        <div className="preventa__container_data">
-                                  {/* *************************
+
+                    <div className="encabezado">
+                                        {/* *******TIPOS DE COMPROBANTES DE PAGO********* */}
+                                        <div className="preventa__tipo--comprobante">
+                                            { this.getBotonTipoComprobante(FACTURA,"Factura") }
+                                            { this.getBotonTipoComprobante(BOLETA,"Boleta") }
+                                        </div>
+                                        {/* ***************************** */}
+                                     {/* *************************
                                       ***BUSCAR CLIENTE POR DOC**
                                       ***************************/}
-                                      {/* <BotonCancelar 
-                                          onClick={()=>this.props.history.goBack()}
-                                          className="mb-2 mt-2"
-                                      /> */}
                                     <BuscarClientePorDoc
                                       goBack={this.props.history.goBack}
                                         DocChange={this.DocChange}
@@ -1690,54 +1693,7 @@ if (filtrarProductos.length === 0) {
                                         Alias={this.state.Alias}
                                         AliasChange={this.AliasChange}
                                     /> 
-
-                                    <ProcesarValesListCarrito
-                                        dataProductosMostrar={this.state.dataProductosMostrar} //
-                                        InputCantidadDetalleChange={this.InputCantidadDetalleChange}
-                                        handleOpenModalDescuento={this.handleOpenModalDescuento}//
-                                        InputPrecioVentaChange={this.InputPrecioVentaChange}
-                                        setActiveInput={this.setActiveInput}
-                                        AgregarCantidadDet={this.AgregarCantidadDet}
-                                        RestarCantidadDet={this.RestarCantidadDet}
-                                        RemoveProductoInList={this.RemoveProductoInList}
-                                        FindPrecioCosto = {this.FindPrecioCosto}
-                                        PrecioChange = {this.PrecioChange}
-                                    /> 
-
-                                    {/* <div className="input__container">
-                                      <label>Descuento</label>
-                                      <input
-                                        className="input"
-                                        aria-label="Soles"
-                                        placeholder="0.00"
-                                        value={
-                                          this.state.DescuentoTotal
-                                        }
-                                        onChange={this.handleDescuento}
-                                      />
-                                    </div>
-
-                                    <div className="input__container">
-                                      <label>Observaciones</label>
-                                      <input
-                                        className="input"
-                                        aria-label="Observaciones"
-                                        placeholder=""
-                                        value={this.state.Observaciones}
-                                        onChange={this.handleObservaciones}
-                                      />
-                                    </div> */}
-                                     
-                                </div>
-                                <div className="encabezado">
-                                        {/* *******TIPOS DE COMPROBANTES DE PAGO********* */}
-                                        <div className="preventa__tipo--comprobante">
-                                            { this.getBotonTipoComprobante(FACTURA,"Factura") }
-                                            { this.getBotonTipoComprobante(BOLETA,"Boleta") }
-                                        </div>
-                                        {/* ***************************** */}
-                                    
-                                      <div className="PreVBuscarProducto">
+                                      <div className="PreVBuscarProducto" style={{justifyContent: 'flex-start'}}>
                                         <input type="text" placeholder="Buscar Producto" 
                                         className="input__linea mr-2" 
                                         value={this.state.buscar}
@@ -1772,6 +1728,25 @@ if (filtrarProductos.length === 0) {
                                             
                                   </div> 
                                 </div>
+
+                        <div className="preventa__container_data" style={{marginTop: '15px'}}>
+                                 
+
+                                    <ProcesarValesListCarrito
+                                        dataProductosMostrar={this.state.dataProductosMostrar} //
+                                        InputCantidadDetalleChange={this.InputCantidadDetalleChange}
+                                        handleOpenModalDescuento={this.handleOpenModalDescuento}//
+                                        InputPrecioVentaChange={this.InputPrecioVentaChange}
+                                        setActiveInput={this.setActiveInput}
+                                        AgregarCantidadDet={this.AgregarCantidadDet}
+                                        RestarCantidadDet={this.RestarCantidadDet}
+                                        RemoveProductoInList={this.RemoveProductoInList}
+                                        FindPrecioCosto = {this.FindPrecioCosto}
+                                        PrecioChange = {this.PrecioChange}
+                                    /> 
+                                     
+                                </div>
+                                
                                             {<ModalCliente  isOpen={this.state.modalClienteIsOpen} onClose={this.handleCloseModal}
                                                 title="NUEVO CLIENTE" >
                                                 <ClienteNuevo onClose={this.handleCloseModal} 
@@ -1925,14 +1900,18 @@ if (filtrarProductos.length === 0) {
       <React.Fragment>
                 <div className="preventa__container">
                     <div className="preventa">
-                        <div className="preventa__container_data">
-                                  {/* *************************
+
+                    <div className="encabezado">
+                                        {/* *******TIPOS DE COMPROBANTES DE PAGO********* */}
+                                        <div className="preventa__tipo--comprobante">
+                                            { this.getBotonTipoComprobante(FACTURA,"Factura") }
+                                            { this.getBotonTipoComprobante(BOLETA,"Boleta") }
+                                        </div>
+                                      
+                                      {/* *************************
                                       ***BUSCAR CLIENTE POR DOC**
                                       ***************************/}
-                                      {/* <BotonCancelar 
-                                        onClick={()=>this.props.history.goBack()}
-                                        className="mb-2 mt-2"
-                                    /> */}
+
                                     <BuscarClientePorDoc
                                       goBack={this.props.history.goBack}
                                         DocChange={this.DocChange}
@@ -1947,53 +1926,7 @@ if (filtrarProductos.length === 0) {
                                         AliasChange={this.AliasChange}
                                     /> 
 
-                                    <ProcesarValesListCarrito
-                                        dataProductosMostrar={this.state.dataProductosMostrar} //
-                                        InputCantidadDetalleChange={this.InputCantidadDetalleChange}
-                                        handleOpenModalDescuento={this.handleOpenModalDescuento}//
-                                        InputPrecioVentaChange={this.InputPrecioVentaChange}
-                                        setActiveInput={this.setActiveInput}
-                                        AgregarCantidadDet={this.AgregarCantidadDet}
-                                        RestarCantidadDet={this.RestarCantidadDet}
-                                        RemoveProductoInList={this.RemoveProductoInList}
-                                        FindPrecioCosto = {this.FindPrecioCosto}
-                                        PrecioChange = {this.PrecioChange}
-                                    /> 
-
-                                    {/* <div className="input__container">
-                                      <label>Descuento</label>
-                                      <input
-                                        className="input"
-                                        aria-label="Soles"
-                                        placeholder="0.00"
-                                        value={
-                                          this.state.DescuentoTotal
-                                        }
-                                        onChange={this.handleDescuento}
-                                      />
-                                    </div>
-
-                                    <div className="input__container">
-                                      <label>Observaciones</label>
-                                      <input
-                                        className="input"
-                                        aria-label="Observaciones"
-                                        placeholder=""
-                                        value={this.state.Observaciones}
-                                        onChange={this.handleObservaciones}
-                                      />
-                                    </div> */}
-                                     
-                                </div>
-                                <div className="encabezado">
-                                        {/* *******TIPOS DE COMPROBANTES DE PAGO********* */}
-                                        <div className="preventa__tipo--comprobante">
-                                            { this.getBotonTipoComprobante(FACTURA,"Factura") }
-                                            { this.getBotonTipoComprobante(BOLETA,"Boleta") }
-                                        </div>
-                                        {/* ***************************** */}
-                                    
-                                      <div className="PreVBuscarProducto">
+                                      <div className="PreVBuscarProducto" style={{justifyContent: 'flex-start'}}>
                                         <input type="text" placeholder="Buscar Producto" 
                                         className="input__linea mr-2" 
                                         value={this.state.buscar}
@@ -2011,6 +1944,25 @@ if (filtrarProductos.length === 0) {
                                             
                                   </div> 
                                 </div>
+
+                        <div className="preventa__container_data" style={{marginTop: '15px'}}>
+                                  
+
+                                    <ProcesarValesListCarrito
+                                        dataProductosMostrar={this.state.dataProductosMostrar} //
+                                        InputCantidadDetalleChange={this.InputCantidadDetalleChange}
+                                        handleOpenModalDescuento={this.handleOpenModalDescuento}//
+                                        InputPrecioVentaChange={this.InputPrecioVentaChange}
+                                        setActiveInput={this.setActiveInput}
+                                        AgregarCantidadDet={this.AgregarCantidadDet}
+                                        RestarCantidadDet={this.RestarCantidadDet}
+                                        RemoveProductoInList={this.RemoveProductoInList}
+                                        FindPrecioCosto = {this.FindPrecioCosto}
+                                        PrecioChange = {this.PrecioChange}
+                                    /> 
+                                     
+                                </div>
+                                
                                             {<ModalCliente  isOpen={this.state.modalClienteIsOpen} onClose={this.handleCloseModal}
                                                 title="NUEVO CLIENTE" >
                                                 <ClienteNuevo onClose={this.handleCloseModal} 
