@@ -112,6 +112,7 @@ import StockInicial from './componentes/Kardex/StockInicial';
 import StockInicialSC from './componentes/Kardex/StockInicialSC';
 import VentasPorProducto from './componentes/ReporteVentas/VentasPorProducto';
 import EscogerStockInicial from './componentes/Kardex/EscogerStockInicial';
+import EscogerKardex from './componentes/Kardex/EscogerKardex';
 
 const Sesion = ({children}) => {
   useGetSesion(); // Obtener la sesion y guardarla en la store de Redux
@@ -176,6 +177,7 @@ function App() {
             <RouterConLogin exact path="/procesarvales/edit/:IdPreProcesarVales" component={PreProcesarValesEdit} />
             <RouterConLogin exact path="/facturacionelectronica" component={FacturacionElectronica} />
 
+            <RouterConLogin exact path="/escogerkardex" component={EscogerKardex} />
             <RouterConLogin exact path="/kardex" component={Kardex} />
             <RouterConLogin exact path="/kardexsc" component={KardexSC} />
 
