@@ -227,7 +227,7 @@ asignarTurno = async() => {
     this.props.history.push('/AperturarTurnosMovcaja')
     
   }
-  debugger
+  // debugger
   
 }
 
