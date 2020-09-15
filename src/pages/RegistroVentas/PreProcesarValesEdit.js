@@ -1436,11 +1436,11 @@ AgregarCantidadDet(item){
                                         {/* ***************************** */}
 {/* *************************
                                       ***BUSCAR CLIENTE POR DOC**
-                                      ***************************/}
+                                      **************************
                                       <BotonCancelar 
                                             onClick={()=>this.props.history.goBack()}
                                             className="mb-2 mt-2"
-                                        />
+                                        />*/}
                                     <BuscarClientePorDoc
                                         DocChange={this.DocChange}
                                         Documento={this.state.Documento}
@@ -1513,7 +1513,7 @@ AgregarCantidadDet(item){
                                     </div> 
                                     </div>
 
-                                <div className="preventa__container_data">
+                                <div className="preventa__container_data" style={{marginTop: '15px'}}>
 
                                     
 
@@ -1728,11 +1728,11 @@ AgregarCantidadDet(item){
                                         {/* ***************************** */}
  {/* *************************
                                       ***BUSCAR CLIENTE POR DOC**
-                                      ***************************/}
+                                      **************************
                                       <BotonCancelar 
                                             onClick={()=>this.props.history.goBack()}
                                             className="mb-2 mt-2"
-                                        />
+                                        />*/}
                                     <BuscarClientePorDoc
                                         DocChange={this.DocChange}
                                         Documento={this.state.Documento}
@@ -1787,7 +1787,7 @@ AgregarCantidadDet(item){
                                     </div> 
                                     </div>
 
-                                <div className="preventa__container_data">
+                                <div className="preventa__container_data" style={{marginTop: '15px'}}>
 
                                    
 
