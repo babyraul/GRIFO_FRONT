@@ -8,7 +8,7 @@ import ReactTable from "react-table";
 import "react-table/react-table.css";
 import matchSorter from "match-sorter";
 import ReactExport from "react-data-export";
-import { BotonEditar } from "../componentes/Plantillas/Botones";
+import { BotonEditar, BotonCancelar } from "../componentes/Plantillas/Botones";
 
 const ExcelFile = ReactExport.ExcelFile;
 const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
@@ -70,6 +70,14 @@ function getDataExportExcel(dataSet) {
           title: "Existencia",
           width: { wpx: 250 }
         },
+        {
+          title: "Stock Sunat",
+          width: { wpx: 80 }
+        },
+        {
+          title: "Stock",
+          width: { wpx: 80 }
+        }
       ],
 
       data: dataSet.map(row => {
@@ -171,6 +179,18 @@ function getDataExportExcel(dataSet) {
               fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
             }
           },
+          {
+            value: row.StockDisponibleConComprobante,
+            style: {
+              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+            }
+          },
+          {
+            value: row.StockDisponibleSinComprobante,
+            style: {
+              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+            }
+          },
         ];
       })
     }
@@ -181,8 +201,12 @@ function ProductosUI(props) {
   const dataExport = getDataExportExcel(props.data);
   return (
     <div className="container">
-      <div className="row mb-3" align="right">
-        <div className="col-12">
+      <div className="ProcesarBoton mt-1 mb-2">
+        <BotonCancelar
+          onClick={props.history.goBack}
+          className="ml-4"
+        />
+        <div className="ProcesarBotones"> 
           <LinkButton to="/productos/new" className="boton__verdeClaro mr-2"
           title="Añadir Nuevo Producto">
           <i class="fas fa-plus"></i>
@@ -213,6 +237,7 @@ function ProductosUI(props) {
             </ExcelSheet>
           </ExcelFile>
         </div>
+          
       </div>
       {
         <ReactTable
@@ -378,6 +403,27 @@ function ProductosUI(props) {
                   filterMethod: (filter, rows) =>
                     matchSorter(rows, filter.value, {
                       keys: ["tipo_de_afectacion_IGV"]
+                    }),
+                  filterAll: true
+                },
+                {
+                  Header: "Stock Sunat",
+                  id: "StockDisponibleConComprobante",
+                  accessor: d => d.StockDisponibleConComprobante,
+                  filterMethod: (filter, rows) =>
+                    matchSorter(rows, filter.value, {
+                      keys: ["StockDisponibleConComprobante"]
+                    }),
+                  filterAll: true
+                },
+                {
+                  Header: "Stock",
+                  id: "StockDisponibleSinComprobante",
+                  width:70,
+                  accessor: d => d.StockDisponibleSinComprobante,
+                  filterMethod: (filter, rows) =>
+                    matchSorter(rows, filter.value, {
+                      keys: ["StockDisponibleSinComprobante"]
                     }),
                   filterAll: true
                 }

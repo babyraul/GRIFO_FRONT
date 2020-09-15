@@ -1,15 +1,14 @@
 import React from "react";
 import PageLoading from "../PageLoading.js";
-import SelectSearch from "react-select-search";
 import ReactTable from "react-table";
 import "react-table/react-table.css";
 import matchSorter from "match-sorter";
-import "../../pages/styles/SelectSearch.css";
 import '../styles/Kardex.css';
 import { BotonLetras, BotonUp, BotonCancelar } from "../Plantillas/Botones.js";
 import { notificationStockInicial } from "./KardexNotify.js";
 import "react-moment";
 import moment from "moment";
+import TablaStockInicial from "./TablaStockInicial.js";
 
 class StockInicial extends React.Component{
     constructor(){
@@ -26,7 +25,7 @@ class StockInicial extends React.Component{
         this.handleChange = this.handleChange.bind(this)
         this.getProductos = this.getProductos.bind(this)
         this.renderEditable = this.renderEditable.bind(this)
-        // this.handleProductoChange = this.handleProductoChange.bind(this)
+        this.AddMA = this.AddMA.bind(this)
     }
 
     componentDidMount(){
@@ -168,7 +167,7 @@ class StockInicial extends React.Component{
             fetch(`/api/productos/editProdStockInicial`,{
                 method:"PUT",
                 body: JSON.stringify({
-                    IdProducto: item.IdProducto
+                    IdStock: item.IdStock
                 }),
                 headers: {
                   Accept: "application/json",
@@ -189,9 +188,7 @@ class StockInicial extends React.Component{
         const items = this.state.data.productos
 
         for (let i = 0; i < items.length; i++) {
-            
             this.AddMA(items[i])
-            
         }
     }
 
@@ -244,7 +241,8 @@ class StockInicial extends React.Component{
                             className="ml-4"
                         />
                         <BotonLetras
-                            onClick={()=>this.ProcesarTodo()}
+                            onClick={()=>this.ProcesarTodo()
+                                .then(()=>notificationStockInicial())}
                             className="mr-4"
                         >Procesar Todo
                         </BotonLetras>
@@ -255,81 +253,10 @@ class StockInicial extends React.Component{
                         <div className="kardex">
 
                             <div className="KardexDocumento">
-                                <ReactTable
+                                <TablaStockInicial
                                     data={data}
-                                    filterable
-                                    defaultFilterMethod={(filter, row) =>
-                                      String(row[filter.id]) === filter.value
-                                    }
-                                    columns={[
-                                        {
-                                            Header: "Código",
-                                            id: "Codigo",
-                                            // accessor: "Codigo",
-                                            headerClassName: "",
-                                            width:100,
-                                            accessor: d => d.Codigo,
-                                            filterMethod: (filter, rows) =>
-                                              matchSorter(rows, filter.value, { keys: ["Codigo"] }),
-                                            filterAll: true
-                                        },
-                                        {
-                                            Header: "Nombre",
-                                            id: "Nombre",
-                                            // accessor: "Nombre",
-                                            headerClassName: "",
-                                            width:300,
-                                            accessor: d => d.Nombre,
-                                            filterMethod: (filter, rows) =>
-                                              matchSorter(rows, filter.value, { keys: ["Nombre"] }),
-                                            filterAll: true
-                                        },
-                                        {
-                                            Header: "Precio Costo",
-                                            id: "Precio",
-                                            // accessor: "Precio",
-                                            headerClassName: "",
-                                            width:100,
-                                            accessor: d => d.Precio,
-                                            Cell:this.renderEditable
-                                        },
-                                        {
-                                            filterable:false,
-                                            Header: "Cantidad",
-                                            id: "Stock",
-                                            // accessor: "Stock",
-                                            headerClassName: "",
-                                            width:100,
-                                            accessor: d => d.Stock,
-                                            Cell:this.renderEditable
-                                        },
-                                        {
-                                            Header: "",
-                                            filterable:false,
-                                            headerClassName: "",
-                                            width:80,
-                                            Cell: original => {
-                                              return (
-                                                <BotonUp
-                                                    title="Agregar Stock Inicial"
-                                                    onClick={()=>this.AddMA(original.original)}
-                                                />
-                                              );
-                                            }
-                                        }
-                                    ]}
-                                    defaultPageSize={50}
-                                    //pageSize={10}
-                                    className="-striped -highlight"
-                                    // Text de paginación
-                                    previousText="Anterior"
-                                    nextText="Siguiente"
-                                    loadingText="Cargando..."
-                                    noDataText="No se encontraron registros"
-                                    pageText="Página"
-                                    ofText="de"
-                                    rowsText="filas"
-                                    pageSizeOptions={[5, 10, 20, 25, 50, 100]}
+                                    renderEditable={this.renderEditable}
+                                    AddMA={this.AddMA}
                                 />
                             </div>
                             

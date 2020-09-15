@@ -16,6 +16,11 @@
   margin-left: 3%;
 }
 
+.RadioEstadoEmpl{
+  display: flex;
+  justify-content:center;
+}
+
 .docEmp{
   width: 100%;
   display: flex;

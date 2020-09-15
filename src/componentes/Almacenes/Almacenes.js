@@ -6,7 +6,7 @@ import "react-table/react-table.css";
 import matchSorter from "match-sorter";
 import jsPDF from "jspdf";
 import ReactExport from "react-data-export";
-import { BotonPDF, BotonExcel, BotonAdd, BotonEditar } from "../Plantillas/Botones";
+import { BotonPDF, BotonExcel, BotonAdd, BotonEditar, BotonCancelar } from "../Plantillas/Botones";
 
 const ExcelFile = ReactExport.ExcelFile;
 const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
@@ -275,6 +275,10 @@ class Almacenes extends React.Component {
         <React.Fragment>
           <div className="p-5">
           <div className="form-group">
+            <BotonCancelar
+                onClick={this.props.history.goBack}
+                className="mr-2"
+            />
                   <label className="mr-3">Buscar por Empresa</label>
                   <select
                     required
@@ -366,6 +370,10 @@ class Almacenes extends React.Component {
           <React.Fragment>
             <div className="p-5">
                 <div className="form-group">
+                  <BotonCancelar
+                    onClick={this.props.history.goBack}
+                    className="mr-2"
+                  />
                   <label className="mr-3">Buscar por Empresa</label>
                   <select
                     required
@@ -441,6 +449,11 @@ class Almacenes extends React.Component {
         <React.Fragment>
           <div className="p-5">
             <div className="form-group">
+
+              <BotonCancelar
+                  onClick={this.props.history.goBack}
+                  className="mr-2"
+              />
                   <label className="mr-3">Buscar por Empresa</label>
                   <select
                     required

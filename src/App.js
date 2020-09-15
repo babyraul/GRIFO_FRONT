@@ -82,7 +82,10 @@ import ProcesarVales from './pages/RegistroVentas/ProcesarVales';
 import PreProcesarValesList from './pages/RegistroVentas/PreProcesarValesList.js';
 import PreProcesarValesEdit from './pages/RegistroVentas/PreProcesarValesEdit.js';
 import FacturacionElectronica from './componentes/FacturacionElectronica/ListaRegistrosVentas';
+
 import Kardex from './componentes/Kardex/Kardex';
+import KardexSC from './componentes/Kardex/KardexSC';
+
 import GuiaRemision from './componentes/GuiaRemision/GuiaRemision';
 import GuiaRemisionList from './componentes/GuiaRemision/GuiaRemisionList';
 import GuiaRemisionEdit from './componentes/GuiaRemision/GuiaRemisionEdit';
@@ -106,6 +109,9 @@ import ProductosMasVendidos from './pages/ProductosMasVendidos';
 import ReportesStock from './pages/ReportesStocks';
 import MovimientosAlmacen from './componentes/MovimientosAlmacen/MovimientoAlmacenLista';
 import StockInicial from './componentes/Kardex/StockInicial';
+import StockInicialSC from './componentes/Kardex/StockInicialSC';
+import VentasPorProducto from './componentes/ReporteVentas/VentasPorProducto';
+import EscogerStockInicial from './componentes/Kardex/EscogerStockInicial';
 
 const Sesion = ({children}) => {
   useGetSesion(); // Obtener la sesion y guardarla en la store de Redux
@@ -169,7 +175,10 @@ function App() {
             <RouterConLogin exact path="/procesarvales/PreProcesarValesList" component={PreProcesarValesList} />
             <RouterConLogin exact path="/procesarvales/edit/:IdPreProcesarVales" component={PreProcesarValesEdit} />
             <RouterConLogin exact path="/facturacionelectronica" component={FacturacionElectronica} />
+
             <RouterConLogin exact path="/kardex" component={Kardex} />
+            <RouterConLogin exact path="/kardexsc" component={KardexSC} />
+
             <RouterConLogin exact path="/guiaRemision" component={GuiaRemision} />
             <RouterConLogin exact path="/guiaRemision/List" component={GuiaRemisionList} />
             <RouterConLogin exact path="/guiaRemision/Edit/:IdGuiaRemision" component={GuiaRemisionEdit} />
@@ -193,9 +202,13 @@ function App() {
             <RouterConLogin exact path="/dashborad/productosmasvendidos" component={ProductosMasVendidos} />
             <RouterConLogin exact path="/movimientosalmacen" component={MovimientosAlmacen} />
 
+            <RouterConLogin exact path="/escogerstockinicial" component={EscogerStockInicial} />
             <RouterConLogin exact path="/stockinicial" component={StockInicial} />
+            <RouterConLogin exact path="/stockinicialSC" component={StockInicialSC} />
             
             <RouterConLogin exact path="/dashborad/reportesstock" component={ReportesStock} />
+
+            <RouterConLogin exact path="/VentasPorProducto" component={VentasPorProducto} />
                         
             {/*****************************
               *           RUTAS           *
