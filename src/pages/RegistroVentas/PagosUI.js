@@ -291,7 +291,7 @@ const PagosUI = props => {
                   title="Efectivo"
                   tabindex="1"
                   disabled={props.PagoEfectivoUnico}
-                  autoFocus
+                  autoFocus//={props.addEfectivoEnter}
                 />
               </div>
               <div className="pagos__methods">
@@ -520,7 +520,8 @@ const PagosUI = props => {
               className="pagos__boton"
               onClick={props.handlePagar}
               tabindex="3"
-              disabled={props.BotonPagado}
+              hidden={props.Total? false : true}
+              disabled={props.TotalPagado >= props.Total && props.ClickPagar == true? false : true}
             >
               PAGAR
             </button>

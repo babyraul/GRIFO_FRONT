@@ -351,6 +351,9 @@ class ReporteVentas extends Component {
   }
 
   handleSavePDF(Reporte) {
+    let Inicio = moment(this.state.FechaInicio).format("YYYY-MM-DD");
+    let Fin = moment(this.state.FechaFin).format("YYYY-MM-DD");
+
     const mmPageSize = [700, 450];
     const ptPageSize = mmPageSize.map(coord => coord * 2.83465);
 
@@ -363,10 +366,216 @@ class ReporteVentas extends Component {
     var pageWidth =
       doc.internal.pageSize.width || doc.internal.pageSize.getWidth();
     doc.setFontSize(14);
-    doc.text(`REPORTE DE VENTAS`, 115, 10);
+    doc.text(`REPORTE DE VENTAS`, 80, 10);
+
+    Inicio == Fin ?
+      doc.text(`PERIODO: ${Inicio}`, 40, 20) :
+      doc.text(`PERIODO: ${Inicio} - ${Fin}`, 40, 20); 
+    // console.log(this.state.ReporteVentasClienteRango[0].RazonSocial)
+    // debugger
+    this.state.TipoReporte == "Cliente" && this.state.IdCliente != null && this.state.ReporteVentasClienteRango.length > 0 ?
+      doc.text(`CLIENTE: ${this.state.ReporteVentasClienteRango[0].RazonSocial}`, 130, 20) :
+      doc.text(``, 130, 20)
+
+    this.state.TipoReporte == "Modalidad" ?
+       this.state.Credito== true ? doc.text(`MODALIDAD DE PAGO: CRÉDITO`, 130, 20) : doc.text(`MODALIDAD DE PAGO: CONTADO`, 130, 20)
+      : doc.text(``, 130, 20)
+    // console.log(this.state.ReporteVentasSucursal[0])
+    // debugger
+    this.state.TipoReporte == "Sucursal" && this.state.IdSucursal != null ?
+      doc.text(`SUCURSAL: ${this.state.ReporteVentasSucursal[0].Sucursal}`, 130, 20) :
+      doc.text(``, 130, 20)
+
+    console.log(Reporte)
     doc.autoTable({
+      startY: 30,
       body: Reporte,
-      theme: "grid",
+      theme: "plain",
+      styles: {lineWidth:0.5},
+
+      head: [
+     
+        [
+          // {
+          //   content:
+          //     "CUO",
+          //   colSpan: 1,
+          //   rowSpan : 2,
+          //   styles: { halign: "center", valign: "middle", overflow: "linebreak", cellWidth: 50 }
+          // },
+          {
+            content: "FECHA DE EMISIÓN",
+            colSpan: 1,
+            // rowSpan : 2,
+            styles: { halign: "center", valign: "middle", cellWidth: 32 }
+          },
+          // {
+          //   content: "FECHA DE VENCIMIENTO Y/O PAGO",
+          //   colSpan: 1,
+          //   rowSpan : 2,
+          //   styles: { halign: "center", valign: "middle", cellWidth: 32 }
+          // },
+          {
+            content: "TIPO DE COMPROBANTE",
+            colSpan: 1,
+            // rowSpan : 2,
+            styles: { halign: "center", valign: "middle" }
+          },
+          {
+            content: "SERIE",
+            colSpan: 1,
+            // rowSpan : 2,
+            styles: { halign: "center", valign: "middle" }
+          },
+          {
+            content: "NUMERO",
+            colSpan: 1,
+            // rowSpan : 2,
+            styles: { halign: "center", valign: "middle" }
+          },
+          {
+            content: "TIPO CLIENTE",
+            colSpan: 1,
+            // rowSpan : 2,
+            styles: { halign: "center", valign: "middle" }
+          },
+          {
+            content: "NRO. CLIENTE",
+            colSpan: 1,
+            // rowSpan : 2,
+            styles: { halign: "center", valign: "middle" }
+          },
+          {
+            content: "RAZÓN SOCIAL",
+            colSpan: 1,
+            // rowSpan : 2,
+            styles: { halign: "center", valign: "middle" }
+          },
+          
+          {
+            content: "MODALIDAD DE PAGO",
+            colSpan: 1,
+            // rowSpan : 2,
+            styles: { halign: "center", valign: "middle" }
+          },
+
+          {
+            content: "CANTIDAD DE DÍAS",
+            colSpan: 1,
+            // rowSpan : 2,
+            styles: { halign: "center", valign: "middle" }
+          },
+          {
+            content: "FECHA DE PAGO DEL CRÉDITO",
+            colSpan: 1,
+            // rowSpan : 2,
+            styles: { halign: "center", valign: "middle" }
+          },
+          {
+            content: "ESTADO DEL COMPROBANTE",
+            colSpan: 1,
+            // rowSpan : 2,
+            styles: { halign: "center", valign: "middle" }
+          },
+          {
+            content: "EXPORTACIÓN",
+            colSpan: 1,
+            // rowSpan : 2,
+            styles: { halign: "center", valign: "middle" }
+          },
+          {
+            content: "GRAVADAS",
+            colSpan: 1,
+            // rowSpan : 2,
+            styles: { halign: "center", valign: "middle" }
+          },
+          {
+            content: "EXONERADAS",
+            colSpan: 1,
+            // rowSpan : 2,
+            styles: { halign: "center", valign: "middle" }
+          },
+          {
+            content: "INAFECTAS",
+            colSpan: 1,
+            // rowSpan : 2,
+            styles: { halign: "center", valign: "middle" }
+          },
+          {
+            content: "ISC",
+            colSpan: 1,
+            // rowSpan : 2,
+            styles: { halign: "center", valign: "middle" }
+          },
+          {
+            content: "IGV Y/O IPM",
+            // rowSpan : 2,
+            colSpan: 1,
+            styles: { halign: "center", valign: "middle" }
+          },
+          // {
+          //   content: "ISC",
+          //   colSpan: 1,
+          //   rowSpan : 2,
+          //   styles: { halign: "center", valign: "middle" }
+          // },
+          {
+            content: "ICBPER",
+            colSpan: 1,
+            // rowSpan : 2,
+            styles: { halign: "center", valign: "middle" }
+          },
+          {
+            content: "TOTAL",
+            colSpan: 1,
+            // rowSpan : 2,
+            styles: { halign: "center", valign: "middle", cellWidth: 32 }
+          },
+          {
+            content: "REDONDEO",
+            colSpan: 1,
+            // rowSpan : 2,
+            styles: { halign: "center", valign: "middle", cellWidth: 32 }
+          },
+          {
+            content: "TOTAL REDONDEO",
+            colSpan: 1,
+            // rowSpan : 2,
+            styles: { halign: "center", valign: "middle", cellWidth: 32 }
+          },
+          {
+            content: "TIPO DE CAMBIO",
+            colSpan: 1,
+            // rowSpan : 2,
+            styles: { halign: "center", valign: "middle" }
+          },
+          {
+            content: "FECHA COMPROBANTE MODIFICADO",
+            colSpan: 1,
+            // rowSpan : 2,
+            styles: { halign: "center", valign: "middle" }
+          },
+          {
+            content: "CODIGO",
+            colSpan: 1,
+            // rowSpan : 2,
+            styles: { halign: "center", valign: "middle" }
+          },
+          {
+            content: "SERIE",
+            colSpan: 1,
+            // rowSpan : 2,
+            styles: { halign: "center", valign: "middle" }
+          },
+          {
+            content: "NUMERO",
+            colSpan: 1,
+            // rowSpan : 2,
+            styles: { halign: "center", valign: "middle" }
+          },
+        ]
+      ],
+
       columnStyles: {
         text: {
           cellWidth: "wrap",
@@ -374,12 +583,12 @@ class ReporteVentas extends Component {
           halign: "right",
           valign: "middle"
         },
-        CodigoUnicoOperacion: {
-          cellWidth: 20,
-          halign: "right",
-          valign: "middle",
-          overflow: "linebreak"
-        },
+        // CodigoUnicoOperacion: {
+        //   cellWidth: 20,
+        //   halign: "right",
+        //   valign: "middle",
+        //   overflow: "linebreak"
+        // },
         FechaEmision: {
           cellWidth: 20,
           halign: "right",
@@ -435,6 +644,12 @@ class ReporteVentas extends Component {
           valign: "middle",
           overflow: "linebreak"
         },
+        EstadoCE:{
+          cellWidth: 25,
+          halign: "right",
+          valign: "middle",
+          overflow: "linebreak"
+        },
 
         Exportacion: {
           cellWidth: 20,
@@ -465,19 +680,19 @@ class ReporteVentas extends Component {
           halign: "right"
         },
         Total: {
-          cellWidth: 20,
+          cellWidth: 15,
           halign: "right"
         },
         Redondeo: {
-          cellWidth: 20,
+          cellWidth: 15,
           halign: "right"
         },
         TotalRedondeo: {
-          cellWidth: 20,
+          cellWidth: 15,
           halign: "right"
         },
         TipoCambio: {
-          cellWidth: 30,
+          cellWidth: 15,
           halign: "right"
         },
         FechaComprobanteModificado: {
@@ -498,7 +713,7 @@ class ReporteVentas extends Component {
         }
       },
       columns: [
-        { header: "CUO", dataKey: "CodigoUnicoOperacion" },
+        // { header: "CUO", dataKey: "CodigoUnicoOperacion" },
         { header: "EMISIÓN", dataKey: "FechaEmision" },
         // { header: "VENCIMIENTO", dataKey: "FechaVencimiento" },
         { header: "TIPO COMPROB.", dataKey: "TipoComprobante" },
@@ -513,6 +728,7 @@ class ReporteVentas extends Component {
         { header: "MODALIDAD DE PAGO", dataKey: "IdModalidadPago" },
         { header: "DIAS DE CREDITO", dataKey: "CantidadDiasCredito" },
         { header: "FECHA DE PAGO DEL CREDITO", dataKey: "FechaPago" },
+        { header: "ESTADO DEL COMPROBANTE", dataKey: "EstadoCE" },
         { header: "EXPORTACIÓN", dataKey: "Exportacion" },
         { header: "GRAVADAS", dataKey: "Gravadas" },
         { header: "EXONERADAS", dataKey: "Exoneradas" },
@@ -594,6 +810,22 @@ class ReporteVentas extends Component {
           },
           {
             title: "RazonSocial",
+            width: { wpx: 300 }
+          },
+          {
+            title: "Estado",
+            width: { wpx: 300 }
+          },
+          {
+            title: "Modalidad",
+            width: { wpx: 300 }
+          },
+          {
+            title: "Días crédito",
+            width: { wpx: 300 }
+          },
+          {
+            title: "Fecha de Pago",
             width: { wpx: 300 }
           },
           {
@@ -696,6 +928,30 @@ class ReporteVentas extends Component {
             },
             {
               value: row.RazonSocial,
+              style: {
+                fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+              }
+            },
+            {
+              value: row.EstadoCE,
+              style: {
+                fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+              }
+            },
+            {
+              value: row.IdModalidadPago,
+              style: {
+                fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+              }
+            },
+            {
+              value: row.CantidadDiasCredito,
+              style: {
+                fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+              }
+            },
+            {
+              value: row.FechaPago,
               style: {
                 fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
               }
@@ -1124,6 +1380,7 @@ class ReporteVentas extends Component {
                     {
                       Header: "Cliente",
                       id: "RazonSocial",
+                      width: 250,
                       accessor: d => d.RazonSocial,
                       filterMethod: (filter, rows) =>
                         matchSorter(rows, filter.value, {

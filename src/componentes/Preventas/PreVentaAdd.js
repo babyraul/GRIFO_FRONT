@@ -1579,9 +1579,17 @@ class PreVentaAdd extends React.Component{
                     <React.Fragment>
                     <div className="preventa__container">
                     <div className="preventa">
-                        <div className="preventa__container_data">
-                        
-                        {/* *************************
+
+                    <div className="encabezado">
+                            <div className="preventa__tipo--comprobante">
+                                {/* *******TIPOS DE COMPROBANTES DE PAGO********* */}
+                                    { this.getBotonTipoComprobante(FACTURA,"Factura") }
+                                    { this.getBotonTipoComprobante(BOLETA,"Boleta") }
+                                    { this.getBotonTipoComprobante(VALE,"Vale") }
+                                {/* ********************************************* */}
+                            </div>
+
+{/* *************************
                           ***BUSCAR CLIENTE POR DOC**
                         ***************************/}
                         <BuscarClientePorDoc
@@ -1598,48 +1606,6 @@ class PreVentaAdd extends React.Component{
                             AliasChange={this.AliasChange}
                         />
 
-                        {/* *********************
-                          ***CARRITTO DE DETALLE**
-                        *************************/}
-                        <DetalleProductoCarrito
-                            venderConListaPrecios={this.state.venderConListaPrecios}
-                            detallePreventa={this.state.detallePreventa}
-                            InputCantidadDetalleChange={this.InputCantidadDetalleChange}
-                            handleOpenModalDescuento={this.handleOpenModalDescuento}
-                            InputPrecioVentaChange={this.InputPrecioVentaChange}
-                            setActiveInput={this.setActiveInput}
-                            AgregarCantidadDet={this.AgregarCantidadDet}
-                            RestarCantidadDet={this.RestarCantidadDet}
-                            RemoveProductoInList={this.RemoveProductoInList}
-                            FindPrecioCosto = {this.FindPrecioCosto}
-                            PrecioChange = {this.PrecioChange}
-                        />
-                        {/* <div className="collapse" id="collapseTecladoNumeros">
-                            <Keyboard
-                                keyboardRef={r => (this.keyboard = r)}
-                                layout={{
-                                    'default': [
-                                        "1 2 3", "4 5 6", "7 8 9", "{bksp} 0 ."
-                                    ]
-                                }}
-                                display={{
-                                    '{bksp}': `x`,
-                                }}
-                                inputName={this.state.inputName}
-                                onChangeAll={inputObj => this.onChangeAll(inputObj)}
-                                //onKeyPress={button => this.onKeyPress(button)}
-                            />                                   
-                        </div> */}
-                        </div>
-
-                        <div className="encabezado">
-                            <div className="preventa__tipo--comprobante">
-                                {/* *******TIPOS DE COMPROBANTES DE PAGO********* */}
-                                    { this.getBotonTipoComprobante(FACTURA,"Factura") }
-                                    { this.getBotonTipoComprobante(BOLETA,"Boleta") }
-                                    { this.getBotonTipoComprobante(VALE,"Vale") }
-                                {/* ********************************************* */}
-                            </div>
                             <div className="PreVBuscarProducto">
                                 {/* <button 
                                     onClick={this.handleOpenModal}
@@ -1711,7 +1677,58 @@ class PreVentaAdd extends React.Component{
 
                             </div> 
 
-                        </div>    
+                        </div> 
+
+                        <div className="preventa__container_data">
+                        
+                        <div className="preventa__cliente2">
+                            { 
+                            (this.state.dataCliente.IdTipoDocumento)?
+                            (
+                                (this.state.dataCliente.IdTipoDocumento===1 || this.state.dataCliente.IdTipoDocumento===7) ? 
+                                this.state.dataCliente.ApellidoPaterno
+                                .concat(` ${this.state.dataCliente.ApellidoMaterno} ${this.state.dataCliente.PrimerNombre}`)
+                                : this.state.dataCliente.RazonSocial 
+                            )
+                            :"CLIENTE NO REGISTRADO"
+                            }
+                        </div>
+
+                        {/* *********************
+                          ***CARRITTO DE DETALLE**
+                        *************************/}
+                        <DetalleProductoCarrito
+                            venderConListaPrecios={this.state.venderConListaPrecios}
+                            detallePreventa={this.state.detallePreventa}
+                            InputCantidadDetalleChange={this.InputCantidadDetalleChange}
+                            handleOpenModalDescuento={this.handleOpenModalDescuento}
+                            InputPrecioVentaChange={this.InputPrecioVentaChange}
+                            setActiveInput={this.setActiveInput}
+                            AgregarCantidadDet={this.AgregarCantidadDet}
+                            RestarCantidadDet={this.RestarCantidadDet}
+                            RemoveProductoInList={this.RemoveProductoInList}
+                            FindPrecioCosto = {this.FindPrecioCosto}
+                            PrecioChange = {this.PrecioChange}
+                        />
+                        {/* <div className="collapse" id="collapseTecladoNumeros">
+                            <Keyboard
+                                keyboardRef={r => (this.keyboard = r)}
+                                layout={{
+                                    'default': [
+                                        "1 2 3", "4 5 6", "7 8 9", "{bksp} 0 ."
+                                    ]
+                                }}
+                                display={{
+                                    '{bksp}': `x`,
+                                }}
+                                inputName={this.state.inputName}
+                                onChangeAll={inputObj => this.onChangeAll(inputObj)}
+                                //onKeyPress={button => this.onKeyPress(button)}
+                            />                                   
+                        </div> */}
+                        </div>
+
+                           
                             {<ModalCliente  isOpen={this.state.modalClienteIsOpen} onClose={this.handleCloseModal}
                                 title="NUEVO CLIENTE" >
                                 <ClienteNuevo onClose={this.handleCloseModal} 
@@ -1876,9 +1893,15 @@ class PreVentaAdd extends React.Component{
                 <React.Fragment>
                     <div className="preventa__container">
                     <div className="preventa">
-                        <div className="preventa__container_data">
-                        
-                        {/* *************************
+                    <div className="encabezado">
+                            <div className="preventa__tipo--comprobante">
+                                {/* *******TIPOS DE COMPROBANTES DE PAGO********* */}
+                                    { this.getBotonTipoComprobante(FACTURA,"Factura") }
+                                    { this.getBotonTipoComprobante(BOLETA,"Boleta") }
+                                    { this.getBotonTipoComprobante(VALE,"Vale") }
+                                {/* ********************************************* */}
+                            </div>
+                            {/* *************************
                           ***BUSCAR CLIENTE POR DOC**
                         ***************************/}
                         <BuscarClientePorDoc
@@ -1894,49 +1917,6 @@ class PreVentaAdd extends React.Component{
                             Alias={this.state.Alias}
                             AliasChange={this.AliasChange}
                         />
-
-                        {/* *********************
-                          ***CARRITTO DE DETALLE**
-                        *************************/}
-                        <DetalleProductoCarrito
-                            venderConListaPrecios={this.state.venderConListaPrecios}
-                            detallePreventa={this.state.detallePreventa}
-                            InputCantidadDetalleChange={this.InputCantidadDetalleChange}
-                            handleOpenModalDescuento={this.handleOpenModalDescuento}
-                            InputPrecioVentaChange={this.InputPrecioVentaChange}
-                            setActiveInput={this.setActiveInput}
-                            AgregarCantidadDet={this.AgregarCantidadDet}
-                            RestarCantidadDet={this.RestarCantidadDet}
-                            RemoveProductoInList={this.RemoveProductoInList}
-                            FindPrecioCosto = {this.FindPrecioCosto}
-                            PrecioChange = {this.PrecioChange}
-                        />
-                        {/* <div className="collapse" id="collapseTecladoNumeros">
-                            <Keyboard
-                                keyboardRef={r => (this.keyboard = r)}
-                                layout={{
-                                    'default': [
-                                        "1 2 3", "4 5 6", "7 8 9", "{bksp} 0 ."
-                                    ]
-                                }}
-                                display={{
-                                    '{bksp}': `x`,
-                                }}
-                                inputName={this.state.inputName}
-                                onChangeAll={inputObj => this.onChangeAll(inputObj)}
-                                //onKeyPress={button => this.onKeyPress(button)}
-                            />                                   
-                        </div> */}
-                        </div>
-
-                        <div className="encabezado">
-                            <div className="preventa__tipo--comprobante">
-                                {/* *******TIPOS DE COMPROBANTES DE PAGO********* */}
-                                    { this.getBotonTipoComprobante(FACTURA,"Factura") }
-                                    { this.getBotonTipoComprobante(BOLETA,"Boleta") }
-                                    { this.getBotonTipoComprobante(VALE,"Vale") }
-                                {/* ********************************************* */}
-                            </div>
                             <div className="PreVBuscarProducto">
                                 {/* <button 
                                     onClick={this.handleOpenModal}
@@ -1990,7 +1970,58 @@ class PreVentaAdd extends React.Component{
 
                             </div> 
 
-                        </div>    
+                        </div>
+                        
+                        <div className="preventa__container_data">
+                        
+                        <div className="preventa__cliente2">
+                            { 
+                            (this.state.dataCliente.IdTipoDocumento)?
+                            (
+                                (this.state.dataCliente.IdTipoDocumento===1 || this.state.dataCliente.IdTipoDocumento===7) ? 
+                                this.state.dataCliente.ApellidoPaterno
+                                .concat(` ${this.state.dataCliente.ApellidoMaterno} ${this.state.dataCliente.PrimerNombre}`)
+                                : this.state.dataCliente.RazonSocial 
+                            )
+                            :"CLIENTE NO REGISTRADO"
+                            }
+                        </div>
+
+                        {/* *********************
+                          ***CARRITTO DE DETALLE**
+                        *************************/}
+                        <DetalleProductoCarrito
+                            venderConListaPrecios={this.state.venderConListaPrecios}
+                            detallePreventa={this.state.detallePreventa}
+                            InputCantidadDetalleChange={this.InputCantidadDetalleChange}
+                            handleOpenModalDescuento={this.handleOpenModalDescuento}
+                            InputPrecioVentaChange={this.InputPrecioVentaChange}
+                            setActiveInput={this.setActiveInput}
+                            AgregarCantidadDet={this.AgregarCantidadDet}
+                            RestarCantidadDet={this.RestarCantidadDet}
+                            RemoveProductoInList={this.RemoveProductoInList}
+                            FindPrecioCosto = {this.FindPrecioCosto}
+                            PrecioChange = {this.PrecioChange}
+                        />
+                        {/* <div className="collapse" id="collapseTecladoNumeros">
+                            <Keyboard
+                                keyboardRef={r => (this.keyboard = r)}
+                                layout={{
+                                    'default': [
+                                        "1 2 3", "4 5 6", "7 8 9", "{bksp} 0 ."
+                                    ]
+                                }}
+                                display={{
+                                    '{bksp}': `x`,
+                                }}
+                                inputName={this.state.inputName}
+                                onChangeAll={inputObj => this.onChangeAll(inputObj)}
+                                //onKeyPress={button => this.onKeyPress(button)}
+                            />                                   
+                        </div> */}
+                        </div>
+
+                           
                             {<ModalCliente  isOpen={this.state.modalClienteIsOpen} onClose={this.handleCloseModal}
                                 title="NUEVO CLIENTE" >
                                 <ClienteNuevo onClose={this.handleCloseModal} 

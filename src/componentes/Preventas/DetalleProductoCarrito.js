@@ -1,6 +1,8 @@
 import React from "react";
 import {  BotonRemovePequeño, BotonDown, BotonAddPequeño, BotonMenosPequeño } from "../Plantillas/Botones";
 
+const cabeceraCarrito = "CANTIDAD&nbsp;/&nbsp;PRECIO&nbsp;/&nbsp;TOTAL"
+
 class DetalleProductoCarrito extends React.Component {
 
   render() {
@@ -10,8 +12,14 @@ class DetalleProductoCarrito extends React.Component {
           <table className="table table-hover">
             <thead>
               <tr>
-                <th>Producto/ Cantidad/ Precio/ Total</th>
-                
+    <th className="tdDetallePreventa" style={{fontSize: '20px'}}>
+      <div className='inputDet'>CANTIDAD</div>
+      <div className='inputDet'>/ PRECIO</div>
+      <div className='inputDet'>/ TOTAL</div>
+      <div className='inputDet'></div>
+    </th>
+    {/* <th className="cabeceraCarrito">{cabeceraCarrito}</th> */}
+        
               </tr>
             </thead>
             <tbody>

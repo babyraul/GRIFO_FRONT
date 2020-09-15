@@ -1,11 +1,89 @@
 .dashboard {
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  /* align-items: center; */
+  height: 100%;
+  margin-top: 40px;
+  /* min-width: 1000px; */
+}
+
+.dashboardBotons {
+  flex-basis: 25%;
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
   height: 100%;
- 
 }
+
+.dashboardBotonsEncabezado {
+  display: flex;
+  align-items: flex-start;
+  flex-direction: column;
+  width: 100%;
+  margin-top: 3px;
+  margin-left: 5px;
+}
+
+.dashboardGraphicsBotons {
+  flex-basis: 75%;
+  display: flex;
+
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  /* height: 100%; */
+}
+
+.dashboard__graphics {
+  flex-basis: 100%;
+  display: flex;
+  align-items: center;
+
+  justify-content: center;
+  width: 100%;
+  margin-top: 0px;
+  flex-direction: column;
+  /* margin-bottom: 10%; */
+} 
+
+.dashboard__graphicsDiaMes {
+  flex-basis: 100%;  
+  /* flex-wrap: wrap; */
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  margin-top: 0px;
+  flex-direction: row;
+}
+
+.dashboard__graphicsDia {
+  flex-basis: 40%;
+  display: flex;
+  justify-content: center;
+  /* width: 100%; */
+  flex-direction: column;
+}
+
+.cardGraphics {
+  display: flex;
+  /* flex-basis: 50%; */
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  background-color: rgb(255, 255, 255);
+    border-style: solid;
+    border-width: 0.5px 0.5px 0.5px 0.5px;
+    border-color:  rgb(165, 165, 165) rgb(165, 165, 165)  rgb(165, 165, 165)  ; 
+    border-radius: 30px;
+    -webkit-box-shadow: -15px 18px 18px -6px rgba(0,0,0,0.54);
+    -moz-box-shadow: -15px 18px 18px -6px rgba(0,0,0,0.54);
+    box-shadow: -15px 15px 18px -6px rgba(0,0,0,0.54);
+}
+
 .dashboard__content {
   flex-basis: 20%;
   display: flex;
@@ -24,7 +102,7 @@
   flex-grow: 1;
   flex-direction: column;
   background-color: #034b2f;
-  margin: 30px;
+  margin: 20px;
   color: white;
   padding: 10px;
   transition: box-shadow 0.4s;
@@ -63,7 +141,7 @@
   align-items: center;
   justify-content: space-between;
   background-color: #01a59c;
-  margin: 30px;
+  margin: 20px;
   color: white;
   padding: 10px;
   min-height: 100px;
@@ -104,4 +182,46 @@
   align-items: flex-start;
   width: 100%;
   padding: 5px;
+}
+
+@media (max-width: 1357px) {
+  .dashboard__graphics {
+    flex-basis: none;
+    
+  }
+  .dashboardBotons {
+    flex-basis: 100%;
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    height: 50%;
+    min-width: 680px;
+  }
+
+  .dashboardBotonsEncabezado {
+    display: flex;
+    align-items: center;
+    flex-direction: column;
+    width: 100%;
+    margin-top: 3px;
+    margin-left: 5px;
+  }
+}
+
+@media (max-width: 1679px){
+
+  .dashboard__graphicsDiaMes {
+    flex-basis: 100%;  
+    flex-wrap: wrap;
+    display: flex;
+    justify-content: center;
+    width: 100%;
+    margin-top: 0px;
+    flex-direction: row;
+  }
+
+
+
 }

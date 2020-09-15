@@ -26,6 +26,7 @@ import calcularVenta from "../../helpers/calcularVenta";
 import Notify from "../../componentes/Notify";
 import { enviaremail } from "../../helpers/funcionesGlobales";
 import printA4, { crearDocPDF } from "../../helpers/A4";
+import PageLoading from "../../componentes/PageLoading";
 
 class Pagos extends Component {
   constructor(props) {
@@ -62,7 +63,10 @@ class Pagos extends Component {
       ISC: 0.0,
       IVAP: 0.0,
       BotonPagado: false,
+      ClickPagar: true,
 
+      clicksEnter: 0,
+      MostrarPagina: false,
       ImprimirA4: false,
       PagoEfectivoUnico: false,
       Redondeo: 0
@@ -222,6 +226,7 @@ class Pagos extends Component {
       ISC: ventaCalculada.ISC,
       IVAP: ventaCalculada.IVAP,
       Gratuitas: ventaCalculada.Gratuitas,
+      MostrarPagina: true,
     });
 
     return;
@@ -423,11 +428,14 @@ class Pagos extends Component {
       loading: true,
       error: null,
     });
-    if (this.state.BotonPagado) return;
+    // if (this.state.BotonPagado) return;
     try {
       if (this.state.TotalPagado < this.state.Total) {
         Notify("¡ERROR! Monto Pagado menor al Monto a Pagar");
       } else {
+        this.setState({
+          ClickPagar: false
+        })
         //Aqui verificar tipo de pago para hacer el redondeo
         const ventacalculada = await this.calcularVenta(this.state.Descuento);
 
@@ -531,6 +539,9 @@ class Pagos extends Component {
         error = header._estadoRegistroVentas;
       if (error) {
         Notify("ERROR " + error, "error");
+        this.setState({
+          ClickPagar: true
+        })
       } else {
         const [{ IdRegistroVenta }] = table_data;
         debugger
@@ -571,11 +582,12 @@ class Pagos extends Component {
             this.getDetalleVale(IdRegistroVenta),
           ]);
           
-          if (this.state.ImprimirA4 == 1){
-            await printA4(DetalleVenta,Venta);
+          if (this.state.ImprimirA4.Estado == 1){
+            await printA4(DetalleVenta, Venta);
             this.props.history.push("/gestionpreventas");
           } else {
             await this.printTicketVenta(Venta, DetalleVenta);
+            // await this.printTicketVenta(Venta, DetalleVenta);
           }
           // await this.printTicketVenta(Venta, DetalleVenta);     //Aqui imprime por defecto ticket (Descomentar esto y comentar el siguiente si se quiere imprimir por defecto el ticket)
           // await this.crearDocPDF(Venta, DetalleVenta); //Aqui imprime por defecto A4
@@ -780,6 +792,9 @@ class Pagos extends Component {
             error = header._estadoRegistroVentas;
           if (error) {
             Notify("ERROR " + error, "error");
+            this.setState({
+              ClickPagar: true
+            })
           }
         })
         .catch((error) => {
@@ -807,6 +822,9 @@ class Pagos extends Component {
             error = header._estadoRegistroVentas;
           if (error) {
             Notify("ERROR" + error, "error");
+            this.setState({
+              ClickPagar: true
+            })
           }
         })
         .catch((error) => {
@@ -868,9 +886,13 @@ class Pagos extends Component {
   }
 
   handlePagoEnterKeyUp(event) {
-    if (event.key === "Enter") {
+    
+    if (event.key === "Enter" && this.state.clicksEnter == 0) {
       this.handlePagar();
     }
+    this.setState({
+      clicksEnter: this.state.clicksEnter + 1
+    })
   }
 
   render() {
@@ -883,6 +905,15 @@ class Pagos extends Component {
           }}
         />
       );
+    }
+    if(this.state.MostrarPagina == false){
+      return(
+        <React.Fragment>
+            <div>
+                <PageLoading />
+            </div>
+        </React.Fragment>
+      )
     }
     return (
       <PagosUI

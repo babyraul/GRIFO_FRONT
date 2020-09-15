@@ -12,7 +12,7 @@ import matchSorter from "match-sorter";
 
 import "react-moment";
 import moment from "moment";
-import { BotonCancelar } from "../../componentes/Plantillas/Botones";
+import { BotonCancelar, BotonCancelar2 } from "../../componentes/Plantillas/Botones";
 
 class DetalleRegistroVale extends Component {
   constructor(props) {
@@ -563,11 +563,11 @@ class DetalleRegistroVale extends Component {
     return (
       <>
         <div className="detalles__venta">
-          <BotonCancelar
+          <BotonCancelar2
             to="/vales"
             title="Lista de Ventas"
             tabindex="0"
-          ></BotonCancelar>
+          ></BotonCancelar2>
           <div className="opciones__venta">
             {/* <button
               className="btn btn-outline-success ml-1 mr-1"
