@@ -1351,6 +1351,101 @@ AgregarCantidadDet(item){
         })
     }
 
+    FindPrecioCosto = item =>{
+        // console.log(item)
+        debugger
+  // item.PrecioVenta = item.PrecioVenta.toLocaleString("en", {
+  //     minimumFractionDigits: 2,
+  //     maximumFractionDigits: 2
+  //     })
+      //console.log(item.PrecioVenta,item.PrecioCosto)
+      
+  if (item.PrecioVenta < item.PrecioCosto) {
+      item.mensaje=`PRECIO INGRESADO ${item.PrecioVenta} ES MENOR AL PRECIO DE COSTO DEL PRODUCTO ${item.PrecioCosto}`
+      item.PrecioVenta=Math.round(item.PrecioCosto * 100) / 100
+      item.Total=item.PrecioVenta*item.Cantidad-item.Descuento
+
+      //console.log(item.Total)
+      notificationPrecioCosto(item)
+      item.mensaje=""
+
+      if (item.Tributos.includes(TRIBUTO.ICBPER)) {
+          if (item.PrecioVenta >= ICBPER) {
+              //item.PrecioVenta = parseFloat(item.PrecioVenta)
+              const {
+                  PrecioVenta,
+                  Tributos,
+                  TasaISC,
+                  Cantidad,
+                  Gratuito,
+                  Descuento} = item
+
+              const itemcalculo = {
+                  PrecioVenta,
+                  Tributos,
+                  TasaISC,
+                  Cantidad,
+                  Gratuito,
+                  Descuento}
+              
+              const newValorUnitario = setValorUnitario(itemcalculo)
+
+              item.ValorUnitario = newValorUnitario
+
+              if (item.mensaje=="") {
+                  item.Total=item.PrecioVenta*item.Cantidad - item.Descuento
+                  //debugger
+                  this.setState(this.state.detallePreProcesarVale)
+                  this.montoTotalDetalle(this.state.detallePreProcesarVale.productosVale)
+              }
+              this.ActualizarDetallePreProcesarVales(item)
+          } else {
+              notificationPrecioMenorAICBPER()
+          }
+          
+      }else{
+          if (item.PrecioVenta>=0) {
+              //item.PrecioVenta = parseFloat(item.PrecioVenta)
+              const {
+                  PrecioVenta,
+                  Tributos,
+                  TasaISC,
+                  Cantidad,
+                  Gratuito,
+                  Descuento} = item
+
+              const itemcalculo = {
+                  PrecioVenta,
+                  Tributos,
+                  TasaISC,
+                  Cantidad,
+                  Gratuito,
+                  Descuento}
+
+              const newValorUnitario = setValorUnitario(itemcalculo)
+
+              item.ValorUnitario = newValorUnitario
+
+              if (item.mensaje=="") {
+                  item.Total=item.PrecioVenta*item.Cantidad - item.Descuento
+                  //debugger
+                  this.setState(this.state.detallePreProcesarVale)
+                  this.montoTotalDetalle(this.state.detallePreProcesarVale.productosVale)
+              }
+              this.ActualizarDetallePreProcesarVales(item)
+          } else {
+              item.PrecioVenta=parseFloat(item.PrecioVenta*-1)
+          }
+      }
+
+      //this.setState(this.state.detallePreventa)
+      //this.ActualizarDetallePreProcesarVales(item)
+      //this.montoTotalDetalle(this.state.detallePreventa.detalleItem)
+      //console.log(this.state.totalMonto)
+  }else{item.mensaje=""}
+  
+}
+
     AsignarValorDoc(dataCliente){
         // console.log(dataCliente)
         this.setState({

@@ -16,6 +16,7 @@ class ModalImprimirReporte extends Component {
                         className="boton__verdeClaro--letras ml-1 mr-1"
                         onClick={this.props.handlePrintTicket}
                         title="Haz click para imprimir"
+                        style={{height: '35px'}}
                         >
                         Imprimir Ticket {<i className="fas fa-print"></i>}
                     </button>

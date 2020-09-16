@@ -100,7 +100,7 @@ class ProcesarValesListCarrito extends React.Component {
                                 name="PrecioVenta"
                                 className="inputPrecioVentaDet"
                                 // onFocus={()=> this.props.setActiveInput(DetItem, "PrecioVenta")}
-                                // onBlur={()=>this.props.FindPrecioCosto(DetItem)}
+                                onBlur={()=>this.props.FindPrecioCosto(DetItem)}
                               />
                               </div>
                               
