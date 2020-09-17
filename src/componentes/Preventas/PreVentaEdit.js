@@ -115,6 +115,7 @@ class PreVentaEdit extends React.Component{
         this.AlmacenChange = this.AlmacenChange.bind(this)
         this.onChangeCheckBoxGratuito = this.onChangeCheckBoxGratuito.bind(this)
         this.AsignarValorDoc = this.AsignarValorDoc.bind(this)
+        this.handleEnterKeyUp = this.handleEnterKeyUp.bind(this);
     }
 
     componentDidMount = async () => {
@@ -1594,6 +1595,13 @@ class PreVentaEdit extends React.Component{
         }
     }
 
+    handleEnterKeyUp(event,filtrarProductos) {
+        // console.log(event.key)
+        if (event.key === "Enter" && filtrarProductos.length == 1) {
+          this.AddProductoInList(filtrarProductos[0])
+        }
+    }
+
     render(){
         if (this.state.loading===true/*this.state.dataProductos.productos.length===0 && this.state.dataDetalle.respuesta.length===0*/){
             // console.log(this.state.dataProductos.productos)
@@ -1661,7 +1669,7 @@ class PreVentaEdit extends React.Component{
                                 {/* ********************************************* */}
                             </div>
 
-{/* *************************
+                        {/* *************************
                           ***BUSCAR CLIENTE POR DOC**
                         ***************************/}
                         <BuscarClientePorDoc
@@ -1693,7 +1701,8 @@ class PreVentaEdit extends React.Component{
                                     placeholder="Buscar Producto" 
                                     className="input__linea mr-2" 
                                     value={this.state.buscar}
-                                    onChange={this.handleChange} autoFocus
+                                    onChange={this.handleChange} 
+                                    autoFocus
                                 />
 
                                 <label className="mr-2 mt-1">Stock con Comprobante</label>
@@ -1974,11 +1983,11 @@ class PreVentaEdit extends React.Component{
                                 {/* ********************************************* */}
                             </div>
 
-{/* *************************
+                        {/* *************************
                           ***BUSCAR CLIENTE POR DOC**
                         ***************************/}
 
-<BuscarClientePorDoc
+                        <BuscarClientePorDoc
                             goBack={this.props.history.goBack}
                             DocChange={this.DocChange}
                             Documento={this.state.Documento}
@@ -2008,7 +2017,9 @@ class PreVentaEdit extends React.Component{
                                     placeholder="Buscar Producto" 
                                     className="input__linea mr-2" 
                                     value={this.state.buscar}
-                                    onChange={this.handleChange} autoFocus/>
+                                    onChange={this.handleChange} 
+                                    onKeyUp={(e)=>this.handleEnterKeyUp(e,filtrarProductos)}
+                                    autoFocus/>
                                     
                                 <label className="mr-2 mt-1">Stock con Comprobante</label>
                                 <label className="checkbox-togglePreventa">
