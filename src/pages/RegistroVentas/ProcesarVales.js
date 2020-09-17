@@ -1448,17 +1448,19 @@ async getVenta(IdRegistroVenta) {
               'Si'
             ],
       }).then((isConfirm)=>{
+        debugger
           if(isConfirm){
             // console.log("ver que se hace")
             this.setState({
               statusModalImprimirReporte:true,
             })
+            return Venta.respuesta[0];
             //this.props.history.push(`/registrosventas`) se hace para un tema de vista, para que no se redirija antes de 
           }else{
             this.props.history.push(`/registrosventas`)
           }
       })
-    return Venta.respuesta[0];
+    
   }  catch (error) {
     this.setState({ error, isLoading: false });
   }
@@ -1889,7 +1891,19 @@ if (filtrarProductos.length === 0) {
                                     GetCliente={this.GetCliente}
                                 />
                             </Modal>}
-                                        
+                            {<Modal
+                                                isOpen={this.state.statusModalImprimirReporte}
+                                                onClose={this.handleCloseImprimirReporte}
+                                                handleKeyUp={this.handleKeyUp}
+                                                title="Opciones de impresión"
+                                            >
+                                                <ModalImprimirReporte
+                                                  state={this.state}
+                                                  handleSavePDF = {this.handleSavePDF}
+                                                  handlePrintTicket = {this.handlePrintTicket}
+                                                    // GetCliente={this.GetCliente}
+                                                />
+                                            </Modal>}
                                 </div>
                                 <div className="totals__container">
                                 <div className="totals__container--item">

@@ -1673,6 +1673,19 @@ AgregarCantidadDet(item){
                                                         GetCliente={this.GetCliente}
                                                     />
                                                 </Modal>}
+                                                {<Modal
+                                                isOpen={this.state.statusModalImprimirReporte}
+                                                onClose={this.handleCloseImprimirReporte}
+                                                handleKeyUp={this.handleKeyUp}
+                                                title="Opciones de impresión"
+                                            >
+                                                <ModalImprimirReporte
+                                                  state={this.state}
+                                                  handleSavePDF = {this.handleSavePDF}
+                                                  handlePrintTicket = {this.handlePrintTicket}
+                                                    // GetCliente={this.GetCliente}
+                                                />
+                                            </Modal>}
                                 </div> 
                     
                     <div className="totals__container">
