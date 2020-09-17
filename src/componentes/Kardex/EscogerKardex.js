@@ -1,6 +1,8 @@
 import React from "react";
 import { BotonLetras, BotonCancelar } from "../Plantillas/Botones.js";
 import '../styles/Kardex.css';
+import sunat from "../images/sunat.png"
+import sinComprobantes from "../images/sinComprobantes.jpg"
 
 class EscogerKardex extends React.Component{
     render(){
@@ -17,9 +19,11 @@ class EscogerKardex extends React.Component{
                     <div className="kardex">
                         <div className="reporteVentasProd">
 
-                            <div className="KardexDocumento mb-4" >
-                                {/* imagen aqui */}
-                                <div className="input__KardexDivSmall">
+                            <div className="KardexDocumento mb-4 mt-4" >
+                                <div className="imgcomprobante">
+                                   <img src={sunat}/> 
+                                </div>
+                                <div className="input__KardexDivSmall imgcomprobante mt-4">
                                     <BotonLetras
                                         type="button"
                                         to="/kardex" 
@@ -29,8 +33,10 @@ class EscogerKardex extends React.Component{
                             </div>
 
                             <div className="KardexDocumento mb-4" >
-                                {/* imagen aqui */}
-                                <div className="input__KardexDivSmall">
+                                <div className="imgcomprobante">
+                                   <img src={sinComprobantes} style={{height: '83px'}}/> 
+                                </div>
+                                <div className="input__KardexDivSmall imgcomprobante mt-2">
                                     <BotonLetras
                                         type="button"
                                         to="/kardexsc" 
