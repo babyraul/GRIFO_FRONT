@@ -1515,6 +1515,9 @@ class PreVentaAdd extends React.Component{
         // console.log(event.key)
         if (event.key === "Enter" && filtrarProductos.length == 1) {
           this.AddProductoInList(filtrarProductos[0])
+          this.setState({
+              buscar:""
+          })
         }
     }
 
