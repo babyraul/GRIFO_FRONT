@@ -54,7 +54,7 @@ async function printTicket(DetallesVenta, Venta) {
 
   /** Empresa Info**/
   console.log(Venta)
-
+debugger
   const EmpresaTittleStyle = new Style(9, "normal", 1,"center");
   const EmpresaTittleSection = new Section(
     doc,
@@ -120,7 +120,7 @@ async function printTicket(DetallesVenta, Venta) {
     4,
     ComprobanteSection2.y-2,
     clienteStyle,
-    ComprobanteSection2.width + 20
+    pageWidth - 6
   );
 
   clienteSection.write(`${Venta.NombreCaja}`);
@@ -355,8 +355,8 @@ async function printTicket(DetallesVenta, Venta) {
   doc.setDrawColor(0, 0, 0);
   doc.line(4, LetrasSection.y, 76, LetrasSection.y);
 
-  // Venta.Alias && AliasSection.write(`ALIAS: ${Venta.Alias.toUpperCase()}`);
-  AliasSection.write(`${Venta.Alias ? 'ALIAS: ' + Venta.Alias.toUpperCase() : ''} \n ${Venta.Observacion ? 'OBS: ' + Venta.Observacion.toUpperCase() : ''}`);
+  // AliasSection.write(`ALIAS: ${Venta.Alias.toUpperCase()}`);
+  Venta.Alias && AliasSection.write(`${Venta.Alias ? 'ALIAS: ' + Venta.Alias.toUpperCase() : ''} \n ${Venta.Observacion ? 'OBS: ' + Venta.Observacion.toUpperCase() : ''}`);
 
   if (Venta.IdTipoDocumentoSunat !== VALE) {
     let QR = await QRCode.toDataURL(
@@ -381,7 +381,7 @@ async function printTicket(DetallesVenta, Venta) {
     );
     const imgQR = await loadImagePublic(QR);
 
-    doc.addImage(imgQR, "PNG", 4, AliasSection.y-5);
+    doc.addImage(imgQR, "PNG", 4, AliasSection.y);
 const logom = loadImagePublic("/mifacturaperu.png"); 
   const logoMFP = await logom;
 

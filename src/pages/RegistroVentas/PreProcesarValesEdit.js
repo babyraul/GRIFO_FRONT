@@ -95,6 +95,7 @@ class PreProcesarValesEdit extends React.Component{
             RUSS:"",
             IdTipoDocumentoSunat:"",
             ItemDescuento:"",
+            ClickPagar: true,
             statusModalDescuento:false,
             statusModalImprimirReporte:false,
         }
@@ -670,7 +671,9 @@ ActualizarStockValePreProcesarVale = async( item,variacionStock ) => {
     }
 
     async handleGenerarPreProcesarVales(IdPreProcesarVale){
-
+        this.setState({
+            ClickPagar: false
+          })
         if (this.state.BoletaRuc==1) {
             if (this.state.dataCliente.IdTipoDocumento==RUC && this.state.IdTipoDocumentoSunat==BOLETA) {
                     const willGenerar = await swal({
@@ -683,13 +686,20 @@ ActualizarStockValePreProcesarVale = async( item,variacionStock ) => {
                     });
                     if (willGenerar) {
                         this.GenerarPreProcesarVales(IdPreProcesarVale)
-                    }
+                    } else {
+                        this.setState({
+                          ClickPagar: true
+                        })
+                      }
             } else {
                 this.GenerarPreProcesarVales(IdPreProcesarVale)
             }
         } else {
             if (this.state.dataCliente.IdTipoDocumento==RUC && this.state.IdTipoDocumentoSunat==BOLETA) {
                 notificationConfigBoletaRUC()
+                this.setState({
+                    ClickPagar: true
+                  })
             } else {
                 this.GenerarPreProcesarVales(IdPreProcesarVale)
             }
@@ -828,7 +838,7 @@ ActualizarStockValePreProcesarVale = async( item,variacionStock ) => {
           })
           .catch(error => {
             console.log(error);
-            this.setState({ error, isLoading: false });
+            // this.setState({ error, isLoading: false });
           });
       }
 
@@ -1798,6 +1808,8 @@ AgregarCantidadDet(item){
                                 className="generar__boton btn btn-success"
                                 type="submit"
                                 onClick={()=>this.handleGenerarPreProcesarVales(this.state.IdPreProcesarVale)}
+                                hidden={this.state.totalMonto >0? false : true}
+                                disabled={this.state.ClickPagar == true? false : true}
                             >
                             Procesar
                             </button>
@@ -2085,6 +2097,8 @@ AgregarCantidadDet(item){
                                 className="generar__boton btn btn-success"
                                 type="submit"
                                 onClick={()=>this.handleGenerarPreProcesarVales(this.state.IdPreProcesarVale)}
+                                hidden={this.state.totalMonto >0? false : true}
+                                disabled={this.state.ClickPagar == true? false : true}
                             >
                             Procesar
                             </button>

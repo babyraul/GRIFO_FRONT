@@ -109,6 +109,7 @@ class ProcesarVales extends Component {
     Observacion:null,
     statusModalImprimirReporte:false,
     aperturarCaja: false,
+    ClickPagar: true,
 
       preventa: {},
       detallePreventa: [],
@@ -1228,7 +1229,9 @@ StockDisponible=producto=>{
 }
 
 async handleGenerarPreProcesarVales(IdPreProcesarVale){
-
+  this.setState({
+    ClickPagar: false
+  })
   if (this.state.BoletaRuc==1) {
       if (this.state.dataCliente.IdTipoDocumento==RUC && this.state.IdTipoDocumentoSunat==BOLETA) {
               const willGenerar = await swal({
@@ -1241,13 +1244,21 @@ async handleGenerarPreProcesarVales(IdPreProcesarVale){
               });
               if (willGenerar) {
                   this.GenerarPreProcesarVales(IdPreProcesarVale)
+              } else {
+                this.setState({
+                  ClickPagar: true
+                })
               }
       } else {
           this.GenerarPreProcesarVales(IdPreProcesarVale)
+
       }
     } else {
       if (this.state.dataCliente.IdTipoDocumento==RUC && this.state.IdTipoDocumentoSunat==BOLETA) {
           notificationConfigBoletaRUC()
+          this.setState({
+            ClickPagar: true
+          })
       } else {
           this.GenerarPreProcesarVales(IdPreProcesarVale)
       }
@@ -1365,8 +1376,6 @@ async registrarVenta(ventaCalculada) {
 
       this.setState({ IdRegistroVenta: IdRegistroVenta });
 
-    //   this.registrarPago(IdRegistroVenta);
-
           await this.saveDetalleVenta(ventaCalculada, IdRegistroVenta);
 
           // Promise.all([
@@ -1388,7 +1397,7 @@ async registrarVenta(ventaCalculada) {
     })
     .catch(error => {
       console.log(error);
-      this.setState({ error, isLoading: false });
+      // this.setState({ error, isLoading: false });
     });
 }
 
@@ -1847,7 +1856,18 @@ if (filtrarProductos.length === 0) {
 
                         <div className="preventa__container_data" style={{marginTop: '15px'}}>
                                  
-
+                        <div className="preventa__cliente2">
+                            { 
+                            (this.state.dataCliente.IdTipoDocumento)?
+                            (
+                                (this.state.dataCliente.IdTipoDocumento===1 || this.state.dataCliente.IdTipoDocumento===7) ? 
+                                this.state.dataCliente.ApellidoPaterno
+                                .concat(` ${this.state.dataCliente.ApellidoMaterno} ${this.state.dataCliente.PrimerNombre}`)
+                                : this.state.dataCliente.RazonSocial 
+                            )
+                            :"CLIENTE NO REGISTRADO"
+                            }
+                        </div>
                                     <ProcesarValesListCarrito
                                         dataProductosMostrar={this.state.dataProductosMostrar} //
                                         InputCantidadDetalleChange={this.InputCantidadDetalleChange}
@@ -2014,6 +2034,8 @@ if (filtrarProductos.length === 0) {
                                 className="generar__boton btn btn-success"
                                 type="submit"
                             onClick={()=>this.handleGenerarPreProcesarVales(this.state.newPreProcesarValeId)}
+                            hidden={this.state.totalMonto >0? false : true}
+                            disabled={this.state.ClickPagar == true? false : true}
                             >
                             Procesar
                             </button>
@@ -2075,7 +2097,18 @@ if (filtrarProductos.length === 0) {
 
                         <div className="preventa__container_data" style={{marginTop: '15px'}}>
                                   
-
+                        <div className="preventa__cliente2">
+                            { 
+                            (this.state.dataCliente.IdTipoDocumento)?
+                            (
+                                (this.state.dataCliente.IdTipoDocumento===1 || this.state.dataCliente.IdTipoDocumento===7) ? 
+                                this.state.dataCliente.ApellidoPaterno
+                                .concat(` ${this.state.dataCliente.ApellidoMaterno} ${this.state.dataCliente.PrimerNombre}`)
+                                : this.state.dataCliente.RazonSocial 
+                            )
+                            :"CLIENTE NO REGISTRADO"
+                            }
+                        </div>
                                     <ProcesarValesListCarrito
                                         dataProductosMostrar={this.state.dataProductosMostrar} //
                                         InputCantidadDetalleChange={this.InputCantidadDetalleChange}
@@ -2244,7 +2277,9 @@ if (filtrarProductos.length === 0) {
                                 className="generar__boton btn btn-success"
                                 type="submit"
                             onClick={()=>this.handleGenerarPreProcesarVales(this.state.newPreProcesarValeId)}
-                            >
+                            hidden={this.state.totalMonto >0? false : true}
+              disabled={this.state.ClickPagar == true? false : true}
+              >
                             Procesar
                             </button>
                         </div>

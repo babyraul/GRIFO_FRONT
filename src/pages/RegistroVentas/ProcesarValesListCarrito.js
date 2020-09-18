@@ -10,7 +10,12 @@ class ProcesarValesListCarrito extends React.Component {
           <table className="table table-hover" /*style={{border:"2px solid #C2C2C2"}}*/>
             <thead>
               <tr>
-                <th>Producto/ Cantidad/ Precio/ Total</th>
+              <th className="tdDetallePreventa" style={{fontSize: '20px'}}>
+                <div className='inputDet'>CANTIDAD</div>
+                <div className='inputDet'>/ PRECIO</div>
+                <div className='inputDet'>/ TOTAL</div>
+                <div className='inputDet'></div>
+              </th>
               </tr>
             </thead>
             <tbody>
