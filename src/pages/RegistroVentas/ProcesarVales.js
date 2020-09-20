@@ -110,6 +110,7 @@ class ProcesarVales extends Component {
     statusModalImprimirReporte:false,
     aperturarCaja: false,
     ClickPagar: true,
+    contadorClicksaddProductoInList: 0,
 
       preventa: {},
       detallePreventa: [],
@@ -196,7 +197,7 @@ class ProcesarVales extends Component {
     // await this.getPreventa(IdPreventa);
     // await this.getDetallePreventa(IdPreventa);
     // await this.getTotales(this.state.detallePreventa);
-    this.intervalo=setInterval(this.getProductosPorProcesar,3000)
+    this.intervalo=setInterval(this.getProductosPorProcesar,1000)
   }
 //   getProductosVale = async () =>{
 //     this.setState({ loading: true, error: null });
@@ -447,6 +448,9 @@ InputPrecioVentaChange =(event,item)=>{
         this.ActualizarDetallePreProcesarVales(listaItems[key])
     }else{
         notificationPrecioMenorAICBPER()
+        this.setState({
+          ClickPagar: true
+        })
     }
 }else{
   if (value>=0){
@@ -593,6 +597,21 @@ BotonTipoLista = (tipoLista,NombreTipoLista) => {
 }
 
 AddProductoInList =async(item)=>{
+
+  // this.setState({
+  //   [`cantClicks${item.IdProducto}`]:this.state.cantClicks
+  // })
+  // console.log(this.state)
+  // this.setState({
+  //   contadorClicksaddProductoInList: this.state.contadorClicksaddProductoInList + 1
+  // })
+
+  // if(this.state.contadorClicksaddProductoInList > item.Stock){
+    
+  //   return Notify("Error con stocks")
+  // }
+   
+  debugger
   //Aca es para cuando se necesirte cambiar a que se cree el registro cuando se haga click en el producto
   // if(this.state.crearRegistro == true){
   //   this.setState({
@@ -603,7 +622,7 @@ AddProductoInList =async(item)=>{
   
   //VER SI HAY STOCK DISPONIBLE  
   const Stock=this.StockDisponible(item)
-
+  console.log(Stock)
   if (Stock>=1) {
       this.state.dataProductosPreMostrar.productosVale.push(item)
       this.setState(this.state.dataProductosPreMostrar)
@@ -650,7 +669,7 @@ AddProductoInList =async(item)=>{
             }
       // console.log("aaaaaaaaaa", this.state.dataProductosMostrar)
   }else{
-      //notificationStock0(item)
+      notificationStock0(item)
   }
 }
 
@@ -793,7 +812,7 @@ RemoveProductoInList(item){
 AgregarCantidadDet(item){
 
   const Stock=this.StockDisponible(item)
-
+  console.log(Stock)
   if (Stock>=1 ){
       const listaItems= this.state.dataProductosMostrar.productosVale
       const key=listaItems.indexOf(item)
@@ -810,6 +829,9 @@ AgregarCantidadDet(item){
 
   }else{
       notificationStock0(item)
+      this.setState({
+        ClickPagar: true
+      })
   }
   
 }
@@ -862,9 +884,15 @@ InputCantidadDetalleChange = (event,item) => {
 
       }else{
           notificationStock0(item)
+          this.setState({
+            ClickPagar: true
+          })
       }
   }else{
       notificationCantidadNegativa()
+      this.setState({
+        ClickPagar: true
+      })
   }
 
 };
@@ -879,7 +907,7 @@ InputCantidadDetalleChange = (event,item) => {
         try {
             const response = await fetch(`/api/vales/productosVale`);
             const data = await response.json();
-            console.log(data)
+            // console.log(data)
             this.setState({
               loading: false,
                 dataProductos: data
@@ -1057,6 +1085,9 @@ handleTipoComprobante(IdTipoDocumentoSunat) {
               });
           }else{
               notificationFacturaRUC()
+              this.setState({
+                ClickPagar: true
+              })
           }
       break;
       case 4:
@@ -1225,7 +1256,13 @@ handleCloseModal = () => {
 }
 StockDisponible=producto=>{
   // console.log(producto.Stock)
-  return (producto.Stock / producto.TipoCambio) 
+  const listaProducto=this.state.dataProductos.productosVale
+  const findStockVale= listaProducto.find( findItem =>{    
+    return(findItem.IdProducto == producto.IdProducto && 
+        findItem.IdPresentacion == producto.IdPresentacion
+        && findItem.IdAlmacen == producto.IdAlmacen)
+})
+  return ((findStockVale.Stock / producto.TipoCambio))
 }
 
 async handleGenerarPreProcesarVales(IdPreProcesarVale){
@@ -1272,11 +1309,17 @@ GenerarPreProcesarVales = async(IdPreProcesarVale) => {
   this.setState({ loading: true, error: null });
   if (this.state.dataProductosMostrar.productosVale.length == 0) {
     notificationPreProcesarValeVacia()
+    this.setState({
+      ClickPagar: true
+    })
 } else {
   if (this.state.IdCliente!=0) {
       if (this.state.dataCliente.NroTipoDocumento=="99999999" 
           && this.state.IdTipoDocumentoSunat==BOLETA && this.state.totalMonto>=700) {
           notificationBoletaVarios()
+          this.setState({
+            ClickPagar: true
+          })
       }else{
           try {
             
@@ -1319,6 +1362,9 @@ GenerarPreProcesarVales = async(IdPreProcesarVale) => {
       }
   }else{
       notificationClienteNoExiste()
+      this.setState({
+        ClickPagar: true
+      })
   }
 }
 }
@@ -1681,6 +1727,9 @@ FindPrecioCosto = item =>{
               this.ActualizarDetallePreProcesarVales(item)
           } else {
               notificationPrecioMenorAICBPER()
+              this.setState({
+                ClickPagar: true
+              })
           }
           
       }else{

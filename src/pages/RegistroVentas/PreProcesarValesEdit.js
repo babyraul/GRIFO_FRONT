@@ -134,7 +134,7 @@ class PreProcesarValesEdit extends React.Component{
                 })
             })
         })
-        this.intervalo=setInterval(this.getProductosPorProcesar,3000)
+        this.intervalo=setInterval(this.getProductosPorProcesar,1000)
     };
     componentWillUnmount(){
         clearInterval(this.intervalo)
@@ -491,9 +491,10 @@ class PreProcesarValesEdit extends React.Component{
                  this.ActualizarStockValePreProcesarVale(item,-1)
             }
             this.montoTotalDetalle(this.state.detallePreProcesarVale.productosVale)
+            this.getProductosPorProcesar()
       // console.log("aaaaaaaaaa", this.state.dataProductosMostrar)
   }else{
-      //notificationStock0(item)
+      notificationStock0(item)
   }
     }
 
@@ -712,11 +713,17 @@ ActualizarStockValePreProcesarVale = async( item,variacionStock ) => {
         this.setState({ loading: true, error: null });
         if (this.state.detallePreProcesarVale.productosVale.length == 0) {
             notificationPreProcesarValeVacia()
+            this.setState({
+                ClickPagar: true
+              })
         }else{
         if (this.state.IdCliente!=0) {
             if (this.state.dataCliente.NroTipoDocumento=="99999999" 
                 && this.state.IdTipoDocumentoSunat==BOLETA && this.state.totalMonto>=700) {
                 notificationBoletaVarios()
+                this.setState({
+                    ClickPagar: true
+                  })
             }else{
                 try {
                     await fetch(`/api/vales/GenerarPreProcesarVale/${IdPreProcesarVale}`,{
@@ -757,6 +764,9 @@ ActualizarStockValePreProcesarVale = async( item,variacionStock ) => {
             }
         }else{
             notificationClienteNoExiste()
+            this.setState({
+                ClickPagar: true
+              })
         }
     }
     }
@@ -1043,9 +1053,16 @@ ActualizarStockValePreProcesarVale = async( item,variacionStock ) => {
         }
       }
 
-    StockDisponible=producto=>{
-        return (producto.Stock / producto.TipoCambio)
-    }
+      StockDisponible=producto=>{
+        // console.log(producto.Stock)
+        const listaProducto=this.state.dataProductos.productosVale
+        const findStockVale= listaProducto.find( findItem =>{    
+          return(findItem.IdProducto == producto.IdProducto && 
+              findItem.IdPresentacion == producto.IdPresentacion
+              && findItem.IdAlmacen == producto.IdAlmacen)
+      })
+        return ((findStockVale.Stock / producto.TipoCambio))
+      }
     
     RemoveProductoInList(item){
         this.state.dataProductosPreMostrar.respuesta.splice(this.state.dataProductosPreMostrar.respuesta.indexOf(item),1)
@@ -1081,6 +1098,9 @@ AgregarCantidadDet(item){
   
     }else{
         notificationStock0(item)
+        this.setState({
+            ClickPagar: true
+          })
     }
     
   }
@@ -1194,9 +1214,15 @@ AgregarCantidadDet(item){
       
             }else{
                 notificationStock0(item)
+                this.setState({
+                    ClickPagar: true
+                  })
             }
         }else{
             notificationCantidadNegativa()
+            this.setState({
+                ClickPagar: true
+              })
         }
       
       };
@@ -1288,6 +1314,9 @@ AgregarCantidadDet(item){
                     });
                 }else{
                     notificationFacturaRUC()
+                    this.setState({
+                        ClickPagar: true
+                      })
                 }
             break;
             case 4:
@@ -1411,6 +1440,9 @@ AgregarCantidadDet(item){
               this.ActualizarDetallePreProcesarVales(item)
           } else {
               notificationPrecioMenorAICBPER()
+              this.setState({
+                ClickPagar: true
+              })
           }
           
       }else{
