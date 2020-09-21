@@ -1634,7 +1634,6 @@ class PreVentaAdd extends React.Component{
                                     className="input__linea mr-2" 
                                     value={this.state.buscar}
                                     onChange={this.handleChange} 
-                                    onKeyUp={(e)=>this.handleEnterKeyUp(e,filtrarProductos)}
                                     autoFocus/>
                                     
                                 <label className="mr-2 mt-1">Stock con Comprobante</label>
@@ -1946,7 +1945,9 @@ class PreVentaAdd extends React.Component{
                                     type="text" placeholder="Buscar Producto" 
                                     className="input__linea mr-2" 
                                     value={this.state.buscar}
-                                    onChange={this.handleChange} autoFocus/>
+                                    onChange={this.handleChange} 
+                                    onKeyUp={(e)=>this.handleEnterKeyUp(e,filtrarProductos)}
+                                    autoFocus/>
                                     
                                 <label className="mr-2 mt-1">Stock con Comprobante</label>
                                 <label className="checkbox-togglePreventa">
