@@ -16,7 +16,7 @@ import {notificationPrecioCosto, notificationStock0,
         notificationConfigBoletaRUC, notificationBoletaVarios, 
         notificationDescuentoMayorTotal, notificationDescuentoGratuito,
         notificationPrecioMenorAICBPER, notificationProdValeInDetalle, 
-        notificationPreventaVacia} from './PreVentaNotify'
+        notificationPreventaVacia, notificationNoHayProducto} from './PreVentaNotify'
 import {FindPrecioMenor,FindPrecioEspecial,
         FindPrecioFamiliar,GetPrecioCosto,
         FindPrecioPorMayor,
