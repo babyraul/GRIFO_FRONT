@@ -80,7 +80,7 @@ class DetalleProductoCarrito extends React.Component {
                                   className="inputCantidadDet"
                                   value={DetItem.Cantidad}
                                   onChange={e => this.props.InputCantidadDetalleChange(e, DetItem)}
-                                  autoFocus
+                                  
                                   onFocus={e => this.props.setActiveInput(e,DetItem, "Cantidad")} //cuando esta focus
                                 />
                               </div>
@@ -206,7 +206,7 @@ class DetalleProductoCarrito extends React.Component {
                                   className="inputCantidadDet"
                                   value={DetItem.Cantidad}
                                   onChange={e => this.props.InputCantidadDetalleChange(e, DetItem)}
-                                  autoFocus
+                                  
                                   onFocus={e => this.props.setActiveInput(e,DetItem, "Cantidad")} //cuando esta focus
                                 />
                               </div>
