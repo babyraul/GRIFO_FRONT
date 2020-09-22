@@ -14,7 +14,7 @@ import {notificationPrecioCosto, notificationStock0,
         notificationBoletaVarios, notificationConfigBoletaRUC,
         notificationDescuentoMayorTotal, notificationDescuentoGratuito,
         notificationPrecioMenorAICBPER, notificationProdValeInDetalle,
-        notificationPreventaVacia } from './PreVentaNotify'
+        notificationPreventaVacia, notificationNoHayProducto } from './PreVentaNotify'
 import {FindPrecioMenor, FindPrecioEspecial,
         FindPrecioFamiliar, GetPrecioCosto,
         FindPrecioPorMayor, FindPrecioUnitario} from './PreciosPreventa'
@@ -1596,12 +1596,21 @@ class PreVentaEdit extends React.Component{
     }
 
     handleEnterKeyUp(event,filtrarProductos) {
-        // console.log(event.key)
-        if (event.key === "Enter" && filtrarProductos.length == 1) {
-          this.AddProductoInList(filtrarProductos[0])
-          this.setState({
-            buscar:""
-          })
+        console.log(filtrarProductos)
+        if (event.key === "Enter") {
+            if (filtrarProductos) {
+                if (filtrarProductos.length == 1) {
+                    this.AddProductoInList(filtrarProductos[0])
+                    this.setState({
+                        buscar:""
+                    })
+                }else {
+                    this.setState({
+                        buscar:""
+                    })
+                    notificationNoHayProducto()
+                }
+            } 
         }
     }
 
@@ -1705,6 +1714,7 @@ class PreVentaEdit extends React.Component{
                                     className="input__linea mr-2" 
                                     value={this.state.buscar}
                                     onChange={this.handleChange} 
+                                    onKeyUp={(e)=>this.handleEnterKeyUp(e,filtrarProductos)}
                                     autoFocus
                                 />
 

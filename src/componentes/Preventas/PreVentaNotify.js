@@ -141,3 +141,13 @@ export function notificationPreProcesarValeVacia() {
     timeout: 2000
   }).show();
 }
+
+export function notificationNoHayProducto() {
+  new Noty({
+    type: "warning",
+    theme: "bootstrap-v4",
+    layout: "topCenter",
+    text: `NO SE ENCONTRÓ EL PRODUCTO`,
+    timeout: 2000
+  }).show();
+}
