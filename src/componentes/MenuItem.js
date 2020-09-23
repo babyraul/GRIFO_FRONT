@@ -226,7 +226,7 @@ function MenuItem({ children, Ruta, Nombre }) {
       </div> */}
     </>
   );
-  else if(Nombre == "Vender")
+  else if(Nombre == "wender")
   return (
     <>
       <div className="menu__nombrePadre d-flex align-items-center"
