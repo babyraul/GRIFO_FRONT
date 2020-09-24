@@ -276,7 +276,8 @@ class PreVentaEdit extends React.Component{
                     PrecioFamiliar:FindPrecioFamiliar(this.state.dataProductos.productos,listaItems[i]),
                     PrecioCosto:GetPrecioCosto(this.state.dataProductos.productos,listaItems[i]),
                     PrecioMenor:FindPrecioMenor(this.state.dataProductos.productos,listaItems[i]),
-                    checked:listaItems[i].Gratuito==1?true:false
+                    checked:listaItems[i].Gratuito==1?true:false,
+                    IdUnidad:item.IdUnidad
                 }))
                 this.state.detallePreventa.detalleItem.push(detProd[i])
             } 
@@ -1236,15 +1237,24 @@ class PreVentaEdit extends React.Component{
         const listaItems= this.state.detallePreventa.detalleItem
         const key=listaItems.indexOf(item)
     
-        const {value} = event.target;
+        let variacionStock
 
-        const variacionStock = value - listaItems[key].Cantidad
+        const {value} = event.target;
+        if (listaItems[key].IdUnidad == 58 || listaItems[key].IdUnidad == 59){
+            variacionStock = Math.round(value) - listaItems[key].Cantidad
+        }else{
+            variacionStock = value - listaItems[key].Cantidad
+        }
 
         if (value>-0.1) {
             if (Stock>variacionStock || this.state.VenderConStock==1) {
                 if (listaItems[key].Descuento <= (value * listaItems[key].PrecioVenta - listaItems[key].Descuento)) {
+                    if (listaItems[key].IdUnidad == 58 || listaItems[key].IdUnidad == 59) {
+                        listaItems[key].Cantidad=Math.round(value)
+                    } else {
+                        listaItems[key].Cantidad=value
+                    }
                     
-                    listaItems[key].Cantidad=value
 
                     FindPrecioPorMayor(this.state.dataProductos.productos,item)
                     // listaItems[key].PrecioVenta=listaItems[key].PrecioVenta.toLocaleString("en", {

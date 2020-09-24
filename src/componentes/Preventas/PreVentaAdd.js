@@ -406,12 +406,12 @@ class PreVentaAdd extends React.Component{
     }
     
     getProductos = async () =>{
-        console.log("asd")
+        // console.log("asd")
         this.setState({ loading: true, error: null });
         try {
             const response = await fetch(`/api/preVentas/`);
             const productos = await response.json();
-            console.log("123")
+            // console.log("123")
             this.setState({
                 loading: false,
                 dataProductos: productos
@@ -421,7 +421,7 @@ class PreVentaAdd extends React.Component{
             this.setState({ loading: false, error: error });
             console.log("getProductos error: ",error)
         }
-        console.log(this.state.dataProductos.productos)
+        // console.log(this.state.dataProductos.productos)
     }
 
     /********************************************* */
@@ -882,13 +882,22 @@ class PreVentaAdd extends React.Component{
     
         const {value} = event.target;
 
-        const variacionStock = value - listaItems[key].Cantidad
+        let variacionStock
+
+        if (listaItems[key].IdUnidad == 58 || listaItems[key].IdUnidad == 59){
+            variacionStock = Math.round(value) - listaItems[key].Cantidad
+        }else{
+            variacionStock = value - listaItems[key].Cantidad
+        }
 
         if (value>-0.1) {
             if (Stock>variacionStock || this.state.VenderConStock==1) {
                 if (listaItems[key].Descuento <= (value * listaItems[key].PrecioVenta - listaItems[key].Descuento)) {
-                    
-                    listaItems[key].Cantidad=value
+                    if (listaItems[key].IdUnidad == 58 || listaItems[key].IdUnidad == 59) {
+                        listaItems[key].Cantidad=Math.round(value)
+                    } else {
+                        listaItems[key].Cantidad=value
+                    }
 
                     FindPrecioPorMayor(this.state.dataProductos.productos,item)
                     // listaItems[key].PrecioVenta=listaItems[key].PrecioVenta.toLocaleString("en", {
