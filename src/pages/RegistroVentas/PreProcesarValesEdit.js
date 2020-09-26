@@ -21,7 +21,7 @@ import {notificationPrecioCosto, notificationStock0,
     notificationStockSinComprobante,notificationPreProcesarValeVacia, notificationCantidadNegativa,
     notificationConfigBoletaRUC, notificationBoletaVarios, 
     notificationDescuentoMayorTotal, notificationDescuentoGratuito,
-    notificationPrecioMenorAICBPER} from '../../componentes/Preventas/PreVentaNotify'
+    notificationPrecioMenorAICBPER, notificationNoHayProducto} from '../../componentes/Preventas/PreVentaNotify'
     import PreProcesarValesModalDescuentos from "./PreProcesarValesModalDescuentos.js";
 import jsPDF from "jspdf";
 import { Redirect } from "react-router-dom";
@@ -111,6 +111,7 @@ class PreProcesarValesEdit extends React.Component{
     this.handleCloseImprimirReporte = this.handleCloseImprimirReporte.bind(this)
     this.handleSavePDF = this.handleSavePDF.bind(this);
     this.handlePrintTicket = this.handlePrintTicket.bind(this);
+    this.handleEnterKeyUp = this.handleEnterKeyUp.bind(this);
     }
 
     componentDidMount = async () => {
@@ -1376,6 +1377,25 @@ AgregarCantidadDet(item){
         })
     }
 
+    handleEnterKeyUp(event,filtrarProductos) {
+        console.log(filtrarProductos)
+        if (event.key === "Enter") {
+            if (filtrarProductos) {
+                if (filtrarProductos.length == 1) {
+                    this.AddProductoInList(filtrarProductos[0])
+                    this.setState({
+                        buscar:""
+                    })
+                }else {
+                    this.setState({
+                        buscar:""
+                    })
+                    notificationNoHayProducto()
+                }
+            } 
+        }
+    }
+
     render () {
         if (this.state.loading === true && this.state.dataProductos === undefined) {
             return (
@@ -1475,7 +1495,8 @@ AgregarCantidadDet(item){
                                             placeholder="Buscar Producto" 
                                             className="input__linea mr-2" 
                                             value={this.state.buscar}
-                                            onChange={this.handleChange} autoFocus/>
+                                            onChange={this.handleChange} autoFocus
+                                            onKeyUp={(e)=>this.handleEnterKeyUp(e,filtrarProductos)}/>
                                             {/* <label className="mr-2 mt-1">Con Comprobante</label>
                                             <input
                                                 type="checkbox"
@@ -1764,7 +1785,8 @@ AgregarCantidadDet(item){
                                             placeholder="Buscar Producto" 
                                             className="input__linea mr-2" 
                                             value={this.state.buscar}
-                                            onChange={this.handleChange} autoFocus/>
+                                            onChange={this.handleChange} autoFocus
+                                            onKeyUp={(e)=>this.handleEnterKeyUp(e,filtrarProductos)}/>
                                             {/* <label className="mr-2 mt-1">Con Comprobante</label>
                                             <input
                                                 type="checkbox"
