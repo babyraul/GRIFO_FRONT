@@ -149,7 +149,6 @@ class Dashboard extends Component {
         dataVentasPorMeses: ReporteVentasPorMeses.respuesta,
         isLoading: false
       });
-      
     
       return ReporteVentasPorMeses;
     } catch (error) {
