@@ -1,8 +1,6 @@
 import React from "react";
 import {  BotonRemovePequeño, BotonDown, BotonAddPequeño, BotonMenosPequeño } from "../Plantillas/Botones";
 
-const cabeceraCarrito = "CANTIDAD&nbsp;/&nbsp;PRECIO&nbsp;/&nbsp;TOTAL"
-
 class DetalleProductoCarrito extends React.Component {
 
   render() {

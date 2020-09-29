@@ -242,7 +242,7 @@ class turnosDetalleList extends React.Component{
     TraerInfoPDF = async(IdTurnoCaja) => {
         // this.setState({loading:true, error:null})
         try {
-            const response = await fetch(`/api/cajas/cierreTurno/InfoPDF/${IdTurnoCaja}`);
+            const response = await fetch(`/api/cajas/cierreTurno/InfoPDFTL/${IdTurnoCaja}`);
             const data = await response.json();
             this.setState({
                 // loading: false,
@@ -380,13 +380,13 @@ class turnosDetalleList extends React.Component{
         // doc.setDrawColor(0, 0, 0); 
         // doc.line(4, usuarioSection.endY, 76, usuarioSection.endY); supervisor
 
-        const MontosStyle = new Style(9, "normal", 1.3, 'center');
+        const MontosStyle = new Style(10, "bold", 1.3, 'center');
         const MontosSection = new Section(
             doc,
-            usuarioSection.x,
+            3,
             usuarioSection.endY + 2,
             MontosStyle,
-            usuarioSection.width,
+            pageWidth - 6,
             null,
             1
         );
@@ -399,7 +399,7 @@ class turnosDetalleList extends React.Component{
         const TipoMontoNumberStyle = new Style(9, "normal", 1, 'right');
         const TipoMontoNumberSection = new Section(
             doc,
-            MontosSection.x,
+            4,
             MontosSection.endY + 4,
             TipoMontoNumberStyle,
             MontosSection.width
@@ -408,7 +408,7 @@ class turnosDetalleList extends React.Component{
         const TipoMontoTextoStyle = new Style(9, "normal", 1, 'left');
         const TipoMontoTextoSection = new Section(
             doc,
-            MontosSection.x,
+            4,
             MontosSection.endY + 4,
             TipoMontoTextoStyle,
             MontosSection.width
@@ -424,38 +424,38 @@ class turnosDetalleList extends React.Component{
         TipoMontoNumberSection.write(`${MontoVentasEfectivoSistema != 0 ? (MontoVentasEfectivoSistema).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2}) : ''}`);
         
         TipoMontoTextoSection.write(`${item.MontoFinalTarjetaMasterCardSistema != 0 ? "T. MasterCard              "+this.state.dataPdf[0][0][0].Simbolo:''}`);
-        TipoMontoNumberSection.write(`${item.MontoFinalTarjetaMasterCardSistema != 0 ? (parseInt(item.MontoFinalTarjetaMasterCardSistema)).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2}):''}`);
+        TipoMontoNumberSection.write(`${item.MontoFinalTarjetaMasterCardSistema != 0 ? (parseFloat(item.MontoFinalTarjetaMasterCardSistema)).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2}):''}`);
         
         TipoMontoTextoSection.write(`${item.MontoFinalTarjetaVisaSistema != 0 ? "T. Visa                          "+this.state.dataPdf[0][0][0].Simbolo:''}`);
-        TipoMontoNumberSection.write(`${item.MontoFinalTarjetaVisaSistema != 0 ? (parseInt(item.MontoFinalTarjetaVisaSistema)).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2}):''}`);
+        TipoMontoNumberSection.write(`${item.MontoFinalTarjetaVisaSistema != 0 ? (parseFloat(item.MontoFinalTarjetaVisaSistema)).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2}):''}`);
         
         TipoMontoTextoSection.write(`${item.MontoFinalTarjetaAmericanSistema != 0 ? "T. American                  "+this.state.dataPdf[0][0][0].Simbolo:''}`);
-        TipoMontoNumberSection.write(`${item.MontoFinalTarjetaAmericanSistema != 0 ? (parseInt(item.MontoFinalTarjetaAmericanSistema)).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2}):''}`);
+        TipoMontoNumberSection.write(`${item.MontoFinalTarjetaAmericanSistema != 0 ? (parseFloat(item.MontoFinalTarjetaAmericanSistema)).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2}):''}`);
 
         TipoMontoTextoSection.write(`${item.MontoFinalOtraTarjetaSistema != 0 ? "Otra Tarjeta                  "+this.state.dataPdf[0][0][0].Simbolo:''}`);
-        TipoMontoNumberSection.write(`${item.MontoFinalOtraTarjetaSistema != 0 ? (parseInt(item.MontoFinalOtraTarjetaSistema)).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2}):''}`);
+        TipoMontoNumberSection.write(`${item.MontoFinalOtraTarjetaSistema != 0 ? (parseFloat(item.MontoFinalOtraTarjetaSistema)).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2}):''}`);
 
         TipoMontoTextoSection.write(` `); 
         TipoMontoNumberSection.write(` `); 
         
         TipoMontoTextoSection.write(`${MontoVentasContadoTotalSistema != 0 ? "Ventas Contado           "+this.state.dataPdf[0][0][0].Simbolo:''}`);
-        TipoMontoNumberSection.write(`${MontoVentasContadoTotalSistema != 0 ? (parseInt(MontoVentasContadoTotalSistema)).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2}):''}`);
+        TipoMontoNumberSection.write(`${MontoVentasContadoTotalSistema != 0 ? (parseFloat(MontoVentasContadoTotalSistema)).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2}):''}`);
 
         TipoMontoTextoSection.write(`${item.MontoFinalCreditoSistema != 0 ? "Ventas Crédito             "+this.state.dataPdf[0][0][0].Simbolo:''}`);
-        TipoMontoNumberSection.write(`${item.MontoFinalCreditoSistema != 0 ? (parseInt(item.MontoFinalCreditoSistema)).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2}):''}`);
+        TipoMontoNumberSection.write(`${item.MontoFinalCreditoSistema != 0 ? (parseFloat(item.MontoFinalCreditoSistema)).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2}):''}`);
 
         TipoMontoTextoSection.write(` `); 
         TipoMontoNumberSection.write(` `); 
 
         TipoMontoTextoSection.write(`${TOTAL != 0 ? "TOTAL VENTAS          "+this.state.dataPdf[0][0][0].Simbolo:''}`);
-        TipoMontoNumberSection.write(`${TOTAL != 0 ? (parseInt(TOTAL)).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2}):''}`);
+        TipoMontoNumberSection.write(`${TOTAL != 0 ? (parseFloat(TOTAL)).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2}):''}`);
 
         // TipoMontoNumberSection.write(`Son          ${this.state.dataPdf[0][0][0].Simbolo} ${this.numeroALetras(TOTAL)}`); 
 
         const TotalStyle = new Style(8, "normal", 1);
         const TotalSection = new Section(
             doc,
-            TipoMontoTextoSection.x,
+            4,
             TipoMontoNumberSection.endY + 1,
             TotalStyle,
             TipoMontoNumberSection.width
@@ -466,18 +466,18 @@ class turnosDetalleList extends React.Component{
         // doc.setDrawColor(0, 0, 0); 
         // doc.line(4, TotalSection.endY, 76, TotalSection.endY);
 
-        TotalSection.write(`${TOTAL != 0 ? "SON "+this.NumeroALetras(parseInt(TOTAL)):'No se realizaron Ventas'}`); 
+        TotalSection.write(`${TOTAL != 0 ? "SON "+this.NumeroALetras(parseFloat(TOTAL)):'No se realizaron Ventas'}`); 
 
         // doc.setDrawColor(0, 0, 0); 
         // doc.line(4, TotalSection.endY, 76, TotalSection.endY);
 
-        const EfectivoEnCajaStyle = new Style(10, "bold", 1.3,'center');
+        const EfectivoEnCajaStyle = new Style(10, "bold", 1,'center');
         const EfectivoEnCajaSection = new Section(
             doc,
-            TotalSection.x,
+            3,
             TotalSection.endY + 4,
             EfectivoEnCajaStyle,
-            TotalSection.width,
+            pageWidth - 6,
             null,
             1
         );
@@ -490,7 +490,7 @@ class turnosDetalleList extends React.Component{
         const DatosTextoStyle = new Style(9, "normal", 1, "left");
         const DatosTextoSection = new Section(
             doc,
-            EfectivoEnCajaSection.x,
+            4,
             EfectivoEnCajaSection.endY + 4,
             DatosTextoStyle,
             EfectivoEnCajaSection.width
@@ -499,20 +499,20 @@ class turnosDetalleList extends React.Component{
         const DatosNumberStyle = new Style(9, "normal", 1, "right");
         const DatosNumberSection = new Section(
             doc,
-            EfectivoEnCajaSection.x,
+            4,
             EfectivoEnCajaSection.endY + 4,
             DatosNumberStyle,
             EfectivoEnCajaSection.width
         );
 
         DatosTextoSection.write(`${item.MontoInicial != 0 ? "Monto Inicial                 "+this.state.dataPdf[0][0][0].Simbolo:''}`);
-        DatosNumberSection.write(`${item.MontoInicial != 0 ? (parseInt(item.MontoInicial)).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2}):''}`);
+        DatosNumberSection.write(`${item.MontoInicial != 0 ? (parseFloat(item.MontoInicial)).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2}):''}`);
         
         DatosTextoSection.write(`${this.state.MontoEntradas != 0 ? "Entradas                       "+this.state.dataPdf[0][0][0].Simbolo:''}`);
-        DatosNumberSection.write(`${this.state.MontoEntradas != 0 ? (parseInt(this.state.MontoEntradas)).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2}):''}`);
+        DatosNumberSection.write(`${this.state.MontoEntradas != 0 ? (parseFloat(this.state.MontoEntradas)).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2}):''}`);
 
         DatosTextoSection.write(`${this.state.MontoSalidas != 0 ? "Salidas                          "+this.state.dataPdf[0][0][0].Simbolo:''}`);
-        DatosNumberSection.write(`${this.state.MontoSalidas != 0 ? (parseInt(this.state.MontoSalidas)).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2}):''}`);
+        DatosNumberSection.write(`${this.state.MontoSalidas != 0 ? (parseFloat(this.state.MontoSalidas)).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2}):''}`);
 
         
 
@@ -525,7 +525,7 @@ class turnosDetalleList extends React.Component{
         DatosNumberSection.write(` `);
 
         DatosTextoSection.write(`${item.MontoFinalEfectivoSistema != 0 ? "EFECTIVO EN CAJA   "+this.state.dataPdf[0][0][0].Simbolo:''}`);
-        DatosNumberSection.write(`${item.MontoFinalEfectivoSistema != 0 ? (parseInt(item.MontoFinalEfectivoSistema)).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2}):''}`);
+        DatosNumberSection.write(`${item.MontoFinalEfectivoSistema != 0 ? (parseFloat(item.MontoFinalEfectivoSistema)).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2}):''}`);
 
         // doc.setDrawColor(0, 0, 0); 
         // doc.line(4, DatosNumberSection.endY, 76, DatosNumberSection.endY);
@@ -533,10 +533,11 @@ class turnosDetalleList extends React.Component{
         const MFisicoTitleStyle = new Style(10, "bold", 1,'center');
         const MFisicoTitleSection = new Section(
             doc,
-            DatosNumberSection.x,
+            3,
             DatosNumberSection.endY + 4,
             MFisicoTitleStyle,
-            DatosNumberSection.width,null,
+            pageWidth - 6,
+            null,
             1
         );
 
@@ -548,7 +549,7 @@ class turnosDetalleList extends React.Component{
         const MFisicoTextoStyle = new Style(9, "normal", 1,"left");
         const MFisicoTextoSection = new Section(
             doc,
-            MFisicoTitleSection.x,
+            4,
             MFisicoTitleSection.endY + 4,
             MFisicoTextoStyle,
             MFisicoTitleSection.width
@@ -557,7 +558,7 @@ class turnosDetalleList extends React.Component{
         const MFisicoNumberStyle = new Style(9, "normal", 1,"right");
         const MFisicoNumberSection = new Section(
             doc,
-            MFisicoTitleSection.x,
+            4,
             MFisicoTitleSection.endY + 4,
             MFisicoNumberStyle,
             MFisicoTitleSection.width
@@ -601,10 +602,10 @@ class turnosDetalleList extends React.Component{
         const DiferenciaTitleStyle = new Style(10, "bold", 1,'center');
         const DiferenciaTitleSection = new Section(
             doc,
-            MFisicoNumberSection.x,
+            3,
             MFisicoNumberSection.endY + 4,
             DiferenciaTitleStyle,
-            MFisicoNumberSection.width,
+            pageWidth - 6,
             null,
             1
         );
@@ -618,7 +619,7 @@ class turnosDetalleList extends React.Component{
         const DiferenciaTextoStyle = new Style(9, "normal", 1,"left");
         const DiferenciaTextoSection = new Section(
             doc,
-            DiferenciaTitleSection.x,
+            4,
             DiferenciaTitleSection.endY + 4,
             DiferenciaTextoStyle,
             DiferenciaTitleSection.width
@@ -626,46 +627,75 @@ class turnosDetalleList extends React.Component{
         const DiferenciaNumberStyle = new Style(9, "normal", 1,"right");
         const DiferenciaNumberSection = new Section(
             doc,
-            DiferenciaTitleSection.x,
+            4,
             DiferenciaTitleSection.endY + 4,
             DiferenciaNumberStyle,
             DiferenciaTitleSection.width
         );
 console.log(item)
 debugger
-        DiferenciaTextoSection.write(`${MontoTotalSistema != 0 ? "MONTO TOTAL SISTEMA  "+this.state.dataPdf[0][0][0].Simbolo:''}`);
+        DiferenciaTextoSection.write(`${MontoTotalSistema != 0 ? "M. TOTAL SISTEMA  "+this.state.dataPdf[0][0][0].Simbolo:''}`);
         DiferenciaNumberSection.write(`${MontoTotalSistema != 0 ? (parseFloat(MontoTotalSistema)).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2}):''}`);
 
 
-        DiferenciaTextoSection.write(`${MontoTotalFisico != 0 ? "MONTO TOTAL FISICO    "+this.state.dataPdf[0][0][0].Simbolo:''}`);
+        DiferenciaTextoSection.write(`${MontoTotalFisico != 0 ? "M. TOTAL FISICO     "+this.state.dataPdf[0][0][0].Simbolo:''}`);
         DiferenciaNumberSection.write(`${MontoTotalFisico != 0 ? (parseFloat(MontoTotalFisico)).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2}):''}`);
 
 
         DiferenciaTextoSection.write(`${(item.MontoFinalEfectivoSistema - item.MontoFinalEfectivoFisico) != 0 ? "Efectivo                      "+this.state.dataPdf[0][0][0].Simbolo:''}`);
-        DiferenciaNumberSection.write(`${(item.MontoFinalEfectivoSistema - item.MontoFinalEfectivoFisico) != 0 ? (parseInt(item.MontoFinalEfectivoSistema) - parseInt(item.MontoFinalEfectivoFisico)).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2}):''}`);
+        DiferenciaNumberSection.write(`${(item.MontoFinalEfectivoSistema - item.MontoFinalEfectivoFisico) != 0 ? (parseFloat(item.MontoFinalEfectivoSistema) - parseFloat(item.MontoFinalEfectivoFisico)).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2}):''}`);
 
         DiferenciaTextoSection.write(`${(item.MontoFinalTarjetaMasterCardSistema - item.MontoFinalTarjetaMasterCardFisico) != 0 ? "T. Mastercard             "+this.state.dataPdf[0][0][0].Simbolo:''}`);
-        DiferenciaNumberSection.write(`${(item.MontoFinalTarjetaMasterCardSistema - item.MontoFinalTarjetaMasterCardFisico) != 0 ? (parseInt(item.MontoFinalTarjetaMasterCardSistema) - parseInt(item.MontoFinalTarjetaMasterCardFisico)).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2}):''}`);
+        DiferenciaNumberSection.write(`${(item.MontoFinalTarjetaMasterCardSistema - item.MontoFinalTarjetaMasterCardFisico) != 0 ? (parseFloat(item.MontoFinalTarjetaMasterCardSistema) - parseFloat(item.MontoFinalTarjetaMasterCardFisico)).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2}):''}`);
 
         DiferenciaTextoSection.write(`${(item.MontoFinalTarjetaVisaSistema - item.MontoFinalTarjetaVisaFisico) != 0 ? "T. Visa                        "+this.state.dataPdf[0][0][0].Simbolo:''}`);
-        DiferenciaNumberSection.write(`${(item.MontoFinalTarjetaVisaSistema - item.MontoFinalTarjetaVisaFisico) != 0 ? (parseInt(item.MontoFinalTarjetaVisaSistema) - parseInt(item.MontoFinalTarjetaVisaFisico)).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2}):''}`);
+        DiferenciaNumberSection.write(`${(item.MontoFinalTarjetaVisaSistema - item.MontoFinalTarjetaVisaFisico) != 0 ? (parseFloat(item.MontoFinalTarjetaVisaSistema) - parseFloat(item.MontoFinalTarjetaVisaFisico)).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2}):''}`);
 
         DiferenciaTextoSection.write(`${(item.MontoFinalTarjetaAmericanSistema - item.MontoFinalTarjetaAmericanFisico) != 0 ? "T. American                "+this.state.dataPdf[0][0][0].Simbolo:''}`);
-        DiferenciaNumberSection.write(`${(item.MontoFinalTarjetaAmericanSistema - item.MontoFinalTarjetaAmericanFisico) != 0 ? (parseInt(item.MontoFinalTarjetaAmericanSistema) - parseInt(item.MontoFinalTarjetaAmericanFisico)).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2}):''}`);
+        DiferenciaNumberSection.write(`${(item.MontoFinalTarjetaAmericanSistema - item.MontoFinalTarjetaAmericanFisico) != 0 ? (parseFloat(item.MontoFinalTarjetaAmericanSistema) - parseFloat(item.MontoFinalTarjetaAmericanFisico)).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2}):''}`);
 
         DiferenciaTextoSection.write(`${(item.MontoFinalOtraTarjetaSistema - item.MontoFinalOtraTarjetaFisico) != 0 ? "Otra Tarjeta                "+this.state.dataPdf[0][0][0].Simbolo:''}`);
-        DiferenciaNumberSection.write(`${(item.MontoFinalOtraTarjetaSistema - item.MontoFinalOtraTarjetaFisico) != 0 ? (parseInt(item.MontoFinalOtraTarjetaSistema) - parseInt(item.MontoFinalOtraTarjetaFisico)).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2}):''}`);
+        DiferenciaNumberSection.write(`${(item.MontoFinalOtraTarjetaSistema - item.MontoFinalOtraTarjetaFisico) != 0 ? (parseFloat(item.MontoFinalOtraTarjetaSistema) - parseFloat(item.MontoFinalOtraTarjetaFisico)).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2}):''}`);
 
         // doc.setDrawColor(0, 0, 0);
         // doc.line(4, DiferenciaNumberSection.endY, 76, DiferenciaNumberSection.endY);
 
+        const RedondeoTitleStyle = new Style(10, "bold", 1,'center');
+        const RedondeoTitleSection = new Section(
+            doc,
+            3,
+            DiferenciaTextoSection.endY + 4,
+            RedondeoTitleStyle,
+            pageWidth - 6,
+            null,
+            1
+        );
+
+        RedondeoTitleSection.write("REDONDEOS DEL TURNO");
+        RedondeoTitleSection.drawBorder(false,true);
+
+        const RedondeoTextoStyle = new Style(9, "normal", 1,"left");
+        const RedondeoTextoSection = new Section(
+            doc,
+            4,
+            RedondeoTitleSection.endY + 4,
+            RedondeoTextoStyle,
+            RedondeoTitleSection.width
+        );
+            // console.log("Redondeo RV Anulados: ",this.state.dataPdf[0][4][0].redondeoRVAnulados)
+            // debugger
+        RedondeoTextoSection.write(`Redondeo Comprobante Aceptados: ${this.state.dataPdf[0][3][0].redondeoRVAceptados.toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2})}`);
+        RedondeoTextoSection.write(`Redondeo Comprobante Anulados:  ${this.state.dataPdf[0][4][0].redondeoRVAnulados.toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2})}`);
+
+
+
         const CorrelativosTitleStyle = new Style(10, "bold", 1,'center');
         const CorrelativosTitleSection = new Section(
             doc,
-            DiferenciaNumberSection.x,
-            DiferenciaNumberSection.endY + 4,
+            3,
+            RedondeoTextoSection.endY + 4,
             CorrelativosTitleStyle,
-            DiferenciaNumberSection.width,
+            pageWidth - 6,
             null,
             1
         );
@@ -679,7 +709,7 @@ debugger
         const CorrelativosStyle = new Style(9, "normal", 1);
         const CorrelativosSection = new Section(
             doc,
-            CorrelativosTitleSection.x,
+            4,
             CorrelativosTitleSection.endY + 4,
             CorrelativosStyle,
             CorrelativosTitleSection.width

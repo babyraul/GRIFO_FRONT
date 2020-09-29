@@ -556,6 +556,7 @@ class DetalleRegistroVale extends Component {
     printA4(this.state.DetallesVale, this.state.Vale);
   }
   async handlePrintTicket() {
+    debugger
     printTicket(this.state.DetallesVale, this.state.Vale);
   }
 
