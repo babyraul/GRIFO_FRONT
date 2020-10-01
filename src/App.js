@@ -114,6 +114,9 @@ import VentasPorProducto from './componentes/ReporteVentas/VentasPorProducto';
 import EscogerStockInicial from './componentes/Kardex/EscogerStockInicial';
 import EscogerKardex from './componentes/Kardex/EscogerKardex';
 
+import NotasCDListController from './componentes/NotaCreditoDebito/NotasCDListController';
+
+
 const Sesion = ({children}) => {
   useGetSesion(); // Obtener la sesion y guardarla en la store de Redux
   return <>{children}</>
@@ -211,6 +214,9 @@ function App() {
             <RouterConLogin exact path="/dashborad/reportesstock" component={ReportesStock} />
 
             <RouterConLogin exact path="/VentasPorProducto" component={VentasPorProducto} />
+
+            <RouterConLogin exact path="/ListaNotasCD" component={NotasCDListController} />
+
                         
             {/*****************************
               *           RUTAS           *

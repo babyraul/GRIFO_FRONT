@@ -1,0 +1,215 @@
+import React from "react"
+import ReactTable from "react-table";
+import "react-table/react-table.css";
+import matchSorter from "match-sorter";
+import ReactExport from "react-data-export";
+import BotonesAccion from "./BotonesAccion"
+import Modal from '../clientes/ClienteModal';
+import NotasCDFormController from "./NotasCDFormController"
+import swal from "sweetalert"
+
+// para generar reporte en pdf
+import ModalPDF from './Reportes/modalPDF';
+import VisorPDF from './Reportes/visorPDF'
+import ReporteNC from './Reportes/RptNC'
+
+
+
+const data = [
+    {
+        Serie: 'F001',
+        NroComp: '000025',
+        Fecha: '01-05-2020',
+        SerieAfecta: 'F002'
+    },
+    {
+        Serie: 'F002',
+        NroComp: '000050',
+        Fecha: '01-12-2020',
+        SerieAfecta: 'F001'
+    },
+    {
+        Serie: 'F001',
+        NroComp: '000055',
+        Fecha: '11-06-2020',
+        SerieAfecta: 'F002'
+    }
+]
+
+class NotasCDList extends React.Component {
+    constructor(){
+        super()
+        this.state={
+            modalIsOpen:false,
+            accion: "",
+
+            modalIsOpenPDF:false,
+        }
+    }
+
+
+    handleOpenModal = (e) => {
+        // console.log("Nombre Proveedor: ",e.target.value);
+        this.setState({
+            modalIsOpen:true,
+            accion:'Nuevo',
+        })
+    }
+
+    handleSendSUNAT = async (rowsel) => {
+        await this.props.sendxml(rowsel.IdRegistroVenta)
+    }
+
+    handleDelete = (e) => {
+        swal({
+            title: 'Atención..!',
+            text: `Registro Eliminado`,
+            icon:'error'
+        })
+    }
+
+    handleCloseModal = (e) => {
+        this.setState({
+            modalIsOpen:false
+        })
+    }
+
+    handleCloseModalPDF = (e) => {
+        this.setState({
+            modalIsOpenPDF:false
+        })
+    }
+
+    downloadPDF = async (cab, det) => {
+        // await this.cabeceraOC(reg.IdOrdenCompra)
+        // await this.detalleOC(reg.IdOrdenCompra)
+
+        // this.setState({
+        //     modalIsOpenPDF:true,
+        //     nroOC_Seleccionado: reg.Numero, 
+        //     itemordencompra:{
+        //         idordencompra: reg.IdOrdenCompra,
+        //         nroserie: reg.Numero,
+                
+        //     },
+        // })
+    }
+
+    render() {
+        return (
+            <div> 
+                {/* Lista de Notas de Crédito y Débito */}
+                <div className="d-flex justify-content-end">
+                    <button 
+                            className="btn btn-success fas fa-plus-square mb-2" 
+                            title="nuevo"
+                            onClick={this.handleOpenModal}
+                    ></button>
+                </div>
+                <ReactTable
+                    data={this.props.dataNotasCD}
+                    filterable
+                    defaultFilterMethod={(filter, row) =>
+                        String(row[filter.id]) === filter.value}
+                    columns={[
+                        {
+                            Header: "Acciones",
+                            accesor: "opciones",
+                            width: 230,
+                            Cell: f => {
+                                return (
+                                    <BotonesAccion
+                                        onclickSendSUNAT = {this.handleSendSUNAT}
+                                        onclickDelete = {this.handleDelete}
+                                        rowsel = {f.original}
+                                        downloadPDF = {this.downloadPDF}
+                                    />
+                                )
+                            }
+                        },
+                        {
+                            Header: "Estado",
+                            id: "Estado",
+                            accessor: d => d.Estado,
+                            filterMethod: (filter, rows) =>
+                                matchSorter(rows, filter.value, { keys: ["Estado"] }),
+                            filterAll: true
+                        },
+                        {
+                            Header: "Tipo NC",
+                            id: "DescripcionTipoNCD",
+                            accessor: d => d.DescripcionTipoNCD,
+                            filterMethod: (filter, row) =>
+                                row[filter.id].startsWith(filter.value) &&
+                                row[filter.id].endsWith(filter.value)
+                        },
+                        {
+                            Header: "Serie NC",
+                            accessor: "SerieCD",
+                            filterMethod: (filter, row) =>
+                                row[filter.id].startsWith(filter.value) &&
+                                row[filter.id].endsWith(filter.value)
+                        },
+                        {
+                            Header: "Número NC",
+                            id: "NumeroCD",
+                            accessor: d => d.NumeroCD,
+                            filterMethod: (filter, rows) =>
+                                matchSorter(rows, filter.value, { keys: ["NumeroCD"] }),
+                            filterAll: true
+                        },
+                        {
+                            Header: "Fecha Emisión",
+                            accessor: "FechaEmision"
+                        },
+                        {
+                            Header: "Serie CE",
+                            accessor: "SerieCE",
+                            filterMethod: (filter, row) =>
+                                row[filter.id].startsWith(filter.value) &&
+                                row[filter.id].endsWith(filter.value)
+                        },
+                        {
+                            Header: "Número CE",
+                            id: "NumeroCE",
+                            accessor: d => d.NumeroCE,
+                            filterMethod: (filter, rows) =>
+                                matchSorter(rows, filter.value, { keys: ["NumeroCE"] }),
+                            filterAll: true
+                        },
+                        
+                    ]}
+                    defaultPageSize={10}
+                    className="-striped -highlight"
+                />
+
+                <Modal isOpen={this.state.modalIsOpen} onClose={this.handleCloseModal} width='900px'
+                    title={`REGISTRO DE NOTA DE CRÉDITO` }  >
+                    <NotasCDFormController 
+                            onClose={this.handleCloseModal} 
+                            dataTipoNCD = {this.props.dataTipoNCD}
+                            getListaNotasCD = {this.props.getListaNotasCD}
+                    />
+                </Modal>
+
+                <ModalPDF  
+                        isOpen={this.state.modalIsOpenPDF} 
+                        onClose={this.handleCloseModalPDF} 
+                        width='900px'
+                        title="Visor PDF"
+                >        
+                        <VisorPDF fileName={`Reporte_NC.pdf`}>
+                            <ReporteNC 
+                                // itemordencompra = {this.state.itemordencompra} 
+                                // caboc={this.state.caboc} 
+                                // detoc={this.state.detoc}
+                            />
+                        </VisorPDF>
+                </ModalPDF>
+            </div>
+            
+        )
+    }
+}
+
+export default NotasCDList
