@@ -12,6 +12,7 @@ import jsPDF from 'jspdf'
 import 'jspdf-autotable'
 import TablaPDF from "./TablaPDF.js";
 import { getDataExportExcel } from "./TablaKardexExcel.js";
+//sunat img 
 import sunat from "../images/sunat.png"
 
 const ExcelFile = ReactExport.ExcelFile;
