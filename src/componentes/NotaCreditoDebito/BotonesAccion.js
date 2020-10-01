@@ -18,12 +18,14 @@ const BotonesAccion = (props) => {
                     <a 
                             className="btn btn-outline-success fas fa-download mr-2" 
                             title="descarga xml"
-                            href={`${process.env.REACT_APP_API_FACTURADOR_URL}/download/xml/${props.rowsel.Ruc}-07-${props.rowsel.Serie}-${props.rowsel.NroComprobanteRV}`}
+                            target="_blank"
+                            href={`${process.env.REACT_APP_API_FACTURADOR_URL}/download/xml/${props.rowsel.Ruc}-07-${props.rowsel.SerieCD}-${props.rowsel.NumeroCD}`}
                     ></a>
                     <a 
                             className="btn btn-outline-success fas fa-file-archive mr-2" 
                             title="descarga cdr"
-                            href={`${process.env.REACT_APP_API_FACTURADOR_URL}/download/cdr/${props.rowsel.Ruc}-07-${props.rowsel.Serie}-${props.rowsel.NroComprobanteRV}`}
+                            target="_blank"
+                            href={`${process.env.REACT_APP_API_FACTURADOR_URL}/download/cdr/${props.rowsel.Ruc}-07-${props.rowsel.SerieCD}-${props.rowsel.NumeroCD}`}
                     ></a>
                     <button 
                             className="btn btn-outline-danger fas fa-file-pdf mr-2" 

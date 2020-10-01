@@ -116,15 +116,15 @@ class NotasCDFormController extends React.Component {
             const ff = moment(new Date());
             const fi = moment(this.state.form.FechaEmisionCE,'DD-MM-YYYY')
             const diferencia = ff.diff(fi, 'days')          
-            if(diferencia >= 100){
-                swal({
-                  title:`Emisión de Nota de Crédito`,
-                  text: `El Comprobante Electrónico ${this.state.form.SerieCE}-${this.state.form.NumeroCE}, tiene Fecha de Emisión ${this.state.form.FechaEmisionCE} y supera el período de envío dentro de los (6) días.`,
-                  icon:'info'
-                })
-            }else{
+            // if(diferencia >= 100){
+            //     swal({
+            //       title:`Emisión de Nota de Crédito`,
+            //       text: `El Comprobante Electrónico ${this.state.form.SerieCE}-${this.state.form.NumeroCE}, tiene Fecha de Emisión ${this.state.form.FechaEmisionCE} y supera el período de envío dentro de los (6) días.`,
+            //       icon:'info'
+            //     })
+            // }else{
                 await this.crearNotaCD();
-            }
+            // }
             
         }else{
             // 3. alerta de información incompleta
