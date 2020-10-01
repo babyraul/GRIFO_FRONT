@@ -9,6 +9,7 @@ import { notificationStockInicial } from "./KardexNotify.js";
 import "react-moment";
 import moment from "moment";
 import TablaStockInicial from "./TablaStockInicial.js";
+import sunat from "../images/sunat.png"
 
 class StockInicial extends React.Component{
     constructor(){
@@ -246,7 +247,11 @@ class StockInicial extends React.Component{
                             className="mr-4"
                         >Procesar Todo
                         </BotonLetras>
-                    </div>   
+                    </div>
+
+                    <div className="imgcomprobante">
+                        <img src={sunat}/> 
+                    </div>
 
                     <div className="kardex__container">
 

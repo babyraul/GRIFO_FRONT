@@ -44,3 +44,9 @@
     width: 100%;
     flex-grow: 1;
 }
+
+.imgcomprobante{
+    display: flex;
+    flex-flow: column;
+    align-items: center;
+}

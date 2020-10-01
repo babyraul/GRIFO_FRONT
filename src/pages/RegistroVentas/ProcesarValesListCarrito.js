@@ -88,7 +88,7 @@ class ProcesarValesListCarrito extends React.Component {
                                 className="inputCantidadDet"
                                 value={DetItem.Cantidad}
                                 onChange={e => this.props.InputCantidadDetalleChange(e, DetItem)}
-                                autoFocus
+                                
                                 // onFocus={() => this.props.setActiveInput(DetItem, "Cantidad")} //cuando esta focus
                               />
                               </div>

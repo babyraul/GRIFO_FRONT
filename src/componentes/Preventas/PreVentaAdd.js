@@ -16,7 +16,7 @@ import {notificationPrecioCosto, notificationStock0,
         notificationConfigBoletaRUC, notificationBoletaVarios, 
         notificationDescuentoMayorTotal, notificationDescuentoGratuito,
         notificationPrecioMenorAICBPER, notificationProdValeInDetalle, 
-        notificationPreventaVacia} from './PreVentaNotify'
+        notificationPreventaVacia, notificationNoHayProducto} from './PreVentaNotify'
 import {FindPrecioMenor,FindPrecioEspecial,
         FindPrecioFamiliar,GetPrecioCosto,
         FindPrecioPorMayor,
@@ -120,6 +120,7 @@ class PreVentaAdd extends React.Component{
         this.onChangeCheckBoxGratuito = this.onChangeCheckBoxGratuito.bind(this)
         this.AsignarValorDoc = this.AsignarValorDoc.bind(this)
         this.verificarTurno = this.verificarTurno.bind(this);
+        this.handleEnterKeyUp = this.handleEnterKeyUp.bind(this);
     }
     
     componentDidMount = async () => {
@@ -405,12 +406,12 @@ class PreVentaAdd extends React.Component{
     }
     
     getProductos = async () =>{
-        console.log("asd")
+        // console.log("asd")
         this.setState({ loading: true, error: null });
         try {
             const response = await fetch(`/api/preVentas/`);
             const productos = await response.json();
-            console.log("123")
+            // console.log("123")
             this.setState({
                 loading: false,
                 dataProductos: productos
@@ -420,7 +421,7 @@ class PreVentaAdd extends React.Component{
             this.setState({ loading: false, error: error });
             console.log("getProductos error: ",error)
         }
-        console.log(this.state.dataProductos.productos)
+        // console.log(this.state.dataProductos.productos)
     }
 
     /********************************************* */
@@ -881,13 +882,22 @@ class PreVentaAdd extends React.Component{
     
         const {value} = event.target;
 
-        const variacionStock = value - listaItems[key].Cantidad
+        let variacionStock
+
+        if (listaItems[key].IdUnidad == 58 || listaItems[key].IdUnidad == 59){
+            variacionStock = Math.round(value) - listaItems[key].Cantidad
+        }else{
+            variacionStock = value - listaItems[key].Cantidad
+        }
 
         if (value>-0.1) {
             if (Stock>variacionStock || this.state.VenderConStock==1) {
                 if (listaItems[key].Descuento <= (value * listaItems[key].PrecioVenta - listaItems[key].Descuento)) {
-                    
-                    listaItems[key].Cantidad=value
+                    if (listaItems[key].IdUnidad == 58 || listaItems[key].IdUnidad == 59) {
+                        listaItems[key].Cantidad=Math.round(value)
+                    } else {
+                        listaItems[key].Cantidad=value
+                    }
 
                     FindPrecioPorMayor(this.state.dataProductos.productos,item)
                     // listaItems[key].PrecioVenta=listaItems[key].PrecioVenta.toLocaleString("en", {
@@ -1510,6 +1520,25 @@ class PreVentaAdd extends React.Component{
         
     }
 
+    handleEnterKeyUp(event,filtrarProductos) {
+        console.log(filtrarProductos)
+        if (event.key === "Enter") {
+            if (filtrarProductos) {
+                if (filtrarProductos.length == 1) {
+                    this.AddProductoInList(filtrarProductos[0])
+                    this.setState({
+                        buscar:""
+                    })
+                }else {
+                    this.setState({
+                        buscar:""
+                    })
+                    notificationNoHayProducto()
+                }
+            } 
+        }
+    }
+
     render(){
         if (this.state.loading === true && this.state.dataProductos === undefined) {
             return (
@@ -1618,10 +1647,13 @@ class PreVentaAdd extends React.Component{
                                 </button> */}
 
                                 <input 
-                                    type="text" placeholder="Buscar Producto" 
+                                    type="text" 
+                                    placeholder="Buscar Producto" 
                                     className="input__linea mr-2" 
                                     value={this.state.buscar}
-                                    onChange={this.handleChange} autoFocus/>
+                                    onChange={this.handleChange} 
+                                    onKeyUp={(e)=>this.handleEnterKeyUp(e,filtrarProductos)}
+                                    autoFocus/>
                                     
                                 <label className="mr-2 mt-1">Stock con Comprobante</label>
                                 <label className="checkbox-togglePreventa">
@@ -1932,7 +1964,9 @@ class PreVentaAdd extends React.Component{
                                     type="text" placeholder="Buscar Producto" 
                                     className="input__linea mr-2" 
                                     value={this.state.buscar}
-                                    onChange={this.handleChange} autoFocus/>
+                                    onChange={this.handleChange} 
+                                    onKeyUp={(e)=>this.handleEnterKeyUp(e,filtrarProductos)}
+                                    autoFocus/>
                                     
                                 <label className="mr-2 mt-1">Stock con Comprobante</label>
                                 <label className="checkbox-togglePreventa">
