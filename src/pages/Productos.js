@@ -8,6 +8,9 @@ import PageLoading from "../componentes/PageLoading";
 import swal from "sweetalert";
 import jsPDF from "jspdf";
 
+//Importar el IGV
+import IGV from "../Global.js"
+
 class Productos extends React.Component {
   constructor(props) {
     super(props);
@@ -57,7 +60,10 @@ class Productos extends React.Component {
   getProductos() {
     fetch("/api/productos")
       .then(response => response.json())
-      .then(data => this.setState({ data: data.productos, isLoading: false }))
+      .then(data => {
+        console.log(data)
+        this.setState({ data: data.productos, isLoading: false })
+    })
       .catch(error => this.setState({ error, isLoading: false }));
   }
   async deleteProducto(IdProducto) {
@@ -112,25 +118,277 @@ class Productos extends React.Component {
   }
 
   handleSavePDF() {
+    const mmPageSize = [760, 450];
+    const ptPageSize = mmPageSize.map(coord => coord * 2.83465);
     let doc = new jsPDF({
-      orientation: "landscape"
+      orientation: "landscape",
+      format: ptPageSize
     });
     var pageHeight =
       doc.internal.pageSize.height || doc.internal.pageSize.getHeight();
     var pageWidth =
       doc.internal.pageSize.width || doc.internal.pageSize.getWidth();
     doc.setFontSize(14);
+    doc.setFontType("bold");
     doc.text("REPORTE DE PRODUCTOS", 115, 10);
+    doc.setFontType("normal");
+    console.log(this.state.data)
+    debugger
+    //Calcular los precios sin igv y con igv
     doc.autoTable({
+      startY: 15,
       body: this.state.data,
+      theme: "plain",
+      styles: {lineWidth:0.5},
+
+      head: [
+     
+        [
+          {
+            content:
+              "CODIGO",
+            colSpan: 1,
+            rowSpan : 2,
+            styles: { halign: "center", valign: "middle", overflow: "linebreak", cellWidth: 50 }
+          },
+          {
+            content:
+              "NOMBRE",
+            colSpan: 1,
+            rowSpan : 2,
+            styles: { halign: "center", valign: "middle", overflow: "linebreak", cellWidth: 50 }
+          },
+          {
+            content: "PRECIOS",
+            colSpan: 7,
+            rowSpan : 1,
+            styles: { halign: "center", valign: "middle" }
+          },
+          // {
+          //   content:
+          //     "UNIDAD",
+          //   colSpan: 1,
+          //   rowSpan : 2,
+          //   styles: { halign: "center", valign: "middle", overflow: "linebreak", cellWidth: 50 }
+          // },
+          {
+            content:
+              "MONEDA",
+            colSpan: 1,
+            rowSpan : 2,
+            styles: { halign: "center", valign: "middle", overflow: "linebreak", cellWidth: 50 }
+          },
+          {
+            content:
+              "MEDIDA",
+            colSpan: 1,
+            rowSpan : 2,
+            styles: { halign: "center", valign: "middle", overflow: "linebreak", cellWidth: 50 }
+          },
+          {
+            content:
+              "TIPO DE AFECTACIÓN",
+            colSpan: 1,
+            rowSpan : 2,
+            styles: { halign: "center", valign: "middle", overflow: "linebreak", cellWidth: 50 }
+          },
+          {
+            content:
+              "EXISTENCIA",
+            colSpan: 1,
+            rowSpan : 2,
+            styles: { halign: "center", valign: "middle", overflow: "linebreak", cellWidth: 50 }
+          },
+          {
+            content:
+              "STOCK SUNAT",
+            colSpan: 1,
+            rowSpan : 2,
+            styles: { halign: "center", valign: "middle", overflow: "linebreak", cellWidth: 50 }
+          },
+          {
+            content:
+              "STOCK",
+            colSpan: 1,
+            rowSpan : 2,
+            styles: { halign: "center", valign: "middle", overflow: "linebreak", cellWidth: 50 }
+          }
+        ],
+        [
+          
+          {
+              content: "P. COSTO SIN IGV",
+              colSpan: 1,
+              styles: { halign: "center", valign: "middle" }
+            },
+            {
+              content: "P. COSTO CON IGV",
+              colSpan: 1,
+              styles: { halign: "center", valign: "middle" }
+            },
+            {
+              content: "P. MENOR SIN IGV",
+              colSpan: 1,
+              styles: { halign: "center", valign: "middle" }
+            },
+            {
+              content: "P. MENOR CON IGV",
+              colSpan: 1,
+              styles: { halign: "center", valign: "middle" }
+            },
+            {
+              content: "P. MAYOR SIN IGV",
+              colSpan: 1,
+              styles: { halign: "center", valign: "middle" }
+            },
+            {
+              content: "P. MAYOR CON IGV",
+              colSpan: 1,
+              styles: { halign: "center", valign: "middle" }
+            },
+            {
+              content: "P. MAYOR CANTIDAD",
+              colSpan: 1,
+              styles: { halign: "center", valign: "middle" }
+            },
+            // {
+            //   content: "P. VALE",
+            //   colSpan: 1,
+            //   styles: { halign: "center", valign: "middle" }
+            // },
+            // {
+            //   content: "P. FAMILIAR",
+            //   colSpan: 1,
+            //   styles: { halign: "center", valign: "middle" }
+            // },
+            // {
+            //   content: "P. ESPECIAL",
+            //   colSpan: 1,
+            //   styles: { halign: "center", valign: "middle" }
+            // },
+
+          
+        ]
+      ],
+      //************************************************************** */
+      columnStyles: {
+        text: {
+          cellWidth: "wrap",
+          overflow: "linebreak",
+          halign: "right",
+          valign: "middle"
+        },
+        codigo: {
+          cellWidth: 20,
+          halign: "center",
+          valign: "middle",
+          overflow: "linebreak"
+        },
+        nombre: {
+          cellWidth: 50,
+          halign: "left",
+          valign: "middle",
+          overflow: "linebreak"
+        },
+        PrecioCosto: {
+          cellWidth: 5,
+          halign: "right"
+        },
+        PrecioCostoConIgv: {
+          cellWidth: 5,
+          halign: "right"
+        },
+        Precio: {
+          cellWidth: 5,
+          halign: "right"
+        },
+        PrecioConIgv: {
+          cellWidth: 5,
+          halign: "right"
+        },
+        PrecioMayor: {
+          cellWidth: 5,
+          halign: "right"
+        },
+        PrecioMayorConIgv: {
+          cellWidth: 5,
+          halign: "right"
+        },
+        PrecioMayorCantidad: {
+          cellWidth: 5,
+          halign: "right"
+        },
+        // PrecioVale: {
+        //   cellWidth: 20,
+        //   halign: "right"
+        // },
+        // PrecioFamiliar: {
+        //   cellWidth: 20,
+        //   halign: "right"
+        // },
+        // Simbolo: {
+        //   cellWidth: 20,
+        //   halign: "right"
+        // },
+        Abreviatura: { //Moneda
+          cellWidth: 15,
+          halign: "center",
+          valign: "middle",
+          overflow: "linebreak"
+        },
+        unidad_de_medida: {
+          cellWidth: 30,
+          halign: "center",
+          valign: "middle",
+          overflow: "linebreak"
+        },
+        tipo_de_afectacion_IGV: {
+          cellWidth: 40,
+          halign: "center",
+          valign: "middle",
+          overflow: "linebreak"
+        },
+        tipo_de_existencia: {
+          cellWidth: 30,
+          halign: "center",
+          valign: "middle",
+          overflow: "linebreak"
+        },
+        StockDisponibleConComprobante: {
+          cellWidth: 30,
+          halign: "center",
+          valign: "middle",
+          overflow: "linebreak"
+        },
+        StockDisponibleSinComprobante: {
+          cellWidth: 30,
+          halign: "center",
+          valign: "middle",
+          overflow: "linebreak"
+        }
+      },
+      //************************************************************ */
       columns:[
         {header: 'CÓDIGO', dataKey: 'codigo'},
         {header: 'NOMBRE', dataKey: 'nombre'},
-        {header: 'PRECIO', dataKey: 'Precio'},
+
+        
+        {header: 'P. COSTO ', dataKey: 'PrecioCosto'}, //Precio Costo
+        {header: 'P. COSTO ConIgv ', dataKey: 'PrecioCostoConIgv'}, //Precio Costo con igv
+        {header: 'P. MENOR ', dataKey: 'Precio'}, //Precio Menor
+        {header: 'P. MENOR ConIgv ', dataKey: 'PrecioConIgv'}, //Precio Menor Con Igv
+        {header: 'P. MAYOR ', dataKey: 'PrecioMayor'}, //Precio Mayor
+        {header: 'P. MAYOR ConIgv ', dataKey: 'PrecioMayorConIgv'}, //Precio Mayor ConIgv 
+        {header: 'P. MAYOR CANTIDAD', dataKey: 'PrecioMayorCantidad'}, //Precio Mayor Cantidad
+        // {header: 'P. VALE', dataKey: 'PrecioVale'}, //Precio Vale
+        // {header: 'P. FAMILIAR', dataKey: 'PrecioFamiliar'}, //Precio Familiar
+        // {header: 'UNIDAD', dataKey: 'Simbolo'}, //Precio Especial
         {header: 'MONEDA', dataKey: 'Abreviatura'},
         {header: 'MEDIDA', dataKey: 'unidad_de_medida'},
         {header: 'AFECTACIÓN', dataKey: 'tipo_de_afectacion_IGV'},
-        {header: 'EXISTENCIA', dataKey: 'tipo_de_existencia'}
+        {header: 'EXISTENCIA', dataKey: 'tipo_de_existencia'},
+        {header: 'STOCK SUNAT', dataKey: 'StockDisponibleConComprobante'},
+        {header: 'STOCK', dataKey: 'StockDisponibleSinComprobante'}
       ]
     });
     doc.setFontSize(10);

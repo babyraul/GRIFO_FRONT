@@ -55,6 +55,11 @@ export const BotonCancelar = botonGenerator (
                                               (<i className="fas fa-arrow-left"/>),
                                               "Cancelar"
                                             );
+export const BotonCancelar2 = botonGenerator (
+                                              "boton__pequeno--y2",
+                                              (<i className="fas fa-arrow-left"/>),
+                                              "Cancelar"
+                                            );
 export const BotonCancelarLetras = botonGenerator (
                                                     "boton__amarillo--letras",
                                                     (<span>Cancelar</span>),
@@ -69,7 +74,7 @@ export const BotonCancelarSinLetras = botonGenerator (
 
 export const BotonCerrarCajaLetras = botonGenerator (
                                                     "boton__Rojo--letras",
-                                                    (<span>Cerrar</span>),
+                                                    (<span>Cerrar Caja</span>),
                                                     "Cancelar"
                                                   );
 
@@ -104,6 +109,8 @@ export const BotonMenos = botonGenerator("boton__Rojo",(<i className="fas fa-min
 export const BotonRemove = botonGenerator("boton__Rojo",(<i className="fas fa-trash-alt"/>));
 
 export const BotonDown = botonGenerator("boton__verdeClaro--Pequeño",(<i className="fas fa-arrow-down"/>));
+
+export const BotonUp = botonGenerator("boton__verdeClaro--Pequeño",(<i className="fas fa-arrow-up"/>));
 
 export const BotonAddPequeño = botonGenerator("boton__verdeClaro--Pequeño",(<i className="fas fa-plus"/>));
 

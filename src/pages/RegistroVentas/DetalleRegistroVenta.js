@@ -11,15 +11,17 @@ import "react-table/react-table.css";
 import matchSorter from "match-sorter";
 import "react-moment";
 import moment from "moment";
-import { BotonCancelar } from "../../componentes/Plantillas/Botones";
+import { BotonCancelar2 } from "../../componentes/Plantillas/Botones";
 import { BotonLetras } from "../../componentes/Plantillas/Botones";
 import { withRouter } from "react-router-dom";
+import PageLoading from "../../componentes/PageLoading";
 
 class DetalleRegistroVenta extends Component {
   constructor(props) {
     super(props);
     this.state = {
       Venta: [],
+      ValidarImpresion: null,
       isLoading: null,
       error: null,
       Pagos: [],
@@ -33,11 +35,27 @@ class DetalleRegistroVenta extends Component {
     this.handleSavePDF = this.handleSavePDF.bind(this);
     this.handlePrintTicket = this.handlePrintTicket.bind(this);
     this.handleOnDeleteVenta = this.handleOnDeleteVenta.bind(this);
+
+    this.consultarConfiguracioImprimeA4 = this.consultarConfiguracioImprimeA4.bind(this); //Analizar si es posible ponerlo global y en cada impresion revisar
   }
   componentDidMount() {
+    this.consultarConfiguracioImprimeA4();
     this.getVenta();
     this.getPagos();
     this.getDetalleVenta();
+  }
+  consultarConfiguracioImprimeA4 = async() => {
+    this.setState({ loading: true, error: null });
+    try {
+      const response = await fetch(`/api/ventas/revisar/ImprimirA4`);
+      const ImprimirA4 = await response.json();
+      console.log(ImprimirA4.ImprimirA4[0].Estado)
+      this.setState({
+        ValidarImpresion: ImprimirA4.ImprimirA4[0].Estado
+      })
+    } catch (error) {
+      this.setState({ loading: false, error: error });
+    }
   }
 
   handleOnDeleteVenta(IdRegistroVenta) {
@@ -87,6 +105,8 @@ class DetalleRegistroVenta extends Component {
       .catch(error => this.setState({ error, isLoading: false }));
   }
   async getVenta(IdRegistroVenta) {
+   
+
     var IdRegistroVenta = this.props.match.params.IdRegistroVenta;
 
     await fetch(`/api/ventas/get/${IdRegistroVenta}`)
@@ -98,6 +118,16 @@ class DetalleRegistroVenta extends Component {
         })
       )
       .catch(error => this.setState({ error, isLoading: false }));
+      try{
+        const response = await fetch(`/api/ventas/puede/imprimir`)// Si tiene el permiso te carga esto, sino no
+        const data = await response.json();
+        // console.log(data.ValidarImpresion)
+        this.setState({
+          // ValidarImpresion: data.ValidarImpresion, //descomentar solo esto si no funciona imprimir a4
+          // isLoading: true
+        })
+      }
+      catch (err) {console.log(err)}
   }
 
   getVentaJSX(venta) {
@@ -178,6 +208,40 @@ class DetalleRegistroVenta extends Component {
             />
           </div>
           <div className="form-group ml-5 mr-5">
+            <label className="">Redondeo</label>
+            <input
+              type="text"
+              name="Nombre"
+              value={
+                venta.Redondeo &&
+                venta.Redondeo.toLocaleString("en", {
+                  minimumFractionDigits: 2,
+                  maximumFractionDigits: 2
+                })
+              }
+              className="input__linea"
+              required
+              readOnly
+            />
+          </div>
+          <div className="form-group ml-5 mr-5">
+            <label className="">Total Redondeado</label>
+            <input
+              type="text"
+              name="Nombre"
+              value={
+                venta.TotalRedondeo &&
+                venta.TotalRedondeo.toLocaleString("en", {
+                  minimumFractionDigits: 2,
+                  maximumFractionDigits: 2
+                })
+              }
+              className="input__linea"
+              required
+              readOnly
+            />
+          </div>
+          <div className="form-group ml-5 mr-5">
             <label className="">Descuento</label>
             <input
               type="text"
@@ -200,8 +264,8 @@ class DetalleRegistroVenta extends Component {
               type="text"
               name="Nombre"
               value={
-                venta.Vuelto &&
-                venta.Vuelto.toLocaleString("en", {
+                venta.VueltoRedondeo &&
+                venta.VueltoRedondeo.toLocaleString("en", {
                   minimumFractionDigits: 2,
                   maximumFractionDigits: 2
                 })
@@ -559,6 +623,9 @@ class DetalleRegistroVenta extends Component {
   }
 
   render() {
+  //   if(this.state.isLoading !== true){
+  //     return <PageLoading/>;
+  // }
     return (
       <>
         {/* <Header
@@ -576,12 +643,20 @@ class DetalleRegistroVenta extends Component {
         /> */}
 
         <div className="detalles__venta">
-            <BotonCancelar
+            <BotonCancelar2
                 to="/registrosventas"
                 title="Lista de Ventas"
                 tabindex="0"
-              ></BotonCancelar>
+              ></BotonCancelar2>
           <div className="opciones__venta">
+          <h4 className="mr-5 align-self-center">
+              {String(this.state.Venta.Serie).toUpperCase() +
+                " - " +
+                this.state.Venta.NumeroComprobante +
+                " - " +
+                "ESTADO: " +
+                this.state.Venta.Estado}
+            </h4>
             {this.state.Venta.Estado === "ACEPTADO" && (
               <BotonLetras
                 className="boton__Rojo--letras ml-1 mr-1"
@@ -590,15 +665,9 @@ class DetalleRegistroVenta extends Component {
                 Nota de Crédito
               </BotonLetras>
             )}
-            <h4 className="mr-5 align-self-center">
-              {String(this.state.Venta.Serie).toUpperCase() +
-                " - " +
-                this.state.Venta.NumeroComprobante +
-                " - " +
-                "ESTADO: " +
-                this.state.Venta.Estado}
-            </h4>
+           
             <button
+              // hidden={this.state.ValidarImpresion == null? true: this.state.ValidarImpresion == 1? false:true}
               className="boton__verdeOscuro--letras ml-1 mr-1"
               onClick={this.handleSavePDF}
               title="Haz click para imprimir"
@@ -606,6 +675,7 @@ class DetalleRegistroVenta extends Component {
               Imprimir A4 {<i className="fas fa-print"></i>}
             </button>
             <button
+              // hidden={this.state.ValidarImpresion == null? true: this.state.ValidarImpresion == 0? false:true}
               className="boton__verdeClaro--letras ml-1 mr-1"
               onClick={this.handlePrintTicket}
               title="Haz click para imprimir"

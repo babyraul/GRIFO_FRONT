@@ -2,7 +2,7 @@ import React from 'react';
 import '../styles/Empleados.css';
 import PageLoading from "../PageLoading.js";
 import EmpleadosList from './EmpleadosList'
-import { BotonAdd } from '../Plantillas/Botones';
+import { BotonAdd, BotonCancelar } from '../Plantillas/Botones';
 
 class EmpleadosMaster extends React.Component{
     constructor(){
@@ -72,34 +72,14 @@ class EmpleadosMaster extends React.Component{
     }
 
     EstadoChange(estado){
-        //console.log(estado, this.state.buscarEstado)
+        //console.log(estado)
         this.setState({
-            buscarEstado: estado      
+            buscarEstado: estado   
         });
     }
 
     EmpresaChange = e => {
         this.setState({ buscarEmpresa: e.target.value });
-    }
-
-    getBotonTipoEstado = (estado,texto) => {
-        /********LOS BOTONES DE BOLETA Y FACTURA SE MUESTRAN NORMAL**** */
-        return(
-            <React.Fragment>
-                <button
-                    type="button"
-                    className={
-                    this.state.buscarEstado == estado.toLowerCase()
-                    ? "empleado__tipo--estado--item--active"
-                    : "empleado__tipo--estado--item"
-                    }
-                    value={this.state.buscarEstado}
-                    onClick={()=>this.EstadoChange(estado.toLowerCase())}
-                >
-                {texto}
-                </button>
-            </React.Fragment>
-        )
     }
 
     render(){
@@ -108,11 +88,9 @@ class EmpleadosMaster extends React.Component{
             return(
                 <React.Fragment>
                     <div className="p-5">
-                        <label className="buscadorEmpresa">Buscar Empleados por Empresa</label>
                         <div className="buscadorEmpresa ">
-                            <BotonAdd 
-                                to="/empleados/addMaster/" 
-                                title="Nuevo Empleado"
+                            <BotonCancelar
+                                onClick={this.props.history.goBack}
                                 className="mr-2"
                             />
                             <select
@@ -123,7 +101,7 @@ class EmpleadosMaster extends React.Component{
                                 value={this.state.buscarEmpresa}
                                 onChange={this.EmpresaChange}
                             >
-                                <option>Seleccionar Empresa</option>
+                                <option>Buscar Empleados por Empresa</option>
                                 {this.state.dataEmpresas.map(empresa => {
                                 return (
                                     <option
@@ -135,22 +113,71 @@ class EmpleadosMaster extends React.Component{
                                 );
                                 })}
                             </select>
+                            <BotonAdd 
+                                to="/empleados/addMaster/" 
+                                title="Nuevo Empleado"
+                                className="ml-2"
+                            />
                         </div>   
-                        <div className="empleados__container_data">
-                            <div className="form-group">
-                                
-                                <div className="preventa__tipo--comprobante">
-                                    
-                                    {/* *******TIPOS DE COMPROBANTES DE PAGO********* */}
-                                        { this.getBotonTipoEstado("activo","Activos") }
-                                        { this.getBotonTipoEstado("inactivo","Inactivos") }
-                                        { this.getBotonTipoEstado("suspendido","Suspendidos") }
-                                    {/* ********************************************* */}
-                                </div>
-                                
-                            </div> 
-                        </div>
                             
+                        <div className="RadioEstadoEmpl">
+                            <div className="custom-control custom-radio mr-2">
+                                <input
+                                    type="radio"
+                                    className="custom-control-input"
+                                    value={this.state.buscarEstado}
+                                    name="groupOfDefaultRadios"
+                                    id="EmpActivo"
+                                    checked={this.state.buscarEstado==="activo"}
+                                    onClick={()=>this.EstadoChange("activo")}
+                                />
+                                <label
+                                    className="custom-control-label"
+                                    htmlFor={"EmpActivo"}
+                                    style={{fontWeight:"bold"}}
+                                >
+                                    Activos
+                                </label> 
+                            </div>
+                            
+                            <div className="custom-control custom-radio mr-2">
+                                <input
+                                    type="radio"
+                                    className="custom-control-input"
+                                    value={this.state.buscarEstado}
+                                    name="groupOfDefaultRadios"
+                                    id="EmpInactivo"
+                                    checked={this.state.buscarEstado==="inactivo"}
+                                    onClick={()=>this.EstadoChange("inactivo")}
+                                />
+                                <label
+                                    className="custom-control-label"
+                                    htmlFor={"EmpInactivo"}
+                                    style={{fontWeight:"bold"}}
+                                >
+                                    Inactivos
+                                </label> 
+                            </div>
+
+                            <div className="custom-control custom-radio">
+                                <input
+                                    type="radio"
+                                    className="custom-control-input"
+                                    value={this.state.buscarEstado}
+                                    name="groupOfDefaultRadios"
+                                    id="EmpSuspendido"
+                                    checked={this.state.buscarEstado==="suspendido"}
+                                    onClick={()=>this.EstadoChange("suspendido")}
+                                />
+                                <label
+                                    className="custom-control-label"
+                                    htmlFor={"EmpSuspendido"}
+                                    style={{fontWeight:"bold"}}
+                                >
+                                    Suspendidos
+                                </label> 
+                            </div>
+                        </div>
                         <div>
                             <PageLoading />
                         </div>
@@ -174,11 +201,10 @@ class EmpleadosMaster extends React.Component{
                 return(
                     <React.Fragment>
                         <div className="p-5">
-                        <label className="buscadorEmpresa">Buscar Empleados por Empresa</label>
+                        
                         <div className="buscadorEmpresa ">
-                            <BotonAdd 
-                                to="/empleados/addMaster/" 
-                                title="Nuevo Empleado"
+                            <BotonCancelar
+                                onClick={this.props.history.goBack}
                                 className="mr-2"
                             />
                             <select
@@ -189,7 +215,7 @@ class EmpleadosMaster extends React.Component{
                                 value={this.state.buscarEmpresa}
                                 onChange={this.EmpresaChange}
                             >
-                                <option>Seleccionar Empresa</option>
+                                <option>Buscar Empleados por Empresa</option>
                                 {this.state.dataEmpresas.map(empresa => {
                                 return (
                                     <option
@@ -201,24 +227,75 @@ class EmpleadosMaster extends React.Component{
                                 );
                                 })}
                             </select>
+                            <BotonAdd 
+                                to="/empleados/addMaster/" 
+                                title="Nuevo Empleado"
+                                className="ml-2"
+                            />
                         </div>   
-                        <div className="empleados__container_data">
-                            <div className="form-group">
-                                
-                                <div className="preventa__tipo--comprobante">
-                                    
-                                    {/* *******TIPOS DE COMPROBANTES DE PAGO********* */}
-                                        { this.getBotonTipoEstado("activo","Activos") }
-                                        { this.getBotonTipoEstado("inactivo","Inactivos") }
-                                        { this.getBotonTipoEstado("suspendido","Suspendidos") }
-                                    {/* ********************************************* */}
-                                </div>
-                                
-                            </div> 
-                        </div>
-                            <div className="p-5">
-                                <h3>No hay Resultados</h3>
+
+                        <div className="RadioEstadoEmpl">
+                            <div className="custom-control custom-radio mr-2">
+                                <input
+                                    type="radio"
+                                    className="custom-control-input"
+                                    value={this.state.buscarEstado}
+                                    name="groupOfDefaultRadios"
+                                    id="EmpActivo"
+                                    checked={this.state.buscarEstado==="activo"}
+                                    onClick={()=>this.EstadoChange("activo")}
+                                />
+                                <label
+                                    className="custom-control-label"
+                                    htmlFor={"EmpActivo"}
+                                    style={{fontWeight:"bold"}}
+                                >
+                                    Activos
+                                </label> 
                             </div>
+                            
+                            <div className="custom-control custom-radio mr-2">
+                                <input
+                                    type="radio"
+                                    className="custom-control-input"
+                                    value={this.state.buscarEstado}
+                                    name="groupOfDefaultRadios"
+                                    id="EmpInactivo"
+                                    checked={this.state.buscarEstado==="inactivo"}
+                                    onClick={()=>this.EstadoChange("inactivo")}
+                                />
+                                <label
+                                    className="custom-control-label"
+                                    htmlFor={"EmpInactivo"}
+                                    style={{fontWeight:"bold"}}
+                                >
+                                    Inactivos
+                                </label> 
+                            </div>
+
+                            <div className="custom-control custom-radio">
+                                <input
+                                    type="radio"
+                                    className="custom-control-input"
+                                    value={this.state.buscarEstado}
+                                    name="groupOfDefaultRadios"
+                                    id="EmpSuspendido"
+                                    checked={this.state.buscarEstado==="suspendido"}
+                                    onClick={()=>this.EstadoChange("suspendido")}
+                                />
+                                <label
+                                    className="custom-control-label"
+                                    htmlFor={"EmpSuspendido"}
+                                    style={{fontWeight:"bold"}}
+                                >
+                                    Suspendidos
+                                </label> 
+                            </div>
+                        </div>
+
+                        <div className="mt-2">
+                            <h3>No hay Resultados</h3>
+                        </div>
                         </div>
                     </React.Fragment>
                 )
@@ -226,11 +303,10 @@ class EmpleadosMaster extends React.Component{
             return(
             <React.Fragment>
                 <div className="p-5">
-                    <label className="buscadorEmpresa">Buscar Empleados por Empresa</label>
+                    
                     <div className="buscadorEmpresa ">
-                        <BotonAdd 
-                            to="/empleados/addMaster/" 
-                            title="Nuevo Empleado"
+                        <BotonCancelar
+                            onClick={this.props.history.goBack}
                             className="mr-2"
                         />
                         <select
@@ -241,7 +317,7 @@ class EmpleadosMaster extends React.Component{
                             value={this.state.buscarEmpresa}
                             onChange={this.EmpresaChange}
                         >
-                            <option>Seleccionar Empresa</option>
+                            <option>Buscar Empleados por Empresa</option>
                             {this.state.dataEmpresas.map(empresa => {
                             return (
                                 <option
@@ -253,23 +329,74 @@ class EmpleadosMaster extends React.Component{
                             );
                             })}
                         </select>
+                        <BotonAdd 
+                            to="/empleados/addMaster/" 
+                            title="Nuevo Empleado"
+                            className="ml-2"
+                        />
                     </div>   
-                    <div className="empleados__container_data">
-                        <div className="form-group">
-                            
-                            <div className="preventa__tipo--comprobante">
-                                
-                                {/* *******TIPOS DE COMPROBANTES DE PAGO********* */}
-                                    { this.getBotonTipoEstado("activo","Activos") }
-                                    { this.getBotonTipoEstado("inactivo","Inactivos") }
-                                    { this.getBotonTipoEstado("suspendido","Suspendidos") }
-                                {/* ********************************************* */}
-                            </div>
-                            
-                        </div> 
-                    </div> 
 
-                    <div className="p-5">
+                    <div className="RadioEstadoEmpl">
+                        <div className="custom-control custom-radio mr-2">
+                            <input
+                                type="radio"
+                                className="custom-control-input"
+                                value={this.state.buscarEstado}
+                                name="groupOfDefaultRadios"
+                                id="EmpActivo"
+                                checked={this.state.buscarEstado==="activo"}
+                                onClick={()=>this.EstadoChange("activo")}
+                            />
+                            <label
+                                className="custom-control-label"
+                                htmlFor={"EmpActivo"}
+                                style={{fontWeight:"bold"}}
+                            >
+                                Activos
+                            </label> 
+                        </div>
+                        
+                        <div className="custom-control custom-radio mr-2">
+                            <input
+                                type="radio"
+                                className="custom-control-input"
+                                value={this.state.buscarEstado}
+                                name="groupOfDefaultRadios"
+                                id="EmpInactivo"
+                                checked={this.state.buscarEstado==="inactivo"}
+                                onClick={()=>this.EstadoChange("inactivo")}
+                            />
+                            <label
+                                className="custom-control-label"
+                                htmlFor={"EmpInactivo"}
+                                style={{fontWeight:"bold"}}
+                            >
+                                Inactivos
+                            </label> 
+                        </div>
+
+                        <div className="custom-control custom-radio">
+                            <input
+                                type="radio"
+                                className="custom-control-input"
+                                value={this.state.buscarEstado}
+                                name="groupOfDefaultRadios"
+                                id="EmpSuspendido"
+                                checked={this.state.buscarEstado==="suspendido"}
+                                onClick={()=>this.EstadoChange("suspendido")}
+                            />
+                            <label
+                                className="custom-control-label"
+                                htmlFor={"EmpSuspendido"}
+                                style={{fontWeight:"bold"}}
+                            >
+                                Suspendidos
+                            </label> 
+                        </div>
+                    </div>
+                    
+
+                    <div className="mt-2">
                         {/* ******************************
                         *****TABLA LISTA DE EMPLEADOS*****
                         **********************************/}

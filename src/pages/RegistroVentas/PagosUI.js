@@ -290,7 +290,8 @@ const PagosUI = props => {
                   data-placement="bottom"
                   title="Efectivo"
                   tabindex="1"
-                  autoFocus
+                  disabled={props.PagoEfectivoUnico}
+                  autoFocus//={props.addEfectivoEnter}
                 />
               </div>
               <div className="pagos__methods">
@@ -519,6 +520,8 @@ const PagosUI = props => {
               className="pagos__boton"
               onClick={props.handlePagar}
               tabindex="3"
+              hidden={props.Total? false : true}
+              disabled={props.TotalPagado >= props.Total && props.ClickPagar == true? false : true}
             >
               PAGAR
             </button>
@@ -527,7 +530,7 @@ const PagosUI = props => {
                 <button
                   className="boton__verdeClaro--letras ml-1 ml-5"
                   onClick={() =>
-                    props.printTicketVenta(props.DetallesVenta, props.Venta)
+                    props.printTicketVenta(props.Venta,props.DetallesVenta )
                   }
                   tabindex="4"
                 >

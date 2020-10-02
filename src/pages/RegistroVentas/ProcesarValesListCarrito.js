@@ -10,7 +10,12 @@ class ProcesarValesListCarrito extends React.Component {
           <table className="table table-hover" /*style={{border:"2px solid #C2C2C2"}}*/>
             <thead>
               <tr>
-                <th>Producto/ Cantidad/ Precio/ Total</th>
+              <th className="tdDetallePreventa" style={{fontSize: '20px'}}>
+                <div className='inputDet'>CANTIDAD</div>
+                <div className='inputDet'>/ PRECIO</div>
+                <div className='inputDet'>/ TOTAL</div>
+                <div className='inputDet'></div>
+              </th>
               </tr>
             </thead>
             <tbody>
@@ -83,7 +88,7 @@ class ProcesarValesListCarrito extends React.Component {
                                 className="inputCantidadDet"
                                 value={DetItem.Cantidad}
                                 onChange={e => this.props.InputCantidadDetalleChange(e, DetItem)}
-                                autoFocus
+                                
                                 // onFocus={() => this.props.setActiveInput(DetItem, "Cantidad")} //cuando esta focus
                               />
                               </div>
@@ -100,7 +105,7 @@ class ProcesarValesListCarrito extends React.Component {
                                 name="PrecioVenta"
                                 className="inputPrecioVentaDet"
                                 // onFocus={()=> this.props.setActiveInput(DetItem, "PrecioVenta")}
-                                // onBlur={()=>this.props.FindPrecioCosto(DetItem)}
+                                onBlur={()=>this.props.FindPrecioCosto(DetItem)}
                               />
                               </div>
                               

@@ -10,8 +10,14 @@ class DetalleProductoCarrito extends React.Component {
           <table className="table table-hover">
             <thead>
               <tr>
-                <th>Producto/ Cantidad/ Precio/ Total</th>
-                
+    <th className="tdDetallePreventa" style={{fontSize: '20px'}}>
+      <div className='inputDet'>CANTIDAD</div>
+      <div className='inputDet'>/ PRECIO</div>
+      <div className='inputDet'>/ TOTAL</div>
+      <div className='inputDet'></div>
+    </th>
+    {/* <th className="cabeceraCarrito">{cabeceraCarrito}</th> */}
+        
               </tr>
             </thead>
             <tbody>
@@ -23,7 +29,7 @@ class DetalleProductoCarrito extends React.Component {
                         ""+DetItem.IdStock+DetItem.IdTipoStock+DetItem.IdProducto+
                         DetItem.IdPresentacion+DetItem.IdPrecioPlantilla+DetItem.IdPrecio+
                         DetItem.IdAlmacen}
-                        bgcolor="#CEF6CE"
+                        bgcolor="#f78b2d"
                         className="trDetallePreventa"
                     >
                       <td style={{ padding: 0 }}>
@@ -72,7 +78,7 @@ class DetalleProductoCarrito extends React.Component {
                                   className="inputCantidadDet"
                                   value={DetItem.Cantidad}
                                   onChange={e => this.props.InputCantidadDetalleChange(e, DetItem)}
-                                  autoFocus
+                                  
                                   onFocus={e => this.props.setActiveInput(e,DetItem, "Cantidad")} //cuando esta focus
                                 />
                               </div>
@@ -198,7 +204,7 @@ class DetalleProductoCarrito extends React.Component {
                                   className="inputCantidadDet"
                                   value={DetItem.Cantidad}
                                   onChange={e => this.props.InputCantidadDetalleChange(e, DetItem)}
-                                  autoFocus
+                                  
                                   onFocus={e => this.props.setActiveInput(e,DetItem, "Cantidad")} //cuando esta focus
                                 />
                               </div>

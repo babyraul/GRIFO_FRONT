@@ -67,6 +67,7 @@ import NewProduct from './pages/NewProduct';
 import Presentaciones from './pages/Presentaciones';
 import AperturarTurnosMovcaja from './componentes/movimientosCaja/AperturarTurnosMovcaja.js';
 import turnosDetalle from './componentes/turnosDetalle/turnosDetalle.js';
+import turnosDetalleList from './componentes/turnosDetalle/turnosDetalleList.js';
 import PreVentaAdd from './componentes/Preventas/PreVentaAdd';
 import PreVentaEdit from './componentes/Preventas/PreVentaEdit';
 import PreventasList from './componentes/Preventas/PreventasList'
@@ -81,7 +82,10 @@ import ProcesarVales from './pages/RegistroVentas/ProcesarVales';
 import PreProcesarValesList from './pages/RegistroVentas/PreProcesarValesList.js';
 import PreProcesarValesEdit from './pages/RegistroVentas/PreProcesarValesEdit.js';
 import FacturacionElectronica from './componentes/FacturacionElectronica/ListaRegistrosVentas';
+
 import Kardex from './componentes/Kardex/Kardex';
+import KardexSC from './componentes/Kardex/KardexSC';
+
 import GuiaRemision from './componentes/GuiaRemision/GuiaRemision';
 import GuiaRemisionList from './componentes/GuiaRemision/GuiaRemisionList';
 import GuiaRemisionEdit from './componentes/GuiaRemision/GuiaRemisionEdit';
@@ -104,7 +108,11 @@ import ReporteVentas from './pages/RegistroVentas/ReporteVentas'
 import ProductosMasVendidos from './pages/ProductosMasVendidos';
 import ReportesStock from './pages/ReportesStocks';
 import MovimientosAlmacen from './componentes/MovimientosAlmacen/MovimientoAlmacenLista';
-
+import StockInicial from './componentes/Kardex/StockInicial';
+import StockInicialSC from './componentes/Kardex/StockInicialSC';
+import VentasPorProducto from './componentes/ReporteVentas/VentasPorProducto';
+import EscogerStockInicial from './componentes/Kardex/EscogerStockInicial';
+import EscogerKardex from './componentes/Kardex/EscogerKardex';
 
 const Sesion = ({children}) => {
   useGetSesion(); // Obtener la sesion y guardarla en la store de Redux
@@ -152,6 +160,7 @@ function App() {
             <RouterConLogin exact path="/presentaciones/:IdProducto" component={Presentaciones} />
             <RouterConLogin exact path="/AperturarTurnosMovcaja/" component={AperturarTurnosMovcaja} />
             <RouterConLogin exact path="/TurnosDetalle/" component={turnosDetalle} />
+            <RouterConLogin exact path="/TurnosDetalleList/" component={turnosDetalleList} title={"Lista deTurnos"}/>
             <RouterConLogin exact path="/productos/edit/:IdProducto" component={NewProduct} />
             <RouterConLogin exact path="/preVentas/add" component={PreVentaAdd} />
             <RouterConLogin exact path="/preVentas/edit/:IdPreventa" component={PreVentaEdit} />
@@ -167,7 +176,11 @@ function App() {
             <RouterConLogin exact path="/procesarvales/PreProcesarValesList" component={PreProcesarValesList} />
             <RouterConLogin exact path="/procesarvales/edit/:IdPreProcesarVales" component={PreProcesarValesEdit} />
             <RouterConLogin exact path="/facturacionelectronica" component={FacturacionElectronica} />
+
+            <RouterConLogin exact path="/escogerkardex" component={EscogerKardex} />
             <RouterConLogin exact path="/kardex" component={Kardex} />
+            <RouterConLogin exact path="/kardexsc" component={KardexSC} />
+
             <RouterConLogin exact path="/guiaRemision" component={GuiaRemision} />
             <RouterConLogin exact path="/guiaRemision/List" component={GuiaRemisionList} />
             <RouterConLogin exact path="/guiaRemision/Edit/:IdGuiaRemision" component={GuiaRemisionEdit} />
@@ -190,8 +203,14 @@ function App() {
             <RouterConLogin exact path="/registrosventas/reportes" component={ReporteVentas} />
             <RouterConLogin exact path="/dashborad/productosmasvendidos" component={ProductosMasVendidos} />
             <RouterConLogin exact path="/movimientosalmacen" component={MovimientosAlmacen} />
+
+            <RouterConLogin exact path="/escogerstockinicial" component={EscogerStockInicial} />
+            <RouterConLogin exact path="/stockinicial" component={StockInicial} />
+            <RouterConLogin exact path="/stockinicialSC" component={StockInicialSC} />
             
             <RouterConLogin exact path="/dashborad/reportesstock" component={ReportesStock} />
+
+            <RouterConLogin exact path="/VentasPorProducto" component={VentasPorProducto} />
                         
             {/*****************************
               *           RUTAS           *

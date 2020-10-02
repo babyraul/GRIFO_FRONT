@@ -1,6 +1,5 @@
 import React, { Component } from "react";
 import PagosUI from "./PagosUI";
-import swal from "sweetalert";
 import {
   IGV,
   ICBPER,
@@ -15,7 +14,7 @@ import {
   CREDITO,
   IVAP,
   PASAPORTE,
-  CARNE_EXTRANJERIA
+  CARNE_EXTRANJERIA,
 } from "../../Global";
 import jsPDF from "jspdf";
 import { Redirect } from "react-router-dom";
@@ -24,6 +23,10 @@ import printTicket from "./Ticket";
 import "react-moment";
 import moment from "moment";
 import calcularVenta from "../../helpers/calcularVenta";
+import Notify from "../../componentes/Notify";
+import { enviaremail } from "../../helpers/funcionesGlobales";
+import printA4, { crearDocPDF } from "../../helpers/A4";
+import PageLoading from "../../componentes/PageLoading";
 
 class Pagos extends Component {
   constructor(props) {
@@ -58,7 +61,15 @@ class Pagos extends Component {
       PlazoCredito: 1,
       Gratuitas: 0.0,
       ISC: 0.0,
-      IVAP: 0.0
+      IVAP: 0.0,
+      BotonPagado: false,
+      ClickPagar: true,
+
+      clicksEnter: 0,
+      MostrarPagina: false,
+      ImprimirA4: false,
+      PagoEfectivoUnico: false,
+      Redondeo: 0
     };
 
     this.handleTipoPago = this.handleTipoPago.bind(this);
@@ -83,6 +94,63 @@ class Pagos extends Component {
     this.handleEnviarVenta = this.handleEnviarVenta.bind(this);
     this.handlePagoEnterKeyUp = this.handlePagoEnterKeyUp.bind(this);
     this.removePago = this.removePago.bind(this);
+    this.handleEnviarEmail = this.handleEnviarEmail.bind(this);
+
+    this.consultarConfiguracioImprimeA4 = this.consultarConfiguracioImprimeA4.bind(this); //Analizar si es posible ponerlo global y en cada impresion revisar
+    this.VerificarRedondeo = this.VerificarRedondeo.bind(this)
+  }
+
+   decimalAdjust(type, value, exp) {
+		// Si el exp es indefinido o cero...
+		if (typeof exp === 'undefined' || +exp === 0) {
+			return Math[type](value);
+		}
+		value = +value;
+		exp = +exp;
+		// Si el valor no es un número o el exp no es un entero...
+		if (isNaN(value) || !(typeof exp === 'number' && exp % 1 === 0)) {
+			return NaN;
+		}
+		// Cambio
+		value = value.toString().split('e');
+		value = Math[type](+(value[0] + 'e' + (value[1] ? (+value[1] - exp) : -exp)));
+		// Volver a cambiar
+		value = value.toString().split('e');
+		return +(value[0] + 'e' + (value[1] ? (+value[1] + exp) : exp));
+	}
+
+  VerificarRedondeo = (VentaCalculada) => {
+    // console.log(VentaCalculada)
+    let totalUnDecimal = this.decimalAdjust('floor',VentaCalculada.Total, -1)// * 100) / 100
+    this.state.Pagos.map((pago) => {
+      if(pago.IdTipoPago == 1 && this.state.Pagos.length == 1){
+        console.log(round(VentaCalculada.Total,2))
+        if( (round(VentaCalculada.Total,2) * 100) % 10 == 0 ){ //numero - Math.floor(numero) == 0
+          console.log("No aplicar redondeo")
+        }else{
+          console.log("Calcular Redondeo entre: ",round(VentaCalculada.Total,2)," - ", totalUnDecimal," = ",round(round(VentaCalculada.Total,2) - totalUnDecimal.toFixed(1),2 ))
+          debugger
+          this.setState({
+            Redondeo: round(round(VentaCalculada.Total,2) - totalUnDecimal.toFixed(1),2 )
+          })
+        }
+      }
+    })
+    debugger
+  }
+
+  consultarConfiguracioImprimeA4 = async() => {
+    this.setState({ loading: true, error: null });
+    try {
+      const response = await fetch(`/api/ventas/revisar/ImprimirA4`);
+      const ImprimirA4 = await response.json();
+      console.log(ImprimirA4.ImprimirA4[0])
+      this.setState({
+        ImprimirA4: ImprimirA4.ImprimirA4[0]
+      })
+    } catch (error) {
+      this.setState({ loading: false, error: error });
+    }
   }
 
   verificarTurno = async () => {
@@ -94,7 +162,7 @@ class Pagos extends Component {
       //console.log(data)
       this.setState({
         loading: false,
-        IdTurno: data.Turno ? data.Turno[0][0].IdTurnoCaja : null
+        IdTurno: data.Turno ? data.Turno[0][0].IdTurnoCaja : null,
       });
       if (this.state.IdTurno === null) {
         this.props.history.push(`/AperturarTurnosMovcaja`);
@@ -106,6 +174,7 @@ class Pagos extends Component {
 
   async componentDidMount() {
     await this.verificarTurno();
+    await this.consultarConfiguracioImprimeA4();
     if (this.state.IdTurno !== null) {
       const IdPreventa = this.state.IdPreventa;
       await this.getPreventa(IdPreventa);
@@ -116,32 +185,30 @@ class Pagos extends Component {
   }
 
   async setTotalPagado(Pagos) {
-   
-      let pagado = await Pagos.map(pago => {
-        if (pago.Monto > 0) {
-          return round(pago.Monto, 2);
-        } else {
-          return 0.0;
-        }
-      });
+    let pagado = await Pagos.map((pago) => {
+      if (pago.Monto > 0) {
+        return round(pago.Monto, 2);
+      } else {
+        return 0.0;
+      }
+    });
 
-      let reducer_pagos = (totalpagos, pagado) => totalpagos + pagado;
+    let reducer_pagos = (totalpagos, pagado) => totalpagos + pagado;
 
-      this.setState({
-        TotalPagado: round(pagado.reduce(reducer_pagos,0), 2)
-      });
-    
+    this.setState({
+      TotalPagado: round(pagado.reduce(reducer_pagos, 0), 2),
+    });
   }
 
   getVuelto() {
     if (this.state.TotalPagado > this.state.Total) {
       let vuelto = this.state.TotalPagado - this.state.Total;
       this.setState({
-        Vuelto: round(vuelto, 2)
+        Vuelto: round(vuelto, 2),
       });
     } else {
       this.setState({
-        Vuelto: 0.0
+        Vuelto: 0.0,
       });
     }
   }
@@ -158,7 +225,8 @@ class Pagos extends Component {
       TotalICBPER: ventaCalculada.ICBPER,
       ISC: ventaCalculada.ISC,
       IVAP: ventaCalculada.IVAP,
-      Gratuitas: ventaCalculada.Gratuitas
+      Gratuitas: ventaCalculada.Gratuitas,
+      MostrarPagina: true,
     });
 
     return;
@@ -190,7 +258,7 @@ class Pagos extends Component {
             : preventa.respuesta[0].TipoDocumentoCliente === DNI &&
               preventa.respuesta[0].IdTipoDocumentoSunat !== FACTURA
             ? preventa.respuesta[0].IdTipoDocumentoSunat
-            : null
+            : null,
       });
     } catch (error) {
       this.setState({ error, isLoading: false });
@@ -199,20 +267,27 @@ class Pagos extends Component {
 
   async getDetallePreventa(IdPreventa) {
     await fetch(`/api/gestionPreventas/detallepreventa/${IdPreventa}`)
-      .then(response => response.json())
-      .then(detallePreventa =>
+      .then((response) => response.json())
+      .then((detallePreventa) =>
         this.setState({
           detallePreventa: detallePreventa.respuesta,
-          isLoading: false
+          isLoading: false,
         })
       )
-      .catch(error => this.setState({ error, isLoading: false }));
+      .catch((error) => this.setState({ error, isLoading: false }));
   }
   handleTipoPago(IdTipoPago) {
     return () => this.addDetallePago(IdTipoPago);
   }
 
   addDetallePago(IdTipoPago) {
+    // console.log(IdTipoPago)
+    if(IdTipoPago == 1)
+      this.setState({
+        PagoEfectivoUnico: !this.state.PagoEfectivoUnico
+      })
+
+
     this.setState({
       Pagos: [
         ...this.state.Pagos,
@@ -224,10 +299,15 @@ class Pagos extends Component {
             IdTipoPago === PAGO_CREDITO
               ? new Date(new Date().setDate(new Date().getDate()))
               : new Date(new Date().setDate(new Date().getDate())),
-          PlazoCredito: IdTipoPago === PAGO_CREDITO && 1
-        }
-      ]
+          PlazoCredito: IdTipoPago === PAGO_CREDITO && 1,
+        },
+      ],
     });
+    //Aqui tengo que hacer la validacion del tipo de pago, si es diferente a EFECTIVO que no haga el redondeo
+    // this.state.Pagos.map(pago => { //Este map puede servir para evaluar si en la lista de pagos hay un tipo de pago diferente a 1
+    //                                  //Si hay, que una variable pase a "Redondeo: false", si solo hay efectivo, es "Redondeo: true"
+    //   return console.log(pago)
+    // })
   }
 
   async updateFechaPago(Index, PlazoCredito) {
@@ -238,17 +318,22 @@ class Pagos extends Component {
     Pagos[Index].FechaPago = await Fecha;
     Pagos[Index].PlazoCredito = Number(PlazoCredito);
     this.setState({
-      Pagos: Pagos
+      Pagos: Pagos,
     });
   }
 
-  async removePago(Index) {    
+  async removePago(Index) {
+    // console.log(Index)
     let Pagos = [...this.state.Pagos];
+    if(Pagos[Index].IdTipoPago == 1)
+      this.setState({
+        PagoEfectivoUnico: !this.state.PagoEfectivoUnico
+      })
     Pagos.splice(Index, 1);
     this.setState({
-      Pagos: Pagos
+      Pagos: Pagos,
     });
-    await this.setTotalPagado(Pagos)
+    await this.setTotalPagado(Pagos);
   }
 
   async handleFocus(event) {
@@ -259,7 +344,7 @@ class Pagos extends Component {
         ({ IdTipoPago }) => IdTipoPago === PAGO_CREDITO
       )
         ? "CRÉDITO"
-        : "CONTADO"
+        : "CONTADO",
     });
   }
 
@@ -267,7 +352,7 @@ class Pagos extends Component {
     let Pagos = [...this.state.Pagos];
     Pagos[Index].Monto = await Monto;
     this.setState({
-      Pagos: Pagos
+      Pagos: Pagos,
     });
     await this.setTotalPagado(this.state.Pagos);
     await this.getVuelto();
@@ -276,18 +361,18 @@ class Pagos extends Component {
     let Pagos = [...this.state.Pagos];
     Pagos[Index].Referencia = Referencia;
     this.setState({
-      Pagos: Pagos
+      Pagos: Pagos,
     });
   }
 
   handleTipoComprobante(TipoComprobante) {
     this.setState({
-      TipoComprobante: TipoComprobante
+      TipoComprobante: TipoComprobante,
     });
   }
   async handleDescuento(e) {
     this.setState({
-      Descuento: Number(e.target.value)
+      Descuento: Number(e.target.value),
     });
 
     await this.getTotales(e.target.value);
@@ -299,7 +384,7 @@ class Pagos extends Component {
 
   async handleObservaciones(e) {
     this.setState({
-      Observaciones: e.target.value
+      Observaciones: e.target.value,
     });
   }
 
@@ -313,7 +398,7 @@ class Pagos extends Component {
       TasaIGV,
       TasaICBPER,
       TasaIVAP,
-      Items: this.state.detallePreventa.map(detalle => {
+      Items: this.state.detallePreventa.map((detalle) => {
         return {
           ValorUnitario: detalle.ValorUnitario,
           Cantidad: detalle.Cantidad,
@@ -325,9 +410,9 @@ class Pagos extends Component {
           IdAfectacionIgv: detalle.IdAfectacionIgv,
           IdPresentacion: detalle.IdPresentacion,
           TipoCambio: detalle.TipoCambio,
-          Gratuito: detalle.Gratuito
+          Gratuito: detalle.Gratuito,
         };
-      })
+      }),
     };
 
     console.log(datosParaCalculo);
@@ -339,25 +424,32 @@ class Pagos extends Component {
 
   async handlePagar() {
     this.setState({
+      BotonPagado: true,
       loading: true,
-      error: null
+      error: null,
     });
+    // if (this.state.BotonPagado) return;
     try {
       if (this.state.TotalPagado < this.state.Total) {
-        swal("ERROR", "Monto Pagado menor al Monto a Pagar", "error");
+        Notify("¡ERROR! Monto Pagado menor al Monto a Pagar");
       } else {
+        this.setState({
+          ClickPagar: false
+        })
+        //Aqui verificar tipo de pago para hacer el redondeo
         const ventacalculada = await this.calcularVenta(this.state.Descuento);
+
         await this.registrarVenta(ventacalculada);
       }
     } catch (error) {
       this.setState({
         loading: false,
-        error: error
+        error: error,
       });
     }
 
     this.setState({
-      loading: false
+      loading: false,
     });
   }
 
@@ -365,6 +457,17 @@ class Pagos extends Component {
     await this.sendxml(IdRegistroVentas);
   }
 
+  async handleEnviarEmail(IdRegistroVenta,DetalleVenta,Venta) {
+    //ENVIAR CORREO *******
+    //traer registro de venta para cuerpo de email
+    const response = await fetch(
+      `/api/configFactElectronica/RegistroVenta/${IdRegistroVenta}`
+    );
+    const dataCorreo = await response.json();
+    var docpdf = await crearDocPDF(DetalleVenta, Venta);
+    await enviaremail(dataCorreo.data[0], docpdf);
+    // FIN ENVIAR CORREO
+  }
   async sendxml(IdRegistroVentas) {
     try {
       const response = await fetch(
@@ -379,6 +482,10 @@ class Pagos extends Component {
   }
 
   async registrarVenta(ventaCalculada) {
+    await this.VerificarRedondeo(ventaCalculada);
+    console.log("ventaCalculada: ",ventaCalculada)
+    console.log("this.state: ",this.state)
+    debugger
     try {
       const response = await fetch("/api/ventas/new", {
         method: "POST",
@@ -403,7 +510,7 @@ class Pagos extends Component {
           Inafectas: ventaCalculada.Inafectas,
           ICBPER: ventaCalculada.ICBPER,
           Exportacion: 0.0,
-          Total: ventaCalculada.Total,
+          Total: ventaCalculada.Total, //ventaCalculada.Total - this.state.Redondeo //Este es el total pagado
           Vuelto: this.state.Vuelto || 0.0,
           Observacion: this.state.Observaciones,
           IGV: ventaCalculada.IGV,
@@ -411,12 +518,15 @@ class Pagos extends Component {
           Gratuitas: ventaCalculada.Gratuitas,
           PorcentajeDescuento: ventaCalculada.PorcentajeDescuento,
           IVAP: ventaCalculada.IVAP,
-          TasaIVAP: ventaCalculada.TasaIVAP
+          TasaIVAP: ventaCalculada.TasaIVAP,
+          TasaISC: ventaCalculada.ISC,
+
+          Redondeo: this.state.Redondeo
         }),
         headers: {
           Accept: "application/json",
-          "Content-Type": "application/json"
-        }
+          "Content-Type": "application/json",
+        },
       });
       this.setState({ isLoading: false });
 
@@ -428,31 +538,61 @@ class Pagos extends Component {
       else if (header._estadoRegistroVentas !== true)
         error = header._estadoRegistroVentas;
       if (error) {
-        swal("ERROR", error, "error");
+        Notify("ERROR " + error, "error");
+        this.setState({
+          ClickPagar: true
+        })
       } else {
         const [{ IdRegistroVenta }] = table_data;
-
+        debugger
         this.setState({ IdRegistroVenta: IdRegistroVenta });
+        
+        await this.registrarPago(IdRegistroVenta);
 
-        this.registrarPago(IdRegistroVenta);
+       
 
         if (this.state.TipoComprobante !== VALE) {
           await this.saveDetalleVenta(ventaCalculada, IdRegistroVenta);
 
-          var [Venta, DetalleVenta] = await Promise.all([
+         let [Venta, DetalleVenta] = await Promise.all([
             this.getVenta(IdRegistroVenta),
             this.getDetalleVenta(IdRegistroVenta),
-            this.handleEnviarVenta(IdRegistroVenta)
-          ]);
+           
+          ]);   
+          //Consultar que imprime, A4 u 80mm (realizar esto en el else también, para vales)
+          console.log("this.state.ImprimirA4.Estado - ",this.state.ImprimirA4.Estado)
+          debugger
+          if (this.state.ImprimirA4.Estado == 1){
+            await printA4(DetalleVenta, Venta);
+            this.props.history.push("/gestionpreventas");
+          } else {
+            await this.printTicketVenta(Venta, DetalleVenta);
+            // await this.printTicketVenta(Venta, DetalleVenta);
+          }
+          // await this.printTicketVenta(Venta, DetalleVenta);     //Aqui imprime por defecto ticket (Descomentar esto y comentar el siguiente si se quiere imprimir por defecto el ticket)
+          // await this.crearDocPDF(Venta, DetalleVenta); //Aqui imprime por defecto A4
+          
+         await this.handleEnviarVenta(IdRegistroVenta)
+         await  this.handleEnviarEmail(IdRegistroVenta,DetalleVenta,Venta)
         } else {
           await this.saveDetalleVale(ventaCalculada, IdRegistroVenta);
-
-          var [Venta, DetalleVenta] = await Promise.all([
+          
+          let  [Venta, DetalleVenta] = await Promise.all([
             this.getVale(IdRegistroVenta),
-            this.getDetalleVale(IdRegistroVenta)
+            this.getDetalleVale(IdRegistroVenta),
           ]);
+          
+          if (this.state.ImprimirA4.Estado == 1){
+            await printA4(DetalleVenta, Venta);
+            this.props.history.push("/gestionpreventas");
+          } else {
+            await this.printTicketVenta(Venta, DetalleVenta);
+            // await this.printTicketVenta(Venta, DetalleVenta);
+          }
+          // await this.printTicketVenta(Venta, DetalleVenta);     //Aqui imprime por defecto ticket (Descomentar esto y comentar el siguiente si se quiere imprimir por defecto el ticket)
+          // await this.crearDocPDF(Venta, DetalleVenta); //Aqui imprime por defecto A4
         }
-       this.printTicketVenta(Venta, DetalleVenta);
+        
       }
     } catch (error) {
       console.log(error);
@@ -461,7 +601,7 @@ class Pagos extends Component {
   }
 
   async saveDetalleVenta(detallesCalculados, IdRegistroVenta) {
-    const Items = detallesCalculados.Items.map(detalle => {
+    const Items = detallesCalculados.Items.map((detalle) => {
       return [
         IdRegistroVenta,
         detalle.IdStock,
@@ -480,7 +620,7 @@ class Pagos extends Component {
         detalle.TasaISC,
         detalle.ValorUnitario,
         detalle.DescuentoSI,
-        detalle.Gratuito
+        detalle.Gratuito,
       ];
     });
 
@@ -490,17 +630,17 @@ class Pagos extends Component {
       const response = await fetch(`/api/ventas/detalles/new`, {
         method: "POST",
         body: JSON.stringify({
-          Items
+          Items,
         }),
         headers: {
           Accept: "application/json",
-          "Content-Type": "application/json"
-        }
+          "Content-Type": "application/json",
+        },
       });
       const respuesta = await response.json();
       this.setState({
-        respuestaDetallesVenta: respuesta.respuesta,
-        isLoading: false
+        // respuestaDetallesVenta: respuesta.respuesta,
+        isLoading: false,
       });
       return respuesta;
     } catch (error) {
@@ -509,7 +649,9 @@ class Pagos extends Component {
   }
 
   async saveDetalleVale(detallesCalculados, IdVale) {
-    const Items = detallesCalculados.Items.map(detalle => {
+    console.log("detallesCalculados: ", detallesCalculados)
+    debugger
+    const Items = detallesCalculados.Items.map((detalle) => {
       return [
         IdVale,
         detalle.IdStock,
@@ -525,30 +667,30 @@ class Pagos extends Component {
         detalle.IGV,
         detalle.ICBPER,
         detalle.IVAP,
-        detalle.TasaISC,
+        detalle.TasaISC, //detalles.TasaISC
         detalle.ValorUnitario,
         detalle.DescuentoSI,
-        detalle.Gratuito
+        detalle.Gratuito,
       ];
     });
-
+    debugger
     console.log(Items);
 
     try {
       const response = await fetch(`/api/ventas/detalles/vales/new`, {
         method: "POST",
         body: JSON.stringify({
-          Items
+          Items,
         }),
         headers: {
           Accept: "application/json",
-          "Content-Type": "application/json"
-        }
+          "Content-Type": "application/json",
+        },
       });
       const respuesta = await response.json();
       this.setState({
-        respuestaDetallesVenta: respuesta.respuesta,
-        isLoading: false
+        // respuestaDetallesVenta: respuesta.respuesta,
+        isLoading: false,
       });
       return respuesta;
     } catch (error) {
@@ -562,9 +704,9 @@ class Pagos extends Component {
       const Venta = await response.json();
       this.setState({
         Venta: Venta.respuesta[0],
-        isLoading: false
+        isLoading: false,
       });
-      swal("¡CORRECTO!", "Venta Registrada", "success");
+      Notify("¡CORRECTO! Venta Registrada");
       return Venta.respuesta[0];
     } catch (error) {
       this.setState({ error, isLoading: false });
@@ -577,7 +719,7 @@ class Pagos extends Component {
       const DetallesVenta = await response.json();
       this.setState({
         DetallesVenta: DetallesVenta.respuesta,
-        isLoading: false
+        isLoading: false,
       });
       return DetallesVenta.respuesta;
     } catch (error) {
@@ -586,14 +728,17 @@ class Pagos extends Component {
   }
 
   async getVale(IdVale) {
+    console.log()
     try {
       const response = await fetch(`/api/vales/get/${IdVale}`);
-      const Venta = response.json();
+      const Venta = await response.json();
       this.setState({
         Venta: Venta.respuesta[0],
-        isLoading: false
+        isLoading: false,
       });
-      swal("¡CORRECTO!", "Venta Registrada", "success");
+      console.log(Venta.respuesta[0])
+      debugger
+      Notify("¡CORRECTO! Venta Registrada");
       return Venta.respuesta[0];
     } catch (error) {
       this.setState({ error, isLoading: false });
@@ -603,11 +748,11 @@ class Pagos extends Component {
   async getDetalleVale(IdVale) {
     try {
       const response = await fetch(`/api/vales/detalles/${IdVale}`);
-      const DetallesVenta = response.json();
+      const DetallesVenta = await response.json();
 
       this.setState({
         DetallesVenta: DetallesVenta.respuesta,
-        isLoading: false
+        isLoading: false,
       });
       return DetallesVenta.respuesta;
     } catch (error) {
@@ -616,40 +761,43 @@ class Pagos extends Component {
   }
 
   registrarPago(IdRegistroVenta) {
-    const DetallesPagos = this.state.Pagos.map(pago => {
+    const DetallesPagos = this.state.Pagos.map((pago) => {
       return [
         IdRegistroVenta,
         pago.IdTipoPago,
         Number(pago.Monto),
         pago.IdTipoPago === PAGO_CREDITO ? "PENDIENTE" : "PAGADO",
         pago.Referencia,
-        pago.FechaPago && moment(pago.FechaPago).format("YYYY-MM-DD")
+        pago.FechaPago && moment(pago.FechaPago).format("YYYY-MM-DD"),
       ];
     });
     if (this.state.TipoComprobante !== VALE) {
       fetch("/api/pagos/new", {
         method: "POST",
         body: JSON.stringify({
-          DetallesPagos
+          DetallesPagos,
         }),
         headers: {
           Accept: "application/json",
-          "Content-Type": "application/json"
-        }
+          "Content-Type": "application/json",
+        },
       })
         .then(this.setState({ isLoading: false }))
-        .then(response => response.json())
-        .then(responseData => {
+        .then((response) => response.json())
+        .then((responseData) => {
           const [[table_data], [header]] = responseData;
           let error = false;
           if (header._estado) error = header._estado;
           else if (header._estadoRegistroVentas !== true)
             error = header._estadoRegistroVentas;
           if (error) {
-            swal("ERROR", error, "error");
+            Notify("ERROR " + error, "error");
+            this.setState({
+              ClickPagar: true
+            })
           }
         })
-        .catch(error => {
+        .catch((error) => {
           console.log(error);
           this.setState({ error, isLoading: false });
         });
@@ -657,26 +805,29 @@ class Pagos extends Component {
       fetch("/api/pagos/vale/new", {
         method: "POST",
         body: JSON.stringify({
-          DetallesPagos
+          DetallesPagos,
         }),
         headers: {
           Accept: "application/json",
-          "Content-Type": "application/json"
-        }
+          "Content-Type": "application/json",
+        },
       })
         .then(this.setState({ isLoading: false }))
-        .then(response => response.json())
-        .then(responseData => {
+        .then((response) => response.json())
+        .then((responseData) => {
           const [[table_data], [header]] = responseData;
           let error = false;
           if (header._estado) error = header._estado;
           else if (header._estadoRegistroVentas !== true)
             error = header._estadoRegistroVentas;
           if (error) {
-            swal("ERROR", error, "error");
+            Notify("ERROR" + error, "error");
+            this.setState({
+              ClickPagar: true
+            })
           }
         })
-        .catch(error => {
+        .catch((error) => {
           console.log(error);
           this.setState({ error, isLoading: false });
         });
@@ -707,9 +858,9 @@ class Pagos extends Component {
         { header: "PRODUCTO", dataKey: "NombreProducto" },
         { header: "PRESENTACIÓN", dataKey: "NombrePresentacion" },
         { header: "PRECIO", dataKey: "PrecioVenta" },
-        { header: "IMPORTE", dataKey: "Importe" }
+        { header: "IMPORTE", dataKey: "Importe" },
       ],
-      theme: "plain"
+      theme: "plain",
     });
     doc.setFontSize(10);
     doc.setFontType("italic");
@@ -725,19 +876,23 @@ class Pagos extends Component {
 
   setRedirect(ruta) {
     this.setState({
-      Redirect: ruta
+      Redirect: ruta,
     });
   }
 
   async printTicketVenta(Venta, DetalleVenta) {
-    printTicket(DetalleVenta, Venta);
+    await printTicket(DetalleVenta, Venta);
     this.props.history.push("/gestionpreventas");
   }
 
   handlePagoEnterKeyUp(event) {
-    if (event.key === "Enter") {
+    
+    if (event.key === "Enter" && this.state.clicksEnter == 0) {
       this.handlePagar();
     }
+    this.setState({
+      clicksEnter: this.state.clicksEnter + 1
+    })
   }
 
   render() {
@@ -746,10 +901,19 @@ class Pagos extends Component {
         <Redirect
           to={{
             pathname: this.state.Redirect,
-            from: this.props.location
+            from: this.props.location,
           }}
         />
       );
+    }
+    if(this.state.MostrarPagina == false){
+      return(
+        <React.Fragment>
+            <div>
+                <PageLoading />
+            </div>
+        </React.Fragment>
+      )
     }
     return (
       <PagosUI

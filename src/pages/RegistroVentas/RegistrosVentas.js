@@ -5,6 +5,7 @@ import parent_icon_header from "../../componentes/images/icons8-barcode-52.png";
 import child_icon_header from "../../componentes/images/icons8-clipboard-52.png";
 import jsPDF from "jspdf";
 import swal from "sweetalert";
+import {loadLogoByRUC} from "../../helpers/funcionesGlobales";
 
 class RegistrosVentas extends Component {
   constructor(props) {
@@ -43,10 +44,13 @@ class RegistrosVentas extends Component {
   }
 
   async getVentas(Mes, Year) {
+    console.log("Mes: ", Mes, " Año: ", Year)
     await fetch(`/api/ventas/lista/${Mes + 1}/${Year}`)
       .then(response => response.json())
-      .then(ventas =>
+      .then(ventas => {
         this.setState({ ventas: ventas.respuesta, isLoading: false })
+        console.log(ventas)
+      }
       )
       .catch(error => this.setState({ error, isLoading: false }));
   }
@@ -69,6 +73,7 @@ class RegistrosVentas extends Component {
       );
       const reportePLE = await response.json();
       this.setState({ reportePLE: reportePLE.respuesta, isLoading: false });
+      console.log('reportePLE', reportePLE)
       return reportePLE;
     } catch (error) {
       this.setState({ error, isLoading: false });
@@ -187,7 +192,7 @@ class RegistrosVentas extends Component {
     this.props.history.push("/registrosventas/reportes");
   }
 
-  handleSavePDF() {
+  handleSavePDF = async() => {
     const mmPageSize = [760, 450];
     const ptPageSize = mmPageSize.map(coord => coord * 2.83465);
 let month = this.state.Mes  + 1
@@ -202,11 +207,16 @@ month = month.toString()
       doc.internal.pageSize.width || doc.internal.pageSize.getWidth();
     doc.setFontSize(14);
     doc.setFontType("bold");
-    doc.text("FORMATO 14.1: REGISTRO DE VENTAS E INGRESOS", 17, 20);
+    doc.text("FORMATO 14.1: REGISTRO DE VENTAS E INGRESOS "+ this.props.sesion.RazonSocial, 17, 20);
+    doc.text("RUC: " + this.state.Ruc, 17, 30);
     doc.setFontType("normal");
-    doc.text("PERÍODO: " + this.state.Year + month.padStart(2, "0") + "00", 17, 30);
-    doc.text("RUC: " + this.state.Ruc, 17, 36);
-    doc.text("APELLIDOS Y NOMBRES, DENOMINACIÓN O RAZÓN SOCIAL: " + this.props.sesion.RazonSocial, 17, 42);
+    doc.text("PERÍODO: " + this.state.Year + month.padStart(2, "0") + "00", 17, 40);
+    
+    // doc.text("APELLIDOS Y NOMBRES, DENOMINACIÓN O RAZÓN SOCIAL: " , 17, 42);
+
+    const logoP = loadLogoByRUC(this.state.Ruc,'logo');
+    const logo = await logoP;
+    doc.addImage(logo, "PNG",pageWidth - 110, 10, 90, 20);
 
     doc.autoTable({
       startY: 50,
@@ -230,12 +240,12 @@ month = month.toString()
             rowSpan : 2,
             styles: { halign: "center", valign: "middle", cellWidth: 32 }
           },
-          {
-            content: "FECHA DE VENCIMIENTO Y/O PAGO",
-            colSpan: 1,
-            rowSpan : 2,
-            styles: { halign: "center", valign: "middle", cellWidth: 32 }
-          },
+          // {
+          //   content: "FECHA DE VENCIMIENTO Y/O PAGO",
+          //   colSpan: 1,
+          //   rowSpan : 2,
+          //   styles: { halign: "center", valign: "middle", cellWidth: 32 }
+          // },
           {
             content: "COMPROBANTE DE PAGO O DOCUMENTO",
             colSpan: 3,
@@ -247,6 +257,32 @@ month = month.toString()
             colSpan: 3,
             styles: { halign: "center", valign: "middle" }
           },
+          {
+            content: "ESTADO DEL COMPROBANTE",
+            colSpan: 1,
+            rowSpan : 2,
+            styles: { halign: "center", valign: "middle" }
+          },
+          {
+            content: "MODALIDAD DE PAGO",
+            colSpan: 1,
+            rowSpan : 2,
+            styles: { halign: "center", valign: "middle" }
+          },
+
+          {
+            content: "CANTIDAD DE DÍAS",
+            colSpan: 1,
+            rowSpan : 2,
+            styles: { halign: "center", valign: "middle" }
+          },
+          {
+            content: "FECHA DE PAGO DEL CRÉDITO",
+            colSpan: 1,
+            rowSpan : 2,
+            styles: { halign: "center", valign: "middle" }
+          },
+
           {
             content: "VALOR FACTURADO DE LA EXPORTACIÓN",
             colSpan: 1,
@@ -385,12 +421,12 @@ month = month.toString()
           valign: "middle",
           overflow: "linebreak"
         },
-        FechaVencimiento: {
-          cellWidth: 35,
-          halign: "right",
-          valign: "middle",
-          overflow: "linebreak"
-        },
+        // FechaVencimiento: {
+        //   cellWidth: 35,
+        //   halign: "right",
+        //   valign: "middle",
+        //   overflow: "linebreak"
+        // },
         TipoComprobante: {
           cellWidth: 20,
           halign: "right"
@@ -415,6 +451,34 @@ month = month.toString()
           cellWidth: 80,
           halign: "right"
         },
+
+
+        Estado:{
+          cellWidth: 32,
+          halign: "right",
+          valign: "middle",
+          overflow: "linebreak"
+        },
+        IdModalidadPago:{
+          cellWidth: 25,
+          halign: "right",
+          valign: "middle",
+          overflow: "linebreak"
+        },
+        CantidadDiasCredito:{
+          cellWidth: 25,
+          halign: "right",
+          valign: "middle",
+          overflow: "linebreak"
+        },
+        FechaPago:{
+          cellWidth: 25,
+          halign: "right",
+          valign: "middle",
+          overflow: "linebreak"
+        },
+
+
         Exportacion: {
           cellWidth: 30,
           halign: "right"
@@ -424,31 +488,31 @@ month = month.toString()
           halign: "right"
         },
         Exoneradas: {
-          cellWidth: 30,
+          cellWidth: 25,
           halign: "right"
         },
         Inafectas: {
-          cellWidth: 30,
+          cellWidth: 25,
           halign: "right"
         },
         ISC: {
-          cellWidth: 30,
+          cellWidth: 25,
           halign: "right"
         },
         IGV: {
-          cellWidth: 30,
+          cellWidth: 25,
           halign: "right"
         },
         ICBPER: {
-          cellWidth: 30,
+          cellWidth: 25,
           halign: "right"
         },
         Total: {
-          cellWidth: 30,
+          cellWidth: 25,
           halign: "right"
         },
         TipoCambio: {
-          cellWidth: 30,
+          cellWidth: 25,
           halign: "right"
         },
         FechaComprobanteModificado: {
@@ -472,16 +536,19 @@ month = month.toString()
       columns: [
         { header: "CUO", dataKey: "CodigoUnicoOperacion" },
         { header: "EMISIÓN", dataKey: "FechaEmision" },
-        { header: "VENCIMIENTO", dataKey: "FechaVencimiento" },
+        // { header: "VENCIMIENTO", dataKey: "FechaVencimiento" },
         { header: "TIPO COMPROB.", dataKey: "TipoComprobante" },
         { header: "SERIE", dataKey: "Serie" },
         { header: "NÚMERO", dataKey: "NumeroComprobante" },
         { header: "TIPO CLIENTE", dataKey: "TipoDocumentoCliente" },
-        {
-          header: "NRO. DOCUMENTO",
-          dataKey: "NroTipoDocumentoCliente"
-        },
+        { header: "NRO. DOCUMENTO", dataKey: "NroTipoDocumentoCliente" },
         { header: "RAZÓN SOCIAL", dataKey: "RazonSocial" },
+
+        { header: "ESTADO DEL COMPROBANTE", dataKey: "Estado" },
+        { header: "MODALIDAD DE PAGO", dataKey: "IdModalidadPago" },
+        { header: "DIAS DE CREDITO", dataKey: "CantidadDiasCredito" },
+        { header: "FECHA DE PAGO DEL CREDITO", dataKey: "FechaPago" },
+        
         { header: "EXPORTACIÓN", dataKey: "Exportacion" },
         { header: "GRAVADAS", dataKey: "Gravadas" },
         { header: "EXONERADAS", dataKey: "Exoneradas" },

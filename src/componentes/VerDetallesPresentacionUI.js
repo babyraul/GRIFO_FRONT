@@ -188,52 +188,152 @@ function getPresentacionData(
 }
 function listPrecios(
   data,
-  onClick,
+  // onClick,
   onDelete,
-  IdPresentacion,
-  AfectacionProducto
+  // IdPresentacion,
+  AfectacionProducto,
+  handleNombrePrecio,
+  handlePrecio,
+  handlePrecioIGV,
+  handleCantidad,
+  handlePorcentaje,
+  handleObservacionesPrecio,
+  actualizarPrecio2
+  // listMonedas
 ) {
   return data.map(precio => {
     return (
       <>
         <tr key={precio.IdPrecio}>
-          <td>{precio.Nombre}</td>
           <td>
-            {precio.Precio.toLocaleString("en", {
-              minimumFractionDigits: 2,
-              maximumFractionDigits: 2
-            })}
+            {/* {precio.Nombre} */}
+            <input
+              name="NombrePrecio"
+              onChange={e => handleNombrePrecio(e,precio)}
+              defaultValue={precio.Nombre}
+              className="input__lineaTablePrecios"
+              disabled
+              // readOnly
+              type="text"
+            />
+            </td>
+          <td>
+            {/* {precio.Precio.toLocaleString("en", {minimumFractionDigits: 2, maximumFractionDigits: 2})} */}
+            <input
+              name="Precio"
+              onChange={e => handlePrecio(e,precio)}
+              value={
+                precio.Precio &&
+                precio.Precio.toLocaleString("en", {
+                  minimumFractionDigits: 2,
+                  maximumFractionDigits: 2
+                })
+              }
+              className="input__lineaTablePrecios"
+              required
+              type="text"
+            />
           </td>
           {AfectacionProducto && (
             <td>
-              {parseFloat(precio.PrecioIGV).toLocaleString("en", {
-                minimumFractionDigits: 2,
-                maximumFractionDigits: 2
-              })}
+              {/* {parseFloat(precio.PrecioIGV).toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2})} */}
+              <input
+                name="PrecioIGV"
+                onChange={e => handlePrecioIGV(e,precio)}
+                value={
+                  precio.PrecioIGV &&
+                  precio.PrecioIGV.toLocaleString("en", {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                  })
+                }
+                className="input__lineaTablePrecios"
+                required
+                type="text"
+              />
             </td>
           )}
-          <td>{precio.Abreviatura}</td>
-          <td>{precio.Cantidad}</td>
+          {precio.IdPrecioPlantilla !== 1 && (
           <td>
-            <button
-              type="button"
-              className="boton__outline-pequeno--y  mr-3 pr-2"
-              onClick={onClick(precio.IdPrecio, IdPresentacion)}
-              data-toggle="collapse"
-              href="#multiCollapseExample2"
-              role="button"
-              aria-expanded="false"
-              aria-controls="multiCollapseExample2"
-            >
-              <i className="fa fa-edit"></i>
-            </button>
-            <button
-              type="button"
-              className="boton__outline-pequeno--r"
-              onClick={onDelete(precio.IdPrecio)}
-            >
-              <i class="fas fa-trash-alt"></i>
-            </button>
+            <input
+              name="PorcentajePrecio"
+              onChange={e => handlePorcentaje(e, precio)}
+              value={precio.Porcentaje}
+              className="input__lineaTablePrecios"
+              style={{width: 30}}
+              type="text"
+              required
+            />
+          </td>)}
+          {precio.IdPrecioPlantilla === 1 && (
+          <td>
+            -
+          </td>)}
+          <td>
+            <input
+                // name="PorcentajePrecio"
+                // onChange={e => handlePorcentaje(e, precio)}
+                value={precio.Abreviatura}
+                className="input__lineaTablePrecios"
+                type="text"
+                disabled
+                // required
+              />
+            {/* {precio.Abreviatura} */}
+            {/* {listMonedas(
+              precio.precio.IdMoneda,
+              precio.monedas,
+              precio.handleMoneda
+            )} */}
+            </td>
+          <td>
+            {/* {precio.Cantidad} */}
+            <input
+              name="CantidadPrecio"
+              onChange={e => handleCantidad(e,precio)}
+              defaultValue={precio.Cantidad}
+              className="input__lineaTablePrecios"
+              style={{width: 30}}
+              type="text"
+            />
+          </td>
+          {/* <td>
+            <textarea
+              name="Observaciones"
+              defaultValue={precio.Observaciones}
+              onChange={e => handleObservacionesPrecio(e,precio)}
+              className="input__lineaTablePrecios"
+              rows="3"
+              type="text"
+            />
+            </td> */}
+          <td>
+            <div className="d-flex justify-content-start">
+              <button 
+                className="boton__outline-pequenoPreciosList pr-2" 
+                onClick={e => actualizarPrecio2(e,precio)}>
+                Actualizar
+              </button>
+              {/* <button
+                type="button"
+                className="boton__outline-pequeno--y  mr-3 pr-2"
+                onClick={onClick(precio.IdPrecio, IdPresentacion)}
+                data-toggle="collapse"
+                href="#multiCollapseExample2"
+                role="button"
+                aria-expanded="false"
+                aria-controls="multiCollapseExample2"
+              >
+                <i className="fa fa-edit"></i>
+              </button> */}
+              <button
+                type="button"
+                className="boton__outline-pequeno--r"
+                onClick={onDelete(precio.IdPrecio)}
+              >
+                <i class="fas fa-trash-alt"></i>
+              </button>
+            </div>
           </td>
         </tr>
       </>
@@ -314,7 +414,9 @@ function VerDetallesPresentacionUI(props) {
             role="tabpanel"
             aria-labelledby="pills-precios-tab"
           >
-            <div className="card-body">
+            <h6 className="ml-4" style={{fontSize: '12px',color: 'red'}}>*No se olviden darle al botón 'Actualizar' una vez haya modificado un precio. (hacer esto por precio)</h6>
+            <h6 className="ml-4" style={{fontSize: '12px',color: 'red'}}>*Si la tabla no muestra la columna IGV es porque el producto es exonerado o inafecto.</h6>
+            <div className="card-body" style={{padding: 0}}>
               <div align="right" className="mb-1 mr-3">
                 <button
                   className="boton__Rojo mr-2"
@@ -348,37 +450,54 @@ function VerDetallesPresentacionUI(props) {
                     name={"Precios de " + props.presentacion.Nombre}
                   >
                     <ExcelColumn label="Nombre del Precio" value="Nombre" />
-                    <ExcelColumn label="Precio" value="Precio" />
-                    <ExcelColumn label="IGV" value="IGV" />
+                    <ExcelColumn label="Precio sin IGV" value="Precio" />
+                    <ExcelColumn label="Precio con IGV" value="IGV" />
+                    <ExcelColumn label="Porcentaje" value="Porcentaje" />
+                    <ExcelColumn label="Cantidad" value="Cantidad" />
                     <ExcelColumn label="Moneda" value="Abreviatura" />
+                    <ExcelColumn label="Observación" value="Observaciones" />
                   </ExcelSheet>
                 </ExcelFile>
               </div>
+              {/* Cambiar aqui la vista de los precios */}
               <table id="precios-to-xls" className="table table-hover">
                 <thead>
                   <tr>
-                    <th scope="col">Nombre</th>
-                    <th scope="col">Precio sin IGV</th>
+                    <th scope="col">NombreDelPrecio</th>
+                    <th scope="col">P.SinIGV</th>
                     {props.AfectacionProducto && (
-                      <th scope="col">Precio con IGV</th>
+                      <th scope="col">P.ConIGV</th>
                     )}
-                    <th scope="col">Moneda</th>
-                    <th scope="col">Cantidad</th>
-                    <th scope="col"></th>
+                    {props.precio.IdPrecioPlantilla !== 1 && (
+                      <th scope="col">PCT (%)</th>
+                    )}
+                    <th scope="col">Mon.</th>
+                    <th scope="col">Cant.</th>
+                    {/* <th scope="col">Observaciones</th> */}
+                    <th scope="col" text-align="center">Acciones</th>
                   </tr>
                 </thead>
                 <tbody>
                   {listPrecios(
                     props.precios,
-                    props.onClick,
+                    // props.onClick,
                     props.handleOnDeletePrecio,
-                    props.presentacion.IdPresentacion,
-                    props.AfectacionProducto
+                    // props.presentacion.IdPresentacion,
+                    props.AfectacionProducto,
+
+                    props.handleNombrePrecio,
+                    props.handlePrecio,
+                    props.handlePrecioIGV,
+                    props.handleCantidad,
+                    props.handlePorcentaje,
+                    props.handleObservacionesPrecio,
+                    props.actualizarPrecio2
+                    // props.listMonedas
                   )}
                 </tbody>
               </table>
 
-              <form onSubmit={props.actualizarPrecio}>
+              {/* <form onSubmit={props.actualizarPrecio}>
                 <div
                   className="collapse multi-collapse mr-5 ml-5"
                   id="multiCollapseExample2"
@@ -443,6 +562,7 @@ function VerDetallesPresentacionUI(props) {
                         value={props.precio.Porcentaje}
                         className="input__linea"
                         type="text"
+                        required
                       />
                     </div>
                   )}
@@ -494,7 +614,7 @@ function VerDetallesPresentacionUI(props) {
                     </BotonLetras>
                   </div>
                 </div>
-              </form>
+              </form> */}
             </div>
           </div>
           <div

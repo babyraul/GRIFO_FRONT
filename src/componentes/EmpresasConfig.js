@@ -132,6 +132,7 @@ toggleRow(firstName) {
     }
 
     handleChangeCheckBox = (e)=>{
+        console.log(e.target.name, " - ", e.target.checked)
         this.setState({
             [e.target.name]: e.target.checked
         });

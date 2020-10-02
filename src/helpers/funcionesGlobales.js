@@ -1,6 +1,38 @@
 import matchSorter from "match-sorter";
 
+
+export const enviaremail= async(data, docpdf) => {
+  try {
+      var blob = await docpdf.output('blob');
+      debugger
+      console.log("Data", data);
+      // adjuntar blob al formdata
+      let form=new FormData();
+      form.append('pdf',blob,'mi.pdf');
+      form.append('data',JSON.stringify( { tipo:'CE', data:data } ) );
+      let config = {
+        method:'POST',
+        body: form
+      }
+      const res = await fetch(`${process.env.REACT_APP_API_FACTURADOR_URL}/sendemail`, config);
+
+      const rpta = res.ok;
+
+      if(rpta) {
+        console.log("correo enviado safisfactoriamente...")
+        return true;
+      }
+
+  } catch (error) {
+    console.error(error.message)
+    this.setState({ error, isLoading: false });
+    return false;
+  }
+}
+
 export const loadLogoByRUC = async(RUC,tipoImagen) => {
+  debugger
+  console.log("cnn", process.env.REACT_APP_API_FACTURADOR_URL)
     return new Promise(resolve => {
       let img = new Image();
       img.onload = () => resolve(img);
@@ -9,30 +41,48 @@ export const loadLogoByRUC = async(RUC,tipoImagen) => {
     });
   }
   
-  export const loadImagePublic = (url)=> {
-    return new Promise(resolve => {
-      let img = new Image();
-      img.onload = () => resolve(img);
-      img.crossOrigin = "anonymous";
-      img.src = url;
-    });
-  }
 
-  /**
-   * Devuelve un simple objeto de configuracion de columna para React Table
-   * 
-   * @param {String} key - Nombre exacto del atributo del objeto
-   * @param {String} NombreMostrar - Nombre que se va a mostrar en el header de la tabla
-   * @param {Object} style - Estilos a aplicar a columna
-   */
-  export const simpleReactTableColumn = (key, NombreMostrar=key, style={ alignSelf: "center", paddingInline: "20px" }) => {
-    return {
-      Header: NombreMostrar,
-      accessor: key,
-      filterMethod: (filter, rows) =>
-        matchSorter(rows, filter.value, { keys: [key] }),
-      filterAll: true,
-      style: style
-    }
-  }
- 
+export const loadImagePublic = (url) =>
+  fetch(url)
+    .then((response) => response.blob())
+    .then(
+      (blob) =>
+        new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onloadend = () => resolve(reader.result);
+          reader.onerror = reject;
+          reader.readAsDataURL(blob);
+        })
+    );
+
+
+export const getLoadImage = (url) => {
+  return new Promise((resolve) => {
+    let img = new Image();
+    img.onload = () => resolve(img);
+    //img.crossOrigin = "anonymous";
+    img.src = url;
+  });
+};
+
+/**
+ * Devuelve un simple objeto de configuracion de columna para React Table
+ *
+ * @param {String} key - Nombre exacto del atributo del objeto
+ * @param {String} NombreMostrar - Nombre que se va a mostrar en el header de la tabla
+ * @param {Object} style - Estilos a aplicar a columna
+ */
+export const simpleReactTableColumn = (
+  key,
+  NombreMostrar = key,
+  style = { alignSelf: "center", paddingInline: "20px" }
+) => {
+  return {
+    Header: NombreMostrar,
+    accessor: key,
+    filterMethod: (filter, rows) =>
+      matchSorter(rows, filter.value, { keys: [key] }),
+    filterAll: true,
+    style: style,
+  };
+};

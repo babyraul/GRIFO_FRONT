@@ -3,6 +3,7 @@ import {Link} from 'react-router-dom';
 import PageLoading from '../PageLoading';
 import ClienteForm from "./ClientesForm";
 import { async } from 'q';
+import swal from "sweetalert";
 
 class ClientesEditar extends React.Component{
     constructor(){
@@ -348,7 +349,15 @@ class ClientesEditar extends React.Component{
 
     handleSubmit= async (e) => {
         e.preventDefault();
-        this.actualizarCliente();
+        if(this.state.form.NroTipoDocumento === "" || !this.state.form.NroTipoDocumento){
+            swal({
+                title: 'Atención',
+                text: `El cliente debe tener nro de documento`,
+                icon:'info'
+              })
+        }else{
+            this.actualizarCliente();
+        }
     };
 
     handleSubmitVolver= async (e) => {
