@@ -21,15 +21,21 @@ class GestionPreventas extends Component {
     this.handleOnDeletePreventa = this.handleOnDeletePreventa.bind(this);
     this.handleSavePDF = this.handleSavePDF.bind(this);
     this.handleCalendar = this.handleCalendar.bind(this);
+    this.getPreventas = this.getPreventas.bind(this);
   }
   componentDidMount() {
     this.getPreventas(this.state.FechaPreventas);
+    this.intervalo=setInterval(this.getPreventas,5000)
   }
 
-  getPreventas(FechaPreventas) {
+  componentWillUnmount(){
+    clearInterval(this.intervalo)
+  }
+
+  async getPreventas(FechaPreventas) {
     var FechaPreventas = moment(FechaPreventas).format("YYYY-MM-DD");
 
-    fetch(`/api/gestionpreventas/preventas/list/${FechaPreventas}`)
+    await fetch(`/api/gestionpreventas/preventas/list/${FechaPreventas}`)
       .then(response => response.json())
       .then(preventas =>
         this.setState({

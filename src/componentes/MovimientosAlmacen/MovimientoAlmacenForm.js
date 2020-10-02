@@ -5,6 +5,7 @@ import SearchItem from '../Compras/SearchItem'
 import NumericInput from 'react-numeric-input';
 import ListaOC from '../Compras/OrdenCompraListSearch'
 import Modal from '../clientes/ClienteModal';
+import ModalProveedor from "../clientes/ClienteModal";
 
 import { 
     BotonEditar, 
@@ -13,8 +14,11 @@ import {
     BotonLetras,
     BotonAddCliente, 
     BotonAddProveedor,
-    BotonAddPequeño
+    BotonAddPequeño,
+    BotonSearchProveedor
 } from '../Plantillas/Botones'
+import ProveedorNuevo from "../Proveedores/ProveedorNuevo";
+import ProveedoresListaSearch from "../Proveedores/ProveedoresListaSearch";
 
 
 
@@ -102,6 +106,50 @@ class MovimientoAlmacenForm extends React.Component {
                                             )    
                                         })}
                                     </select>
+                                </div>
+                            </div>
+
+                            <div className="form-row">
+                                <div className="form-group">
+                                    <label htmlFor="IdTipoTransaccionAlmacen">Proveedor</label>
+                                    <select className="selectpicker form-control" 
+                                            id="IdProveedor" 
+                                            value={this.props.form.IdProveedor}
+                                            onChange={this.props.handleChangeProveedor}
+                                    >
+                                        <option 
+                                            key={this.props.form.IdProveedor} 
+                                            value={null}
+                                        >SELECCIONAR
+                                        </option>
+                                        {this.props.dataListaProveedores.map(item=>{
+                                            return(
+                                                <option  
+                                                    key={item.IdProveedor} 
+                                                    value={item.IdProveedor} 
+                                                    title={item.NombreComercial} 
+                                                >{item.NombreComercial}
+                                                </option>
+                                            )    
+                                        })}
+                                    </select>
+                                </div>
+
+                                <div className="col-3 mt-4">
+                                        <BotonAddProveedor
+                                            type="button"
+                                            name="BtnAddProveedor"
+                                            className="mr-2 mt-2"
+                                            onClick={this.props.handleClickNuevoProveedor}
+                                            title="agregar proveedor"
+                                        />
+                                        <BotonSearchProveedor
+                                            type="button"
+                                            name="BtnAddProveedor"
+                                            className="mt-2"
+                                            onClick={this.props.handleClickBuscarProveedor}
+                                            title="buscar proveedor"                                                
+                                        />
                                 </div>
                             </div>
                             
@@ -265,6 +313,26 @@ class MovimientoAlmacenForm extends React.Component {
                         form = {this.props.form}
                     />
                 </Modal>
+
+                {
+                    this.props.form.accion === 'NuevoProveedor' ?
+                    <ModalProveedor  isOpen={this.props.form.modalProveedorIsOpen} onClose={this.props.handleCloseModalProv}
+                                    title="NUEVO PROVEEDOR" >
+                        <ProveedorNuevo
+                            onClose={this.props.handleCloseModalProv} 
+                            NumeroDocumento={this.props.form.Ruc}
+                            AsignarValorDoc = {this.props.AsignarValorDoc}
+                            sw = 'oc_nuevo'
+                        />
+                    </ModalProveedor> :
+                    <ModalProveedor  isOpen={this.props.form.modalProveedorIsOpen} onClose={this.props.handleCloseModalProv}
+                                    title="BUSCAR PROVEEDOR" >
+                        <ProveedoresListaSearch 
+                            onClose={this.props.handleCloseModalProv}
+                            form = {this.props.form}
+                        />
+                    </ModalProveedor>
+                }
     
             </div>
         )

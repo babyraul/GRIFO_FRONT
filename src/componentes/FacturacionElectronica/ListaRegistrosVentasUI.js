@@ -5,9 +5,14 @@ import matchSorter from "match-sorter";
 import ReactExport from "react-data-export";
 import "react-moment";
 import moment from "moment";
+import SelectSucursal from '../PuntoVenta/SucursalesLista';
+import PageLoading from '../PageLoading';
 
-import MonthPickerInput from "react-month-picker-input";
+
+// import MonthPickerInput from "react-month-picker-input";
 import("react-month-picker-input/dist/react-month-picker-input.css");
+
+
 
 const ExcelFile = ReactExport.ExcelFile;
 const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
@@ -41,9 +46,26 @@ function getDataExportExcel(dataSet) {
           width: { wpx: 100 }
         },
         {
-          title: "TipoDocumentoCliente",
+          title: "Modalidad de Pago",
           width: { wpx: 100 }
         },
+        {
+          title: "Cantidad de Días",
+          width: { wpx: 100 }
+        },
+        {
+          title: "Fecha Pago Crédito",
+          width: { wpx: 100 }
+        },
+        {
+          title: "Estado del Comprobante",
+          width: { wpx: 100 }
+        },
+        
+        // {
+        //   title: "TipoDocumentoCliente",
+        //   width: { wpx: 100 }
+        // },
         {
           title: "NroTipoDocumentoCliente",
           width: { wpx: 120 }
@@ -82,6 +104,14 @@ function getDataExportExcel(dataSet) {
         },
         {
           title: "Total",
+          width: { wpx: 100 }
+        },
+        {
+          title: "Redondeo",
+          width: { wpx: 100 }
+        },
+        {
+          title: "TotalRedondeo",
           width: { wpx: 100 }
         },
         {
@@ -145,11 +175,35 @@ function getDataExportExcel(dataSet) {
             }
           },
           {
-            value: row.TipoDocumentoCliente,
+            value: row.IdModalidadPago,
             style: {
               fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
             }
           },
+          {
+            value: row.CantidadDiasCredito,
+            style: {
+              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+            }
+          },
+          {
+            value: row.FechaPago,
+            style: {
+              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+            }
+          },
+          {
+            value: row.Estado,
+            style: {
+              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+            }
+          },
+          // {
+          //   value: row.TipoDocumentoCliente,
+          //   style: {
+          //     fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+          //   }
+          // },
           {
             value: row.NroTipoDocumentoCliente,
             style: {
@@ -211,6 +265,18 @@ function getDataExportExcel(dataSet) {
             }
           },
           {
+            value: row.Redondeo || 0.0,
+            style: {
+              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+            }
+          },
+          {
+            value: row.TotalRedondeo || 0.0,
+            style: {
+              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+            }
+          },
+          {
             value: row.TipoCambio,
             style: {
               fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
@@ -247,6 +313,7 @@ function getDataExportExcel(dataSet) {
 }
 
 function getCEAnulacion(row) {
+  debugger
   return {
     cabecera:
     {
@@ -261,6 +328,7 @@ function getCEAnulacion(row) {
     items: [
       {
         TipoComprobante: row.CodTipoComprobante,
+        FechaEmision: row.FechaEmision,
         Serie: row.Serie,
         NroComprobante: row.NumeroComprobante,
         Motivo: "CANCELACION",
@@ -279,20 +347,34 @@ const RegistrosVentasUI = props => {
   if (props.reportePLE) {
     var dataExport = getDataExportExcel(props.reportePLE);
   }
-
   return (
     <>
-      <div className="m-5">
+      <div 
+          style={{
+            alignContent: 'center',
+            marginTop: 20,
+            marginRight: 30,
+            marginLeft: 30,
+            marginBottom: 20
+          }}      
+      >
         <div className="d-flex justify-content-end">
           <div className="p-1">
-            <MonthPickerInput
+          <input 
+              name="fechaBusqueda" 
+              onChange={props.handlefechaBusquedaChange}
+              value={props.fechaBusqueda}
+              className="input__linea" 
+              type="date"  
+          />
+            {/* <MonthPickerInput //Cambiar formato de fecha (no por mes sino por día)
               year={props.Year}
               month={props.Mes}
               onChange={props.handleMonthPickerChange}
               closeOnSelect="true"
               lang="es"
               mode="calendarOnly"
-            />
+            /> */}
           </div>
           {/* <div className="p-1">
             <button className="btn btn-outline-warning" 
@@ -300,11 +382,12 @@ const RegistrosVentasUI = props => {
               {<i className="fas fa-file-export"></i>}
             </button>
           </div> */}
-          <div className="p-1">
+          <div className="p-1" >
             <button
-              className="btn btn-outline-danger ml-1 mr-1"
-              onClick={props.pdfViewer}
+              className="btn btn-outline-danger"
+              onClick={e => props.pdfViewer(props.reportePLE)}
               title="Exportar a PDF"
+              hidden={!props.mostrarBotonesImpresion} disabled={!props.mostrarBotonesImpresion}
             >
               {<i className="fas fa-file-pdf"></i>}
             </button>
@@ -316,16 +399,31 @@ const RegistrosVentasUI = props => {
                 <button
                   className="btn btn-outline-success"
                   title="Exportar a Excel"
+                  hidden={!props.mostrarBotonesImpresion} disabled={!props.mostrarBotonesImpresion}
                 >
                   <i className="fas fa-file-excel"></i>
                 </button>
               }
               filename="ReporteVentas"
+              
             >
               <ExcelSheet dataSet={dataExport} name="Ventas"></ExcelSheet>
             </ExcelFile>
           </div>
         </div>
+        <div className="row">
+              <div className="col-7">
+                Sucursal:
+                <SelectSucursal 
+                    id={props.IdSucursal}
+                    dataSucursales = {props.dataSucursales}
+                    SucursalChange = {props.SucursalChange}
+                    disabled = {props.FiltrarSucursal}
+                />
+              </div>
+        </div>
+
+
         <ReactTable
           id="ventas"
           data={props.ventas}
@@ -337,7 +435,7 @@ const RegistrosVentasUI = props => {
             {
               columns: [
                 {
-                  Header: "Opcioness",
+                  Header: "Opciones",
                   id: "IdRegistroVenta",
                   width: 280,
                   accessor: d => d.IdRegistroVenta,
@@ -361,7 +459,7 @@ const RegistrosVentasUI = props => {
                         <button
                           className="btn btn-primary"
                           title="Enviar a Operador"
-                          disabled={f.original.EstadoCE === "Aceptado" && "true"}
+                          disabled={f.original.EstadoCE === "Aceptado" || f.original.EstadoCE === "Anulado" && "true"}
                           onClick={props.handleEnviarVenta(
                             f.original.IdRegistroVenta
                           )}
@@ -381,7 +479,7 @@ const RegistrosVentasUI = props => {
                         <a
                           className="btn btn-outline-success ml-1 "
                           disabled="true"
-                          target="_blank"
+                          target="blank"
                           href={`${process.env.REACT_APP_API_FACTURADOR_URL}/download/xml/${f.original.Ruc}-${f.original.CodigoTipoComprobante}-${f.original.Serie}-${f.original.NumeroComprobante}`}
                           title="Descargar XML"
                         >
@@ -390,7 +488,7 @@ const RegistrosVentasUI = props => {
 
                         <a
                           className="btn btn-outline-success ml-1"
-                          target="_blank"
+                          target="blank"
                           href={`${process.env.REACT_APP_API_FACTURADOR_URL}/download/cdr/${f.original.Ruc}-${f.original.CodigoTipoComprobante}-${f.original.Serie}-${f.original.NumeroComprobante}`}
                           title="Descargar CDR"
                         >
@@ -399,7 +497,7 @@ const RegistrosVentasUI = props => {
 
                         <button
                           className="btn btn-outline-danger ml-1"
-                          title="Descargar PDF"
+                          title="Imprimir PDF"
                           onClick={
                             props.handleDescargarPDF(f.original.IdRegistroVenta)
                           }
@@ -409,6 +507,7 @@ const RegistrosVentasUI = props => {
                         
                         <button
                           className="btn btn-info ml-1"
+                          disabled={f.original.EstadoCE === "Anulado" && "true"}
                           title="Enviar Correo"
                           // hidden={f.original.EstadoCE === "Pendiente"? "hidden" : ""}
                           onClick={
@@ -651,6 +750,49 @@ const RegistrosVentasUI = props => {
                   }
                 },
                 {
+                  Header: "Redondeo",
+                  id: "Redondeo",
+                  accessor: d => d.Redondeo == null ? '0.00':d.Redondeo.toLocaleString("en", { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
+                  filterMethod: (filter, rows) =>
+                    matchSorter(rows, filter.value, {
+                      keys: ["Redondeo"]
+                    }),
+                  filterAll: true,
+                  getProps: (state, rowInfo, column) => {
+                    return {
+                      style: {
+                        textAlign: "right",
+                        background:
+                          rowInfo && rowInfo.row.Estado === "ANULADA"
+                            ? "#ffcccc"
+                            : null
+                      }
+                    };
+                  }
+                },
+                {
+                  Header: "TotalRedondeo",
+                  id: "TotalRedondeo",
+                  accessor: d => d.TotalRedondeo.toLocaleString("en", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) ? d.TotalRedondeo.toLocaleString("en", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : 0.0,
+                  filterMethod: (filter, rows) =>
+                    matchSorter(rows, filter.value, {
+                      keys: ["TotalRedondeo"]
+                    }),
+                  filterAll: true,
+                  getProps: (state, rowInfo, column) => {
+                    return {
+                      style: {
+                        textAlign: "right",
+                        background:
+                          rowInfo && rowInfo.row.Estado === "ANULADA"
+                            ? "#ffcccc"
+                            : null
+                      }
+                    };
+                  }
+                },
+
+                {
                   Header: "Gravadas",
                   id: "Gravadas",
                   accessor: d => d.Gravadas.toLocaleString("en", { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
@@ -784,7 +926,7 @@ const RegistrosVentasUI = props => {
           className="-striped -highlight"
           previousText="Anterior"
           nextText="Siguiente"
-          noDataText="No se encontraron registros"
+          noDataText="Lista vacía"
           loadingText="Cargando..."
           ofText="de"
           rowsText="filas"

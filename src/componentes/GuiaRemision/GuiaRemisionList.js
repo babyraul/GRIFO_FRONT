@@ -218,19 +218,16 @@ class Empresas extends React.Component{
         let x=7
         let y=32
 
-        let logo
-        await Promise.all([
-          await this.obtenerGuiaRemisionPorId(IdGuiaRemision),
-      ]).then(async()=>{
-        const logoP = loadLogoByRUC(this.state.dataSucursal[0].Ruc, "logo"); //Cambiar por Files/Logos
-        logo = await logoP;
-      })
-
-
+        await this.obtenerGuiaRemisionPorId(IdGuiaRemision)
+        let logoP = await loadLogoByRUC(this.state.dataSucursal[0].Ruc, "logo"); //Cambiar por Files/Logos
+        let logo = await logoP;
         
+
+      
+        debugger;
         // console.log(this.state.dataGuia.GuiaRemision[0].SerieGR)
         //Capturar la data y construir el pdf
-        // console.log(this.state.dataGuia.GuiaRemision)
+        console.log(this.state.dataGuia.GuiaRemision)
         const nombreArchivo = this.state.dataGuia.GuiaRemision[0].SerieGR + "-" + this.state.dataGuia.GuiaRemision[0].NumeroComprobanteGR;
         let seNum = nombreArchivo.slice(1,-8)
         // console.log(seNum)
@@ -562,7 +559,7 @@ class Empresas extends React.Component{
 
         // doc.autoP brint();
         // window.open(doc.output("bloburl"), "_blank");
-
+              
         doc.save(nombreArchivo + ".pdf");
         
       }
@@ -576,7 +573,7 @@ class Empresas extends React.Component{
                 loading: false,
                 dataGuia: data
             })
-            // console.log(data)
+            console.log(data)
             await this.obtenerNombreUbigeoSalida(data.GuiaRemision[0].IdUbigeoSalida);
             await this.obtenerNombreUbigeoLlegada(data.GuiaRemision[0].IdUbigeoLlegada)
         }catch(error){
@@ -709,7 +706,26 @@ class Empresas extends React.Component{
           });
       }
       }
-
+      verificarSerie = async() => {
+        //Valido
+        // this.setState({ loading: true, error: null });
+        try {
+            const response = await fetch(`/api/guiaRemision/verificarNumSerie`);
+            const data = await response.json();
+            // console.log(data.ExisteGR)
+            if(data.ExisteGR == 0)
+              return Notify ("Configurar 'Guia de Remisión' para esta caja en Puntos de Venta.","warning",2000);
+            else
+              this.props.history.push('/GuiaRemision')
+        } catch (error) {
+            this.setState({
+                loading: false,
+                error: error,
+            });
+        }
+        //Redirijo a add guia remision
+        // this.props.history.push('/GuiaRemision')
+      }
 
 
     render(){
@@ -726,7 +742,8 @@ class Empresas extends React.Component{
                         <div className="row mb-3" >
                                 <div align="right" className="col-12">
                                     <BotonAdd 
-                                        to= "/GuiaRemision"
+                                        // to= "/GuiaRemision"
+                                        onClick={this.verificarSerie}
                                         title="Nueva Guía de Remisión"
                                         className="mr-3"
                                     />
@@ -770,6 +787,36 @@ class Empresas extends React.Component{
                                 columns={[
                                     {
                                     columns: [
+                                      {
+                                        Header: "Acciones",
+                                        accessor: "Editar",
+                                        width:180,
+                                        filterable: false,
+                                        Cell: (f) => {
+                                            return (
+                                              <React.Fragment>
+                                                <div align="center">
+                                                  {/* <BotonEditar Revisar que no esta funcionando
+                                                  to={"/guiaRemision/Edit/" + f.original.IdGuiaRemision}
+                                                  title="Editar"
+                                                  className="mr-2"
+                                                 /> */}
+                                                <BotonPDFpequeno
+                                                  // to={"/almacenes/edit/" + f.original.IdAlmacen}
+                                                  title="Guardar PDF"
+                                                  onClick={() => this.handleSavePDFitem(f.original.IdGuiaRemision)}
+                                                  className="mr-2"
+                                                />
+                                                <BotonDelete
+                                                    // to={"/almacenes/edit/" + f.original.IdAlmacen}
+                                                    title="Eliminar Guia de Remisión"
+                                                    onClick={() => this.deleteGuia(f.original.IdGuiaRemision)}
+                                                    className="mr-2"
+                                                />   </div>
+                                                </React.Fragment>                                               
+                                            );
+                                        },
+                                    },
                                             {
                                             Header: "Guía",
                                             id:"SerieNumeroComprobante",
@@ -840,35 +887,7 @@ class Empresas extends React.Component{
                                                 matchSorter(rows, filter.value, { keys: ["DireccionLlegada"] }),
                                             filterAll: true
                                         }
-                                        ,{
-                                          Header: "Acciones",
-                                          accessor: "Editar",
-                                          width:250,
-                                          filterable: false,
-                                          Cell: (f) => {
-                                              return (
-                                                <React.Fragment>
-                                                    <BotonEditar
-                                                    to={"/guiaRemision/Edit/" + f.original.IdGuiaRemision}
-                                                    title="Editar"
-                                                    className="mr-2"
-                                                   />
-                                                  <BotonPDFpequeno
-                                                    // to={"/almacenes/edit/" + f.original.IdAlmacen}
-                                                    title="Guardar PDF"
-                                                    onClick={() => this.handleSavePDFitem(f.original.IdGuiaRemision)}
-                                                    className="mr-2"
-                                                  />
-                                                  <BotonDelete
-                                                      // to={"/almacenes/edit/" + f.original.IdAlmacen}
-                                                      title="Eliminar Guia de Remisión"
-                                                      onClick={() => this.deleteGuia(f.original.IdGuiaRemision)}
-                                                      className="mr-2"
-                                                  />   
-                                                  </React.Fragment>                                               
-                                              );
-                                          },
-                                      }
+                                        ,
                                         ]
                                     },
                                 ]}

@@ -116,6 +116,7 @@ class GuiaRemision extends React.Component{
             Mes: Fecha.getMonth(),
             Year: Fecha.getFullYear(),
             FechaDeEmision: moment(Fecha).format('YYYY-MM-DD'),
+            FechaDeInicioDeTraslado: moment(Fecha).format('YYYY-MM-DD'),
             Hoy:  moment(Fecha).format('YYYY-MM-DD')
         });
         await Promise.all([
@@ -548,6 +549,7 @@ class GuiaRemision extends React.Component{
         try {
             const response = await fetch(`/api/clientes/ubigeos/`);
             const data = await response.json();
+            // console.log(data)
             this.setState({
                 // loading: false,
                 dataUbigeos: data,
@@ -677,22 +679,23 @@ class GuiaRemision extends React.Component{
         });
     }
 
-    handleAlmacenChange(e){
-        // console.log(e.value) 
+    handleAlmacenChange = async(e) =>{
+        console.log(e.value) 
         this.state.IdAlmacen = e.value
 
-        this.cargarUbigeoAlmacen(e.value)
+        await this.cargarUbigeoAlmacen(e.value)
         // console.log("IdAlmacen ", e.value)
     }
 
     cargarUbigeoAlmacen = async(IdAlmacen) => {
         const Almacen = this.state.dataAlmacenes.Almacenes.filter(obj => {
-            return obj.IdAlmacen == IdAlmacen && obj.IdSucursal == this.state.IdSucursal
+            return obj.IdAlmacen == IdAlmacen //&& obj.IdSucursal == this.state.IdSucursal no recuerdo para que fue esta condicional
         })
-        
+console.log(Almacen)        
         const UbigeoSalida = this.state.dataUbigeos.results.filter(obj => {
             return obj.IdUbigeo == Almacen[0].IdUbigeo
         })
+
 
         await this.CargarProvincias(UbigeoSalida[0].CodRegion); 
         await this.CargarDistritos(UbigeoSalida[0].CodProvincia); 
@@ -882,7 +885,8 @@ class GuiaRemision extends React.Component{
           .then(res => res.json())
           .then(data => console.log(data))
           .catch(err => console.log(err));
-            })            
+            }) 
+            Notify("Guía de Remisión registrada.","success",1500)           
         } catch (error) {
             this.setState({
               loading: false,
@@ -1093,7 +1097,7 @@ class GuiaRemision extends React.Component{
                                                     name="FechaDeInicioDeTraslado"
                                                     onChange={this.handleChangeUnicos} 
                                                     className="input__linea"
-                                                    value={this.state.FechaDeInicioDeTraslado}
+                                                    defaultValue={this.state.FechaDeInicioDeTraslado}
                                                     min={this.state.Hoy}
                                                     type="date"/>
                                             </div>
@@ -1428,7 +1432,7 @@ class GuiaRemision extends React.Component{
                                             </div>
                                         </div>
                                         <div className="row form-group col-12">
-                                            <div className="col-8">
+                                            <div className="col-11">
                                                 <table className="table table-hover text-center col-12">
                                                     <thead className="text-center bg-dark text-white">
                                                         <tr>
@@ -1436,8 +1440,8 @@ class GuiaRemision extends React.Component{
                                                             <th scope="col-4">Item</th>
                                                             <th scope="col-1">Precio</th>
                                                             <th scope="col-1">Importe</th>
-                                                            <th scope="col-2">Peso(Kg)</th>
-                                                            <th scope="col-2">Observación</th>
+                                                            <th scope="col-1">Peso(Kg)</th>
+                                                            <th scope="col-3">Observación</th>
                                                         </tr>
                                                     </thead>
                                                     <tbody>
@@ -1601,6 +1605,9 @@ class GuiaRemision extends React.Component{
                                                     onChange={this.handleChangeUnicos} 
                                                 />
                                             </div>
+                                        </div>
+                                        <div className="AlmacenBoton">
+                                            <BotonGuardarLetras className="ml-3" type="submit" onClick={this.newGuiaRemision} /> 
                                         </div>
                                         {/* <div className="row form-group col-12">
                                             <Link className="btn btn-secondary m-3" to="/GuiaRemision/List">

@@ -1,13 +1,15 @@
 import React, { Component } from "react";
-import logo from "../componentes/images/mifacturaperu.png";
+// import logo from "../componentes/images/mifacturaperu.png";
 import "./styles/Dashboard.css";
 import "react-moment";
 import moment from "moment";
-import { LineChart, Line, CartesianGrid,XAxis,YAxis, Tooltip} from 'recharts';
+import { PieChart, LineChart, Line, CartesianGrid,XAxis,YAxis, Tooltip, Pie} from 'recharts';
 import {round} from "../Global";
+import {
+  BarChart, Bar, Cell, Legend,
+} from 'recharts';
 
-
-
+const RADIAN = Math.PI / 180;
 
 class Dashboard extends Component {
   constructor(props) {
@@ -17,8 +19,12 @@ class Dashboard extends Component {
       TotalProductosAgotarStock: null,
       TotalProductosVales: null,
       ReporteVentasRango: [],
+      dataVentasDia:[],
+      dataSemanas:[],
+      dataVentasPorMeses:[],
       FechaInicio: moment().add(-30, 'days'),
       FechaFin: new Date(),
+      MesActual: new Date().getMonth()
     };
 
     this.getTotalVentasTurnoEmpresa = this.getTotalVentasTurnoEmpresa.bind(
@@ -53,11 +59,18 @@ class Dashboard extends Component {
       this
     );
     this.getReporteVentasRango = this.getReporteVentasRango.bind(this);
+    this.getVentasDelDia = this.getVentasDelDia.bind(this);
+    this.getVentasPorMeses = this.getVentasPorMeses.bind(this);
+    this.getVentasPorSemanas = this.getVentasPorSemanas.bind(this);
   }
 
   componentDidMount() {
     let Inicio = moment(this.state.FechaInicio).format("YYYY-MM-DD");
     let Fin = moment(this.state.FechaFin).format("YYYY-MM-DD");
+    this.mesLetras(Fin)
+    this.getVentasDelDia(Fin);
+    this.getVentasPorSemanas(Fin)
+    this.getVentasPorMeses(Fin)
     
     this.getReporteVentasRango(Inicio, Fin);
 
@@ -66,12 +79,90 @@ class Dashboard extends Component {
     this.getTotalProductosPorAgotarStockEmpresa();
   }
 
+  mesLetras = () => {
+    var month = new Array();
+    month[0] = "Enero";
+    month[1] = "Febrero";
+    month[2] = "Marzo";
+    month[3] = "Abril";
+    month[4] = "Mayo";
+    month[5] = "Junio";
+    month[6] = "Julio";
+    month[7] = "Agosto";
+    month[8] = "Setiembre";
+    month[9] = "Octubre";
+    month[10] = "Noviembre";
+    month[11] = "Diciembre";
+    this.setState({
+      MesActual: month[this.state.MesActual]
+    })
+  }
+
+  getVentasDelDia = async(Hoy) => {
+    try {
+      const response = await fetch(
+        `/api/dashboard/get/ventasDia/${Hoy}`
+      );
+      const ReporteVentasDia = await response.json();
+      console.log(ReporteVentasDia.respuesta)
+      debugger
+      this.setState({
+        dataVentasDia: ReporteVentasDia.respuesta,
+        isLoading: false
+      });
+    
+      return ReporteVentasDia;
+    } catch (error) {
+      this.setState({ error, isLoading: false });
+    }
+  }
+
+  getVentasPorSemanas = async(Hoy) => {
+    try {
+      const response = await fetch(
+        `/api/dashboard/get/ventasSemanas/${Hoy}`
+      );
+      const ReporteVentasSemana = await response.json();
+      console.log(ReporteVentasSemana.respuesta)
+      debugger
+      this.setState({
+        dataSemanas: ReporteVentasSemana.respuesta,
+        isLoading: false
+      });
+    
+      return ReporteVentasSemana;
+    } catch (error) {
+      this.setState({ error, isLoading: false });
+    }
+  }
+
+  getVentasPorMeses = async(Hoy) => {
+    try {
+      // const year = moment(Hoy).format("YYYY")
+      const response = await fetch(
+        `/api/dashboard/get/ventasMeses/${Hoy}`
+      );
+      const ReporteVentasPorMeses = await response.json();
+      console.log(ReporteVentasPorMeses.respuesta)
+      debugger
+      this.setState({
+        dataVentasPorMeses: ReporteVentasPorMeses.respuesta,
+        isLoading: false
+      });
+    
+      return ReporteVentasPorMeses;
+    } catch (error) {
+      this.setState({ error, isLoading: false });
+    }
+  }
+
   async getReporteVentasRango(Inicio, Fin) {
     try {
       const response = await fetch(
         `/api/ventas/reporte/ventas/fecha/${Inicio}/${Fin}`
       );
       const ReporteVentasRango = await response.json();
+      console.log(ReporteVentasRango)
       this.setState({
         ReporteVentasRango: ReporteVentasRango.respuesta,
         isLoading: false
@@ -145,26 +236,121 @@ class Dashboard extends Component {
   
 
   render() {
+
 const reporteChart = this.state.ReporteVentasRango.map(venta => {
   return { FechaEmision: venta.FechaEmision, Total: round(venta.Total,2)  };
 });
 
-    const renderLineChart = (
-      <LineChart width={800} height={250} data={reporteChart} margin={{ top: 2, right: 20, bottom: 2, left: 0 }}>
-        <Line type="monotone" dataKey="Total" stroke="#01a59c" />
-        <CartesianGrid stroke="#ccc" strokeDasharray="5 5" />
-        <XAxis dataKey="FechaEmision" />
+const reporteDia = this.state.dataVentasDia.map(venta => {
+  return { name: 'Ventas del Dia', Facturas: venta.Facturas, Boletas: venta.Boletas, Vales: venta.Vales, }
+});
+
+const reporteSemana = this.state.dataSemanas.map(venta => {
+  return { name: venta.Semana, Ventas: venta.Ventas, Compras: venta.Compras }
+});
+
+const reporteMeses = this.state.dataVentasPorMeses.map(venta => {
+  return { name: venta.Mes, Compras: venta.Compras, Ventas: venta.Total, Vales: venta.Vales, }
+});
+
+// console.log(reporteMeses)
+
+    // const renderLineChart = (
+    //   <LineChart width={550} height={250} data={reporteChart} margin={{ top: 2, right: 20, bottom: 2, left: 10 }}>
+    //     <Line type="monotone" dataKey="Total" stroke="#01a59c" />
+    //     <CartesianGrid stroke="#ccc" strokeDasharray="5 5" />
+    //     <XAxis dataKey="FechaEmision" />
+    //     <YAxis />
+    //     <Tooltip />
+    //   </LineChart>
+    // );
+    
+      const renderBarChartVentasDia = (
+        <BarChart
+          width={400}
+          height={250}
+          data={reporteDia}
+          margin={{
+            top: 5, right: 30, left: 20, bottom: 5,
+          }}
+        >
+          <CartesianGrid strokeDasharray="3 3" />
+          <XAxis dataKey="name" />
+          <YAxis />
+          <Tooltip />
+          <Legend />
+          <Bar dataKey="Facturas" fill="#43C23F" />
+          <Bar dataKey="Boletas" fill="#3182C8"  />
+          <Bar dataKey="Vales" fill="#ffc658" />
+        </BarChart>
+      )
+
+    const renderLineChartVentaMes = (
+      <LineChart
+        width={400}
+        height={250}
+        data={reporteSemana}
+        margin={{
+          top: 5, right: 30, left: 20, bottom: 5,
+        }}
+      >
+        <CartesianGrid strokeDasharray="3 3" />
+        <XAxis dataKey="name" />
         <YAxis />
         <Tooltip />
+        <Legend />
+        <Line type="monotone" dataKey="Ventas" stroke="#3182C8" activeDot={{ r: 5 }} />
+        <Line type="monotone" dataKey="Compras" stroke="#F86816"  activeDot={{ r: 5 }} />
       </LineChart>
-    );
+      )
+
+    const renderBarChartMeses = (
+      <BarChart
+        width={700}
+        height={250}
+        data={reporteMeses}
+        margin={{
+          top: 5, right: 30, left: 20, bottom: 5,
+        }}
+      >
+        <CartesianGrid stroke='#f5f5f5' />
+        <YAxis />
+        <XAxis dataKey="name" />
+        <Tooltip />
+        <Legend />
+        <Bar dataKey="Ventas" name="Ventas F/B" fill="#43C23F" />
+        <Bar dataKey="Vales" fill="#3182C8" />
+        <Bar dataKey="Compras" fill="#ffc658" />
+        
+      </BarChart>
+    )
 
     return (
       <>
-        <div className="dashboard">
-          <h4 className="align-self-center mt-5">Ventas de los últimos 30 días</h4>
-            {renderLineChart}
-          <div className="dashboard__content">
+      <div className="dashboard">
+        <div className="dashboardGraphicsBotons">
+          <div className="dashboard__graphics">
+            <div className="dashboard__graphicsDiaMes">
+              <div className="dashboard__graphicsDia m-3">
+                  <div className="cardGraphics">
+                    <h4 className="mt-2">VENTAS DEL DIA</h4>
+                    {renderBarChartVentasDia}
+                  </div>
+              </div>
+              <div className="dashboard__graphicsDia m-3">
+                <div className="cardGraphics">
+                  <h4 className="mt-2">{this.state.MesActual}</h4>
+                  {renderLineChartVentaMes}
+                </div>
+              </div>
+            </div>
+            <h4 className="align-self-center mt-3">VENTAS 3 ÚLTIMOS MESES </h4>
+            {renderBarChartMeses}
+            </div>
+        </div>
+        <div className="dashboardBotons">
+          <h4 className="dashboardBotonsEncabezado">REPORTES PERSONALIZADOS</h4>
+          {/* <div className="dashboard__content"> */}
             <div type="button" className="dashboard__content--item-g" title ="Haz clic para ver detalles"onClick={this.handleVerVentasTurnosActivosEmpresa}>
               <div className="d-flex">
                 <i className="fas fa-cash-register"></i>
@@ -220,11 +406,12 @@ const reporteChart = this.state.ReporteVentasRango.map(venta => {
               </div>            
             </div>
             
-          </div>
+          {/* </div> */}
           {/* <div className="dashboard__footer">
             <img src={logo} height="140" width="120"></img>
           </div> */}
         </div>
+      </div>
       </>
     );
   }

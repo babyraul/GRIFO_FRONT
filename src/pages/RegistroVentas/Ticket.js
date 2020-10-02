@@ -27,6 +27,8 @@ async function printTicket(DetallesVenta, Venta) {
     };
   });
 
+  debugger
+
   const mmPageSize = [80, 3276];
   const ptPageSize = mmPageSize.map(coord => coord * 2.83465);
 
@@ -45,18 +47,19 @@ async function printTicket(DetallesVenta, Venta) {
 
   const logoP = loadLogoByRUC(Venta.Ruc,'logo');
   const logo = await logoP;
-  doc.addImage(logo, "PNG", 20, 1, 40, 30);
+  doc.addImage(logo, "PNG", 25, 1, 30, 19);
 
   doc.setDrawColor(0, 0, 0);
-  doc.line(4, 31, 76, 31);
+  doc.line(4, 20, 76, 21);
 
   /** Empresa Info**/
-
+  console.log(Venta)
+debugger
   const EmpresaTittleStyle = new Style(9, "normal", 1,"center");
   const EmpresaTittleSection = new Section(
     doc,
     10,
-    34,
+    21,
     EmpresaTittleStyle,
     60
     
@@ -69,24 +72,32 @@ async function printTicket(DetallesVenta, Venta) {
   const EmpresaDataSection = new Section(
     doc,
     EmpresaTittleSection.x,
-    EmpresaTittleSection.y,
+    EmpresaTittleSection.y-2,
     EmpresaDataStyle,
     EmpresaTittleSection.width
   );
   EmpresaDataSection.write(Venta.Direccion.toUpperCase());
   EmpresaDataSection.write(Venta.Sucursal.toUpperCase());
+  EmpresaDataSection.write(Venta.DireccionSucursal.toUpperCase());
+  if (Venta.TelefonoDos != 0 && Venta.TelefonoTres != 0) {
+    EmpresaDataSection.write("TELEFONOS: " + Venta.TelefonoDos + " | " + Venta.TelefonoTres); 
+} else if (Venta.TelefonoDos != 0 && Venta.TelefonoTres == 0){
+      EmpresaDataSection.write("TELEFONO: " + Venta.TelefonoDos); 
+} else if (Venta.TelefonoDos == 0 && Venta.TelefonoTres != 0){
+      EmpresaDataSection.write("TELEFONO: " + Venta.TelefonoTres); 
+}
 
-  doc.line(4, EmpresaDataSection.y, 76, EmpresaDataSection.y);
+  doc.line(4, EmpresaDataSection.y-2, 76, EmpresaDataSection.y-2);
 
 /** Comprobante Info**/
 
-  const ComprobanteStyle = new Style(10, "bold", 1);
-  const ComprobanteSection = new Section(doc, 24, EmpresaDataSection.y + 4.2, ComprobanteStyle, 55);
+  const ComprobanteStyle = new Style(10, "bold", 1, "center");
+  const ComprobanteSection = new Section(doc, 10, EmpresaDataSection.y-1, ComprobanteStyle, 60);
 
   const ComprobanteSection2 = new Section(
     doc,
-    28,
-    ComprobanteSection.y + 4,
+    10,
+    ComprobanteSection.y + 3.5,
     ComprobanteStyle,
     ComprobanteSection.width
   );
@@ -98,7 +109,7 @@ async function printTicket(DetallesVenta, Venta) {
   );
 
   doc.setDrawColor(0, 0, 0);
-  doc.line(4, ComprobanteSection.y + 2.5, 76, ComprobanteSection.y + 2.5);
+  doc.line(4, ComprobanteSection.y+0.5 , 76, ComprobanteSection.y+0.5 );
   
 
   /** Cliente */
@@ -107,9 +118,9 @@ async function printTicket(DetallesVenta, Venta) {
   const clienteSection = new Section(
     doc,
     4,
-    ComprobanteSection2.y + 3,
+    ComprobanteSection2.y-2,
     clienteStyle,
-    ComprobanteSection2.width + 20
+    pageWidth - 6
   );
 
   clienteSection.write(`${Venta.NombreCaja}`);
@@ -128,10 +139,10 @@ async function printTicket(DetallesVenta, Venta) {
   }
 
   doc.setDrawColor(0, 0, 0);
-  doc.line(4, clienteSection.y, 76, clienteSection.y);
+  doc.line(4, clienteSection.y-1, 76, clienteSection.y-1);
 
   doc.setDrawColor(0, 0, 0);
-  doc.line(4, clienteSection.y + 5.5, 76, clienteSection.y + 5.5);
+  doc.line(4, clienteSection.y + 4.5, 76, clienteSection.y + 4.5);
 
   /** */
 
@@ -142,12 +153,12 @@ async function printTicket(DetallesVenta, Venta) {
       fontStyle: "bold"
     },
     headStyles: { fontSize: 6.9 },
-    startY: clienteSection.y,
+    startY: clienteSection.y-2,
     showHead: "firstPage",
     margin: {
-      right: 4,
-      left: 4,
-      bottom: 4
+      right: 3,
+      left: 3,
+      bottom: 1
     },
     rowPageBreak: "avoid",
     columnStyles: {
@@ -171,7 +182,7 @@ async function printTicket(DetallesVenta, Venta) {
   doc.setFontSize(10);
   doc.setFontType("italic");
 
-  let finalTable = doc.autoTable.previous.finalY;
+  let finalTable = doc.autoTable.previous.finalY -1;
   doc.setDrawColor(0, 0, 0);
   doc.line(4, finalTable, 76, finalTable);
 
@@ -180,9 +191,11 @@ async function printTicket(DetallesVenta, Venta) {
 
   let totalesTitle = ["TOTAL:  "  + `${Venta.Simbolo}`];
 
+  if (Venta.Redondeo > 0) totalesTitle.push("REDONDEO:  " + `${Venta.Simbolo}`)
+  if (Venta.Redondeo > 0) totalesTitle.push("T.PAGAR:  " + `${Venta.Simbolo}`)
   if (Venta.DescuentoTotal > 0)  totalesTitle.push("DESCUENTO:  " + `${Venta.Simbolo}`)
   if (Venta.Vuelto > 0)  totalesTitle.push("VUELTO:  "  + `${Venta.Simbolo}`)
-
+  
 
   if (Venta.IdTipoDocumentoSunat !== VALE) {
     let ImpuestosTitle = [];
@@ -199,11 +212,11 @@ async function printTicket(DetallesVenta, Venta) {
     totalesTitle = [...ImpuestosTitle, ...totalesTitle];
   }
 
-  totalesTittleSection.y = finalTable + 4;
+  totalesTittleSection.y = finalTable + 1;
 
   totalesTittleSection.write(totalesTitle);
 
-  const totalesMontoSection = new Section(doc, 50, 0, totalesStyle, 25);
+  const totalesMontoSection = new Section(doc, 50, 50, totalesStyle, 25);
   let gravadas =
     Venta.Gravadas.toLocaleString("en", {
       minimumFractionDigits: 2,
@@ -249,11 +262,31 @@ async function printTicket(DetallesVenta, Venta) {
       minimumFractionDigits: 2,
       maximumFractionDigits: 2
     }) || "0.00";
-  let vuelto =
-    Venta.Vuelto.toLocaleString("en", {
+    debugger
+  let Redondeo =
+  "- "+(Venta.Redondeo).toLocaleString("en", {
       minimumFractionDigits: 2,
       maximumFractionDigits: 2
     }) || "0.00";
+  let TotalRedondeo =
+    Venta.TotalRedondeo.toLocaleString("en", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    }) || "0.00";
+  let vuelto
+  if (Venta.Vuelto > 0){
+    if(Venta.Redondeo > 0){
+      vuelto = (Venta.VueltoRedondeo).toLocaleString("en", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      }) || "0.00";
+   }else {
+    vuelto = (Venta.Vuelto).toLocaleString("en", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    }) || "0.00";
+  }
+}
   let descuento =
     Venta.DescuentoTotal.toLocaleString("en", {
       minimumFractionDigits: 2,
@@ -265,6 +298,8 @@ async function printTicket(DetallesVenta, Venta) {
     `${total}`
   ];
 
+  if(Venta.Redondeo > 0) totales.push(Redondeo)
+  if(Venta.Redondeo > 0) totales.push(TotalRedondeo)
   if (Venta.DescuentoTotal > 0) totales.push(descuento)
   if (Venta.Vuelto > 0) totales.push(vuelto)
 
@@ -285,36 +320,43 @@ async function printTicket(DetallesVenta, Venta) {
     totales = [...Impuestos, ...totales];
   }
 
-  totalesMontoSection.y = finalTable + 4;
+  totalesMontoSection.y = finalTable + 1;
 
   totalesMontoSection.write(totales);
+  
 
   const LetrasStyle = new Style(7, "normal", 1);
   const LetrasSection = new Section(
     doc,
     4,
-    totalesMontoSection.y + 4,
+    totalesMontoSection.y + 1,
     LetrasStyle,
     72
   );
-
+  
   LetrasSection.write(`SON: ${Venta.Letras}`);
-
+  LetrasSection.write(`MODALIDAD DE PAGO: ${Venta.IdModalidadPago}`);
+  // LetrasSection.write(` `);
+  if(Venta.IdModalidadPago == "CRÉDITO"){
+    LetrasSection.write(`CANTIDAD DE DÍAS: ${Venta.CantidadDiasCredito}`)
+    LetrasSection.write(`FECHA DE PAGO: ${Venta.FechaPago}`)
+  }
   doc.setDrawColor(0, 0, 0);
-  doc.line(4, totalesMontoSection.y, 76, totalesMontoSection.y);
+  doc.line(4, totalesMontoSection.y-1, 76, totalesMontoSection.y-1);
 
   const AliasStyle = new Style(8, "normal", 1);
   const AliasSection = new Section(
     doc,
     22,
-    LetrasSection.y + 4,
+    LetrasSection.y + 1,
     AliasStyle,
     40
   );
   doc.setDrawColor(0, 0, 0);
   doc.line(4, LetrasSection.y, 76, LetrasSection.y);
 
-  Venta.Alias && AliasSection.write(`ALIAS: ${Venta.Alias.toUpperCase()}`);
+  // AliasSection.write(`ALIAS: ${Venta.Alias.toUpperCase()}`);
+  Venta.Alias && AliasSection.write(`${Venta.Alias ? 'ALIAS: ' + Venta.Alias.toUpperCase() : ''} \n ${Venta.Observacion ? 'OBS: ' + Venta.Observacion.toUpperCase() : ''}`);
 
   if (Venta.IdTipoDocumentoSunat !== VALE) {
     let QR = await QRCode.toDataURL(
@@ -339,20 +381,23 @@ async function printTicket(DetallesVenta, Venta) {
     );
     const imgQR = await loadImagePublic(QR);
 
-    doc.addImage(imgQR, "PNG", 18, AliasSection.y + 1);
+    doc.addImage(imgQR, "PNG", 4, AliasSection.y);
+const logom = loadImagePublic("/mifacturaperu.png"); 
+  const logoMFP = await logom;
 
+  doc.addImage(logoMFP, "PNG", 51, LetrasSection.y + 17, 17, 20); 
     const FirmaStyle = new Style(6, "normal", 1);
     const FirmaSection = new Section(
       doc,
-      12,
-      LetrasSection.y + 55,
+      9,
+      LetrasSection.y + 50,
       FirmaStyle,
-      60
+      70
     );
     const FirmaSection1 = new Section(
       doc,
       18,
-      LetrasSection.y + 58,
+      LetrasSection.y + 54,
       FirmaStyle,
       72
     );
@@ -360,7 +405,7 @@ async function printTicket(DetallesVenta, Venta) {
     const FirmaSection2 = new Section(
       doc,
       15,
-      LetrasSection.y + 64,
+      LetrasSection.y + 56,
       FirmaStyle,
       60
     );
@@ -368,7 +413,7 @@ async function printTicket(DetallesVenta, Venta) {
     const FirmaSection3 = new Section(
       doc,
       24,
-      LetrasSection.y + 61,
+      LetrasSection.y + 58,
       FirmaStyle,
       60
     );
@@ -383,10 +428,7 @@ async function printTicket(DetallesVenta, Venta) {
 
     FirmaSection3.write(`WWW.MIFACTURAPERU.COM`);
 
-  const logom = loadImagePublic("/mifacturaperu.png"); 
-  const logoMFP = await logom;
-
-  doc.addImage(logoMFP, "PNG", 32, LetrasSection.y + 67, 17, 20); 
+  
   
   }
 

@@ -17,6 +17,7 @@ function EmpresasLista(props){
                       <option
                         key={empresa.RazonSocial}
                         value={empresa.ID}
+                        title={empresa.RazonSocial}
                       >
                         {empresa.RazonSocial}
                       </option>

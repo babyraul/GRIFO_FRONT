@@ -55,7 +55,7 @@ class MovimientoAlmacenLista extends React.Component{
     }
 
     componentDidMount(){
-        debugger
+       //debugger
         this.inicio();
     }
 
@@ -77,7 +77,7 @@ class MovimientoAlmacenLista extends React.Component{
     }
     
     listaAlmacenes= async ()=>{
-        debugger
+       //debugger
         this.setState({ loading: true, error: null });
         try {
             const response = await fetch("/api/almacenes/AlmacenBySucursal");
@@ -150,7 +150,7 @@ class MovimientoAlmacenLista extends React.Component{
                     IdProveedor : null,             
                 })
             };
-            debugger
+           //debugger
             const response = await fetch(`/api/ordenescompra/add/`, config);
             const rpta = await response.json();
             this.setState({
@@ -167,12 +167,12 @@ class MovimientoAlmacenLista extends React.Component{
     };
 
     listaMovimientosAlmacenPorAlmacen = async (id) =>{
-        debugger
+       //debugger
             this.setState({loading:true, error:null});
             try {
                 const response = await fetch(`/api/movimientosalmacen/list/${id}`);
                 const data = await response.json();
-                //console.log(response.headers);
+                console.log(data);
                 this.setState({
                     loading: false,
                     dataLista: data,
@@ -183,7 +183,7 @@ class MovimientoAlmacenLista extends React.Component{
                     error: error,
                 });
             }
-            debugger
+           //debugger
     }
 
     handleInput=(e)=>{ 
@@ -211,7 +211,7 @@ class MovimientoAlmacenLista extends React.Component{
 
     anularMA = async (reg) =>{
         try {
-            debugger
+           //debugger
             const config = {
                 method: 'PUT',
                 headers: {
@@ -223,7 +223,7 @@ class MovimientoAlmacenLista extends React.Component{
                     Estado: 'Anulado',
                 })
             };
-            debugger
+           //debugger
             const res = await fetch(`/api/movimientosalmacen/actualizarestado/`, config);
             const rpta = await res.json();
 
@@ -273,7 +273,7 @@ class MovimientoAlmacenLista extends React.Component{
 
     ProcesarMA = async (reg) => {
         try {
-            debugger
+           //debugger
             const config = {
                 method: 'PUT',
                 headers: {
@@ -286,7 +286,7 @@ class MovimientoAlmacenLista extends React.Component{
                     IdTipoMovimientoAlmacen: reg.IdTipoMovimientoAlmacen, 
                 })
             };
-            debugger
+           //debugger
             const res = await fetch(`/api/movimientosalmacen/actualizarstocks/`, config);
             const rpta = await res.json();
 
@@ -330,22 +330,22 @@ class MovimientoAlmacenLista extends React.Component{
     }
   
     handleCloseModal = (e) => {
-        debugger
+       //debugger
         this.setState({
             modalIsOpen:false
         })
     }
     handleCloseModalPDF = (e) => {
-        debugger
+       //debugger
         this.setState({
             modalIsOpenPDF:false
         })
     }
     handleOpenModalPDF = async (reg) => {
-        debugger
+       //debugger
         await this.cabeceraMA(reg.IdMovimientoAlmacen)
         await this.detalleMA(reg.IdMovimientoAlmacen)
-        debugger
+       //debugger
         this.setState({
             modalIsOpenPDF:true,
             nroMA_Seleccionado: reg.Numero, 
@@ -382,7 +382,7 @@ class MovimientoAlmacenLista extends React.Component{
         )
     }
     GenerarPDF = ()=>{
-        // debugger
+        ////debugger
         // const ref = React.createRef();
 
         // return (
@@ -397,7 +397,7 @@ class MovimientoAlmacenLista extends React.Component{
 
     cabeceraMA = async (idma) =>{
         try {
-            debugger
+           //debugger
             const response = await fetch(`/api/movimientosalmacen/item/${idma}`);
             const regma = await response.json();
             this.setState({
@@ -412,7 +412,7 @@ class MovimientoAlmacenLista extends React.Component{
       
       detalleMA = async (idma) =>{
         try {
-            debugger
+           //debugger
             const response = await fetch(`/api/movimientosalmacen/detallema/${idma}`);
             const data = await response.json();
             console.log("detalle", data[1])
@@ -426,7 +426,7 @@ class MovimientoAlmacenLista extends React.Component{
         }
       }
     render(){
-        debugger
+       //debugger
         /* SI HUBO ERROR AL CARGAR LA DATA MOSTRAMOS EL ERROR */
         /* ================================================== */
         if(this.state.error){
@@ -564,7 +564,7 @@ class MovimientoAlmacenLista extends React.Component{
                                             accessor: "Estado",
 
                                             // headerClassName:'card-header bg-dark text-white',
-                                            width:'150',
+                                            width:'110',
                                             Cell: row => <div style={{ textAlign: "center" }}>{row.value}</div>,
 
                                             getProps: (state, rowInfo, column) => {
@@ -603,7 +603,7 @@ class MovimientoAlmacenLista extends React.Component{
                                             Header: "Tipo",
                                             id:"NomTipoMovimiento",
                                             // accessor: "NroTipoDocumento",
-                                            width:'110',
+                                            width:'80',
                                             accessor: d => d.NomTipoMovimiento,
                                             filterMethod: (filter, rows) =>
                                                 matchSorter(rows, filter.value, { keys: ["NomTipoMovimiento"] }),
@@ -654,30 +654,11 @@ class MovimientoAlmacenLista extends React.Component{
                                             },
                                         },
 
-                                            // {
-                                            //     Header: "Serie",
-                                            //     id:"Serie",
-                                            //     // accessor: "NombreCliente",
-                                            //     width:'90',
-                                            //     accessor: d => d.Serie,
-                                            //     filterMethod: (filter, rows) =>
-                                            //         matchSorter(rows, filter.value, { keys: ["Serie"] }),
-                                            //     filterAll: true,
-                                            //     getProps: (state, rowInfo, column) => {
-                                            //         return {
-                                            //             style: {
-                                            //                 background: rowInfo && rowInfo.row.Estado === 'Por Procesar' ? '#FEEBEB' : null,
-                                            //             },
-                                            //         };
-                                            //     },
-                                            // },
-
-
                                             {
                                                 Header: "Fecha Movimiento",
                                                 id:"FechaMovimiento",
                                                 // accessor: "NombreCliente",
-                                                width:'130',
+                                                width:'90',
                                                 accessor: d => d.FechaMovimiento,
                                                 filterMethod: (filter, rows) =>
                                                     matchSorter(rows, filter.value, { keys: ["FechaMovimiento"] }),
@@ -687,6 +668,26 @@ class MovimientoAlmacenLista extends React.Component{
                                                         style: {
                                                             background: rowInfo && rowInfo.row.Estado === 'Por Procesar' ? '#FEEBEB' : null,
                                                             textAlign: "center"
+                                                        },
+                                                    };
+                                                },
+                                            },
+
+                                            {
+                                                Header: "Proveedor",
+                                                id:"RazonSocial",
+                                                // accessor: "NombreCliente",
+                                                width:'150',
+                                                align: 'center',
+                                                accessor: d => d.RazonSocial,
+                                                filterMethod: (filter, rows) =>
+                                                    matchSorter(rows, filter.value, { keys: ["RazonSocial"] }),
+                                                filterAll: true,
+                                                getProps: (state, rowInfo, column) => {
+                                                    return {
+                                                        style: {
+                                                            background: rowInfo && rowInfo.row.Estado === 'Por Procesar' ? '#FEEBEB' : null,
+                                                            textAlign: "right"
                                                         },
                                                     };
                                                 },
@@ -711,27 +712,25 @@ class MovimientoAlmacenLista extends React.Component{
                                                 },
                                             },
 
-                                            // {
-                                            //     Header: "Total",
-                                            //     id:"Total",
-                                            //     // accessor: "NombreCliente",
-                                            //     width:'150',
-                                            //     align: 'center',
-                                            //     accessor: d => d.Total,
-                                            //     filterMethod: (filter, rows) =>
-                                            //         matchSorter(rows, filter.value, { keys: ["Total"] }),
-                                            //     filterAll: true,
-                                            //     getProps: (state, rowInfo, column) => {
-                                            //         return {
-                                            //             style: {
-                                            //                 background: rowInfo && rowInfo.row.Estado === 'Por Procesar' ? '#FEEBEB' : null,
-                                            //                 textAlign: "right"
-                                            //             },
-                                            //         };
-                                            //     },
-                                            // },
-
-                                            
+                                            {
+                                                Header: "Total",
+                                                id:"Total",
+                                                // accessor: "NombreCliente",
+                                                width:'100',
+                                                align: 'center',
+                                                accessor: d => d.Total,
+                                                filterMethod: (filter, rows) =>
+                                                    matchSorter(rows, filter.value, { keys: ["Total"] }),
+                                                filterAll: true,
+                                                getProps: (state, rowInfo, column) => {
+                                                    return {
+                                                        style: {
+                                                            background: rowInfo && rowInfo.row.Estado === 'Por Procesar' ? '#FEEBEB' : null,
+                                                            textAlign: "right"
+                                                        },
+                                                    };
+                                                },
+                                            },
                                             
                                         ]
                                     },

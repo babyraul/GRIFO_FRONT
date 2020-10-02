@@ -392,6 +392,9 @@ async sendemail(data) {
           method:'POST',
           body: form
         }
+        debugger
+        console.log(form)
+        console.log(process.env.REACT_APP_API_FACTURADOR_URL);
         const res = await fetch(`${process.env.REACT_APP_API_FACTURADOR_URL}/sendemail`, config);
 
         const rpta = res.ok;

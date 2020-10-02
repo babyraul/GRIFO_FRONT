@@ -19,6 +19,23 @@ class VehiculosDeEmpresaList extends React.Component {
                 columns={[
                     {
                     columns: [
+                        {
+                            Header: "Editar",
+                            filterable: false,
+                            // headerClassName: "",
+                            width:90,
+                            Cell: original => {
+                              return (
+                                //   <div align="center">
+                                    <BotonEditar
+                                        to={`${this.props.state.return}` + original.original.IdVehiculo}
+                                        className="btn btn-outline-primary"
+                                        title="Editar"
+                                    />
+                                // </div>
+                            );
+                        },
+                    },
                     {
                     Header: "Placa",
                     id:"Placa",
@@ -85,23 +102,7 @@ class VehiculosDeEmpresaList extends React.Component {
                         matchSorter(rows, filter.value, { keys: ["NumeroSOAT"] }),
                     filterAll: true
                 },
-                {
-                    Header: "Editar",
-                    filterable: false,
-                    // headerClassName: "",
-                    width:90,
-                    Cell: original => {
-                      return (
-                        //   <div align="center">
-                            <BotonEditar
-                                to={`${this.props.state.return}` + original.original.IdVehiculo}
-                                className="btn btn-outline-primary"
-                                title="Editar"
-                            />
-                        // </div>
-                    );
-                },
-            },
+                
                             ]
                         },
                     ]}

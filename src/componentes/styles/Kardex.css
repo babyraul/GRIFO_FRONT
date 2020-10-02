@@ -28,3 +28,25 @@
     margin-left: 20px;
     width: 300px;
 }
+
+.ProcesarBoton{
+
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    flex-grow: 1;
+  }
+
+.ProcesarBotones{
+
+    display: flex;
+    justify-content: flex-end;
+    width: 100%;
+    flex-grow: 1;
+}
+
+.imgcomprobante{
+    display: flex;
+    flex-flow: column;
+    align-items: center;
+}
