@@ -324,34 +324,39 @@ class ClientesNuevo extends React.Component {
         if (dni.length == 8) {
             try {
             
-            const prefijo = `https://cors-anywhere.herokuapp.com/`
-            const response = await fetch(`${prefijo}https://eldni.com/pe/buscar-por-dni?dni=${dni}`);
-            const html = await response.text();
-
-            const $ = cheerio.load(html);
-            var vNombre = $('[class="table table-striped table-scroll"] tr:last-child td:nth-last-child(3)')
-                .text()
-                .trim();
-            var vPaterno = $('[class="table table-striped table-scroll"] tr:last-child td:nth-last-child(2)')
-                .text()
-                .trim();
-            var vMaterno = $('[class="table table-striped"] tr:last-child td:nth-last-child(1)')
-                .text()
-                .trim();
-
-            const nombres = vNombre.split(" ");
-            this.setState({
-                form: {
-                    ... this.state.form,
-                    ApellidoPaterno: vPaterno ? vPaterno : '---',
-                    ApellidoMaterno: vMaterno ? vMaterno : '---',
-                    PrimerNombre: nombres[0] ? nombres[0] : '',
-                    SegundoNombre: nombres[1] ? nombres[1] : '',
-                },
-            });
-
-        } catch (error) {
-            console.log(`Error --- >${error}`);
+                const prefijo = `https://cors-anywhere.herokuapp.com/`
+                const response = await fetch(`${prefijo}https://eldni.com/pe/buscar-por-dni?dni=${dni}`);
+                const html = await response.text();
+    
+                const $ = cheerio.load(html);
+                var vNombre = $('[class="table table-striped table-scroll"] tr:last-child td:nth-last-child(3)')
+                    .text()
+                    .trim();
+                var vPaterno = $('[class="table table-striped table-scroll"] tr:last-child td:nth-last-child(2)')
+                    .text()
+                    .trim();
+                var vMaterno = $('[class="table table-striped table-scroll"] tr:last-child td:nth-last-child(1)')
+                    .text()
+                    .trim();
+    
+                const nombres = vNombre.split(" ");
+                this.setState({
+                    form: {
+                        ... this.state.form,
+                        IdTipoPersona: "1",
+                        IdTipoDocumento: "1",
+                        ApellidoPaterno: vPaterno ? vPaterno : '---',
+                        ApellidoMaterno: vMaterno ? vMaterno : '---',
+                        PrimerNombre: nombres[0] ? nombres[0] : '',
+                        SegundoNombre: nombres[1] ? nombres[1] : '',
+                    },
+                });
+    
+            } catch (error) {
+                console.log(`Error --- >${error}`);
+            }
+        } else {
+            await this.TraerClientePorRUC_API(dni)
         }
         console.log(this.state.form)
     };
@@ -623,3 +628,4 @@ class ClientesNuevo extends React.Component {
 }
 
 export default ClientesNuevo;
+
