@@ -96,119 +96,142 @@ class NotasCDList extends React.Component {
     }
 
     render() {
-        return (
-            <div> 
-                {/* Lista de Notas de Crédito y Débito */}
-                <div className="d-flex justify-content-end">
-                    <button 
-                            className="btn btn-success fas fa-plus-square mb-2" 
-                            title="nuevo"
-                            onClick={this.handleOpenModal}
-                    ></button>
-                </div>
-                <ReactTable
-                    data={this.props.dataNotasCD}
-                    filterable
-                    defaultFilterMethod={(filter, row) =>
-                        String(row[filter.id]) === filter.value}
-                    columns={[
-                        {
-                            Header: "Acciones",
-                            accesor: "opciones",
-                            width: 230,
-                            Cell: f => {
-                                return (
-                                    <BotonesAccion
-                                        onclickSendSUNAT = {this.handleSendSUNAT}
-                                        onclickDelete = {this.handleDelete}
-                                        rowsel = {f.original}
-                                        downloadPDF = {this.downloadPDF}
-                                    />
-                                )
-                            }
-                        },
-                        {
-                            Header: "Estado",
-                            id: "Estado",
-                            accessor: d => d.Estado,
-                            filterMethod: (filter, rows) =>
-                                matchSorter(rows, filter.value, { keys: ["Estado"] }),
-                            filterAll: true
-                        },
-                        {
-                            Header: "Tipo NC",
-                            id: "DescripcionTipoNCD",
-                            accessor: d => d.DescripcionTipoNCD,
-                            filterMethod: (filter, row) =>
-                                row[filter.id].startsWith(filter.value) &&
-                                row[filter.id].endsWith(filter.value)
-                        },
-                        {
-                            Header: "Serie NC",
-                            accessor: "SerieCD",
-                            filterMethod: (filter, row) =>
-                                row[filter.id].startsWith(filter.value) &&
-                                row[filter.id].endsWith(filter.value)
-                        },
-                        {
-                            Header: "Número NC",
-                            id: "NumeroCD",
-                            accessor: d => d.NumeroCD,
-                            filterMethod: (filter, rows) =>
-                                matchSorter(rows, filter.value, { keys: ["NumeroCD"] }),
-                            filterAll: true
-                        },
-                        {
-                            Header: "Fecha Emisión",
-                            accessor: "FechaEmision"
-                        },
-                        {
-                            Header: "Serie CE",
-                            accessor: "SerieCE",
-                            filterMethod: (filter, row) =>
-                                row[filter.id].startsWith(filter.value) &&
-                                row[filter.id].endsWith(filter.value)
-                        },
-                        {
-                            Header: "Número CE",
-                            id: "NumeroCE",
-                            accessor: d => d.NumeroCE,
-                            filterMethod: (filter, rows) =>
-                                matchSorter(rows, filter.value, { keys: ["NumeroCE"] }),
-                            filterAll: true
-                        },
+        /* SI LA DATA AUN ESTA VACIA */
+        /* ================================================== */
+        debugger
+        if(this.props.dataNotasCD.length === 0 || this.props.dataNotasCD === undefined){
+            return (
+                    <div className="card text-center">
+                        <div className="body p-4">
+                            <p className="card-text">¡Aún no has creado una Nota de Crédito...!</p>
+                            <button className="btn btn-success" onClick={this.handleOpenModal}>+ Nueva Nota de Crédito</button>
+                        </div>
                         
-                    ]}
-                    defaultPageSize={10}
-                    className="-striped -highlight"
-                />
-
-                <Modal isOpen={this.state.modalIsOpen} onClose={this.handleCloseModal} width='900px'
-                    title={`REGISTRO DE NOTA DE CRÉDITO` }  >
-                    <NotasCDFormController 
-                            onClose={this.handleCloseModal} 
-                            dataTipoNCD = {this.props.dataTipoNCD}
-                            getListaNotasCD = {this.props.getListaNotasCD}
-                    />
-                </Modal>
-
-                <ModalPDF  
-                        isOpen={this.state.modalIsOpenPDF} 
-                        onClose={this.handleCloseModalPDF} 
-                        width='900px'
-                        title="Visor PDF"
-                >        
-                        <VisorPDF fileName={`Reporte_NC.pdf`}>
-                            <ReporteNC 
-                                // itemordencompra = {this.state.itemordencompra} 
-                                // caboc={this.state.caboc} 
-                                // detoc={this.state.detoc}
+                        <Modal  isOpen={this.state.modalIsOpen} onClose={this.handleCloseModal} width='900px'
+                                title={`REGISTRO DE NOTA DE CRÉDITO` }  >
+                            <NotasCDFormController 
+                                    onClose={this.handleCloseModal} 
+                                    dataTipoNCD = {this.props.dataTipoNCD}
+                                    getListaNotasCD = {this.props.getListaNotasCD}
                             />
-                        </VisorPDF>
-                </ModalPDF>
-            </div>
-            
-        )
+                        </Modal>
+                    </div>
+            );
+        }else{
+            return (
+                <div> 
+                    {/* Lista de Notas de Crédito y Débito */}
+                    <div className="d-flex justify-content-end">
+                        <button 
+                                className="btn btn-success fas fa-plus-square mb-2" 
+                                title="nuevo"
+                                onClick={this.handleOpenModal}
+                        ></button>
+                    </div>
+                    <ReactTable
+                        data={this.props.dataNotasCD}
+                        filterable
+                        defaultFilterMethod={(filter, row) =>
+                            String(row[filter.id]) === filter.value}
+                        columns={[
+                            {
+                                Header: "Acciones",
+                                accesor: "opciones",
+                                width: 230,
+                                Cell: f => {
+                                    return (
+                                        <BotonesAccion
+                                            onclickSendSUNAT = {this.handleSendSUNAT}
+                                            onclickDelete = {this.handleDelete}
+                                            rowsel = {f.original}
+                                            downloadPDF = {this.downloadPDF}
+                                        />
+                                    )
+                                }
+                            },
+                            {
+                                Header: "Estado",
+                                id: "Estado",
+                                accessor: d => d.Estado,
+                                filterMethod: (filter, rows) =>
+                                    matchSorter(rows, filter.value, { keys: ["Estado"] }),
+                                filterAll: true
+                            },
+                            {
+                                Header: "Tipo NC",
+                                id: "DescripcionTipoNCD",
+                                accessor: d => d.DescripcionTipoNCD,
+                                filterMethod: (filter, row) =>
+                                    row[filter.id].startsWith(filter.value) &&
+                                    row[filter.id].endsWith(filter.value)
+                            },
+                            {
+                                Header: "Serie NC",
+                                accessor: "SerieCD",
+                                filterMethod: (filter, row) =>
+                                    row[filter.id].startsWith(filter.value) &&
+                                    row[filter.id].endsWith(filter.value)
+                            },
+                            {
+                                Header: "Número NC",
+                                id: "NumeroCD",
+                                accessor: d => d.NumeroCD,
+                                filterMethod: (filter, rows) =>
+                                    matchSorter(rows, filter.value, { keys: ["NumeroCD"] }),
+                                filterAll: true
+                            },
+                            {
+                                Header: "Fecha Emisión",
+                                accessor: "FechaEmision"
+                            },
+                            {
+                                Header: "Serie CE",
+                                accessor: "SerieCE",
+                                filterMethod: (filter, row) =>
+                                    row[filter.id].startsWith(filter.value) &&
+                                    row[filter.id].endsWith(filter.value)
+                            },
+                            {
+                                Header: "Número CE",
+                                id: "NumeroCE",
+                                accessor: d => d.NumeroCE,
+                                filterMethod: (filter, rows) =>
+                                    matchSorter(rows, filter.value, { keys: ["NumeroCE"] }),
+                                filterAll: true
+                            },
+                            
+                        ]}
+                        defaultPageSize={10}
+                        className="-striped -highlight"
+                    />
+
+                    <Modal isOpen={this.state.modalIsOpen} onClose={this.handleCloseModal} width='900px'
+                        title={`REGISTRO DE NOTA DE CRÉDITO` }  >
+                        <NotasCDFormController 
+                                onClose={this.handleCloseModal} 
+                                dataTipoNCD = {this.props.dataTipoNCD}
+                                getListaNotasCD = {this.props.getListaNotasCD}
+                        />
+                    </Modal>
+
+                    <ModalPDF  
+                            isOpen={this.state.modalIsOpenPDF} 
+                            onClose={this.handleCloseModalPDF} 
+                            width='900px'
+                            title="Visor PDF"
+                    >        
+                            <VisorPDF fileName={`Reporte_NC.pdf`}>
+                                <ReporteNC 
+                                    // itemordencompra = {this.state.itemordencompra} 
+                                    // caboc={this.state.caboc} 
+                                    // detoc={this.state.detoc}
+                                />
+                            </VisorPDF>
+                    </ModalPDF>
+                </div>
+                
+            )
+        }
     }
 }
 

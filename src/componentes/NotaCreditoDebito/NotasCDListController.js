@@ -86,9 +86,9 @@ class NotasCDListController extends React.Component {
     }
 
     render() {
-        if (this.state.dataTipoNCD.length <= 0 || this.state.dataNotasCD.length <= 0){
-            return <PageLoading/>
-        } else {
+        // if (this.state.dataTipoNCD.length <= 0 || this.state.dataNotasCD.length <= 0){
+        //     return <PageLoading/>
+        // } else {
             return (
                 <div className="container mt-3 w-80"> 
                     <NotasCDList
@@ -100,7 +100,7 @@ class NotasCDListController extends React.Component {
                     />
                 </div>
             )                        
-        }
+        // }
     }
 }
 
