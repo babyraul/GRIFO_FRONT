@@ -13,6 +13,8 @@ import ModalPDF from './Reportes/modalPDF';
 import VisorPDF from './Reportes/visorPDF'
 import ReporteNC from './Reportes/RptNC'
 
+import PageLoading from '../PageLoading';
+
 
 
 const data = [
@@ -96,6 +98,17 @@ class NotasCDList extends React.Component {
     }
 
     render() {
+        /* SI HUBO ERROR AL CARGAR LA DATA MOSTRAMOS EL ERROR */
+        /* ================================================== */
+        if(this.props.error){
+            return `Error: ${this.state.error.message}`;
+        }
+
+        /* MOSTRAMOS UN PRE-LOAD AL CARGAAR LA DATA */
+        /* ================================================== */
+        if(this.props.loading === true){
+            return <PageLoading/>;
+        }
         /* SI LA DATA AUN ESTA VACIA */
         /* ================================================== */
         debugger

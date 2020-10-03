@@ -35,7 +35,7 @@ class NotasCDListController extends React.Component {
             const response = await fetch(`/api/notascd/listtipo/${tipo}`);
             const data = await response.json();
             this.setState({
-                loading: false,
+                // loading: false,
                 dataTipoNCD: data
             });
         } catch (error) {
@@ -97,6 +97,8 @@ class NotasCDListController extends React.Component {
                         dataNotasCD = {this.state.dataNotasCD}
                         getListaNotasCD = {this.getListaNotasCD}
                         sendxml = {this.sendxml}
+                        loading = {this.state.loading}
+                        error = {this.state.error}
                     />
                 </div>
             )                        
