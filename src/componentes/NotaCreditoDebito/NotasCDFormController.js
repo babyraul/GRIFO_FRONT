@@ -174,8 +174,8 @@ class NotasCDFormController extends React.Component {
                     text: `Nota de Crédito Creada`,
                     icon:'success'
                 })
-                await this.sendxml(parseInt(this.state.form.IdRegistroVenta))
-                await this.props.getListaNotasCD(1)
+                await this.props.sendxml(parseInt(this.state.form.IdRegistroVenta))
+                // await this.props.getListaNotasCD(1)
                 
                 
             }else{
@@ -197,31 +197,31 @@ class NotasCDFormController extends React.Component {
         }
     };
 
-    async sendxml(IdRegistroVentas) {
-        debugger
-        try {
-          // console.log("Before1");
+    // async sendxml(IdRegistroVentas) {
+    //     debugger
+    //     try {
+    //       // console.log("Before1");
     
-          const response = await fetch(`/api/configFactElectronica/ce/enviarnc/${IdRegistroVentas}`);
-          const rpta = await response.json();
-          if(!rpta.success){
-            swal({
-              title: 'Error de Envío ',
-              text: `El Comprobante Electrónico no fué enviado al Operador`,
-              icon:'warning'
-            })
-          }else{
-            swal({
-              title: 'Envío Satisfactorio...! ',
-              text: `El Comprobante NC fué enviado al Operador verifique el Código de Respuesta`,
-              icon:'success'
-            })
-          }
+    //       const response = await fetch(`/api/configFactElectronica/ce/enviarnc/${IdRegistroVentas}`);
+    //       const rpta = await response.json();
+    //       if(!rpta.success){
+    //         swal({
+    //           title: 'Error de Envío ',
+    //           text: `El Comprobante Electrónico no fué enviado al Operador`,
+    //           icon:'warning'
+    //         })
+    //       }else{
+    //         swal({
+    //           title: 'Envío Satisfactorio...! ',
+    //           text: `El Comprobante NC fué enviado al Operador verifique el Código de Respuesta`,
+    //           icon:'success'
+    //         })
+    //       }
     
-        } catch (error) {
-          this.setState({ error, isLoading: false });
-        }
-      }
+    //     } catch (error) {
+    //       this.setState({ error, isLoading: false });
+    //     }
+    //   }
 
     render(){
         debugger

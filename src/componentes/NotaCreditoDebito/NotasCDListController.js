@@ -66,6 +66,7 @@ class NotasCDListController extends React.Component {
     
           const response = await fetch(`/api/configFactElectronica/ce/enviarnc/${IdRegistroVentas}`);
           const rpta = await response.json();
+          await this.getListaNotasCD(IdRegistroVentas)
           if(!rpta.success){
             swal({
               title: 'Error de Envío ',
@@ -75,7 +76,7 @@ class NotasCDListController extends React.Component {
           }else{
             swal({
               title: 'Envío Satisfactorio...! ',
-              text: `El Comprobante NC fué enviado al Operador verifique el Código de Respuesta`,
+              text: `La Nota de Crédito fué enviado al Operador, verifique el Código de Respuesta`,
               icon:'success'
             })
           }

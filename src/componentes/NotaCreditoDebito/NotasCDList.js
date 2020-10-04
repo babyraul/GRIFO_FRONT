@@ -216,6 +216,17 @@ class NotasCDList extends React.Component {
                         ]}
                         defaultPageSize={10}
                         className="-striped -highlight"
+                        SubComponent={row => {
+                            if(row.original.Codigo){
+                                return (
+                                    <div className="alert alert-success p-3" width="70%">
+                                        {row.original.Codigo ? `Código: ${row.original.Codigo} :::::: Descripción: ${row.original.DescripcionCodigo} ` : ``}
+                                    </div>
+                                )
+                            }else{
+                                return null
+                            }
+                          }}
                     />
 
                     <Modal isOpen={this.state.modalIsOpen} onClose={this.handleCloseModal} width='900px'
@@ -224,6 +235,7 @@ class NotasCDList extends React.Component {
                                 onClose={this.handleCloseModal} 
                                 dataTipoNCD = {this.props.dataTipoNCD}
                                 getListaNotasCD = {this.props.getListaNotasCD}
+                                sendxml = {this.props.sendxml}
                         />
                     </Modal>
 
