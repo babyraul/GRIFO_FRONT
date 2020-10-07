@@ -1,0 +1,110 @@
+import React from "react"
+import NotasCDList from './NotasCDList'
+import PageLoading from '../PageLoading'
+import swal from "sweetalert"
+
+
+class NotasCDListController extends React.Component {
+
+    constructor() {
+        super()
+        this.state={
+            loading: true,
+            error:null,
+
+            IdTipoNCD: "1",
+            dataTipoNCD: [],
+            IdEmpresa: 1,
+            dataNotasCD: [],
+
+        }
+    }
+
+    async componentDidMount(){
+        // debugger
+        await this.getTipos(1)
+        await this.getListaNotasCD(1)
+    }
+
+    getTipos= async (tipo)=>{
+        // debugger
+        tipo = -1 // todos
+        this.setState({ loading: true, error: null });
+        try {
+            // debugger
+            const response = await fetch(`/api/notascd/listtipo/${tipo}`);
+            const data = await response.json();
+            this.setState({
+                // loading: false,
+                dataTipoNCD: data
+            });
+        } catch (error) {
+            this.setState({ loading: false, error: error });
+        }
+    }
+
+    getListaNotasCD= async (idemp)=>{
+        debugger
+        this.setState({ loading: true, error: null });
+        try {
+            debugger
+            const response = await fetch(`/api/notascd/list/${idemp}`);
+            const data = await response.json();
+            this.setState({
+                loading: false,
+                dataNotasCD: data
+            });
+        } catch (error) {
+            this.setState({ loading: false, error: error });
+        }
+    }
+
+    async sendxml(IdRegistroVentas) {
+        debugger
+        try {
+          // console.log("Before1");
+    
+          const response = await fetch(`/api/configFactElectronica/ce/enviarnc/${IdRegistroVentas}`);
+          const rpta = await response.json();
+          await this.getListaNotasCD(IdRegistroVentas)
+          if(!rpta.success){
+            swal({
+              title: 'Error de Envío ',
+              text: `El Comprobante Electrónico no fué enviado al Operador`,
+              icon:'warning'
+            })
+          }else{
+            swal({
+              title: 'Envío Satisfactorio...! ',
+              text: `La Nota de Crédito fué enviado al Operador, verifique el Código de Respuesta`,
+              icon:'success'
+            })
+          }
+    
+        } catch (error) {
+          this.setState({ error, isLoading: false });
+        }
+    }
+
+    render() {
+        // if (this.state.dataTipoNCD.length <= 0 || this.state.dataNotasCD.length <= 0){
+        //     return <PageLoading/>
+        // } else {
+            return (
+                <div className="container mt-3 w-80"> 
+                    <NotasCDList
+                        IdTipoNCD = {this.state.IdTipoNCD}
+                        dataTipoNCD = {this.state.dataTipoNCD}
+                        dataNotasCD = {this.state.dataNotasCD}
+                        getListaNotasCD = {this.getListaNotasCD}
+                        sendxml = {this.sendxml}
+                        loading = {this.state.loading}
+                        error = {this.state.error}
+                    />
+                </div>
+            )                        
+        // }
+    }
+}
+
+export default NotasCDListController

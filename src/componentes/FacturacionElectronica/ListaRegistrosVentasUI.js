@@ -457,14 +457,14 @@ const RegistrosVentasUI = props => {
 
 
                         <button
-                          className="btn btn-primary"
+                          className="btn btn-primary fas fa-file-import"
                           title="Enviar a Operador"
                           disabled={f.original.EstadoCE === "Aceptado" || f.original.EstadoCE === "Anulado" && "true"}
                           onClick={props.handleEnviarVenta(
                             f.original.IdRegistroVenta
                           )}
                         >
-                          {<i className="fas fa-file-import"></i>}
+                          {/* {<i className="fas fa-file-import"></i>} */}
                         </button>
 
                         {/* <button
@@ -477,36 +477,36 @@ const RegistrosVentasUI = props => {
                         </button> */}
 
                         <a
-                          className="btn btn-outline-success ml-1 "
+                          className="btn btn-outline-success fas fa-download ml-1 "
                           disabled="true"
                           target="blank"
                           href={`${process.env.REACT_APP_API_FACTURADOR_URL}/download/xml/${f.original.Ruc}-${f.original.CodigoTipoComprobante}-${f.original.Serie}-${f.original.NumeroComprobante}`}
                           title="Descargar XML"
                         >
-                          <i className="fas fa-download"></i>
+                          {/* <i className="fas fa-download"></i> */}
                         </a>
 
                         <a
-                          className="btn btn-outline-success ml-1"
+                          className="btn btn-outline-success fas fa-file-archive ml-1"
                           target="blank"
                           href={`${process.env.REACT_APP_API_FACTURADOR_URL}/download/cdr/${f.original.Ruc}-${f.original.CodigoTipoComprobante}-${f.original.Serie}-${f.original.NumeroComprobante}`}
                           title="Descargar CDR"
                         >
-                          <i className="fas fa-file-archive"></i>
+                          {/* <i className="fas fa-file-archive"></i> */}
                         </a>
 
                         <button
-                          className="btn btn-outline-danger ml-1"
+                          className="btn btn-outline-danger fas fa-file-pdf ml-1"
                           title="Imprimir PDF"
                           onClick={
                             props.handleDescargarPDF(f.original.IdRegistroVenta)
                           }
                         >
-                          {<i className="fas fa-file-pdf"></i>}
+                          {/* {<i className="fas fa-file-pdf"></i>} */}
                         </button>
                         
                         <button
-                          className="btn btn-info ml-1"
+                          className="btn btn-info fas fa-envelope-open-text ml-1"
                           disabled={f.original.EstadoCE === "Anulado" && "true"}
                           title="Enviar Correo"
                           // hidden={f.original.EstadoCE === "Pendiente"? "hidden" : ""}
@@ -514,11 +514,11 @@ const RegistrosVentasUI = props => {
                             ()=>{ props.handleEnviarCorreo(f.original)}
                           }
                         >
-                          {<i className="fas fa-envelope-open-text"></i>}
+                          {/* {<i className="fas fa-envelope-open-text"></i>} */}
                         </button>
 
                         <button
-                          className="btn btn-danger ml-1"
+                          className="btn btn-danger fas fa-folder-minus ml-1"
                           title="Anular Comprobante"
                           disabled={f.original.EstadoCE === "Anulado" && "true"}
                           hidden={f.original.EstadoCE === "Aceptado"? "" : "hidden"}
@@ -528,7 +528,7 @@ const RegistrosVentasUI = props => {
                             }
                           }
                         >
-                          {<i className="fas fa-folder-minus"></i>}
+                          {/* {<i className="fas fa-folder-minus"></i>} */}
                         </button>
 
                       </div>

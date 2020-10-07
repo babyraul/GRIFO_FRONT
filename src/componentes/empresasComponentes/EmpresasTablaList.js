@@ -191,7 +191,7 @@ class EmpresasTablaList extends React.Component {
                                         ]
                                     },
                                 ]}
-                                 defaultPageSize={5}
+                                 defaultPageSize={25}
                                 //pageSize={10}
                                 className="-striped -highlight"
                                 // Text de paginación

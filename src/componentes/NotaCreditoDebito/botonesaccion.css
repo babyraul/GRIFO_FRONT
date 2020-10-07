@@ -1,0 +1,8 @@
+.t tr td.actions  {
+    visibility: hidden;
+    position: absolute;
+    margin-left:-70px
+}
+.t tr:hover td.actions  {
+    visibility: visible
+}

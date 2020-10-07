@@ -104,3 +104,16 @@ export const floor = function(value, exp) {
 export const ceil = function(value, exp) {
     return decimalAdjust('ceil', value, -exp);
 };
+	// Formatea una objeto tipo date
+export const formatDate = (date,formatstring) => {
+    switch(formatstring) {
+        case 'dd-mm-yyyy':
+            return `${date.getDate()}-${date.getMonth() + 1}-${date.getFullYear()}`;
+            break;
+        case 'yyyy-mm-dd':
+            return `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`
+            break;
+        default:
+            return `${date.getMonth() + 1}-${date.getDate()}-${date.getFullYear()}`
+    }
+}
