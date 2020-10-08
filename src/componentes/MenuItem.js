@@ -192,7 +192,7 @@ function MenuItem({ children, Ruta, Nombre }) {
       </div> */}
     </>
   );
-  else if(Nombre == "Ventas")
+  else if(Nombre == "Todo Ventas")
   return (
     <>
       <div className="menu__nombrePadre d-flex align-items-center">
@@ -226,7 +226,7 @@ function MenuItem({ children, Ruta, Nombre }) {
       </div> */}
     </>
   );
-  else if(Nombre == "wender")
+  else if(Nombre == "Vender")
   return (
     <>
       <div className="menu__nombrePadre d-flex align-items-center"
