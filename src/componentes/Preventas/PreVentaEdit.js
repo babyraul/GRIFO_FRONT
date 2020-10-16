@@ -1004,6 +1004,7 @@ class PreVentaEdit extends React.Component{
                 //console.log(findItemArray)
                 findItemArray.Cantidad++
                 findItemArray.Total=findItemArray.Cantidad*findItemArray.PrecioVenta
+                FindPrecioPorMayor(this.state.dataProductos.productos,findItemArray)
                 this.setState(this.state.detallePreventa)
                 this.montoTotalDetalle(this.state.detallePreventa.detalleItem)
                 this.ActualizarDetallePreventa(findItemArray)

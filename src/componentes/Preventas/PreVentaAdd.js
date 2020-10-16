@@ -742,6 +742,7 @@ class PreVentaAdd extends React.Component{
             }else{//SI YA EXISTE, AUMENTA EN CANTIDAD 1
                 findItemArray.Cantidad++
                 findItemArray.Total=findItemArray.Cantidad*findItemArray.PrecioVenta
+                FindPrecioPorMayor(this.state.dataProductos.productos,findItemArray)
                 this.setState(this.state.detallePreventa)
                 this.montoTotalDetalle(this.state.detallePreventa.detalleItem) 
                 this.ActualizarDetallePreventa(findItemArray)
