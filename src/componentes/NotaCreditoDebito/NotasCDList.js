@@ -7,6 +7,8 @@ import BotonesAccion from "./BotonesAccion"
 import Modal from '../clientes/ClienteModal';
 import NotasCDFormController from "./NotasCDFormController"
 import swal from "sweetalert"
+import { pdf } from "@react-pdf/renderer"
+
 
 // para generar reporte en pdf
 import ModalPDF from '../Compras/Reportes/modalPDF'
@@ -89,21 +91,59 @@ class NotasCDList extends React.Component {
         }
     }
       
-    // detalleNCD = async (idrv) =>{
-    //     try {
-    //        //debugger
-    //         const response = await fetch(`/api/movimientosalmacen/detallema/${idrv}`);
-    //         const data = await response.json();
-    //         console.log("detalle", data[1])
-    //         this.setState({
-    //           detncd: data[1]
-    //         })
-      
-    //     }catch(error){
-    //         console.error(error);
-    //         return null
-    //     }
-    // }
+    // ENVIAR CORREO
+    handleEnviarCorreo = async (data)=> {
+        debugger
+        if(!data.ClienteCorreo || data.ClienteCorreo===''){
+            swal({
+                title: 'Atención...! ',
+                text: 'El Cliente no tiene un correo electrónico asociado...! ',
+                icon:'warning'
+              })
+        }else{
+            // cargamos data
+            await this.NotaCD(data.IdRegistroVenta)
+    
+            // obtenemos el pdf en blob
+            const blob = await pdf(
+                <ReporteNC 
+                    cabnc={this.state.cabnc} 
+                    detnc={this.state.detnc}
+                />
+            ).toBlob()
+            
+            // enviar blob
+            let form=new FormData();
+            form.append('pdf',blob,'mi.pdf');
+            form.append('data',JSON.stringify( { tipo:'NC', data:data } ) );
+            let config = {
+              method:'POST',
+              body: form
+            }
+            console.log(form)
+            console.log(process.env.REACT_APP_API_FACTURADOR_URL);
+            const res = await fetch(`${process.env.REACT_APP_API_FACTURADOR_URL}/sendemail`, config);
+            
+            debugger
+            const rpta = res.ok;
+    
+            if(rpta) {
+              console.log("correo enviado safisfactoriamente...")
+              swal({
+                title: 'El correo fue enviado con éxito...! ',
+                text: `Cuenta destino: ${data.ClienteCorreo}`,
+                icon:'success'
+              })
+            }else{
+                swal({
+                    title: 'Correo NO enviado, intente luego... ',
+                    text: `Cuenta destino: ${data.ClienteCorreo}`,
+                    icon:'warning'
+                    })
+            }    
+        }
+    }
+
 
     render() {
         /* SI HUBO ERROR AL CARGAR LA DATA MOSTRAMOS EL ERROR */
@@ -158,7 +198,7 @@ class NotasCDList extends React.Component {
                             {
                                 Header: "Acciones",
                                 accesor: "opciones",
-                                width: 230,
+                                width: 250,
                                 Cell: f => {
                                     return (
                                             <BotonesAccion
@@ -166,6 +206,7 @@ class NotasCDList extends React.Component {
                                                 onclickDelete = {this.handleDelete}
                                                 rowsel = {f.original}
                                                 downloadPDF = {this.handleOpenModalPDF}
+                                                enviarCorreo = {this.handleEnviarCorreo}
                                             />
                                     )
                                 }

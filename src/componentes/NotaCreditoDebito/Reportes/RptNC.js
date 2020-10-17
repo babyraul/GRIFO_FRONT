@@ -1,5 +1,6 @@
 import React from 'react'
-
+import {numberFormat} from '../../../helpers/funcionesGlobales'
+// import {} from '../../movimientosCaja/AperturarTurnosMovcaja'
 import {
     Page,
     Text,
@@ -138,10 +139,10 @@ const Estilos = StyleSheet.create({
     marginTop: 5
   },
   body_oc_info_c1: {
-    width:"35%",
+    width:"25%",
   },
   body_oc_info_c2: {
-    width:"35%",
+    width:"75%",
   },
   body_oc_info_c3: {
     width:"100%",
@@ -252,6 +253,7 @@ function RptNC (props) {
   debugger
     console.log(props.cabnc);
     console.log(props.detnc);
+    const moneda = props.cabnc.SimboloMoneda;
     return(
 
       // <Document>
@@ -296,24 +298,22 @@ function RptNC (props) {
                     <View style={{marginTop:5}}><Text>Documento que modifica:</Text></View>
                     <View style={Estilos.body_oc}>
                         <View style={Estilos.body_oc_info}>
-                            <View style={Estilos.body_oc_info_c3}>
+                            <View style={Estilos.body_oc_info_c1}>
                                 <Text style={Estilos.cell_etiqueta}>Nro Comprobante Electrónico:</Text>
                                 <Text style={Estilos.cell}>{`${props.cabnc.SerieCE}-${props.cabnc.NumeroCE}`}</Text>
-                                <Text style={Estilos.cell_etiqueta}>Nro Documento:</Text>
-                                <Text style={Estilos.cell}>{props.cabnc.RucCliente}</Text>       
-                                <Text style={Estilos.cell_etiqueta}>Señor(es):</Text>
-                                <Text style={Estilos.cell}>{props.cabnc.NombreCliente}</Text>       
+                                <Text style={Estilos.cell_etiqueta}>Fecha Emisión:</Text>
+                                <Text style={Estilos.cell}>{`${props.cabnc.FechaEmisionRV}`}</Text>
                             </View>
                             {/* <View style={Estilos.body_oc_info_c2}>
                                 <Text style={Estilos.cell_etiqueta}>Tipo Cambio:</Text>
                                 <Text style={Estilos.cell}>3.55</Text>
+                            </View>*/ }
+                            <View style={Estilos.body_oc_info_c2}>
+                                <Text style={Estilos.cell_etiqueta}>RUC / DNI:</Text>
+                                <Text style={Estilos.cell}>{props.cabnc.RucCliente}</Text>       
+                                <Text style={Estilos.cell_etiqueta}>Señor(es):</Text>
+                                <Text style={Estilos.cell}>{props.cabnc.NombreCliente}</Text>       
                             </View>
-                            <View style={Estilos.body_oc_info_c3}>
-                                <Text style={Estilos.cell_etiqueta}>Forma de Pago:</Text>
-                                <Text style={Estilos.cell}>CONTADO</Text>       
-                                <Text style={Estilos.cell_etiqueta}>Incluye IGV:</Text>
-                                <Text style={Estilos.cell}>SI</Text>       
-                            </View> */}
                         </View>
                     </View>
                     <View style={{marginTop:5}}><Text>Detalle de la Nota de Crédito</Text></View>
@@ -336,10 +336,10 @@ function RptNC (props) {
                                   <Text style={Estilos.tableCellHeader}>Descripción</Text>
                                 </View>
                                 <View style={[Estilos.tableColHeader,{width:"10%", textAlign:"right"}]}>
-                                  <Text style={Estilos.tableCellHeader}>{`Precio`}</Text>
+                                  <Text style={Estilos.tableCellHeader}>{`Precio ${moneda}`}</Text>
                                 </View>
                                 <View style={[Estilos.tableColHeader,{width:"12%", textAlign:"right"}]}>
-                                  <Text style={Estilos.tableCellHeader}>{`Total`}</Text>
+                                  <Text style={Estilos.tableCellHeader}>{`Total  ${moneda}`}</Text>
                                 </View>
                             </View>
                             { 
@@ -353,7 +353,7 @@ function RptNC (props) {
                                           <Text style={[Estilos.tableCell, {textAlign:"center"}]}>{item.Codigo}</Text>
                                         </View> */}
                                         <View style={[Estilos.tableCol, {width:"10%"}]}>
-                                          <Text style={[Estilos.tableCell, {textAlign:"right"}]}>{item.Cantidad}</Text>
+                                          <Text style={[Estilos.tableCell, {textAlign:"center"}]}>{numberFormat(item.Cantidad,2,3,',','.')}</Text>
                                         </View>
                                         {/* <View style={[Estilos.tableCol, {width:"10%"}]}>
                                           <Text style={[Estilos.tableCell, {textAlign:"center"}]}>{item.NomUnidad}</Text>
@@ -362,70 +362,74 @@ function RptNC (props) {
                                           <Text style={[Estilos.tableCell, {textAlign:"left"}]}>{item.Descripcion}</Text>
                                         </View>
                                         <View style={[Estilos.tableCol, {width:"10%"}]}>
-                                          <Text style={[Estilos.tableCell, {textAlign:"right"}]}>{item.PrecioConIGV}</Text>
+                                          <Text style={[Estilos.tableCell, {textAlign:"right"}]}>{numberFormat(item.PrecioConIGV,2,3,',','.')}</Text>
                                         </View>
                                         <View style={[Estilos.tableCol, {width:"12%"}]}>
-                                          <Text style={[Estilos.tableCell, {textAlign:"right"}]}>{item.TotalGravada}</Text>
+                                          <Text style={[Estilos.tableCell, {textAlign:"right"}]}>{numberFormat(item.TotalGravada,2,3,',','.')}</Text>
                                         </View>
                                     </View>
                                   )
                             })}
-                            <View style={Estilos.tableRow}>
-                                <View style={[Estilos.tableColHeader,{width:"88%", textAlign:"right", borderBottom:0}]}>
-                                  <Text style={Estilos.tableCellHeader}>{`Sub Total`}</Text>
-                                </View>
-                                <View style={[Estilos.tableColHeader,{width:"12%", textAlign:"right"}]}>
-                                  <Text style={Estilos.tableCellHeader}>{82.00}</Text>
-                                </View>
-                            </View>
-                            <View style={Estilos.tableRow}>
-                                <View style={[Estilos.tableColHeader,{width:"88%", textAlign:"right", borderBottom:0}]}>
-                                  <Text style={Estilos.tableCellHeader}>{`Descuentos`}</Text>
-                                </View>
-                                <View style={[Estilos.tableColHeader,{width:"12%", textAlign:"right"}]}>
-                                  <Text style={Estilos.tableCellHeader}>{18.00}</Text>
-                                </View>
-                            </View>
-                            <View style={Estilos.tableRow}>
-                                <View style={[Estilos.tableColHeader,{width:"88%", textAlign:"right"}]}>
-                                  <Text style={Estilos.tableCellHeader}>{`Valor Venta`}</Text>
-                                </View>
-                                <View style={[Estilos.tableColHeader,{width:"12%", textAlign:"right"}]}>
-                                  <Text style={Estilos.tableCellHeader}>{100.00}</Text>
-                                </View>
-                            </View>
-                            <View style={Estilos.tableRow}>
-                                <View style={[Estilos.tableColHeader,{width:"88%", textAlign:"right"}]}>
-                                  <Text style={Estilos.tableCellHeader}>{`ISC`}</Text>
-                                </View>
-                                <View style={[Estilos.tableColHeader,{width:"12%", textAlign:"right"}]}>
-                                  <Text style={Estilos.tableCellHeader}>{100.00}</Text>
-                                </View>
-                            </View>
-                            <View style={Estilos.tableRow}>
-                                <View style={[Estilos.tableColHeader,{width:"88%", textAlign:"right"}]}>
-                                  <Text style={Estilos.tableCellHeader}>{`IGV`}</Text>
-                                </View>
-                                <View style={[Estilos.tableColHeader,{width:"12%", textAlign:"right"}]}>
-                                  <Text style={Estilos.tableCellHeader}>{100.00}</Text>
-                                </View>
-                            </View>
-                            <View style={Estilos.tableRow}>
-                                <View style={[Estilos.tableColHeader,{width:"88%", textAlign:"right"}]}>
-                                  <Text style={Estilos.tableCellHeader}>{`Otros`}</Text>
-                                </View>
-                                <View style={[Estilos.tableColHeader,{width:"12%", textAlign:"right"}]}>
-                                  <Text style={Estilos.tableCellHeader}>{100.00}</Text>
-                                </View>
-                            </View>
-                            <View style={Estilos.tableRow}>
-                                <View style={[Estilos.tableColHeader,{width:"88%", textAlign:"right"}]}>
-                                  <Text style={Estilos.tableCellHeader}>{`Importe Total`}</Text>
-                                </View>
-                                <View style={[Estilos.tableColHeader,{width:"12%", textAlign:"right"}]}>
-                                  <Text style={Estilos.tableCellHeader}>{100.00}</Text>
-                                </View>
-                            </View>
+                            {props.cabnc.Gravadas != 0 &&
+                              <View style={Estilos.tableRow}>
+                                  <View style={[Estilos.tableColHeader,{width:"88%", textAlign:"right", borderBottom:0}]}>
+                                    <Text style={Estilos.tableCellHeader}>{`Gravado ${moneda}`}</Text>
+                                  </View>
+                                  <View style={[Estilos.tableColHeader,{width:"12%", textAlign:"right"}]}>
+                                    <Text style={Estilos.tableCellHeader}>{numberFormat(props.cabnc.Gravadas,2,3,',','.')}</Text>
+                                  </View>
+                              </View>
+                            }
+                            {props.cabnc.IGV != 0 &&
+                              <View style={Estilos.tableRow}>
+                                  <View style={[Estilos.tableColHeader,{width:"88%", textAlign:"right", borderBottom:0}]}>
+                                    <Text style={Estilos.tableCellHeader}>{`IGV ${moneda}`}</Text>
+                                  </View>
+                                  <View style={[Estilos.tableColHeader,{width:"12%", textAlign:"right"}]}>
+                                    <Text style={Estilos.tableCellHeader}>{numberFormat(props.cabnc.IGV,2,3,',','.')}</Text>
+                                  </View>
+                              </View>
+                            }
+                            {props.cabnc.Exoneradas != 0 &&
+                              <View style={Estilos.tableRow}>
+                                  <View style={[Estilos.tableColHeader,{width:"88%", textAlign:"right", borderBottom:0}]}>
+                                    <Text style={Estilos.tableCellHeader}>{`Exonerado ${moneda}`}</Text>
+                                  </View>
+                                  <View style={[Estilos.tableColHeader,{width:"12%", textAlign:"right"}]}>
+                                    <Text style={Estilos.tableCellHeader}>{numberFormat(props.cabnc.Exoneradas,2,3,',','.')}</Text>
+                                  </View>
+                              </View>
+                            }
+                            {props.cabnc.ISC != 0 &&
+                              <View style={Estilos.tableRow}>
+                                  <View style={[Estilos.tableColHeader,{width:"88%", textAlign:"right", borderBottom:0}]}>
+                                    <Text style={Estilos.tableCellHeader}>{`ISC ${moneda}`}</Text>
+                                  </View>
+                                  <View style={[Estilos.tableColHeader,{width:"12%", textAlign:"right"}]}>
+                                    <Text style={Estilos.tableCellHeader}>{numberFormat(props.cabnc.ISC,2,3,',','.')}</Text>
+                                  </View>
+                              </View>
+                            }
+                            {props.cabnc.ICBPER != 0 &&
+                              <View style={Estilos.tableRow}>
+                                  <View style={[Estilos.tableColHeader,{width:"88%", textAlign:"right", borderBottom:0}]}>
+                                    <Text style={Estilos.tableCellHeader}>{`ICBPER ${moneda}`}</Text>
+                                  </View>
+                                  <View style={[Estilos.tableColHeader,{width:"12%", textAlign:"right"}]}>
+                                    <Text style={Estilos.tableCellHeader}>{numberFormat(props.cabnc.ICBPER,2,3,',','.')}</Text>
+                                  </View>
+                              </View>
+                            }
+                            {props.cabnc.Total != 0 &&
+                              <View style={Estilos.tableRow}>
+                                  <View style={[Estilos.tableColHeader,{width:"88%", textAlign:"right"}]}>
+                                    <Text style={Estilos.tableCellHeader}>{`Total ${moneda}`}</Text>
+                                  </View>
+                                  <View style={[Estilos.tableColHeader,{width:"12%", textAlign:"right"}]}>
+                                    <Text style={Estilos.tableCellHeader}>{numberFormat(props.cabnc.Total,2,3,',','.')}</Text>
+                                  </View>
+                              </View>
+                            }
 
                         </View>
                     </View>

@@ -38,6 +38,16 @@ const BotonesAccion = (props) => {
                                 }
                             }
                      ></button>
+                     <button 
+                            className="btn btn-outline-info fas fa-envelope-open-text mr-2" 
+                            title="enviar correo electrónico"
+                            onClick={
+                                ()=>{
+                                    props.enviarCorreo(props.rowsel)
+                                }
+                            }
+                            disabled={props.rowsel.Estado === 'ACEPTADA' ? false : true}
+                     ></button>
 
                 </div>
     )
