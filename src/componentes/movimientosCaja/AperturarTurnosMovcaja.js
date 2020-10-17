@@ -1617,19 +1617,19 @@ class AperturarTurnosMovcaja extends React.Component{
 
         
         MFisicoTextoSection.write(`${this.state.MontoFinalEfectivoFisico != 0 ? "Arqueo(Efec.EnCaja)  "+this.state.dataPdf[0][0][0].Simbolo:''}`);
-        MFisicoNumberSection.write(`${this.state.MontoFinalEfectivoFisico != 0 ? this.state.MontoFinalEfectivoFisico.toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2}):''}`);
+        MFisicoNumberSection.write(`${this.state.MontoFinalEfectivoFisico != 0 ? (parseFloat(this.state.MontoFinalEfectivoFisico)).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2}):''}`);
 
         MFisicoTextoSection.write(`${this.state.MontoFinalTarjetaMasterCardFisico != 0 ? "T. Mastercard              "+this.state.dataPdf[0][0][0].Simbolo:''}`);
-        MFisicoNumberSection.write(`${this.state.MontoFinalTarjetaMasterCardFisico != 0 ? this.state.MontoFinalTarjetaMasterCardFisico.toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2}):''}`);
+        MFisicoNumberSection.write(`${this.state.MontoFinalTarjetaMasterCardFisico != 0 ? (parseFloat(this.state.MontoFinalTarjetaMasterCardFisico)).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2}):''}`);
 
         MFisicoTextoSection.write(`${this.state.MontoFinalTarjetaVisaFisico != 0 ? "T. Visa                         "+this.state.dataPdf[0][0][0].Simbolo:''}`);
-        MFisicoNumberSection.write(`${this.state.MontoFinalTarjetaVisaFisico != 0 ? this.state.MontoFinalTarjetaVisaFisico.toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2}):''}`);
+        MFisicoNumberSection.write(`${this.state.MontoFinalTarjetaVisaFisico != 0 ? (parseFloat(this.state.MontoFinalTarjetaVisaFisico)).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2}):''}`);
 
         MFisicoTextoSection.write(`${this.state.MontoFinalTarjetaAmericanFisico != 0 ? "T. American                 "+this.state.dataPdf[0][0][0].Simbolo:''}`);
-        MFisicoNumberSection.write(`${this.state.MontoFinalTarjetaAmericanFisico != 0 ? this.state.MontoFinalTarjetaAmericanFisico.toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2}):''}`);
+        MFisicoNumberSection.write(`${this.state.MontoFinalTarjetaAmericanFisico != 0 ? (parseFloat(this.state.MontoFinalTarjetaAmericanFisico)).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2}):''}`);
 
         MFisicoTextoSection.write(`${this.state.MontoFinalOtraTarjetaFisico != 0 ? "Otra Tarjeta                 "+this.state.dataPdf[0][0][0].Simbolo:''}`);
-        MFisicoNumberSection.write(`${this.state.MontoFinalOtraTarjetaFisico != 0 ? this.state.MontoFinalOtraTarjetaFisico.toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2}):''}`);
+        MFisicoNumberSection.write(`${this.state.MontoFinalOtraTarjetaFisico != 0 ? (parseFloat(this.state.MontoFinalOtraTarjetaFisico)).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2}):''}`);
 
 
         // MFisicoTextoSection.write(` `); 

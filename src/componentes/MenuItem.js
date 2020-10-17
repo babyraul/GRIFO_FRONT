@@ -192,7 +192,7 @@ function MenuItem({ children, Ruta, Nombre }) {
       </div> */}
     </>
   );
-  else if(Nombre == "Ventas")
+  else if(Nombre == "Todo Ventas")
   return (
     <>
       <div className="menu__nombrePadre d-flex align-items-center">
@@ -211,21 +211,33 @@ function MenuItem({ children, Ruta, Nombre }) {
   else if(Nombre == "Venta Rapida")
   return (
     <>
-      <div className="menu__nombrePadre d-flex align-items-center">
+      {/* <div className="menu__nombrePadre d-flex align-items-center">
               ・ <div className="menu__nombreIcon collapsed" href="#subMenuVentaRapida"
             data-toggle="collapse"
             aria-expanded="false">
                   
                   <a style={{fontSize:"16px"}}>
          {itemLink} </a>
-              </div>
+              </div> 
          
-      </div>
-      <div id="subMenuVentaRapida" className="collapse subSubMenus__container">
+      </div>*/}
+      {/* <div id="subMenuVentaRapida" className="collapse subSubMenus__container">
         {subMenuList}
+      </div> */}
+    </>
+  );
+  else if(Nombre == "Vender")
+  return (
+    <>
+      <div className="menu__nombrePadre d-flex align-items-center"
+            data-toggle="collapse"
+            aria-expanded="false"
+            >
+         <h5><i class="fas fa-cash-register"></i> <Link to={Ruta}>Vender</Link> </h5>
       </div>
     </>
   );
+
 else {
   return (
     <>

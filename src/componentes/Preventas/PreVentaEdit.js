@@ -14,7 +14,7 @@ import {notificationPrecioCosto, notificationStock0,
         notificationBoletaVarios, notificationConfigBoletaRUC,
         notificationDescuentoMayorTotal, notificationDescuentoGratuito,
         notificationPrecioMenorAICBPER, notificationProdValeInDetalle,
-        notificationPreventaVacia } from './PreVentaNotify'
+        notificationPreventaVacia, notificationNoHayProducto } from './PreVentaNotify'
 import {FindPrecioMenor, FindPrecioEspecial,
         FindPrecioFamiliar, GetPrecioCosto,
         FindPrecioPorMayor, FindPrecioUnitario} from './PreciosPreventa'
@@ -115,6 +115,7 @@ class PreVentaEdit extends React.Component{
         this.AlmacenChange = this.AlmacenChange.bind(this)
         this.onChangeCheckBoxGratuito = this.onChangeCheckBoxGratuito.bind(this)
         this.AsignarValorDoc = this.AsignarValorDoc.bind(this)
+        this.handleEnterKeyUp = this.handleEnterKeyUp.bind(this);
     }
 
     componentDidMount = async () => {
@@ -275,7 +276,8 @@ class PreVentaEdit extends React.Component{
                     PrecioFamiliar:FindPrecioFamiliar(this.state.dataProductos.productos,listaItems[i]),
                     PrecioCosto:GetPrecioCosto(this.state.dataProductos.productos,listaItems[i]),
                     PrecioMenor:FindPrecioMenor(this.state.dataProductos.productos,listaItems[i]),
-                    checked:listaItems[i].Gratuito==1?true:false
+                    checked:listaItems[i].Gratuito==1?true:false,
+                    IdUnidad:item.IdUnidad
                 }))
                 this.state.detallePreventa.detalleItem.push(detProd[i])
             } 
@@ -1235,15 +1237,24 @@ class PreVentaEdit extends React.Component{
         const listaItems= this.state.detallePreventa.detalleItem
         const key=listaItems.indexOf(item)
     
-        const {value} = event.target;
+        let variacionStock
 
-        const variacionStock = value - listaItems[key].Cantidad
+        const {value} = event.target;
+        if (listaItems[key].IdUnidad == 58 || listaItems[key].IdUnidad == 59){
+            variacionStock = Math.round(value) - listaItems[key].Cantidad
+        }else{
+            variacionStock = value - listaItems[key].Cantidad
+        }
 
         if (value>-0.1) {
             if (Stock>variacionStock || this.state.VenderConStock==1) {
                 if (listaItems[key].Descuento <= (value * listaItems[key].PrecioVenta - listaItems[key].Descuento)) {
+                    if (listaItems[key].IdUnidad == 58 || listaItems[key].IdUnidad == 59) {
+                        listaItems[key].Cantidad=Math.round(value)
+                    } else {
+                        listaItems[key].Cantidad=value
+                    }
                     
-                    listaItems[key].Cantidad=value
 
                     FindPrecioPorMayor(this.state.dataProductos.productos,item)
                     // listaItems[key].PrecioVenta=listaItems[key].PrecioVenta.toLocaleString("en", {
@@ -1594,6 +1605,25 @@ class PreVentaEdit extends React.Component{
         }
     }
 
+    handleEnterKeyUp(event,filtrarProductos) {
+        console.log(filtrarProductos)
+        if (event.key === "Enter") {
+            if (filtrarProductos) {
+                if (filtrarProductos.length == 1) {
+                    this.AddProductoInList(filtrarProductos[0])
+                    this.setState({
+                        buscar:""
+                    })
+                }else {
+                    this.setState({
+                        buscar:""
+                    })
+                    notificationNoHayProducto()
+                }
+            } 
+        }
+    }
+
     render(){
         if (this.state.loading===true/*this.state.dataProductos.productos.length===0 && this.state.dataDetalle.respuesta.length===0*/){
             // console.log(this.state.dataProductos.productos)
@@ -1661,7 +1691,7 @@ class PreVentaEdit extends React.Component{
                                 {/* ********************************************* */}
                             </div>
 
-{/* *************************
+                        {/* *************************
                           ***BUSCAR CLIENTE POR DOC**
                         ***************************/}
                         <BuscarClientePorDoc
@@ -1693,7 +1723,9 @@ class PreVentaEdit extends React.Component{
                                     placeholder="Buscar Producto" 
                                     className="input__linea mr-2" 
                                     value={this.state.buscar}
-                                    onChange={this.handleChange} autoFocus
+                                    onChange={this.handleChange} 
+                                    onKeyUp={(e)=>this.handleEnterKeyUp(e,filtrarProductos)}
+                                    autoFocus
                                 />
 
                                 <label className="mr-2 mt-1">Stock con Comprobante</label>
@@ -1974,11 +2006,11 @@ class PreVentaEdit extends React.Component{
                                 {/* ********************************************* */}
                             </div>
 
-{/* *************************
+                        {/* *************************
                           ***BUSCAR CLIENTE POR DOC**
                         ***************************/}
 
-<BuscarClientePorDoc
+                        <BuscarClientePorDoc
                             goBack={this.props.history.goBack}
                             DocChange={this.DocChange}
                             Documento={this.state.Documento}
@@ -2008,7 +2040,9 @@ class PreVentaEdit extends React.Component{
                                     placeholder="Buscar Producto" 
                                     className="input__linea mr-2" 
                                     value={this.state.buscar}
-                                    onChange={this.handleChange} autoFocus/>
+                                    onChange={this.handleChange} 
+                                    onKeyUp={(e)=>this.handleEnterKeyUp(e,filtrarProductos)}
+                                    autoFocus/>
                                     
                                 <label className="mr-2 mt-1">Stock con Comprobante</label>
                                 <label className="checkbox-togglePreventa">

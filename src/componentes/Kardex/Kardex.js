@@ -12,6 +12,8 @@ import jsPDF from 'jspdf'
 import 'jspdf-autotable'
 import TablaPDF from "./TablaPDF.js";
 import { getDataExportExcel } from "./TablaKardexExcel.js";
+//sunat img 
+import sunat from "../images/sunat.png"
 
 const ExcelFile = ReactExport.ExcelFile;
 const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
@@ -340,7 +342,7 @@ class Kardex extends React.Component{
                             onClick={this.props.history.goBack}
                             className="ml-4"
                         />
-                        
+    
                         <div className="ProcesarBotones">
                             <BotonPDF
                                 className = "ml-2 mr-2"  
@@ -373,6 +375,10 @@ class Kardex extends React.Component{
                             Cargar
                             </BotonLetras>
                         </div>
+                    </div>
+
+                    <div className="imgcomprobante">
+                        <img src={sunat}/> 
                     </div>
 
                     <div className="kardex__container">

@@ -325,17 +325,17 @@ class ClientesNuevo extends React.Component {
             try {
             
                 const prefijo = `https://cors-anywhere.herokuapp.com/`
-                const response = await fetch(`${prefijo}https://eldni.com/buscar-por-dni?dni=${dni}`);
+                const response = await fetch(`${prefijo}https://eldni.com/pe/buscar-por-dni?dni=${dni}`);
                 const html = await response.text();
     
                 const $ = cheerio.load(html);
-                var vNombre = $('[class="table table-striped"] tr:last-child td:nth-last-child(3)')
+                var vNombre = $('[class="table table-striped table-scroll"] tr:last-child td:nth-last-child(3)')
                     .text()
                     .trim();
-                var vPaterno = $('[class="table table-striped"] tr:last-child td:nth-last-child(2)')
+                var vPaterno = $('[class="table table-striped table-scroll"] tr:last-child td:nth-last-child(2)')
                     .text()
                     .trim();
-                var vMaterno = $('[class="table table-striped"] tr:last-child td:nth-last-child(1)')
+                var vMaterno = $('[class="table table-striped table-scroll"] tr:last-child td:nth-last-child(1)')
                     .text()
                     .trim();
     
@@ -628,3 +628,4 @@ class ClientesNuevo extends React.Component {
 }
 
 export default ClientesNuevo;
+

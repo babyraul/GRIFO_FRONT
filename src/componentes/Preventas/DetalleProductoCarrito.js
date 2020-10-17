@@ -1,8 +1,6 @@
 import React from "react";
 import {  BotonRemovePequeño, BotonDown, BotonAddPequeño, BotonMenosPequeño } from "../Plantillas/Botones";
 
-const cabeceraCarrito = "CANTIDAD&nbsp;/&nbsp;PRECIO&nbsp;/&nbsp;TOTAL"
-
 class DetalleProductoCarrito extends React.Component {
 
   render() {
@@ -80,7 +78,7 @@ class DetalleProductoCarrito extends React.Component {
                                   className="inputCantidadDet"
                                   value={DetItem.Cantidad}
                                   onChange={e => this.props.InputCantidadDetalleChange(e, DetItem)}
-                                  autoFocus
+                                  
                                   onFocus={e => this.props.setActiveInput(e,DetItem, "Cantidad")} //cuando esta focus
                                 />
                               </div>
@@ -206,7 +204,7 @@ class DetalleProductoCarrito extends React.Component {
                                   className="inputCantidadDet"
                                   value={DetItem.Cantidad}
                                   onChange={e => this.props.InputCantidadDetalleChange(e, DetItem)}
-                                  autoFocus
+                                  
                                   onFocus={e => this.props.setActiveInput(e,DetItem, "Cantidad")} //cuando esta focus
                                 />
                               </div>
