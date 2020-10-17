@@ -520,8 +520,14 @@ const PagosUI = props => {
               className="pagos__boton"
               onClick={props.handlePagar}
               tabindex="3"
-              hidden={props.Total? false : true}
-              disabled={props.TotalPagado >= props.Total && props.ClickPagar == true? false : true}
+              hidden={
+                props.detallePreventa.lenght = 0?
+                 true : false
+              }
+              disabled={
+                props.TotalPagado >= props.Total && props.ClickPagar == true? 
+                false : true
+              }
             >
               PAGAR
             </button>
