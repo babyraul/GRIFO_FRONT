@@ -1,20 +1,6 @@
 import React, { Component } from "react";
 import PagosUI from "./PagosUI";
-import {
-  IGV,
-  ICBPER,
-  round,
-  CONTADO,
-  RUC,
-  DNI,
-  BOLETA,
-  FACTURA,
-  VALE,
-  PAGO_CREDITO,
-  CREDITO,
-  IVAP,
-  PASAPORTE,
-  CARNE_EXTRANJERIA,
+import {  IGV,  ICBPER,  round,  CONTADO,  RUC,  DNI,  BOLETA,  FACTURA,  VALE,  PAGO_CREDITO,  CREDITO,  IVAP,  PASAPORTE,  CARNE_EXTRANJERIA,
 } from "../../Global";
 import jsPDF from "jspdf";
 import { Redirect } from "react-router-dom";
@@ -639,7 +625,7 @@ class Pagos extends Component {
         detalle.IGV,
         detalle.ICBPER,
         detalle.IVAP,
-        detalle.TasaISC, //detalles.TasaISC
+        detalle.TasaISC,
         detalle.ValorUnitario,
         detalle.DescuentoSI,
         detalle.Gratuito,
@@ -661,7 +647,6 @@ class Pagos extends Component {
       });
       const respuesta = await response.json();
       this.setState({
-        // respuestaDetallesVenta: respuesta.respuesta,
         isLoading: false,
       });
       return respuesta;
