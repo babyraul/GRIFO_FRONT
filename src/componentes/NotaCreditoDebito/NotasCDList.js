@@ -9,34 +9,14 @@ import NotasCDFormController from "./NotasCDFormController"
 import swal from "sweetalert"
 
 // para generar reporte en pdf
-import ModalPDF from './Reportes/modalPDF';
-import VisorPDF from './Reportes/visorPDF'
+import ModalPDF from '../Compras/Reportes/modalPDF'
+import VisorPDF from '../Compras/Reportes/visorPDF'
 import ReporteNC from './Reportes/RptNC'
 
 import PageLoading from '../PageLoading';
 
 
 
-const data = [
-    {
-        Serie: 'F001',
-        NroComp: '000025',
-        Fecha: '01-05-2020',
-        SerieAfecta: 'F002'
-    },
-    {
-        Serie: 'F002',
-        NroComp: '000050',
-        Fecha: '01-12-2020',
-        SerieAfecta: 'F001'
-    },
-    {
-        Serie: 'F001',
-        NroComp: '000055',
-        Fecha: '11-06-2020',
-        SerieAfecta: 'F002'
-    }
-]
 
 class NotasCDList extends React.Component {
     constructor(){
@@ -45,11 +25,12 @@ class NotasCDList extends React.Component {
             modalIsOpen:false,
             accion: "",
 
+            cabnc: [],
+            detnc: [],
             modalIsOpenPDF:false,
         }
     }
-
-
+    
     handleOpenModal = (e) => {
         // console.log("Nombre Proveedor: ",e.target.value);
         this.setState({
@@ -82,20 +63,47 @@ class NotasCDList extends React.Component {
         })
     }
 
-    downloadPDF = async (cab, det) => {
-        // await this.cabeceraOC(reg.IdOrdenCompra)
-        // await this.detalleOC(reg.IdOrdenCompra)
-
-        // this.setState({
-        //     modalIsOpenPDF:true,
-        //     nroOC_Seleccionado: reg.Numero, 
-        //     itemordencompra:{
-        //         idordencompra: reg.IdOrdenCompra,
-        //         nroserie: reg.Numero,
-                
-        //     },
-        // })
+    handleOpenModalPDF = async (reg) => {
+        await this.NotaCD(reg.IdRegistroVenta)
+        // await this.detalleNCD(reg.IdRegistroVenta)
+        this.setState({
+            modalIsOpenPDF:true
+        })
     }
+
+    NotaCD = async (idrv) =>{
+        try {
+            debugger
+            const response = await fetch(`/api/notascd/item/${idrv}`);
+            const reg = await response.json();
+            const cnc = reg[0]
+            const dnc = reg[1]
+            this.setState({
+              cabnc: cnc[0],
+              detnc: dnc 
+            })
+            console.log("cabecera", this.state.cabncd)
+      
+        }catch(error){
+            console.error(error);
+        }
+    }
+      
+    // detalleNCD = async (idrv) =>{
+    //     try {
+    //        //debugger
+    //         const response = await fetch(`/api/movimientosalmacen/detallema/${idrv}`);
+    //         const data = await response.json();
+    //         console.log("detalle", data[1])
+    //         this.setState({
+    //           detncd: data[1]
+    //         })
+      
+    //     }catch(error){
+    //         console.error(error);
+    //         return null
+    //     }
+    // }
 
     render() {
         /* SI HUBO ERROR AL CARGAR LA DATA MOSTRAMOS EL ERROR */
@@ -153,12 +161,12 @@ class NotasCDList extends React.Component {
                                 width: 230,
                                 Cell: f => {
                                     return (
-                                        <BotonesAccion
-                                            onclickSendSUNAT = {this.handleSendSUNAT}
-                                            onclickDelete = {this.handleDelete}
-                                            rowsel = {f.original}
-                                            downloadPDF = {this.downloadPDF}
-                                        />
+                                            <BotonesAccion
+                                                onclickSendSUNAT = {this.handleSendSUNAT}
+                                                onclickDelete = {this.handleDelete}
+                                                rowsel = {f.original}
+                                                downloadPDF = {this.handleOpenModalPDF}
+                                            />
                                     )
                                 }
                             },
@@ -248,8 +256,8 @@ class NotasCDList extends React.Component {
                             <VisorPDF fileName={`Reporte_NC.pdf`}>
                                 <ReporteNC 
                                     // itemordencompra = {this.state.itemordencompra} 
-                                    // caboc={this.state.caboc} 
-                                    // detoc={this.state.detoc}
+                                    cabnc={this.state.cabnc} 
+                                    detnc={this.state.detnc}
                                 />
                             </VisorPDF>
                     </ModalPDF>

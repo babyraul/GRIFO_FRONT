@@ -9,6 +9,7 @@
     "bootstrap": "^4.3.1",
     "cheerio": "^1.0.0-rc.3",
     "contatrib-utils": "file:../utils",
+    "file-saver": "^2.0.2",
     "firebase": "^6.6.0",
     "html2canvas": "^1.0.0-rc.5",
     "jquery": "^3.4.1",

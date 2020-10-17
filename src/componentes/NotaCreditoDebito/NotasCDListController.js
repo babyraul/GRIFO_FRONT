@@ -2,7 +2,8 @@ import React from "react"
 import NotasCDList from './NotasCDList'
 import PageLoading from '../PageLoading'
 import swal from "sweetalert"
-
+import { pdf, PDFDownloadLink, Document, Page, BlobProvider } from '@react-pdf/renderer'
+import FileSaver from "file-saver"
 
 class NotasCDListController extends React.Component {
 
@@ -17,6 +18,9 @@ class NotasCDListController extends React.Component {
             IdEmpresa: 1,
             dataNotasCD: [],
 
+            Venta: [],
+            DetallesVenta: [],
+
         }
     }
 
@@ -25,6 +29,8 @@ class NotasCDListController extends React.Component {
         await this.getTipos(1)
         await this.getListaNotasCD(1)
     }
+
+    
 
     getTipos= async (tipo)=>{
         // debugger
@@ -85,6 +91,43 @@ class NotasCDListController extends React.Component {
           this.setState({ error, isLoading: false });
         }
     }
+    async getVenta(IdRegistroVenta) {
+        // var IdRegistroVenta = this.props.match.params.IdRegistroVenta;
+    
+        await fetch(`/api/ventas/get/${IdRegistroVenta}`)
+          .then(response => response.json())
+          .then(Venta => {
+              // console.log("Aqui debe legar los telefonos", Venta)
+              this.setState({
+                Venta: Venta.respuesta[0],
+                isLoading: false
+              })
+            }
+          )
+          .catch(error => this.setState({ error, isLoading: false }));
+    }
+    
+    async getDetalleVenta(IdRegistroVenta) {
+    // var IdRegistroVenta = this.props.match.params.IdRegistroVenta;
+        await fetch(`/api/ventas/detalles/${IdRegistroVenta}`)
+            .then(response => response.json())
+            .then(DetallesVenta =>
+            this.setState({
+                DetallesVenta: DetallesVenta.respuesta,
+                isLoading: false
+            })
+            )
+            .catch(error => this.setState({ error, isLoading: false }));
+    }
+
+    async crearPD(IdRegistroVenta) {
+        await this.getVenta(IdRegistroVenta)
+        await this.getDetalleVenta(IdRegistroVenta)
+        // const blobReport
+
+    }
+    
+    
 
     render() {
         // if (this.state.dataTipoNCD.length <= 0 || this.state.dataNotasCD.length <= 0){
