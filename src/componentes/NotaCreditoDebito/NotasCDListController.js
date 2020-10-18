@@ -72,18 +72,27 @@ class NotasCDListController extends React.Component {
     
           const response = await fetch(`/api/configFactElectronica/ce/enviarnc/${IdRegistroVentas}`);
           const rpta = await response.json();
-          await this.getListaNotasCD(IdRegistroVentas)
-          if(!rpta.success){
-            swal({
-              title: 'Error de Envío ',
-              text: `El Comprobante Electrónico no fué enviado al Operador`,
-              icon:'warning'
-            })
+          debugger
+          if(rpta.success){
+            await this.getListaNotasCD(IdRegistroVentas)
+            if(rpta.message.envioOPER.message.codigo === '0'){
+                swal({
+                    title: 'Envío Correcto',
+                    text: 'La Nota de Crédito fué enviado al Operador, verifique el Código de Respuesta',
+                    icon: 'success'
+                  })
+            }else{
+                swal({
+                  title: 'Se envió con errores',
+                  text: `El Operador indica Nota de Crédito con errores, verifique el código`,
+                  icon:'warning'
+                })
+            }
           }else{
             swal({
-              title: 'Envío Satisfactorio...! ',
-              text: `La Nota de Crédito fué enviado al Operador, verifique el Código de Respuesta`,
-              icon:'success'
+              title: 'Error de Envío',
+              text: `La Nota de Crédito no fué enviada al Operador`,
+              icon:'warning'
             })
           }
     

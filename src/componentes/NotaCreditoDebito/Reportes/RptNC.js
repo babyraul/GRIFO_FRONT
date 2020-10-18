@@ -38,7 +38,8 @@ const Estilos = StyleSheet.create({
       borderColor: "#bfbfbf",
       borderWidth: 0,
       width:"20%",
-      padding: 5
+      padding: 5,
+      // alignItems:"center"
   },
   emp_info:{
       display:"flex",
@@ -86,12 +87,12 @@ const Estilos = StyleSheet.create({
   body_prov_info_c1: {
       display:"flex",
       flexDirection: "column",
-      width:"60%",
+      width:"30%",
   },
   body_prov_info_c2: {
       display:"flex",
       flexDirection: "column",
-      width:"39%",
+      width:"70%",
   },
   body_prov_info_c3: {
       display:"flex",
@@ -280,12 +281,12 @@ function RptNC (props) {
                             <View style={Estilos.body_prov_info_c1}>
                                 <Text style={Estilos.cell_etiqueta}>Fecha de Emisión:</Text>
                                 <Text style={Estilos.cell}>{props.cabnc.FechaEmision}</Text>                                
-                                <Text style={Estilos.cell_etiqueta}>Motivo o Sustento:</Text>
-                                <Text style={Estilos.cell}>{props.cabnc.Descripcion || '-'}</Text>
-                            </View>
-                            <View style={Estilos.body_prov_info_c2}>
                                 <Text style={Estilos.cell_etiqueta}>Tipo Nota de Crédito:</Text>
                                 <Text style={Estilos.cell}>{props.cabnc.DescripcionTipoNCD}</Text>
+                            </View>
+                            <View style={Estilos.body_prov_info_c2}>
+                                <Text style={Estilos.cell_etiqueta}>Motivo o Sustento:</Text>
+                                <Text style={Estilos.cell}>{props.cabnc.Descripcion || '-'}</Text>
                             </View>
                         </View>
                         <View style={Estilos.body_prov_oc}>

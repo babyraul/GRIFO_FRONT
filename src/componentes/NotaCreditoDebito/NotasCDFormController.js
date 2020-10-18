@@ -140,6 +140,17 @@ class NotasCDFormController extends React.Component {
     crearNotaCD = async () => {
         try {
             debugger
+            //verificamos turno
+            const res = await fetch(`/api/cajas/verificar/Turno`);
+            const dataTurno = await res.json();
+            this.setState({
+                form:{
+                    ...this.state.form,
+                    IdTurnoCaja: dataTurno.Turno ? dataTurno.Turno[0][0].IdTurnoCaja : null,
+                }
+            })
+            // crear registro nc
+            debugger
             const config = {
                 method: 'POST',
                 headers: {
