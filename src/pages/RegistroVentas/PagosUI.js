@@ -511,6 +511,7 @@ const PagosUI = props => {
               PAGAR
             </button>
             {props.Venta && (
+              
               <>
                 <button
                   className="boton__verdeClaro--letras ml-1 ml-5"
