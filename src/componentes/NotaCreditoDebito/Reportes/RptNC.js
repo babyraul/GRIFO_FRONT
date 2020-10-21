@@ -322,7 +322,7 @@ function RptNC (props) {
                         <View style={Estilos.table}>
                             <View style={Estilos.tableRow}>
                                 <View style={[Estilos.tableColHeader,{width:"6%", textAlign:"center"}]}>
-                                  <Text style={Estilos.tableCellHeader}>N°</Text>
+                                  <Text style={Estilos.tableCellHeader}>Item</Text>
                                 </View>
                                 {/* <View style={[Estilos.tableColHeader,{width:"10%", textAlign:"center"}]}>
                                   <Text style={Estilos.tableCellHeader}>Código</Text>

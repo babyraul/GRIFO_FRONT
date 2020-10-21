@@ -78,6 +78,15 @@ class NotasCDFormController extends React.Component {
         })
     }
 
+    onChangeInput = async (e) => {
+        this.setState({
+            form: {
+                ...this.state.form,
+                [e.target.name]: e.target.value,
+            }
+        })
+    }
+
     onChangeTipoNCDdetalle = async (e) => {
         this.setState({
             form: {
@@ -87,7 +96,44 @@ class NotasCDFormController extends React.Component {
         })
     }
     
-    handleClickBuscarRV = () => {
+    handleClickBuscarRV = async () => {
+        try {
+            //verificamos comprobante por serie y numero
+            const {SerieCE, NumeroCE} = this.state.form
+            debugger
+            if( SerieCE === "" || NumeroCE === ""){
+                swal({
+                    title: 'Atención.!',
+                    text: `Ingrese Serie y Número del Comprobante Electrónico...`,
+                    icon:'warning'
+                })
+            }else{
+                const res = await fetch(`/api/notascd/itemrv/${1}/${SerieCE.toUpperCase()}/${parseInt(NumeroCE)}`);
+                const datares = await res.json();
+                if(datares.IdRegistroVenta === -1){
+                    swal({
+                        title: 'Atención.!',
+                        text: `Comprobante Electrónico: ${SerieCE.toUpperCase()}-${NumeroCE} no encontrado...`,
+                        icon:'warning'
+                    })
+                }else{
+                    this.setState({
+                        form: {
+                            ...this.state.form,
+                            IdRegistroVenta: datares.IdRegistroVenta,
+                            SerieCE: datares.SerieCE,
+                            NumeroCE: datares.NumeroCE
+                        }
+                    })
+                }
+            }
+
+        } catch (error) {
+            
+        }
+    }
+
+    handleClickSeleccionarRV = () => {
         // console.log('ingreso')
         this.setState({
             form: {
@@ -110,7 +156,7 @@ class NotasCDFormController extends React.Component {
     handleSubmit = async (e) => {
         debugger
 
-        if(this.state.form.SerieCE !='' && this.state.form.NumeroCE !='')
+        if(this.state.form.SerieCE !='' && this.state.form.NumeroCE !='' && this.state.form.IdRegistroVenta !=null)
         {
             //verificando si está en el plazo previsto de 6 días para poder la NOTA DE CREDITO ANULACION
             const ff = moment(new Date());
@@ -245,9 +291,11 @@ class NotasCDFormController extends React.Component {
                 onChangeTipoNCD = {this.onChangeTipoNCD}
                 onChangeTipoNCDdetalle = {this.onChangeTipoNCDdetalle}
                 onChangeDescripcion = {this.onChangeDescripcion}
+                onChangeInput = {this.onChangeInput}
                 form = {this.state.form}
 
                 handleClickBuscarRV = {this.handleClickBuscarRV}
+                handleClickSeleccionarRV = {this.handleClickSeleccionarRV}
                 handleCloseModalRV = {this.handleCloseModalRV}
                 handleSubmit = {this.handleSubmit}
             />
