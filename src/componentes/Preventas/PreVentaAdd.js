@@ -742,6 +742,7 @@ class PreVentaAdd extends React.Component{
             }else{//SI YA EXISTE, AUMENTA EN CANTIDAD 1
                 findItemArray.Cantidad++
                 findItemArray.Total=findItemArray.Cantidad*findItemArray.PrecioVenta
+                FindPrecioPorMayor(this.state.dataProductos.productos,findItemArray)
                 this.setState(this.state.detallePreventa)
                 this.montoTotalDetalle(this.state.detallePreventa.detalleItem) 
                 this.ActualizarDetallePreventa(findItemArray)
@@ -885,7 +886,7 @@ class PreVentaAdd extends React.Component{
         let variacionStock
 
         if (listaItems[key].IdUnidad == 58 || listaItems[key].IdUnidad == 59){
-            variacionStock = Math.round(value) - listaItems[key].Cantidad
+            variacionStock = Math.floor(value) - listaItems[key].Cantidad
         }else{
             variacionStock = value - listaItems[key].Cantidad
         }
@@ -894,7 +895,7 @@ class PreVentaAdd extends React.Component{
             if (Stock>variacionStock || this.state.VenderConStock==1) {
                 if (listaItems[key].Descuento <= (value * listaItems[key].PrecioVenta - listaItems[key].Descuento)) {
                     if (listaItems[key].IdUnidad == 58 || listaItems[key].IdUnidad == 59) {
-                        listaItems[key].Cantidad=Math.round(value)
+                        listaItems[key].Cantidad=Math.floor(value)
                     } else {
                         listaItems[key].Cantidad=value
                     }
@@ -1472,46 +1473,65 @@ class PreVentaAdd extends React.Component{
 
     GenerarPreVenta = async(IdPreventa) => {
         this.setState({ loading: true, error: null });
+
+        let prodVale = this.state.detallePreventa.detalleItem.filter((detalle) => {
+            return(
+                detalle.IdTipoStock==2
+            )
+        })
+
+        let prodNOVale = this.state.detallePreventa.detalleItem.filter((detalle) => {
+            return(
+                detalle.IdTipoStock==1
+            )
+        })
+
         if (this.state.detallePreventa.detalleItem.length == 0) {
             notificationPreventaVacia()
         } else {
             if (this.state.IdCliente!=0) {
                 if (this.state.dataCliente.NroTipoDocumento=="99999999" 
                     && this.state.IdTipoDocumentoSunat===BOLETA && this.state.totalMonto>=700) {
-                    notificationBoletaVarios()
+                    notificationBoletaVarios()  
                 }else{
-                    try {
-                        fetch(`/api/preVentas/GenerarPreVenta/${IdPreventa}`,{
-                            method:"PUT",
-                            body: JSON.stringify({
-                                Estado:"GENERADO",
-                                IdCliente:this.state.IdCliente,
-                                Total:this.state.totalMonto,
-                                Alias:this.state.Alias,
-                                IdTipoDocumentoSunat:this.state.IdTipoDocumentoSunat
-                            }),
-                            headers: {
-                                Accept: "application/json",
-                                "Content-Type": "application/json"
-                            }
-                        })
-                        .then(res => res.json())
-                        .then(() => {
-                            if (this.state.IdTurno != null) {
-                                this.props.history.push(`/pagos/${IdPreventa}`)
-                            } else {
-                                this.props.history.push(`/gestionpreventas`)
-                            }
+                    if ((this.state.IdTipoDocumentoSunat != VALE && prodVale.length > 0) || 
+                        (this.state.IdTipoDocumentoSunat == VALE && prodNOVale.length > 0)) {
+                            notificationProdValeInDetalle()
+                    } else {
+                        try {
+                            fetch(`/api/preVentas/GenerarPreVenta/${IdPreventa}`,{
+                                method:"PUT",
+                                body: JSON.stringify({
+                                    Estado:"GENERADO",
+                                    IdCliente:this.state.IdCliente,
+                                    Total:this.state.totalMonto,
+                                    Alias:this.state.Alias,
+                                    IdTipoDocumentoSunat:this.state.IdTipoDocumentoSunat
+                                }),
+                                headers: {
+                                    Accept: "application/json",
+                                    "Content-Type": "application/json"
+                                }
+                            })
+                            .then(res => res.json())
+                            .then(() => {
+                                if (this.state.IdTurno != null) {
+                                    this.props.history.push(`/pagos/${IdPreventa}`)
+                                } else {
+                                    this.props.history.push(`/gestionpreventas`)
+                                }
+                                
+                            })
+                            .catch(err => console.log(err));
                             
-                        })
-                        .catch(err => console.log(err));
-                        
-                    } catch (error) {
-                        this.setState({
-                            loading: false,
-                            error: error
-                        });
+                        } catch (error) {
+                            this.setState({
+                                loading: false,
+                                error: error
+                            });
+                        }
                     }
+                    
                 }
             }else{
                 notificationClienteNoExiste()
