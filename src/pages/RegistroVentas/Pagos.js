@@ -1,20 +1,6 @@
 import React, { Component } from "react";
 import PagosUI from "./PagosUI";
-import {
-  IGV,
-  ICBPER,
-  round,
-  CONTADO,
-  RUC,
-  DNI,
-  BOLETA,
-  FACTURA,
-  VALE,
-  PAGO_CREDITO,
-  CREDITO,
-  IVAP,
-  PASAPORTE,
-  CARNE_EXTRANJERIA,
+import {  IGV,  ICBPER,  round,  CONTADO,  RUC,  DNI,  BOLETA,  FACTURA,  VALE,  PAGO_CREDITO,  CREDITO,  IVAP,  PASAPORTE,  CARNE_EXTRANJERIA,
 } from "../../Global";
 import jsPDF from "jspdf";
 import { Redirect } from "react-router-dom";
@@ -89,43 +75,38 @@ class Pagos extends Component {
     this.handleFocus = this.handleFocus.bind(this);
     this.getVale = this.getVale.bind(this);
     this.verificarTurno = this.verificarTurno.bind(this);
-    //this.getPlazosCredito = this.getPlazosCredito.bind(this);
+
     this.updateFechaPago = this.updateFechaPago.bind(this);
     this.handleEnviarVenta = this.handleEnviarVenta.bind(this);
     this.handlePagoEnterKeyUp = this.handlePagoEnterKeyUp.bind(this);
     this.removePago = this.removePago.bind(this);
     this.handleEnviarEmail = this.handleEnviarEmail.bind(this);
 
-    this.consultarConfiguracioImprimeA4 = this.consultarConfiguracioImprimeA4.bind(this); //Analizar si es posible ponerlo global y en cada impresion revisar
+    this.consultarConfiguracioImprimeA4 = this.consultarConfiguracioImprimeA4.bind(this);
     this.VerificarRedondeo = this.VerificarRedondeo.bind(this)
   }
 
    decimalAdjust(type, value, exp) {
-		// Si el exp es indefinido o cero...
 		if (typeof exp === 'undefined' || +exp === 0) {
 			return Math[type](value);
 		}
 		value = +value;
 		exp = +exp;
-		// Si el valor no es un número o el exp no es un entero...
 		if (isNaN(value) || !(typeof exp === 'number' && exp % 1 === 0)) {
 			return NaN;
 		}
-		// Cambio
 		value = value.toString().split('e');
 		value = Math[type](+(value[0] + 'e' + (value[1] ? (+value[1] - exp) : -exp)));
-		// Volver a cambiar
 		value = value.toString().split('e');
 		return +(value[0] + 'e' + (value[1] ? (+value[1] + exp) : exp));
 	}
 
   VerificarRedondeo = (VentaCalculada) => {
-    // console.log(VentaCalculada)
-    let totalUnDecimal = this.decimalAdjust('floor',VentaCalculada.Total, -1)// * 100) / 100
+    let totalUnDecimal = this.decimalAdjust('floor',VentaCalculada.Total, -1)
     this.state.Pagos.map((pago) => {
       if(pago.IdTipoPago == 1 && this.state.Pagos.length == 1){
         console.log(round(VentaCalculada.Total,2))
-        if( (round(VentaCalculada.Total,2) * 100) % 10 == 0 ){ //numero - Math.floor(numero) == 0
+        if( (round(VentaCalculada.Total,2) * 100) % 10 == 0 ){
           console.log("No aplicar redondeo")
         }else{
           console.log("Calcular Redondeo entre: ",round(VentaCalculada.Total,2)," - ", totalUnDecimal," = ",round(round(VentaCalculada.Total,2) - totalUnDecimal.toFixed(1),2 ))
@@ -157,9 +138,7 @@ class Pagos extends Component {
     this.setState({ loading: true, error: null });
     try {
       const response = await fetch(`/api/cajas/verificar/Turno`);
-      //console.log(response)
       const data = await response.json();
-      //console.log(data)
       this.setState({
         loading: false,
         IdTurno: data.Turno ? data.Turno[0][0].IdTurnoCaja : null,
@@ -180,7 +159,6 @@ class Pagos extends Component {
       await this.getPreventa(IdPreventa);
       await this.getDetallePreventa(IdPreventa);
       await this.getTotales(this.state.Descuento);
-      //await this.getPlazosCredito();
     }
   }
 
@@ -281,7 +259,6 @@ class Pagos extends Component {
   }
 
   addDetallePago(IdTipoPago) {
-    // console.log(IdTipoPago)
     if(IdTipoPago == 1)
       this.setState({
         PagoEfectivoUnico: !this.state.PagoEfectivoUnico
@@ -303,11 +280,6 @@ class Pagos extends Component {
         },
       ],
     });
-    //Aqui tengo que hacer la validacion del tipo de pago, si es diferente a EFECTIVO que no haga el redondeo
-    // this.state.Pagos.map(pago => { //Este map puede servir para evaluar si en la lista de pagos hay un tipo de pago diferente a 1
-    //                                  //Si hay, que una variable pase a "Redondeo: false", si solo hay efectivo, es "Redondeo: true"
-    //   return console.log(pago)
-    // })
   }
 
   async updateFechaPago(Index, PlazoCredito) {
@@ -323,7 +295,6 @@ class Pagos extends Component {
   }
 
   async removePago(Index) {
-    // console.log(Index)
     let Pagos = [...this.state.Pagos];
     if(Pagos[Index].IdTipoPago == 1)
       this.setState({
@@ -428,7 +399,6 @@ class Pagos extends Component {
       loading: true,
       error: null,
     });
-    // if (this.state.BotonPagado) return;
     try {
       if (this.state.TotalPagado < this.state.Total) {
         Notify("¡ERROR! Monto Pagado menor al Monto a Pagar");
@@ -436,7 +406,6 @@ class Pagos extends Component {
         this.setState({
           ClickPagar: false
         })
-        //Aqui verificar tipo de pago para hacer el redondeo
         const ventacalculada = await this.calcularVenta(this.state.Descuento);
 
         await this.registrarVenta(ventacalculada);
@@ -458,15 +427,12 @@ class Pagos extends Component {
   }
 
   async handleEnviarEmail(IdRegistroVenta,DetalleVenta,Venta) {
-    //ENVIAR CORREO *******
-    //traer registro de venta para cuerpo de email
     const response = await fetch(
       `/api/configFactElectronica/RegistroVenta/${IdRegistroVenta}`
     );
     const dataCorreo = await response.json();
     var docpdf = await crearDocPDF(DetalleVenta, Venta);
     await enviaremail(dataCorreo.data[0], docpdf);
-    // FIN ENVIAR CORREO
   }
   async sendxml(IdRegistroVentas) {
     try {
@@ -510,7 +476,7 @@ class Pagos extends Component {
           Inafectas: ventaCalculada.Inafectas,
           ICBPER: ventaCalculada.ICBPER,
           Exportacion: 0.0,
-          Total: ventaCalculada.Total, //ventaCalculada.Total - this.state.Redondeo //Este es el total pagado
+          Total: ventaCalculada.Total,
           Vuelto: this.state.Vuelto || 0.0,
           Observacion: this.state.Observaciones,
           IGV: ventaCalculada.IGV,
@@ -559,7 +525,6 @@ class Pagos extends Component {
             this.getDetalleVenta(IdRegistroVenta),
            
           ]);   
-          //Consultar que imprime, A4 u 80mm (realizar esto en el else también, para vales)
           console.log("this.state.ImprimirA4.Estado - ",this.state.ImprimirA4.Estado)
           debugger
           if (this.state.ImprimirA4.Estado == 1){
@@ -567,10 +532,7 @@ class Pagos extends Component {
             this.props.history.push("/gestionpreventas");
           } else {
             await this.printTicketVenta(Venta, DetalleVenta);
-            // await this.printTicketVenta(Venta, DetalleVenta);
           }
-          // await this.printTicketVenta(Venta, DetalleVenta);     //Aqui imprime por defecto ticket (Descomentar esto y comentar el siguiente si se quiere imprimir por defecto el ticket)
-          // await this.crearDocPDF(Venta, DetalleVenta); //Aqui imprime por defecto A4
           
          await this.handleEnviarVenta(IdRegistroVenta)
          await  this.handleEnviarEmail(IdRegistroVenta,DetalleVenta,Venta)
@@ -587,10 +549,7 @@ class Pagos extends Component {
             this.props.history.push("/gestionpreventas");
           } else {
             await this.printTicketVenta(Venta, DetalleVenta);
-            // await this.printTicketVenta(Venta, DetalleVenta);
           }
-          // await this.printTicketVenta(Venta, DetalleVenta);     //Aqui imprime por defecto ticket (Descomentar esto y comentar el siguiente si se quiere imprimir por defecto el ticket)
-          // await this.crearDocPDF(Venta, DetalleVenta); //Aqui imprime por defecto A4
         }
         
       }
@@ -639,7 +598,6 @@ class Pagos extends Component {
       });
       const respuesta = await response.json();
       this.setState({
-        // respuestaDetallesVenta: respuesta.respuesta,
         isLoading: false,
       });
       return respuesta;
@@ -667,7 +625,7 @@ class Pagos extends Component {
         detalle.IGV,
         detalle.ICBPER,
         detalle.IVAP,
-        detalle.TasaISC, //detalles.TasaISC
+        detalle.TasaISC,
         detalle.ValorUnitario,
         detalle.DescuentoSI,
         detalle.Gratuito,
@@ -689,7 +647,6 @@ class Pagos extends Component {
       });
       const respuesta = await response.json();
       this.setState({
-        // respuestaDetallesVenta: respuesta.respuesta,
         isLoading: false,
       });
       return respuesta;

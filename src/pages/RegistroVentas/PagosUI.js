@@ -2,21 +2,7 @@ import React from "react";
 import DetallePago from "./DetallePago";
 import printA4 from "../../helpers/A4";
 import "./styles/Pagos.css";
-import {
-  FACTURA,
-  BOLETA,
-  VALE,
-  RUC,
-  DNI,
-  round,
-  EFECTIVO,
-  MASTER,
-  VISA,
-  AMERICAN,
-  OTROS,
-  PAGO_CREDITO,
-  PASAPORTE,
-  CARNE_EXTRANJERIA
+import {  FACTURA,  BOLETA,  VALE,  round,  EFECTIVO,  MASTER,  VISA,  AMERICAN,  OTROS,  PAGO_CREDITO
 } from "../../Global";
 import LinkButton from "../../componentes/LinkButton";
 import EfectivoImg from "./images/efectivo.png";
@@ -213,8 +199,6 @@ const PagosUI = props => {
             </div>
           </div>
 
-          {/* <div className="calculadora">{/* AQUÍ IRÁ LA CALCULADORA</div> */}
-
           <div className="encabezado">
             <div className="mt-1">PAGOS - {props.TipoModalidadPago}</div>
             <div className="pagos__tipo--comprobante">
@@ -291,7 +275,7 @@ const PagosUI = props => {
                   title="Efectivo"
                   tabindex="1"
                   disabled={props.PagoEfectivoUnico}
-                  autoFocus//={props.addEfectivoEnter}
+                  autoFocus
                 />
               </div>
               <div className="pagos__methods">
@@ -354,11 +338,6 @@ const PagosUI = props => {
                   tabindex="1"
                 />
               </div>
-              {/* <div className="pagos__methods">
-            <button type="button" className="btn btn-outline-warning">
-              Crédito
-            </button>
-          </div> */}
             </div>
             <div className="info__input__container">
               <div className="input__container">
@@ -520,12 +499,19 @@ const PagosUI = props => {
               className="pagos__boton"
               onClick={props.handlePagar}
               tabindex="3"
-              hidden={props.Total? false : true}
-              disabled={props.TotalPagado >= props.Total && props.ClickPagar == true? false : true}
+              hidden={
+                props.detallePreventa.lenght = 0?
+                 true : false
+              }
+              disabled={
+                props.TotalPagado >= props.Total && props.ClickPagar == true? 
+                false : true
+              }
             >
               PAGAR
             </button>
             {props.Venta && (
+              
               <>
                 <button
                   className="boton__verdeClaro--letras ml-1 ml-5"
