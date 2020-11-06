@@ -1,12 +1,8 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import "./styles/Menu.css";
-import Empresas from "./images/Imagen1.png";
-import almacen from "./images/almacen.png";
-import compras from "./images/comprasV2.png";
-import dashboard from "./images/dashboardProtos.png";
-import administracion from "./images/administacion.png";
-import Ventas from "./images/Ventas.png";
+
+
 
 function MenuItem({ children, Ruta, Nombre }) {
   
@@ -45,7 +41,7 @@ function MenuItem({ children, Ruta, Nombre }) {
               <div className="menu__nombreIcon collapsed" href="#subMenuEmpresa" /* d-flex w-100 align-items-center justify-content-between */
               data-toggle="collapse"
               aria-expanded="false">
-                  <a ><img className="IconAlmacen" src={Empresas} alt="Opciones" /> Empresas                 </a>
+                  <h5>     <i className="fas fa-building">      </i>     <Link to={Ruta}>  Empresas      </Link> </h5>
               </div>
       </div>
       <div id="subMenuEmpresa" className="collapse subMenus__container">
@@ -112,7 +108,7 @@ function MenuItem({ children, Ruta, Nombre }) {
               <div className="menu__nombreIcon collapsed" href="#subMenuAlmacen"
               data-toggle="collapse"
               aria-expanded="false">
-                   <a><img className="IconAlmacen" src={almacen} alt="Opciones" /> Almacen </a>
+                   <h5><i className="fas fa-warehouse"></i> <Link to={Ruta}>Almacen</Link> </h5>
               </div>
       </div>
       <div id="subMenuAlmacen" className="collapse subMenus__container">
@@ -128,7 +124,7 @@ function MenuItem({ children, Ruta, Nombre }) {
               <div className="menu__nombreIcon collapsed"  href="#subMenuCompras"
             data-toggle="collapse"
             aria-expanded="false">
-                   <a><img className="IconAlmacen" src={compras} alt="Opciones" /> Compras </a>
+                   <h5><i className="fas fa-shopping-cart"></i> <Link to={Ruta}>Compras</Link> </h5>
               </div>
       </div>
       <div id="subMenuCompras" className="collapse subMenus__container">
@@ -143,7 +139,7 @@ function MenuItem({ children, Ruta, Nombre }) {
               <div className="menu__nombreIcon collapsed" href="#subMenuAdministracion"
             data-toggle="collapse"
             aria-expanded="false">
-                   <a><img className="IconAdministracion" src={administracion} alt="Opciones" /> Administración </a>
+                   <h5><i className="fas fa-cogs"></i> <Link to={Ruta}>Administración</Link> </h5>
               </div>
       </div>
       <div id="subMenuAdministracion" className="collapse subMenus__container">
@@ -158,7 +154,7 @@ function MenuItem({ children, Ruta, Nombre }) {
             data-toggle="collapse"
             aria-expanded="false"
             >
-         <h5><img className="IconDashboard" src={dashboard} alt="Opciones" /> <Link to={Ruta}>Dashboard</Link> </h5>
+          <h5><i className="fas fa-desktop"></i> <Link to={Ruta}>Dashboard</Link> </h5>
       </div>
     </>
   );
@@ -199,7 +195,7 @@ function MenuItem({ children, Ruta, Nombre }) {
               <div className="menu__nombreIcon collapsed"href="#subMenuVentas"
             data-toggle="collapse"
             aria-expanded="false">
-                   <a><img className="IconVentas" src={Ventas} alt="Opciones" /> Ventas </a>
+                   <h5><i class="fas fa-file-invoice"></i> <Link to={Ruta}>Ventas</Link> </h5>
               </div>
       </div>
       <div id="subMenuVentas" className="collapse subMenus__container">
