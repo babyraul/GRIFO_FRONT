@@ -44,8 +44,54 @@ const NotasCDForm = props => {
                                         }
                                     </select>
                                 </div>
+                                
+                                <label>Comprobante que Modifica </label>
+                                <div class="form-row align-items-end justify-content-lg-center">
+                                    <div className="form-group col-md-3">
+                                        <label for="SerieCE">Serie</label>
+                                        <input 
+                                            type="text" 
+                                            className="form-control" 
+                                            id="SerieCE"
+                                            name="SerieCE"
+                                            disabled = {props.form.IdRegistroVenta? true : false} 
+                                            value={props.form.SerieCE}
+                                            onChange={props.onChangeInput} 
+                                        ></input> 
+                                    </div>
+                                    <div className="form-group col-md-3">
+                                        <label for="NumeroCE">Número</label>
+                                        <input 
+                                            type="text" 
+                                            className="form-control" 
+                                            id="NumeroCE"
+                                            name="NumeroCE" 
+                                            disabled = {props.form.IdRegistroVenta? true : false} 
+                                            value={props.form.NumeroCE}
+                                            onChange={props.onChangeInput} 
+                                        ></input> 
+                                    </div>
+                                    <div className="form-group col-md-1">
+                                        <label 
+                                            className="btn btn-outline-secondary fas fa-search" 
+                                            type="button" 
+                                            id="buscar"
+                                            onClick={props.handleClickBuscarRV}
+                                            title="buscar comprobante"
+                                        ></label> 
+                                    </div>
+                                    <div className="form-group col-md-3">
+                                        <label 
+                                            className="btn btn-outline-secondary fas fa-hand-pointer" 
+                                            type="button" 
+                                            id="seleccionar"
+                                            onClick={props.handleClickSeleccionarRV}
+                                            title="seleccionar comprobante"
+                                        ></label> 
+                                    </div>
+                                </div>
                                 <div class="form-group">
-                                    <label for="Descripcion">Descripción</label>
+                                    <label for="Descripcion">Descripción o Motivo</label>
                                     <textarea 
                                         className="form-control" 
                                         id="Descripcion" 
@@ -53,37 +99,6 @@ const NotasCDForm = props => {
                                         value={props.form.Descripcion}
                                         onChange={props.onChangeDescripcion} 
                                     ></textarea>
-                                </div>
-                                <label>Comprobante que Modifica </label>
-                                <div class="form-row align-items-end justify-content-lg-center">
-                                    <div className="form-group col-md-3">
-                                        <label for="serie">Serie</label>
-                                        <input 
-                                            type="text" 
-                                            className="form-control" 
-                                            id="serie"
-                                            disabled 
-                                            value={props.form.SerieCE}
-                                        ></input> 
-                                    </div>
-                                    <div className="form-group col-md-3">
-                                        <label for="nrocomp">Número</label>
-                                        <input 
-                                            type="text" 
-                                            className="form-control" 
-                                            id="nrocomp" 
-                                            disabled 
-                                            value={props.form.NumeroCE}
-                                        ></input> 
-                                    </div>
-                                    <div className="form-group col-md-6">
-                                        <button 
-                                            className="btn btn-secondary" 
-                                            type="button" 
-                                            id="tipocomp"
-                                            onClick={props.handleClickBuscarRV}
-                                        >Buscar</button> 
-                                    </div>
                                 </div>
                                 <button 
                                     className="btn btn-info btn-lg btn-block"

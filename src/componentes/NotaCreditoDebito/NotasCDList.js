@@ -7,36 +7,18 @@ import BotonesAccion from "./BotonesAccion"
 import Modal from '../clientes/ClienteModal';
 import NotasCDFormController from "./NotasCDFormController"
 import swal from "sweetalert"
+import { pdf } from "@react-pdf/renderer"
+
 
 // para generar reporte en pdf
-import ModalPDF from './Reportes/modalPDF';
-import VisorPDF from './Reportes/visorPDF'
+import ModalPDF from '../Compras/Reportes/modalPDF'
+import VisorPDF from '../Compras/Reportes/visorPDF'
 import ReporteNC from './Reportes/RptNC'
 
 import PageLoading from '../PageLoading';
 
 
 
-const data = [
-    {
-        Serie: 'F001',
-        NroComp: '000025',
-        Fecha: '01-05-2020',
-        SerieAfecta: 'F002'
-    },
-    {
-        Serie: 'F002',
-        NroComp: '000050',
-        Fecha: '01-12-2020',
-        SerieAfecta: 'F001'
-    },
-    {
-        Serie: 'F001',
-        NroComp: '000055',
-        Fecha: '11-06-2020',
-        SerieAfecta: 'F002'
-    }
-]
 
 class NotasCDList extends React.Component {
     constructor(){
@@ -45,11 +27,12 @@ class NotasCDList extends React.Component {
             modalIsOpen:false,
             accion: "",
 
+            cabnc: [],
+            detnc: [],
             modalIsOpenPDF:false,
         }
     }
-
-
+    
     handleOpenModal = (e) => {
         // console.log("Nombre Proveedor: ",e.target.value);
         this.setState({
@@ -82,20 +65,85 @@ class NotasCDList extends React.Component {
         })
     }
 
-    downloadPDF = async (cab, det) => {
-        // await this.cabeceraOC(reg.IdOrdenCompra)
-        // await this.detalleOC(reg.IdOrdenCompra)
-
-        // this.setState({
-        //     modalIsOpenPDF:true,
-        //     nroOC_Seleccionado: reg.Numero, 
-        //     itemordencompra:{
-        //         idordencompra: reg.IdOrdenCompra,
-        //         nroserie: reg.Numero,
-                
-        //     },
-        // })
+    handleOpenModalPDF = async (reg) => {
+        await this.NotaCD(reg.IdRegistroVenta)
+        // await this.detalleNCD(reg.IdRegistroVenta)
+        this.setState({
+            modalIsOpenPDF:true
+        })
     }
+
+    NotaCD = async (idrv) =>{
+        try {
+            debugger
+            const response = await fetch(`/api/notascd/item/${idrv}`);
+            const reg = await response.json();
+            const cnc = reg[0]
+            const dnc = reg[1]
+            this.setState({
+              cabnc: cnc[0],
+              detnc: dnc 
+            })
+            console.log("cabecera", this.state.cabncd)
+      
+        }catch(error){
+            console.error(error);
+        }
+    }
+      
+    // ENVIAR CORREO
+    handleEnviarCorreo = async (data)=> {
+        debugger
+        if(!data.ClienteCorreo || data.ClienteCorreo===''){
+            swal({
+                title: 'Atención...! ',
+                text: 'El Cliente no tiene un correo electrónico asociado...! ',
+                icon:'warning'
+              })
+        }else{
+            // cargamos data
+            await this.NotaCD(data.IdRegistroVenta)
+    
+            // obtenemos el pdf en blob
+            const blob = await pdf(
+                <ReporteNC 
+                    cabnc={this.state.cabnc} 
+                    detnc={this.state.detnc}
+                />
+            ).toBlob()
+            
+            // enviar blob
+            let form=new FormData();
+            form.append('pdf',blob,'mi.pdf');
+            form.append('data',JSON.stringify( { tipo:'NC', data:data } ) );
+            let config = {
+              method:'POST',
+              body: form
+            }
+            console.log(form)
+            console.log(process.env.REACT_APP_API_FACTURADOR_URL);
+            const res = await fetch(`${process.env.REACT_APP_API_FACTURADOR_URL}/sendemail`, config);
+            
+            debugger
+            const rpta = res.ok;
+    
+            if(rpta) {
+              console.log("correo enviado safisfactoriamente...")
+              swal({
+                title: 'El correo fue enviado con éxito...! ',
+                text: `Cuenta destino: ${data.ClienteCorreo}`,
+                icon:'success'
+              })
+            }else{
+                swal({
+                    title: 'Correo NO enviado, intente luego... ',
+                    text: `Cuenta destino: ${data.ClienteCorreo}`,
+                    icon:'warning'
+                    })
+            }    
+        }
+    }
+
 
     render() {
         /* SI HUBO ERROR AL CARGAR LA DATA MOSTRAMOS EL ERROR */
@@ -150,15 +198,16 @@ class NotasCDList extends React.Component {
                             {
                                 Header: "Acciones",
                                 accesor: "opciones",
-                                width: 230,
+                                width: 250,
                                 Cell: f => {
                                     return (
-                                        <BotonesAccion
-                                            onclickSendSUNAT = {this.handleSendSUNAT}
-                                            onclickDelete = {this.handleDelete}
-                                            rowsel = {f.original}
-                                            downloadPDF = {this.downloadPDF}
-                                        />
+                                            <BotonesAccion
+                                                onclickSendSUNAT = {this.handleSendSUNAT}
+                                                onclickDelete = {this.handleDelete}
+                                                rowsel = {f.original}
+                                                downloadPDF = {this.handleOpenModalPDF}
+                                                enviarCorreo = {this.handleEnviarCorreo}
+                                            />
                                     )
                                 }
                             },
@@ -248,8 +297,8 @@ class NotasCDList extends React.Component {
                             <VisorPDF fileName={`Reporte_NC.pdf`}>
                                 <ReporteNC 
                                     // itemordencompra = {this.state.itemordencompra} 
-                                    // caboc={this.state.caboc} 
-                                    // detoc={this.state.detoc}
+                                    cabnc={this.state.cabnc} 
+                                    detnc={this.state.detnc}
                                 />
                             </VisorPDF>
                     </ModalPDF>
