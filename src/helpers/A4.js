@@ -329,7 +329,7 @@ export async function crearDocPDF(DetallesVenta, Venta) {
     doc.addPage();
   }
   if (Venta.IdTipoDocumentoSunat !== VALE) {
-    doc.addImage(imgQR, "PNG", 6, pageHeight - imgQRmmHeight+2,40,40);
+    doc.addImage(imgQR, "PNG", 6, pageHeight - imgQRmmHeight+2,35,35);
   }
   doc.setFontSize(8);
   doc.setFontType("italic");
@@ -340,8 +340,8 @@ export async function crearDocPDF(DetallesVenta, Venta) {
   const logom = await loadLogoByRUC('20539952413','mifacturaperu_lite');
   const logoMFP = await logom;
 
-  doc.addImage(logoMFP, "PNG",  10,  pageHeight - 12, 7, 9); 
-  doc.text("PARA CONSULTAR EL DOCUMENTO VISITA WWW.MIFACTURAPERU.COM", 20, pageHeight - 7);
+  doc.addImage(logoMFP, "PNG",  10,  pageHeight - 19.5, 23, 15); 
+  doc.text("PARA CONSULTAR EL DOCUMENTO VISITA WWW.MIFACTURAPERU.COM", 34, pageHeight - 7);
   LetrasSection.write(letras);
   // ObservacionesSection.write(`MODALIDAD DE PAGO: ${Venta.IdModalidadPago}`);
   // LetrasSection.write(` `);
