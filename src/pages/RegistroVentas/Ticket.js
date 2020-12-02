@@ -50,7 +50,7 @@ async function printTicket(DetallesVenta, Venta) {
   doc.addImage(logo, "PNG", 25, 1, 30, 19);
 
   doc.setDrawColor(0, 0, 0);
-  doc.line(4, 20, 76, 21);
+  doc.line(4, 20, 76, 20);
 
   /** Empresa Info**/
   console.log(Venta)
@@ -382,10 +382,11 @@ debugger
     const imgQR = await loadImagePublic(QR);
 
     doc.addImage(imgQR, "PNG", 4, AliasSection.y);
-const logom = loadImagePublic("/mifacturaperu.png"); 
-  const logoMFP = await logom;
+    const logom = loadImagePublic("/mifacturaperu.png"); 
+    const logoMFP = await logom;
 
-  doc.addImage(logoMFP, "PNG", 51, LetrasSection.y + 17, 17, 20); 
+    doc.addImage(logoMFP, "PNG", 47, LetrasSection.y + 11, 30, 21); 
+
     const FirmaStyle = new Style(6, "normal", 1);
     const FirmaSection = new Section(
       doc,

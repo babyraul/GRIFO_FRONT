@@ -46,8 +46,8 @@
   width: 100%;
 }
 #login__body .login__hijo__central > div > img{
-  height: 70vh;
-  min-height: 130px;
+  height: 50vh;
+  min-height: 120px;
 }
 #login__body .login__container {
   display: flex;
