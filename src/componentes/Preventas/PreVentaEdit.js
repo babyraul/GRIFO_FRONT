@@ -1535,10 +1535,10 @@ class PreVentaEdit extends React.Component{
                     && this.state.IdTipoDocumentoSunat===BOLETA && this.state.totalMonto>=700) {
                     notificationBoletaVarios()
                 }else{
-                    if ((this.state.IdTipoDocumentoSunat != VALE && prodVale.length > 0) || 
-                        (this.state.IdTipoDocumentoSunat == VALE && prodNOVale.length > 0)) {
-                        notificationProdValeInDetalle()
-                    }else{
+                   // if ((this.state.IdTipoDocumentoSunat != VALE && prodVale.length > 0) || 
+                   //     (this.state.IdTipoDocumentoSunat == VALE && prodNOVale.length > 0)) {
+                     //   notificationProdValeInDetalle()
+                    //}else{
                         try {
                             await fetch(`/api/preVentas/GenerarPreVenta/${IdPreventa}`,{
                                 method:"PUT",
@@ -1568,7 +1568,7 @@ class PreVentaEdit extends React.Component{
                                 error: error
                             });
                         }
-                    }
+                   // }
                     
                 }
             }else{
