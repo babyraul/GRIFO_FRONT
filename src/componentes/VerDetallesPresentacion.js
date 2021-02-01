@@ -572,12 +572,10 @@ class VerDetallesPresentacion extends Component {
         fetch(`/api/presentaciones/precios/${IdPresentacion}`)
             .then(response => response.json())
             .then(precios => {
-                    console.log("PRECIO MODIFICANDO PROCEDIMIENTO ALMACENADO ", precios.respuesta);
                     this.setState({
                         precios: precios.respuesta,
                         isLoading: false
                     })
-                    console.log(this.state)
                 }
             ).catch(error => this.setState({error, isLoading: false}));
     }
