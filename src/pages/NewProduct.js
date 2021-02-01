@@ -82,7 +82,6 @@ class NewProduct extends Component {
     this.handleOnChangeBusquedaOsce = this.handleOnChangeBusquedaOsce.bind(
       this
     );
-    // this.handleAddtributo = this.handleAddtributo.bind(this);
     this.saveTributoProducto = this.saveTributoProducto.bind(this);
     this.handleOptionTributoChange = this.handleOptionTributoChange.bind(this);
     this.handleICBPERChange = this.handleICBPERChange.bind(this);
@@ -122,7 +121,6 @@ class NewProduct extends Component {
     this.setState({ producto: producto });
   }
   async handleOptionTributoChange(e) {
-    console.log(e.target.value);
     this.setState({
       tributoSeleccionado: e.target.value
     });
@@ -189,9 +187,6 @@ class NewProduct extends Component {
             tributo => (tributo.IdTipoTributo !== TRIBUTO.ISC) && (tributo.IdTipoTributo !== TRIBUTO.ICBPER)
           );
 
-
-console.log(esICBPER,esISC,tributoSeleccionado)
-
           this.setState({
             TributosGuardadosProducto: TributosGuardadosProducto.respuesta,
             tributoSeleccionado: String(tributoSeleccionado.IdTipoTributo),
@@ -206,21 +201,6 @@ console.log(esICBPER,esISC,tributoSeleccionado)
       }
     }
   }
-
-  // handleAddtributo(IdTipoTributo){
-  //   return () => this.addTributo(IdTipoTributo);
-  // }
-
-  // addTributo(IdTipoTributo) {
-  //   this.setState({
-  //     Tributos: [
-  //       ...this.state.Tributos,
-  //       {
-  //         IdTipoTributo: IdTipoTributo,
-  //       }
-  //     ]
-  //   });
-  // }
 
   async saveTributoProducto(IdProducto) {
     const Tributos = [{ IdTributo: this.state.tributoSeleccionado }];
@@ -364,9 +344,6 @@ console.log(esICBPER,esISC,tributoSeleccionado)
     let producto = { ...this.state.producto };
     producto.IdUnidad = e.value;
     this.setState({ producto: producto });
-  }
-  handleTributoChange(e) {
-    this.setState({ IdTipoTributo: e.value });
   }
 
   handleTipoExistenciaChange(e) {
@@ -567,23 +544,12 @@ console.log(esICBPER,esISC,tributoSeleccionado)
     await fetch(`/api/productos/get/${this.props.match.params.IdProducto}`)
       .then(response => response.json())
       .then(async producto => {
-        // await Promise.all([
-        //   this.getFamilias(producto.respuesta[0].IdSegmento),
-        //   this.getClases(producto.respuesta[0].IdFamilia),
-        //   this.getCommodities(producto.respuesta[0].IdClase),
-        //   this.getOsces(producto.respuesta[0].IdCommodity),
-        // ])
         this.setState({
           producto: producto.respuesta[0],
           isLoading: false
         });
-        console.log(producto.respuesta[0]);
-      })
-
-      .catch(error => this.setState({ error, isLoading: false }));
+      }).catch(error => this.setState({ error, isLoading: false }));
   }
-
-  //New Product
 
   addNewProduct() {
 
@@ -633,6 +599,7 @@ console.log(esICBPER,esISC,tributoSeleccionado)
         this.setState({ error, isLoading: false });
       });
   }
+
   handleCancelar(){
     this.props.history.push("/productos");
   }
@@ -666,12 +633,6 @@ console.log(esICBPER,esISC,tributoSeleccionado)
     }
     return (
       <div className="new__product__container">
-        {/* <Header
-          parent_icon={parent_icon_header}
-          child_icon={child_icon_header}
-          parent="Productos"
-          child="Detalles"
-        /> */}
         <div className="container">
           <NewProductUI
             {...this.state}
