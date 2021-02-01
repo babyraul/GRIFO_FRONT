@@ -321,7 +321,6 @@ class ClientesNuevo extends React.Component {
             FUNCION: API TRAE LOS DATOS DE UNA PERSONA POR DNI
     * ******************************************************************/
     TraerClientePorDNI = async (dni) => {
-        debugger
         if (dni.length == 8) {
             try {
             

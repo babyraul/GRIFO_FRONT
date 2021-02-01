@@ -223,11 +223,7 @@ function listPrecios(
               name="Precio"
               onChange={e => handlePrecio(e,precio)}
               value={
-                precio.Precio &&
-                precio.Precio.toLocaleString("en", {
-                  minimumFractionDigits: 2,
-                  maximumFractionDigits: 2
-                })
+                precio.Precio
               }
               className="input__lineaTablePrecios"
               required
@@ -309,8 +305,8 @@ function listPrecios(
             </td> */}
           <td>
             <div className="d-flex justify-content-start">
-              <button 
-                className="boton__outline-pequenoPreciosList pr-2" 
+              <button
+                className="boton__outline-pequenoPreciosList pr-2"
                 onClick={e => actualizarPrecio2(e,precio)}>
                 Actualizar
               </button>
