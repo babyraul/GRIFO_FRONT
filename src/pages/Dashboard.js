@@ -105,7 +105,6 @@ class Dashboard extends Component {
       );
       const ReporteVentasDia = await response.json();
       console.log(ReporteVentasDia.respuesta)
-      debugger
       this.setState({
         dataVentasDia: ReporteVentasDia.respuesta,
         isLoading: false
