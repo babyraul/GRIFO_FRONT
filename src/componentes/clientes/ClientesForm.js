@@ -8,7 +8,7 @@ class ClientesForm extends React.Component {
     constructor(props) {
         super(props);
         this.state = {
-            showApiUrls: false
+            showApiUrls: props.formValues.IdTipoDocumento === String(DNI)
         }
     }
 
@@ -83,7 +83,7 @@ class ClientesForm extends React.Component {
                                 }} className="form-control" name="IdTipoDocumento"
                                         value={this.props.formValues.IdTipoDocumento}
                                         disabled={this.props.accion === 'Actualizar Cliente' ? true : false}>
-                                    <option selected={true}>seleccionar</option>
+                                    <option>Seleccionar</option>
                                     {this.props.formValues.IdTipoPersona == "1" && <option value="1">DNI</option>}
                                     {this.props.formValues.IdTipoPersona == "1" &&
                                     <option value="6">RUC</option> || this.props.formValues.IdTipoPersona == "2" &&
@@ -97,6 +97,12 @@ class ClientesForm extends React.Component {
                                 this.state.showApiUrls && (
                                     <div className="col-3">
                                         <label>Versión de API</label>
+                                        <select className="form-control" onChange={this.props.onChangeDniApi}>
+                                            {
+                                                this.props.apiDniUrls.map(u => (
+                                                    <option key={u.version} value={u.url}>{u.version}</option>))
+                                            }
+                                        </select>
                                     </div>
                                 )
                             }
