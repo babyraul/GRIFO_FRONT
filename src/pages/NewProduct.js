@@ -88,6 +88,7 @@ class NewProduct extends Component {
     this.handleISCChange = this.handleISCChange.bind(this);
     this.handleOnChangeTasaISC = this.handleOnChangeTasaISC.bind(this);
     this.handleCancelar = this.handleCancelar.bind(this);
+    this.prodUiOnKeyPress = this.prodUiOnKeyPress.bind(this);
   }
 
   async componentDidMount() {
@@ -623,6 +624,11 @@ class NewProduct extends Component {
     }
   };
 
+  prodUiOnKeyPress(e) {
+      if (e.charCode === 13)
+          e.preventDefault();
+  }
+
   render() {
     const { isLoading, error } = this.state;
     if (isLoading) {
@@ -686,6 +692,7 @@ class NewProduct extends Component {
             handleISCChange={this.handleISCChange}
             handleOnChangeTasaISC={this.handleOnChangeTasaISC}
             handleCancelar={this.handleCancelar}
+            prodUiOnKeyPress={this.prodUiOnKeyPress}
           />
         </div>
       </div>

@@ -116,7 +116,7 @@ function listTipoAfectaciones(afectaciones) {
 const NewProductUI = (props) => {
   return (
     <>
-      <div className="container">
+      <div className="container" onKeyPress={props.prodUiOnKeyPress}>
         <BotonCancelar
           type="button"
           onClick={props.handleCancelar}
