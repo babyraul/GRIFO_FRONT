@@ -1,8 +1,6 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
 import PageLoading from './PageLoading';
 import ClienteForm from "./ClientesForm";
-import { async } from 'q';
 import cheerio from "cheerio";
 import swal from "sweetalert";
 
@@ -72,7 +70,7 @@ class ClientesNuevo extends React.Component {
             FUNCION: OBTIENE LA LISTA DE UBIGEOS
     * ******************************************************************/
     listaUbigeos = async () => {
-        this.setState({ loading: true, error: null });
+        this.setState({loading: true, error: null});
         try {
             const response = await fetch(`/api/clientes/ubigeos/`);
             const data = await response.json();
@@ -100,7 +98,7 @@ class ClientesNuevo extends React.Component {
             FUNCION: OBTIENE LA LISTA DE MONEDAS
     * ******************************************************************/
     listaMonedas = async () => {
-        this.setState({ loading: true, error: null });
+        this.setState({loading: true, error: null});
         try {
             const response = await fetch(`/api/clientes/monedas/`);
             const dataMoneda = await response.json();
@@ -123,7 +121,7 @@ class ClientesNuevo extends React.Component {
             FUNCION: CREA UN NUEVO CLIENTE
     * ******************************************************************/
     crearCliente = async () => {
-        this.setState({ loading: true, error: null });
+        this.setState({loading: true, error: null});
         if (this.state.form.PrimerNombre.length > 0 || this.state.form.RazonSocial.length > 0) {
             try {
                 const config = {
@@ -180,7 +178,7 @@ class ClientesNuevo extends React.Component {
                 if (this.state.respuestaInsert == 'Insertado') {
                     if (this.props.sw) {
                         this.props.listaClientes();
-                    }else{
+                    } else {
                         this.props.AsignarValorDoc(this.state.form);
                     }
                     this.props.onClose();
@@ -193,8 +191,8 @@ class ClientesNuevo extends React.Component {
                     error: error,
                 });
             }
-        } 
-        
+        }
+
     };
 
     /* ******************************************************************
@@ -202,13 +200,13 @@ class ClientesNuevo extends React.Component {
     * ******************************************************************/
     handleChange = (e) => {
         if (e.target.name == "NroTipoDocumento" && /[a-zA-Z]/.test(e.target.value)) {
-            
+
         } else {
             this.setState({
                 form: {
-                    ... this.state.form,
+                    ...this.state.form,
                     [e.target.name]: e.target.value,
-    
+
                 },
             });
         }
@@ -219,7 +217,7 @@ class ClientesNuevo extends React.Component {
 
         //     },
         // });
-        
+
     }
 
     /* ******************************************************************
@@ -228,7 +226,7 @@ class ClientesNuevo extends React.Component {
     handleChangeCheckBox = (e) => {
         this.setState({
             form: {
-                ... this.state.form,
+                ...this.state.form,
                 [e.target.name]: e.target.checked
 
             },
@@ -246,7 +244,7 @@ class ClientesNuevo extends React.Component {
         this.setState({
             dataprov: dataP,
             form: {
-                ... this.state.form,
+                ...this.state.form,
                 Ubigeo: e.target.value,
                 Region: e.target.value,
                 Provincia: null,
@@ -266,7 +264,7 @@ class ClientesNuevo extends React.Component {
         this.setState({
             datadist: dataD,
             form: {
-                ... this.state.form,
+                ...this.state.form,
                 Ubigeo: `${this.state.form.Region}${e.target.value}`,
                 Provincia: e.target.value,
                 Distrito: null,
@@ -282,7 +280,7 @@ class ClientesNuevo extends React.Component {
     handleChangeDistrito = (e) => {
         this.setState({
             form: {
-                ... this.state.form,
+                ...this.state.form,
                 [e.target.name]: e.target.value,
                 Ubigeo: `${this.state.form.Region}${this.state.form.Provincia}${e.target.value}`,
 
@@ -305,7 +303,7 @@ class ClientesNuevo extends React.Component {
             const nombres = partes[2].split(" ");
             this.setState({
                 form: {
-                    ... this.state.form,
+                    ...this.state.form,
                     ApellidoPaterno: partes[0] ? partes[0] : '---',
                     ApellidoMaterno: partes[1],
                     PrimerNombre: nombres[0] ? nombres[0] : '',
@@ -321,28 +319,49 @@ class ClientesNuevo extends React.Component {
             FUNCION: API TRAE LOS DATOS DE UNA PERSONA POR DNI
     * ******************************************************************/
     TraerClientePorDNI = async (dni) => {
-        if (dni.length == 8) {
+        if (dni.length === 8) {
             try {
-            
+
                 const prefijo = `https://cors-anywhere.herokuapp.com/`
-                const response = await fetch(`${prefijo}https://eldni.com/pe/buscar-por-dni?dni=${dni}`);
+                const response = await fetch(`${prefijo}https://eldni.com/pe/buscar-por-dni`);
                 const html = await response.text();
-    
+
                 const $ = cheerio.load(html);
-                var vNombre = $('[class="table table-striped table-scroll"] tr:last-child td:nth-last-child(3)')
+
+                let formBuscarDni = $("#buscar-por-dni");
+                formBuscarDni.find("input#dni").val(dni);
+                let responseBuscarDni = await fetch(formBuscarDni.attr('action'), {
+                    method: 'POST',
+                    mode: 'cors',
+                    cache: 'no-cache',
+                    credentials: 'same-origin',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                    },
+                    redirect: 'follow',
+                    referrerPolicy: 'no-referrer',
+                    body: formBuscarDni.serialize()
+                });
+
+                let htmlData = await responseBuscarDni.text();
+                const htmlResponse = cheerio.load(htmlData);
+
+
+                var vNombre = htmlResponse('[class="table table-striped table-scroll"] tr:last-child td:nth-last-child(3)')
                     .text()
                     .trim();
-                var vPaterno = $('[class="table table-striped table-scroll"] tr:last-child td:nth-last-child(2)')
+                var vPaterno = htmlResponse('[class="table table-striped table-scroll"] tr:last-child td:nth-last-child(2)')
                     .text()
                     .trim();
-                var vMaterno = $('[class="table table-striped table-scroll"] tr:last-child td:nth-last-child(1)')
+                var vMaterno = htmlResponse('[class="table table-striped table-scroll"] tr:last-child td:nth-last-child(1)')
                     .text()
                     .trim();
-    
+
+
                 const nombres = vNombre.split(" ");
                 this.setState({
                     form: {
-                        ... this.state.form,
+                        ...this.state.form,
                         IdTipoPersona: "1",
                         IdTipoDocumento: "1",
                         ApellidoPaterno: vPaterno ? vPaterno : '---',
@@ -351,7 +370,7 @@ class ClientesNuevo extends React.Component {
                         SegundoNombre: nombres[1] ? nombres[1] : '',
                     },
                 });
-    
+
             } catch (error) {
                 console.log(`Error --- >${error}`);
             }
@@ -367,14 +386,14 @@ class ClientesNuevo extends React.Component {
     TraerClientePorRUC = async (ruc) => {
         try {
             const prefijo = `https://cors-anywhere.herokuapp.com/`
-            const response = await fetch(`${prefijo}https://api.sunat.cloud/ruc/${ruc}`, { mode: 'cors' });
+            const response = await fetch(`${prefijo}https://api.sunat.cloud/ruc/${ruc}`, {mode: 'cors'});
             const cliente = await response.json();
             //console.log(cliente);
             switch (ruc.charAt(0)) {
                 case "2":
                     this.setState({
                         form: {
-                            ... this.state.form,
+                            ...this.state.form,
                             IdTipoPersona: "2",
                             IdTipoDocumento: "6",
                             NroTipoDocumento: cliente.ruc,
@@ -390,7 +409,7 @@ class ClientesNuevo extends React.Component {
                 case "1":
                     this.setState({
                         form: {
-                            ... this.state.form,
+                            ...this.state.form,
                             IdTipoPersona: "1",
                             IdTipoDocumento: "6",
                             NroTipoDocumento: cliente.ruc,
@@ -410,7 +429,7 @@ class ClientesNuevo extends React.Component {
         } catch (error) {
             console.log(`Error --- >${error}`);
         }
-        
+
     };
 
     /* ******************************************************************
@@ -424,13 +443,13 @@ class ClientesNuevo extends React.Component {
                 const response = await fetch(`${process.env.REACT_APP_API_CONSULTA_RUC}/${ruc}`);
                 const cliente = await response.json();
                 //console.log(cliente.body[0]);
-    
+
                 if (cliente.body[0]) {
                     switch (ruc.charAt(0)) {
                         case "2":
                             this.setState({
                                 form: {
-                                    ... this.state.form,
+                                    ...this.state.form,
                                     IdTipoPersona: "2",
                                     IdTipoDocumento: "6",
                                     NroTipoDocumento: cliente.body[0].RUC,
@@ -443,11 +462,11 @@ class ClientesNuevo extends React.Component {
                                 },
                             });
                             break;
-        
+
                         case "1":
                             this.setState({
                                 form: {
-                                    ... this.state.form,
+                                    ...this.state.form,
                                     IdTipoPersona: "1",
                                     IdTipoDocumento: "6",
                                     NroTipoDocumento: cliente.body[0].RUC,
@@ -460,16 +479,16 @@ class ClientesNuevo extends React.Component {
                                 },
                             });
                             break;
-        
+
                         default:
                             break;
                     }
-    
+
                     await this.CargarProvincias(cliente.body[0].UBIGEO.toString().substr(0, 2));
                     await this.CargarDistritos(cliente.body[0].UBIGEO.toString().substr(2, 2));
                     this.setState({
                         form: {
-                            ... this.state.form,
+                            ...this.state.form,
                             Region: this.state.form.Ubigeo.toString().substr(0, 2),
                             Provincia: this.state.form.Ubigeo.toString().substr(2, 2),
                             Distrito: this.state.form.Ubigeo.toString().substr(4, 2),
@@ -480,7 +499,7 @@ class ClientesNuevo extends React.Component {
                         msjerror: "Contribuyente No Existe en BD SUNAT"
                     })
                 }
-    
+
             } catch (error) {
                 console.log(`Error --- >${error}`);
             }
@@ -498,7 +517,7 @@ class ClientesNuevo extends React.Component {
         this.setState({
             dataprov: dataP,
             form: {
-                ... this.state.form,
+                ...this.state.form,
                 Region: codreg,
                 Provincia: null
             },
@@ -514,7 +533,7 @@ class ClientesNuevo extends React.Component {
         this.setState({
             datadist: dataD,
             form: {
-                ... this.state.form,
+                ...this.state.form,
                 Provincia: codprov,
                 Distrito: null
             },
@@ -524,13 +543,13 @@ class ClientesNuevo extends React.Component {
 
     handleSubmit = async (e) => {
         e.preventDefault();
-        if(this.state.form.NroTipoDocumento === "" || !this.state.form.NroTipoDocumento){
+        if (this.state.form.NroTipoDocumento === "" || !this.state.form.NroTipoDocumento) {
             swal({
                 title: 'Atención',
                 text: `El cliente debe tener nro de documento`,
-                icon:'info'
-              })
-        }else{
+                icon: 'info'
+            })
+        } else {
             this.crearCliente();
         }
     };
@@ -544,32 +563,32 @@ class ClientesNuevo extends React.Component {
 
     handleSubmitDNI = async (e) => {
         e.preventDefault();
-        if(this.state.form.NroTipoDocumento === "" || !this.state.form.NroTipoDocumento){
+        if (this.state.form.NroTipoDocumento === "" || !this.state.form.NroTipoDocumento) {
             swal({
                 title: 'Atención',
                 text: `Ingrese nro de documento`,
-                icon:'info'
-              })
-        }else{
+                icon: 'info'
+            })
+        } else {
             this.TraerClientePorDNI(this.state.form.NroTipoDocumento);
         }
     };
 
     handleSubmitRUC = async (e) => {
         e.preventDefault();
-        if(this.state.form.NroTipoDocumento === "" || !this.state.form.NroTipoDocumento){
+        if (this.state.form.NroTipoDocumento === "" || !this.state.form.NroTipoDocumento) {
             swal({
                 title: 'Atención',
                 text: `Ingrese nro de documento`,
-                icon:'info'
-              })
-        }else{
+                icon: 'info'
+            })
+        } else {
             this.setState({
                 error: null,
                 msjerror: ""
             });
             await this.TraerClientePorRUC_API(this.state.form.NroTipoDocumento);
-            
+
         }
 
     };
@@ -584,7 +603,7 @@ class ClientesNuevo extends React.Component {
         /* MOSTRAMOS UN PRE-LOAD AL CARGAR LA DATA */
         /* ================================================== */
         if (this.state.loading === true && this.state.data === undefined) {
-            return <PageLoading />;
+            return <PageLoading/>;
         }
 
         // const listaregiones= this.state.data.results.filter((item)=>{
