@@ -99,7 +99,7 @@ class ClientesForm extends React.Component {
                                         <label>Versión de API</label>
                                         <select className="form-control" onChange={this.props.onChangeDniApi}>
                                             {
-                                                this.props.apiDniUrls.map(u => (
+                                                this.props.apiDniObjs.map(u => (
                                                     <option key={u.version} value={u.url}>{u.version}</option>))
                                             }
                                         </select>

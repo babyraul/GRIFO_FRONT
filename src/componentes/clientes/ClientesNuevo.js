@@ -56,13 +56,8 @@ class ClientesNuevo extends React.Component {
             datareg: [],
             dataprov: [],
             datadist: [],
-            apiDniUrl: process.env.REACT_APP_API_V1_CONSULTA_DNI
+            apiDniUrl: process.env.REACT_APP_API_V1_CONSULTA_DNI,
         };
-
-        this.apiDniUrls = [
-            {'url': process.env.REACT_APP_API_V1_CONSULTA_DNI, 'version': "V1"},
-            {'url': process.env.REACT_APP_API_V2_CONSULTA_DNI, "version": "V2"},
-        ];
     }
 
     componentDidMount() {
@@ -304,7 +299,6 @@ class ClientesNuevo extends React.Component {
 
     };
 
-
     TraerClientePorRUC_API = async (ruc) => {
         if (ruc.length == 11) {
             try {
@@ -377,54 +371,20 @@ class ClientesNuevo extends React.Component {
 
     TraerClientePorDNI = async (dni) => {
         if (dni.length === 8) {
-            let apiDniUrl = this.state.apiDniUrl
             try {
-                const prefijo = `https://cors-anywhere.herokuapp.com/`
-                const response = await fetch(`${prefijo}${apiDniUrl}`);
-                const html = await response.text();
+                let apiDniUrl = this.state.apiDniUrl;
+                let dniObj = this.getApiDniObjs().filter(o => o.url === apiDniUrl)[0];
+                let data = await dniObj.getData(dni, apiDniUrl);
 
-                const $ = cheerio.load(html);
-
-                let formBuscarDni = $("#buscar-por-dni");
-                formBuscarDni.find("input#dni").val(dni);
-                let responseBuscarDni = await fetch(formBuscarDni.attr('action'), {
-                    method: 'POST',
-                    mode: 'cors',
-                    cache: 'no-cache',
-                    credentials: 'same-origin',
-                    headers: {
-                        'Content-Type': 'application/x-www-form-urlencoded',
-                    },
-                    redirect: 'follow',
-                    referrerPolicy: 'no-referrer',
-                    body: formBuscarDni.serialize()
-                });
-
-                let htmlData = await responseBuscarDni.text();
-                const htmlResponse = cheerio.load(htmlData);
-
-
-                var vNombre = htmlResponse('[class="table table-striped table-scroll"] tr:last-child td:nth-last-child(3)')
-                    .text()
-                    .trim();
-                var vPaterno = htmlResponse('[class="table table-striped table-scroll"] tr:last-child td:nth-last-child(2)')
-                    .text()
-                    .trim();
-                var vMaterno = htmlResponse('[class="table table-striped table-scroll"] tr:last-child td:nth-last-child(1)')
-                    .text()
-                    .trim();
-
-
-                const nombres = vNombre.split(" ");
                 this.setState({
                     form: {
                         ...this.state.form,
                         IdTipoPersona: "1",
                         IdTipoDocumento: "1",
-                        ApellidoPaterno: vPaterno ? vPaterno : '---',
-                        ApellidoMaterno: vMaterno ? vMaterno : '---',
-                        PrimerNombre: nombres[0] ? nombres[0] : '',
-                        SegundoNombre: nombres[1] ? nombres[1] : '',
+                        ApellidoPaterno: data.apPaterno ? data.apPaterno : '---',
+                        ApellidoMaterno: data.apMaterno ? data.apMaterno : '---',
+                        PrimerNombre: data.nombres[0] ? data.nombres[0] : '',
+                        SegundoNombre: data.nombres[1] ? data.nombres[1] : '',
                     },
                 });
 
@@ -521,7 +481,62 @@ class ClientesNuevo extends React.Component {
     };
 
     onChangeDniApi = (e) => {
-        this.setState({apiDniUrl: e.target.value})
+        this.setState({apiDniUrl: e.target.value});
+    }
+
+    getApiDniObjs = () => {
+        return [
+            {
+                'url': process.env.REACT_APP_API_V1_CONSULTA_DNI,
+                'version': "V1",
+                'getData': async function (dni, url) {
+                    url = `https://cors-anywhere.herokuapp.com/${url}`;
+                    const response = await fetch(url);
+                    const html = await response.text();
+                    const $ = cheerio.load(html);
+
+                    let formBuscarDni = $("#buscar-por-dni");
+                    formBuscarDni.find("input#dni").val(dni);
+                    let responseBuscarDni = await fetch(formBuscarDni.attr('action'), {
+                        method: 'POST',
+                        mode: 'cors',
+                        cache: 'no-cache',
+                        credentials: 'same-origin',
+                        headers: {
+                            'Content-Type': 'application/x-www-form-urlencoded',
+                        },
+                        redirect: 'follow',
+                        referrerPolicy: 'no-referrer',
+                        body: formBuscarDni.serialize()
+                    });
+                    let htmlData = await responseBuscarDni.text();
+                    const htmlResponse = cheerio.load(htmlData);
+
+                    let dataRows = htmlResponse.find('table[class=table table-striped table-scroll]')
+                        .find('tbody').find('td');
+
+                    return {
+                        "nombres": dataRows[1].text().split(' '),
+                        "apPaterno": dataRows[2].text(),
+                        "apMaterno": dataRows[3].text(),
+                    }
+                }
+            },
+            {
+                'url': process.env.REACT_APP_API_V2_CONSULTA_DNI,
+                "version": "V2",
+                "getData": async function (dni, url) {
+                    url = `https://cors-anywhere.herokuapp.com/${url}`;
+                    let response = await fetch(`${url}/${dni}`);
+                    let data = await response.json();
+                    return {
+                        "nombres": data.nombres.split(','),
+                        "apPaterno": data.apellido_paterno,
+                        "apMaterno": data.apellido_materno,
+                    };
+                }
+            },
+        ];
     }
 
     render() {
@@ -556,7 +571,7 @@ class ClientesNuevo extends React.Component {
                 accion="Registrar Cliente"
                 msjerror={this.state.msjerror}
                 onChangeDniApi={this.onChangeDniApi}
-                apiDniUrls={this.apiDniUrls}
+                apiDniObjs={this.getApiDniObjs()}
             />
         )
     }
