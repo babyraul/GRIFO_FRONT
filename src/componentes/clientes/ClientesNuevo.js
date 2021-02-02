@@ -163,18 +163,13 @@ class ClientesNuevo extends React.Component {
                         Estado: this.state.form.Estado,
                     })
                 };
-                console.log(config);
                 const response = await fetch(`/api/clientes`, config);
                 const rpta = await response.json();
                 this.setState({
                     loading: false,
                     respuestaInsert: rpta[0][0].estado,
                 });
-                /* LUEGO DE REALIZAR EL REGISTRO REGRESAMOS A LA PAGINA DONDE LISTA LOS CLIENTES */
-                /* ============================================================================= */
-                // console.log("Hola");
-                // console.log(rpta);
-                // console.log(this.state.respuestaInsert);
+
                 if (this.state.respuestaInsert == 'Insertado') {
                     if (this.props.sw) {
                         this.props.listaClientes();
@@ -210,14 +205,6 @@ class ClientesNuevo extends React.Component {
                 },
             });
         }
-        // this.setState({
-        //     form: {
-        //         ... this.state.form,
-        //         [e.target.name]: e.target.value,
-
-        //     },
-        // });
-
     }
 
     /* ******************************************************************
@@ -377,7 +364,6 @@ class ClientesNuevo extends React.Component {
         } else {
             await this.TraerClientePorRUC_API(dni)
         }
-        console.log(this.state.form)
     };
 
     /* ******************************************************************
@@ -438,11 +424,8 @@ class ClientesNuevo extends React.Component {
     TraerClientePorRUC_API = async (ruc) => {
         if (ruc.length == 11) {
             try {
-                // const prefijo=`https://cors-anywhere.herokuapp.com/`
-                // const response = await fetch(`${prefijo}http://190.117.160.67:3000/contribuyente/ruc/${ruc}`,{mode: 'cors'});
                 const response = await fetch(`${process.env.REACT_APP_API_CONSULTA_RUC}/${ruc}`);
                 const cliente = await response.json();
-                //console.log(cliente.body[0]);
 
                 if (cliente.body[0]) {
                     switch (ruc.charAt(0)) {
