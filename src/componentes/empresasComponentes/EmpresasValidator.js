@@ -3,8 +3,6 @@ import moment from "moment";
 const hoy = moment(new Date()).format("YYYY-MM-DD")
   
   export function validarInputsEmpresa(Errores,name,value) {
-  
-   // console.log(Errores,name,value)
     switch (name) {
       case 'Ruc':
         Errores.Ruc = validacionesRegexr.RucRegex.test(value) ? '' : '*El Ruc debe tener 11 dígitos. No debe contener letras o signos'
@@ -34,10 +32,10 @@ const hoy = moment(new Date()).format("YYYY-MM-DD")
         Errores.CorreoElectronico = validacionesRegexr.CorreoElectronicoRegex.test(value) ? '' : '*Correo Electrónico no válido'
       break;
       case 'CorreoElectronicoDos':
-        Errores.CorreoElectronicoDos = validacionesRegexr.CorreoElectronicoOpcionalRegex.test(value) ? '' : '*Correo Electrónico Dos no válido'
+        Errores.CorreoElectronicoDos = validacionesRegexr.CorreoElectronicoRegex.test(value) ? '' : '*Correo Electrónico Dos no válido'
       break;
       case 'CorreoElectronicoTres':
-        Errores.CorreoElectronicoTres = validacionesRegexr.CorreoElectronicoOpcionalRegex.test(value) ? '' : '*Correo Electrónico Tres no válido'
+        Errores.CorreoElectronicoTres = validacionesRegexr.CorreoElectronicoRegex.test(value) ? '' : '*Correo Electrónico Tres no válido'
       break;
       case 'RepresentanteLegal':
         Errores.RepresentanteLegal = validacionesRegexr.RepresentanteLegalRegex.test(value) ? '' : '*Representante Legal no válido'

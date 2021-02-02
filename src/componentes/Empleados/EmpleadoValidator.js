@@ -17,16 +17,6 @@ export function validarInputsEmpleado(Errores,name,value) {
       ? ''
       : '*El Dni debe tener 8 números'
       break;
-    /*case 'Nombres':
-      Errores.Nombres=NombresRegex.test(value)
-      ? ''
-      : '*Los Nombres deben empezar con Mayúscula'
-      break;
-    case 'Apellidos':
-      Errores.Apellidos=ApellidosRegex.test(value)
-      ? ''
-      : '*Los Apellidos deben empezar con Mayúscula'
-      break;*/
     case 'Telefono':
       Errores.Telefono=TelefonoRegex.test(value)
       ? ''
