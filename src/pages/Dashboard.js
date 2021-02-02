@@ -123,7 +123,7 @@ class Dashboard extends Component {
       );
       const ReporteVentasSemana = await response.json();
       console.log(ReporteVentasSemana.respuesta)
-      debugger
+
       this.setState({
         dataSemanas: ReporteVentasSemana.respuesta,
         isLoading: false
@@ -143,7 +143,6 @@ class Dashboard extends Component {
       );
       const ReporteVentasPorMeses = await response.json();
       console.log(ReporteVentasPorMeses.respuesta)
-      debugger
       this.setState({
         dataVentasPorMeses: ReporteVentasPorMeses.respuesta,
         isLoading: false
