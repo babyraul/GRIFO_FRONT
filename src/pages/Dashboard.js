@@ -251,18 +251,6 @@ const reporteMeses = this.state.dataVentasPorMeses.map(venta => {
   return { name: venta.Mes, Compras: venta.Compras, Ventas: venta.Total, Vales: venta.Vales, }
 });
 
-// console.log(reporteMeses)
-
-    // const renderLineChart = (
-    //   <LineChart width={550} height={250} data={reporteChart} margin={{ top: 2, right: 20, bottom: 2, left: 10 }}>
-    //     <Line type="monotone" dataKey="Total" stroke="#01a59c" />
-    //     <CartesianGrid stroke="#ccc" strokeDasharray="5 5" />
-    //     <XAxis dataKey="FechaEmision" />
-    //     <YAxis />
-    //     <Tooltip />
-    //   </LineChart>
-    // );
-    
       const renderBarChartVentasDia = (
         <BarChart
           width={400}
@@ -324,7 +312,6 @@ const reporteMeses = this.state.dataVentasPorMeses.map(venta => {
     )
 
     return (
-      <>
       <div className="dashboard">
         <div className="dashboardGraphicsBotons">
           <div className="dashboard__graphics">
@@ -403,14 +390,8 @@ const reporteMeses = this.state.dataVentasPorMeses.map(venta => {
                 Reportes de Stocks 
               </div>            
             </div>
-            
-          {/* </div> */}
-          {/* <div className="dashboard__footer">
-            <img src={logo} height="140" width="120"></img>
-          </div> */}
         </div>
       </div>
-      </>
     );
   }
 }

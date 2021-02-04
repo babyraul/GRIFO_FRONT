@@ -4,7 +4,6 @@ import Notify from "../componentes/Notify";
 import useLogin from "../helpers/useLogin";
 import "./styles/Login.css";
 import logo from "../componentes/images/mifacturaperu.png";
-// import publicidad from "../pages/images/login.jpg";
 
 const Login = ({ location }) => {
   const login = useLogin();
@@ -22,22 +21,17 @@ const Login = ({ location }) => {
     const status = await login(username, password);
     if (status !== true) return Notify(status.message, status.alertType);
 
-    const { from } = location.state || { from: "/dashboard" };
+    const { from } = location.state || { from: "/LogoAplicativo" };
     history.push(from);
   };
 
   return (
     <div className="login__padre">
       <div id="login__body">
-        {/* <div className="login__publicidad">
-          <img src={publicidad} />
-        </div> */}
-
         <div className="login__principal">
           <div className="login__hijo__central">
           <div className="d-flex align-items-center flex-column">
         <img src={logo}></img>
-        {/* <h6 className="mt-1">¡Bienvenido a Mi Factura Perú!</h6> */}
         <h6 className="mt-2">Sistema de Facturación Electrónica</h6>
       </div>
             <form
