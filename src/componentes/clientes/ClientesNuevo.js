@@ -3,6 +3,7 @@ import PageLoading from './PageLoading';
 import ClienteForm from "./ClientesForm";
 import cheerio from "cheerio";
 import swal from "sweetalert";
+import Form from "../Roles/Form";
 
 class ClientesNuevo extends React.Component {
     constructor() {
@@ -255,7 +256,6 @@ class ClientesNuevo extends React.Component {
             const prefijo = `https://cors-anywhere.herokuapp.com/`
             const response = await fetch(`${prefijo}https://api.sunat.cloud/ruc/${ruc}`, {mode: 'cors'});
             const cliente = await response.json();
-            //console.log(cliente);
             switch (ruc.charAt(0)) {
                 case "2":
                     this.setState({
@@ -481,7 +481,8 @@ class ClientesNuevo extends React.Component {
     };
 
     onChangeDniApi = (e) => {
-        this.setState({apiDniUrl: e.target.value});
+        let apiDniObjs = this.getApiDniObjs();
+        this.setState({apiDniUrl: e.target.checked ? apiDniObjs[1].url : apiDniObjs[0].url});
     }
 
     getApiDniObjs = () => {
@@ -490,35 +491,19 @@ class ClientesNuevo extends React.Component {
                 'url': process.env.REACT_APP_API_V1_CONSULTA_DNI,
                 'version': "V1",
                 'getData': async function (dni, url) {
-                    url = `https://cors-anywhere.herokuapp.com/${url}`;
-                    const response = await fetch(url);
-                    const html = await response.text();
-                    const $ = cheerio.load(html);
-
-                    let formBuscarDni = $("#buscar-por-dni");
-                    formBuscarDni.find("input#dni").val(dni);
-                    let responseBuscarDni = await fetch(formBuscarDni.attr('action'), {
-                        method: 'POST',
-                        mode: 'cors',
-                        cache: 'no-cache',
-                        credentials: 'same-origin',
+                    let corsUrl = process.env.REACT_APP_CORS_URL;
+                    let response = await fetch(`${corsUrl}/${url}`, {
+                        method: "POST",
                         headers: {
-                            'Content-Type': 'application/x-www-form-urlencoded',
-                        },
-                        redirect: 'follow',
-                        referrerPolicy: 'no-referrer',
-                        body: formBuscarDni.serialize()
+                            "Content-Type": "application/json",
+                            "Authorization": `Bearer ${process.env.REACT_APP_BEARER_TOKEN_API_DNI_V1}`
+                        }
                     });
-                    let htmlData = await responseBuscarDni.text();
-                    const htmlResponse = cheerio.load(htmlData);
-
-                    let dataRows = htmlResponse.find('table[class=table table-striped table-scroll]')
-                        .find('tbody').find('td');
-
+                    let data = await response.json();
                     return {
-                        "nombres": dataRows[1].text().split(' '),
-                        "apPaterno": dataRows[2].text(),
-                        "apMaterno": dataRows[3].text(),
+                        "nombres": data.Nombre,
+                        "apPaterno": data.Paterno,
+                        "apMaterno": data.Materno,
                     }
                 }
             },
@@ -526,7 +511,8 @@ class ClientesNuevo extends React.Component {
                 'url': process.env.REACT_APP_API_V2_CONSULTA_DNI,
                 "version": "V2",
                 "getData": async function (dni, url) {
-                    url = `https://cors-anywhere.herokuapp.com/${url}`;
+                    let corsUrl = process.env.REACT_APP_CORS_URL;
+                    url = `${corsUrl}/${url}`;
                     let response = await fetch(`${url}/${dni}`);
                     let data = await response.json();
                     return {

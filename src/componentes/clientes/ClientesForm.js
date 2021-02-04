@@ -8,7 +8,8 @@ class ClientesForm extends React.Component {
     constructor(props) {
         super(props);
         this.state = {
-            showApiUrls: props.formValues.IdTipoDocumento === String(DNI)
+            showApiUrls: props.formValues.IdTipoDocumento === String(DNI),
+            isV1Checked: false
         }
     }
 
@@ -93,19 +94,6 @@ class ClientesForm extends React.Component {
                                     <option value="4">Carnet de Extranjería</option>}
                                 </select>
                             </div>
-                            {
-                                this.state.showApiUrls && (
-                                    <div className="col-3">
-                                        <label>Versión de API</label>
-                                        <select className="form-control" onChange={this.props.onChangeDniApi}>
-                                            {
-                                                this.props.apiDniObjs.map(u => (
-                                                    <option key={u.version} value={u.url}>{u.version}</option>))
-                                            }
-                                        </select>
-                                    </div>
-                                )
-                            }
                             <div className="col-3">
                                 <label> Nro Documento</label>
                                 <div className="input-group mb-3">
@@ -132,6 +120,27 @@ class ClientesForm extends React.Component {
                                     </div>
                                 </div>
                             </div>
+                            {
+                                this.state.showApiUrls && (
+                                    <div className="col-3">
+                                        <label className="checkbox-togglePreventa">
+                                            <label>V1</label>
+                                            <div className="togglePreventa mr-1">
+                                                <input
+                                                    type="checkbox"
+                                                    className="toggle-state"
+                                                    onChange={this.props.onChangeDniApi}
+                                                />
+                                                <div className="togglePreventa-inner">
+                                                    <div className="indicator"/>
+                                                </div>
+                                                <div className="active-bg"/>
+                                            </div>
+                                            <label>V2</label>
+                                        </label>
+                                    </div>
+                                )
+                            }
                         </div>
 
                         {
