@@ -125,8 +125,7 @@ class turnosDetalle extends React.Component{
         if(this.state.IdUsuario == '' && mostrarNotify == true){
             return Notify("Debes seleccionar un usuario","warning",1500)
         }
-        // this.setState({loading:true, error:null})
-        if(mostrarNotify == true){
+        if(mostrarNotify){
             try {
                 const response = await fetch(`/api/turnos/turnosCaj/${IdCaja}/${this.state.fechaBusquedaInicio}/${this.state.fechaBusquedaFin}/${this.state.IdUsuario}`);
                 const data = await response.json();
@@ -238,26 +237,7 @@ class turnosDetalle extends React.Component{
             mostrarTurno: true
         })
         this.limpiarData()
-        // this.setState({loading:true, error:null})
-        // try {
-        //     const response = await fetch(`/api/turnos/turnosCaj/${this.state.IdCaja}/${this.state.fechaBusquedaInicio}/${this.state.fechaBusquedaFin}/${e.target.value}`);
-        //     const data = await response.json();
-        //     this.setState({
-        //         loading: false,
-        //         dataTur: data,
-        //         mostrarTurno: true
-
-        //     })
-        // //    console.log("turnos: ",data)
-        // }catch(error){
-        //     this.setState({loading: false, error: error})
-        // }
-        // this.obtenerMovimientos(0);
     }
-
-
-
-    
 
     handleChangeTurno = (e)=>{
         const {name,value}= e.target
@@ -273,15 +253,11 @@ class turnosDetalle extends React.Component{
             })
             this.obtenerMovimientos(e.target.value)
         }else if (e.target.value == 0){
-            // this.setState({
-            //     mostrarTurno: true,
-            // })
             this.obtenerMovimientos(0);
         }
     }
 
     handleChangeFechaBusqueda = async(e)=>{
-        // console.log(e.target.name, e.target.value, "aaaa")
         const {name,value}= e.target
         this.setState({
             [name]:value,
@@ -290,42 +266,22 @@ class turnosDetalle extends React.Component{
             mostrarTurno: true,
         })
         this.limpiarData()
-        // this.setState({loading:true, error:null})
-        // if(this.state.IdCaja == 0 || this.state.fechaBusquedaInicio == '' || this.state.fechaBusquedaFin == '' ||this.state.IdUsuario == 0){
-        //     // console.log("bbbbb")
-        // } else {
-        //     try {
-        //         // await this.obtenerMovimientos(0);
-        //         const response = await fetch(`/api/turnos/turnosCaj/${this.state.IdCaja}/${this.state.fechaBusquedaInicio}/${this.state.fechaBusquedaFin}/${this.state.IdUsuario}`);
-        //         const data = await response.json();
-        //         this.setState({
-        //             loading: false,
-        //             dataTur: data
-        //         })
-        //     //    console.log("turnos: ",data)
-        //     }catch(error){
-        //         this.setState({loading: false, error: error})
-        //     }
-        // }
         
     }
-    //Trae la fecha actual
+
     ToDay = () => {
         let today = new Date();
         let hoy = ''.concat(today.getFullYear())
-        //Mes
         if((today.getMonth()+1) < 10){
             hoy = hoy.concat('-0',(today.getMonth()+1))
         } else{
             hoy = hoy.concat('-',(today.getMonth()+1))
         }
-        //Día
         if((today.getDate()) < 10){
             hoy = hoy.concat('-0',(today.getDate()))
         } else{
             hoy = hoy.concat('-',(today.getDate()))
         }
-        // console.log(hoy)
         return hoy;
     }
 
@@ -339,7 +295,6 @@ class turnosDetalle extends React.Component{
           doc.internal.pageSize.width || doc.internal.pageSize.getWidth();
         doc.setFontSize(13);
 
-        // console.log(this.state.dataTur)
 
         const logoP = loadLogoByRUC(this.state.dataTur.turnos[0].Ruc,"logo"); //Cambiar por Files/Logos
         const logo = await logoP;
@@ -361,17 +316,7 @@ class turnosDetalle extends React.Component{
         doc.text(`MOVIMIENTOS DEL TURNO`, 75, 48);
         doc.line(74, 49, 137, 49);
 
-        // doc.autoTable({
-        //   body: this.state.data.movCajas,
-        //   columns:[
-        //     {header: 'FECHA', dataKey: 'FechaHora'},
-        //     {header: 'MONTO', dataKey: 'Monto'},
-        //     {header: 'TIPO', dataKey: 'Tipo'},
-        //     {header: 'OBSERVACION', dataKey: 'Observacion'},
-        //     {header: 'SALDO', dataKey: 'Saldo'},
-        //     {header: 'SUPERVISOR', dataKey: 'Supervisor'},
-        // ]})
-
+        
         doc.autoTable({
             body: this.state.data.movCajas,
             bodyStyles: { fontSize: 10 },
