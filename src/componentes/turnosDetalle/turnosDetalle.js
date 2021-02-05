@@ -1,27 +1,25 @@
 import React from 'react';
-
 import ListMovimientos from "../movimientosCaja/ListaMovimientosPorTurno.js"
 import Modal from "../../componentes/Modal.js";
 import jsPDF from "jspdf";
 import moment from 'moment';
 import Notify from '../Notify.js';
 import Moment from 'react-moment';
-import {BotonLetras, BotonCancelar, BotonCancelar2} from "../Plantillas/Botones";
+import {BotonCancelar2, BotonInformacion, BotonLetras} from "../Plantillas/Botones";
 import {loadLogoByRUC} from '../../helpers/funcionesGlobales.js';
 import "../styles/TurnosDetalleStyle.css"
 import {BOLETA, ESTADO_VENTA, FACTURA, TIPO_MOV_CAJA} from "../../Global";
 
+
 class turnosDetalle extends React.Component {
-    constructor() {
-        super()
+    constructor(props) {
+        super(props)
         this.state = {
-            //Info de las cajas por sucursal
             mostrarTurno: true,
             IdCaja: 0,
             dataCaj: {
                 cajasSucursal: []
             },
-            //Info de los turnos por caja
             IdTurno: 0,
             dataTur: {
                 turnos: []
@@ -48,6 +46,7 @@ class turnosDetalle extends React.Component {
             tiposPago: [],
             datosReporte: {},
             isLoadingReporte: false,
+
         }
         this.limpiarData = this.limpiarData.bind(this)
         this.obtenerCajas = this.obtenerCajas.bind(this);
@@ -387,10 +386,12 @@ class turnosDetalle extends React.Component {
             objReporte.totalBolAnulada = await this.getTotalByComprobante(BOLETA, idsTipoPago, ESTADO_VENTA.ANULADA);
             objReporte.totalFactAnulada = await this.getTotalByComprobante(BOLETA, idsTipoPago, ESTADO_VENTA.ANULADA);
 
-            objReporte.totalMovIngreso = await this.getTotalByMovCajas(TIPO_MOV_CAJA.ENTRADA);
-            objReporte.totalMovSalida = await this.getTotalByMovCajas(TIPO_MOV_CAJA.SALIDA);
+            objReporte.movIngresos = await this.getTotalByMovCajas(TIPO_MOV_CAJA.ENTRADA);
+            objReporte.movSalidas = await this.getTotalByMovCajas(TIPO_MOV_CAJA.SALIDA);
 
             objReporte.totalAnuladas = objReporte.totalBolAnulada + objReporte.totalFactAnulada;
+
+            console.log(objReporte);
 
             this.setState({isLoadingReporte: false, datosReporte: {...objReporte}});
 
@@ -421,12 +422,28 @@ class turnosDetalle extends React.Component {
         fechaFinal=${this.state.fechaBusquedaFin}
         `.replace(/\s/g, "");
         let response = await fetch(`/api/turnos/total-mov-caja?${queryParams}`);
-        let resJson = await response.json();
-        return resJson.total;
+        return await response.json();
+    }
+
+    onBtnInformacionClick(e, tipoMov) {
+        const {name, value} = e.target
+        console.log(this.state.datosReporte);
+        let movsCaja = tipoMov === TIPO_MOV_CAJA.SALIDA ? this.state.datosReporte.movSalidas.movsCaja :
+            this.state.datosReporte.movIngresos.movsCaja;
+
+        this.setState({
+            modalIsOpen: true,
+            [name]: value,
+            PDF: false,
+            data: {
+                movCajas: movsCaja
+            }
+        })
     }
 
 
     render() {
+
         let turnDetalle = ""
         if (this.state.dataTur.turnos.length != 0) {
             turnDetalle = this.state.dataTur.turnos.filter((obj) => {
@@ -574,10 +591,17 @@ class turnosDetalle extends React.Component {
                                                 {this.state.datosReporte.totalAnuladas ?? "---"}
                                             </td>
                                             <td>
-                                                {this.state.datosReporte.totalMovIngreso ?? "---"}
+                                                {this.state.datosReporte.movIngresos.total ?? "---"}
+                                                {this.state.datosReporte.movIngresos.total ?
+                                                    <BotonInformacion
+                                                        onClick={(e) => this.onBtnInformacionClick(e, TIPO_MOV_CAJA.ENTRADA)}/> : ""}
                                             </td>
                                             <td>
-                                                {this.state.datosReporte.totalMovSalida ?? "---"}
+                                                {this.state.datosReporte.movSalidas.total ?? "---"}
+                                                {this.state.datosReporte.movSalidas.total ?
+                                                    <BotonInformacion
+                                                        onClick={(e) => this.onBtnInformacionClick(e, TIPO_MOV_CAJA.SALIDA)}/> : ""}
+
                                             </td>
                                         </tr>
                                         </tbody>
@@ -593,8 +617,8 @@ class turnosDetalle extends React.Component {
                                                     this.state.datosReporte.totalBolRealizada +
                                                     this.state.datosReporte.totalFactRealizada -
                                                     this.state.datosReporte.totalAnuladas +
-                                                    this.state.datosReporte.totalMovIngreso -
-                                                    this.state.datosReporte.totalMovSalida
+                                                    this.state.datosReporte.movIngresos.total -
+                                                    this.state.datosReporte.movSalidas.total
                                                 }
                                             </td>
                                         </tr>
@@ -603,6 +627,16 @@ class turnosDetalle extends React.Component {
                                 </div>
                             </div>) : null
                     }
+
+                    <Modal isOpen={this.state.modalIsOpen} onClose={this.handleCloseModal} title="DETALLES">
+                        <ListMovimientos state={{
+                            btnVerDetallesMov: false,
+                            data: {
+                                movCajas: this.state.data.movCajas || []
+                            }
+                        }}/>
+                    </Modal>
+
 
                     {/*<div className='contendorInfoDetallesLogo'>*/}
                     {/*    <div className='contendorInfoDetalles'>*/}
@@ -645,13 +679,7 @@ class turnosDetalle extends React.Component {
                     {/*            handleCloseModal={this.handleCloseModal}*/}
                     {/*            handleOpenModal={this.handleOpenModal}*/}
                     {/*        />*/}
-                    {/*        <Modal*/}
-                    {/*            isOpen={this.state.modalIsOpen} onClose={this.handleCloseModal} title="DETALLES"*/}
-                    {/*        >*/}
-                    {/*            <MovimientosDetalle*/}
-                    {/*                state={this.state}*/}
-                    {/*            />*/}
-                    {/*        </Modal>*/}
+
                     {/*    </div>*/}
                     {/*    <div className='contendorInfoDetallesLogo'>*/}
                     {/*        <div className='contendorInfoDetalles'>*/}
