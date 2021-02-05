@@ -449,8 +449,6 @@ class Pagos extends Component {
 
   async registrarVenta(ventaCalculada) {
     await this.VerificarRedondeo(ventaCalculada);
-    console.log("ventaCalculada: ",ventaCalculada)
-    console.log("this.state: ",this.state)
     debugger
     try {
       const response = await fetch("/api/ventas/new", {

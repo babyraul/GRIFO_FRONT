@@ -85,7 +85,6 @@ traerFechaBase = async() => {
       const response = await fetch(`/api/ventas/traerFecha/Base`);
       const fechaBusqueda = await response.json();
       console.log("fechaBusquedaDB: ", fechaBusqueda.respuesta[0].fechaBusqueda)
-      debugger
       this.setState({
         fechaBusqueda: fechaBusqueda.respuesta[0].fechaBusqueda
       })
@@ -422,7 +421,6 @@ traerFechaBase = async() => {
     const fi = moment(objAnular.items[0].FechaEmision,'DD-MM-YYYY')
     const diferencia = ff.diff(fi, 'days')
     // await this.RestarMontoComoMovimientoSalida(objAnular); //Si está bien, comentar y descomentar despues del if(rpta.success){
-      debugger
     // console.log("Anulación del comprobante: " + objAnular.items[0].Serie + " - " + objAnular.items[0].NroComprobante)
     // console.log(objAnular.cabecera.IdRegistroVenta)
     if(diferencia >= 6){
