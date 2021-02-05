@@ -9,6 +9,7 @@ import Moment from 'react-moment';
 import {BotonLetras, BotonCancelar, BotonCancelar2} from "../Plantillas/Botones";
 import {loadLogoByRUC} from '../../helpers/funcionesGlobales.js';
 import "../styles/TurnosDetalleStyle.css"
+import {BOLETA, ESTADO_VENTA, FACTURA, TIPO_MOV_CAJA} from "../../Global";
 
 class turnosDetalle extends React.Component {
     constructor() {
@@ -45,6 +46,8 @@ class turnosDetalle extends React.Component {
             loading: false,
             error: null,
             tiposPago: [],
+            datosReporte: {},
+            isLoadingReporte: false,
         }
         this.limpiarData = this.limpiarData.bind(this)
         this.obtenerCajas = this.obtenerCajas.bind(this);
@@ -56,6 +59,7 @@ class turnosDetalle extends React.Component {
         this.handleSavePDF = this.handleSavePDF.bind(this);
         this.ToDay = this.ToDay.bind(this)
         this.onTipoPagoCheck = this.onTipoPagoCheck.bind(this);
+        this.onClickGenerarReport = this.onClickGenerarReport.bind(this);
     }
 
     componentDidMount() {
@@ -69,13 +73,14 @@ class turnosDetalle extends React.Component {
         fetch('/api/pagos/tipopagos')
             .then(async res => {
                 let jsonRes = await res.json();
-                jsonRes.respuesta.forEach(t => t['checked'] = false);
+                jsonRes.respuesta.forEach(t => t['checked'] = true);
                 this.setState({tiposPago: [...jsonRes.respuesta]});
             });
     }
 
     limpiarData = async () => {
         this.state.IdTurno = 0;
+        this.setState({datosReporte: {}});
         await this.obtenerTurnos(0, false);
         await this.obtenerMovimientos(0);
     }
@@ -174,11 +179,6 @@ class turnosDetalle extends React.Component {
         } catch (error) {
             this.setState({loading: false, error: error})
         }
-    }
-
-    getReporteCajaDatos = async () => {
-        const queryParams = `idTipoPago=`;
-        const montoBoleta = await fetch('/api/turnos/total-ventas');
     }
 
     FormateoDeDatos = async (movimientos) => {
@@ -372,6 +372,60 @@ class turnosDetalle extends React.Component {
         this.setState({tiposPago: tiposPago});
     }
 
+    async onClickGenerarReport(e) {
+        let tiposPago = [...this.state.tiposPago];
+        let idsTipoPago = tiposPago.filter(t => t.checked).map(t => t.IdTipoPago).join(',');
+        if (idsTipoPago.length && this.state.IdTurno !== 0) {
+
+            this.setState({isLoadingReporte: true});
+
+            let objReporte = {};
+
+            objReporte.totalBolRealizada = await this.getTotalByComprobante(BOLETA, idsTipoPago, ESTADO_VENTA.PROCESADA);
+            objReporte.totalFactRealizada = await this.getTotalByComprobante(FACTURA, idsTipoPago, ESTADO_VENTA.PROCESADA);
+
+            objReporte.totalBolAnulada = await this.getTotalByComprobante(BOLETA, idsTipoPago, ESTADO_VENTA.ANULADA);
+            objReporte.totalFactAnulada = await this.getTotalByComprobante(BOLETA, idsTipoPago, ESTADO_VENTA.ANULADA);
+
+            objReporte.totalMovIngreso = await this.getTotalByMovCajas(TIPO_MOV_CAJA.ENTRADA);
+            objReporte.totalMovSalida = await this.getTotalByMovCajas(TIPO_MOV_CAJA.SALIDA);
+
+            objReporte.totalAnuladas = objReporte.totalBolAnulada + objReporte.totalFactAnulada;
+
+            this.setState({isLoadingReporte: false, datosReporte: {...objReporte}});
+
+        } else {
+            Notify("Debe seleccionar un tipo de documento o un turno.", "warning", 1500)
+        }
+    }
+
+    async getTotalByComprobante(idTipoDoc, idsTipoPago, estado) {
+        let queryParams =
+            `idsTipoPago=${idsTipoPago}&
+            fechaInicial=${this.state.fechaBusquedaInicio}&
+            fechaFinal=${this.state.fechaBusquedaFin}&
+            idTurnoCaja=${this.state.IdTurno}&
+            idTipoDoc=${idTipoDoc}&
+            estado=${estado}            
+            `.replace(/\s/g, "");
+        let response = await fetch(`/api/turnos/total-ventas?${queryParams}`);
+        let resJson = await response.json();
+        return resJson.total;
+    }
+
+    async getTotalByMovCajas(tipoMov) {
+        let queryParams = `
+        idTurnoCaja=${this.state.IdTurno}&
+        tipoMov=${tipoMov}&
+        fechaInicial=${this.state.fechaBusquedaInicio}&
+        fechaFinal=${this.state.fechaBusquedaFin}
+        `.replace(/\s/g, "");
+        let response = await fetch(`/api/turnos/total-mov-caja?${queryParams}`);
+        let resJson = await response.json();
+        return resJson.total;
+    }
+
+
     render() {
         let turnDetalle = ""
         if (this.state.dataTur.turnos.length != 0) {
@@ -452,9 +506,7 @@ class turnosDetalle extends React.Component {
 
                         </div>
                     </div>
-
                     <div className='contendorInfo' hidden={this.state.mostrarTurno}>
-
                         <div className="turnosBusqueda">
                             <div className="Infotexto">
                                 <b style={{color: "red", marginRight: '7px'}}>* </b> Turnos:
@@ -478,7 +530,6 @@ class turnosDetalle extends React.Component {
                                 </select>
                             </div>
                         </div>
-
                         <div className="row mt-5">
                             {
                                 this.state.tiposPago.map((t, i) => (
@@ -490,12 +541,100 @@ class turnosDetalle extends React.Component {
                                 ))
                             }
                             <div className="col-auto">
-                                <BotonLetras>
-                                    Generar reporte
+                                <BotonLetras onClick={this.onClickGenerarReport} disabled={this.state.isLoadingReporte}>
+                                    {this.state.isLoadingReporte ? "Cargando" : "Generar reporte"}
                                 </BotonLetras>
                             </div>
                         </div>
                     </div>
+
+                    {
+                        Object.keys(this.state.datosReporte).length ?
+                            (<div className="row mt-4" style={{width: "80%"}}>
+                                <div className="col-9">
+                                    <table className="table table-hover">
+                                        <thead>
+                                        <tr>
+                                            <th>Boleta</th>
+                                            <th>Factura</th>
+                                            <th>Ventas anuladas</th>
+                                            <th>Total de ingresos</th>
+                                            <th>Total de egresos</th>
+                                        </tr>
+                                        </thead>
+                                        <tbody>
+                                        <tr>
+                                            <td>
+                                                {this.state.datosReporte.totalBolRealizada ?? "---"}
+                                            </td>
+                                            <td>
+                                                {this.state.datosReporte.totalFactRealizada ?? "---"}
+                                            </td>
+                                            <td>
+                                                {this.state.datosReporte.totalAnuladas ?? "---"}
+                                            </td>
+                                            <td>
+                                                {this.state.datosReporte.totalMovIngreso ?? "---"}
+                                            </td>
+                                            <td>
+                                                {this.state.datosReporte.totalMovSalida ?? "---"}
+                                            </td>
+                                        </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <div className="col-3">
+                                    <table>
+                                        <tbody>
+                                        <tr>
+                                            <td>Total en caja S./</td>
+                                            <td>
+                                                {
+                                                    this.state.datosReporte.totalBolRealizada +
+                                                    this.state.datosReporte.totalFactRealizada -
+                                                    this.state.datosReporte.totalAnuladas +
+                                                    this.state.datosReporte.totalMovIngreso -
+                                                    this.state.datosReporte.totalMovSalida
+                                                }
+                                            </td>
+                                        </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>) : null
+                    }
+
+                    {/*<div className='contendorInfoDetallesLogo'>*/}
+                    {/*    <div className='contendorInfoDetalles'>*/}
+                    {/*        <b className='ml-3 mt-2'>DETALLES DEL TURNO</b>*/}
+                    {/*        <div className="ml-4 mt-1">*/}
+                    {/*            <b className="ml-2">Fecha y hora de Inicio: </b>*/}
+                    {/*            <div className="ml-2">*/}
+                    {/*                <label>*/}
+                    {/*                    {turnDetalle.length != 0 ? this.fechaFin(turnDetalle[0].FechaInicio) : ""}*/}
+                    {/*                </label>*/}
+                    {/*            </div>*/}
+                    {/*        </div>*/}
+                    {/*        <div className="ml-4 mt-1">*/}
+                    {/*            <b className="ml-2">Fecha y hora de Cierre: </b>*/}
+                    {/*            <div className="ml-2">*/}
+                    {/*                <label>*/}
+                    {/*                    {turnDetalle.length != 0 ? this.fechaFin(turnDetalle[0].FechaFin) : ""}*/}
+                    {/*                </label>*/}
+                    {/*            </div>*/}
+                    {/*        </div>*/}
+
+                    {/*        <div className="ml-4 mt-1">*/}
+                    {/*            <b className="ml-2">Observación: </b>*/}
+                    {/*            <div className="ml-2">*/}
+                    {/*                <label>*/}
+                    {/*                    {turnDetalle.length != 0 ? turnDetalle[0].Observacion == '' ? "No hubo observaciones" : turnDetalle[0].Observacion : ""}*/}
+                    {/*                </label>*/}
+                    {/*            </div>*/}
+                    {/*        </div>*/}
+                    {/*    </div>*/}
+                    {/*    <img className="mt-3 " style={{width: '100%'}} src={this.state.logoUrl}></img>*/}
+                    {/*</div>*/}
 
 
                     {/*<div className='contendorInfoTablaDetalles'>*/}
@@ -546,7 +685,6 @@ class turnosDetalle extends React.Component {
                     {/*        <img className="mt-3 " style={{width: '100%'}} src={this.state.logoUrl}></img>*/}
                     {/*    </div>*/}
                     {/*</div>*/}
-
 
                 </div>
             </React.Fragment>
