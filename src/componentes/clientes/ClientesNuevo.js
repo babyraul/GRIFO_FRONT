@@ -512,10 +512,10 @@ class ClientesNuevo extends React.Component {
                 "version": "V2",
                 "getData": async function (dni, url) {
                     let corsUrl = process.env.REACT_APP_CORS_URL;
-                    url = `${corsUrl}/${url}`;
+                    // url = `${corsUrl}/${url}`;
 
                     // url = `https://cors-proxy.htmldriven.com/?url=${url}`;
-                    // url = `${url}`;
+                    url = `${url}`;
 
                     const httpsAgent = new https.Agent({
                         rejectUnauthorized: false,
