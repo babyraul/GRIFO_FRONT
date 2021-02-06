@@ -52,13 +52,13 @@ class turnosDetalle extends React.Component {
         this.obtenerCajas = this.obtenerCajas.bind(this);
         this.obtenerTurnos = this.obtenerTurnos.bind(this);
         this.obtenerUsuarios = this.obtenerUsuarios.bind(this);
-        this.obtenerMovimientos = this.obtenerMovimientos.bind(this);
         this.handleChangeFechaBusqueda = this.handleChangeFechaBusqueda.bind(this);
         this.handleChangeUsuario = this.handleChangeUsuario.bind(this);
         this.handleSavePDF = this.handleSavePDF.bind(this);
         this.ToDay = this.ToDay.bind(this)
         this.onTipoPagoCheck = this.onTipoPagoCheck.bind(this);
         this.onClickGenerarReport = this.onClickGenerarReport.bind(this);
+        this.onCambioTurnoChange = this.onCambioTurnoChange.bind(this);
     }
 
     componentDidMount() {
@@ -81,26 +81,22 @@ class turnosDetalle extends React.Component {
         this.state.IdTurno = 0;
         this.setState({datosReporte: {}});
         await this.obtenerTurnos(0, false);
-        await this.obtenerMovimientos(0);
     }
 
     obtenerCajas = async () => {
-        // this.setState({loading:true, error:null})
         try {
-            const response = await fetch(`/api/turnos/cajas/`); //Trae Cajas por Sucursal
+            const response = await fetch(`/api/turnos/cajas/`);
             const data = await response.json();
             this.setState({
                 loading: false,
                 dataCaj: data
             })
-            //console.log(data)
         } catch (error) {
             this.setState({loading: false, error: error})
         }
     }
 
     obtenerUsuarios = async () => {
-        // this.setState({loading:true, error:null})
         try {
             const response = await fetch(`/api/turnos/usuarios`); //Trae turnos por Sucursal
             const data = await response.json();
@@ -155,62 +151,11 @@ class turnosDetalle extends React.Component {
         }
     }
 
-    obtenerMovimientos = async (IdTurno) => {
-        this.setState({loading: true, error: null})
-        try {
-            const response = await fetch(`/api/turnos/movimientosTurno/${IdTurno}`);
-            const data = await response.json();
-            if (data.movCajas.length === 0) {
-                this.setState({
-                    loading: true,
-                    data: data,
-                    PDF: true
-                })
-            } else {
-                this.setState({
-                    loading: false,
-                    data: data,
-                    PDF: false
-                })
-                await this.FormateoDeDatos(this.state.data.movCajas)
-            }
-
-        } catch (error) {
-            this.setState({loading: false, error: error})
-        }
-    }
-
-    FormateoDeDatos = async (movimientos) => {
-        for (let i = 0; i < movimientos.length; i++) {
-            movimientos[i].Monto = 'S/.' + movimientos[i].Monto.toLocaleString("en-GB", {
-                minimumFractionDigits: 2,
-                maximumFractionDigits: 2
-            })
-        }
-        this.setState(this.state.data)
-    }
-
-    handleOpenModal = () => {
-        this.setState({
-            modalIsOpen: true
-        })
-    }
-
     handleCloseModal = () => {
         this.setState({
             modalIsOpen: false
         })
 
-    }
-
-    handleClickNuevo = (e) => {
-        const {name, value} = e.target
-        this.setState({
-            modalIsOpen: true,
-            [name]: value,
-            PDF: false,
-
-        })
     }
 
     handleChangeCaja = (e) => {
@@ -240,29 +185,12 @@ class turnosDetalle extends React.Component {
         this.limpiarData()
     }
 
-    handleChangeTurno = (e) => {
-        const {name, value} = e.target
-        this.setState({
-            [name]: value,
-            PDF: true
-        })
-        if (e.target.value != 0) {
-            this.setState({
-                mostrarTurno: false,
-            })
-            this.obtenerMovimientos(e.target.value)
-        } else if (e.target.value == 0) {
-            this.obtenerMovimientos(0);
-        }
-    }
-
     handleChangeFechaBusqueda = async (e) => {
         const {name, value} = e.target
         this.setState({
             [name]: value,
             PDF: true,
             IdTurno: 0,
-            mostrarTurno: true,
         })
         this.limpiarData()
     }
@@ -391,8 +319,6 @@ class turnosDetalle extends React.Component {
 
             objReporte.totalAnuladas = objReporte.totalBolAnulada + objReporte.totalFactAnulada;
 
-            console.log(objReporte);
-
             this.setState({isLoadingReporte: false, datosReporte: {...objReporte}});
 
         } else {
@@ -427,10 +353,8 @@ class turnosDetalle extends React.Component {
 
     onBtnInformacionClick(e, tipoMov) {
         const {name, value} = e.target
-        console.log(this.state.datosReporte);
         let movsCaja = tipoMov === TIPO_MOV_CAJA.SALIDA ? this.state.datosReporte.movSalidas.movsCaja :
             this.state.datosReporte.movIngresos.movsCaja;
-
         this.setState({
             modalIsOpen: true,
             [name]: value,
@@ -438,6 +362,14 @@ class turnosDetalle extends React.Component {
             data: {
                 movCajas: movsCaja
             }
+        })
+    }
+
+    onCambioTurnoChange(e) {
+        const {name, value} = e.target
+        this.setState({
+            [name]: value,
+            PDF: true
         })
     }
 
@@ -460,11 +392,6 @@ class turnosDetalle extends React.Component {
                             className="ml-4 mb-2 mt-2"
                         />
                         <div className="turnosBotonesCargarImprimir">
-                            <div className="buttonDivPDF">
-                                <button hidden={this.state.PDF} title="Guardar PDF"
-                                        className="btnPDFTurnos btn btn-danger" onClick={this.handleSavePDF}><i
-                                    className="fas fa-file-pdf"></i></button>
-                            </div>
                             <BotonLetras className="ml-4 mr-4 mt-2 mb-2"
                                          onClick={() => {
                                              this.obtenerTurnos(this.state.IdCaja, true)
@@ -530,7 +457,7 @@ class turnosDetalle extends React.Component {
                             </div>
                             <div className="Infoselect">
                                 <select required className="input__lineaTurnos" name="IdTurno"
-                                        onChange={this.handleChangeTurno} value={this.state.IdTurno}
+                                        value={this.state.IdTurno} onChange={this.onCambioTurnoChange}
                                         aria-haspopup="true" aria-expanded="false">
                                     <option defaultValue value={0}>Seleccionar Turno</option>
                                     {this.state.dataTur.turnos.map((obj) => {
@@ -636,84 +563,6 @@ class turnosDetalle extends React.Component {
                             }
                         }}/>
                     </Modal>
-
-
-                    {/*<div className='contendorInfoDetallesLogo'>*/}
-                    {/*    <div className='contendorInfoDetalles'>*/}
-                    {/*        <b className='ml-3 mt-2'>DETALLES DEL TURNO</b>*/}
-                    {/*        <div className="ml-4 mt-1">*/}
-                    {/*            <b className="ml-2">Fecha y hora de Inicio: </b>*/}
-                    {/*            <div className="ml-2">*/}
-                    {/*                <label>*/}
-                    {/*                    {turnDetalle.length != 0 ? this.fechaFin(turnDetalle[0].FechaInicio) : ""}*/}
-                    {/*                </label>*/}
-                    {/*            </div>*/}
-                    {/*        </div>*/}
-                    {/*        <div className="ml-4 mt-1">*/}
-                    {/*            <b className="ml-2">Fecha y hora de Cierre: </b>*/}
-                    {/*            <div className="ml-2">*/}
-                    {/*                <label>*/}
-                    {/*                    {turnDetalle.length != 0 ? this.fechaFin(turnDetalle[0].FechaFin) : ""}*/}
-                    {/*                </label>*/}
-                    {/*            </div>*/}
-                    {/*        </div>*/}
-
-                    {/*        <div className="ml-4 mt-1">*/}
-                    {/*            <b className="ml-2">Observación: </b>*/}
-                    {/*            <div className="ml-2">*/}
-                    {/*                <label>*/}
-                    {/*                    {turnDetalle.length != 0 ? turnDetalle[0].Observacion == '' ? "No hubo observaciones" : turnDetalle[0].Observacion : ""}*/}
-                    {/*                </label>*/}
-                    {/*            </div>*/}
-                    {/*        </div>*/}
-                    {/*    </div>*/}
-                    {/*    <img className="mt-3 " style={{width: '100%'}} src={this.state.logoUrl}></img>*/}
-                    {/*</div>*/}
-
-
-                    {/*<div className='contendorInfoTablaDetalles'>*/}
-                    {/*    <div className="contendorInfoTabla">*/}
-                    {/*        <ListMovimientos*/}
-                    {/*            state={this.state}*/}
-                    {/*            handleClickNuevo={this.handleClickNuevo}*/}
-                    {/*            handleCloseModal={this.handleCloseModal}*/}
-                    {/*            handleOpenModal={this.handleOpenModal}*/}
-                    {/*        />*/}
-
-                    {/*    </div>*/}
-                    {/*    <div className='contendorInfoDetallesLogo'>*/}
-                    {/*        <div className='contendorInfoDetalles'>*/}
-                    {/*            <b className='ml-3 mt-2'>DETALLES DEL TURNO</b>*/}
-                    {/*            <div className="ml-4 mt-1">*/}
-                    {/*                <b className="ml-2">Fecha y hora de Inicio: </b>*/}
-                    {/*                <div className="ml-2">*/}
-                    {/*                    <label>*/}
-                    {/*                        {turnDetalle.length != 0 ? this.fechaFin(turnDetalle[0].FechaInicio) : ""}*/}
-                    {/*                    </label>*/}
-                    {/*                </div>*/}
-                    {/*            </div>*/}
-                    {/*            <div className="ml-4 mt-1">*/}
-                    {/*                <b className="ml-2">Fecha y hora de Cierre: </b>*/}
-                    {/*                <div className="ml-2">*/}
-                    {/*                    <label>*/}
-                    {/*                        {turnDetalle.length != 0 ? this.fechaFin(turnDetalle[0].FechaFin) : ""}*/}
-                    {/*                    </label>*/}
-                    {/*                </div>*/}
-                    {/*            </div>*/}
-
-                    {/*            <div className="ml-4 mt-1">*/}
-                    {/*                <b className="ml-2">Observación: </b>*/}
-                    {/*                <div className="ml-2">*/}
-                    {/*                    <label>*/}
-                    {/*                        {turnDetalle.length != 0 ? turnDetalle[0].Observacion == '' ? "No hubo observaciones" : turnDetalle[0].Observacion : ""}*/}
-                    {/*                    </label>*/}
-                    {/*                </div>*/}
-                    {/*            </div>*/}
-                    {/*        </div>*/}
-                    {/*        <img className="mt-3 " style={{width: '100%'}} src={this.state.logoUrl}></img>*/}
-                    {/*    </div>*/}
-                    {/*</div>*/}
-
                 </div>
             </React.Fragment>
         )
