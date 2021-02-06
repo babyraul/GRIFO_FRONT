@@ -1,9 +1,9 @@
 import React from 'react';
 import PageLoading from './PageLoading';
 import ClienteForm from "./ClientesForm";
-import cheerio from "cheerio";
 import swal from "sweetalert";
-import Form from "../Roles/Form";
+
+import https from 'https';
 
 class ClientesNuevo extends React.Component {
     constructor() {
@@ -513,8 +513,23 @@ class ClientesNuevo extends React.Component {
                 "getData": async function (dni, url) {
                     let corsUrl = process.env.REACT_APP_CORS_URL;
                     url = `${corsUrl}/${url}`;
-                    let response = await fetch(`${url}/${dni}`);
+
+                    // url = `https://cors-proxy.htmldriven.com/?url=${url}`;
+                    // url = `${url}`;
+
+                    const httpsAgent = new https.Agent({
+                        rejectUnauthorized: false,
+                    });
+                    
+                    let response = await fetch(`${url}/${dni}`, {
+                        agent: httpsAgent,
+                        headers: {
+                            'Access-Control-Allow-Origin': "*",
+                            "Vary": "Origin",
+                        }
+                    });
                     let data = await response.json();
+
                     return {
                         "nombres": data.nombres.split(','),
                         "apPaterno": data.apellido_paterno,
