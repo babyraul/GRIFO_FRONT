@@ -512,23 +512,54 @@ class ClientesNuevo extends React.Component {
                 "version": "V2",
                 "getData": async function (dni, url) {
                     let corsUrl = process.env.REACT_APP_CORS_URL;
-                    // url = `${corsUrl}/${url}`;
 
-                    // url = `https://cors-proxy.htmldriven.com/?url=${url}`;
                     url = `${url}`;
+                    process.env["NODE_TLS_REJECT_UNAUTHORIZED"] = 0;
 
-                    const httpsAgent = new https.Agent({
+                    let req = https.request({
+                        host: 'api.reniec.cloud',
+                        port: 443,
+                        path: `/dni/${dni}`,
+                        method: 'GET',
                         rejectUnauthorized: false,
-                    });
-                    
-                    let response = await fetch(`${url}/${dni}`, {
-                        agent: httpsAgent,
+                        requestCert: false,
+                        agent: false,
+                        strictSSL: false,
                         headers: {
-                            'Access-Control-Allow-Origin': "*",
-                            "Vary": "Origin",
+                            'Access-Control-Allow-Origin': "*"
                         }
+                    }, res => {
+
+                        console.log('statusCode:', res.statusCode);
+                        console.log('headers:', res.headers);
+
+                        res.on('data', (d) => {
+                            console.log("data ", d);
+                        });
                     });
-                    let data = await response.json();
+
+                    req.on('error', (e) => {
+                        console.error(e);
+                    });
+
+                    req.end();
+
+
+                    // const instance = axios.create({
+                    //     httpsAgent: new https.Agent({
+                    //         rejectUnauthorized: false,
+                    //         strictSSL: false
+                    //     }),
+                    //     headers: {
+                    //         "Access-Control-Allow-Origin": 'http://81.2.246.105',
+                    //     }
+                    // });
+                    //
+                    // let xd = await instance.get(`${url}/${dni}`);
+                    //
+                    // console.log(xd.data);
+
+                    let data = {};
 
                     return {
                         "nombres": data.nombres.split(','),
