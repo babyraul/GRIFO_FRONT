@@ -9,7 +9,6 @@ class ClientesForm extends React.Component {
         super(props);
         this.state = {
             showApiUrls: props.formValues.IdTipoDocumento === String(DNI),
-            isV1Checked: false
         }
     }
 

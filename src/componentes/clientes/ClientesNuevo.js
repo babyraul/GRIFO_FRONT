@@ -3,8 +3,6 @@ import PageLoading from './PageLoading';
 import ClienteForm from "./ClientesForm";
 import swal from "sweetalert";
 
-import https from 'https';
-
 class ClientesNuevo extends React.Component {
     constructor() {
         super();
@@ -477,19 +475,18 @@ class ClientesNuevo extends React.Component {
             await this.TraerClientePorRUC_API(this.state.form.NroTipoDocumento);
 
         }
-
     };
 
     onChangeDniApi = (e) => {
         let apiDniObjs = this.getApiDniObjs();
-        this.setState({apiDniUrl: e.target.checked ? apiDniObjs[1].url : apiDniObjs[0].url});
+        this.setState({apiDniUrl: e.target.checked ? apiDniObjs[0].url : apiDniObjs[1].url});
     }
 
     getApiDniObjs = () => {
         return [
             {
-                'url': process.env.REACT_APP_API_V1_CONSULTA_DNI,
-                'version': "V1",
+                'url': process.env.REACT_APP_API_V2_CONSULTA_DNI,
+                'version': "V2",
                 'getData': async function (dni, url) {
                     let corsUrl = process.env.REACT_APP_CORS_URL;
                     let response = await fetch(`${corsUrl}/${url}`, {
@@ -499,70 +496,31 @@ class ClientesNuevo extends React.Component {
                             "Authorization": `Bearer ${process.env.REACT_APP_BEARER_TOKEN_API_DNI_V1}`
                         }
                     });
-                    let data = await response.json();
-                    return {
-                        "nombres": data.Nombre,
-                        "apPaterno": data.Paterno,
-                        "apMaterno": data.Materno,
+                    try {
+                        let data = await response.json();
+                        return {
+                            "nombres": data.Nombre,
+                            "apPaterno": data.Paterno,
+                            "apMaterno": data.Materno,
+
+                        }
+                    } catch (e) {
+                        return {
+                            "nombres": ["No se encontró", "No se encontró"],
+                            "apPaterno": "No se encontró",
+                            "apMaterno": "No se encontró",
+                        }
                     }
                 }
             },
             {
-                'url': process.env.REACT_APP_API_V2_CONSULTA_DNI,
-                "version": "V2",
+                'url': process.env.REACT_APP_API_V1_CONSULTA_DNI,
+                "version": "V1",
                 "getData": async function (dni, url) {
-                    let corsUrl = process.env.REACT_APP_CORS_URL;
-
-                    url = `${url}`;
-                    process.env["NODE_TLS_REJECT_UNAUTHORIZED"] = 0;
-
-                    let req = https.request({
-                        host: 'api.reniec.cloud',
-                        port: 443,
-                        path: `/dni/${dni}`,
-                        method: 'GET',
-                        rejectUnauthorized: false,
-                        requestCert: false,
-                        agent: false,
-                        strictSSL: false,
-                        headers: {
-                            'Access-Control-Allow-Origin': "*"
-                        }
-                    }, res => {
-
-                        console.log('statusCode:', res.statusCode);
-                        console.log('headers:', res.headers);
-
-                        res.on('data', (d) => {
-                            console.log("data ", d);
-                        });
-                    });
-
-                    req.on('error', (e) => {
-                        console.error(e);
-                    });
-
-                    req.end();
-
-
-                    // const instance = axios.create({
-                    //     httpsAgent: new https.Agent({
-                    //         rejectUnauthorized: false,
-                    //         strictSSL: false
-                    //     }),
-                    //     headers: {
-                    //         "Access-Control-Allow-Origin": 'http://81.2.246.105',
-                    //     }
-                    // });
-                    //
-                    // let xd = await instance.get(`${url}/${dni}`);
-                    //
-                    // console.log(xd.data);
-
-                    let data = {};
-
+                    let res = await fetch(`${url}/${dni}`);
+                    let data = await res.json();
                     return {
-                        "nombres": data.nombres.split(','),
+                        "nombres": data.nombres.split(' '),
                         "apPaterno": data.apellido_paterno,
                         "apMaterno": data.apellido_materno,
                     };
