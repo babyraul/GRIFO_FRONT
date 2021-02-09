@@ -55,7 +55,17 @@ export const EXONERADA = 2;
 export const INAFECTA = 3;
 export const EXPORTACION = 4;
 
-//TRIBUTOS 
+export const TIPO_MOV_CAJA = {
+    SALIDA: "Salida",
+    ENTRADA: "Entrada",
+}
+
+export const ESTADO_CE = {
+    ACEPTADO: "Aceptado",
+    ANULADO: "Anulado",
+}
+
+//TRIBUTOS
 export const TRIBUTO = {
     IGV: 1,
     IVAP: 2,
@@ -88,25 +98,25 @@ export const decimalAdjust = function (type, value, exp) {
     return +(value[0] + "e" + (value[1] ? +value[1] + exp : exp));
 }
 
-  /** Redondeo decimal
-   * Numero, numero de redondeo--- ejemplo round(15.33656, 2)
-   * @param {Float} value 
-   * @param {Int} exp 
-   */
-export const round = function(value, exp) {
+/** Redondeo decimal
+ * Numero, numero de redondeo--- ejemplo round(15.33656, 2)
+ * @param {Float} value
+ * @param {Int} exp
+ */
+export const round = function (value, exp) {
     return decimalAdjust('round', value, -exp);
 };
-	// Redondeo hacia abajo
-export const floor = function(value, exp) {
+// Redondeo hacia abajo
+export const floor = function (value, exp) {
     return decimalAdjust('floor', value, -exp);
 };
-	// Redondeo hacia arriba
-export const ceil = function(value, exp) {
+// Redondeo hacia arriba
+export const ceil = function (value, exp) {
     return decimalAdjust('ceil', value, -exp);
 };
-	// Formatea una objeto tipo date
-export const formatDate = (date,formatstring) => {
-    switch(formatstring) {
+// Formatea una objeto tipo date
+export const formatDate = (date, formatstring) => {
+    switch (formatstring) {
         case 'dd-mm-yyyy':
             return `${date.getDate()}-${date.getMonth() + 1}-${date.getFullYear()}`;
             break;

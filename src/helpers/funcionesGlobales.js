@@ -4,7 +4,7 @@ import matchSorter from "match-sorter";
 export const enviaremail= async(data, docpdf) => {
   try {
       var blob = await docpdf.output('blob');
-      debugger
+      //
       console.log("Data", data);
       // adjuntar blob al formdata
       let form=new FormData();
@@ -31,7 +31,7 @@ export const enviaremail= async(data, docpdf) => {
 }
 
 export const loadLogoByRUC = async(RUC,tipoImagen) => {
-  debugger
+  //
   console.log("cnn", process.env.REACT_APP_API_FACTURADOR_URL)
     return new Promise(resolve => {
       let img = new Image();
@@ -40,7 +40,7 @@ export const loadLogoByRUC = async(RUC,tipoImagen) => {
       img.src = `${process.env.REACT_APP_API_FACTURADOR_URL}/download/img/${RUC}/${tipoImagen}`;
     });
   }
-  
+
 
 export const loadImagePublic = (url) =>
   fetch(url)
@@ -90,7 +90,7 @@ export const simpleReactTableColumn = (
 export const numberFormat = (num, n,x,s,c) => {
   /**
    * Number.prototype.format(n, x, s, c)
-   * 
+   *
    * @param decimal num: length of decimal
    * @param integer n: length of decimal
    * @param integer x: length of whole part
