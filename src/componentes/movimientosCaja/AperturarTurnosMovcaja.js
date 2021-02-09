@@ -30,7 +30,7 @@ import {
     BotonAperturar,
     BotonAdd
 } from "../Plantillas/Botones";
-import {ESTADO_CE, OTROS, TIPO_MOV_CAJA} from "../../Global";
+import {ESTADO_CE, getTiposPago, OTROS, TIPO_MOV_CAJA} from "../../Global";
 
 
 class AperturarTurnosMovcaja extends React.Component {
@@ -1925,16 +1925,26 @@ class TurnoCierre extends React.Component { //Va todo el formulario de cierre de
     constructor(props) {
         super(props);
         this.state = {
-            totalMovsSalidaEnOtros: 0
+            totalMovsSalidaEnOtros: 0,
+            totalComprAnulados: 0,
         }
     }
 
     componentDidMount() {
         this.getTotalMovsSalidasOtros();
+        this.getTotalComprAnulados();
+    }
+
+    async getTotalComprAnulados() {
+        let res = await fetch(
+            `/api/cajas/sum-total-movs-caja/${getTiposPago().join(',')}/${TIPO_MOV_CAJA.SALIDA}/${ESTADO_CE.ANULADO}`)
+        let dataMontoSalidas = await res.json();
+        let sum = dataMontoSalidas.map(o => o.monto).reduce((a, b) => a + b, 0);
+        this.setState({totalComprAnulados: sum})
     }
 
     async getTotalMovsSalidasOtros() {
-        let res = await fetch(`/api/cajas/sum-total-monto/${OTROS}/${TIPO_MOV_CAJA.SALIDA}/${ESTADO_CE.ANULADO}`)
+        let res = await fetch(`/api/cajas/sum-total-movs-caja/${OTROS}/${TIPO_MOV_CAJA.SALIDA}/${ESTADO_CE.ANULADO}`)
         let dataMontoSalidas = await res.json();
         let sum = dataMontoSalidas.map(o => o.monto).reduce((a, b) => a + b, 0);
         this.setState({totalMovsSalidaEnOtros: sum})
@@ -2070,9 +2080,13 @@ class TurnoCierre extends React.Component { //Va todo el formulario de cierre de
                                         minimumFractionDigits: 2,
                                         maximumFractionDigits: 2
                                     })}</td>
-                                    {/* <td>
-                                            <input onFocus={(e) => e.target.select()}className="input__linea" onChange={this.props.handleChange} type="number"step="0.01" placeholder="Otra Tarjeta" name="MontoFinalOtraTarjetaFisico"  defaultValue={this.props.state.MontoFinalOtraTarjetaFisico}></input>
-                                        </td> */}
+                                </tr>
+                                <tr>
+                                    <td>Total Anulados</td>
+                                    <td align="center">S/. {this.state.totalComprAnulados.toLocaleString("en-GB", {
+                                        minimumFractionDigits: 2,
+                                        maximumFractionDigits: 2
+                                    })}</td>
                                 </tr>
                                 </tbody>
                             </table>

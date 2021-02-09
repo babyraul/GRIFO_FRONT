@@ -25,6 +25,10 @@ export const AMERICAN = 4;
 export const OTROS = 5;
 export const PAGO_CREDITO = 6;
 
+export function getTiposPago() {
+    return [EFECTIVO, MASTER, VISA, AMERICAN, OTROS, PAGO_CREDITO];
+}
+
 //MODALIDAD PAGO
 export const CONTADO = 1;
 export const CREDITO = 2;
