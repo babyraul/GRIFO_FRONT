@@ -367,7 +367,7 @@ class ClientesEditar extends React.Component{
 
 
     render(){
-        debugger
+
         /* SI HUBO ERROR AL CARGAR LA DATA MOSTRAMOS EL ERROR */
         /* ================================================== */
         if(this.state.error){

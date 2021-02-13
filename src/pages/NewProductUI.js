@@ -183,6 +183,7 @@ const NewProductUI = (props) => {
                       name="CodigoBarra"
                       value={props.producto.CodigoBarra}
                       onChange={props.escribircodigobarras}
+                      onKeyPress={props.codBarrasOnKeyPress}
                       className="input__linea"
                     />
                   </div>
@@ -329,46 +330,6 @@ const NewProductUI = (props) => {
                               INA
                             </label>
                           </div>
-                          {/* <div className="custom-control custom-radio mr-3">
-                          <input
-                            type="radio"
-                            className="custom-control-input"
-                            value={TRIBUTO.EXPORTACION}
-                            id={"tributo" + TRIBUTO.EXPORTACION}
-                            name="groupOfDefaultRadios"
-                            checked={
-                              props.tributoSeleccionado ===
-                              String(TRIBUTO.EXPORTACION)
-                            }
-                            onClick={props.handleOptionTributoChange}
-                          />
-                          <label
-                            className="custom-control-label"
-                            htmlFor={"tributo" + TRIBUTO.EXPORTACION}
-                          >
-                            EXP
-                          </label>
-                        </div> */}
-                          {/* <div className="custom-control custom-radio">
-                          <input
-                            type="radio"
-                            className="custom-control-input"
-                            value={TRIBUTO.OTROS}
-                            id={"tributo" + TRIBUTO.OTROS}
-                            name="groupOfDefaultRadios"
-                            checked={
-                              props.tributoSeleccionado ===
-                              String(TRIBUTO.OTROS)
-                            }
-                            onClick={props.handleOptionTributoChange}
-                          />
-                          <label
-                            className="custom-control-label"
-                            htmlFor={"tributo" + TRIBUTO.OTROS}
-                          >
-                            OTROS
-                          </label>
-                        </div> */}
                         </div>
                       </div>
                       {props.tributoSeleccionado === String(TRIBUTO.IGV) && (
@@ -610,7 +571,7 @@ const NewProductUI = (props) => {
                         <BotonBuscar
                           type="button"
                           className="mt-3"
-                          onClick={props.buscarPorOsce}                       
+                          onClick={props.buscarPorOsce}
                         ></BotonBuscar>
                       </div>
                     </div>

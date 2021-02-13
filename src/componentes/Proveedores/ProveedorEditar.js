@@ -249,7 +249,7 @@ class ProveedorEditar extends React.Component{
             const response = await fetch(`/api/proveedores/update/${this.props.idproveedor}`, config);
             const rpta = await response.json();
             // console.log(rpta);
-            debugger;
+
             
             this.setState({loading:false});
             console.log(config);
