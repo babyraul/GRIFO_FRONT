@@ -110,7 +110,7 @@ class Pagos extends Component {
           console.log("No aplicar redondeo")
         }else{
           console.log("Calcular Redondeo entre: ",round(VentaCalculada.Total,2)," - ", totalUnDecimal," = ",round(round(VentaCalculada.Total,2) - totalUnDecimal.toFixed(1),2 ))
-          debugger
+
           this.setState({
             Redondeo: round(round(VentaCalculada.Total,2) - totalUnDecimal.toFixed(1),2 )
           })
