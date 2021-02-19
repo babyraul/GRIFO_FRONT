@@ -313,7 +313,6 @@ function getDataExportExcel(dataSet) {
 }
 
 function getCEAnulacion(row) {
-  debugger
   return {
     cabecera:
     {
