@@ -131,3 +131,9 @@ export const formatDate = (date, formatstring) => {
             return `${date.getMonth() + 1}-${date.getDate()}-${date.getFullYear()}`
     }
 }
+
+export const ESTADO_VENTA = {
+    PROCESADA: "PROCESADA",
+    ANULADA: "ANULADA",
+};
+
