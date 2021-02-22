@@ -1,5 +1,4 @@
 import React from 'react';
-//FormatoFecha
 import Moment from 'react-moment';
 
 
@@ -30,10 +29,7 @@ class MovimientosDetalle extends React.Component{
         const MovDetalle = this.props.state.data.movCajas.filter((obj) => {
             return obj.IdMovimientoCaja == this.props.state.IdMovimientos
         })
-        // const turnDetalle = this.props.state.dataTur.turnos.filter((obj) => {
-        //     return obj.IdTurnoCaja == this.props.state.IdTurno
-        // })
-        
+
         return(
             <React.Fragment>
                 <div className="almacenForm">
