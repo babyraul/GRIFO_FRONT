@@ -365,9 +365,6 @@ newEmpresa = async(e) =>{
             if (!error) {
               const [{ IdEmpresa }] = table_data;
               this.setState({ IdEmpresaNew: IdEmpresa });
-
-              // ::API-F:: creacion de empresa en API-FACTURADOR
-              debugger
               fetch(`${process.env.REACT_APP_API_FACTURADOR_URL}/empresa/add`,{
                 method:'POST',
                 headers: {

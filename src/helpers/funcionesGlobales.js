@@ -32,7 +32,6 @@ export const enviaremail= async(data, docpdf) => {
 
 export const loadLogoByRUC = async(RUC,tipoImagen) => {
   //
-  console.log("cnn", process.env.REACT_APP_API_FACTURADOR_URL)
     return new Promise(resolve => {
       let img = new Image();
       img.onload = () => resolve(img);
