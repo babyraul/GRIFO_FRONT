@@ -104,8 +104,6 @@ class Dashboard extends Component {
         `/api/dashboard/get/ventasDia/${Hoy}`
       );
       const ReporteVentasDia = await response.json();
-      console.log(ReporteVentasDia.respuesta)
-      debugger
       this.setState({
         dataVentasDia: ReporteVentasDia.respuesta,
         isLoading: false
@@ -123,8 +121,6 @@ class Dashboard extends Component {
         `/api/dashboard/get/ventasSemanas/${Hoy}`
       );
       const ReporteVentasSemana = await response.json();
-      console.log(ReporteVentasSemana.respuesta)
-      debugger
       this.setState({
         dataSemanas: ReporteVentasSemana.respuesta,
         isLoading: false
@@ -143,8 +139,6 @@ class Dashboard extends Component {
         `/api/dashboard/get/ventasMeses/${Hoy}`
       );
       const ReporteVentasPorMeses = await response.json();
-      console.log(ReporteVentasPorMeses.respuesta)
-      debugger
       this.setState({
         dataVentasPorMeses: ReporteVentasPorMeses.respuesta,
         isLoading: false
@@ -253,18 +247,6 @@ const reporteMeses = this.state.dataVentasPorMeses.map(venta => {
   return { name: venta.Mes, Compras: venta.Compras, Ventas: venta.Total, Vales: venta.Vales, }
 });
 
-// console.log(reporteMeses)
-
-    // const renderLineChart = (
-    //   <LineChart width={550} height={250} data={reporteChart} margin={{ top: 2, right: 20, bottom: 2, left: 10 }}>
-    //     <Line type="monotone" dataKey="Total" stroke="#01a59c" />
-    //     <CartesianGrid stroke="#ccc" strokeDasharray="5 5" />
-    //     <XAxis dataKey="FechaEmision" />
-    //     <YAxis />
-    //     <Tooltip />
-    //   </LineChart>
-    // );
-    
       const renderBarChartVentasDia = (
         <BarChart
           width={400}
@@ -326,7 +308,6 @@ const reporteMeses = this.state.dataVentasPorMeses.map(venta => {
     )
 
     return (
-      <>
       <div className="dashboard">
         <div className="dashboardGraphicsBotons">
           <div className="dashboard__graphics">
@@ -405,14 +386,8 @@ const reporteMeses = this.state.dataVentasPorMeses.map(venta => {
                 Reportes de Stocks 
               </div>            
             </div>
-            
-          {/* </div> */}
-          {/* <div className="dashboard__footer">
-            <img src={logo} height="140" width="120"></img>
-          </div> */}
         </div>
       </div>
-      </>
     );
   }
 }

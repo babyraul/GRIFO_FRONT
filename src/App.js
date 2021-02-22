@@ -115,6 +115,7 @@ import EscogerStockInicial from './componentes/Kardex/EscogerStockInicial';
 import EscogerKardex from './componentes/Kardex/EscogerKardex';
 
 import NotasCDListController from './componentes/NotaCreditoDebito/NotasCDListController';
+import LogoAplicativo from "./componentes/LogoAplicativo";
 
 
 const Sesion = ({children}) => {
@@ -217,12 +218,10 @@ function App() {
 
             <RouterConLogin exact path="/ListaNotasCD" component={NotasCDListController} />
 
-                        
-            {/*****************************
-              *           RUTAS           *
-              *****************************/}
             <RouterConLogin path="/empresa" component={EmpresaRoute} />
             <RouterConLogin path="/notascredito" component={NotasCredito} />
+
+            <RouterConLogin path="/LogoAplicativo" component={LogoAplicativo} />
 
           </Switch>
         </Sesion>

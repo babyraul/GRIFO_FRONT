@@ -1,15 +1,10 @@
 import moment from 'moment';
 import React, { Component } from "react";
-import ReactDOM from 'react-dom';
 import RegistrosVentasUI from "./ListaRegistrosVentasUI";
-import Header from "../../componentes/Header";
-import parent_icon_header from "../../componentes/images/icons8-barcode-52.png";
-import child_icon_header from "../../componentes/images/icons8-clipboard-52.png";
 import jsPDF from "jspdf";
 import swal from "sweetalert";
 import printA4, {crearDocPDF} from "../../helpers/A4";
 import {loadLogoByRUC, enviaremail} from "../../helpers/funcionesGlobales";
-import printTicket from '../../pages/RegistroVentas/Ticket';
 
 class RegistrosVentas extends Component {
   constructor(props) {
@@ -35,24 +30,20 @@ class RegistrosVentas extends Component {
       mostrarBotonesImpresion: false,
       fechaBusqueda: null
     };
-    // this.getVentas = this.getVentas.bind(this);
     this.handleVerVenta = this.handleVerVenta.bind(this);
     this.handleSavePDFList = this.handleSavePDFList.bind(this);
     this.handleDescargarPDF = this.handleDescargarPDF.bind(this);
     this.exportTxtPLE = this.exportTxtPLE.bind(this);
     this.getRUC = this.getRUC.bind(this);
     this.downloadPLE = this.downloadPLE.bind(this);
-    // this.handleMonthPickerChange = this.handleMonthPickerChange.bind(this);
     this.handleEnviarVenta = this.handleEnviarVenta.bind(this);
     this.handleEnviarAnulacion = this.handleEnviarAnulacion.bind(this);
     this.handleEnviarCorreo = this.handleEnviarCorreo.bind(this);
     this.TraerSucursales = this.TraerSucursales.bind(this);
     this.traerFechaBase = this.traerFechaBase.bind(this);
     this.RestarMontoComoMovimientoSalida = this.RestarMontoComoMovimientoSalida.bind(this);
-    // this.consultarConfiguracioImprimeA4 = this.consultarConfiguracioImprimeA4.bind(this); //Analizar si es posible ponerlo global y en cada impresion revisar
   }
   componentDidMount() {
-    //debugger
     const Fecha = new Date();
     this.traerFechaBase()
 
@@ -62,30 +53,14 @@ class RegistrosVentas extends Component {
     });
     this.DatosUser();
     this.getRUC();
-    // this.consultarConfiguracioImprimeA4();
-    // this.ValidarRol();
-
   }
 
-  // consultarConfiguracioImprimeA4 = async() => {
-  //   this.setState({ loading: true, error: null });
-  //   try {
-  //     const response = await fetch(`/api/ventas/revisar/ImprimirA4`);
-  //     const ImprimirA4 = await response.json();
-  //     console.log(ImprimirA4.ImprimirA4[0].Estado)
-  //     this.setState({
-  //       ValidarImpresion: ImprimirA4.ImprimirA4[0].Estado
-  //     })
-  //   } catch (error) {
-  //     this.setState({ loading: false, error: error });
-  //   }
-  // }
+
 traerFechaBase = async() => {
     try {
       const response = await fetch(`/api/ventas/traerFecha/Base`);
       const fechaBusqueda = await response.json();
       console.log("fechaBusquedaDB: ", fechaBusqueda.respuesta[0].fechaBusqueda)
-      debugger
       this.setState({
         fechaBusqueda: fechaBusqueda.respuesta[0].fechaBusqueda
       })
@@ -422,7 +397,6 @@ traerFechaBase = async() => {
     const fi = moment(objAnular.items[0].FechaEmision,'DD-MM-YYYY')
     const diferencia = ff.diff(fi, 'days')
     // await this.RestarMontoComoMovimientoSalida(objAnular); //Si está bien, comentar y descomentar despues del if(rpta.success){
-      debugger
     // console.log("Anulación del comprobante: " + objAnular.items[0].Serie + " - " + objAnular.items[0].NroComprobante)
     // console.log(objAnular.cabecera.IdRegistroVenta)
     if(diferencia >= 6){
