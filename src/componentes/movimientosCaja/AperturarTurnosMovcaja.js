@@ -19,16 +19,16 @@ import CincuentaM from "../images/TarjetasLogo/05Pequeño.png"
 import VeinteM from "../images/TarjetasLogo/02Pequeño.png"
 import DiezM from "../images/TarjetasLogo/01Pequeño.png"
 import ListMovimientos from "./ListaMovimientosPorTurno.js"
+import Notify from '../Notify';
 import jsPDF from "jspdf";
 import {Style, Section} from "../../pages/RegistroVentas/ClasesImpresion.js";
-import Notify from '../Notify';
 import {loadLogoByRUC} from "../../helpers/funcionesGlobales";
 import {
-    BotonLetrasVerdeOscuro,
-    BotonCheck,
-    BotonCerrarCajaLetras,
+    BotonAdd,
     BotonAperturar,
-    BotonAdd
+    BotonCerrarCajaLetras,
+    BotonCheck,
+    BotonLetrasVerdeOscuro
 } from "../Plantillas/Botones";
 import {ESTADO_CE, getTiposPago, OTROS, TIPO_MOV_CAJA} from "../../Global";
 
@@ -1179,11 +1179,13 @@ class AperturarTurnosMovcaja extends React.Component {
 
     handleSavePDF = async () => {
 
+        const mtoOtrosAnulados = await this.getTotalMovsSalidasOtros()
+
         await this.TraerInfoPDF();
         /* Info Tamaño Ticket */
         const mmPageSize = [80, 3276];
-        const ptPageSize = mmPageSize.map(coord => coord * 2.83465);
 
+        const ptPageSize = mmPageSize.map(coord => coord * 2.83465);
         var doc = new jsPDF({
             orientation: "portrait",
             unit: "mm",
@@ -1200,8 +1202,6 @@ class AperturarTurnosMovcaja extends React.Component {
         const logo = await logoP;
         doc.addImage(logo, "JPEG", 9, 5, 60, 18);
 
-        // doc.setDrawColor(0, 0, 0);
-        // doc.line(4, 25, 76, 25);
 
         const ComprobanteStyle = new Style(10, "bold", 1.3, 'center');
         const ComprobanteSection = new Section(
@@ -1214,20 +1214,8 @@ class AperturarTurnosMovcaja extends React.Component {
             1
         );
 
-        // const ComprobanteSection endY new Section(
-        //     doc,
-        //     29,
-        //     ComprobanteSection.endY + 4,
-        //     ComprobanteStyle,
-        //     ComprobanteSection.width
-        // );
-
         ComprobanteSection.write(["CIERRE DE CAJA".toUpperCase(), `${this.state.dataPdf[0][0][0].NombreCaja}`.toUpperCase()]); //mostrar dos string en el mismo write
         ComprobanteSection.drawBorder(false, true);
-
-
-        // doc.setDrawColor(0, 0, 0);
-        // doc.line(4, ComprobanteSection.endY + 2.5, 76, ComprobanteSection.endY + 2.5);
 
         /** Empresa Info**/
 
@@ -1268,9 +1256,6 @@ class AperturarTurnosMovcaja extends React.Component {
         usuarioSection.write(`EMPLEADO: ${this.state.dataPdf[0][0][0].nomEmpleado}`);
         usuarioSection.write(` `);
 
-        // doc.setDrawColor(0, 0, 0);
-        // doc.line(4, usuarioSection.endY, 76, usuarioSection.endY); supervisor
-
         const MontosStyle = new Style(10, "bold", 1.3, 'center');
         const MontosSection = new Section(
             doc,
@@ -1284,8 +1269,6 @@ class AperturarTurnosMovcaja extends React.Component {
 
         MontosSection.write(`            TIPO                             MONTO`);
         MontosSection.drawBorder(false, true);
-        // doc.setDrawColor(0, 0, 0);
-        // doc.line(4, MontosSection.endY, 76, MontosSection.endY);
 
         const TipoMontoNumberStyle = new Style(9, "normal", 1, 'right');
         const TipoMontoNumberSection = new Section(
@@ -1306,6 +1289,27 @@ class AperturarTurnosMovcaja extends React.Component {
         );
         // console.log(this.state.MontoVentasEfectivoSistema)
         let TOTAL = parseFloat(this.state.MontoVentasContadoTotalSistema) + parseFloat(this.state.MontoFinalCreditoSistema)
+
+
+        let totalVentasContado = this.state.MontoVentasContadoTotalSistema - mtoOtrosAnulados
+        let totalOtros = this.state.MontoFinalOtraTarjetaSistema - mtoOtrosAnulados
+
+        totalOtros = totalOtros.toLocaleString("en-GB", {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        }) === '-0.00' ? totalOtros * -1 : totalOtros
+
+        totalVentasContado = totalVentasContado.toLocaleString("en-GB", {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        }) === '-0.00' ? totalVentasContado * -1 : totalVentasContado
+
+        TOTAL = TOTAL - mtoOtrosAnulados
+        TOTAL = TOTAL.toLocaleString("en-GB", {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        }) === '-0.00' ? TOTAL * -1 : TOTAL
+
         TipoMontoTextoSection.write(`${this.state.MontoVentasEfectivoSistema != 0 ? "Ventas Efectivo            " + this.state.dataPdf[0][0][0].Simbolo : ''}`); //Ventas Efectivo -> Contienen TODAS las ventas realizadas (Incluyendo las anuladas) para levar el contro TOTAL de ventas realizadas (indiferente de si se anularon o no)           ${this.state.dataPdf[0][0][0].Simbolo}
         TipoMontoNumberSection.write(`${this.state.MontoVentasEfectivoSistema != 0 ? (this.state.MontoVentasEfectivoSistema).toLocaleString("en-GB", {
             minimumFractionDigits: 2,
@@ -1330,8 +1334,8 @@ class AperturarTurnosMovcaja extends React.Component {
             maximumFractionDigits: 2
         }) : ''}`);
 
-        TipoMontoTextoSection.write(`${this.state.MontoFinalOtraTarjetaSistema != 0 ? "Otra Tarjeta                  " + this.state.dataPdf[0][0][0].Simbolo : ''}`);
-        TipoMontoNumberSection.write(`${this.state.MontoFinalOtraTarjetaSistema != 0 ? (this.state.MontoFinalOtraTarjetaSistema).toLocaleString("en-GB", {
+        TipoMontoTextoSection.write(`${totalOtros != 0 ? "Otra Tarjeta                  " + this.state.dataPdf[0][0][0].Simbolo : ''}`);
+        TipoMontoNumberSection.write(`${totalOtros != 0 ? (totalOtros).toLocaleString("en-GB", {
             minimumFractionDigits: 2,
             maximumFractionDigits: 2
         }) : ''}`);
@@ -1339,8 +1343,8 @@ class AperturarTurnosMovcaja extends React.Component {
         TipoMontoTextoSection.write(` `);
         TipoMontoNumberSection.write(` `);
 
-        TipoMontoTextoSection.write(`${this.state.MontoVentasContadoTotalSistema != 0 ? "Ventas Contado           " + this.state.dataPdf[0][0][0].Simbolo : ''}`);
-        TipoMontoNumberSection.write(`${this.state.MontoVentasContadoTotalSistema != 0 ? (this.state.MontoVentasContadoTotalSistema).toLocaleString("en-GB", {
+        TipoMontoTextoSection.write(`${totalVentasContado != 0 ? "Ventas Contado           " + this.state.dataPdf[0][0][0].Simbolo : ''}`);
+        TipoMontoNumberSection.write(`${totalVentasContado != 0 ? (totalVentasContado).toLocaleString("en-GB", {
             minimumFractionDigits: 2,
             maximumFractionDigits: 2
         }) : ''}`);
@@ -1407,6 +1411,9 @@ class AperturarTurnosMovcaja extends React.Component {
             EfectivoEnCajaSection.width
         );
 
+
+        const totalSalidas = this.state.MontoSalidas - mtoOtrosAnulados
+
         DatosTextoSection.write(`${this.state.MontoInicial != 0 ? "Monto Inicial                 " + this.state.dataPdf[0][0][0].Simbolo : ''}`);
         DatosNumberSection.write(`${this.state.MontoInicial != 0 ? (this.state.MontoInicial).toLocaleString("en-GB", {
             minimumFractionDigits: 2,
@@ -1419,8 +1426,8 @@ class AperturarTurnosMovcaja extends React.Component {
             maximumFractionDigits: 2
         }) : ''}`);
 
-        DatosTextoSection.write(`${this.state.MontoSalidas != 0 ? "Salidas                          " + this.state.dataPdf[0][0][0].Simbolo : ''}`);
-        DatosNumberSection.write(`${this.state.MontoSalidas != 0 ? (this.state.MontoSalidas).toLocaleString("en-GB", {
+        DatosTextoSection.write(`${totalSalidas != 0 ? "Salidas                          " + this.state.dataPdf[0][0][0].Simbolo : ''}`);
+        DatosNumberSection.write(`${totalSalidas != 0 ? (totalSalidas).toLocaleString("en-GB", {
             minimumFractionDigits: 2,
             maximumFractionDigits: 2
         }) : ''}`);
@@ -1429,8 +1436,10 @@ class AperturarTurnosMovcaja extends React.Component {
         DatosTextoSection.write(` `);
         DatosNumberSection.write(` `);
 
-        DatosTextoSection.write(`${this.state.MontoFinalEfectivoSistema != 0 ? "EFECTIVO EN CAJA   " + this.state.dataPdf[0][0][0].Simbolo : ''}`);
-        DatosNumberSection.write(`${this.state.MontoFinalEfectivoSistema != 0 ? (this.state.MontoFinalEfectivoSistema).toLocaleString("en-GB", {
+        const finalEfectivoSistema = this.state.MontoFinalEfectivoSistema + mtoOtrosAnulados
+
+        DatosTextoSection.write(`${finalEfectivoSistema !== 0 ? "EFECTIVO EN CAJA   " + this.state.dataPdf[0][0][0].Simbolo : ''}`);
+        DatosNumberSection.write(`${finalEfectivoSistema !== 0 ? (finalEfectivoSistema).toLocaleString("en-GB", {
             minimumFractionDigits: 2,
             maximumFractionDigits: 2
         }) : ''}`);
@@ -1560,8 +1569,15 @@ class AperturarTurnosMovcaja extends React.Component {
         }) : ''}`);
 
 
-        DiferenciaTextoSection.write(`${(this.state.MontoFinalEfectivoSistema - this.state.MontoFinalEfectivoFisico) != 0 ? "Efectivo                      " + this.state.dataPdf[0][0][0].Simbolo : ''}`);
-        DiferenciaNumberSection.write(`${(this.state.MontoFinalEfectivoSistema - this.state.MontoFinalEfectivoFisico) != 0 ? (this.state.MontoFinalEfectivoSistema - this.state.MontoFinalEfectivoFisico).toLocaleString("en-GB", {
+        const totalEfectivoFisico = this.state.MontoFinalEfectivoFisico - mtoOtrosAnulados
+        let diferenciaOtros = this.state.MontoFinalOtraTarjetaSistema - this.state.MontoFinalOtraTarjetaFisico - mtoOtrosAnulados
+        diferenciaOtros = diferenciaOtros.toLocaleString("en-GB", {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        }) === '-0.00' ? -1 * diferenciaOtros : diferenciaOtros
+
+        DiferenciaTextoSection.write(`${(this.state.MontoFinalEfectivoSistema - totalEfectivoFisico) != 0 ? "Efectivo                      " + this.state.dataPdf[0][0][0].Simbolo : ''}`);
+        DiferenciaNumberSection.write(`${(this.state.MontoFinalEfectivoSistema - totalEfectivoFisico) != 0 ? (this.state.MontoFinalEfectivoSistema - totalEfectivoFisico).toLocaleString("en-GB", {
             minimumFractionDigits: 2,
             maximumFractionDigits: 2
         }) : ''}`);
@@ -1584,8 +1600,8 @@ class AperturarTurnosMovcaja extends React.Component {
             maximumFractionDigits: 2
         }) : ''}`);
 
-        DiferenciaTextoSection.write(`${(this.state.MontoFinalOtraTarjetaSistema - this.state.MontoFinalOtraTarjetaFisico) != 0 ? "Otra Tarjeta                " + this.state.dataPdf[0][0][0].Simbolo : ''}`);
-        DiferenciaNumberSection.write(`${(this.state.MontoFinalOtraTarjetaSistema - this.state.MontoFinalOtraTarjetaFisico) != 0 ? (this.state.MontoFinalOtraTarjetaSistema - this.state.MontoFinalOtraTarjetaFisico).toLocaleString("en-GB", {
+        DiferenciaTextoSection.write(`${(diferenciaOtros) != 0 ? "Otra Tarjeta                " + this.state.dataPdf[0][0][0].Simbolo : ''}`);
+        DiferenciaNumberSection.write(`${(diferenciaOtros) != 0 ? (diferenciaOtros).toLocaleString("en-GB", {
             minimumFractionDigits: 2,
             maximumFractionDigits: 2
         }) : ''}`);
@@ -1740,6 +1756,12 @@ class AperturarTurnosMovcaja extends React.Component {
                 </React.Fragment>
             )
         }
+    }
+
+    async getTotalMovsSalidasOtros() {
+        let res = await fetch(`/api/cajas/sum-total-movs-caja/${OTROS}/${TIPO_MOV_CAJA.SALIDA}/${ESTADO_CE.ANULADO}`)
+        let dataMontoSalidas = await res.json();
+        return dataMontoSalidas.map(o => o.monto).reduce((a, b) => a + b, 0);
     }
 
     render() {
@@ -1951,6 +1973,7 @@ class TurnoCierre extends React.Component { //Va todo el formulario de cierre de
     }
 
     render() {
+
         const montoEfectivoSistema = (
             this.props.state.MontoFinalEfectivoSistema + this.state.totalMovsSalidaEnOtros
         ).toLocaleString("en-GB", {
@@ -1958,12 +1981,19 @@ class TurnoCierre extends React.Component { //Va todo el formulario de cierre de
             maximumFractionDigits: 2
         });
 
-        const montoTotalOtrasTarjetas = (
+        let montoTotalOtrasTarjetas = (
             this.props.state.MontoFinalOtraTarjetaSistema - this.state.totalMovsSalidaEnOtros
         ).toLocaleString("en-GB", {
             minimumFractionDigits: 2,
             maximumFractionDigits: 2
         });
+
+        montoTotalOtrasTarjetas = montoTotalOtrasTarjetas.toString() === "-0.00" ?
+            Number(-1 * montoTotalOtrasTarjetas).toLocaleString("en-GB", {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            }) :
+            montoTotalOtrasTarjetas;
 
         return (
             <React.Fragment>
