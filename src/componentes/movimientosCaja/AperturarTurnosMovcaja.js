@@ -30,7 +30,17 @@ import {
     BotonCheck,
     BotonLetrasVerdeOscuro
 } from "../Plantillas/Botones";
-import {ESTADO_CE, getTiposPago, OTROS, TIPO_MOV_CAJA} from "../../Global";
+import {
+    AMERICAN,
+    EFECTIVO,
+    ESTADO_CE,
+    getTiposPago,
+    MASTER,
+    OTROS,
+    PAGO_CREDITO,
+    TIPO_MOV_CAJA,
+    VISA
+} from "../../Global";
 
 
 class AperturarTurnosMovcaja extends React.Component {
@@ -1179,7 +1189,15 @@ class AperturarTurnosMovcaja extends React.Component {
 
     handleSavePDF = async () => {
 
-        const mtoOtrosAnulados = await this.getTotalMovsSalidasOtros()
+        const mtoOtrosAnulados = await this.getTotalMovsSalidasPorTipo(OTROS)
+        const mtoEfectivo = await this.getTotalMovsSalidasPorTipo(EFECTIVO)
+        const mtoMaster = await this.getTotalMovsSalidasPorTipo(MASTER)
+        const mtoVisa = await this.getTotalMovsSalidasPorTipo(VISA)
+        const american = await this.getTotalMovsSalidasPorTipo(AMERICAN)
+        const pagoCredito = await this.getTotalMovsSalidasPorTipo(PAGO_CREDITO)
+
+        const totalComprobantesAnulados = mtoOtrosAnulados + mtoEfectivo + mtoMaster + mtoVisa + american
+            + pagoCredito;
 
         await this.TraerInfoPDF();
         /* Info Tamaño Ticket */
@@ -1676,6 +1694,12 @@ class AperturarTurnosMovcaja extends React.Component {
             })
         }
 
+        //totalComprobantesAnulados
+        CorrelativosSection.write(`Total de comprobantes anulados: ${totalComprobantesAnulados.toLocaleString("en-GB", {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        })}`)
+
 
         doc.autoPrint(); //Imprimir
         window.open(doc.output("bloburl"), "_blank");
@@ -1758,8 +1782,8 @@ class AperturarTurnosMovcaja extends React.Component {
         }
     }
 
-    async getTotalMovsSalidasOtros() {
-        let res = await fetch(`/api/cajas/sum-total-movs-caja/${OTROS}/${TIPO_MOV_CAJA.SALIDA}/${ESTADO_CE.ANULADO}`)
+    async getTotalMovsSalidasPorTipo(tipo) {
+        let res = await fetch(`/api/cajas/sum-total-movs-caja/${tipo}/${TIPO_MOV_CAJA.SALIDA}/${ESTADO_CE.ANULADO}`)
         let dataMontoSalidas = await res.json();
         return dataMontoSalidas.map(o => o.monto).reduce((a, b) => a + b, 0);
     }
