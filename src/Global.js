@@ -25,6 +25,10 @@ export const AMERICAN = 4;
 export const OTROS = 5;
 export const PAGO_CREDITO = 6;
 
+export function getTiposPago() {
+    return [EFECTIVO, MASTER, VISA, AMERICAN, OTROS, PAGO_CREDITO];
+}
+
 //MODALIDAD PAGO
 export const CONTADO = 1;
 export const CREDITO = 2;
@@ -55,17 +59,17 @@ export const EXONERADA = 2;
 export const INAFECTA = 3;
 export const EXPORTACION = 4;
 
-export const ESTADO_VENTA = {
-    PROCESADA: "PROCESADA",
-    ANULADA: "ANULADA",
-};
-
 export const TIPO_MOV_CAJA = {
     SALIDA: "Salida",
     ENTRADA: "Entrada",
 }
 
-//TRIBUTOS 
+export const ESTADO_CE = {
+    ACEPTADO: "Aceptado",
+    ANULADO: "Anulado",
+}
+
+//TRIBUTOS
 export const TRIBUTO = {
     IGV: 1,
     IVAP: 2,
@@ -127,3 +131,9 @@ export const formatDate = (date, formatstring) => {
             return `${date.getMonth() + 1}-${date.getDate()}-${date.getFullYear()}`
     }
 }
+
+export const ESTADO_VENTA = {
+    PROCESADA: "PROCESADA",
+    ANULADA: "ANULADA",
+};
+

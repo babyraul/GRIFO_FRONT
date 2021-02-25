@@ -31,6 +31,7 @@ export const enviaremail= async(data, docpdf) => {
 }
 
 export const loadLogoByRUC = async(RUC,tipoImagen) => {
+  //
     return new Promise(resolve => {
       let img = new Image();
       img.onload = () => resolve(img);
