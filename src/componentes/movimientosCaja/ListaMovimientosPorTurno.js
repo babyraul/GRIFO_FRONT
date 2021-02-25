@@ -8,7 +8,6 @@ class ListMovimientos extends React.Component {
 
     render() {
         let verTipoMov = this.props.verTipoMov === undefined || this.props.verTipoMov === null ? true : Boolean(this.props.verTipoMov);
-        console.log(verTipoMov)
         return (
             <React.Fragment>
                 <div id="tableProdPreventa" className="lista_productos">
