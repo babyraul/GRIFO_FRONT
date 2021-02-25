@@ -142,7 +142,8 @@ class VentasPorProducto extends React.Component {
                 {header: 'CANTIDAD', dataKey: 'Cantidad'},
                 {header: 'PRECIO', dataKey: `Precio`},
                 {header: 'TOTAL', dataKey: `Total`},
-                {header: 'PRECIO COSTO', dataKey: `PrecioCostoConIgv`}
+                {header: 'PRECIO COSTO', dataKey: `PrecioCostoConIgv`},
+                {header: 'UTILIDAD', dataKey: `totalUtilidad`}
             ],
             styles: {
                 fontSize: 11,
@@ -213,6 +214,10 @@ class VentasPorProducto extends React.Component {
                     {
                         title: `PRECIO COSTO`,
                         width: {wpx: 100}
+                    },
+                    {
+                        title: `UTILIDAD`,
+                        width: {wpx: 100}
                     }
                 ],
                 data: dataSet.map(row => {
@@ -276,6 +281,12 @@ class VentasPorProducto extends React.Component {
                             style: {
                                 fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
                             }
+                        },
+                        {
+                            value: row.totalUtilidad,
+                            style: {
+                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                            }
                         }
                     ];
                 })
@@ -286,7 +297,12 @@ class VentasPorProducto extends React.Component {
     render() {
         const prod = this.state.dataProductos.filter(d => d.IdProducto = this.state.IdProducto)[0];
         let data = [...this.state.dataVentas.items]
-        data.forEach(i => i['PrecioCostoConIgv'] = prod.PrecioCostoConIgv.toFixed(6));
+        data.forEach(i => {
+            i['PrecioCostoConIgv'] = prod.PrecioCostoConIgv.toFixed(6)
+            i['totalUtilidad'] = (i.Total - i.PrecioCostoConIgv).toFixed(6)
+        });
+
+        console.log(data)
 
         const dataExport = this.getDataExportExcel(data)
         if (this.state.dataProductos.length == 0 || this.state.isLoading == true) {
@@ -528,6 +544,17 @@ class VentasPorProducto extends React.Component {
                                                 accessor: d => d.PrecioCostoConIgv,
                                                 filterMethod: (filter, rows) =>
                                                     matchSorter(rows, filter.value, {keys: ["PrecioCostoConIgv"]}),
+                                                filterAll: true
+                                            },
+                                            {
+                                                Header: "Utilidad",
+                                                id: "totalUtilidad",
+                                                // accessor: "Total",
+                                                headerClassName: "",
+                                                width: 100,
+                                                accessor: d => d.totalUtilidad,
+                                                filterMethod: (filter, rows) =>
+                                                    matchSorter(rows, filter.value, {keys: ["totalUtilidad"]}),
                                                 filterAll: true
                                             },
                                         ]
