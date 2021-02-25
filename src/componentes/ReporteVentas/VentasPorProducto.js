@@ -294,6 +294,12 @@ class VentasPorProducto extends React.Component {
         ]
     }
 
+    getSumatoriaDeItemsPorAttr(data, attr) {
+        let sum = 0;
+        data.forEach(i => sum += Number(i[attr]))
+        return sum.toFixed(6);
+    }
+
     render() {
         const prod = this.state.dataProductos.filter(d => d.IdProducto = this.state.IdProducto)[0];
         let data = [...this.state.dataVentas.items]
@@ -301,8 +307,6 @@ class VentasPorProducto extends React.Component {
             i['PrecioCostoConIgv'] = prod.PrecioCostoConIgv.toFixed(6)
             i['totalUtilidad'] = (i.Total - i.PrecioCostoConIgv).toFixed(6)
         });
-
-        console.log(data)
 
         const dataExport = this.getDataExportExcel(data)
         if (this.state.dataProductos.length == 0 || this.state.isLoading == true) {
@@ -426,6 +430,20 @@ class VentasPorProducto extends React.Component {
                                 placeholder="Seleccionar Producto"
                                 required
                             />
+
+                            <div className="row">
+                                <div className="col-sm-auto">
+                                    Sumatoria de cantidades
+                                    vendidas: {this.getSumatoriaDeItemsPorAttr(data, 'Cantidad')}
+                                </div>
+                                <div className="col-sm-auto">
+                                    Sumatoria de total: {this.getSumatoriaDeItemsPorAttr(data, 'Total')}
+                                </div>
+                                <div className="col-sm-auto">
+                                    Sumatoria de utilidad: {this.getSumatoriaDeItemsPorAttr(data, 'totalUtilidad')}
+                                </div>
+                            </div>
+
 
                             <ReactTable
                                 data={data}
