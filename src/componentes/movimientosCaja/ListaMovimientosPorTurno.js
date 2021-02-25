@@ -5,7 +5,10 @@ import "../styles/ListaMovimientos.css"
 import {BotonInformacion} from "../Plantillas/Botones";
 
 class ListMovimientos extends React.Component {
+
     render() {
+        let verTipoMov = this.props.verTipoMov === undefined || this.props.verTipoMov === null ? true : Boolean(this.props.verTipoMov);
+        console.log(verTipoMov)
         return (
             <React.Fragment>
                 <div id="tableProdPreventa" className="lista_productos">
@@ -16,7 +19,7 @@ class ListMovimientos extends React.Component {
                                 <th hidden={!this.props.state.btnVerDetallesMov}>Detalles</th>
                                 <th>Día</th>
                                 <th>Hora</th>
-                                <th>Tipo</th>
+                                <th hidden={!verTipoMov}>Tipo</th>
                                 <th>Monto</th>
                                 <th>Observacion</th>
                             </tr>
@@ -31,7 +34,7 @@ class ListMovimientos extends React.Component {
                                                 </td>
                                                 <td><Moment languaje="es-ES" format="h:mm:ss a">{obj.FechaHora}</Moment>
                                                 </td>
-                                                <td>{obj.Tipo}</td>
+                                                {verTipoMov ? (<td>{obj.Tipo}</td>) : null}
                                                 <td>s/. {obj.Monto}</td>
                                                 <td>{obj.Observacion}</td>
                                             </tr>)
@@ -48,7 +51,7 @@ class ListMovimientos extends React.Component {
                                                 </td>
                                                 <td><Moment locale="es-ES" format="h:mm:ss a">{obj.FechaHora}</Moment>
                                                 </td>
-                                                <td>{obj.Tipo}</td>
+                                                {verTipoMov ? (<td>{obj.Tipo}</td>) : null}
                                                 <td>S/. {obj.Monto}</td>
                                                 <td>{obj.Observacion}</td>
 

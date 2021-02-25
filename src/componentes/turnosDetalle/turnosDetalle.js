@@ -8,7 +8,7 @@ import Moment from 'react-moment';
 import {BotonCancelar2, BotonInformacion, BotonLetras} from "../Plantillas/Botones";
 import {loadLogoByRUC} from '../../helpers/funcionesGlobales.js';
 import "../styles/TurnosDetalleStyle.css"
-import {BOLETA, ESTADO_VENTA, FACTURA, TIPO_MOV_CAJA} from "../../Global";
+import {BOLETA, ESTADO_CE, ESTADO_VENTA, FACTURA, OTROS, TIPO_MOV_CAJA} from "../../Global";
 
 
 class turnosDetalle extends React.Component {
@@ -306,24 +306,35 @@ class turnosDetalle extends React.Component {
 
             this.setState({isLoadingReporte: true});
 
+            let totalOtrosAnulados = await this.getTotalMovsSalidasPorTipo(OTROS);
+
             let objReporte = {};
 
-            objReporte.totalBolRealizada = await this.getTotalByComprobante(BOLETA, idsTipoPago, ESTADO_VENTA.PROCESADA);
-            objReporte.totalFactRealizada = await this.getTotalByComprobante(FACTURA, idsTipoPago, ESTADO_VENTA.PROCESADA);
+            objReporte.totalBolRealizada = await this.getTotalByComprobante(BOLETA, idsTipoPago, ESTADO_CE.ACEPTADO);
+            objReporte.totalFactRealizada = await this.getTotalByComprobante(FACTURA, idsTipoPago, ESTADO_CE.ACEPTADO);
 
-            objReporte.totalBolAnulada = await this.getTotalByComprobante(BOLETA, idsTipoPago, ESTADO_VENTA.ANULADA);
-            objReporte.totalFactAnulada = await this.getTotalByComprobante(BOLETA, idsTipoPago, ESTADO_VENTA.ANULADA);
+            objReporte.totalBolRealizada = objReporte.totalBolRealizada > 0 ? objReporte.totalBolRealizada - totalOtrosAnulados : objReporte.totalBolRealizada;
+            objReporte.totalFactRealizada = objReporte.totalFactRealizada > 0 ? objReporte.totalFactRealizada - totalOtrosAnulados : objReporte.totalFactRealizada;
+
+            objReporte.totalBolAnulada = await this.getTotalByComprobante(BOLETA, idsTipoPago, ESTADO_CE.ANULADO);
+            objReporte.totalFactAnulada = await this.getTotalByComprobante(BOLETA, idsTipoPago, ESTADO_CE.ANULADO);
 
             objReporte.movIngresos = await this.getTotalByMovCajas(TIPO_MOV_CAJA.ENTRADA);
             objReporte.movSalidas = await this.getTotalByMovCajas(TIPO_MOV_CAJA.SALIDA);
 
-            objReporte.totalAnuladas = objReporte.totalBolAnulada + objReporte.totalFactAnulada;
+            objReporte.totalAnuladas = objReporte.totalBolAnulada + objReporte.totalFactAnulada - totalOtrosAnulados;
 
             this.setState({isLoadingReporte: false, datosReporte: {...objReporte}});
 
         } else {
             Notify("Debe seleccionar un tipo de documento o un turno.", "warning", 1500)
         }
+    }
+
+    async getTotalMovsSalidasPorTipo(tipo) {
+        let res = await fetch(`/api/cajas/sum-total-movs-caja/${tipo}/${TIPO_MOV_CAJA.SALIDA}/${ESTADO_CE.ANULADO}`)
+        let dataMontoSalidas = await res.json();
+        return dataMontoSalidas.map(o => o.monto).reduce((a, b) => a + b, 0);
     }
 
     async getTotalByComprobante(idTipoDoc, idsTipoPago, estado) {
@@ -509,22 +520,26 @@ class turnosDetalle extends React.Component {
                                         <tbody>
                                         <tr>
                                             <td>
-                                                {this.state.datosReporte.totalBolRealizada ?? "---"}
+                                                {this.state.datosReporte.totalBolRealizada ?
+                                                    this.state.datosReporte.totalBolRealizada.toFixed(6) : "0"}
                                             </td>
                                             <td>
-                                                {this.state.datosReporte.totalFactRealizada ?? "---"}
+                                                {this.state.datosReporte.totalFactRealizada ?
+                                                    this.state.datosReporte.totalFactRealizada.toFixed(6) : "0"}
                                             </td>
                                             <td>
-                                                {this.state.datosReporte.totalAnuladas ?? "---"}
+                                                {this.state.datosReporte.totalAnuladas ?
+                                                    this.state.datosReporte.totalAnuladas.toFixed(6) : "0"}
                                             </td>
                                             <td>
-                                                {this.state.datosReporte.movIngresos.total ?? "---"}
+                                                {this.state.datosReporte.movIngresos.total ?
+                                                    this.state.datosReporte.movIngresos.total.toFixed(6) : "0"}
                                                 {this.state.datosReporte.movIngresos.total ?
                                                     <BotonInformacion
                                                         onClick={(e) => this.onBtnInformacionClick(e, TIPO_MOV_CAJA.ENTRADA)}/> : ""}
                                             </td>
                                             <td>
-                                                {this.state.datosReporte.movSalidas.total ?? "---"}
+                                                {this.state.datosReporte.movSalidas.total ? this.state.datosReporte.movSalidas.total.toFixed(6) : "0"}
                                                 {this.state.datosReporte.movSalidas.total ?
                                                     <BotonInformacion
                                                         onClick={(e) => this.onBtnInformacionClick(e, TIPO_MOV_CAJA.SALIDA)}/> : ""}
@@ -541,11 +556,11 @@ class turnosDetalle extends React.Component {
                                             <td>Total en caja S./</td>
                                             <td>
                                                 {
-                                                    this.state.datosReporte.totalBolRealizada +
-                                                    this.state.datosReporte.totalFactRealizada -
-                                                    this.state.datosReporte.totalAnuladas +
-                                                    this.state.datosReporte.movIngresos.total -
-                                                    this.state.datosReporte.movSalidas.total
+                                                    (this.state.datosReporte.totalBolRealizada +
+                                                        this.state.datosReporte.totalFactRealizada -
+                                                        this.state.datosReporte.totalAnuladas +
+                                                        this.state.datosReporte.movIngresos.total -
+                                                        this.state.datosReporte.movSalidas.total).toFixed(6)
                                                 }
                                             </td>
                                         </tr>
@@ -556,11 +571,11 @@ class turnosDetalle extends React.Component {
                     }
 
                     <Modal isOpen={this.state.modalIsOpen} onClose={this.handleCloseModal} title="DETALLES">
-                        <ListMovimientos state={{
+                        <ListMovimientos verTipoMov={false} state={{
                             btnVerDetallesMov: false,
                             data: {
                                 movCajas: this.state.data.movCajas || []
-                            }
+                            },
                         }}/>
                     </Modal>
                 </div>
