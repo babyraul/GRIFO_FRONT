@@ -25,6 +25,10 @@ export const AMERICAN = 4;
 export const OTROS = 5;
 export const PAGO_CREDITO = 6;
 
+export function getTiposPago() {
+    return [EFECTIVO, MASTER, VISA, AMERICAN, OTROS, PAGO_CREDITO];
+}
+
 //MODALIDAD PAGO
 export const CONTADO = 1;
 export const CREDITO = 2;
@@ -55,14 +59,14 @@ export const EXONERADA = 2;
 export const INAFECTA = 3;
 export const EXPORTACION = 4;
 
-export const ESTADO_VENTA = {
-    PROCESADA: "PROCESADA",
-    ANULADA: "ANULADA",
-};
-
 export const TIPO_MOV_CAJA = {
     SALIDA: "Salida",
     ENTRADA: "Entrada",
+}
+
+export const ESTADO_CE = {
+    ACEPTADO: "Aceptado",
+    ANULADO: "Anulado",
 }
 
 //TRIBUTOS
@@ -100,8 +104,8 @@ export const decimalAdjust = function (type, value, exp) {
 
 /** Redondeo decimal
  * Numero, numero de redondeo--- ejemplo round(15.33656, 2)
-   * @param {Float} value 
-   * @param {Int} exp 
+   * @param {Float} value
+   * @param {Int} exp
  */
 export const round = function (value, exp) {
     return decimalAdjust('round', value, -exp);
@@ -119,10 +123,11 @@ export const formatDate = (date, formatstring) => {
     switch (formatstring) {
         case 'dd-mm-yyyy':
             return `${date.getDate()}-${date.getMonth() + 1}-${date.getFullYear()}`;
-            break;
-        case 'yyyy-mm-dd':
-            return `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`
-            break;
+        case 'yyyy-mm-dd': {
+            const mes = date.getMonth() + 1;
+            const dia = date.getDate();
+            return `${date.getFullYear()}-${mes < 10 ? `0${mes}` : mes}-${dia < 10 ? `0${dia}` : dia}`;
+        }
         default:
             return `${date.getMonth() + 1}-${date.getDate()}-${date.getFullYear()}`
     }
@@ -174,3 +179,8 @@ export function getApiDniStrategies() {
         },
     ];
 }
+
+export const ESTADO_VENTA = {
+    PROCESADA: "PROCESADA",
+    ANULADA: "ANULADA",
+};

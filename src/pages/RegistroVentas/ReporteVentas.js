@@ -1,4 +1,4 @@
-import React, { Component } from "react";
+import React, {Component} from "react";
 import "react-moment";
 import moment from "moment";
 import ReactTable from "react-table";
@@ -7,1851 +7,1830 @@ import matchSorter from "match-sorter";
 import SelectSearch from "react-select-search";
 import jsPDF from "jspdf";
 import ReactExport from "react-data-export";
-import { BotonCancelar } from "../../componentes/Plantillas/Botones";
+import {BotonCancelar} from "../../componentes/Plantillas/Botones";
+import {Redirect} from "react-router-dom";
+import {formatDate} from "../../Global";
 
 const ExcelFile = ReactExport.ExcelFile;
 const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
 
 class ReporteVentas extends Component {
-  constructor(props) {
-    super(props);
-    this.state = {
-      ReporteVentasRango: [],
-      ReporteTotalVentas: null,
-      ReporteTotalPagadoVentas: null,
-      ReporteTotalRedondeos: null,
+    constructor(props) {
+        super(props);
+        this.state = {
+            ReporteVentasRango: [],
+            ReporteTotalVentas: null,
+            ReporteTotalPagadoVentas: null,
+            ReporteTotalRedondeos: null,
 
-      ReporteVentasClienteRango: [],
-      ReporteVentasModalidadPago: [],
-      IdCliente: null,
-      ModalidadPago: null,
-      FechaInicio: new Date(),
-      FechaFin: new Date(),
-      TipoReporte: "VentaRango",
-      Clientes: [],
-      Credito: false,
-      Contado: true,
-      listaSucursales: [],
-      ReporteVentasSucursal:[],
-      IdSucursal: null
+            ReporteVentasClienteRango: [],
+            ReporteVentasModalidadPago: [],
+            IdCliente: null,
+            ModalidadPago: null,
+            FechaInicio: formatDate(new Date(), 'yyyy-mm-dd'),
+            FechaFin: formatDate(new Date(), 'yyyy-mm-dd'),
+            TipoReporte: "VentaRango",
+            Clientes: [],
+            Credito: false,
+            Contado: true,
+            listaSucursales: [],
+            ReporteVentasSucursal: [],
+            IdSucursal: null
+        };
+
+        this.getReporteVentasRango = this.getReporteVentasRango.bind(this);
+
+        this.getReporteTotalVentas = this.getReporteTotalVentas.bind(this);
+        this.getReporteVentasClienteRango = this.getReporteVentasClienteRango.bind(
+            this
+        );
+        this.getReporteVentasModalidadPago = this.getReporteVentasModalidadPago.bind(
+            this
+        );
+        this.handleTipoReporte = this.handleTipoReporte.bind(this);
+        this.getClientes = this.getClientes.bind(this);
+        this.listClientes = this.listClientes.bind(this);
+        this.handleSelectCliente = this.handleSelectCliente.bind(this);
+        this.handleFechaInicio = this.handleFechaInicio.bind(this);
+        this.handleFechaFin = this.handleFechaFin.bind(this);
+        this.handleCredito = this.handleCredito.bind(this);
+        this.handleContado = this.handleContado.bind(this);
+        this.handleSavePDF = this.handleSavePDF.bind(this);
+        this.getDataExportExcel = this.getDataExportExcel.bind(this);
+        this.getSucursales = this.getSucursales.bind(this);
+        this.getReporteVentasSucursal = this.getReporteVentasSucursal.bind(this);
+        this.handleSelectSucursal = this.handleSelectSucursal.bind(this);
+        this.listSucursales = this.listSucursales.bind(this);
+    }
+
+
+    componentDidMount() {
+        let Inicio = moment(this.state.FechaInicio).format("YYYY-MM-DD");
+        let Fin = moment(this.state.FechaFin).format("YYYY-MM-DD");
+        this.getReporteVentasRango(Inicio, Fin);
+        this.getClientes();
+        this.getSucursales();
+    }
+
+    async getSucursales() {
+        this.setState({loading: true, error: null});
+        try {
+            const response = await fetch("/api/ventas/reporte/sucursal/listado");
+            const data = await response.json();
+            this.setState({
+                loading: false,
+                listaSucursales: data.sucursales
+            });
+
+        } catch (error) {
+            this.setState({loading: false, error: error});
+        }
     };
 
-    this.getReporteVentasRango = this.getReporteVentasRango.bind(this);
-
-    this.getReporteTotalVentas = this.getReporteTotalVentas.bind(this);
-    this.getReporteVentasClienteRango = this.getReporteVentasClienteRango.bind(
-      this
-    );
-    this.getReporteVentasModalidadPago = this.getReporteVentasModalidadPago.bind(
-      this
-    );
-    this.handleTipoReporte = this.handleTipoReporte.bind(this);
-    this.getClientes = this.getClientes.bind(this);
-    this.listClientes = this.listClientes.bind(this);
-    this.handleSelectCliente = this.handleSelectCliente.bind(this);
-    this.handleFechaInicio = this.handleFechaInicio.bind(this);
-    this.handleFechaFin = this.handleFechaFin.bind(this);
-    this.handleCredito = this.handleCredito.bind(this);
-    this.handleContado = this.handleContado.bind(this);
-    this.handleSavePDF = this.handleSavePDF.bind(this);
-    this.getDataExportExcel = this.getDataExportExcel.bind(this);
-    this.getSucursales = this.getSucursales.bind(this);
-    this.getReporteVentasSucursal = this.getReporteVentasSucursal.bind(this);
-    this.handleSelectSucursal = this.handleSelectSucursal.bind(this);
-    this.listSucursales = this.listSucursales.bind(this);
-  }
-
-
-
-
-  componentDidMount() {
-    let Inicio = moment(this.state.FechaInicio).format("YYYY-MM-DD");
-    let Fin = moment(this.state.FechaFin).format("YYYY-MM-DD");
-    this.getReporteVentasRango(Inicio, Fin);
-    this.getClientes();
-    this.getSucursales();
-  }
-  async getSucursales()  {
-    this.setState({ loading: true, error: null });
-    try {
-      const response = await fetch("/api/ventas/reporte/sucursal/listado");
-      const data = await response.json();
-      this.setState({
-        loading: false,
-        listaSucursales: data.sucursales
-      });
-      
-    } catch (error) {
-      this.setState({ loading: false, error: error });
-    }
-  };
-  listSucursales(sucursales) {
-    return sucursales.map(sucursal => {
-      return {
-        name: sucursal.Nombre,
-        value: sucursal.IdSucursal
-      };
-    });
-  }
-
-
-  async getReporteVentasSucursal(Inicio, Fin, IdSucursal) {
-    try {
-      const response = await fetch(
-        `/api/ventas/reporte/sucursal/fecha/${Inicio}/${Fin}/${IdSucursal}`
-      );
-      const ReporteVentasSucursal = await response.json();
-      this.setState({
-        ReporteVentasSucursal: ReporteVentasSucursal.respuesta,
-        isLoading: false
-      });
-
-      await this.getReporteTotalVentas(ReporteVentasSucursal.respuesta);
-      return ReporteVentasSucursal;
-    } catch (error) {
-      this.setState({ error, isLoading: false });
-    }
-  }
-
-  handleSelectSucursal(e) {
-    this.setState({ IdSucursal: e.value });
-
-    let Inicio = moment(this.state.FechaInicio).format("YYYY-MM-DD");
-    let Fin = moment(this.state.FechaFin).format("YYYY-MM-DD");
-
-    this.getReporteVentasSucursal(Inicio, Fin, e.value);
-  }
-
-  async getReporteVentasRango(Inicio, Fin) {
-    try {
-      const response = await fetch(
-        `/api/ventas/reporte/ventas/fecha/${Inicio}/${Fin}`
-      );
-      const ReporteVentasRango = await response.json();
-      console.log(ReporteVentasRango)
-      debugger
-      this.setState({
-        ReporteVentasRango: ReporteVentasRango.respuesta,
-        isLoading: false
-      });
-
-      await this.getReporteTotalVentas(ReporteVentasRango.respuesta);
-
-      return ReporteVentasRango;
-    } catch (error) {
-      this.setState({ error, isLoading: false });
-    }
-  }
-
-  async getReporteTotalVentas(Ventas) {
-    try {
-      let ReporteTotalVentas = 0;
-      let ReporteTotalRedondeos = 0;
-      let ReporteTotalPagadoVentas = 0;
-
-      Ventas.forEach(element => {
-        console.log(element.TotalRedondeo)
-        
-        ReporteTotalVentas += element.Total; //Sumatoria de todos los montos totales (sin redondeo)
-        ReporteTotalRedondeos += element.Redondeo; //Sumatoria de todos los redondeos
-        ReporteTotalPagadoVentas += element.TotalRedondeo; //Sumatoria de pago real (Incluye redondeo)
-      });
-
-
-      this.setState({
-        ReporteTotalVentas: ReporteTotalVentas.toLocaleString("en", {
-          minimumFractionDigits: 4,
-          maximumFractionDigits: 4
-        }),
-        ReporteTotalRedondeos: ReporteTotalRedondeos.toLocaleString("en", {
-          minimumFractionDigits: 2,
-          maximumFractionDigits: 2
-        }),
-        ReporteTotalPagadoVentas: ReporteTotalPagadoVentas.toLocaleString("en", {
-          minimumFractionDigits: 4,
-          maximumFractionDigits: 4
-        }),
-      });
-    } catch (error) {
-      this.setState({ error, isLoading: false });
-    }
-  }
-
-  async getReporteVentasClienteRango(Inicio, Fin, IdCliente) {
-    try {
-      const response = await fetch(
-        `/api/ventas/reporte/cliente/fecha/${Inicio}/${Fin}/${IdCliente}`
-      );
-      const ReporteVentasClienteRango = await response.json();
-      this.setState({
-        ReporteVentasClienteRango: ReporteVentasClienteRango.respuesta,
-        isLoading: false
-      });
-
-      await this.getReporteTotalVentas(ReporteVentasClienteRango.respuesta);
-      return ReporteVentasClienteRango;
-    } catch (error) {
-      this.setState({ error, isLoading: false });
-    }
-  }
-
-  async getReporteVentasModalidadPago(Inicio, Fin, IdModalidadPago) {
-    try {
-      const response = await fetch(
-        `/api/ventas/reporte/modalidad/fecha/${Inicio}/${Fin}/${IdModalidadPago}`
-      );
-      const ReporteVentasModalidadPago = await response.json();
-      this.setState({
-        ReporteVentasModalidadPago: ReporteVentasModalidadPago.respuesta,
-        isLoading: false
-      });
-      await this.getReporteTotalVentas(ReporteVentasModalidadPago.respuesta);
-      return ReporteVentasModalidadPago;
-    } catch (error) {
-      this.setState({ error, isLoading: false });
-    }
-  }
-
-  async getClientes() {
-    try {
-      const response = await fetch(`/api/clientes/emp/`);
-      const Clientes = await response.json();
-      this.setState({
-        Clientes: Clientes[1],
-        isLoading: false
-      });
-      return Clientes;
-    } catch (error) {
-      this.setState({ error, isLoading: false });
-    }
-  }
-  listClientes(Clientes) {
-    return Clientes.map(cliente => {
-      return {
-        name: cliente.NombreCliente.concat("-", cliente.NroTipoDocumento),
-        value: cliente.IdCliente
-      };
-    });
-  }
-
-  handleSelectCliente(e) {
-    this.setState({ IdCliente: e.value });
-
-    let Inicio = moment(this.state.FechaInicio).format("YYYY-MM-DD");
-    let Fin = moment(this.state.FechaFin).format("YYYY-MM-DD");
-
-    this.getReporteVentasClienteRango(Inicio, Fin, e.value);
-  }
-
-  handleFechaInicio(e) {
-    this.setState({ FechaInicio: e.target.value });
-
-    let Inicio = moment(e.target.value).format("YYYY-MM-DD");
-    let Fin = moment(this.state.FechaFin).format("YYYY-MM-DD");
-
-    let TipoReporte = this.state.TipoReporte;
-
-    if (TipoReporte === "VentaRango") {
-      this.getReporteVentasRango(Inicio, Fin);
-    }
-    if (TipoReporte === "Cliente") {
-      let IdCliente = this.state.IdCliente;
-      this.getReporteVentasClienteRango(Inicio, Fin, IdCliente);
+    listSucursales(sucursales) {
+        return sucursales.map(sucursal => {
+            return {
+                name: sucursal.Nombre,
+                value: sucursal.IdSucursal
+            };
+        });
     }
 
-    if (TipoReporte === "Modalidad") {
-      let IdModalidadPago = this.state.Contado === true ? 1 : 2;
-      this.getReporteVentasModalidadPago(Inicio, Fin, IdModalidadPago);
-    }
 
-    if (TipoReporte === "Sucursal") {
-      let IdSucursal = this.state.IdSucursal;
-      this.getReporteVentasSucursal(Inicio, Fin, IdSucursal);
-    }
-  }
+    async getReporteVentasSucursal(Inicio, Fin, IdSucursal) {
+        try {
+            const response = await fetch(
+                `/api/ventas/reporte/sucursal/fecha/${Inicio}/${Fin}/${IdSucursal}`
+            );
+            const ReporteVentasSucursal = await response.json();
+            this.setState({
+                ReporteVentasSucursal: ReporteVentasSucursal.respuesta,
+                isLoading: false
+            });
 
-  handleFechaFin(e) {
-    this.setState({ FechaFin: e.target.value });
-
-    let Inicio = moment(this.state.FechaInicio).format("YYYY-MM-DD");
-    let Fin = moment(e.target.value).format("YYYY-MM-DD");
-
-    let TipoReporte = this.state.TipoReporte;
-
-    if (TipoReporte === "VentaRango") {
-      this.getReporteVentasRango(Inicio, Fin);
-    }
-
-    if (TipoReporte === "Cliente") {
-      let IdCliente = this.state.IdCliente;
-      this.getReporteVentasClienteRango(Inicio, Fin, IdCliente);
-    }
-
-    if (TipoReporte === "Modalidad") {
-      let IdModalidadPago = this.state.Contado === true ? 1 : 2;
-      this.getReporteVentasModalidadPago(Inicio, Fin, IdModalidadPago);
-    }
-    if (TipoReporte === "Sucursal") {
-      let IdSucursal = this.state.IdSucursal;
-      this.getReporteVentasSucursal(Inicio, Fin, IdSucursal);
-    }
-  }
-
-  handleTipoReporte(TipoReporte) {
-    this.setState({
-      TipoReporte: TipoReporte
-    });
-
-    let Inicio = moment(this.state.FechaInicio).format("YYYY-MM-DD");
-    let Fin = moment(this.state.FechaFin).format("YYYY-MM-DD");
-
-    if (TipoReporte === "VentaRango") {
-      this.getReporteVentasRango(Inicio, Fin);
-    }
-    if (TipoReporte === "Cliente") {
-      let IdCliente = this.state.IdCliente;
-      this.getReporteVentasClienteRango(Inicio, Fin, IdCliente);
-    }
-
-    if (TipoReporte === "Modalidad") {
-      let IdModalidadPago = this.state.Contado === true ? 1 : 2;
-      this.getReporteVentasModalidadPago(Inicio, Fin, IdModalidadPago);
-    }
-
-  
-    if (TipoReporte === "Sucursal") {
-      let IdSucursal = this.state.IdSucursal;
-      this.getReporteVentasSucursal(Inicio, Fin, IdSucursal);
-    }
-  }
-
-  async handleContado() {
-    this.setState({
-      Contado: true,
-      Credito: false
-    });
-    let Inicio = moment(this.state.FechaInicio).format("YYYY-MM-DD");
-    let Fin = moment(this.state.FechaFin).format("YYYY-MM-DD");
-
-    let IdModalidadPago = 1;
-    this.getReporteVentasModalidadPago(Inicio, Fin, IdModalidadPago);
-  }
-
-  async handleCredito(e) {
-    this.setState({
-      Credito: true,
-      Contado: false
-    });
-
-    let Inicio = moment(this.state.FechaInicio).format("YYYY-MM-DD");
-    let Fin = moment(this.state.FechaFin).format("YYYY-MM-DD");
-
-    let IdModalidadPago = 2;
-    this.getReporteVentasModalidadPago(Inicio, Fin, IdModalidadPago);
-  }
-
-  handleSavePDF(Reporte) {
-    let Inicio = moment(this.state.FechaInicio).format("YYYY-MM-DD");
-    let Fin = moment(this.state.FechaFin).format("YYYY-MM-DD");
-
-    const mmPageSize = [700, 450];
-    const ptPageSize = mmPageSize.map(coord => coord * 2.83465);
-
-    let doc = new jsPDF({
-      orientation: "landscape",
-      format: ptPageSize
-    });
-    var pageHeight =
-      doc.internal.pageSize.height || doc.internal.pageSize.getHeight();
-    var pageWidth =
-      doc.internal.pageSize.width || doc.internal.pageSize.getWidth();
-    doc.setFontSize(14);
-    doc.text(`REPORTE DE VENTAS`, 80, 10);
-
-    Inicio == Fin ?
-      doc.text(`PERIODO: ${Inicio}`, 40, 20) :
-      doc.text(`PERIODO: ${Inicio} - ${Fin}`, 40, 20); 
-    // console.log(this.state.ReporteVentasClienteRango[0].RazonSocial)
-    // debugger
-    this.state.TipoReporte == "Cliente" && this.state.IdCliente != null && this.state.ReporteVentasClienteRango.length > 0 ?
-      doc.text(`CLIENTE: ${this.state.ReporteVentasClienteRango[0].RazonSocial}`, 130, 20) :
-      doc.text(``, 130, 20)
-
-    this.state.TipoReporte == "Modalidad" ?
-       this.state.Credito== true ? doc.text(`MODALIDAD DE PAGO: CRÉDITO`, 130, 20) : doc.text(`MODALIDAD DE PAGO: CONTADO`, 130, 20)
-      : doc.text(``, 130, 20)
-    // console.log(this.state.ReporteVentasSucursal[0])
-    // debugger
-    this.state.TipoReporte == "Sucursal" && this.state.IdSucursal != null ?
-      doc.text(`SUCURSAL: ${this.state.ReporteVentasSucursal[0].Sucursal}`, 130, 20) :
-      doc.text(``, 130, 20)
-
-    console.log(Reporte)
-    doc.autoTable({
-      startY: 30,
-      body: Reporte,
-      theme: "plain",
-      styles: {lineWidth:0.5},
-
-      head: [
-     
-        [
-          // {
-          //   content:
-          //     "CUO",
-          //   colSpan: 1,
-          //   rowSpan : 2,
-          //   styles: { halign: "center", valign: "middle", overflow: "linebreak", cellWidth: 50 }
-          // },
-          {
-            content: "FECHA DE EMISIÓN",
-            colSpan: 1,
-            // rowSpan : 2,
-            styles: { halign: "center", valign: "middle", cellWidth: 32 }
-          },
-          // {
-          //   content: "FECHA DE VENCIMIENTO Y/O PAGO",
-          //   colSpan: 1,
-          //   rowSpan : 2,
-          //   styles: { halign: "center", valign: "middle", cellWidth: 32 }
-          // },
-          {
-            content: "TIPO DE COMPROBANTE",
-            colSpan: 1,
-            // rowSpan : 2,
-            styles: { halign: "center", valign: "middle" }
-          },
-          {
-            content: "SERIE",
-            colSpan: 1,
-            // rowSpan : 2,
-            styles: { halign: "center", valign: "middle" }
-          },
-          {
-            content: "NUMERO",
-            colSpan: 1,
-            // rowSpan : 2,
-            styles: { halign: "center", valign: "middle" }
-          },
-          {
-            content: "TIPO CLIENTE",
-            colSpan: 1,
-            // rowSpan : 2,
-            styles: { halign: "center", valign: "middle" }
-          },
-          {
-            content: "NRO. CLIENTE",
-            colSpan: 1,
-            // rowSpan : 2,
-            styles: { halign: "center", valign: "middle" }
-          },
-          {
-            content: "RAZÓN SOCIAL",
-            colSpan: 1,
-            // rowSpan : 2,
-            styles: { halign: "center", valign: "middle" }
-          },
-          
-          {
-            content: "MODALIDAD DE PAGO",
-            colSpan: 1,
-            // rowSpan : 2,
-            styles: { halign: "center", valign: "middle" }
-          },
-
-          {
-            content: "CANTIDAD DE DÍAS",
-            colSpan: 1,
-            // rowSpan : 2,
-            styles: { halign: "center", valign: "middle" }
-          },
-          {
-            content: "FECHA DE PAGO DEL CRÉDITO",
-            colSpan: 1,
-            // rowSpan : 2,
-            styles: { halign: "center", valign: "middle" }
-          },
-          {
-            content: "ESTADO DEL COMPROBANTE",
-            colSpan: 1,
-            // rowSpan : 2,
-            styles: { halign: "center", valign: "middle" }
-          },
-          {
-            content: "EXPORTACIÓN",
-            colSpan: 1,
-            // rowSpan : 2,
-            styles: { halign: "center", valign: "middle" }
-          },
-          {
-            content: "GRAVADAS",
-            colSpan: 1,
-            // rowSpan : 2,
-            styles: { halign: "center", valign: "middle" }
-          },
-          {
-            content: "EXONERADAS",
-            colSpan: 1,
-            // rowSpan : 2,
-            styles: { halign: "center", valign: "middle" }
-          },
-          {
-            content: "INAFECTAS",
-            colSpan: 1,
-            // rowSpan : 2,
-            styles: { halign: "center", valign: "middle" }
-          },
-          {
-            content: "ISC",
-            colSpan: 1,
-            // rowSpan : 2,
-            styles: { halign: "center", valign: "middle" }
-          },
-          {
-            content: "IGV Y/O IPM",
-            // rowSpan : 2,
-            colSpan: 1,
-            styles: { halign: "center", valign: "middle" }
-          },
-          // {
-          //   content: "ISC",
-          //   colSpan: 1,
-          //   rowSpan : 2,
-          //   styles: { halign: "center", valign: "middle" }
-          // },
-          {
-            content: "ICBPER",
-            colSpan: 1,
-            // rowSpan : 2,
-            styles: { halign: "center", valign: "middle" }
-          },
-          {
-            content: "TOTAL",
-            colSpan: 1,
-            // rowSpan : 2,
-            styles: { halign: "center", valign: "middle", cellWidth: 32 }
-          },
-          {
-            content: "REDONDEO",
-            colSpan: 1,
-            // rowSpan : 2,
-            styles: { halign: "center", valign: "middle", cellWidth: 32 }
-          },
-          {
-            content: "TOTAL REDONDEO",
-            colSpan: 1,
-            // rowSpan : 2,
-            styles: { halign: "center", valign: "middle", cellWidth: 32 }
-          },
-          {
-            content: "TIPO DE CAMBIO",
-            colSpan: 1,
-            // rowSpan : 2,
-            styles: { halign: "center", valign: "middle" }
-          },
-          {
-            content: "FECHA COMPROBANTE MODIFICADO",
-            colSpan: 1,
-            // rowSpan : 2,
-            styles: { halign: "center", valign: "middle" }
-          },
-          {
-            content: "CODIGO",
-            colSpan: 1,
-            // rowSpan : 2,
-            styles: { halign: "center", valign: "middle" }
-          },
-          {
-            content: "SERIE",
-            colSpan: 1,
-            // rowSpan : 2,
-            styles: { halign: "center", valign: "middle" }
-          },
-          {
-            content: "NUMERO",
-            colSpan: 1,
-            // rowSpan : 2,
-            styles: { halign: "center", valign: "middle" }
-          },
-        ]
-      ],
-
-      columnStyles: {
-        text: {
-          cellWidth: "wrap",
-          overflow: "linebreak",
-          halign: "right",
-          valign: "middle"
-        },
-        // CodigoUnicoOperacion: {
-        //   cellWidth: 20,
-        //   halign: "right",
-        //   valign: "middle",
-        //   overflow: "linebreak"
-        // },
-        FechaEmision: {
-          cellWidth: 20,
-          halign: "right",
-          valign: "middle",
-          overflow: "linebreak"
-        },
-        // FechaVencimiento: {
-        //   cellWidth: 28,
-        //   halign: "right",
-        //   valign: "middle",
-        //   overflow: "linebreak"
-        // },
-        TipoComprobante: {
-          cellWidth: 20,
-          halign: "right"
-        },
-        Serie: {
-          cellWidth: 15,
-          halign: "right"
-        },
-        NumeroComprobante: {
-          cellWidth: 20,
-          halign: "right"
-        },
-        TipoDocumentoCliente: {
-          cellWidth: 20,
-          halign: "right"
-        },
-        NroTipoDocumentoCliente: {
-          cellWidth: 30,
-          halign: "right"
-        },
-        RazonSocial: {
-          cellWidth: 80,
-          halign: "right"
-        },
-
-        IdModalidadPago:{
-          cellWidth: 25,
-          halign: "right",
-          valign: "middle",
-          overflow: "linebreak"
-        },
-        CantidadDiasCredito:{
-          cellWidth: 20,
-          halign: "right",
-          valign: "middle",
-          overflow: "linebreak"
-        },
-        FechaPago:{
-          cellWidth: 25,
-          halign: "right",
-          valign: "middle",
-          overflow: "linebreak"
-        },
-        EstadoCE:{
-          cellWidth: 25,
-          halign: "right",
-          valign: "middle",
-          overflow: "linebreak"
-        },
-
-        Exportacion: {
-          cellWidth: 20,
-          halign: "right"
-        },
-        Gravadas: {
-          cellWidth: 20,
-          halign: "right"
-        },
-        Exoneradas: {
-          cellWidth: 20,
-          halign: "right"
-        },
-        Inafectas: {
-          cellWidth: 20,
-          halign: "right"
-        },
-        ISC: {
-          cellWidth: 20,
-          halign: "right"
-        },
-        IGV: {
-          cellWidth: 20,
-          halign: "right"
-        },
-        ICBPER: {
-          cellWidth: 20,
-          halign: "right"
-        },
-        Total: {
-          cellWidth: 15,
-          halign: "right"
-        },
-        Redondeo: {
-          cellWidth: 15,
-          halign: "right"
-        },
-        TotalRedondeo: {
-          cellWidth: 15,
-          halign: "right"
-        },
-        TipoCambio: {
-          cellWidth: 15,
-          halign: "right"
-        },
-        FechaComprobanteModificado: {
-          cellWidth: 30,
-          halign: "right"
-        },
-        CodigoTipoComprobanteModificado: {
-          cellWidth: 20,
-          halign: "right"
-        },
-        SerieComprobanteModificado: {
-          cellWidth: 20,
-          halign: "right"
-        },
-        NumeroComprobanteModificado: {
-          cellWidth: 30,
-          halign: "right"
+            await this.getReporteTotalVentas(ReporteVentasSucursal.respuesta);
+            return ReporteVentasSucursal;
+        } catch (error) {
+            this.setState({error, isLoading: false});
         }
-      },
-      columns: [
-        // { header: "CUO", dataKey: "CodigoUnicoOperacion" },
-        { header: "EMISIÓN", dataKey: "FechaEmision" },
-        // { header: "VENCIMIENTO", dataKey: "FechaVencimiento" },
-        { header: "TIPO COMPROB.", dataKey: "TipoComprobante" },
-        { header: "SERIE", dataKey: "Serie" },
-        { header: "NÚMERO", dataKey: "NumeroComprobante" },
-        { header: "TIPO CLIENTE", dataKey: "TipoDocumentoCliente" },
-        {
-          header: "NRO. DOCUMENTO",
-          dataKey: "NroTipoDocumentoCliente"
-        },
-        { header: "RAZÓN SOCIAL", dataKey: "RazonSocial" },
-        { header: "MODALIDAD DE PAGO", dataKey: "IdModalidadPago" },
-        { header: "DIAS DE CREDITO", dataKey: "CantidadDiasCredito" },
-        { header: "FECHA DE PAGO DEL CREDITO", dataKey: "FechaPago" },
-        { header: "ESTADO DEL COMPROBANTE", dataKey: "EstadoCE" },
-        { header: "EXPORTACIÓN", dataKey: "Exportacion" },
-        { header: "GRAVADAS", dataKey: "Gravadas" },
-        { header: "EXONERADAS", dataKey: "Exoneradas" },
-        { header: "INAFECTAS", dataKey: "Inafectas" },
-        { header: "ISC", dataKey: "ISC" },
-        { header: "IGV", dataKey: "IGV" },
-        { header: "ICBPER", dataKey: "ICBPER" },
-        { header: "TOTAL", dataKey: "Total" },
-        { header: "REDONDEO", dataKey: "Redondeo" },
-        { header: "TOTAL REDONDEO", dataKey: "TotalRedondeo" },
-        { header: "TIPO CAMBIO", dataKey: "TipoCambio" },
-        {
-          header: "FECHA COMPROBANTE MODIFICADO",
-          dataKey: "FechaComprobanteModificado"
-        },
-        {
-          header: "CODIGO",
-          dataKey: "CodigoTipoComprobanteModificado"
-        },
-        {
-          header: "SERIE",
-          dataKey: "SerieComprobanteModificado"
-        },
-        {
-          header: "NUMERO",
-          dataKey: "NumeroComprobanteModificado"
+    }
+
+    handleSelectSucursal(e) {
+        this.setState({IdSucursal: e.value});
+
+        let Inicio = moment(this.state.FechaInicio).format("YYYY-MM-DD");
+        let Fin = moment(this.state.FechaFin).format("YYYY-MM-DD");
+
+        this.getReporteVentasSucursal(Inicio, Fin, e.value);
+    }
+
+    async getReporteVentasRango(Inicio, Fin) {
+        try {
+            const response = await fetch(
+                `/api/ventas/reporte/ventas/fecha/${Inicio}/${Fin}`
+            );
+            const ReporteVentasRango = await response.json();
+            console.log(ReporteVentasRango)
+            //
+            this.setState({
+                ReporteVentasRango: ReporteVentasRango.respuesta,
+                isLoading: false
+            });
+
+            await this.getReporteTotalVentas(ReporteVentasRango.respuesta);
+
+            return ReporteVentasRango;
+        } catch (error) {
+            this.setState({error, isLoading: false});
         }
-      ]
-    });
-    let finalTable = doc.autoTable.previous.finalY;
-    // let TotalVentasRango = this.state.ReporteTotalVentas;
-    // let ReporteTotalRedondeo = this.state.ReporteTotalRedondeos;
-    console.log(this.state.ReporteTotalVentas, " - ", this.state.ReporteTotalRedondeos)
-    debugger
-    doc.setFontSize(12);
-    doc.setFontStyle("bold")
-    doc.setFontType("bold");
-    doc.text(`TOTAL DE VENTAS:         S/. ${this.state.ReporteTotalVentas}`,15,finalTable+10) //pageWidth -90
-    doc.text(`TOTAL PAGADO:              S/. ${this.state.ReporteTotalPagadoVentas}`,15,finalTable+20) //pageWidth -90
-    doc.text(`TOTAL DE REDONDEO:   S/.   ${this.state.ReporteTotalRedondeos}`,15,finalTable+30) //pageWidth -90
-    doc.setFontSize(10);
-    doc.setFontType("italic");
-    doc.text("Contatrib ERP", pageWidth - 7, pageHeight - 7, "right");
-
-    doc.save("ReporteVentas.pdf");
-  }
-
-  getDataExportExcel(dataSet) {
-    return [
-      {
-        columns: [
-          // {
-          //   title: "CodigoUnicoOperacion",
-          //   width: { wpx: 90 }
-          // },
-          {
-            title: "Fecha Emision",
-            width: { wpx: 100 }
-          },
-          // {
-          //   title: "FechaVencimiento",
-          //   width: { wpx: 100 }
-          // },
-          {
-            title: "Tipo Comprobante",
-            width: { wpx: 100 }
-          },
-          {
-            title: "Serie",
-            width: { wpx: 60 }
-          },
-          {
-            title: "Numero Comprobante",
-            width: { wpx: 100 }
-          },
-          {
-            title: "Nro Tipo Documento Cliente",
-            width: { wpx: 120 }
-          },
-          {
-            title: "RazonSocial",
-            width: { wpx: 300 }
-          },
-          {
-            title: "Estado",
-            width: { wpx: 300 }
-          },
-          {
-            title: "Modalidad",
-            width: { wpx: 300 }
-          },
-          {
-            title: "Días crédito",
-            width: { wpx: 300 }
-          },
-          {
-            title: "Fecha de Pago",
-            width: { wpx: 300 }
-          },
-          {
-            title: "Exportacion",
-            width: { wpx: 100 }
-          },
-          {
-            title: "Gravadas",
-            width: { wpx: 100 }
-          },
-          {
-            title: "Exoneradas",
-            width: { wpx: 100 }
-          },
-          {
-            title: "Inafectas",
-            width: { wpx: 100 }
-          },
-          {
-            title: "ISC",
-            width: { wpx: 100 }
-          },
-          {
-            title: "IGV",
-            width: { wpx: 100 }
-          },
-          {
-            title: "ICBPER",
-            width: { wpx: 100 }
-          },
-          {
-            title: "Total",
-            width: { wpx: 100 }
-          },
-          {
-            title: "Redondeo",
-            width: { wpx: 100 }
-          },
-          {
-            title: "Total Redondeado",
-            width: { wpx: 100 }
-          },
-          // {
-          //   title: "CodigoTipoComprobanteModificado",
-          //   width: { wpx: 100 }
-          // },
-          // {
-          //   title: "SerieComprobanteModificado",
-          //   width: { wpx: 100 }
-          // },
-          // {
-          //   title: "NumeroComprobanteModificado",
-          //   width: { wpx: 100 }
-          // }
-        ],
-
-        data: dataSet.map(row => {
-          return [
-            // {
-            //   value: row.CodigoUnicoOperacion,
-            //   style: {
-            //     fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
-            //   }
-            // },
-            {
-              value: row.FechaEmision,
-              style: {
-                fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
-              }
-            },
-            // {
-            //   value: row.FechaVencimiento,
-            //   style: {
-            //     fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
-            //   }
-            // },
-            {
-              value: row.TipoComprobante,
-              style: {
-                fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
-              }
-            },
-            {
-              value: row.Serie,
-              style: {
-                fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
-              }
-            },
-            {
-              value: row.NumeroComprobante,
-              style: {
-                fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
-              }
-            },
-            {
-              value: row.NroTipoDocumento,
-              style: {
-                fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
-              }
-            },
-            {
-              value: row.RazonSocial,
-              style: {
-                fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
-              }
-            },
-            {
-              value: row.EstadoCE,
-              style: {
-                fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
-              }
-            },
-            {
-              value: row.IdModalidadPago,
-              style: {
-                fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
-              }
-            },
-            {
-              value: row.CantidadDiasCredito,
-              style: {
-                fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
-              }
-            },
-            {
-              value: row.FechaPago,
-              style: {
-                fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
-              }
-            },
-            {
-              value: row.Exportacion || 0.0,
-              style: {
-                fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
-              }
-            },
-            {
-              value: row.Gravadas || 0.0,
-              style: {
-                fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
-              }
-            },
-            {
-              value: row.Exoneradas || 0.0,
-              style: {
-                fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
-              }
-            },
-            {
-              value: row.Inafectas || 0.0,
-              style: {
-                fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
-              }
-            },
-            {
-              value: row.ISC || 0.0,
-              style: {
-                fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
-              }
-            },
-            {
-              value: row.IGV || 0.0,
-              style: {
-                fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
-              }
-            },
-            {
-              value: row.ICBPER || 0.0,
-              style: {
-                fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
-              }
-            },
-            {
-              value: row.Total || 0.0,
-              style: {
-                fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
-              }
-            },
-            {
-              value: row.Redondeo,
-              style: {
-                fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
-              }
-            },
-            {
-              value: row.TotalRedondeo,
-              style: {
-                fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
-              }
-            }
-            // {
-            //   value: row.CodigoTipoComprobanteModificado,
-            //   style: {
-            //     fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
-            //   }
-            // },
-            // {
-            //   value: row.SerieComprobanteModificado,
-            //   style: {
-            //     fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
-            //   }
-            // },
-            // {
-            //   value: row.NumeroComprobanteModificado,
-            //   style: {
-            //     fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
-            //   }
-            // }
-          ];
-        })
-      },
-      {
-        columns: [
-          {
-            title: "TOTAL DE VENTAS",
-            width: { wpx: 100 }
-          },
-          {
-            title: "TOTAL PAGADO",
-            width: { wpx: 100 }
-          },
-          {
-            title: "REDONDEO",
-            width: { wpx: 60 }
-          }
-        ],
-
-        data: [
-          [
-            {
-              value: this.state.ReporteTotalVentas,
-              style: {
-                fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
-              }
-            },
-            {
-              value: this.state.ReporteTotalPagadoVentas,
-              style: {
-                fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
-              }
-            },
-            {
-              value: this.state.ReporteTotalRedondeos,
-              style: {
-                fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
-              }
-            }
-           ],
-          
-        ]
-      }
-    ];
-  }
-
-  render() {
-    let OpcionFiltro = null;
-
-    OpcionFiltro = this.state.TipoReporte;
-
-    let Reporte = null;
-
-    let TotalVentasRango = this.state.ReporteTotalVentas;
-    let ReporteTotalPagado = this.state.ReporteTotalPagadoVentas;
-    let ReporteTotalRedondeo = this.state.ReporteTotalRedondeos;
-
-    if (OpcionFiltro === "Cliente") {
-      Reporte = this.state.ReporteVentasClienteRango;
     }
-    if (OpcionFiltro === "VentaRango") {
-      Reporte = this.state.ReporteVentasRango;
-    }
-    if (OpcionFiltro === "Modalidad") {
-      Reporte = this.state.ReporteVentasModalidadPago;
-    } 
-    if (OpcionFiltro === "Sucursal") {
-      Reporte = this.state.ReporteVentasSucursal;
-    }
-    if (Reporte) {
-      var dataExport = this.getDataExportExcel(Reporte);
-    }
-    const styleCalendar = {
-      border: "0.5px solid #acacac",
-      borderRadius: "25px",
-      outline: "none",
-      flexBasis: "50%",
-      alignSelf: "center"
-    };
-    return (
-      <>
-        <BotonCancelar
-          to="/registrosventas"
-          title="Lista de Ventas"
-          tabindex="0"
-          className="mt-5 ml-5"
-        ></BotonCancelar>
-        <h4 className="mt-5" align="center">
-          Selecciona las opciones del reporte personalizado de Ventas
-        </h4>
-        <div
-          className="d-flex justify-content-center"
-          style={{ width: "40%", marginLeft: "30%" }}
-        >
-          <span className="align-self-center">Inicio: </span>
-          <input
-            type="date"
-            onChange={this.handleFechaInicio}
-            value={this.state.FechaInicio}
-            className="input__linea mr-1 mt-3 mb-3"
-            style={styleCalendar}
-          />
-          <span className="align-self-center">Fin: </span>
-          <input
-            type="date"
-            onChange={this.handleFechaFin}
-            value={this.state.FechaFin}
-            className="input__linea mr-1 mt-3 mb-3"
-            style={styleCalendar}
-          />
-        </div>
-        <div
-          style={{ width: "100%" }}
-          className="d-flex justify-content-center"
-        >
-          <div className="pagos__tipo--comprobante" style={{ width: "50%" }}>
-            <button
-              type="button"
-              className={
-                this.state.TipoReporte === "VentaRango"
-                  ? "pagos__tipo--comprobante--item--active"
-                  : "pagos__tipo--comprobante--item"
-              }
-              value={this.state.TipoReporte}
-              onClick={() => {
-                this.handleTipoReporte("VentaRango");
-              }}
-            >
-              Todas las Ventas
-            </button>
-            <button
-              type="button"
-              className={
-                this.state.TipoReporte === "Cliente"
-                  ? "pagos__tipo--comprobante--item--active"
-                  : "pagos__tipo--comprobante--item"
-              }
-              value={this.state.TipoReporte}
-              onClick={() => {
-                this.handleTipoReporte("Cliente");
-              }}
-            >
-              Por Cliente
-            </button>
-            <button
-              type="button"
-              className={
-                this.state.TipoReporte === "Modalidad"
-                  ? "pagos__tipo--comprobante--item--active"
-                  : "pagos__tipo--comprobante--item"
-              }
-              value={this.state.TipoReporte}
-              onClick={() => {
-                this.handleTipoReporte("Modalidad");
-              }}
-            >
-              Por Modalidad de Pago
-            </button>
-            <button
-              type="button"
-              className={
-                this.state.TipoReporte === "Sucursal"
-                  ? "pagos__tipo--comprobante--item--active"
-                  : "pagos__tipo--comprobante--item"
-              }
-              value={this.state.TipoReporte}
-              onClick={() => {
-                this.handleTipoReporte("Sucursal");
-              }}
-            >
-              Por Sucursal
-            </button>
-          </div>
-        </div>
-        {Reporte ? (
-          <div className="container mt-5">
-            {Reporte.length > 0 && (
-              <>
-                <div className="d-flex justify-content-between">
-                  <h4 className="align-self-center">
-                    {" "}
-                    Total Ventas: {TotalVentasRango} 
-                  </h4>
-                  <h4 className="align-self-center">
-                  {" "}
-                    Total Pagado: {ReporteTotalPagado}
-                  </h4>
-                  <h4 className="align-self-center">
-                  {" "}
-                    Total Redondeos: {ReporteTotalRedondeo}
-                  </h4>
 
-                  <div className="align-self-center mb-2">
-                    <button
-                      className="boton__Rojo"
-                      onClick={() => this.handleSavePDF(Reporte)}
-                      title="Descarga reporte mensual de Ventas en PDF"
-                    >
-                      {<i className="fas fa-file-pdf"></i>}
-                    </button>
-                    <ExcelFile
-                      element={
-                        <button
-                          className="boton__verdeOscuro ml-2"
-                          title="Descarga reporte de Ventas en EXCEL"
-                        >
-                          <i className="fas fa-file-excel"></i>
-                        </button>
-                      }
-                      filename="ReporteVentas"
-                    >
-                      <ExcelSheet
-                        dataSet={dataExport}
-                        name="Ventas"
-                      ></ExcelSheet>
-                    </ExcelFile>
-                  </div>
-                </div>
-              </>
-            )}
-            {OpcionFiltro === "Cliente" && (
-              <>
-                <h4>Selecciona el Cliente</h4>
-                <SelectSearch
-                  name="IdCliente"
-                  value={this.state.IdCliente}
-                  onChange={this.handleSelectCliente}
-                  options={this.listClientes(this.state.Clientes)}
-                  className="select-search-box"
-                  placeholder="Selecciona"
-                  required
-                />
-              </>
-            )}
-             {OpcionFiltro === "Sucursal" && (
-              <>
-                <h4>Selecciona la Sucursal</h4>
-                <SelectSearch
-                  name="IdSucursal"
-                  value={this.state.IdSucursal}
-                  onChange={this.handleSelectSucursal}
-                  options={this.listSucursales(this.state.listaSucursales)}
-                  className="select-search-box"
-                  placeholder="Selecciona"
-                  required
-                />
-              </>
-            )}
-            {OpcionFiltro === "Modalidad" && (
-              <>
-                <div className="input-group">
-                  <h4 className="mr-2">Selecciona una modalidad de pago:</h4>
-                  <div className="custom-control custom-radio mr-3 ">
-                    <input
-                      type="radio"
-                      className="custom-control-input"
-                      value={this.state.Contado}
-                      id={"ModalidadContado"}
-                      name="groupOfDefaultRadios1"
-                      checked={this.state.Contado === true}
-                      onClick={this.handleContado}
-                    />
-                    <label
-                      className="custom-control-label"
-                      htmlFor={"ModalidadContado"}
-                    >
-                      Contado
-                    </label>
-                  </div>
+    async getReporteTotalVentas(Ventas) {
+        try {
+            let ReporteTotalVentas = 0;
+            let ReporteTotalRedondeos = 0;
+            let ReporteTotalPagadoVentas = 0;
 
-                  <div className="custom-control custom-radio mr-3 ">
-                    <input
-                      type="radio"
-                      className="custom-control-input"
-                      value={this.state.Credito}
-                      id={"ModalidadCredito"}
-                      name="groupOfDefaultRadios1"
-                      checked={this.state.Credito === true}
-                      onClick={this.handleCredito}
-                    />
-                    <label
-                      className="custom-control-label"
-                      htmlFor={"ModalidadCredito"}
-                    >
-                      Crédito
-                    </label>
-                  </div>
-                </div>
-              </>
-            )}
-              
-            <ReactTable
-              id="ventas"
-              data={Reporte}
-              filterable
-              defaultFilterMethod={(filter, row) =>
-                String(row[filter.id]) === filter.value
-              }
-              columns={[
-                {
-                  columns: [
+            Ventas.forEach(element => {
+                ReporteTotalVentas += element.Total; //Sumatoria de todos los montos totales (sin redondeo)
+                ReporteTotalRedondeos += element.Redondeo; //Sumatoria de todos los redondeos
+                ReporteTotalPagadoVentas += element.TotalRedondeo; //Sumatoria de pago real (Incluye redondeo)
+            });
+
+
+            this.setState({
+                ReporteTotalVentas: ReporteTotalVentas.toLocaleString("en", {
+                    minimumFractionDigits: 4,
+                    maximumFractionDigits: 4
+                }),
+                ReporteTotalRedondeos: ReporteTotalRedondeos.toLocaleString("en", {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                }),
+                ReporteTotalPagadoVentas: ReporteTotalPagadoVentas.toLocaleString("en", {
+                    minimumFractionDigits: 4,
+                    maximumFractionDigits: 4
+                }),
+            });
+        } catch (error) {
+            this.setState({error, isLoading: false});
+        }
+    }
+
+    async getReporteVentasClienteRango(Inicio, Fin, IdCliente) {
+        try {
+            const response = await fetch(
+                `/api/ventas/reporte/cliente/fecha/${Inicio}/${Fin}/${IdCliente}`
+            );
+            const ReporteVentasClienteRango = await response.json();
+            this.setState({
+                ReporteVentasClienteRango: ReporteVentasClienteRango.respuesta,
+                isLoading: false
+            });
+
+            await this.getReporteTotalVentas(ReporteVentasClienteRango.respuesta);
+            return ReporteVentasClienteRango;
+        } catch (error) {
+            this.setState({error, isLoading: false});
+        }
+    }
+
+    async getReporteVentasModalidadPago(Inicio, Fin, IdModalidadPago) {
+        try {
+            const response = await fetch(
+                `/api/ventas/reporte/modalidad/fecha/${Inicio}/${Fin}/${IdModalidadPago}`
+            );
+            const ReporteVentasModalidadPago = await response.json();
+            this.setState({
+                ReporteVentasModalidadPago: ReporteVentasModalidadPago.respuesta,
+                isLoading: false
+            });
+            await this.getReporteTotalVentas(ReporteVentasModalidadPago.respuesta);
+            return ReporteVentasModalidadPago;
+        } catch (error) {
+            this.setState({error, isLoading: false});
+        }
+    }
+
+    async getClientes() {
+        try {
+            const response = await fetch(`/api/clientes/emp/`);
+            const Clientes = await response.json();
+            this.setState({
+                Clientes: Clientes[1],
+                isLoading: false
+            });
+            return Clientes;
+        } catch (error) {
+            this.setState({error, isLoading: false});
+        }
+    }
+
+    listClientes(Clientes) {
+        return Clientes.map(cliente => {
+            return {
+                name: cliente.NombreCliente.concat("-", cliente.NroTipoDocumento),
+                value: cliente.IdCliente
+            };
+        });
+    }
+
+    handleSelectCliente(e) {
+        this.setState({IdCliente: e.value});
+
+        let Inicio = moment(this.state.FechaInicio).format("YYYY-MM-DD");
+        let Fin = moment(this.state.FechaFin).format("YYYY-MM-DD");
+
+        this.getReporteVentasClienteRango(Inicio, Fin, e.value);
+    }
+
+    handleFechaInicio(e) {
+        this.setState({FechaInicio: e.target.value});
+
+        let Inicio = moment(e.target.value).format("YYYY-MM-DD");
+        let Fin = moment(this.state.FechaFin).format("YYYY-MM-DD");
+
+        let TipoReporte = this.state.TipoReporte;
+
+        if (TipoReporte === "VentaRango") {
+            this.getReporteVentasRango(Inicio, Fin);
+        }
+        if (TipoReporte === "Cliente") {
+            let IdCliente = this.state.IdCliente;
+            this.getReporteVentasClienteRango(Inicio, Fin, IdCliente);
+        }
+
+        if (TipoReporte === "Modalidad") {
+            let IdModalidadPago = this.state.Contado === true ? 1 : 2;
+            this.getReporteVentasModalidadPago(Inicio, Fin, IdModalidadPago);
+        }
+
+        if (TipoReporte === "Sucursal") {
+            let IdSucursal = this.state.IdSucursal;
+            this.getReporteVentasSucursal(Inicio, Fin, IdSucursal);
+        }
+    }
+
+    handleFechaFin(e) {
+        this.setState({FechaFin: e.target.value});
+
+        let Inicio = moment(this.state.FechaInicio).format("YYYY-MM-DD");
+        let Fin = moment(e.target.value).format("YYYY-MM-DD");
+
+        let TipoReporte = this.state.TipoReporte;
+
+        if (TipoReporte === "VentaRango") {
+            this.getReporteVentasRango(Inicio, Fin);
+        }
+
+        if (TipoReporte === "Cliente") {
+            let IdCliente = this.state.IdCliente;
+            this.getReporteVentasClienteRango(Inicio, Fin, IdCliente);
+        }
+
+        if (TipoReporte === "Modalidad") {
+            let IdModalidadPago = this.state.Contado === true ? 1 : 2;
+            this.getReporteVentasModalidadPago(Inicio, Fin, IdModalidadPago);
+        }
+        if (TipoReporte === "Sucursal") {
+            let IdSucursal = this.state.IdSucursal;
+            this.getReporteVentasSucursal(Inicio, Fin, IdSucursal);
+        }
+    }
+
+    handleTipoReporte(TipoReporte) {
+        this.setState({
+            TipoReporte: TipoReporte
+        });
+
+        let Inicio = moment(this.state.FechaInicio).format("YYYY-MM-DD");
+        let Fin = moment(this.state.FechaFin).format("YYYY-MM-DD");
+
+        if (TipoReporte === "VentaRango") {
+            this.getReporteVentasRango(Inicio, Fin);
+        }
+        if (TipoReporte === "Cliente") {
+            let IdCliente = this.state.IdCliente;
+            this.getReporteVentasClienteRango(Inicio, Fin, IdCliente);
+        }
+
+        if (TipoReporte === "Modalidad") {
+            let IdModalidadPago = this.state.Contado === true ? 1 : 2;
+            this.getReporteVentasModalidadPago(Inicio, Fin, IdModalidadPago);
+        }
+
+
+        if (TipoReporte === "Sucursal") {
+            let IdSucursal = this.state.IdSucursal;
+            this.getReporteVentasSucursal(Inicio, Fin, IdSucursal);
+        }
+    }
+
+    async handleContado() {
+        this.setState({
+            Contado: true,
+            Credito: false
+        });
+        let Inicio = moment(this.state.FechaInicio).format("YYYY-MM-DD");
+        let Fin = moment(this.state.FechaFin).format("YYYY-MM-DD");
+
+        let IdModalidadPago = 1;
+        this.getReporteVentasModalidadPago(Inicio, Fin, IdModalidadPago);
+    }
+
+    async handleCredito(e) {
+        this.setState({
+            Credito: true,
+            Contado: false
+        });
+
+        let Inicio = moment(this.state.FechaInicio).format("YYYY-MM-DD");
+        let Fin = moment(this.state.FechaFin).format("YYYY-MM-DD");
+
+        let IdModalidadPago = 2;
+        this.getReporteVentasModalidadPago(Inicio, Fin, IdModalidadPago);
+    }
+
+    handleSavePDF(Reporte) {
+        let Inicio = moment(this.state.FechaInicio).format("YYYY-MM-DD");
+        let Fin = moment(this.state.FechaFin).format("YYYY-MM-DD");
+
+        const mmPageSize = [700, 450];
+        const ptPageSize = mmPageSize.map(coord => coord * 2.83465);
+
+        let doc = new jsPDF({
+            orientation: "landscape",
+            format: ptPageSize
+        });
+        var pageHeight =
+            doc.internal.pageSize.height || doc.internal.pageSize.getHeight();
+        var pageWidth =
+            doc.internal.pageSize.width || doc.internal.pageSize.getWidth();
+        doc.setFontSize(14);
+        doc.text(`REPORTE DE VENTAS`, 80, 10);
+
+        Inicio == Fin ?
+            doc.text(`PERIODO: ${Inicio}`, 40, 20) :
+            doc.text(`PERIODO: ${Inicio} - ${Fin}`, 40, 20);
+        // console.log(this.state.ReporteVentasClienteRango[0].RazonSocial)
+        // //
+        this.state.TipoReporte == "Cliente" && this.state.IdCliente != null && this.state.ReporteVentasClienteRango.length > 0 ?
+            doc.text(`CLIENTE: ${this.state.ReporteVentasClienteRango[0].RazonSocial}`, 130, 20) :
+            doc.text(``, 130, 20)
+
+        this.state.TipoReporte == "Modalidad" ?
+            this.state.Credito == true ? doc.text(`MODALIDAD DE PAGO: CRÉDITO`, 130, 20) : doc.text(`MODALIDAD DE PAGO: CONTADO`, 130, 20)
+            : doc.text(``, 130, 20)
+        // console.log(this.state.ReporteVentasSucursal[0])
+        // //
+        this.state.TipoReporte == "Sucursal" && this.state.IdSucursal != null ?
+            doc.text(`SUCURSAL: ${this.state.ReporteVentasSucursal[0].Sucursal}`, 130, 20) :
+            doc.text(``, 130, 20)
+
+        console.log(Reporte)
+        doc.autoTable({
+            startY: 30,
+            body: Reporte,
+            theme: "plain",
+            styles: {lineWidth: 0.5},
+
+            head: [
+
+                [
                     // {
-                    //   Header: "Opciones",
-                    //   id: "IdRegistroVenta",
-                    //   accessor: d => d.IdRegistroVenta,
-                    //   filterMethod: (filter, rows) =>
-                    //     matchSorter(rows, filter.value, {
-                    //       keys: ["IdRegistroVenta"]
-                    //     }),
-                    //   Cell: f => {
-                    //     return (
-                    //       <div align="center">
-                    //         <button
-                    //           className="boton__outline-pequeno--c"
-                    //           onClick={props.handleVerVenta(
-                    //             f.original.IdRegistroVenta
-                    //           )}
-                    //         >
-                    //           {<i class="fas fa-money-check"></i>}
-                    //         </button>
-
-                    //         {/* <button
-                    //           className="btn btn-outline-success"
-                    //           onClick={props.handleEnviarVenta(
-                    //             f.original.IdRegistroVenta
-                    //           )}
-                    //         >
-                    //           {<i class="fas fa-file-import"></i>}
-                    //         </button> */}
-
-                    //         {/* <button
-                    //             IdRegistroVenta={f.value}
-                    //             value={f.original.IdRegistroVenta}
-                    //             type="button"
-                    //             className="btn btn-outline-danger ml-3"
-                    //           //   onClick={props.handleAnularVenta(f.original.IdRegistroVenta)}
-                    //           >
-                    //             {<i className="fas fa-trash-alt"></i>}
-                    //           </button> */}
-                    //       </div>
-                    //     );
-                    //   }
+                    //   content:
+                    //     "CUO",
+                    //   colSpan: 1,
+                    //   rowSpan : 2,
+                    //   styles: { halign: "center", valign: "middle", overflow: "linebreak", cellWidth: 50 }
                     // },
                     {
-                      Header: "Cliente",
-                      id: "RazonSocial",
-                      width: 250,
-                      accessor: d => d.RazonSocial,
-                      filterMethod: (filter, rows) =>
-                        matchSorter(rows, filter.value, {
-                          keys: ["RazonSocial"]
-                        }),
-                      filterAll: true,
-                      getProps: (state, rowInfo, column) => {
-                        return {
-                          style: {
-                            background:
-                              rowInfo && rowInfo.row.Estado === "ANULADA"
-                                ? "#ffcccc"
-                                : null
-                          }
-                        };
-                      }
+                        content: "FECHA DE EMISIÓN",
+                        colSpan: 1,
+                        // rowSpan : 2,
+                        styles: {halign: "center", valign: "middle", cellWidth: 32}
+                    },
+                    // {
+                    //   content: "FECHA DE VENCIMIENTO Y/O PAGO",
+                    //   colSpan: 1,
+                    //   rowSpan : 2,
+                    //   styles: { halign: "center", valign: "middle", cellWidth: 32 }
+                    // },
+                    {
+                        content: "TIPO DE COMPROBANTE",
+                        colSpan: 1,
+                        // rowSpan : 2,
+                        styles: {halign: "center", valign: "middle"}
                     },
                     {
-                      Header: "Fecha",
-                      id: "FechaEmision",
-                      accessor: d => d.FechaEmision,
-                      filterMethod: (filter, rows) =>
-                        matchSorter(rows, filter.value, {
-                          keys: ["FechaEmision"]
-                        }),
-                      filterAll: true,
-                      getProps: (state, rowInfo, column) => {
-                        return {
-                          style: {
-                            background:
-                              rowInfo && rowInfo.row.Estado === "ANULADA"
-                                ? "#ffcccc"
-                                : null
-                          }
-                        };
-                      }
+                        content: "SERIE",
+                        colSpan: 1,
+                        // rowSpan : 2,
+                        styles: {halign: "center", valign: "middle"}
                     },
                     {
-                      Header: "Sucursal",
-                      id: "Sucursal",
-                      accessor: d => d.Sucursal,
-                      filterMethod: (filter, rows) =>
-                        matchSorter(rows, filter.value, { keys: ["Sucursal"] }),
-                      filterAll: true,
-                      getProps: (state, rowInfo, column) => {
-                        return {
-                          style: {
-                            background:
-                              rowInfo && rowInfo.row.Estado === "ANULADA"
-                                ? "#ffcccc"
-                                : null
-                          }
-                        };
-                      }
+                        content: "NUMERO",
+                        colSpan: 1,
+                        // rowSpan : 2,
+                        styles: {halign: "center", valign: "middle"}
                     },
                     {
-                      Header: "Estado",
-                      id: "Estado",
-                      accessor: d => d.Estado,
-                      filterMethod: (filter, rows) =>
-                        matchSorter(rows, filter.value, {
-                          keys: ["Estado"]
-                        }),
-                      filterAll: true,
-                      getProps: (state, rowInfo, column) => {
-                        return {
-                          style: {
-                            background:
-                              rowInfo && rowInfo.row.Estado === "ANULADA"
-                                ? "#ffcccc"
-                                : null
-                          }
-                        };
-                      }
+                        content: "TIPO CLIENTE",
+                        colSpan: 1,
+                        // rowSpan : 2,
+                        styles: {halign: "center", valign: "middle"}
                     },
                     {
-                      Header: "EstadoCE",
-                      id: "EstadoCE",
-                      accessor: d => d.EstadoCE,
-                      filterMethod: (filter, rows) =>
-                        matchSorter(rows, filter.value, {
-                          keys: ["Estado"]
-                        }),
-                      filterAll: true,
-                      getProps: (state, rowInfo, column) => {
-                        return {
-                          style: {
-                            background:
-                              rowInfo && rowInfo.row.Estado === "ANULADA"
-                                ? "#ffcccc"
-                                : null
-                          }
-                        };
-                      }
+                        content: "NRO. CLIENTE",
+                        colSpan: 1,
+                        // rowSpan : 2,
+                        styles: {halign: "center", valign: "middle"}
                     },
                     {
-                      Header: "Modalidad Pago",
-                      id: "IdModalidadPago",
-                      accessor: d => d.IdModalidadPago,
-                      filterMethod: (filter, rows) =>
-                        matchSorter(rows, filter.value, {
-                          keys: ["IdModalidadPago"]
-                        }),
-                      filterAll: true,
-                      getProps: (state, rowInfo, column) => {
-                        return {
-                          style: {
-                            background:
-                              rowInfo && rowInfo.row.Estado === "ANULADA"
-                                ? "#ffcccc"
-                                : null
-                          }
-                        };
-                      }
+                        content: "RAZÓN SOCIAL",
+                        colSpan: 1,
+                        // rowSpan : 2,
+                        styles: {halign: "center", valign: "middle"}
+                    },
+
+                    {
+                        content: "MODALIDAD DE PAGO",
+                        colSpan: 1,
+                        // rowSpan : 2,
+                        styles: {halign: "center", valign: "middle"}
+                    },
+
+                    {
+                        content: "CANTIDAD DE DÍAS",
+                        colSpan: 1,
+                        // rowSpan : 2,
+                        styles: {halign: "center", valign: "middle"}
                     },
                     {
-                      Header: "Días Crédito",
-                      id: "CantidadDiasCredito",
-                      width:120,
-                      accessor: d => d.CantidadDiasCredito,
-                      filterMethod: (filter, rows) =>
-                        matchSorter(rows, filter.value, { keys: ["CantidadDiasCredito"] }),
-                      filterAll: true,
-                      getProps: (state, rowInfo, column) => {
-                        return {
-                          style: {
-                            background:
-                              rowInfo && rowInfo.row.Estado === "ANULADA"
-                                ? "#ffcccc"
-                                : null
-                          }
-                        };
-                      }
+                        content: "FECHA DE PAGO DEL CRÉDITO",
+                        colSpan: 1,
+                        // rowSpan : 2,
+                        styles: {halign: "center", valign: "middle"}
                     },
                     {
-                      Header: "Fecha de Pago",
-                      id: "FechaPago",
-                      width:120,
-                      accessor: d => d.FechaPago != '-' ? d.FechaPago : '-',
-                      filterMethod: (filter, rows) =>
-                        matchSorter(rows, filter.value, { keys: ["FechaPago"] }),
-                      filterAll: true,
-                      getProps: (state, rowInfo, column) => {
-                        return {
-                          style: {
-                            background:
-                              rowInfo && rowInfo.row.Estado === "ANULADA"
-                                ? "#ffcccc"
-                                : null
-                          }
-                        };
-                      }
+                        content: "ESTADO DEL COMPROBANTE",
+                        colSpan: 1,
+                        // rowSpan : 2,
+                        styles: {halign: "center", valign: "middle"}
                     },
                     {
-                      Header: "Tipo Comprobante",
-                      id: "TipoComprobante",
-                      accessor: d => d.TipoComprobante,
-                      filterMethod: (filter, rows) =>
-                        matchSorter(rows, filter.value, {
-                          keys: ["TipoComprobante"]
-                        }),
-                      filterAll: true,
-                      getProps: (state, rowInfo, column) => {
-                        return {
-                          style: {
-                            background:
-                              rowInfo && rowInfo.row.Estado === "ANULADA"
-                                ? "#ffcccc"
-                                : null
-                          }
-                        };
-                      }
+                        content: "EXPORTACIÓN",
+                        colSpan: 1,
+                        // rowSpan : 2,
+                        styles: {halign: "center", valign: "middle"}
                     },
                     {
-                      Header: "Serie",
-                      id: "Serie",
-                      accessor: d => d.Serie,
-                      filterMethod: (filter, rows) =>
-                        matchSorter(rows, filter.value, {
-                          keys: ["Serie"]
-                        }),
-                      filterAll: true,
-                      getProps: (state, rowInfo, column) => {
-                        return {
-                          style: {
-                            background:
-                              rowInfo && rowInfo.row.Estado === "ANULADA"
-                                ? "#ffcccc"
-                                : null
-                          }
-                        };
-                      }
+                        content: "GRAVADAS",
+                        colSpan: 1,
+                        // rowSpan : 2,
+                        styles: {halign: "center", valign: "middle"}
                     },
                     {
-                      Header: "Numero Comprobante",
-                      id: "NumeroComprobante",
-                      accessor: d => d.NumeroComprobante,
-                      filterMethod: (filter, rows) =>
-                        matchSorter(rows, filter.value, {
-                          keys: ["NumeroComprobante"]
-                        }),
-                      filterAll: true,
-                      getProps: (state, rowInfo, column) => {
-                        return {
-                          style: {
-                            background:
-                              rowInfo && rowInfo.row.Estado === "ANULADA"
-                                ? "#ffcccc"
-                                : null
-                          }
-                        };
-                      }
+                        content: "EXONERADAS",
+                        colSpan: 1,
+                        // rowSpan : 2,
+                        styles: {halign: "center", valign: "middle"}
                     },
                     {
-                      Header: "Moneda",
-                      id: "Abreviatura",
-                      accessor: d => d.Abreviatura,
-                      filterMethod: (filter, rows) =>
-                        matchSorter(rows, filter.value, {
-                          keys: ["Abreviatura"]
-                        }),
-                      filterAll: true,
-                      getProps: (state, rowInfo, column) => {
-                        return {
-                          style: {
-                            background:
-                              rowInfo && rowInfo.row.Estado === "ANULADA"
-                                ? "#ffcccc"
-                                : null
-                          }
-                        };
-                      }
+                        content: "INAFECTAS",
+                        colSpan: 1,
+                        // rowSpan : 2,
+                        styles: {halign: "center", valign: "middle"}
                     },
                     {
-                      Header: "Total",
-                      id: "Total",
-                      accessor: d =>
-                        d.Total.toLocaleString("en", {
-                          minimumFractionDigits: 2,
-                          maximumFractionDigits: 2
-                        }),
-                      filterMethod: (filter, rows) =>
-                        matchSorter(rows, filter.value, {
-                          keys: ["Total"]
-                        }),
-                      filterAll: true,
-                      getProps: (state, rowInfo, column) => {
-                        return {
-                          style: {
-                            textAlign: "right",
-                            background:
-                              rowInfo && rowInfo.row.Estado === "ANULADA"
-                                ? "#ffcccc"
-                                : null
-                          }
-                        };
-                      }
+                        content: "ISC",
+                        colSpan: 1,
+                        // rowSpan : 2,
+                        styles: {halign: "center", valign: "middle"}
                     },
                     {
-                      Header: "Redondeo",
-                      id: "Redondeo",
-                      accessor: d => d.Redondeo.toLocaleString("en", { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
-                      filterMethod: (filter, rows) =>
-                        matchSorter(rows, filter.value, {
-                          keys: ["Redondeo"]
-                        }),
-                      filterAll: true,
-                      getProps: (state, rowInfo, column) => {
-                        return {
-                          style: {
-                            textAlign: "right",
-                            background:
-                              rowInfo && rowInfo.row.Estado === "ANULADA"
-                                ? "#ffcccc"
-                                : null
-                          }
-                        };
-                      }
+                        content: "IGV Y/O IPM",
+                        // rowSpan : 2,
+                        colSpan: 1,
+                        styles: {halign: "center", valign: "middle"}
+                    },
+                    // {
+                    //   content: "ISC",
+                    //   colSpan: 1,
+                    //   rowSpan : 2,
+                    //   styles: { halign: "center", valign: "middle" }
+                    // },
+                    {
+                        content: "ICBPER",
+                        colSpan: 1,
+                        // rowSpan : 2,
+                        styles: {halign: "center", valign: "middle"}
                     },
                     {
-                      Header: "TotalRedondeo",
-                      id: "TotalRedondeo",
-                      accessor: d => d.TotalRedondeo.toLocaleString("en", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) ? d.TotalRedondeo.toLocaleString("en", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : 0.0,
-                      filterMethod: (filter, rows) =>
-                        matchSorter(rows, filter.value, {
-                          keys: ["TotalRedondeo"]
-                        }),
-                      filterAll: true,
-                      getProps: (state, rowInfo, column) => {
-                        return {
-                          style: {
-                            textAlign: "right",
-                            background:
-                              rowInfo && rowInfo.row.Estado === "ANULADA"
-                                ? "#ffcccc"
-                                : null
-                          }
-                        };
-                      }
+                        content: "TOTAL",
+                        colSpan: 1,
+                        // rowSpan : 2,
+                        styles: {halign: "center", valign: "middle", cellWidth: 32}
                     },
                     {
-                      Header: "Gravadas",
-                      id: "Gravadas",
-                      accessor: d =>
-                        d.Gravadas.toLocaleString("en", {
-                          minimumFractionDigits: 2,
-                          maximumFractionDigits: 2
-                        }),
-                      filterMethod: (filter, rows) =>
-                        matchSorter(rows, filter.value, {
-                          keys: ["Gravadas"]
-                        }),
-                      filterAll: true,
-                      getProps: (state, rowInfo, column) => {
-                        return {
-                          style: {
-                            textAlign: "right",
-                            background:
-                              rowInfo && rowInfo.row.Estado === "ANULADA"
-                                ? "#ffcccc"
-                                : null
-                          }
-                        };
-                      }
+                        content: "REDONDEO",
+                        colSpan: 1,
+                        // rowSpan : 2,
+                        styles: {halign: "center", valign: "middle", cellWidth: 32}
                     },
                     {
-                      Header: "Exoneradas",
-                      id: "Exoneradas",
-                      accessor: d =>
-                        d.Exoneradas.toLocaleString("en", {
-                          minimumFractionDigits: 2,
-                          maximumFractionDigits: 2
-                        }),
-                      filterMethod: (filter, rows) =>
-                        matchSorter(rows, filter.value, {
-                          keys: ["Exoneradas"]
-                        }),
-                      filterAll: true,
-                      getProps: (state, rowInfo, column) => {
-                        return {
-                          style: {
-                            textAlign: "right",
-                            background:
-                              rowInfo && rowInfo.row.Estado === "ANULADA"
-                                ? "#ffcccc"
-                                : null
-                          }
-                        };
-                      }
+                        content: "TOTAL REDONDEO",
+                        colSpan: 1,
+                        // rowSpan : 2,
+                        styles: {halign: "center", valign: "middle", cellWidth: 32}
                     },
                     {
-                      Header: "Inafectas",
-                      id: "Inafectas",
-                      accessor: d =>
-                        d.Inafectas.toLocaleString("en", {
-                          minimumFractionDigits: 2,
-                          maximumFractionDigits: 2
-                        }),
-                      filterMethod: (filter, rows) =>
-                        matchSorter(rows, filter.value, {
-                          keys: ["Inafectas"]
-                        }),
-                      filterAll: true,
-                      getProps: (state, rowInfo, column) => {
-                        return {
-                          style: {
-                            textAlign: "right",
-                            background:
-                              rowInfo && rowInfo.row.Estado === "ANULADA"
-                                ? "#ffcccc"
-                                : null
-                          }
-                        };
-                      }
+                        content: "TIPO DE CAMBIO",
+                        colSpan: 1,
+                        // rowSpan : 2,
+                        styles: {halign: "center", valign: "middle"}
                     },
                     {
-                      Header: "IGV",
-                      id: "IGV",
-                      accessor: d =>
-                        d.IGV.toLocaleString("en", {
-                          minimumFractionDigits: 2,
-                          maximumFractionDigits: 2
-                        }),
-                      filterMethod: (filter, rows) =>
-                        matchSorter(rows, filter.value, {
-                          keys: ["IGV"]
-                        }),
-                      filterAll: true,
-                      getProps: (state, rowInfo, column) => {
-                        return {
-                          style: {
-                            textAlign: "right",
-                            background:
-                              rowInfo && rowInfo.row.Estado === "ANULADA"
-                                ? "#ffcccc"
-                                : null
-                          }
-                        };
-                      }
+                        content: "FECHA COMPROBANTE MODIFICADO",
+                        colSpan: 1,
+                        // rowSpan : 2,
+                        styles: {halign: "center", valign: "middle"}
                     },
                     {
-                      Header: "ICBPER",
-                      id: "ICBPER",
-                      accessor: d =>
-                        d.ICBPER.toLocaleString("en", {
-                          minimumFractionDigits: 2,
-                          maximumFractionDigits: 2
-                        }),
-                      filterMethod: (filter, rows) =>
-                        matchSorter(rows, filter.value, {
-                          keys: ["ICBPER"]
-                        }),
-                      filterAll: true,
-                      getProps: (state, rowInfo, column) => {
-                        return {
-                          style: {
-                            textAlign: "right",
-                            background:
-                              rowInfo && rowInfo.row.Estado === "ANULADA"
-                                ? "#ffcccc"
-                                : null
-                          }
-                        };
-                      }
+                        content: "CODIGO",
+                        colSpan: 1,
+                        // rowSpan : 2,
+                        styles: {halign: "center", valign: "middle"}
                     },
                     {
-                      Header: "Descuento",
-                      id: "DescuentoTotal",
-                      accessor: d =>
-                        d.DescuentoTotal.toLocaleString("en", {
-                          minimumFractionDigits: 2,
-                          maximumFractionDigits: 2
-                        }),
-                      filterMethod: (filter, rows) =>
-                        matchSorter(rows, filter.value, {
-                          keys: ["DescuentoTotal"]
-                        }),
-                      filterAll: true,
-                      getProps: (state, rowInfo, column) => {
-                        return {
-                          style: {
-                            textAlign: "right",
-                            background:
-                              rowInfo && rowInfo.row.Estado === "ANULADA"
-                                ? "#ffcccc"
-                                : null
-                          }
-                        };
-                      }
-                    }
-                  ]
+                        content: "SERIE",
+                        colSpan: 1,
+                        // rowSpan : 2,
+                        styles: {halign: "center", valign: "middle"}
+                    },
+                    {
+                        content: "NUMERO",
+                        colSpan: 1,
+                        // rowSpan : 2,
+                        styles: {halign: "center", valign: "middle"}
+                    },
+                ]
+            ],
+
+            columnStyles: {
+                text: {
+                    cellWidth: "wrap",
+                    overflow: "linebreak",
+                    halign: "right",
+                    valign: "middle"
+                },
+                // CodigoUnicoOperacion: {
+                //   cellWidth: 20,
+                //   halign: "right",
+                //   valign: "middle",
+                //   overflow: "linebreak"
+                // },
+                FechaEmision: {
+                    cellWidth: 20,
+                    halign: "right",
+                    valign: "middle",
+                    overflow: "linebreak"
+                },
+                // FechaVencimiento: {
+                //   cellWidth: 28,
+                //   halign: "right",
+                //   valign: "middle",
+                //   overflow: "linebreak"
+                // },
+                TipoComprobante: {
+                    cellWidth: 20,
+                    halign: "right"
+                },
+                Serie: {
+                    cellWidth: 15,
+                    halign: "right"
+                },
+                NumeroComprobante: {
+                    cellWidth: 20,
+                    halign: "right"
+                },
+                TipoDocumentoCliente: {
+                    cellWidth: 20,
+                    halign: "right"
+                },
+                NroTipoDocumentoCliente: {
+                    cellWidth: 30,
+                    halign: "right"
+                },
+                RazonSocial: {
+                    cellWidth: 80,
+                    halign: "right"
+                },
+
+                IdModalidadPago: {
+                    cellWidth: 25,
+                    halign: "right",
+                    valign: "middle",
+                    overflow: "linebreak"
+                },
+                CantidadDiasCredito: {
+                    cellWidth: 20,
+                    halign: "right",
+                    valign: "middle",
+                    overflow: "linebreak"
+                },
+                FechaPago: {
+                    cellWidth: 25,
+                    halign: "right",
+                    valign: "middle",
+                    overflow: "linebreak"
+                },
+                EstadoCE: {
+                    cellWidth: 25,
+                    halign: "right",
+                    valign: "middle",
+                    overflow: "linebreak"
+                },
+
+                Exportacion: {
+                    cellWidth: 20,
+                    halign: "right"
+                },
+                Gravadas: {
+                    cellWidth: 20,
+                    halign: "right"
+                },
+                Exoneradas: {
+                    cellWidth: 20,
+                    halign: "right"
+                },
+                Inafectas: {
+                    cellWidth: 20,
+                    halign: "right"
+                },
+                ISC: {
+                    cellWidth: 20,
+                    halign: "right"
+                },
+                IGV: {
+                    cellWidth: 20,
+                    halign: "right"
+                },
+                ICBPER: {
+                    cellWidth: 20,
+                    halign: "right"
+                },
+                Total: {
+                    cellWidth: 15,
+                    halign: "right"
+                },
+                Redondeo: {
+                    cellWidth: 15,
+                    halign: "right"
+                },
+                TotalRedondeo: {
+                    cellWidth: 15,
+                    halign: "right"
+                },
+                TipoCambio: {
+                    cellWidth: 15,
+                    halign: "right"
+                },
+                FechaComprobanteModificado: {
+                    cellWidth: 30,
+                    halign: "right"
+                },
+                CodigoTipoComprobanteModificado: {
+                    cellWidth: 20,
+                    halign: "right"
+                },
+                SerieComprobanteModificado: {
+                    cellWidth: 20,
+                    halign: "right"
+                },
+                NumeroComprobanteModificado: {
+                    cellWidth: 30,
+                    halign: "right"
                 }
-              ]}
-              defaultPageSize={10}
-              className="-striped -highlight"
-              previousText="Anterior"
-              nextText="Siguiente"
-              noDataText="No se encontraron registros"
-              loadingText="Cargando..."
-              ofText="de"
-              rowsText="filas"
-              pageText="Página"
-              pageSizeOptions={[10, 20, 25, 50, 100]}
-            />
-          </div>
-        ) : (
-          <div>Cargando Ventas</div>
-        )}
-      </>
-    );
-  }
+            },
+            columns: [
+                // { header: "CUO", dataKey: "CodigoUnicoOperacion" },
+                {header: "EMISIÓN", dataKey: "FechaEmision"},
+                // { header: "VENCIMIENTO", dataKey: "FechaVencimiento" },
+                {header: "TIPO COMPROB.", dataKey: "TipoComprobante"},
+                {header: "SERIE", dataKey: "Serie"},
+                {header: "NÚMERO", dataKey: "NumeroComprobante"},
+                {header: "TIPO CLIENTE", dataKey: "TipoDocumentoCliente"},
+                {
+                    header: "NRO. DOCUMENTO",
+                    dataKey: "NroTipoDocumentoCliente"
+                },
+                {header: "RAZÓN SOCIAL", dataKey: "RazonSocial"},
+                {header: "MODALIDAD DE PAGO", dataKey: "IdModalidadPago"},
+                {header: "DIAS DE CREDITO", dataKey: "CantidadDiasCredito"},
+                {header: "FECHA DE PAGO DEL CREDITO", dataKey: "FechaPago"},
+                {header: "ESTADO DEL COMPROBANTE", dataKey: "EstadoCE"},
+                {header: "EXPORTACIÓN", dataKey: "Exportacion"},
+                {header: "GRAVADAS", dataKey: "Gravadas"},
+                {header: "EXONERADAS", dataKey: "Exoneradas"},
+                {header: "INAFECTAS", dataKey: "Inafectas"},
+                {header: "ISC", dataKey: "ISC"},
+                {header: "IGV", dataKey: "IGV"},
+                {header: "ICBPER", dataKey: "ICBPER"},
+                {header: "TOTAL", dataKey: "Total"},
+                {header: "REDONDEO", dataKey: "Redondeo"},
+                {header: "TOTAL REDONDEO", dataKey: "TotalRedondeo"},
+                {header: "TIPO CAMBIO", dataKey: "TipoCambio"},
+                {
+                    header: "FECHA COMPROBANTE MODIFICADO",
+                    dataKey: "FechaComprobanteModificado"
+                },
+                {
+                    header: "CODIGO",
+                    dataKey: "CodigoTipoComprobanteModificado"
+                },
+                {
+                    header: "SERIE",
+                    dataKey: "SerieComprobanteModificado"
+                },
+                {
+                    header: "NUMERO",
+                    dataKey: "NumeroComprobanteModificado"
+                }
+            ]
+        });
+        let finalTable = doc.autoTable.previous.finalY;
+        console.log(this.state.ReporteTotalVentas, " - ", this.state.ReporteTotalRedondeos)
+        doc.setFontSize(12);
+        doc.setFontStyle("bold")
+        doc.setFontType("bold");
+        doc.text(`TOTAL DE VENTAS:         S/. ${this.state.ReporteTotalVentas}`, 15, finalTable + 10) //pageWidth -90
+        doc.text(`TOTAL PAGADO:              S/. ${this.state.ReporteTotalPagadoVentas}`, 15, finalTable + 20) //pageWidth -90
+        doc.text(`TOTAL DE REDONDEO:   S/.   ${this.state.ReporteTotalRedondeos}`, 15, finalTable + 30) //pageWidth -90
+        doc.setFontSize(10);
+        doc.setFontType("italic");
+        doc.text("Contatrib ERP", pageWidth - 7, pageHeight - 7, "right");
+
+        doc.save("ReporteVentas.pdf");
+    }
+
+    getDataExportExcel(dataSet) {
+        return [
+            {
+                columns: [
+                    // {
+                    //   title: "CodigoUnicoOperacion",
+                    //   width: { wpx: 90 }
+                    // },
+                    {
+                        title: "Fecha Emision",
+                        width: {wpx: 100}
+                    },
+                    // {
+                    //   title: "FechaVencimiento",
+                    //   width: { wpx: 100 }
+                    // },
+                    {
+                        title: "Tipo Comprobante",
+                        width: {wpx: 100}
+                    },
+                    {
+                        title: "Serie",
+                        width: {wpx: 60}
+                    },
+                    {
+                        title: "Numero Comprobante",
+                        width: {wpx: 100}
+                    },
+                    {
+                        title: "Nro Tipo Documento Cliente",
+                        width: {wpx: 120}
+                    },
+                    {
+                        title: "RazonSocial",
+                        width: {wpx: 300}
+                    },
+                    {
+                        title: "Estado",
+                        width: {wpx: 300}
+                    },
+                    {
+                        title: "Modalidad",
+                        width: {wpx: 300}
+                    },
+                    {
+                        title: "Días crédito",
+                        width: {wpx: 300}
+                    },
+                    {
+                        title: "Fecha de Pago",
+                        width: {wpx: 300}
+                    },
+                    {
+                        title: "Exportacion",
+                        width: {wpx: 100}
+                    },
+                    {
+                        title: "Gravadas",
+                        width: {wpx: 100}
+                    },
+                    {
+                        title: "Exoneradas",
+                        width: {wpx: 100}
+                    },
+                    {
+                        title: "Inafectas",
+                        width: {wpx: 100}
+                    },
+                    {
+                        title: "ISC",
+                        width: {wpx: 100}
+                    },
+                    {
+                        title: "IGV",
+                        width: {wpx: 100}
+                    },
+                    {
+                        title: "ICBPER",
+                        width: {wpx: 100}
+                    },
+                    {
+                        title: "Total",
+                        width: {wpx: 100}
+                    },
+                    {
+                        title: "Redondeo",
+                        width: {wpx: 100}
+                    },
+                    {
+                        title: "Total Redondeado",
+                        width: {wpx: 100}
+                    },
+                    // {
+                    //   title: "CodigoTipoComprobanteModificado",
+                    //   width: { wpx: 100 }
+                    // },
+                    // {
+                    //   title: "SerieComprobanteModificado",
+                    //   width: { wpx: 100 }
+                    // },
+                    // {
+                    //   title: "NumeroComprobanteModificado",
+                    //   width: { wpx: 100 }
+                    // }
+                ],
+
+                data: dataSet.map(row => {
+                    return [
+                        // {
+                        //   value: row.CodigoUnicoOperacion,
+                        //   style: {
+                        //     fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+                        //   }
+                        // },
+                        {
+                            value: row.FechaEmision,
+                            style: {
+                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                            }
+                        },
+                        // {
+                        //   value: row.FechaVencimiento,
+                        //   style: {
+                        //     fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+                        //   }
+                        // },
+                        {
+                            value: row.TipoComprobante,
+                            style: {
+                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                            }
+                        },
+                        {
+                            value: row.Serie,
+                            style: {
+                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                            }
+                        },
+                        {
+                            value: row.NumeroComprobante,
+                            style: {
+                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                            }
+                        },
+                        {
+                            value: row.NroTipoDocumento,
+                            style: {
+                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                            }
+                        },
+                        {
+                            value: row.RazonSocial,
+                            style: {
+                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                            }
+                        },
+                        {
+                            value: row.EstadoCE,
+                            style: {
+                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                            }
+                        },
+                        {
+                            value: row.IdModalidadPago,
+                            style: {
+                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                            }
+                        },
+                        {
+                            value: row.CantidadDiasCredito,
+                            style: {
+                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                            }
+                        },
+                        {
+                            value: row.FechaPago,
+                            style: {
+                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                            }
+                        },
+                        {
+                            value: row.Exportacion || 0.0,
+                            style: {
+                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                            }
+                        },
+                        {
+                            value: row.Gravadas || 0.0,
+                            style: {
+                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                            }
+                        },
+                        {
+                            value: row.Exoneradas || 0.0,
+                            style: {
+                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                            }
+                        },
+                        {
+                            value: row.Inafectas || 0.0,
+                            style: {
+                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                            }
+                        },
+                        {
+                            value: row.ISC || 0.0,
+                            style: {
+                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                            }
+                        },
+                        {
+                            value: row.IGV || 0.0,
+                            style: {
+                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                            }
+                        },
+                        {
+                            value: row.ICBPER || 0.0,
+                            style: {
+                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                            }
+                        },
+                        {
+                            value: row.Total || 0.0,
+                            style: {
+                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                            }
+                        },
+                        {
+                            value: row.Redondeo,
+                            style: {
+                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                            }
+                        },
+                        {
+                            value: row.TotalRedondeo,
+                            style: {
+                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                            }
+                        }
+                        // {
+                        //   value: row.CodigoTipoComprobanteModificado,
+                        //   style: {
+                        //     fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+                        //   }
+                        // },
+                        // {
+                        //   value: row.SerieComprobanteModificado,
+                        //   style: {
+                        //     fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+                        //   }
+                        // },
+                        // {
+                        //   value: row.NumeroComprobanteModificado,
+                        //   style: {
+                        //     fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+                        //   }
+                        // }
+                    ];
+                })
+            },
+            {
+                columns: [
+                    {
+                        title: "TOTAL DE VENTAS",
+                        width: {wpx: 100}
+                    },
+                    {
+                        title: "TOTAL PAGADO",
+                        width: {wpx: 100}
+                    },
+                    {
+                        title: "REDONDEO",
+                        width: {wpx: 60}
+                    }
+                ],
+
+                data: [
+                    [
+                        {
+                            value: this.state.ReporteTotalVentas,
+                            style: {
+                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                            }
+                        },
+                        {
+                            value: this.state.ReporteTotalPagadoVentas,
+                            style: {
+                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                            }
+                        },
+                        {
+                            value: this.state.ReporteTotalRedondeos,
+                            style: {
+                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                            }
+                        }
+                    ],
+
+                ]
+            }
+        ];
+    }
+
+    onClickDetalleVenta(props) {
+        this.props.history.push(`/detalleregistroventas/${props.original.IdRegistroVenta}`);
+        return <Redirect to={`/detalleregistroventas/${props.original.IdRegistroVenta}`}/>
+    }
+
+    render() {
+        let OpcionFiltro = null;
+
+        OpcionFiltro = this.state.TipoReporte;
+
+        let Reporte = null;
+
+        let TotalVentasRango = this.state.ReporteTotalVentas;
+        let ReporteTotalPagado = this.state.ReporteTotalPagadoVentas;
+        let ReporteTotalRedondeo = this.state.ReporteTotalRedondeos;
+
+        if (OpcionFiltro === "Cliente") {
+            Reporte = this.state.ReporteVentasClienteRango;
+        }
+        if (OpcionFiltro === "VentaRango") {
+            Reporte = this.state.ReporteVentasRango;
+        }
+        if (OpcionFiltro === "Modalidad") {
+            Reporte = this.state.ReporteVentasModalidadPago;
+        }
+        if (OpcionFiltro === "Sucursal") {
+            Reporte = this.state.ReporteVentasSucursal;
+        }
+        if (Reporte) {
+            var dataExport = this.getDataExportExcel(Reporte);
+        }
+        const styleCalendar = {
+            border: "0.5px solid #acacac",
+            borderRadius: "25px",
+            outline: "none",
+            flexBasis: "50%",
+            alignSelf: "center"
+        };
+        return (
+            <>
+                <BotonCancelar
+                    to="/registrosventas"
+                    title="Lista de Ventas"
+                    tabindex="0"
+                    className="mt-5 ml-5"
+                ></BotonCancelar>
+                <h4 className="mt-5" align="center">
+                    Selecciona las opciones del reporte personalizado de Ventas
+                </h4>
+                <div
+                    className="d-flex justify-content-center"
+                    style={{width: "40%", marginLeft: "30%"}}
+                >
+                    <span className="align-self-center">Inicio: </span>
+                    <input
+                        type="date"
+                        onChange={this.handleFechaInicio}
+                        value={this.state.FechaInicio}
+                        className="input__linea mr-1 mt-3 mb-3"
+                        style={styleCalendar}
+                    />
+                    <span className="align-self-center">Fin: </span>
+                    <input
+                        type="date"
+                        onChange={this.handleFechaFin}
+                        value={this.state.FechaFin}
+                        className="input__linea mr-1 mt-3 mb-3"
+                        style={styleCalendar}
+                    />
+                </div>
+                <div
+                    style={{width: "100%"}}
+                    className="d-flex justify-content-center"
+                >
+                    <div className="pagos__tipo--comprobante" style={{width: "50%"}}>
+                        <button
+                            type="button"
+                            className={
+                                this.state.TipoReporte === "VentaRango"
+                                    ? "pagos__tipo--comprobante--item--active"
+                                    : "pagos__tipo--comprobante--item"
+                            }
+                            value={this.state.TipoReporte}
+                            onClick={() => {
+                                this.handleTipoReporte("VentaRango");
+                            }}
+                        >
+                            Todas las Ventas
+                        </button>
+                        <button
+                            type="button"
+                            className={
+                                this.state.TipoReporte === "Cliente"
+                                    ? "pagos__tipo--comprobante--item--active"
+                                    : "pagos__tipo--comprobante--item"
+                            }
+                            value={this.state.TipoReporte}
+                            onClick={() => {
+                                this.handleTipoReporte("Cliente");
+                            }}
+                        >
+                            Por Cliente
+                        </button>
+                        <button
+                            type="button"
+                            className={
+                                this.state.TipoReporte === "Modalidad"
+                                    ? "pagos__tipo--comprobante--item--active"
+                                    : "pagos__tipo--comprobante--item"
+                            }
+                            value={this.state.TipoReporte}
+                            onClick={() => {
+                                this.handleTipoReporte("Modalidad");
+                            }}
+                        >
+                            Por Modalidad de Pago
+                        </button>
+                        <button
+                            type="button"
+                            className={
+                                this.state.TipoReporte === "Sucursal"
+                                    ? "pagos__tipo--comprobante--item--active"
+                                    : "pagos__tipo--comprobante--item"
+                            }
+                            value={this.state.TipoReporte}
+                            onClick={() => {
+                                this.handleTipoReporte("Sucursal");
+                            }}
+                        >
+                            Por Sucursal
+                        </button>
+                    </div>
+                </div>
+                {Reporte ? (
+                    <div className="container mt-5">
+                        {Reporte.length > 0 && (
+                            <>
+                                <div className="d-flex justify-content-between">
+                                    <h4 className="align-self-center">
+                                        {" "}
+                                        Total Ventas: {TotalVentasRango}
+                                    </h4>
+                                    <h4 className="align-self-center">
+                                        {" "}
+                                        Total Pagado: {ReporteTotalPagado}
+                                    </h4>
+                                    <h4 className="align-self-center">
+                                        {" "}
+                                        Total Redondeos: {ReporteTotalRedondeo}
+                                    </h4>
+
+                                    <div className="align-self-center mb-2">
+                                        <button
+                                            className="boton__Rojo"
+                                            onClick={() => this.handleSavePDF(Reporte)}
+                                            title="Descarga reporte mensual de Ventas en PDF"
+                                        >
+                                            {<i className="fas fa-file-pdf"></i>}
+                                        </button>
+                                        <ExcelFile
+                                            element={
+                                                <button
+                                                    className="boton__verdeOscuro ml-2"
+                                                    title="Descarga reporte de Ventas en EXCEL"
+                                                >
+                                                    <i className="fas fa-file-excel"></i>
+                                                </button>
+                                            }
+                                            filename="ReporteVentas"
+                                        >
+                                            <ExcelSheet
+                                                dataSet={dataExport}
+                                                name="Ventas"
+                                            ></ExcelSheet>
+                                        </ExcelFile>
+                                    </div>
+                                </div>
+                            </>
+                        )}
+                        {OpcionFiltro === "Cliente" && (
+                            <>
+                                <h4>Selecciona el Cliente</h4>
+                                <SelectSearch
+                                    name="IdCliente"
+                                    value={this.state.IdCliente}
+                                    onChange={this.handleSelectCliente}
+                                    options={this.listClientes(this.state.Clientes)}
+                                    className="select-search-box"
+                                    placeholder="Selecciona"
+                                    required
+                                />
+                            </>
+                        )}
+                        {OpcionFiltro === "Sucursal" && (
+                            <>
+                                <h4>Selecciona la Sucursal</h4>
+                                <SelectSearch
+                                    name="IdSucursal"
+                                    value={this.state.IdSucursal}
+                                    onChange={this.handleSelectSucursal}
+                                    options={this.listSucursales(this.state.listaSucursales)}
+                                    className="select-search-box"
+                                    placeholder="Selecciona"
+                                    required
+                                />
+                            </>
+                        )}
+                        {OpcionFiltro === "Modalidad" && (
+                            <>
+                                <div className="input-group">
+                                    <h4 className="mr-2">Selecciona una modalidad de pago:</h4>
+                                    <div className="custom-control custom-radio mr-3 ">
+                                        <input
+                                            type="radio"
+                                            className="custom-control-input"
+                                            value={this.state.Contado}
+                                            id={"ModalidadContado"}
+                                            name="groupOfDefaultRadios1"
+                                            checked={this.state.Contado === true}
+                                            onClick={this.handleContado}
+                                        />
+                                        <label
+                                            className="custom-control-label"
+                                            htmlFor={"ModalidadContado"}
+                                        >
+                                            Contado
+                                        </label>
+                                    </div>
+
+                                    <div className="custom-control custom-radio mr-3 ">
+                                        <input
+                                            type="radio"
+                                            className="custom-control-input"
+                                            value={this.state.Credito}
+                                            id={"ModalidadCredito"}
+                                            name="groupOfDefaultRadios1"
+                                            checked={this.state.Credito === true}
+                                            onClick={this.handleCredito}
+                                        />
+                                        <label
+                                            className="custom-control-label"
+                                            htmlFor={"ModalidadCredito"}
+                                        >
+                                            Crédito
+                                        </label>
+                                    </div>
+                                </div>
+                            </>
+                        )}
+
+                        <ReactTable
+                            id="ventas"
+                            data={Reporte}
+                            filterable
+                            defaultFilterMethod={(filter, row) =>
+                                String(row[filter.id]) === filter.value
+                            }
+                            columns={[
+                                {
+                                    Header: "Info",
+                                    width: 50,
+                                    Cell: props => (
+                                        <span onClick={() => this.onClickDetalleVenta(props)}>
+                                            <i className="fas fa-money-check"/>
+                                        </span>
+                                    )
+                                },
+                                {
+                                    columns: [
+                                        {
+                                            Header: "Cliente",
+                                            id: "RazonSocial",
+                                            width: 250,
+                                            accessor: d => d.RazonSocial,
+                                            filterMethod: (filter, rows) =>
+                                                matchSorter(rows, filter.value, {
+                                                    keys: ["RazonSocial"]
+                                                }),
+                                            filterAll: true,
+                                            getProps: (state, rowInfo, column) => {
+                                                return {
+                                                    style: {
+                                                        background:
+                                                            rowInfo && rowInfo.row.Estado === "ANULADA"
+                                                                ? "#ffcccc"
+                                                                : null
+                                                    }
+                                                };
+                                            }
+                                        },
+                                        {
+                                            Header: "Fecha",
+                                            id: "FechaEmision",
+                                            accessor: d => d.FechaEmision,
+                                            filterMethod: (filter, rows) =>
+                                                matchSorter(rows, filter.value, {
+                                                    keys: ["FechaEmision"]
+                                                }),
+                                            filterAll: true,
+                                            getProps: (state, rowInfo, column) => {
+                                                return {
+                                                    style: {
+                                                        background:
+                                                            rowInfo && rowInfo.row.Estado === "ANULADA"
+                                                                ? "#ffcccc"
+                                                                : null
+                                                    }
+                                                };
+                                            }
+                                        },
+                                        {
+                                            Header: "Sucursal",
+                                            id: "Sucursal",
+                                            accessor: d => d.Sucursal,
+                                            filterMethod: (filter, rows) =>
+                                                matchSorter(rows, filter.value, {keys: ["Sucursal"]}),
+                                            filterAll: true,
+                                            getProps: (state, rowInfo, column) => {
+                                                return {
+                                                    style: {
+                                                        background:
+                                                            rowInfo && rowInfo.row.Estado === "ANULADA"
+                                                                ? "#ffcccc"
+                                                                : null
+                                                    }
+                                                };
+                                            }
+                                        },
+                                        {
+                                            Header: "Estado",
+                                            id: "Estado",
+                                            accessor: d => d.Estado,
+                                            filterMethod: (filter, rows) =>
+                                                matchSorter(rows, filter.value, {
+                                                    keys: ["Estado"]
+                                                }),
+                                            filterAll: true,
+                                            getProps: (state, rowInfo, column) => {
+                                                return {
+                                                    style: {
+                                                        background:
+                                                            rowInfo && rowInfo.row.Estado === "ANULADA"
+                                                                ? "#ffcccc"
+                                                                : null
+                                                    }
+                                                };
+                                            }
+                                        },
+                                        {
+                                            Header: "EstadoCE",
+                                            id: "EstadoCE",
+                                            accessor: d => d.EstadoCE,
+                                            filterMethod: (filter, rows) =>
+                                                matchSorter(rows, filter.value, {
+                                                    keys: ["Estado"]
+                                                }),
+                                            filterAll: true,
+                                            getProps: (state, rowInfo, column) => {
+                                                return {
+                                                    style: {
+                                                        background:
+                                                            rowInfo && rowInfo.row.Estado === "ANULADA"
+                                                                ? "#ffcccc"
+                                                                : null
+                                                    }
+                                                };
+                                            }
+                                        },
+                                        {
+                                            Header: "Modalidad Pago",
+                                            id: "IdModalidadPago",
+                                            accessor: d => d.IdModalidadPago,
+                                            filterMethod: (filter, rows) =>
+                                                matchSorter(rows, filter.value, {
+                                                    keys: ["IdModalidadPago"]
+                                                }),
+                                            filterAll: true,
+                                            getProps: (state, rowInfo, column) => {
+                                                return {
+                                                    style: {
+                                                        background:
+                                                            rowInfo && rowInfo.row.Estado === "ANULADA"
+                                                                ? "#ffcccc"
+                                                                : null
+                                                    }
+                                                };
+                                            }
+                                        },
+                                        {
+                                            Header: "Días Crédito",
+                                            id: "CantidadDiasCredito",
+                                            width: 120,
+                                            accessor: d => d.CantidadDiasCredito,
+                                            filterMethod: (filter, rows) =>
+                                                matchSorter(rows, filter.value, {keys: ["CantidadDiasCredito"]}),
+                                            filterAll: true,
+                                            getProps: (state, rowInfo, column) => {
+                                                return {
+                                                    style: {
+                                                        background:
+                                                            rowInfo && rowInfo.row.Estado === "ANULADA"
+                                                                ? "#ffcccc"
+                                                                : null
+                                                    }
+                                                };
+                                            }
+                                        },
+                                        {
+                                            Header: "Fecha de Pago",
+                                            id: "FechaPago",
+                                            width: 120,
+                                            accessor: d => d.FechaPago != '-' ? d.FechaPago : '-',
+                                            filterMethod: (filter, rows) =>
+                                                matchSorter(rows, filter.value, {keys: ["FechaPago"]}),
+                                            filterAll: true,
+                                            getProps: (state, rowInfo, column) => {
+                                                return {
+                                                    style: {
+                                                        background:
+                                                            rowInfo && rowInfo.row.Estado === "ANULADA"
+                                                                ? "#ffcccc"
+                                                                : null
+                                                    }
+                                                };
+                                            }
+                                        },
+                                        {
+                                            Header: "Tipo Comprobante",
+                                            id: "TipoComprobante",
+                                            accessor: d => d.TipoComprobante,
+                                            filterMethod: (filter, rows) =>
+                                                matchSorter(rows, filter.value, {
+                                                    keys: ["TipoComprobante"]
+                                                }),
+                                            filterAll: true,
+                                            getProps: (state, rowInfo, column) => {
+                                                return {
+                                                    style: {
+                                                        background:
+                                                            rowInfo && rowInfo.row.Estado === "ANULADA"
+                                                                ? "#ffcccc"
+                                                                : null
+                                                    }
+                                                };
+                                            }
+                                        },
+                                        {
+                                            Header: "Serie",
+                                            id: "Serie",
+                                            accessor: d => d.Serie,
+                                            filterMethod: (filter, rows) =>
+                                                matchSorter(rows, filter.value, {
+                                                    keys: ["Serie"]
+                                                }),
+                                            filterAll: true,
+                                            getProps: (state, rowInfo, column) => {
+                                                return {
+                                                    style: {
+                                                        background:
+                                                            rowInfo && rowInfo.row.Estado === "ANULADA"
+                                                                ? "#ffcccc"
+                                                                : null
+                                                    }
+                                                };
+                                            }
+                                        },
+                                        {
+                                            Header: "Numero Comprobante",
+                                            id: "NumeroComprobante",
+                                            accessor: d => d.NumeroComprobante,
+                                            filterMethod: (filter, rows) =>
+                                                matchSorter(rows, filter.value, {
+                                                    keys: ["NumeroComprobante"]
+                                                }),
+                                            filterAll: true,
+                                            getProps: (state, rowInfo, column) => {
+                                                return {
+                                                    style: {
+                                                        background:
+                                                            rowInfo && rowInfo.row.Estado === "ANULADA"
+                                                                ? "#ffcccc"
+                                                                : null
+                                                    }
+                                                };
+                                            }
+                                        },
+                                        {
+                                            Header: "Moneda",
+                                            id: "Abreviatura",
+                                            accessor: d => d.Abreviatura,
+                                            filterMethod: (filter, rows) =>
+                                                matchSorter(rows, filter.value, {
+                                                    keys: ["Abreviatura"]
+                                                }),
+                                            filterAll: true,
+                                            getProps: (state, rowInfo, column) => {
+                                                return {
+                                                    style: {
+                                                        background:
+                                                            rowInfo && rowInfo.row.Estado === "ANULADA"
+                                                                ? "#ffcccc"
+                                                                : null
+                                                    }
+                                                };
+                                            }
+                                        },
+                                        {
+                                            Header: "Total",
+                                            id: "Total",
+                                            accessor: d =>
+                                                d.Total.toLocaleString("en", {
+                                                    minimumFractionDigits: 2,
+                                                    maximumFractionDigits: 2
+                                                }),
+                                            filterMethod: (filter, rows) =>
+                                                matchSorter(rows, filter.value, {
+                                                    keys: ["Total"]
+                                                }),
+                                            filterAll: true,
+                                            getProps: (state, rowInfo, column) => {
+                                                return {
+                                                    style: {
+                                                        textAlign: "right",
+                                                        background:
+                                                            rowInfo && rowInfo.row.Estado === "ANULADA"
+                                                                ? "#ffcccc"
+                                                                : null
+                                                    }
+                                                };
+                                            }
+                                        },
+                                        {
+                                            Header: "Redondeo",
+                                            id: "Redondeo",
+                                            accessor: d => d.Redondeo.toLocaleString("en", {
+                                                minimumFractionDigits: 2,
+                                                maximumFractionDigits: 2
+                                            }),
+                                            filterMethod: (filter, rows) =>
+                                                matchSorter(rows, filter.value, {
+                                                    keys: ["Redondeo"]
+                                                }),
+                                            filterAll: true,
+                                            getProps: (state, rowInfo, column) => {
+                                                return {
+                                                    style: {
+                                                        textAlign: "right",
+                                                        background:
+                                                            rowInfo && rowInfo.row.Estado === "ANULADA"
+                                                                ? "#ffcccc"
+                                                                : null
+                                                    }
+                                                };
+                                            }
+                                        },
+                                        {
+                                            Header: "TotalRedondeo",
+                                            id: "TotalRedondeo",
+                                            accessor: d => d.TotalRedondeo.toLocaleString("en", {
+                                                minimumFractionDigits: 2,
+                                                maximumFractionDigits: 2
+                                            }) ? d.TotalRedondeo.toLocaleString("en", {
+                                                minimumFractionDigits: 2,
+                                                maximumFractionDigits: 2
+                                            }) : 0.0,
+                                            filterMethod: (filter, rows) =>
+                                                matchSorter(rows, filter.value, {
+                                                    keys: ["TotalRedondeo"]
+                                                }),
+                                            filterAll: true,
+                                            getProps: (state, rowInfo, column) => {
+                                                return {
+                                                    style: {
+                                                        textAlign: "right",
+                                                        background:
+                                                            rowInfo && rowInfo.row.Estado === "ANULADA"
+                                                                ? "#ffcccc"
+                                                                : null
+                                                    }
+                                                };
+                                            }
+                                        },
+                                        {
+                                            Header: "Gravadas",
+                                            id: "Gravadas",
+                                            accessor: d =>
+                                                d.Gravadas.toLocaleString("en", {
+                                                    minimumFractionDigits: 2,
+                                                    maximumFractionDigits: 2
+                                                }),
+                                            filterMethod: (filter, rows) =>
+                                                matchSorter(rows, filter.value, {
+                                                    keys: ["Gravadas"]
+                                                }),
+                                            filterAll: true,
+                                            getProps: (state, rowInfo, column) => {
+                                                return {
+                                                    style: {
+                                                        textAlign: "right",
+                                                        background:
+                                                            rowInfo && rowInfo.row.Estado === "ANULADA"
+                                                                ? "#ffcccc"
+                                                                : null
+                                                    }
+                                                };
+                                            }
+                                        },
+                                        {
+                                            Header: "Exoneradas",
+                                            id: "Exoneradas",
+                                            accessor: d =>
+                                                d.Exoneradas.toLocaleString("en", {
+                                                    minimumFractionDigits: 2,
+                                                    maximumFractionDigits: 2
+                                                }),
+                                            filterMethod: (filter, rows) =>
+                                                matchSorter(rows, filter.value, {
+                                                    keys: ["Exoneradas"]
+                                                }),
+                                            filterAll: true,
+                                            getProps: (state, rowInfo, column) => {
+                                                return {
+                                                    style: {
+                                                        textAlign: "right",
+                                                        background:
+                                                            rowInfo && rowInfo.row.Estado === "ANULADA"
+                                                                ? "#ffcccc"
+                                                                : null
+                                                    }
+                                                };
+                                            }
+                                        },
+                                        {
+                                            Header: "Inafectas",
+                                            id: "Inafectas",
+                                            accessor: d =>
+                                                d.Inafectas.toLocaleString("en", {
+                                                    minimumFractionDigits: 2,
+                                                    maximumFractionDigits: 2
+                                                }),
+                                            filterMethod: (filter, rows) =>
+                                                matchSorter(rows, filter.value, {
+                                                    keys: ["Inafectas"]
+                                                }),
+                                            filterAll: true,
+                                            getProps: (state, rowInfo, column) => {
+                                                return {
+                                                    style: {
+                                                        textAlign: "right",
+                                                        background:
+                                                            rowInfo && rowInfo.row.Estado === "ANULADA"
+                                                                ? "#ffcccc"
+                                                                : null
+                                                    }
+                                                };
+                                            }
+                                        },
+                                        {
+                                            Header: "IGV",
+                                            id: "IGV",
+                                            accessor: d =>
+                                                d.IGV.toLocaleString("en", {
+                                                    minimumFractionDigits: 2,
+                                                    maximumFractionDigits: 2
+                                                }),
+                                            filterMethod: (filter, rows) =>
+                                                matchSorter(rows, filter.value, {
+                                                    keys: ["IGV"]
+                                                }),
+                                            filterAll: true,
+                                            getProps: (state, rowInfo, column) => {
+                                                return {
+                                                    style: {
+                                                        textAlign: "right",
+                                                        background:
+                                                            rowInfo && rowInfo.row.Estado === "ANULADA"
+                                                                ? "#ffcccc"
+                                                                : null
+                                                    }
+                                                };
+                                            }
+                                        },
+                                        {
+                                            Header: "ICBPER",
+                                            id: "ICBPER",
+                                            accessor: d =>
+                                                d.ICBPER.toLocaleString("en", {
+                                                    minimumFractionDigits: 2,
+                                                    maximumFractionDigits: 2
+                                                }),
+                                            filterMethod: (filter, rows) =>
+                                                matchSorter(rows, filter.value, {
+                                                    keys: ["ICBPER"]
+                                                }),
+                                            filterAll: true,
+                                            getProps: (state, rowInfo, column) => {
+                                                return {
+                                                    style: {
+                                                        textAlign: "right",
+                                                        background:
+                                                            rowInfo && rowInfo.row.Estado === "ANULADA"
+                                                                ? "#ffcccc"
+                                                                : null
+                                                    }
+                                                };
+                                            }
+                                        },
+                                        {
+                                            Header: "Descuento",
+                                            id: "DescuentoTotal",
+                                            accessor: d =>
+                                                d.DescuentoTotal.toLocaleString("en", {
+                                                    minimumFractionDigits: 2,
+                                                    maximumFractionDigits: 2
+                                                }),
+                                            filterMethod: (filter, rows) =>
+                                                matchSorter(rows, filter.value, {
+                                                    keys: ["DescuentoTotal"]
+                                                }),
+                                            filterAll: true,
+                                            getProps: (state, rowInfo, column) => {
+                                                return {
+                                                    style: {
+                                                        textAlign: "right",
+                                                        background:
+                                                            rowInfo && rowInfo.row.Estado === "ANULADA"
+                                                                ? "#ffcccc"
+                                                                : null
+                                                    }
+                                                };
+                                            }
+                                        }
+                                    ]
+                                }
+                            ]}
+                            defaultPageSize={10}
+                            className="-striped -highlight"
+                            previousText="Anterior"
+                            nextText="Siguiente"
+                            noDataText="No se encontraron registros"
+                            loadingText="Cargando..."
+                            ofText="de"
+                            rowsText="filas"
+                            pageText="Página"
+                            pageSizeOptions={[10, 20, 25, 50, 100]}
+                        />
+                    </div>
+                ) : (
+                    <div>Cargando Ventas</div>
+                )}
+            </>
+        );
+    }
 }
 
 export default ReporteVentas;
