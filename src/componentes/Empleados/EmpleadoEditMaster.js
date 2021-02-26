@@ -8,6 +8,7 @@ import "../styles/Empleados.css";
 import EmpleadoForm from "./EmpleadoForm";
 import cheerio from "cheerio";
 import { BotonCancelar } from "../Plantillas/Botones";
+import {getApiDniStrategies} from "../../Global";
 
 class EmpleadoEditMaster extends React.Component {
     constructor() {
@@ -44,7 +45,7 @@ class EmpleadoEditMaster extends React.Component {
         const IdEmpleado = this.props.match.params.IdEmpleado;
         this.getEmpleadoById(IdEmpleado);
     }
-    
+
     getEmpresas = async () => {
         this.setState({ loading: true, error: null });
         try {
@@ -53,7 +54,7 @@ class EmpleadoEditMaster extends React.Component {
           const empresas = data.empresas.filter(act => {
             return act.Estado == "Activo";
           });
-    
+
           this.setState({
             loading: false,
             dataEmpresas: empresas
@@ -92,7 +93,7 @@ class EmpleadoEditMaster extends React.Component {
             error: error,
           });
         }
-        
+
     }
 
     fecha(FechaIngreso) {
@@ -104,13 +105,13 @@ class EmpleadoEditMaster extends React.Component {
         this.setState({
           [name]: value
         });
-    
+
         let Errores = this.state.Errores;
-    
+
         //mensajes de validacion
         validarInputsEmpleado(Errores, name, value);
         this.setState({ Errores, [name]: value });
-    
+
     }
 
     EmpresaChange = e => {
@@ -129,7 +130,7 @@ class EmpleadoEditMaster extends React.Component {
           fetch(`/api/empleados/editMaster/${this.state.IdEmpleado}`, {
             method: "PUT",
             body: JSON.stringify({
-                
+
               Nombres: this.state.Nombres,
               Apellidos: this.state.Apellidos,
               DNI: this.state.DNI,
@@ -156,14 +157,13 @@ class EmpleadoEditMaster extends React.Component {
             });
             console.log(error)
           }
-            
+
         } else {
-          //notificacion de error
           notificationError()
         }
-    
+
         e.preventDefault();
-        
+
     }
 
     handleSubmitDNI = async e => {
@@ -171,52 +171,18 @@ class EmpleadoEditMaster extends React.Component {
         this.TraerPersonaPorDNI(this.state.DNI);
     };
 
-    /*TraerPersonaPorDNI = async dni => {
-        try {
-          const prefijo = `https://cors-anywhere.herokuapp.com/`;
-          const response = await fetch(
-            `${prefijo}http://aplicaciones007.jne.gob.pe/srop_publico/Consulta/Afiliado/GetNombresCiudadano?DNI=${dni}`,
-            { mode: "cors" }
-          );
-          const persona = await response.text();
-          const partes = persona.split("|");
-          const nombres = partes[2].split(" ");
-          this.setState({
-            Apellidos: `${partes[0]} ${partes[1]}`,
-            Nombres: `${nombres[0]} ${nombres[1]}`
-          });
-        } catch (error) {
-          console.log(`Error --- >${error}`);
-        }
-    };*/
+
     TraerPersonaPorDNI = async (dni) => {
       try {
-          const prefijo = `https://cors-anywhere.herokuapp.com/`
-          const response = await fetch(`${prefijo}https://eldni.com/pe/buscar-por-dni?dni=${dni}`);
-          const html = await response.text();
-  
-          const $ = cheerio.load(html);
-          var vNombre = $('[class="table table-striped table-scroll"] tr:last-child td:nth-last-child(3)')
-              .text()
-              .trim();
-          var vPaterno = $('[class="table table-striped table-scroll"] tr:last-child td:nth-last-child(2)')
-              .text()
-              .trim();
-          var vMaterno = $('[class="table table-striped table-scroll"] tr:last-child td:nth-last-child(1)')
-              .text()
-              .trim();
-  
-          const nombres = vNombre.split(" ");
-  
-          if (nombres[1] == undefined) {
-            nombres[1] = ""
-          }
-          
+
+          let dniObj = getApiDniStrategies()[1];
+          let data = await dniObj.getData(dni, dniObj.url);
+
           this.setState({
-            Apellidos:`${vPaterno} ${vMaterno}`,
-            Nombres:`${nombres[0]} ${nombres[1]}`
+              Apellidos: data.apPaterno + " " + data.apMaterno,
+              Nombres: data.nombres
           });
-  
+
       } catch (error) {
           console.log(`Error --- >${error}`);
       }

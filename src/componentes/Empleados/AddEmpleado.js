@@ -6,6 +6,7 @@ import "../styles/Empleados.css";
 import EmpleadoForm from './EmpleadoForm'
 import cheerio from "cheerio";
 import { BotonCancelar } from "../Plantillas/Botones";
+import {getApiDniStrategies} from "../../Global";
 
 class AddEmpleados extends React.Component {
   constructor() {
@@ -21,7 +22,7 @@ class AddEmpleados extends React.Component {
       FechaIngreso: "",
       Correo: "",
       Direccion: "",
-      
+
       Errores: {
         DNI: "",
         Nombres: "",
@@ -42,7 +43,7 @@ class AddEmpleados extends React.Component {
     Object.values(this.state.Errores).forEach(val=>{
       val.length>1 && (valido=false)
     })
-    
+
     if (valido) {
       try {
         notificationAdd()
@@ -89,7 +90,7 @@ class AddEmpleados extends React.Component {
   handleSubmitDNI= async (e) => {
     e.preventDefault();
     this.TraerPersonaPorDNI(this.state.DNI);
-    
+
   };
 
   /*TraerPersonaPorDNI2 = async (dni) =>{
@@ -111,31 +112,13 @@ class AddEmpleados extends React.Component {
 
   TraerPersonaPorDNI = async (dni) => {
     try {
-        const prefijo = `https://cors-anywhere.herokuapp.com/`
-        const response = await fetch(`${prefijo}https://eldni.com/pe/buscar-por-dni?dni=${dni}`);
-        const html = await response.text();
+      let dniObj = getApiDniStrategies()[1];
+      let data = await dniObj.getData(dni, dniObj.url);
 
-        const $ = cheerio.load(html);
-        var vNombre = $('[class="table table-striped table-scroll"] tr:last-child td:nth-last-child(3)')
-            .text()
-            .trim();
-        var vPaterno = $('[class="table table-striped table-scroll"] tr:last-child td:nth-last-child(2)')
-            .text()
-            .trim();
-        var vMaterno = $('[class="table table-striped table-scroll"] tr:last-child td:nth-last-child(1)')
-            .text()
-            .trim();
-
-        const nombres = vNombre.split(" ");
-
-        if (nombres[1] == undefined) {
-          nombres[1] = ""
-        }
-
-        this.setState({
-          Apellidos:`${vPaterno} ${vMaterno}`,
-          Nombres:`${nombres[0]} ${nombres[1]}`
-        });
+      this.setState({
+        Apellidos: data.apPaterno + " " + data.apMaterno,
+        Nombres: data.nombres
+      });
 
     } catch (error) {
         console.log(`Error --- >${error}`);
@@ -143,14 +126,14 @@ class AddEmpleados extends React.Component {
   };
 
   render() {
-    
+
     return (
       <React.Fragment>
                 {/*formulario de empleado*/}
                 <div className="ml-4 mt-4">
                   <BotonCancelar to="/empleados"/>
                 </div>
-                <EmpleadoForm 
+                <EmpleadoForm
                   onChange={this.handleChange}
                   onSubmit={this.newEmpleado}
                   onSubmitDNI={this.handleSubmitDNI}

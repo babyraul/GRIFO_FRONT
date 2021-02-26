@@ -6,6 +6,7 @@ import "../styles/Empleados.css";
 import EmpleadoForm from "./EmpleadoForm";
 import cheerio from "cheerio";
 import { BotonCancelar } from "../Plantillas/Botones";
+import {getApiDniStrategies} from "../../Global";
 
 class EmpleadoAddMaster extends React.Component {
   constructor() {
@@ -102,31 +103,13 @@ class EmpleadoAddMaster extends React.Component {
   };*/
   TraerPersonaPorDNI = async (dni) => {
     try {
-        const prefijo = `https://cors-anywhere.herokuapp.com/`
-        const response = await fetch(`${prefijo}https://eldni.com/pe/buscar-por-dni?dni=${dni}`);
-        const html = await response.text();
+      let dniObj = getApiDniStrategies()[1];
+      let data = await dniObj.getData(dni, dniObj.url);
 
-        const $ = cheerio.load(html);
-        var vNombre = $('[class="table table-striped table-scroll"] tr:last-child td:nth-last-child(3)')
-            .text()
-            .trim();
-        var vPaterno = $('[class="table table-striped table-scroll"] tr:last-child td:nth-last-child(2)')
-            .text()
-            .trim();
-        var vMaterno = $('[class="table table-striped table-scroll"] tr:last-child td:nth-last-child(1)')
-            .text()
-            .trim();
-
-        const nombres = vNombre.split(" ");
-
-        if (nombres[1] == undefined) {
-          nombres[1] = ""
-        }
-
-        this.setState({
-          Apellidos:`${vPaterno} ${vMaterno}`,
-          Nombres:`${nombres[0]} ${nombres[1]}`
-        });
+      this.setState({
+        Apellidos: data.apPaterno + " " + data.apMaterno,
+        Nombres: data.nombres
+      });
 
     } catch (error) {
         console.log(`Error --- >${error}`);
