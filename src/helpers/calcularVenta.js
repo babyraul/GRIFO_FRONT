@@ -58,10 +58,7 @@ export function setPreciosYDescuento(item, TasaIGV = TasaIGVGlobal, TasaICBPER =
     const PrecioConIGV = Tributos.includes(TRIBUTO.IGV)
         ? extractThreeDecimalsOfNumber(PrecioConISC * (1 + TasaIGV))
         : PrecioConISC
-
-    console.log("PrecioConIGV ", PrecioConIGV);
-
-
+    
     const PrecioConIVAP = Tributos.includes(TRIBUTO.IVAP)
         ? PrecioConIGV * (1 + TasaIVAP)
         : PrecioConIGV
