@@ -25,6 +25,10 @@ export const AMERICAN = 4;
 export const OTROS = 5;
 export const PAGO_CREDITO = 6;
 
+export function getTiposPago() {
+    return [EFECTIVO, MASTER, VISA, AMERICAN, OTROS, PAGO_CREDITO];
+}
+
 //MODALIDAD PAGO
 export const CONTADO = 1;
 export const CREDITO = 2;
@@ -54,6 +58,16 @@ export const GRAVADA = 1;
 export const EXONERADA = 2;
 export const INAFECTA = 3;
 export const EXPORTACION = 4;
+
+export const TIPO_MOV_CAJA = {
+    SALIDA: "Salida",
+    ENTRADA: "Entrada",
+}
+
+export const ESTADO_CE = {
+    ACEPTADO: "Aceptado",
+    ANULADO: "Anulado",
+}
 
 //TRIBUTOS
 export const TRIBUTO = {
@@ -88,23 +102,23 @@ export const decimalAdjust = function (type, value, exp) {
     return +(value[0] + "e" + (value[1] ? +value[1] + exp : exp));
 }
 
-  /** Redondeo decimal
-   * Numero, numero de redondeo--- ejemplo round(15.33656, 2)
+/** Redondeo decimal
+ * Numero, numero de redondeo--- ejemplo round(15.33656, 2)
    * @param {Float} value
    * @param {Int} exp
-   */
-export const round = function(value, exp) {
+ */
+export const round = function (value, exp) {
     return decimalAdjust('round', value, -exp);
 };
-	// Redondeo hacia abajo
-export const floor = function(value, exp) {
+// Redondeo hacia abajo
+export const floor = function (value, exp) {
     return decimalAdjust('floor', value, -exp);
 };
-	// Redondeo hacia arriba
-export const ceil = function(value, exp) {
+// Redondeo hacia arriba
+export const ceil = function (value, exp) {
     return decimalAdjust('ceil', value, -exp);
 };
-	// Formatea una objeto tipo date
+// Formatea una objeto tipo date
 export const formatDate = (date, formatstring) => {
     switch (formatstring) {
         case 'dd-mm-yyyy':
@@ -118,3 +132,9 @@ export const formatDate = (date, formatstring) => {
             return `${date.getMonth() + 1}-${date.getDate()}-${date.getFullYear()}`
     }
 }
+
+export const ESTADO_VENTA = {
+    PROCESADA: "PROCESADA",
+    ANULADA: "ANULADA",
+};
+

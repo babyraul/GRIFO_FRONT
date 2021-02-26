@@ -104,7 +104,6 @@ class Dashboard extends Component {
         `/api/dashboard/get/ventasDia/${Hoy}`
       );
       const ReporteVentasDia = await response.json();
-      console.log(ReporteVentasDia.respuesta)
       this.setState({
         dataVentasDia: ReporteVentasDia.respuesta,
         isLoading: false
@@ -122,8 +121,6 @@ class Dashboard extends Component {
         `/api/dashboard/get/ventasSemanas/${Hoy}`
       );
       const ReporteVentasSemana = await response.json();
-      console.log(ReporteVentasSemana.respuesta)
-
       this.setState({
         dataSemanas: ReporteVentasSemana.respuesta,
         isLoading: false
@@ -142,7 +139,6 @@ class Dashboard extends Component {
         `/api/dashboard/get/ventasMeses/${Hoy}`
       );
       const ReporteVentasPorMeses = await response.json();
-      console.log(ReporteVentasPorMeses.respuesta)
       this.setState({
         dataVentasPorMeses: ReporteVentasPorMeses.respuesta,
         isLoading: false

@@ -1,51 +1,41 @@
-import React, { Component } from "react";
+import React from "react";
 import PageLoading from "../../componentes/PageLoading";
 import swal from "sweetalert";
 import {
-  IGV,
   ICBPER,
-  round,
   CONTADO,
   RUC,
-  DNI,
   BOLETA,
   FACTURA,
   TRIBUTO,
-  VALE,
   IVAP
 } from "../../Global";
 
 import Modal from "../../componentes/Modal.js";
 import {notificationPrecioCosto, notificationStock0,
-    notificationFacturaRUC, notificationClienteNoExiste,
-    notificationStockSinComprobante,notificationPreProcesarValeVacia, notificationCantidadNegativa,
-    notificationConfigBoletaRUC, notificationBoletaVarios, 
-    notificationDescuentoMayorTotal, notificationDescuentoGratuito,
+    notificationFacturaRUC, notificationClienteNoExiste
+    ,notificationPreProcesarValeVacia, notificationCantidadNegativa,
+    notificationConfigBoletaRUC, notificationBoletaVarios,
     notificationPrecioMenorAICBPER, notificationNoHayProducto} from '../../componentes/Preventas/PreVentaNotify'
     import PreProcesarValesModalDescuentos from "./PreProcesarValesModalDescuentos.js";
-import jsPDF from "jspdf";
-import { Redirect } from "react-router-dom";
+
 import printA4 from "../../helpers/A4";
 import printTicket from "./Ticket";
 import BuscarClientePorDoc from '../../componentes/Preventas/BuscarClientePorDoc'
 import ListaProductos from '../../componentes/Preventas/ListaProductos'
-import DetalleProductoCarrito from '../../componentes/Preventas/DetalleProductoCarrito'
 import ModalCliente from '../../componentes/clientes/ClienteModal';
 import ClienteNuevo from '../../componentes/clientes/ClientesNuevo';
-
 import calcularVenta, { setPreciosYDescuento, setValorUnitario } from "../../helpers/calcularVenta.js";
 import ProcesarValesListCarrito from "./ProcesarValesListCarrito";
-//Header
-import Header from "../../componentes/Header";
-import parent_icon_header from "../../componentes/images/icons8-barcode-52.png";
-import child_icon_header from "../../componentes/images/icons8-clipboard-52.png";
+
+
 import ModalBuscarCliente from "../../componentes/Preventas/ModalBuscarCliente";
-import { BotonAdd, BotonCancelar } from "../../componentes/Plantillas/Botones";
+import { BotonAdd } from "../../componentes/Plantillas/Botones";
 import Notify from "../../componentes/Notify";
 import ModalImprimirReporte from "./ModalImprimirReporte";
-
 import { enviaremail } from "../../helpers/funcionesGlobales";
 import { crearDocPDF } from "../../helpers/A4";
+
 class PreProcesarValesEdit extends React.Component{
 
     constructor(){
@@ -76,8 +66,6 @@ class PreProcesarValesEdit extends React.Component{
             Venta : null,
             DetallesVenta: [],
             aperturarCaja: false,
-
-            Estado:"",
             BoletaRuc:"",
             IdMoneda:1,
             Gravado:0,
@@ -151,10 +139,10 @@ class PreProcesarValesEdit extends React.Component{
         if (data.respuesta == false){
           Notify("Por favor, debe aperturar una caja","error", 2000)
           this.props.history.push('/AperturarTurnosMovcaja')
-          
+
         }
-        // debugger
-        
+        // //
+
       }
 
     getConfigBoletasRuc = async () => {
@@ -177,7 +165,7 @@ class PreProcesarValesEdit extends React.Component{
       }
       async handleSavePDF() {
         await printA4(this.state.DetallesVenta, this.state.Venta).then(Notify("Abriendo... espere por favor.","success",1500)).then(this.handleCloseImprimirReporte())
-        
+
       }
       async handlePrintTicket() {
         await printTicket(this.state.DetallesVenta, this.state.Venta).then(Notify("Abriendo... espere por favor.","success",1500)).then(this.handleCloseImprimirReporte())
@@ -200,7 +188,7 @@ class PreProcesarValesEdit extends React.Component{
             const response = await fetch(
                 `/api/gestionPreProcesarVales/preProcesarVales/${IdPreProcesarVale}`
               );
-              
+
               const preProcesarVale = await response.json();
             //    console.log("preProcesarVale ", preProcesarVale)
               this.setState({
@@ -213,7 +201,7 @@ class PreProcesarValesEdit extends React.Component{
                 TasaIGV:preProcesarVale.respuesta[0].TasaIGV,
                 Alias:preProcesarVale.respuesta[0].Alias,
                 Documento:preProcesarVale.respuesta[0].NroTipoDocumento,
-                loading: false,                
+                loading: false,
                 IdTipoDocumentoSunat: preProcesarVale.respuesta[0].IdTipoDocumentoSunat
             })
             this.saveClienteInProcesarVale(this.state.IdCliente)
@@ -223,7 +211,7 @@ class PreProcesarValesEdit extends React.Component{
                 error: error,
             });
         }
-        
+
     }
 
     TraerClientePorDoc = async (DNI) => {
@@ -231,20 +219,20 @@ class PreProcesarValesEdit extends React.Component{
             await fetch(`/api/preVentas/traerCliente/${DNI}`)
             .then(res => res.json())
             .then(data => {
-                
+
                 this.setState({
                 loading:false,
                 /**SI EXISTE EL CLIENTE ES = A DATA[0] Y SI NO, ES 0*/
                 dataCliente:data[0]? data[0] : 0,
                 IdCliente:data[0]? data[0].IdCliente : 0,
-                /**VACIA LA LISTA DE PRODUCTOS POR CLIENTE PARA LUEGO 
+                /**VACIA LA LISTA DE PRODUCTOS POR CLIENTE PARA LUEGO
                  * VOLVERLA A LLENAR CON EL NUEVO IDCLIENTE A TRAER
                  */
                 // StockPorCliente:[]
                 });
                 // this.getProductosPorCliente()
             });
-            
+
       this.saveClienteInProcesarVale(this.state.IdCliente)
             // console.log(this.state.dataCliente)
         } catch (error) {
@@ -287,7 +275,7 @@ class PreProcesarValesEdit extends React.Component{
                 this.setState({
                     dataProductos: productos
                 });
-                
+
                 // this.AgregarCamposList(data.productosVale)
                 await this.TributosInProductos(this.state.dataProductos.productosVale)
             } catch (error) {
@@ -296,7 +284,7 @@ class PreProcesarValesEdit extends React.Component{
       }
 
       async getDetallePreProcesarVales(IdPreProcesarVale) {
-        
+
         try {
           const response = await fetch(`/api/gestionPreProcesarVales/detallepreProcesarVale/${IdPreProcesarVale}`);
           const data = await response.json();
@@ -310,7 +298,7 @@ class PreProcesarValesEdit extends React.Component{
         } catch (error) {
           this.setState({ loading: false, error: error });
         }
-        
+
   }
 
       TributosInProductos = async(productos) =>{
@@ -324,14 +312,14 @@ class PreProcesarValesEdit extends React.Component{
         // console.log(this.state.dataProductos)
     }
 
-      
+
 
   MostrarListaDetalle = async(listaItems) =>{
         // console.log("listaItems ", listaItems, "this.state.dataProductos.productos", this.state.dataProductos.productosVale)
         for (let i = 0; i < listaItems.length; i++) {
             const item = this.state.dataProductos.productosVale.find( findProducto =>{
                 return(
-                    findProducto.IdStock == listaItems[i].IdStock && 
+                    findProducto.IdStock == listaItems[i].IdStock &&
                     findProducto.IdPresentacion == listaItems[i].IdPresentacion
                 )
             })
@@ -350,12 +338,12 @@ class PreProcesarValesEdit extends React.Component{
                     checked:listaItems[i].Gratuito==1?true:false
                 }))
                 this.state.detallePreProcesarVale.productosVale.push(detProd[i])
-            } 
+            }
         }
-        
+
         this.setState(this.state.detallePreProcesarVale)
         //console.log(this.state.detallePreProcesarVale)
-        this.montoTotalDetalle(this.state.detallePreProcesarVale.productosVale) 
+        this.montoTotalDetalle(this.state.detallePreProcesarVale.productosVale)
     }
 
     handleChange = (e) => {
@@ -363,12 +351,12 @@ class PreProcesarValesEdit extends React.Component{
             buscar: e.target.value
         });
     }
-    
+
     DocChange = (e) => {
         this.setState({
             Documento: e.target.value
         },()=>{
-            if (this.state.Documento.length==8 || this.state.Documento.length==11 || 
+            if (this.state.Documento.length==8 || this.state.Documento.length==11 ||
                 this.state.Documento.length==9) {
                 this.TraerClientePorDoc(this.state.Documento)
                 if (this.state.Documento.length==8 || this.state.Documento.length == 9) {
@@ -378,7 +366,7 @@ class PreProcesarValesEdit extends React.Component{
         });
     }
 
-    
+
 
     getBotonTipoComprobante1 = (IdTipoDocumentoSunat,NombreDocSunat) => {
         /********LOS BOTONES DE BOLETA Y FACTURA SE MUESTRAN NORMAL**** */
@@ -435,14 +423,14 @@ class PreProcesarValesEdit extends React.Component{
             // }, () => {
             //     this.state.inputTeclado.Cantidad=item.Cantidad
             //     this.state.inputTeclado.PrecioVenta=item.PrecioVenta
-                
+
             //     this.setState(this.state.inputTeclado)
             // });
         }
 
     AddProductoInList=async(item)=>{
 
-        //VER SI HAY STOCK DISPONIBLE  
+        //VER SI HAY STOCK DISPONIBLE
   const Stock=this.StockDisponible(item)
 
   if (Stock>=1) {
@@ -454,7 +442,7 @@ class PreProcesarValesEdit extends React.Component{
 
       //ENCONTRAR EL ELEMENTO EN EL ARRAY DEL DETALLE
       const findItemArray= listaItems.find( findItem =>{
-                      /**SI EL IDSTOCK E IDPRESENTACION SON IGUALES ENTONCES YA EXISTE 
+                      /**SI EL IDSTOCK E IDPRESENTACION SON IGUALES ENTONCES YA EXISTE
                        * EN EL ARRAY Y RETORNA ESE ITEM********************************/
       return(findItem.IdStock == item.IdStock && findItem.IdPresentacion == item.IdPresentacion
           )
@@ -467,7 +455,7 @@ class PreProcesarValesEdit extends React.Component{
                   ...dp,
                   // Stock:dp.Stock / dp.TipoCambio, //Aca se hace la conversion por tipo de cambio solo que se va a mostrar en pantalla porProcesar
                   Cantidad:1,
-                  PrecioVenta:Math.round(dp.Precio * 100) / 100, 
+                  PrecioVenta:Math.round(dp.Precio * 100) / 100,
                   Total:dp.Precio,
                   mensaje:"",
                   IdDetallePreProcesarVales:"",
@@ -479,15 +467,15 @@ class PreProcesarValesEdit extends React.Component{
                 /**SE AGREGA AL STATE SOLO EL ULTIMO ELEMENTO DE DETPROD QUE ES EL ULTIMO AGREGADO** */
                 this.state.detallePreProcesarVale.productosVale.push(detProd[detProd.length-1])
                 this.setState(this.state.detallePreProcesarVale)
-                this.montoTotalDetalle(this.state.detallePreProcesarVale.productosVale) 
+                this.montoTotalDetalle(this.state.detallePreProcesarVale.productosVale)
                 this.AddDetallePreProcesarVales(detProd[detProd.length-1])
-                
+
             }else{//SI YA EXISTE, AUMENTA EN CANTIDAD 1
                 // console.log(findItemArray)
                 findItemArray.Cantidad++
                 findItemArray.Total=findItemArray.Cantidad*findItemArray.PrecioVenta
                 this.setState(this.state.detallePreProcesarVale)
-                this.montoTotalDetalle(this.state.detallePreProcesarVale.productosVale) 
+                this.montoTotalDetalle(this.state.detallePreProcesarVale.productosVale)
                  this.ActualizarDetallePreProcesarVales(findItemArray)
                  this.ActualizarStockValePreProcesarVale(item,-1)
             }
@@ -500,7 +488,7 @@ class PreProcesarValesEdit extends React.Component{
     }
 
     ActualizarDetallePreProcesarVales = async(item) => {
-        
+
         try {
             // console.log("item.IdDetallePreProcesarVales ", item)
             await fetch(`/api/vales/editDet/${item.IdDetallePreProcesarVales}`,{
@@ -569,21 +557,21 @@ class PreProcesarValesEdit extends React.Component{
                     loading: false,
                     error: error
                 });
-            }   
+            }
          this.ActualizarStockValePreProcesarVale(item,-1)
-        
+
       }
 
-      
+
 ActualizarStockValePreProcesarVale = async( item,variacionStock ) => {
     const listaProducto=this.state.dataProductos.productosVale
     let findStockVale=""
-        findStockVale = listaProducto.find( findItem =>{    
+        findStockVale = listaProducto.find( findItem =>{
             return(findItem.IdProducto == item.IdProducto && findItem.IdPresentacion == item.IdPresentacion
                 && findItem.IdAlmacen == item.IdAlmacen
                 && findItem.IdPrecioPlantilla == item.IdPrecioPlantilla)
-        }) 
-        // console.log(findStockVale)   
+        })
+        // console.log(findStockVale)
     try {
         await fetch(`/api/vales/editStockValePreProcesarVales/${findStockVale.IdStock}`,{
             method:"PUT",
@@ -626,13 +614,13 @@ ActualizarStockValePreProcesarVale = async( item,variacionStock ) => {
                 IdAfectacionIgv
             })
         })
-        
+
         const PreProcesarVales ={
             Items:lista
         }
-        // debugger
+        // //
         const ventaCalculada = calcularVenta(PreProcesarVales)
-        // debugger
+        // //
 
         this.setState({
             Gravado:ventaCalculada.Gravadas.toLocaleString("en", {
@@ -706,7 +694,7 @@ ActualizarStockValePreProcesarVale = async( item,variacionStock ) => {
                 this.GenerarPreProcesarVales(IdPreProcesarVale)
             }
         }
-        
+
     }
 
     GenerarPreProcesarVales = async(IdPreProcesarVale) => {
@@ -719,7 +707,7 @@ ActualizarStockValePreProcesarVale = async( item,variacionStock ) => {
               })
         }else{
         if (this.state.IdCliente!=0) {
-            if (this.state.dataCliente.NroTipoDocumento=="99999999" 
+            if (this.state.dataCliente.NroTipoDocumento=="99999999"
                 && this.state.IdTipoDocumentoSunat==BOLETA && this.state.totalMonto>=700) {
                 notificationBoletaVarios()
                 this.setState({
@@ -752,10 +740,10 @@ ActualizarStockValePreProcesarVale = async( item,variacionStock ) => {
                         const ventacalculada = await this.calcularVenta(respuesta) //Descuento = Input Descuento
                         // console.log(ventacalculada)
                         await this.registrarVenta(ventacalculada)
-                        
+
                     }) // /pagos/${IdPreProcesarVale}
                     .catch(err => console.log(err));
-                    
+
                 } catch (error) {
                     this.setState({
                         loading: false,
@@ -822,13 +810,13 @@ ActualizarStockValePreProcesarVale = async( item,variacionStock ) => {
               swal("ERROR", error, "error");
             } else {
               const [{ IdRegistroVenta }] = table_data;
-    
+
               this.setState({ IdRegistroVenta: IdRegistroVenta });
-    
+
             //   this.registrarPago(IdRegistroVenta);
-    
+
                 await this.saveDetalleVenta(ventaCalculada, IdRegistroVenta);
-    
+
                 // Promise.all([
                 //   this.getVenta(IdRegistroVenta),
                 //   this.getDetalleVenta(IdRegistroVenta),
@@ -838,12 +826,12 @@ ActualizarStockValePreProcesarVale = async( item,variacionStock ) => {
                 let [Venta, DetalleVenta] = await Promise.all([
                     this.getVenta(IdRegistroVenta),
                     this.getDetalleVenta(IdRegistroVenta),
-                   
-                  ]);   
+
+                  ]);
                   await this.handleEnviarVenta(IdRegistroVenta)
-        
+
                   await  this.handleEnviarEmail(IdRegistroVenta,DetalleVenta,Venta)
-    
+
               //this.props.history.push('/gestionpreventas')
             }
           })
@@ -855,7 +843,7 @@ ActualizarStockValePreProcesarVale = async( item,variacionStock ) => {
 
       async handleEnviarVenta(IdRegistroVentas) {
         await  this.sendxml(IdRegistroVentas);
-      
+
       }
 
       async sendxml(IdRegistroVentas){
@@ -885,7 +873,7 @@ ActualizarStockValePreProcesarVale = async( item,variacionStock ) => {
 
 //       async handleEnviarVenta(IdRegistroVentas) {
 //         await  this.sendxml(IdRegistroVentas);
-     
+
 //    }
 
 //    async sendxml(IdRegistroVentas){
@@ -922,7 +910,7 @@ ActualizarStockValePreProcesarVale = async( item,variacionStock ) => {
                     this.setState({
                       statusModalImprimirReporte:true,
                     })
-                    //this.props.history.push(`/registrosventas`) se hace para un tema de vista, para que no se redirija antes de 
+                    //this.props.history.push(`/registrosventas`) se hace para un tema de vista, para que no se redirija antes de
                   }else{
                     this.props.history.push(`/registrosventas`)
                   }
@@ -935,8 +923,8 @@ ActualizarStockValePreProcesarVale = async( item,variacionStock ) => {
 
 
 
-      async getDetalleVenta(IdRegistroVenta) {    
-    
+      async getDetalleVenta(IdRegistroVenta) {
+
         try {
             const response = await fetch(`/api/ventas/detalles/${IdRegistroVenta}`);
             const DetallesVenta = await response.json();
@@ -973,9 +961,9 @@ ActualizarStockValePreProcesarVale = async( item,variacionStock ) => {
             detalle.Gratuito
           ];
         });
-    
+
         // console.log("saveDetalleVenta - ",Items);
-    
+
         try {
           const response = await fetch(`/api/ventas/detalles/new`, {
             method: "POST",
@@ -999,12 +987,12 @@ ActualizarStockValePreProcesarVale = async( item,variacionStock ) => {
       }
 
  calcularVenta = async(respuesta) => {
-    
+
     const TasaIGV = respuesta.respuesta[0].TasaIGV;
     const TasaICBPER = respuesta.respuesta[0].TasaICBPER;
     const TasaIVAP = IVAP;
     const Descuento = this.state.DescuentoTotal;
-    
+
     const datosParaCalculo ={
         Descuento,
         TasaIGV,
@@ -1023,17 +1011,17 @@ ActualizarStockValePreProcesarVale = async( item,variacionStock ) => {
               IdPresentacion: detalle.IdPresentacion,
               TipoCambio: detalle.TipoCambio,
               Gratuito: detalle.Gratuito
-            } 
+            }
         })
     }
-    // debugger
+    // //
     const venta = calcularVenta(datosParaCalculo)
 
     // console.log("revisar - ",venta);
     return venta;
   }
-  
-  
+
+
     ActualizarPreProcesarValesMontoInDB() {
         //console.log(this.state.newPreProcesarValeId)
         try {
@@ -1057,77 +1045,77 @@ ActualizarStockValePreProcesarVale = async( item,variacionStock ) => {
       StockDisponible=producto=>{
         // console.log(producto.Stock)
         const listaProducto=this.state.dataProductos.productosVale
-        const findStockVale= listaProducto.find( findItem =>{    
-          return(findItem.IdProducto == producto.IdProducto && 
+        const findStockVale= listaProducto.find( findItem =>{
+          return(findItem.IdProducto == producto.IdProducto &&
               findItem.IdPresentacion == producto.IdPresentacion
               && findItem.IdAlmacen == producto.IdAlmacen)
       })
         return ((findStockVale.Stock / producto.TipoCambio))
       }
-    
+
     RemoveProductoInList(item){
         this.state.dataProductosPreMostrar.respuesta.splice(this.state.dataProductosPreMostrar.respuesta.indexOf(item),1)
         this.setState(this.state.dataProductosPreMostrar)
-      
+
         this.state.detallePreProcesarVale.productosVale.splice(this.state.detallePreProcesarVale.productosVale.indexOf(item),1)
         this.setState(this.state.dataProductosPreMostrar)
         this.montoTotalDetalle(this.state.detallePreProcesarVale.productosVale)
-      
+
         this.RemoveDetallePreProcesarVale(item)
-        
+
         this.ActualizarStockValePreProcesarVale(item,item.Cantidad)
       }
 
-      
+
 AgregarCantidadDet(item){
 
     const Stock=this.StockDisponible(item)
-  
+
     if (Stock>=1 ){
         const listaItems= this.state.detallePreProcesarVale.productosVale
         const key=listaItems.indexOf(item)
-  
+
         listaItems[key].Cantidad++
-  
+
         // FindPrecioPorMayor(this.state.dataProductos.productos,item)
-  
+
         listaItems[key].Total=listaItems[key].Cantidad*listaItems[key].PrecioVenta
         this.setState(this.state.detallePreProcesarVale)
         this.montoTotalDetalle(listaItems)
         this.ActualizarDetallePreProcesarVales(item)
         this.ActualizarStockValePreProcesarVale(item,-1)
-  
+
     }else{
         notificationStock0(item)
         this.setState({
             ClickPagar: true
           })
     }
-    
+
   }
 
   RestarCantidadDet(item){
     const listaItems= this.state.detallePreProcesarVale.productosVale
     const key=listaItems.indexOf(item)
-  
+
     if (listaItems[key].Cantidad>1) {
         listaItems[key].Cantidad--
-  
+
         // FindPrecioPorMayor(this.state.dataProductos.productos,item)
-  
+
         listaItems[key].Total=listaItems[key].Cantidad*listaItems[key].PrecioVenta
         this.setState(this.state.detallePreProcesarVale)
         this.montoTotalDetalle(listaItems)
-  
+
         this.ActualizarDetallePreProcesarVales(item)
         this.ActualizarStockValePreProcesarVale(item,1)
     }
-    
+
   }
 
       RemoveDetallePreProcesarVale = item => {
         this.setState({ loading: true, error: null });
-      
+
         try {
             fetch(`/api/vales/deleteDetPreProcesarVale/${item.IdDetallePreProcesarVales}`,{
                 method:"DELETE",
@@ -1154,7 +1142,7 @@ AgregarCantidadDet(item){
             dangerMode: true,
             closeOnClickOutside: false
           });
-    
+
           if (willDelete) {
             await this.CancelarPreProcesarVales(listaDetalle)
                 .then(()=>{this.DeletePreProcesarVales(IdPreProcesarVale)})
@@ -1189,30 +1177,30 @@ AgregarCantidadDet(item){
       InputCantidadDetalleChange = (event,item) => {
         // console.log(event.target)
         const Stock=this.StockDisponible(item)
-      
+
         const listaItems= this.state.detallePreProcesarVale.productosVale
         const key=listaItems.indexOf(item)
-      
+
         const {value} = event.target;
-      
+
         const variacionStock = value - listaItems[key].Cantidad
-      
+
         if (value>-0.1) {
             if (Stock>variacionStock) {
                 listaItems[key].Cantidad=value
-      
+
                 // FindPrecioPorMayor(this.state.dataProductos.productos,item)
                 // listaItems[key].PrecioVenta=listaItems[key].PrecioVenta.toLocaleString("en", {
                 //     minimumFractionDigits: 2,
                 //     maximumFractionDigits: 2
-                //     })  
+                //     })
                 listaItems[key].Total=value*listaItems[key].PrecioVenta
-      
+
                 this.setState(this.state.detallePreProcesarVale)
                 this.montoTotalDetalle(listaItems)
                     this.ActualizarDetallePreProcesarVales(listaItems[key])
                     this.ActualizarStockValePreProcesarVale(listaItems[key],0-variacionStock)
-      
+
             }else{
                 notificationStock0(item)
                 this.setState({
@@ -1225,13 +1213,13 @@ AgregarCantidadDet(item){
                 ClickPagar: true
               })
         }
-      
+
       };
 
       InputPrecioVentaChange =(event,item)=>{
         const listaItems= this.state.detallePreProcesarVale.productosVale
         const key=listaItems.indexOf(item)
-        
+
         const {value } = event.target;
         if (listaItems[key].Tributos.includes(TRIBUTO.ICBPER)) {
             if (value>=ICBPER){
@@ -1243,7 +1231,7 @@ AgregarCantidadDet(item){
                 Cantidad,
                 Gratuito,
                 Descuento} = item
-        
+
             const itemcalculo = {
                 PrecioVenta,
                 Tributos,
@@ -1251,11 +1239,11 @@ AgregarCantidadDet(item){
                 Cantidad,
                 Gratuito,
                 Descuento}
-            
+
             const newValorUnitario = setValorUnitario(itemcalculo)
-        
+
             listaItems[key].ValorUnitario = newValorUnitario
-            
+
             if (item.mensaje=="") {
                 listaItems[key].Total=value*listaItems[key].Cantidad
                 this.setState(this.state.detallePreProcesarVale)
@@ -1284,18 +1272,18 @@ AgregarCantidadDet(item){
                     Cantidad,
                     Gratuito,
                     Descuento}
-                // debugger
+                // //
                 const newValorUnitario = setValorUnitario(itemcalculo)
-                // debugger
+                // //
                 listaItems[key].ValorUnitario = newValorUnitario
 
                 if (item.mensaje=="") {
                     listaItems[key].Total=value*listaItems[key].Cantidad
-                    //debugger
+                    ////
                     this.setState(this.state.detallePreProcesarVale)
                     this.montoTotalDetalle(listaItems)
                 }
-                //debugger
+                ////
                 this.ActualizarDetallePreProcesarVales(listaItems[key])
             }else{
                 listaItems[key].PrecioVenta=parseFloat(value*-1)
@@ -1343,11 +1331,11 @@ AgregarCantidadDet(item){
         }else{
             const itemInicial = this.state.dataProductos.productosVale.find( findItem => {
                 return(
-                    findItem.IdProducto == item.IdProducto 
+                    findItem.IdProducto == item.IdProducto
                     && findItem.IdStock == item.IdStock
                     && findItem.IdPresentacion == item.IdPresentacion
                     // && findItem.IdAlmacen == item.IdAlmacen
-                    && findItem.IdTipoStock == item.IdTipoStock 
+                    && findItem.IdTipoStock == item.IdTipoStock
                     && findItem.IdPrecioPlantilla == item.IdPrecioPlantilla
                 )
             })
@@ -1358,7 +1346,7 @@ AgregarCantidadDet(item){
         }
         this.montoTotalDetalle(this.state.detallePreProcesarVale.productosVale)
       }
-      
+
       getAfectacionIdGratuita = async(item) =>{
         this.setState({ loading: true, error: null });
         try {
@@ -1377,7 +1365,7 @@ AgregarCantidadDet(item){
         this.setState({modalClienteIsOpen:false})
       }
     setActiveInputDoc = (inputName) => {
-        
+
     }
     handleOpenModalDescuento = (item) =>{
         this.setState({
@@ -1393,13 +1381,13 @@ AgregarCantidadDet(item){
 
     FindPrecioCosto = item =>{
         // console.log(item)
-        debugger
+        //
   // item.PrecioVenta = item.PrecioVenta.toLocaleString("en", {
   //     minimumFractionDigits: 2,
   //     maximumFractionDigits: 2
   //     })
       //console.log(item.PrecioVenta,item.PrecioCosto)
-      
+
   if (item.PrecioVenta < item.PrecioCosto) {
       item.mensaje=`PRECIO INGRESADO ${item.PrecioVenta} ES MENOR AL PRECIO DE COSTO DEL PRODUCTO ${item.PrecioCosto}`
       item.PrecioVenta=Math.round(item.PrecioCosto * 100) / 100
@@ -1427,14 +1415,14 @@ AgregarCantidadDet(item){
                   Cantidad,
                   Gratuito,
                   Descuento}
-              
+
               const newValorUnitario = setValorUnitario(itemcalculo)
 
               item.ValorUnitario = newValorUnitario
 
               if (item.mensaje=="") {
                   item.Total=item.PrecioVenta*item.Cantidad - item.Descuento
-                  //debugger
+                  ////
                   this.setState(this.state.detallePreProcesarVale)
                   this.montoTotalDetalle(this.state.detallePreProcesarVale.productosVale)
               }
@@ -1445,7 +1433,7 @@ AgregarCantidadDet(item){
                 ClickPagar: true
               })
           }
-          
+
       }else{
           if (item.PrecioVenta>=0) {
               //item.PrecioVenta = parseFloat(item.PrecioVenta)
@@ -1471,7 +1459,7 @@ AgregarCantidadDet(item){
 
               if (item.mensaje=="") {
                   item.Total=item.PrecioVenta*item.Cantidad - item.Descuento
-                  //debugger
+                  ////
                   this.setState(this.state.detallePreProcesarVale)
                   this.montoTotalDetalle(this.state.detallePreProcesarVale.productosVale)
               }
@@ -1486,7 +1474,7 @@ AgregarCantidadDet(item){
       //this.montoTotalDetalle(this.state.detallePreventa.detalleItem)
       //console.log(this.state.totalMonto)
   }else{item.mensaje=""}
-  
+
 }
 
     AsignarValorDoc(dataCliente){
@@ -1549,7 +1537,7 @@ AgregarCantidadDet(item){
                     })
                     notificationNoHayProducto()
                 }
-            } 
+            }
         }
     }
 
@@ -1594,7 +1582,7 @@ AgregarCantidadDet(item){
 {/* *************************
                                       ***BUSCAR CLIENTE POR DOC**
                                       **************************
-                                      <BotonCancelar 
+                                      <BotonCancelar
                                             onClick={()=>this.props.history.goBack()}
                                             className="mb-2 mt-2"
                                         />*/}
@@ -1611,9 +1599,9 @@ AgregarCantidadDet(item){
                                         AliasChange={this.AliasChange}
                                     />
                                         <div className="PreVBuscarProducto">
-                                            <input type="text" 
-                                            placeholder="Buscar Producto" 
-                                            className="input__linea mr-2" 
+                                            <input type="text"
+                                            placeholder="Buscar Producto"
+                                            className="input__linea mr-2"
                                             value={this.state.buscar}
                                             onChange={this.handleChange} autoFocus
                                             onKeyUp={(e)=>this.handleEnterKeyUp(e,filtrarProductos)}/>
@@ -1626,7 +1614,7 @@ AgregarCantidadDet(item){
                                                 value={this.state.filtroTipoStock}
                                                 checked={this.state.checkfiltroTipoStock}
                                             />
-                                            <button 
+                                            <button
                                                 onClick={this.handleOpenModal}
                                                 type="button"
                                                 className="btn btn-outline-info btn-sm"
@@ -1656,9 +1644,9 @@ AgregarCantidadDet(item){
                                             </thead>
                                             <tbody>
                                             No hay coincidencias:
-                                            <BotonAdd  
-                                                className = "ml-2"  
-                                                to="/productos/new" 
+                                            <BotonAdd
+                                                className = "ml-2"
+                                                to="/productos/new"
                                                 title="Agregar Nuevo Producto"
                                             >
                                                 Agregar Nuevo Producto
@@ -1667,13 +1655,13 @@ AgregarCantidadDet(item){
                                         </table>
                                     </div>
                                 </div>
-                                            
-                                    </div> 
+
+                                    </div>
                                     </div>
 
                                 <div className="preventa__container_data" style={{marginTop: '15px'}}>
 
-                                    
+
 
                                     {/* *********************
                                      ***CARRITTO DE DETALLE**
@@ -1706,12 +1694,12 @@ AgregarCantidadDet(item){
                                             inputName={this.state.inputName}
                                             onChangeAll={inputObj => this.onChangeAll(inputObj)}
                                             //onKeyPress={button => this.onKeyPress(button)}
-                                        />                                    
+                                        />
                                     </div>*/}
-                                     
+
                                             {<ModalCliente  isOpen={this.state.modalClienteIsOpen} onClose={this.handleCloseModal}
                                                 title="NUEVO CLIENTE" >
-                                                <ClienteNuevo onClose={this.handleCloseModal} 
+                                                <ClienteNuevo onClose={this.handleCloseModal}
                                                     NumeroDocumento={this.state.Documento}
                                                     AsignarValorDoc = {this.AsignarValorDoc}
                                                 />
@@ -1749,8 +1737,8 @@ AgregarCantidadDet(item){
                                                     // GetCliente={this.GetCliente}
                                                 />
                                             </Modal>}
-                                </div> 
-                    
+                                </div>
+
                     <div className="totals__container">
                         <div className="totals__container--item">
                         { parseFloat(this.state.Gravado)>0?
@@ -1836,7 +1824,7 @@ AgregarCantidadDet(item){
                             </p>
                             :null
                         }
-                        
+
                         { parseFloat(this.state.ISC) >0?
                             <p>
                             ISC:{" "}
@@ -1853,7 +1841,7 @@ AgregarCantidadDet(item){
                         <div className="totals__container--item-total">
                             {/* <p>Total S./</p> */}
                             <span> {this.state.totalMonto
-                                .toLocaleString('en-GB', { minimumFractionDigits:2, maximumFractionDigits: 2 })} 
+                                .toLocaleString('en-GB', { minimumFractionDigits:2, maximumFractionDigits: 2 })}
                             </span>
                         </div>
                         <div className="totals__container--item">
@@ -1877,13 +1865,13 @@ AgregarCantidadDet(item){
                                     )}
                                 >
                                 Eliminar
-                                </button> 
+                                </button>
                             }
-                            
+
                             </div>
-                    </div> 
                     </div>
-                    
+                    </div>
+
                 </React.Fragment>
         )
        }
@@ -1902,7 +1890,7 @@ AgregarCantidadDet(item){
  {/* *************************
                                       ***BUSCAR CLIENTE POR DOC**
                                       **************************
-                                      <BotonCancelar 
+                                      <BotonCancelar
                                             onClick={()=>this.props.history.goBack()}
                                             className="mb-2 mt-2"
                                         />*/}
@@ -1919,9 +1907,9 @@ AgregarCantidadDet(item){
                                         AliasChange={this.AliasChange}
                                     />
                                         <div className="PreVBuscarProducto">
-                                            <input type="text" 
-                                            placeholder="Buscar Producto" 
-                                            className="input__linea mr-2" 
+                                            <input type="text"
+                                            placeholder="Buscar Producto"
+                                            className="input__linea mr-2"
                                             value={this.state.buscar}
                                             onChange={this.handleChange} autoFocus
                                             onKeyUp={(e)=>this.handleEnterKeyUp(e,filtrarProductos)}/>
@@ -1934,7 +1922,7 @@ AgregarCantidadDet(item){
                                                 value={this.state.filtroTipoStock}
                                                 checked={this.state.checkfiltroTipoStock}
                                             />
-                                            <button 
+                                            <button
                                                 onClick={this.handleOpenModal}
                                                 type="button"
                                                 className="btn btn-outline-info btn-sm"
@@ -1957,13 +1945,13 @@ AgregarCantidadDet(item){
                                                 AddProductoInList={this.AddProductoInList}
                                                 StockDisponible={this.StockDisponible}
                                             />
-                                            
-                                    </div> 
+
+                                    </div>
                                     </div>
 
                                 <div className="preventa__container_data" style={{marginTop: '15px'}}>
 
-                                   
+
 
                                     {/* *********************
                                      ***CARRITTO DE DETALLE**
@@ -1996,12 +1984,12 @@ AgregarCantidadDet(item){
                                             inputName={this.state.inputName}
                                             onChangeAll={inputObj => this.onChangeAll(inputObj)}
                                             //onKeyPress={button => this.onKeyPress(button)}
-                                        />                                    
+                                        />
                                     </div>*/}
-                                     
+
                                             {<ModalCliente  isOpen={this.state.modalClienteIsOpen} onClose={this.handleCloseModal}
                                                 title="NUEVO CLIENTE" >
-                                                <ClienteNuevo onClose={this.handleCloseModal} 
+                                                <ClienteNuevo onClose={this.handleCloseModal}
                                                     NumeroDocumento={this.state.Documento}
                                                     AsignarValorDoc = {this.AsignarValorDoc}
                                                 />
@@ -2039,8 +2027,8 @@ AgregarCantidadDet(item){
                                                     // GetCliente={this.GetCliente}
                                                 />
                                             </Modal>}
-                                </div> 
-                    
+                                </div>
+
                     <div className="totals__container">
                         <div className="totals__container--item">
                         { parseFloat(this.state.Gravado)>0?
@@ -2126,7 +2114,7 @@ AgregarCantidadDet(item){
                             </p>
                             :null
                         }
-                        
+
                         { parseFloat(this.state.ISC) >0?
                             <p>
                             ISC:{" "}
@@ -2143,7 +2131,7 @@ AgregarCantidadDet(item){
                         <div className="totals__container--item-total">
                             {/* <p>Total S./</p> */}
                             <span> {this.state.totalMonto
-                                .toLocaleString('en-GB', { minimumFractionDigits:2, maximumFractionDigits: 2 })} 
+                                .toLocaleString('en-GB', { minimumFractionDigits:2, maximumFractionDigits: 2 })}
                             </span>
                         </div>
                         <div className="totals__container--item">
@@ -2167,13 +2155,13 @@ AgregarCantidadDet(item){
                                     )}
                                 >
                                 Eliminar
-                                </button> 
+                                </button>
                             }
-                            
+
                             </div>
-                    </div> 
                     </div>
-                    
+                    </div>
+
                 </React.Fragment>
         )
     }
