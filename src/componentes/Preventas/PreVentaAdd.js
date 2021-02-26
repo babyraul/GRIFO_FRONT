@@ -630,10 +630,6 @@ class PreVentaAdd extends React.Component{
     };
 
     setActiveInput = (e,item,inputName) => {
-        /*item.PrecioVenta = item.PrecioVenta.toLocaleString("en", {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2
-            })*/
         e.target.select()
         this.setState({
             inputName: inputName,
@@ -718,7 +714,7 @@ class PreVentaAdd extends React.Component{
                 let detProd=this.state.dataDetalle.item.map(dp=>({
                     ...dp,
                     Cantidad:1,
-                    PrecioVenta:Math.round(dp.Precio * 100) / 100,
+                    PrecioVenta:dp.Precio,
                     Total:dp.Precio,
                     mensaje:"",
                     IdDetallePreventa:"",
@@ -879,10 +875,6 @@ class PreVentaAdd extends React.Component{
                     }
 
                     FindPrecioPorMayor(this.state.dataProductos.productos,item)
-                    // listaItems[key].PrecioVenta=listaItems[key].PrecioVenta.toLocaleString("en", {
-                    //     minimumFractionDigits: 2,
-                    //     maximumFractionDigits: 2
-                    //     })
                     listaItems[key].Total=value*listaItems[key].PrecioVenta - listaItems[key].Descuento
 
                     this.setState(this.state.detallePreventa)
@@ -1107,12 +1099,6 @@ class PreVentaAdd extends React.Component{
 
     FindPrecioCosto = item =>{
 
-        // item.PrecioVenta = item.PrecioVenta.toLocaleString("en", {
-        //     minimumFractionDigits: 2,
-        //     maximumFractionDigits: 2
-        //     })
-            //console.log(item.PrecioVenta,item.PrecioCosto)
-
         if (item.PrecioVenta < item.PrecioCosto) {
             item.mensaje=`PRECIO INGRESADO ${item.PrecioVenta} ES MENOR AL PRECIO DE COSTO DEL PRODUCTO ${item.PrecioCosto}`
             item.PrecioVenta=Math.round(item.PrecioCosto * 100) / 100
@@ -1191,10 +1177,6 @@ class PreVentaAdd extends React.Component{
                 }
             }
 
-            //this.setState(this.state.detallePreventa)
-            //this.ActualizarDetallePreventa(item)
-            //this.montoTotalDetalle(this.state.detallePreventa.detalleItem)
-            //console.log(this.state.totalMonto)
         }else{item.mensaje=""}
 
     }

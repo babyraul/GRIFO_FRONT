@@ -56,9 +56,9 @@ export function setPreciosYDescuento(item, TasaIGV = TasaIGVGlobal, TasaICBPER =
         : ValorUnitario
 
     const PrecioConIGV = Tributos.includes(TRIBUTO.IGV)
-        ? extractThreeDecimalsOfNumber(PrecioConISC * (1 + TasaIGV))
+        ? PrecioConISC * (1 + TasaIGV)
         : PrecioConISC
-    
+
     const PrecioConIVAP = Tributos.includes(TRIBUTO.IVAP)
         ? PrecioConIGV * (1 + TasaIVAP)
         : PrecioConIGV
@@ -82,16 +82,32 @@ export function setPreciosYDescuento(item, TasaIGV = TasaIGVGlobal, TasaICBPER =
     }
 }
 
-function extractThreeDecimalsOfNumber(number) {
-    let numberStr = number.toString() + "000";
-    let indexOfPoint = numberStr.indexOf('.');
+export function extractTwoDecimalsForNumber(number) {
+    const cant = 2
+    let numberStr = number.toString()
 
-    let decimalPart = numberStr.substr(indexOfPoint + 1, 3);
-    let normalPart = numberStr.substr(0, indexOfPoint);
+    if (numberStr.includes('.')) {
+        let indexOfPoint = numberStr.indexOf('.');
+        let decimalPart = numberStr.substr(indexOfPoint + 1, numberStr.length);
+        let normalPart = numberStr.substr(0, indexOfPoint);
 
-    if (decimalPart.endsWith("9") || decimalPart.endsWith("99"))
-        return Number(Number(normalPart + "." + decimalPart).toFixed(2));
-    return Number(normalPart + "." + decimalPart);
+        if (decimalPart.length > cant)
+            decimalPart += numbersFactory(number - cant, "0")
+
+        decimalPart = decimalPart.substr(0, cant);
+
+        if (decimalPart.endsWith("9") || decimalPart.endsWith("99"))
+            return Number(Number(normalPart + "." + decimalPart).toFixed(1));
+        return Number(normalPart + "." + decimalPart);
+    }
+    return Number(numberStr += numbersFactory(cant, "0"))
+}
+
+function numbersFactory(cant, number) {
+    let str = "";
+    for (let i = 0; i < cant; i++)
+        str += number
+    return str;
 }
 
 /**
@@ -170,6 +186,7 @@ export const calcularItem = (_item, TasaIGV = TasaIGVGlobal, TasaICBPER = TasaIC
         : 0;
     const Total = BaseImponible + ISC + IGV + IVAP + ICBPER;
 
+
     if (BaseImponible < 0) {
         console.warn(item);
         throw new Error(`BaseImponible es negativa: ${BaseImponible}`);
@@ -193,17 +210,6 @@ export const calcularItem = (_item, TasaIGV = TasaIGVGlobal, TasaICBPER = TasaIC
 
     item = setPreciosYDescuento(item, TasaIGV, TasaICBPER, TasaIVAP)
 
-    const TotalPV = (item.PrecioVenta * Cantidad - item.Descuento);
-    const diffTotales = Math.abs(TotalPV - Total);
-    // if (diffTotales >= 0.000001) {
-    //     console.error(`Hay una diferencia entre el "Total":${Total} y el "TotalPV":${TotalPV} de "${diffTotales}". Esto no deberia ocurrir,
-    //                    hay que chequear la función calcularVenta(), antes de que genere una diferencia significativa y deje de funcionar`)
-    //     console.warn('Este es el item que generó la diferencia:', item)
-    //     if (diffTotales >= 0.001) {
-    //         throw new Error(`Error de cálculo. No concuerdan el "Total" con el "TotalPV" por "${diffTotales}" de diferencia`)
-    //     }
-    // }
-
     return {
         ...item,
         ValorBruto,
@@ -224,6 +230,8 @@ export const calcularItem = (_item, TasaIGV = TasaIGVGlobal, TasaICBPER = TasaIC
 export const calcularVentaNormalizada = Venta => {
 
     const Items = Venta.Items.map(item => calcularItem(item, Venta.TasaIGV, Venta.TasaICBPER, Venta.TasaIVAP));
+
+    console.log("Items ", Items)
 
     let SumatoriaGravadas = 0;
     let SumatoriaExoneradas = 0;
