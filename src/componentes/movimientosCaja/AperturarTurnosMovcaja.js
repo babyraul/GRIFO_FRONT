@@ -1694,12 +1694,36 @@ class AperturarTurnosMovcaja extends React.Component {
             })
         }
 
-        //totalComprobantesAnulados
-        CorrelativosSection.write(`Total de comprobantes anulados: ${totalComprobantesAnulados.toLocaleString("en-GB", {
+
+        const comprobantesAnuladosTitleStyle = new Style(10, "bold", 1, 'center');
+        const comprobantesAnuladosTitleSection = new Section(
+            doc,
+            3,
+            CorrelativosSection.endY + 4,
+            comprobantesAnuladosTitleStyle,
+            pageWidth - 6,
+            null,
+            1
+        );
+
+        comprobantesAnuladosTitleSection.write("INFO. COMPROBANTES ANULADOS");
+        comprobantesAnuladosTitleSection.drawBorder(false, true);
+
+        const compAnuladosStyle = new Style(9, "normal", 1);
+        const compAnuladosSection = new Section(
+            doc,
+            4,
+            comprobantesAnuladosTitleSection.endY + 4,
+            compAnuladosStyle,
+            comprobantesAnuladosTitleSection.width
+        );
+
+        const movsCajasAnulados = this.state.data.movCajas.filter(m => m.Tipo === TIPO_MOV_CAJA.SALIDA);
+        movsCajasAnulados.forEach(m => compAnuladosSection.write(`${m.Observacion}: ${m.Monto.toFixed(2)} S./`))
+        compAnuladosSection.write(`Total de comprobantes anulados: ${totalComprobantesAnulados.toLocaleString("en-GB", {
             minimumFractionDigits: 2,
             maximumFractionDigits: 2
-        })}`)
-
+        })} S./`)
 
         doc.autoPrint(); //Imprimir
         window.open(doc.output("bloburl"), "_blank");
