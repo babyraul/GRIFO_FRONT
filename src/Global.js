@@ -104,8 +104,8 @@ export const decimalAdjust = function (type, value, exp) {
 
 /** Redondeo decimal
  * Numero, numero de redondeo--- ejemplo round(15.33656, 2)
- * @param {Float} value
- * @param {Int} exp
+   * @param {Float} value
+   * @param {Int} exp
  */
 export const round = function (value, exp) {
     return decimalAdjust('round', value, -exp);
@@ -123,10 +123,11 @@ export const formatDate = (date, formatstring) => {
     switch (formatstring) {
         case 'dd-mm-yyyy':
             return `${date.getDate()}-${date.getMonth() + 1}-${date.getFullYear()}`;
-            break;
-        case 'yyyy-mm-dd':
-            return `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`
-            break;
+        case 'yyyy-mm-dd': {
+            const mes = date.getMonth() + 1;
+            const dia = date.getDate();
+            return `${date.getFullYear()}-${mes < 10 ? `0${mes}` : mes}-${dia < 10 ? `0${dia}` : dia}`;
+        }
         default:
             return `${date.getMonth() + 1}-${date.getDate()}-${date.getFullYear()}`
     }

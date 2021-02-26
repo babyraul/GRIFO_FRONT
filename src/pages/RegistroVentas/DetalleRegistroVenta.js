@@ -37,6 +37,7 @@ class DetalleRegistroVenta extends Component {
     this.handleOnDeleteVenta = this.handleOnDeleteVenta.bind(this);
 
     this.consultarConfiguracioImprimeA4 = this.consultarConfiguracioImprimeA4.bind(this); //Analizar si es posible ponerlo global y en cada impresion revisar
+      this.regresarAtras = this.regresarAtras.bind(this);
   }
   componentDidMount() {
     this.consultarConfiguracioImprimeA4();
@@ -105,7 +106,7 @@ class DetalleRegistroVenta extends Component {
       .catch(error => this.setState({ error, isLoading: false }));
   }
   async getVenta(IdRegistroVenta) {
-   
+
 
     var IdRegistroVenta = this.props.match.params.IdRegistroVenta;
 
@@ -622,29 +623,18 @@ class DetalleRegistroVenta extends Component {
     printTicket(this.state.DetallesVenta, this.state.Venta);
   }
 
+  regresarAtras() {
+      this.props.history.goBack();
+  }
+
   render() {
-  //   if(this.state.isLoading !== true){
-  //     return <PageLoading/>;
-  // }
+
     return (
       <>
-        {/* <Header
-          parent_icon={parent_icon_header}
-          child_icon={child_icon_header}
-          parent="Venta"
-          child={
-            `Detalles: ` +
-            String(this.state.Venta.Serie).toUpperCase() +
-            " - " +
-            this.state.Venta.NumeroComprobante +
-            " - " +
-            this.state.Venta.Estado
-          }
-        /> */}
-
         <div className="detalles__venta">
+            {this.props.history.get}
             <BotonCancelar2
-                to="/registrosventas"
+                onClick={this.regresarAtras}
                 title="Lista de Ventas"
                 tabindex="0"
               ></BotonCancelar2>
@@ -665,7 +655,7 @@ class DetalleRegistroVenta extends Component {
                 Nota de Crédito
               </BotonLetras>
             )}
-           
+
             <button
               // hidden={this.state.ValidarImpresion == null? true: this.state.ValidarImpresion == 1? false:true}
               className="boton__verdeOscuro--letras ml-1 mr-1"
