@@ -1209,7 +1209,7 @@ class PreVentaAdd extends React.Component{
 
         const ventaCalculada = calcularVenta(Preventa)
 
-      
+
         this.setState({
             Gravado:ventaCalculada.Gravadas.toLocaleString("en", {
                 minimumFractionDigits: 2,
