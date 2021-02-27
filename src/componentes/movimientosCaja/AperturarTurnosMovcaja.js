@@ -1997,12 +1997,14 @@ class TurnoCierre extends React.Component { //Va todo el formulario de cierre de
         this.state = {
             totalMovsSalidaEnOtros: 0,
             totalComprAnulados: 0,
+            totalMovsSalidasEnCredito: 0
         }
     }
 
     componentDidMount() {
         this.getTotalMovsSalidasOtros();
         this.getTotalComprAnulados();
+        this.getTotalMovsSalidasCredito();
     }
 
     async getTotalComprAnulados() {
@@ -2020,10 +2022,17 @@ class TurnoCierre extends React.Component { //Va todo el formulario de cierre de
         this.setState({totalMovsSalidaEnOtros: sum})
     }
 
+    async getTotalMovsSalidasCredito() {
+        let res = await fetch(`/api/cajas/sum-total-movs-caja/${PAGO_CREDITO}/${TIPO_MOV_CAJA.SALIDA}/${ESTADO_CE.ANULADO}`)
+        let dataMontoSalidas = await res.json();
+        let sum = dataMontoSalidas.map(o => o.monto).reduce((a, b) => a + b, 0);
+        this.setState({totalMovsSalidasEnCredito: sum})
+    }
+
     render() {
 
         const montoEfectivoSistema = (
-            this.props.state.MontoFinalEfectivoSistema + this.state.totalMovsSalidaEnOtros
+            this.props.state.MontoFinalEfectivoSistema + this.state.totalMovsSalidaEnOtros + this.state.totalMovsSalidasEnCredito
         ).toLocaleString("en-GB", {
             minimumFractionDigits: 2,
             maximumFractionDigits: 2
@@ -2036,12 +2045,34 @@ class TurnoCierre extends React.Component { //Va todo el formulario de cierre de
             maximumFractionDigits: 2
         });
 
+
+        let montoTotalCredito = (
+            this.props.state.MontoFinalCreditoSistema - this.state.totalMovsSalidasEnCredito
+        ).toLocaleString("en-GB", {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        });
+
+
+        montoTotalCredito = montoTotalCredito.toString() === "-0.00" ?
+            Number(-1 * montoTotalCredito).toLocaleString("en-GB", {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            }) :
+            montoTotalCredito;
+
         montoTotalOtrasTarjetas = montoTotalOtrasTarjetas.toString() === "-0.00" ?
             Number(-1 * montoTotalOtrasTarjetas).toLocaleString("en-GB", {
                 minimumFractionDigits: 2,
                 maximumFractionDigits: 2
             }) :
             montoTotalOtrasTarjetas;
+
+
+        let montoFinalSistema = (this.props.state.MontoFinalTotal + this.state.totalMovsSalidasEnCredito).toLocaleString("en-GB", {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        })
 
         return (
             <React.Fragment>
@@ -2137,10 +2168,7 @@ class TurnoCierre extends React.Component { //Va todo el formulario de cierre de
                                 </tr>
                                 <tr>
                                     <td><img src={credito}/>Ventas a Crèdito</td>
-                                    <td align="center">S/. {this.props.state.MontoFinalCreditoSistema.toLocaleString("en-GB", {
-                                        minimumFractionDigits: 2,
-                                        maximumFractionDigits: 2
-                                    })}</td>
+                                    <td align="center">S/. {montoTotalCredito}</td>
                                 </tr>
                                 <tr>
                                     <td><i class="fas fa-percent"></i> Redondeo Comprobante Aceptados</td>
@@ -2170,10 +2198,7 @@ class TurnoCierre extends React.Component { //Va todo el formulario de cierre de
                             </table>
                             <div align="center">
                                 <label>Monto Final Total
-                                    Sistema: {(parseFloat(this.props.state.MontoFinalTotal)).toLocaleString("en-GB", {
-                                        minimumFractionDigits: 2,
-                                        maximumFractionDigits: 2
-                                    })} </label>
+                                    Sistema: {montoFinalSistema} </label>
                             </div>
                             <div align="center">
                                 <label>Monto Final Total
