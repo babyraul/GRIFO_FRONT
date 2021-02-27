@@ -1722,9 +1722,12 @@ class AperturarTurnosMovcaja extends React.Component {
             comprobantesAnuladosTitleSection.width
         );
 
-        const movsCajasAnulados = this.state.data.movCajas.filter(m => m.Tipo === TIPO_MOV_CAJA.SALIDA);
+        const movsCajasAnulados = this.state.data.movCajas.filter(m => m.Tipo === TIPO_MOV_CAJA.SALIDA && m.Observacion.includes("Anulación del comprobante"));
         movsCajasAnulados.forEach(m => compAnuladosSection.write(`${m.Observacion}: ${m.Monto.toFixed(2)} S./`))
-        compAnuladosSection.write(`Total de comprobantes anulados: ${totalComprobantesAnulados.toLocaleString("en-GB", {
+
+        let sum = 0;
+        movsCajasAnulados.forEach(m => sum += m.Monto);
+        compAnuladosSection.write(`Total de comprobantes anulados: ${sum.toLocaleString("en-GB", {
             minimumFractionDigits: 2,
             maximumFractionDigits: 2
         })} S./`)
