@@ -305,7 +305,7 @@ class VentasPorProducto extends React.Component {
         let data = [...this.state.dataVentas.items]
         data.forEach(i => {
             i['PrecioCostoConIgv'] = prod.PrecioCostoConIgv.toFixed(6)
-            i['totalUtilidad'] = (i.Total - i.PrecioCostoConIgv).toFixed(6)
+            i['totalUtilidad'] = (i.Total - (i.PrecioCostoConIgv * i.Cantidad)).toFixed(6)
         });
 
         const dataExport = this.getDataExportExcel(data)
