@@ -5,7 +5,6 @@ import {extractTwoDecimalsForNumber} from "../../helpers/calcularVenta";
 class DetalleProductoCarrito extends React.Component {
 
   render() {
-
     return (
       <React.Fragment>
         <div id="tableDetProdPreventa" className="preventa__carrito">

@@ -131,36 +131,7 @@ export const getDescuentoSI = (item, TasaIGV = TasaIGVGlobal, TasaIVAP = TasaIVA
     return DescuentoSI;
 }
 
-/**
- * Esta función recibe un item del formato:
- * ```js
- * {
- *     TasaISC: 0.04,
- *     Tributos: [TRIBUTO.IGV, TRIBUTO.ICBPER, TRIBUTO.ISC],
- *     ValorUnitario: 4,
- *     Cantidad: 30,
- *     DescuentoSI: 2,
- * }
- * ```
- * Y devuelve el mismo item, pero con los siguientes atributos (calculados):
- *   - PrecioConISC
- *   - PrecioConIGV
- *   - PrecioConIVAP
- *   - PrecioVenta
- *   - ValorBruto
- *   - Descuento
- *   - BaseImponible
- *   - IGV
- *   - ISC
- *   - ICBPER
- *   - IVAP
- *   - Total
- *
- * @param {Object} item - item que se va a calcular
- * @param {Number} TasaIGV - La tasa IGV a usar
- * @param {Number} TasaICBPER - La tasa ICBPER a usar
- * @param {Number} TasaIVAP - La tasa IVAP a usar
- */
+
 export const calcularItem = (_item, TasaIGV = TasaIGVGlobal, TasaICBPER = TasaICBPERGlobal, TasaIVAP = TasaIVAPGlobal) => {
     let item = {..._item};
     const {
@@ -222,16 +193,10 @@ export const calcularItem = (_item, TasaIGV = TasaIGVGlobal, TasaICBPER = TasaIC
     }
 }
 
-/**
- * Recibe un objeto Venta ya estandarizado con `ValorUnitario`, `PorcentajeDescuento`,
- * `TasaIGV`, `TasaICBPER`, `TasaIVAP` y por cada item el `DescuentoSI`.
- * @param {Object} Venta
- */
 export const calcularVentaNormalizada = Venta => {
 
     const Items = Venta.Items.map(item => calcularItem(item, Venta.TasaIGV, Venta.TasaICBPER, Venta.TasaIVAP));
 
-    console.log("Items ", Items)
 
     let SumatoriaGravadas = 0;
     let SumatoriaExoneradas = 0;
@@ -318,46 +283,9 @@ export const calcularVentaNormalizada = Venta => {
         IVAP,
         ICBPER,
         Total,
-    }
+    };
 }
 
-/**
- * Recibe como parámetro una venta, que puede tener un descuento al monto total, y los items pueden tener el precio en alguna de sus presentaciones:
- *  - ValorUnitario      // sin impuestos
- *  - PrecioConISC       // con el impuesto ISC (Si aplica)
- *  - PrecioConIGV       // con los impuestos ISC e IGV (Si aplican)
- *  - PrecioConIVAP      // con los impuestos ISC, IGV e IVAP (Si aplican)
- *  - PrecioVenta        // con todos los impuestos que apliquen (ISC, IGV y/o ICBPER)
- *
- * Formato de la venta:
- *
- * ```js
- * {
- *     Descuento: 123,
- *     // PorcentajeDescuento: 0.10,  // alternativa al `Descuento` como monto
- *     TasaIGV: 0.18,       // OPCIONAL: por defecto es la tasa actual que viene de `Globals.js`
- *     TasaICBPER: 0.10,    // OPCIONAL: por defecto es la tasa actual que viene de `Globals.js`
- *     TasaIVAP: 0.04,      // OPCIONAL: por defecto es la tasa actual que viene de `Globals.js`
- *     Items: [
- *         {
- *             ValorUnitario: 10,
- *             // PrecioConISC: 10,        // alternativa al `ValorUnitario`
- *             // PrecioConIGV: 11.8,      // alternativa al `ValorUnitario`
- *             // PrecioConIVAP: 11.8,     // alternativa al `ValorUnitario`
- *             // PrecioVenta: 11.9,       // alternativa al `ValorUnitario`
- *             Cantidad: 40,
- *             // TasaISC: 0.0,            // cuando el producto está afectado por ISC
- *             DescuentoSI: 5,               // OPCIONAL: por defecto es 0
- *             // Descuento: 5.9,
- *             Gratuito: true,
- *             Tributos: [TRIBUTO.IGV,TRIBUTO.ICBPER]
- *         },
- *     ]
- * }
- * ```
- *
- * @param {Object} Venta - Venta que se va a totalizar
- */
 export const calcularVenta = _Venta => {
     const Venta = {..._Venta};
 

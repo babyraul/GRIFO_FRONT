@@ -152,9 +152,8 @@ class PreVentaAdd extends React.Component{
         this.setState({ error: null });
         try {
           const response = await fetch(`/api/cajas/verificar/Turno`);
-          //console.log(response)
           const data = await response.json();
-          //console.log(data)
+
           this.setState({
             loading: false,
             IdTurno: data.Turno ? data.Turno[0][0].IdTurnoCaja : null,
@@ -307,7 +306,7 @@ class PreVentaAdd extends React.Component{
     }
 
     GetCliente = (cliente)=>{
-        //console.log(cliente)
+
         this.handleCloseBuscar()
         this.setState({
             Documento:cliente.NroTipoDocumento
@@ -382,7 +381,7 @@ class PreVentaAdd extends React.Component{
             /************* 2 = CONFIG. PERMITE VER LA LISTA DE PRECIOS EN EL DETALLE (HOVER) ************* */
             const response = await fetch(`/api/preVentas/getConfEmpresa/${2}`);
             const data = await response.json();
-            //console.log(data[0].Estado)
+
             this.setState({venderConListaPrecios:data[0].Estado})
         } catch (error) {
             this.setState({ loading: false, error: error });
@@ -394,7 +393,7 @@ class PreVentaAdd extends React.Component{
         try {
             const response = await fetch(`/api/preVentas/getEmpresaByUser`);
             const data = await response.json();
-            //console.log(data[0].EsRuss)
+
             this.setState({RUSS:data[0].EsRuss})
         } catch (error) {
             this.setState({ loading: false, error: error });
@@ -402,12 +401,12 @@ class PreVentaAdd extends React.Component{
     }
 
     getProductos = async () =>{
-        // console.log("asd")
+
         this.setState({ loading: true, error: null });
         try {
             const response = await fetch(`/api/preVentas/`);
             const productos = await response.json();
-            // console.log("123")
+
             this.setState({
                 loading: false,
                 dataProductos: productos
@@ -417,7 +416,7 @@ class PreVentaAdd extends React.Component{
             this.setState({ loading: false, error: error });
             console.log("getProductos error: ",error)
         }
-        // console.log(this.state.dataProductos.productos)
+
     }
 
     /********************************************* */
@@ -532,7 +531,7 @@ class PreVentaAdd extends React.Component{
         try {
             const response = await fetch(`/api/preVentas/getIdAfectacionIgvByGrupoIgv/${item.IdGrupoClasificacionIgv}`);
             const IdAfectacionIgv = await response.json();
-            //console.log(IdAfectacionIgv.IdAfectacionIgv.IdAfectacionIgv)
+
             item.Descuento = 0
             item.IdAfectacionIgv = IdAfectacionIgv.IdAfectacionIgv.IdAfectacionIgv
             this.setState(this.state.detallePreventa)
@@ -612,7 +611,7 @@ class PreVentaAdd extends React.Component{
             const key=listaItems.indexOf(this.state.item)
 
             if (listaItems[key]) {
-                listaItems[key].PrecioVenta=parseFloat(inputObj.PrecioVenta)
+                listaItems[key].PrecioVenta=inputObj.PrecioVenta
                 listaItems[key].Total=listaItems[key].PrecioVenta*listaItems[key].Cantidad
                 this.FindPrecioCosto(this.state.item)
                 this.setState(this.state.detallePreventa)
@@ -743,7 +742,8 @@ class PreVentaAdd extends React.Component{
         }else{
             notificationStock0(item)
         }
-        //console.log(this.state.detallePreventa.detalleItem)
+
+
     }
 
     RemoveProductoInList(item){
@@ -918,7 +918,6 @@ class PreVentaAdd extends React.Component{
                   "Content-Type": "application/json"
                 }
             }).then(res => res.json())
-            .then(data => console.log(data))
             .catch(err => {console.log(err);this.ActualizarDetallePreventa(item)})
         } catch (error) {
             this.setState({
@@ -975,8 +974,8 @@ class PreVentaAdd extends React.Component{
 
         const {value } = e.target;
         const precioSelected = e.nativeEvent.target[e.nativeEvent.target.selectedIndex].text
-        listaItems[key].Precio= parseFloat(value)
-        listaItems[key].PrecioVenta= parseFloat(value)
+        listaItems[key].Precio= value
+        listaItems[key].PrecioVenta= value
         listaItems[key].Total= value*listaItems[key].Cantidad
         listaItems[key].PrecioReferencial= parseFloat(value)
         listaItems[key].ValorUnitario = FindPrecioUnitario(this.state.dataProductos.productos,item,precioSelected)
@@ -994,7 +993,7 @@ class PreVentaAdd extends React.Component{
         const {value } = event.target;
         if (listaItems[key].Tributos.includes(TRIBUTO.ICBPER)) {
             if (value>=ICBPER) {
-                listaItems[key].PrecioVenta = parseFloat(value)
+                listaItems[key].PrecioVenta = value
                 const {
                     PrecioVenta,
                     Tributos,
@@ -1010,25 +1009,25 @@ class PreVentaAdd extends React.Component{
                     Cantidad,
                     Gratuito,
                     Descuento}
-                // debugger
+
                 const newValorUnitario = setValorUnitario(itemcalculo)
-                // debugger
+
                 listaItems[key].ValorUnitario = newValorUnitario
 
                 if (item.mensaje=="") {
                     listaItems[key].Total=value*listaItems[key].Cantidad - listaItems[key].Descuento
-                    //debugger
+
                     this.setState(this.state.detallePreventa)
                     this.montoTotalDetalle(listaItems)
                 }
-                //debugger
+
                 this.ActualizarDetallePreventa(listaItems[key])
             }else{
                 notificationPrecioMenorAICBPER()
             }
         }else{
             if (value>=0) {
-                listaItems[key].PrecioVenta = parseFloat(value)
+                listaItems[key].PrecioVenta = value
                 const {
                     PrecioVenta,
                     Tributos,
@@ -1044,21 +1043,21 @@ class PreVentaAdd extends React.Component{
                     Cantidad,
                     Gratuito,
                     Descuento}
-                // debugger
+
                 const newValorUnitario = setValorUnitario(itemcalculo)
-                // debugger
+
                 listaItems[key].ValorUnitario = newValorUnitario
 
                 if (item.mensaje=="") {
                     listaItems[key].Total=value*listaItems[key].Cantidad - listaItems[key].Descuento
-                    //debugger
+
                     this.setState(this.state.detallePreventa)
                     this.montoTotalDetalle(listaItems)
                 }
-                //debugger
+
                 this.ActualizarDetallePreventa(listaItems[key])
             }else{
-                listaItems[key].PrecioVenta=parseFloat(value*-1)
+                listaItems[key].PrecioVenta=value
             }
         }
 
@@ -1101,16 +1100,14 @@ class PreVentaAdd extends React.Component{
 
         if (item.PrecioVenta < item.PrecioCosto) {
             item.mensaje=`PRECIO INGRESADO ${item.PrecioVenta} ES MENOR AL PRECIO DE COSTO DEL PRODUCTO ${item.PrecioCosto}`
-            item.PrecioVenta=Math.round(item.PrecioCosto * 100) / 100
+            item.PrecioVenta=item.PrecioCosto
             item.Total=item.PrecioVenta*item.Cantidad-item.Descuento
 
-            //console.log(item.Total)
             notificationPrecioCosto(item)
             item.mensaje=""
 
             if (item.Tributos.includes(TRIBUTO.ICBPER)) {
                 if (item.PrecioVenta >= ICBPER) {
-                    //item.PrecioVenta = parseFloat(item.PrecioVenta)
                     const {
                         PrecioVenta,
                         Tributos,
@@ -1133,7 +1130,7 @@ class PreVentaAdd extends React.Component{
 
                     if (item.mensaje=="") {
                         item.Total=item.PrecioVenta*item.Cantidad - item.Descuento
-                        //debugger
+
                         this.setState(this.state.detallePreventa)
                         this.montoTotalDetalle(this.state.detallePreventa.detalleItem)
                     }
@@ -1144,7 +1141,6 @@ class PreVentaAdd extends React.Component{
 
             }else{
                 if (item.PrecioVenta>=0) {
-                    //item.PrecioVenta = parseFloat(item.PrecioVenta)
                     const {
                         PrecioVenta,
                         Tributos,
@@ -1167,13 +1163,13 @@ class PreVentaAdd extends React.Component{
 
                     if (item.mensaje=="") {
                         item.Total=item.PrecioVenta*item.Cantidad - item.Descuento
-                        //debugger
+
                         this.setState(this.state.detallePreventa)
                         this.montoTotalDetalle(this.state.detallePreventa.detalleItem)
                     }
                     this.ActualizarDetallePreventa(item)
                 } else {
-                    item.PrecioVenta=parseFloat(item.PrecioVenta*-1)
+                    item.PrecioVenta=item.PrecioVenta*-1
                 }
             }
 
@@ -1210,9 +1206,10 @@ class PreVentaAdd extends React.Component{
         const Preventa ={
             Items:lista
         }
-        // debugger
+
         const ventaCalculada = calcularVenta(Preventa)
-        // debugger
+
+      
         this.setState({
             Gravado:ventaCalculada.Gravadas.toLocaleString("en", {
                 minimumFractionDigits: 2,
@@ -1251,7 +1248,6 @@ class PreVentaAdd extends React.Component{
     }
 
     ActualizarPreventaMontoInDB() {
-        //console.log(this.state.newPreventaId)
         try {
             fetch(`/api/preVentas/PreventaUpdateMonto/${this.state.newPreventaId}`,{
                 method:"PUT",
@@ -1304,7 +1300,6 @@ class PreVentaAdd extends React.Component{
     }
 
     NewPreVenta = async() =>{
-        //console.log(this.state)
         this.setState({ loading: true, error: null });
 
         try {
@@ -1334,7 +1329,7 @@ class PreVentaAdd extends React.Component{
                     this.setState({
                         newPreventaId:data
                     })
-                    //console.log(this.state.newPreventaId)
+
                 })
                 .catch(err => console.log(err));
 
@@ -1373,6 +1368,7 @@ class PreVentaAdd extends React.Component{
                 .then(data => {
                     /*TRAE EL NUEVO IDDETALLEPREVENTA, RESULTADO DEL STOREDPROCEDURE*/
                     item.IdDetallePreventa=data
+
                     this.setState(this.state.detallePreventa)
                 })
                 .catch(err => console.log(err));
@@ -1406,7 +1402,7 @@ class PreVentaAdd extends React.Component{
     }
 
     async handleGenerarPreventa(IdPreventa){
-        //console.log(this.state.BoletaRuc)
+
         if (this.state.BoletaRuc===1) {
             if (this.state.dataCliente.IdTipoDocumento===RUC && this.state.IdTipoDocumentoSunat===BOLETA) {
                     const willGenerar = await swal({
@@ -1456,10 +1452,7 @@ class PreVentaAdd extends React.Component{
                     && this.state.IdTipoDocumentoSunat===BOLETA && this.state.totalMonto>=700) {
                     notificationBoletaVarios()
                 }else{
-                  //  if ((this.state.IdTipoDocumentoSunat != VALE && prodVale.length > 0) ||
-                     //   (this.state.IdTipoDocumentoSunat == VALE && prodNOVale.length > 0)) {
-                     //       notificationProdValeInDetalle()
-                  //  } else {
+
                         try {
                             fetch(`/api/preVentas/GenerarPreVenta/${IdPreventa}`,{
                                 method:"PUT",
@@ -1492,7 +1485,7 @@ class PreVentaAdd extends React.Component{
                                 error: error
                             });
                         }
-                   // }
+
 
                 }
             }else{
@@ -1522,6 +1515,7 @@ class PreVentaAdd extends React.Component{
     }
 
     render(){
+
         if (this.state.loading === true && this.state.dataProductos === undefined) {
             return (
               <React.Fragment>
@@ -1724,22 +1718,7 @@ class PreVentaAdd extends React.Component{
                             FindPrecioCosto = {this.FindPrecioCosto}
                             PrecioChange = {this.PrecioChange}
                         />
-                        {/* <div className="collapse" id="collapseTecladoNumeros">
-                            <Keyboard
-                                keyboardRef={r => (this.keyboard = r)}
-                                layout={{
-                                    'default': [
-                                        "1 2 3", "4 5 6", "7 8 9", "{bksp} 0 ."
-                                    ]
-                                }}
-                                display={{
-                                    '{bksp}': `x`,
-                                }}
-                                inputName={this.state.inputName}
-                                onChangeAll={inputObj => this.onChangeAll(inputObj)}
-                                //onKeyPress={button => this.onKeyPress(button)}
-                            />
-                        </div> */}
+
                         </div>
 
 
@@ -2019,22 +1998,7 @@ class PreVentaAdd extends React.Component{
                             FindPrecioCosto = {this.FindPrecioCosto}
                             PrecioChange = {this.PrecioChange}
                         />
-                        {/* <div className="collapse" id="collapseTecladoNumeros">
-                            <Keyboard
-                                keyboardRef={r => (this.keyboard = r)}
-                                layout={{
-                                    'default': [
-                                        "1 2 3", "4 5 6", "7 8 9", "{bksp} 0 ."
-                                    ]
-                                }}
-                                display={{
-                                    '{bksp}': `x`,
-                                }}
-                                inputName={this.state.inputName}
-                                onChangeAll={inputObj => this.onChangeAll(inputObj)}
-                                //onKeyPress={button => this.onKeyPress(button)}
-                            />
-                        </div> */}
+
                         </div>
 
 
