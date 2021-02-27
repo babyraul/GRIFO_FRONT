@@ -461,6 +461,7 @@ class turnosDetalle extends React.Component {
 
                         </div>
                     </div>
+
                     <div className='contendorInfo' hidden={this.state.mostrarTurno}>
                         <div className="turnosBusqueda">
                             <div className="Infotexto">
@@ -485,99 +486,42 @@ class turnosDetalle extends React.Component {
                                 </select>
                             </div>
                         </div>
-                        <div className="row mt-5">
-                            {
-                                this.state.tiposPago.map((t, i) => (
-                                    <div key={`div_tp_${i}`} className="col-auto">
-                                        <label>{t.Nombre}</label>
-                                        <input key={`tp_${i}`} type="checkbox" checked={t.checked} value={t.IdTipoPago}
-                                               onChange={this.onTipoPagoCheck}/>
-                                    </div>
-                                ))
-                            }
+
+                        <div className="row">
                             <div className="col-auto">
                                 <BotonLetras onClick={this.onClickGenerarReport} disabled={this.state.isLoadingReporte}>
                                     {this.state.isLoadingReporte ? "Cargando" : "Generar reporte"}
                                 </BotonLetras>
                             </div>
                         </div>
+
+                        {
+                            
+                        }
+                        <div className="row mt-5">
+                            <table className="table table-hover">
+                                <thead>
+                                <tr>
+                                    <th scope="col">Tipo de pago</th>
+                                    <th scope="col">Monto</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                {
+                                    this.state.tiposPago.map((t, i) => (
+                                        <tr key={`tr_${i}`}>
+                                            <td>{t.Nombre}</td>
+                                            <td>1</td>
+                                        </tr>
+                                    ))
+                                }
+                                </tbody>
+                            </table>
+                        </div>
+
                     </div>
 
-                    {
-                        Object.keys(this.state.datosReporte).length ?
-                            (<div className="row mt-4" style={{width: "80%"}}>
-                                <div className="col-9">
-                                    <table className="table table-hover">
-                                        <thead>
-                                        <tr>
-                                            <th>Boleta</th>
-                                            <th>Factura</th>
-                                            <th>Ventas anuladas</th>
-                                            <th>Total de ingresos</th>
-                                            <th>Total de egresos</th>
-                                        </tr>
-                                        </thead>
-                                        <tbody>
-                                        <tr>
-                                            <td>
-                                                {this.state.datosReporte.totalBolRealizada ?
-                                                    this.state.datosReporte.totalBolRealizada.toFixed(6) : "0"}
-                                            </td>
-                                            <td>
-                                                {this.state.datosReporte.totalFactRealizada ?
-                                                    this.state.datosReporte.totalFactRealizada.toFixed(6) : "0"}
-                                            </td>
-                                            <td>
-                                                {this.state.datosReporte.totalAnuladas ?
-                                                    this.state.datosReporte.totalAnuladas.toFixed(6) : "0"}
-                                            </td>
-                                            <td>
-                                                {this.state.datosReporte.movIngresos.total ?
-                                                    this.state.datosReporte.movIngresos.total.toFixed(6) : "0"}
-                                                {this.state.datosReporte.movIngresos.total ?
-                                                    <BotonInformacion
-                                                        onClick={(e) => this.onBtnInformacionClick(e, TIPO_MOV_CAJA.ENTRADA)}/> : ""}
-                                            </td>
-                                            <td>
-                                                {this.state.datosReporte.movSalidas.total ? this.state.datosReporte.movSalidas.total.toFixed(6) : "0"}
-                                                {this.state.datosReporte.movSalidas.total ?
-                                                    <BotonInformacion
-                                                        onClick={(e) => this.onBtnInformacionClick(e, TIPO_MOV_CAJA.SALIDA)}/> : ""}
 
-                                            </td>
-                                        </tr>
-                                        </tbody>
-                                    </table>
-                                </div>
-                                <div className="col-3">
-                                    <table>
-                                        <tbody>
-                                        <tr>
-                                            <td>Total en caja S./</td>
-                                            <td>
-                                                {
-                                                    (this.state.datosReporte.totalBolRealizada +
-                                                        this.state.datosReporte.totalFactRealizada -
-                                                        this.state.datosReporte.totalAnuladas +
-                                                        this.state.datosReporte.movIngresos.total -
-                                                        this.state.datosReporte.movSalidas.total).toFixed(6)
-                                                }
-                                            </td>
-                                        </tr>
-                                        </tbody>
-                                    </table>
-                                </div>
-                            </div>) : null
-                    }
-
-                    <Modal isOpen={this.state.modalIsOpen} onClose={this.handleCloseModal} title="DETALLES">
-                        <ListMovimientos verTipoMov={false} state={{
-                            btnVerDetallesMov: false,
-                            data: {
-                                movCajas: this.state.data.movCajas || []
-                            },
-                        }}/>
-                    </Modal>
                 </div>
             </React.Fragment>
         )
