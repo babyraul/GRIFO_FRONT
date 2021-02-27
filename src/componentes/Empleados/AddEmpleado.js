@@ -1,148 +1,125 @@
 import React from "react";
 import "react-moment";
-import { validarInputsEmpleado } from "./EmpleadoValidator";
-import {notificationAdd,notificationError} from './EmpleadosNotify'
+import {validarInputsEmpleado} from "./EmpleadoValidator";
+import {notificationAdd, notificationError} from './EmpleadosNotify'
 import "../styles/Empleados.css";
 import EmpleadoForm from './EmpleadoForm'
-import cheerio from "cheerio";
-import { BotonCancelar } from "../Plantillas/Botones";
+import {BotonCancelar} from "../Plantillas/Botones";
 import {getApiDniStrategies} from "../../Global";
 
 class AddEmpleados extends React.Component {
-  constructor() {
-    super();
-    this.state = {
-      loading: true,
-      error: null,
-      Nombres: "",
-      Apellidos: "",
-      DNI: "",
-      Telefono: "",
-      Celular: "",
-      FechaIngreso: "",
-      Correo: "",
-      Direccion: "",
+    constructor() {
+        super();
+        this.state = {
+            loading: true,
+            error: null,
+            Nombres: "",
+            Apellidos: "",
+            DNI: "",
+            Telefono: "",
+            Celular: "",
+            FechaIngreso: "",
+            Correo: "",
+            Direccion: "",
 
-      Errores: {
-        DNI: "",
-        Nombres: "",
-        Apellidos: "",
-        Telefono: "",
-        Celular: "",
-        Correo: "",
-        FechaIngreso:""
-      }
-    };
-    this.newEmpleado = this.newEmpleado.bind(this);
-    this.handleChange = this.handleChange.bind(this);
-  }
+            Errores: {
+                DNI: "",
+                Nombres: "",
+                Apellidos: "",
+                Telefono: "",
+                Celular: "",
+                Correo: "",
+                FechaIngreso: ""
+            }
+        };
+        this.newEmpleado = this.newEmpleado.bind(this);
+        this.handleChange = this.handleChange.bind(this);
+    }
 
-  newEmpleado(e) {
-    this.setState({ loading: true, error: null });
-    let valido = true
-    Object.values(this.state.Errores).forEach(val=>{
-      val.length>1 && (valido=false)
-    })
-
-    if (valido) {
-      try {
-        notificationAdd()
-        fetch("/api/empleados/add", {
-        method: "POST",
-        body: JSON.stringify(this.state),
-        headers: {
-          Accept: "application/json",
-          "Content-Type": "application/json"
-        }
+    newEmpleado(e) {
+        this.setState({loading: true, error: null});
+        let valido = true
+        Object.values(this.state.Errores).forEach(val => {
+            val.length > 1 && (valido = false)
         })
-      .then(res => res.json())
-      .then(data => console.log(data))
-      .catch(err => console.log(err));
-      this.props.history.push('/empleados')
-      } catch (error) {
-        this.setState({
-          loading: false,
-          error: error
-        });
-      }
-    } else {
-      notificationError()
+
+        if (valido) {
+
+            notificationAdd()
+            fetch("/api/empleados/add", {
+                method: "POST",
+                body: JSON.stringify(this.state),
+                headers: {
+                    Accept: "application/json",
+                    "Content-Type": "application/json"
+                }
+            })
+                .then(res => res.json())
+                .then(data => console.log(data))
+                .catch(err => console.log(err));
+
+            this.props.history.push('/empleados')
+
+        } else {
+            notificationError()
+        }
+
+        e.preventDefault();
     }
 
-    e.preventDefault();
-  }
-
-  handleChange(e) {
-    e.preventDefault();
-    const { name, value } = e.target;
-    this.setState({
-      [name]: value
-    });
-
-    let Errores = this.state.Errores;
-
-    //mensajes de validacion
-    validarInputsEmpleado(Errores, name, value);
-
-    this.setState({ Errores, [name]: value });
-  }
-
-  handleSubmitDNI= async (e) => {
-    e.preventDefault();
-    this.TraerPersonaPorDNI(this.state.DNI);
-
-  };
-
-  /*TraerPersonaPorDNI2 = async (dni) =>{
-    try {
-        const prefijo=`https://cors-anywhere.herokuapp.com/`
-        const response = await fetch(`${prefijo}http://aplicaciones007.jne.gob.pe/srop_publico/Consulta/Afiliado/GetNombresCiudadano?DNI=${dni}`,{mode: 'cors'});
-        const persona = await response.text();
-        const partes = persona.split("|");
-        const nombres = partes[2].split(" ");
+    handleChange(e) {
+        e.preventDefault();
+        const {name, value} = e.target;
         this.setState({
-            Apellidos:`${partes[0]} ${partes[1]}`,
-            Nombres:`${nombres[0]} ${nombres[1]}`
+            [name]: value
         });
 
-    }catch(error){
-      console.log(`Error --- >${error}`);
+        let Errores = this.state.Errores;
+
+        //mensajes de validacion
+        validarInputsEmpleado(Errores, name, value);
+
+        this.setState({Errores, [name]: value});
     }
-  };*/
 
-  TraerPersonaPorDNI = async (dni) => {
-    try {
-      let dniObj = getApiDniStrategies()[1];
-      let data = await dniObj.getData(dni, dniObj.url);
+    handleSubmitDNI = async (e) => {
+        e.preventDefault();
+        this.TraerPersonaPorDNI(this.state.DNI);
 
-      this.setState({
-        Apellidos: data.apPaterno + " " + data.apMaterno,
-        Nombres: data.nombres
-      });
+    };
 
-    } catch (error) {
-        console.log(`Error --- >${error}`);
-    }
-  };
+    TraerPersonaPorDNI = async (dni) => {
+        try {
+            let dniObj = getApiDniStrategies()[1];
+            let data = await dniObj.getData(dni, dniObj.url);
+            this.setState({
+                Apellidos: data.apPaterno + " " + data.apMaterno,
+                Nombres: data.nombres.join(" ")
+            });
 
-  render() {
+        } catch (error) {
+            console.log(`Error --- >${error}`);
+        }
+    };
 
-    return (
-      <React.Fragment>
+    render() {
+
+        return (
+            <React.Fragment>
                 {/*formulario de empleado*/}
                 <div className="ml-4 mt-4">
-                  <BotonCancelar to="/empleados"/>
+                    <BotonCancelar to="/empleados"/>
                 </div>
                 <EmpleadoForm
-                  onChange={this.handleChange}
-                  onSubmit={this.newEmpleado}
-                  onSubmitDNI={this.handleSubmitDNI}
-                  state={this.state}
-                  volver="/empleados"
+                    onChange={this.handleChange}
+                    onSubmit={this.newEmpleado}
+                    onSubmitDNI={this.handleSubmitDNI}
+                    state={this.state}
+                    volver="/empleados"
                 />
-      </React.Fragment>
-    );
-  }
+            </React.Fragment>
+        );
+    }
 }
 
 export default AddEmpleados;
