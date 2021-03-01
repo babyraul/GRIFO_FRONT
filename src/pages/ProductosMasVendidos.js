@@ -65,8 +65,8 @@ class ProductosMasVendidos extends Component {
         let fechaInicio = e.target.value.length ? e.target.value : moment(new Date()).format('YYYY-MM-DD')
         let fechaFin = this.state.FechaFin.length ? this.state.FechaFin : moment(new Date()).format('YYYY-MM-DD')
         this.setState({
-            fechaInicio: fechaInicio,
-            fechaFin: fechaFin
+            FechaInicio: fechaInicio,
+            FechaFin: fechaFin
         })
     }
 
@@ -74,12 +74,12 @@ class ProductosMasVendidos extends Component {
         let fechaInicio = this.state.FechaInicio.length ? this.state.FechaInicio : moment(new Date()).format('YYYY-MM-DD')
         let fechaFin = e.target.value.length ? e.target.value : moment(new Date()).format('YYYY-MM-DD')
         this.setState({
-            fechaInicio: fechaInicio,
-            fechaFin: fechaFin
+            FechaInicio: fechaInicio,
+            FechaFin: fechaFin
         })
     }
 
-    handleSavePDF() {
+    async handleSavePDF() {
         let doc = new jsPDF({
             format: "a4"
         });
@@ -90,8 +90,11 @@ class ProductosMasVendidos extends Component {
             doc.internal.pageSize.width || doc.internal.pageSize.getWidth();
         doc.setFontSize(14);
         doc.text("REPORTE DE PRODUCTOS MÁS VENDIDOS", 55, 10);
+
+        let prods = await this.getProdsForReportePdf();
+
         doc.autoTable({
-            body: this.state.ProductosMasVendidos,
+            body: prods,
             theme: "grid",
             columnStyles: {
                 text: {
@@ -100,34 +103,39 @@ class ProductosMasVendidos extends Component {
                     halign: "right",
                     valign: "middle"
                 },
-                Codigo: {
+                codigo: {
                     columnWidth: 25,
                     halign: "right",
                     valign: "middle",
                     overflow: "linebreak"
                 },
-                Nombre: {
+                nombreProducto: {
                     columnWidth: 30,
                     halign: "left",
                     valign: "middle",
                     overflow: "linebreak"
                 },
-                Descripcion: {
+                descripcion: {
                     columnWidth: 30,
                     halign: "left",
                     valign: "middle",
                     overflow: "linebreak"
                 },
-                Cantidad: {
+                fechaVenta: {
+                    columnWidth: 30,
+                    overflow: "linebreak"
+                },
+                cantidad: {
                     columnWidth: 20,
                     halign: "right"
                 }
             },
             columns: [
-                {header: "CÓDIGO", dataKey: "Codigo"},
-                {header: "NOMBRE PRODUCTO", dataKey: "Nombre"},
-                {header: "DESCRIPCION", dataKey: "Descripcion"},
-                {header: "Cantidad", dataKey: "Cantidad"}
+                {header: "CÓDIGO", dataKey: "codigo"},
+                {header: "NOMBRE PRODUCTO", dataKey: "nombreProducto"},
+                {header: "DESCRIPCION", dataKey: "descripcion"},
+                {header: "FECHA DE VENTA", dataKey: "fechaVenta"},
+                {header: "CANTIDAD", dataKey: "cantidad"},
             ]
         });
         doc.setFontSize(10);
@@ -191,7 +199,6 @@ class ProductosMasVendidos extends Component {
         ];
     }
 
-
     onClickExtraerMasVendidos(e) {
         if (this.state.idSucursal === 0)
             notificarError("Debe seleccionar una sucursal.")
@@ -199,6 +206,30 @@ class ProductosMasVendidos extends Component {
             this.getProductosMasVendidos(this.state.FechaInicio, this.state.FechaFin)
     }
 
+
+    async getProdsForReportePdf() {
+        let prods = this.state.ProductosMasVendidos;
+        let newProds = [];
+        for (let i = 0; i < prods.length; i++) {
+            let ventas = await this.fetchVentasProducto(prods[i].IdProducto);
+            for (let j = 0; j < ventas.length; j++) {
+                newProds.push({
+                    codigo: prods[i].Codigo,
+                    nombreProducto: prods[i].Nombre,
+                    descripcion: prods[i].Descripcion,
+                    fechaVenta: moment(ventas[j].FechaEmision).format('DD/MM/YYYY HH:mm:ss'),
+                    cantidad: ventas[j].Cantidad
+                })
+            }
+        }
+        return newProds;
+    }
+
+    async fetchVentasProducto(idProd) {
+        let res = await fetch(`/api/dashboard/ventas-por-prod/${this.state.FechaInicio}/${this.state.FechaFin}/${idProd}`);
+        let data = await res.json();
+        return data.ventas;
+    }
 
     render() {
         let dataExcel = null;
