@@ -12,68 +12,83 @@ import ReactTable from "react-table";
 import "react-table/react-table.css";
 import matchSorter from "match-sorter";
 
-import { BotonLetras, BotonExcel, BotonPDF, BotonCancelar } from "../Plantillas/Botones.js";
-import { notificationKardexProductoNull, notificationKardexFechas } from "../Kardex/KardexNotify.js";
+import {BotonLetras, BotonExcel, BotonPDF, BotonCancelar} from "../Plantillas/Botones.js";
+import {notificationKardexProductoNull, notificationKardexFechas} from "../Kardex/KardexNotify.js";
 
 const ExcelFile = ReactExport.ExcelFile;
 const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
 
-class VentasPorProducto extends React.Component{
-    constructor(){
+class VentasPorProducto extends React.Component {
+    constructor() {
         super()
-        this.state={
-            dataProductos:[],
-            nombreProducto:"",
+        this.state = {
+            dataProductos: [],
+            nombreProducto: "",
             isLoading: false,
             error: null,
             IdProducto: null,
-            FechaInicio:"",
-            FechaFin:"",
-            dataVentas:{
-                items:[]
+            FechaInicio: "",
+            FechaFin: "",
+            dataVentas: {
+                items: []
             },
-            StockConComprobante:true,
-            displayButton:"none"
+            StockConComprobante: true,
+            displayButton: "none",
+            idSucursal: 0,
+            sucursales: []
         }
         this.FechaChange = this.FechaChange.bind(this)
         this.handleProductoChange = this.handleProductoChange.bind(this)
         this.handleSavePDF = this.handleSavePDF.bind(this)
+        this.onIdSucursalChange = this.onIdSucursalChange.bind(this);
     }
 
-    componentDidMount(){
-        this.getProductos();
-        this.setState({ isLoading: true });
+    componentDidMount() {
+        this.fetchSucursales()
     }
 
-    async getProductos() {
-        await fetch("/api/productos")
-          .then(response => response.json())
-          .then(data => this.setState({ dataProductos: data.productos, isLoading: false }))
-          .catch(error => this.setState({ error, isLoading: false }));
-        //console.log(this.state.data)
+    async fetchSucursales() {
+        this.setState({isLoading: true});
+        fetch('/api/sucursales/SucursalEmpresa')
+            .then(res => res.json())
+            .then(data => this.setState({sucursales: data, isLoading: false}))
+            .then(() => {
+                if(this.state.sucursales.length)
+                    this.getProductos(`?idSucursal=${this.state.sucursales[0].IdSucursal}`)
+            })
     }
 
-    ListaProductos(productos){
-        //console.log(productos)
+    async getProductos(queryParams) {
+        await fetch(`/api/productos${queryParams ? queryParams : ""}`)
+            .then(response => response.json())
+            .then(data => this.setState({dataProductos: data.productos, isLoading: false}))
+            .catch(error => this.setState({error, isLoading: false}));
+    }
+
+    onIdSucursalChange(e) {
+        const queryParams = `?idSucursal=${e.target.value}`
+        this.setState({
+            isLoading: true,
+            idSucursal: e.target.value
+        })
+        this.getProductos(queryParams);
+    }
+
+    ListaProductos(productos) {
         return productos.map(producto => {
-            //console.log(producto)
-            return { name: producto.nombre, value: producto.id };
+            return {name: producto.nombre, value: producto.id};
         });
     }
 
-    handleProductoChange(e){
-        //console.log(e.value)
-        // console.log(e.name)
-
-        this.setState({ 
+    handleProductoChange(e) {
+        this.setState({
             IdProducto: e.value,
             nombreProducto: e.name
         });
-
     }
 
     FechaChange(e) {
-        const { name,value } = e.target;
+        const {name, value} = e.target;
         //console.log(name,value)
         this.setState({
             [name]: value
@@ -81,33 +96,32 @@ class VentasPorProducto extends React.Component{
     }
 
     onChangeCheckBox = e => {
-        const { name, checked } = e.target;
-        
+        const {name, checked} = e.target;
+
         this.setState({
-            [name]:checked
+            [name]: checked
         })
-        
+
     };
 
-    async GetVentas (){
-        //console.log(this.state.StockConComprobante)
-        if(this.state.IdProducto == null){
+    async GetVentas() {
+        if (this.state.IdProducto == null) {
             notificationKardexProductoNull()
         } else {
             if (this.state.FechaInicio > this.state.FechaFin) {
                 notificationKardexFechas()
             } else {
                 try {
-                    this.setState({ isLoading: true, error: null });
+                    this.setState({isLoading: true, error: null});
                     const response = await fetch(
                         `/api/ventas/getVentasPorProductos/IdProducto=${this.state.IdProducto}&FechaInicio=${this.state.FechaInicio}&FechaFin=${this.state.FechaFin}&StockConComprobante=${this.state.StockConComprobante}`
                     )
                     const items = await response.json();
-                     //console.log(items)
+                    //console.log(items)
                     this.setState({
                         isLoading: false,
-                        dataVentas:items,
-                        displayButton:"inline"
+                        dataVentas: items,
+                        displayButton: "inline"
                     })
                 } catch (error) {
                     this.setState({
@@ -126,24 +140,24 @@ class VentasPorProducto extends React.Component{
         });
 
         doc.setFontSize(14);
-        doc.text(`REPORTE DE VENTAS ${this.state.StockConComprobante==true?"SUNAT":""} DE:`, 10, 10);
+        doc.text(`REPORTE DE VENTAS ${this.state.StockConComprobante == true ? "SUNAT" : ""} DE:`, 10, 10);
         doc.text(`${this.state.nombreProducto}`, 10, 15);
         doc.text(`DEL ${this.state.FechaInicio} AL ${this.state.FechaFin}`, 10, 20)
         doc.autoTable({
             body: this.state.dataVentas.items,
-            columns:[
-              {header: 'FECHA EMISIÓN', dataKey: 'FechaEmision'},
-              {header: 'CLIENTE', dataKey: 'RazonSocial'},
-              {header: 'NUM DOC', dataKey: 'NroTipoDocumento'},
-              {header: 'DOCUMENTO', dataKey: 'TipoDocumento'},
-              {header: 'SERIE', dataKey: 'Serie'},
-              {header: 'NUM. COMPROBANTE', dataKey: 'NumeroComprobante'},
-              {header: 'CANTIDAD', dataKey: 'Cantidad'},
-              {header: 'PRECIO', dataKey: `Precio`},
-              {header: 'TOTAL', dataKey: `Total`}
+            columns: [
+                {header: 'FECHA EMISIÓN', dataKey: 'FechaEmision'},
+                {header: 'CLIENTE', dataKey: 'RazonSocial'},
+                {header: 'NUM DOC', dataKey: 'NroTipoDocumento'},
+                {header: 'DOCUMENTO', dataKey: 'TipoDocumento'},
+                {header: 'SERIE', dataKey: 'Serie'},
+                {header: 'NUM. COMPROBANTE', dataKey: 'NumeroComprobante'},
+                {header: 'CANTIDAD', dataKey: 'Cantidad'},
+                {header: 'PRECIO', dataKey: `Precio`},
+                {header: 'TOTAL', dataKey: `Total`}
             ],
             styles: {
-              fontSize: 11,
+                fontSize: 11,
             },
             startY: 25
         })
@@ -155,136 +169,135 @@ class VentasPorProducto extends React.Component{
         return [
             {
                 columns: [
-                  {
-                    title: `VENTAS DE ${this.state.nombreProducto} -`,
-                    width: { wpx: 80 }
-                  }
+                    {
+                        title: `VENTAS DE ${this.state.nombreProducto} -`,
+                        width: {wpx: 80}
+                    }
                 ],
-                data:[]
+                data: []
             },
             {
                 columns: [
-                  {
-                    title: `DEL ${moment(this.state.FechaInicio).format("DD/MM/YYYY")} AL ${moment(this.state.FechaFin).format("DD/MM/YYYY")}`
-                  }
+                    {
+                        title: `DEL ${moment(this.state.FechaInicio).format("DD/MM/YYYY")} AL ${moment(this.state.FechaFin).format("DD/MM/YYYY")}`
+                    }
                 ],
-                data:[]
+                data: []
             },
             {
-                columns:[
-                  {
-                    title: `FECHA EMISIÓN`,
-                    width: { wpx: 100 }
-                  },
-                  {
-                    title: `CLIENTE`,
-                    width: { wpx: 300 }
-                  },
-                  {
-                    title: `NUM DOC`,
-                    width: { wpx: 150 }
-                  },
-                  {
-                    title: `DOCUMENTO `,
-                    width: { wpx: 80 }
-                  },
-                  {
-                    title: `SERIE`,
-                    width: { wpx: 80 }
-                  },
-                  {
-                    title: `NUM. COMPROBANTE `,
-                    width: { wpx: 100 }
-                  },
-                  {
-                    title: `CANTIDAD  `,
-                    width: { wpx: 55 }
-                  },
-                  {
-                    title: `PRECIO`,
-                    width: { wpx: 100 }
-                  },
-                  {
-                    title: `TOTAL`,
-                    width: { wpx: 100 }
-                  }
+                columns: [
+                    {
+                        title: `FECHA EMISIÓN`,
+                        width: {wpx: 100}
+                    },
+                    {
+                        title: `CLIENTE`,
+                        width: {wpx: 300}
+                    },
+                    {
+                        title: `NUM DOC`,
+                        width: {wpx: 150}
+                    },
+                    {
+                        title: `DOCUMENTO `,
+                        width: {wpx: 80}
+                    },
+                    {
+                        title: `SERIE`,
+                        width: {wpx: 80}
+                    },
+                    {
+                        title: `NUM. COMPROBANTE `,
+                        width: {wpx: 100}
+                    },
+                    {
+                        title: `CANTIDAD  `,
+                        width: {wpx: 55}
+                    },
+                    {
+                        title: `PRECIO`,
+                        width: {wpx: 100}
+                    },
+                    {
+                        title: `TOTAL`,
+                        width: {wpx: 100}
+                    }
                 ],
                 data: dataSet.map(row => {
-                  return [
-                    {
-                      value: moment(row.FechaEmision).format("DD/MM/YYYY"),
-                      style: {
-                        fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
-                      }
-                    },
-                    {
-                      value: row.RazonSocial,
-                      style: {
-                        fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
-                      }
-                    },
-                    {
-                        value: row.NroTipoDocumento,
-                        style: {
-                          fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
+                    return [
+                        {
+                            value: moment(row.FechaEmision).format("DD/MM/YYYY"),
+                            style: {
+                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                            }
+                        },
+                        {
+                            value: row.RazonSocial,
+                            style: {
+                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                            }
+                        },
+                        {
+                            value: row.NroTipoDocumento,
+                            style: {
+                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                            }
+                        },
+                        {
+                            value: row.TipoDocumento,
+                            style: {
+                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                            }
+                        },
+                        {
+                            value: row.Serie,
+                            style: {
+                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                            }
+                        },
+                        {
+                            value: row.NumeroComprobante,
+                            style: {
+                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                            }
+                        },
+                        {
+                            value: row.Cantidad,
+                            style: {
+                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                            }
+                        },
+                        {
+                            value: row.Precio,
+                            style: {
+                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                            }
+                        },
+                        {
+                            value: row.Total,
+                            style: {
+                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                            }
                         }
-                    },
-                    {
-                      value: row.TipoDocumento,
-                      style: {
-                        fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
-                      }
-                    },
-                    {
-                      value: row.Serie,
-                      style: {
-                        fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
-                      }
-                    },
-                    {
-                      value: row.NumeroComprobante,
-                      style: {
-                        fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
-                      }
-                    },
-                    {
-                      value: row.Cantidad,
-                      style: {
-                        fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
-                      }
-                    },
-                    {
-                      value: row.Precio,
-                      style: {
-                        fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
-                      }
-                    },
-                    {
-                      value: row.Total,
-                      style: {
-                        fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
-                      }
-                    }
-                  ];
+                    ];
                 })
-              }
+            }
         ]
     }
 
-    render(){
+    render() {
         const data = this.state.dataVentas.items
-        console.log(data)
         const dataExport = this.getDataExportExcel(data)
-        if (this.state.dataProductos.length == 0 || this.state.isLoading == true) {
-            return(
+        if (this.state.isLoading) {
+            return (
                 <React.Fragment>
                     <div>
-                        <PageLoading />
+                        <PageLoading/>
                     </div>
                 </React.Fragment>
             )
         } else {
-            return(
+            return (
                 <React.Fragment>
 
                     <div className="ProcesarBoton mt-1">
@@ -296,18 +309,18 @@ class VentasPorProducto extends React.Component{
                         <div className="ProcesarBotones">
 
                             <BotonPDF
-                                className = "ml-2 mr-2"  
+                                className="ml-2 mr-2"
                                 title="Guardar PDF"
-                                onClick={()=>this.handleSavePDF()}
-                                style={{display:`${this.state.displayButton}`}}
+                                onClick={() => this.handleSavePDF()}
+                                style={{display: `${this.state.displayButton}`}}
                             />
 
                             <ExcelFile
                                 element={
                                     <BotonExcel
-                                        type="button" 
-                                        title="Guardar Excel" 
-                                        style={{display:`${this.state.displayButton}`}}/>
+                                        type="button"
+                                        title="Guardar Excel"
+                                        style={{display: `${this.state.displayButton}`}}/>
                                 }
                                 filename={`VENTAS ${this.state.nombreProducto} / ${moment(this.state.FechaInicio).format("DD/MM/YYYY")} - ${moment(this.state.FechaFin).format("DD/MM/YYYY")}`}
                             >
@@ -319,15 +332,15 @@ class VentasPorProducto extends React.Component{
                             </ExcelFile>
 
                             <BotonLetras
-                                className = "mr-2 ml-2"
+                                className="mr-2 ml-2"
                                 type="button"
-                                onClick={()=>this.GetVentas()}
+                                onClick={() => this.GetVentas()}
                             >
-                            Cargar
+                                Cargar
                             </BotonLetras>
                         </div>
-                        
-                    </div> 
+
+                    </div>
 
                     <div className="ProcesarBotones">
                         <label className="checkbox-togglePreventa">
@@ -350,11 +363,10 @@ class VentasPorProducto extends React.Component{
 
                     <div className="kardex__container">
                         <div className="kardex">
-
                             <div className="form-group reporteVentasProd">
                                 <div className="mb-4">
                                     <b className="ml-4">*Fecha Inicio</b>
-                                    <div className="KardexDocumento " >
+                                    <div className="KardexDocumento ">
                                         <div className="input__KardexDivSmall">
                                             <input
                                                 className="FechaInicio input__linea"
@@ -365,9 +377,9 @@ class VentasPorProducto extends React.Component{
                                                 required
                                             />
                                         </div>
-                                    </div> 
+                                    </div>
                                 </div>
-                                
+
                                 <div>
                                     <b className="ml-4">*Fecha Fin</b>
                                     <div className="KardexDocumento ">
@@ -381,27 +393,48 @@ class VentasPorProducto extends React.Component{
                                                 required
                                             />
                                         </div>
-                                    </div> 
+                                    </div>
                                 </div>
-
                             </div>
 
-                            <SelectSearch
-                                name="IdProducto"
-                                value={this.state.IdProducto}
-                                onChange={this.handleProductoChange}
-                                //SI NO ESTA EN EL CONSTRUCTOR BIND(THIS) SE PONE (E)=>THIS.HANDLE(E)
-                                options={this.ListaProductos(this.state.dataProductos)}
-                                className="select-search-box"
-                                placeholder="Seleccionar Producto"
-                                required
-                            />
-                            
+                            {
+                                this.state.sucursales.length ? (
+                                    <div>
+                                        <label htmlFor="idSucursal">Sucursal</label>
+                                        <select name="idSucursal" id="idSucursal"
+                                                className="form-control"
+                                                value={this.state.idSucursal}
+                                                onChange={this.onIdSucursalChange}
+                                                required
+                                                style={{borderStyle: "solid"}}
+                                                placeholder="Seleccione una sucursal">
+                                            {[...this.state.sucursales].map(s => (
+                                                <option key={`opt_${s.IdSucursal}`}
+                                                        value={s.IdSucursal}>{s.Nombre}</option>))}
+                                        </select>
+                                    </div>
+                                ) : null
+                            }
+
+                            <div className="mt-3">
+                                <label className="">Productos</label>
+                                <SelectSearch
+                                    name="IdProducto"
+                                    value={this.state.IdProducto}
+                                    onChange={this.handleProductoChange}
+                                    options={this.ListaProductos(this.state.dataProductos)}
+                                    className="select-search-box"
+                                    placeholder="Seleccionar Producto"
+                                    required
+                                />
+                            </div>
+
+
                             <ReactTable
                                 data={data}
                                 filterable
                                 defaultFilterMethod={(filter, row) =>
-                                String(row[filter.id]) === filter.value
+                                    String(row[filter.id]) === filter.value
                                 }
                                 columns={[
                                     {
@@ -411,10 +444,10 @@ class VentasPorProducto extends React.Component{
                                                 id: "FechaEmision",
                                                 // accessor: "FechaEmision",
                                                 headerClassName: "",
-                                                width:100,
+                                                width: 100,
                                                 accessor: d => moment(d.FechaEmision).format('DD-MM-YYYY'),
                                                 filterMethod: (filter, rows) =>
-                                                matchSorter(rows, filter.value, { keys: ["FechaEmision"] }),
+                                                    matchSorter(rows, filter.value, {keys: ["FechaEmision"]}),
                                                 filterAll: true
                                             },
                                             {
@@ -422,10 +455,10 @@ class VentasPorProducto extends React.Component{
                                                 id: "RazonSocial",
                                                 // accessor: "RazonSocial",
                                                 headerClassName: "",
-                                                width:300,
+                                                width: 300,
                                                 accessor: d => d.RazonSocial,
                                                 filterMethod: (filter, rows) =>
-                                                matchSorter(rows, filter.value, { keys: ["RazonSocial"] }),
+                                                    matchSorter(rows, filter.value, {keys: ["RazonSocial"]}),
                                                 filterAll: true
                                             },
                                             {
@@ -433,10 +466,10 @@ class VentasPorProducto extends React.Component{
                                                 id: "NroTipoDocumento",
                                                 // accessor: "NroTipoDocumento",
                                                 headerClassName: "",
-                                                width:150,
+                                                width: 150,
                                                 accessor: d => d.NroTipoDocumento,
                                                 filterMethod: (filter, rows) =>
-                                                matchSorter(rows, filter.value, { keys: ["NroTipoDocumento"] }),
+                                                    matchSorter(rows, filter.value, {keys: ["NroTipoDocumento"]}),
                                                 filterAll: true
                                             },
                                             {
@@ -444,10 +477,10 @@ class VentasPorProducto extends React.Component{
                                                 id: "TipoDocumento",
                                                 // accessor: "TipoDocumento",
                                                 headerClassName: "",
-                                                width:80,
+                                                width: 80,
                                                 accessor: d => d.TipoDocumento,
                                                 filterMethod: (filter, rows) =>
-                                                matchSorter(rows, filter.value, { keys: ["TipoDocumento"] }),
+                                                    matchSorter(rows, filter.value, {keys: ["TipoDocumento"]}),
                                                 filterAll: true
                                             },
                                             {
@@ -455,10 +488,10 @@ class VentasPorProducto extends React.Component{
                                                 id: "Serie",
                                                 // accessor: "Serie",
                                                 headerClassName: "",
-                                                width:80,
+                                                width: 80,
                                                 accessor: d => d.Serie,
                                                 filterMethod: (filter, rows) =>
-                                                matchSorter(rows, filter.value, { keys: ["Serie"] }),
+                                                    matchSorter(rows, filter.value, {keys: ["Serie"]}),
                                                 filterAll: true
                                             },
                                             {
@@ -466,10 +499,10 @@ class VentasPorProducto extends React.Component{
                                                 id: "NumeroComprobante",
                                                 // accessor: "NumeroComprobante",
                                                 headerClassName: "",
-                                                width:100,
+                                                width: 100,
                                                 accessor: d => d.NumeroComprobante,
                                                 filterMethod: (filter, rows) =>
-                                                matchSorter(rows, filter.value, { keys: ["NumeroComprobante"] }),
+                                                    matchSorter(rows, filter.value, {keys: ["NumeroComprobante"]}),
                                                 filterAll: true
                                             },
                                             {
@@ -477,10 +510,10 @@ class VentasPorProducto extends React.Component{
                                                 id: "Cantidad",
                                                 // accessor: "Cantidad",
                                                 headerClassName: "",
-                                                width:55,
+                                                width: 55,
                                                 accessor: d => d.Cantidad,
                                                 filterMethod: (filter, rows) =>
-                                                matchSorter(rows, filter.value, { keys: ["Cantidad"] }),
+                                                    matchSorter(rows, filter.value, {keys: ["Cantidad"]}),
                                                 filterAll: true
                                             },
                                             {
@@ -488,10 +521,10 @@ class VentasPorProducto extends React.Component{
                                                 id: "Precio",
                                                 // accessor: "Precio",
                                                 headerClassName: "",
-                                                width:100,
+                                                width: 100,
                                                 accessor: d => d.Precio,
                                                 filterMethod: (filter, rows) =>
-                                                matchSorter(rows, filter.value, { keys: ["Precio"] }),
+                                                    matchSorter(rows, filter.value, {keys: ["Precio"]}),
                                                 filterAll: true
                                             },
                                             {
@@ -499,10 +532,10 @@ class VentasPorProducto extends React.Component{
                                                 id: "Total",
                                                 // accessor: "Total",
                                                 headerClassName: "",
-                                                width:100,
+                                                width: 100,
                                                 accessor: d => d.Total,
                                                 filterMethod: (filter, rows) =>
-                                                matchSorter(rows, filter.value, { keys: ["Total"] }),
+                                                    matchSorter(rows, filter.value, {keys: ["Total"]}),
                                                 filterAll: true
                                             },
                                         ]
