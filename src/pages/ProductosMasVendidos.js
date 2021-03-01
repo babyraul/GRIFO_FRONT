@@ -8,6 +8,7 @@ import "react-moment";
 import {BotonCancelar} from "../componentes/Plantillas/Botones";
 import "react-moment";
 import moment from "moment";
+import {notificarError, notificationDarDeAlta} from "../componentes/Almacenes/AlmacenNotify";
 
 const ExcelFile = ReactExport.ExcelFile;
 const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
@@ -17,9 +18,9 @@ class ProductosMasVendidos extends Component {
     constructor(props) {
         super(props);
         this.state = {
-            ProductosMasVendidos: null,
-            FechaInicio: moment().add(-30, 'days'),
-            FechaFin: new Date(),
+            ProductosMasVendidos: [],
+            FechaInicio: moment(new Date()).format('YYYY-MM-DD'),
+            FechaFin: moment(new Date()).format('YYYY-MM-DD'),
             idSucursal: 0,
             sucursales: []
         };
@@ -28,57 +29,54 @@ class ProductosMasVendidos extends Component {
 
         this.handleFechaInicio = this.handleFechaInicio.bind(this);
         this.handleFechaFin = this.handleFechaFin.bind(this);
+        this.onClickExtraerMasVendidos = this.onClickExtraerMasVendidos.bind(this);
     }
 
     componentDidMount() {
-        this.setState({isLoading: true});
         this.fetchSucursales();
-        //this.getProductosMasVendidos(moment(this.state.FechaInicio).format("YYYY-MM-DD"), moment(this.state.FechaFin).format("YYYY-MM-DD"));
     }
 
     fetchSucursales() {
         fetch('/api/sucursales/SucursalEmpresa')
             .then(res => res.json())
-            .then(data => this.setState({sucursales: data, isLoading: false}))
+            .then(data => this.setState({sucursales: data}))
             .then(() => {
                 if (this.state.sucursales.length)
-                    this.getProductos(`?idSucursal=${this.state.sucursales[0].IdSucursal}`)
+                    this.setState({idSucursal: this.state.sucursales[0].IdSucursal})
             })
     }
-
 
     async getProductosMasVendidos(Inicio, Fin) {
         try {
             const response = await fetch(
-                `/api/dashboard/get/productosmasvendidos/${Inicio}/${Fin}`
+                `/api/dashboard/get/productos-mas-vendidos-sucursal/${Inicio}/${Fin}/${this.state.idSucursal}`
             );
             const ProductosMasVendidos = await response.json();
             this.setState({
                 ProductosMasVendidos: ProductosMasVendidos.respuesta,
-                isLoading: false
             });
             return ProductosMasVendidos;
         } catch (error) {
-            this.setState({error, isLoading: false});
+            this.setState({error});
         }
     }
 
     handleFechaInicio(e) {
-        this.setState({FechaInicio: e.target.value});
-
-        let Inicio = moment(e.target.value).format("YYYY-MM-DD");
-        let Fin = moment(this.state.FechaFin).format("YYYY-MM-DD");
-
-        this.getProductosMasVendidos(Inicio, Fin)
+        let fechaInicio = e.target.value.length ? e.target.value : moment(new Date()).format('YYYY-MM-DD')
+        let fechaFin = this.state.FechaFin.length ? this.state.FechaFin : moment(new Date()).format('YYYY-MM-DD')
+        this.setState({
+            fechaInicio: fechaInicio,
+            fechaFin: fechaFin
+        })
     }
 
     handleFechaFin(e) {
-        this.setState({FechaFin: e.target.value});
-
-        let Inicio = moment(this.state.FechaInicio).format("YYYY-MM-DD");
-        let Fin = moment(e.target.value).format("YYYY-MM-DD");
-
-        this.getProductosMasVendidos(Inicio, Fin)
+        let fechaInicio = this.state.FechaInicio.length ? this.state.FechaInicio : moment(new Date()).format('YYYY-MM-DD')
+        let fechaFin = e.target.value.length ? e.target.value : moment(new Date()).format('YYYY-MM-DD')
+        this.setState({
+            fechaInicio: fechaInicio,
+            fechaFin: fechaFin
+        })
     }
 
     handleSavePDF() {
@@ -194,6 +192,14 @@ class ProductosMasVendidos extends Component {
     }
 
 
+    onClickExtraerMasVendidos(e) {
+        if (this.state.idSucursal === 0)
+            notificarError("Debe seleccionar una sucursal.")
+        else
+            this.getProductosMasVendidos(this.state.FechaInicio, this.state.FechaFin)
+    }
+
+
     render() {
         let dataExcel = null;
         if (this.state.ProductosMasVendidos) {
@@ -201,13 +207,6 @@ class ProductosMasVendidos extends Component {
                 this.state.ProductosMasVendidos
             );
         }
-        const styleCalendar = {
-            border: "0.5px solid #acacac",
-            borderRadius: "25px",
-            outline: "none",
-            flexBasis: "50%",
-            alignSelf: "center"
-        };
 
         return (
             <>
@@ -221,23 +220,20 @@ class ProductosMasVendidos extends Component {
                                 <h3 className="">Productos más vendidos</h3>
                                 <div
                                     className="d-flex justify-content-center"
-                                    style={{width: "20%", marginLeft: "10%"}}
                                 >
                                     <span className="align-self-center">Inicio: </span>
                                     <input
                                         type="date"
                                         onChange={this.handleFechaInicio}
                                         value={this.state.FechaInicio}
-                                        className="input__linea mr-1 mt-3 mb-3"
-                                        style={styleCalendar}
+                                        className="mr-1 mt-3 mb-3 form-control"
                                     />
                                     <span className="align-self-center">Fin: </span>
                                     <input
                                         type="date"
                                         onChange={this.handleFechaFin}
                                         value={this.state.FechaFin}
-                                        className="input__linea mr-1 mt-3 mb-3"
-                                        style={styleCalendar}
+                                        className="mr-1 mt-3 mb-3 form-control"
                                     />
                                 </div>
                                 <div>
@@ -259,6 +255,26 @@ class ProductosMasVendidos extends Component {
                                     </ExcelFile>
                                 </div>
                             </div>
+                            <div className="row mb-3">
+                                <div className="col-sm-10">
+                                    <label htmlFor="idSucursal">Sucursal</label>
+                                    <select name="idSucursal" id="idSucursal" className="form-control"
+                                            onChange={e => this.setState({idSucursal: e.target.value})}>
+                                        {
+                                            [...this.state.sucursales].map(s =>
+                                                (<option key={`opt_${s.IdSucursal}`}
+                                                         value={s.IdSucursal}>{s.Nombre}</option>)
+                                            )
+                                        }
+                                    </select>
+                                </div>
+                                <div className="col-sm-2 mt-4">
+                                    <button onClick={this.onClickExtraerMasVendidos}
+                                            className="btn btn-outline-primary">Generar
+                                    </button>
+                                </div>
+                            </div>
+
                             <ReactTable
                                 id="table-productos-to-xls"
                                 data={this.state.ProductosMasVendidos}
