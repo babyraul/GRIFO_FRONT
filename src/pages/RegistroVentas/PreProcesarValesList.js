@@ -56,7 +56,7 @@ class PreProcesarValesList extends React.Component{
           dangerMode: true,
           closeOnClickOutside: false
         });
-  
+
         if (willDelete) {
           await this.CancelarTodo(preProcesarVales)
         }
@@ -72,21 +72,21 @@ class PreProcesarValesList extends React.Component{
     }
 
     async getDetallePreProcesarValesACancelar(IdPreProcesarVale) {
-      
+
       try {
         const response = await fetch(`/api/gestionPreProcesarVales/detallepreProcesarVale/${IdPreProcesarVale}`);
         const data = await response.json();
         // console.log(data.respuesta)
-        
+
         for (let i = 0; i < data.respuesta.length; i++) {
           this.ActualizarStockValePreProcesarVales(data.respuesta[i], 0+data.respuesta[i].Cantidad,IdPreProcesarVale)
         }
-        
+
       } catch (error) {
         this.setState({ loading: false, error: error });
       }
     }
-    ActualizarStockValePreProcesarVales = async( item,variacionStock,IdPreProcesarVale ) => { 
+    ActualizarStockValePreProcesarVales = async( item,variacionStock,IdPreProcesarVale ) => {
       try {
         await fetch(`/api/vales/editStockValePreProcesarValesNoGenerada`,{
               method:"PUT",
@@ -176,7 +176,7 @@ class PreProcesarValesList extends React.Component{
             return(
                 <React.Fragment>
                     <div className="p-5">
-                        <BotonLetrasRojo 
+                        <BotonLetrasRojo
                           onClick={this.handleOnDeleteAllPreProcesarVales(this.state.datapreProcesarVales.preProcesarVales)}
                         >Cancelar Todo
                         </BotonLetrasRojo>
@@ -203,13 +203,13 @@ class PreProcesarValesList extends React.Component{
                                                   }
                                                   title="Ir al Vale"
                                                 />
-                                                // <Link className="btn btn-outline-info ml-1 mr-1" 
+                                                // <Link className="btn btn-outline-info ml-1 mr-1"
                                                 // to={
                                                 //   "/procesarvales/edit/" + original.original.IdPreProcesarVale
                                                 // }>
 
                                                 //   <i class="fas fa-eye " title="Editar Vale para Procesar"></i>
-                                                  
+
                                                 // </Link>
                                               );
                                             }
@@ -278,7 +278,7 @@ class PreProcesarValesList extends React.Component{
                                                 matchSorter(rows, filter.value, { keys: ["Usuario"] }),
                                               filterAll: true
                                             },
-                                            
+
                                         ]
                                     }
                                 ]}
