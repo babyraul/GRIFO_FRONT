@@ -22,7 +22,8 @@ class ProductosMasVendidos extends Component {
             FechaInicio: moment(new Date()).format('YYYY-MM-DD'),
             FechaFin: moment(new Date()).format('YYYY-MM-DD'),
             idSucursal: 0,
-            sucursales: []
+            sucursales: [],
+            dataExcelReport: this.getDataProductosExportExcel([]),
         };
         this.getProductosMasVendidos = this.getProductosMasVendidos.bind(this);
         this.handleSavePDF = this.handleSavePDF.bind(this);
@@ -34,6 +35,7 @@ class ProductosMasVendidos extends Component {
 
     componentDidMount() {
         this.fetchSucursales();
+
     }
 
     fetchSucursales() {
@@ -55,7 +57,6 @@ class ProductosMasVendidos extends Component {
             this.setState({
                 ProductosMasVendidos: ProductosMasVendidos.respuesta,
             });
-            return ProductosMasVendidos;
         } catch (error) {
             this.setState({error});
         }
@@ -91,7 +92,7 @@ class ProductosMasVendidos extends Component {
         doc.setFontSize(14);
         doc.text("REPORTE DE PRODUCTOS MÁS VENDIDOS", 55, 10);
 
-        let prods = await this.getProdsForReportePdf();
+        let prods = await this.getProdsForReporte();
 
         doc.autoTable({
             body: prods,
@@ -162,33 +163,43 @@ class ProductosMasVendidos extends Component {
                         width: {wpx: 300}
                     },
                     {
+                        title: "Fecha de venta",
+                        width: {wpx: 100}
+                    },
+                    {
                         title: "Cantidad",
                         width: {wpx: 100}
-                    }
+                    },
                 ],
 
                 data: dataSet.map(row => {
                     return [
                         {
-                            value: row.Codigo,
+                            value: row.codigo,
                             style: {
                                 fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
                             }
                         },
                         {
-                            value: row.Nombre,
+                            value: row.nombreProducto,
                             style: {
                                 fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
                             }
                         },
                         {
-                            value: row.Descripcion || "",
+                            value: row.descripcion || "",
                             style: {
                                 fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
                             }
                         },
                         {
-                            value: row.Cantidad,
+                            value: row.fechaVenta,
+                            style: {
+                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                            }
+                        },
+                        {
+                            value: row.cantidad,
                             style: {
                                 fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
                             }
@@ -202,12 +213,18 @@ class ProductosMasVendidos extends Component {
     onClickExtraerMasVendidos(e) {
         if (this.state.idSucursal === 0)
             notificarError("Debe seleccionar una sucursal.")
-        else
+        else {
             this.getProductosMasVendidos(this.state.FechaInicio, this.state.FechaFin)
+                .then(() => this.fetchDataForExcel())
+        }
     }
 
+    async fetchDataForExcel() {
+        let data = await this.getDataProductosExportExcel(await this.getProdsForReporte())
+        this.setState({dataExcelReport: data})
+    }
 
-    async getProdsForReportePdf() {
+    async getProdsForReporte() {
         let prods = this.state.ProductosMasVendidos;
         let newProds = [];
         for (let i = 0; i < prods.length; i++) {
@@ -231,13 +248,8 @@ class ProductosMasVendidos extends Component {
         return data.ventas;
     }
 
+
     render() {
-        let dataExcel = null;
-        if (this.state.ProductosMasVendidos) {
-            dataExcel = this.getDataProductosExportExcel(
-                this.state.ProductosMasVendidos
-            );
-        }
 
         return (
             <>
@@ -280,7 +292,7 @@ class ProductosMasVendidos extends Component {
                                         filename="ReporteProductosMasVendidos"
                                     >
                                         <ExcelSheet
-                                            dataSet={dataExcel}
+                                            dataSet={this.state.dataExcelReport}
                                             name="Productos"
                                         ></ExcelSheet>
                                     </ExcelFile>
