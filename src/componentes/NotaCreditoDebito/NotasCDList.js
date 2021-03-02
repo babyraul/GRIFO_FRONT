@@ -7,37 +7,36 @@ import BotonesAccion from "./BotonesAccion"
 import Modal from '../clientes/ClienteModal';
 import NotasCDFormController from "./NotasCDFormController"
 import swal from "sweetalert"
-import { pdf } from "@react-pdf/renderer"
+import {pdf} from "@react-pdf/renderer"
 
 
 // para generar reporte en pdf
 import ModalPDF from '../Compras/Reportes/modalPDF'
 import VisorPDF from '../Compras/Reportes/visorPDF'
 import ReporteNC from './Reportes/RptNC'
-
 import PageLoading from '../PageLoading';
 
-
-
+const ExcelFile = ReactExport.ExcelFile;
+const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
 
 class NotasCDList extends React.Component {
-    constructor(){
+    constructor() {
         super()
-        this.state={
-            modalIsOpen:false,
+        this.state = {
+            modalIsOpen: false,
             accion: "",
 
             cabnc: [],
             detnc: [],
-            modalIsOpenPDF:false,
+            modalIsOpenPDF: false,
         }
     }
-    
+
     handleOpenModal = (e) => {
         // console.log("Nombre Proveedor: ",e.target.value);
         this.setState({
-            modalIsOpen:true,
-            accion:'Nuevo',
+            modalIsOpen: true,
+            accion: 'Nuevo',
         })
     }
 
@@ -49,19 +48,19 @@ class NotasCDList extends React.Component {
         swal({
             title: 'Atención..!',
             text: `Registro Eliminado`,
-            icon:'error'
+            icon: 'error'
         })
     }
 
     handleCloseModal = (e) => {
         this.setState({
-            modalIsOpen:false
+            modalIsOpen: false
         })
     }
 
     handleCloseModalPDF = (e) => {
         this.setState({
-            modalIsOpenPDF:false
+            modalIsOpenPDF: false
         })
     }
 
@@ -69,126 +68,227 @@ class NotasCDList extends React.Component {
         await this.NotaCD(reg.IdRegistroVenta)
         // await this.detalleNCD(reg.IdRegistroVenta)
         this.setState({
-            modalIsOpenPDF:true
+            modalIsOpenPDF: true
         })
     }
 
-    NotaCD = async (idrv) =>{
+    NotaCD = async (idrv) => {
         try {
-            debugger
+
             const response = await fetch(`/api/notascd/item/${idrv}`);
             const reg = await response.json();
             const cnc = reg[0]
             const dnc = reg[1]
             this.setState({
-              cabnc: cnc[0],
-              detnc: dnc 
+                cabnc: cnc[0],
+                detnc: dnc
             })
             console.log("cabecera", this.state.cabncd)
-      
-        }catch(error){
+
+        } catch (error) {
             console.error(error);
         }
     }
-      
+
     // ENVIAR CORREO
-    handleEnviarCorreo = async (data)=> {
-        debugger
-        if(!data.ClienteCorreo || data.ClienteCorreo===''){
+    handleEnviarCorreo = async (data) => {
+
+        if (!data.ClienteCorreo || data.ClienteCorreo === '') {
             swal({
                 title: 'Atención...! ',
                 text: 'El Cliente no tiene un correo electrónico asociado...! ',
-                icon:'warning'
-              })
-        }else{
+                icon: 'warning'
+            })
+        } else {
             // cargamos data
             await this.NotaCD(data.IdRegistroVenta)
-    
+
             // obtenemos el pdf en blob
             const blob = await pdf(
-                <ReporteNC 
-                    cabnc={this.state.cabnc} 
+                <ReporteNC
+                    cabnc={this.state.cabnc}
                     detnc={this.state.detnc}
                 />
             ).toBlob()
-            
+
             // enviar blob
-            let form=new FormData();
-            form.append('pdf',blob,'mi.pdf');
-            form.append('data',JSON.stringify( { tipo:'NC', data:data } ) );
+            let form = new FormData();
+            form.append('pdf', blob, 'mi.pdf');
+            form.append('data', JSON.stringify({tipo: 'NC', data: data}));
             let config = {
-              method:'POST',
-              body: form
+                method: 'POST',
+                body: form
             }
-            console.log(form)
-            console.log(process.env.REACT_APP_API_FACTURADOR_URL);
+
             const res = await fetch(`${process.env.REACT_APP_API_FACTURADOR_URL}/sendemail`, config);
-            
-            debugger
             const rpta = res.ok;
-    
-            if(rpta) {
-              console.log("correo enviado safisfactoriamente...")
-              swal({
-                title: 'El correo fue enviado con éxito...! ',
-                text: `Cuenta destino: ${data.ClienteCorreo}`,
-                icon:'success'
-              })
-            }else{
+
+            if (rpta) {
+                console.log("correo enviado safisfactoriamente...")
+                swal({
+                    title: 'El correo fue enviado con éxito...! ',
+                    text: `Cuenta destino: ${data.ClienteCorreo}`,
+                    icon: 'success'
+                })
+            } else {
                 swal({
                     title: 'Correo NO enviado, intente luego... ',
                     text: `Cuenta destino: ${data.ClienteCorreo}`,
-                    icon:'warning'
-                    })
-            }    
+                    icon: 'warning'
+                })
+            }
         }
+    }
+
+    getConfigForExcel(dataSet) {
+        return [
+            {
+                columns: [
+                    {
+                        title: "Estado",
+                        width: {wpx: 90}
+                    },
+                    {
+                        title: "Tipo NC",
+                        width: {wpx: 100}
+                    },
+                    {
+                        title: "Serie NC",
+                        width: {wpx: 200}
+                    },
+                    {
+                        title: "Número NC",
+                        width: {wpx: 100}
+                    },
+                    {
+                        title: "Fecha Emisión",
+                        width: {wpx: 100}
+                    },
+                    {
+                        title: "Serie CE",
+                        width: {wpx: 100}
+                    },
+                    {
+                        title: "Número CE"
+                    }
+                ],
+
+                data: dataSet.map(row => {
+                    return [
+                        {
+                            value: row.Estado,
+                            style: {
+                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                            }
+                        },
+                        {
+                            value: row.DescripcionTipoNCD,
+                            style: {
+                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                            }
+                        },
+                        {
+                            value: row.SerieCD || "",
+                            style: {
+                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                            }
+                        },
+                        {
+                            value: row.NumeroCD,
+                            style: {
+                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                            }
+                        },
+                        {
+                            value: row.FechaEmision,
+                            style: {
+                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                            }
+                        },
+                        {
+                            value: row.SerieCE,
+                            style: {
+                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                            }
+                        },
+                        {
+                            value: row.NumeroCE,
+                            style: {
+                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                            }
+                        }
+                    ];
+                })
+            }
+        ];
+    }
+
+
+    getDataForExportExcel() {
+        const data = this.props.dataNotasCD;
+
     }
 
 
     render() {
         /* SI HUBO ERROR AL CARGAR LA DATA MOSTRAMOS EL ERROR */
         /* ================================================== */
-        if(this.props.error){
+        if (this.props.error) {
             return `Error: ${this.state.error.message}`;
         }
 
         /* MOSTRAMOS UN PRE-LOAD AL CARGAAR LA DATA */
         /* ================================================== */
-        if(this.props.loading === true){
+        if (this.props.loading === true) {
             return <PageLoading/>;
         }
         /* SI LA DATA AUN ESTA VACIA */
         /* ================================================== */
-        debugger
-        if(this.props.dataNotasCD.length === 0 || this.props.dataNotasCD === undefined){
+
+        if (this.props.dataNotasCD.length === 0 || this.props.dataNotasCD === undefined) {
             return (
-                    <div className="card text-center">
-                        <div className="body p-4">
-                            <p className="card-text">¡Aún no has creado una Nota de Crédito...!</p>
-                            <button className="btn btn-success" onClick={this.handleOpenModal}>+ Nueva Nota de Crédito</button>
-                        </div>
-                        
-                        <Modal  isOpen={this.state.modalIsOpen} onClose={this.handleCloseModal} width='900px'
-                                title={`REGISTRO DE NOTA DE CRÉDITO` }  >
-                            <NotasCDFormController 
-                                    onClose={this.handleCloseModal} 
-                                    dataTipoNCD = {this.props.dataTipoNCD}
-                                    getListaNotasCD = {this.props.getListaNotasCD}
-                            />
-                        </Modal>
+                <div className="card text-center">
+                    <div className="body p-4">
+                        <p className="card-text">¡Aún no has creado una Nota de Crédito...!</p>
+                        <button className="btn btn-success" onClick={this.handleOpenModal}>+ Nueva Nota de Crédito
+                        </button>
                     </div>
+
+                    <Modal isOpen={this.state.modalIsOpen} onClose={this.handleCloseModal} width='900px'
+                           title={`REGISTRO DE NOTA DE CRÉDITO`}>
+                        <NotasCDFormController
+                            onClose={this.handleCloseModal}
+                            dataTipoNCD={this.props.dataTipoNCD}
+                            getListaNotasCD={this.props.getListaNotasCD}
+                        />
+                    </Modal>
+                </div>
             );
-        }else{
+        } else {
             return (
-                <div> 
+                <div>
                     {/* Lista de Notas de Crédito y Débito */}
                     <div className="d-flex justify-content-end">
-                        <button 
-                                className="btn btn-success fas fa-plus-square mb-2" 
-                                title="nuevo"
-                                onClick={this.handleOpenModal}
+                        <button
+                            className="btn btn-success fas fa-plus-square mb-2"
+                            title="nuevo"
+                            onClick={this.handleOpenModal}
                         ></button>
                     </div>
+                    <ExcelFile
+                        element={
+                            <button className="boton__verdeOscuro">
+                                <i className="fas fa-file-excel"></i>
+                            </button>
+                        }
+                        filename="ReporteNotasCD"
+                    >
+                        <ExcelSheet
+                            dataSet={this.getConfigForExcel(this.props.dataNotasCD)}
+                            name="Productos"
+                        ></ExcelSheet>
+                    </ExcelFile>
+
                     <ReactTable
                         data={this.props.dataNotasCD}
                         filterable
@@ -201,13 +301,13 @@ class NotasCDList extends React.Component {
                                 width: 250,
                                 Cell: f => {
                                     return (
-                                            <BotonesAccion
-                                                onclickSendSUNAT = {this.handleSendSUNAT}
-                                                onclickDelete = {this.handleDelete}
-                                                rowsel = {f.original}
-                                                downloadPDF = {this.handleOpenModalPDF}
-                                                enviarCorreo = {this.handleEnviarCorreo}
-                                            />
+                                        <BotonesAccion
+                                            onclickSendSUNAT={this.handleSendSUNAT}
+                                            onclickDelete={this.handleDelete}
+                                            rowsel={f.original}
+                                            downloadPDF={this.handleOpenModalPDF}
+                                            enviarCorreo={this.handleEnviarCorreo}
+                                        />
                                     )
                                 }
                             },
@@ -216,7 +316,7 @@ class NotasCDList extends React.Component {
                                 id: "Estado",
                                 accessor: d => d.Estado,
                                 filterMethod: (filter, rows) =>
-                                    matchSorter(rows, filter.value, { keys: ["Estado"] }),
+                                    matchSorter(rows, filter.value, {keys: ["Estado"]}),
                                 filterAll: true
                             },
                             {
@@ -239,7 +339,7 @@ class NotasCDList extends React.Component {
                                 id: "NumeroCD",
                                 accessor: d => d.NumeroCD,
                                 filterMethod: (filter, rows) =>
-                                    matchSorter(rows, filter.value, { keys: ["NumeroCD"] }),
+                                    matchSorter(rows, filter.value, {keys: ["NumeroCD"]}),
                                 filterAll: true
                             },
                             {
@@ -258,52 +358,51 @@ class NotasCDList extends React.Component {
                                 id: "NumeroCE",
                                 accessor: d => d.NumeroCE,
                                 filterMethod: (filter, rows) =>
-                                    matchSorter(rows, filter.value, { keys: ["NumeroCE"] }),
+                                    matchSorter(rows, filter.value, {keys: ["NumeroCE"]}),
                                 filterAll: true
                             },
-                            
+
                         ]}
                         defaultPageSize={10}
                         className="-striped -highlight"
                         SubComponent={row => {
-                            if(row.original.Codigo){
+                            if (row.original.Codigo) {
                                 return (
                                     <div className="alert alert-success p-3" width="70%">
                                         {row.original.Codigo ? `Código: ${row.original.Codigo} :::::: Descripción: ${row.original.DescripcionCodigo} ` : ``}
                                     </div>
                                 )
-                            }else{
+                            } else {
                                 return null
                             }
-                          }}
+                        }}
                     />
 
                     <Modal isOpen={this.state.modalIsOpen} onClose={this.handleCloseModal} width='900px'
-                        title={`REGISTRO DE NOTA DE CRÉDITO` }  >
-                        <NotasCDFormController 
-                                onClose={this.handleCloseModal} 
-                                dataTipoNCD = {this.props.dataTipoNCD}
-                                getListaNotasCD = {this.props.getListaNotasCD}
-                                sendxml = {this.props.sendxml}
+                           title={`REGISTRO DE NOTA DE CRÉDITO`}>
+                        <NotasCDFormController
+                            onClose={this.handleCloseModal}
+                            dataTipoNCD={this.props.dataTipoNCD}
+                            getListaNotasCD={this.props.getListaNotasCD}
+                            sendxml={this.props.sendxml}
                         />
                     </Modal>
 
-                    <ModalPDF  
-                            isOpen={this.state.modalIsOpenPDF} 
-                            onClose={this.handleCloseModalPDF} 
-                            width='900px'
-                            title="Visor PDF"
-                    >        
-                            <VisorPDF fileName={`Reporte_NC.pdf`}>
-                                <ReporteNC 
-                                    // itemordencompra = {this.state.itemordencompra} 
-                                    cabnc={this.state.cabnc} 
-                                    detnc={this.state.detnc}
-                                />
-                            </VisorPDF>
+                    <ModalPDF
+                        isOpen={this.state.modalIsOpenPDF}
+                        onClose={this.handleCloseModalPDF}
+                        width='900px'
+                        title="Visor PDF"
+                    >
+                        <VisorPDF fileName={`Reporte_NC.pdf`}>
+                            <ReporteNC
+                                cabnc={this.state.cabnc}
+                                detnc={this.state.detnc}
+                            />
+                        </VisorPDF>
                     </ModalPDF>
                 </div>
-                
+
             )
         }
     }
