@@ -165,7 +165,7 @@ class ProcesarVales extends Component {
             await this.TraerClientePorDoc(this.state.Documento),
         ]).then(() => this.NewPreProcesarVales())
 
-        // this.intervalo=setInterval(this.getProductosPorProcesar,1000)
+        this.intervalo=setInterval(this.getProductosPorProcesar,1000)
     }
 
     async fetchDataReporteExcel() {
@@ -2232,7 +2232,7 @@ class ProcesarVales extends Component {
                                                 <i className="fas fa-file-excel"></i>
                                             </button>
                                         }
-                                        filename="ReporteProductosMasVendidos"
+                                        filename="ProductosProcesar"
                                     >
                                         <ExcelSheet
                                             dataSet={this.state.datosProdsExcel}
