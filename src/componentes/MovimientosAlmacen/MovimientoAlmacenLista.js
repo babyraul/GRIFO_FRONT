@@ -21,7 +21,7 @@ import "../Plantillas/Estilos.css"
 import Notify from "../Notify";
 import moment from "moment";
 import ReactExport from "react-data-export";
-import {OTROS, TIPOS_DOC_SUNAT} from "../../Global";
+import {COD_TIPO_AFECTACION, OTROS, TIPOS_DOC_SUNAT} from "../../Global";
 
 const ExcelFile = ReactExport.ExcelFile;
 const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
@@ -175,10 +175,11 @@ class MovimientoAlmacenLista extends React.Component {
             const total = this.calcularTotal([...data[1]])
             const totalOtros = this.calcularTotal(movsOtros);
 
+            const newData = await this.calcularOperacionesDeAfectacion(data)
             this.setState({
                 loading: false,
-                dataLista: data,
-                dataExcel: this.getDataMovsExportExcel([...data[1]]),
+                dataLista: newData,
+                dataExcel: this.getDataMovsExportExcel([...newData[1]]),
                 totalConComprobante: total - totalOtros,
                 totalSinComprobante: totalOtros
             });
@@ -188,6 +189,24 @@ class MovimientoAlmacenLista extends React.Component {
                 error: error,
             });
         }
+    }
+
+    async calcularOperacionesDeAfectacion(data) {
+        let newData = [...data];
+        for (let i = 0; i < newData[1].length; i++) {
+            let mtoInafecto = await this.fetchMonto(newData[1][i].IdMovimientoAlmacen, COD_TIPO_AFECTACION.INAFECTO_BONIFICACION);
+            let mtoExoneradoGratuito = await this.fetchMonto(newData[1][i].IdMovimientoAlmacen, COD_TIPO_AFECTACION.EXONERADO_GRATUITO);
+            let mtoExoneradoOnerosa = await this.fetchMonto(newData[1][i].IdMovimientoAlmacen, COD_TIPO_AFECTACION.EXONERADO_ONEROSA);
+            newData[1][i]['totalInafectos'] = mtoInafecto;
+            newData[1][i]['totalExoneradas'] = mtoExoneradoGratuito + mtoExoneradoOnerosa;
+        }
+        return newData;
+    }
+
+    async fetchMonto(idMov, codTipo) {
+        let res = await fetch(`/api/movimientosalmacen/sum-movs-tipo-afectacion/${idMov}/${codTipo}`)
+        let data = await res.json()
+        return data[0].total || 0;
     }
 
     calcularTotal(datos) {
@@ -447,6 +466,14 @@ class MovimientoAlmacenLista extends React.Component {
                     {
                         title: "Tipo de Doc.",
                         width: {wpx: 100}
+                    },
+                    {
+                        title: "Total Inafectas",
+                        width: {wpx: 100}
+                    },
+                    {
+                        title: "Total Exoneradas",
+                        width: {wpx: 100}
                     }
                 ],
 
@@ -508,6 +535,18 @@ class MovimientoAlmacenLista extends React.Component {
                         },
                         {
                             value: row.DescTipoDocSunat,
+                            style: {
+                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                            }
+                        },
+                        {
+                            value: row.totalInafectos,
+                            style: {
+                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                            }
+                        },
+                        {
+                            value: row.totalExoneradas,
                             style: {
                                 fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
                             }
@@ -864,6 +903,25 @@ class MovimientoAlmacenLista extends React.Component {
                                         accessor: d => d.DescTipoDocSunat,
                                         filterMethod: (filter, rows) =>
                                             matchSorter(rows, filter.value, {keys: ["DescTipoDocSunat"]}),
+                                        filterAll: true,
+                                    },
+
+                                    {
+                                        Header: 'Total Inafectas',
+                                        id: 'totalInafectos',
+                                        width: '100',
+                                        accessor: d => d.totalInafectos,
+                                        filterMethod: (filter, rows) =>
+                                            matchSorter(rows, filter.value, {keys: ["totalInafectos"]}),
+                                        filterAll: true,
+                                    },
+                                    {
+                                        Header: 'Total Exoneradas',
+                                        id: 'totalExoneradas',
+                                        width: '100',
+                                        accessor: d => d.totalExoneradas,
+                                        filterMethod: (filter, rows) =>
+                                            matchSorter(rows, filter.value, {keys: ["totalExoneradas"]}),
                                         filterAll: true,
                                     }
                                 ]
