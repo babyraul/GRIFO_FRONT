@@ -9,7 +9,6 @@ import {
     BotonEditar,
     BotonDelete,
     BotonAdd,
-    BotonLetras,
     BotonProcesarPequeno,
     BotonPDFpequeno
 } from '../Plantillas/Botones';
@@ -19,6 +18,12 @@ import ModalPDF from '../Compras/Reportes/modalPDF';
 import VisorPDF from '../Compras/Reportes/visorPDF'
 import ReporteMA from './Reportes/RptMA'
 import "../Plantillas/Estilos.css"
+import Notify from "../Notify";
+import moment from "moment";
+import ReactExport from "react-data-export";
+
+const ExcelFile = ReactExport.ExcelFile;
+const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
 
 class MovimientoAlmacenLista extends React.Component {
 
@@ -30,7 +35,6 @@ class MovimientoAlmacenLista extends React.Component {
             modalIsOpenPDF: false,
             accion: '',
             nroMA_Seleccionado: '',
-
             loading: true,
             error: null,
             dataLista: [],
@@ -40,16 +44,19 @@ class MovimientoAlmacenLista extends React.Component {
                 idmovimientoalmacen: null,
                 nroserie: '',
             },
-
-
             itemproveedor: {
                 nomproveedor: '',
                 idproveedor: null,
             },
-
             cabma: {},
-            detma: []
+            detma: [],
+            fechaInicio: moment(new Date()).format('YYYY-MM-DD'),
+            fechaFin: moment(new Date()).format('YYYY-MM-DD'),
+            dataExcel: this.getDataMovsExportExcel([])
         }
+        this.onFechaInicioChange = this.onFechaInicioChange.bind(this);
+        this.onFechaFinChange = this.onFechaFinChange.bind(this);
+        this.loadMovsAlmacenHandler = this.loadMovsAlmacenHandler.bind(this);
     }
 
     componentDidMount() {
@@ -67,7 +74,6 @@ class MovimientoAlmacenLista extends React.Component {
         });
         this.listaMovimientosAlmacenPorAlmacen(e.target.value);
     };
-
 
     componentWillUnmount() {
         clearInterval(this.intervalId);
@@ -89,7 +95,6 @@ class MovimientoAlmacenLista extends React.Component {
     }
 
     handleClickNuevo = async (e) => {
-        console.log('ingreso')
         this.setState({
             modalIsOpen: true,
             swPrincipal: 1,
@@ -103,6 +108,7 @@ class MovimientoAlmacenLista extends React.Component {
             accion: a
         })
     }
+
     handleClickEditar = async (reg) => {
         this.setState({
             modalIsOpen: true,
@@ -159,13 +165,14 @@ class MovimientoAlmacenLista extends React.Component {
     listaMovimientosAlmacenPorAlmacen = async (id) => {
         this.setState({loading: true, error: null});
         try {
-            const response = await fetch(`/api/movimientosalmacen/list/${id}`);
+            const response = await fetch(`/api/movimientosalmacen/list/${id}/${this.state.fechaInicio}/${this.state.fechaFin}`);
             const data = await response.json();
-            console.log("data ", data);
             this.setState({
                 loading: false,
                 dataLista: data,
+                dataExcel: this.getDataMovsExportExcel([...data[1]])
             });
+            console.log("data excel ", this.state.dataExcel)
         } catch (error) {
             this.setState({
                 loading: false,
@@ -384,6 +391,140 @@ class MovimientoAlmacenLista extends React.Component {
         }
     }
 
+    getDataMovsExportExcel(dataSet) {
+        return [
+            {
+                columns: [
+                    {
+                        title: "Estado",
+                        width: {wpx: 100}
+                    },
+                    {
+                        title: "Tipo",
+                        width: {wpx: 100}
+                    },
+                    {
+                        title: "Transacción",
+                        width: {wpx: 150}
+                    },
+                    {
+                        title: "Código",
+                        width: {wpx: 100}
+                    },
+                    {
+                        title: "Fecha de modificación",
+                        width: {wpx: 100}
+                    },
+                    {
+                        title: "Proveedor",
+                        width: {wpx: 100}
+                    },
+                    {
+                        title: "Descripción",
+                        width: {wpx: 300}
+                    },
+                    {
+                        title: "Total",
+                        width: {wpx: 100}
+                    },
+                    {
+                        title: "Número Doc.",
+                        width: {wpx: 100}
+                    },
+                    {
+                        title: "Tipo de Doc.",
+                        width: {wpx: 100}
+                    }
+                ],
+
+                data: dataSet.map(row => {
+                    return [
+                        {
+                            value: row.Estado,
+                            style: {
+                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                            }
+                        },
+                        {
+                            value: row.NomTipoMovimiento,
+                            style: {
+                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                            }
+                        },
+                        {
+                            value: row.NomTipoTransaccion,
+                            style: {
+                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                            }
+                        },
+                        {
+                            value: row.Numero,
+                            style: {
+                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                            }
+                        },
+                        {
+                            value: row.FechaMovimiento,
+                            style: {
+                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                            }
+                        },
+                        {
+                            value: row.RazonSocial || "",
+                            style: {
+                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                            }
+                        },
+                        {
+                            value: row.Glosa || "",
+                            style: {
+                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                            }
+                        },
+                        {
+                            value: row.Total,
+                            style: {
+                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                            }
+                        },
+                        {
+                            value: row.NroDocumentoSunat,
+                            style: {
+                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                            }
+                        },
+                        {
+                            value: row.DescTipoDocSunat,
+                            style: {
+                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                            }
+                        }
+                    ];
+                })
+            }
+        ];
+    }
+
+    onFechaInicioChange(e) {
+        this.setState({
+            fechaInicio: e.target.value
+        })
+    }
+
+    onFechaFinChange(e) {
+        this.setState({
+            fechaFin: e.target.value
+        })
+    }
+
+    loadMovsAlmacenHandler(e) {
+        const fechasCorrectas = this.state.fechaInicio.length && this.state.fechaFin.length
+        if (!fechasCorrectas && !moment(this.state.fechaInicio).isAfter(this.state.fechaFin))
+            Notify("Las fechas ingresadas son incorrectas", 'error')
+        else
+            this.listaMovimientosAlmacenPorAlmacen(this.state.IdAlmacen);
+    }
+
     render() {
 
         if (this.state.error) {
@@ -405,9 +546,37 @@ class MovimientoAlmacenLista extends React.Component {
                         onClick={this.handleClickNuevo}>
                     </BotonAdd>
                 </div>
-                <div>
+                <div className="row mt-3">
+                    <div className="col-sm-auto mt-1">
+                        Rango de fechas
+                    </div>
+                    <div className="col-sm-auto">
+                        <input onChange={this.onFechaInicioChange} type="date" name="fechaInicio"
+                               className="form-control" value={this.state.fechaInicio}/>
+                    </div>
+                    <div className="col-sm-auto">
+                        <input onChange={this.onFechaFinChange} type="date" name="fechaFin" className="form-control"
+                               value={this.state.fechaFin}/>
+                    </div>
+                    <div className="col-sm-auto">
+                        <button onClick={this.loadMovsAlmacenHandler} className="btn btn-outline-primary">Generar
+                        </button>
+                    </div>
+                    <div className="col-sm-auto">
+                        <ExcelFile
+                            element={
+                                <button className="boton__verdeOscuro">
+                                    <i className="fas fa-file-excel"></i>
+                                </button>
+                            }
+                            filename="MovimientoAlmacen"
+                        >
+                            <ExcelSheet dataSet={this.state.dataExcel} name="MovimientosAlmacen"/>
+                        </ExcelFile>
+                    </div>
+                </div>
+                <div className="mt-3">
                     <ReactTable
-                        //  width='100%'
                         data={this.state.dataLista[1]}
                         filterable
                         defaultFilterMethod={(filter, row) =>
@@ -493,8 +662,6 @@ class MovimientoAlmacenLista extends React.Component {
                                         Header: "Estado",
                                         id: "Estado",
                                         accessor: "Estado",
-
-                                        // headerClassName:'card-header bg-dark text-white',
                                         width: '110',
                                         Cell: row => <div style={{textAlign: "center"}}>{row.value}</div>,
 
@@ -527,9 +694,8 @@ class MovimientoAlmacenLista extends React.Component {
                                                 <option value="Sin Procesar">Sin Procesar</option>
                                                 <option value="Procesado">Procesado</option>
                                             </select>
-
-                                        // filterAll: true
                                     },
+
                                     {
                                         Header: "Tipo",
                                         id: "NomTipoMovimiento",
@@ -607,7 +773,6 @@ class MovimientoAlmacenLista extends React.Component {
                                     {
                                         Header: "Proveedor",
                                         id: "RazonSocial",
-                                        // accessor: "NombreCliente",
                                         width: '150',
                                         align: 'center',
                                         accessor: d => d.RazonSocial,
@@ -662,6 +827,7 @@ class MovimientoAlmacenLista extends React.Component {
                                             };
                                         },
                                     },
+
                                     {
                                         Header: 'Número doc.',
                                         id: 'NroDocumentoSunat',
@@ -671,6 +837,7 @@ class MovimientoAlmacenLista extends React.Component {
                                             matchSorter(rows, filter.value, {keys: ["NroDocumentoSunat"]}),
                                         filterAll: true,
                                     },
+
                                     {
                                         Header: 'Tipo doc.',
                                         id: 'DescTipoDocSunat',
