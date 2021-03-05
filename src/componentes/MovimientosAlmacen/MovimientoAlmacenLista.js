@@ -21,6 +21,7 @@ import "../Plantillas/Estilos.css"
 import Notify from "../Notify";
 import moment from "moment";
 import ReactExport from "react-data-export";
+import {OTROS, TIPOS_DOC_SUNAT} from "../../Global";
 
 const ExcelFile = ReactExport.ExcelFile;
 const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
@@ -52,7 +53,9 @@ class MovimientoAlmacenLista extends React.Component {
             detma: [],
             fechaInicio: moment(new Date()).format('YYYY-MM-DD'),
             fechaFin: moment(new Date()).format('YYYY-MM-DD'),
-            dataExcel: this.getDataMovsExportExcel([])
+            dataExcel: this.getDataMovsExportExcel([]),
+            totalConComprobante: 0,
+            totalSinComprobante: 0
         }
         this.onFechaInicioChange = this.onFechaInicioChange.bind(this);
         this.onFechaFinChange = this.onFechaFinChange.bind(this);
@@ -167,12 +170,18 @@ class MovimientoAlmacenLista extends React.Component {
         try {
             const response = await fetch(`/api/movimientosalmacen/list/${id}/${this.state.fechaInicio}/${this.state.fechaFin}`);
             const data = await response.json();
+
+            const movsOtros = data[1].filter(m => m.CodTipoDocSunat === TIPOS_DOC_SUNAT.OTROS)
+            const total = this.calcularTotal([...data[1]])
+            const totalOtros = this.calcularTotal(movsOtros);
+
             this.setState({
                 loading: false,
                 dataLista: data,
-                dataExcel: this.getDataMovsExportExcel([...data[1]])
+                dataExcel: this.getDataMovsExportExcel([...data[1]]),
+                totalConComprobante: total - totalOtros,
+                totalSinComprobante: totalOtros
             });
-            console.log("data excel ", this.state.dataExcel)
         } catch (error) {
             this.setState({
                 loading: false,
@@ -180,6 +189,11 @@ class MovimientoAlmacenLista extends React.Component {
             });
         }
     }
+
+    calcularTotal(datos) {
+        return datos.map(m => m.Total).reduce((a, b) => a + b, 0);
+    }
+
 
     handleInput = (e) => {
         this.setState({
@@ -360,7 +374,6 @@ class MovimientoAlmacenLista extends React.Component {
             </div>
         )
     }
-
 
     cabeceraMA = async (idma) => {
         try {
@@ -573,6 +586,12 @@ class MovimientoAlmacenLista extends React.Component {
                         >
                             <ExcelSheet dataSet={this.state.dataExcel} name="MovimientosAlmacen"/>
                         </ExcelFile>
+                    </div>
+                    <div className="col-sm-auto mt-1">
+                        Total con comprobante: {this.state.totalConComprobante.toFixed(6)}
+                    </div>
+                    <div className="col-sm-auto mt-1">
+                        Total sin comprobante: {this.state.totalSinComprobante.toFixed(6)}
                     </div>
                 </div>
                 <div className="mt-3">
