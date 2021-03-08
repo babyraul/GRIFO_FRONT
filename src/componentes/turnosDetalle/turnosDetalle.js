@@ -57,6 +57,7 @@ class turnosDetalle extends React.Component {
             tiposPago: [],
             datosReporte: {},
             isLoadingReporte: false,
+            montoInicial: 0
 
         }
         this.limpiarData = this.limpiarData.bind(this)
@@ -311,30 +312,35 @@ class turnosDetalle extends React.Component {
     }
 
     async onClickGenerarReport(e) {
+        console.log("this.state.IdTurno ", this.state.IdTurno)
+        if (this.state.IdTurno.toString() === "0" || this.state.IdTurno.toString().length === 0)
+            Notify("Debe seleccionar un turno", 'error')
+        else {
 
-        this.setState({isLoadingReporte: true});
+            this.setState({isLoadingReporte: true});
 
-        let objReporte = {
-            tiposPago: [...this.state.tiposPago],
+            let objReporte = {
+                tiposPago: [...this.state.tiposPago],
+            }
+
+            for (let i = 0; i < objReporte.tiposPago.length; i++) {
+                objReporte.tiposPago[i].montoAceptado = await this.getTotalByComprobante(objReporte.tiposPago[i].IdTipoPago, ESTADO_CE.ACEPTADO);
+                objReporte.tiposPago[i].montoAnulado = await this.getTotalByComprobante(objReporte.tiposPago[i].IdTipoPago, ESTADO_CE.ANULADO)
+            }
+
+            objReporte.sumTotal = 0;
+            objReporte.tiposPago.forEach(t => objReporte.sumTotal += (t.montoAceptado - t.montoAnulado))
+
+            const mtoTotalEfectivo = this.calcularMontoByTipoPago(objReporte.tiposPago, EFECTIVO);
+            const mtoTotalMasterCard = this.calcularMontoByTipoPago(objReporte.tiposPago, MASTER);
+            const mtoVisa = this.calcularMontoByTipoPago(objReporte.tiposPago, VISA);
+            const mtoAmerican = this.calcularMontoByTipoPago(objReporte.tiposPago, AMERICAN);
+            const mtoOtros = this.calcularMontoByTipoPago(objReporte.tiposPago, OTROS);
+
+            objReporte.totalCaja = mtoTotalEfectivo - (mtoTotalMasterCard + mtoVisa + mtoAmerican + mtoOtros)
+
+            this.setState({isLoadingReporte: false, datosReporte: objReporte});
         }
-
-        for (let i = 0; i < objReporte.tiposPago.length; i++) {
-            objReporte.tiposPago[i].montoAceptado = await this.getTotalByComprobante(objReporte.tiposPago[i].IdTipoPago, ESTADO_CE.ACEPTADO);
-            objReporte.tiposPago[i].montoAnulado = await this.getTotalByComprobante(objReporte.tiposPago[i].IdTipoPago, ESTADO_CE.ANULADO)
-        }
-
-        objReporte.sumTotal = 0;
-        objReporte.tiposPago.forEach(t => objReporte.sumTotal += (t.montoAceptado - t.montoAnulado))
-
-        const mtoTotalEfectivo = this.calcularMontoByTipoPago(objReporte.tiposPago, EFECTIVO);
-        const mtoTotalMasterCard = this.calcularMontoByTipoPago(objReporte.tiposPago, MASTER);
-        const mtoVisa = this.calcularMontoByTipoPago(objReporte.tiposPago, VISA);
-        const mtoAmerican = this.calcularMontoByTipoPago(objReporte.tiposPago, AMERICAN);
-        const mtoOtros = this.calcularMontoByTipoPago(objReporte.tiposPago, OTROS);
-
-        objReporte.totalCaja = mtoTotalEfectivo - (mtoTotalMasterCard + mtoVisa + mtoAmerican + mtoOtros)
-
-        this.setState({isLoadingReporte: false, datosReporte: objReporte});
     }
 
     calcularMontoByTipoPago(tiposPago, tipoPago) {
@@ -365,9 +371,11 @@ class turnosDetalle extends React.Component {
 
     onCambioTurnoChange(e) {
         const {name, value} = e.target
+        let turnos = this.state.dataTur.turnos.filter(t => t.IdTurnoCaja === e.target.value)
         this.setState({
             [name]: value,
-            PDF: true
+            PDF: true,
+            montoInicial: turnos.length ? turnos[0].MontoInicial : 0
         })
     }
 
@@ -483,37 +491,53 @@ class turnosDetalle extends React.Component {
 
                         {
                             Object.keys(this.state.datosReporte).length ? (
-                                <div className="row mt-5">
-                                    <label>Total caja: {this.state.datosReporte.totalCaja}</label>
-                                    <table className="table table-hover">
-                                        <thead>
-                                        <tr>
-                                            <th scope="col">Tipo de pago</th>
-                                            <th scope="col">Monto aceptados S./</th>
-                                            <th scope="col">Monto anulados S./</th>
-                                            <th scope="col">Total S./</th>
-                                        </tr>
-                                        </thead>
-                                        <tbody>
-                                        {
-                                            this.state.tiposPago.map((t, i) => (
-                                                <tr key={`tr_${i}`}>
-                                                    <td>{t.Nombre}</td>
-                                                    <td>{t.montoAceptado}</td>
-                                                    <td>{t.montoAnulado}</td>
-                                                    <td>{t.montoAceptado - t.montoAnulado}</td>
-                                                </tr>
-                                            ))
-                                        }
-                                        <tr>
-                                            <td></td>
-                                            <td></td>
-                                            <td>Total</td>
-                                            <td>{this.state.datosReporte.sumTotal}</td>
-                                        </tr>
-                                        </tbody>
-                                    </table>
+                                <div>
+                                    <div className="row mt-3">
+                                        <div className="col-sm-auto">
+                                            Total en caja:
+                                        </div>
+                                        <div className="col-sm-auto">
+                                            Total en ingresos:
+                                        </div>
+                                        <div className="col-sm-auto">
+                                            Total en salidas:
+                                        </div>
+                                        <div className="col-sm-auto">
+                                            Monto Inicial: {this.state.montoInicial}
+                                        </div>
+                                    </div>
+                                    <div className="row mt-5">
+                                        <table className="table table-hover">
+                                            <thead>
+                                            <tr>
+                                                <th scope="col">Tipo de pago</th>
+                                                <th scope="col">Monto aceptados S./</th>
+                                                <th scope="col">Monto anulados S./</th>
+                                                <th scope="col">Total S./</th>
+                                            </tr>
+                                            </thead>
+                                            <tbody>
+                                            {
+                                                this.state.tiposPago.map((t, i) => (
+                                                    <tr key={`tr_${i}`}>
+                                                        <td>{t.Nombre}</td>
+                                                        <td>{t.montoAceptado}</td>
+                                                        <td>{t.montoAnulado}</td>
+                                                        <td>{t.montoAceptado - t.montoAnulado}</td>
+                                                    </tr>
+                                                ))
+                                            }
+                                            <tr>
+                                                <td></td>
+                                                <td></td>
+                                                <td>Total</td>
+                                                <td>{this.state.datosReporte.sumTotal}</td>
+                                            </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
                                 </div>
+
                             ) : null
                         }
                     </div>
