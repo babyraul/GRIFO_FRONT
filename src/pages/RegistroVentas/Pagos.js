@@ -117,7 +117,7 @@ class Pagos extends Component {
         }
       }
     })
-    debugger
+
   }
 
   consultarConfiguracioImprimeA4 = async() => {
@@ -449,7 +449,7 @@ class Pagos extends Component {
 
   async registrarVenta(ventaCalculada) {
     await this.VerificarRedondeo(ventaCalculada);
-    debugger
+
     try {
       const response = await fetch("/api/ventas/new", {
         method: "POST",
@@ -508,12 +508,12 @@ class Pagos extends Component {
         })
       } else {
         const [{ IdRegistroVenta }] = table_data;
-        debugger
+
         this.setState({ IdRegistroVenta: IdRegistroVenta });
-        
+
         await this.registrarPago(IdRegistroVenta);
 
-       
+
 
         if (this.state.TipoComprobante !== VALE) {
           await this.saveDetalleVenta(ventaCalculada, IdRegistroVenta);
@@ -521,27 +521,27 @@ class Pagos extends Component {
          let [Venta, DetalleVenta] = await Promise.all([
             this.getVenta(IdRegistroVenta),
             this.getDetalleVenta(IdRegistroVenta),
-           
-          ]);   
+
+          ]);
           console.log("this.state.ImprimirA4.Estado - ",this.state.ImprimirA4.Estado)
-          debugger
+
           if (this.state.ImprimirA4.Estado == 1){
             await printA4(DetalleVenta, Venta);
             this.props.history.push("/gestionpreventas");
           } else {
             await this.printTicketVenta(Venta, DetalleVenta);
           }
-          
+
          await this.handleEnviarVenta(IdRegistroVenta)
          await  this.handleEnviarEmail(IdRegistroVenta,DetalleVenta,Venta)
         } else {
           await this.saveDetalleVale(ventaCalculada, IdRegistroVenta);
-          
+
           let  [Venta, DetalleVenta] = await Promise.all([
             this.getVale(IdRegistroVenta),
             this.getDetalleVale(IdRegistroVenta),
           ]);
-          
+
           if (this.state.ImprimirA4.Estado == 1){
             await printA4(DetalleVenta, Venta);
             this.props.history.push("/gestionpreventas");
@@ -549,7 +549,7 @@ class Pagos extends Component {
             await this.printTicketVenta(Venta, DetalleVenta);
           }
         }
-        
+
       }
     } catch (error) {
       console.log(error);
@@ -606,7 +606,7 @@ class Pagos extends Component {
 
   async saveDetalleVale(detallesCalculados, IdVale) {
     console.log("detallesCalculados: ", detallesCalculados)
-    debugger
+
     const Items = detallesCalculados.Items.map((detalle) => {
       return [
         IdVale,
@@ -629,7 +629,7 @@ class Pagos extends Component {
         detalle.Gratuito,
       ];
     });
-    debugger
+
     console.log(Items);
 
     try {
@@ -692,7 +692,7 @@ class Pagos extends Component {
         isLoading: false,
       });
       console.log(Venta.respuesta[0])
-      debugger
+
       Notify("¡CORRECTO! Venta Registrada");
       return Venta.respuesta[0];
     } catch (error) {
@@ -841,7 +841,7 @@ class Pagos extends Component {
   }
 
   handlePagoEnterKeyUp(event) {
-    
+
     if (event.key === "Enter" && this.state.clicksEnter == 0) {
       this.handlePagar();
     }

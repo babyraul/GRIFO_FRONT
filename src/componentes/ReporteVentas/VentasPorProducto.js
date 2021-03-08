@@ -33,43 +33,58 @@ class VentasPorProducto extends React.Component {
                 items: []
             },
             StockConComprobante: true,
-            displayButton: "none"
+            displayButton: "none",
+            idSucursal: 0,
+            sucursales: []
         }
         this.FechaChange = this.FechaChange.bind(this)
         this.handleProductoChange = this.handleProductoChange.bind(this)
         this.handleSavePDF = this.handleSavePDF.bind(this)
+        this.onIdSucursalChange = this.onIdSucursalChange.bind(this);
     }
 
     componentDidMount() {
-        this.getProductos();
-        this.setState({isLoading: true});
+        this.fetchSucursales()
     }
 
-    async getProductos() {
-        await fetch("/api/productos")
+    async fetchSucursales() {
+        this.setState({isLoading: true});
+        fetch('/api/sucursales/SucursalEmpresa')
+            .then(res => res.json())
+            .then(data => this.setState({sucursales: data, isLoading: false}))
+            .then(() => {
+                if(this.state.sucursales.length)
+                    this.getProductos(`?idSucursal=${this.state.sucursales[0].IdSucursal}`)
+            })
+    }
+
+    async getProductos(queryParams) {
+        await fetch(`/api/productos${queryParams ? queryParams : ""}`)
             .then(response => response.json())
             .then(data => this.setState({dataProductos: data.productos, isLoading: false}))
             .catch(error => this.setState({error, isLoading: false}));
-        //console.log(this.state.data)
+    }
+
+    onIdSucursalChange(e) {
+        const queryParams = `?idSucursal=${e.target.value}`
+        this.setState({
+            isLoading: true,
+            idSucursal: e.target.value
+        })
+        this.getProductos(queryParams);
     }
 
     ListaProductos(productos) {
-        //console.log(productos)
         return productos.map(producto => {
-            //console.log(producto)
             return {name: producto.nombre, value: producto.id};
         });
     }
 
     handleProductoChange(e) {
-        //console.log(e.value)
-        // console.log(e.name)
-
         this.setState({
             IdProducto: e.value,
             nombreProducto: e.name
         });
-
     }
 
     FechaChange(e) {
@@ -384,7 +399,6 @@ class VentasPorProducto extends React.Component {
 
                     <div className="kardex__container">
                         <div className="kardex">
-
                             <div className="form-group reporteVentasProd">
                                 <div className="mb-4">
                                     <b className="ml-4">*Fecha Inicio</b>
@@ -417,7 +431,38 @@ class VentasPorProducto extends React.Component {
                                         </div>
                                     </div>
                                 </div>
+                            </div>
 
+                            {
+                                this.state.sucursales.length ? (
+                                    <div>
+                                        <label htmlFor="idSucursal">Sucursal</label>
+                                        <select name="idSucursal" id="idSucursal"
+                                                className="form-control"
+                                                value={this.state.idSucursal}
+                                                onChange={this.onIdSucursalChange}
+                                                required
+                                                style={{borderStyle: "solid"}}
+                                                placeholder="Seleccione una sucursal">
+                                            {[...this.state.sucursales].map(s => (
+                                                <option key={`opt_${s.IdSucursal}`}
+                                                        value={s.IdSucursal}>{s.Nombre}</option>))}
+                                        </select>
+                                    </div>
+                                ) : null
+                            }
+
+                            <div className="mt-3">
+                                <label className="">Productos</label>
+                                <SelectSearch
+                                    name="IdProducto"
+                                    value={this.state.IdProducto}
+                                    onChange={this.handleProductoChange}
+                                    options={this.ListaProductos(this.state.dataProductos)}
+                                    className="select-search-box"
+                                    placeholder="Seleccionar Producto"
+                                    required
+                                />
                             </div>
 
                             <SelectSearch

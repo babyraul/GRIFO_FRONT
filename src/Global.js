@@ -104,8 +104,8 @@ export const decimalAdjust = function (type, value, exp) {
 
 /** Redondeo decimal
  * Numero, numero de redondeo--- ejemplo round(15.33656, 2)
- * @param {Float} value
- * @param {Int} exp
+   * @param {Float} value
+   * @param {Int} exp
  */
 export const round = function (value, exp) {
     return decimalAdjust('round', value, -exp);
@@ -123,17 +123,64 @@ export const formatDate = (date, formatstring) => {
     switch (formatstring) {
         case 'dd-mm-yyyy':
             return `${date.getDate()}-${date.getMonth() + 1}-${date.getFullYear()}`;
-            break;
-        case 'yyyy-mm-dd':
-            return `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`
-            break;
+        case 'yyyy-mm-dd': {
+            const mes = date.getMonth() + 1;
+            const dia = date.getDate();
+            return `${date.getFullYear()}-${mes < 10 ? `0${mes}` : mes}-${dia < 10 ? `0${dia}` : dia}`;
+        }
         default:
             return `${date.getMonth() + 1}-${date.getDate()}-${date.getFullYear()}`
     }
+}
+
+export function getApiDniStrategies() {
+    return [
+        {
+            'url': process.env.REACT_APP_API_V2_CONSULTA_DNI,
+            'version': "V2",
+            'getData': async function (dni, url) {
+                let corsUrl = process.env.REACT_APP_CORS_URL;
+                let response = await fetch(`${corsUrl}/${url}`, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Authorization": `Bearer ${process.env.REACT_APP_BEARER_TOKEN_API_DNI_V1}`
+                    }
+                });
+                try {
+                    let data = await response.json();
+                    return {
+                        "nombres": data.Nombre,
+                        "apPaterno": data.Paterno,
+                        "apMaterno": data.Materno,
+
+                    }
+                } catch (e) {
+                    return {
+                        "nombres": ["No se encontró", "No se encontró"],
+                        "apPaterno": "No se encontró",
+                        "apMaterno": "No se encontró",
+                    }
+                }
+            }
+        },
+        {
+            'url': process.env.REACT_APP_API_V1_CONSULTA_DNI,
+            "version": "V1",
+            "getData": async function (dni, url) {
+                let res = await fetch(`${url}/${dni}`);
+                let data = await res.json();
+                return {
+                    "nombres": data.nombres.split(' '),
+                    "apPaterno": data.apellido_paterno,
+                    "apMaterno": data.apellido_materno,
+                };
+            }
+        },
+    ];
 }
 
 export const ESTADO_VENTA = {
     PROCESADA: "PROCESADA",
     ANULADA: "ANULADA",
 };
-
