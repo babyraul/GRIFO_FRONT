@@ -146,7 +146,7 @@ class PreVentaAdd extends React.Component {
             await this.TraerClientePorDoc(this.state.Documento),
         ]).then(() => this.NewPreVenta())
 
-        // this.intervalo = setInterval(this.getProductos, 3000)
+        this.intervalo = setInterval(this.getProductos, 3000)
     };
 
     componentWillUnmount() {
