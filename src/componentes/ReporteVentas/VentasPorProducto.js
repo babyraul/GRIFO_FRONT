@@ -465,17 +465,6 @@ class VentasPorProducto extends React.Component {
                                 />
                             </div>
 
-                            <SelectSearch
-                                name="IdProducto"
-                                value={this.state.IdProducto}
-                                onChange={this.handleProductoChange}
-                                //SI NO ESTA EN EL CONSTRUCTOR BIND(THIS) SE PONE (E)=>THIS.HANDLE(E)
-                                options={this.ListaProductos(this.state.dataProductos)}
-                                className="select-search-box"
-                                placeholder="Seleccionar Producto"
-                                required
-                            />
-
                             <div className="row">
                                 <div className="col-sm-auto">
                                     Sumatoria de cantidades
