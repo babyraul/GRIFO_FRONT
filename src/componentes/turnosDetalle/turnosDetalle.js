@@ -312,7 +312,6 @@ class turnosDetalle extends React.Component {
     }
 
     async onClickGenerarReport(e) {
-        console.log("this.state.IdTurno ", this.state.IdTurno)
         if (this.state.IdTurno.toString() === "0" || this.state.IdTurno.toString().length === 0)
             Notify("Debe seleccionar un turno", 'error')
         else {
@@ -336,11 +335,23 @@ class turnosDetalle extends React.Component {
             const mtoVisa = this.calcularMontoByTipoPago(objReporte.tiposPago, VISA);
             const mtoAmerican = this.calcularMontoByTipoPago(objReporte.tiposPago, AMERICAN);
             const mtoOtros = this.calcularMontoByTipoPago(objReporte.tiposPago, OTROS);
+            objReporte.totalIngresosCaja = await this.getTotalMovsCaja(this.state.IdTurno, TIPO_MOV_CAJA.ENTRADA)
+            objReporte.totalSalidasCaja = await this.getTotalMovsCaja(this.state.IdTurno, TIPO_MOV_CAJA.SALIDA)
 
-            objReporte.totalCaja = mtoTotalEfectivo - (mtoTotalMasterCard + mtoVisa + mtoAmerican + mtoOtros)
+            objReporte.totalCaja = mtoTotalEfectivo -
+                (mtoTotalMasterCard + mtoVisa + mtoAmerican + mtoOtros) +
+                (objReporte.totalIngresosCaja - objReporte.totalSalidasCaja)
+
 
             this.setState({isLoadingReporte: false, datosReporte: objReporte});
         }
+    }
+
+    async getTotalMovsCaja(idTurno, tipoMov) {
+        let res = await fetch(`/api/turnos/total-movs-caja-sin-comprobante/${idTurno}/${tipoMov}`)
+        let data = await res.json()
+        console.log("data ", data)
+        return data.total.total;
     }
 
     calcularMontoByTipoPago(tiposPago, tipoPago) {
@@ -348,12 +359,6 @@ class turnosDetalle extends React.Component {
         tiposPago.filter(t => t.IdTipoPago === tipoPago)
             .forEach(t => monto += (t.montoAceptado - t.montoAnulado));
         return monto;
-    }
-
-    async getTotalMovsSalidasPorTipo(tipo) {
-        let res = await fetch(`/api/cajas/sum-total-movs-caja/${tipo}/${TIPO_MOV_CAJA.SALIDA}/${ESTADO_CE.ANULADO}`)
-        let dataMontoSalidas = await res.json();
-        return dataMontoSalidas.map(o => o.monto).reduce((a, b) => a + b, 0);
     }
 
     async getTotalByComprobante(idsTipoPago, estado) {
@@ -494,13 +499,13 @@ class turnosDetalle extends React.Component {
                                 <div>
                                     <div className="row mt-3">
                                         <div className="col-sm-auto">
-                                            Total en caja:
+                                            Total en caja: {this.state.datosReporte.totalCaja}
                                         </div>
                                         <div className="col-sm-auto">
-                                            Total en ingresos:
+                                            Total ingresos caja: {this.state.datosReporte.totalIngresosCaja}
                                         </div>
                                         <div className="col-sm-auto">
-                                            Total en salidas:
+                                            Total salidas caja: {this.state.datosReporte.totalSalidasCaja}
                                         </div>
                                         <div className="col-sm-auto">
                                             Monto Inicial: {this.state.montoInicial}
