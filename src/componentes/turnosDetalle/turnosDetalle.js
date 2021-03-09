@@ -338,9 +338,7 @@ class turnosDetalle extends React.Component {
             objReporte.totalIngresosCaja = await this.getTotalMovsCaja(this.state.IdTurno, TIPO_MOV_CAJA.ENTRADA)
             objReporte.totalSalidasCaja = await this.getTotalMovsCaja(this.state.IdTurno, TIPO_MOV_CAJA.SALIDA)
 
-            objReporte.totalCaja = mtoTotalEfectivo -
-                (mtoTotalMasterCard + mtoVisa + mtoAmerican + mtoOtros) +
-                (objReporte.totalIngresosCaja - objReporte.totalSalidasCaja)
+            objReporte.totalCaja = mtoTotalEfectivo + objReporte.totalIngresosCaja - objReporte.totalSalidasCaja
 
 
             this.setState({isLoadingReporte: false, datosReporte: objReporte});
@@ -350,7 +348,6 @@ class turnosDetalle extends React.Component {
     async getTotalMovsCaja(idTurno, tipoMov) {
         let res = await fetch(`/api/turnos/total-movs-caja-sin-comprobante/${idTurno}/${tipoMov}`)
         let data = await res.json()
-        console.log("data ", data)
         return data.total.total;
     }
 
@@ -499,7 +496,7 @@ class turnosDetalle extends React.Component {
                                 <div>
                                     <div className="row mt-3">
                                         <div className="col-sm-auto">
-                                            Total en caja: {this.state.datosReporte.totalCaja}
+                                            Total en caja: {this.state.datosReporte.totalCaja.toFixed(6)}
                                         </div>
                                         <div className="col-sm-auto">
                                             Total ingresos caja: {this.state.datosReporte.totalIngresosCaja}
