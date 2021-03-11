@@ -505,7 +505,7 @@ class turnosDetalle extends React.Component {
                                             Total salidas caja: {this.state.datosReporte.totalSalidasCaja}
                                         </div>
                                         <div className="col-sm-auto">
-                                            Monto Inicial: {this.state.montoInicial}
+                                            Monto Apertura: {this.state.montoInicial}
                                         </div>
                                     </div>
                                     <div className="row mt-5">
