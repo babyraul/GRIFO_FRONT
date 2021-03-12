@@ -334,7 +334,7 @@ class turnosDetalle extends React.Component {
             objReporte.totalIngresosCaja = await this.getTotalMovsCaja(this.state.IdTurno, TIPO_MOV_CAJA.ENTRADA)
             objReporte.totalSalidasCaja = await this.getTotalMovsCaja(this.state.IdTurno, TIPO_MOV_CAJA.SALIDA)
 
-            objReporte.totalCaja = mtoTotalEfectivo + objReporte.totalIngresosCaja - objReporte.totalSalidasCaja
+            objReporte.totalCaja = Number(this.state.montoInicial) + mtoTotalEfectivo + objReporte.totalIngresosCaja - objReporte.totalSalidasCaja
 
 
             this.setState({isLoadingReporte: false, datosReporte: objReporte});
