@@ -331,10 +331,6 @@ class turnosDetalle extends React.Component {
             objReporte.tiposPago.forEach(t => objReporte.sumTotal += (t.montoAceptado - t.montoAnulado))
 
             const mtoTotalEfectivo = this.calcularMontoByTipoPago(objReporte.tiposPago, EFECTIVO);
-            const mtoTotalMasterCard = this.calcularMontoByTipoPago(objReporte.tiposPago, MASTER);
-            const mtoVisa = this.calcularMontoByTipoPago(objReporte.tiposPago, VISA);
-            const mtoAmerican = this.calcularMontoByTipoPago(objReporte.tiposPago, AMERICAN);
-            const mtoOtros = this.calcularMontoByTipoPago(objReporte.tiposPago, OTROS);
             objReporte.totalIngresosCaja = await this.getTotalMovsCaja(this.state.IdTurno, TIPO_MOV_CAJA.ENTRADA)
             objReporte.totalSalidasCaja = await this.getTotalMovsCaja(this.state.IdTurno, TIPO_MOV_CAJA.SALIDA)
 
@@ -373,7 +369,7 @@ class turnosDetalle extends React.Component {
 
     onCambioTurnoChange(e) {
         const {name, value} = e.target
-        let turnos = this.state.dataTur.turnos.filter(t => t.IdTurnoCaja === e.target.value)
+        let turnos = this.state.dataTur.turnos.filter(t => t.IdTurnoCaja.toString() === value.toString())
         this.setState({
             [name]: value,
             PDF: true,
