@@ -492,7 +492,7 @@ class turnosDetalle extends React.Component {
                                 <div>
                                     <div className="row mt-3">
                                         <div className="col-sm-auto">
-                                            Total en caja: {this.state.datosReporte.totalCaja.toFixed(6)}
+                                            Total en efectivo: {this.state.datosReporte.totalCaja.toFixed(6)}
                                         </div>
                                         <div className="col-sm-auto">
                                             Total ingresos caja: {this.state.datosReporte.totalIngresosCaja}
@@ -528,7 +528,7 @@ class turnosDetalle extends React.Component {
                                             <tr>
                                                 <td></td>
                                                 <td></td>
-                                                <td>Total</td>
+                                                <td>Total en venta</td>
                                                 <td>{this.state.datosReporte.sumTotal}</td>
                                             </tr>
                                             </tbody>
