@@ -116,12 +116,6 @@ class ProductosMasVendidos extends Component {
                     valign: "middle",
                     overflow: "linebreak"
                 },
-                descripcion: {
-                    columnWidth: 30,
-                    halign: "left",
-                    valign: "middle",
-                    overflow: "linebreak"
-                },
                 fechaVenta: {
                     columnWidth: 30,
                     overflow: "linebreak"
@@ -134,7 +128,6 @@ class ProductosMasVendidos extends Component {
             columns: [
                 {header: "CÓDIGO", dataKey: "codigo"},
                 {header: "NOMBRE PRODUCTO", dataKey: "nombreProducto"},
-                {header: "DESCRIPCION", dataKey: "descripcion"},
                 {header: "FECHA DE VENTA", dataKey: "fechaVenta"},
                 {header: "CANTIDAD", dataKey: "cantidad"},
             ]
@@ -159,10 +152,6 @@ class ProductosMasVendidos extends Component {
                         width: {wpx: 400}
                     },
                     {
-                        title: "Descripción",
-                        width: {wpx: 300}
-                    },
-                    {
                         title: "Fecha de venta",
                         width: {wpx: 100}
                     },
@@ -182,12 +171,6 @@ class ProductosMasVendidos extends Component {
                         },
                         {
                             value: row.nombreProducto,
-                            style: {
-                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
-                            }
-                        },
-                        {
-                            value: row.descripcion || "",
                             style: {
                                 fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
                             }
@@ -343,16 +326,6 @@ class ProductosMasVendidos extends Component {
                                                 filterMethod: (filter, rows) =>
                                                     matchSorter(rows, filter.value, {
                                                         keys: ["Nombre"]
-                                                    }),
-                                                filterAll: true
-                                            },
-                                            {
-                                                Header: "Descripcion",
-                                                id: "Descripcion",
-                                                accessor: d => d.Descripcion,
-                                                filterMethod: (filter, rows) =>
-                                                    matchSorter(rows, filter.value, {
-                                                        keys: ["Descripcion"]
                                                     }),
                                                 filterAll: true
                                             },
