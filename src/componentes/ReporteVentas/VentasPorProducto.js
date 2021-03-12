@@ -53,7 +53,7 @@ class VentasPorProducto extends React.Component {
             .then(res => res.json())
             .then(data => this.setState({sucursales: data, isLoading: false}))
             .then(() => {
-                if(this.state.sucursales.length)
+                if (this.state.sucursales.length)
                     this.getProductos(`?idSucursal=${this.state.sucursales[0].IdSucursal}`)
             })
     }
@@ -316,7 +316,7 @@ class VentasPorProducto extends React.Component {
     }
 
     render() {
-        const prod = this.state.dataProductos.filter(d => d.IdProducto = this.state.IdProducto)[0];
+        const prod = this.state.dataProductos.filter(d => String(d.id) === String(this.state.IdProducto))[0];
         let data = [...this.state.dataVentas.items]
         data.forEach(i => {
             i['PrecioCostoConIgv'] = prod.PrecioCostoConIgv.toFixed(6)
@@ -458,7 +458,7 @@ class VentasPorProducto extends React.Component {
                                     name="IdProducto"
                                     value={this.state.IdProducto}
                                     onChange={this.handleProductoChange}
-                                    options={this.ListaProductos(this.state.dataProductos)}
+                                    options={this.ListaProductos([...this.state.dataProductos])}
                                     className="select-search-box"
                                     placeholder="Seleccionar Producto"
                                     required
