@@ -83,24 +83,27 @@ export function setPreciosYDescuento(item, TasaIGV = TasaIGVGlobal, TasaICBPER =
 }
 
 export function extractTwoDecimalsForNumber(number) {
-    const cant = 2
-    let numberStr = number.toString()
+    if (number) {
+        const cant = 2
+        let numberStr = number.toString()
+        if (numberStr.includes('.')) {
+            let indexOfPoint = numberStr.indexOf('.');
+            let decimalPart = numberStr.substr(indexOfPoint + 1, numberStr.length);
+            let normalPart = numberStr.substr(0, indexOfPoint);
 
-    if (numberStr.includes('.')) {
-        let indexOfPoint = numberStr.indexOf('.');
-        let decimalPart = numberStr.substr(indexOfPoint + 1, numberStr.length);
-        let normalPart = numberStr.substr(0, indexOfPoint);
+            if (decimalPart.length > cant)
+                decimalPart += numbersFactory(number - cant, "0")
 
-        if (decimalPart.length > cant)
-            decimalPart += numbersFactory(number - cant, "0")
+            decimalPart = decimalPart.substr(0, cant);
 
-        decimalPart = decimalPart.substr(0, cant);
-
-        if (decimalPart.endsWith("9") || decimalPart.endsWith("99"))
-            return Number(Number(normalPart + "." + decimalPart).toFixed(1));
-        return Number(normalPart + "." + decimalPart);
+            if (decimalPart.endsWith("9") || decimalPart.endsWith("99"))
+                return Number(Number(normalPart + "." + decimalPart).toFixed(1));
+            return Number(normalPart + "." + decimalPart);
+        }
+        numberStr += numbersFactory(cant, "0")
+        return Number(numberStr)
     }
-    return Number(numberStr += numbersFactory(cant, "0"))
+    return number;
 }
 
 function numbersFactory(cant, number) {
