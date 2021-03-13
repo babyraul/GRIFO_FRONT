@@ -53,7 +53,7 @@ class VentasPorProducto extends React.Component {
             .then(res => res.json())
             .then(data => this.setState({sucursales: data, isLoading: false}))
             .then(() => {
-                if(this.state.sucursales.length)
+                if (this.state.sucursales.length)
                     this.getProductos(`?idSucursal=${this.state.sucursales[0].IdSucursal}`)
             })
     }
@@ -139,12 +139,14 @@ class VentasPorProducto extends React.Component {
             orientation: "landscape"
         });
 
+        let items = [...this.state.dataVentas.items]
+
         doc.setFontSize(14);
         doc.text(`REPORTE DE VENTAS ${this.state.StockConComprobante == true ? "SUNAT" : ""} DE:`, 10, 10);
         doc.text(`${this.state.nombreProducto}`, 10, 15);
         doc.text(`DEL ${this.state.FechaInicio} AL ${this.state.FechaFin}`, 10, 20)
         doc.autoTable({
-            body: this.state.dataVentas.items,
+            body: items,
             columns: [
                 {header: 'FECHA EMISIÓN', dataKey: 'FechaEmision'},
                 {header: 'CLIENTE', dataKey: 'RazonSocial'},
@@ -154,7 +156,9 @@ class VentasPorProducto extends React.Component {
                 {header: 'NUM. COMPROBANTE', dataKey: 'NumeroComprobante'},
                 {header: 'CANTIDAD', dataKey: 'Cantidad'},
                 {header: 'PRECIO', dataKey: `Precio`},
-                {header: 'TOTAL', dataKey: `Total`}
+                {header: 'TOTAL', dataKey: `Total`},
+                {header: 'PRECIO COSTO', dataKey: `PrecioCostoConIgv`},
+                {header: 'UTILIDAD', dataKey: `totalUtilidad`}
             ],
             styles: {
                 fontSize: 11,
@@ -221,6 +225,14 @@ class VentasPorProducto extends React.Component {
                     {
                         title: `TOTAL`,
                         width: {wpx: 100}
+                    },
+                    {
+                        title: `PRECIO COSTO`,
+                        width: {wpx: 100}
+                    },
+                    {
+                        title: `UTILIDAD`,
+                        width: {wpx: 100}
                     }
                 ],
                 data: dataSet.map(row => {
@@ -278,6 +290,18 @@ class VentasPorProducto extends React.Component {
                             style: {
                                 fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
                             }
+                        },
+                        {
+                            value: row.PrecioCostoConIgv,
+                            style: {
+                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                            }
+                        },
+                        {
+                            value: row.totalUtilidad,
+                            style: {
+                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                            }
                         }
                     ];
                 })
@@ -285,10 +309,22 @@ class VentasPorProducto extends React.Component {
         ]
     }
 
+    getSumatoriaDeItemsPorAttr(data, attr) {
+        let sum = 0;
+        data.forEach(i => sum += Number(i[attr]))
+        return sum.toFixed(6);
+    }
+
     render() {
-        const data = this.state.dataVentas.items
+        const prod = this.state.dataProductos.filter(d => String(d.id) === String(this.state.IdProducto))[0];
+        let data = [...this.state.dataVentas.items]
+        data.forEach(i => {
+            i['PrecioCostoConIgv'] = prod.PrecioCostoConIgv.toFixed(6)
+            i['totalUtilidad'] = (i.Total - (i.PrecioCostoConIgv * i.Cantidad)).toFixed(6)
+        });
+
         const dataExport = this.getDataExportExcel(data)
-        if (this.state.isLoading) {
+        if (this.state.dataProductos.length == 0 || this.state.isLoading == true) {
             return (
                 <React.Fragment>
                     <div>
@@ -422,11 +458,24 @@ class VentasPorProducto extends React.Component {
                                     name="IdProducto"
                                     value={this.state.IdProducto}
                                     onChange={this.handleProductoChange}
-                                    options={this.ListaProductos(this.state.dataProductos)}
+                                    options={this.ListaProductos([...this.state.dataProductos])}
                                     className="select-search-box"
                                     placeholder="Seleccionar Producto"
                                     required
                                 />
+                            </div>
+
+                            <div className="row">
+                                <div className="col-sm-auto">
+                                    Sumatoria de cantidades
+                                    vendidas: {this.getSumatoriaDeItemsPorAttr(data, 'Cantidad')}
+                                </div>
+                                <div className="col-sm-auto">
+                                    Sumatoria de total: {this.getSumatoriaDeItemsPorAttr(data, 'Total')}
+                                </div>
+                                <div className="col-sm-auto">
+                                    Sumatoria de utilidad: {this.getSumatoriaDeItemsPorAttr(data, 'totalUtilidad')}
+                                </div>
                             </div>
 
 
@@ -536,6 +585,28 @@ class VentasPorProducto extends React.Component {
                                                 accessor: d => d.Total,
                                                 filterMethod: (filter, rows) =>
                                                     matchSorter(rows, filter.value, {keys: ["Total"]}),
+                                                filterAll: true
+                                            },
+                                            {
+                                                Header: "Precio costo",
+                                                id: "PrecioCostoConIgv",
+                                                // accessor: "Total",
+                                                headerClassName: "",
+                                                width: 100,
+                                                accessor: d => d.PrecioCostoConIgv,
+                                                filterMethod: (filter, rows) =>
+                                                    matchSorter(rows, filter.value, {keys: ["PrecioCostoConIgv"]}),
+                                                filterAll: true
+                                            },
+                                            {
+                                                Header: "Utilidad",
+                                                id: "totalUtilidad",
+                                                // accessor: "Total",
+                                                headerClassName: "",
+                                                width: 100,
+                                                accessor: d => d.totalUtilidad,
+                                                filterMethod: (filter, rows) =>
+                                                    matchSorter(rows, filter.value, {keys: ["totalUtilidad"]}),
                                                 filterAll: true
                                             },
                                         ]
