@@ -2,16 +2,15 @@ import React from "react";
 import "react-moment";
 import PageLoading from "../PageLoading.js";
 import '../styles/PreVenta.css';
-import Keyboard from "react-simple-keyboard";
 import ModalCliente from '../clientes/ClienteModal';
 import Modal from "../../componentes/Modal.js";
 import ClienteNuevo from '../clientes/ClientesNuevo';
-import {IGV, ICBPER, TRIBUTO} from '../../Global'
+import {IGV, ICBPER, TRIBUTO, NUMBER_KEYS} from '../../Global'
 import DetalleProductoCarrito from './DetalleProductoCarrito'
 import ListaProductos from './ListaProductos'
 import BuscarClientePorDoc from './BuscarClientePorDoc'
 import {
-    notificationPrecioCosto, notificationStock0,
+    notificationStock0, notificationPrecioCosto,
     notificationFacturaRUC, notificationClienteNoExiste,
     notificationStockSinComprobante, notificationCantidadNegativa,
     notificationConfigBoletaRUC, notificationBoletaVarios,
@@ -23,7 +22,7 @@ import {
     FindPrecioMenor, FindPrecioEspecial,
     FindPrecioFamiliar, GetPrecioCosto,
     FindPrecioPorMayor,
-    FindPrecioUnitario
+    FindPrecioUnitario, getPrecioPorMayor
 } from './PreciosPreventa'
 import swal from "sweetalert";
 import PreventaAlmacenes from "./PreventaAlmacenes"
@@ -31,11 +30,12 @@ import {RUC, BOLETA, VALE, FACTURA} from "../../Global.js";
 import PreventaModalDescuentos from "./PreventaModalDescuentos.js";
 import {calcularVenta, setPreciosYDescuento, setValorUnitario} from "../../helpers/calcularVenta.js";
 import ModalBuscarCliente from "./ModalBuscarCliente.js";
-import {BotonLetras, BotonCancelar} from "../Plantillas/Botones.js";
+import {BotonLetras} from "../Plantillas/Botones.js";
+import $ from 'jquery';
 
 class PreVentaAdd extends React.Component {
-    constructor() {
-        super();
+    constructor(props) {
+        super(props);
         this.state = {
             /******************
              **PARA EL TECLADO**
@@ -125,6 +125,7 @@ class PreVentaAdd extends React.Component {
         this.AsignarValorDoc = this.AsignarValorDoc.bind(this)
         this.verificarTurno = this.verificarTurno.bind(this);
         this.handleEnterKeyUp = this.handleEnterKeyUp.bind(this);
+        this.onSecretKeyPress = this.onSecretKeyPress.bind(this);
     }
 
     componentDidMount = async () => {
@@ -583,7 +584,6 @@ class PreVentaAdd extends React.Component {
      * ***********************************************/
 
     onChangeAll = inputObj => {
-
         //ESCRIBIR EN CANTIDAD DEL ITEM
         const Stock = this.StockDisponible(this.state.item)
 
@@ -728,6 +728,7 @@ class PreVentaAdd extends React.Component {
                     PrecioFamiliar: FindPrecioFamiliar(this.state.dataProductos.productos, item),
                     PrecioCosto: GetPrecioCosto(this.state.dataProductos.productos, item),
                     PrecioMenor: FindPrecioMenor(this.state.dataProductos.productos, item),
+                    precioMayor: getPrecioPorMayor(this.state.dataProductos.productos, item),
                     checked: 0
                 }))
                 /**SE AGREGA AL STATE SOLO EL ULTIMO ELEMENTO DE DETPROD QUE ES EL ULTIMO AGREGADO** */
@@ -978,17 +979,35 @@ class PreVentaAdd extends React.Component {
     }
 
     PrecioChange = (e, item) => {
-        const listaItems = this.state.detallePreventa.detalleItem
-        const key = listaItems.indexOf(item)
+        this.findPrecioUnitario(item, e.target.value, e.nativeEvent.target[e.nativeEvent.target.selectedIndex].text)
+    }
 
-        const {value} = e.target;
-        const precioSelected = e.nativeEvent.target[e.nativeEvent.target.selectedIndex].text
-        listaItems[key].Precio = value
-        listaItems[key].PrecioVenta = value
-        listaItems[key].Total = value * listaItems[key].Cantidad
-        listaItems[key].PrecioReferencial = parseFloat(value)
-        listaItems[key].ValorUnitario = FindPrecioUnitario(this.state.dataProductos.productos, item, precioSelected)
-        this.setState(this.state.detallePreventa)
+
+    findPrecioUnitario(item, value, precioSelectedText) {
+
+
+        let listaItems = [...this.state.detallePreventa.detalleItem]
+        const key = listaItems.indexOf(item)
+        let newItem = listaItems[key];
+        const precioSelected = precioSelectedText
+
+        newItem.Precio = value
+        newItem.PrecioVenta = value
+        newItem.Total = value * listaItems[key].Cantidad
+        newItem.PrecioReferencial = parseFloat(value)
+        newItem.ValorUnitario = FindPrecioUnitario(this.state.dataProductos.productos, item, precioSelected)
+        listaItems[key] = newItem;
+
+        console.log("value ", value)
+
+        console.log("listaItems ", listaItems)
+
+        this.setState({
+            detallePreventa: {
+                detalleItem: listaItems
+            }
+        })
+
 
         this.montoTotalDetalle(listaItems)
 
@@ -1110,10 +1129,11 @@ class PreVentaAdd extends React.Component {
 
 
     FindPrecioCosto = item => {
-
+        console.log("item ", item)
         if (item.PrecioVenta < item.PrecioCosto) {
             item.mensaje = `PRECIO INGRESADO ${item.PrecioVenta} ES MENOR AL PRECIO DE COSTO DEL PRODUCTO ${item.PrecioCosto}`
-            item.PrecioVenta = item.PrecioCosto
+            // item.PrecioVenta = item.PrecioCosto
+            item.PrecioVenta = item.Precio
             item.Total = item.PrecioVenta * item.Cantidad - item.Descuento
 
             notificationPrecioCosto(item)
@@ -1228,7 +1248,6 @@ class PreVentaAdd extends React.Component {
         }
 
         const ventaCalculada = calcularVenta(Preventa)
-
 
         this.setState({
             Gravado: ventaCalculada.Gravadas.toLocaleString("en", {
@@ -1536,6 +1555,11 @@ class PreVentaAdd extends React.Component {
         }
     }
 
+    onSecretKeyPress(event, detItem) {
+        if (event.shiftKey && event.which === NUMBER_KEYS.THREE_NUMBER_KEY)
+            this.findPrecioUnitario(detItem, detItem.precioMayor, "Mayor")
+    }
+
     render() {
 
         if (this.state.loading === true && this.state.dataProductos === undefined) {
@@ -1729,6 +1753,7 @@ class PreVentaAdd extends React.Component {
                                         RemoveProductoInList={this.RemoveProductoInList}
                                         FindPrecioCosto={this.FindPrecioCosto}
                                         PrecioChange={this.PrecioChange}
+                                        onSecretKeyPress={this.onSecretKeyPress}
                                     />
 
                                 </div>
@@ -2009,6 +2034,7 @@ class PreVentaAdd extends React.Component {
                                     RemoveProductoInList={this.RemoveProductoInList}
                                     FindPrecioCosto={this.FindPrecioCosto}
                                     PrecioChange={this.PrecioChange}
+                                    onSecretKeyPress={this.onSecretKeyPress}
                                 />
 
                             </div>

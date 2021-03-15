@@ -180,6 +180,10 @@ export function getApiDniStrategies() {
     ];
 }
 
+export const NUMBER_KEYS = {
+    THREE_NUMBER_KEY: 35
+}
+
 export const ESTADO_VENTA = {
     PROCESADA: "PROCESADA",
     ANULADA: "ANULADA",

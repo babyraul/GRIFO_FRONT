@@ -4,6 +4,9 @@ import {extractTwoDecimalsForNumber} from "../../helpers/calcularVenta";
 
 class DetalleProductoCarrito extends React.Component {
 
+
+
+
   render() {
     return (
       <React.Fragment>
@@ -30,6 +33,7 @@ class DetalleProductoCarrito extends React.Component {
                         DetItem.IdAlmacen}
                         bgcolor="#f78b2d"
                         className="trDetallePreventa"
+                        onKeyPress={(e) => this.props.onSecretKeyPress(e, DetItem)}
                     >
                       <td style={{ padding: 0 }}>
                           <div >
@@ -55,6 +59,9 @@ class DetalleProductoCarrito extends React.Component {
                                       <option value={DetItem.PrecioEspecial}>
                                         Especial
                                       </option>
+                                        <option hidden value={DetItem.precioMayor}>
+                                            Mayor
+                                        </option>
                                     </select>
                                   ):null
                                 }
@@ -154,6 +161,7 @@ class DetalleProductoCarrito extends React.Component {
                         DetItem.IdPresentacion+DetItem.IdPrecioPlantilla+DetItem.IdPrecio+
                         DetItem.IdAlmacen}
                         className="trDetallePreventa"
+                        onKeyPress={(e) => this.props.onSecretKeyPress(e, DetItem)}
                     >
                       <td style={{ padding: 0 }}>
                           <div >
@@ -179,6 +187,9 @@ class DetalleProductoCarrito extends React.Component {
                                         <option value={DetItem.PrecioEspecial}>
                                           Especial
                                         </option>
+                                          <option hidden value={DetItem.precioMayor}>
+                                              Mayor
+                                          </option>
                                       </select>
                                     ):null
                                   }
