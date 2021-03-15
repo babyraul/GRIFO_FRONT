@@ -1,5 +1,6 @@
 import React from "react";
 import {  BotonRemovePequeño, BotonDown, BotonAddPequeño, BotonMenosPequeño } from "../Plantillas/Botones";
+import {extractTwoDecimalsForNumber} from "../../helpers/calcularVenta";
 
 class DetalleProductoCarrito extends React.Component {
 
@@ -16,14 +17,12 @@ class DetalleProductoCarrito extends React.Component {
       <div className='inputDet'>/ TOTAL</div>
       <div className='inputDet'></div>
     </th>
-    {/* <th className="cabeceraCarrito">{cabeceraCarrito}</th> */}
-        
               </tr>
             </thead>
             <tbody>
               {this.props.detallePreventa.detalleItem.map(DetItem => {
                 return (
-                  (DetItem.IdTipoStock == 2) ? 
+                  (DetItem.IdTipoStock == 2) ?
                   (
                     <tr key={
                         ""+DetItem.IdStock+DetItem.IdTipoStock+DetItem.IdProducto+
@@ -78,20 +77,18 @@ class DetalleProductoCarrito extends React.Component {
                                   className="inputCantidadDet"
                                   value={DetItem.Cantidad}
                                   onChange={e => this.props.InputCantidadDetalleChange(e, DetItem)}
-                                  
+
                                   onFocus={e => this.props.setActiveInput(e,DetItem, "Cantidad")} //cuando esta focus
                                 />
                               </div>
-                              
+
                               <div className="inputDet">
                                 <input
                                   type="number"
                                   style={{ backgroundColor: "#01a59c", color: "white" }}
                                   step="any"
                                   min="0"
-                                  value={DetItem.PrecioVenta
-                                    //.toLocaleString(undefined, { maximumFractionDigits: 2 })
-                                  }
+                                  value={extractTwoDecimalsForNumber(DetItem.Precio)}
                                   onChange={e => this.props.InputPrecioVentaChange(e, DetItem)}
                                   name="PrecioVenta"
                                   className="inputPrecioVentaDet"
@@ -99,7 +96,7 @@ class DetalleProductoCarrito extends React.Component {
                                   onBlur={()=>this.props.FindPrecioCosto(DetItem)}
                                 />
                               </div>
-                              
+
                               <div className="itemTotal">
                                 {DetItem.Simbolo}
                                 {(DetItem.Total)
@@ -147,7 +144,7 @@ class DetalleProductoCarrito extends React.Component {
                               </div>
 
                           </div>
-                          
+
                       </td>
                     </tr>
                   ):
@@ -204,20 +201,18 @@ class DetalleProductoCarrito extends React.Component {
                                   className="inputCantidadDet"
                                   value={DetItem.Cantidad}
                                   onChange={e => this.props.InputCantidadDetalleChange(e, DetItem)}
-                                  
+
                                   onFocus={e => this.props.setActiveInput(e,DetItem, "Cantidad")} //cuando esta focus
                                 />
                               </div>
-                              
+
                               <div className="inputDet">
                                 <input
                                   type="number"
                                   style={{ backgroundColor: "#01a59c", color: "white" }}
                                   step="any"
                                   min="0"
-                                  value={DetItem.PrecioVenta
-                                    //.toLocaleString(undefined, { maximumFractionDigits: 2 })
-                                  }
+                                  value={extractTwoDecimalsForNumber(DetItem.Precio)}
                                   onChange={e => this.props.InputPrecioVentaChange(e, DetItem)}
                                   name="PrecioVenta"
                                   className="inputPrecioVentaDet"
@@ -225,7 +220,7 @@ class DetalleProductoCarrito extends React.Component {
                                   onBlur={()=>this.props.FindPrecioCosto(DetItem)}
                                 />
                               </div>
-                              
+
                               <div className="itemTotal">
                                 {DetItem.Simbolo}
                                 {(DetItem.Total)
@@ -273,9 +268,9 @@ class DetalleProductoCarrito extends React.Component {
                               </div>
 
                           </div>
-                          
+
                       </td>
-                      
+
                     </tr>
                   )
                 );

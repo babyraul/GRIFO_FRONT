@@ -1,40 +1,40 @@
 import React from "react";
 import "react-moment";
 import moment from "moment";
-import { validarInputsEmpleado } from "./EmpleadoValidator";
-import { notificationSuccess, notificationError } from "./EmpleadosNotify";
+import {validarInputsEmpleado} from "./EmpleadoValidator";
+import {notificationSuccess, notificationError} from "./EmpleadosNotify";
 import {CambiarEstadoEmpleado} from './EstadoEmpleados';
 import "../styles/Empleados.css";
 import EmpleadoForm from "./EmpleadoForm";
 import cheerio from "cheerio";
-import { BotonCancelar } from "../Plantillas/Botones";
+import {BotonCancelar} from "../Plantillas/Botones";
 import {getApiDniStrategies} from "../../Global";
 
 class EmpleadoEditMaster extends React.Component {
     constructor() {
         super();
         this.state = {
-          loading: true,
-          error: null,
-          IdEmpresa: "",
-          Nombres: "",
-          Apellidos: "",
-          DNI: "",
-          Telefono: "",
-          Celular: "",
-          FechaIngreso: "",
-          Correo: "",
-          Direccion: "",
-          Errores: {
-            DNI: "",
+            loading: true,
+            error: null,
+            IdEmpresa: "",
             Nombres: "",
             Apellidos: "",
+            DNI: "",
             Telefono: "",
             Celular: "",
+            FechaIngreso: "",
             Correo: "",
-            FechaIngreso:""
-          },
-          dataEmpresas: []
+            Direccion: "",
+            Errores: {
+                DNI: "",
+                Nombres: "",
+                Apellidos: "",
+                Telefono: "",
+                Celular: "",
+                Correo: "",
+                FechaIngreso: ""
+            },
+            dataEmpresas: []
         };
         this.editEmpleado = this.editEmpleado.bind(this);
         this.handleChange = this.handleChange.bind(this);
@@ -47,51 +47,51 @@ class EmpleadoEditMaster extends React.Component {
     }
 
     getEmpresas = async () => {
-        this.setState({ loading: true, error: null });
+        this.setState({loading: true, error: null});
         try {
-          const response = await fetch("/api/empresas");
-          const data = await response.json();
-          const empresas = data.empresas.filter(act => {
-            return act.Estado == "Activo";
-          });
+            const response = await fetch("/api/empresas");
+            const data = await response.json();
+            const empresas = data.empresas.filter(act => {
+                return act.Estado == "Activo";
+            });
 
-          this.setState({
-            loading: false,
-            dataEmpresas: empresas
-          });
+            this.setState({
+                loading: false,
+                dataEmpresas: empresas
+            });
         } catch (error) {
-          this.setState({ loading: false, error: error });
+            this.setState({loading: false, error: error});
         }
     };
 
     getEmpleadoById(IdEmpleado) {
-        this.setState({ loading: true, error: null });
+        this.setState({loading: true, error: null});
         //console.log(IdEmpleado);
         try {
-          fetch(`/api/empleados/edit/${IdEmpleado}`)
-          .then(res => res.json())
-          .then(data => {
-            this.getEmpresas();
-            this.setState({
-              loading:false,
-              IdEmpleado: data[0].IdEmpleado,
-              IdEmpresa:data[0].IdEmpresa,
-              Nombres: data[0].Nombres,
-              Apellidos: data[0].Apellidos,
-              DNI: data[0].DNI,
-              Telefono: data[0].Telefono,
-              Celular: data[0].Celular,
-              Correo: data[0].Correo,
-              Direccion: data[0].Direccion,
-              FechaIngreso: this.fecha(data[0].FechaIngreso),
-              Estado: data[0].Estado
-            });
-          });
+            fetch(`/api/empleados/edit/${IdEmpleado}`)
+                .then(res => res.json())
+                .then(data => {
+                    this.getEmpresas();
+                    this.setState({
+                        loading: false,
+                        IdEmpleado: data[0].IdEmpleado,
+                        IdEmpresa: data[0].IdEmpresa,
+                        Nombres: data[0].Nombres,
+                        Apellidos: data[0].Apellidos,
+                        DNI: data[0].DNI,
+                        Telefono: data[0].Telefono,
+                        Celular: data[0].Celular,
+                        Correo: data[0].Correo,
+                        Direccion: data[0].Direccion,
+                        FechaIngreso: this.fecha(data[0].FechaIngreso),
+                        Estado: data[0].Estado
+                    });
+                });
         } catch (error) {
-          this.setState({
-            loading: false,
-            error: error,
-          });
+            this.setState({
+                loading: false,
+                error: error,
+            });
         }
 
     }
@@ -101,65 +101,65 @@ class EmpleadoEditMaster extends React.Component {
     }
 
     handleChange(e) {
-        const { name, value } = e.target;
+        const {name, value} = e.target;
         this.setState({
-          [name]: value
+            [name]: value
         });
 
         let Errores = this.state.Errores;
 
         //mensajes de validacion
         validarInputsEmpleado(Errores, name, value);
-        this.setState({ Errores, [name]: value });
+        this.setState({Errores, [name]: value});
 
     }
 
     EmpresaChange = e => {
-        this.setState({ IdEmpresa: e.target.value });
-      };
+        this.setState({IdEmpresa: e.target.value});
+    };
 
     editEmpleado(e) {
         let valido = true
-        Object.values(this.state.Errores).forEach(val=>{
-          val.length>1 && (valido=false)
+        Object.values(this.state.Errores).forEach(val => {
+            val.length > 1 && (valido = false)
         })
         //si esta ok, muestra mensaje y edita
         if (valido) {
-          try {
-            notificationSuccess()
-          fetch(`/api/empleados/editMaster/${this.state.IdEmpleado}`, {
-            method: "PUT",
-            body: JSON.stringify({
+            try {
+                notificationSuccess()
+                fetch(`/api/empleados/editMaster/${this.state.IdEmpleado}`, {
+                    method: "PUT",
+                    body: JSON.stringify({
 
-              Nombres: this.state.Nombres,
-              Apellidos: this.state.Apellidos,
-              DNI: this.state.DNI,
-              Telefono: this.state.Telefono,
-              Celular: this.state.Celular,
-              FechaIngreso: this.state.FechaIngreso,
-              Correo: this.state.Correo,
-              Direccion: this.state.Direccion,
-              IdEmpresa:this.state.IdEmpresa
-            }),
-            headers: {
-              Accept: "application/json",
-              "Content-Type": "application/json"
+                        Nombres: this.state.Nombres,
+                        Apellidos: this.state.Apellidos,
+                        DNI: this.state.DNI,
+                        Telefono: this.state.Telefono,
+                        Celular: this.state.Celular,
+                        FechaIngreso: this.state.FechaIngreso,
+                        Correo: this.state.Correo,
+                        Direccion: this.state.Direccion,
+                        IdEmpresa: this.state.IdEmpresa
+                    }),
+                    headers: {
+                        Accept: "application/json",
+                        "Content-Type": "application/json"
+                    }
+                })
+                    .then(res => res.json())
+                    .then(data => console.log(data))
+                    .catch(err => console.log(err));
+                this.props.history.push('/empleados/master')
+            } catch (error) {
+                this.setState({
+                    loading: false,
+                    error: error,
+                });
+                console.log(error)
             }
-          })
-            .then(res => res.json())
-            .then(data => console.log(data))
-            .catch(err => console.log(err));
-            this.props.history.push('/empleados/master')
-          } catch (error) {
-            this.setState({
-              loading: false,
-              error: error,
-            });
-            console.log(error)
-          }
 
         } else {
-          notificationError()
+            notificationError()
         }
 
         e.preventDefault();
@@ -173,66 +173,66 @@ class EmpleadoEditMaster extends React.Component {
 
 
     TraerPersonaPorDNI = async (dni) => {
-      try {
+        try {
 
-          let dniObj = getApiDniStrategies()[1];
-          let data = await dniObj.getData(dni, dniObj.url);
+            let dniObj = getApiDniStrategies()[1];
+            let data = await dniObj.getData(dni, dniObj.url);
 
           this.setState({
               Apellidos: data.apPaterno + " " + data.apMaterno,
               Nombres: data.nombres.join(' ')
           });
 
-      } catch (error) {
-          console.log(`Error --- >${error}`);
-      }
+        } catch (error) {
+            console.log(`Error --- >${error}`);
+        }
     };
 
-    render(){
+    render() {
         return (
             <React.Fragment>
-              <div className="ml-4 mt-4">
-                <BotonCancelar to="/empleados/master"/>
-              </div>
-              <EmpleadoForm
-                onChange={this.handleChange}
-                onSubmit={this.editEmpleado}
-                onSubmitDNI={this.handleSubmitDNI}
-                state={this.state}
-                volver="/empleados/master"
-                CambiarEstadoEmpleado={CambiarEstadoEmpleado(
-                  this.state.Estado,
-                  this.state.IdEmpleado,
-                  this.state.Nombres,
-                  this.state.Apellidos,
-                  this.props.history,
-                  "/empleados/master"
-                )}
-                Empresa={
-                  <div className="EmpleadoDocumento">
-                    <b className="ml-4">*Empresa</b>
-                    <div className="input__EmpleadoDiv">
-                      <select
-                        required
-                        className="input__linea"
-                        aria-haspopup="true"
-                        name="empresa"
-                        value={this.state.IdEmpresa}
-                        onChange={this.EmpresaChange}
-                      >
-                        <option value="">--Seleccionar Empresa--</option>
-                        {this.state.dataEmpresas.map(empresa => {
-                          return (
-                            <option key={empresa.ID} value={empresa.ID}>
-                              {empresa.RazonSocial}
-                            </option>
-                          );
-                        })}
-                      </select>
-                    </div>
-                  </div>
-                }
-              />
+                <div className="ml-4 mt-4">
+                    <BotonCancelar to="/empleados/master"/>
+                </div>
+                <EmpleadoForm
+                    onChange={this.handleChange}
+                    onSubmit={this.editEmpleado}
+                    onSubmitDNI={this.handleSubmitDNI}
+                    state={this.state}
+                    volver="/empleados/master"
+                    CambiarEstadoEmpleado={CambiarEstadoEmpleado(
+                        this.state.Estado,
+                        this.state.IdEmpleado,
+                        this.state.Nombres,
+                        this.state.Apellidos,
+                        this.props.history,
+                        "/empleados/master"
+                    )}
+                    Empresa={
+                        <div className="EmpleadoDocumento">
+                            <b className="ml-4">*Empresa</b>
+                            <div className="input__EmpleadoDiv">
+                                <select
+                                    required
+                                    className="input__linea"
+                                    aria-haspopup="true"
+                                    name="empresa"
+                                    value={this.state.IdEmpresa}
+                                    onChange={this.EmpresaChange}
+                                >
+                                    <option value="">--Seleccionar Empresa--</option>
+                                    {this.state.dataEmpresas.map(empresa => {
+                                        return (
+                                            <option key={empresa.ID} value={empresa.ID}>
+                                                {empresa.RazonSocial}
+                                            </option>
+                                        );
+                                    })}
+                                </select>
+                            </div>
+                        </div>
+                    }
+                />
             </React.Fragment>
         );
     }
