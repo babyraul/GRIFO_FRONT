@@ -1191,13 +1191,13 @@ class AperturarTurnosMovcaja extends React.Component {
 
         const mtoOtrosAnulados = await this.getTotalMovsSalidasPorTipo(OTROS)
         const mtoEfectivo = await this.getTotalMovsSalidasPorTipo(EFECTIVO)
-        const mtoMaster = await this.getTotalMovsSalidasPorTipo(MASTER)
-        const mtoVisa = await this.getTotalMovsSalidasPorTipo(VISA)
-        const american = await this.getTotalMovsSalidasPorTipo(AMERICAN)
-        const pagoCredito = await this.getTotalMovsSalidasPorTipo(PAGO_CREDITO)
+        const mtoMasterAnulados = await this.getTotalMovsSalidasPorTipo(MASTER)
+        const mtoVisaAnulados = await this.getTotalMovsSalidasPorTipo(VISA)
+        const mtoAmericanAnulados = await this.getTotalMovsSalidasPorTipo(AMERICAN)
+        const mtoCreditoAnulados = await this.getTotalMovsSalidasPorTipo(PAGO_CREDITO)
 
-        const totalComprobantesAnulados = mtoOtrosAnulados + mtoEfectivo + mtoMaster + mtoVisa + american
-            + pagoCredito;
+        const totalComprobantesAnulados = mtoOtrosAnulados + mtoEfectivo + mtoMasterAnulados + mtoVisaAnulados + mtoAmericanAnulados
+            + mtoCreditoAnulados;
 
         await this.TraerInfoPDF();
         /* Info Tamaño Ticket */
@@ -1305,10 +1305,8 @@ class AperturarTurnosMovcaja extends React.Component {
             TipoMontoTextoStyle,
             MontosSection.width
         );
-        // console.log(this.state.MontoVentasEfectivoSistema)
+
         let TOTAL = parseFloat(this.state.MontoVentasContadoTotalSistema) + parseFloat(this.state.MontoFinalCreditoSistema)
-
-
         let totalVentasContado = this.state.MontoVentasContadoTotalSistema - mtoOtrosAnulados
         let totalOtros = this.state.MontoFinalOtraTarjetaSistema - mtoOtrosAnulados
 
@@ -1322,7 +1320,7 @@ class AperturarTurnosMovcaja extends React.Component {
             maximumFractionDigits: 2
         }) === '-0.00' ? totalVentasContado * -1 : totalVentasContado
 
-        TOTAL = TOTAL - mtoOtrosAnulados
+        TOTAL = TOTAL - mtoOtrosAnulados - mtoCreditoAnulados
         TOTAL = TOTAL.toLocaleString("en-GB", {
             minimumFractionDigits: 2,
             maximumFractionDigits: 2
@@ -1367,14 +1365,17 @@ class AperturarTurnosMovcaja extends React.Component {
             maximumFractionDigits: 2
         }) : ''}`);
 
+
+        let ventasCredito = this.state.MontoFinalCreditoSistema - mtoCreditoAnulados;
         TipoMontoTextoSection.write(`${this.state.MontoFinalCreditoSistema != 0 ? "Ventas Crédito             " + this.state.dataPdf[0][0][0].Simbolo : ''}`);
-        TipoMontoNumberSection.write(`${this.state.MontoFinalCreditoSistema != 0 ? (this.state.MontoFinalCreditoSistema).toLocaleString("en-GB", {
+        TipoMontoNumberSection.write(`${this.state.MontoFinalCreditoSistema != 0 ? (ventasCredito).toLocaleString("en-GB", {
             minimumFractionDigits: 2,
             maximumFractionDigits: 2
         }) : ''}`);
 
         TipoMontoTextoSection.write(` `);
         TipoMontoNumberSection.write(` `);
+
 
         TipoMontoTextoSection.write(`${TOTAL != 0 ? "TOTAL VENTAS          " + this.state.dataPdf[0][0][0].Simbolo : ''}`);
         TipoMontoNumberSection.write(`${TOTAL != 0 ? (TOTAL).toLocaleString("en-GB", {
@@ -1393,7 +1394,7 @@ class AperturarTurnosMovcaja extends React.Component {
         );
 
 
-        TotalSection.write(`${TOTAL != 0 ? "SON " + this.NumeroALetras(TOTAL) : 'No se realizaron Ventas'}`);
+        TotalSection.write(`${TOTAL != 0 ? "SON " + this.NumeroALetras(TOTAL) : ''}`);
 
 
         const EfectivoEnCajaStyle = new Style(10, "bold", 1, 'center');
@@ -1430,7 +1431,7 @@ class AperturarTurnosMovcaja extends React.Component {
         );
 
 
-        const totalSalidas = this.state.MontoSalidas - mtoOtrosAnulados
+        const totalSalidas = this.state.MontoSalidas - mtoOtrosAnulados - mtoCreditoAnulados
 
         DatosTextoSection.write(`${this.state.MontoInicial != 0 ? "Monto Inicial                 " + this.state.dataPdf[0][0][0].Simbolo : ''}`);
         DatosNumberSection.write(`${this.state.MontoInicial != 0 ? (this.state.MontoInicial).toLocaleString("en-GB", {
@@ -1454,7 +1455,7 @@ class AperturarTurnosMovcaja extends React.Component {
         DatosTextoSection.write(` `);
         DatosNumberSection.write(` `);
 
-        const finalEfectivoSistema = this.state.MontoFinalEfectivoSistema + mtoOtrosAnulados
+        const finalEfectivoSistema = this.state.MontoFinalEfectivoSistema + mtoOtrosAnulados + mtoCreditoAnulados
 
         DatosTextoSection.write(`${finalEfectivoSistema !== 0 ? "EFECTIVO EN CAJA   " + this.state.dataPdf[0][0][0].Simbolo : ''}`);
         DatosNumberSection.write(`${finalEfectivoSistema !== 0 ? (finalEfectivoSistema).toLocaleString("en-GB", {
@@ -1573,13 +1574,14 @@ class AperturarTurnosMovcaja extends React.Component {
         );
 
 
+        MontoTotalSistema = MontoTotalSistema + mtoCreditoAnulados
         DiferenciaTextoSection.write(`${MontoTotalSistema != 0 ? "M. TOTAL SISTEMA  " + this.state.dataPdf[0][0][0].Simbolo : ''}`);
         DiferenciaNumberSection.write(`${MontoTotalSistema != 0 ? (parseFloat(MontoTotalSistema)).toLocaleString("en-GB", {
             minimumFractionDigits: 2,
             maximumFractionDigits: 2
         }) : ''}`);
 
-
+        // MontoTotalFisico = MontoTotalFisico
         DiferenciaTextoSection.write(`${MontoTotalFisico != 0 ? "M. TOTAL FISICO     " + this.state.dataPdf[0][0][0].Simbolo : ''}`);
         DiferenciaNumberSection.write(`${MontoTotalFisico != 0 ? (parseFloat(MontoTotalFisico)).toLocaleString("en-GB", {
             minimumFractionDigits: 2,
@@ -1587,18 +1589,20 @@ class AperturarTurnosMovcaja extends React.Component {
         }) : ''}`);
 
 
-        const totalEfectivoFisico = this.state.MontoFinalEfectivoFisico - mtoOtrosAnulados
         let diferenciaOtros = this.state.MontoFinalOtraTarjetaSistema - this.state.MontoFinalOtraTarjetaFisico - mtoOtrosAnulados
         diferenciaOtros = diferenciaOtros.toLocaleString("en-GB", {
             minimumFractionDigits: 2,
             maximumFractionDigits: 2
         }) === '-0.00' ? -1 * diferenciaOtros : diferenciaOtros
 
-        DiferenciaTextoSection.write(`${(this.state.MontoFinalEfectivoSistema - totalEfectivoFisico) != 0 ? "Efectivo                      " + this.state.dataPdf[0][0][0].Simbolo : ''}`);
-        DiferenciaNumberSection.write(`${(this.state.MontoFinalEfectivoSistema - totalEfectivoFisico) != 0 ? (this.state.MontoFinalEfectivoSistema - totalEfectivoFisico).toLocaleString("en-GB", {
+
+        const totalEfectivoFisico = this.state.MontoFinalEfectivoSistema + mtoCreditoAnulados + mtoOtrosAnulados
+        DiferenciaTextoSection.write(`${totalEfectivoFisico != 0 ? "Efectivo                      " + this.state.dataPdf[0][0][0].Simbolo : ''}`);
+        DiferenciaNumberSection.write(`${totalEfectivoFisico != 0 ? (totalEfectivoFisico).toLocaleString("en-GB", {
             minimumFractionDigits: 2,
             maximumFractionDigits: 2
         }) : ''}`);
+
 
         DiferenciaTextoSection.write(`${(this.state.MontoFinalTarjetaMasterCardSistema - this.state.MontoFinalTarjetaMasterCardFisico) != 0 ? "T. Mastercard             " + this.state.dataPdf[0][0][0].Simbolo : ''}`);
         DiferenciaNumberSection.write(`${(this.state.MontoFinalTarjetaMasterCardSistema - this.state.MontoFinalTarjetaMasterCardFisico) != 0 ? (this.state.MontoFinalTarjetaMasterCardSistema - this.state.MontoFinalTarjetaMasterCardFisico).toLocaleString("en-GB", {
@@ -1718,9 +1722,12 @@ class AperturarTurnosMovcaja extends React.Component {
             comprobantesAnuladosTitleSection.width
         );
 
-        const movsCajasAnulados = this.state.data.movCajas.filter(m => m.Tipo === TIPO_MOV_CAJA.SALIDA);
+        const movsCajasAnulados = this.state.data.movCajas.filter(m => m.Tipo === TIPO_MOV_CAJA.SALIDA && m.Observacion.includes("Anulación del comprobante"));
         movsCajasAnulados.forEach(m => compAnuladosSection.write(`${m.Observacion}: ${m.Monto.toFixed(2)} S./`))
-        compAnuladosSection.write(`Total de comprobantes anulados: ${totalComprobantesAnulados.toLocaleString("en-GB", {
+
+        let sum = 0;
+        movsCajasAnulados.forEach(m => sum += m.Monto);
+        compAnuladosSection.write(`Total de comprobantes anulados: ${sum.toLocaleString("en-GB", {
             minimumFractionDigits: 2,
             maximumFractionDigits: 2
         })} S./`)
@@ -1997,12 +2004,14 @@ class TurnoCierre extends React.Component { //Va todo el formulario de cierre de
         this.state = {
             totalMovsSalidaEnOtros: 0,
             totalComprAnulados: 0,
+            totalMovsSalidasEnCredito: 0
         }
     }
 
     componentDidMount() {
         this.getTotalMovsSalidasOtros();
         this.getTotalComprAnulados();
+        this.getTotalMovsSalidasCredito();
     }
 
     async getTotalComprAnulados() {
@@ -2020,10 +2029,17 @@ class TurnoCierre extends React.Component { //Va todo el formulario de cierre de
         this.setState({totalMovsSalidaEnOtros: sum})
     }
 
+    async getTotalMovsSalidasCredito() {
+        let res = await fetch(`/api/cajas/sum-total-movs-caja/${PAGO_CREDITO}/${TIPO_MOV_CAJA.SALIDA}/${ESTADO_CE.ANULADO}`)
+        let dataMontoSalidas = await res.json();
+        let sum = dataMontoSalidas.map(o => o.monto).reduce((a, b) => a + b, 0);
+        this.setState({totalMovsSalidasEnCredito: sum})
+    }
+
     render() {
 
         const montoEfectivoSistema = (
-            this.props.state.MontoFinalEfectivoSistema + this.state.totalMovsSalidaEnOtros
+            this.props.state.MontoFinalEfectivoSistema + this.state.totalMovsSalidaEnOtros + this.state.totalMovsSalidasEnCredito
         ).toLocaleString("en-GB", {
             minimumFractionDigits: 2,
             maximumFractionDigits: 2
@@ -2036,12 +2052,34 @@ class TurnoCierre extends React.Component { //Va todo el formulario de cierre de
             maximumFractionDigits: 2
         });
 
+
+        let montoTotalCredito = (
+            this.props.state.MontoFinalCreditoSistema - this.state.totalMovsSalidasEnCredito
+        ).toLocaleString("en-GB", {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        });
+
+
+        montoTotalCredito = montoTotalCredito.toString() === "-0.00" ?
+            Number(-1 * montoTotalCredito).toLocaleString("en-GB", {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            }) :
+            montoTotalCredito;
+
         montoTotalOtrasTarjetas = montoTotalOtrasTarjetas.toString() === "-0.00" ?
             Number(-1 * montoTotalOtrasTarjetas).toLocaleString("en-GB", {
                 minimumFractionDigits: 2,
                 maximumFractionDigits: 2
             }) :
             montoTotalOtrasTarjetas;
+
+
+        let montoFinalSistema = (this.props.state.MontoFinalTotal + this.state.totalMovsSalidasEnCredito).toLocaleString("en-GB", {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        })
 
         return (
             <React.Fragment>
@@ -2137,10 +2175,7 @@ class TurnoCierre extends React.Component { //Va todo el formulario de cierre de
                                 </tr>
                                 <tr>
                                     <td><img src={credito}/>Ventas a Crèdito</td>
-                                    <td align="center">S/. {this.props.state.MontoFinalCreditoSistema.toLocaleString("en-GB", {
-                                        minimumFractionDigits: 2,
-                                        maximumFractionDigits: 2
-                                    })}</td>
+                                    <td align="center">S/. {montoTotalCredito}</td>
                                 </tr>
                                 <tr>
                                     <td><i class="fas fa-percent"></i> Redondeo Comprobante Aceptados</td>
@@ -2148,9 +2183,6 @@ class TurnoCierre extends React.Component { //Va todo el formulario de cierre de
                                         minimumFractionDigits: 2,
                                         maximumFractionDigits: 2
                                     })}</td>
-                                    {/* <td>
-                                            <input onFocus={(e) => e.target.select()}className="input__linea" onChange={this.props.handleChange} type="number"step="0.01" placeholder="Otra Tarjeta" name="MontoFinalOtraTarjetaFisico"  defaultValue={this.props.state.MontoFinalOtraTarjetaFisico}></input>
-                                        </td> */}
                                 </tr>
                                 <tr>
                                     <td><i class="fas fa-percent"></i> Redondeo Comprobante Anulados</td>
@@ -2170,10 +2202,7 @@ class TurnoCierre extends React.Component { //Va todo el formulario de cierre de
                             </table>
                             <div align="center">
                                 <label>Monto Final Total
-                                    Sistema: {(parseFloat(this.props.state.MontoFinalTotal)).toLocaleString("en-GB", {
-                                        minimumFractionDigits: 2,
-                                        maximumFractionDigits: 2
-                                    })} </label>
+                                    Sistema: {montoFinalSistema} </label>
                             </div>
                             <div align="center">
                                 <label>Monto Final Total
