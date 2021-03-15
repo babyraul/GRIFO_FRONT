@@ -1,6 +1,7 @@
 import React from "react";
 import {  BotonRemovePequeño, BotonDown, BotonAddPequeño, BotonMenosPequeño } from "../Plantillas/Botones";
 import $ from "jquery";
+import {extractTwoDecimalsForNumber} from "../../helpers/calcularVenta";
 
 class DetalleProductoCarrito extends React.Component {
 
@@ -29,8 +30,6 @@ class DetalleProductoCarrito extends React.Component {
       <div className='inputDet'>/ TOTAL</div>
       <div className='inputDet'></div>
     </th>
-    {/* <th className="cabeceraCarrito">{cabeceraCarrito}</th> */}
-
               </tr>
             </thead>
             <tbody id="IdDetProductoCarrito">
@@ -102,9 +101,7 @@ class DetalleProductoCarrito extends React.Component {
                                   style={{ backgroundColor: "#01a59c", color: "white" }}
                                   step="any"
                                   min="0"
-                                  value={DetItem.PrecioVenta
-                                    //.toLocaleString(undefined, { maximumFractionDigits: 2 })
-                                  }
+                                  value={extractTwoDecimalsForNumber(DetItem.Precio)}
                                   onChange={e => this.props.InputPrecioVentaChange(e, DetItem)}
                                   name="PrecioVenta"
                                   className="inputPrecioVentaDet"
@@ -228,9 +225,7 @@ class DetalleProductoCarrito extends React.Component {
                                   style={{ backgroundColor: "#01a59c", color: "white" }}
                                   step="any"
                                   min="0"
-                                  value={DetItem.PrecioVenta
-                                    //.toLocaleString(undefined, { maximumFractionDigits: 2 })
-                                  }
+                                  value={extractTwoDecimalsForNumber(DetItem.Precio)}
                                   onChange={e => this.props.InputPrecioVentaChange(e, DetItem)}
                                   name="PrecioVenta"
                                   className="inputPrecioVentaDet"
