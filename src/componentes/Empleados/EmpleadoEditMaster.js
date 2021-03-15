@@ -178,10 +178,10 @@ class EmpleadoEditMaster extends React.Component {
             let dniObj = getApiDniStrategies()[1];
             let data = await dniObj.getData(dni, dniObj.url);
 
-            this.setState({
-                Apellidos: data.apPaterno + " " + data.apMaterno,
-                Nombres: data.nombres.join(" ")
-            });
+          this.setState({
+              Apellidos: data.apPaterno + " " + data.apMaterno,
+              Nombres: data.nombres.join(' ')
+          });
 
         } catch (error) {
             console.log(`Error --- >${error}`);
