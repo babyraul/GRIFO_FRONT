@@ -275,19 +275,22 @@ class NotasCDList extends React.Component {
                             onClick={this.handleOpenModal}
                         ></button>
                     </div>
-                    <ExcelFile
-                        element={
-                            <button className="boton__verdeOscuro">
-                                <i className="fas fa-file-excel"></i>
-                            </button>
-                        }
-                        filename="ReporteNotasCD"
-                    >
-                        <ExcelSheet
-                            dataSet={this.getConfigForExcel(this.props.dataNotasCD)}
-                            name="Productos"
-                        ></ExcelSheet>
-                    </ExcelFile>
+                    <div className="row justify-content-end mb-4">
+                        <ExcelFile
+                            element={
+                                <button className="boton__verdeOscuro">
+                                    <i className="fas fa-file-excel"></i>
+                                </button>
+                            }
+                            filename="ReporteNotasCD"
+                        >
+                            <ExcelSheet
+                                dataSet={this.getConfigForExcel(this.props.dataNotasCD)}
+                                name="Productos"
+                            ></ExcelSheet>
+                        </ExcelFile>
+                    </div>
+
 
                     <ReactTable
                         data={this.props.dataNotasCD}
