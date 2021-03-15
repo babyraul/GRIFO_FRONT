@@ -108,7 +108,7 @@ class EmpleadoAddMaster extends React.Component {
 
       this.setState({
         Apellidos: data.apPaterno + " " + data.apMaterno,
-        Nombres: data.nombres
+        Nombres: data.nombres.join(' ')
       });
 
     } catch (error) {
