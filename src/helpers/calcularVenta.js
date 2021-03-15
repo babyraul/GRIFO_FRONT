@@ -100,7 +100,7 @@ export function extractTwoDecimalsForNumber(number) {
                 return Number(Number(normalPart + "." + decimalPart).toFixed(1));
             return Number(normalPart + "." + decimalPart);
         }
-        numberStr += numbersFactory(cant, "0")
+        // numberStr += numbersFactory(cant, "0")
         return Number(numberStr)
     }
     return number;

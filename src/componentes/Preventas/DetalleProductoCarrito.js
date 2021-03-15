@@ -2,6 +2,7 @@
 
 import React from "react";
 import {  BotonRemovePequeño, BotonDown, BotonAddPequeño, BotonMenosPequeño } from "../Plantillas/Botones";
+import {extractTwoDecimalsForNumber} from "../../helpers/calcularVenta";
 
 class DetalleProductoCarrito extends React.Component {
 
@@ -89,9 +90,9 @@ class DetalleProductoCarrito extends React.Component {
                                                             style={{ backgroundColor: "#01a59c", color: "white" }}
                                                             step="any"
                                                             min="0"
-                                                            value={DetItem.PrecioVenta
-                                                                //.toLocaleString(undefined, { maximumFractionDigits: 2 })
-                                                            }
+
+                                                            value={extractTwoDecimalsForNumber(DetItem.PrecioVenta)}
+
                                                             onChange={e => this.props.InputPrecioVentaChange(e, DetItem)}
                                                             name="PrecioVenta"
                                                             className="inputPrecioVentaDet"
@@ -215,9 +216,9 @@ class DetalleProductoCarrito extends React.Component {
                                                             style={{ backgroundColor: "#01a59c", color: "white" }}
                                                             step="any"
                                                             min="0"
-                                                            value={DetItem.PrecioVenta
-                                                                //.toLocaleString(undefined, { maximumFractionDigits: 2 })
-                                                            }
+
+                                                            value={extractTwoDecimalsForNumber(DetItem.PrecioVenta)}
+
                                                             onChange={e => this.props.InputPrecioVentaChange(e, DetItem)}
                                                             name="PrecioVenta"
                                                             className="inputPrecioVentaDet"
