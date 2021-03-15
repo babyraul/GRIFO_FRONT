@@ -998,10 +998,6 @@ class PreVentaAdd extends React.Component {
         newItem.ValorUnitario = FindPrecioUnitario(this.state.dataProductos.productos, item, precioSelected)
         listaItems[key] = newItem;
 
-        console.log("value ", value)
-
-        console.log("listaItems ", listaItems)
-
         this.setState({
             detallePreventa: {
                 detalleItem: listaItems
@@ -1129,7 +1125,6 @@ class PreVentaAdd extends React.Component {
 
 
     FindPrecioCosto = item => {
-        console.log("item ", item)
         if (item.PrecioVenta < item.PrecioCosto) {
             item.mensaje = `PRECIO INGRESADO ${item.PrecioVenta} ES MENOR AL PRECIO DE COSTO DEL PRODUCTO ${item.PrecioCosto}`
             // item.PrecioVenta = item.PrecioCosto
@@ -1556,7 +1551,7 @@ class PreVentaAdd extends React.Component {
     }
 
     onSecretKeyPress(event, detItem) {
-        if (event.shiftKey && event.which === NUMBER_KEYS.THREE_NUMBER_KEY)
+        if (event.ctrlKey && event.which === NUMBER_KEYS.THREE_NUMBER_KEY)
             this.findPrecioUnitario(detItem, detItem.precioMayor, "Mayor")
     }
 
