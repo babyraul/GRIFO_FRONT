@@ -1,8 +1,20 @@
 import React from "react";
 import {BotonRemovePequeño, BotonDown, BotonAddPequeño, BotonMenosPequeño} from "../Plantillas/Botones";
 import {extractTwoDecimalsForNumber} from "../../helpers/calcularVenta";
+import $ from "jquery";
 
 class DetalleProductoCarrito extends React.Component {
+
+    constructor(props) {
+        super(props);
+    }
+
+    componentDidUpdate(prevProps, prevState, snapshot) {
+        let divCarrito = $("#tableDetProdPreventa");
+        let rows = $("#IdDetProductoCarrito").find('tr');
+        if (rows.length >= 6)
+            divCarrito.scrollTop(divCarrito.prop('scrollHeight'))
+    }
 
     render() {
         return (
