@@ -69,6 +69,16 @@ export const ESTADO_CE = {
     ANULADO: "Anulado",
 }
 
+export const TIPOS_DOC_SUNAT = {
+    OTROS: 0
+}
+
+export const COD_TIPO_AFECTACION = {
+    INAFECTO_BONIFICACION: '31',
+    EXONERADO_ONEROSA: '20',
+    EXONERADO_GRATUITO: '21',
+}
+
 //TRIBUTOS
 export const TRIBUTO = {
     IGV: 1,
@@ -104,8 +114,8 @@ export const decimalAdjust = function (type, value, exp) {
 
 /** Redondeo decimal
  * Numero, numero de redondeo--- ejemplo round(15.33656, 2)
-   * @param {Float} value
-   * @param {Int} exp
+ * @param {Float} value
+ * @param {Int} exp
  */
 export const round = function (value, exp) {
     return decimalAdjust('round', value, -exp);
