@@ -2,7 +2,6 @@ import React from "react";
 import "react-moment";
 import PageLoading from "../PageLoading.js";
 import '../styles/PreVenta.css';
-import Keyboard from "react-simple-keyboard";
 import ModalCliente from '../clientes/ClienteModal';
 import Modal from "../../componentes/Modal.js";
 import ClienteNuevo from '../clientes/ClientesNuevo';
@@ -591,49 +590,54 @@ class PreVentaAdd extends React.Component {
             const listaItems = this.state.detallePreventa.detalleItem
             const key = listaItems.indexOf(this.state.item)
 
-            if (listaItems[key]) {
+            if (inputObj.Cantidad && this.state.inputName == "Cantidad") {
+                const listaItems = this.state.detallePreventa.detalleItem
+                const key = listaItems.indexOf(this.state.item)
 
-                const variacionStock = inputObj.Cantidad - listaItems[key].Cantidad
+                if (listaItems[key]) {
 
-                if (parseFloat(inputObj.Cantidad) > 0) {
-                    if (Stock > variacionStock || this.state.VenderConStock == 1) {
+                    const variacionStock = inputObj.Cantidad - listaItems[key].Cantidad
 
-                        listaItems[key].Cantidad = parseFloat(inputObj.Cantidad)
-                        listaItems[key].Total = listaItems[key].Cantidad * listaItems[key].PrecioVenta
-                        this.setState(this.state.detallePreventa)
-                        this.ActualizarDetallePreventa(listaItems[key])
-                        this.ActualizarStockComprometidoPreventa(listaItems[key], variacionStock)
+                    if (parseFloat(inputObj.Cantidad) > 0) {
+                        if (Stock > variacionStock || this.state.VenderConStock == 1) {
 
+                            listaItems[key].Cantidad = parseFloat(inputObj.Cantidad)
+                            listaItems[key].Total = listaItems[key].Cantidad * listaItems[key].PrecioVenta
+                            this.setState(this.state.detallePreventa)
+                            this.ActualizarDetallePreventa(listaItems[key])
+                            this.ActualizarStockComprometidoPreventa(listaItems[key], variacionStock)
+
+                        } else {
+                            notificationStock0(this.state.item)
+                        }
                     } else {
-                        notificationStock0(this.state.item)
+                        notificationCantidadNegativa()
                     }
-                } else {
-                    notificationCantidadNegativa()
                 }
+                this.montoTotalDetalle(listaItems)
             }
-            this.montoTotalDetalle(listaItems)
-        }
-        if (inputObj.PrecioVenta && this.state.inputName == "PrecioVenta") {
-            const listaItems = this.state.detallePreventa.detalleItem
-            const key = listaItems.indexOf(this.state.item)
+            if (inputObj.PrecioVenta && this.state.inputName == "PrecioVenta") {
+                const listaItems = this.state.detallePreventa.detalleItem
+                const key = listaItems.indexOf(this.state.item)
 
-            if (listaItems[key]) {
-                listaItems[key].PrecioVenta = inputObj.PrecioVenta
-                listaItems[key].Total = listaItems[key].PrecioVenta * listaItems[key].Cantidad
-                this.FindPrecioCosto(this.state.item)
-                this.setState(this.state.detallePreventa)
-                this.ActualizarDetallePreventa(listaItems[key])
+                if (listaItems[key]) {
+                    listaItems[key].PrecioVenta = inputObj.PrecioVenta
+                    listaItems[key].Total = listaItems[key].PrecioVenta * listaItems[key].Cantidad
+                    this.FindPrecioCosto(this.state.item)
+                    this.setState(this.state.detallePreventa)
+                    this.ActualizarDetallePreventa(listaItems[key])
+                }
+                this.montoTotalDetalle(listaItems)
             }
-            this.montoTotalDetalle(listaItems)
+
+            //ESCRIBIR EN DOCUMENTO PARA BUSCAR CLIENTE
+            this.setState({
+                inputTeclado: inputObj,
+                Documento: inputObj.Documento
+            });
+
         }
-
-        //ESCRIBIR EN DOCUMENTO PARA BUSCAR CLIENTE
-        this.setState({
-            inputTeclado: inputObj,
-            Documento: inputObj.Documento
-        });
-
-    };
+    }
 
     setActiveInput = (e, item, inputName) => {
         e.target.select()
@@ -748,9 +752,8 @@ class PreVentaAdd extends React.Component {
         } else {
             notificationStock0(item)
         }
-
-
     }
+
 
     RemoveProductoInList(item) {
 
@@ -2177,4 +2180,4 @@ class PreVentaAdd extends React.Component {
     }
 }
 
-export default PreVentaAdd
+export default PreVentaAdd;

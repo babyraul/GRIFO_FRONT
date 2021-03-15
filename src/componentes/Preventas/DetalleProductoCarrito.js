@@ -1,10 +1,23 @@
 import React from "react";
 import {  BotonRemovePequeño, BotonDown, BotonAddPequeño, BotonMenosPequeño } from "../Plantillas/Botones";
+import $ from "jquery";
 import {extractTwoDecimalsForNumber} from "../../helpers/calcularVenta";
 
 class DetalleProductoCarrito extends React.Component {
 
-  render() {
+    constructor(props) {
+        super(props);
+
+    }
+
+    componentDidUpdate(prevProps, prevState, snapshot) {
+        let divCarrito = $("#tableDetProdPreventa");
+        let rows = $("#IdDetProductoCarrito").find('tr');
+        if (rows.length >= 6)
+            divCarrito.scrollTop(divCarrito.prop('scrollHeight'))
+    }
+
+    render() {
     return (
       <React.Fragment>
         <div id="tableDetProdPreventa" className="preventa__carrito">
@@ -19,7 +32,7 @@ class DetalleProductoCarrito extends React.Component {
     </th>
               </tr>
             </thead>
-            <tbody>
+            <tbody id="IdDetProductoCarrito">
               {this.props.detallePreventa.detalleItem.map(DetItem => {
                 return (
                   (DetItem.IdTipoStock == 2) ?
