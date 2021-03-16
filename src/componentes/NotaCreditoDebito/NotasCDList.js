@@ -90,7 +90,6 @@ class NotasCDList extends React.Component {
         }
     }
 
-    // ENVIAR CORREO
     handleEnviarCorreo = async (data) => {
 
         if (!data.ClienteCorreo || data.ClienteCorreo === '') {
@@ -170,6 +169,12 @@ class NotasCDList extends React.Component {
                     },
                     {
                         title: "Número CE"
+                    },
+                    {
+                        title: "IGV"
+                    },
+                    {
+                        title: "Total Gravadas"
                     }
                 ],
 
@@ -216,17 +221,23 @@ class NotasCDList extends React.Component {
                             style: {
                                 fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
                             }
+                        },
+                        {
+                            value: Number(row.igv).toFixed(2),
+                            style: {
+                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                            }
+                        },
+                        {
+                            value: Number(row.gravadas).toFixed(2),
+                            style: {
+                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                            }
                         }
                     ];
                 })
             }
         ];
-    }
-
-
-    getDataForExportExcel() {
-        const data = this.props.dataNotasCD;
-
     }
 
 
@@ -291,10 +302,10 @@ class NotasCDList extends React.Component {
                         </ExcelFile>
                     </div>
 
-
                     <ReactTable
                         data={this.props.dataNotasCD}
                         filterable
+                        style={{"width": "100%"}}
                         defaultFilterMethod={(filter, row) =>
                             String(row[filter.id]) === filter.value}
                         columns={[
@@ -364,7 +375,22 @@ class NotasCDList extends React.Component {
                                     matchSorter(rows, filter.value, {keys: ["NumeroCE"]}),
                                 filterAll: true
                             },
-
+                            {
+                                Header: "IGV",
+                                id: "igv",
+                                accessor: d => Number(d.igv).toFixed(2),
+                                filterMethod: (filter, rows) =>
+                                    matchSorter(rows, filter.value, {keys: ["igv"]}),
+                                filterAll: true
+                            },
+                            {
+                                Header: "Gravadas",
+                                id: "gravadas",
+                                accessor: d => Number(d.gravadas).toFixed(2),
+                                filterMethod: (filter, rows) =>
+                                    matchSorter(rows, filter.value, {keys: ["gravadas"]}),
+                                filterAll: true
+                            },
                         ]}
                         defaultPageSize={10}
                         className="-striped -highlight"
