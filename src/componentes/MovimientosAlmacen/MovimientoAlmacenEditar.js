@@ -242,7 +242,6 @@ class MovimientoAlmacenEditar extends React.Component{
                     IdMovimientoAlmacen: obj[1][0].IdMovimientoAlmacen,
                     NroMA: obj[1][0].Numero,
                     FechaMovimiento: new Date(obj[1][0].FechaMovimiento + "T00:00:00.000-05:00"),
-                    Glosa: obj[1][0].Glosa,
                     IdTipoMovimientoAlmacen: obj[1][0].IdTipoMovimientoAlmacen,
                     IdTipoTransaccionAlmacen: obj[1][0].IdTipoTransaccionAlmacen,
                     IdAlmacen: obj[1][0].IdAlmacen,
@@ -258,7 +257,7 @@ class MovimientoAlmacenEditar extends React.Component{
                     Total: obj[1][0].Total,
                 }
             });
-            
+
 
         }catch(error){
             this.setState({
@@ -270,7 +269,7 @@ class MovimientoAlmacenEditar extends React.Component{
 
     handleSubmit =  async (e) => {
         ////debugger
-        if( this.state.form.IdTipoMovimientoAlmacen && 
+        if( this.state.form.IdTipoMovimientoAlmacen &&
             this.state.form.IdTipoMovimientoAlmacen &&
             this.state.form.NroDocumentoSunat != ''
           )
@@ -283,7 +282,7 @@ class MovimientoAlmacenEditar extends React.Component{
             }else{
                 await this.actualizarMovimientoAlmacen();
             }
-                
+
 
         }else{
             // 3. alerta de información incompleta
@@ -356,7 +355,7 @@ class MovimientoAlmacenEditar extends React.Component{
                     text: `Movimiento de Almacen creado, registre su detalle...`,
                     icon:'success'
                 })
-                
+
                 await this.props.listaMovimientosAlmacenPorAlmacen(this.props.IdAlmacen);
 
             }else{
@@ -366,7 +365,7 @@ class MovimientoAlmacenEditar extends React.Component{
                     icon:'error'
                 })
             }
-            
+
 
         } catch (error) {
             this.setState({
@@ -456,14 +455,14 @@ class MovimientoAlmacenEditar extends React.Component{
             form:{
                 ...this.state.form,
                 IdTipoMovimientoAlmacen: parseInt(e.target.value),
-            }        
+            }
         });
         await this.listaTipoTransaccion(parseInt(e.target.value))
         this.setState({loading: false, error: null});
     }
 
     handleChangeTipoTransaccion = async (e) => {
-        // Si es Compra Local, IdTipoTransaccionAlmacen = 1   
+        // Si es Compra Local, IdTipoTransaccionAlmacen = 1
         this.setState({
             form:{
                 ...this.state.form,
@@ -472,8 +471,8 @@ class MovimientoAlmacenEditar extends React.Component{
                 IdOrdenCompra: parseInt(e.target.value) === 2 ? this.state.form.IdOrdenCompra : null,
                 NroOrdenCompra: parseInt(e.target.value) === 2 ? this.state.form.NroOrdenCompra : null,
 
-                
-            }        
+
+            }
         });
     }
 
@@ -483,7 +482,7 @@ class MovimientoAlmacenEditar extends React.Component{
             form:{
                 ...this.state.form,
                 IdTipoDocumentoSunat: parseInt(e.target.value),
-            }        
+            }
         });
     }
 
@@ -492,7 +491,7 @@ class MovimientoAlmacenEditar extends React.Component{
             form:{
                 ...this.state.form,
                 IdProveedor: parseInt(e.target.value),
-            }        
+            }
         });
     }
 
@@ -538,7 +537,7 @@ class MovimientoAlmacenEditar extends React.Component{
                     ... this.state.form,
                     IdProveedor: dataProveedor.IdProveedor
                 },
-            }); 
+            });
         })
     }
 
@@ -577,7 +576,7 @@ class MovimientoAlmacenEditar extends React.Component{
     }
 
     handleEliminarItem =  (reg) => {
-       //debugger   
+       //debugger
         // reg.preventDefault();
         swal({
             title: 'Atención...! ',
@@ -684,7 +683,7 @@ class MovimientoAlmacenEditar extends React.Component{
                         icon:'error'
                     })
                 }
-    
+
             } catch (error) {
                 console.error(error.message)
                 // this.setState({
@@ -713,28 +712,28 @@ class MovimientoAlmacenEditar extends React.Component{
                   IdAfectacionIgv: 1
               })
           })
-      
+
         const detalle ={
             Items:lista
         }
-      
+
         const totalesMA = calcularVenta(detalle);
         console.log(totalesMA)
 
         this.setState({
             form: {
                 ... this.state.form,
-                vSubTotal: totalesMA.Gravadas, 
-                vIGV: totalesMA.IGV, 
-                vTotal: totalesMA.Total, 
+                vSubTotal: totalesMA.Gravadas,
+                vIGV: totalesMA.IGV,
+                vTotal: totalesMA.Total,
 
-                SubTotal: 
+                SubTotal:
                     (totalesMA.Gravadas + totalesMA.Inafectas + totalesMA.Exoneradas)
                     .toLocaleString("en", {
                         minimumFractionDigits: 2,
                         maximumFractionDigits: 2
                     }),
-            
+
                 IGV: totalesMA.IGV.toLocaleString("en", {
                     minimumFractionDigits: 2,
                     maximumFractionDigits: 2
@@ -761,7 +760,7 @@ class MovimientoAlmacenEditar extends React.Component{
         }
 
         if  (
-                ( this.state.loading === true && this.state.dataTipoMovimiento.length === 0 ) || 
+                ( this.state.loading === true && this.state.dataTipoMovimiento.length === 0 ) ||
                 ( this.state.loading === true && this.state.dataListaProductos.length === 0 ) ||
                 ( this.state.loading === true && this.state.dataTipoDocumentoSunat.length === 0) ||
                 ( this.state.loading === true && this.state.dataTipoTransaccion.length === 0) ||
@@ -786,9 +785,9 @@ class MovimientoAlmacenEditar extends React.Component{
                 <div>
                     <MovimientoAlmacenForm
                         accion={this.props.accion}
-    
+
                         handleCloseModalMA = {this.props.onClose}
-    
+
                         dataTipoMovimiento={this.state.dataTipoMovimiento}
                         dataTipoTransaccion={this.state.dataTipoTransaccion}
                         dataTipoDocumentoSunat={this.state.dataTipoDocumentoSunat}
@@ -797,7 +796,7 @@ class MovimientoAlmacenEditar extends React.Component{
                         dataListaProveedores = {this.state.dataListaProveedores}
 
                         form = {this.state.form}
-                        
+
                         handleChangeFechaMovimiento={this.handleChangeFechaMovimiento}
 
                         handleClickNuevoProveedor = {this.handleClickNuevoProveedor}
@@ -805,7 +804,7 @@ class MovimientoAlmacenEditar extends React.Component{
                         handleCloseModalProv= {this.handleCloseModalProv}
 
                         AsignarValorDoc = {this.AsignarValorDoc}
-    
+
                         handleChangeTipoMovimiento={this.handleChangeTipoMovimiento}
                         handleChangeTipoTransaccion={this.handleChangeTipoTransaccion}
                         handleChangeTipoDocumentoSunat={this.handleChangeTipoDocumentoSunat}
@@ -817,11 +816,11 @@ class MovimientoAlmacenEditar extends React.Component{
                         handleChange_SelectSearch = {this.handleChange_SelectSearch}
                         handleEliminarItem = {this.handleEliminarItem}
                         handleChangeProveedor = {this.handleChangeProveedor}
-    
+
                     />
                 </div>
             )
-        
+
     }
 }
 

@@ -39,8 +39,6 @@ class MovimientoAlmacenLista extends React.Component {
             loading: true,
             error: null,
             dataLista: [],
-            dataAlmacenes: [],
-            IdAlmacen: -1,
             itemmovimientoalmacen: {
                 idmovimientoalmacen: null,
                 nroserie: '',
@@ -55,11 +53,15 @@ class MovimientoAlmacenLista extends React.Component {
             fechaFin: moment(new Date()).format('YYYY-MM-DD'),
             dataExcel: this.getDataMovsExportExcel([]),
             totalConComprobante: 0,
-            totalSinComprobante: 0
+            totalSinComprobante: 0,
+            sucursales: [],
+            almacen: {},
+            idSucursal: 0
         }
         this.onFechaInicioChange = this.onFechaInicioChange.bind(this);
         this.onFechaFinChange = this.onFechaFinChange.bind(this);
         this.loadMovsAlmacenHandler = this.loadMovsAlmacenHandler.bind(this);
+        this.onChangeSucursal = this.onChangeSucursal.bind(this);
     }
 
     componentDidMount() {
@@ -67,8 +69,7 @@ class MovimientoAlmacenLista extends React.Component {
     }
 
     inicio = async () => {
-        await this.listaAlmacenes();
-        await this.listaMovimientosAlmacenPorAlmacen(this.state.IdAlmacen);
+        await this.getSucursales();
     }
 
     handleChangeAlmacenes = async (e) => {
@@ -82,19 +83,10 @@ class MovimientoAlmacenLista extends React.Component {
         clearInterval(this.intervalId);
     }
 
-    listaAlmacenes = async () => {
-        this.setState({loading: true, error: null});
-        try {
-            const response = await fetch("/api/almacenes/AlmacenBySucursal");
-            const data = await response.json();
-            this.setState({
-                loading: false,
-                dataAlmacenes: data.results,
-                IdAlmacen: data.results[0].IdAlmacen
-            });
-        } catch (error) {
-            this.setState({loading: false, error: error});
-        }
+    async getAlmacen(idSucursal) {
+        const response = await fetch(`/api/almacenes/AlmacenBySucursal?idSucursal=${idSucursal}`);
+        const data = await response.json();
+        return data.results[0];
     }
 
     handleClickNuevo = async (e) => {
@@ -569,11 +561,29 @@ class MovimientoAlmacenLista extends React.Component {
     }
 
     loadMovsAlmacenHandler(e) {
-        const fechasCorrectas = this.state.fechaInicio.length && this.state.fechaFin.length
+        const fechasCorrectas = this.state.fechaInicio.length && this.state.fechaFin.length && Object.keys(this.state.almacen)
         if (!fechasCorrectas && !moment(this.state.fechaInicio).isAfter(this.state.fechaFin))
             Notify("Las fechas ingresadas son incorrectas", 'error')
         else
-            this.listaMovimientosAlmacenPorAlmacen(this.state.IdAlmacen);
+            this.listaMovimientosAlmacenPorAlmacen(this.state.almacen.IdSucursal);
+    }
+
+    async getSucursales() {
+        const response = await fetch("/api/sucursales");
+        const data = await response.json();
+        let almacen = await this.getAlmacen(data.sucursales[0].IdSucursal)
+
+        this.setState({
+            sucursales: data.sucursales,
+            almacen: almacen,
+            loading: false
+        })
+    }
+
+    async onChangeSucursal(e) {
+        let idSucursal = e.target.value;
+        let almacen = await this.getAlmacen(idSucursal);
+        this.setState({almacen: almacen, idSucursal: idSucursal})
     }
 
     render() {
@@ -582,18 +592,19 @@ class MovimientoAlmacenLista extends React.Component {
             return `Error: ${this.state.error.message}`;
         }
 
-
-        if (this.state.loading === true && this.state.dataLista[1] === undefined) {
+        if (this.state.loading)
             return <PageLoading/>;
-        }
 
         return (
             <div className="m-5">
                 <div className="row">
 
                     <div className="col-sm-6">
-                        <SelectAlmacenes data={this.state.dataAlmacenes} width="20%"
-                                         onChange={this.handleChangeAlmacenes}/>
+                        <label htmlFor="sucursales">Seleccione una sucursal</label>
+                        <select value={this.state.idSucursal} name="sucursales" id="sucursales" className="ml-3"
+                                onChange={this.onChangeSucursal}>
+                            {[...this.state.sucursales].map(s => (<option value={s.IdSucursal}>{s.Nombre}</option>))}
+                        </select>
                     </div>
 
                     <div className="col-sm-6 mt-4">
