@@ -160,10 +160,11 @@ class MovimientoAlmacenLista extends React.Component {
     listaMovimientosAlmacenPorAlmacen = async (id) => {
         this.setState({loading: true, error: null});
         try {
-            const response = await fetch(`/api/movimientosalmacen/list/${id}/${this.state.fechaInicio}/${this.state.fechaFin}`);
+            const response = await fetch(`/api/movimientosalmacen/list/${id || "0"}/${this.state.fechaInicio}/${this.state.fechaFin}`);
             const data = await response.json();
 
-            const movsOtros = data[1].filter(m => m.CodTipoDocSunat === TIPOS_DOC_SUNAT.OTROS)
+            const movsOtros = data[1].filter(m => String(m.CodTipoDocSunat) === String(TIPOS_DOC_SUNAT.OTROS))
+
             const total = this.calcularTotal([...data[1]])
             const totalOtros = this.calcularTotal(movsOtros);
 
@@ -172,8 +173,8 @@ class MovimientoAlmacenLista extends React.Component {
                 loading: false,
                 dataLista: newData,
                 dataExcel: this.getDataMovsExportExcel([...newData[1]]),
-                totalConComprobante: total - totalOtros,
-                totalSinComprobante: totalOtros
+                totalConComprobante: Number(total - totalOtros),
+                totalSinComprobante: Number(totalOtros)
             });
         } catch (error) {
             this.setState({
@@ -202,7 +203,7 @@ class MovimientoAlmacenLista extends React.Component {
     }
 
     calcularTotal(datos) {
-        return datos.map(m => m.Total).reduce((a, b) => a + b, 0);
+        return datos.map(m => Number(m.Total)).reduce((a, b) => a + b, 0);
     }
 
     handleInput = (e) => {
