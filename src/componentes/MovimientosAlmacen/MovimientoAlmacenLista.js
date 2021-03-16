@@ -590,13 +590,36 @@ class MovimientoAlmacenLista extends React.Component {
 
         return (
             <div className="m-5">
-                <div className="d-flex justify-content-between mb-2">
-                    <SelectAlmacenes data={this.state.dataAlmacenes} width="20%" onChange={this.handleChangeAlmacenes}/>
-                    <BotonAdd
-                        title="Nueva Movimiento"
-                        type="button"
-                        onClick={this.handleClickNuevo}>
-                    </BotonAdd>
+                <div className="row">
+
+                    <div className="col-sm-6">
+                        <SelectAlmacenes data={this.state.dataAlmacenes} width="20%"
+                                         onChange={this.handleChangeAlmacenes}/>
+                    </div>
+
+                    <div className="col-sm-6 mt-4">
+
+                        <div className="row justify-content-end">
+                            <BotonAdd
+                                title="Nuevo Movimiento"
+                                type="button"
+                                onClick={this.handleClickNuevo}>
+                            </BotonAdd>
+
+                            <ExcelFile
+                                element={
+                                    <button className="boton__verdeOscuro ml-3">
+                                        <i className="fas fa-file-excel"></i>
+                                    </button>
+                                }
+                                filename="MovimientoAlmacen"
+                            >
+                                <ExcelSheet dataSet={this.state.dataExcel} name="MovimientosAlmacen"/>
+                            </ExcelFile>
+                        </div>
+
+                    </div>
+
                 </div>
                 <div className="row mt-3">
                     <div className="col-sm-auto mt-1">
@@ -613,18 +636,6 @@ class MovimientoAlmacenLista extends React.Component {
                     <div className="col-sm-auto">
                         <button onClick={this.loadMovsAlmacenHandler} className="btn btn-outline-primary">Generar
                         </button>
-                    </div>
-                    <div className="col-sm-auto">
-                        <ExcelFile
-                            element={
-                                <button className="boton__verdeOscuro">
-                                    <i className="fas fa-file-excel"></i>
-                                </button>
-                            }
-                            filename="MovimientoAlmacen"
-                        >
-                            <ExcelSheet dataSet={this.state.dataExcel} name="MovimientosAlmacen"/>
-                        </ExcelFile>
                     </div>
                     <div className="col-sm-auto mt-1">
                         Total con comprobante: {this.state.totalConComprobante.toFixed(6)}
@@ -983,7 +994,6 @@ class MovimientoAlmacenLista extends React.Component {
                         </ModalPDF>
                     }
                 </div>
-
 
             </div>
         );
