@@ -213,7 +213,6 @@ class MovimientoAlmacenLista extends React.Component {
         return datos.map(m => m.Total).reduce((a, b) => a + b, 0);
     }
 
-
     handleInput = (e) => {
         this.setState({
             buscar: e.target.value,
@@ -436,27 +435,11 @@ class MovimientoAlmacenLista extends React.Component {
                         width: {wpx: 100}
                     },
                     {
-                        title: "Transacción",
-                        width: {wpx: 150}
-                    },
-                    {
                         title: "Código",
                         width: {wpx: 100}
                     },
                     {
-                        title: "Fecha de modificación",
-                        width: {wpx: 100}
-                    },
-                    {
-                        title: "Proveedor",
-                        width: {wpx: 100}
-                    },
-                    {
-                        title: "Descripción",
-                        width: {wpx: 300}
-                    },
-                    {
-                        title: "Total",
+                        title: "Fecha de movimiento",
                         width: {wpx: 100}
                     },
                     {
@@ -468,12 +451,28 @@ class MovimientoAlmacenLista extends React.Component {
                         width: {wpx: 100}
                     },
                     {
+                        title: "Proveedor",
+                        width: {wpx: 100}
+                    },
+                    {
                         title: "Total Inafectas",
                         width: {wpx: 100}
                     },
                     {
                         title: "Total Exoneradas",
                         width: {wpx: 100}
+                    },
+                    {
+                        title: "Total",
+                        width: {wpx: 100}
+                    },
+                    {
+                        title: "Transacción",
+                        width: {wpx: 150}
+                    },
+                    {
+                        title: "Descripción",
+                        width: {wpx: 300}
                     }
                 ],
 
@@ -492,12 +491,6 @@ class MovimientoAlmacenLista extends React.Component {
                             }
                         },
                         {
-                            value: row.NomTipoTransaccion,
-                            style: {
-                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
-                            }
-                        },
-                        {
                             value: row.Numero,
                             style: {
                                 fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
@@ -505,24 +498,6 @@ class MovimientoAlmacenLista extends React.Component {
                         },
                         {
                             value: row.FechaMovimiento,
-                            style: {
-                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
-                            }
-                        },
-                        {
-                            value: row.RazonSocial || "",
-                            style: {
-                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
-                            }
-                        },
-                        {
-                            value: row.Glosa || "",
-                            style: {
-                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
-                            }
-                        },
-                        {
-                            value: row.Total,
                             style: {
                                 fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
                             }
@@ -540,6 +515,12 @@ class MovimientoAlmacenLista extends React.Component {
                             }
                         },
                         {
+                            value: row.RazonSocial || "",
+                            style: {
+                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                            }
+                        },
+                        {
                             value: row.totalInafectos,
                             style: {
                                 fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
@@ -547,6 +528,24 @@ class MovimientoAlmacenLista extends React.Component {
                         },
                         {
                             value: row.totalExoneradas,
+                            style: {
+                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                            }
+                        },
+                        {
+                            value: row.Total,
+                            style: {
+                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                            }
+                        },
+                        {
+                            value: row.NomTipoTransaccion,
+                            style: {
+                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                            }
+                        },
+                        {
+                            value: row.Glosa || "",
                             style: {
                                 fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
                             }
@@ -650,6 +649,7 @@ class MovimientoAlmacenLista extends React.Component {
                         filterable
                         defaultFilterMethod={(filter, row) =>
                             String(row[filter.id]) === filter.value}
+
                         columns={[
                             {
                                 columns: [
@@ -785,24 +785,6 @@ class MovimientoAlmacenLista extends React.Component {
                                     },
 
                                     {
-                                        Header: "Transacción",
-                                        id: "NomTipoTransaccion",
-                                        // accessor: "NombreCliente",
-                                        width: '200',
-                                        accessor: d => d.NomTipoTransaccion,
-                                        filterMethod: (filter, rows) =>
-                                            matchSorter(rows, filter.value, {keys: ["NomTipoTransaccion"]}),
-                                        filterAll: true,
-                                        getProps: (state, rowInfo, column) => {
-                                            return {
-                                                style: {
-                                                    background: rowInfo && rowInfo.row.Estado === 'Por Procesar' ? '#FEEBEB' : null,
-                                                },
-                                            };
-                                        },
-                                    },
-
-                                    {
                                         Header: "Código",
                                         id: "Numero",
                                         // accessor: "NombreCliente",
@@ -840,6 +822,26 @@ class MovimientoAlmacenLista extends React.Component {
                                     },
 
                                     {
+                                        Header: 'Número doc.',
+                                        id: 'NroDocumentoSunat',
+                                        width: '100',
+                                        accessor: d => d.NroDocumentoSunat,
+                                        filterMethod: (filter, rows) =>
+                                            matchSorter(rows, filter.value, {keys: ["NroDocumentoSunat"]}),
+                                        filterAll: true,
+                                    },
+
+                                    {
+                                        Header: 'Tipo doc.',
+                                        id: 'DescTipoDocSunat',
+                                        width: '100',
+                                        accessor: d => d.DescTipoDocSunat,
+                                        filterMethod: (filter, rows) =>
+                                            matchSorter(rows, filter.value, {keys: ["DescTipoDocSunat"]}),
+                                        filterAll: true,
+                                    },
+
+                                    {
                                         Header: "Proveedor",
                                         id: "RazonSocial",
                                         width: '150',
@@ -859,22 +861,23 @@ class MovimientoAlmacenLista extends React.Component {
                                     },
 
                                     {
-                                        Header: "Descripción",
-                                        id: "Glosa",
-                                        // accessor: "NombreCliente",
-                                        width: '200',
-                                        accessor: d => d.Glosa,
+                                        Header: 'Total Inafectas',
+                                        id: 'totalInafectos',
+                                        width: '100',
+                                        accessor: d => d.totalInafectos,
                                         filterMethod: (filter, rows) =>
-                                            matchSorter(rows, filter.value, {keys: ["Glosa"]}),
+                                            matchSorter(rows, filter.value, {keys: ["totalInafectos"]}),
                                         filterAll: true,
-                                        getProps: (state, rowInfo, column) => {
-                                            return {
-                                                style: {
-                                                    background: rowInfo && rowInfo.row.Estado === 'Por Procesar' ? '#FEEBEB' : null,
-                                                    textAlign: "center"
-                                                },
-                                            };
-                                        },
+                                    },
+
+                                    {
+                                        Header: 'Total Exoneradas',
+                                        id: 'totalExoneradas',
+                                        width: '100',
+                                        accessor: d => d.totalExoneradas,
+                                        filterMethod: (filter, rows) =>
+                                            matchSorter(rows, filter.value, {keys: ["totalExoneradas"]}),
+                                        filterAll: true,
                                     },
 
                                     {
@@ -898,42 +901,40 @@ class MovimientoAlmacenLista extends React.Component {
                                     },
 
                                     {
-                                        Header: 'Número doc.',
-                                        id: 'NroDocumentoSunat',
-                                        width: '100',
-                                        accessor: d => d.NroDocumentoSunat,
+                                        Header: "Transacción",
+                                        id: "NomTipoTransaccion",
+                                        // accessor: "NombreCliente",
+                                        width: '200',
+                                        accessor: d => d.NomTipoTransaccion,
                                         filterMethod: (filter, rows) =>
-                                            matchSorter(rows, filter.value, {keys: ["NroDocumentoSunat"]}),
+                                            matchSorter(rows, filter.value, {keys: ["NomTipoTransaccion"]}),
                                         filterAll: true,
+                                        getProps: (state, rowInfo, column) => {
+                                            return {
+                                                style: {
+                                                    background: rowInfo && rowInfo.row.Estado === 'Por Procesar' ? '#FEEBEB' : null,
+                                                },
+                                            };
+                                        },
                                     },
 
                                     {
-                                        Header: 'Tipo doc.',
-                                        id: 'DescTipoDocSunat',
-                                        width: '100',
-                                        accessor: d => d.DescTipoDocSunat,
+                                        Header: "Descripción",
+                                        id: "Glosa",
+                                        // accessor: "NombreCliente",
+                                        width: '200',
+                                        accessor: d => d.Glosa,
                                         filterMethod: (filter, rows) =>
-                                            matchSorter(rows, filter.value, {keys: ["DescTipoDocSunat"]}),
+                                            matchSorter(rows, filter.value, {keys: ["Glosa"]}),
                                         filterAll: true,
-                                    },
-
-                                    {
-                                        Header: 'Total Inafectas',
-                                        id: 'totalInafectos',
-                                        width: '100',
-                                        accessor: d => d.totalInafectos,
-                                        filterMethod: (filter, rows) =>
-                                            matchSorter(rows, filter.value, {keys: ["totalInafectos"]}),
-                                        filterAll: true,
-                                    },
-                                    {
-                                        Header: 'Total Exoneradas',
-                                        id: 'totalExoneradas',
-                                        width: '100',
-                                        accessor: d => d.totalExoneradas,
-                                        filterMethod: (filter, rows) =>
-                                            matchSorter(rows, filter.value, {keys: ["totalExoneradas"]}),
-                                        filterAll: true,
+                                        getProps: (state, rowInfo, column) => {
+                                            return {
+                                                style: {
+                                                    background: rowInfo && rowInfo.row.Estado === 'Por Procesar' ? '#FEEBEB' : null,
+                                                    textAlign: "center"
+                                                },
+                                            };
+                                        },
                                     }
                                 ]
                             },
