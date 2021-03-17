@@ -112,7 +112,18 @@ function getDataExportExcel(dataSet) {
 }
 
 const GestionPreventasUI = props => {
+
+    let tienePermisoCaja = props.tienePermisoCaja;
+
+    const onClickEditPreventa = (e, id) => {
+        let btnPreventa = document.querySelector("#BtnEditarPreventa");
+        window.sessionStorage.setItem('tienePermisoCaja', tienePermisoCaja);
+        btnPreventa.click();
+    }
+
     const dataExport = getDataExportExcel(props.preventas);
+
+
     return (
         <>
             <div className="container">
@@ -174,7 +185,11 @@ const GestionPreventasUI = props => {
                                     Cell: f => {
                                         return (
                                             <div align="center">
-                                                {props.tienePermisoCaja ?
+                                                <BotonEditar hidden id={"BtnEditarPreventa"}
+                                                             to={"/preVentas/edit/" + f.original.IdPreventa}
+                                                />
+
+                                                {tienePermisoCaja ?
                                                     (
                                                         <button
                                                             className="boton__outline-pequeno--c"
@@ -189,7 +204,7 @@ const GestionPreventasUI = props => {
                                                     ) :
                                                     (
                                                         <BotonEditar
-                                                            to={"/preVentas/edit/" + f.original.IdPreventa}
+                                                            onClick={e => onClickEditPreventa(e, f.original.IdPreventa)}
                                                             className="mr-2"
                                                         />
                                                     )
@@ -205,13 +220,13 @@ const GestionPreventasUI = props => {
                                                 >
                                                     {<i className="fas fa-trash-alt"></i>}
                                                 </button>
-
                                             </div>
                                         );
                                     },
 
                                     filterAll: true
                                 },
+
                                 {
                                     Header: "Fecha",
                                     id: "fecha",
