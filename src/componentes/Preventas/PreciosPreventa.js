@@ -27,7 +27,6 @@ export function FindPrecioUnitario(listaProducto, item, precioSelected) {
             } else {
                 return 0
             }
-
         case "Familiar":
             findItemPrecioUnitario = listaProducto.find(findItem => {
                 return (findItem.IdStock == item.IdStock && findItem.IdPresentacion == item.IdPresentacion
@@ -48,6 +47,17 @@ export function FindPrecioUnitario(listaProducto, item, precioSelected) {
             } else {
                 return 0
             }
+        case "Mayor": {
+            findItemPrecioUnitario = listaProducto.find(findItem => {
+                return (findItem.IdStock == item.IdStock && findItem.IdPresentacion == item.IdPresentacion
+                    && findItem.IdPrecioPlantilla === PRECIO_MAYOR)
+            })
+            if (findItemPrecioUnitario && findItemPrecioUnitario.ValorUnitario) {
+                return (findItemPrecioUnitario.ValorUnitario)
+            } else {
+                return 0
+            }
+        }
     }
 
     return (findItemPrecioUnitario)
@@ -109,5 +119,18 @@ export function FindPrecioPorMayor(listaProducto, item) {
         item.Precio = findItemPrecioPorMenor.Precio
         item.PrecioVenta = findItemPrecioPorMenor.Precio
         item.ValorUnitario = findItemPrecioPorMenor.ValorUnitario
+    }
+}
+
+
+export function getPrecioPorMayor(listaProducto, item) {
+    const precioMayor = listaProducto.find(findItem => {
+        return (findItem.IdStock == item.IdStock && findItem.IdPresentacion == item.IdPresentacion
+            && findItem.IdPrecioPlantilla === PRECIO_MAYOR)
+    })
+    if (precioMayor && precioMayor.Precio) {
+        return (precioMayor.Precio)
+    } else {
+        return 0
     }
 }
