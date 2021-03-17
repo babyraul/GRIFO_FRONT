@@ -1555,7 +1555,8 @@ class PreVentaAdd extends React.Component {
     }
 
     onSecretKeyPress(event, detItem) {
-        if (event.ctrlKey && event.which === NUMBER_KEYS.THREE_NUMBER_KEY)
+
+        if (event.ctrlKey && event.shiftKey && event.which === NUMBER_KEYS.THREE_NUMBER_KEY)
             this.findPrecioUnitario(detItem, detItem.precioMayor, "Mayor")
     }
 
