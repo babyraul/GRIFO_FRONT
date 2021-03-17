@@ -6,6 +6,7 @@ import ReactExport from "react-data-export";
 import "react-moment";
 import moment from "moment";
 import LinkButton from "../componentes/LinkButton";
+import {BotonEditar} from "../componentes/Plantillas/Botones";
 
 const ExcelFile = ReactExport.ExcelFile;
 const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
@@ -173,7 +174,6 @@ const GestionPreventasUI = props => {
                                     Cell: f => {
                                         return (
                                             <div align="center">
-
                                                 {props.tienePermisoCaja ?
                                                     (
                                                         <button
@@ -188,15 +188,10 @@ const GestionPreventasUI = props => {
 
                                                     ) :
                                                     (
-                                                        <button
-                                                            type="button"
-                                                            className="boton__verdeClaro ml-1"
-                                                            title="Editar Preventa"
-                                                            onClick={() =>
-                                                                props.setRedirect("/preVentas/edit/" + props.IdPreventa)
-                                                            }
-                                                        >
-                                                        </button>
+                                                        <BotonEditar
+                                                            to={"/preVentas/edit/" + f.original.IdPreventa}
+                                                            className="mr-2"
+                                                        />
                                                     )
                                                 }
                                                 <button
