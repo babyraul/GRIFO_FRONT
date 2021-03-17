@@ -1,8 +1,6 @@
 import React from 'react'
 
 function SucursalesLista(props){
-    // debugger
-    console.log(props.disabled)
     return(
         <div>
             <select
@@ -11,7 +9,7 @@ function SucursalesLista(props){
                 aria-haspopup="true"
                 name="sucursal"
                 id={props.id}
-                onChange={props.SucursalChange} 
+                onChange={props.SucursalChange}
                 disabled={props.disabled || props.disabled === true ? false : true}
             >
                 <option>Seleccionar Sucursal...</option>

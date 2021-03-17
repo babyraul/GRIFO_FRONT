@@ -254,6 +254,7 @@ class Pagos extends Component {
       )
       .catch((error) => this.setState({ error, isLoading: false }));
   }
+
   handleTipoPago(IdTipoPago) {
     return () => this.addDetallePago(IdTipoPago);
   }
