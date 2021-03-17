@@ -140,6 +140,8 @@ class NotasCDList extends React.Component {
     }
 
     getConfigForExcel(dataSet) {
+        console.log("dataSet ", dataSet);
+
         return [
             {
                 columns: [
@@ -174,7 +176,13 @@ class NotasCDList extends React.Component {
                         title: "IGV"
                     },
                     {
-                        title: "Total Gravadas"
+                        title: "Base"
+                    },
+                    {
+                        title: "ICBPER"
+                    },
+                    {
+                        title: "Total"
                     }
                 ],
 
@@ -230,6 +238,18 @@ class NotasCDList extends React.Component {
                         },
                         {
                             value: Number(row.gravadas).toFixed(2),
+                            style: {
+                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                            }
+                        },
+                        {
+                            value: Number(row.icbper).toFixed(2),
+                            style: {
+                                fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                            }
+                        },
+                        {
+                            value: Number(row.totalVenta).toFixed(2),
                             style: {
                                 fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
                             }
@@ -384,11 +404,27 @@ class NotasCDList extends React.Component {
                                 filterAll: true
                             },
                             {
-                                Header: "Gravadas",
+                                Header: "Base",
                                 id: "gravadas",
                                 accessor: d => Number(d.gravadas).toFixed(2),
                                 filterMethod: (filter, rows) =>
                                     matchSorter(rows, filter.value, {keys: ["gravadas"]}),
+                                filterAll: true
+                            },
+                            {
+                                Header: "ICBPER",
+                                id: "icbper",
+                                accessor: d => Number(d.icbper).toFixed(2),
+                                filterMethod: (filter, rows) =>
+                                    matchSorter(rows, filter.value, {keys: ["icbper"]}),
+                                filterAll: true
+                            },
+                            {
+                                Header: "Total",
+                                id: "totalVenta",
+                                accessor: d => Number(d.totalVenta).toFixed(2),
+                                filterMethod: (filter, rows) =>
+                                    matchSorter(rows, filter.value, {keys: ["totalVenta"]}),
                                 filterAll: true
                             },
                         ]}
