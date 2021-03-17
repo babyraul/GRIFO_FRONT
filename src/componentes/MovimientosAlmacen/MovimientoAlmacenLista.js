@@ -570,12 +570,12 @@ class MovimientoAlmacenLista extends React.Component {
     }
 
     async getSucursales() {
-        const response = await fetch("/api/sucursales");
+        const response = await fetch("/api/sucursales/SucursalEmpresa");
         const data = await response.json();
-        let almacen = await this.getAlmacen(data.sucursales[0].IdSucursal)
+        let almacen = await this.getAlmacen(data[0].IdSucursal)
 
         this.setState({
-            sucursales: data.sucursales,
+            sucursales: data,
             almacen: almacen,
             loading: false
         })
