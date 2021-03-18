@@ -46,15 +46,6 @@ class MovimientoAlmacenForm extends React.Component {
         })
     }
 
-
-    handlePrecioCostoChange() {
-
-    }
-
-    handlePrecioCostoIgvChange() {
-
-    }
-
     render() {
         let precioCosto = this.props.form.Precio;
         let precioCostoIgv = this.props.form.Precio * 1.18;

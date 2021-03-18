@@ -56,7 +56,9 @@ class MovimientoAlmacenLista extends React.Component {
             totalSinComprobante: 0,
             sucursales: [],
             almacen: {},
-            idSucursal: 0
+            idSucursal: 0,
+            IdAlmacen: 0,
+            idMovAlmacen: 0,
         }
         this.onFechaInicioChange = this.onFechaInicioChange.bind(this);
         this.onFechaFinChange = this.onFechaFinChange.bind(this);
@@ -113,6 +115,7 @@ class MovimientoAlmacenLista extends React.Component {
                 idmovimientoalmacen: reg.IdMovimientoAlmacen,
                 nroserie: reg.Numero,
             },
+            idMovAlmacen: reg.IdMovimientoAlmacen
         })
 
     }
@@ -147,7 +150,8 @@ class MovimientoAlmacenLista extends React.Component {
             this.setState({
                 itemordencompra: {
                     idordencompra: rpta[0][0][0].estado
-                }
+                },
+                idMovAlmacen: rpta[0][0][0].estado
             })
         } catch (error) {
             this.setState({
@@ -577,14 +581,15 @@ class MovimientoAlmacenLista extends React.Component {
         this.setState({
             sucursales: data,
             almacen: almacen,
-            loading: false
+            loading: false,
+            IdAlmacen: almacen.IdAlmacen
         })
     }
 
     async onChangeSucursal(e) {
         let idSucursal = e.target.value;
         let almacen = await this.getAlmacen(idSucursal);
-        this.setState({almacen: almacen, idSucursal: idSucursal})
+        this.setState({almacen: almacen, idSucursal: idSucursal, IdAlmacen: almacen.IdAlmacen})
     }
 
     render() {
@@ -980,6 +985,7 @@ class MovimientoAlmacenLista extends React.Component {
                                     accion={this.state.accion}
                                     itemmovimientoalmacen={this.state.itemmovimientoalmacen}
                                     IdAlmacen={this.state.IdAlmacen}
+                                    idMovAlmacen={this.state.idMovAlmacen}
                                 />
                             </Modal>
                             :
@@ -992,6 +998,7 @@ class MovimientoAlmacenLista extends React.Component {
                                     accion={this.state.accion}
                                     itemmovimientoalmacen={this.state.itemmovimientoalmacen}
                                     IdAlmacen={this.state.IdAlmacen}
+                                    idMovAlmacen={this.state.idMovAlmacen}
                                 />
                             </Modal>
 
