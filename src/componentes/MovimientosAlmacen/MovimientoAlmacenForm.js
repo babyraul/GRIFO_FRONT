@@ -238,13 +238,16 @@ class MovimientoAlmacenForm extends React.Component {
 
                             {/* search items */}
                             <div className="form-row">
-                                <div className="col-7">
+                                <div className="col-sm-12">
                                     <label>Elejir Item</label>
                                     <SearchItem data_SelectSearch={this.props.dataListaProductos}
                                                 onChange={this.props.handleChange_SelectSearch}
                                                 id_SelectSearch={this.props.form.id_SelectSearch}/>
                                 </div>
-                                <div className="col-2 mb-3">
+                            </div>
+
+                            <div className="form-row mt-3">
+                                <div className="col-sm">
                                     <label> Precio Costo sin IGV</label>
                                     <NumericInput
                                         className="form-control form-control-sm"
@@ -258,7 +261,7 @@ class MovimientoAlmacenForm extends React.Component {
                                         onFocus={e => e.target.select()}
                                     />
                                 </div>
-                                <div className="col-2 mb-3">
+                                <div className="col-sm">
                                     <label>Precio costo con IGV</label>
                                     <NumericInput
                                         className="form-control form-control-sm"
@@ -270,7 +273,7 @@ class MovimientoAlmacenForm extends React.Component {
                                         value={precioCostoIgv}
                                     />
                                 </div>
-                                <div className="col-2">
+                                <div className="col-sm">
                                     <label> Cantidad</label>
                                     <NumericInput
                                         className="form-control form-control-sm"
@@ -284,7 +287,7 @@ class MovimientoAlmacenForm extends React.Component {
                                         onFocus={e => e.target.select()}
                                     />
                                 </div>
-                                <div className="col-1 mt-4">
+                                <div className="col-sm mt-4">
                                     <BotonAddPequeño
                                         title="agregar item"
                                         type="button"
