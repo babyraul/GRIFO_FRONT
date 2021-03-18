@@ -46,7 +46,19 @@ class MovimientoAlmacenForm extends React.Component {
         })
     }
 
+
+    handlePrecioCostoChange() {
+
+    }
+
+    handlePrecioCostoIgvChange() {
+
+    }
+
     render() {
+        let precioCosto = this.props.form.Precio;
+        let precioCostoIgv = this.props.form.Precio * 1.18;
+
 
         return (
             <div>
@@ -251,7 +263,7 @@ class MovimientoAlmacenForm extends React.Component {
                                         step={1}
                                         precision={5}
                                         onChange={this.props.handleChangePrecio}
-                                        value={this.props.form.Precio}
+                                        value={precioCosto}
                                         onFocus={e => e.target.select()}
                                     />
                                 </div>
@@ -262,8 +274,9 @@ class MovimientoAlmacenForm extends React.Component {
                                         min={0}
                                         max={10000}
                                         step={1}
+                                        onChange={this.props.handleChangePrecioIgv}
                                         precision={5}
-                                        value={this.props.form.precioCostoIgv}
+                                        value={precioCostoIgv}
                                     />
                                 </div>
                                 <div className="col-2">

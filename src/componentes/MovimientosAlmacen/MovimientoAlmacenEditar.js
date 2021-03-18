@@ -566,6 +566,15 @@ class MovimientoAlmacenEditar extends React.Component {
         });
     }
 
+    handleChangePrecioIgv = (e) => {
+        this.setState({
+            form: {
+                ...this.state.form,
+                Precio: e / 1.18
+            }
+        });
+    }
+
     handleChangeCantidad = (e) => {
         ////debugger
         this.setState({
@@ -806,6 +815,7 @@ class MovimientoAlmacenEditar extends React.Component {
                     handleChangeTipoTransaccion={this.handleChangeTipoTransaccion}
                     handleChangeTipoDocumentoSunat={this.handleChangeTipoDocumentoSunat}
                     handleChangePrecio={this.handleChangePrecio}
+                    handleChangePrecioIgv={this.handleChangePrecioIgv}
                     handleChangeCantidad={this.handleChangeCantidad}
                     handleAgregarItem={this.handleAgregarItem}
                     handleSubmit={this.handleSubmit}
