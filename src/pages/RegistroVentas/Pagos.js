@@ -14,7 +14,7 @@ import {
     CREDITO,
     IVAP,
     PASAPORTE,
-    CARNE_EXTRANJERIA,
+    CARNE_EXTRANJERIA, sumarDias,
 } from "../../Global";
 import jsPDF from "jspdf";
 import {Redirect} from "react-router-dom";
@@ -74,6 +74,7 @@ class Pagos extends Component {
             PagoEfectivoUnico: false,
             Redondeo: 0,
             showModalCuotasCredito: false,
+            infoCuotasCredito: {},
         };
 
         this.handleTipoPago = this.handleTipoPago.bind(this);
@@ -100,6 +101,7 @@ class Pagos extends Component {
         this.removePago = this.removePago.bind(this);
         this.handleEnviarEmail = this.handleEnviarEmail.bind(this);
         this.onKeyUpModalCuotasCredito = this.onKeyUpModalCuotasCredito.bind(this);
+        this.onAceptarCuotasCredito = this.onAceptarCuotasCredito.bind(this);
 
         this.consultarConfiguracioImprimeA4 = this.consultarConfiguracioImprimeA4.bind(this);
         this.VerificarRedondeo = this.VerificarRedondeo.bind(this)
@@ -301,16 +303,14 @@ class Pagos extends Component {
                 },
             ],
         });
-
     }
 
-    async updateFechaPago(Index, PlazoCredito) {
+    async updateFechaPago(Index, date) {
         let Pagos = [...this.state.Pagos];
 
-        const Fecha = new Date();
-        Fecha.setDate(Fecha.getDate() + Number(PlazoCredito));
-        Pagos[Index].FechaPago = await Fecha;
-        Pagos[Index].PlazoCredito = Number(PlazoCredito);
+        Pagos[Index].FechaPago = date;
+        Pagos[Index].PlazoCredito = Number(date);
+
         this.setState({
             Pagos: Pagos,
         });
@@ -881,6 +881,37 @@ class Pagos extends Component {
     }
 
     onAceptarCuotasCredito(data) {
+        let IdTipoPago = PAGO_CREDITO;
+
+        let pagoEfectivoUnico = this.state.PagoEfectivoUnico
+        if (IdTipoPago === 1)
+            pagoEfectivoUnico = !this.state.PagoEfectivoUnico;
+
+        let total = this.state.Total;
+        let montoPagar = total / data.cantCuotas;
+        let pagos = [];
+        let initialDate = moment(new Date()).add(data.cantDias, 'days');
+
+        for (let i = 1; i <= data.cantCuotas; i++) {
+            pagos.push({
+                IdTipoPago,
+                Monto: montoPagar,
+                Referencia: null,
+                FechaPago: initialDate,
+                PlazoCredito: IdTipoPago === PAGO_CREDITO && 1,
+            })
+            initialDate = moment(initialDate).add(data.cantDias, 'days');
+        }
+
+        this.setState({
+            infoCuotasCredito: data,
+            showModalCuotasCredito: false,
+            PagoEfectivoUnico: pagoEfectivoUnico,
+            Pagos: [
+                ...this.state.Pagos,
+                ...pagos
+            ],
+        });
 
     }
 

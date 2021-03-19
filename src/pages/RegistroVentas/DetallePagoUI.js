@@ -14,12 +14,12 @@ import Visa from "./images/visa.png";
 import American from "./images/american.png";
 import OtrosPagos from "./images/otros.png";
 import Credito from "./images/credito.png";
+import moment from "moment";
 
 const DetallePagoUI = props => {
-    console.log(props);
-
 
     return (
+
         <>
             <div>
                 <div class="detalle__pago">
@@ -94,10 +94,9 @@ const DetallePagoUI = props => {
                         ) : (
                             <div>
                                 <input
-                                    type="text"
+                                    type="date"
                                     className="item__detalle__pago"
-                                    placeholder="Días de crédito."
-                                    value={props.PlazoCredito}
+                                    value={moment(props.fechaPago).format("YYYY-MM-DD")}
                                     onChange={props.handleSelectPlazosCredito}
                                 />
                             </div>

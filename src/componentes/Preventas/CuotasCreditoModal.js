@@ -31,7 +31,7 @@ export class CuotasCreditoModal extends React.Component {
                     <div className="col-sm-12">
                         <label htmlFor="cantDias">Cantidad de días</label>
                         <input
-                            onChange={(e) => this.setState({cantCuotas: e.target.value})}
+                            onChange={(e) => this.setState({cantDias: e.target.value})}
                             type="number" min={1} max={999} className="form-control" id="cantDias"/>
                     </div>
                 </div>

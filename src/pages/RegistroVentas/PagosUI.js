@@ -18,34 +18,6 @@ import "react-table/react-table.css";
 import matchSorter from "match-sorter";
 import {BotonCancelar} from "../../componentes/Plantillas/Botones";
 
-function listProductosCarrito(data) {
-    return data.map(item => {
-        return (
-            <>
-                <div className="items__carrito">
-                    <card key={item.IdDetallePreventa} className="item__carrito">
-                        <p>{item.Cantidad}</p>
-                        <p>{item.NombreProducto}</p>
-                        <p>{item.NombrePresentacion}</p>
-                        <p>
-                            {item.PrecioVenta.toLocaleString("en", {
-                                minimumFractionDigits: 2,
-                                maximumFractionDigits: 2
-                            })}
-                        </p>
-                        <p>
-                            {(item.PrecioVenta * item.Cantidad).toLocaleString("en", {
-                                minimumFractionDigits: 2,
-                                maximumFractionDigits: 2
-                            })}
-                        </p>
-                    </card>
-                </div>
-            </>
-        );
-    });
-}
-
 function getDetallesPago(
     Pagos,
     updateMontoPago,
@@ -55,7 +27,8 @@ function getDetallesPago(
     IdPlazoCredito,
     plazosCredito,
     handlePagoEnterKeyUp,
-    removePago
+    removePago,
+    infoCuotasCredito
 ) {
     return Pagos.map((pago, index) => {
         return (
@@ -75,10 +48,10 @@ function getDetallesPago(
                 }}
                 PlazoCredito={pago.PlazoCredito}
                 handlePagoEnterKeyUp={handlePagoEnterKeyUp}
-
                 handleRemovePago={function () {
                     removePago(index);
                 }}
+                fechaPago={pago.FechaPago}
             />
         );
     });
@@ -261,7 +234,7 @@ const PagosUI = props => {
                                     props.IdPlazoCredito,
                                     props.plazosCredito,
                                     props.handlePagoEnterKeyUp,
-                                    props.removePago
+                                    props.removePago,
                                 )}
                             </div>
                         </div>
@@ -355,7 +328,6 @@ const PagosUI = props => {
                                     tabindex="0"
                                 />
                             </div>
-
                             <div className="input__container">
                                 <label>Vuelto</label>
                                 <input
