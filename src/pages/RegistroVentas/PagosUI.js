@@ -27,8 +27,7 @@ function getDetallesPago(
     IdPlazoCredito,
     plazosCredito,
     handlePagoEnterKeyUp,
-    removePago,
-    infoCuotasCredito
+    removePago
 ) {
     return Pagos.map((pago, index) => {
         return (
