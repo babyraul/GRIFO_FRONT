@@ -960,9 +960,12 @@ class Pagos extends Component {
                     title={"Forma de pago crédito"}
                     handleKeyUp={this.onKeyUpModalCuotasCredito}
                 >
-                    <CuotasCreditoModal
-                        onAceptarCuotasCredito={this.onAceptarCuotasCredito}
-                    />
+                    <div className="container" style={{width: "200px"}}>
+                        <CuotasCreditoModal
+                            onAceptarCuotasCredito={this.onAceptarCuotasCredito}
+                        />
+                    </div>
+
                 </Modal>
             </div>
 

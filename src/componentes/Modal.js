@@ -20,7 +20,7 @@ function Modal({ isOpen, handleKeyUp, onClose, children, title }) {
       onMouseDown={onClose}
       tabIndex="-1"
     >
-      <div className="contenedor" onMouseDown={e => e.stopPropagation()}>
+      <div className="contenedor" onMouseDown={e => e.stopPropagation()} >
         <div className="header">
           <label>{title}</label>
           <button className="close" onClick={onClose}>
