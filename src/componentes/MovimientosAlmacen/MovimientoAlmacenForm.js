@@ -22,8 +22,9 @@ import ProveedoresListaSearch from "../Proveedores/ProveedoresListaSearch";
 
 
 class MovimientoAlmacenForm extends React.Component {
-    constructor() {
-        super()
+
+    constructor(props) {
+        super(props)
         this.state = {
             modalLOCIsOpen: false,
             loading: true,
@@ -68,6 +69,7 @@ class MovimientoAlmacenForm extends React.Component {
                                aria-controls="pills-items" aria-selected="false">Lista de Items</a>
                         </li>
                     </ul>
+
                     <div className="tab-content" id="pills-tabContent">
                         {/* Cabecera Movimiento Almacen */}
                         <div className="tab-pane fade show active p-3" id="pills-proveedor" role="tabpanel"
@@ -181,6 +183,19 @@ class MovimientoAlmacenForm extends React.Component {
                                         })}
                                     </select>
                                 </div>
+
+                                <div className="form-group col-md-2">
+                                    <label htmlFor="NroSerie">Serie</label>
+                                    <input name="nroSerie"
+                                           id="NroSerie"
+                                           className="form-control"
+                                           onChange={this.props.handleChangeForm}
+                                           type="text"
+                                           min="1"
+                                           value={this.props.form.nroSerie}
+                                    />
+                                </div>
+
                                 <div className="form-group col-md-2">
                                     <label htmlFor="NroDocumentoSunat"> Nro Documento</label>
                                     <input name="NroDocumentoSunat"
@@ -189,32 +204,33 @@ class MovimientoAlmacenForm extends React.Component {
                                            onChange={this.props.handleChangeForm}
                                            type="text"
                                            value={this.props.form.NroDocumentoSunat}
-                                        // disabled
                                     />
                                 </div>
-                                {this.props.form.EsCompraLocal &&
-                                <div className="input-group col-md-3">
-                                    <label> Nro Orden Compra</label>
-                                    <div className="input-group">
-                                        <input name="NroDocumentoSunat"
-                                               className="form-control"
-                                               onChange={this.props.handleChangeForm}
-                                               type="text"
-                                               value={this.props.form.NroOrdenCompra}
-                                               disabled
-                                        />
-                                        <div className="form-group-append mb-3">
-                                            <button
-                                                type="button"
-                                                className="btn btn-outline-secondary "
-                                                onClick={this.handleOpenModalLOC}
-                                                title='buscar orden de compra'
-                                            >
-                                                <i className="fas fa-search"/>
-                                            </button>
+
+                                {
+                                    this.props.form.EsCompraLocal &&
+                                    <div className="input-group col-md-3">
+                                        <label> Nro Orden Compra</label>
+                                        <div className="input-group">
+                                            <input name="NroDocumentoSunat"
+                                                   className="form-control"
+                                                   onChange={this.props.handleChangeForm}
+                                                   type="text"
+                                                   value={this.props.form.NroOrdenCompra}
+                                                   disabled
+                                            />
+                                            <div className="form-group-append mb-3">
+                                                <button
+                                                    type="button"
+                                                    className="btn btn-outline-secondary "
+                                                    onClick={this.handleOpenModalLOC}
+                                                    title='buscar orden de compra'
+                                                >
+                                                    <i className="fas fa-search"/>
+                                                </button>
+                                            </div>
                                         </div>
                                     </div>
-                                </div>
                                 }
 
                             </div>
@@ -323,8 +339,6 @@ class MovimientoAlmacenForm extends React.Component {
                         </div>
                     </div>
 
-
-                    {/* botones de accion */}
                     <div className="form-row justify-content-center m-3">
                         <button type="button" className="btn btn-secondary mr-2"
                                 onClick={this.props.handleCloseModalMA}>Cancelar
@@ -332,7 +346,6 @@ class MovimientoAlmacenForm extends React.Component {
                         <button type="button" className="btn btn-info"
                                 onClick={this.props.handleSubmit}>{this.props.accion == 'Nuevo' ? 'Crear MA' : 'Actualizar MA'}</button>
                     </div>
-
 
                 </form>
 

@@ -56,11 +56,11 @@ class MovimientoAlmacenEditar extends React.Component {
 
                 vTotal: 0.00,
                 vSubTotal: 0.00,
-                vIGV: 0.00
+                vIGV: 0.00,
+
+                nroSerie: ""
             }
-
         }
-
     }
 
     componentDidMount() {
@@ -154,21 +154,22 @@ class MovimientoAlmacenEditar extends React.Component {
 
     listaDetalleMovimientoAlmacen = async (id = null) => {
         this.setState({loading: true, error: null});
-        let idMov = id === null ? this.state.form.IdMovimientoAlmacen : id;
+        let idAux = this.state.form.IdMovimientoAlmacen === null ?
+            window.sessionStorage.getItem('idMovAlmacen') : this.state.form.IdMovimientoAlmacen;
+        let idMov = id === null ? idAux : id;
         try {
             const response = await fetch(`/api/movimientosalmacen/detallemovimiento/list/${idMov}`);
             const data = await response.json();
             if (data) {
                 this.setState({
                     loading: false,
-
                 });
                 await this.TributosInProductos(data[1])
             } else {
                 console.log("data vacia")
             }
         } catch (error) {
-            console.log("error ");
+            console.log("error ", error);
             this.setState({loading: false, error: error});
         }
     }
@@ -229,12 +230,11 @@ class MovimientoAlmacenEditar extends React.Component {
                 window.sessionStorage.getItem('idMovAlmacen');
             const response = await fetch(`/api/movimientosalmacen/item/${id}`);
             const obj = await response.json();
-
+            let [serie, nroDoc] = this.extractSerieYDoc(obj[1][0].NroDocumentoSunat)
 
             this.setState({
                 form: {
                     ...this.state.form,
-
                     IdMovimientoAlmacen: obj[1][0].IdMovimientoAlmacen,
                     NroMA: obj[1][0].Numero,
                     FechaMovimiento: new Date(obj[1][0].FechaMovimiento + "T00:00:00.000-05:00"),
@@ -242,7 +242,7 @@ class MovimientoAlmacenEditar extends React.Component {
                     IdTipoTransaccionAlmacen: obj[1][0].IdTipoTransaccionAlmacen,
                     IdAlmacen: obj[1][0].IdAlmacen,
                     IdTipoDocumentoSunat: obj[1][0].IdTipoDocumentoSunat,
-                    NroDocumentoSunat: obj[1][0].NroDocumentoSunat,
+                    NroDocumentoSunat: nroDoc,
                     IdOrdenCompra: obj[1][0].IdOrdenCompra,
                     NroOrdenCompra: obj[1][0].NroOrdenCompra,
                     Estado: obj[1][0].Estado,
@@ -251,6 +251,8 @@ class MovimientoAlmacenEditar extends React.Component {
                     SubTotal: obj[1][0].SubTotal,
                     IGV: obj[1][0].IGV,
                     Total: obj[1][0].Total,
+
+                    nroSerie: serie
                 }
             });
 
@@ -263,11 +265,22 @@ class MovimientoAlmacenEditar extends React.Component {
         }
     }
 
+    extractSerieYDoc(nroDoc) {
+        let i = nroDoc.lastIndexOf('-');
+        if (i !== -1) {
+            let numDoc = nroDoc.substr(i + 1, nroDoc.length);
+            let serie = nroDoc.substr(0, i);
+            return [serie, numDoc];
+        }
+        return ["", nroDoc];
+    }
+
     handleSubmit = async (e) => {
         ////debugger
         if (this.state.form.IdTipoMovimientoAlmacen &&
             this.state.form.IdTipoMovimientoAlmacen &&
-            this.state.form.NroDocumentoSunat != ''
+            this.state.form.NroDocumentoSunat != '' &&
+            this.state.form.nroSerie !== "" && this.state.form.nroSerie.length
         ) {
             if (this.props.accion == 'Nuevo') {
                 await this.crearMovimientoAlmacen();
@@ -277,7 +290,6 @@ class MovimientoAlmacenEditar extends React.Component {
 
 
         } else {
-            // 3. alerta de información incompleta
             const r = this.props.accion == 'Nuevo' ? "Crear" : "Actualizar";
             swal({
                 title: 'Atención.!',
@@ -293,10 +305,8 @@ class MovimientoAlmacenEditar extends React.Component {
         switch (formatstring) {
             case 'dd-mm-yyyy':
                 return `${date.getDate()}-${date.getMonth() + 1}-${date.getFullYear()}`;
-                break;
             case 'yyyy-mm-dd':
                 return `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`
-                break;
             default:
                 return `${date.getMonth() + 1}-${date.getDate()}-${date.getFullYear()}`
             // code block
@@ -305,7 +315,6 @@ class MovimientoAlmacenEditar extends React.Component {
 
     crearMovimientoAlmacen = async () => {
         try {
-            ////debugger
             const config = {
                 method: 'POST',
                 headers: {
@@ -321,7 +330,7 @@ class MovimientoAlmacenEditar extends React.Component {
                     IdTipoTransaccionAlmacen: this.state.form.IdTipoTransaccionAlmacen,
                     IdAlmacen: this.props.IdAlmacen,
                     IdTipoDocumentoSunat: this.state.form.IdTipoDocumentoSunat,
-                    NroDocumentoSunat: this.state.form.NroDocumentoSunat,
+                    NroDocumentoSunat: `${this.state.form.nroSerie}-${this.state.form.NroDocumentoSunat}`,
                     IdOrdenCompra: this.state.form.IdOrdenCompra,
                     NroOrdenCompra: this.state.form.NroOrdenCompra,
                     Estado: this.state.form.Estado,
@@ -371,7 +380,6 @@ class MovimientoAlmacenEditar extends React.Component {
 
     actualizarMovimientoAlmacen = async () => {
         try {
-            //debugger
             const config = {
                 method: 'PUT',
                 headers: {
@@ -385,14 +393,14 @@ class MovimientoAlmacenEditar extends React.Component {
                     IdTipoTransaccionAlmacen: this.state.form.IdTipoTransaccionAlmacen,
                     IdAlmacen: this.props.IdAlmacen,
                     IdTipoDocumentoSunat: this.state.form.IdTipoDocumentoSunat,
-                    NroDocumentoSunat: this.state.form.NroDocumentoSunat,
+                    NroDocumentoSunat: `${this.state.form.nroSerie}-${this.state.form.NroDocumentoSunat}`,
                     IdOrdenCompra: this.state.form.IdOrdenCompra,
                     NroOrdenCompra: this.state.form.NroOrdenCompra,
                     IdProveedor: this.state.form.IdProveedor
                 })
             };
-
-            const res = await fetch(`/api/movimientosalmacen/update/${this.state.form.IdMovimientoAlmacen}`, config);
+            let idMovAlmacen = this.state.form.IdMovimientoAlmacen;
+            const res = await fetch(`/api/movimientosalmacen/update/${idMovAlmacen}`, config);
             const rpta = await res.json();
 
             if (rpta.respuesta) // actualizó correctamente
@@ -422,12 +430,10 @@ class MovimientoAlmacenEditar extends React.Component {
     }
 
     handleChangeForm = (e) => {
-        ////debugger
         this.setState({
             form: {
                 ...this.state.form,
                 [e.target.name]: e.target.value,
-
             },
         });
     }
@@ -600,7 +606,6 @@ class MovimientoAlmacenEditar extends React.Component {
 
     eliminarItem = async (reg) => {
         var id = reg.IdDetalleMovimientosAlmacen
-        console.log(reg);
         try {
             if (id) {
                 const response = await fetch(`/api/movimientosalmacen/detallemovimiento/delete/${id}`, {
@@ -669,7 +674,6 @@ class MovimientoAlmacenEditar extends React.Component {
                         Total: parseFloat(this.state.form.Precio) * parseFloat(this.state.form.Cantidad),
                     })
                 };
-                //debugger
                 const response = await fetch(`/api/movimientosalmacen/detallemovimiento/add/`, config);
                 const rpta = await response.json();
                 if (rpta[0][0][0].estado == 'Insertado') {
