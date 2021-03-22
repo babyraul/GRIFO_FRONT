@@ -246,11 +246,6 @@ class PreVentaAdd extends React.Component {
         }
     }
 
-    /* ***********************************************
-     * ********FUNCIONES PARA EL MODAL *************
-     * *****************INICIO*********************
-     * ***********************************************/
-
     handleOpenModal() {
         this.setState({
             statusModal: true
@@ -325,11 +320,6 @@ class PreVentaAdd extends React.Component {
             statusModalSearchCliente: false
         })
     }
-
-    /* ***********************************************
-    * ********FUNCIONES PARA EL MODAL *************
-    * *****************FIN************************
-    * ***********************************************/
 
     getProductosMasVendidos = async () => {
         this.setState({loading: true, error: null});
@@ -425,9 +415,6 @@ class PreVentaAdd extends React.Component {
 
     }
 
-    /********************************************* */
-    /**CALCULAR EL PRECIO CON IGV SI CORRESPONDE** */
-    /********************************************* */
     TributosInProductos = async (productos) => {
         for (let i = 0; i < productos.length; i++) {
             productos[i].Tributos = JSON.parse(productos[i].Tributos)
@@ -578,11 +565,6 @@ class PreVentaAdd extends React.Component {
         });
     }
 
-    /* ***********************************************
-     * FUNCIONES PARA EL TECLADO NUMERICO EN PANTALLA
-     * *****************INICIO*********************
-     * ***********************************************/
-
     onChangeAll = inputObj => {
         //ESCRIBIR EN CANTIDAD DEL ITEM
         const Stock = this.StockDisponible(this.state.item)
@@ -659,11 +641,6 @@ class PreVentaAdd extends React.Component {
             inputName: inputName
         });
     }
-
-    /* ************************************
-     * FUNCIONES PARA EL TECLADO NUMERICO EN PANTALLA
-     * ****************FIN*****************
-     * ************************************/
 
     ListaStockMasVendido(data) {
         const listaProducto = this.state.dataProductos.productos
@@ -755,7 +732,6 @@ class PreVentaAdd extends React.Component {
             notificationStock0(item)
         }
     }
-
 
     RemoveProductoInList(item) {
 
@@ -941,9 +917,6 @@ class PreVentaAdd extends React.Component {
         }
     }
 
-    /**************************************************************************** */
-    /**ACTUALIZA EL STOCK COMPROMETIDO PREVENTA SEGUN LA VARIACION EN LA CANTIDAD */
-    /**************************************************************************** */
     ActualizarStockComprometidoPreventa = (item, variacionStock) => {
         const listaProducto = this.state.dataProductos.productos
         let findStockComprometido = ""
@@ -985,7 +958,6 @@ class PreVentaAdd extends React.Component {
     PrecioChange = (e, item) => {
         this.findPrecioUnitario(item, e.target.value, e.nativeEvent.target[e.nativeEvent.target.selectedIndex].text)
     }
-
 
     findPrecioUnitario(item, value, precioSelectedText) {
 
@@ -1126,7 +1098,6 @@ class PreVentaAdd extends React.Component {
             notificationDescuentoGratuito()
         }
     }
-
 
     FindPrecioCosto = item => {
         if (item.PrecioVenta < item.PrecioCosto) {
@@ -1304,9 +1275,6 @@ class PreVentaAdd extends React.Component {
         }
     }
 
-    /* ************EN LISTA DE PRODUCTOS, STOCK MOSTRAR************
-     * (STOCK CON COMPROBANTE - STOCK COMPROMETIDO PREVENTA)*/
-    /************************************************************ */
     StockDisponible = producto => {
         const listaProducto = this.state.dataProductos.productos
         if (producto.IdTipoStock == 1) {

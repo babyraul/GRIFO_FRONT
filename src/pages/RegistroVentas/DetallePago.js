@@ -4,7 +4,7 @@ import DetallePagoUI from './DetallePagoUI';
 class DetallePago extends Component {
     constructor(props) {
         super(props);
-       
+
       }
     render() {
         return (
@@ -21,6 +21,7 @@ class DetallePago extends Component {
                     plazosCredito={this.props.plazosCredito}
                     handlePagoEnterKeyUp={this.props.handlePagoEnterKeyUp}
                     handleRemovePago={this.props.handleRemovePago}
+                    fechaPago={this.props.fechaPago}
                 />
             </div>
         );
