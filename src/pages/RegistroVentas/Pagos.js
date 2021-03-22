@@ -936,7 +936,7 @@ class Pagos extends Component {
             )
         }
         return (
-            <div>
+            <>
                 <PagosUI
                     {...this.state}
                     handleTipoPago={this.handleTipoPago}
@@ -960,15 +960,14 @@ class Pagos extends Component {
                     title={"Forma de pago crédito"}
                     handleKeyUp={this.onKeyUpModalCuotasCredito}
                 >
-                    <div className="container" style={{width: "200px"}}>
+                    <div className={this.state.showModalCuotasCredito ? "container" : null}
+                         style={this.state.showModalCuotasCredito ? {width: "200px"} : null}>
                         <CuotasCreditoModal
                             onAceptarCuotasCredito={this.onAceptarCuotasCredito}
                         />
                     </div>
-
                 </Modal>
-            </div>
-
+            </>
         );
     }
 }
