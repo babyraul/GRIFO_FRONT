@@ -93,6 +93,7 @@ class VerDetallesPresentacion extends Component {
         );
         this.handlePrecioIGVChange = this.handlePrecioIGVChange.bind(this);
         this.handleCodigoBarras = this.handleCodigoBarras.bind(this);
+        this.handleEsFacturableChange = this.handleEsFacturableChange.bind(this);
     }
 
     componentDidMount() {
@@ -475,6 +476,12 @@ class VerDetallesPresentacion extends Component {
     handleNombreChange(e) {
         let presentacion = {...this.state.presentacion};
         presentacion.Nombre = e.target.value;
+        this.setState({presentacion: presentacion});
+    }
+
+    handleEsFacturableChange(e) {
+        let presentacion = {...this.state.presentacion};
+        presentacion.EsFacturable = e.target.checked;
         this.setState({presentacion: presentacion});
     }
 
@@ -1155,54 +1162,35 @@ class VerDetallesPresentacion extends Component {
         return (
             <VerDetallesPresentacionUI
                 {...this.state}
-                //presentacion={this.state.presentacion}
-                //precios={this.state.precios}
-                //unidades={this.state.unidades}
-                //lotes={this.state.lotes}
                 handleNombre={this.handleNombreChange}
                 handleDescripcion={this.handleDescripcionChange}
                 handleMedida={this.handleTipoCambioChange}
                 handleLote={this.handleLoteChange}
                 handleUnidad={this.handleUnidadChange}
                 actualizarPresentacion={this.handleSubmitActualizarPresentacion}
-                //mensajedeactualizacion={this.state.mensajedeactualizacion}
-                //IdPrecio={this.state.IdPrecio}
-                //precio={this.state.precio}
-                //precioCosto={this.state.precioCosto}
                 onClick={this.handleOnClick}
-                //NuevoNombrePrecio={this.state.NuevoNombrePrecio}
-                //NuevoPrecio={this.state.NuevoPrecio}
-                //NuevasObservaciones={this.state.NuevasObservaciones}
                 handleNuevasObservaciones={this.handleNuevasObservacionesChange}
                 handleNuevoPrecio={this.handleNuevoPrecioChange}
                 handleNuevoNombrePrecio={this.handleNuevoNombrePrecioChange}
                 handleObservacionesPrecio={this.handleObservacionesChange}
                 handlePrecio={this.handlePrecioChange}
                 handleNombrePrecio={this.handleNombrePrecioChange}
-                //mensajedeactualizacionprecio={this.state.mensajedeactualizacionprecio}
                 actualizarPrecio={this.handleSubmitPrecio}
                 actualizarPrecio2={this.handleSubmitPrecio2}
                 handleSubmitNewPrecio={this.handleSubmitNewPrecio}
-                //mensajenewprecio={this.state.mensajedenewprecio}
                 handleOnDeletePrecio={this.handleOnDeletePrecio}
                 nombreProducto={this.props.nombreProducto}
                 pdfViewer={this.handleSavePDF}
-                //monedas={this.state.monedas}
                 handleMoneda={this.handleMonedaChange}
                 handlePorcentaje={this.handlePorcentajeChange}
                 handleNuevaMoneda={this.handleNuevaMonedaChange}
                 handleNuevoPorcentaje={this.handleNuevoPorcentajeChange}
-                //Porcentaje={this.state.NuevoPorcentaje}
-                //NuevaIdMoneda={this.state.NuevaIdMoneda}
                 handleCantidad={this.handleCantidadChange}
                 handleNuevaCantidad={this.handleNuevaCantidadChange}
-                //preciosinactivos={this.state.preciosinactivos}
                 handleNuevoPrecioIGV={this.handleNuevoPrecioIGVChange}
-                //NuevoPrecioIGV={this.state.NuevoPrecioIGV}
-                //PrecioIGV={this.state.PrecioIGV}
                 handlePrecioIGV={this.handlePrecioIGVChange}
-                //AfectacionProducto={this.state.AfectacionProducto}
                 handleCodigoBarras={this.handleCodigoBarras}
+                handleEsFacturable={this.handleEsFacturableChange}
             />
         );
     }

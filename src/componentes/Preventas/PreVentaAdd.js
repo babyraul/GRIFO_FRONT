@@ -1411,6 +1411,8 @@ class PreVentaAdd extends React.Component {
 
     async handleGenerarPreventa(IdPreventa) {
 
+
+
         if (this.state.BoletaRuc === 1) {
             if (this.state.dataCliente.IdTipoDocumento === RUC && this.state.IdTipoDocumentoSunat === BOLETA) {
                 const willGenerar = await swal({
