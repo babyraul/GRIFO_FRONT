@@ -684,7 +684,8 @@ class VerDetallesPresentacion extends Component {
                     Descripcion: this.state.presentacion.Descripcion,
                     IdLote: this.state.presentacion.IdLote,
                     TipoCambio: this.state.presentacion.Medida,
-                    CodigoBarras: this.state.presentacion.CodigoBarras
+                    CodigoBarras: this.state.presentacion.CodigoBarras,
+                    EsFacturable: this.state.presentacion.EsFacturable,
                 }),
                 headers: {
                     Accept: "application/json",

@@ -31,7 +31,6 @@ import PreventaModalDescuentos from "./PreventaModalDescuentos.js";
 import {calcularVenta, setPreciosYDescuento, setValorUnitario} from "../../helpers/calcularVenta.js";
 import ModalBuscarCliente from "./ModalBuscarCliente.js";
 import {BotonLetras} from "../Plantillas/Botones.js";
-import $ from 'jquery';
 
 class PreVentaAdd extends React.Component {
     constructor(props) {
@@ -1410,9 +1409,20 @@ class PreVentaAdd extends React.Component {
     }
 
     async handleGenerarPreventa(IdPreventa) {
+        let tieneProductosNoFacturables = this.tieneProductosNoFacturables(this.state.detallePreventa.detalleItem);
+        let tipoDoc = this.state.IdTipoDocumentoSunat;
+        if (tipoDoc > 1 && tieneProductosNoFacturables) {
+            swal({
+                title: "Alerta de venta",
+                text: "Revise sus productos",
+                icon: "warning",
+                buttons: "Ok"
+            });
+        } else
+            await this.continueSell(IdPreventa);
+    }
 
-
-
+    async continueSell(IdPreventa) {
         if (this.state.BoletaRuc === 1) {
             if (this.state.dataCliente.IdTipoDocumento === RUC && this.state.IdTipoDocumentoSunat === BOLETA) {
                 const willGenerar = await swal({
@@ -1436,7 +1446,13 @@ class PreVentaAdd extends React.Component {
                 this.GenerarPreVenta(IdPreventa)
             }
         }
+    }
 
+    tieneProductosNoFacturables(dets) {
+        for (let i = 0; i < dets.length; i++)
+            if (!dets[i].EsFacturable)
+                return true;
+        return false;
     }
 
     GenerarPreVenta = async (IdPreventa) => {
