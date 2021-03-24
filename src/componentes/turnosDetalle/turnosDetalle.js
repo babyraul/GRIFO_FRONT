@@ -492,16 +492,18 @@ class turnosDetalle extends React.Component {
                                 <div>
                                     <div className="row mt-3">
                                         <div className="col-sm-auto">
-                                            Total en efectivo: {this.state.datosReporte.totalCaja.toFixed(6)}
+                                            Total en efectivo: {Number(this.state.datosReporte.totalCaja).toFixed(2)}
                                         </div>
                                         <div className="col-sm-auto">
-                                            Total ingresos caja: {this.state.datosReporte.totalIngresosCaja}
+                                            Total ingresos
+                                            caja: {Number(this.state.datosReporte.totalIngresosCaja).toFixed(2)}
                                         </div>
                                         <div className="col-sm-auto">
-                                            Total salidas caja: {this.state.datosReporte.totalSalidasCaja}
+                                            Total salidas
+                                            caja: {Number(this.state.datosReporte.totalSalidasCaja).toFixed(2)}
                                         </div>
                                         <div className="col-sm-auto">
-                                            Monto Apertura: {this.state.montoInicial}
+                                            Monto Apertura: {Number(this.state.montoInicial).toFixed(2)}
                                         </div>
                                     </div>
                                     <div className="row mt-5">
