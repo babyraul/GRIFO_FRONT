@@ -31,7 +31,7 @@ class DetalleProductoCarrito extends React.Component {
                             </th>
                         </tr>
                         </thead>
-                        <tbody>
+                        <tbody id="IdDetProductoCarrito">
                         {this.props.detallePreventa.detalleItem.map(DetItem => {
                             return (
                                 (DetItem.IdTipoStock == 2) ?
