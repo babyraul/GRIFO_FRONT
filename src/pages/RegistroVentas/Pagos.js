@@ -1,20 +1,19 @@
 import React, {Component} from "react";
 import PagosUI from "./PagosUI";
 import {
-    IGV,
-    ICBPER,
-    round,
-    CONTADO,
-    RUC,
-    DNI,
     BOLETA,
-    FACTURA,
-    VALE,
-    PAGO_CREDITO,
+    CARNE_EXTRANJERIA,
+    CONTADO,
     CREDITO,
+    DNI,
+    FACTURA,
     IVAP,
+    PAGO_CREDITO,
     PASAPORTE,
-    CARNE_EXTRANJERIA, sumarDias, ESTADO_PREVENTA,
+    ESTADO_PREVENTA,
+    round,
+    RUC,
+    VALE,
 } from "../../Global";
 import jsPDF from "jspdf";
 import {Redirect} from "react-router-dom";
@@ -27,9 +26,9 @@ import Notify from "../../componentes/Notify";
 import {enviaremail} from "../../helpers/funcionesGlobales";
 import printA4, {crearDocPDF} from "../../helpers/A4";
 import PageLoading from "../../componentes/PageLoading";
-import PreventaModalDescuentos from "../../componentes/Preventas/PreventaModalDescuentos";
 import Modal from "../../componentes/Modal";
 import {CuotasCreditoModal} from "../../componentes/Preventas/CuotasCreditoModal";
+import swal from "sweetalert";
 
 class Pagos extends Component {
     constructor(props) {
@@ -414,14 +413,32 @@ class Pagos extends Component {
             }),
         };
 
-        console.log(datosParaCalculo);
-        const venta = calcularVenta(datosParaCalculo);
-
-        console.log(venta);
-        return venta;
+        return calcularVenta(datosParaCalculo);
     }
 
     async handlePagar() {
+        let tieneProductosNoFacturables = this.tieneProductosNoFacturables(this.state.detallePreventa);
+        let tipoDoc = this.state.TipoComprobante;
+        console.log(tipoDoc);
+        if (tipoDoc > 1 && tieneProductosNoFacturables) {
+            swal({
+                title: "Alerta de venta",
+                text: "Revise sus productos",
+                icon: "warning",
+                buttons: "Ok"
+            });
+        } else
+            await this.continuePayment();
+    }
+
+    tieneProductosNoFacturables(dets) {
+        for (let i = 0; i < dets.length; i++)
+            if (!dets[i].EsFacturable)
+                return true;
+        return false;
+    }
+
+    async continuePayment() {
         this.setState({
             BotonPagado: true,
             loading: true,

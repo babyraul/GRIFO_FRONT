@@ -31,7 +31,7 @@ class DetalleProductoCarrito extends React.Component {
                             </th>
                         </tr>
                         </thead>
-                        <tbody>
+                        <tbody id="IdDetProductoCarrito">
                         {this.props.detallePreventa.detalleItem.map(DetItem => {
                             return (
                                 (DetItem.IdTipoStock == 2) ?
@@ -48,7 +48,22 @@ class DetalleProductoCarrito extends React.Component {
                                                 <div>
                                                     <div style={{fontSize: "14px"}} className="itemNombre">
                                                         <div>
-                                                            {DetItem.NombreProducto} {DetItem.DescripcionUnidad} {DetItem.NombrePresentacion}
+                                                            {
+                                                                DetItem.EsFacturable ? (
+                                                                        DetItem.NombreProducto + " "
+                                                                        + (DetItem.DescripcionUnidad || "") + (DetItem.NombrePresentacion || "")
+                                                                    ) :
+                                                                    (
+                                                                        <strong>
+                                                                            <p className="fw-bolder"
+                                                                               style={{color: "#01a59c"}}>
+                                                                                {DetItem.NombreProducto + " "
+                                                                                + (DetItem.DescripcionUnidad || "") + " " + (DetItem.NombrePresentacion || "")}
+                                                                            </p>
+                                                                        </strong>
+                                                                    )
+                                                            }
+
                                                         </div>
                                                         <div className="tdDivDetallePreventaPrecios">
                                                             {this.props.venderConListaPrecios == 1 ?
@@ -82,6 +97,7 @@ class DetalleProductoCarrito extends React.Component {
                                                 </div>
 
                                                 <div className="tdDetallePreventa">
+
                                                     <div className="inputDet">
                                                         <input
                                                             type="number"
@@ -182,7 +198,23 @@ class DetalleProductoCarrito extends React.Component {
                                                 <div>
                                                     <div style={{fontSize: "14px"}} className="itemNombre">
                                                         <div>
-                                                            {DetItem.NombreProducto} {DetItem.DescripcionUnidad} {DetItem.NombrePresentacion}
+                                                            {
+                                                                DetItem.EsFacturable ? (
+                                                                        DetItem.NombreProducto + " "
+                                                                        + (DetItem.DescripcionUnidad || "") + " " + (DetItem.NombrePresentacion || "")
+                                                                    ) :
+                                                                    (
+
+                                                                        <strong>
+                                                                            <p className="fw-bolder"
+                                                                               style={{color: "#01a59c"}}>
+                                                                                {DetItem.NombreProducto + " "
+                                                                                + (DetItem.DescripcionUnidad || "") + " " + (DetItem.NombrePresentacion || "")}
+                                                                            </p>
+                                                                        </strong>
+
+                                                                    )
+                                                            }
                                                         </div>
                                                         <div className="tdDivDetallePreventaPrecios">
                                                             {this.props.venderConListaPrecios == 1 ?
@@ -227,7 +259,6 @@ class DetalleProductoCarrito extends React.Component {
                                                             className="inputCantidadDet"
                                                             value={DetItem.Cantidad}
                                                             onChange={e => this.props.InputCantidadDetalleChange(e, DetItem)}
-
                                                             onFocus={e => this.props.setActiveInput(e, DetItem, "Cantidad")} //cuando esta focus
                                                         />
                                                     </div>
@@ -238,9 +269,7 @@ class DetalleProductoCarrito extends React.Component {
                                                             style={{backgroundColor: "#01a59c", color: "white"}}
                                                             step="any"
                                                             min="0"
-
                                                             value={extractTwoDecimalsForNumber(DetItem.PrecioVenta)}
-
                                                             onChange={e => this.props.InputPrecioVentaChange(e, DetItem)}
                                                             name="PrecioVenta"
                                                             className="inputPrecioVentaDet"
