@@ -274,7 +274,6 @@ class MovimientoAlmacenForm extends React.Component {
                                         precision={5}
                                         onChange={this.props.handleChangePrecio}
                                         value={precioCosto}
-                                        onFocus={e => e.target.select()}
                                     />
                                 </div>
                                 <div className="col-sm">
@@ -300,7 +299,6 @@ class MovimientoAlmacenForm extends React.Component {
                                         precision={3}
                                         onChange={this.props.handleChangeCantidad}
                                         value={this.props.form.Cantidad}
-                                        onFocus={e => e.target.select()}
                                     />
                                 </div>
                                 <div className="col-sm mt-4">
@@ -369,6 +367,7 @@ class MovimientoAlmacenForm extends React.Component {
                                 sw='oc_nuevo'
                             />
                         </ModalProveedor> :
+
                         <ModalProveedor isOpen={this.props.form.modalProveedorIsOpen}
                                         onClose={this.props.handleCloseModalProv}
                                         title="BUSCAR PROVEEDOR">
