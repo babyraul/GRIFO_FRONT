@@ -199,3 +199,8 @@ export const ESTADO_VENTA = {
     ANULADA: "ANULADA",
 };
 
+export const ESTADO_PREVENTA = {
+    PROCESADA: "PROCESADA",
+    CANCELADA: "CANCELADA",
+    GENERADO: "GENERADO"
+};

@@ -14,7 +14,7 @@ import {
     CREDITO,
     IVAP,
     PASAPORTE,
-    CARNE_EXTRANJERIA, sumarDias,
+    CARNE_EXTRANJERIA, sumarDias, ESTADO_PREVENTA,
 } from "../../Global";
 import jsPDF from "jspdf";
 import {Redirect} from "react-router-dom";
@@ -237,6 +237,11 @@ class Pagos extends Component {
                 `/api/gestionPreventas/preventa/${IdPreventa}`
             );
             const preventa = await response.json();
+
+            console.log(preventa);
+            if (preventa.Estado === ESTADO_PREVENTA.PROCESADA || preventa.Estado === ESTADO_PREVENTA.CANCELADA)
+                return this.props.history.push(`/gestionpreventas`);
+
             this.setState({
                 preventa: preventa.respuesta[0],
                 isLoading: false,
