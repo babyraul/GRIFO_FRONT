@@ -64,9 +64,8 @@ class GestionPreventas extends Component {
         const preventa = await response.json();
 
         if (preventa.respuesta[0].Estado === ESTADO_PREVENTA.PROCESADA || preventa.respuesta[0].Estado === ESTADO_PREVENTA.CANCELADA)
-            return window.location.reload();
-        
-        return async () => {
+            window.location.reload();
+        else {
             const willDelete = await swal({
                 title: "¿Está seguro?",
                 text: "¿Desea borrar ésta preventa?",
@@ -75,11 +74,11 @@ class GestionPreventas extends Component {
                 dangerMode: true,
                 closeOnClickOutside: false
             });
-
-            if (willDelete) {
+            if (willDelete)
                 await this.deletePreventa(IdPreventa);
-            }
-        };
+        }
+
+
     }
 
     async deletePreventa(IdPreventa) {

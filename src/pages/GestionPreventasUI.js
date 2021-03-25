@@ -214,7 +214,7 @@ const GestionPreventasUI = props => {
                                                     type="button"
                                                     className="boton__outline-pequeno--r ml-3"
                                                     title="eliminar pre-venta"
-                                                    onClick={props.handleOnDeletePreventa(
+                                                    onClick={() => props.handleOnDeletePreventa(
                                                         f.original.IdPreventa
                                                     )}
                                                 >
