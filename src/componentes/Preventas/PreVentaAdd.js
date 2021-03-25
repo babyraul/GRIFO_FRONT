@@ -147,7 +147,7 @@ class PreVentaAdd extends React.Component {
             await this.TraerClientePorDoc(this.state.Documento),
         ]).then(() => this.NewPreVenta())
 
-        this.intervalo = setInterval(this.getProductos, 3000)
+        // this.intervalo = setInterval(this.getProductos, 3000)
     };
 
     componentWillUnmount() {
@@ -307,7 +307,6 @@ class PreVentaAdd extends React.Component {
     }
 
     GetCliente = (cliente) => {
-
         this.handleCloseBuscar()
         this.setState({
             Documento: cliente.NroTipoDocumento
@@ -438,7 +437,7 @@ class PreVentaAdd extends React.Component {
     }
 
     handleTipoComprobante(IdTipoDocumentoSunat) {
-        /******FACTURA SE PUEDE CON RUC, BOLETA/VALE CON AMBOS********* */
+        console.log("handleTipoComprobante  ", IdTipoDocumentoSunat)
         let prodVale = this.state.detallePreventa.detalleItem.filter((detalle) => {
             return (
                 detalle.IdTipoStock == 2
@@ -461,7 +460,6 @@ class PreVentaAdd extends React.Component {
                 }
                 break;
             case 4:
-
                 if (prodVale.length > 0) {
                     notificationProdValeInDetalle()
                 } else {
@@ -796,29 +794,29 @@ class PreVentaAdd extends React.Component {
 
                     this.setState({
                         loading: false,
-                        /**SI EXISTE EL CLIENTE ES = A DATA[0] Y SI NO, ES 0*/
                         dataCliente: data[0] ? data[0] : 0,
                         IdCliente: data[0] ? data[0].IdCliente : 0,
-                        /**VACIA LA LISTA DE PRODUCTOS POR CLIENTE PARA LUEGO
-                         * VOLVERLA A LLENAR CON EL NUEVO IDCLIENTE A TRAER
-                         */
                         StockPorCliente: []
                     });
                     if (data[0]) {
-                        this.ActualizarPreventaClienteInDB(data[0].IdCliente)
                         if (this.state.RUSS == "Inactivo") {
-                            if (data[0].IdTipoDocumento === 1 || data[0].IdTipoDocumento === 7) {
-                                this.setState({
-                                    IdTipoDocumentoSunat: BOLETA,
-                                    filtroTipoStock: 1,
-                                    checkfiltroTipoStock: true
-                                })
-                            } else {
-                                this.setState({
-                                    IdTipoDocumentoSunat: FACTURA,
-                                    filtroTipoStock: 1,
-                                    checkfiltroTipoStock: true
-                                })
+
+                            console.log("TraerClientePorDoc ", this.state.IdTipoDocumentoSunat)
+
+                            if (this.state.IdTipoDocumentoSunat !== VALE) {
+                                if (data[0].IdTipoDocumento === 1 || data[0].IdTipoDocumento === 7) {
+                                    this.setState({
+                                        IdTipoDocumentoSunat: BOLETA,
+                                        filtroTipoStock: 1,
+                                        checkfiltroTipoStock: true
+                                    })
+                                } else {
+                                    this.setState({
+                                        IdTipoDocumentoSunat: FACTURA,
+                                        filtroTipoStock: 1,
+                                        checkfiltroTipoStock: true
+                                    })
+                                }
                             }
                         }
                     }
@@ -831,9 +829,6 @@ class PreVentaAdd extends React.Component {
                 error: error,
             });
         }
-    }
-
-    ActualizarPreventaClienteInDB = async (IdCliente) => {
     }
 
     InputCantidadDetalleChange = (event, item) => {
