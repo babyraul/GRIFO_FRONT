@@ -198,4 +198,3 @@ export const ESTADO_VENTA = {
     PROCESADA: "PROCESADA",
     ANULADA: "ANULADA",
 };
-

@@ -105,7 +105,8 @@ function getPresentacionData(
     handleUnidad,
     handleMedida,
     mensajedeactualizacion,
-    handleCodigoBarras
+    handleCodigoBarras,
+    handleEsFacturable,
 ) {
     return (
         <>
@@ -124,6 +125,17 @@ function getPresentacionData(
                             type="text"
                         />
                     </div>
+
+                    <div className="form-group">
+                        <label>¿Es facturable?</label>
+                        <input className="ml-2"
+                               onChange={handleEsFacturable}
+                               checked={presentacion.EsFacturable}
+                               value={presentacion.EsFacturable}
+                               type="checkbox"
+                        />
+                    </div>
+
                     <div className="form-group">
                         <label>Descripción</label>
                         <textarea
@@ -135,6 +147,7 @@ function getPresentacionData(
                             type="text"
                         />
                     </div>
+
                     <div className="form-group">
                         <label>Código Barras</label>
                         <input
@@ -397,7 +410,8 @@ function VerDetallesPresentacionUI(props) {
                                 props.handleUnidad,
                                 props.handleMedida,
                                 props.mensajedeactualizacion,
-                                props.handleCodigoBarras
+                                props.handleCodigoBarras,
+                                props.handleEsFacturable,
                             )}
                         </form>
                     </div>
