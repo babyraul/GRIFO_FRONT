@@ -35,11 +35,11 @@ class StockInicial extends React.Component{
     }
 
     async getProductos() {
-        
+
         try {
             const response = await fetch("/api/kardex/stocksProductos");
             const data = await response.json();
-            
+
             this.setState({
                 isLoading: false,
                 data: data
@@ -55,7 +55,7 @@ class StockInicial extends React.Component{
         this.setState({
             [name]: parseFloat(value)
         });
-        
+
     }
 
     async AddMA (item) {
@@ -137,7 +137,7 @@ class StockInicial extends React.Component{
     }
 
     async AddStock(item){
-        
+
         if (parseFloat(item.Stock) > 0) {
             try {
                 fetch(`/api/kardex/editStockCompromPreV/${item.IdStock}`,{
@@ -195,7 +195,7 @@ class StockInicial extends React.Component{
 
     renderEditable = (cellInfo) => {
         const cellValue = this.state.data.productos[cellInfo.index][cellInfo.column.id];
-    
+
         return (
             <React.Fragment>
                 <input
@@ -216,9 +216,9 @@ class StockInicial extends React.Component{
     handleInputChange = (cellInfo, event) => {
         let data = this.state.data.productos;
         data[cellInfo.index][cellInfo.column.id] = event.target.value;
-    
+
         this.setState(this.state.data);
-        
+
     };
 
     render(){
@@ -237,20 +237,21 @@ class StockInicial extends React.Component{
                 <React.Fragment>
 
                     <div className="ProcesarBoton mt-1">
-                        <BotonCancelar 
+                        <BotonCancelar
                             onClick={this.props.history.goBack}
                             className="ml-4"
                         />
-                        <BotonLetras
-                            onClick={()=>this.ProcesarTodo()
-                                .then(()=>notificationStockInicial())}
-                            className="mr-4"
-                        >Procesar Todo
-                        </BotonLetras>
+                        {/*<BotonLetras*/}
+                        {/*    onClick={()=>this.ProcesarTodo()*/}
+                        {/*        .then(()=>notificationStockInicial())}*/}
+                        {/*    className="mr-4"*/}
+                        {/*>*/}
+                        {/*    Procesar Todo*/}
+                        {/*</BotonLetras>*/}
                     </div>
 
                     <div className="imgcomprobante">
-                        <img src={sunat}/> 
+                        <img src={sunat}/>
                     </div>
 
                     <div className="kardex__container">
@@ -264,7 +265,7 @@ class StockInicial extends React.Component{
                                     AddMA={this.AddMA}
                                 />
                             </div>
-                            
+
                         </div>
                     </div>
                 </React.Fragment>
