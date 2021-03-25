@@ -173,7 +173,7 @@ class StockInicialSC extends React.Component {
                     "Content-Type": "application/json"
                 }
             })
-            
+
             window.location.reload()
         } catch (error) {
             this.setState({
@@ -240,12 +240,12 @@ class StockInicialSC extends React.Component {
                             onClick={this.props.history.goBack}
                             className="ml-4"
                         />
-                        <BotonLetras
-                            onClick={() => this.ProcesarTodo()
-                                .then(() => notificationStockInicial())}
-                            className="mr-4"
-                        >Procesar Todo
-                        </BotonLetras>
+                        {/*<BotonLetras*/}
+                        {/*    onClick={() => this.ProcesarTodo()*/}
+                        {/*        .then(() => notificationStockInicial())}*/}
+                        {/*    className="mr-4"*/}
+                        {/*>Procesar Todo*/}
+                        {/*</BotonLetras>*/}
                     </div>
                     <div className="kardex__container">
                         <div className="kardex">
