@@ -10,6 +10,7 @@ import {
     IVAP,
     PAGO_CREDITO,
     PASAPORTE,
+    ESTADO_PREVENTA,
     round,
     RUC,
     VALE,
@@ -235,6 +236,10 @@ class Pagos extends Component {
                 `/api/gestionPreventas/preventa/${IdPreventa}`
             );
             const preventa = await response.json();
+
+            if (preventa.respuesta[0].Estado === ESTADO_PREVENTA.PROCESADA || preventa.respuesta[0].Estado === ESTADO_PREVENTA.CANCELADA)
+                return this.props.history.push(`/gestionpreventas`);
+
             this.setState({
                 preventa: preventa.respuesta[0],
                 isLoading: false,

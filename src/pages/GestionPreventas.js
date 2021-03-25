@@ -7,6 +7,7 @@ import swal from "sweetalert";
 import jsPDF from "jspdf";
 import "react-moment";
 import moment from "moment";
+import {ESTADO_PREVENTA} from "../Global";
 
 class GestionPreventas extends Component {
     constructor(props) {
@@ -55,8 +56,16 @@ class GestionPreventas extends Component {
         };
     }
 
-    handleOnDeletePreventa(IdPreventa) {
-        return async () => {
+    async handleOnDeletePreventa(IdPreventa) {
+
+        const response = await fetch(
+            `/api/gestionPreventas/preventa/${IdPreventa}`
+        );
+        const preventa = await response.json();
+
+        if (preventa.respuesta[0].Estado === ESTADO_PREVENTA.PROCESADA || preventa.respuesta[0].Estado === ESTADO_PREVENTA.CANCELADA)
+            window.location.reload();
+        else {
             const willDelete = await swal({
                 title: "¿Está seguro?",
                 text: "¿Desea borrar ésta preventa?",
@@ -65,11 +74,11 @@ class GestionPreventas extends Component {
                 dangerMode: true,
                 closeOnClickOutside: false
             });
-
-            if (willDelete) {
+            if (willDelete)
                 await this.deletePreventa(IdPreventa);
-            }
-        };
+        }
+
+
     }
 
     async deletePreventa(IdPreventa) {
