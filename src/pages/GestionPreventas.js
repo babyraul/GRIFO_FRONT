@@ -7,6 +7,7 @@ import swal from "sweetalert";
 import jsPDF from "jspdf";
 import "react-moment";
 import moment from "moment";
+import {ESTADO_PREVENTA} from "../Global";
 
 class GestionPreventas extends Component {
     constructor(props) {
@@ -55,7 +56,16 @@ class GestionPreventas extends Component {
         };
     }
 
-    handleOnDeletePreventa(IdPreventa) {
+    async handleOnDeletePreventa(IdPreventa) {
+
+        const response = await fetch(
+            `/api/gestionPreventas/preventa/${IdPreventa}`
+        );
+        const preventa = await response.json();
+
+        if (preventa.respuesta[0].Estado === ESTADO_PREVENTA.PROCESADA || preventa.respuesta[0].Estado === ESTADO_PREVENTA.CANCELADA)
+            return window.location.reload();
+        
         return async () => {
             const willDelete = await swal({
                 title: "¿Está seguro?",

@@ -238,8 +238,7 @@ class Pagos extends Component {
             );
             const preventa = await response.json();
 
-            console.log(preventa);
-            if (preventa.Estado === ESTADO_PREVENTA.PROCESADA || preventa.Estado === ESTADO_PREVENTA.CANCELADA)
+            if (preventa.respuesta[0].Estado === ESTADO_PREVENTA.PROCESADA || preventa.respuesta[0].Estado === ESTADO_PREVENTA.CANCELADA)
                 return this.props.history.push(`/gestionpreventas`);
 
             this.setState({
