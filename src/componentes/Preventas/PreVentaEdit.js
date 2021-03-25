@@ -1483,7 +1483,27 @@ class PreVentaEdit extends React.Component {
     }
 
     async handleGenerarPreventa(IdPreventa) {
-        //console.log(this.state.BoletaRuc)
+        let tieneProductosNoFacturables = this.tieneProductosNoFacturables(this.state.detallePreventa.detalleItem);
+        let tipoDoc = this.state.IdTipoDocumentoSunat;
+        if (tipoDoc > 1 && tieneProductosNoFacturables) {
+            swal({
+                title: "Alerta de venta",
+                text: "Revise sus productos",
+                icon: "warning",
+                buttons: "Ok"
+            });
+        } else
+            await this.continueSell(IdPreventa);
+    }
+
+    tieneProductosNoFacturables(dets) {
+        for (let i = 0; i < dets.length; i++)
+            if (!dets[i].EsFacturable)
+                return true;
+        return false;
+    }
+
+    async continueSell(IdPreventa) {
         if (this.state.BoletaRuc === 1) {
             if (this.state.dataCliente.IdTipoDocumento === RUC && this.state.IdTipoDocumentoSunat === BOLETA) {
                 const willGenerar = await swal({
@@ -1507,7 +1527,6 @@ class PreVentaEdit extends React.Component {
                 this.GenerarPreVenta(IdPreventa)
             }
         }
-
     }
 
     GenerarPreVenta = async (IdPreventa) => {

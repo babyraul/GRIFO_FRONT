@@ -203,4 +203,3 @@ export const TIPO_STOCK = {
     CON_COMPROBANTE: 1,
     SIN_COMPROBANTE: 2,
 }
-

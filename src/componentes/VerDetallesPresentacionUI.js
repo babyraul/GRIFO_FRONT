@@ -105,7 +105,8 @@ function getPresentacionData(
     handleUnidad,
     handleMedida,
     mensajedeactualizacion,
-    handleCodigoBarras
+    handleCodigoBarras,
+    handleEsFacturable,
 ) {
     return (
         <>
@@ -124,6 +125,17 @@ function getPresentacionData(
                             type="text"
                         />
                     </div>
+
+                    <div className="form-group">
+                        <label>¿Es facturable?</label>
+                        <input className="ml-2"
+                               onChange={handleEsFacturable}
+                               checked={presentacion.EsFacturable}
+                               value={presentacion.EsFacturable}
+                               type="checkbox"
+                        />
+                    </div>
+
                     <div className="form-group">
                         <label>Descripción</label>
                         <textarea
@@ -135,6 +147,7 @@ function getPresentacionData(
                             type="text"
                         />
                     </div>
+
                     <div className="form-group">
                         <label>Código Barras</label>
                         <input
@@ -397,7 +410,8 @@ function VerDetallesPresentacionUI(props) {
                                 props.handleUnidad,
                                 props.handleMedida,
                                 props.mensajedeactualizacion,
-                                props.handleCodigoBarras
+                                props.handleCodigoBarras,
+                                props.handleEsFacturable,
                             )}
                         </form>
                     </div>
@@ -407,10 +421,22 @@ function VerDetallesPresentacionUI(props) {
                         role="tabpanel"
                         aria-labelledby="pills-precios-tab"
                     >
-                        <h6 className="ml-4" style={{fontSize: '12px', color: 'red'}}>*No se olviden darle al botón
+                        <h6 className="ml-4" style={{fontSize: '17px', color: 'red'}}>*No se olviden darle al botón
                             'Actualizar' una vez haya modificado un precio. (hacer esto por precio)</h6>
-                        <h6 className="ml-4" style={{fontSize: '12px', color: 'red'}}>*Si la tabla no muestra la columna
+                        <h6 className="ml-4" style={{fontSize: '17px', color: 'red'}}>*Si la tabla no muestra la columna
                             IGV es porque el producto es exonerado o inafecto.</h6>
+
+                        <div className="alert alert-info mt-3 mr-3 ml-3">
+                            <strong>Importante</strong><br/>
+                            Si el <strong>precio con IGV</strong> ingresado <strong>no concuerda </strong> al momento de
+                            actualizar, <strong>asegurarse de lo siguiente</strong>.
+                            <br/>
+                            <strong>Eje:</strong>
+                            Si mi <strong>precio con IGV</strong> ingresado es <strong>25.5 </strong>
+                            pero al momento de <strong>actualizar</strong> se muestra <strong>24.999999 </strong>
+                            colocar en el <strong>precio con IGV</strong> como <strong>25.500001</strong>
+                        </div>
+
                         <div className="card-body" style={{padding: 0}}>
                             <div align="right" className="mb-1 mr-3">
                                 <button
@@ -611,6 +637,8 @@ function VerDetallesPresentacionUI(props) {
                 </div>
               </form> */}
                         </div>
+
+
                     </div>
                     <div
                         className="tab-pane fade card-body mr-5 ml-5"
