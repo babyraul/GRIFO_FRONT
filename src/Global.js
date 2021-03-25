@@ -199,3 +199,8 @@ export const ESTADO_VENTA = {
     ANULADA: "ANULADA",
 };
 
+export const TIPO_STOCK = {
+    CON_COMPROBANTE: 1,
+    SIN_COMPROBANTE: 2,
+}
+

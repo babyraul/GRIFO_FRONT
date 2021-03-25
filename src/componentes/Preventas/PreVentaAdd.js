@@ -800,9 +800,6 @@ class PreVentaAdd extends React.Component {
                     });
                     if (data[0]) {
                         if (this.state.RUSS == "Inactivo") {
-
-                            console.log("TraerClientePorDoc ", this.state.IdTipoDocumentoSunat)
-
                             if (this.state.IdTipoDocumentoSunat !== VALE) {
                                 if (data[0].IdTipoDocumento === 1 || data[0].IdTipoDocumento === 7) {
                                     this.setState({
