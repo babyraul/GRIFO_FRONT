@@ -12,8 +12,8 @@ import TablaStockInicial from "./TablaStockInicial.js";
 import sunat from "../images/sunat.png"
 
 class StockInicial extends React.Component {
-    constructor() {
-        super()
+    constructor(props) {
+        super(props)
         this.state = {
             data: {
                 productos: []
@@ -21,7 +21,8 @@ class StockInicial extends React.Component {
             isLoading: true,
             error: null,
             IdProducto: null,
-            stockInicial: ""
+            stockInicial: "",
+            disableButton: false
         }
         this.handleChange = this.handleChange.bind(this)
         this.getProductos = this.getProductos.bind(this)
@@ -60,6 +61,7 @@ class StockInicial extends React.Component {
 
     async AddMA(item) {
         if (item.Stock > 0) {
+            this.setState({disableButton: true});
             try {
                 const config = {
                     method: 'POST',
@@ -85,16 +87,13 @@ class StockInicial extends React.Component {
                 };
                 const responseMA = await fetch(`/api/movimientosalmacen/add/`, config);
                 const rpta = await responseMA.json();
-
-
                 this.AddDetalleMA(parseInt(rpta[0][0][0].estado), item)
-
             } catch (error) {
                 this.setState({
                     isLoading: false,
                     error: error,
+                    disableButton: false,
                 });
-                console.log(error)
             }
         }
     }
@@ -130,8 +129,8 @@ class StockInicial extends React.Component {
             this.setState({
                 isLoading: false,
                 error: error,
+                disableButton: false,
             });
-            console.log(error)
         }
     }
 
@@ -149,14 +148,13 @@ class StockInicial extends React.Component {
                         "Content-Type": "application/json"
                     }
                 })
-
                 this.ProductoConStockInicial(item)
             } catch (error) {
                 this.setState({
                     isloading: false,
                     error: error,
+                    disableButton: false,
                 });
-                console.log(error)
             }
         }
     }
@@ -174,15 +172,14 @@ class StockInicial extends React.Component {
                     "Content-Type": "application/json"
                 }
             })
-
+            this.setState({disableButton: false})
             window.location.reload()
-
         } catch (error) {
             this.setState({
                 isloading: false,
                 error: error,
+                disableButton: false,
             });
-            console.log(error)
         }
     }
 
@@ -223,7 +220,6 @@ class StockInicial extends React.Component {
     };
 
     render() {
-        //console.log(this.state.data)
         if (this.state.data.length == 0) {
             return (
                 <React.Fragment>
@@ -262,6 +258,7 @@ class StockInicial extends React.Component {
                             <div className="KardexDocumento">
                                 <TablaStockInicial
                                     data={data}
+                                    disableButton={this.state.disableButton}
                                     renderEditable={this.renderEditable}
                                     AddMA={this.AddMA}
                                 />
