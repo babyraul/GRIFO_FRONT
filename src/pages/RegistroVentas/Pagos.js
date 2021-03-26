@@ -12,6 +12,7 @@ import {
     PAGO_CREDITO,
     PASAPORTE,
     TIPO_STOCK,
+    ESTADO_PREVENTA,
     RUC,
     VALE,
 } from "../../Global";
@@ -235,6 +236,10 @@ class Pagos extends Component {
                 `/api/gestionPreventas/preventa/${IdPreventa}`
             );
             const preventa = await response.json();
+
+            if (preventa.respuesta[0].Estado === ESTADO_PREVENTA.PROCESADA || preventa.respuesta[0].Estado === ESTADO_PREVENTA.CANCELADA)
+                return this.props.history.push(`/gestionpreventas`);
+
             this.setState({
                 preventa: preventa.respuesta[0],
                 isLoading: false,

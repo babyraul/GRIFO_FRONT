@@ -24,7 +24,7 @@ import {
 } from './PreciosPreventa'
 import swal from "sweetalert";
 import PreventaAlmacenes from "./PreventaAlmacenes"
-import {RUC, BOLETA, VALE, FACTURA, TRIBUTO, ICBPER} from "../../Global.js";
+import {RUC, BOLETA, VALE, FACTURA, TRIBUTO, ICBPER, ESTADO_PREVENTA} from "../../Global.js";
 import PreventaModalDescuentos from "./PreventaModalDescuentos.js";
 import {calcularVenta, setPreciosYDescuento, setValorUnitario} from "../../helpers/calcularVenta.js";
 import ModalBuscarCliente from "./ModalBuscarCliente.js";
@@ -204,6 +204,11 @@ class PreVentaEdit extends React.Component {
                 `/api/gestionPreventas/preventa/${IdPreventa}`
             );
             const preventa = await response.json();
+
+            if (preventa.respuesta[0].Estado === ESTADO_PREVENTA.PROCESADA || preventa.respuesta[0].Estado === ESTADO_PREVENTA.CANCELADA)
+                return this.props.history.push(`/gestionpreventas`);
+
+
             this.setState({
                 IdPreventa: preventa.respuesta[0].IdPreventa,
                 Total: preventa.respuesta[0].Total,
