@@ -332,7 +332,7 @@ class MovimientoAlmacenForm extends React.Component {
                                     <div className="card">
                                         <div className="card-body">
                                             <div className="d-flex justify-content-around p-2">
-                                                <p> {`Base: ${base}`} </p>
+                                                <p> {`Base: ${base.toFixed(2)}`} </p>
                                                 <p> {`Total Exoneradas: ${totalExoneradas}`} </p>
                                                 <p> {`Total inafectas: ${totalInafectas}`} </p>
                                                 <p> {`IGV: ${igv.toFixed(2)}`} </p>

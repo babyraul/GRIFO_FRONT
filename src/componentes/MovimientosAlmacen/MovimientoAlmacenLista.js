@@ -196,8 +196,9 @@ class MovimientoAlmacenLista extends React.Component {
             let mtoExoneradoGratuito = await this.fetchMonto(newData[1][i].IdMovimientoAlmacen, COD_TIPO_AFECTACION.EXONERADO_GRATUITO);
             let mtoExoneradoOnerosa = await this.fetchMonto(newData[1][i].IdMovimientoAlmacen, COD_TIPO_AFECTACION.EXONERADO_ONEROSA);
 
-            newData[1][i]['totalInafectos'] = (Number(mtoIfafectoBonificacion) + Number(mtoIfafectoOnerosa)).toFixed(6);
-            newData[1][i]['totalExoneradas'] = (Number(mtoExoneradoGratuito) + Number(mtoExoneradoOnerosa)).toFixed(6);
+            newData[1][i]['totalInafectos'] = Number((Number(mtoIfafectoBonificacion) + Number(mtoIfafectoOnerosa)).toFixed(6));
+            newData[1][i]['totalExoneradas'] = Number((Number(mtoExoneradoGratuito) + Number(mtoExoneradoOnerosa)).toFixed(6));
+            newData[1][i]['Total'] = Number(newData[1][i]['Total']) - (newData[1][i]['totalInafectos'] + newData[1][i]['totalExoneradas'])
         }
         return newData;
     }
