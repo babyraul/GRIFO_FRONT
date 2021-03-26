@@ -191,10 +191,12 @@ class MovimientoAlmacenLista extends React.Component {
     async calcularOperacionesDeAfectacion(data) {
         let newData = [...data];
         for (let i = 0; i < newData[1].length; i++) {
-            let mtoInafecto = await this.fetchMonto(newData[1][i].IdMovimientoAlmacen, COD_TIPO_AFECTACION.INAFECTO_BONIFICACION);
+            let mtoIfafectoBonificacion = await this.fetchMonto(newData[1][i].IdMovimientoAlmacen, COD_TIPO_AFECTACION.INAFECTO_BONIFICACION);
+            let mtoIfafectoOnerosa = await this.fetchMonto(newData[1][i].IdMovimientoAlmacen, COD_TIPO_AFECTACION.INAFECTO_ONEROSA);
+
             let mtoExoneradoGratuito = await this.fetchMonto(newData[1][i].IdMovimientoAlmacen, COD_TIPO_AFECTACION.EXONERADO_GRATUITO);
             let mtoExoneradoOnerosa = await this.fetchMonto(newData[1][i].IdMovimientoAlmacen, COD_TIPO_AFECTACION.EXONERADO_ONEROSA);
-            newData[1][i]['totalInafectos'] = mtoInafecto;
+            newData[1][i]['totalInafectos'] = mtoIfafectoBonificacion + mtoIfafectoOnerosa;
             newData[1][i]['totalExoneradas'] = mtoExoneradoGratuito + mtoExoneradoOnerosa;
         }
         return newData;
