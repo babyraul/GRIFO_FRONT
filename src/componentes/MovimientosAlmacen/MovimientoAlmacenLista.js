@@ -173,6 +173,7 @@ class MovimientoAlmacenLista extends React.Component {
             const totalOtros = this.calcularTotal(movsOtros);
 
             const newData = await this.calcularOperacionesDeAfectacion(data)
+
             this.setState({
                 loading: false,
                 dataLista: newData,
@@ -196,8 +197,9 @@ class MovimientoAlmacenLista extends React.Component {
 
             let mtoExoneradoGratuito = await this.fetchMonto(newData[1][i].IdMovimientoAlmacen, COD_TIPO_AFECTACION.EXONERADO_GRATUITO);
             let mtoExoneradoOnerosa = await this.fetchMonto(newData[1][i].IdMovimientoAlmacen, COD_TIPO_AFECTACION.EXONERADO_ONEROSA);
-            newData[1][i]['totalInafectos'] = mtoIfafectoBonificacion + mtoIfafectoOnerosa;
-            newData[1][i]['totalExoneradas'] = mtoExoneradoGratuito + mtoExoneradoOnerosa;
+
+            newData[1][i]['totalInafectos'] = (Number(mtoIfafectoBonificacion) + Number(mtoIfafectoOnerosa)).toFixed(6);
+            newData[1][i]['totalExoneradas'] = (Number(mtoExoneradoGratuito) + Number(mtoExoneradoOnerosa)).toFixed(6);
         }
         return newData;
     }
@@ -205,7 +207,7 @@ class MovimientoAlmacenLista extends React.Component {
     async fetchMonto(idMov, codTipo) {
         let res = await fetch(`/api/movimientosalmacen/sum-movs-tipo-afectacion/${idMov}/${codTipo}`)
         let data = await res.json()
-        return data[0].total || 0;
+        return data[0][0].total === null ? 0 : data[0][0].total;
     }
 
     calcularTotal(datos) {
@@ -595,7 +597,6 @@ class MovimientoAlmacenLista extends React.Component {
     }
 
     render() {
-
         if (this.state.error) {
             return `Error: ${this.state.error.message}`;
         }
@@ -883,7 +884,7 @@ class MovimientoAlmacenLista extends React.Component {
                                         Header: 'Total Inafectas',
                                         id: 'totalInafectos',
                                         width: '100',
-                                        accessor: d => d.totalInafectos,
+                                        accessor: d => d['totalInafectos'],
                                         filterMethod: (filter, rows) =>
                                             matchSorter(rows, filter.value, {keys: ["totalInafectos"]}),
                                         filterAll: true,
@@ -893,7 +894,7 @@ class MovimientoAlmacenLista extends React.Component {
                                         Header: 'Total Exoneradas',
                                         id: 'totalExoneradas',
                                         width: '100',
-                                        accessor: d => d.totalExoneradas,
+                                        accessor: d => d['totalExoneradas'],
                                         filterMethod: (filter, rows) =>
                                             matchSorter(rows, filter.value, {keys: ["totalExoneradas"]}),
                                         filterAll: true,
@@ -1019,8 +1020,6 @@ class MovimientoAlmacenLista extends React.Component {
 
             </div>
         );
-        // }
-
     }
 }
 
