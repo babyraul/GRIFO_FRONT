@@ -1,6 +1,7 @@
 import React, {Component} from "react";
 import PagosUI from "./PagosUI";
 import {
+    round,
     BOLETA,
     CARNE_EXTRANJERIA,
     CONTADO,
@@ -10,15 +11,15 @@ import {
     IVAP,
     PAGO_CREDITO,
     PASAPORTE,
+    TIPO_STOCK,
     ESTADO_PREVENTA,
-    round,
     RUC,
     VALE,
 } from "../../Global";
 import jsPDF from "jspdf";
 import {Redirect} from "react-router-dom";
 import printTicket from "./Ticket";
-
+import swal from "sweetalert";
 import "react-moment";
 import moment from "moment";
 import calcularVenta from "../../helpers/calcularVenta";
@@ -28,7 +29,6 @@ import printA4, {crearDocPDF} from "../../helpers/A4";
 import PageLoading from "../../componentes/PageLoading";
 import Modal from "../../componentes/Modal";
 import {CuotasCreditoModal} from "../../componentes/Preventas/CuotasCreditoModal";
-import swal from "sweetalert";
 
 class Pagos extends Component {
     constructor(props) {
@@ -363,9 +363,19 @@ class Pagos extends Component {
     }
 
     handleTipoComprobante(TipoComprobante) {
-        this.setState({
-            TipoComprobante: TipoComprobante,
-        });
+        let contieneConComprobante = [...this.state.detallePreventa]
+            .filter(d => d.IdTipoStock === TIPO_STOCK.CON_COMPROBANTE).length;
+        if (contieneConComprobante && this.state.TipoComprobante === VALE)
+            swal({
+                title: "Alerta de venta",
+                text: "Revise sus productos",
+                icon: "warning",
+                buttons: "Ok"
+            });
+        else
+            this.setState({
+                TipoComprobante: TipoComprobante,
+            });
     }
 
     async handleDescuento(e) {

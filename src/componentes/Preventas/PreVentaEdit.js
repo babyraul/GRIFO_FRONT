@@ -470,23 +470,16 @@ class PreVentaEdit extends React.Component {
             await fetch(`/api/preVentas/traerCliente/${DNI}`)
                 .then(res => res.json())
                 .then(data => {
-
                     this.setState({
-                        /**SI EXISTE EL CLIENTE ES = A DATA[0] Y SI NO, ES 0*/
                         dataCliente: data[0] ? data[0] : 0,
                         IdCliente: data[0] ? data[0].IdCliente : 0,
-                        /**VACIA LA LISTA DE PRODUCTOS POR CLIENTE PARA LUEGO
-                         * VOLVERLA A LLENAR CON EL NUEVO IDCLIENTE A TRAER
-                         */
                         StockPorCliente: []
                     });
                     if (data[0]) {
                         this.ActualizarPreventaClienteInDB(data[0].IdCliente)
-
                     }
                     this.getProductosPorCliente()
                 });
-            //console.log(this.state.dataCliente)
         } catch (error) {
             this.setState({
                 loading: false,
@@ -496,7 +489,6 @@ class PreVentaEdit extends React.Component {
     }
 
     ActualizarPreventaClienteInDB = async (IdCliente) => {
-        //console.log(IdCliente,this.state.IdPreventa)
         try {
             await fetch(`/api/preVentas/PreventaUpdateCliente/${this.state.IdPreventa}`, {
                 method: "PUT",
@@ -549,7 +541,6 @@ class PreVentaEdit extends React.Component {
     }
 
     getBotonTipoComprobante = (IdTipoDocumentoSunat, NombreDocSunat) => {
-        /********LOS BOTONES DE BOLETA Y FACTURA SE MUESTRAN NORMAL**** */
         if (IdTipoDocumentoSunat != FACTURA) {
             return (
                 <React.Fragment>
@@ -589,11 +580,6 @@ class PreVentaEdit extends React.Component {
             }
         }
     }
-
-    /* ***********************************************
-     * ********FUNCIONES PARA EL MODAL *************
-     * *****************INICIO*********************
-     * ***********************************************/
 
     handleOpenModal() {
         this.setState({
@@ -656,7 +642,6 @@ class PreVentaEdit extends React.Component {
     }
 
     GetCliente = (cliente) => {
-        //console.log(cliente)
         this.handleCloseBuscar()
         this.setState({
             Documento: cliente.NroTipoDocumento
@@ -664,19 +649,23 @@ class PreVentaEdit extends React.Component {
         this.TraerClientePorDoc(cliente.NroTipoDocumento)
             .then(() => {
                 if (this.state.RUSS == "Inactivo") {
-                    if (this.state.dataCliente.IdTipoDocumento === 1 || this.state.dataCliente.IdTipoDocumento === 7) {
-                        this.setState({
-                            IdTipoDocumentoSunat: BOLETA,
-                            filtroTipoStock: 1,
-                            checkfiltroTipoStock: true
-                        })
-                    } else {
-                        this.setState({
-                            IdTipoDocumentoSunat: FACTURA,
-                            filtroTipoStock: 1,
-                            checkfiltroTipoStock: true
-                        })
+
+                    if (this.state.IdTipoDocumentoSunat !== VALE) {
+                        if (this.state.dataCliente.IdTipoDocumento === 1 || this.state.dataCliente.IdTipoDocumento === 7) {
+                            this.setState({
+                                IdTipoDocumentoSunat: BOLETA,
+                                filtroTipoStock: 1,
+                                checkfiltroTipoStock: true
+                            })
+                        } else {
+                            this.setState({
+                                IdTipoDocumentoSunat: FACTURA,
+                                filtroTipoStock: 1,
+                                checkfiltroTipoStock: true
+                            })
+                        }
                     }
+
                 }
             })
     }
@@ -686,17 +675,6 @@ class PreVentaEdit extends React.Component {
             statusModalSearchCliente: false
         })
     }
-
-    /* ***********************************************
-    * ********FUNCIONES PARA EL MODAL *************
-    * *****************FIN************************
-    * ***********************************************/
-
-
-    /* ***********************************************
-     * FUNCIONES PARA EL TECLADO NUMERICO EN PANTALLA
-     * *****************INICIO*********************
-     * ***********************************************/
 
     onChangeAll = inputObj => {
         //console.log(typeof inputObj.Cantidad)
@@ -1088,9 +1066,6 @@ class PreVentaEdit extends React.Component {
         }
     }
 
-    /**************************************************************************** */
-    /**ACTUALIZA EL STOCK COMPROMETIDO PREVENTA SEGUN LA VARIACION EN LA CANTIDAD */
-    /**************************************************************************** */
     ActualizarStockComprometidoPreventa = async (item, variacionStock) => {
         //console.log(item)
         const listaProducto = this.state.dataProductos.productos
@@ -1131,7 +1106,6 @@ class PreVentaEdit extends React.Component {
         }
     }
 
-    /**SELECT DE PRECIOS */
     PrecioChange = (e, item) => {
         //console.log(item)
         const listaItems = this.state.detallePreventa.detalleItem
@@ -1696,8 +1670,7 @@ class PreVentaEdit extends React.Component {
     }
 
     render() {
-        if (this.state.loading === true/*this.state.dataProductos.productos.length===0 && this.state.dataDetalle.respuesta.length===0*/) {
-            // console.log(this.state.dataProductos.productos)
+        if (this.state.loading === true) {
             return (
                 <React.Fragment>
                     <div>
@@ -1780,15 +1753,6 @@ class PreVentaEdit extends React.Component {
                                     />
 
                                     <div className="PreVBuscarProducto">
-                                        {/* <button
-                                    onClick={this.handleOpenModal}
-                                    type="button"
-                                    className="btn btn-outline-info btn-sm mr-2"
-                                    title="Seleccionar Almacén"
-                                    style={{alignSelf:"center"}}
-                                >
-                                    <i className="fa fa-warehouse" title="Seleccionar Almacén"></i>
-                                </button> */}
 
                                         <input type="text"
                                                placeholder="Buscar Producto"
