@@ -97,7 +97,6 @@ class MovimientoAlmacenLista extends React.Component {
             swPrincipal: 1,
             accion: 'Nuevo',
         })
-
     }
 
     cambiarAccion = (a) => {
@@ -117,7 +116,6 @@ class MovimientoAlmacenLista extends React.Component {
             },
             idMovAlmacen: reg.IdMovimientoAlmacen
         })
-
     }
 
     crearOrdenCompra = async () => {
