@@ -20,7 +20,8 @@ class StockInicialSC extends React.Component {
             isLoading: true,
             error: null,
             IdProducto: null,
-            stockInicial: ""
+            stockInicial: "",
+            disableButton: false
         }
         this.handleChange = this.handleChange.bind(this)
         this.getProductos = this.getProductos.bind(this)
@@ -59,6 +60,7 @@ class StockInicialSC extends React.Component {
 
     async AddMA(item) {
         if (item.Stock > 0) {
+            this.setState({disableButton: true});
             try {
                 const config = {
                     method: 'POST',
@@ -84,16 +86,13 @@ class StockInicialSC extends React.Component {
                 };
                 const responseMA = await fetch(`/api/movimientosalmacen/add/`, config);
                 const rpta = await responseMA.json();
-
-
                 this.AddDetalleMA(parseInt(rpta[0][0][0].estado), item)
-
             } catch (error) {
                 this.setState({
                     isLoading: false,
+                    disableButton: false,
                     error: error,
                 });
-                console.log(error)
             }
         }
     }
@@ -122,12 +121,11 @@ class StockInicialSC extends React.Component {
             };
             const response = await fetch(`/api/movimientosalmacen/detallemovimiento/add/`, config);
             const rpta = await response.json();
-
             this.AddStock(item)
-
         } catch (error) {
             this.setState({
                 isLoading: false,
+                disableButton: false,
                 error: error,
             });
             console.log(error)
@@ -148,12 +146,12 @@ class StockInicialSC extends React.Component {
                         "Content-Type": "application/json"
                     }
                 })
-
                 this.ProductoConStockInicial(item)
             } catch (error) {
                 this.setState({
                     isloading: false,
                     error: error,
+                    disableButton: false,
                 });
                 console.log(error)
             }
@@ -161,7 +159,6 @@ class StockInicialSC extends React.Component {
     }
 
     async ProductoConStockInicial(item) {
-        this.setState({isLoading: false, error: null});
         try {
             let res = await fetch(`/api/productos/editProdStockInicial`, {
                 method: "PUT",
@@ -173,14 +170,14 @@ class StockInicialSC extends React.Component {
                     "Content-Type": "application/json"
                 }
             })
-
+            this.setState({disableButton: false})
             window.location.reload()
         } catch (error) {
             this.setState({
                 isloading: false,
                 error: error,
+                disableButton: false
             });
-            console.log(error)
         }
     }
 
@@ -232,7 +229,6 @@ class StockInicialSC extends React.Component {
             )
         } else {
             const data = this.state.data.productos
-            // console.log(data)
             return (
                 <React.Fragment>
                     <div className="ProcesarBoton mt-1">
@@ -254,6 +250,7 @@ class StockInicialSC extends React.Component {
                                     data={data}
                                     renderEditable={this.renderEditable}
                                     AddMA={this.AddMA}
+                                    disableButton={this.state.disableButton}
                                 />
                             </div>
                         </div>

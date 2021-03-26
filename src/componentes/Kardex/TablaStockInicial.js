@@ -2,15 +2,15 @@ import React from "react";
 import ReactTable from "react-table";
 import "react-table/react-table.css";
 import matchSorter from "match-sorter";
-import { BotonLetras, BotonUp, BotonCancelar } from "../Plantillas/Botones.js";
-import { notificationStockInicial } from "./KardexNotify.js";
+import {BotonLetras, BotonUp, BotonCancelar} from "../Plantillas/Botones.js";
+import {notificationStockInicial} from "./KardexNotify.js";
 import "react-moment";
 import moment from "moment";
 
 class TablaStockInicial extends React.Component {
 
     render() {
-        return(
+        return (
             <ReactTable
                 data={this.props.data}
                 filterable
@@ -23,10 +23,10 @@ class TablaStockInicial extends React.Component {
                         id: "Codigo",
                         // accessor: "Codigo",
                         headerClassName: "",
-                        width:100,
+                        width: 100,
                         accessor: d => d.Codigo,
                         filterMethod: (filter, rows) =>
-                            matchSorter(rows, filter.value, { keys: ["Codigo"] }),
+                            matchSorter(rows, filter.value, {keys: ["Codigo"]}),
                         filterAll: true
                     },
                     {
@@ -34,10 +34,10 @@ class TablaStockInicial extends React.Component {
                         id: "Nombre",
                         // accessor: "Nombre",
                         headerClassName: "",
-                        width:300,
+                        width: 300,
                         accessor: d => d.Nombre,
                         filterMethod: (filter, rows) =>
-                            matchSorter(rows, filter.value, { keys: ["Nombre"] }),
+                            matchSorter(rows, filter.value, {keys: ["Nombre"]}),
                         filterAll: true
                     },
                     {
@@ -45,32 +45,40 @@ class TablaStockInicial extends React.Component {
                         id: "Precio",
                         // accessor: "Precio",
                         headerClassName: "",
-                        width:100,
+                        width: 100,
                         accessor: d => d.Precio,
-                        Cell:this.props.renderEditable
+                        Cell: this.props.renderEditable
                     },
                     {
-                        filterable:false,
+                        filterable: false,
                         Header: "Cantidad",
                         id: "Stock",
                         // accessor: "Stock",
                         headerClassName: "",
-                        width:100,
+                        width: 100,
                         accessor: d => d.Stock,
-                        Cell:this.props.renderEditable
+                        Cell: this.props.renderEditable
                     },
                     {
                         Header: "",
-                        filterable:false,
+                        filterable: false,
                         headerClassName: "",
-                        width:80,
+                        width: 80,
                         Cell: original => {
                             return (
-                            <BotonUp
-                                title="Agregar Stock Inicial"
-                                onClick={()=>this.props.AddMA(original.original)
-                                    .then(()=>notificationStockInicial())}
-                            />
+                                this.props.disableButton ? (
+                                        <button className="btn btn-primary" type="button" disabled>
+                                            <span className="spinner-border spinner-border-sm" role="status"
+                                                  aria-hidden="true"/>
+                                            <span className="sr-only">Cargando...</span>
+                                        </button>
+                                    ) :
+                                    (<BotonUp
+                                        title="Agregar Stock Inicial"
+                                        onClick={() => this.props.AddMA(original.original)
+                                            .then(() => notificationStockInicial())}
+                                    />)
+
                             );
                         }
                     }
