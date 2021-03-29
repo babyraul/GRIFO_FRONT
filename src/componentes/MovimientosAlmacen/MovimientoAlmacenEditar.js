@@ -4,6 +4,7 @@ import swal from "sweetalert";
 import PageLoading from '../PageLoading';
 
 import {calcularVenta} from "../../helpers/calcularVenta";
+import {COD_TIPO_AFECTACION} from "../../Global";
 
 class MovimientoAlmacenEditar extends React.Component {
 
@@ -44,7 +45,6 @@ class MovimientoAlmacenEditar extends React.Component {
                 IdLote: null,
                 IdStock: null,
 
-                //datos item seleccionado
                 id_SelectSearch: null,
                 Precio: 0.00,
                 Cantidad: 0.00,
@@ -58,13 +58,14 @@ class MovimientoAlmacenEditar extends React.Component {
                 vSubTotal: 0.00,
                 vIGV: 0.00,
 
-                nroSerie: ""
+                nroSerie: "",
+                totalExoneradas: 0,
+                totalInafectas: 0
             }
         }
     }
 
     componentDidMount() {
-        //debugger
         this.inicio()
     }
 
@@ -73,14 +74,13 @@ class MovimientoAlmacenEditar extends React.Component {
         await this.listaTipoDocumentosSunat()
         await this.listaProductos()
         await this.listaProveedores();
-        if (this.props.accion == 'Editar') {
+        if (this.props.accion === 'Editar') {
             await this.traerMovimientoAlmacenPorId();
             await this.listaDetalleMovimientoAlmacen()
         }
     }
 
     listaTipoMovimiento = async () => {
-        ////debugger
         this.setState({loading: true, error: null});
         try {
             const response = await fetch("/api/movimientosalmacen/tipomovimiento/list");
@@ -104,14 +104,12 @@ class MovimientoAlmacenEditar extends React.Component {
     }
 
     listaTipoTransaccion = async (id) => {
-        //debugger
         this.setState({loading: true, error: null});
         try {
             const response = await fetch(`/api/movimientosalmacen/tipotransaccion/list/${id}`);
             const data = await response.json();
             if (data) {
                 this.setState({
-                    // loading: false,
                     dataTipoTransaccion: data[1],
                     form: {
                         ...this.state.form,
@@ -176,6 +174,7 @@ class MovimientoAlmacenEditar extends React.Component {
 
     TributosInProductos = async (detalle) => {
         let newDetalle = [...detalle];
+        
         newDetalle.sort((a, b) => {
             if (a.IdDetalleMovimientosAlmacen <= b.IdDetalleMovimientosAlmacen)
                 return 1;
@@ -255,7 +254,6 @@ class MovimientoAlmacenEditar extends React.Component {
                     SubTotal: obj[1][0].SubTotal,
                     IGV: obj[1][0].IGV,
                     Total: obj[1][0].Total,
-
                     nroSerie: serie
                 }
             });
@@ -620,8 +618,6 @@ class MovimientoAlmacenEditar extends React.Component {
                     }
                 });
                 const rpta = await response.json();
-                //debugger
-
                 if (rpta) {
                     await this.listaDetalleMovimientoAlmacen();
                     swal({
@@ -630,7 +626,7 @@ class MovimientoAlmacenEditar extends React.Component {
                         icon: 'success'
                     })
                 }
-                console.log(rpta);
+
             }
         } catch (error) {
             this.setState({
@@ -701,7 +697,7 @@ class MovimientoAlmacenEditar extends React.Component {
     };
 
     calcularTotales(items) {
-        var lista = items.map(item => {
+        let lista = items.map(item => {
             const {
                 Cantidad,
                 Precio,
@@ -714,9 +710,10 @@ class MovimientoAlmacenEditar extends React.Component {
                 Cantidad: parseFloat(Cantidad),
                 Gratuito: 0,
                 Descuento: 0,
-                IdAfectacionIgv: 1
+                IdAfectacionIgv: 1,
+                codAfectIgv: item.codAfectIgv,
             })
-        })
+        });
 
         const detalle = {
             Items: lista
@@ -724,9 +721,19 @@ class MovimientoAlmacenEditar extends React.Component {
 
         const totalesMA = calcularVenta(detalle);
 
+        let totalExoneradas = [...lista].filter(l => l.codAfectIgv === COD_TIPO_AFECTACION.EXONERADO_ONEROSA
+            || l.codAfectIgv === COD_TIPO_AFECTACION.EXONERADO_GRATUITO).map(l => l.PrecioVenta * l.Cantidad)
+            .reduce((a, b) => a + b, 0);
+
+        let totalInafectas = [...lista].filter(l => l.codAfectIgv === COD_TIPO_AFECTACION.INAFECTO_ONEROSA
+            || l.codAfectIgv === COD_TIPO_AFECTACION.INAFECTO_BONIFICACION).map(l => l.PrecioVenta * l.Cantidad)
+            .reduce((a, b) => a + b, 0);
+
         this.setState({
             form: {
                 ...this.state.form,
+                totalExoneradas: totalExoneradas,
+                totalInafectas: totalInafectas,
                 vSubTotal: totalesMA.Gravadas,
                 vIGV: totalesMA.IGV,
                 vTotal: totalesMA.Total,
@@ -755,11 +762,9 @@ class MovimientoAlmacenEditar extends React.Component {
 
 
     render() {
-        ////debugger
         if (this.state.error) {
             return `Error: ${this.state.error.message}`;
         }
-
         if (
             (this.state.loading === true && this.state.dataTipoMovimiento.length === 0) ||
             (this.state.loading === true && this.state.dataListaProductos.length === 0) ||
@@ -768,7 +773,7 @@ class MovimientoAlmacenEditar extends React.Component {
             (this.state.loading === true && this.state.dataDetalleMovimientoAlmacen.length === 0)
         ) {
             return <div>
-                <hr width="1024px"></hr>
+                <hr width="1024px"/>
                 <PageLoading/>
             </div>
         }
