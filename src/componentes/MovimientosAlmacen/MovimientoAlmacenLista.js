@@ -92,12 +92,12 @@ class MovimientoAlmacenLista extends React.Component {
     }
 
     handleClickNuevo = async (e) => {
+        window.sessionStorage.clear();
         this.setState({
             modalIsOpen: true,
             swPrincipal: 1,
             accion: 'Nuevo',
         })
-
     }
 
     cambiarAccion = (a) => {
@@ -117,7 +117,6 @@ class MovimientoAlmacenLista extends React.Component {
             },
             idMovAlmacen: reg.IdMovimientoAlmacen
         })
-
     }
 
     crearOrdenCompra = async () => {
@@ -198,8 +197,13 @@ class MovimientoAlmacenLista extends React.Component {
             let mtoExoneradoGratuito = await this.fetchMonto(newData[1][i].IdMovimientoAlmacen, COD_TIPO_AFECTACION.EXONERADO_GRATUITO);
             let mtoExoneradoOnerosa = await this.fetchMonto(newData[1][i].IdMovimientoAlmacen, COD_TIPO_AFECTACION.EXONERADO_ONEROSA);
 
-            newData[1][i]['totalInafectos'] = (Number(mtoIfafectoBonificacion) + Number(mtoIfafectoOnerosa)).toFixed(6);
-            newData[1][i]['totalExoneradas'] = (Number(mtoExoneradoGratuito) + Number(mtoExoneradoOnerosa)).toFixed(6);
+            newData[1][i]['totalInafectos'] = Number((Number(mtoIfafectoBonificacion) + Number(mtoIfafectoOnerosa)).toFixed(6));
+            newData[1][i]['totalExoneradas'] = Number((Number(mtoExoneradoGratuito) + Number(mtoExoneradoOnerosa)).toFixed(6));
+            
+            let tmpTotal = Number(newData[1][i]['Total']) - (newData[1][i]['totalInafectos'] + newData[1][i]['totalExoneradas'])
+            let base = tmpTotal / 1.18;
+            let igv = base * 0.18;
+            newData[1][i]['Total'] = base + igv + newData[1][i]['totalExoneradas'] + newData[1][i]['totalInafectos'];
         }
         return newData;
     }
@@ -959,7 +963,6 @@ class MovimientoAlmacenLista extends React.Component {
                                 ]
                             },
                         ]}
-
                         defaultPageSize={10}
                         className="-striped -highlight"
                         showPageJump={false}
