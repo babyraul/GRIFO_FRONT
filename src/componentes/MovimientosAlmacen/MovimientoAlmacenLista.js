@@ -92,6 +92,7 @@ class MovimientoAlmacenLista extends React.Component {
     }
 
     handleClickNuevo = async (e) => {
+        window.sessionStorage.clear();
         this.setState({
             modalIsOpen: true,
             swPrincipal: 1,
@@ -198,7 +199,11 @@ class MovimientoAlmacenLista extends React.Component {
 
             newData[1][i]['totalInafectos'] = Number((Number(mtoIfafectoBonificacion) + Number(mtoIfafectoOnerosa)).toFixed(6));
             newData[1][i]['totalExoneradas'] = Number((Number(mtoExoneradoGratuito) + Number(mtoExoneradoOnerosa)).toFixed(6));
-            newData[1][i]['Total'] = Number(newData[1][i]['Total']) - (newData[1][i]['totalInafectos'] + newData[1][i]['totalExoneradas'])
+            
+            let tmpTotal = Number(newData[1][i]['Total']) - (newData[1][i]['totalInafectos'] + newData[1][i]['totalExoneradas'])
+            let base = tmpTotal / 1.18;
+            let igv = base * 0.18;
+            newData[1][i]['Total'] = base + igv + newData[1][i]['totalExoneradas'] + newData[1][i]['totalInafectos'];
         }
         return newData;
     }
@@ -958,7 +963,6 @@ class MovimientoAlmacenLista extends React.Component {
                                 ]
                             },
                         ]}
-
                         defaultPageSize={10}
                         className="-striped -highlight"
                         showPageJump={false}

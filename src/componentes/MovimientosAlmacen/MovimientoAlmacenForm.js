@@ -52,7 +52,7 @@ class MovimientoAlmacenForm extends React.Component {
         let totalInafectas = Number(this.props.form.totalInafectas.toFixed(2));
         let tmpTotal = this.props.form.vTotal - (totalExoneradas + totalInafectas)
 
-        let base = tmpTotal - tmpTotal * 0.18;
+        let base = tmpTotal / 1.18;
         let igv = base * 0.18;
         let total = base + igv + totalExoneradas + totalInafectas;
 
