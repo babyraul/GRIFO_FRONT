@@ -72,7 +72,7 @@ class turnosDetalleList extends React.Component{
             })
             console.log(data)
             await this.getMontosEntradasSalidas();
-            
+
         }catch(error){
             this.setState({loading: false, error: error})
         }
@@ -93,10 +93,10 @@ class turnosDetalleList extends React.Component{
             data.letrasMonedaPlural="CENTIMOS";
             data.letrasMonedaSingular="CENTIMO";
         }
-       
+
         if (data.centavos > 0)
           data.letrasCentavos = "CON " + this.NumeroALetras(data.centavos,true);
-       
+
         if(data.enteros == 0)
           return "CERO " + data.letrasMonedaPlural + " " + data.letrasCentavos;
         if (data.enteros == 1)
@@ -106,7 +106,7 @@ class turnosDetalleList extends React.Component{
       }//NumeroALetras()
 
       Unidades(num){
- 
+
         switch(num)
         {
           case 1: return "UN";
@@ -119,15 +119,15 @@ class turnosDetalleList extends React.Component{
           case 8: return "OCHO";
           case 9: return "NUEVE";
         }
-       
+
         return "";
       }
-       
+
        Decenas(num){
-       
+
         var decena = Math.floor(num/10);
         var unidad = num - (decena * 10);
-       
+
         switch(decena)
         {
           case 1:
@@ -157,19 +157,19 @@ class turnosDetalleList extends React.Component{
           case 0: return this.Unidades(unidad);
         }
       }//Unidades()
-       
+
        DecenasY(strSin, numUnidades){
         if (numUnidades > 0)
           return strSin + " Y " + this.Unidades(numUnidades)
-       
+
         return strSin;
       }//DecenasY()
-       
+
        Centenas(num){
-       
+
         var centenas = Math.floor(num / 100);
         var decenas = num - (centenas * 100);
-       
+
         switch(centenas)
         {
           case 1:
@@ -185,57 +185,57 @@ class turnosDetalleList extends React.Component{
           case 8: return "OCHOCIENTOS " + this.Decenas(decenas);
           case 9: return "NOVECIENTOS " + this.Decenas(decenas);
         }
-       
+
         return this.Decenas(decenas);
       }//Centenas()
-       
+
        Seccion(num, divisor, strSingular, strPlural){
         var cientos = Math.floor(num / divisor)
         var resto = num - (cientos * divisor)
-       
+
         var letras = "";
-       
+
         if (cientos > 0)
           if (cientos > 1)
             letras = this.Centenas(cientos) + " " + strPlural;
           else
             letras = strSingular;
-       
+
         if (resto > 0)
           letras += "";
-       
+
         return letras;
       }//Seccion()
-       
+
        Miles(num){
         var divisor = 1000;
         var cientos = Math.floor(num / divisor)
         var resto = num - (cientos * divisor)
-       
+
         var strMiles = this.Seccion(num, divisor, "MIL", "MIL");
         var strCentenas = this.Centenas(resto);
-       
+
         if(strMiles == "")
           return strCentenas;
-       
+
         return strMiles + " " + strCentenas;
-       
+
         //return Seccion(num, divisor, "UN MIL", "MIL") + " " + Centenas(resto);
       }//Miles()
-       
+
        Millones(num){
         var divisor = 1000000;
         var cientos = Math.floor(num / divisor)
         var resto = num - (cientos * divisor)
-       
+
         var strMillones = this.Seccion(num, divisor, "UN MILLON", "MILLONES");
         var strMiles = this.Miles(resto);
-       
+
         if(strMillones == "")
           return strMiles;
-       
+
         return strMillones + " " + strMiles;
-       
+
         //return Seccion(num, divisor, "UN MILLON", "MILLONES") + " " + Miles(resto);
       }//Millones()
 
@@ -249,7 +249,7 @@ class turnosDetalleList extends React.Component{
                 dataPdf: data
             })
             await this.obtenerMovimientos(IdTurnoCaja)
-            // console.log("Info de pdf --------- ",data[0]) //Posicion [1] = boletas, facturas, etc; Posicion [2] = vales; Se debe recorrer con un map.        
+            // console.log("Info de pdf --------- ",data[0]) //Posicion [1] = boletas, facturas, etc; Posicion [2] = vales; Se debe recorrer con un map.
         }catch(error){
             this.setState({loading: false, error: error})
         }
@@ -261,18 +261,18 @@ class turnosDetalleList extends React.Component{
         this.state.data.movCajas.map((obj)=>{
             if (obj.Tipo == "Entrada"){
                 sumEntTemp = sumEntTemp + obj.Monto
-                
+
             } else if (obj.Tipo == "Salida") {
                 sumSalTemp = sumSalTemp + obj.Monto
             }
         })
         //Aqui suma el doble - WARNING ¿Pasar a -Verificar turno-? - No se debe realizar la suma de monto inicial y montos entr y salds cada vez que se verifica
-        
+
             this.setState({
                 MontoEntradas: sumEntTemp,
                 MontoSalidas: sumSalTemp
             })
-        
+
         /*console.log('MF: ',this.state.MontoFinalTotal,' = ',
                     'MFES: ', this.state.MontoFinalEfectivoSistema ,' + ',
                     'MFTMC: ',this.state.MontoFinalTarjetaMasterCardSistema ,' + ',
@@ -300,11 +300,11 @@ class turnosDetalleList extends React.Component{
         });
 
         let nombreArchivo = `${item.FechaFin}` + "-" + `${this.state.dataPdf[0][0][0].NombreCaja}`; //Nombre del archivo (fecha + nombre caja)
-        
+
 
         const pageHeight = doc.internal.pageSize.height || doc.internal.pageSize.getHeight();
         const pageWidth =  doc.internal.pageSize.width || doc.internal.pageSize.getWidth();
-        
+
         const logoP = loadLogoByRUC(this.state.dataPdf[0][0][0].Ruc,'logo');
         const logo = await logoP;
         doc.addImage(logo, "JPEG", 9, 5,  60, 18);
@@ -322,7 +322,7 @@ class turnosDetalleList extends React.Component{
             null,
             1
         );
-    
+
         // const ComprobanteSection endY new Section(
         //     doc,
         //     29,
@@ -330,7 +330,7 @@ class turnosDetalleList extends React.Component{
         //     ComprobanteStyle,
         //     ComprobanteSection.width
         // );
-        
+
         ComprobanteSection.write(["CIERRE DE CAJA".toUpperCase(),`${this.state.dataPdf[0][0][0].NombreCaja}`.toUpperCase()]); //mostrar dos string en el mismo write
         ComprobanteSection.drawBorder(false,true);
 
@@ -351,7 +351,7 @@ class turnosDetalleList extends React.Component{
 
         EmpresaTittleSection.write(`${this.state.dataPdf[0][0][0].Ruc}`);
         EmpresaTittleSection.write(`${this.state.dataPdf[0][0][0].RazonSocial}`.toUpperCase());
-        
+
         const EmpresaDataStyle = new Style(7, "normal", 1);
         const EmpresaDataSection = new Section(
           doc,
@@ -371,13 +371,13 @@ class turnosDetalleList extends React.Component{
           usuarioStyle,
           EmpresaDataSection.width
         );
-       
+
         usuarioSection.write(`FECHA DE EMISIÓN: ${item.FechaFin}`);
         usuarioSection.write(`USUARIO: ${this.state.dataPdf[0][0][0].Usuario}`);
         usuarioSection.write(`EMPLEADO: ${this.state.dataPdf[0][0][0].nomEmpleado}`);
         usuarioSection.write(` `);
 
-        // doc.setDrawColor(0, 0, 0); 
+        // doc.setDrawColor(0, 0, 0);
         // doc.line(4, usuarioSection.endY, 76, usuarioSection.endY); supervisor
 
         const MontosStyle = new Style(10, "bold", 1.3, 'center');
@@ -393,7 +393,7 @@ class turnosDetalleList extends React.Component{
 
         MontosSection.write(`            TIPO                             MONTO`);
         MontosSection.drawBorder(false,true);
-        // doc.setDrawColor(0, 0, 0); 
+        // doc.setDrawColor(0, 0, 0);
         // doc.line(4, MontosSection.endY, 76, MontosSection.endY);
 
         const TipoMontoNumberStyle = new Style(9, "normal", 1, 'right');
@@ -416,41 +416,41 @@ class turnosDetalleList extends React.Component{
         // console.log(item.MontoVentasEfectivoSistema)
         let MontoVentasEfectivoSistema = item.MontoFinalEfectivoSistema - item.MontoInicial
         let MontoVentasContadoTotalSistema = parseFloat(MontoVentasEfectivoSistema) + parseFloat(item.MontoFinalTarjetaMasterCardSistema) + parseFloat(item.MontoFinalTarjetaVisaSistema) + parseFloat(item.MontoFinalTarjetaAmericanSistema) + parseFloat(item.MontoFinalOtraTarjetaSistema)
-        
-        
-        
+
+
+
         let TOTAL = parseFloat(MontoVentasContadoTotalSistema) + parseFloat(item.MontoFinalCreditoSistema)
         TipoMontoTextoSection.write(`${MontoVentasEfectivoSistema != 0 ? "Ventas Efectivo            "+this.state.dataPdf[0][0][0].Simbolo : ''}`); //Ventas Efectivo            ${this.state.dataPdf[0][0][0].Simbolo}
         TipoMontoNumberSection.write(`${MontoVentasEfectivoSistema != 0 ? (MontoVentasEfectivoSistema).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2}) : ''}`);
-        
+
         TipoMontoTextoSection.write(`${item.MontoFinalTarjetaMasterCardSistema != 0 ? "T. MasterCard              "+this.state.dataPdf[0][0][0].Simbolo:''}`);
         TipoMontoNumberSection.write(`${item.MontoFinalTarjetaMasterCardSistema != 0 ? (parseFloat(item.MontoFinalTarjetaMasterCardSistema)).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2}):''}`);
-        
+
         TipoMontoTextoSection.write(`${item.MontoFinalTarjetaVisaSistema != 0 ? "T. Visa                          "+this.state.dataPdf[0][0][0].Simbolo:''}`);
         TipoMontoNumberSection.write(`${item.MontoFinalTarjetaVisaSistema != 0 ? (parseFloat(item.MontoFinalTarjetaVisaSistema)).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2}):''}`);
-        
+
         TipoMontoTextoSection.write(`${item.MontoFinalTarjetaAmericanSistema != 0 ? "T. American                  "+this.state.dataPdf[0][0][0].Simbolo:''}`);
         TipoMontoNumberSection.write(`${item.MontoFinalTarjetaAmericanSistema != 0 ? (parseFloat(item.MontoFinalTarjetaAmericanSistema)).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2}):''}`);
 
         TipoMontoTextoSection.write(`${item.MontoFinalOtraTarjetaSistema != 0 ? "Otra Tarjeta                  "+this.state.dataPdf[0][0][0].Simbolo:''}`);
         TipoMontoNumberSection.write(`${item.MontoFinalOtraTarjetaSistema != 0 ? (parseFloat(item.MontoFinalOtraTarjetaSistema)).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2}):''}`);
 
-        TipoMontoTextoSection.write(` `); 
-        TipoMontoNumberSection.write(` `); 
-        
+        TipoMontoTextoSection.write(` `);
+        TipoMontoNumberSection.write(` `);
+
         TipoMontoTextoSection.write(`${MontoVentasContadoTotalSistema != 0 ? "Ventas Contado           "+this.state.dataPdf[0][0][0].Simbolo:''}`);
         TipoMontoNumberSection.write(`${MontoVentasContadoTotalSistema != 0 ? (parseFloat(MontoVentasContadoTotalSistema)).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2}):''}`);
 
         TipoMontoTextoSection.write(`${item.MontoFinalCreditoSistema != 0 ? "Ventas Crédito             "+this.state.dataPdf[0][0][0].Simbolo:''}`);
         TipoMontoNumberSection.write(`${item.MontoFinalCreditoSistema != 0 ? (parseFloat(item.MontoFinalCreditoSistema)).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2}):''}`);
 
-        TipoMontoTextoSection.write(` `); 
-        TipoMontoNumberSection.write(` `); 
+        TipoMontoTextoSection.write(` `);
+        TipoMontoNumberSection.write(` `);
 
         TipoMontoTextoSection.write(`${TOTAL != 0 ? "TOTAL VENTAS          "+this.state.dataPdf[0][0][0].Simbolo:''}`);
         TipoMontoNumberSection.write(`${TOTAL != 0 ? (parseFloat(TOTAL)).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2}):''}`);
 
-        // TipoMontoNumberSection.write(`Son          ${this.state.dataPdf[0][0][0].Simbolo} ${this.numeroALetras(TOTAL)}`); 
+        // TipoMontoNumberSection.write(`Son          ${this.state.dataPdf[0][0][0].Simbolo} ${this.numeroALetras(TOTAL)}`);
 
         const TotalStyle = new Style(8, "normal", 1);
         const TotalSection = new Section(
@@ -462,13 +462,13 @@ class turnosDetalleList extends React.Component{
         );
 
         //TotalSection.write(`T. CONTADO                           ${(this.state.MontoFinalTotal).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2})}`);
-       
-        // doc.setDrawColor(0, 0, 0); 
+
+        // doc.setDrawColor(0, 0, 0);
         // doc.line(4, TotalSection.endY, 76, TotalSection.endY);
 
-        TotalSection.write(`${TOTAL != 0 ? "SON "+this.NumeroALetras(parseFloat(TOTAL)):'No se realizaron Ventas'}`); 
+        TotalSection.write(`${TOTAL != 0 ? "SON "+this.NumeroALetras(parseFloat(TOTAL)):'No se realizaron Ventas'}`);
 
-        // doc.setDrawColor(0, 0, 0); 
+        // doc.setDrawColor(0, 0, 0);
         // doc.line(4, TotalSection.endY, 76, TotalSection.endY);
 
         const EfectivoEnCajaStyle = new Style(10, "bold", 1,'center');
@@ -507,18 +507,18 @@ class turnosDetalleList extends React.Component{
 
         DatosTextoSection.write(`${item.MontoInicial != 0 ? "Monto Inicial                 "+this.state.dataPdf[0][0][0].Simbolo:''}`);
         DatosNumberSection.write(`${item.MontoInicial != 0 ? (parseFloat(item.MontoInicial)).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2}):''}`);
-        
+
         DatosTextoSection.write(`${this.state.MontoEntradas != 0 ? "Entradas                       "+this.state.dataPdf[0][0][0].Simbolo:''}`);
         DatosNumberSection.write(`${this.state.MontoEntradas != 0 ? (parseFloat(this.state.MontoEntradas)).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2}):''}`);
 
         DatosTextoSection.write(`${this.state.MontoSalidas != 0 ? "Salidas                          "+this.state.dataPdf[0][0][0].Simbolo:''}`);
         DatosNumberSection.write(`${this.state.MontoSalidas != 0 ? (parseFloat(this.state.MontoSalidas)).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2}):''}`);
 
-        
+
 
         //DatosTextoSection.write(`Efectivo                              ${this.state.dataPdf[0][0][0].Simbolo}${(this.state.MontoFinalEfectivoSistema).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2})}`);
         //DatosNumberSection.write(`Efectivo                              ${this.state.dataPdf[0][0][0].Simbolo}${(this.state.MontoFinalEfectivoSistema).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2})}`);
-        
+
         // doc.setDrawColor(0, 0, 0);
         // doc.line(4, DatosSection.endY, 76, DatosSection.endY);
         DatosTextoSection.write(` `);
@@ -527,7 +527,7 @@ class turnosDetalleList extends React.Component{
         DatosTextoSection.write(`${item.MontoFinalEfectivoSistema != 0 ? "EFECTIVO EN CAJA   "+this.state.dataPdf[0][0][0].Simbolo:''}`);
         DatosNumberSection.write(`${item.MontoFinalEfectivoSistema != 0 ? (parseFloat(item.MontoFinalEfectivoSistema)).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2}):''}`);
 
-        // doc.setDrawColor(0, 0, 0); 
+        // doc.setDrawColor(0, 0, 0);
         // doc.line(4, DatosNumberSection.endY, 76, DatosNumberSection.endY);
 
         const MFisicoTitleStyle = new Style(10, "bold", 1,'center');
@@ -564,15 +564,15 @@ class turnosDetalleList extends React.Component{
             MFisicoTitleSection.width
         );
 
-        let MontoTotalFisico =  parseFloat(item.MontoFinalEfectivoFisico) + 
-                                parseFloat(item.MontoFinalTarjetaMasterCardFisico) + 
+        let MontoTotalFisico =  parseFloat(item.MontoFinalEfectivoFisico) +
+                                parseFloat(item.MontoFinalTarjetaMasterCardFisico) +
                                 parseFloat(item.MontoFinalTarjetaVisaFisico) +
-                                parseFloat(item.MontoFinalTarjetaAmericanFisico) + 
+                                parseFloat(item.MontoFinalTarjetaAmericanFisico) +
                                 parseFloat(item.MontoFinalOtraTarjetaFisico)
-        let MontoTotalSistema =  parseFloat(item.MontoFinalEfectivoSistema) + 
-                                parseFloat(item.MontoFinalTarjetaMasterCardSistema) + 
+        let MontoTotalSistema =  parseFloat(item.MontoFinalEfectivoSistema) +
+                                parseFloat(item.MontoFinalTarjetaMasterCardSistema) +
                                 parseFloat(item.MontoFinalTarjetaVisaSistema) +
-                                parseFloat(item.MontoFinalTarjetaAmericanSistema) + 
+                                parseFloat(item.MontoFinalTarjetaAmericanSistema) +
                                 parseFloat(item.MontoFinalOtraTarjetaSistema)
 
         MFisicoTextoSection.write(`${item.MontoFinalEfectivoFisico != 0 ? "Arqueo(Efec.EnCaja)  "+this.state.dataPdf[0][0][0].Simbolo:''}`);
@@ -590,8 +590,8 @@ class turnosDetalleList extends React.Component{
         MFisicoTextoSection.write(`${item.MontoFinalOtraTarjetaFisico != 0 ? "Otra Tarjeta                 "+this.state.dataPdf[0][0][0].Simbolo:''}`);
         MFisicoNumberSection.write(`${item.MontoFinalOtraTarjetaFisico != 0 ? (parseFloat(item.MontoFinalOtraTarjetaFisico)).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2}):''}`);
 
-        // MFisicoTextoSection.write(` `); 
-        // MFisicoNumberSection.write(` `); 
+        // MFisicoTextoSection.write(` `);
+        // MFisicoNumberSection.write(` `);
 
         // MFisicoTextoSection.write(`${MontoTotalFisico != 0 ? "MONTO TOTAL          "+this.state.dataPdf[0][0][0].Simbolo:''}`);
         // MFisicoNumberSection.write(`${MontoTotalFisico != 0 ? (parseFloat(MontoTotalFisico)).toLocaleString("en-GB", {minimumFractionDigits: 2,maximumFractionDigits: 2}):''}`);
@@ -702,7 +702,7 @@ debugger
 
         CorrelativosTitleSection.write("COMPROBANTES EMITIDOS");
         CorrelativosTitleSection.drawBorder(false,true);
-        
+
         // doc.setDrawColor(0, 0, 0);
         // doc.line(4, CorrelativosTitleSection.endY, 76, CorrelativosTitleSection.endY);
 
@@ -741,7 +741,7 @@ debugger
         // doc.setDrawColor(0, 0, 0);
         // doc.line(4, TotalEfectivo2Section.endY + 4, 76, TotalEfectivo2Section.endY + 4)
         // doc.line(4, TotalEfectivo2Section.endY + 4.1, 76, TotalEfectivo2Section.endY + 4.1)
-        
+
 
         //Guardar el pdf
         doc.autoPrint(); //Imprimir
@@ -750,18 +750,18 @@ debugger
         doc.save(nombreArchivo+".pdf");
     }
 
-    
+
     render(){
         if(this.state.loading === false){
             return <PageLoading/>;
         }
         return(
-            
+
             <React.Fragment>
                 <div id="productosContainer">
                     <div className="container">
                         <div className="row mb-3" >
-                                <ReactTable 
+                                <ReactTable
                                     data={this.state.dataturnosSucursal.turnosSucursal}
                                     filterable
                                     defaultFilterMethod={(filter, row) =>
@@ -783,16 +783,15 @@ debugger
                                                                     title="Guardar PDF"
                                                                     onClick={() => this.handleSavePDF(f.original)}
                                                                     className="mr-2"
-                                                                /> 
+                                                                />
                                                             </div>
-                                                        </React.Fragment>                                               
+                                                        </React.Fragment>
                                                     );
                                                 },
                                             },
                                                 {
                                                     Header: "Usuario - Empleado",
                                                     id:"Usuario",
-                                                    accessor: "Usuario",
                                                     width:300,
                                                     accessor: d => d.Usuario,
                                                     filterMethod: (filter, rows) =>
@@ -802,7 +801,6 @@ debugger
                                                 {
                                                     Header: "Caja",
                                                     id:"Nombre",
-                                                    accessor: "Nombre",
                                                     width:200,
                                                     accessor: d => d.Nombre,
                                                     filterMethod: (filter, rows) =>
@@ -812,7 +810,6 @@ debugger
                                                 {
                                                     Header: "Inicio",
                                                     id:"FechaInicio",
-                                                    accessor: "FechaInicio",
                                                     width:200,
                                                     accessor: d => d.FechaInicio,
                                                     filterMethod: (filter, rows) =>
@@ -822,7 +819,6 @@ debugger
                                                 {
                                                     Header: "Cierre",
                                                     id:"FechaFin",
-                                                    accessor: "FechaFin",
                                                     width:200,
                                                     accessor: d => d.FechaFin,
                                                     filterMethod: (filter, rows) =>
@@ -842,7 +838,7 @@ debugger
                                         noDataText= 'No se encontraron registros'
                                         pageText= 'Página'
                                         ofText= 'de'
-                                        rowsText= 'filas'                        
+                                        rowsText= 'filas'
                                         pageSizeOptions= {[5, 10, 20, 25, 50, 100]}
                                     />
                                     </div>
