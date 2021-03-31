@@ -9,7 +9,7 @@ import Header from "../componentes/Header";
 import parent_icon_header from "../componentes/images/icons8-barcode-52.png";
 import child_icon_header from "../componentes/images/icons8-clipboard-52.png";
 //Firebase
-import firebase from "firebase";
+// import firebase from "firebase";
 //ApiFetch para manejar estados
 import swal from "sweetalert";
 import {Link} from 'react-router-dom';
@@ -29,7 +29,7 @@ import Notify from './Notify.js';
 class AddEmpresa extends React.Component{
 
 constructor(){
-    
+
     super()
         this.state={
             // user: null, //User de firebase para el logo
@@ -63,10 +63,10 @@ constructor(){
             EsRuss:"Inactivo",
             IdPlanSunat:1,
             IdMoneda:1,
-            ContribuyenteCondicion: null, 
-            ContribuyenteEstado: null, 
-            FechaDeInscripcion: null, 
-            SistemaContabilidad: "MANUAL", 
+            ContribuyenteCondicion: null,
+            ContribuyenteEstado: null,
+            FechaDeInscripcion: null,
+            SistemaContabilidad: "MANUAL",
             SistemaEmision: "MANUAL",
             UsuarioSolPrincipal: null,
             ClaveSolPrincipal: null,
@@ -104,7 +104,7 @@ constructor(){
             checkRetenedor:false,
             checkPercepcion:false,
             checkEsRuss:false,
-            
+
             ubigeoReg:[],
             ubigeoProv:[],
             ubigeoDis:[],
@@ -120,7 +120,7 @@ constructor(){
         }
         //this.TraerEmpresaPorRUC = this.TraerEmpresaPorRUC.bind(this)
         this.TraerEmpresaPorRUC_API = this.TraerEmpresaPorRUC_API.bind(this)
-        
+
         this.newEmpresa=this.newEmpresa.bind(this)
         this.handleChange=this.handleChange.bind(this)
         // this.RegionChange=this.RegionChange.bind(this)
@@ -145,8 +145,8 @@ constructor(){
 SubirLogo = async(e) => {
     var logoInput = document.getElementById('logoInput');
     let file = logoInput.files[0];
-    
-    
+
+
     var archivoRuta = logoInput.value;
     var extPermitidas = /(.png|.jpg|.jpeg|.PNG|.JPG|.JPEG)$/i;
     if (!extPermitidas.exec(archivoRuta)){
@@ -162,11 +162,11 @@ SubirLogo = async(e) => {
                 image.onload = function() { //Mantener el function ya que con = () => se cae, hacer la prueba de bandera con function ()
                     // console.log("img ------ ",this.width);
                     //Acá se necesita hacer la validacion del tamaño de la imagen y evitar que se guarde. //si cumple el tamaño insertarlo en visorLogo
-                    
+
                     if(this.width >= 10 && this.width <= 5000){
 
                         document.getElementById('visorLogo').innerHTML = '<img name="Logo" src="' + e.target.result+'" >';//El que permite visaulizar el logo subido
-                        
+
                     } else {
                         alert('La imagen debe ser tener un ancho entre 10 y 5000');
                         // logoInput.value='';
@@ -176,9 +176,9 @@ SubirLogo = async(e) => {
             visor.readAsDataURL(logoInput.files[0]);//console.log(visor.result);
     } //Bandera para saber si se hace el append o no
     // this.state.pruebaLogo.append("Logo",e.target.files[0],`${this.state.Ruc}.jpeg`); //El que guarda y esta listo para enviarse al back
-    
-    
-    this.state.formDataL.append("file", file);  
+
+
+    this.state.formDataL.append("file", file);
     // const respuesta = await fetch(`${process.env.REACT_APP_API_FACTURADOR_URL}/upload/img/${this.state.Ruc}/logo`, {method: "POST", body: formData});
     // const rpt = await respuesta.json();
     // console.log(rpt.success)// para controlar si se suve o no
@@ -209,13 +209,13 @@ SubirFirma = async(e) => {
                         FirmaInput.value='';
                         return false;
                     }};}
-                
+
             visor.readAsDataURL(FirmaInput.files[0]);
     }
 
 
 
-    this.state.formDataF.append("file", file);  
+    this.state.formDataF.append("file", file);
     // console.log("FirmaInput: ",FirmaInput.value)
     // const respuesta = await fetch(`${process.env.REACT_APP_API_FACTURADOR_URL}/upload/img/${this.state.Ruc}/firma`, {method: "POST", body: formData});
     // const rpt = await respuesta.json();
@@ -275,14 +275,14 @@ getUbigeo = async () => {
         this.setState({
             loading: false,
             data: data,
-            valueRegion: data.ubigeos[0].CodRegion, 
-            valueProvincia: data.ubigeos[0].CodProvincia, 
-            IdUbigeo: data.ubigeos[0].IdUbigeo, 
+            valueRegion: data.ubigeos[0].CodRegion,
+            valueProvincia: data.ubigeos[0].CodProvincia,
+            IdUbigeo: data.ubigeos[0].IdUbigeo,
             valueDistrito: data.ubigeos[0].IdUbigeo
         })
     //     await Promise.all([
-    //         this.traerUbigeoPorRegion(), 
-    //         this.traerUbigeoPorProvincia(data[0].CodRegion), 
+    //         this.traerUbigeoPorRegion(),
+    //         this.traerUbigeoPorProvincia(data[0].CodRegion),
     //         this.traerUbigeoPorDistrito(data[0].CodRegion,data[0].CodProvincia)
     //    ])
     }catch(error){
@@ -313,7 +313,7 @@ EsRussChange = () =>{
     // console.log("EsRussChange: ",this.state.EsRuss)
   }
 newEmpresa = async(e) =>{
-    
+
     let valido = true
     Object.values(this.state.Errores).forEach(val=>{
       val.length>1 && (valido=false)
@@ -347,10 +347,10 @@ newEmpresa = async(e) =>{
                 Percepcion:this.state.Percepcion,
                 EsRuss:this.state.EsRuss,
                 IdPlanSunat:this.state.IdPlanSunat,
-                ContribuyenteCondicion:this.state.ContribuyenteCondicion, 
-                ContribuyenteEstado:this.state.ContribuyenteEstado, 
-                FechaDeInscripcion:this.state.FechaDeInscripcion, 
-                SistemaContabilidad:this.state.SistemaContabilidad, 
+                ContribuyenteCondicion:this.state.ContribuyenteCondicion,
+                ContribuyenteEstado:this.state.ContribuyenteEstado,
+                FechaDeInscripcion:this.state.FechaDeInscripcion,
+                SistemaContabilidad:this.state.SistemaContabilidad,
                 SistemaEmision:this.state.SistemaEmision,
                 UsuarioSolPrincipal: this.state.UsuarioSolPrincipal,
                 ClaveSolPrincipal:this.state.ClaveSolPrincipal
@@ -377,7 +377,7 @@ newEmpresa = async(e) =>{
                     RazonSocial: this.state.RazonSocial,
                     NombreComercial: this.state.NombreComercial
                 })
-                
+
               }).then(async ()=>{
                     console.log("empresa creada en API-Facturador")
                     let respuesta = await fetch(`${process.env.REACT_APP_API_FACTURADOR_URL}/upload/img/${this.state.Ruc}/logo`, {method: "POST", body: this.state.formDataL});
@@ -397,14 +397,14 @@ newEmpresa = async(e) =>{
               // FIN ::API-F::
 
               //Se guarda el logo y la firma
-              
+
                 this.props.history.push("/empresas/");
 
             }
           })
         .catch(err=>console.log(err))
         //Guardar Logo Back
-        
+
         // fetch('/api/empresas/Logos/Subir',{
         //     method:'POST',
         //     body:this.state.pruebaLogo
@@ -419,13 +419,13 @@ newEmpresa = async(e) =>{
         // })
         // .then(res=>res.json())
         // .catch(err=>console.log(err))
-        
+
     } else {
         notificationError()
     }
     e.preventDefault()
-    
-    
+
+
 }
 
 // traerUbigeoPorRegion = () =>{
@@ -462,7 +462,7 @@ newEmpresa = async(e) =>{
 MonedaChange = (event) => {
     // console.log(event.target.value);
     this.setState({IdMoneda: event.target.value })
-    
+
 }
 
 // RegionChange = (event) => {
@@ -490,10 +490,10 @@ MonedaChange = (event) => {
 //             RazonSocial: empresa.razon_social,
 //             Direccion: empresa.domicilio_fiscal,
 //             NombreComercial: empresa.nombre_comercial,
-//             ContribuyenteCondicion: empresa.contribuyente_condicion, 
-//             ContribuyenteEstado: empresa.contribuyente_estado, 
-//             FechaDeInscripcion: empresa.fecha_inscripcion, 
-//             SistemaContabilidad: empresa.sistema_contabilidad, 
+//             ContribuyenteCondicion: empresa.contribuyente_condicion,
+//             ContribuyenteEstado: empresa.contribuyente_estado,
+//             FechaDeInscripcion: empresa.fecha_inscripcion,
+//             SistemaContabilidad: empresa.sistema_contabilidad,
 //             SistemaEmision: empresa.sistema_emision,
 //         });
 //         console.log(this.state.RepresentanteLegal)
@@ -519,7 +519,7 @@ hallarUbigeo = async(codigoUbigeo) => {
 }
 
 TraerEmpresaPorRUC_API = async (ruc) =>{
-    
+
     try {
         // const prefijo=`https://cors-anywhere.herokuapp.com/`
         // const response = await fetch(`${prefijo}http://190.117.160.67:3000/contribuyente/ruc/${ruc}`,{mode: 'cors'});
@@ -545,8 +545,8 @@ TraerEmpresaPorRUC_API = async (ruc) =>{
                     RazonSocial: empresa.body[0].RAZON_SOCIAL,
                     Direccion: empresa.body[0].DIRECCION,
                     NombreComercial: empresa.body[0].RAZON_SOCIAL,
-                    ContribuyenteCondicion: empresa.body[0].CONDICION_DOMICILIO, 
-                    ContribuyenteEstado: empresa.body[0].ESTADO, 
+                    ContribuyenteCondicion: empresa.body[0].CONDICION_DOMICILIO,
+                    ContribuyenteEstado: empresa.body[0].ESTADO,
                     codigoUbigeo:empresa.body[0].UBIGEO,
                     mostrarLogos: true
                 });
@@ -558,12 +558,12 @@ TraerEmpresaPorRUC_API = async (ruc) =>{
                     RazonSocial:"",
                     Direccion:"",
                     NombreComercial:"",
-                    ContribuyenteCondicion: "", 
-                    ContribuyenteEstado: "", 
+                    ContribuyenteCondicion: "",
+                    ContribuyenteEstado: "",
                     codigoUbigeo:"",
                     IdUbigeo:"",
                     ubigeoNombrecodigo:"",
-                    
+
                     msjerror:"Ruc No Existe en BD SUNAT",
                     mostrarLogos: false
                 })
@@ -593,8 +593,8 @@ handleChange = (event) =>{
     // console.log(event.target.name, " - ", event.target.value)
     let Errores = this.state.Errores;
     validarInputsEmpresa(Errores, name, value);
-    this.setState({ 
-        Errores, 
+    this.setState({
+        Errores,
         [event.target.name]: event.target.value
     });
 }
@@ -607,7 +607,7 @@ handleChange = (event) =>{
 
 // handleAuth = () => { //Funcion para usar el auth de firebase
 //     const provider = new firebase.auth.GoogleAuthProvider();
-//     firebase.auth().signInWithPopup(provider) 
+//     firebase.auth().signInWithPopup(provider)
 //         .then(result => console.log(`${result.user.email} ha iniciado sesión`))
 //         .catch(error => console.log(`Error ${error.code}: ${error.message}`));
 // }
@@ -623,7 +623,7 @@ handleChange = (event) =>{
 //         this.setState({
 //             uploadValue: percentage
 //         })
-//     }, error => { 
+//     }, error => {
 //         console.log(error.message)
 //     }, () => {
 //         // this.setState({
@@ -636,9 +636,9 @@ handleChange = (event) =>{
 //             });
 //             console.log("Logo "+this.state.Logo)
 //         })
-        
-//     }); 
-    
+
+//     });
+
 // }
 
 // handleUploadFirma = (event) => {
@@ -651,7 +651,7 @@ handleChange = (event) =>{
 //         this.setState({
 //             uploadValueFirma: percentage
 //         })
-//     }, error => { 
+//     }, error => {
 //         console.log(error.message)
 //     }, () => {
 //         // this.setState({
@@ -664,17 +664,17 @@ handleChange = (event) =>{
 //             });
 //             console.log("Firma "+this.state.Firma)
 //         })
-        
-//     }); 
-    
+
+//     });
+
 // }mostrarCorreosOpcionales
 mostrarTelefonosOpcionales = (e) => {
     if(this.state.mostrarTelefonosOpcionales==true) {
-        this.setState({ 
+        this.setState({
             mostrarTelefonosOpcionales: false
         });
     } else if(this.state.mostrarTelefonosOpcionales==false){
-        this.setState({ 
+        this.setState({
             mostrarTelefonosOpcionales: true
         });
     }
@@ -682,15 +682,15 @@ mostrarTelefonosOpcionales = (e) => {
 
 mostrarCorreosOpcionales = (e) => {
     if(this.state.mostrarCorreosOpcionales==true) {
-        this.setState({ 
+        this.setState({
             mostrarCorreosOpcionales: false
         });
     } else if(this.state.mostrarCorreosOpcionales==false){
-        this.setState({ 
+        this.setState({
             mostrarCorreosOpcionales: true
         });
     }
-    
+
 }
 
 handleChangeSistemaContabilidad = (e) => {
@@ -712,23 +712,23 @@ MonedaChecked = (IdMoneda) => {
       return true
      else {
       return false
-    } 
+    }
   }
-  
+
   ContabilidadChecked = (contabilidad) => {
     if(this.state.SistemaContabilidad == contabilidad)
       return true
      else {
       return false
-    } 
+    }
   }
-  
+
   EmisionChecked = (emision) => {
     if(this.state.SistemaEmision == emision)
       return true
      else {
       return false
-    } 
+    }
   }
 
 render = () =>{
@@ -739,15 +739,15 @@ render = () =>{
         <React.Fragment>
 
             <div className="ml-4 mt-4">
-                    <BotonCancelar 
+                    <BotonCancelar
                             onClick={()=>this.props.history.goBack()}
                             className="ml-4 mb-2 mt-2"
                         />
             </div>
             <form onSubmit={this.newEmpresa} className="d-flex justify-content-center" >
                 <div className="almacenForm">
-                    
-            
+
+
                     <EmpresasAddFormDatosSunat
                     onSubmit={this.newEmpresa}
                     state = {this.state}

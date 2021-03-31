@@ -491,13 +491,14 @@ class Pagos extends Component {
     }
 
     async sendxml(IdRegistroVentas) {
+        console.log("send xml");
         try {
             const response = await fetch(
                 `/api/configFactElectronica/ce/${IdRegistroVentas}`
             );
             const xmlresponse = await response.json();
-            this.setState({xmlresponse: xmlresponse.respuesta, isLoading: false});
-            return xmlresponse;
+            // this.setState({xmlresponse: xmlresponse.respuesta, isLoading: false});
+            // return xmlresponse;
         } catch (error) {
             this.setState({error, isLoading: false});
         }
@@ -552,11 +553,14 @@ class Pagos extends Component {
 
             const responseData = await response.json();
 
+
             const [[table_data], [header]] = responseData;
             let error = false;
-            if (header._estado) error = header._estado;
+            if (header._estado)
+                error = header._estado;
             else if (header._estadoRegistroVentas !== true)
                 error = header._estadoRegistroVentas;
+
             if (error) {
                 Notify("ERROR " + error, "error");
                 this.setState({
@@ -569,7 +573,6 @@ class Pagos extends Component {
 
                 await this.registrarPago(IdRegistroVenta);
 
-
                 if (this.state.TipoComprobante !== VALE) {
                     await this.saveDetalleVenta(ventaCalculada, IdRegistroVenta);
 
@@ -579,8 +582,7 @@ class Pagos extends Component {
 
                     ]);
 
-
-                    if (this.state.ImprimirA4.Estado == 1) {
+                    if (this.state.ImprimirA4.Estado === 1) {
                         await printA4(DetalleVenta, Venta);
                         this.props.history.push("/gestionpreventas");
                     } else {
@@ -597,7 +599,7 @@ class Pagos extends Component {
                         this.getDetalleVale(IdRegistroVenta),
                     ]);
 
-                    if (this.state.ImprimirA4.Estado == 1) {
+                    if (this.state.ImprimirA4.Estado === 1) {
                         await printA4(DetalleVenta, Venta);
                         this.props.history.push("/gestionpreventas");
                     } else {
@@ -607,7 +609,7 @@ class Pagos extends Component {
 
             }
         } catch (error) {
-
+            console.log("error trye ", error)
             this.setState({error, isLoading: false});
         }
     }

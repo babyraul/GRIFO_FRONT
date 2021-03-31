@@ -56,7 +56,6 @@ class RegistrosVentas extends Component {
         this.getRUC();
     }
 
-
     traerFechaBase = async () => {
         try {
             const response = await fetch(`/api/ventas/traerFecha/Base`);
@@ -69,16 +68,14 @@ class RegistrosVentas extends Component {
             this.setState({loading: false, error: error});
         }
     }
+
     RestarMontoComoMovimientoSalida = async (objAnular) => {
 
         try {
             const res = await fetch(`/api/cajas/addMov/anulacionMov`, {
                 method: 'POST',
                 body: JSON.stringify({
-
                     IdRegistroVenta: objAnular.cabecera.IdRegistroVenta,
-
-
                     Observacion: "Anulación del comprobante: " + objAnular.items[0].Serie + " - " + objAnular.items[0].NroComprobante
                 }),
                 headers: {
@@ -130,13 +127,11 @@ class RegistrosVentas extends Component {
 
     }
 
-
     async getVentas2(fechaBusqueda, IdSucursal) {
-
+        //todo modificar proc para busqueda de items
         await fetch(`/api/ventas/listaCE2/${fechaBusqueda}/${IdSucursal}`)
             .then(response => response.json())
             .then(async ventas => {
-
                     this.setState({
                         ventas: ventas.respuesta,
                         isLoading: false,
@@ -158,7 +153,6 @@ class RegistrosVentas extends Component {
             this.setState({error, isLoading: false});
         }
     }
-
 
     async getReportePLE2(fechaBusqueda) {
         try {
@@ -249,7 +243,6 @@ class RegistrosVentas extends Component {
         }
     }
 
-
     handlefechaBusquedaChange = async (e) => {
 
         let fechaBusqueda = e.target.value
@@ -272,7 +265,6 @@ class RegistrosVentas extends Component {
     handleEnviarVenta(IdRegistroVentas) {
         return async () => {
             await this.sendxml(IdRegistroVentas);
-
             await this.getVentas2(this.state.fechaBusqueda, this.state.IdSucursal);
         };
     }
@@ -283,17 +275,11 @@ class RegistrosVentas extends Component {
         });
     }
 
-
     async sendxml(IdRegistroVentas) {
         try {
-
-
             const response = await fetch(`/api/configFactElectronica/ce/${IdRegistroVentas}`);
-
             const rpta = await response.json();
-
-
-            if (!rpta.success) {
+            if (!rpta.ok) {
                 swal({
                     title: 'Error de Envío ',
                     text: `El Comprobante Electrónico no fué enviado al Operador`,
@@ -306,12 +292,10 @@ class RegistrosVentas extends Component {
                     icon: 'success'
                 })
             }
-
         } catch (error) {
             this.setState({error, isLoading: false});
         }
     }
-
 
     async handleEnviarCorreo(data) {
 
@@ -346,7 +330,6 @@ class RegistrosVentas extends Component {
             })
         }
     }
-
 
     async handleEnviarAnulacion(objAnular) {
 
@@ -558,7 +541,6 @@ class RegistrosVentas extends Component {
         doc.text("MiFacturaPeru ERP", pageWidth - 7, pageHeight - 7, "right");
         doc.save("relación_Ventas.pdf");
     }
-
 
     render() {
         return (

@@ -321,6 +321,8 @@ function getCEAnulacion(row) {
 }
 
 const RegistrosVentasUI = props => {
+    let ventas = [...props.ventas];
+
     if (props.reportePLE) {
         var dataExport = getDataExportExcel(props.reportePLE);
     }
@@ -388,7 +390,7 @@ const RegistrosVentasUI = props => {
 
                 <ReactTable
                     id="ventas"
-                    data={props.ventas}
+                    data={ventas}
                     filterable
                     defaultFilterMethod={(filter, row) =>
                         String(row[filter.id]) === filter.value
@@ -406,9 +408,16 @@ const RegistrosVentasUI = props => {
                                             keys: ["IdRegistroVenta"]
                                         }),
                                     Cell: f => {
+                                        let resSunat = JSON.parse(f.original.respuestaSunat)
+
+                                        let xml = resSunat.xmlFirmado && resSunat.xmlFirmado.length ? resSunat.xmlFirmado :
+                                            `${process.env.REACT_APP_API_FACTURADOR_URL}/download/xml/${f.original.Ruc}-${f.original.CodigoTipoComprobante}-${f.original.Serie}-${f.original.NumeroComprobante}`
+
+                                        let cdrZip = resSunat.cdrZip && resSunat.cdrZip.length ? resSunat.cdrZip :
+                                            `${process.env.REACT_APP_API_FACTURADOR_URL}/download/cdr/${f.original.Ruc}-${f.original.CodigoTipoComprobante}-${f.original.Serie}-${f.original.NumeroComprobante}`
+
                                         return (
                                             <div align="left">
-
                                                 <button
                                                     className="btn btn-primary fas fa-file-import"
                                                     title="Enviar a Operador"
@@ -418,24 +427,19 @@ const RegistrosVentasUI = props => {
                                                     )}
                                                 >
                                                 </button>
-
                                                 <a
                                                     className="btn btn-outline-success fas fa-download ml-1 "
-                                                    disabled="true"
                                                     target="blank"
-                                                    href={`${process.env.REACT_APP_API_FACTURADOR_URL}/download/xml/${f.original.Ruc}-${f.original.CodigoTipoComprobante}-${f.original.Serie}-${f.original.NumeroComprobante}`}
-                                                    title="Descargar XML"
+                                                    href={xml}
+                                                    title={`Descargar XML`}
                                                 >
-                                                    {/* <i className="fas fa-download"></i> */}
                                                 </a>
-
                                                 <a
                                                     className="btn btn-outline-success fas fa-file-archive ml-1"
                                                     target="blank"
-                                                    href={`${process.env.REACT_APP_API_FACTURADOR_URL}/download/cdr/${f.original.Ruc}-${f.original.CodigoTipoComprobante}-${f.original.Serie}-${f.original.NumeroComprobante}`}
+                                                    href={cdrZip}
                                                     title="Descargar CDR"
                                                 >
-                                                    {/* <i className="fas fa-file-archive"></i> */}
                                                 </a>
 
                                                 <button
@@ -445,21 +449,18 @@ const RegistrosVentasUI = props => {
                                                         props.handleDescargarPDF(f.original.IdRegistroVenta)
                                                     }
                                                 >
-                                                    {/* {<i className="fas fa-file-pdf"></i>} */}
                                                 </button>
 
                                                 <button
                                                     className="btn btn-info fas fa-envelope-open-text ml-1"
                                                     disabled={f.original.EstadoCE === "Anulado" && "true"}
                                                     title="Enviar Correo"
-                                                    // hidden={f.original.EstadoCE === "Pendiente"? "hidden" : ""}
                                                     onClick={
                                                         () => {
                                                             props.handleEnviarCorreo(f.original)
                                                         }
                                                     }
                                                 >
-                                                    {/* {<i className="fas fa-envelope-open-text"></i>} */}
                                                 </button>
 
                                                 <button
@@ -473,14 +474,12 @@ const RegistrosVentasUI = props => {
                                                         }
                                                     }
                                                 >
-                                                    {/* {<i className="fas fa-folder-minus"></i>} */}
                                                 </button>
 
                                             </div>
                                         );
                                     }
                                 },
-
                                 {
                                     Header: "EstadoCE",
                                     id: "EstadoCE",
@@ -499,7 +498,6 @@ const RegistrosVentasUI = props => {
                                         };
                                     }
                                 },
-
                                 {
                                     Header: "Cliente",
                                     id: "RazonSocial",
@@ -536,24 +534,6 @@ const RegistrosVentasUI = props => {
                                         };
                                     }
                                 },
-                                // {
-                                //   Header: "Sucursal",
-                                //   id: "Sucursal",
-                                //   accessor: d => d.Sucursal,
-                                //   filterMethod: (filter, rows) =>
-                                //     matchSorter(rows, filter.value, { keys: ["Sucursal"] }),
-                                //   filterAll: true,
-                                //   getProps: (state, rowInfo, column) => {
-                                //     return {
-                                //       style: {
-                                //         background:
-                                //           rowInfo && rowInfo.row.Estado === "ANULADA"
-                                //             ? "#ffcccc"
-                                //             : null
-                                //       }
-                                //     };
-                                //   }
-                                // },
                                 {
                                     Header: "RUC",
                                     id: "Ruc",
@@ -572,27 +552,6 @@ const RegistrosVentasUI = props => {
                                         };
                                     }
                                 },
-                                // {
-                                //   Header: "CodTipoComprobante",
-                                //   id: "CodTipoComprobante",
-                                //   accessor: d => d.CodTipoComprobante,
-                                //   filterMethod: (filter, rows) =>
-                                //     matchSorter(rows, filter.value, {
-                                //       keys: ["CodTipoComprobante"]
-
-                                //     }),
-                                //   filterAll: true,
-                                //   getProps: (state, rowInfo, column) => {
-                                //     return {
-                                //       style: {
-                                //         background:
-                                //           rowInfo && rowInfo.row.Estado === "ANULADA"
-                                //             ? "#ffcccc"
-                                //             : null
-                                //       }
-                                //     };
-                                //   }
-                                // },
                                 {
                                     Header: "Tipo Comprobante",
                                     id: "TipoComprobante",
@@ -653,26 +612,6 @@ const RegistrosVentasUI = props => {
                                         };
                                     }
                                 },
-                                // {
-                                //   Header: "Moneda",
-                                //   id: "Abreviatura",
-                                //   accessor: d => d.Abreviatura,
-                                //   filterMethod: (filter, rows) =>
-                                //     matchSorter(rows, filter.value, {
-                                //       keys: ["Abreviatura"]
-                                //     }),
-                                //   filterAll: true,
-                                //   getProps: (state, rowInfo, column) => {
-                                //     return {
-                                //       style: {
-                                //         background:
-                                //           rowInfo && rowInfo.row.Estado === "ANULADA"
-                                //             ? "#ffcccc"
-                                //             : null
-                                //       }
-                                //     };
-                                //   }
-                                // },
                                 {
                                     Header: "Total",
                                     id: "Total",
@@ -751,7 +690,6 @@ const RegistrosVentasUI = props => {
                                         };
                                     }
                                 },
-
                                 {
                                     Header: "Gravadas",
                                     id: "Gravadas",
@@ -896,9 +834,8 @@ const RegistrosVentasUI = props => {
                                         };
                                     }
                                 },
-
                             ]
-                        }
+                        },
                     ]}
                     defaultPageSize={10}
                     className="-striped -highlight"
@@ -929,7 +866,6 @@ const RegistrosVentasUI = props => {
                             return null
                         }
                     }}
-
                 />
             </div>
         </>
