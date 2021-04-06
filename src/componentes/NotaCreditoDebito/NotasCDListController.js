@@ -1,9 +1,6 @@
 import React from "react"
 import NotasCDList from './NotasCDList'
-import PageLoading from '../PageLoading'
 import swal from "sweetalert"
-import {pdf, PDFDownloadLink, Document, Page, BlobProvider} from '@react-pdf/renderer'
-import FileSaver from "file-saver"
 
 class NotasCDListController extends React.Component {
 
@@ -22,10 +19,10 @@ class NotasCDListController extends React.Component {
             DetallesVenta: [],
 
         }
+        this.sendxml = this.sendxml.bind(this);
     }
 
     async componentDidMount() {
-        //
         await this.getTipos(1)
         await this.getListaNotasCD(1)
     }
@@ -61,14 +58,13 @@ class NotasCDListController extends React.Component {
     }
 
     async sendxml(IdRegistroVentas) {
-
         try {
             const response = await fetch(`/api/configFactElectronica/ce/enviarnc/${IdRegistroVentas}`);
             const rpta = await response.json();
 
-            if (rpta.success) {
+            if (rpta.ok) {
                 await this.getListaNotasCD(IdRegistroVentas)
-                if (rpta.message.envioOPER.message.codigo === '0') {
+                if (rpta.observaciones.length === 0) {
                     swal({
                         title: 'Envío Correcto',
                         text: 'La Nota de Crédito fué enviado al Operador, verifique el Código de Respuesta',
@@ -88,9 +84,8 @@ class NotasCDListController extends React.Component {
                     icon: 'warning'
                 })
             }
-
         } catch (error) {
-            this.setState({error, isLoading: false});
+            this.setState({isLoading: false});
         }
     }
 
@@ -98,7 +93,7 @@ class NotasCDListController extends React.Component {
         await fetch(`/api/ventas/get/${IdRegistroVenta}`)
             .then(response => response.json())
             .then(Venta => {
-                    // console.log("Aqui debe legar los telefonos", Venta)
+                    //
                     this.setState({
                         Venta: Venta.respuesta[0],
                         isLoading: false

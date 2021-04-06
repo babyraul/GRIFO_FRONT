@@ -252,8 +252,8 @@ const Estilos = StyleSheet.create({
 
 function RptNC (props) {
   debugger
-    console.log(props.cabnc);
-    console.log(props.detnc);
+    
+    
     const moneda = props.cabnc.SimboloMoneda;
     return(
 
