@@ -12,8 +12,7 @@ const BotonesAccion = (props) => {
 
     let cdrZip = resEnvioSunat.cdrZip && resEnvioSunat.cdrZip.length ? resEnvioSunat.cdrZip :
         `${process.env.REACT_APP_API_FACTURADOR_URL}/download/cdr/${props.rowsel.Ruc}-07-${props.rowsel.SerieCD}-${props.rowsel.NumeroCD}`
-
-
+    
     return (
         <div className="w-100 align-content-center">
             <button
