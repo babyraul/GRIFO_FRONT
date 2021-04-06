@@ -28,7 +28,8 @@ class RegistrosVentas extends Component {
             FiltrarSucursal: false,
 
             mostrarBotonesImpresion: false,
-            fechaBusqueda: null
+            fechaBusqueda: null,
+            disableAnularBtn: false,
         };
         this.handleVerVenta = this.handleVerVenta.bind(this);
         this.handleSavePDFList = this.handleSavePDFList.bind(this);
@@ -332,14 +333,10 @@ class RegistrosVentas extends Component {
     }
 
     async handleEnviarAnulacion(objAnular) {
-
-
         const ff = moment(new Date());
         const fi = moment(objAnular.items[0].FechaEmision, 'DD-MM-YYYY')
         const diferencia = ff.diff(fi, 'days')
-
-
-        if (diferencia >= 6) {
+        if (diferencia >= 1) {
             swal({
                 title: `Anulación de Comprobante`,
                 text: `El Comprobante ${objAnular.items[0].Serie}-${objAnular.items[0].NroComprobante}, tiene Fecha de Emisión ${objAnular.items[0].FechaEmision} y supera el período de envío dentro de los (6) días.`,
@@ -357,19 +354,17 @@ class RegistrosVentas extends Component {
             })
 
             if (isOK) {
+                this.setState({disableAnularBtn: true})
                 let rpta = await this.sendxmlanulacion(objAnular);
+                this.setState({disableAnularBtn: false})
 
-
-                if (rpta.success) {
-
+                if (rpta.ok) {
                     await this.RestarMontoComoMovimientoSalida(objAnular);
-
-
                     await this.getVentas2(this.state.fechaBusqueda, this.state.IdSucursal);
 
                     swal({
                         title: `Anulación de Comprobante ${objAnular.items[0].Serie}-${objAnular.items[0].NroComprobante} Exitosa...! `,
-                        text: `Nro Ticket de Anulación: ${rpta.message}`,
+                        text: `Nro Ticket de Anulación: ${rpta.ticket}`,
                         icon: 'success'
                     })
                 } else {
@@ -549,7 +544,7 @@ class RegistrosVentas extends Component {
                     <RegistrosVentasUI
                         {...this.state}
                         handlefechaBusquedaChange={this.handlefechaBusquedaChange}
-
+                        disableAnularBtn={this.state.disableAnularBtn}
                         handleVerVenta={this.handleVerVenta}
                         pdfViewer={this.handleSavePDFList}
                         handleEnviarVenta={this.handleEnviarVenta}

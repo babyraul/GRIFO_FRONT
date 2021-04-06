@@ -408,13 +408,16 @@ const RegistrosVentasUI = props => {
                                             keys: ["IdRegistroVenta"]
                                         }),
                                     Cell: f => {
-                                        let resSunat = JSON.parse(f.original.respuestaSunat)
+                                        let resEnvioSunat = JSON.parse(f.original.respuestaEnvioSunat)
 
-                                        let xml = resSunat.xmlFirmado && resSunat.xmlFirmado.length ? resSunat.xmlFirmado :
+                                        let xml = resEnvioSunat.xmlFirmado && resEnvioSunat.xmlFirmado.length ? resEnvioSunat.xmlFirmado :
                                             `${process.env.REACT_APP_API_FACTURADOR_URL}/download/xml/${f.original.Ruc}-${f.original.CodigoTipoComprobante}-${f.original.Serie}-${f.original.NumeroComprobante}`
 
-                                        let cdrZip = resSunat.cdrZip && resSunat.cdrZip.length ? resSunat.cdrZip :
+                                        let cdrZip = resEnvioSunat.cdrZip && resEnvioSunat.cdrZip.length ? resEnvioSunat.cdrZip :
                                             `${process.env.REACT_APP_API_FACTURADOR_URL}/download/cdr/${f.original.Ruc}-${f.original.CodigoTipoComprobante}-${f.original.Serie}-${f.original.NumeroComprobante}`
+
+
+                                        let resAnulacionSunat = JSON.parse(f.original.respuestaAnulacionSunat)
 
                                         return (
                                             <div align="left">
@@ -466,7 +469,7 @@ const RegistrosVentasUI = props => {
                                                 <button
                                                     className="btn btn-danger fas fa-folder-minus ml-1"
                                                     title="Anular Comprobante"
-                                                    disabled={f.original.EstadoCE === "Anulado" && "true"}
+                                                    disabled={f.original.EstadoCE === "Anulado" || !props.disableAnularBtn}
                                                     hidden={f.original.EstadoCE === "Aceptado" ? "" : "hidden"}
                                                     onClick={
                                                         () => {
@@ -475,7 +478,15 @@ const RegistrosVentasUI = props => {
                                                     }
                                                 >
                                                 </button>
-
+                                                {
+                                                    resAnulacionSunat.xmlFirmado ? (<a
+                                                        className="btn btn-outline-info fas fa-file-archive ml-1"
+                                                        target="blank"
+                                                        href={resAnulacionSunat.xmlFirmado}
+                                                        title="XML Resumen"
+                                                    >
+                                                    </a>) : null
+                                                }
                                             </div>
                                         );
                                     }
