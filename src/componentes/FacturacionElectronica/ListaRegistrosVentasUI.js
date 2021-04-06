@@ -469,8 +469,8 @@ const RegistrosVentasUI = props => {
                                                 <button
                                                     className="btn btn-danger fas fa-folder-minus ml-1"
                                                     title="Anular Comprobante"
-                                                    disabled={f.original.EstadoCE === "Anulado" || !props.disableAnularBtn}
-                                                    hidden={f.original.EstadoCE === "Aceptado" ? "" : "hidden"}
+                                                    disabled={f.original.EstadoCE === "Anulado" || props.disableAnularBtn}
+                                                    hidden={f.original.EstadoCE !== "Aceptado"}
                                                     onClick={
                                                         () => {
                                                             props.handleEnviarAnulacion(getCEAnulacion(f.original))
