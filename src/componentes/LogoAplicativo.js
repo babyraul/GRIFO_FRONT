@@ -3,8 +3,9 @@ import logo from "./images/mifacturaperu.png";
 import {useSelector} from "react-redux";
 
 export default function LogoAplicativo(props) {
-    const {Nombres} = useSelector(state => state.sesion);
 
+    const {Nombres} = useSelector(state => state.sesion);
+    
     return (
         <div className="login__principal">
             <div className="login__hijo__central">
