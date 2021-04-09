@@ -1387,6 +1387,8 @@ class PreVentaAdd extends React.Component {
                     "Content-Type": "application/json"
                 }
             })
+                .then(() => this.getProductos())
+
         } catch (error) {
             this.setState({
                 loading: false,
