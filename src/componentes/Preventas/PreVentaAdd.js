@@ -890,9 +890,9 @@ class PreVentaAdd extends React.Component {
             })
                 .then(res => res.json())
                 .then(() => this.setState({buscar: ""}))
+                .then(() => this.getProductos())
                 .catch(err => {
                     console.log(err);
-                    this.ActualizarDetallePreventa(item)
                 })
         } catch (error) {
             this.setState({
@@ -1364,6 +1364,7 @@ class PreVentaAdd extends React.Component {
                     this.setState(this.state.detallePreventa)
                 })
                 .then(() => this.setState({buscar: ""}))
+                .then(() => this.getProductos())
                 .catch(err => console.log(err));
         } catch (error) {
             this.setState({
