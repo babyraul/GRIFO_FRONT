@@ -1420,6 +1420,7 @@ class PreVentaEdit extends React.Component {
                     item.IdDetallePreventa = data
                     this.setState(this.state.detallePreventa)
                 })
+                .then(() => this.setState({buscar: ""}))
                 .catch(err => console.log(err));
         } catch (error) {
             this.setState({
@@ -1475,6 +1476,7 @@ class PreVentaEdit extends React.Component {
                 }
             }).then(res => res.json())
                 .then(data => console.log(data))
+                .then(() => this.setState({buscar: ""}))
                 .catch(err => {
                     console.log(err);
                     this.ActualizarDetallePreventa(item)
