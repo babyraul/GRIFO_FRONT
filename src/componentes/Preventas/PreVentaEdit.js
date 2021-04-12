@@ -1420,6 +1420,8 @@ class PreVentaEdit extends React.Component {
                     item.IdDetallePreventa = data
                     this.setState(this.state.detallePreventa)
                 })
+                .then(() => this.setState({buscar: ""}))
+                .then(() => this.getProductos())
                 .catch(err => console.log(err));
         } catch (error) {
             this.setState({
@@ -1442,6 +1444,7 @@ class PreVentaEdit extends React.Component {
                     "Content-Type": "application/json"
                 }
             })
+                .then(() => this.getProductos())
         } catch (error) {
             this.setState({
                 loading: false,
@@ -1475,9 +1478,10 @@ class PreVentaEdit extends React.Component {
                 }
             }).then(res => res.json())
                 .then(data => console.log(data))
+                .then(() => this.setState({buscar: ""}))
+                .then(() => this.getProductos())
                 .catch(err => {
                     console.log(err);
-                    this.ActualizarDetallePreventa(item)
                 })
         } catch (error) {
             this.setState({

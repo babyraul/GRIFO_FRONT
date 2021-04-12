@@ -675,26 +675,19 @@ class PreVentaAdd extends React.Component {
     }
 
     AddProductoInList = async (item) => {
-        //VER SI HAY STOCK DISPONIBLE
         const Stock = this.StockDisponible(item)
 
         if (Stock >= 1 || this.state.VenderConStock == 1) {
             this.state.dataDetalle.item.push(item)
             this.setState(this.state.dataDetalle)
-
             const listaItems = this.state.detallePreventa.detalleItem
-
-            //ENCONTRAR EL ELEMENTO EN EL ARRAY DEL DETALLE
             const findItemArray = listaItems.find(findItem => {
                 /**SI EL IDSTOCK E IDPRESENTACION SON IGUALES ENTONCES YA EXISTE
                  * EN EL ARRAY Y RETORNA ESE ITEM********************************/
                 return (findItem.IdStock == item.IdStock && findItem.IdPresentacion == item.IdPresentacion
                 )
             })
-
-            /*******SI EL ELEMENTO NO EXISTE EN EL ARRAY, LO AGREGA*********/
             if (!findItemArray) {
-                /****NUEVO ARRAY CON CANTIDAD, MONTO  Y OTROS AGREGADO AL ELEMENTO****/
                 let detProd = this.state.dataDetalle.item.map(dp => ({
                     ...dp,
                     Cantidad: 1,
@@ -710,13 +703,12 @@ class PreVentaAdd extends React.Component {
                     precioMayor: getPrecioPorMayor(this.state.dataProductos.productos, item),
                     checked: 0
                 }))
-                /**SE AGREGA AL STATE SOLO EL ULTIMO ELEMENTO DE DETPROD QUE ES EL ULTIMO AGREGADO** */
                 this.state.detallePreventa.detalleItem.push(detProd[detProd.length - 1])
                 this.setState(this.state.detallePreventa)
                 this.montoTotalDetalle(this.state.detallePreventa.detalleItem)
                 this.AddDetallePreVenta(detProd[detProd.length - 1])
 
-            } else {//SI YA EXISTE, AUMENTA EN CANTIDAD 1
+            } else {
                 findItemArray.Cantidad++
                 FindPrecioPorMayor(this.state.dataProductos.productos, findItemArray)
                 findItemArray.Total = findItemArray.Cantidad * findItemArray.PrecioVenta
@@ -895,10 +887,12 @@ class PreVentaAdd extends React.Component {
                     Accept: "application/json",
                     "Content-Type": "application/json"
                 }
-            }).then(res => res.json())
+            })
+                .then(res => res.json())
+                .then(() => this.setState({buscar: ""}))
+                .then(() => this.getProductos())
                 .catch(err => {
                     console.log(err);
-                    this.ActualizarDetallePreventa(item)
                 })
         } catch (error) {
             this.setState({
@@ -1342,6 +1336,7 @@ class PreVentaAdd extends React.Component {
 
     AddDetallePreVenta = (item) => {
         this.setState({loading: true, error: null});
+
         try {
             fetch("/api/preVentas/addDetalle", {
                 method: "POST",
@@ -1365,11 +1360,11 @@ class PreVentaAdd extends React.Component {
                 }
             }).then(res => res.json())
                 .then(data => {
-                    /*TRAE EL NUEVO IDDETALLEPREVENTA, RESULTADO DEL STOREDPROCEDURE*/
                     item.IdDetallePreventa = data
-
                     this.setState(this.state.detallePreventa)
                 })
+                .then(() => this.setState({buscar: ""}))
+                .then(() => this.getProductos())
                 .catch(err => console.log(err));
         } catch (error) {
             this.setState({
@@ -1392,6 +1387,8 @@ class PreVentaAdd extends React.Component {
                     "Content-Type": "application/json"
                 }
             })
+                .then(() => this.getProductos())
+
         } catch (error) {
             this.setState({
                 loading: false,
