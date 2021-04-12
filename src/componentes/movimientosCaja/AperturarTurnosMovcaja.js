@@ -1727,7 +1727,7 @@ class AperturarTurnosMovcaja extends React.Component {
 
         let sum = 0;
         movsCajasAnulados.forEach(m => sum += m.Monto);
-        compAnuladosSection.write(`Total de comprobantes anulados: ${sum.toLocaleString("en-GB", {
+        compAnuladosSection.write(`Monto Total de comprobantes anulados: ${sum.toLocaleString("en-GB", {
             minimumFractionDigits: 2,
             maximumFractionDigits: 2
         })} S./`)
