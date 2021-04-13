@@ -881,6 +881,7 @@ class ProcesarVales extends Component {
             buscar: e.target.value
         });
     }
+
     getProductosPorProcesar = async () => {
         this.setState({loading: true, error: null});
         try {
@@ -899,9 +900,6 @@ class ProcesarVales extends Component {
         }
     }
 
-    /********************************************* */
-    /**CALCULAR EL PRECIO CON IGV SI CORRESPONDE** */
-    /********************************************* */
     TributosInProductos = async (productos) => {
         for (let i = 0; i < productos.length; i++) {
             productos[i].Tributos = JSON.parse(productos[i].Tributos)
@@ -912,7 +910,6 @@ class ProcesarVales extends Component {
         // console.log(productos)
         this.setState(this.state.dataProductos)
     }
-
 
     confirmarStock = async () => {
         this.setState({loading: true, error: null});
@@ -928,6 +925,7 @@ class ProcesarVales extends Component {
             this.setState({loading: false, error: error});
         }
     }
+
     actualizarStock = () => {
         let posicion = -1
         const listaItems = this.state.dataProductos.productosVale
@@ -1034,7 +1032,6 @@ class ProcesarVales extends Component {
 // console.log(this.state.dataProductosMostrar.productosVale)
     }
 
-
     DocChange = (e) => {
 
         this.setState({
@@ -1114,6 +1111,7 @@ class ProcesarVales extends Component {
             });
         }
     }
+
     saveClienteInProcesarVale = async (cliente) => {
         // console.log(this.state.newPreProcesarValeId)
         try {
@@ -1168,6 +1166,7 @@ class ProcesarVales extends Component {
 
 
     }
+
     precioUnidadChange = (event, item) => {
         const listaItems = this.state.dataProductosMostrar.productosVale
         const key = listaItems.indexOf(item)
@@ -1227,12 +1226,15 @@ class ProcesarVales extends Component {
         }
 
     }
+
     activar = (e, item) => {
         return true
     }
+
     handleCloseModal = () => {
         this.setState({modalClienteIsOpen: false})
     }
+
     StockDisponible = producto => {
         // console.log(producto.Stock)
         const listaProducto = this.state.dataProductos.productosVale
@@ -1635,6 +1637,7 @@ class ProcesarVales extends Component {
             ItemDescuento: item
         })
     }
+
     handleOnCloseModalDescuento = () => {
         this.setState({
             statusModalDescuento: false
@@ -2354,8 +2357,8 @@ class ProcesarVales extends Component {
                                 className="generar__boton btn btn-success"
                                 type="submit"
                                 onClick={() => this.handleGenerarPreProcesarVales(this.state.newPreProcesarValeId)}
-                                hidden={this.state.totalMonto > 0 ? false : true}
-                                disabled={this.state.ClickPagar == true ? false : true}
+                                hidden={this.state.totalMonto <= 0}
+                                disabled={this.state.ClickPagar !== true}
                             >
                                 Procesar
                             </button>

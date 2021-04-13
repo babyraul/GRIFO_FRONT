@@ -10,399 +10,408 @@ const ExcelFile = ReactExport.ExcelFile;
 const ExcelSheet = ReactExport.ExcelFile.ExcelSheet;
 
 function getDataExportExcel(dataSet) {
-  return [
-    {
-      columns: [
+    return [
         {
-          title: "Cliente",
-          width: { wpx: 150 }
-        },
-        {
-          title: "Fecha",
-          width: { wpx: 80 }
-        },
-        {
-          title: "Sucursal",
-          width: { wpx: 250 }
-        },
-        {
-          title: "Estado",
-          width: { wpx: 80 }
-        },
-        {
-          title: "Tipo Comprobante",
-          width: { wpx: 150 }
-        },
-        {
-          title: "Serie",
-          width: { wpx: 80 }
-        },
-        {
-          title: "Numero Comprobante",
-          width: { wpx: 140 }
-        },
-        {
-          title: "Moneda",
-          width: { wpx: 80 }
-        },
-        {
-          title: "Total",
-          width: { wpx: 100 }
-        }
-      ],
+            columns: [
+                {
+                    title: "Cliente",
+                    width: {wpx: 150}
+                },
+                {
+                    title: "Fecha",
+                    width: {wpx: 80}
+                },
+                {
+                    title: "Sucursal",
+                    width: {wpx: 250}
+                },
+                {
+                    title: "Estado",
+                    width: {wpx: 80}
+                },
+                {
+                    title: "Tipo Comprobante",
+                    width: {wpx: 150}
+                },
+                {
+                    title: "Serie",
+                    width: {wpx: 80}
+                },
+                {
+                    title: "Numero Comprobante",
+                    width: {wpx: 140}
+                },
+                {
+                    title: "Moneda",
+                    width: {wpx: 80}
+                },
+                {
+                    title: "Total",
+                    width: {wpx: 100}
+                }
+            ],
 
-      data: dataSet.map(row => {
-        return [
-          {
-            value: row.RazonSocial,
-            style: {
-              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
-            }
-          },
-          {
-            value: row.FechaEmision,
-            style: {
-              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
-            }
-          },
-          {
-            value: row.Sucursal,
-            style: {
-              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
-            }
-          },
-          {
-            value: row.Estado,
-            style: {
-              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
-            }
-          },
-          {
-            value: row.TipoComprobante,
-            style: {
-              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
-            }
-          },
-          {
-            value: row.Serie,
-            style: {
-              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
-            }
-          },
-          {
-            value: row.NumeroComprobante,
-            style: {
-              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
-            }
-          },
-          {
-            value: row.Abreviatura,
-            style: {
-              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
-            }
-          }, 
-          {
-            value: row.Total || 0.00,
-            style: {
-              fill: { patternType: "solid", fgColor: { rgb: "F6F8FA" } }
-            }
-          },    
-     
-        ];
-      })
-    }
-  ];
+            data: dataSet.map(row => {
+                return [
+                    {
+                        value: row.RazonSocial,
+                        style: {
+                            fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                        }
+                    },
+                    {
+                        value: row.FechaEmision,
+                        style: {
+                            fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                        }
+                    },
+                    {
+                        value: row.Sucursal,
+                        style: {
+                            fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                        }
+                    },
+                    {
+                        value: row.Estado,
+                        style: {
+                            fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                        }
+                    },
+                    {
+                        value: row.TipoComprobante,
+                        style: {
+                            fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                        }
+                    },
+                    {
+                        value: row.Serie,
+                        style: {
+                            fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                        }
+                    },
+                    {
+                        value: row.NumeroComprobante,
+                        style: {
+                            fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                        }
+                    },
+                    {
+                        value: row.Abreviatura,
+                        style: {
+                            fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                        }
+                    },
+                    {
+                        value: row.Total || 0.00,
+                        style: {
+                            fill: {patternType: "solid", fgColor: {rgb: "F6F8FA"}}
+                        }
+                    },
+
+                ];
+            })
+        }
+    ];
 }
 
 
 const ValesUI = props => {
-  const dataExport = getDataExportExcel(props.vales);
-  return (
-    <>
-      <div className="container mt-5">
-      <div className="row mb-3" align="right">
-        <div className="col-12">
-        
-          <button
-            className="boton__Rojo mr-2"
-            onClick={props.pdfViewer}
-          >
-            {<i className="fas fa-file-pdf"></i>}
-          </button> 
-          <ExcelFile
-            element={
-              <button 
-              className="boton__verdeOscuro"
-              
-              >
-                <i className="fas fa-file-excel"></i>
-              </button>
-            }
-            filename="ReporteVales"
-          >
-            <ExcelSheet
-              dataSet={dataExport}
-              name="Vales"
-            >         
-            </ExcelSheet>
-          </ExcelFile>
-        </div>
-      </div>
-        <ReactTable
-          id="Vales"
-          data={props.vales}
-          filterable
-          defaultFilterMethod={(filter, row) =>
-            String(row[filter.id]) === filter.value
-          }
-          columns={[
-            {
-              columns: [
+    const dataExport = getDataExportExcel(props.vales);
+    if (props.isLoading)
+        return (
+            <div className="container mt-10 d-flex justify-content-center">
+                <div className="spinner-border" role="status">
+                </div>
+            </div>
+        );
+    return (
+        <>
+            <div className="container mt-5">
+                <div className="row mb-3" align="right">
+                    <div className="col-12">
 
-                {
-                    Header: "Opciones",
-                    id: "IdVale",
-                    accessor: d => d.IdVale,
-                    filterMethod: (filter, rows) =>
-                      matchSorter(rows, filter.value, {
-                        keys: ["IdVale"]
-                      }),
-                    Cell: f => {
-                      return (
-                        <div align="center">
-                          {/* <input type="checkbox" className="mr-1" /> */}
-                          <button
-                            className="boton__outline-pequeno--c"
-                            onClick={props.handleVerVale(f.original.IdVale)}
-                            title="Ver detalle del Vale"
-                          >
-                            {<i class="fas fa-money-check"></i>}
-                          </button>
-                          {/* <button
-                            className="btn btn-outline-success ml-1 mr-1"
-                            // onClick={this.handleOnDeleteVale(
-                            //   this.state.Vale.IdVale
-                            // )}
-                          >
-                            {<i class="fas fa-ellipsis-h"></i>}
-                          </button> */}
-                        </div>
-                      );
-                    },
-  
-                    filterAll: true
-                  },
-                  {
-                    Header: "Cliente",
-                    id: "cliente",
-                    accessor: d => d.RazonSocial,
-                    filterMethod: (filter, rows) =>
-                      matchSorter(rows, filter.value, { keys: ["RazonSocial"] }),
-                    filterAll: true,
-                    getProps: (state, rowInfo, column) => {
-                      return {
-                        style: {
-                          background:
-                            rowInfo && rowInfo.row.Estado === "ANULADO"
-                              ? "#ffcccc"
-                              : null
-                        }
-                      };
+                        <button
+                            className="boton__Rojo mr-2"
+                            onClick={props.pdfViewer}
+                        >
+                            <i className="fas fa-file-pdf"/>
+                        </button>
+                        <ExcelFile
+                            element={
+                                <button
+                                    className="boton__verdeOscuro"
+
+                                >
+                                    <i className="fas fa-file-excel"/>
+                                </button>
+                            }
+                            filename="ReporteVales"
+                        >
+                            <ExcelSheet
+                                dataSet={dataExport}
+                                name="Vales"
+                            >
+                            </ExcelSheet>
+                        </ExcelFile>
+                    </div>
+                </div>
+                <ReactTable
+                    id="Vales"
+                    data={props.vales}
+                    filterable
+                    defaultFilterMethod={(filter, row) =>
+                        String(row[filter.id]) === filter.value
                     }
-                  },
-                {
-                  Header: "Fecha",
-                  id: "fecha",
-                  accessor: d => moment(d.FechaEmision).format("DD-MM-YYYY"),
-                  filterMethod: (filter, rows) =>
-                    matchSorter(rows, filter.value, { keys: ["FechaEmision"] }),
-                  filterAll: true,
-                  getProps: (state, rowInfo, column) => {
-                    return {
-                      style: {
-                        background:
-                          rowInfo && rowInfo.row.Estado === "ANULADO"
-                            ? "#ffcccc"
-                            : null
-                      }
-                    };
-                  }
-                },
-                {
-                  Header: "Modalidad Pago",
-                  id: "IdModalidadPago",
-                  accessor: d => d.IdModalidadPago,
-                  filterMethod: (filter, rows) =>
-                    matchSorter(rows, filter.value, { keys: ["IdModalidadPago"] }),
-                  filterAll: true,
-                  getProps: (state, rowInfo, column) => {
-                    return {
-                      style: {
-                        background:
-                          rowInfo && rowInfo.row.Estado === "ANULADO"
-                            ? "#ffcccc"
-                            : null
-                      }
-                    };
-                  }
-                },
-                {
-                  Header: "Estado",
-                  id: "Estado",
-                  accessor: d => d.Estado,
-                  filterMethod: (filter, rows) =>
-                    matchSorter(rows, filter.value, {
-                      keys: ["Estado"]
-                    }),
-                  filterAll: true,
-                  getProps: (state, rowInfo, column) => {
-                    return {
-                      style: {
-                        background:
-                          rowInfo && rowInfo.row.Estado === "ANULADO"
-                            ? "#ffcccc"
-                            : null
-                      }
-                    };
-                  }
-                },
-                {
-                  Header: "Serie",
-                  id: "Serie",
-                  accessor: d => d.Serie,
-                  filterMethod: (filter, rows) =>
-                    matchSorter(rows, filter.value, { keys: ["Serie"] }),
-                  filterAll: true,
-                  getProps: (state, rowInfo, column) => {
-                    return {
-                      style: {
-                        background:
-                          rowInfo && rowInfo.row.Estado === "ANULADO"
-                            ? "#ffcccc"
-                            : null
-                      }
-                    };
-                  }
-                },
+                    columns={[
+                        {
+                            columns: [
 
-                {
-                  Header: "NumeroComprobante",
-                  id: "NumeroComprobante",
-                  accessor: d => d.NumeroComprobante,
-                  filterMethod: (filter, rows) =>
-                    matchSorter(rows, filter.value, {
-                      keys: ["NumeroComprobante"]
-                    }),
-                  filterAll: true,
-                  getProps: (state, rowInfo, column) => {
-                    return {
-                      style: {
-                        background:
-                          rowInfo && rowInfo.row.Estado === "ANULADO"
-                            ? "#ffcccc"
-                            : null
-                      }
-                    };
-                  }
-                },
-                {
-                  Header: "Número Documento",
-                  id: "NroTipoDocumento",
-                  accessor: d => d.NroTipoDocumento,
-                  filterMethod: (filter, rows) =>
-                    matchSorter(rows, filter.value, {
-                      keys: ["NroTipoDocumento"]
-                    }),
-                  filterAll: true,
-                  getProps: (state, rowInfo, column) => {
-                    return {
-                      style: {
-                        background:
-                          rowInfo && rowInfo.row.Estado === "ANULADO"
-                            ? "#ffcccc"
-                            : null
-                      }
-                    };
-                  }
-                },
-                {
-                  Header: "Razón Social",
-                  id: "RazonSocial",
-                  accessor: d => d.RazonSocial,
-                  filterMethod: (filter, rows) =>
-                    matchSorter(rows, filter.value, {
-                      keys: ["RazonSocial"]
-                    }),
-                  filterAll: true,
-                  getProps: (state, rowInfo, column) => {
-                    return {
-                      style: {
-                        background:
-                          rowInfo && rowInfo.row.Estado === "ANULADO"
-                            ? "#ffcccc"
-                            : null
-                      }
-                    };
-                  }
-                },
-                {
-                  Header: "Moneda",
-                  id: "Abreviatura",
-                  accessor: d => d.Abreviatura,
-                  filterMethod: (filter, rows) =>
-                    matchSorter(rows, filter.value, {
-                      keys: ["Abreviatura"]
-                    }),
-                  filterAll: true,
-                  getProps: (state, rowInfo, column) => {
-                    return {
-                      style: {
-                        background:
-                          rowInfo && rowInfo.row.Estado === "ANULADO"
-                            ? "#ffcccc"
-                            : null
-                      }
-                    };
-                  }
-                },
-                {
-                  Header: "Total",
-                  id: "Total",
-                  accessor: d => d.Total.toLocaleString("en", {minimumFractionDigits: 2,maximumFractionDigits: 2}),
-                  filterMethod: (filter, rows) =>
-                    matchSorter(rows, filter.value, {
-                      keys: ["Total"]
-                    }),
-                  filterAll: true,
-                  getProps: (state, rowInfo, column) => {
-                    return {
-                      style: {
-                        textAlign:"right",
-                        background:
-                          rowInfo && rowInfo.row.Estado === "ANULADO"
-                            ? "#ffcccc"
-                            : null
-                      }
-                    };
-                  }
-                }
-              ]
-            }
-          ]}
-          defaultPageSize={10}
-          className="-striped -highlight"
-          previousText="Anterior"
-          nextText="Siguiente"
-          noDataText="No se encontraron registros"
-          loadingText="Cargando..."
-          ofText="de"
-          rowsText="filas"
-          pageText="Página"
-          pageSizeOptions={[10, 20, 25, 50, 100]}
-        />
-      </div>
-    </>
-  );
+                                {
+                                    Header: "Opciones",
+                                    id: "IdVale",
+                                    accessor: d => d.IdVale,
+                                    filterMethod: (filter, rows) =>
+                                        matchSorter(rows, filter.value, {
+                                            keys: ["IdVale"]
+                                        }),
+                                    Cell: f => {
+                                        return (
+                                            <div align="center">
+                                                <button
+                                                    className="boton__outline-pequeno--c"
+                                                    onClick={props.handleVerVale(f.original.IdVale)}
+                                                    title="Ver detalle del Vale"
+                                                >
+                                                    <i className="fas fa-money-check"/>
+                                                </button>
+                                                {
+                                                    f.original.Estado === "PENDIENTE" ?
+                                                        (<button
+                                                            className="btn btn-outline-danger ml-1 fas fa-folder-minus"
+                                                            onClick={() => props.handleAnularVale(f.original.IdVale)}
+                                                            title="Anular vale"
+                                                        >
+                                                        </button>) : null
+                                                }
+                                            </div>
+                                        );
+                                    },
+
+                                    filterAll: true
+                                },
+                                {
+                                    Header: "Cliente",
+                                    id: "cliente",
+                                    accessor: d => d.RazonSocial,
+                                    filterMethod: (filter, rows) =>
+                                        matchSorter(rows, filter.value, {keys: ["RazonSocial"]}),
+                                    filterAll: true,
+                                    getProps: (state, rowInfo, column) => {
+                                        return {
+                                            style: {
+                                                background:
+                                                    rowInfo && rowInfo.row.Estado === "ANULADO"
+                                                        ? "#ffcccc"
+                                                        : null
+                                            }
+                                        };
+                                    }
+                                },
+                                {
+                                    Header: "Fecha",
+                                    id: "fecha",
+                                    accessor: d => d.FechaEmision,
+                                    filterMethod: (filter, rows) =>
+                                        matchSorter(rows, filter.value, {keys: ["FechaEmision"]}),
+                                    filterAll: true,
+                                    getProps: (state, rowInfo, column) => {
+                                        return {
+                                            style: {
+                                                background:
+                                                    rowInfo && rowInfo.row.Estado === "ANULADO"
+                                                        ? "#ffcccc"
+                                                        : null
+                                            }
+                                        };
+                                    }
+                                },
+                                {
+                                    Header: "Modalidad Pago",
+                                    id: "IdModalidadPago",
+                                    accessor: d => d.IdModalidadPago,
+                                    filterMethod: (filter, rows) =>
+                                        matchSorter(rows, filter.value, {keys: ["IdModalidadPago"]}),
+                                    filterAll: true,
+                                    getProps: (state, rowInfo, column) => {
+                                        return {
+                                            style: {
+                                                background:
+                                                    rowInfo && rowInfo.row.Estado === "ANULADO"
+                                                        ? "#ffcccc"
+                                                        : null
+                                            }
+                                        };
+                                    }
+                                },
+                                {
+                                    Header: "Estado",
+                                    id: "Estado",
+                                    accessor: d => d.Estado,
+                                    filterMethod: (filter, rows) =>
+                                        matchSorter(rows, filter.value, {
+                                            keys: ["Estado"]
+                                        }),
+                                    filterAll: true,
+                                    getProps: (state, rowInfo, column) => {
+                                        return {
+                                            style: {
+                                                background:
+                                                    rowInfo && rowInfo.row.Estado === "ANULADO"
+                                                        ? "#ffcccc"
+                                                        : null
+                                            }
+                                        };
+                                    }
+                                },
+                                {
+                                    Header: "Serie",
+                                    id: "Serie",
+                                    accessor: d => d.Serie,
+                                    filterMethod: (filter, rows) =>
+                                        matchSorter(rows, filter.value, {keys: ["Serie"]}),
+                                    filterAll: true,
+                                    getProps: (state, rowInfo, column) => {
+                                        return {
+                                            style: {
+                                                background:
+                                                    rowInfo && rowInfo.row.Estado === "ANULADO"
+                                                        ? "#ffcccc"
+                                                        : null
+                                            }
+                                        };
+                                    }
+                                },
+                                {
+                                    Header: "NumeroComprobante",
+                                    id: "NumeroComprobante",
+                                    accessor: d => d.NumeroComprobante,
+                                    filterMethod: (filter, rows) =>
+                                        matchSorter(rows, filter.value, {
+                                            keys: ["NumeroComprobante"]
+                                        }),
+                                    filterAll: true,
+                                    getProps: (state, rowInfo, column) => {
+                                        return {
+                                            style: {
+                                                background:
+                                                    rowInfo && rowInfo.row.Estado === "ANULADO"
+                                                        ? "#ffcccc"
+                                                        : null
+                                            }
+                                        };
+                                    }
+                                },
+                                {
+                                    Header: "Número Documento",
+                                    id: "NroTipoDocumento",
+                                    accessor: d => d.NroTipoDocumento,
+                                    filterMethod: (filter, rows) =>
+                                        matchSorter(rows, filter.value, {
+                                            keys: ["NroTipoDocumento"]
+                                        }),
+                                    filterAll: true,
+                                    getProps: (state, rowInfo, column) => {
+                                        return {
+                                            style: {
+                                                background:
+                                                    rowInfo && rowInfo.row.Estado === "ANULADO"
+                                                        ? "#ffcccc"
+                                                        : null
+                                            }
+                                        };
+                                    }
+                                },
+                                {
+                                    Header: "Razón Social",
+                                    id: "RazonSocial",
+                                    accessor: d => d.RazonSocial,
+                                    filterMethod: (filter, rows) =>
+                                        matchSorter(rows, filter.value, {
+                                            keys: ["RazonSocial"]
+                                        }),
+                                    filterAll: true,
+                                    getProps: (state, rowInfo, column) => {
+                                        return {
+                                            style: {
+                                                background:
+                                                    rowInfo && rowInfo.row.Estado === "ANULADO"
+                                                        ? "#ffcccc"
+                                                        : null
+                                            }
+                                        };
+                                    }
+                                },
+                                {
+                                    Header: "Moneda",
+                                    id: "Abreviatura",
+                                    accessor: d => d.Abreviatura,
+                                    filterMethod: (filter, rows) =>
+                                        matchSorter(rows, filter.value, {
+                                            keys: ["Abreviatura"]
+                                        }),
+                                    filterAll: true,
+                                    getProps: (state, rowInfo, column) => {
+                                        return {
+                                            style: {
+                                                background:
+                                                    rowInfo && rowInfo.row.Estado === "ANULADO"
+                                                        ? "#ffcccc"
+                                                        : null
+                                            }
+                                        };
+                                    }
+                                },
+                                {
+                                    Header: "Total",
+                                    id: "Total",
+                                    accessor: d => d.Total.toLocaleString("en", {
+                                        minimumFractionDigits: 2,
+                                        maximumFractionDigits: 2
+                                    }),
+                                    filterMethod: (filter, rows) =>
+                                        matchSorter(rows, filter.value, {
+                                            keys: ["Total"]
+                                        }),
+                                    filterAll: true,
+                                    getProps: (state, rowInfo, column) => {
+                                        return {
+                                            style: {
+                                                textAlign: "right",
+                                                background:
+                                                    rowInfo && rowInfo.row.Estado === "ANULADO"
+                                                        ? "#ffcccc"
+                                                        : null
+                                            }
+                                        };
+                                    }
+                                }
+                            ]
+                        }
+                    ]}
+                    defaultPageSize={10}
+                    className="-striped -highlight"
+                    previousText="Anterior"
+                    nextText="Siguiente"
+                    noDataText="No se encontraron registros"
+                    loadingText="Cargando..."
+                    ofText="de"
+                    rowsText="filas"
+                    pageText="Página"
+                    pageSizeOptions={[10, 20, 25, 50, 100]}
+                />
+            </div>
+        </>
+    );
 };
 
 export default ValesUI;
