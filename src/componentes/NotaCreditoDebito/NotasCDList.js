@@ -83,7 +83,6 @@ class NotasCDList extends React.Component {
                 cabnc: cnc[0],
                 detnc: dnc
             })
-            console.log("cabecera", this.state.cabncd)
 
         } catch (error) {
             console.error(error);

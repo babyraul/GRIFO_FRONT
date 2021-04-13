@@ -70,12 +70,14 @@ class NotasCDListController extends React.Component {
                         text: 'La Nota de Crédito fué enviado al Operador, verifique el Código de Respuesta',
                         icon: 'success'
                     })
+                    this.getListaNotasCD();
                 } else {
                     swal({
                         title: 'Se envió con errores',
                         text: `El Operador indica Nota de Crédito con errores, verifique el código`,
                         icon: 'warning'
                     })
+                    this.getListaNotasCD();
                 }
             } else {
                 swal({
