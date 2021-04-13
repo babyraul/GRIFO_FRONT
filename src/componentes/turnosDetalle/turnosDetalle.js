@@ -323,8 +323,8 @@ class turnosDetalle extends React.Component {
             }
 
             for (let i = 0; i < objReporte.tiposPago.length; i++) {
-                objReporte.tiposPago[i].montoAceptado = await this.getTotalByComprobante(objReporte.tiposPago[i].IdTipoPago, ESTADO_CE.ACEPTADO);
-                objReporte.tiposPago[i].montoAnulado = await this.getTotalByComprobante(objReporte.tiposPago[i].IdTipoPago, ESTADO_CE.ANULADO)
+                objReporte.tiposPago[i].montoAceptado = await this.getTotalByComprobante(objReporte.tiposPago[i].IdTipoPago, ESTADO_CE.ACEPTADO, 'PENDIENTE');
+                objReporte.tiposPago[i].montoAnulado = await this.getTotalByComprobante(objReporte.tiposPago[i].IdTipoPago, ESTADO_CE.ANULADO, 'ANULADO')
             }
 
             objReporte.sumTotal = 0;
@@ -354,13 +354,12 @@ class turnosDetalle extends React.Component {
         return monto;
     }
 
-    async getTotalByComprobante(idsTipoPago, estado) {
+    async getTotalByComprobante(idsTipoPago, estadoVenta, estadoVale) {
         let queryParams =
             `idsTipoPago=${idsTipoPago}&
-            fechaInicial=${this.state.fechaBusquedaInicio}&
-            fechaFinal=${this.state.fechaBusquedaFin}&
             idTurnoCaja=${this.state.IdTurno}&
-            estado=${estado}            
+            estadoVenta=${estadoVenta}&
+            estadoVale=${estadoVale}            
             `.replace(/\s/g, "");
         let response = await fetch(`/api/turnos/total-ventas?${queryParams}`);
         let resJson = await response.json();

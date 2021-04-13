@@ -325,8 +325,7 @@ class MovimientoAlmacenForm extends React.Component {
                                     handleEliminarItem={this.props.handleEliminarItem}
                                 />
                             </div>
-
-                            {/* footer */}
+                            
                             <div className="form-row mt-1">
                                 <div className="col">
                                     <div className="card">

@@ -173,18 +173,25 @@ class MovimientoAlmacenEditar extends React.Component {
     }
 
     TributosInProductos = async (detalle) => {
-        for (let i = 0; i < detalle.length; i++) {
-            detalle[i].Tributos = JSON.parse(detalle[i].Tributos)
-        }
+        let newDetalle = [...detalle];
+        
+        newDetalle.sort((a, b) => {
+            if (a.IdDetalleMovimientosAlmacen <= b.IdDetalleMovimientosAlmacen)
+                return 1;
+            return 0;
+        });
+
+        for (let i = 0; i < newDetalle.length; i++)
+            newDetalle[i].Tributos = JSON.parse(newDetalle[i].Tributos)
+
         this.setState({
             loading: false,
-            dataDetalleMovimientoAlmacen: detalle
+            dataDetalleMovimientoAlmacen: newDetalle
         })
-        this.calcularTotales(detalle)
+        this.calcularTotales(newDetalle)
     }
 
     listaProductos = async () => {
-        ////debugger
         this.setState({loading: true, error: null});
         try {
             const response = await fetch(`/api/ordenescompra/listprod/382`, []);
@@ -685,10 +692,6 @@ class MovimientoAlmacenEditar extends React.Component {
 
             } catch (error) {
                 console.error(error.message)
-                // this.setState({
-                //     loading: false,
-                //     error: error,
-                // });
             }
         }
     };
