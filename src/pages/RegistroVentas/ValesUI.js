@@ -169,6 +169,7 @@ const ValesUI = props => {
                                 {
                                     Header: "Opciones",
                                     id: "IdVale",
+                                    width: 107,
                                     accessor: d => d.IdVale,
                                     filterMethod: (filter, rows) =>
                                         matchSorter(rows, filter.value, {

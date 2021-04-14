@@ -1351,7 +1351,6 @@ class ProcesarVales extends Component {
     }
 
     async registrarVenta(ventaCalculada) {
-        // console.log(this.state.IdTipoDocumentoSunat)
         await fetch("/api/ventas/new", {
             method: "POST",
             body: JSON.stringify({
