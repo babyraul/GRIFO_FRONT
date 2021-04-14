@@ -24,15 +24,15 @@ import {
 } from './PreciosPreventa'
 import swal from "sweetalert";
 import PreventaAlmacenes from "./PreventaAlmacenes"
-import {RUC, BOLETA, VALE, FACTURA, TRIBUTO, ICBPER, ESTADO_PREVENTA} from "../../Global.js";
+import {RUC, BOLETA, VALE, FACTURA, TRIBUTO, ICBPER, ESTADO_PREVENTA, NUMBER_KEYS} from "../../Global.js";
 import PreventaModalDescuentos from "./PreventaModalDescuentos.js";
 import {calcularVenta, setPreciosYDescuento, setValorUnitario} from "../../helpers/calcularVenta.js";
 import ModalBuscarCliente from "./ModalBuscarCliente.js";
 import {BotonLetras, BotonCancelar} from "../Plantillas/Botones.js";
 
 class PreVentaEdit extends React.Component {
-    constructor() {
-        super();
+    constructor(props) {
+        super(props);
         this.state = {
             /******************
              **PARA EL TECLADO**
@@ -96,6 +96,7 @@ class PreVentaEdit extends React.Component {
             tipoLista: 1,
             ItemDescuento: ""
         }
+        this.onSecretKeyPress = this.onSecretKeyPress.bind(this);
         this.getProductos = this.getProductos.bind(this);
         this.handleChange = this.handleChange.bind(this);
         this.DocChange = this.DocChange.bind(this)
@@ -1673,6 +1674,12 @@ class PreVentaEdit extends React.Component {
         }
     }
 
+    onSecretKeyPress(event, detItem) {
+
+        if (event.ctrlKey && event.shiftKey && event.which === NUMBER_KEYS.THREE_NUMBER_KEY)
+            this.findPrecioUnitario(detItem, detItem.precioMayor, "Mayor")
+    }
+
     render() {
         if (this.state.loading === true) {
             return (
@@ -2152,6 +2159,7 @@ class PreVentaEdit extends React.Component {
                                     RemoveProductoInList={this.RemoveProductoInList}
                                     FindPrecioCosto={this.FindPrecioCosto}
                                     PrecioChange={this.PrecioChange}
+                                    onSecretKeyPress={this.onSecretKeyPress}
                                 />
 
                             </div>
