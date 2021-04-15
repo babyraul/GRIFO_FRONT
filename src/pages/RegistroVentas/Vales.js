@@ -4,36 +4,41 @@ import Header from "../../componentes/Header";
 import parent_icon_header from "../../componentes/images/icons8-barcode-52.png";
 import child_icon_header from "../../componentes/images/icons8-clipboard-52.png";
 import jsPDF from "jspdf";
+import moment from "moment";
 
 class Vales extends Component {
     constructor(props) {
         super(props);
         this.state = {
             vales: [],
-            IdVale: null
+            IdVale: null,
+            fechaInicio: moment(new Date()).format("YYYY-MM-DD"),
+            fechaFin: moment(new Date()).format("YYYY-MM-DD"),
         };
 
         this.getVales = this.getVales.bind(this);
         this.handleVerVale = this.handleVerVale.bind(this);
         this.handleSavePDF = this.handleSavePDF.bind(this);
         this.anularValeHandler = this.anularValeHandler.bind(this);
+        this.onChangeFechaInicioHandler = this.onChangeFechaInicioHandler.bind(this);
+        this.onChangeFechaFinHandler = this.onChangeFechaFinHandler.bind(this);
     }
 
     componentDidMount() {
-        this.getVales(this.state.FechaVales);
+        this.getVales(this.state.fecha);
     }
 
     async anularValeHandler(idVale) {
         this.setState({isLoading: true});
         let res = await fetch(`/api/vales/anular-vale/${idVale}`)
         let json = await res.json();
-        console.log(json);
         this.getVales();
     }
 
-    getVales() {
 
-        fetch(`/api/vales/pendientes`)
+    getVales(fechaInicio, fechaFin) {
+        this.setState({isLoading: true})
+        fetch(`/api/vales/pendientes?fechaInicio=${fechaInicio}&fechaFin=${fechaFin}`)
             .then(response => response.json())
             .then(vales => {
                     this.setState({
@@ -86,16 +91,73 @@ class Vales extends Component {
         doc.save("reporte_vales.pdf");
     }
 
+    onChangeFechaInicioHandler(e) {
+        this.setState({fechaInicio: e.target.value});
+        this.getVales(e.target.value, this.state.fechaFin);
+    }
+
+    onChangeFechaFinHandler(e) {
+        this.setState({fechaFin: e.target.value});
+        this.getVales(this.state.fechaInicio, e.target.value);
+    }
+
     render() {
+        const styleCalendar = {
+            border: "0.5px solid #acacac",
+            borderRadius: "25px",
+            outline: "none",
+            flexBasis: "50%",
+            alignSelf: "center"
+        };
+
         return (
-            <>
-                <ValesUI
+            <div>
+                <div className="container mt-3">
+                    <div className="row">
+
+                        <div className="col-sm-auto">
+                            <span className="align-self-center">Inicio: </span>
+                        </div>
+
+                        <div className="col-sm">
+                            <input
+                                type="date"
+                                onChange={this.onChangeFechaInicioHandler}
+                                value={this.state.fechaInicio}
+                                className="input__linea mr-1 mt-3 mb-3"
+                                style={styleCalendar}
+                            />
+                        </div>
+
+                        <div className="col-sm-auto">
+                            <span className="align-self-center">Fin: </span>
+                        </div>
+
+                        <div className="col-sm">
+                            <input
+                                type="date"
+                                onChange={this.onChangeFechaFinHandler}
+                                value={this.state.fechaFin}
+                                className="input__linea mr-1 mt-3 mb-3"
+                                style={styleCalendar}
+                            />
+                        </div>
+
+                    </div>
+                </div>
+                {this.state.isLoading ? (
+                    <div className="d-flex justify-content-center">
+                        <div className="spinner-border" role="status">
+                        </div>
+                    </div>
+                ) : <ValesUI
                     {...this.state}
                     handleVerVale={this.handleVerVale}
                     handleAnularVale={this.anularValeHandler}
                     pdfViewer={this.handleSavePDF}
-                />
-            </>
+                />}
+
+            </div>
         );
     }
 }
