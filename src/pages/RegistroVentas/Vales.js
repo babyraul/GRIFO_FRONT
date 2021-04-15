@@ -4,36 +4,39 @@ import Header from "../../componentes/Header";
 import parent_icon_header from "../../componentes/images/icons8-barcode-52.png";
 import child_icon_header from "../../componentes/images/icons8-clipboard-52.png";
 import jsPDF from "jspdf";
+import moment from "moment";
 
 class Vales extends Component {
     constructor(props) {
         super(props);
         this.state = {
             vales: [],
-            IdVale: null
+            IdVale: null,
+            fecha: moment(new Date()).format("YYYY-MM-DD")
         };
 
         this.getVales = this.getVales.bind(this);
         this.handleVerVale = this.handleVerVale.bind(this);
         this.handleSavePDF = this.handleSavePDF.bind(this);
         this.anularValeHandler = this.anularValeHandler.bind(this);
+        this.onChangeFechaHandler = this.onChangeFechaHandler.bind(this);
     }
 
     componentDidMount() {
-        this.getVales(this.state.FechaVales);
+        this.getVales(this.state.fecha);
     }
 
     async anularValeHandler(idVale) {
         this.setState({isLoading: true});
         let res = await fetch(`/api/vales/anular-vale/${idVale}`)
         let json = await res.json();
-        console.log(json);
         this.getVales();
     }
 
-    getVales() {
 
-        fetch(`/api/vales/pendientes`)
+    getVales(fecha) {
+        this.setState({isLoading: true})
+        fetch(`/api/vales/pendientes?fecha=${fecha}`)
             .then(response => response.json())
             .then(vales => {
                     this.setState({
@@ -86,16 +89,38 @@ class Vales extends Component {
         doc.save("reporte_vales.pdf");
     }
 
+    onChangeFechaHandler(e) {
+        this.setState({fecha: e.target.value});
+        this.getVales(e.target.value);
+    }
+
     render() {
         return (
-            <>
-                <ValesUI
+            <div>
+                <div className="container mt-3">
+                    <div className="row">
+                        <div className="col-sm-auto">
+                            Filtrar por fecha
+                        </div>
+                        <div className="col-sm">
+                            <input type="date" onChange={this.onChangeFechaHandler} className="form-control"
+                                   value={this.state.fecha}/>
+                        </div>
+                    </div>
+                </div>
+                {this.state.isLoading ? (
+                    <div className="d-flex justify-content-center">
+                        <div className="spinner-border" role="status">
+                        </div>
+                    </div>
+                ) : <ValesUI
                     {...this.state}
                     handleVerVale={this.handleVerVale}
                     handleAnularVale={this.anularValeHandler}
                     pdfViewer={this.handleSavePDF}
-                />
-            </>
+                />}
+
+            </div>
         );
     }
 }
