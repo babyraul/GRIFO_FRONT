@@ -12,14 +12,16 @@ class Vales extends Component {
         this.state = {
             vales: [],
             IdVale: null,
-            fecha: moment(new Date()).format("YYYY-MM-DD")
+            fechaInicio: moment(new Date()).format("YYYY-MM-DD"),
+            fechaFin: moment(new Date()).format("YYYY-MM-DD"),
         };
 
         this.getVales = this.getVales.bind(this);
         this.handleVerVale = this.handleVerVale.bind(this);
         this.handleSavePDF = this.handleSavePDF.bind(this);
         this.anularValeHandler = this.anularValeHandler.bind(this);
-        this.onChangeFechaHandler = this.onChangeFechaHandler.bind(this);
+        this.onChangeFechaInicioHandler = this.onChangeFechaInicioHandler.bind(this);
+        this.onChangeFechaFinHandler = this.onChangeFechaFinHandler.bind(this);
     }
 
     componentDidMount() {
@@ -34,9 +36,9 @@ class Vales extends Component {
     }
 
 
-    getVales(fecha) {
+    getVales(fechaInicio, fechaFin) {
         this.setState({isLoading: true})
-        fetch(`/api/vales/pendientes?fecha=${fecha}`)
+        fetch(`/api/vales/pendientes?fechaInicio=${fechaInicio}&fechaFin=${fechaFin}`)
             .then(response => response.json())
             .then(vales => {
                     this.setState({
@@ -89,23 +91,58 @@ class Vales extends Component {
         doc.save("reporte_vales.pdf");
     }
 
-    onChangeFechaHandler(e) {
-        this.setState({fecha: e.target.value});
-        this.getVales(e.target.value);
+    onChangeFechaInicioHandler(e) {
+        this.setState({fechaInicio: e.target.value});
+        this.getVales(e.target.value, this.state.fechaFin);
+    }
+
+    onChangeFechaFinHandler(e) {
+        this.setState({fechaFin: e.target.value});
+        this.getVales(this.state.fechaInicio, e.target.value);
     }
 
     render() {
+        const styleCalendar = {
+            border: "0.5px solid #acacac",
+            borderRadius: "25px",
+            outline: "none",
+            flexBasis: "50%",
+            alignSelf: "center"
+        };
+
         return (
             <div>
                 <div className="container mt-3">
                     <div className="row">
+
                         <div className="col-sm-auto">
-                            Filtrar por fecha
+                            <span className="align-self-center">Inicio: </span>
                         </div>
+
                         <div className="col-sm">
-                            <input type="date" onChange={this.onChangeFechaHandler} className="form-control"
-                                   value={this.state.fecha}/>
+                            <input
+                                type="date"
+                                onChange={this.onChangeFechaInicioHandler}
+                                value={this.state.fechaInicio}
+                                className="input__linea mr-1 mt-3 mb-3"
+                                style={styleCalendar}
+                            />
                         </div>
+
+                        <div className="col-sm-auto">
+                            <span className="align-self-center">Fin: </span>
+                        </div>
+
+                        <div className="col-sm">
+                            <input
+                                type="date"
+                                onChange={this.onChangeFechaFinHandler}
+                                value={this.state.fechaFin}
+                                className="input__linea mr-1 mt-3 mb-3"
+                                style={styleCalendar}
+                            />
+                        </div>
+
                     </div>
                 </div>
                 {this.state.isLoading ? (
