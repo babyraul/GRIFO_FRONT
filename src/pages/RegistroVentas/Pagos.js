@@ -429,7 +429,6 @@ class Pagos extends Component {
     async handlePagar() {
         let tieneProductosNoFacturables = this.tieneProductosNoFacturables(this.state.detallePreventa);
         let tipoDoc = this.state.TipoComprobante;
-        console.log(tipoDoc);
         if (tipoDoc > 1 && tieneProductosNoFacturables) {
             swal({
                 title: "Alerta de venta",
@@ -578,7 +577,6 @@ class Pagos extends Component {
                         this.getDetalleVenta(IdRegistroVenta),
 
                     ]);
-                    console.log("this.state.ImprimirA4.Estado - ", this.state.ImprimirA4.Estado)
 
                     if (this.state.ImprimirA4.Estado == 1) {
                         await printA4(DetalleVenta, Venta);
