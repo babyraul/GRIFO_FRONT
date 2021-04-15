@@ -27,7 +27,7 @@ async function printTicket(DetallesVenta, Venta) {
     };
   });
 
-  debugger
+
 
   const mmPageSize = [80, 3276];
   const ptPageSize = mmPageSize.map(coord => coord * 2.83465);
@@ -54,7 +54,7 @@ async function printTicket(DetallesVenta, Venta) {
 
   /** Empresa Info**/
   console.log(Venta)
-debugger
+
   const EmpresaTittleStyle = new Style(9, "normal", 1,"center");
   const EmpresaTittleSection = new Section(
     doc,
@@ -62,7 +62,7 @@ debugger
     21,
     EmpresaTittleStyle,
     60
-    
+
   );
 
   EmpresaTittleSection.write(Venta.Ruc, EmpresaTittleStyle);
@@ -80,11 +80,11 @@ debugger
   EmpresaDataSection.write(Venta.Sucursal.toUpperCase());
   EmpresaDataSection.write(Venta.DireccionSucursal.toUpperCase());
   if (Venta.TelefonoDos != 0 && Venta.TelefonoTres != 0) {
-    EmpresaDataSection.write("TELEFONOS: " + Venta.TelefonoDos + " | " + Venta.TelefonoTres); 
+    EmpresaDataSection.write("TELEFONOS: " + Venta.TelefonoDos + " | " + Venta.TelefonoTres);
 } else if (Venta.TelefonoDos != 0 && Venta.TelefonoTres == 0){
-      EmpresaDataSection.write("TELEFONO: " + Venta.TelefonoDos); 
+      EmpresaDataSection.write("TELEFONO: " + Venta.TelefonoDos);
 } else if (Venta.TelefonoDos == 0 && Venta.TelefonoTres != 0){
-      EmpresaDataSection.write("TELEFONO: " + Venta.TelefonoTres); 
+      EmpresaDataSection.write("TELEFONO: " + Venta.TelefonoTres);
 }
 
   doc.line(4, EmpresaDataSection.y-2, 76, EmpresaDataSection.y-2);
@@ -110,7 +110,7 @@ debugger
 
   doc.setDrawColor(0, 0, 0);
   doc.line(4, ComprobanteSection.y+0.5 , 76, ComprobanteSection.y+0.5 );
-  
+
 
   /** Cliente */
 
@@ -195,7 +195,7 @@ debugger
   if (Venta.Redondeo > 0) totalesTitle.push("T.PAGAR:  " + `${Venta.Simbolo}`)
   if (Venta.DescuentoTotal > 0)  totalesTitle.push("DESCUENTO:  " + `${Venta.Simbolo}`)
   if (Venta.Vuelto > 0)  totalesTitle.push("VUELTO:  "  + `${Venta.Simbolo}`)
-  
+
 
   if (Venta.IdTipoDocumentoSunat !== VALE) {
     let ImpuestosTitle = [];
@@ -262,7 +262,7 @@ debugger
       minimumFractionDigits: 2,
       maximumFractionDigits: 2
     }) || "0.00";
-    debugger
+
   let Redondeo =
   "- "+(Venta.Redondeo).toLocaleString("en", {
       minimumFractionDigits: 2,
@@ -293,8 +293,8 @@ debugger
       maximumFractionDigits: 2
     }) || "0.00";
 
-   
-  let totales = [    
+
+  let totales = [
     `${total}`
   ];
 
@@ -315,7 +315,7 @@ debugger
     if (Venta.ICBPER > 0)  Impuestos.push(icbper)
     if (Venta.ISC > 0)  Impuestos.push(isc)
     if (Venta.IVAP > 0)  Impuestos.push(ivap)
-   
+
 
     totales = [...Impuestos, ...totales];
   }
@@ -323,7 +323,7 @@ debugger
   totalesMontoSection.y = finalTable + 1;
 
   totalesMontoSection.write(totales);
-  
+
 
   const LetrasStyle = new Style(7, "normal", 1);
   const LetrasSection = new Section(
@@ -333,7 +333,7 @@ debugger
     LetrasStyle,
     72
   );
-  
+
   LetrasSection.write(`SON: ${Venta.Letras}`);
   LetrasSection.write(`MODALIDAD DE PAGO: ${Venta.IdModalidadPago}`);
   // LetrasSection.write(` `);
@@ -382,10 +382,10 @@ debugger
     const imgQR = await loadImagePublic(QR);
 
     doc.addImage(imgQR, "PNG", 4, AliasSection.y);
-    const logom = loadImagePublic("/mifacturaperu.png"); 
+    const logom = loadImagePublic("/mifacturaperu.png");
     const logoMFP = await logom;
 
-    doc.addImage(logoMFP, "PNG", 47, LetrasSection.y + 11, 30, 21); 
+    doc.addImage(logoMFP, "PNG", 47, LetrasSection.y + 11, 30, 21);
 
     const FirmaStyle = new Style(6, "normal", 1);
     const FirmaSection = new Section(
@@ -429,8 +429,8 @@ debugger
 
     FirmaSection3.write(`WWW.MIFACTURAPERU.COM`);
 
-  
-  
+
+
   }
 
   const finalTicket = AliasSection.y + 1.5;
@@ -448,7 +448,7 @@ debugger
     );
 
     NoValidoSection.write(`NO ES UN COMPROBANTE DE PAGO`);
-  } 
+  }
 
   doc.autoPrint();
   printBlob(doc.output("bloburl"));

@@ -6,9 +6,9 @@ import { BotonAddPequeño } from '../Plantillas/Botones';
 
 
 class NotasCDListRVSearch extends React.Component {
-    
-    constructor(){
-        super()
+
+    constructor(props){
+        super(props)
         this.state={
             loading: true,
             error: null,
@@ -27,7 +27,7 @@ class NotasCDListRVSearch extends React.Component {
 
     lista = async () => {
         try {
-            debugger
+
             this.setState({ loading: true, error: null });
             var idemp = 2
             const response = await fetch(`/api/notascd/listrv/${idemp}`)
@@ -43,7 +43,7 @@ class NotasCDListRVSearch extends React.Component {
     }
 
     ClickSeleccionar = (reg) => {
-        debugger
+
         this.props.form.SerieCE = reg.Serie;
         this.props.form.NumeroCE = reg.NumeroComprobante;
         this.props.form.IdTurnoCaja = reg.IdTurnoCaja;
@@ -54,7 +54,7 @@ class NotasCDListRVSearch extends React.Component {
     }
 
     render(){
-        debugger
+
         if(this.state.error){
             return `Error: ${this.state.error.message}`;
         }
@@ -62,13 +62,13 @@ class NotasCDListRVSearch extends React.Component {
         if(this.state.loading === true && this.state.dataLista === undefined){
             return <p>cargando...</p>;
         }
-        
+
         return (
                 <div>
                     <div className="form-row">
                         <div className="col">
                             <ReactTable
-                                //  width='100%'   
+                                //  width='100%'
                                 data={this.state.dataLista}
                                 filterable
                                 defaultFilterMethod={(filter, row) =>
@@ -111,7 +111,7 @@ class NotasCDListRVSearch extends React.Component {
                                                 //     };
                                                 // },
                                             },
-                                            
+
                                             {
                                                 Header: "Fecha Emisión",
                                                 id:"FechaEmision",
@@ -142,24 +142,24 @@ class NotasCDListRVSearch extends React.Component {
                                                     }
                                                     return(
                                                         <div align='rigth'>
-                                                                <BotonAddPequeño 
+                                                                <BotonAddPequeño
                                                                     className="mr-2"
-                                                                    id={f.value} 
+                                                                    id={f.value}
                                                                     onClick={
                                                                         ()=>{
                                                                             this.ClickSeleccionar(f.original)
                                                                         }
-                                                                    } 
-                                                                    title="Seleccionar" 
+                                                                    }
+                                                                    title="Seleccionar"
                                                                 />
                                                         </div>
-                                                    )                                            
+                                                    )
                                                 },
                                             },
                                         ]
                                     },
                                 ]}
-                                
+
                                 defaultPageSize={10}
                                 showPagination={false}
                                 className="-striped -highlight"
@@ -167,14 +167,14 @@ class NotasCDListRVSearch extends React.Component {
                                     width: "500px",
                                     height: "250px",
                                     fontSize: "12px"
-                                }}    
-                                
+                                }}
+
                                 // getTrProps={(state, rowInfo) => {
                                 //     if (rowInfo && rowInfo.row) {
                                 //       return {
                                 //         onClick: e => {
                                 //           console.log("inside");
-                        
+
                                 //           if (rowInfo.index != this.state.rowEdit) {
                                 //             this.setState({
                                 //               rowEdit: rowInfo.index,
@@ -202,7 +202,7 @@ class NotasCDListRVSearch extends React.Component {
                                 //       return {};
                                 //     }
                                 //   }}
-                                
+
                             />
                         </div>
 
@@ -210,7 +210,7 @@ class NotasCDListRVSearch extends React.Component {
                     {/* <div className="form-row mt-1">
                         <div className="col">
                             <div className="alert alert-success" style={{fontSize: "11px"}}>
-                                { this.state.selectedRowIndex.Numero? 
+                                { this.state.selectedRowIndex.Numero?
                                         `${this.state.selectedRowIndex.Numero} :: ${this.state.selectedRowIndex.NombreProveedor}`
                                         :
                                         ''
@@ -219,8 +219,8 @@ class NotasCDListRVSearch extends React.Component {
                         </div>
                     </div>
                     <div className="form-row justify-content-center">
-                            <button type="button" 
-                                    className="btn btn-info" 
+                            <button type="button"
+                                    className="btn btn-info"
                                     onClick={this.props.handleSubmit}
                             >
                                     Seleccionar
@@ -229,7 +229,7 @@ class NotasCDListRVSearch extends React.Component {
                 </div>
             )
     }
-    
+
 }
 
 export default NotasCDListRVSearch
