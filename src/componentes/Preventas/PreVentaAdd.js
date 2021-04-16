@@ -1511,7 +1511,6 @@ class PreVentaAdd extends React.Component {
     }
 
     handleEnterKeyUp(event, filtrarProductos) {
-        console.log(filtrarProductos)
         if (event.key === "Enter") {
             if (filtrarProductos) {
                 if (filtrarProductos.length == 1) {
@@ -1533,6 +1532,20 @@ class PreVentaAdd extends React.Component {
 
         if (event.ctrlKey && event.shiftKey && event.which === NUMBER_KEYS.THREE_NUMBER_KEY)
             this.findPrecioUnitario(detItem, detItem.precioMayor, "Mayor")
+    }
+
+    getQueryParam(lista) {
+        const infoProd = lista.NombreProducto.concat(lista.NombrePresentacion).concat(lista.CodigoBarras)
+            .concat(lista.Codigo).toLowerCase();
+
+        return (infoProd.includes(this.state.buscar.toLowerCase())
+            || this.containsInDescription(lista.DescripcionProducto || "", infoProd)) &&
+            lista.IdTipoStock === this.state.filtroTipoStock && lista.IdPrecioPlantilla === 2
+            && lista.IdAlmacen === this.state.IdAlmacen
+    }
+
+    containsInDescription(description, infoProd) {
+        return infoProd.includes(description.split(",")) || infoProd.includes(description);
     }
 
     render() {
@@ -1559,40 +1572,22 @@ class PreVentaAdd extends React.Component {
                 </React.Fragment>
             )
         } else {
+
             let filtrarProductos
             switch (this.state.tipoLista) {
                 case 1:
                     filtrarProductos = this.state.dataProductos.productos.filter((Listproductos) => {
-                        return (
-                            Listproductos.NombreProducto.concat(Listproductos.NombrePresentacion)
-                                .concat(Listproductos.CodigoBarras).concat(Listproductos.Codigo)
-                                .toLowerCase().includes(this.state.buscar.toLowerCase()) &&
-                            Listproductos.IdTipoStock == this.state.filtroTipoStock && Listproductos.IdPrecioPlantilla == 2
-                            && Listproductos.IdAlmacen == this.state.IdAlmacen
-                        )
+                        return this.getQueryParam(Listproductos);
                     })
                     break;
-
                 case 2:
                     filtrarProductos = this.state.StockPorCliente.filter((Listproductos) => {
-                        return (
-                            Listproductos.NombreProducto.concat(Listproductos.NombrePresentacion)
-                                .concat(Listproductos.CodigoBarras).concat(Listproductos.Codigo)
-                                .toLowerCase().includes(this.state.buscar.toLowerCase()) &&
-                            Listproductos.IdTipoStock == this.state.filtroTipoStock && Listproductos.IdPrecioPlantilla == 2
-                            && Listproductos.IdAlmacen == this.state.IdAlmacen
-                        )
+                        return this.getQueryParam(Listproductos);
                     })
                     break;
                 default:
                     filtrarProductos = this.state.StockMasVendidos.filter((Listproductos) => {
-                        return (
-                            Listproductos.NombreProducto.concat(Listproductos.NombrePresentacion)
-                                .concat(Listproductos.CodigoBarras).concat(Listproductos.Codigo)
-                                .toLowerCase().includes(this.state.buscar.toLowerCase()) &&
-                            Listproductos.IdTipoStock == this.state.filtroTipoStock && Listproductos.IdPrecioPlantilla == 2
-                            && Listproductos.IdAlmacen == this.state.IdAlmacen
-                        )
+                        return this.getQueryParam(Listproductos);
                     })
                     break;
             }
