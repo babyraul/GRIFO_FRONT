@@ -384,11 +384,10 @@ class PreVentaAdd extends React.Component {
         }
     }
 
-    getProductos = async (query = '') => {
+    getProductos = async (idTipoStock = TIPO_STOCK.CON_COMPROBANTE, query = '') => {
         this.setState({loading: true, error: null});
-        const params = query.length ? `?${query}` : "";
         try {
-            const response = await fetch(`/api/preVentas/${params}`);
+            const response = await fetch(`/api/preVentas/?search=${query}&idTipoStock=${idTipoStock}`);
             const productos = await response.json();
             this.setState({
                 loading: false,
@@ -471,9 +470,9 @@ class PreVentaAdd extends React.Component {
         if (this.state.IdTipoDocumentoSunat === VALE) {
             this.setState({[name]: 2, checkfiltroTipoStock: checked})
             if (checked)
-                this.getProductos(`idTipoStock=${TIPO_STOCK.CON_COMPROBANTE}`)
+                this.getProductos()
             else
-                this.getProductos(`idTipoStock=${TIPO_STOCK.SIN_COMPROBANTE}`)
+                this.getProductos(TIPO_STOCK.SIN_COMPROBANTE)
         } else
             notificationStockSinComprobante()
     };
@@ -1494,20 +1493,22 @@ class PreVentaAdd extends React.Component {
 
     }
 
-    handleEnterKeyUp(event, filtrarProductos = []) {
+    handleEnterKeyUp(event) {
+        const tipoStock = this.state.checkfiltroTipoStock ? TIPO_STOCK.CON_COMPROBANTE : TIPO_STOCK.SIN_COMPROBANTE;
+        this.getProductos(tipoStock, this.state.buscar);
+        const productos = this.state.dataProductos.productos;
+
         if (event.key === "Enter") {
-            if (filtrarProductos) {
-                if (filtrarProductos.length === 1) {
-                    this.AddProductoInList(filtrarProductos[0])
-                    this.setState({
-                        buscar: ""
-                    })
-                } else {
-                    this.setState({
-                        buscar: ""
-                    })
-                    notificationNoHayProducto()
-                }
+            if (productos.length === 1) {
+                this.AddProductoInList(productos[0])
+                this.setState({
+                    buscar: ""
+                })
+            } else {
+                this.setState({
+                    buscar: ""
+                })
+                notificationNoHayProducto()
             }
         }
     }
@@ -1563,7 +1564,7 @@ class PreVentaAdd extends React.Component {
                                     className="input__linea mr-2"
                                     value={this.state.buscar}
                                     onChange={this.handleChange}
-                                    onKeyUp={(e) => this.handleEnterKeyUp(e, [])}
+                                    onKeyUp={this.handleEnterKeyUp}
                                     autoFocus/>
 
                                 <label className="mr-2 mt-1">Stock con Comprobante</label>
