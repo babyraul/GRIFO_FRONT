@@ -1,11 +1,10 @@
 import React from "react";
 import "react-moment";
-import PageLoading from "../PageLoading.js";
 import '../styles/PreVenta.css';
 import ModalCliente from '../clientes/ClienteModal';
 import Modal from "../../componentes/Modal.js";
 import ClienteNuevo from '../clientes/ClientesNuevo';
-import {IGV, ICBPER, TRIBUTO, NUMBER_KEYS} from '../../Global'
+import {IGV, ICBPER, TRIBUTO, NUMBER_KEYS, TIPO_STOCK} from '../../Global'
 import DetalleProductoCarrito from './DetalleProductoCarrito'
 import ListaProductos from './ListaProductos'
 import BuscarClientePorDoc from './BuscarClientePorDoc'
@@ -31,18 +30,15 @@ import PreventaModalDescuentos from "./PreventaModalDescuentos.js";
 import {calcularVenta, setPreciosYDescuento, setValorUnitario} from "../../helpers/calcularVenta.js";
 import ModalBuscarCliente from "./ModalBuscarCliente.js";
 import {BotonLetras} from "../Plantillas/Botones.js";
+import ListaProductosPreventa from "./ListaProductosPreventa";
 
 class PreVentaAdd extends React.Component {
     constructor(props) {
         super(props);
         this.state = {
-            /******************
-             **PARA EL TECLADO**
-             ***********/
             inputName: "",
             inputTeclado: {},
             item: {},
-            //*****************/
             loading: true,
             error: null,
             buscar: "",
@@ -127,26 +123,21 @@ class PreVentaAdd extends React.Component {
         this.onSecretKeyPress = this.onSecretKeyPress.bind(this);
     }
 
-    componentDidMount = async () => {
+    async componentDidMount() {
         await this.verificarTurno();
         this.getRUSS();
         this.getAlmacenes()
             .then(() => {
-                this.getProductos()
-                    .then(() => {
-                        this.getProductosMasVendidos()
-                    });
+                this.getProductos();
             })
-        this.getConfigVendeConStock();
-        this.getConfigBoletasRuc();
-        this.getConfigVendeConListaPrecios();
-        /**PRIMERO SE EJECUTAN LAS FUNCIONES DEL PROMISE
-         * *****Y LUEGO CONTINUA AL NEWPREVENTA******** */
+
+        // this.getConfigVendeConStock();
+        // this.getConfigBoletasRuc();
+        // this.getConfigVendeConListaPrecios();
+
         await Promise.all([
             await this.TraerClientePorDoc(this.state.Documento),
         ]).then(() => this.NewPreVenta())
-
-        // this.intervalo = setInterval(this.getProductos, 3000)
     };
 
     componentWillUnmount() {
@@ -190,7 +181,7 @@ class PreVentaAdd extends React.Component {
 
     getBotonTipoComprobante = (IdTipoDocumentoSunat, NombreDocSunat) => {
         /********LOS BOTONES DE BOLETA Y FACTURA SE MUESTRAN NORMAL**** */
-        if (IdTipoDocumentoSunat != 2) {
+        if (IdTipoDocumentoSunat !== 2) {
             return (
                 <React.Fragment>
                     <button
@@ -209,7 +200,7 @@ class PreVentaAdd extends React.Component {
             )
         } else {
             /******PARA EL BOTON FACTURA, SI NO ES RUSS LO MUESTRA, SINO NO MUESTRA NADA**** */
-            if (this.state.RUSS == "Inactivo") {
+            if (this.state.RUSS === "Inactivo") {
                 return (
                     <React.Fragment>
                         <button
@@ -387,25 +378,23 @@ class PreVentaAdd extends React.Component {
         try {
             const response = await fetch(`/api/preVentas/getEmpresaByUser`);
             const data = await response.json();
-
             this.setState({RUSS: data[0].EsRuss})
         } catch (error) {
             this.setState({loading: false, error: error});
         }
     }
 
-    getProductos = async () => {
-
+    getProductos = async (query = '') => {
         this.setState({loading: true, error: null});
+        const params = query.length ? `?${query}` : "";
         try {
-            const response = await fetch(`/api/preVentas/`);
+            const response = await fetch(`/api/preVentas/${params}`);
             const productos = await response.json();
-
             this.setState({
                 loading: false,
                 dataProductos: productos
             });
-            await this.TributosInProductos(this.state.dataProductos.productos)
+            // await this.TributosInProductos(this.state.dataProductos.productos)
         } catch (error) {
             this.setState({loading: false, error: error});
             console.log("getProductos error: ", error)
@@ -479,19 +468,14 @@ class PreVentaAdd extends React.Component {
 
     onChangeCheckBox = e => {
         const {name, checked} = e.target;
-        /**SI FILTRO ES 1, EL FILTRO CAMBIA A 2 Y EL CHECK A FALSE */
-        if (this.state.filtroTipoStock === 1) {
-            /**SOLO SE QUITARÁ EL CHECK PARA MOSTRAR STOCK SIN COMPROBNTE*
-             * **********CUANDO EL TIPO DE COMPROBANTE SEA VALE********* */
-            if (this.state.IdTipoDocumentoSunat === VALE) {
-                this.setState({[name]: 2, checkfiltroTipoStock: checked})
-            } else {
-                notificationStockSinComprobante()
-            }
-        } else {
-            /**Y SI EL FILTRO ES 2, EL FILTRO CAMBIA A 1 Y EL CHECK A TRUE */
-            this.setState({[name]: 1, checkfiltroTipoStock: checked})
-        }
+        if (this.state.IdTipoDocumentoSunat === VALE) {
+            this.setState({[name]: 2, checkfiltroTipoStock: checked})
+            if (checked)
+                this.getProductos(`idTipoStock=${TIPO_STOCK.CON_COMPROBANTE}`)
+            else
+                this.getProductos(`idTipoStock=${TIPO_STOCK.SIN_COMPROBANTE}`)
+        } else
+            notificationStockSinComprobante()
     };
 
     onChangeCheckBoxGratuito = (e, item) => {
@@ -538,8 +522,8 @@ class PreVentaAdd extends React.Component {
         this.setState({
             Documento: e.target.value
         }, () => {
-            if (this.state.Documento.length == 8 ||
-                this.state.Documento.length == 11 ||
+            if (this.state.Documento.length === 8 ||
+                this.state.Documento.length === 11 ||
                 this.state.Documento.length == 9) {
                 this.TraerClientePorDoc(this.state.Documento)
                 if (this.state.Documento.length == 8 || this.state.Documento.length == 9) {
@@ -1510,10 +1494,10 @@ class PreVentaAdd extends React.Component {
 
     }
 
-    handleEnterKeyUp(event, filtrarProductos) {
+    handleEnterKeyUp(event, filtrarProductos = []) {
         if (event.key === "Enter") {
             if (filtrarProductos) {
-                if (filtrarProductos.length == 1) {
+                if (filtrarProductos.length === 1) {
                     this.AddProductoInList(filtrarProductos[0])
                     this.setState({
                         buscar: ""
@@ -1534,642 +1518,291 @@ class PreVentaAdd extends React.Component {
             this.findPrecioUnitario(detItem, detItem.precioMayor, "Mayor")
     }
 
-    getQueryParam(lista) {
-        const infoProd = lista.NombreProducto.concat(lista.NombrePresentacion).concat(lista.CodigoBarras)
-            .concat(lista.Codigo).toLowerCase();
-
-        return (infoProd.includes(this.state.buscar.toLowerCase())
-            || this.containsInDescription(lista.DescripcionProducto || "", infoProd)) &&
-            lista.IdTipoStock === this.state.filtroTipoStock && lista.IdPrecioPlantilla === 2
-            && lista.IdAlmacen === this.state.IdAlmacen
-    }
-
     containsInDescription(description, infoProd) {
         return infoProd.includes(description.split(",")) || infoProd.includes(description);
     }
 
     render() {
+        const productos = this.state.dataProductos.productos;
 
-        if (this.state.loading === true && this.state.dataProductos === undefined) {
-            return (
-                <React.Fragment>
-                    <div className="d-flex justify-content-center">
-                        <label>Cargando...</label>
-                        <div className="spinner-border text-primary ml-3" role="status">
-                            <span className="sr-only">Loading...</span>
-                        </div>
-                    </div>
-                </React.Fragment>
-            );
-        }
+        if (this.state.error)
+            return `Error: ${this.state.error.message}!!`;
 
-        if (this.state.dataProductos.productos.length === 0) {
-            return (
-                <React.Fragment>
-                    <div>
-                        <PageLoading/>
-                    </div>
-                </React.Fragment>
-            )
-        } else {
 
-            let filtrarProductos
-            switch (this.state.tipoLista) {
-                case 1:
-                    filtrarProductos = this.state.dataProductos.productos.filter((Listproductos) => {
-                        return this.getQueryParam(Listproductos);
-                    })
-                    break;
-                case 2:
-                    filtrarProductos = this.state.StockPorCliente.filter((Listproductos) => {
-                        return this.getQueryParam(Listproductos);
-                    })
-                    break;
-                default:
-                    filtrarProductos = this.state.StockMasVendidos.filter((Listproductos) => {
-                        return this.getQueryParam(Listproductos);
-                    })
-                    break;
-            }
-            if (this.state.error) {
-                return `Error: ${this.state.error.message}!!`;
-            }
+        return (
+            <React.Fragment>
+                <div className="preventa__container">
+                    <div className="preventa">
 
-            if (filtrarProductos.length === 0) {
-                return (
-                    <React.Fragment>
-                        <div className="preventa__container">
-                            <div className="preventa">
+                        <div className="encabezado">
+                            <div className="preventa__tipo--comprobante">
+                                {this.getBotonTipoComprobante(FACTURA, "Factura")}
+                                {this.getBotonTipoComprobante(BOLETA, "Boleta")}
+                                {this.getBotonTipoComprobante(VALE, "Vale")}
+                            </div>
 
-                                <div className="encabezado">
-                                    <div className="preventa__tipo--comprobante">
-                                        {/* *******TIPOS DE COMPROBANTES DE PAGO********* */}
-                                        {this.getBotonTipoComprobante(FACTURA, "Factura")}
-                                        {this.getBotonTipoComprobante(BOLETA, "Boleta")}
-                                        {this.getBotonTipoComprobante(VALE, "Vale")}
-                                        {/* ********************************************* */}
-                                    </div>
 
-                                    {/* *************************
-                          ***BUSCAR CLIENTE POR DOC**
-                        ***************************/}
-                                    <BuscarClientePorDoc
-                                        goBack={this.props.history.goBack}
-                                        DocChange={this.DocChange}
-                                        Documento={this.state.Documento}
-                                        setActiveInputDoc={this.setActiveInputDoc}
-                                        TraerClientePorDoc={this.TraerClientePorDoc}
-                                        dataCliente={this.state.dataCliente}
-                                        handleClickNuevo={this.handleClickNuevo}
-                                        handleClickBuscar={this.handleClickBuscar}
-                                        handleCloseBuscar={this.handleCloseBuscar}
-                                        Alias={this.state.Alias}
-                                        AliasChange={this.AliasChange}
-                                    />
+                            <BuscarClientePorDoc
+                                goBack={this.props.history.goBack}
+                                DocChange={this.DocChange}
+                                Documento={this.state.Documento}
+                                setActiveInputDoc={this.setActiveInputDoc}
+                                TraerClientePorDoc={this.TraerClientePorDoc}
+                                dataCliente={this.state.dataCliente}
+                                handleClickNuevo={this.handleClickNuevo}
+                                handleClickBuscar={this.handleClickBuscar}
+                                handleCloseBuscar={this.handleCloseBuscar}
+                                Alias={this.state.Alias}
+                                AliasChange={this.AliasChange}
+                            />
 
-                                    <div className="PreVBuscarProducto">
+                            <div className="PreVBuscarProducto">
+                                <input
+                                    type="text"
+                                    placeholder="Buscar Producto"
+                                    className="input__linea mr-2"
+                                    value={this.state.buscar}
+                                    onChange={this.handleChange}
+                                    onKeyUp={(e) => this.handleEnterKeyUp(e, [])}
+                                    autoFocus/>
+
+                                <label className="mr-2 mt-1">Stock con Comprobante</label>
+                                <label className="checkbox-togglePreventa">
+                                    <div className="togglePreventa">
                                         <input
-                                            type="text"
-                                            placeholder="Buscar Producto"
-                                            className="input__linea mr-2"
-                                            value={this.state.buscar}
-                                            onChange={this.handleChange}
-                                            onKeyUp={(e) => this.handleEnterKeyUp(e, filtrarProductos)}
-                                            autoFocus/>
-
-                                        <label className="mr-2 mt-1">Stock con Comprobante</label>
-                                        <label className="checkbox-togglePreventa">
-                                            <div className="togglePreventa">
-                                                <input
-                                                    type="checkbox"
-                                                    name="filtroTipoStock"
-                                                    className="toggle-state"
-                                                    onChange={this.onChangeCheckBox}
-                                                    checked={this.state.checkfiltroTipoStock}
-                                                />
-                                                <div className="togglePreventa-inner">
-                                                    <div className="indicator"/>
-                                                </div>
-                                                <div className="active-bg"/>
-                                            </div>
-                                        </label>
-                                    </div>
-                                    <div className="form-group encabezadoPV">
-                                        {/* PESTAÑAS LISTAS DE PRODUCTOS CON BOTONES*/}
-                                        {/* **************************** */}
-                                        <div className="preventa__tipo--comprobante">
-                                            {this.BotonTipoLista(1, "General")}
-                                            {this.BotonTipoLista(2, "Cliente")}
-                                            {this.BotonTipoLista(3, "+Vendido")}
+                                            type="checkbox"
+                                            name="filtroTipoStock"
+                                            className="toggle-state"
+                                            onChange={this.onChangeCheckBox}
+                                            checked={this.state.checkfiltroTipoStock}
+                                        />
+                                        <div className="togglePreventa-inner">
+                                            <div className="indicator"/>
                                         </div>
-
-                                        <div id="tableProdPreventa" className="lista_productos">
-                                            <div className="lista_productos__item">
-                                                <table className="table table-hover">
-                                                    <thead>
-                                                    <tr>
-                                                        <th>Producto</th>
-                                                        <th>Precio</th>
-                                                        <th>Stock</th>
-                                                    </tr>
-                                                    </thead>
-                                                    <tbody>
-                                                    No hay coincidencias:
-                                                    <BotonLetras
-                                                        className="ml-2"
-                                                        to="/productos/new"
-                                                        title="Agregar Nuevo Producto"
-
-                                                    >
-                                                        <i className="fas fa-plus mr-2"/>
-                                                        Agregar Nuevo Producto
-                                                    </BotonLetras>
-                                                    </tbody>
-                                                </table>
-                                            </div>
-                                        </div>
-
+                                        <div className="active-bg"/>
                                     </div>
-
-                                </div>
-
-                                <div className="preventa__container_data">
-
-                                    <div className="preventa__cliente2">
-                                        {
-                                            (this.state.dataCliente.IdTipoDocumento) ?
-                                                (
-                                                    (this.state.dataCliente.IdTipoDocumento === 1 || this.state.dataCliente.IdTipoDocumento === 7) ?
-                                                        this.state.dataCliente.ApellidoPaterno
-                                                            .concat(` ${this.state.dataCliente.ApellidoMaterno} ${this.state.dataCliente.PrimerNombre}`)
-                                                        : this.state.dataCliente.RazonSocial
-                                                )
-                                                : "CLIENTE NO REGISTRADO"
-                                        }
-                                    </div>
-
-                                    {/* *********************
-                          ***CARRITTO DE DETALLE**
-                        *************************/}
-                                    <DetalleProductoCarrito
-                                        venderConListaPrecios={this.state.venderConListaPrecios}
-                                        detallePreventa={this.state.detallePreventa}
-                                        InputCantidadDetalleChange={this.InputCantidadDetalleChange}
-                                        handleOpenModalDescuento={this.handleOpenModalDescuento}
-                                        InputPrecioVentaChange={this.InputPrecioVentaChange}
-                                        setActiveInput={this.setActiveInput}
-                                        AgregarCantidadDet={this.AgregarCantidadDet}
-                                        RestarCantidadDet={this.RestarCantidadDet}
-                                        RemoveProductoInList={this.RemoveProductoInList}
-                                        FindPrecioCosto={this.FindPrecioCosto}
-                                        PrecioChange={this.PrecioChange}
-                                        onSecretKeyPress={this.onSecretKeyPress}
-                                    />
-
-                                </div>
-
-
-                                {<ModalCliente isOpen={this.state.modalClienteIsOpen} onClose={this.handleCloseModal}
-                                               title="NUEVO CLIENTE">
-                                    <ClienteNuevo onClose={this.handleCloseModal}
-                                                  NumeroDocumento={this.state.Documento}
-                                                  AsignarValorDoc={this.AsignarValorDoc}
-                                    />
-                                </ModalCliente>}
-                                {<Modal
-                                    isOpen={this.state.statusModal}
-                                    onClose={this.handleOnCloseModal}
-                                    handleKeyUp={this.handleKeyUp}
-                                >
-                                    <PreventaAlmacenes
-                                        almacenes={this.state.almacenes.results}
-                                        IdAlmacen={this.state.IdAlmacen}
-                                        AlmacenChange={this.AlmacenChange}
-                                    />
-                                </Modal>}
-                                {<Modal
-                                    isOpen={this.state.statusModalDescuento}
-                                    onClose={this.handleOnCloseModalDescuento}
-                                    handleKeyUp={this.handleKeyUp}
-                                >
-                                    <PreventaModalDescuentos
-                                        ItemDescuento={this.state.ItemDescuento}
-                                        DescuentoChange={this.DescuentoChange}
-                                        onChangeCheckBoxGratuito={this.onChangeCheckBoxGratuito}
-                                    />
-                                </Modal>}
-
-                                {<Modal
-                                    isOpen={this.state.statusModalSearchCliente}
-                                    onClose={this.handleCloseBuscar}
-                                    handleKeyUp={this.handleKeyUp}
-                                >
-                                    <ModalBuscarCliente
-                                        GetCliente={this.GetCliente}
-                                    />
-                                </Modal>}
+                                </label>
                             </div>
+                            <div className="form-group encabezadoPV">
 
-                            <div className="totals__container">
-                                <div className="totals__container--item">
-                                    {parseFloat(this.state.Gravado) > 0 ?
-                                        <p>
-                                            Gravado{" "}
-                                            <strong>
-                                                {this.state.Gravado.toLocaleString("en", {
-                                                    minimumFractionDigits: 2,
-                                                    maximumFractionDigits: 2
-                                                })}
-                                            </strong>
-                                        </p>
-                                        : null
-                                    }
-                                    {parseFloat(this.state.Inafecto) > 0 ?
-                                        <p>
-                                            Inafecto{" "}
-                                            <strong>
-                                                {this.state.Inafecto.toLocaleString("en", {
-                                                    minimumFractionDigits: 2,
-                                                    maximumFractionDigits: 2
-                                                })}
-                                            </strong>
-                                        </p>
-                                        : null
-                                    }
-                                    {parseFloat(this.state.Exonerado) > 0 ?
-                                        <p>
-                                            Exonerado{" "}
-                                            <strong>
-                                                {this.state.Exonerado.toLocaleString("en", {
-                                                    minimumFractionDigits: 2,
-                                                    maximumFractionDigits: 2
-                                                })}
-                                            </strong>
-                                        </p>
-                                        : null
-                                    }
-                                    {parseFloat(this.state.Gratuitas) > 0 ?
-                                        <p>
-                                            Gratuitas{" "}
-                                            <strong>
-                                                {this.state.Gratuitas.toLocaleString("en", {
-                                                    minimumFractionDigits: 2,
-                                                    maximumFractionDigits: 2
-                                                })}
-                                            </strong>
-                                        </p>
-                                        : null
-                                    }
-                                    {parseFloat(this.state.ICBPERPreventa) > 0 ?
-                                        <p>
-                                            ICBPER{" "}
-                                            <strong>
-                                                {this.state.ICBPERPreventa.toLocaleString("en", {
-                                                    minimumFractionDigits: 2,
-                                                    maximumFractionDigits: 2
-                                                })}
-                                            </strong>
-                                        </p>
-                                        : null
-                                    }
-                                    {parseFloat(this.state.IGVPreventa) > 0 ?
-                                        <p>
-                                            IGV{" "}
-                                            <strong>
-                                                {this.state.IGVPreventa.toLocaleString("en", {
-                                                    minimumFractionDigits: 2,
-                                                    maximumFractionDigits: 2
-                                                })}
-                                            </strong>
-                                        </p>
-                                        : null
-                                    }
-                                    {parseFloat(this.state.IVAP) > 0 ?
-                                        <p>
-                                            IVAP <strong>
-                                            {this.state.IVAP.toLocaleString("en", {
-                                                minimumFractionDigits: 2,
-                                                maximumFractionDigits: 2
-                                            })}
-                                        </strong>
-                                        </p>
-                                        : null
-                                    }
-
-                                    {parseFloat(this.state.ISC) > 0 ?
-                                        <p>
-                                            ISC{" "}
-                                            <strong>
-                                                {this.state.ISC.toLocaleString("en", {
-                                                    minimumFractionDigits: 2,
-                                                    maximumFractionDigits: 2
-                                                })}
-                                            </strong>
-                                        </p>
-                                        : null
-                                    }
-                                </div>
-                                <div className="totals__container--item-total">
-                            <span>{this.state.totalMonto
-                                .toLocaleString('en-GB', {minimumFractionDigits: 2, maximumFractionDigits: 2})}
-                            </span>
-                                </div>
-                                <div className="totals__container--item">
-                                    <button
-                                        className="generar__boton btn btn-success"
-                                        type="submit"
-                                        onClick={() => this.handleGenerarPreventa(this.state.newPreventaId)}
-                                    >
-                                        Generar
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-
-                    </React.Fragment>
-                )
-            }
-            return (
-                <React.Fragment>
-                    <div className="preventa__container">
-                        <div className="preventa">
-                            <div className="encabezado">
                                 <div className="preventa__tipo--comprobante">
-                                    {/* *******TIPOS DE COMPROBANTES DE PAGO********* */}
-                                    {this.getBotonTipoComprobante(FACTURA, "Factura")}
-                                    {this.getBotonTipoComprobante(BOLETA, "Boleta")}
-                                    {this.getBotonTipoComprobante(VALE, "Vale")}
-                                    {/* ********************************************* */}
+                                    {this.BotonTipoLista(1, "General")}
                                 </div>
-                                {/* *************************
-                          ***BUSCAR CLIENTE POR DOC**
-                        ***************************/}
-                                <BuscarClientePorDoc
-                                    goBack={this.props.history.goBack}
-                                    DocChange={this.DocChange}
-                                    Documento={this.state.Documento}
-                                    setActiveInputDoc={this.setActiveInputDoc}
-                                    TraerClientePorDoc={this.TraerClientePorDoc}
-                                    dataCliente={this.state.dataCliente}
-                                    handleClickNuevo={this.handleClickNuevo}
-                                    handleClickBuscar={this.handleClickBuscar}
-                                    handleCloseBuscar={this.handleCloseBuscar}
-                                    Alias={this.state.Alias}
-                                    AliasChange={this.AliasChange}
-                                />
-                                <div className="PreVBuscarProducto">
-                                    {/* <button
-                                    onClick={this.handleOpenModal}
-                                    type="button"
-                                    className="btn btn-outline-info btn-sm mr-2"
-                                    title="Seleccionar Almacén"
-                                    style={{alignSelf:"center"}}
-                                >
-                                    <i className="fa fa-warehouse" title="Seleccionar Almacén"></i>
-                                </button> */}
-
-                                    <input
-                                        type="text" placeholder="Buscar Producto"
-                                        className="input__linea mr-2"
-                                        value={this.state.buscar}
-                                        onChange={this.handleChange}
-                                        onKeyUp={(e) => this.handleEnterKeyUp(e, filtrarProductos)}
-                                        autoFocus/>
-
-                                    <label className="mr-2 mt-1">Stock con Comprobante</label>
-                                    <label className="checkbox-togglePreventa">
-                                        <div className="togglePreventa">
-                                            <input
-                                                type="checkbox"
-                                                name="filtroTipoStock"
-                                                className="toggle-state"
-                                                onChange={this.onChangeCheckBox}
-                                                checked={this.state.checkfiltroTipoStock}
+                                {
+                                    this.state.loading ?
+                                        (
+                                            <React.Fragment>
+                                                <div className="d-flex justify-content-center">
+                                                    <label>Cargando...</label>
+                                                    <div className="spinner-border text-primary ml-3" role="status">
+                                                    </div>
+                                                </div>
+                                            </React.Fragment>
+                                        ) :
+                                        (
+                                            <ListaProductosPreventa
+                                                productos={productos}
+                                                AddProductoInList={this.AddProductoInList}
+                                                checkedTipoStock={this.state.checkfiltroTipoStock}
                                             />
-                                            <div className="togglePreventa-inner">
-                                                <div className="indicator"/>
-                                            </div>
-                                            <div className="active-bg"/>
-                                        </div>
-                                    </label>
-                                </div>
-                                <div className="form-group encabezadoPV">
-                                    {/* PESTAÑAS LISTAS DE PRODUCTOS CON BOTONES*/}
-                                    {/* **************************** */}
-                                    <div className="preventa__tipo--comprobante">
-                                        {this.BotonTipoLista(1, "General")}
-                                        {this.BotonTipoLista(2, "Cliente")}
-                                        {this.BotonTipoLista(3, "+Vendido")}
-                                    </div>
-
-                                    <ListaProductos
-                                        filtroTipoStock={this.state.filtroTipoStock}
-                                        listaProductos={filtrarProductos}
-                                        AddProductoInList={this.AddProductoInList}
-                                        StockDisponible={this.StockDisponible}
-                                        VenderConStock={this.state.VenderConStock}
-                                    />
-
-                                </div>
-
+                                        )
+                                }
                             </div>
 
-                            <div className="preventa__container_data">
-
-                                <div className="preventa__cliente2">
-                                    {
-                                        (this.state.dataCliente.IdTipoDocumento) ?
-                                            (
-                                                (this.state.dataCliente.IdTipoDocumento === 1 || this.state.dataCliente.IdTipoDocumento === 7) ?
-                                                    this.state.dataCliente.ApellidoPaterno
-                                                        .concat(` ${this.state.dataCliente.ApellidoMaterno} ${this.state.dataCliente.PrimerNombre}`)
-                                                    : this.state.dataCliente.RazonSocial
-                                            )
-                                            : "CLIENTE NO REGISTRADO"
-                                    }
-                                </div>
-
-                                {/* *********************
-                          ***CARRITTO DE DETALLE**
-                        *************************/}
-                                <DetalleProductoCarrito
-                                    venderConListaPrecios={this.state.venderConListaPrecios}
-                                    detallePreventa={this.state.detallePreventa}
-                                    InputCantidadDetalleChange={this.InputCantidadDetalleChange}
-                                    handleOpenModalDescuento={this.handleOpenModalDescuento}
-                                    InputPrecioVentaChange={this.InputPrecioVentaChange}
-                                    setActiveInput={this.setActiveInput}
-                                    AgregarCantidadDet={this.AgregarCantidadDet}
-                                    RestarCantidadDet={this.RestarCantidadDet}
-                                    RemoveProductoInList={this.RemoveProductoInList}
-                                    FindPrecioCosto={this.FindPrecioCosto}
-                                    PrecioChange={this.PrecioChange}
-                                    onSecretKeyPress={this.onSecretKeyPress}
-                                />
-
-                            </div>
-
-
-                            {<ModalCliente isOpen={this.state.modalClienteIsOpen} onClose={this.handleCloseModal}
-                                           title="NUEVO CLIENTE">
-                                <ClienteNuevo onClose={this.handleCloseModal}
-                                              NumeroDocumento={this.state.Documento}
-                                              AsignarValorDoc={this.AsignarValorDoc}
-                                />
-                            </ModalCliente>}
-                            {<Modal
-                                isOpen={this.state.statusModal}
-                                onClose={this.handleOnCloseModal}
-                                handleKeyUp={this.handleKeyUp}
-                            >
-                                <PreventaAlmacenes
-                                    almacenes={this.state.almacenes.results}
-                                    IdAlmacen={this.state.IdAlmacen}
-                                    AlmacenChange={this.AlmacenChange}
-                                />
-                            </Modal>}
-                            {<Modal
-                                isOpen={this.state.statusModalDescuento}
-                                onClose={this.handleOnCloseModalDescuento}
-                                handleKeyUp={this.handleKeyUp}
-                            >
-                                <PreventaModalDescuentos
-                                    ItemDescuento={this.state.ItemDescuento}
-                                    DescuentoChange={this.DescuentoChange}
-                                    onChangeCheckBoxGratuito={this.onChangeCheckBoxGratuito}
-                                />
-                            </Modal>}
-
-                            {<Modal
-                                isOpen={this.state.statusModalSearchCliente}
-                                onClose={this.handleCloseBuscar}
-                                handleKeyUp={this.handleKeyUp}
-                            >
-                                <ModalBuscarCliente
-                                    GetCliente={this.GetCliente}
-                                />
-                            </Modal>}
                         </div>
 
-                        <div className="totals__container">
-                            <div className="totals__container--item">
-                                {parseFloat(this.state.Gravado) > 0 ?
-                                    <p>
-                                        Gravado{" "}
-                                        <strong>
-                                            {this.state.Gravado.toLocaleString("en", {
-                                                minimumFractionDigits: 2,
-                                                maximumFractionDigits: 2
-                                            })}
-                                        </strong>
-                                    </p>
-                                    : null
+                        <div className="preventa__container_data">
+
+                            <div className="preventa__cliente2">
+                                {
+                                    (this.state.dataCliente.IdTipoDocumento) ?
+                                        (
+                                            (this.state.dataCliente.IdTipoDocumento === 1 || this.state.dataCliente.IdTipoDocumento === 7) ?
+                                                this.state.dataCliente.ApellidoPaterno
+                                                    .concat(` ${this.state.dataCliente.ApellidoMaterno} ${this.state.dataCliente.PrimerNombre}`)
+                                                : this.state.dataCliente.RazonSocial
+                                        )
+                                        : "CLIENTE NO REGISTRADO"
                                 }
-                                {parseFloat(this.state.Inafecto) > 0 ?
-                                    <p>
-                                        Inafecto{" "}
-                                        <strong>
-                                            {this.state.Inafecto.toLocaleString("en", {
-                                                minimumFractionDigits: 2,
-                                                maximumFractionDigits: 2
-                                            })}
-                                        </strong>
-                                    </p>
-                                    : null
-                                }
-                                {parseFloat(this.state.Exonerado) > 0 ?
-                                    <p>
-                                        Exonerado{" "}
-                                        <strong>
-                                            {this.state.Exonerado.toLocaleString("en", {
-                                                minimumFractionDigits: 2,
-                                                maximumFractionDigits: 2
-                                            })}
-                                        </strong>
-                                    </p>
-                                    : null
-                                }
-                                {parseFloat(this.state.Gratuitas) > 0 ?
-                                    <p>
-                                        Gratuitas{" "}
-                                        <strong>
-                                            {this.state.Gratuitas.toLocaleString("en", {
-                                                minimumFractionDigits: 2,
-                                                maximumFractionDigits: 2
-                                            })}
-                                        </strong>
-                                    </p>
-                                    : null
-                                }
-                                {parseFloat(this.state.ICBPERPreventa) > 0 ?
-                                    <p>
-                                        ICBPER{" "}
-                                        <strong>
-                                            {this.state.ICBPERPreventa.toLocaleString("en", {
-                                                minimumFractionDigits: 2,
-                                                maximumFractionDigits: 2
-                                            })}
-                                        </strong>
-                                    </p>
-                                    : null
-                                }
-                                {parseFloat(this.state.IGVPreventa) > 0 ?
-                                    <p>
-                                        IGV{" "}
-                                        <strong>
-                                            {this.state.IGVPreventa.toLocaleString("en", {
-                                                minimumFractionDigits: 2,
-                                                maximumFractionDigits: 2
-                                            })}
-                                        </strong>
-                                    </p>
-                                    : null
-                                }
-                                {parseFloat(this.state.IVAP) > 0 ?
-                                    <p>
-                                        IVAP <strong>
-                                        {this.state.IVAP.toLocaleString("en", {
+                            </div>
+
+                            <DetalleProductoCarrito
+                                venderConListaPrecios={this.state.venderConListaPrecios}
+                                detallePreventa={this.state.detallePreventa}
+                                InputCantidadDetalleChange={this.InputCantidadDetalleChange}
+                                handleOpenModalDescuento={this.handleOpenModalDescuento}
+                                InputPrecioVentaChange={this.InputPrecioVentaChange}
+                                setActiveInput={this.setActiveInput}
+                                AgregarCantidadDet={this.AgregarCantidadDet}
+                                RestarCantidadDet={this.RestarCantidadDet}
+                                RemoveProductoInList={this.RemoveProductoInList}
+                                FindPrecioCosto={this.FindPrecioCosto}
+                                PrecioChange={this.PrecioChange}
+                                onSecretKeyPress={this.onSecretKeyPress}
+                            />
+
+                        </div>
+
+
+                        {<ModalCliente isOpen={this.state.modalClienteIsOpen} onClose={this.handleCloseModal}
+                                       title="NUEVO CLIENTE">
+                            <ClienteNuevo onClose={this.handleCloseModal}
+                                          NumeroDocumento={this.state.Documento}
+                                          AsignarValorDoc={this.AsignarValorDoc}
+                            />
+                        </ModalCliente>}
+                        {<Modal
+                            isOpen={this.state.statusModal}
+                            onClose={this.handleOnCloseModal}
+                            handleKeyUp={this.handleKeyUp}
+                        >
+                            <PreventaAlmacenes
+                                almacenes={this.state.almacenes.results}
+                                IdAlmacen={this.state.IdAlmacen}
+                                AlmacenChange={this.AlmacenChange}
+                            />
+                        </Modal>}
+                        {<Modal
+                            isOpen={this.state.statusModalDescuento}
+                            onClose={this.handleOnCloseModalDescuento}
+                            handleKeyUp={this.handleKeyUp}
+                        >
+                            <PreventaModalDescuentos
+                                ItemDescuento={this.state.ItemDescuento}
+                                DescuentoChange={this.DescuentoChange}
+                                onChangeCheckBoxGratuito={this.onChangeCheckBoxGratuito}
+                            />
+                        </Modal>}
+
+                        {<Modal
+                            isOpen={this.state.statusModalSearchCliente}
+                            onClose={this.handleCloseBuscar}
+                            handleKeyUp={this.handleKeyUp}
+                        >
+                            <ModalBuscarCliente
+                                GetCliente={this.GetCliente}
+                            />
+                        </Modal>}
+                    </div>
+
+                    <div className="totals__container">
+                        <div className="totals__container--item">
+                            {parseFloat(this.state.Gravado) > 0 ?
+                                <p>
+                                    Gravado{" "}
+                                    <strong>
+                                        {this.state.Gravado.toLocaleString("en", {
                                             minimumFractionDigits: 2,
                                             maximumFractionDigits: 2
                                         })}
                                     </strong>
-                                    </p>
-                                    : null
-                                }
+                                </p>
+                                : null
+                            }
+                            {parseFloat(this.state.Inafecto) > 0 ?
+                                <p>
+                                    Inafecto{" "}
+                                    <strong>
+                                        {this.state.Inafecto.toLocaleString("en", {
+                                            minimumFractionDigits: 2,
+                                            maximumFractionDigits: 2
+                                        })}
+                                    </strong>
+                                </p>
+                                : null
+                            }
+                            {parseFloat(this.state.Exonerado) > 0 ?
+                                <p>
+                                    Exonerado{" "}
+                                    <strong>
+                                        {this.state.Exonerado.toLocaleString("en", {
+                                            minimumFractionDigits: 2,
+                                            maximumFractionDigits: 2
+                                        })}
+                                    </strong>
+                                </p>
+                                : null
+                            }
+                            {parseFloat(this.state.Gratuitas) > 0 ?
+                                <p>
+                                    Gratuitas{" "}
+                                    <strong>
+                                        {this.state.Gratuitas.toLocaleString("en", {
+                                            minimumFractionDigits: 2,
+                                            maximumFractionDigits: 2
+                                        })}
+                                    </strong>
+                                </p>
+                                : null
+                            }
+                            {parseFloat(this.state.ICBPERPreventa) > 0 ?
+                                <p>
+                                    ICBPER{" "}
+                                    <strong>
+                                        {this.state.ICBPERPreventa.toLocaleString("en", {
+                                            minimumFractionDigits: 2,
+                                            maximumFractionDigits: 2
+                                        })}
+                                    </strong>
+                                </p>
+                                : null
+                            }
+                            {parseFloat(this.state.IGVPreventa) > 0 ?
+                                <p>
+                                    IGV{" "}
+                                    <strong>
+                                        {this.state.IGVPreventa.toLocaleString("en", {
+                                            minimumFractionDigits: 2,
+                                            maximumFractionDigits: 2
+                                        })}
+                                    </strong>
+                                </p>
+                                : null
+                            }
+                            {parseFloat(this.state.IVAP) > 0 ?
+                                <p>
+                                    IVAP <strong>
+                                    {this.state.IVAP.toLocaleString("en", {
+                                        minimumFractionDigits: 2,
+                                        maximumFractionDigits: 2
+                                    })}
+                                </strong>
+                                </p>
+                                : null
+                            }
 
-                                {parseFloat(this.state.ISC) > 0 ?
-                                    <p>
-                                        ISC{" "}
-                                        <strong>
-                                            {this.state.ISC.toLocaleString("en", {
-                                                minimumFractionDigits: 2,
-                                                maximumFractionDigits: 2
-                                            })}
-                                        </strong>
-                                    </p>
-                                    : null
-                                }
-                            </div>
-                            <div className="totals__container--item-total">
+                            {parseFloat(this.state.ISC) > 0 ?
+                                <p>
+                                    ISC{" "}
+                                    <strong>
+                                        {this.state.ISC.toLocaleString("en", {
+                                            minimumFractionDigits: 2,
+                                            maximumFractionDigits: 2
+                                        })}
+                                    </strong>
+                                </p>
+                                : null
+                            }
+                        </div>
+                        <div className="totals__container--item-total">
                             <span>{this.state.totalMonto
                                 .toLocaleString('en-GB', {minimumFractionDigits: 2, maximumFractionDigits: 2})}
                             </span>
-                            </div>
-                            <div className="totals__container--item">
-                                <button
-                                    className="generar__boton btn btn-success"
-                                    type="submit"
-                                    onClick={() => this.handleGenerarPreventa(this.state.newPreventaId)}
-                                >
-                                    Generar
-                                </button>
-                            </div>
+                        </div>
+                        <div className="totals__container--item">
+                            <button
+                                className="generar__boton btn btn-success"
+                                type="submit"
+                                onClick={() => this.handleGenerarPreventa(this.state.newPreventaId)}
+                            >
+                                Generar
+                            </button>
                         </div>
                     </div>
+                </div>
 
-                </React.Fragment>
-            )
-        }
+            </React.Fragment>
+        )
     }
 }
 
