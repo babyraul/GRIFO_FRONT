@@ -18,8 +18,6 @@ export default class DetallesProductoPreventa extends React.Component {
     }
 
     render() {
-        console.log(this.props.detalles)
-
         return (
             <div id="tableDetProdPreventa" className="preventa__carrito">
                 <table className="table table-hover">

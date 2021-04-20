@@ -2,7 +2,7 @@ import {ICBPER as TasaICBPERGlobal, IGV as TasaIGVGlobal, IVAP as TasaIVAPGlobal
 
 /**
  *
- * @param {Object} item - debe tener alguno de los siguientes precios: {`ValorUnitario`, `PrecioConISC`, `PrecioConIGV`, `PrecioConIVAP`, `PrecioVenta`}
+ * @param _item
  * @param {Number} TasaIGV
  * @param {Number} TasaICBPER
  * @param {Number} TasaIVAP
