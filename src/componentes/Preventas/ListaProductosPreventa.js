@@ -21,7 +21,7 @@ class ListaProductosPreventa extends React.Component {
                                         <tr onClick={() => this.props.AddProductoInList(p)}
                                             className="prodPreventaTr"
                                             style={{cursor: "pointer"}}
-                                            key={`prod-${p.idProducto}-${p.idPresentacion}`}
+                                            key={`prod-${p.IdProducto}-${p.IdPresentacion}`}
                                             title={`${p.descripcion}-${p.unidadMedida}`}
                                         >
                                             <td style={{fontSize: "14px"}}

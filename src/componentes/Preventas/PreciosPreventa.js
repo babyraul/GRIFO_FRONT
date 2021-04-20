@@ -19,8 +19,7 @@ export function FindPrecioUnitario(listaProducto, item, precioSelected) {
     switch (precioSelected) {
         case "Menor/Lista":
             findItemPrecioUnitario = listaProducto.find(findItem => {
-                return (findItem.IdStock == item.IdStock && findItem.IdPresentacion == item.IdPresentacion
-                    && findItem.IdPrecioPlantilla === PRECIO_MENOR)
+                return (findItem.IdPresentacion === item.IdPresentacion && findItem.IdPrecioPlantilla === PRECIO_MENOR)
             })
             if (findItemPrecioUnitario && findItemPrecioUnitario.ValorUnitario) {
                 return (findItemPrecioUnitario.ValorUnitario)
@@ -29,8 +28,7 @@ export function FindPrecioUnitario(listaProducto, item, precioSelected) {
             }
         case "Familiar":
             findItemPrecioUnitario = listaProducto.find(findItem => {
-                return (findItem.IdStock == item.IdStock && findItem.IdPresentacion == item.IdPresentacion
-                    && findItem.IdPrecioPlantilla === PRECIO_FAMILIAR)
+                return (findItem.IdPresentacion === item.IdPresentacion && findItem.IdPrecioPlantilla === PRECIO_FAMILIAR)
             })
             if (findItemPrecioUnitario && findItemPrecioUnitario.ValorUnitario) {
                 return (findItemPrecioUnitario.ValorUnitario)
@@ -39,8 +37,7 @@ export function FindPrecioUnitario(listaProducto, item, precioSelected) {
             }
         case "Especial":
             findItemPrecioUnitario = listaProducto.find(findItem => {
-                return (findItem.IdStock == item.IdStock && findItem.IdPresentacion == item.IdPresentacion
-                    && findItem.IdPrecioPlantilla === PRECIO_ESPECIAL)
+                return (findItem.IdPresentacion === item.IdPresentacion && findItem.IdPrecioPlantilla === PRECIO_ESPECIAL)
             })
             if (findItemPrecioUnitario && findItemPrecioUnitario.ValorUnitario) {
                 return (findItemPrecioUnitario.ValorUnitario)
@@ -49,8 +46,7 @@ export function FindPrecioUnitario(listaProducto, item, precioSelected) {
             }
         case "Mayor": {
             findItemPrecioUnitario = listaProducto.find(findItem => {
-                return (findItem.IdStock == item.IdStock && findItem.IdPresentacion == item.IdPresentacion
-                    && findItem.IdPrecioPlantilla === PRECIO_MAYOR)
+                return (findItem.IdPresentacion === item.IdPresentacion && findItem.IdPrecioPlantilla === PRECIO_MAYOR)
             })
             if (findItemPrecioUnitario && findItemPrecioUnitario.ValorUnitario) {
                 return (findItemPrecioUnitario.ValorUnitario)

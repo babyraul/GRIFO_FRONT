@@ -18,6 +18,8 @@ export default class DetallesProductoPreventa extends React.Component {
     }
 
     render() {
+        console.log(this.props.detalles)
+
         return (
             <div id="tableDetProdPreventa" className="preventa__carrito">
                 <table className="table table-hover">
@@ -67,20 +69,20 @@ export default class DetallesProductoPreventa extends React.Component {
                                                                 value={det.Precio}
                                                                 onChange={(e) => this.props.PrecioChange(e, det)}
                                                             >
-                                                                <option value={det.PrecioMenor}>
+                                                                <option value={det.PrecioMenor.Precio}>
                                                                     Menor/Lista
                                                                 </option>
-                                                                <option value={det.PrecioFamiliar}>
+                                                                <option value={det.PrecioFamiliar.Precio}>
                                                                     Familiar
                                                                 </option>
-                                                                <option value={det.PrecioEspecial}>
+                                                                <option value={det.PrecioEspecial.Precio}>
                                                                     Especial
                                                                 </option>
                                                             </select>
                                                         ) : null
                                                     }
                                                     Precio Costo:
-                                                    {det.PrecioCosto
+                                                    {det.PrecioCosto.Precio
                                                         .toLocaleString("en-GB", {
                                                             minimumFractionDigits: 2,
                                                             maximumFractionDigits: 2
