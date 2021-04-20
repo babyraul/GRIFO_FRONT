@@ -25,14 +25,14 @@ class Vales extends Component {
     }
 
     componentDidMount() {
-        this.getVales(this.state.fecha);
+        this.getVales(this.state.fechaInicio, this.state.fechaFin);
     }
 
     async anularValeHandler(idVale) {
         this.setState({isLoading: true});
         let res = await fetch(`/api/vales/anular-vale/${idVale}`)
         let json = await res.json();
-        this.getVales();
+        this.getVales(this.state.fechaInicio, this.state.fechaFin);
     }
 
 
