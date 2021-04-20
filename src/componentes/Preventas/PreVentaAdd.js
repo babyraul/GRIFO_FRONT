@@ -399,7 +399,7 @@ class PreVentaAdd extends React.Component {
                 loading: false,
                 dataProductos: productos
             });
-            // await this.TributosInProductos(this.state.dataProductos.productos)
+            await this.TributosInProductos(this.state.dataProductos.productos)
         } catch (error) {
             this.setState({loading: false, error: error});
             console.log("getProductos error: ", error)
@@ -407,14 +407,15 @@ class PreVentaAdd extends React.Component {
 
     }
 
-    TributosInProductos = async (productos) => {
+    TributosInProductos = async (prods) => {
+        let productos = [...prods];
         for (let i = 0; i < productos.length; i++) {
             productos[i].Tributos = JSON.parse(productos[i].Tributos)
             const itemCalculado = setPreciosYDescuento(productos[i])
             productos[i].Precio = itemCalculado.PrecioVenta
             productos[i].Gratuito = parseInt(productos[i].Gratuito)
         }
-        this.setState(this.state.dataProductos)
+        this.setState({dataProductos: {productos: productos}})
     }
 
     handleChange = (e) => {
@@ -1513,27 +1514,15 @@ class PreVentaAdd extends React.Component {
                             <div className="form-group encabezadoPV">
 
                                 <div className="preventa__tipo--comprobante">
-                                    {this.BotonTipoLista(1, "General")}
+                                    {this.BotonTipoLista(1, `General${this.state.loading ? " - cargando" : ""}`)}
                                 </div>
-                                {
-                                    this.state.loading ?
-                                        (
-                                            <React.Fragment>
-                                                <div className="d-flex justify-content-center">
-                                                    <label>Cargando...</label>
-                                                    <div className="spinner-border text-primary ml-3" role="status">
-                                                    </div>
-                                                </div>
-                                            </React.Fragment>
-                                        ) :
-                                        (
-                                            <ListaProductosPreventa
-                                                productos={productos}
-                                                AddProductoInList={this.AddProductoInList}
-                                                checkedTipoStock={this.state.checkfiltroTipoStock}
-                                            />
-                                        )
-                                }
+
+                                <ListaProductosPreventa
+                                    productos={productos}
+                                    AddProductoInList={this.AddProductoInList}
+                                    checkedTipoStock={this.state.checkfiltroTipoStock}
+                                />
+
                             </div>
 
                         </div>
@@ -1557,7 +1546,7 @@ class PreVentaAdd extends React.Component {
                                 conStockChecked={this.state.checkfiltroTipoStock}
                                 detalles={this.state.detalles}
                                 onSecretKeyPress={this.onSecretKeyPress}
-                                mostrarPrecios={this.state.venderConListaPrecios === 1}
+                                venderConListaPrecios={this.state.venderConListaPrecios}
                                 PrecioChange={this.PrecioChange}
                                 InputCantidadDetalleChange={this.InputCantidadDetalleChange}
                                 InputPrecioVentaChange={this.InputPrecioVentaChange}
@@ -1568,22 +1557,6 @@ class PreVentaAdd extends React.Component {
                                 setActiveInput={this.setActiveInput}
                                 FindPrecioCosto={this.FindPrecioCosto}
                             />
-
-                            {/*<DetalleProductoCarrito*/}
-                            {/*    venderConListaPrecios={this.state.venderConListaPrecios}*/}
-                            {/*    detallePreventa={this.state.detallePreventa}*/}
-                            {/*    InputCantidadDetalleChange={this.InputCantidadDetalleChange}*/}
-                            {/*    handleOpenModalDescuento={this.handleOpenModalDescuento}*/}
-                            {/*    InputPrecioVentaChange={this.InputPrecioVentaChange}*/}
-                            {/*    setActiveInput={this.setActiveInput}*/}
-                            {/*    AgregarCantidadDet={this.AgregarCantidadDet}*/}
-                            {/*    RestarCantidadDet={this.RestarCantidadDet}*/}
-                            {/*    RemoveProductoInList={this.RemoveProductoInList}*/}
-                            {/*    FindPrecioCosto={this.FindPrecioCosto}*/}
-                            {/*    PrecioChange={this.PrecioChange}*/}
-                            {/*    onSecretKeyPress={this.onSecretKeyPress}*/}
-                            {/*/>*/}
-
                         </div>
 
                         {<ModalCliente isOpen={this.state.modalClienteIsOpen} onClose={this.handleCloseModal}
