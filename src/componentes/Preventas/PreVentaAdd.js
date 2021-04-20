@@ -609,7 +609,6 @@ class PreVentaAdd extends React.Component {
         // const Stock = this.StockDisponible(item)
         const Stock = item.stock;
         let detalles = [...this.state.detalles];
-
         if (Stock >= 1 || this.state.VenderConStock === 1) {
             let itemFounded = detalles.find(i => (i.IdPresentacion === item.IdPresentacion));
             if (itemFounded) {
@@ -841,7 +840,7 @@ class PreVentaAdd extends React.Component {
 
     ActualizarStockComprometidoPreventa = (item, variacionStock) => {
         const listaProducto = this.state.dataProductos.productos
-        let findStockComprometido = listaProducto.find(findItem => findItem.IdPresentacion === item.IdPresentacion) || "";
+        let findStockComprometido = listaProducto.find(findItem => findItem.IdPresentacion === item.IdPresentacion);
 
         try {
             fetch(`/api/preVentas/editStockCompromPreV/${findStockComprometido.IdStock}`, {
@@ -1273,7 +1272,10 @@ class PreVentaAdd extends React.Component {
             }).then(res => res.json())
                 .then(data => {
                     item.IdDetallePreventa = data
-                    this.setState(this.state.detallePreventa)
+                    let detsItem = [...this.state.detalles];
+                    let index = detsItem.indexOf(detsItem);
+                    detsItem[index] = item
+                    this.setState({detalles: detsItem})
                 })
                 .then(() => this.setState({buscar: ""}))
                 .then(() => this.getProductos(tipoStock, this.state.buscar))
