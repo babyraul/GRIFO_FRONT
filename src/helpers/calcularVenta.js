@@ -308,7 +308,6 @@ export const calcularVenta = _Venta => {
         const item = {..._item};
 
         if (item.Tributos.includes(TRIBUTO.ISC) && !item.TasaISC) {
-            console.warn(item);
             throw new Error(`El producto está afecto al ISC, pero no posee una TasaISC válida: ${item.TasaISC}`)
         }
 

@@ -1,142 +1,184 @@
 import React from "react";
+import $ from "jquery";
+import {extractTwoDecimalsForNumber} from "../../helpers/calcularVenta";
+import {BotonAddPequeño, BotonDown, BotonMenosPequeño, BotonRemovePequeño} from "../Plantillas/Botones";
 
 
 export default class DetallesProductoPreventa extends React.Component {
 
     constructor(props) {
         super(props);
-        this.state = {
-            Gravado: 0,
-            Inafecto: 0,
-            Exonerado: 0,
-            Gratuitas: 0,
-            ICBPERPreventa: 0,
-            IGVPreventa: 0,
-            IVAP: 0,
-            ISC: 0,
-            totalMonto: 0,
-        };
     }
 
+    componentDidUpdate(prevProps, prevState, snapshot) {
+        let divCarrito = $("#tableDetProdPreventa");
+        let rows = $("#IdDetProductoCarrito").find('tr');
+        if (rows.length >= 6)
+            divCarrito.scrollTop(divCarrito.prop('scrollHeight'))
+    }
 
     render() {
         return (
-            <>
-                <div className="totals__container">
-                    <div className="totals__container--item">
-                        {parseFloat(this.state.Gravado) > 0 ?
-                            <p>
-                                Gravado{" "}
-                                <strong>
-                                    {this.state.Gravado.toLocaleString("en", {
-                                        minimumFractionDigits: 2,
-                                        maximumFractionDigits: 2
-                                    })}
-                                </strong>
-                            </p>
-                            : null
-                        }
-                        {parseFloat(this.state.Inafecto) > 0 ?
-                            <p>
-                                Inafecto{" "}
-                                <strong>
-                                    {this.state.Inafecto.toLocaleString("en", {
-                                        minimumFractionDigits: 2,
-                                        maximumFractionDigits: 2
-                                    })}
-                                </strong>
-                            </p>
-                            : null
-                        }
-                        {parseFloat(this.state.Exonerado) > 0 ?
-                            <p>
-                                Exonerado{" "}
-                                <strong>
-                                    {this.state.Exonerado.toLocaleString("en", {
-                                        minimumFractionDigits: 2,
-                                        maximumFractionDigits: 2
-                                    })}
-                                </strong>
-                            </p>
-                            : null
-                        }
-                        {parseFloat(this.state.Gratuitas) > 0 ?
-                            <p>
-                                Gratuitas{" "}
-                                <strong>
-                                    {this.state.Gratuitas.toLocaleString("en", {
-                                        minimumFractionDigits: 2,
-                                        maximumFractionDigits: 2
-                                    })}
-                                </strong>
-                            </p>
-                            : null
-                        }
-                        {parseFloat(this.state.ICBPERPreventa) > 0 ?
-                            <p>
-                                ICBPER{" "}
-                                <strong>
-                                    {this.state.ICBPERPreventa.toLocaleString("en", {
-                                        minimumFractionDigits: 2,
-                                        maximumFractionDigits: 2
-                                    })}
-                                </strong>
-                            </p>
-                            : null
-                        }
-                        {parseFloat(this.state.IGVPreventa) > 0 ?
-                            <p>
-                                IGV{" "}
-                                <strong>
-                                    {this.state.IGVPreventa.toLocaleString("en", {
-                                        minimumFractionDigits: 2,
-                                        maximumFractionDigits: 2
-                                    })}
-                                </strong>
-                            </p>
-                            : null
-                        }
-                        {parseFloat(this.state.IVAP) > 0 ?
-                            <p>
-                                IVAP <strong>
-                                {this.state.IVAP.toLocaleString("en", {
-                                    minimumFractionDigits: 2,
-                                    maximumFractionDigits: 2
-                                })}
-                            </strong>
-                            </p>
-                            : null
-                        }
+            <div id="tableDetProdPreventa" className="preventa__carrito">
+                <table className="table table-hover">
+                    <thead>
+                    <tr>
+                        <th className="tdDetallePreventa" style={{fontSize: '20px'}}>
+                            <div className='inputDet'>CANTIDAD</div>
+                            <div className='inputDet'>/ PRECIO</div>
+                            <div className='inputDet'>/ TOTAL</div>
+                            <div className='inputDet'/>
+                        </th>
+                    </tr>
+                    </thead>
+                    <tbody id="IdDetProductoCarrito">
+                    {
+                        this.props.detalles.map(det => {
+                            return (
+                                <tr key={`det-${det.IdPresentacion}`}
+                                    bgcolor={this.props.conStockChecked ? "" : "#f78b2d"}
+                                    className="trDetallePreventa"
+                                    onKeyUp={(e) => this.props.onSecretKeyPress(e, det)}
+                                >
+                                    <td style={{padding: 0}}>
+                                        <div>
+                                            <div style={{fontSize: "14px"}} className="itemNombre">
+                                                <div>
+                                                    {
+                                                        det.esFacturable ? `${det.descripcion} ${det.unidadMedida}`
+                                                            :
+                                                            (
+                                                                <strong>
+                                                                    <p className="fw-bolder"
+                                                                       style={{color: "#01a59c"}}>
+                                                                        `${det.descripcion} ${det.unidadMedida}`
+                                                                    </p>
+                                                                </strong>
+                                                            )
+                                                    }
 
-                        {parseFloat(this.state.ISC) > 0 ?
-                            <p>
-                                ISC{" "}
-                                <strong>
-                                    {this.state.ISC.toLocaleString("en", {
-                                        minimumFractionDigits: 2,
-                                        maximumFractionDigits: 2
-                                    })}
-                                </strong>
-                            </p>
-                            : null
-                        }
-                    </div>
-                    <div className="totals__container--item-total">
-                            <span>{this.state.totalMonto
-                                .toLocaleString('en-GB', {minimumFractionDigits: 2, maximumFractionDigits: 2})}
-                            </span>
-                    </div>
-                    <div className="totals__container--item">
-                        <button
-                            className="generar__boton btn btn-success"
-                            type="submit"
-                            onClick={() => this.props.handleGenerarPreventa(this.state.newPreventaId)}
-                        >
-                            Generar
-                        </button>
-                    </div>
-                </div>
-            </>
+                                                </div>
+                                                <div className="tdDivDetallePreventaPrecios">
+                                                    {this.props.venderConListaPrecios === 1 ?
+                                                        (
+                                                            <select
+                                                                required
+                                                                className="mt-1 mr-1"
+                                                                value={det.Precio}
+                                                                onChange={(e) => this.props.PrecioChange(e, det)}
+                                                            >
+                                                                <option value={det.PrecioMenor}>
+                                                                    Menor/Lista
+                                                                </option>
+                                                                <option value={det.PrecioFamiliar}>
+                                                                    Familiar
+                                                                </option>
+                                                                <option value={det.PrecioEspecial}>
+                                                                    Especial
+                                                                </option>
+                                                            </select>
+                                                        ) : null
+                                                    }
+                                                    Precio Costo:
+                                                    {det.PrecioCosto
+                                                        .toLocaleString("en-GB", {
+                                                            minimumFractionDigits: 2,
+                                                            maximumFractionDigits: 2
+                                                        })}
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div className="tdDetallePreventa">
+
+                                            <div className="inputDet">
+                                                <input
+                                                    type="number"
+                                                    style={{backgroundColor: "rgb(53,96,90,0.18)"}}
+                                                    step="any"
+                                                    min="0"
+                                                    max="999999.999999"
+                                                    name="Cantidad"
+                                                    className="inputCantidadDet"
+                                                    value={det.Cantidad}
+                                                    onChange={e => this.props.InputCantidadDetalleChange(e, det)}
+
+                                                    onFocus={e => this.props.setActiveInput(e, det, "Cantidad")} //cuando esta focus
+                                                />
+                                            </div>
+
+                                            <div className="inputDet">
+                                                <input
+                                                    type="number"
+                                                    style={{backgroundColor: "#01a59c", color: "white"}}
+                                                    step="any"
+                                                    min="0"
+                                                    value={extractTwoDecimalsForNumber(det.PrecioVenta)}
+                                                    onChange={e => this.props.InputPrecioVentaChange(e, det)}
+                                                    name="PrecioVenta"
+                                                    className="inputPrecioVentaDet"
+                                                    onFocus={e => this.props.setActiveInput(e, det, "PrecioVenta")}
+                                                    onBlur={() => this.props.FindPrecioCosto(det)}
+                                                />
+                                            </div>
+
+                                            <div className="itemTotal">
+                                                {det.Simbolo}
+                                                {(det.Total)
+                                                    .toLocaleString('en-GB', {
+                                                        minimumFractionDigits: 2,
+                                                        maximumFractionDigits: 2
+                                                    })}
+                                            </div>
+
+                                            <div>
+
+                                                <div className="tdDivDetallePreventa">
+                                                    <BotonMenosPequeño
+                                                        className="ml-2"
+                                                        type="button"
+                                                        title="Disminuir en 1"
+                                                        onClick={() =>
+                                                            this.props.RestarCantidadDet(det)
+                                                        }
+                                                    />
+
+                                                    <BotonAddPequeño
+                                                        className="ml-2"
+                                                        type="button"
+                                                        title="Aumentar en 1"
+                                                        onClick={(e) => {
+                                                            e.stopPropagation()
+                                                            this.props.AgregarCantidadDet(det)
+                                                        }
+                                                        }
+                                                    />
+
+                                                    <BotonRemovePequeño
+                                                        className="ml-2"
+                                                        type="button"
+                                                        title="Quitar item"
+                                                        onClick={() =>
+                                                            this.props.RemoveProductoInList(det)
+                                                        }
+                                                    />
+
+                                                    <BotonDown
+                                                        className="ml-2"
+                                                        onClick={() => this.props.handleOpenModalDescuento(det)}
+                                                        title="Descuento"
+                                                    />
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                            )
+                        })
+                    }
+                    </tbody>
+                </table>
+            </div>
         );
     }
 

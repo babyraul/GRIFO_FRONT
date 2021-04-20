@@ -66,7 +66,7 @@ export function FindPrecioUnitario(listaProducto, item, precioSelected) {
 
 export function FindPrecioEspecial(listaProducto, item) {
     const findItemPrecioEspecial = listaProducto.find(findItem => {
-        return (findItem.IdStock == item.IdStock && findItem.IdPresentacion == item.IdPresentacion
+        return (findItem.IdStock === item.IdStock && findItem.IdPresentacion === item.IdPresentacion
             && findItem.IdPrecioPlantilla === PRECIO_ESPECIAL)
     })
     if (findItemPrecioEspecial && findItemPrecioEspecial.Precio) {
@@ -102,15 +102,15 @@ export function GetPrecioCosto(listaProducto, item) {
 
 export function FindPrecioPorMayor(listaProducto, item) {
     const findItemPrecioPorMenor = listaProducto.find(findItem => {
-        return (findItem.IdStock == item.IdStock && findItem.IdPresentacion == item.IdPresentacion
+        return (findItem.IdStock === item.IdStock && findItem.IdPresentacion === item.IdPresentacion
             && findItem.IdPrecioPlantilla === PRECIO_MENOR)
     })
     const findItemPrecioPorMayor = listaProducto.find(findItem => {
-        return (findItem.IdStock == item.IdStock && findItem.IdPresentacion == item.IdPresentacion
+        return (findItem.IdStock === item.IdStock && findItem.IdPresentacion === item.IdPresentacion
             && findItem.IdPrecioPlantilla === PRECIO_MAYOR)
     })
     if (findItemPrecioPorMayor && item.Cantidad >= findItemPrecioPorMayor.CantidadPrecio
-        && findItemPrecioPorMayor.CantidadPrecio != 0) {
+        && findItemPrecioPorMayor.CantidadPrecio !== 0) {
         item.Precio = findItemPrecioPorMayor.Precio
         item.PrecioVenta = findItemPrecioPorMayor.Precio
         item.ValorUnitario = findItemPrecioPorMayor.ValorUnitario
@@ -125,7 +125,7 @@ export function FindPrecioPorMayor(listaProducto, item) {
 
 export function getPrecioPorMayor(listaProducto, item) {
     const precioMayor = listaProducto.find(findItem => {
-        return (findItem.IdStock == item.IdStock && findItem.IdPresentacion == item.IdPresentacion
+        return (findItem.IdStock === item.IdStock && findItem.IdPresentacion === item.IdPresentacion
             && findItem.IdPrecioPlantilla === PRECIO_MAYOR)
     })
     if (precioMayor && precioMayor.Precio) {
