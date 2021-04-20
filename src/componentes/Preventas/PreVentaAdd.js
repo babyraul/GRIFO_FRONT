@@ -476,9 +476,9 @@ class PreVentaAdd extends React.Component {
         if (this.state.IdTipoDocumentoSunat === VALE) {
             this.setState({[name]: 2, checkfiltroTipoStock: checked})
             if (checked)
-                this.getProductos()
+                this.getProductos(TIPO_STOCK.CON_COMPROBANTE, this.state.buscar)
             else
-                this.getProductos(TIPO_STOCK.SIN_COMPROBANTE)
+                this.getProductos(TIPO_STOCK.SIN_COMPROBANTE, this.state.buscar)
         } else
             notificationStockSinComprobante()
     };
@@ -803,6 +803,8 @@ class PreVentaAdd extends React.Component {
 
     ActualizarDetallePreventa = async (item) => {
         try {
+            const tipoStock = this.state.checkfiltroTipoStock ? TIPO_STOCK.CON_COMPROBANTE : TIPO_STOCK.SIN_COMPROBANTE;
+
             await fetch(`/api/preVentas/editDet/${item.IdDetallePreventa}`, {
                 method: "PUT",
                 body: JSON.stringify({
@@ -825,7 +827,7 @@ class PreVentaAdd extends React.Component {
             })
                 .then(res => res.json())
                 .then(() => this.setState({buscar: ""}))
-                .then(() => this.getProductos())
+                .then(() => this.getProductos(tipoStock, this.state.buscar))
                 .catch(err => {
                     console.log(err);
                 })
@@ -1246,7 +1248,7 @@ class PreVentaAdd extends React.Component {
 
     AddDetallePreVenta = (item) => {
         this.setState({loading: true, error: null});
-
+        const tipoStock = this.state.checkfiltroTipoStock ? TIPO_STOCK.CON_COMPROBANTE : TIPO_STOCK.SIN_COMPROBANTE;
         try {
             fetch("/api/preVentas/addDetalle", {
                 method: "POST",
@@ -1274,7 +1276,7 @@ class PreVentaAdd extends React.Component {
                     this.setState(this.state.detallePreventa)
                 })
                 .then(() => this.setState({buscar: ""}))
-                .then(() => this.getProductos())
+                .then(() => this.getProductos(tipoStock, this.state.buscar))
                 .catch(err => console.log(err));
         } catch (error) {
             this.setState({
@@ -1288,7 +1290,7 @@ class PreVentaAdd extends React.Component {
 
     RemoveDetallePreVenta = item => {
         this.setState({loading: true, error: null});
-
+        const tipoStock = this.state.checkfiltroTipoStock ? TIPO_STOCK.CON_COMPROBANTE : TIPO_STOCK.SIN_COMPROBANTE;
         try {
             fetch(`/api/preVentas/deleteDetPreVenta/${item.IdDetallePreventa}`, {
                 method: "DELETE",
@@ -1297,7 +1299,7 @@ class PreVentaAdd extends React.Component {
                     "Content-Type": "application/json"
                 }
             })
-                .then(() => this.getProductos())
+                .then(() => this.getProductos(tipoStock, this.state.buscar))
 
         } catch (error) {
             this.setState({
@@ -1423,20 +1425,22 @@ class PreVentaAdd extends React.Component {
     handleEnterKeyUp(event) {
         const tipoStock = this.state.checkfiltroTipoStock ? TIPO_STOCK.CON_COMPROBANTE : TIPO_STOCK.SIN_COMPROBANTE;
         this.getProductos(tipoStock, this.state.buscar);
-        const productos = this.state.dataProductos.productos;
 
         if (event.key === "Enter") {
-            if (productos.length === 1) {
-                this.AddProductoInList(productos[0])
-                this.setState({
-                    buscar: ""
-                })
-            } else {
-                this.setState({
-                    buscar: ""
-                })
-                notificationNoHayProducto()
-            }
+            setTimeout(() => {
+                const productos = this.state.dataProductos.productos;
+                if (productos.length === 1) {
+                    this.AddProductoInList(productos[0])
+                    this.setState({
+                        buscar: ""
+                    })
+                } else {
+                    this.setState({
+                        buscar: ""
+                    })
+                    notificationNoHayProducto()
+                }
+            }, 700)
         }
     }
 
