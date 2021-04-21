@@ -320,7 +320,6 @@ class PreVentaAdd extends React.Component {
         })
     }
 
-
     getConfigVendeConStock = async () => {
         this.setState({loading: true, error: null});
         try {
@@ -411,7 +410,7 @@ class PreVentaAdd extends React.Component {
     handleTipoComprobante(IdTipoDocumentoSunat) {
         let prodVale = this.state.detallePreventa.detalleItem.filter((detalle) => {
             return (
-                detalle.IdTipoStock == 2
+                detalle.IdTipoStock === 2
             )
         })
         switch (IdTipoDocumentoSunat) {
@@ -419,7 +418,7 @@ class PreVentaAdd extends React.Component {
                 if (prodVale.length > 0) {
                     notificationProdValeInDetalle()
                 } else {
-                    if (this.state.Documento.length === 11 && this.state.IdCliente != 0) {
+                    if (this.state.Documento.length === 11 && this.state.IdCliente !== 0) {
                         this.setState({
                             IdTipoDocumentoSunat: IdTipoDocumentoSunat,
                             filtroTipoStock: 1,
@@ -562,7 +561,7 @@ class PreVentaAdd extends React.Component {
                     PrecioVenta: dp.Precio,
                     Total: dp.Precio,
                     mensaje: "",
-                    IdDetallePreventa: "",
+                    IdDetallePreventa: dp.IdDetallePreventa,
                     Tributos: dp.Tributos,
                     PrecioEspecial: FindPrecioEspecial([], dp),
                     PrecioFamiliar: FindPrecioFamiliar([], dp),
@@ -782,7 +781,7 @@ class PreVentaAdd extends React.Component {
             fetch(`/api/preVentas/editStockCompromPreV/${findStockComprometido.IdStock}`, {
                 method: "PUT",
                 body: JSON.stringify({
-                    variacionStock: variacionStock * item.TipoCambio
+                    variacionStock: variacionStock * item.TipoCambio * -1
                 }),
                 headers: {
                     Accept: "application/json",
