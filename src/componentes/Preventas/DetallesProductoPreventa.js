@@ -51,7 +51,7 @@ export default class DetallesProductoPreventa extends React.Component {
                                                                 <strong>
                                                                     <p className="fw-bolder"
                                                                        style={{color: "#01a59c"}}>
-                                                                        `${det.descripcion} ${det.unidadMedida}`
+                                                                        {det.descripcion} {det.unidadMedida}
                                                                     </p>
                                                                 </strong>
                                                             )
