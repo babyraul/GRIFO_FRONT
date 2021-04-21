@@ -767,21 +767,17 @@ class PreVentaEdit extends React.Component {
 
     onChangeCheckBox = e => {
         const {name, checked} = e.target;
-        // console.log(checked)
-        /**SI FILTRO ES 1, EL FILTRO CAMBIA A 2 Y EL CHECK A FALSE */
-        if (this.state.filtroTipoStock === 1) {
-            /**SOLO SE QUITARÁ EL CHECK PARA MOSTRAR STOCK SIN COMPROBNTE*
-             * **********CUANDO EL TIPO DE COMPROBANTE SEA VALE********* */
-            if (this.state.IdTipoDocumentoSunat === VALE) {
-                this.setState({[name]: 2, checkfiltroTipoStock: checked})
-            } else {
-                notificationStockSinComprobante()
-            }
+        if (this.state.IdTipoDocumentoSunat === VALE) {
+            this.setState({[name]: 2, checkfiltroTipoStock: checked})
+            if (checked)
+                this.getProductos(TIPO_STOCK.CON_COMPROBANTE, this.state.buscar)
+            else
+                this.getProductos(TIPO_STOCK.SIN_COMPROBANTE, this.state.buscar)
         } else {
-            /**Y SI EL FILTRO ES 2, EL FILTRO CAMBIA A 1 Y EL CHECK A TRUE */
-            this.setState({[name]: 1, checkfiltroTipoStock: checked})
+            this.setState({[name]: 1})
+            notificationStockSinComprobante()
         }
-    };
+    }
 
     onChangeCheckBoxGratuito = (e, item) => {
         let detsVenta = [...this.state.detalles];

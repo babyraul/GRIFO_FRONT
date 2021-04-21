@@ -2,6 +2,7 @@ import React from "react";
 import $ from "jquery";
 import {extractTwoDecimalsForNumber} from "../../helpers/calcularVenta";
 import {BotonAddPequeño, BotonDown, BotonMenosPequeño, BotonRemovePequeño} from "../Plantillas/Botones";
+import {TIPO_STOCK} from "../../Global";
 
 
 export default class DetallesProductoPreventa extends React.Component {
@@ -36,7 +37,7 @@ export default class DetallesProductoPreventa extends React.Component {
                         this.props.detalles.map(det => {
                             return (
                                 <tr key={`det-${det.IdPresentacion}`}
-                                    bgcolor={this.props.conStockChecked ? "" : "#f78b2d"}
+                                    bgcolor={det.IdTipoStock === TIPO_STOCK.CON_COMPROBANTE ? "" : "#f78b2d"}
                                     className="trDetallePreventa"
                                     onKeyUp={(e) => this.props.onSecretKeyPress(e, det)}
                                 >

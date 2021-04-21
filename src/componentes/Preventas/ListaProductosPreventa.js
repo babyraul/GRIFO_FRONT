@@ -1,6 +1,8 @@
 import React from "react";
+import {TIPO_STOCK} from "../../Global";
 
 class ListaProductosPreventa extends React.Component {
+
     render() {
         return (
             <React.Fragment>
@@ -25,7 +27,7 @@ class ListaProductosPreventa extends React.Component {
                                             title={`${p.descripcion}-${p.unidadMedida}`}
                                         >
                                             <td style={{fontSize: "14px"}}
-                                                bgcolor={this.props.checkedTipoStock ? "" : "f78b2d"}>
+                                                bgcolor={p.IdTipoStock === TIPO_STOCK.CON_COMPROBANTE ? "" : "#f78b2d"}>
                                                 {p.descripcion} {p.unidadMedida}
                                             </td>
                                             <td bgcolor={"#01a59c"}

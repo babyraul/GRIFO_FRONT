@@ -455,8 +455,10 @@ class PreVentaAdd extends React.Component {
                 this.getProductos(TIPO_STOCK.CON_COMPROBANTE, this.state.buscar)
             else
                 this.getProductos(TIPO_STOCK.SIN_COMPROBANTE, this.state.buscar)
-        } else
+        } else {
+            this.setState({[name]: 1})
             notificationStockSinComprobante()
+        }
     };
 
     onChangeCheckBoxGratuito = (e, item) => {
