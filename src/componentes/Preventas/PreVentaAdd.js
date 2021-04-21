@@ -459,23 +459,29 @@ class PreVentaAdd extends React.Component {
     };
 
     onChangeCheckBoxGratuito = (e, item) => {
+        let detsVenta = [...this.state.detalles];
+        let key = detsVenta.indexOf(item);
+
         const {checked} = e.target;
         item.checked = checked
         item.Gratuito = checked ? 1 : 0
+        
         if (checked) {
-            this.getAfectacionIdGratuita(item)
+            this.getAfectacionIdGratuita(item, detsVenta, key)
         } else {
             const itemInicial = this.state.dataProductos.productos.find(findItem => {
                 return (findItem.IdPresentacion === item.IdPresentacion)
             })
             item.IdAfectacionIgv = itemInicial.IdAfectacionIgv
-            // this.setState(this.state.detallePreventa)
+            detsVenta[key] = item;
+            this.setState({detalles: detsVenta})
+
             this.ActualizarDetallePreventa(item)
         }
-        this.montoTotalDetalle(this.state.detallePreventa.detalleItem)
+        this.montoTotalDetalle(detsVenta)
     }
 
-    getAfectacionIdGratuita = async (item) => {
+    getAfectacionIdGratuita = async (item, detsVenta, key) => {
         this.setState({loading: true, error: null});
         try {
             const response = await fetch(`/api/preVentas/getIdAfectacionIgvByGrupoIgv/${item.IdGrupoClasificacionIgv}`);
@@ -483,7 +489,9 @@ class PreVentaAdd extends React.Component {
 
             item.Descuento = 0
             item.IdAfectacionIgv = IdAfectacionIgv.IdAfectacionIgv.IdAfectacionIgv
-            // this.setState(this.state.detallePreventa)
+            detsVenta[key] = item;
+            this.setState({detalles: detsVenta})
+
             this.ActualizarDetallePreventa(item)
         } catch (error) {
             this.setState({loading: false, error: error});
@@ -497,9 +505,9 @@ class PreVentaAdd extends React.Component {
         }, () => {
             if (this.state.Documento.length === 8 ||
                 this.state.Documento.length === 11 ||
-                this.state.Documento.length == 9) {
+                this.state.Documento.length === 9) {
                 this.TraerClientePorDoc(this.state.Documento)
-                if (this.state.Documento.length == 8 || this.state.Documento.length == 9) {
+                if (this.state.Documento.length === 8 || this.state.Documento.length === 9) {
                     this.handleTipoComprobante(4)
                 }
             }
@@ -900,9 +908,7 @@ class PreVentaAdd extends React.Component {
     DescuentoChange = (event, item) => {
         const listaItems = [...this.state.detalles]
         const key = listaItems.indexOf(item)
-
         const {value} = event.target;
-
         const variacionDescuento = value - listaItems[key].Descuento
 
         if (listaItems[key].Gratuito === 0) {

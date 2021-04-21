@@ -98,7 +98,8 @@ class PreVentaEdit extends React.Component {
             statusModalSearchCliente: false,
             tipoLista: 1,
             ItemDescuento: "",
-            detalles: []
+            detalles: [],
+            searchDisabled: false
         }
         this.getProductos = this.getProductos.bind(this);
         this.handleChange = this.handleChange.bind(this);
@@ -785,38 +786,40 @@ class PreVentaEdit extends React.Component {
     };
 
     onChangeCheckBoxGratuito = (e, item) => {
+        let detsVenta = [...this.state.detalles];
+        let key = detsVenta.indexOf(item);
+
         const {checked} = e.target;
         item.checked = checked
         item.Gratuito = checked ? 1 : 0
+
         if (checked) {
-            this.getAfectacionIdGratuita(item)
+            this.getAfectacionIdGratuita(item, detsVenta, key)
         } else {
             const itemInicial = this.state.dataProductos.productos.find(findItem => {
-                return (
-                    findItem.IdProducto == item.IdProducto
-                    && findItem.IdStock == item.IdStock
-                    && findItem.IdPresentacion == item.IdPresentacion
-                    && findItem.IdAlmacen == item.IdAlmacen
-                    && findItem.IdTipoStock == item.IdTipoStock
-                    && findItem.IdPrecioPlantilla == item.IdPrecioPlantilla
-                )
+                return (findItem.IdPresentacion === item.IdPresentacion)
             })
+
             item.IdAfectacionIgv = itemInicial.IdAfectacionIgv
-            this.setState(this.state.detallePreventa)
+            detsVenta[key] = item;
+            this.setState({detalles: detsVenta})
+
             this.ActualizarDetallePreventa(item)
         }
-        this.montoTotalDetalle(this.state.detallePreventa.detalleItem)
+        this.montoTotalDetalle(detsVenta)
     }
 
-    getAfectacionIdGratuita = async (item) => {
+    getAfectacionIdGratuita = async (item, detsVenta, key) => {
         this.setState({error: null});
         try {
             const response = await fetch(`/api/preVentas/getIdAfectacionIgvByGrupoIgv/${item.IdGrupoClasificacionIgv}`);
             const IdAfectacionIgv = await response.json();
-            //console.log(IdAfectacionIgv.IdAfectacionIgv.IdAfectacionIgv)
+
             item.Descuento = 0
             item.IdAfectacionIgv = IdAfectacionIgv.IdAfectacionIgv.IdAfectacionIgv
-            this.setState(this.state.detallePreventa)
+            detsVenta[key] = item;
+            this.setState({detalles: detsVenta})
+
             this.ActualizarDetallePreventa(item)
         } catch (error) {
             this.setState({loading: false, error: error});
@@ -967,12 +970,11 @@ class PreVentaEdit extends React.Component {
     ActualizarStockComprometidoPreventa = async (item, variacionStock) => {
         const listaProducto = this.state.dataProductos.productos
         let findStockComprometido = listaProducto.find(findItem => findItem.IdPresentacion === item.IdPresentacion);
-
         try {
             await fetch(`/api/preVentas/editStockCompromPreV/${findStockComprometido.IdStock}`, {
                 method: "PUT",
                 body: JSON.stringify({
-                    variacionStock: variacionStock * item.TipoCambio
+                    variacionStock: variacionStock * item.TipoCambio * -1
                 }),
                 headers: {
                     Accept: "application/json",
@@ -1217,36 +1219,32 @@ class PreVentaEdit extends React.Component {
     }
 
     DescuentoChange = (event, item) => {
-        const listaItems = this.state.detallePreventa.detalleItem
+        const listaItems = [...this.state.detalles]
         const key = listaItems.indexOf(item)
-
         const {value} = event.target;
-
         const variacionDescuento = value - listaItems[key].Descuento
-        //console.log(variacionDescuento)
-        if (listaItems[key].Gratuito == 0) {
-            if (value < 0 || value == "") {
+
+        if (listaItems[key].Gratuito === 0) {
+            if (value < 0 || value === "") {
                 listaItems[key].Descuento = 0
                 listaItems[key].Total = listaItems[key].PrecioVenta * listaItems[key].Cantidad - listaItems[key].Descuento
-                this.setState(this.state.detallePreventa)
+                this.setState({detalles: listaItems})
                 this.montoTotalDetalle(listaItems)
                 this.ActualizarDetallePreventa(listaItems[key])
             } else {
                 if (variacionDescuento <= listaItems[key].Total) {
                     listaItems[key].Descuento = value
                     listaItems[key].Total = listaItems[key].PrecioVenta * listaItems[key].Cantidad - value
-                    this.setState(this.state.detallePreventa)
+                    this.setState({detalles: listaItems})
                     this.montoTotalDetalle(listaItems)
                     this.ActualizarDetallePreventa(listaItems[key])
                 } else {
                     notificationDescuentoMayorTotal()
-
                 }
             }
         } else {
             notificationDescuentoGratuito()
         }
-
     }
 
     AddDetallePreVenta = async (item) => {
@@ -1513,22 +1511,28 @@ class PreVentaEdit extends React.Component {
         }
     }
 
-    handleEnterKeyUp(event, filtrarProductos) {
-        console.log(filtrarProductos)
-        if (event.key === "Enter") {
-            if (filtrarProductos) {
-                if (filtrarProductos.length == 1) {
-                    this.AddProductoInList(filtrarProductos[0])
-                    this.setState({
-                        buscar: ""
-                    })
-                } else {
-                    this.setState({
-                        buscar: ""
-                    })
-                    notificationNoHayProducto()
-                }
+    async handleEnterKeyUp(e) {
+        const tipoStock = this.state.checkfiltroTipoStock ? TIPO_STOCK.CON_COMPROBANTE : TIPO_STOCK.SIN_COMPROBANTE;
+        if (e.key === "Enter") {
+            this.setState({searchDisabled: true})
+            await this.getProductos(tipoStock, this.state.buscar);
+            this.setState({searchDisabled: false})
+            const productos = this.state.dataProductos.productos;
+            if (productos.length === 1) {
+                this.AddProductoInList(productos[0])
+                this.setState({
+                    buscar: "",
+                    searchDisabled: false
+                })
+            } else {
+                this.setState({
+                    buscar: "",
+                    searchDisabled: false
+                })
+                notificationNoHayProducto()
             }
+        } else {
+            this.getProductos(tipoStock, this.state.buscar);
         }
     }
 
