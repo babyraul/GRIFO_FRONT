@@ -1,5 +1,6 @@
 import React from "react";
 import "react-moment";
+import _ from 'lodash';
 import '../styles/PreVenta.css';
 import ModalCliente from '../clientes/ClienteModal';
 import Modal from "../../componentes/Modal.js";
@@ -465,7 +466,7 @@ class PreVentaAdd extends React.Component {
         const {checked} = e.target;
         item.checked = checked
         item.Gratuito = checked ? 1 : 0
-        
+
         if (checked) {
             this.getAfectacionIdGratuita(item, detsVenta, key)
         } else {
@@ -554,7 +555,7 @@ class PreVentaAdd extends React.Component {
             let itemFounded = detalles.find(i => (i.IdPresentacion === item.IdPresentacion));
             if (itemFounded) {
                 itemFounded.Cantidad++
-                FindPrecioPorMayor(this.state.dataProductos.productos, itemFounded)
+                FindPrecioPorMayor([], itemFounded)
                 itemFounded.Total = itemFounded.Cantidad * itemFounded.PrecioVenta
                 this.setState({detalles: detalles})
                 this.montoTotalDetalle(detalles)
@@ -574,7 +575,7 @@ class PreVentaAdd extends React.Component {
                     PrecioCosto: GetPrecioCosto([], dp),
                     PrecioMenor: FindPrecioMenor([], dp),
                     precioMayor: getPrecioPorMayor([], dp),
-                    checked: 0
+                    checked: _.isNumber(dp.checked) ? dp.checked : 0
                 }))
                 detsProd.push({
                     ...item,

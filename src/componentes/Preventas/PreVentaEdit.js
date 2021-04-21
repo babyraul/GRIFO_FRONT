@@ -1,5 +1,6 @@
 import React from "react";
 import "react-moment";
+import _ from 'lodash';
 import '../styles/PreVenta.css';
 import ModalCliente from '../clientes/ClienteModal';
 import Modal from "../../componentes/Modal.js";
@@ -26,7 +27,7 @@ import {
     FindPrecioFamiliar,
     FindPrecioMenor,
     FindPrecioPorMayor,
-    GetPrecioCosto
+    GetPrecioCosto, getPrecioPorMayor
 } from './PreciosPreventa'
 import swal from "sweetalert";
 import PreventaAlmacenes from "./PreventaAlmacenes"
@@ -858,63 +859,61 @@ class PreVentaEdit extends React.Component {
     }
 
     AddProductoInList = async (item) => {
+        // const Stock = this.StockDisponible(item)
+        const Stock = item.stock;
+        let detalles = [...this.state.detalles];
 
-        //VER SI HAY STOCK DISPONIBLE
-        const Stock = this.StockDisponible(item)
+        if (Stock >= 1 || this.state.VenderConStock === 1) {
+            let itemFounded = detalles.find(i => (i.IdPresentacion === item.IdPresentacion));
 
-        if (Stock >= 1 || this.state.VenderConStock == 1) {
-            this.state.dataDetalle.respuesta.push(item)
-            this.setState(this.state.dataDetalle)
-
-            const listaItems = this.state.detallePreventa.detalleItem
-
-            //ENCONTRAR EL ELEMENTO EN EL ARRAY DEL DETALLE
-            const findItemArray = listaItems.find(findItem => {
-                /**SI EL IDSTOCK E IDPRESENTACION SON IGUALES ENTONCES YA EXISTE
-                 * EN EL ARRAY Y RETORNA ESE ITEM********************************/
-                return (findItem.IdStock == item.IdStock && findItem.IdPresentacion == item.IdPresentacion
-                )
-            })
-
-            /*******SI EL ELEMENTO NO EXISTE EN EL ARRAY, LO AGREGA*********/
-            if (!findItemArray) {
-                /****NUEVO ARRAY CON CANTIDAD, MONTO  Y OTROS AGREGADO AL ELEMENTO****/
-                let detProd = this.state.dataDetalle.respuesta.map(dp => ({
+            if (itemFounded) {
+                itemFounded.Cantidad++
+                FindPrecioPorMayor([], itemFounded)
+                itemFounded.Total = itemFounded.Cantidad * itemFounded.PrecioVenta
+                this.setState({detalles: detalles})
+                this.montoTotalDetalle(detalles)
+                this.ActualizarDetallePreventa(itemFounded)
+                this.ActualizarStockComprometidoPreventa(item, 1)
+            } else {
+                let detsProd = detalles.map(dp => ({
                     ...dp,
                     Cantidad: 1,
-                    PrecioVenta: Math.round(dp.Precio * 100) / 100,
+                    PrecioVenta: dp.Precio,
                     Total: dp.Precio,
-                    mensaje: "",
-                    IdDetallePreventa: "",
+                    mensaje: dp.mensaje || "",
+                    IdDetallePreventa: dp.IdDetallePreventa,
                     PrecioReferencial: dp.Precio,
                     Tributos: dp.Tributos,
-                    PrecioEspecial: FindPrecioEspecial(this.state.dataProductos.productos, item),
-                    PrecioFamiliar: FindPrecioFamiliar(this.state.dataProductos.productos, item),
-                    PrecioCosto: GetPrecioCosto(this.state.dataProductos.productos, item),
-                    PrecioMenor: FindPrecioMenor(this.state.dataProductos.productos, item),
-                    checked: 0
+                    PrecioEspecial: FindPrecioEspecial([], item),
+                    PrecioFamiliar: FindPrecioFamiliar([], item),
+                    PrecioCosto: GetPrecioCosto([], item),
+                    PrecioMenor: FindPrecioMenor([], item),
+                    checked: _.isNumber(dp.checked) ? dp.checked : 0
                 }))
-                /**SE AGREGA AL STATE SOLO EL ULTIMO ELEMENTO DE DETPROD QUE ES EL ULTIMO AGREGADO** */
-                this.state.detallePreventa.detalleItem.push(detProd[detProd.length - 1])
-                this.setState(this.state.detallePreventa)
-                this.montoTotalDetalle(this.state.detallePreventa.detalleItem)
-                this.AddDetallePreVenta(detProd[detProd.length - 1])
 
-            } else {//SI YA EXISTE, AUMENTA EN CANTIDAD 1
-                //console.log(findItemArray)
-                findItemArray.Cantidad++
-                findItemArray.Total = findItemArray.Cantidad * findItemArray.PrecioVenta
-                FindPrecioPorMayor(this.state.dataProductos.productos, findItemArray)
-                this.setState(this.state.detallePreventa)
-                this.montoTotalDetalle(this.state.detallePreventa.detalleItem)
-                this.ActualizarDetallePreventa(findItemArray)
-                this.ActualizarStockComprometidoPreventa(item, 1)
+                detsProd.push({
+                    ...item,
+                    Cantidad: 1,
+                    PrecioVenta: item.Precio,
+                    Total: item.Precio,
+                    mensaje: "",
+                    IdDetallePreventa: "",
+                    Tributos: item.Tributos,
+                    PrecioEspecial: FindPrecioEspecial([], item),
+                    PrecioFamiliar: FindPrecioFamiliar([], item),
+                    PrecioCosto: GetPrecioCosto([], item),
+                    PrecioMenor: FindPrecioMenor([], item),
+                    precioMayor: getPrecioPorMayor([], item),
+                    checked: 0
+                })
+
+                this.setState({detalles: detsProd})
+                this.montoTotalDetalle(detsProd)
+                this.AddDetallePreVenta(detsProd[detsProd.length - 1])
             }
-            this.montoTotalDetalle(this.state.detallePreventa.detalleItem)
         } else {
             notificationStock0(item)
         }
-        //console.log(this.state.detallePreventa.detalleItem)
     }
 
     RemoveProductoInList(item) {
