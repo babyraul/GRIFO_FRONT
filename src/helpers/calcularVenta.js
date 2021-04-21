@@ -83,6 +83,7 @@ export function setPreciosYDescuento(item, TasaIGV = TasaIGVGlobal, TasaICBPER =
 }
 
 export function extractTwoDecimalsForNumber(number) {
+    console.log("number ", number)
     if (number) {
         const cant = 2
         let numberStr = number.toString()

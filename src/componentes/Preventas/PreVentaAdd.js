@@ -32,7 +32,13 @@ import {
     notificationStock0,
     notificationStockSinComprobante
 } from './PreVentaNotify'
-import {FindPrecioPorMayor, FindPrecioUnitario} from './PreciosPreventa'
+import {
+    FindPrecioEspecial,
+    FindPrecioFamiliar, FindPrecioMenor,
+    FindPrecioPorMayor,
+    FindPrecioUnitario,
+    GetPrecioCosto, getPrecioPorMayor
+} from './PreciosPreventa'
 import swal from "sweetalert";
 import PreventaAlmacenes from "./PreventaAlmacenes"
 import {BOLETA, FACTURA, RUC, VALE} from "../../Global.js";
@@ -104,7 +110,8 @@ class PreVentaAdd extends React.Component {
             statusModalSearchCliente: false,
             ItemDescuento: "",
             IdTurno: null,
-            detalles: []
+            detalles: [],
+            searchDisabled: false
         }
         this.getProductos = this.getProductos.bind(this);
         this.handleChange = this.handleChange.bind(this);
@@ -397,7 +404,7 @@ class PreVentaAdd extends React.Component {
             const productos = await response.json();
             this.setState({
                 loading: false,
-                dataProductos: productos
+                dataProductos: productos,
             });
             await this.TributosInProductos(this.state.dataProductos.productos)
         } catch (error) {
@@ -418,7 +425,7 @@ class PreVentaAdd extends React.Component {
         this.setState({dataProductos: {productos: productos}})
     }
 
-    handleChange = (e) => {
+    handleChange(e) {
         this.setState({
             buscar: e.target.value
         });
@@ -491,17 +498,10 @@ class PreVentaAdd extends React.Component {
             this.getAfectacionIdGratuita(item)
         } else {
             const itemInicial = this.state.dataProductos.productos.find(findItem => {
-                return (
-                    findItem.IdProducto == item.IdProducto
-                    && findItem.IdStock == item.IdStock
-                    && findItem.IdPresentacion == item.IdPresentacion
-                    && findItem.IdAlmacen == item.IdAlmacen
-                    && findItem.IdTipoStock == item.IdTipoStock
-                    && findItem.IdPrecioPlantilla == item.IdPrecioPlantilla
-                )
+                return (findItem.IdPresentacion === item.IdPresentacion)
             })
             item.IdAfectacionIgv = itemInicial.IdAfectacionIgv
-            this.setState(this.state.detallePreventa)
+            // this.setState(this.state.detallePreventa)
             this.ActualizarDetallePreventa(item)
         }
         this.montoTotalDetalle(this.state.detallePreventa.detalleItem)
@@ -515,7 +515,7 @@ class PreVentaAdd extends React.Component {
 
             item.Descuento = 0
             item.IdAfectacionIgv = IdAfectacionIgv.IdAfectacionIgv.IdAfectacionIgv
-            this.setState(this.state.detallePreventa)
+            // this.setState(this.state.detallePreventa)
             this.ActualizarDetallePreventa(item)
         } catch (error) {
             this.setState({loading: false, error: error});
@@ -613,12 +613,14 @@ class PreVentaAdd extends React.Component {
             let itemFounded = detalles.find(i => (i.IdPresentacion === item.IdPresentacion));
             if (itemFounded) {
                 itemFounded.Cantidad++
+                FindPrecioPorMayor(this.state.dataProductos.productos, itemFounded)
                 itemFounded.Total = itemFounded.Cantidad * itemFounded.PrecioVenta
                 this.setState({detalles: detalles})
                 this.montoTotalDetalle(detalles)
                 this.ActualizarDetallePreventa(itemFounded)
                 this.ActualizarStockComprometidoPreventa(item, 1)
             } else {
+
                 let detsProd = detalles.map(dp => ({
                     ...dp,
                     Cantidad: 1,
@@ -627,11 +629,11 @@ class PreVentaAdd extends React.Component {
                     mensaje: "",
                     IdDetallePreventa: "",
                     Tributos: dp.Tributos,
-                    PrecioEspecial: item.precios.find(p => p.IdPrecioPlantilla === PRECIO_ESPECIAL) || 0,
-                    PrecioFamiliar: item.precios.find(p => p.IdPrecioPlantilla === PRECIO_FAMILIAR) || 0,
-                    PrecioCosto: item.precios.find(p => p.IdPrecioPlantilla === PRECIO_COSTO) || 0,
-                    PrecioMenor: item.precios.find(p => p.IdPrecioPlantilla === PRECIO_COSTO) || 0,
-                    precioMayor: item.precios.find(p => p.IdPrecioPlantilla === PRECIO_MAYOR) || 0,
+                    PrecioEspecial: FindPrecioEspecial([], dp),
+                    PrecioFamiliar: FindPrecioFamiliar([], dp),
+                    PrecioCosto: GetPrecioCosto([], dp),
+                    PrecioMenor: FindPrecioMenor([], dp),
+                    precioMayor: getPrecioPorMayor([], dp),
                     checked: 0
                 }))
 
@@ -643,11 +645,11 @@ class PreVentaAdd extends React.Component {
                     mensaje: "",
                     IdDetallePreventa: "",
                     Tributos: item.Tributos,
-                    PrecioEspecial: item.precios.find(p => p.IdPrecioPlantilla === PRECIO_ESPECIAL) || 0,
-                    PrecioFamiliar: item.precios.find(p => p.IdPrecioPlantilla === PRECIO_FAMILIAR) || 0,
-                    PrecioCosto: item.precios.find(p => p.IdPrecioPlantilla === PRECIO_COSTO) || 0,
-                    PrecioMenor: item.precios.find(p => p.IdPrecioPlantilla === PRECIO_COSTO) || 0,
-                    precioMayor: item.precios.find(p => p.IdPrecioPlantilla === PRECIO_MAYOR) || 0,
+                    PrecioEspecial: FindPrecioEspecial([], item),
+                    PrecioFamiliar: FindPrecioFamiliar([], item),
+                    PrecioCosto: GetPrecioCosto([], item),
+                    PrecioMenor: FindPrecioMenor([], item),
+                    precioMayor: getPrecioPorMayor([], item),
                     checked: 0
                 })
                 this.setState({detalles: detsProd})
@@ -724,7 +726,7 @@ class PreVentaAdd extends React.Component {
                         StockPorCliente: []
                     });
                     if (data[0]) {
-                        if (this.state.RUSS == "Inactivo") {
+                        if (this.state.RUSS === "Inactivo") {
                             if (this.state.IdTipoDocumentoSunat !== VALE) {
                                 if (data[0].IdTipoDocumento === 1 || data[0].IdTipoDocumento === 7) {
                                     this.setState({
@@ -870,7 +872,7 @@ class PreVentaAdd extends React.Component {
         const key = listaItems.indexOf(item)
         let newItem = listaItems[key];
         const precioSelected = precioSelectedText
-
+        
         newItem.Precio = value
         newItem.PrecioVenta = value
         newItem.Total = value * listaItems[key].Cantidad
@@ -952,7 +954,7 @@ class PreVentaAdd extends React.Component {
                 if (item.mensaje === "") {
                     listaItems[key].Total = value * listaItems[key].Cantidad - listaItems[key].Descuento
 
-                    this.setState(this.state.detallePreventa)
+                    this.setState({detalles: listaItems})
                     this.montoTotalDetalle(listaItems)
                 }
 
@@ -961,34 +963,32 @@ class PreVentaAdd extends React.Component {
                 listaItems[key].PrecioVenta = value
             }
         }
-
     }
 
     DescuentoChange = (event, item) => {
-        const listaItems = this.state.detallePreventa.detalleItem
+        const listaItems = [...this.state.detalles]
         const key = listaItems.indexOf(item)
 
         const {value} = event.target;
 
         const variacionDescuento = value - listaItems[key].Descuento
 
-        if (listaItems[key].Gratuito == 0) {
-            if (value < 0 || value == "") {
+        if (listaItems[key].Gratuito === 0) {
+            if (value < 0 || value === "") {
                 listaItems[key].Descuento = 0
                 listaItems[key].Total = listaItems[key].PrecioVenta * listaItems[key].Cantidad - listaItems[key].Descuento
-                this.setState(this.state.detallePreventa)
+                this.setState({detalles: listaItems})
                 this.montoTotalDetalle(listaItems)
                 this.ActualizarDetallePreventa(listaItems[key])
             } else {
                 if (variacionDescuento <= listaItems[key].Total) {
                     listaItems[key].Descuento = value
                     listaItems[key].Total = listaItems[key].PrecioVenta * listaItems[key].Cantidad - value
-                    this.setState(this.state.detallePreventa)
+                    this.setState({detalles: listaItems})
                     this.montoTotalDetalle(listaItems)
                     this.ActualizarDetallePreventa(listaItems[key])
                 } else {
                     notificationDescuentoMayorTotal()
-
                 }
             }
         } else {
@@ -1114,6 +1114,8 @@ class PreVentaAdd extends React.Component {
         }
 
         const ventaCalculada = calcularVenta(Preventa)
+
+        console.log(ventaCalculada);
 
         this.setState({
             Gravado: ventaCalculada.Gravadas.toLocaleString("en", {
@@ -1287,7 +1289,6 @@ class PreVentaAdd extends React.Component {
             });
         }
         this.ActualizarStockComprometidoPreventa(item, 1)
-
     }
 
     RemoveDetallePreVenta = item => {
@@ -1424,36 +1425,34 @@ class PreVentaAdd extends React.Component {
 
     }
 
-    handleEnterKeyUp(event) {
+    async handleEnterKeyUp(e) {
         const tipoStock = this.state.checkfiltroTipoStock ? TIPO_STOCK.CON_COMPROBANTE : TIPO_STOCK.SIN_COMPROBANTE;
-        this.getProductos(tipoStock, this.state.buscar);
-
-        if (event.key === "Enter") {
-            setTimeout(() => {
-                const productos = this.state.dataProductos.productos;
-                if (productos.length === 1) {
-                    this.AddProductoInList(productos[0])
-                    this.setState({
-                        buscar: ""
-                    })
-                } else {
-                    this.setState({
-                        buscar: ""
-                    })
-                    notificationNoHayProducto()
-                }
-            }, 700)
+        if (e.key === "Enter") {
+            this.setState({searchDisabled: true})
+            await this.getProductos(tipoStock, this.state.buscar);
+            this.setState({searchDisabled: false})
+            const productos = this.state.dataProductos.productos;
+            if (productos.length === 1) {
+                this.AddProductoInList(productos[0])
+                this.setState({
+                    buscar: "",
+                    searchDisabled: false
+                })
+            } else {
+                this.setState({
+                    buscar: "",
+                    searchDisabled: false
+                })
+                notificationNoHayProducto()
+            }
+        } else {
+            this.getProductos(tipoStock, this.state.buscar);
         }
     }
 
     onSecretKeyPress(event, detItem) {
-
         if (event.ctrlKey && event.shiftKey && event.which === NUMBER_KEYS.THREE_NUMBER_KEY)
-            this.findPrecioUnitario(detItem, detItem.precioMayor, "Mayor")
-    }
-
-    containsInDescription(description, infoProd) {
-        return infoProd.includes(description.split(",")) || infoProd.includes(description);
+            this.findPrecioUnitario(detItem, detItem.precioMayor.Precio, "Mayor")
     }
 
     render() {
@@ -1495,9 +1494,10 @@ class PreVentaAdd extends React.Component {
                                     type="text"
                                     placeholder="Buscar Producto"
                                     className="input__linea mr-2"
+                                    onKeyUp={this.handleEnterKeyUp}
+                                    disabled={this.state.searchDisabled}
                                     value={this.state.buscar}
                                     onChange={this.handleChange}
-                                    onKeyUp={this.handleEnterKeyUp}
                                     autoFocus/>
 
                                 <label className="mr-2 mt-1">Stock con Comprobante</label>

@@ -67,20 +67,20 @@ export default class DetallesProductoPreventa extends React.Component {
                                                                 value={det.Precio}
                                                                 onChange={(e) => this.props.PrecioChange(e, det)}
                                                             >
-                                                                <option value={det.PrecioMenor.Precio}>
+                                                                <option value={det.PrecioMenor}>
                                                                     Menor/Lista
                                                                 </option>
-                                                                <option value={det.PrecioFamiliar.Precio}>
+                                                                <option value={det.PrecioFamiliar}>
                                                                     Familiar
                                                                 </option>
-                                                                <option value={det.PrecioEspecial.Precio}>
+                                                                <option value={det.PrecioEspecial}>
                                                                     Especial
                                                                 </option>
                                                             </select>
                                                         ) : null
                                                     }
                                                     Precio Costo:
-                                                    {det.PrecioCosto.Precio
+                                                    {det.PrecioCosto
                                                         .toLocaleString("en-GB", {
                                                             minimumFractionDigits: 2,
                                                             maximumFractionDigits: 2
