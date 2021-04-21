@@ -590,7 +590,7 @@ class PreVentaAdd extends React.Component {
                     PrecioCosto: GetPrecioCosto([], item),
                     PrecioMenor: FindPrecioMenor([], item),
                     precioMayor: getPrecioPorMayor([], item),
-                    checked: 0
+                    checked: _.isNumber(item.checked) ? item.checked : 0
                 })
                 this.setState({detalles: detsProd})
                 this.montoTotalDetalle(detsProd)
@@ -1299,19 +1299,6 @@ class PreVentaAdd extends React.Component {
 
     GenerarPreVenta = async (IdPreventa) => {
         this.setState({loading: true, error: null});
-
-        let prodVale = this.state.detalles.filter((detalle) => {
-            return (
-                detalle.IdTipoStock === 2
-            )
-        })
-
-        let prodNOVale = this.state.detalles.filter((detalle) => {
-            return (
-                detalle.IdTipoStock === 1
-            )
-        })
-
         if (this.state.detalles.length === 0) {
             notificationPreventaVacia()
         } else {
@@ -1358,7 +1345,6 @@ class PreVentaAdd extends React.Component {
                 notificationClienteNoExiste()
             }
         }
-
     }
 
     async handleEnterKeyUp(e) {
