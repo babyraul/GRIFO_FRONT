@@ -45,7 +45,7 @@ export default class DetallesProductoPreventa extends React.Component {
                                             <div style={{fontSize: "14px"}} className="itemNombre">
                                                 <div>
                                                     {
-                                                        det.esFacturable ? `${det.descripcion} ${det.unidadMedida}`
+                                                        det.EsFacturable ? `${det.descripcion} ${det.unidadMedida}`
                                                             :
                                                             (
                                                                 <strong>

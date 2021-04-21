@@ -32,7 +32,6 @@ import {
     FindPrecioEspecial,
     FindPrecioFamiliar, FindPrecioMenor,
     FindPrecioPorMayor,
-    FindPrecioUnitario,
     GetPrecioCosto, getPrecioPorMayor
 } from './PreciosPreventa'
 import swal from "sweetalert";
@@ -381,7 +380,6 @@ class PreVentaAdd extends React.Component {
             this.setState({loading: false, error: error});
             console.log("getProductos error: ", error)
         }
-
     }
 
     TributosInProductos = async (prods) => {
@@ -624,7 +622,6 @@ class PreVentaAdd extends React.Component {
         } else {
             notificationStock0(item)
         }
-
     }
 
     RestarCantidadDet(item) {
@@ -809,7 +806,6 @@ class PreVentaAdd extends React.Component {
 
         newItem.Precio = precio ? precio.Precio : 0
         newItem.PrecioVenta = precio ? precio.Precio : 0
-
         newItem.ValorUnitario = precio ? precio.ValorUnitario : 0;
         newItem.Total = newItem.PrecioVenta * listaItems[key].Cantidad
         newItem.PrecioReferencial = parseFloat(newItem.PrecioVenta)
@@ -1248,7 +1244,7 @@ class PreVentaAdd extends React.Component {
     }
 
     async handleGenerarPreventa(IdPreventa) {
-        let tieneProductosNoFacturables = this.tieneProductosNoFacturables(this.state.detallePreventa.detalleItem);
+        let tieneProductosNoFacturables = this.tieneProductosNoFacturables(this.state.detalles);
         let tipoDoc = this.state.IdTipoDocumentoSunat;
         if (tipoDoc > 1 && tieneProductosNoFacturables) {
             swal({
@@ -1297,23 +1293,23 @@ class PreVentaAdd extends React.Component {
     GenerarPreVenta = async (IdPreventa) => {
         this.setState({loading: true, error: null});
 
-        let prodVale = this.state.detallePreventa.detalleItem.filter((detalle) => {
+        let prodVale = this.state.detalles.filter((detalle) => {
             return (
-                detalle.IdTipoStock == 2
+                detalle.IdTipoStock === 2
             )
         })
 
-        let prodNOVale = this.state.detallePreventa.detalleItem.filter((detalle) => {
+        let prodNOVale = this.state.detalles.filter((detalle) => {
             return (
-                detalle.IdTipoStock == 1
+                detalle.IdTipoStock === 1
             )
         })
 
-        if (this.state.detallePreventa.detalleItem.length == 0) {
+        if (this.state.detalles.length === 0) {
             notificationPreventaVacia()
         } else {
-            if (this.state.IdCliente != 0) {
-                if (this.state.dataCliente.NroTipoDocumento == "99999999"
+            if (this.state.IdCliente !== 0) {
+                if (this.state.dataCliente.NroTipoDocumento === "99999999"
                     && this.state.IdTipoDocumentoSunat === BOLETA && this.state.totalMonto >= 700) {
                     notificationBoletaVarios()
                 } else {
@@ -1350,8 +1346,6 @@ class PreVentaAdd extends React.Component {
                             error: error
                         });
                     }
-
-
                 }
             } else {
                 notificationClienteNoExiste()
@@ -1648,7 +1642,7 @@ class PreVentaAdd extends React.Component {
                             <button
                                 className="generar__boton btn btn-success"
                                 type="submit"
-                                onClick={() => this.props.handleGenerarPreventa(this.state.newPreventaId)}
+                                onClick={() => this.handleGenerarPreventa(this.state.newPreventaId)}
                             >
                                 Generar
                             </button>
