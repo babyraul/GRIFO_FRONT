@@ -103,10 +103,12 @@ export function FindPrecioPorMayor(listaProducto, item) {
         && findItemPrecioPorMayor.CantidadPrecio !== 0) {
         item.Precio = findItemPrecioPorMayor.Precio
         item.PrecioVenta = findItemPrecioPorMayor.Precio
+        item.ValorUnitario = findItemPrecioPorMayor.ValorUnitario
 
     } else {
         item.Precio = findItemPrecioPorMenor.Precio
         item.PrecioVenta = findItemPrecioPorMenor.Precio
+        item.ValorUnitario = findItemPrecioPorMenor.ValorUnitario
     }
 }
 

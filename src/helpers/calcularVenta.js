@@ -1,12 +1,5 @@
 import {ICBPER as TasaICBPERGlobal, IGV as TasaIGVGlobal, IVAP as TasaIVAPGlobal, TRIBUTO} from "../Global";
 
-/**
- *
- * @param _item
- * @param {Number} TasaIGV
- * @param {Number} TasaICBPER
- * @param {Number} TasaIVAP
- */
 export const setValorUnitario = (_item, TasaIGV = TasaIGVGlobal, TasaICBPER = TasaICBPERGlobal, TasaIVAP = TasaIVAPGlobal) => {
     const item = {..._item};
     if (!('ValorUnitario' in item)) {
@@ -36,13 +29,6 @@ export const setValorUnitario = (_item, TasaIGV = TasaIGVGlobal, TasaICBPER = Ta
     return item.ValorUnitario;
 }
 
-/**
- *
- * @param {Object} item - atributos necesarios: { ValorUnitario, DescuentoSI, Tributos }, opcionales: { TasaISC }
- * @param {Number} TasaIGV
- * @param {Number} TasaICBPER
- * @param {Number} TasaIVAP
- */
 export function setPreciosYDescuento(item, TasaIGV = TasaIGVGlobal, TasaICBPER = TasaICBPERGlobal, TasaIVAP = TasaIVAPGlobal) {
     const {
         ValorUnitario,
@@ -83,7 +69,6 @@ export function setPreciosYDescuento(item, TasaIGV = TasaIGVGlobal, TasaICBPER =
 }
 
 export function extractTwoDecimalsForNumber(number) {
-    console.log("number ", number)
     if (number) {
         const cant = 2
         let numberStr = number.toString()
@@ -101,7 +86,6 @@ export function extractTwoDecimalsForNumber(number) {
                 return Number(Number(normalPart + "." + decimalPart).toFixed(1));
             return Number(normalPart + "." + decimalPart);
         }
-        // numberStr += numbersFactory(cant, "0")
         return Number(numberStr)
     }
     return number;
@@ -114,13 +98,6 @@ function numbersFactory(cant, number) {
     return str;
 }
 
-/**
- *
- * @param {Object} item - atributos necesarios: { Descuento, Tributos }, opcionales: { TasaISC }
- * @param {Number} TasaIGV
- * @param {Number} TasaICBPER
- * @param {Number} TasaIVAP
- */
 export const getDescuentoSI = (item, TasaIGV = TasaIGVGlobal, TasaIVAP = TasaIVAPGlobal) => {
     const {
         Descuento,
@@ -130,11 +107,8 @@ export const getDescuentoSI = (item, TasaIGV = TasaIGVGlobal, TasaIVAP = TasaIVA
 
     const DescuentoSinIVAP = Descuento / (Tributos.includes(TRIBUTO.IVAP) ? (1 + TasaIVAP) : 1)
     const DescuentoSinIGV = DescuentoSinIVAP / (Tributos.includes(TRIBUTO.IGV) ? (1 + TasaIGV) : 1)
-    const DescuentoSI = DescuentoSinIGV / (Tributos.includes(TRIBUTO.ISC) ? (1 + TasaISC) : 1)
-
-    return DescuentoSI;
+    return DescuentoSinIGV / (Tributos.includes(TRIBUTO.ISC) ? (1 + TasaISC) : 1);
 }
-
 
 export const calcularItem = (_item, TasaIGV = TasaIGVGlobal, TasaICBPER = TasaICBPERGlobal, TasaIVAP = TasaIVAPGlobal) => {
     let item = {..._item};
@@ -293,18 +267,10 @@ export const calcularVentaNormalizada = Venta => {
 export const calcularVenta = _Venta => {
     const Venta = {..._Venta};
 
-
-    /************************
-     * Normalizar Impuestos *
-     ************************/
-    // Si no existe la tasa, asignar el valor actual
     Venta.TasaIGV = Venta.TasaIGV || TasaIGVGlobal;
     Venta.TasaICBPER = Venta.TasaICBPER || TasaICBPERGlobal;
     Venta.TasaIVAP = Venta.TasaIVAP || TasaIVAPGlobal;
-
-    /********************
-     * Normalizar Items *
-     ********************/
+    
     Venta.Items = Venta.Items.map(_item => {
         const item = {..._item};
 
@@ -312,9 +278,7 @@ export const calcularVenta = _Venta => {
             throw new Error(`El producto está afecto al ISC, pero no posee una TasaISC válida: ${item.TasaISC}`)
         }
 
-        /************************
-         * Obtener el Descuento *
-         ************************/
+
         if (!('DescuentoSI' in item)) {
             if (!('Descuento' in item)) item.DescuentoSI = 0;
             else item.DescuentoSI = getDescuentoSI(item, Venta.TasaIGV, Venta.TasaIVAP);
@@ -322,17 +286,11 @@ export const calcularVenta = _Venta => {
             item.DescuentoSI = item.DescuentoSI || 0;
         }
 
-        /****************************
-         * Obtener el ValorUnitario *
-         ****************************/
         item.ValorUnitario = setValorUnitario(item, Venta.TasaIGV, Venta.TasaICBPER, Venta.TasaIVAP);
 
         return item
     })
 
-    /**************************************
-     * Obtener el Porcentaje de Descuento *
-     **************************************/
     if (!('PorcentajeDescuento' in Venta)) {
         Venta.PorcentajeDescuento = 0
         if (Venta.Descuento) {
@@ -341,9 +299,6 @@ export const calcularVenta = _Venta => {
         }
     }
 
-    /*******************
-     * Totalizar Venta *
-     *******************/
     return calcularVentaNormalizada(Venta);
 }
 

@@ -8,10 +8,6 @@ import {
     ICBPER,
     IGV,
     NUMBER_KEYS,
-    PRECIO_COSTO,
-    PRECIO_ESPECIAL,
-    PRECIO_FAMILIAR,
-    PRECIO_MAYOR,
     TIPO_STOCK,
     TRIBUTO
 } from '../../Global'
@@ -324,31 +320,6 @@ class PreVentaAdd extends React.Component {
         })
     }
 
-    getProductosMasVendidos = async () => {
-        this.setState({loading: true, error: null});
-
-        try {
-            const response = await fetch(`/api/preVentas/getProductosMasVendidos`);
-            const data = await response.json();
-            this.ListaStockMasVendido(data.productos)
-
-        } catch (error) {
-            this.setState({loading: false, error: error});
-        }
-    }
-
-    getProductosPorCliente = async () => {
-        this.setState({loading: true, error: null});
-
-        try {
-            const response = await fetch(`/api/preVentas/getProductosPorCliente/${this.state.IdCliente}`);
-            const data = await response.json();
-
-            this.ListaStockPorCliente(data.productos)
-        } catch (error) {
-            this.setState({loading: false, error: error});
-        }
-    }
 
     getConfigVendeConStock = async () => {
         this.setState({loading: true, error: null});
@@ -570,41 +541,6 @@ class PreVentaAdd extends React.Component {
         });
     }
 
-    ListaStockMasVendido(data) {
-        const listaProducto = this.state.dataProductos.productos
-        for (let i = 0; i < data.length; i++) {
-            let findItemArray = listaProducto.filter((Listproductos) => {
-                return (
-                    Listproductos.IdStock == data[i].IdStock
-                )
-            })
-            if (findItemArray) {
-                for (let j = 0; j < findItemArray.length; j++) {
-                    this.state.StockMasVendidos.push(findItemArray[j])
-                }
-            }
-        }
-        this.setState(this.state.StockMasVendidos)
-    }
-
-    ListaStockPorCliente = async (data) => {
-
-        const listaProducto = this.state.dataProductos.productos
-        for (let i = 0; i < data.length; i++) {
-            let findItemArray = listaProducto.filter((Listproductos) => {
-                return (
-                    Listproductos.IdStock == data[i].IdStock
-                )
-            })
-            if (findItemArray) {
-                for (let j = 0; j < findItemArray.length; j++) {
-                    this.state.StockPorCliente.push(findItemArray[j])
-                }
-            }
-        }
-        this.setState(this.state.StockPorCliente)
-    }
-
     AddProductoInList = async (item) => {
         // const Stock = this.StockDisponible(item)
         const Stock = item.stock;
@@ -620,7 +556,6 @@ class PreVentaAdd extends React.Component {
                 this.ActualizarDetallePreventa(itemFounded)
                 this.ActualizarStockComprometidoPreventa(item, 1)
             } else {
-
                 let detsProd = detalles.map(dp => ({
                     ...dp,
                     Cantidad: 1,
@@ -636,7 +571,6 @@ class PreVentaAdd extends React.Component {
                     precioMayor: getPrecioPorMayor([], dp),
                     checked: 0
                 }))
-
                 detsProd.push({
                     ...item,
                     Cantidad: 1,
@@ -871,13 +805,16 @@ class PreVentaAdd extends React.Component {
         let listaItems = [...this.state.detalles]
         const key = listaItems.indexOf(item)
         let newItem = listaItems[key];
-        const precioSelected = precioSelectedText
-        
-        newItem.Precio = value
-        newItem.PrecioVenta = value
-        newItem.Total = value * listaItems[key].Cantidad
-        newItem.PrecioReferencial = parseFloat(value)
-        newItem.ValorUnitario = FindPrecioUnitario(this.state.dataProductos.productos, item, precioSelected)
+
+        const precio = item.precios.find(p => p.NombrePrecio.includes(precioSelectedText));
+
+        newItem.Precio = precio.Precio || 0
+        newItem.PrecioVenta = precio.Precio || 0
+
+        newItem.Total = newItem.PrecioVenta * listaItems[key].Cantidad
+        newItem.PrecioReferencial = parseFloat(newItem.PrecioVenta)
+        newItem.ValorUnitario = precio.ValorUnitario || 0
+
         listaItems[key] = newItem;
 
         this.setState({
@@ -1115,7 +1052,6 @@ class PreVentaAdd extends React.Component {
 
         const ventaCalculada = calcularVenta(Preventa)
 
-        console.log(ventaCalculada);
 
         this.setState({
             Gravado: ventaCalculada.Gravadas.toLocaleString("en", {
