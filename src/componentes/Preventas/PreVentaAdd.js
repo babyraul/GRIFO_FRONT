@@ -560,7 +560,7 @@ class PreVentaAdd extends React.Component {
                     Cantidad: 1,
                     PrecioVenta: dp.Precio,
                     Total: dp.Precio,
-                    mensaje: "",
+                    mensaje: dp.mensaje || "",
                     IdDetallePreventa: dp.IdDetallePreventa,
                     Tributos: dp.Tributos,
                     PrecioEspecial: FindPrecioEspecial([], dp),
@@ -807,12 +807,12 @@ class PreVentaAdd extends React.Component {
 
         const precio = item.precios.find(p => p.NombrePrecio.includes(precioSelectedText));
 
-        newItem.Precio = precio.Precio || 0
-        newItem.PrecioVenta = precio.Precio || 0
+        newItem.Precio = precio ? precio.Precio : 0
+        newItem.PrecioVenta = precio ? precio.Precio : 0
 
+        newItem.ValorUnitario = precio ? precio.ValorUnitario : 0;
         newItem.Total = newItem.PrecioVenta * listaItems[key].Cantidad
         newItem.PrecioReferencial = parseFloat(newItem.PrecioVenta)
-        newItem.ValorUnitario = precio.ValorUnitario || 0
 
         listaItems[key] = newItem;
 
