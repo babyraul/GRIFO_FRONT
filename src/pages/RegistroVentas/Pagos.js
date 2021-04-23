@@ -491,14 +491,11 @@ class Pagos extends Component {
     }
 
     async sendxml(IdRegistroVentas) {
-        console.log("send xml");
         try {
             const response = await fetch(
                 `/api/configFactElectronica/ce/${IdRegistroVentas}`
             );
             const xmlresponse = await response.json();
-            // this.setState({xmlresponse: xmlresponse.respuesta, isLoading: false});
-            // return xmlresponse;
         } catch (error) {
             this.setState({error, isLoading: false});
         }
@@ -525,7 +522,7 @@ class Pagos extends Component {
                     TipoCambio: this.state.preventa.TipoCambio,
                     TasaIGV: this.state.preventa.TasaIGV,
                     TasaICBPER: this.state.preventa.TasaICBPER,
-                    DescuentoTotal: ventaCalculada.Descuento,
+                    DescuentoTotal: this.state.Descuento,
                     Gravadas: ventaCalculada.Gravadas,
                     Exoneradas: ventaCalculada.Exoneradas,
                     Inafectas: ventaCalculada.Inafectas,
@@ -541,7 +538,7 @@ class Pagos extends Component {
                     IVAP: ventaCalculada.IVAP,
                     TasaIVAP: ventaCalculada.TasaIVAP,
                     TasaISC: ventaCalculada.ISC,
-
+                    descuento: this.state.Descuento,
                     Redondeo: this.state.Redondeo
                 }),
                 headers: {
