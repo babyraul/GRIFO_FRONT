@@ -129,7 +129,6 @@ class RegistrosVentas extends Component {
     }
 
     async getVentas2(fechaBusqueda, IdSucursal) {
-        //todo modificar proc para busqueda de items
         await fetch(`/api/ventas/listaCE2/${fechaBusqueda}/${IdSucursal}`)
             .then(response => response.json())
             .then(async ventas => {

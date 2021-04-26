@@ -5,6 +5,7 @@ import matchSorter from "match-sorter";
 import ReactExport from "react-data-export";
 import "react-moment";
 import SelectSucursal from '../PuntoVenta/SucursalesLista';
+import {convertStrToJson} from "../../Global";
 
 import("react-month-picker-input/dist/react-month-picker-input.css");
 
@@ -408,16 +409,10 @@ const RegistrosVentasUI = props => {
                                             keys: ["IdRegistroVenta"]
                                         }),
                                     Cell: f => {
-                                        let resEnvioSunat = JSON.parse(f.original.respuestaEnvioSunat)
-
-                                        let xml = resEnvioSunat.xmlFirmado && resEnvioSunat.xmlFirmado.length ? resEnvioSunat.xmlFirmado :
-                                            `${process.env.REACT_APP_API_FACTURADOR_URL}/download/xml/${f.original.Ruc}-${f.original.CodigoTipoComprobante}-${f.original.Serie}-${f.original.NumeroComprobante}`
-
-                                        let cdrZip = resEnvioSunat.cdrZip && resEnvioSunat.cdrZip.length ? resEnvioSunat.cdrZip :
-                                            `${process.env.REACT_APP_API_FACTURADOR_URL}/download/cdr/${f.original.Ruc}-${f.original.CodigoTipoComprobante}-${f.original.Serie}-${f.original.NumeroComprobante}`
-
-
-                                        let resAnulacionSunat = JSON.parse(f.original.respuestaAnulacionSunat)
+                                        let resEnvioSunat = convertStrToJson(f.original.respuestaEnvioSunat);
+                                        let xml = resEnvioSunat.xmlFirmado && resEnvioSunat.xmlFirmado.length ? resEnvioSunat.xmlFirmado : "#";
+                                        let cdrZip = resEnvioSunat.cdrZip && resEnvioSunat.cdrZip.length ? resEnvioSunat.cdrZip : "#";
+                                        let resAnulacionSunat = convertStrToJson(f.original.respuestaAnulacionSunat)
 
                                         return (
                                             <div align="left">

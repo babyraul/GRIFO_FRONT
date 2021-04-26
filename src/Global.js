@@ -210,3 +210,11 @@ export const ESTADO_PREVENTA = {
     CANCELADA: "CANCELADA",
     GENERADO: "GENERADO"
 };
+
+export function convertStrToJson(str) {
+    try {
+        return JSON.parse(str);
+    } catch (e) {
+        return {};
+    }
+}
