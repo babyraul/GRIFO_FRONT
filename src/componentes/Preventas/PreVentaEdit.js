@@ -1327,6 +1327,7 @@ class PreVentaEdit extends React.Component {
     async handleGenerarPreventa(IdPreventa) {
         let tieneProductosNoFacturables = this.tieneProductosNoFacturables(this.state.detalles);
         let tieneDetallesConCantidadCero = this.tieneDetallesConCantidadCero(this.state.detalles);
+        let tipoDoc = this.state.IdTipoDocumentoSunat;
         if (tipoDoc > 1 && tieneProductosNoFacturables) {
             swal({
                 title: "Alerta de venta",
@@ -1337,7 +1338,7 @@ class PreVentaEdit extends React.Component {
         } else if (tieneDetallesConCantidadCero) {
             swal({
                 title: "Alerta de venta",
-                text: "Revise sus productos",
+                text: "Tiene ventas con cantidad 0",
                 icon: "warning",
                 buttons: "Ok"
             });
@@ -1346,7 +1347,7 @@ class PreVentaEdit extends React.Component {
     }
 
     tieneDetallesConCantidadCero(dets) {
-        return dets.filter(d => d.Cantidad === 0).length;
+        return dets.filter(d => Number(d.Cantidad) === 0).length;
     }
 
     tieneProductosNoFacturables(dets) {

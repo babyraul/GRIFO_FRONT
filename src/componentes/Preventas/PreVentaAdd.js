@@ -1266,7 +1266,7 @@ class PreVentaAdd extends React.Component {
         } else if (tieneDetallesConCantidadCero) {
             swal({
                 title: "Alerta de venta",
-                text: "Revise sus productos",
+                text: "Tiene ventas con cantidad 0",
                 icon: "warning",
                 buttons: "Ok"
             });
@@ -1275,7 +1275,7 @@ class PreVentaAdd extends React.Component {
     }
 
     tieneDetallesConCantidadCero(dets) {
-        return dets.filter(d => d.Cantidad === 0).length;
+        return dets.filter(d => Number(d.Cantidad) === 0).length;
     }
 
     async continueSell(IdPreventa) {
