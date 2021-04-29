@@ -1254,6 +1254,7 @@ class PreVentaAdd extends React.Component {
 
     async handleGenerarPreventa(IdPreventa) {
         let tieneProductosNoFacturables = this.tieneProductosNoFacturables(this.state.detalles);
+        let tieneDetallesConCantidadCero = this.tieneDetallesConCantidadCero(this.state.detalles);
         let tipoDoc = this.state.IdTipoDocumentoSunat;
         if (tipoDoc > 1 && tieneProductosNoFacturables) {
             swal({
@@ -1262,8 +1263,19 @@ class PreVentaAdd extends React.Component {
                 icon: "warning",
                 buttons: "Ok"
             });
+        } else if (tieneDetallesConCantidadCero) {
+            swal({
+                title: "Alerta de venta",
+                text: "Revise sus productos",
+                icon: "warning",
+                buttons: "Ok"
+            });
         } else
             await this.continueSell(IdPreventa);
+    }
+
+    tieneDetallesConCantidadCero(dets) {
+        return dets.filter(d => d.Cantidad === 0).length;
     }
 
     async continueSell(IdPreventa) {
