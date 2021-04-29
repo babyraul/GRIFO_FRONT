@@ -103,7 +103,6 @@ export default class DetallesProductoPreventa extends React.Component {
                                                     className="inputCantidadDet"
                                                     value={det.Cantidad}
                                                     onChange={e => this.props.InputCantidadDetalleChange(e, det)}
-
                                                     onFocus={e => this.props.setActiveInput(e, det, "Cantidad")} //cuando esta focus
                                                 />
                                             </div>

@@ -37,6 +37,7 @@ import {calcularVenta, setPreciosYDescuento, setValorUnitario} from "../../helpe
 import ModalBuscarCliente from "./ModalBuscarCliente.js";
 import ListaProductosPreventa from "./ListaProductosPreventa";
 import DetallesProductoPreventa from "./DetallesProductoPreventa";
+import $ from "jquery";
 
 class PreVentaEdit extends React.Component {
     constructor(props) {
@@ -853,6 +854,8 @@ class PreVentaEdit extends React.Component {
 
     AddProductoInList = async (item) => {
         // const Stock = this.StockDisponible(item)
+        $("#InputBuscarProd").focus();
+
         const Stock = item.stock;
         let detalles = [...this.state.detalles];
 
@@ -1546,6 +1549,7 @@ class PreVentaEdit extends React.Component {
                             <div className="PreVBuscarProducto">
 
                                 <input
+                                    id="InputBuscarProd"
                                     type="text"
                                     placeholder="Buscar Producto"
                                     className="input__linea mr-2"

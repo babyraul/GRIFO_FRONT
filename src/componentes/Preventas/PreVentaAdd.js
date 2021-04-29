@@ -5,6 +5,7 @@ import '../styles/PreVenta.css';
 import ModalCliente from '../clientes/ClienteModal';
 import Modal from "../../componentes/Modal.js";
 import ClienteNuevo from '../clientes/ClientesNuevo';
+import $ from 'jquery';
 import {
     ICBPER,
     IGV,
@@ -551,6 +552,8 @@ class PreVentaAdd extends React.Component {
 
     AddProductoInList = async (item) => {
         // const Stock = this.StockDisponible(item)
+        $("#InputBuscarProd").focus();
+
         const Stock = item.stock;
         let detalles = [...this.state.detalles];
         if (Stock >= 1 || this.state.VenderConStock === 1) {
@@ -1428,6 +1431,7 @@ class PreVentaAdd extends React.Component {
                             <div className="PreVBuscarProducto">
                                 <input
                                     type="text"
+                                    id="InputBuscarProd"
                                     placeholder="Buscar Producto"
                                     className="input__linea mr-2"
                                     onKeyUp={this.handleEnterKeyUp}

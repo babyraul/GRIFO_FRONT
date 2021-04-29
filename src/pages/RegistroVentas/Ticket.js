@@ -121,7 +121,7 @@ async function printTicket(DetallesVenta, Venta) {
 
     clienteSection.write(`${Venta.NombreEmpleado} ${Venta.ApellidoEmpleado}`);
 
-    clienteSection.write(`FECHA DE EMISIÓN: ${moment(Venta.FechaEmision).format("DD-MM-YYYY")}`);
+    clienteSection.write(`FECHA DE EMISIÓN: ${moment(Venta.FechaEmision).format("DD-MM-YYYY HH:mm")}`);
 
     clienteSection.write(" ", newLineStyle);
 
