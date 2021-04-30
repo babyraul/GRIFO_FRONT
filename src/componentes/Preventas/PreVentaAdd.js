@@ -466,6 +466,7 @@ class PreVentaAdd extends React.Component {
 
     onChangeCheckBoxGratuito = async (e, item) => {
         this.setState({load: true});
+        const tipoStock = this.state.checkfiltroTipoStock ? TIPO_STOCK.CON_COMPROBANTE : TIPO_STOCK.SIN_COMPROBANTE;
 
         let detsVenta = [...this.state.detalles];
         let key = detsVenta.indexOf(item);
@@ -475,7 +476,7 @@ class PreVentaAdd extends React.Component {
         item.Gratuito = checked ? 1 : 0
 
         if (checked) {
-            this.getAfectacionIdGratuita(item, detsVenta, key)
+            await this.getAfectacionIdGratuita(item, detsVenta, key)
         } else {
             const itemInicial = this.state.dataProductos.productos.find(findItem => {
                 return (findItem.IdPresentacion === item.IdPresentacion)
@@ -488,6 +489,8 @@ class PreVentaAdd extends React.Component {
         }
         await this.montoTotalDetalle(detsVenta)
         await this.ActualizarPreventaMontoInDB(); //dentro de monto total detalle
+
+        this.getProductos(tipoStock, this.state.buscar);
         this.setState({load: false});
     }
 
@@ -502,7 +505,7 @@ class PreVentaAdd extends React.Component {
             detsVenta[key] = item;
             this.setState({detalles: detsVenta})
 
-            this.ActualizarDetallePreventa(item)
+            await this.ActualizarDetallePreventa(item)
         } catch (error) {
             this.setState({loading: false, error: error});
         }
@@ -627,6 +630,7 @@ class PreVentaAdd extends React.Component {
 
     async RemoveProductoInList(item) {
         this.setState({load: true});
+        const tipoStock = this.state.checkfiltroTipoStock ? TIPO_STOCK.CON_COMPROBANTE : TIPO_STOCK.SIN_COMPROBANTE;
         let detsVenta = [...this.state.detalles];
         detsVenta.splice(detsVenta.indexOf(item), 1)
         this.setState({detalles: detsVenta})
@@ -634,12 +638,14 @@ class PreVentaAdd extends React.Component {
         await this.ActualizarPreventaMontoInDB(); //dentro de monto total detalle
         await this.RemoveDetallePreVenta(item)
         await this.ActualizarStockComprometidoPreventa(item, 0 - item.Cantidad)
+        this.getProductos(tipoStock, this.state.buscar);
         this.setState({load: false});
     }
 
     async AgregarCantidadDet(item) {
         // const Stock = this.StockDisponible(item)
         this.setState({load: true});
+        const tipoStock = this.state.checkfiltroTipoStock ? TIPO_STOCK.CON_COMPROBANTE : TIPO_STOCK.SIN_COMPROBANTE;
         const Stock = item.stock
 
         if (Stock >= 1 || this.state.VenderConStock === 1) {
@@ -657,6 +663,7 @@ class PreVentaAdd extends React.Component {
             await this.ActualizarDetallePreventa(item)
             await this.ActualizarStockComprometidoPreventa(item, 1)
 
+            this.getProductos(tipoStock, this.state.buscar);
         } else {
             notificationStock0(item)
         }
@@ -666,6 +673,8 @@ class PreVentaAdd extends React.Component {
 
     async RestarCantidadDet(item) {
         this.setState({load: true});
+        const tipoStock = this.state.checkfiltroTipoStock ? TIPO_STOCK.CON_COMPROBANTE : TIPO_STOCK.SIN_COMPROBANTE;
+
         const listaItems = [...this.state.detalles]
         const key = listaItems.indexOf(item)
 
@@ -681,6 +690,8 @@ class PreVentaAdd extends React.Component {
             await this.ActualizarPreventaMontoInDB(); //dentro de monto total detalle
             await this.ActualizarDetallePreventa(item)
             await this.ActualizarStockComprometidoPreventa(item, -1)
+
+            this.getProductos(tipoStock, this.state.buscar);
         }
 
         this.setState({load: false});
@@ -731,6 +742,7 @@ class PreVentaAdd extends React.Component {
     InputCantidadDetalleChange = async (event, item) => {
         // const Stock = this.StockDisponible(item)
         this.setState({load: true});
+        const tipoStock = this.state.checkfiltroTipoStock ? TIPO_STOCK.CON_COMPROBANTE : TIPO_STOCK.SIN_COMPROBANTE;
 
         const Stock = item.stock;
 
@@ -766,6 +778,8 @@ class PreVentaAdd extends React.Component {
 
                     await this.ActualizarDetallePreventa(listaItems[key])
                     await this.ActualizarStockComprometidoPreventa(listaItems[key], variacionStock)
+
+                    this.getProductos(tipoStock, this.state.buscar);
                 } else {
                     notificationDescuentoMayorTotal()
                 }
@@ -804,7 +818,6 @@ class PreVentaAdd extends React.Component {
             })
                 .then(res => res.json())
                 .then(() => this.setState({buscar: ""}))
-                // .then(() => this.getProductos(tipoStock, this.state.buscar))
                 .catch(err => {
                     this.setState({
                         error: err,
@@ -847,6 +860,8 @@ class PreVentaAdd extends React.Component {
 
     async findPrecioUnitario(item, value, precioSelectedText) {
         this.setState({load: true});
+        const tipoStock = this.state.checkfiltroTipoStock ? TIPO_STOCK.CON_COMPROBANTE : TIPO_STOCK.SIN_COMPROBANTE;
+
         let listaItems = [...this.state.detalles]
         const key = listaItems.indexOf(item)
         let newItem = listaItems[key];
@@ -869,10 +884,13 @@ class PreVentaAdd extends React.Component {
         await this.ActualizarPreventaMontoInDB(); //dentro de monto total detalle
         await this.ActualizarDetallePreventa(listaItems[key])
 
+        this.getProductos(tipoStock, this.state.buscar);
+
         this.setState({load: false});
     }
 
     InputPrecioVentaChange = async (event, item) => {
+        const tipoStock = this.state.checkfiltroTipoStock ? TIPO_STOCK.CON_COMPROBANTE : TIPO_STOCK.SIN_COMPROBANTE;
         this.setState({load: true});
         const listaItems = [...this.state.detalles]
         const key = listaItems.indexOf(item)
@@ -910,6 +928,9 @@ class PreVentaAdd extends React.Component {
                 }
 
                 await this.ActualizarDetallePreventa(listaItems[key])
+
+                this.getProductos(tipoStock, this.state.buscar);
+
             } else {
                 notificationPrecioMenorAICBPER()
             }
@@ -945,6 +966,8 @@ class PreVentaAdd extends React.Component {
                 }
 
                 await this.ActualizarDetallePreventa(listaItems[key])
+
+                this.getProductos(tipoStock, this.state.buscar);
             } else {
                 listaItems[key].PrecioVenta = value
             }
@@ -954,6 +977,7 @@ class PreVentaAdd extends React.Component {
 
     DescuentoChange = async (event, item) => {
         this.setState({load: true});
+        const tipoStock = this.state.checkfiltroTipoStock ? TIPO_STOCK.CON_COMPROBANTE : TIPO_STOCK.SIN_COMPROBANTE;
 
         const listaItems = [...this.state.detalles]
         const key = listaItems.indexOf(item)
@@ -968,6 +992,8 @@ class PreVentaAdd extends React.Component {
                 await this.montoTotalDetalle(listaItems)
                 await this.ActualizarPreventaMontoInDB(); //dentro de monto total detalle
                 await this.ActualizarDetallePreventa(listaItems[key])
+
+                this.getProductos(tipoStock, this.state.buscar);
             } else {
                 if (variacionDescuento <= listaItems[key].Total) {
                     listaItems[key].Descuento = value
@@ -975,6 +1001,8 @@ class PreVentaAdd extends React.Component {
                     this.setState({detalles: listaItems})
                     await this.montoTotalDetalle(listaItems)
                     await this.ActualizarDetallePreventa(listaItems[key])
+
+                    this.getProductos(tipoStock, this.state.buscar);
                 } else {
                     notificationDescuentoMayorTotal()
                 }
@@ -988,6 +1016,7 @@ class PreVentaAdd extends React.Component {
 
     FindPrecioCosto = async item => {
         this.setState({load: true});
+        const tipoStock = this.state.checkfiltroTipoStock ? TIPO_STOCK.CON_COMPROBANTE : TIPO_STOCK.SIN_COMPROBANTE;
 
         let detsVenta = [...this.state.detalles];
         let indexItem = detsVenta.indexOf(item);
@@ -1030,7 +1059,8 @@ class PreVentaAdd extends React.Component {
                         await this.montoTotalDetalle(detsVenta)
                         await this.ActualizarPreventaMontoInDB(); //dentro de monto total detalle
                     }
-                    await this.ActualizarDetallePreventa(item)
+                    await this.ActualizarDetallePreventa(item);
+                    this.getProductos(tipoStock, this.state.buscar);
                 } else {
                     notificationPrecioMenorAICBPER()
                 }
@@ -1066,6 +1096,8 @@ class PreVentaAdd extends React.Component {
                         await this.ActualizarPreventaMontoInDB(); //dentro de monto total detalle
                     }
                     await this.ActualizarDetallePreventa(item)
+
+                    this.getProductos(tipoStock, this.state.buscar);
                 } else {
                     item.PrecioVenta = item.PrecioVenta * -1
                 }
@@ -1271,7 +1303,6 @@ class PreVentaAdd extends React.Component {
                 })
                 .then(() => this.setState({buscar: ""}))
                 .then(async () => await this.ActualizarStockComprometidoPreventa(item, 1))
-                // .then(() => this.getProductos(tipoStock, this.state.buscar))
                 .catch(err => console.log(err));
         } catch (error) {
             this.setState({
@@ -1281,7 +1312,7 @@ class PreVentaAdd extends React.Component {
         }
     }
 
-    RemoveDetallePreVenta =  async item => {
+    RemoveDetallePreVenta = async item => {
         this.setState({loading: true, error: null});
         try {
             await fetch(`/api/preVentas/deleteDetPreVenta/${item.IdDetallePreventa}`, {
