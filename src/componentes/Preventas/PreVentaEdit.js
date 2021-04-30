@@ -909,6 +909,8 @@ class PreVentaEdit extends React.Component {
         } else {
             notificationStock0(item)
         }
+
+        this.setState({load: false});
     }
 
     async RemoveProductoInList(item) {
