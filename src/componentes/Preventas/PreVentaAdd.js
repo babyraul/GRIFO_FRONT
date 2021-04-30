@@ -616,6 +616,8 @@ class PreVentaAdd extends React.Component {
                 await this.ActualizarPreventaMontoInDB();
                 await this.AddDetallePreVenta(detsProd[detsProd.length - 1])
             }
+
+            this.getProductos(tipoStock, this.state.buscar)
         } else {
             notificationStock0(item)
         }
@@ -1279,19 +1281,16 @@ class PreVentaAdd extends React.Component {
         }
     }
 
-    RemoveDetallePreVenta = item => {
+    RemoveDetallePreVenta =  async item => {
         this.setState({loading: true, error: null});
-        const tipoStock = this.state.checkfiltroTipoStock ? TIPO_STOCK.CON_COMPROBANTE : TIPO_STOCK.SIN_COMPROBANTE;
         try {
-            fetch(`/api/preVentas/deleteDetPreVenta/${item.IdDetallePreventa}`, {
+            await fetch(`/api/preVentas/deleteDetPreVenta/${item.IdDetallePreventa}`, {
                 method: "DELETE",
                 headers: {
                     Accept: "application/json",
                     "Content-Type": "application/json"
                 }
-            })
-                .then(() => this.getProductos(tipoStock, this.state.buscar))
-
+            });
         } catch (error) {
             this.setState({
                 loading: false,

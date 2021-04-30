@@ -19,7 +19,7 @@ class PreventaModalDescuentos extends React.Component{
                         type="number"
                         readOnly={this.props.load}
                         disabled={this.props.load}
-                        step="any"
+                        step="1"
                         min="0"
                         max="999999.999999"
                         value={this.props.ItemDescuento.Descuento}
