@@ -36,7 +36,8 @@ export default class DetallesProductoPreventa extends React.Component {
                     {
                         this.props.detalles.map(det => {
                             return (
-                                <tr key={`det-${det.IdPresentacion}`}
+                                <tr
+                                    key={`det-${det.IdPresentacion}`}
                                     bgcolor={det.IdTipoStock === TIPO_STOCK.CON_COMPROBANTE ? "" : "#f78b2d"}
                                     className="trDetallePreventa"
                                     onKeyUp={(e) => this.props.onSecretKeyPress(e, det)}
@@ -64,6 +65,7 @@ export default class DetallesProductoPreventa extends React.Component {
                                                         (
                                                             <select
                                                                 required
+                                                                disabled={this.props.load}
                                                                 className="mt-1 mr-1"
                                                                 value={det.Precio}
                                                                 onChange={(e) => this.props.PrecioChange(e, det)}
@@ -94,6 +96,7 @@ export default class DetallesProductoPreventa extends React.Component {
 
                                             <div className="inputDet">
                                                 <input
+                                                    readOnly={this.props.load}
                                                     type="number"
                                                     style={{backgroundColor: "rgb(53,96,90,0.18)"}}
                                                     step="any"
@@ -109,6 +112,7 @@ export default class DetallesProductoPreventa extends React.Component {
 
                                             <div className="inputDet">
                                                 <input
+                                                    readOnly={this.props.load}
                                                     type="number"
                                                     style={{backgroundColor: "#01a59c", color: "white"}}
                                                     step="any"
@@ -135,6 +139,7 @@ export default class DetallesProductoPreventa extends React.Component {
 
                                                 <div className="tdDivDetallePreventa">
                                                     <BotonMenosPequeño
+                                                        disabled={this.props.load}
                                                         className="ml-2"
                                                         type="button"
                                                         title="Disminuir en 1"
@@ -144,17 +149,18 @@ export default class DetallesProductoPreventa extends React.Component {
                                                     />
 
                                                     <BotonAddPequeño
+                                                        disabled={this.props.load}
                                                         className="ml-2"
                                                         type="button"
                                                         title="Aumentar en 1"
                                                         onClick={(e) => {
                                                             e.stopPropagation()
                                                             this.props.AgregarCantidadDet(det)
-                                                        }
-                                                        }
+                                                        }}
                                                     />
 
                                                     <BotonRemovePequeño
+                                                        disabled={this.props.load}
                                                         className="ml-2"
                                                         type="button"
                                                         title="Quitar item"
@@ -164,6 +170,7 @@ export default class DetallesProductoPreventa extends React.Component {
                                                     />
 
                                                     <BotonDown
+                                                        disabled={this.props.load}
                                                         className="ml-2"
                                                         onClick={() => this.props.handleOpenModalDescuento(det)}
                                                         title="Descuento"
