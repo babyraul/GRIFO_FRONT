@@ -203,6 +203,8 @@ export const ESTADO_VENTA = {
 export const TIPO_STOCK = {
     CON_COMPROBANTE: 1,
     SIN_COMPROBANTE: 2,
+    CON_COMPROBANTE_PREVENTA: 3,
+    SIN_COMPROBANTE_PREVENTA: 5,
 }
 
 export const ESTADO_PREVENTA = {

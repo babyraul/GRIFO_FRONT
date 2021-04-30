@@ -1,46 +1,51 @@
 import React from "react";
 import "react-moment";
-import PageLoading from "../PageLoading.js";
+import _ from 'lodash';
 import '../styles/PreVenta.css';
 import ModalCliente from '../clientes/ClienteModal';
 import Modal from "../../componentes/Modal.js";
 import ClienteNuevo from '../clientes/ClientesNuevo';
-import DetalleProductoCarrito from './DetalleProductoCarrito'
-import ListaProductos from './ListaProductos'
 import BuscarClientePorDoc from './BuscarClientePorDoc'
 import {
-    notificationPrecioCosto, notificationStock0,
-    notificationFacturaRUC, notificationClienteNoExiste,
-    notificationStockSinComprobante, notificationCantidadNegativa,
-    notificationBoletaVarios, notificationConfigBoletaRUC,
-    notificationDescuentoMayorTotal, notificationDescuentoGratuito,
-    notificationPrecioMenorAICBPER, notificationProdValeInDetalle,
-    notificationPreventaVacia, notificationNoHayProducto
+    notificationBoletaVarios,
+    notificationCantidadNegativa,
+    notificationClienteNoExiste,
+    notificationConfigBoletaRUC,
+    notificationDescuentoGratuito,
+    notificationDescuentoMayorTotal,
+    notificationFacturaRUC,
+    notificationNoHayProducto,
+    notificationPrecioCosto,
+    notificationPrecioMenorAICBPER,
+    notificationPreventaVacia,
+    notificationProdValeInDetalle,
+    notificationStock0,
+    notificationStockSinComprobante
 } from './PreVentaNotify'
 import {
-    FindPrecioMenor, FindPrecioEspecial,
-    FindPrecioFamiliar, GetPrecioCosto,
-    FindPrecioPorMayor, FindPrecioUnitario
+    FindPrecioEspecial,
+    FindPrecioFamiliar,
+    FindPrecioMenor,
+    FindPrecioPorMayor,
+    GetPrecioCosto, getPrecioPorMayor
 } from './PreciosPreventa'
 import swal from "sweetalert";
 import PreventaAlmacenes from "./PreventaAlmacenes"
-import {RUC, BOLETA, VALE, FACTURA, TRIBUTO, ICBPER, ESTADO_PREVENTA} from "../../Global.js";
+import {BOLETA, TIPO_STOCK, ESTADO_PREVENTA, FACTURA, ICBPER, RUC, TRIBUTO, VALE, NUMBER_KEYS} from "../../Global.js";
 import PreventaModalDescuentos from "./PreventaModalDescuentos.js";
 import {calcularVenta, setPreciosYDescuento, setValorUnitario} from "../../helpers/calcularVenta.js";
 import ModalBuscarCliente from "./ModalBuscarCliente.js";
-import {BotonLetras, BotonCancelar} from "../Plantillas/Botones.js";
+import ListaProductosPreventa from "./ListaProductosPreventa";
+import DetallesProductoPreventa from "./DetallesProductoPreventa";
+import $ from "jquery";
 
 class PreVentaEdit extends React.Component {
-    constructor() {
-        super();
+    constructor(props) {
+        super(props);
         this.state = {
-            /******************
-             **PARA EL TECLADO**
-             ***********/
             inputName: "",
             inputTeclado: {},
             item: {},
-            //*****************/
             loading: true,
             error: null,
             buscar: "",
@@ -94,16 +99,16 @@ class PreVentaEdit extends React.Component {
             statusModalDescuento: false,
             statusModalSearchCliente: false,
             tipoLista: 1,
-            ItemDescuento: ""
+            ItemDescuento: "",
+            detalles: [],
+            searchDisabled: false,
+            load: false,
         }
         this.getProductos = this.getProductos.bind(this);
         this.handleChange = this.handleChange.bind(this);
         this.DocChange = this.DocChange.bind(this)
         this.GenerarPreVenta = this.GenerarPreVenta.bind(this)
         this.handleTipoComprobante = this.handleTipoComprobante.bind(this)
-        // /**FUNCION DE LOS 3 BOTONES DEL DETALLE, TIENEN QUE ESTAR PARA Q FUNCIONE
-        //  ************* PORQUE ESTA EN OTRO COMPONENTE****************************
-        //  ************************************************************************/
         this.AddProductoInList = this.AddProductoInList.bind(this)
         this.AgregarCantidadDet = this.AgregarCantidadDet.bind(this)
         this.RestarCantidadDet = this.RestarCantidadDet.bind(this)
@@ -120,6 +125,7 @@ class PreVentaEdit extends React.Component {
         this.onChangeCheckBoxGratuito = this.onChangeCheckBoxGratuito.bind(this)
         this.AsignarValorDoc = this.AsignarValorDoc.bind(this)
         this.handleEnterKeyUp = this.handleEnterKeyUp.bind(this);
+        this.onSecretKeyPress = this.onSecretKeyPress.bind(this);
     }
 
     componentDidMount = async () => {
@@ -134,15 +140,12 @@ class PreVentaEdit extends React.Component {
                         this.getAlmacenes()
                         this.getDetallePreventa(IdPreventa)
                             .then(() => {
-                                this.getProductosPorCliente()
-                                this.getProductosMasVendidos()
                                 this.getConfigVendeConStock()
                                 this.getAlmacenes()
                                 this.getConfigVendeConListaPrecios();
                             })
                     })
             })
-        this.intervalo = setInterval(this.getProductos, 3000)
     };
 
     componentWillUnmount() {
@@ -245,60 +248,39 @@ class PreVentaEdit extends React.Component {
     }
 
     async getDetallePreventa(IdPreventa) {
-
         try {
             const response = await fetch(`/api/gestionPreventas/detallepreventa/${IdPreventa}`);
             const data = await response.json();
-            //console.log(data)
             this.setState({
                 loading: false,
-                dataDetalle: data
             });
-            //console.log(this.state.dataDetalle.respuesta)
-            this.MostrarListaDetalle(this.state.dataDetalle.respuesta)
+            this.MostrarListaDetalle(data.respuesta)
         } catch (error) {
             this.setState({loading: false, error: error});
         }
-
     }
 
-    MostrarListaDetalle = async (listaItems) => {
-        //console.log(listaItems)
-        for (let i = 0; i < listaItems.length; i++) {
-            const item = this.state.dataProductos.productos.find(findProducto => {
-                return (
-                    findProducto.IdStock == listaItems[i].IdStock &&
-                    findProducto.IdPresentacion == listaItems[i].IdPresentacion &&
-                    findProducto.IdPrecioPlantilla == 2
-                )
-            })
-            if (item) {
-                let detProd = this.state.dataDetalle.respuesta.map(dp => ({
-                    ...dp,
-                    mensaje: "",
-                    IdTipoStock: dp.IdTipoStock,
-                    IdPrecioPlantilla: item.IdPrecioPlantilla,
-                    Simbolo: item.Simbolo,
-                    Tributos: JSON.parse(listaItems[i].Tributos),
-                    TasaISC: item.TasaISC,
-                    PrecioEspecial: FindPrecioEspecial(this.state.dataProductos.productos, listaItems[i]),
-                    PrecioFamiliar: FindPrecioFamiliar(this.state.dataProductos.productos, listaItems[i]),
-                    PrecioCosto: GetPrecioCosto(this.state.dataProductos.productos, listaItems[i]),
-                    PrecioMenor: FindPrecioMenor(this.state.dataProductos.productos, listaItems[i]),
-                    checked: listaItems[i].Gratuito == 1 ? true : false,
-                    IdUnidad: item.IdUnidad
-                }))
-                this.state.detallePreventa.detalleItem.push(detProd[i])
-            }
-        }
-
-        this.setState(this.state.detallePreventa)
-        //console.log(this.state.detallePreventa)
-        this.montoTotalDetalle(this.state.detallePreventa.detalleItem)
+    MostrarListaDetalle = async (detalles) => {
+        let detsProd = detalles.map(dp => ({
+            ...dp,
+            mensaje: "",
+            IdTipoStock: dp.IdTipoStock,
+            IdPrecioPlantilla: dp.IdPrecioPlantilla,
+            Simbolo: dp.Simbolo,
+            Tributos: JSON.parse(dp.Tributos),
+            TasaISC: dp.TasaISC,
+            PrecioEspecial: FindPrecioEspecial([], dp),
+            PrecioFamiliar: FindPrecioFamiliar([], dp),
+            PrecioCosto: GetPrecioCosto([], dp),
+            PrecioMenor: FindPrecioMenor([], dp),
+            checked: dp.Gratuito === 1,
+            IdUnidad: dp.IdUnidad
+        }))
+        this.setState({detalles: detsProd})
+        this.montoTotalDetalle(detsProd)
     }
 
-    montoTotalDetalle = (items) => {
-        //console.log(items)
+    montoTotalDetalle = async (items) => {
         const lista = items.map(item => {
             const {
                 ValorUnitario,
@@ -321,15 +303,11 @@ class PreVentaEdit extends React.Component {
                 IdAfectacionIgv
             })
         })
-
         const Preventa = {
             Items: lista
         }
-        //console.log(Preventa)
-        // debugger
         const ventaCalculada = calcularVenta(Preventa)
-        // debugger
-        //console.log(ventaCalculada)
+
 
         this.setState({
             Gravado: ventaCalculada.Gravadas.toLocaleString("en", {
@@ -365,13 +343,12 @@ class PreVentaEdit extends React.Component {
                 minimumFractionDigits: 2,
                 maximumFractionDigits: 2
             })
-        }, () => this.ActualizarPreventaMontoInDB())
-
+        });
     }
 
-    ActualizarPreventaMontoInDB() {
+    async ActualizarPreventaMontoInDB() {
         try {
-            fetch(`/api/preVentas/PreventaUpdateMonto/${this.state.IdPreventa}`, {
+            await fetch(`/api/preVentas/PreventaUpdateMonto/${this.state.IdPreventa}`, {
                 method: "PUT",
                 body: JSON.stringify({
                     Total: this.state.totalMonto
@@ -381,88 +358,27 @@ class PreVentaEdit extends React.Component {
                     "Content-Type": "application/json"
                 }
             })
-                .then(res => res.json()/*,console.log(this.state.totalMonto)*/)
+                .then(res => res.json())
                 .catch(err => console.log(err));
         } catch (error) {
             this.setState({error: error});
         }
     }
 
-    getProductos = async () => {
-        this.setState({error: null});
+    getProductos = async (idTipoStock = TIPO_STOCK.CON_COMPROBANTE, query = '') => {
+        this.setState({loading: true, error: null});
         try {
-            const response = await fetch(`/api/preVentas/`);
+            const response = await fetch(`/api/preVentas/?search=${query}&idTipoStock=${idTipoStock}`);
             const productos = await response.json();
             this.setState({
-                dataProductos: productos
+                loading: false,
+                dataProductos: productos,
             });
             await this.TributosInProductos(this.state.dataProductos.productos)
         } catch (error) {
-            this.setState({error: error});
+            this.setState({loading: false, error: error});
             console.log("getProductos error: ", error)
         }
-        //console.log(this.state.dataProductos)
-        //console.log(this.state.IdAlmacen)
-    }
-
-    getProductosMasVendidos = async () => {
-        this.setState({error: null});
-        try {
-            const response = await fetch(`/api/preVentas/getProductosMasVendidos`);
-            const data = await response.json();
-            this.ListaStockMasVendido(data.productos)
-
-        } catch (error) {
-            this.setState({error: error});
-        }
-    }
-
-    getProductosPorCliente = async () => {
-        this.setState({error: null});
-
-        try {
-            const response = await fetch(`/api/preVentas/getProductosPorCliente/${this.state.IdCliente}`);
-            const data = await response.json();
-
-            this.ListaStockPorCliente(data.productos)
-        } catch (error) {
-            this.setState({error: error});
-        }
-    }
-
-    ListaStockPorCliente = async (data) => {
-
-        const listaProducto = this.state.dataProductos.productos
-        for (let i = 0; i < data.length; i++) {
-            let findItemArray = listaProducto.filter((Listproductos) => {
-                return (
-                    Listproductos.IdStock == data[i].IdStock
-                )
-            })
-            if (findItemArray) {
-                for (let j = 0; j < findItemArray.length; j++) {
-                    this.state.StockPorCliente.push(findItemArray[j])
-                }
-            }
-        }
-        this.setState(this.state.StockPorCliente)
-    }
-
-    ListaStockMasVendido(data) {
-        const listaProducto = this.state.dataProductos.productos
-        for (let i = 0; i < data.length; i++) {
-            let findItemArray = listaProducto.filter((Listproductos) => {
-                return (
-                    Listproductos.IdStock == data[i].IdStock
-                )
-            })
-            if (findItemArray) {
-                for (let j = 0; j < findItemArray.length; j++) {
-                    this.state.StockMasVendidos.push(findItemArray[j])
-                }
-            }
-        }
-        this.setState(this.state.StockMasVendidos)
     }
 
     TraerClientePorDoc = async (DNI) => {
@@ -478,7 +394,6 @@ class PreVentaEdit extends React.Component {
                     if (data[0]) {
                         this.ActualizarPreventaClienteInDB(data[0].IdCliente)
                     }
-                    this.getProductosPorCliente()
                 });
         } catch (error) {
             this.setState({
@@ -541,7 +456,7 @@ class PreVentaEdit extends React.Component {
     }
 
     getBotonTipoComprobante = (IdTipoDocumentoSunat, NombreDocSunat) => {
-        if (IdTipoDocumentoSunat != FACTURA) {
+        if (IdTipoDocumentoSunat !== FACTURA) {
             return (
                 <React.Fragment>
                     <button
@@ -559,8 +474,7 @@ class PreVentaEdit extends React.Component {
                 </React.Fragment>
             )
         } else {
-            /******PARA EL BOTON FACTURA, SI NO ES RUSS LO MUESTRA, SINO NO MUESTRA NADA**** */
-            if (this.state.RUSS == "Inactivo") {
+            if (this.state.RUSS === "Inactivo") {
                 return (
                     <React.Fragment>
                         <button
@@ -648,7 +562,7 @@ class PreVentaEdit extends React.Component {
         })
         this.TraerClientePorDoc(cliente.NroTipoDocumento)
             .then(() => {
-                if (this.state.RUSS == "Inactivo") {
+                if (this.state.RUSS === "Inactivo") {
 
                     if (this.state.IdTipoDocumentoSunat !== VALE) {
                         if (this.state.dataCliente.IdTipoDocumento === 1 || this.state.dataCliente.IdTipoDocumento === 7) {
@@ -730,11 +644,6 @@ class PreVentaEdit extends React.Component {
     };
 
     setActiveInput = (e, item, inputName) => {
-        //console.log(typeof item.Cantidad)
-        /*item.PrecioVenta = item.PrecioVenta.toLocaleString("en", {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2
-            })*/
         e.target.select()
         this.setState({
             inputName: inputName,
@@ -753,11 +662,6 @@ class PreVentaEdit extends React.Component {
             inputName: inputName
         });
     }
-
-    /* ************************************
-     * FUNCIONES PARA EL TECLADO NUMERICO EN PANTALLA
-     * ****************FIN*****************
-     * ************************************/
 
     DocChange = (e) => {
 
@@ -864,56 +768,61 @@ class PreVentaEdit extends React.Component {
 
     onChangeCheckBox = e => {
         const {name, checked} = e.target;
-        // console.log(checked)
-        /**SI FILTRO ES 1, EL FILTRO CAMBIA A 2 Y EL CHECK A FALSE */
-        if (this.state.filtroTipoStock === 1) {
-            /**SOLO SE QUITARÁ EL CHECK PARA MOSTRAR STOCK SIN COMPROBNTE*
-             * **********CUANDO EL TIPO DE COMPROBANTE SEA VALE********* */
-            if (this.state.IdTipoDocumentoSunat === VALE) {
-                this.setState({[name]: 2, checkfiltroTipoStock: checked})
-            } else {
-                notificationStockSinComprobante()
-            }
+        if (this.state.IdTipoDocumentoSunat === VALE) {
+            this.setState({[name]: 2, checkfiltroTipoStock: checked})
+            if (checked)
+                this.getProductos(TIPO_STOCK.CON_COMPROBANTE, this.state.buscar)
+            else
+                this.getProductos(TIPO_STOCK.SIN_COMPROBANTE, this.state.buscar)
         } else {
-            /**Y SI EL FILTRO ES 2, EL FILTRO CAMBIA A 1 Y EL CHECK A TRUE */
-            this.setState({[name]: 1, checkfiltroTipoStock: checked})
+            this.setState({[name]: 1})
+            notificationStockSinComprobante()
         }
-    };
+    }
 
-    onChangeCheckBoxGratuito = (e, item) => {
+    onChangeCheckBoxGratuito = async (e, item) => {
+        this.setState({load: true});
+        const tipoStock = this.state.checkfiltroTipoStock ? TIPO_STOCK.CON_COMPROBANTE : TIPO_STOCK.SIN_COMPROBANTE;
+
+        let detsVenta = [...this.state.detalles];
+        let key = detsVenta.indexOf(item);
+
         const {checked} = e.target;
         item.checked = checked
         item.Gratuito = checked ? 1 : 0
+
         if (checked) {
-            this.getAfectacionIdGratuita(item)
+            await this.getAfectacionIdGratuita(item, detsVenta, key)
         } else {
             const itemInicial = this.state.dataProductos.productos.find(findItem => {
-                return (
-                    findItem.IdProducto == item.IdProducto
-                    && findItem.IdStock == item.IdStock
-                    && findItem.IdPresentacion == item.IdPresentacion
-                    && findItem.IdAlmacen == item.IdAlmacen
-                    && findItem.IdTipoStock == item.IdTipoStock
-                    && findItem.IdPrecioPlantilla == item.IdPrecioPlantilla
-                )
+                return (findItem.IdPresentacion === item.IdPresentacion)
             })
+
             item.IdAfectacionIgv = itemInicial.IdAfectacionIgv
-            this.setState(this.state.detallePreventa)
-            this.ActualizarDetallePreventa(item)
+            detsVenta[key] = item;
+            this.setState({detalles: detsVenta})
+
+            await this.ActualizarDetallePreventa(item)
         }
-        this.montoTotalDetalle(this.state.detallePreventa.detalleItem)
+        await this.montoTotalDetalle(detsVenta)
+        await this.ActualizarPreventaMontoInDB(); //dentro de monto total detalle
+
+        this.getProductos(tipoStock, this.state.buscar);
+        this.setState({load: false});
     }
 
-    getAfectacionIdGratuita = async (item) => {
+    getAfectacionIdGratuita = async (item, detsVenta, key) => {
         this.setState({error: null});
         try {
             const response = await fetch(`/api/preVentas/getIdAfectacionIgvByGrupoIgv/${item.IdGrupoClasificacionIgv}`);
             const IdAfectacionIgv = await response.json();
-            //console.log(IdAfectacionIgv.IdAfectacionIgv.IdAfectacionIgv)
+
             item.Descuento = 0
             item.IdAfectacionIgv = IdAfectacionIgv.IdAfectacionIgv.IdAfectacionIgv
-            this.setState(this.state.detallePreventa)
-            this.ActualizarDetallePreventa(item)
+            detsVenta[key] = item;
+            this.setState({detalles: detsVenta})
+
+            await this.ActualizarDetallePreventa(item)
         } catch (error) {
             this.setState({loading: false, error: error});
         }
@@ -951,85 +860,84 @@ class PreVentaEdit extends React.Component {
     }
 
     AddProductoInList = async (item) => {
+        // const Stock = this.StockDisponible(item)
+        this.setState({load: true});
+        const tipoStock = this.state.checkfiltroTipoStock ? TIPO_STOCK.CON_COMPROBANTE : TIPO_STOCK.SIN_COMPROBANTE;
 
-        //VER SI HAY STOCK DISPONIBLE
-        const Stock = this.StockDisponible(item)
+        $("#InputBuscarProd").focus();
 
-        if (Stock >= 1 || this.state.VenderConStock == 1) {
-            this.state.dataDetalle.respuesta.push(item)
-            this.setState(this.state.dataDetalle)
+        const Stock = item.stock;
+        let detalles = [...this.state.detalles];
 
-            const listaItems = this.state.detallePreventa.detalleItem
+        if (Stock >= 1 || this.state.VenderConStock === 1) {
+            let itemFounded = detalles.find(i => (i.IdPresentacion === item.IdPresentacion));
+            if (itemFounded) {
+                itemFounded.Cantidad++
+                FindPrecioPorMayor([], itemFounded)
+                itemFounded.Total = itemFounded.Cantidad * itemFounded.PrecioVenta
+                this.setState({detalles: detalles})
 
-            //ENCONTRAR EL ELEMENTO EN EL ARRAY DEL DETALLE
-            const findItemArray = listaItems.find(findItem => {
-                /**SI EL IDSTOCK E IDPRESENTACION SON IGUALES ENTONCES YA EXISTE
-                 * EN EL ARRAY Y RETORNA ESE ITEM********************************/
-                return (findItem.IdStock == item.IdStock && findItem.IdPresentacion == item.IdPresentacion
-                )
-            })
+                await this.montoTotalDetalle(detalles)
+                await this.ActualizarPreventaMontoInDB();
+                await this.ActualizarDetallePreventa(itemFounded)
+                await this.ActualizarStockComprometidoPreventa(item, 1)
 
-            /*******SI EL ELEMENTO NO EXISTE EN EL ARRAY, LO AGREGA*********/
-            if (!findItemArray) {
-                /****NUEVO ARRAY CON CANTIDAD, MONTO  Y OTROS AGREGADO AL ELEMENTO****/
-                let detProd = this.state.dataDetalle.respuesta.map(dp => ({
-                    ...dp,
+            } else {
+
+                detalles.push({
+                    ...item,
                     Cantidad: 1,
-                    PrecioVenta: Math.round(dp.Precio * 100) / 100,
-                    Total: dp.Precio,
+                    PrecioVenta: item.Precio,
+                    Total: item.Precio,
                     mensaje: "",
                     IdDetallePreventa: "",
-                    PrecioReferencial: dp.Precio,
-                    Tributos: dp.Tributos,
-                    PrecioEspecial: FindPrecioEspecial(this.state.dataProductos.productos, item),
-                    PrecioFamiliar: FindPrecioFamiliar(this.state.dataProductos.productos, item),
-                    PrecioCosto: GetPrecioCosto(this.state.dataProductos.productos, item),
-                    PrecioMenor: FindPrecioMenor(this.state.dataProductos.productos, item),
-                    checked: 0
-                }))
-                /**SE AGREGA AL STATE SOLO EL ULTIMO ELEMENTO DE DETPROD QUE ES EL ULTIMO AGREGADO** */
-                this.state.detallePreventa.detalleItem.push(detProd[detProd.length - 1])
-                this.setState(this.state.detallePreventa)
-                this.montoTotalDetalle(this.state.detallePreventa.detalleItem)
-                this.AddDetallePreVenta(detProd[detProd.length - 1])
+                    Tributos: item.Tributos,
+                    PrecioEspecial: FindPrecioEspecial([], item),
+                    PrecioFamiliar: FindPrecioFamiliar([], item),
+                    PrecioCosto: GetPrecioCosto([], item),
+                    PrecioMenor: FindPrecioMenor([], item),
+                    precioMayor: getPrecioPorMayor([], item),
+                    checked: _.isNumber(item.checked) ? item.checked : 0
+                })
 
-            } else {//SI YA EXISTE, AUMENTA EN CANTIDAD 1
-                //console.log(findItemArray)
-                findItemArray.Cantidad++
-                findItemArray.Total = findItemArray.Cantidad * findItemArray.PrecioVenta
-                FindPrecioPorMayor(this.state.dataProductos.productos, findItemArray)
-                this.setState(this.state.detallePreventa)
-                this.montoTotalDetalle(this.state.detallePreventa.detalleItem)
-                this.ActualizarDetallePreventa(findItemArray)
-                this.ActualizarStockComprometidoPreventa(item, 1)
+                this.setState({detalles: detalles})
+                await this.montoTotalDetalle(detalles)
+                await this.ActualizarPreventaMontoInDB(); //dentro de monto total detalle
+                await this.AddDetallePreVenta(detalles[detalles.length - 1])
             }
-            this.montoTotalDetalle(this.state.detallePreventa.detalleItem)
+            this.getProductos(tipoStock, this.state.buscar)
         } else {
             notificationStock0(item)
         }
-        //console.log(this.state.detallePreventa.detalleItem)
+
+        this.setState({load: false});
     }
 
-    RemoveProductoInList(item) {
-        //console.log(item)
-        this.state.dataDetalle.respuesta.splice(this.state.dataDetalle.respuesta.indexOf(item), 1)
-        this.setState(this.state.dataDetalle)
+    async RemoveProductoInList(item) {
+        this.setState({load: true});
+        const tipoStock = this.state.checkfiltroTipoStock ? TIPO_STOCK.CON_COMPROBANTE : TIPO_STOCK.SIN_COMPROBANTE;
 
-        this.state.detallePreventa.detalleItem.splice(this.state.detallePreventa.detalleItem.indexOf(item), 1)
-        this.setState(this.state.dataDetalle)
+        let detsVenta = [...this.state.detalles];
+        detsVenta.splice(detsVenta.indexOf(item), 1)
+        this.setState({detalles: detsVenta})
 
-        this.montoTotalDetalle(this.state.detallePreventa.detalleItem)
-        this.RemoveDetallePreVenta(item)
-        this.ActualizarStockComprometidoPreventa(item, 0 - item.Cantidad)
+        await this.montoTotalDetalle(detsVenta)
+        await this.ActualizarPreventaMontoInDB(); //dentro de monto total detalle
+        await this.RemoveDetallePreVenta(item)
+        await this.ActualizarStockComprometidoPreventa(item, 0 - item.Cantidad)
 
+        this.getProductos(tipoStock, this.state.buscar);
+        this.setState({load: false});
     }
 
-    AgregarCantidadDet(item) {
-        //console.log(item)
-        const Stock = this.StockDisponible(item)
-        //console.log(Stock)
-        if (Stock >= 1 || this.state.VenderConStock == 1) {
-            const listaItems = this.state.detallePreventa.detalleItem
+    async AgregarCantidadDet(item) {
+        // const Stock = this.StockDisponible(item)
+        this.setState({load: true});
+        const tipoStock = this.state.checkfiltroTipoStock ? TIPO_STOCK.CON_COMPROBANTE : TIPO_STOCK.SIN_COMPROBANTE;
+
+        const Stock = item.stock
+        if (Stock >= 1 || this.state.VenderConStock === 1) {
+            const listaItems = [...this.state.detalles]
             const key = listaItems.indexOf(item)
 
             listaItems[key].Cantidad++
@@ -1037,19 +945,25 @@ class PreVentaEdit extends React.Component {
             FindPrecioPorMayor(this.state.dataProductos.productos, item)
 
             listaItems[key].Total = listaItems[key].Cantidad * listaItems[key].PrecioVenta
-            this.setState(this.state.detallePreventa)
-            this.montoTotalDetalle(listaItems)
-            this.ActualizarDetallePreventa(item)
-            this.ActualizarStockComprometidoPreventa(item, 1)
+            this.setState({detalles: listaItems})
 
+            await this.montoTotalDetalle(listaItems)
+            await this.ActualizarPreventaMontoInDB();
+            await this.ActualizarDetallePreventa(item)
+            await this.ActualizarStockComprometidoPreventa(item, 1)
+
+            this.getProductos(tipoStock, this.state.buscar);
         } else {
             notificationStock0(item)
         }
+        this.setState({load: false});
     }
 
-    RestarCantidadDet(item) {
-        //console.log(item)
-        const listaItems = this.state.detallePreventa.detalleItem
+    async RestarCantidadDet(item) {
+        this.setState({load: true});
+        const tipoStock = this.state.checkfiltroTipoStock ? TIPO_STOCK.CON_COMPROBANTE : TIPO_STOCK.SIN_COMPROBANTE;
+
+        const listaItems = [...this.state.detalles]
         const key = listaItems.indexOf(item)
 
         if (listaItems[key].Cantidad > 1) {
@@ -1058,39 +972,27 @@ class PreVentaEdit extends React.Component {
             FindPrecioPorMayor(this.state.dataProductos.productos, item)
 
             listaItems[key].Total = listaItems[key].Cantidad * listaItems[key].PrecioVenta
-            this.setState(this.state.detallePreventa)
-            this.montoTotalDetalle(listaItems)
+            this.setState({detalles: listaItems})
 
-            this.ActualizarDetallePreventa(item)
-            this.ActualizarStockComprometidoPreventa(item, -1)
+            await this.montoTotalDetalle(listaItems)
+            await this.ActualizarPreventaMontoInDB(); //dentro de monto total detalle
+            await this.ActualizarDetallePreventa(item)
+            await this.ActualizarStockComprometidoPreventa(item, -1)
+
+            this.getProductos(tipoStock, this.state.buscar);
         }
+
+        this.setState({load: false});
     }
 
     ActualizarStockComprometidoPreventa = async (item, variacionStock) => {
-        //console.log(item)
         const listaProducto = this.state.dataProductos.productos
-        let findStockComprometido = ""
-        if (item.IdTipoStock == 1) {
-            findStockComprometido = listaProducto.find(findItem => {
-                return (findItem.IdProducto == item.IdProducto && findItem.IdPresentacion == item.IdPresentacion
-                    && findItem.IdAlmacen == item.IdAlmacen
-                    && findItem.IdPrecioPlantilla == item.IdPrecioPlantilla && findItem.IdTipoStock == 3)
-            })
-        } else {
-            if (item.IdTipoStock == 2) {
-                findStockComprometido = listaProducto.find(findItem => {
-                    return (findItem.IdProducto == item.IdProducto && findItem.IdPresentacion == item.IdPresentacion
-                        && findItem.IdAlmacen == item.IdAlmacen
-                        && findItem.IdPrecioPlantilla == item.IdPrecioPlantilla && findItem.IdTipoStock == 5)
-                })
-            }
-        }
-
+        let findStockComprometido = listaProducto.find(findItem => findItem.IdPresentacion === item.IdPresentacion);
         try {
             await fetch(`/api/preVentas/editStockCompromPreV/${findStockComprometido.IdStock}`, {
                 method: "PUT",
                 body: JSON.stringify({
-                    variacionStock: variacionStock * item.TipoCambio
+                    variacionStock: variacionStock * item.TipoCambio * -1
                 }),
                 headers: {
                     Accept: "application/json",
@@ -1106,46 +1008,53 @@ class PreVentaEdit extends React.Component {
         }
     }
 
-    PrecioChange = (e, item) => {
-        //console.log(item)
-        const listaItems = this.state.detallePreventa.detalleItem
+    PrecioChange = async (e, item) => {
+        this.setState({load: true});
+        const tipoStock = this.state.checkfiltroTipoStock ? TIPO_STOCK.CON_COMPROBANTE : TIPO_STOCK.SIN_COMPROBANTE;
+
+        const listaItems = [...this.state.detalles];
         const key = listaItems.indexOf(item)
-
-        const {value} = e.target;
+        let newItem = listaItems[key];
         const precioSelected = e.nativeEvent.target[e.nativeEvent.target.selectedIndex].text
-        //console.log(precioSelected)
-        listaItems[key].Precio = parseFloat(value)
-        listaItems[key].PrecioVenta = parseFloat(value)
-        listaItems[key].Total = value * listaItems[key].Cantidad
-        listaItems[key].PrecioReferencial = parseFloat(value)
-        listaItems[key].ValorUnitario = FindPrecioUnitario(this.state.dataProductos.productos, item, precioSelected)
-        this.setState(this.state.detallePreventa)
+        const precio = item.precios.find(p => p.NombrePrecio.includes(precioSelected));
 
-        this.montoTotalDetalle(listaItems)
+        newItem.Precio = precio ? precio.Precio : 0
+        newItem.PrecioVenta = precio ? precio.Precio : 0
+        newItem.ValorUnitario = precio ? precio.ValorUnitario : 0;
+        newItem.Total = newItem.PrecioVenta * listaItems[key].Cantidad
+        newItem.PrecioReferencial = parseFloat(newItem.PrecioVenta)
 
-        this.ActualizarDetallePreventa(listaItems[key])
+        listaItems[key] = newItem;
+
+        this.setState({
+            detalles: listaItems
+        })
+
+        await this.montoTotalDetalle(listaItems)
+        await this.ActualizarPreventaMontoInDB();
+        await this.ActualizarDetallePreventa(listaItems[key])
+
+        this.getProductos(tipoStock, this.state.buscar);
+        this.setState({load: false});
     }
 
-    FindPrecioCosto = item => {
+    FindPrecioCosto = async item => {
+        this.setState({load: true});
+        const tipoStock = this.state.checkfiltroTipoStock ? TIPO_STOCK.CON_COMPROBANTE : TIPO_STOCK.SIN_COMPROBANTE;
 
-        // item.PrecioVenta = item.PrecioVenta.toLocaleString("en", {
-        //     minimumFractionDigits: 2,
-        //     maximumFractionDigits: 2
-        //     })
-        //console.log(item.PrecioVenta,item.PrecioCosto)
+        let detsVenta = [...this.state.detalles];
+        let indexItem = detsVenta.indexOf(item);
 
         if (item.PrecioVenta < item.PrecioCosto) {
             item.mensaje = `PRECIO INGRESADO ${item.PrecioVenta} ES MENOR AL PRECIO DE COSTO DEL PRODUCTO ${item.PrecioCosto}`
             item.PrecioVenta = Math.round(item.PrecioCosto * 100) / 100
             item.Total = item.PrecioVenta * item.Cantidad - item.Descuento
 
-            //console.log(item.Total)
             notificationPrecioCosto(item)
             item.mensaje = ""
 
             if (item.Tributos.includes(TRIBUTO.ICBPER)) {
                 if (item.PrecioVenta >= ICBPER) {
-                    //item.PrecioVenta = parseFloat(item.PrecioVenta)
                     const {
                         PrecioVenta,
                         Tributos,
@@ -1164,24 +1073,25 @@ class PreVentaEdit extends React.Component {
                         Descuento
                     }
 
-                    const newValorUnitario = setValorUnitario(itemcalculo)
+                    item.ValorUnitario = setValorUnitario(itemcalculo)
 
-                    item.ValorUnitario = newValorUnitario
-
-                    if (item.mensaje == "") {
+                    if (item.mensaje === "") {
                         item.Total = item.PrecioVenta * item.Cantidad - item.Descuento
-                        //debugger
-                        this.setState(this.state.detallePreventa)
-                        this.montoTotalDetalle(this.state.detallePreventa.detalleItem)
+
+                        detsVenta[indexItem] = item;
+                        this.setState({detalles: detsVenta})
+
+                        await this.montoTotalDetalle(detsVenta)
+                        await this.ActualizarPreventaMontoInDB(); //dentro de monto total detalle
                     }
-                    this.ActualizarDetallePreventa(item)
+                    await this.ActualizarDetallePreventa(item)
+                    this.getProductos(tipoStock, this.state.buscar);
                 } else {
                     notificationPrecioMenorAICBPER()
                 }
 
             } else {
                 if (item.PrecioVenta >= 0) {
-                    //item.PrecioVenta = parseFloat(item.PrecioVenta)
                     const {
                         PrecioVenta,
                         Tributos,
@@ -1200,85 +1110,86 @@ class PreVentaEdit extends React.Component {
                         Descuento
                     }
 
-                    const newValorUnitario = setValorUnitario(itemcalculo)
+                    item.ValorUnitario = setValorUnitario(itemcalculo)
 
-                    item.ValorUnitario = newValorUnitario
-
-                    if (item.mensaje == "") {
+                    if (item.mensaje === "") {
                         item.Total = item.PrecioVenta * item.Cantidad - item.Descuento
-                        //debugger
-                        this.setState(this.state.detallePreventa)
-                        this.montoTotalDetalle(this.state.detallePreventa.detalleItem)
+
+                        detsVenta[indexItem] = item;
+
+                        await this.montoTotalDetalle(detsVenta)
+                        await this.ActualizarPreventaMontoInDB(); //dentro de monto total detalle
                     }
-                    this.ActualizarDetallePreventa(item)
+                    await this.ActualizarDetallePreventa(item)
+
+                    this.getProductos(tipoStock, this.state.buscar);
                 } else {
                     item.PrecioVenta = parseFloat(item.PrecioVenta * -1)
                 }
             }
-
-            //this.setState(this.state.detallePreventa)
-            //this.ActualizarDetallePreventa(item)
-            //this.montoTotalDetalle(this.state.detallePreventa.detalleItem)
-            //console.log(this.state.totalMonto)
         } else {
             item.mensaje = ""
         }
 
+        this.setState({load: false});
     }
 
-    InputCantidadDetalleChange = (event, item) => {
-        //console.log(item)
-        const Stock = this.StockDisponible(item)
+    InputCantidadDetalleChange = async (event, item) => {
+        // const Stock = this.StockDisponible(item)
+        this.setState({load: true});
+        const tipoStock = this.state.checkfiltroTipoStock ? TIPO_STOCK.CON_COMPROBANTE : TIPO_STOCK.SIN_COMPROBANTE;
 
-        const listaItems = this.state.detallePreventa.detalleItem
+        const Stock = item.stock;
+        const listaItems = [...this.state.detalles]
         const key = listaItems.indexOf(item)
-
-        let variacionStock
-
+        let variacionStock;
         const {value} = event.target;
-        if (listaItems[key].IdUnidad == 58 || listaItems[key].IdUnidad == 59) {
+
+        if (listaItems[key].IdUnidad === 58 || listaItems[key].IdUnidad === 59) {
             variacionStock = Math.floor(value) - listaItems[key].Cantidad
         } else {
             variacionStock = value - listaItems[key].Cantidad
         }
 
         if (value > -0.1) {
-            if (Stock > variacionStock || this.state.VenderConStock == 1) {
+            if (Stock > variacionStock || this.state.VenderConStock === 1) {
                 if (listaItems[key].Descuento <= (value * listaItems[key].PrecioVenta - listaItems[key].Descuento)) {
-                    if (listaItems[key].IdUnidad == 58 || listaItems[key].IdUnidad == 59) {
+                    if (listaItems[key].IdUnidad === 58 || listaItems[key].IdUnidad === 59) {
                         listaItems[key].Cantidad = Math.floor(value)
                     } else {
                         listaItems[key].Cantidad = value
                     }
 
-
                     FindPrecioPorMayor(this.state.dataProductos.productos, item)
-                    // listaItems[key].PrecioVenta=listaItems[key].PrecioVenta.toLocaleString("en", {
-                    //     minimumFractionDigits: 2,
-                    //     maximumFractionDigits: 2
-                    //     })
                     listaItems[key].Total = value * listaItems[key].PrecioVenta - listaItems[key].Descuento
 
-                    this.setState(this.state.detallePreventa)
-                    this.montoTotalDetalle(listaItems)
+                    this.setState({detalles: listaItems})
 
-                    this.ActualizarDetallePreventa(listaItems[key])
-                    this.ActualizarStockComprometidoPreventa(listaItems[key], variacionStock)
+                    await this.montoTotalDetalle(listaItems)
+                    await this.ActualizarPreventaMontoInDB(); //dentro de monto total detalle
+
+                    await this.ActualizarDetallePreventa(listaItems[key])
+                    await this.ActualizarStockComprometidoPreventa(listaItems[key], variacionStock)
+
+                    this.getProductos(tipoStock, this.state.buscar);
                 } else {
                     notificationDescuentoMayorTotal()
                 }
-
-
             } else {
                 notificationStock0(item)
             }
         } else {
             notificationCantidadNegativa()
         }
+
+        this.setState({load: false});
     };
 
-    InputPrecioVentaChange = (event, item) => {
-        const listaItems = this.state.detallePreventa.detalleItem
+    InputPrecioVentaChange = async (event, item) => {
+        const tipoStock = this.state.checkfiltroTipoStock ? TIPO_STOCK.CON_COMPROBANTE : TIPO_STOCK.SIN_COMPROBANTE;
+        this.setState({load: true});
+
+        const listaItems = [...this.state.detalles]
         const key = listaItems.indexOf(item)
 
         const {value} = event.target;
@@ -1302,19 +1213,20 @@ class PreVentaEdit extends React.Component {
                     Gratuito,
                     Descuento
                 }
-                // debugger
-                const newValorUnitario = setValorUnitario(itemcalculo)
-                // debugger
-                listaItems[key].ValorUnitario = newValorUnitario
 
-                if (item.mensaje == "") {
+                listaItems[key].ValorUnitario = setValorUnitario(itemcalculo)
+
+                if (item.mensaje === "") {
                     listaItems[key].Total = value * listaItems[key].Cantidad - listaItems[key].Descuento
-                    //debugger
-                    this.setState(this.state.detallePreventa)
-                    this.montoTotalDetalle(listaItems)
+
+                    this.setState({detalles: listaItems})
+                    await this.montoTotalDetalle(listaItems)
+                    await this.ActualizarPreventaMontoInDB();
                 }
-                //debugger
-                this.ActualizarDetallePreventa(listaItems[key])
+
+                await this.ActualizarDetallePreventa(listaItems[key])
+
+                this.getProductos(tipoStock, this.state.buscar);
             } else {
                 notificationPrecioMenorAICBPER()
             }
@@ -1338,60 +1250,70 @@ class PreVentaEdit extends React.Component {
                     Gratuito,
                     Descuento
                 }
-                // debugger
-                const newValorUnitario = setValorUnitario(itemcalculo)
-                // debugger
-                listaItems[key].ValorUnitario = newValorUnitario
 
-                if (item.mensaje == "") {
+                listaItems[key].ValorUnitario = setValorUnitario(itemcalculo)
+
+                if (item.mensaje === "") {
                     listaItems[key].Total = value * listaItems[key].Cantidad - listaItems[key].Descuento
-                    //debugger
-                    this.setState(this.state.detallePreventa)
-                    this.montoTotalDetalle(listaItems)
+
+                    this.setState({detalles: listaItems})
+                    await this.montoTotalDetalle(listaItems)
+                    await this.ActualizarPreventaMontoInDB(); //dentro de monto total detalle
                 }
-                //debugger
-                this.ActualizarDetallePreventa(listaItems[key])
+
+                await this.ActualizarDetallePreventa(listaItems[key])
+
+                this.getProductos(tipoStock, this.state.buscar);
             } else {
                 listaItems[key].PrecioVenta = parseFloat(value * -1)
             }
         }
+
+        this.setState({load: false});
     }
 
-    DescuentoChange = (event, item) => {
-        const listaItems = this.state.detallePreventa.detalleItem
+    DescuentoChange = async (event, item) => {
+        this.setState({load: true});
+        const tipoStock = this.state.checkfiltroTipoStock ? TIPO_STOCK.CON_COMPROBANTE : TIPO_STOCK.SIN_COMPROBANTE;
+
+        const listaItems = [...this.state.detalles]
         const key = listaItems.indexOf(item)
-
         const {value} = event.target;
-
         const variacionDescuento = value - listaItems[key].Descuento
-        //console.log(variacionDescuento)
-        if (listaItems[key].Gratuito == 0) {
-            if (value < 0 || value == "") {
+
+        if (listaItems[key].Gratuito === 0) {
+            if (value < 0 || value === "") {
                 listaItems[key].Descuento = 0
                 listaItems[key].Total = listaItems[key].PrecioVenta * listaItems[key].Cantidad - listaItems[key].Descuento
-                this.setState(this.state.detallePreventa)
-                this.montoTotalDetalle(listaItems)
-                this.ActualizarDetallePreventa(listaItems[key])
+                this.setState({detalles: listaItems})
+                await this.montoTotalDetalle(listaItems)
+                await this.ActualizarPreventaMontoInDB(); //dentro de monto total detalle
+                await this.ActualizarDetallePreventa(listaItems[key])
+
+                this.getProductos(tipoStock, this.state.buscar);
             } else {
                 if (variacionDescuento <= listaItems[key].Total) {
                     listaItems[key].Descuento = value
                     listaItems[key].Total = listaItems[key].PrecioVenta * listaItems[key].Cantidad - value
-                    this.setState(this.state.detallePreventa)
-                    this.montoTotalDetalle(listaItems)
-                    this.ActualizarDetallePreventa(listaItems[key])
+                    this.setState({detalles: listaItems})
+                    await this.montoTotalDetalle(listaItems)
+                    await this.ActualizarDetallePreventa(listaItems[key])
+
+                    this.getProductos(tipoStock, this.state.buscar);
                 } else {
                     notificationDescuentoMayorTotal()
-
                 }
             }
         } else {
             notificationDescuentoGratuito()
         }
 
+        this.setState({load: false});
     }
 
     AddDetallePreVenta = async (item) => {
         this.setState({error: null});
+        const tipoStock = this.state.checkfiltroTipoStock ? TIPO_STOCK.CON_COMPROBANTE : TIPO_STOCK.SIN_COMPROBANTE;
         try {
             await fetch("/api/preVentas/addDetalle", {
                 method: "POST",
@@ -1421,7 +1343,7 @@ class PreVentaEdit extends React.Component {
                     this.setState(this.state.detallePreventa)
                 })
                 .then(() => this.setState({buscar: ""}))
-                .then(() => this.getProductos())
+                .then(async () => await this.ActualizarStockComprometidoPreventa(item, 1))
                 .catch(err => console.log(err));
         } catch (error) {
             this.setState({
@@ -1429,22 +1351,20 @@ class PreVentaEdit extends React.Component {
                 error: error
             });
         }
-        this.ActualizarStockComprometidoPreventa(item, 1)
+
 
     }
 
-    RemoveDetallePreVenta = item => {
+    RemoveDetallePreVenta = async item => {
         this.setState({error: null});
-
         try {
-            fetch(`/api/preVentas/deleteDetPreVenta/${item.IdDetallePreventa}`, {
+            await fetch(`/api/preVentas/deleteDetPreVenta/${item.IdDetallePreventa}`, {
                 method: "DELETE",
                 headers: {
                     Accept: "application/json",
                     "Content-Type": "application/json"
                 }
             })
-                .then(() => this.getProductos())
         } catch (error) {
             this.setState({
                 loading: false,
@@ -1454,8 +1374,6 @@ class PreVentaEdit extends React.Component {
     }
 
     ActualizarDetallePreventa = async (item) => {
-        //console.log("id",item.IdDetallePreventa)
-        // console.log(item)
         try {
             await fetch(`/api/preVentas/editDet/${item.IdDetallePreventa}`, {
                 method: "PUT",
@@ -1477,9 +1395,7 @@ class PreVentaEdit extends React.Component {
                     "Content-Type": "application/json"
                 }
             }).then(res => res.json())
-                .then(data => console.log(data))
                 .then(() => this.setState({buscar: ""}))
-                .then(() => this.getProductos())
                 .catch(err => {
                     console.log(err);
                 })
@@ -1492,7 +1408,8 @@ class PreVentaEdit extends React.Component {
     }
 
     async handleGenerarPreventa(IdPreventa) {
-        let tieneProductosNoFacturables = this.tieneProductosNoFacturables(this.state.detallePreventa.detalleItem);
+        let tieneProductosNoFacturables = this.tieneProductosNoFacturables(this.state.detalles);
+        let tieneDetallesConCantidadCero = this.tieneDetallesConCantidadCero(this.state.detalles);
         let tipoDoc = this.state.IdTipoDocumentoSunat;
         if (tipoDoc > 1 && tieneProductosNoFacturables) {
             swal({
@@ -1501,8 +1418,19 @@ class PreVentaEdit extends React.Component {
                 icon: "warning",
                 buttons: "Ok"
             });
+        } else if (tieneDetallesConCantidadCero) {
+            swal({
+                title: "Alerta de venta",
+                text: "Tiene ventas con cantidad 0",
+                icon: "warning",
+                buttons: "Ok"
+            });
         } else
             await this.continueSell(IdPreventa);
+    }
+
+    tieneDetallesConCantidadCero(dets) {
+        return dets.filter(d => Number(d.Cantidad) === 0).length;
     }
 
     tieneProductosNoFacturables(dets) {
@@ -1540,30 +1468,14 @@ class PreVentaEdit extends React.Component {
 
     GenerarPreVenta = async (IdPreventa) => {
         this.setState({error: null});
-        //console.log(this.state.Total,"asdasd",this.state.totalMonto)
-        let prodVale = this.state.detallePreventa.detalleItem.filter((detalle) => {
-            return (
-                detalle.IdTipoStock == 2
-            )
-        })
-
-        let prodNOVale = this.state.detallePreventa.detalleItem.filter((detalle) => {
-            return (
-                detalle.IdTipoStock == 1
-            )
-        })
-        if (this.state.detallePreventa.detalleItem.length == 0) {
+        if (this.state.detalles.length === 0) {
             notificationPreventaVacia()
         } else {
-            if (this.state.IdCliente != 0) {
-                if (this.state.dataCliente.NroTipoDocumento == "99999999"
+            if (this.state.IdCliente !== 0) {
+                if (this.state.dataCliente.NroTipoDocumento === "99999999"
                     && this.state.IdTipoDocumentoSunat === BOLETA && this.state.totalMonto >= 700) {
                     notificationBoletaVarios()
                 } else {
-                    // if ((this.state.IdTipoDocumentoSunat != VALE && prodVale.length > 0) ||
-                    //     (this.state.IdTipoDocumentoSunat == VALE && prodNOVale.length > 0)) {
-                    //   notificationProdValeInDetalle()
-                    //}else{
                     try {
                         await fetch(`/api/preVentas/GenerarPreVenta/${IdPreventa}`, {
                             method: "PUT",
@@ -1597,8 +1509,6 @@ class PreVentaEdit extends React.Component {
                             error: error
                         });
                     }
-                    // }
-
                 }
             } else {
                 notificationClienteNoExiste()
@@ -1654,683 +1564,318 @@ class PreVentaEdit extends React.Component {
         }
     }
 
-    handleEnterKeyUp(event, filtrarProductos) {
-        console.log(filtrarProductos)
-        if (event.key === "Enter") {
-            if (filtrarProductos) {
-                if (filtrarProductos.length == 1) {
-                    this.AddProductoInList(filtrarProductos[0])
-                    this.setState({
-                        buscar: ""
-                    })
-                } else {
-                    this.setState({
-                        buscar: ""
-                    })
-                    notificationNoHayProducto()
-                }
+    async handleEnterKeyUp(e) {
+        const tipoStock = this.state.checkfiltroTipoStock ? TIPO_STOCK.CON_COMPROBANTE : TIPO_STOCK.SIN_COMPROBANTE;
+        if (e.key === "Enter") {
+            this.setState({searchDisabled: true})
+            await this.getProductos(tipoStock, this.state.buscar);
+            this.setState({searchDisabled: false})
+            const productos = this.state.dataProductos.productos;
+            if (productos.length === 1) {
+                this.AddProductoInList(productos[0])
+                this.setState({
+                    buscar: "",
+                    searchDisabled: false
+                })
+            } else {
+                this.setState({
+                    buscar: "",
+                    searchDisabled: false
+                })
+                notificationNoHayProducto()
             }
+            this.getProductos(tipoStock, this.state.buscar);
+        } else {
+            this.getProductos(tipoStock, this.state.buscar);
         }
     }
 
+    onSecretKeyPress(event, detItem) {
+        if (event.ctrlKey && event.shiftKey && event.which === NUMBER_KEYS.THREE_NUMBER_KEY)
+            this.PrecioChange(detItem, detItem.precioMayor.Precio, "Mayor")
+    }
+
     render() {
-        if (this.state.loading === true) {
-            return (
-                <React.Fragment>
-                    <div>
-                        <PageLoading/>
-                    </div>
-                </React.Fragment>
-            )
-        } else {
-            let filtrarProductos
-            switch (this.state.tipoLista) {
-                case 1:
-                    filtrarProductos = this.state.dataProductos.productos.filter((Listproductos) => {
-                        return (
-                            Listproductos.NombreProducto.concat(Listproductos.NombrePresentacion)
-                                .concat(Listproductos.CodigoBarras).concat(Listproductos.Codigo)
-                                .toLowerCase().includes(this.state.buscar.toLowerCase()) &&
-                            Listproductos.IdTipoStock == this.state.filtroTipoStock && Listproductos.IdPrecioPlantilla == 2
-                            && Listproductos.IdAlmacen == this.state.IdAlmacen
-                        )
-                    })
-                    break;
+        const productos = this.state.dataProductos.productos;
 
-                case 2:
-                    filtrarProductos = this.state.StockPorCliente.filter((Listproductos) => {
-                        return (
-                            Listproductos.NombreProducto.concat(Listproductos.NombrePresentacion)
-                                .concat(Listproductos.CodigoBarras).concat(Listproductos.Codigo)
-                                .toLowerCase().includes(this.state.buscar.toLowerCase()) &&
-                            Listproductos.IdTipoStock == this.state.filtroTipoStock && Listproductos.IdPrecioPlantilla == 2
-                            && Listproductos.IdAlmacen == this.state.IdAlmacen
-                        )
-                    })
-                    break;
-                default:
-                    filtrarProductos = this.state.StockMasVendidos.filter((Listproductos) => {
-                        return (
-                            Listproductos.NombreProducto.concat(Listproductos.NombrePresentacion)
-                                .concat(Listproductos.CodigoBarras).concat(Listproductos.Codigo)
-                                .toLowerCase().includes(this.state.buscar.toLowerCase()) &&
-                            Listproductos.IdTipoStock == this.state.filtroTipoStock && Listproductos.IdPrecioPlantilla == 2
-                            && Listproductos.IdAlmacen == this.state.IdAlmacen
-                        )
-                    })
-                    break;
-            }
-            // console.log(filtrarProductos)
-            if (this.state.error) {
-                return `Error: ${this.state.error.message}!!`;
-            }
-            if (filtrarProductos.length === 0) {
-                return (
-                    <React.Fragment>
-                        <div className="preventa__container">
-                            <div className="preventa">
+        if (this.state.error)
+            return `Error: ${this.state.error.message}!!`;
 
-                                <div className="encabezado">
-                                    <div className="preventa__tipo--comprobante">
-                                        {/* *******TIPOS DE COMPROBANTES DE PAGO********* */}
-                                        {this.getBotonTipoComprobante(FACTURA, "Factura")}
-                                        {this.getBotonTipoComprobante(BOLETA, "Boleta")}
-                                        {this.getBotonTipoComprobante(VALE, "Vale")}
-                                        {/* ********************************************* */}
-                                    </div>
+        return (
+            <React.Fragment>
+                <div className="preventa__container">
+                    <div className="preventa">
 
-                                    {/* *************************
-                          ***BUSCAR CLIENTE POR DOC**
-                        ***************************/}
-                                    <BuscarClientePorDoc
-                                        goBack={this.props.history.goBack}
-                                        DocChange={this.DocChange}
-                                        Documento={this.state.Documento}
-                                        setActiveInputDoc={this.setActiveInputDoc}
-                                        TraerClientePorDoc={this.TraerClientePorDoc}
-                                        dataCliente={this.state.dataCliente}
-                                        handleClickNuevo={this.handleClickNuevo}
-                                        handleClickBuscar={this.handleClickBuscar}
-                                        handleCloseBuscar={this.handleCloseBuscar}
-                                        Alias={this.state.Alias}
-                                        AliasChange={this.AliasChange}
-                                    />
+                        <div className="encabezado">
+                            <div className="preventa__tipo--comprobante">
+                                {this.getBotonTipoComprobante(FACTURA, "Factura")}
+                                {this.getBotonTipoComprobante(BOLETA, "Boleta")}
+                                {this.getBotonTipoComprobante(VALE, "Vale")}
+                            </div>
 
-                                    <div className="PreVBuscarProducto">
+                            <BuscarClientePorDoc
+                                goBack={this.props.history.goBack}
+                                DocChange={this.DocChange}
+                                Documento={this.state.Documento}
+                                setActiveInputDoc={this.setActiveInputDoc}
+                                TraerClientePorDoc={this.TraerClientePorDoc}
+                                dataCliente={this.state.dataCliente}
+                                handleClickNuevo={this.handleClickNuevo}
+                                handleClickBuscar={this.handleClickBuscar}
+                                handleCloseBuscar={this.handleCloseBuscar}
+                                Alias={this.state.Alias}
+                                AliasChange={this.AliasChange}
+                            />
 
-                                        <input type="text"
-                                               placeholder="Buscar Producto"
-                                               className="input__linea mr-2"
-                                               value={this.state.buscar}
-                                               onChange={this.handleChange}
-                                               onKeyUp={(e) => this.handleEnterKeyUp(e, filtrarProductos)}
-                                               autoFocus
+                            <div className="PreVBuscarProducto">
+
+                                <input
+                                    id="InputBuscarProd"
+                                    type="text"
+                                    placeholder="Buscar Producto"
+                                    className="input__linea mr-2"
+                                    onKeyUp={this.handleEnterKeyUp}
+                                    disabled={this.state.searchDisabled}
+                                    value={this.state.buscar}
+                                    onChange={this.handleChange}
+                                    autoFocus/>
+
+                                <label className="mr-2 mt-1">Stock con Comprobante</label>
+                                <label className="checkbox-togglePreventa">
+                                    <div className="togglePreventa">
+                                        <input
+                                            type="checkbox"
+                                            name="filtroTipoStock"
+                                            className="toggle-state"
+                                            onChange={this.onChangeCheckBox}
+                                            checked={this.state.checkfiltroTipoStock}
                                         />
-
-                                        <label className="mr-2 mt-1">Stock con Comprobante</label>
-                                        <label className="checkbox-togglePreventa">
-                                            <div className="togglePreventa">
-                                                <input
-                                                    type="checkbox"
-                                                    name="filtroTipoStock"
-                                                    className="toggle-state"
-                                                    onChange={this.onChangeCheckBox}
-                                                    checked={this.state.checkfiltroTipoStock}
-                                                />
-                                                <div className="togglePreventa-inner">
-                                                    <div className="indicator"/>
-                                                </div>
-                                                <div className="active-bg"/>
-                                            </div>
-                                        </label>
-                                    </div>
-                                    <div className="form-group encabezadoPV">
-                                        {/* PESTAÑAS LISTAS DE PRODUCTOS CON BOTONES*/}
-                                        {/* **************************** */}
-                                        <div className="preventa__tipo--comprobante">
-                                            {this.BotonTipoLista(1, "General")}
-                                            {this.BotonTipoLista(2, "Cliente")}
-                                            {this.BotonTipoLista(3, "+Vendido")}
+                                        <div className="togglePreventa-inner">
+                                            <div className="indicator"/>
                                         </div>
-                                        <div id="tableProdPreventa" className="lista_productos">
-                                            <div className="lista_productos__item">
-                                                <table className="table table-hover">
-                                                    <thead>
-                                                    <tr>
-                                                        <th>Producto</th>
-                                                        <th>Precio</th>
-                                                        <th>Stock</th>
-                                                    </tr>
-                                                    </thead>
-                                                    <tbody>
-                                                    No hay coincidencias:
-                                                    <BotonLetras
-                                                        className="ml-2"
-                                                        to="/productos/new"
-                                                        title="Agregar Nuevo Producto"
-
-                                                    >
-                                                        <i className="fas fa-plus mr-2"/>
-                                                        Agregar Nuevo Producto
-                                                    </BotonLetras>
-                                                    </tbody>
-                                                </table>
-                                            </div>
-                                        </div>
+                                        <div className="active-bg"/>
                                     </div>
-
-                                </div>
-
-                                <div className="preventa__container_data">
-
-                                    <div className="preventa__cliente2">
-                                        {
-                                            (this.state.dataCliente.IdTipoDocumento) ?
-                                                (
-                                                    (this.state.dataCliente.IdTipoDocumento === 1 || this.state.dataCliente.IdTipoDocumento === 7) ?
-                                                        this.state.dataCliente.ApellidoPaterno
-                                                            .concat(` ${this.state.dataCliente.ApellidoMaterno} ${this.state.dataCliente.PrimerNombre}`)
-                                                        : this.state.dataCliente.RazonSocial
-                                                )
-                                                : "CLIENTE NO REGISTRADO"
-                                        }
-                                    </div>
-
-                                    {/* *********************
-                          ***CARRITTO DE DETALLE**
-                        *************************/}
-                                    <DetalleProductoCarrito
-                                        venderConListaPrecios={this.state.venderConListaPrecios}
-                                        detallePreventa={this.state.detallePreventa}
-                                        InputCantidadDetalleChange={this.InputCantidadDetalleChange}
-                                        handleOpenModalDescuento={this.handleOpenModalDescuento}
-                                        InputPrecioVentaChange={this.InputPrecioVentaChange}
-                                        setActiveInput={this.setActiveInput}
-                                        AgregarCantidadDet={this.AgregarCantidadDet}
-                                        RestarCantidadDet={this.RestarCantidadDet}
-                                        RemoveProductoInList={this.RemoveProductoInList}
-                                        FindPrecioCosto={this.FindPrecioCosto}
-                                        PrecioChange={this.PrecioChange}
-                                    />
-
-                                </div>
-
-
-                                {<ModalCliente isOpen={this.state.modalClienteIsOpen} onClose={this.handleCloseModal}
-                                               title="NUEVO CLIENTE">
-                                    <ClienteNuevo onClose={this.handleCloseModal}
-                                                  NumeroDocumento={this.state.Documento}
-                                                  AsignarValorDoc={this.AsignarValorDoc}
-                                    />
-                                </ModalCliente>}
-                                {<Modal
-                                    isOpen={this.state.statusModal}
-                                    onClose={this.handleOnCloseModal}
-                                    handleKeyUp={this.handleKeyUp}
-                                >
-                                    <PreventaAlmacenes
-                                        almacenes={this.state.almacenes.results}
-                                        IdAlmacen={this.state.IdAlmacen}
-                                        AlmacenChange={this.AlmacenChange}
-                                    />
-                                </Modal>}
-                                {<Modal
-                                    isOpen={this.state.statusModalDescuento}
-                                    onClose={this.handleOnCloseModalDescuento}
-                                    handleKeyUp={this.handleKeyUp}
-                                >
-                                    <PreventaModalDescuentos
-                                        ItemDescuento={this.state.ItemDescuento}
-                                        DescuentoChange={this.DescuentoChange}
-                                        onChangeCheckBoxGratuito={this.onChangeCheckBoxGratuito}
-                                    />
-                                </Modal>}
-
-                                {<Modal
-                                    isOpen={this.state.statusModalSearchCliente}
-                                    onClose={this.handleCloseBuscar}
-                                    handleKeyUp={this.handleKeyUp}
-                                >
-                                    <ModalBuscarCliente
-                                        GetCliente={this.GetCliente}
-                                    />
-                                </Modal>}
+                                </label>
                             </div>
-
-                            <div className="totals__container">
-                                <div className="totals__container--item">
-                                    {parseFloat(this.state.Gravado) > 0 ?
-                                        <p>
-                                            Gravado{" "}
-                                            <strong>
-                                                {this.state.Gravado.toLocaleString("en", {
-                                                    minimumFractionDigits: 2,
-                                                    maximumFractionDigits: 2
-                                                })}
-                                            </strong>
-                                        </p>
-                                        : null
-                                    }
-                                    {parseFloat(this.state.Inafecto) > 0 ?
-                                        <p>
-                                            Inafecto{" "}
-                                            <strong>
-                                                {this.state.Inafecto.toLocaleString("en", {
-                                                    minimumFractionDigits: 2,
-                                                    maximumFractionDigits: 2
-                                                })}
-                                            </strong>
-                                        </p>
-                                        : null
-                                    }
-                                    {parseFloat(this.state.Exonerado) > 0 ?
-                                        <p>
-                                            Exonerado{" "}
-                                            <strong>
-                                                {this.state.Exonerado.toLocaleString("en", {
-                                                    minimumFractionDigits: 2,
-                                                    maximumFractionDigits: 2
-                                                })}
-                                            </strong>
-                                        </p>
-                                        : null
-                                    }
-                                    {parseFloat(this.state.Gratuitas) > 0 ?
-                                        <p>
-                                            Gratuitas{" "}
-                                            <strong>
-                                                {this.state.Gratuitas.toLocaleString("en", {
-                                                    minimumFractionDigits: 2,
-                                                    maximumFractionDigits: 2
-                                                })}
-                                            </strong>
-                                        </p>
-                                        : null
-                                    }
-                                    {parseFloat(this.state.ICBPERPreventa) > 0 ?
-                                        <p>
-                                            ICBPER{" "}
-                                            <strong>
-                                                {this.state.ICBPERPreventa.toLocaleString("en", {
-                                                    minimumFractionDigits: 2,
-                                                    maximumFractionDigits: 2
-                                                })}
-                                            </strong>
-                                        </p>
-                                        : null
-                                    }
-                                    {parseFloat(this.state.IGVPreventa) > 0 ?
-                                        <p>
-                                            IGV{" "}
-                                            <strong>
-                                                {this.state.IGVPreventa.toLocaleString("en", {
-                                                    minimumFractionDigits: 2,
-                                                    maximumFractionDigits: 2
-                                                })}
-                                            </strong>
-                                        </p>
-                                        : null
-                                    }
-                                    {parseFloat(this.state.IVAP) > 0 ?
-                                        <p>
-                                            IVAP <strong>
-                                            {this.state.IVAP.toLocaleString("en", {
-                                                minimumFractionDigits: 2,
-                                                maximumFractionDigits: 2
-                                            })}
-                                        </strong>
-                                        </p>
-                                        : null
-                                    }
-
-                                    {parseFloat(this.state.ISC) > 0 ?
-                                        <p>
-                                            ISC{" "}
-                                            <strong>
-                                                {this.state.ISC.toLocaleString("en", {
-                                                    minimumFractionDigits: 2,
-                                                    maximumFractionDigits: 2
-                                                })}
-                                            </strong>
-                                        </p>
-                                        : null
-                                    }
-                                </div>
-                                <div className="totals__container--item-total">
-                            <span>{this.state.totalMonto
-                                .toLocaleString('en-GB', {minimumFractionDigits: 2, maximumFractionDigits: 2})}
-                            </span>
-                                </div>
-                                <div className="totals__container--item">
-                                    <button
-                                        className="generar__boton btn btn-success"
-                                        type="submit"
-                                        onClick={() => this.handleGenerarPreventa(this.state.IdPreventa)}
-                                    >
-                                        Generar
-                                    </button>
-                                    {   /****SI EXISTE LOCATION.FROM, REGRESA NULL** */
-                                        this.props.location.from ? null :
-                                            /**Y SI NO EXISTE, REGRESA EL BOTON** */
-                                            <button
-                                                className="cancelar__boton btn btn-danger ml-1"
-                                                onClick={this.handleOnDeletePreventa(
-                                                    this.state.detallePreventa.detalleItem,
-                                                    this.state.IdPreventa
-                                                )}
-                                            >
-                                                Cancelar
-                                            </button>
-                                    }
-
-                                </div>
-                            </div>
-                        </div>
-
-                    </React.Fragment>
-                )
-            }
-            return (
-                <React.Fragment>
-
-                    <div className="preventa__container">
-                        <div className="preventa">
-
-                            <div className="encabezado">
+                            <div className="form-group encabezadoPV">
                                 <div className="preventa__tipo--comprobante">
-                                    {/* *******TIPOS DE COMPROBANTES DE PAGO********* */}
-                                    {this.getBotonTipoComprobante(FACTURA, "Factura")}
-                                    {this.getBotonTipoComprobante(BOLETA, "Boleta")}
-                                    {this.getBotonTipoComprobante(VALE, "Vale")}
-                                    {/* ********************************************* */}
+                                    {this.BotonTipoLista(1, `General${this.state.loading ? " - cargando" : ""}`)}
                                 </div>
 
-                                {/* *************************
-                          ***BUSCAR CLIENTE POR DOC**
-                        ***************************/}
-
-                                <BuscarClientePorDoc
-                                    goBack={this.props.history.goBack}
-                                    DocChange={this.DocChange}
-                                    Documento={this.state.Documento}
-                                    setActiveInputDoc={this.setActiveInputDoc}
-                                    TraerClientePorDoc={this.TraerClientePorDoc}
-                                    dataCliente={this.state.dataCliente}
-                                    handleClickNuevo={this.handleClickNuevo}
-                                    handleClickBuscar={this.handleClickBuscar}
-                                    handleCloseBuscar={this.handleCloseBuscar}
-                                    Alias={this.state.Alias}
-                                    AliasChange={this.AliasChange}
+                                <ListaProductosPreventa
+                                    load={this.state.load}
+                                    productos={productos}
+                                    AddProductoInList={this.AddProductoInList}
+                                    checkedTipoStock={this.state.checkfiltroTipoStock}
                                 />
-
-                                <div className="PreVBuscarProducto">
-                                    {/* <button
-                                    onClick={this.handleOpenModal}
-                                    type="button"
-                                    className="btn btn-outline-info btn-sm mr-2"
-                                    title="Seleccionar Almacén"
-                                    style={{alignSelf:"center"}}
-                                >
-                                    <i className="fa fa-warehouse" title="Seleccionar Almacén"></i>
-                                </button> */}
-
-                                    <input
-                                        type="text"
-                                        placeholder="Buscar Producto"
-                                        className="input__linea mr-2"
-                                        value={this.state.buscar}
-                                        onChange={this.handleChange}
-                                        onKeyUp={(e) => this.handleEnterKeyUp(e, filtrarProductos)}
-                                        autoFocus/>
-
-                                    <label className="mr-2 mt-1">Stock con Comprobante</label>
-                                    <label className="checkbox-togglePreventa">
-                                        <div className="togglePreventa">
-                                            <input
-                                                type="checkbox"
-                                                name="filtroTipoStock"
-                                                className="toggle-state"
-                                                onChange={this.onChangeCheckBox}
-                                                checked={this.state.checkfiltroTipoStock}
-                                            />
-                                            <div className="togglePreventa-inner">
-                                                <div className="indicator"/>
-                                            </div>
-                                            <div className="active-bg"/>
-                                        </div>
-                                    </label>
-
-                                </div>
-                                <div className="form-group encabezadoPV">
-                                    {/* PESTAÑAS LISTAS DE PRODUCTOS CON BOTONES*/}
-                                    {/* **************************** */}
-                                    <div className="preventa__tipo--comprobante">
-                                        {this.BotonTipoLista(1, "General")}
-                                        {this.BotonTipoLista(2, "Cliente")}
-                                        {this.BotonTipoLista(3, "+Vendido")}
-                                    </div>
-
-                                    <ListaProductos
-                                        filtroTipoStock={this.state.filtroTipoStock}
-                                        listaProductos={filtrarProductos}
-                                        AddProductoInList={this.AddProductoInList}
-                                        StockDisponible={this.StockDisponible}
-                                        VenderConStock={this.state.VenderConStock}
-                                    />
-
-                                </div>
-
                             </div>
-
-                            <div className="preventa__container_data">
-
-                                <div className="preventa__cliente2">
-                                    {
-                                        (this.state.dataCliente.IdTipoDocumento) ?
-                                            (
-                                                (this.state.dataCliente.IdTipoDocumento === 1 || this.state.dataCliente.IdTipoDocumento === 7) ?
-                                                    this.state.dataCliente.ApellidoPaterno
-                                                        .concat(` ${this.state.dataCliente.ApellidoMaterno} ${this.state.dataCliente.PrimerNombre}`)
-                                                    : this.state.dataCliente.RazonSocial
-                                            )
-                                            : "CLIENTE NO REGISTRADO"
-                                    }
-                                </div>
-
-                                {/* *********************
-                          ***CARRITTO DE DETALLE**
-                        *************************/}
-                                <DetalleProductoCarrito
-                                    venderConListaPrecios={this.state.venderConListaPrecios}
-                                    detallePreventa={this.state.detallePreventa}
-                                    InputCantidadDetalleChange={this.InputCantidadDetalleChange}
-                                    handleOpenModalDescuento={this.handleOpenModalDescuento}
-                                    InputPrecioVentaChange={this.InputPrecioVentaChange}
-                                    setActiveInput={this.setActiveInput}
-                                    AgregarCantidadDet={this.AgregarCantidadDet}
-                                    RestarCantidadDet={this.RestarCantidadDet}
-                                    RemoveProductoInList={this.RemoveProductoInList}
-                                    FindPrecioCosto={this.FindPrecioCosto}
-                                    PrecioChange={this.PrecioChange}
-                                />
-
-                            </div>
-
-
-                            {<ModalCliente isOpen={this.state.modalClienteIsOpen} onClose={this.handleCloseModal}
-                                           title="NUEVO CLIENTE">
-                                <ClienteNuevo onClose={this.handleCloseModal}
-                                              NumeroDocumento={this.state.Documento}
-                                              AsignarValorDoc={this.AsignarValorDoc}
-                                />
-                            </ModalCliente>}
-                            {<Modal
-                                isOpen={this.state.statusModal}
-                                onClose={this.handleOnCloseModal}
-                                handleKeyUp={this.handleKeyUp}
-                            >
-                                <PreventaAlmacenes
-                                    almacenes={this.state.almacenes.results}
-                                    IdAlmacen={this.state.IdAlmacen}
-                                    AlmacenChange={this.AlmacenChange}
-                                />
-                            </Modal>}
-                            {<Modal
-                                isOpen={this.state.statusModalDescuento}
-                                onClose={this.handleOnCloseModalDescuento}
-                                handleKeyUp={this.handleKeyUp}
-                            >
-                                <PreventaModalDescuentos
-                                    ItemDescuento={this.state.ItemDescuento}
-                                    DescuentoChange={this.DescuentoChange}
-                                    onChangeCheckBoxGratuito={this.onChangeCheckBoxGratuito}
-                                />
-                            </Modal>}
-
-                            {<Modal
-                                isOpen={this.state.statusModalSearchCliente}
-                                onClose={this.handleCloseBuscar}
-                                handleKeyUp={this.handleKeyUp}
-                            >
-                                <ModalBuscarCliente
-                                    GetCliente={this.GetCliente}
-                                />
-                            </Modal>}
                         </div>
 
-                        <div className="totals__container">
-                            <div className="totals__container--item">
-                                {parseFloat(this.state.Gravado) > 0 ?
-                                    <p>
-                                        Gravado{" "}
-                                        <strong>
-                                            {this.state.Gravado.toLocaleString("en", {
-                                                minimumFractionDigits: 2,
-                                                maximumFractionDigits: 2
-                                            })}
-                                        </strong>
-                                    </p>
-                                    : null
+                        <div className="preventa__container_data">
+                            <div className="preventa__cliente2">
+                                {
+                                    (this.state.dataCliente.IdTipoDocumento) ?
+                                        (
+                                            (this.state.dataCliente.IdTipoDocumento === 1 || this.state.dataCliente.IdTipoDocumento === 7) ?
+                                                this.state.dataCliente.ApellidoPaterno
+                                                    .concat(` ${this.state.dataCliente.ApellidoMaterno} ${this.state.dataCliente.PrimerNombre}`)
+                                                : this.state.dataCliente.RazonSocial
+                                        )
+                                        : "CLIENTE NO REGISTRADO"
                                 }
-                                {parseFloat(this.state.Inafecto) > 0 ?
-                                    <p>
-                                        Inafecto{" "}
-                                        <strong>
-                                            {this.state.Inafecto.toLocaleString("en", {
-                                                minimumFractionDigits: 2,
-                                                maximumFractionDigits: 2
-                                            })}
-                                        </strong>
-                                    </p>
-                                    : null
-                                }
-                                {parseFloat(this.state.Exonerado) > 0 ?
-                                    <p>
-                                        Exonerado{" "}
-                                        <strong>
-                                            {this.state.Exonerado.toLocaleString("en", {
-                                                minimumFractionDigits: 2,
-                                                maximumFractionDigits: 2
-                                            })}
-                                        </strong>
-                                    </p>
-                                    : null
-                                }
-                                {parseFloat(this.state.Gratuitas) > 0 ?
-                                    <p>
-                                        Gratuitas{" "}
-                                        <strong>
-                                            {this.state.Gratuitas.toLocaleString("en", {
-                                                minimumFractionDigits: 2,
-                                                maximumFractionDigits: 2
-                                            })}
-                                        </strong>
-                                    </p>
-                                    : null
-                                }
-                                {parseFloat(this.state.ICBPERPreventa) > 0 ?
-                                    <p>
-                                        ICBPER{" "}
-                                        <strong>
-                                            {this.state.ICBPERPreventa.toLocaleString("en", {
-                                                minimumFractionDigits: 2,
-                                                maximumFractionDigits: 2
-                                            })}
-                                        </strong>
-                                    </p>
-                                    : null
-                                }
-                                {parseFloat(this.state.IGVPreventa) > 0 ?
-                                    <p>
-                                        IGV{" "}
-                                        <strong>
-                                            {this.state.IGVPreventa.toLocaleString("en", {
-                                                minimumFractionDigits: 2,
-                                                maximumFractionDigits: 2
-                                            })}
-                                        </strong>
-                                    </p>
-                                    : null
-                                }
-                                {parseFloat(this.state.IVAP) > 0 ?
-                                    <p>
-                                        IVAP <strong>
-                                        {this.state.IVAP.toLocaleString("en", {
+                            </div>
+
+                            <DetallesProductoPreventa
+                                load={this.state.load}
+                                conStockChecked={this.state.checkfiltroTipoStock}
+                                detalles={this.state.detalles}
+                                onSecretKeyPress={this.onSecretKeyPress}
+                                venderConListaPrecios={this.state.venderConListaPrecios}
+                                PrecioChange={this.PrecioChange}
+                                InputCantidadDetalleChange={this.InputCantidadDetalleChange}
+                                InputPrecioVentaChange={this.InputPrecioVentaChange}
+                                RestarCantidadDet={this.RestarCantidadDet}
+                                AgregarCantidadDet={this.AgregarCantidadDet}
+                                RemoveProductoInList={this.RemoveProductoInList}
+                                handleOpenModalDescuento={this.handleOpenModalDescuento}
+                                setActiveInput={this.setActiveInput}
+                                FindPrecioCosto={this.FindPrecioCosto}
+                            />
+                        </div>
+
+
+                        {<ModalCliente isOpen={this.state.modalClienteIsOpen} onClose={this.handleCloseModal}
+                                       title="NUEVO CLIENTE">
+                            <ClienteNuevo onClose={this.handleCloseModal}
+                                          NumeroDocumento={this.state.Documento}
+                                          AsignarValorDoc={this.AsignarValorDoc}
+                            />
+                        </ModalCliente>}
+                        {<Modal
+                            isOpen={this.state.statusModal}
+                            onClose={this.handleOnCloseModal}
+                            handleKeyUp={this.handleKeyUp}
+                        >
+                            <PreventaAlmacenes
+                                almacenes={this.state.almacenes.results}
+                                IdAlmacen={this.state.IdAlmacen}
+                                AlmacenChange={this.AlmacenChange}
+                            />
+                        </Modal>}
+                        {<Modal
+                            isOpen={this.state.statusModalDescuento}
+                            onClose={this.handleOnCloseModalDescuento}
+                            handleKeyUp={this.handleKeyUp}
+                        >
+                            <PreventaModalDescuentos
+                                ItemDescuento={this.state.ItemDescuento}
+                                DescuentoChange={this.DescuentoChange}
+                                onChangeCheckBoxGratuito={this.onChangeCheckBoxGratuito}
+                            />
+                        </Modal>}
+
+                        {<Modal
+                            isOpen={this.state.statusModalSearchCliente}
+                            onClose={this.handleCloseBuscar}
+                            handleKeyUp={this.handleKeyUp}
+                        >
+                            <ModalBuscarCliente
+                                GetCliente={this.GetCliente}
+                            />
+                        </Modal>}
+                    </div>
+
+                    <div className="totals__container">
+                        <div className="totals__container--item">
+                            {parseFloat(this.state.Gravado) > 0 ?
+                                <p>
+                                    Gravado{" "}
+                                    <strong>
+                                        {this.state.Gravado.toLocaleString("en", {
                                             minimumFractionDigits: 2,
                                             maximumFractionDigits: 2
                                         })}
                                     </strong>
-                                    </p>
-                                    : null
-                                }
+                                </p>
+                                : null
+                            }
+                            {parseFloat(this.state.Inafecto) > 0 ?
+                                <p>
+                                    Inafecto{" "}
+                                    <strong>
+                                        {this.state.Inafecto.toLocaleString("en", {
+                                            minimumFractionDigits: 2,
+                                            maximumFractionDigits: 2
+                                        })}
+                                    </strong>
+                                </p>
+                                : null
+                            }
+                            {parseFloat(this.state.Exonerado) > 0 ?
+                                <p>
+                                    Exonerado{" "}
+                                    <strong>
+                                        {this.state.Exonerado.toLocaleString("en", {
+                                            minimumFractionDigits: 2,
+                                            maximumFractionDigits: 2
+                                        })}
+                                    </strong>
+                                </p>
+                                : null
+                            }
+                            {parseFloat(this.state.Gratuitas) > 0 ?
+                                <p>
+                                    Gratuitas{" "}
+                                    <strong>
+                                        {this.state.Gratuitas.toLocaleString("en", {
+                                            minimumFractionDigits: 2,
+                                            maximumFractionDigits: 2
+                                        })}
+                                    </strong>
+                                </p>
+                                : null
+                            }
+                            {parseFloat(this.state.ICBPERPreventa) > 0 ?
+                                <p>
+                                    ICBPER{" "}
+                                    <strong>
+                                        {this.state.ICBPERPreventa.toLocaleString("en", {
+                                            minimumFractionDigits: 2,
+                                            maximumFractionDigits: 2
+                                        })}
+                                    </strong>
+                                </p>
+                                : null
+                            }
+                            {parseFloat(this.state.IGVPreventa) > 0 ?
+                                <p>
+                                    IGV{" "}
+                                    <strong>
+                                        {this.state.IGVPreventa.toLocaleString("en", {
+                                            minimumFractionDigits: 2,
+                                            maximumFractionDigits: 2
+                                        })}
+                                    </strong>
+                                </p>
+                                : null
+                            }
+                            {parseFloat(this.state.IVAP) > 0 ?
+                                <p>
+                                    IVAP <strong>
+                                    {this.state.IVAP.toLocaleString("en", {
+                                        minimumFractionDigits: 2,
+                                        maximumFractionDigits: 2
+                                    })}
+                                </strong>
+                                </p>
+                                : null
+                            }
 
-                                {parseFloat(this.state.ISC) > 0 ?
-                                    <p>
-                                        ISC{" "}
-                                        <strong>
-                                            {this.state.ISC.toLocaleString("en", {
-                                                minimumFractionDigits: 2,
-                                                maximumFractionDigits: 2
-                                            })}
-                                        </strong>
-                                    </p>
-                                    : null
-                                }
+                            {parseFloat(this.state.ISC) > 0 ?
+                                <p>
+                                    ISC{" "}
+                                    <strong>
+                                        {this.state.ISC.toLocaleString("en", {
+                                            minimumFractionDigits: 2,
+                                            maximumFractionDigits: 2
+                                        })}
+                                    </strong>
+                                </p>
+                                : null
+                            }
+                        </div>
+                        <div className="totals__container--item-total">
+                        <span>{this.state.totalMonto
+                            .toLocaleString('en-GB', {minimumFractionDigits: 2, maximumFractionDigits: 2})}
+                        </span>
+                        </div>
+                        <div className="totals__container--item">
+                            <button
+                                className="generar__boton btn btn-success"
+                                type="submit"
+                                onClick={() => this.handleGenerarPreventa(this.state.IdPreventa)}
+                            >
+                                Generar
+                            </button>
+                            {
+                                this.props.location.from ? null :
+                                    <button
+                                        className="cancelar__boton btn btn-danger ml-1"
+                                        onClick={this.handleOnDeletePreventa(
+                                            this.state.detalles,
+                                            this.state.IdPreventa
+                                        )}
+                                    >
+                                        Cancelar
+                                    </button>
+                            }
 
-                            </div>
-                            <div className="totals__container--item-total">
-                            <span>{this.state.totalMonto
-                                .toLocaleString('en-GB', {minimumFractionDigits: 2, maximumFractionDigits: 2})}
-                            </span>
-                            </div>
-                            <div className="totals__container--item">
-                                <button
-                                    className="generar__boton btn btn-success"
-                                    type="submit"
-                                    onClick={() => this.handleGenerarPreventa(this.state.IdPreventa)}
-                                >
-                                    Generar
-                                </button>
-                                {   /****SI EXISTE LOCATION.FROM, REGRESA NULL** */
-                                    this.props.location.from ? null :
-                                        /**Y SI NO EXISTE, REGRESA EL BOTON** */
-                                        <button
-                                            className="cancelar__boton btn btn-danger ml-1"
-                                            onClick={this.handleOnDeletePreventa(
-                                                this.state.detallePreventa.detalleItem,
-                                                this.state.IdPreventa
-                                            )}
-                                        >
-                                            Cancelar
-                                        </button>
-                                }
-
-                            </div>
                         </div>
                     </div>
-                </React.Fragment>
-            )
-        }
+                </div>
+
+            </React.Fragment>
+        )
     }
 }
 
