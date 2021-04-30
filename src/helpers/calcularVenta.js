@@ -30,11 +30,12 @@ export const setValorUnitario = (_item, TasaIGV = TasaIGVGlobal, TasaICBPER = Ta
 }
 
 export function setPreciosYDescuento(item, TasaIGV = TasaIGVGlobal, TasaICBPER = TasaICBPERGlobal, TasaIVAP = TasaIVAPGlobal) {
+    let Tributos = String(item.Tributos);
+
     const {
         ValorUnitario,
         DescuentoSI,
         TasaISC,
-        Tributos
     } = item;
 
     const PrecioConISC = Tributos.includes(TRIBUTO.ISC)
@@ -277,7 +278,7 @@ export const calcularVenta = _Venta => {
         if (item.Tributos.includes(TRIBUTO.ISC) && !item.TasaISC) {
             throw new Error(`El producto está afecto al ISC, pero no posee una TasaISC válida: ${item.TasaISC}`)
         }
-        
+
         if (!('DescuentoSI' in item)) {
             if (!('Descuento' in item)) item.DescuentoSI = 0;
             else item.DescuentoSI = getDescuentoSI(item, Venta.TasaIGV, Venta.TasaIVAP);
