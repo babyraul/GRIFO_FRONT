@@ -731,7 +731,6 @@ class PreVentaAdd extends React.Component {
                             }
                         }
                     }
-                    this.getProductosPorCliente()
                 });
 
         } catch (error) {
