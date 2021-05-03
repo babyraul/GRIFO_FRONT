@@ -586,7 +586,7 @@ class PreVentaAdd extends React.Component {
                     ...dp,
                     Cantidad: dp.Cantidad,
                     PrecioVenta: dp.Precio,
-                    Total: dp.Precio,
+                    Total: dp.Total,
                     mensaje: dp.mensaje || "",
                     IdDetallePreventa: dp.IdDetallePreventa,
                     Tributos: dp.Tributos,
