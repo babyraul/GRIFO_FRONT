@@ -986,10 +986,8 @@ class PreVentaEdit extends React.Component {
     }
 
     ActualizarStockComprometidoPreventa = async (item, variacionStock) => {
-        const listaProducto = this.state.dataProductos.productos
-        let findStockComprometido = listaProducto.find(findItem => findItem.IdPresentacion === item.IdPresentacion);
         try {
-            await fetch(`/api/preVentas/editStockCompromPreV/${findStockComprometido.IdStock}`, {
+            await fetch(`/api/preVentas/editStockCompromPreV/${item.IdStock}`, {
                 method: "PUT",
                 body: JSON.stringify({
                     variacionStock: variacionStock * item.TipoCambio * -1

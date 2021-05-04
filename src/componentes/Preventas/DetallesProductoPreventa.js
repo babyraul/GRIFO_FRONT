@@ -47,7 +47,7 @@ export default class DetallesProductoPreventa extends React.Component {
                                             <div style={{fontSize: "14px"}} className="itemNombre">
                                                 <div>
                                                     {
-                                                        det.EsFacturable ? `${det.descripcion} ${det.unidadMedida}`
+                                                        String(det.EsFacturable) === "1" ? `${det.descripcion} ${det.unidadMedida}`
                                                             :
                                                             (
                                                                 <strong>
@@ -92,21 +92,20 @@ export default class DetallesProductoPreventa extends React.Component {
                                             </div>
                                         </div>
 
-                                        <div className="tdDetallePreventa">
+                                        <div className="tdDetallePreventa" key={`div-det-${det.id}`}>
 
                                             <div className="inputDet">
                                                 <input
                                                     readOnly={this.props.load}
                                                     type="number"
                                                     style={{backgroundColor: "rgb(53,96,90,0.18)"}}
-                                                    step="any"
+                                                    step="1"
                                                     min="1"
                                                     max="999999.999999"
                                                     name="Cantidad"
                                                     className="inputCantidadDet"
                                                     value={det.Cantidad}
                                                     onChange={e => this.props.InputCantidadDetalleChange(e, det)}
-                                                    onFocus={e => this.props.setActiveInput(e, det, "Cantidad")} //cuando esta focus
                                                 />
                                             </div>
 
@@ -115,14 +114,13 @@ export default class DetallesProductoPreventa extends React.Component {
                                                     readOnly={this.props.load}
                                                     type="number"
                                                     style={{backgroundColor: "#01a59c", color: "white"}}
-                                                    step="any"
+                                                    step="1"
                                                     min="0"
                                                     value={extractTwoDecimalsForNumber(det.PrecioVenta)}
                                                     onChange={e => this.props.InputPrecioVentaChange(e, det)}
                                                     name="PrecioVenta"
                                                     className="inputPrecioVentaDet"
-                                                    onFocus={e => this.props.setActiveInput(e, det, "PrecioVenta")}
-                                                    onBlur={() => this.props.FindPrecioCosto(det)}
+
                                                 />
                                             </div>
 
