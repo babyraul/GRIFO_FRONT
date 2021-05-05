@@ -769,7 +769,7 @@ class PreVentaAdd extends React.Component {
                     }
 
                     FindPrecioPorMayor(this.state.dataProductos.productos, item)
-                    listaItems[key].Total = value * listaItems[key].PrecioVenta - listaItems[key].Descuento
+                    listaItems[key].Total = listaItems[key].Cantidad * listaItems[key].PrecioVenta - listaItems[key].Descuento
 
                     this.setState({detalles: listaItems})
 
