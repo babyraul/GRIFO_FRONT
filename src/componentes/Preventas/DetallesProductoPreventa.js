@@ -96,6 +96,7 @@ export default class DetallesProductoPreventa extends React.Component {
 
                                             <div className="inputDet">
                                                 <input
+                                                    onClick={(e) => {e.target.select()}}
                                                     readOnly={this.props.load}
                                                     type="number"
                                                     style={{backgroundColor: "rgb(53,96,90,0.18)"}}
@@ -111,6 +112,7 @@ export default class DetallesProductoPreventa extends React.Component {
 
                                             <div className="inputDet">
                                                 <input
+                                                    onClick={(e) => {e.target.select()}}
                                                     readOnly={this.props.load}
                                                     type="number"
                                                     style={{backgroundColor: "#01a59c", color: "white"}}
