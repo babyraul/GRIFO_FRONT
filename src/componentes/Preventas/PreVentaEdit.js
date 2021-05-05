@@ -1191,80 +1191,86 @@ class PreVentaEdit extends React.Component {
         const key = listaItems.indexOf(item)
 
         const {value} = event.target;
-        if (listaItems[key].Tributos.includes(TRIBUTO.ICBPER)) {
-            if (value >= ICBPER) {
-                listaItems[key].PrecioVenta = parseFloat(value)
-                const {
-                    PrecioVenta,
-                    Tributos,
-                    TasaISC,
-                    Cantidad,
-                    Gratuito,
-                    Descuento
-                } = item
 
-                const itemcalculo = {
-                    PrecioVenta,
-                    Tributos,
-                    TasaISC,
-                    Cantidad,
-                    Gratuito,
-                    Descuento
-                }
-
-                listaItems[key].ValorUnitario = setValorUnitario(itemcalculo)
-
-                if (item.mensaje === "") {
-                    listaItems[key].Total = value * listaItems[key].Cantidad - listaItems[key].Descuento
-
-                    this.setState({detalles: listaItems})
-                    await this.montoTotalDetalle(listaItems)
-                    await this.ActualizarPreventaMontoInDB();
-                }
-
-                await this.ActualizarDetallePreventa(listaItems[key])
-
-                this.getProductos(tipoStock, this.state.buscar);
-            } else {
-                notificationPrecioMenorAICBPER()
-            }
+        if (value < listaItems[key].PrecioCosto) {
+            item.mensaje = `PRECIO INGRESADO ${item.PrecioVenta} ES MENOR AL PRECIO DE COSTO DEL PRODUCTO ${item.PrecioCosto}`
+            notificationPrecioCosto(item)
         } else {
-            if (value >= 0) {
-                listaItems[key].PrecioVenta = parseFloat(value)
-                const {
-                    PrecioVenta,
-                    Tributos,
-                    TasaISC,
-                    Cantidad,
-                    Gratuito,
-                    Descuento
-                } = item
+            if (listaItems[key].Tributos.includes(TRIBUTO.ICBPER)) {
+                if (value >= ICBPER) {
+                    listaItems[key].PrecioVenta = parseFloat(value)
+                    const {
+                        PrecioVenta,
+                        Tributos,
+                        TasaISC,
+                        Cantidad,
+                        Gratuito,
+                        Descuento
+                    } = item
 
-                const itemcalculo = {
-                    PrecioVenta,
-                    Tributos,
-                    TasaISC,
-                    Cantidad,
-                    Gratuito,
-                    Descuento
+                    const itemcalculo = {
+                        PrecioVenta,
+                        Tributos,
+                        TasaISC,
+                        Cantidad,
+                        Gratuito,
+                        Descuento
+                    }
+
+                    listaItems[key].ValorUnitario = setValorUnitario(itemcalculo)
+
+                    if (item.mensaje === "") {
+                        listaItems[key].Total = value * listaItems[key].Cantidad - listaItems[key].Descuento
+
+                        this.setState({detalles: listaItems})
+                        await this.montoTotalDetalle(listaItems)
+                        await this.ActualizarPreventaMontoInDB();
+                    }
+
+                    await this.ActualizarDetallePreventa(listaItems[key])
+
+                    this.getProductos(tipoStock, this.state.buscar);
+                } else {
+                    notificationPrecioMenorAICBPER()
                 }
-
-                listaItems[key].ValorUnitario = setValorUnitario(itemcalculo)
-
-                if (item.mensaje === "") {
-                    listaItems[key].Total = value * listaItems[key].Cantidad - listaItems[key].Descuento
-
-                    this.setState({detalles: listaItems})
-                    await this.montoTotalDetalle(listaItems)
-                    await this.ActualizarPreventaMontoInDB(); //dentro de monto total detalle
-                }
-
-                await this.ActualizarDetallePreventa(listaItems[key])
-
-                this.getProductos(tipoStock, this.state.buscar);
             } else {
-                listaItems[key].PrecioVenta = parseFloat(value * -1)
-                this.setState({detalles: listaItems})
+                if (value >= 0) {
+                    listaItems[key].PrecioVenta = parseFloat(value)
+                    const {
+                        PrecioVenta,
+                        Tributos,
+                        TasaISC,
+                        Cantidad,
+                        Gratuito,
+                        Descuento
+                    } = item
+
+                    const itemcalculo = {
+                        PrecioVenta,
+                        Tributos,
+                        TasaISC,
+                        Cantidad,
+                        Gratuito,
+                        Descuento
+                    }
+
+                    listaItems[key].ValorUnitario = setValorUnitario(itemcalculo)
+
+                    if (item.mensaje === "") {
+                        listaItems[key].Total = value * listaItems[key].Cantidad - listaItems[key].Descuento
+
+                        this.setState({detalles: listaItems})
+                        await this.montoTotalDetalle(listaItems)
+                        await this.ActualizarPreventaMontoInDB(); //dentro de monto total detalle
+                    }
+
+                    await this.ActualizarDetallePreventa(listaItems[key])
+
+                    this.getProductos(tipoStock, this.state.buscar);
+                } else {
+                    listaItems[key].PrecioVenta = parseFloat(value * -1)
+                    this.setState({detalles: listaItems})
+                }
             }
         }
 
