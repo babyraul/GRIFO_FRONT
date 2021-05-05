@@ -887,7 +887,7 @@ class PreVentaEdit extends React.Component {
                 detalles.push({
                     ...item,
                     Cantidad: 1,
-                    PrecioVenta: item.Precio,
+                    PrecioVenta: item.PrecioVenta,
                     Total: item.Precio,
                     mensaje: "",
                     IdDetallePreventa: "",
@@ -1264,6 +1264,7 @@ class PreVentaEdit extends React.Component {
                 this.getProductos(tipoStock, this.state.buscar);
             } else {
                 listaItems[key].PrecioVenta = parseFloat(value * -1)
+                this.setState({detalles: listaItems})
             }
         }
 

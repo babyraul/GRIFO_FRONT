@@ -585,7 +585,7 @@ class PreVentaAdd extends React.Component {
                 let detsProd = detalles.map(dp => ({
                     ...dp,
                     Cantidad: dp.Cantidad,
-                    PrecioVenta: dp.Precio,
+                    PrecioVenta: dp.PrecioVenta,
                     Total: dp.Total,
                     mensaje: dp.mensaje || "",
                     IdDetallePreventa: dp.IdDetallePreventa,
@@ -917,7 +917,7 @@ class PreVentaAdd extends React.Component {
                 listaItems[key].ValorUnitario = setValorUnitario(itemcalculo)
 
                 if (item.mensaje === "") {
-                    listaItems[key].Total = value * listaItems[key].Cantidad - listaItems[key].Descuento
+                    listaItems[key].Total = listaItems[key].PrecioVenta * listaItems[key].Cantidad - listaItems[key].Descuento
 
                     this.setState({detalles: listaItems})
                     await this.montoTotalDetalle(listaItems)
@@ -967,6 +967,7 @@ class PreVentaAdd extends React.Component {
                 this.getProductos(tipoStock, this.state.buscar);
             } else {
                 listaItems[key].PrecioVenta = value
+                this.setState({detalles: listaItems})
             }
         }
         this.setState({load: false});
