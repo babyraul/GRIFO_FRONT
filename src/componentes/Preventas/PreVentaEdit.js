@@ -38,6 +38,7 @@ import ModalBuscarCliente from "./ModalBuscarCliente.js";
 import ListaProductosPreventa from "./ListaProductosPreventa";
 import DetallesProductoPreventa from "./DetallesProductoPreventa";
 import $ from "jquery";
+import Noty from "noty";
 
 class PreVentaEdit extends React.Component {
     constructor(props) {
@@ -126,6 +127,7 @@ class PreVentaEdit extends React.Component {
         this.AsignarValorDoc = this.AsignarValorDoc.bind(this)
         this.handleEnterKeyUp = this.handleEnterKeyUp.bind(this);
         this.onSecretKeyPress = this.onSecretKeyPress.bind(this);
+        this.onBlurInputPrecio = this.onBlurInputPrecio.bind(this);
     }
 
     componentDidMount = async () => {
@@ -942,8 +944,6 @@ class PreVentaEdit extends React.Component {
 
             listaItems[key].Cantidad++
 
-            FindPrecioPorMayor(this.state.dataProductos.productos, item)
-
             listaItems[key].Total = listaItems[key].Cantidad * listaItems[key].PrecioVenta
             this.setState({detalles: listaItems})
 
@@ -968,8 +968,6 @@ class PreVentaEdit extends React.Component {
 
         if (listaItems[key].Cantidad > 1) {
             listaItems[key].Cantidad--
-
-            FindPrecioPorMayor(this.state.dataProductos.productos, item)
 
             listaItems[key].Total = listaItems[key].Cantidad * listaItems[key].PrecioVenta
             this.setState({detalles: listaItems})
@@ -1158,7 +1156,6 @@ class PreVentaEdit extends React.Component {
                         listaItems[key].Cantidad = value
                     }
 
-                    FindPrecioPorMayor(this.state.dataProductos.productos, item)
                     listaItems[key].Total = listaItems[key].Cantidad * listaItems[key].PrecioVenta - listaItems[key].Descuento
 
                     this.setState({detalles: listaItems})
@@ -1182,6 +1179,21 @@ class PreVentaEdit extends React.Component {
 
         this.setState({load: false});
     };
+
+    async onBlurInputPrecio(e, item) {
+        const {value} = e.target;
+        if (value < item.PrecioCosto) {
+            new Noty({
+                type: "warning",
+                theme: "bootstrap-v4",
+                layout: "topCenter",
+                text: `El precio ingresado es menor al precio de costo`,
+                timeout: 1500
+            }).show()
+            const tmpEvent = {target: {value: item.Precio}}
+            await this.InputPrecioVentaChange(tmpEvent, item);
+        }
+    }
 
     InputPrecioVentaChange = async (event, item) => {
         const tipoStock = this.state.checkfiltroTipoStock ? TIPO_STOCK.CON_COMPROBANTE : TIPO_STOCK.SIN_COMPROBANTE;
@@ -1705,6 +1717,7 @@ class PreVentaEdit extends React.Component {
                                 handleOpenModalDescuento={this.handleOpenModalDescuento}
                                 setActiveInput={this.setActiveInput}
                                 FindPrecioCosto={this.FindPrecioCosto}
+                                onBlurInputPrecio={this.onBlurInputPrecio}
                             />
                         </div>
 

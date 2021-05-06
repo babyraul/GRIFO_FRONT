@@ -44,6 +44,7 @@ import {calcularVenta, setPreciosYDescuento, setValorUnitario} from "../../helpe
 import ModalBuscarCliente from "./ModalBuscarCliente.js";
 import ListaProductosPreventa from "./ListaProductosPreventa";
 import DetallesProductoPreventa from "./DetallesProductoPreventa";
+import Noty from "noty";
 
 class PreVentaAdd extends React.Component {
     constructor(props) {
@@ -134,6 +135,7 @@ class PreVentaAdd extends React.Component {
         this.verificarTurno = this.verificarTurno.bind(this);
         this.handleEnterKeyUp = this.handleEnterKeyUp.bind(this);
         this.onSecretKeyPress = this.onSecretKeyPress.bind(this);
+        this.onBlurInputPrecio = this.onBlurInputPrecio.bind(this);
     }
 
     async componentDidMount() {
@@ -595,7 +597,7 @@ class PreVentaAdd extends React.Component {
                     PrecioCosto: GetPrecioCosto([], dp),
                     PrecioMenor: FindPrecioMenor([], dp),
                     precioMayor: getPrecioPorMayor([], dp),
-                    checked: _.isNumber(dp.checked) ? dp.checked : 0
+                    checked: _.isNumber(dp.checked) ? dp.checked : 0,
                 }))
                 detsProd.push({
                     ...item,
@@ -610,7 +612,7 @@ class PreVentaAdd extends React.Component {
                     PrecioCosto: GetPrecioCosto([], item),
                     PrecioMenor: FindPrecioMenor([], item),
                     precioMayor: getPrecioPorMayor([], item),
-                    checked: _.isNumber(item.checked) ? item.checked : 0
+                    checked: _.isNumber(item.checked) ? item.checked : 0,
                 })
                 this.setState({detalles: detsProd})
 
@@ -657,8 +659,6 @@ class PreVentaAdd extends React.Component {
 
             listaItems[key].Cantidad++
 
-            FindPrecioPorMayor(this.state.dataProductos.productos, item)
-
             listaItems[key].Total = listaItems[key].Cantidad * listaItems[key].Precio
             this.setState({detalles: listaItems})
             await this.montoTotalDetalle(listaItems)
@@ -683,8 +683,6 @@ class PreVentaAdd extends React.Component {
 
         if (listaItems[key].Cantidad > 1) {
             listaItems[key].Cantidad--
-
-            FindPrecioPorMayor(this.state.dataProductos.productos, item)
 
             listaItems[key].Total = listaItems[key].Cantidad * listaItems[key].Precio
             this.setState({detalles: listaItems})
@@ -768,7 +766,6 @@ class PreVentaAdd extends React.Component {
                         listaItems[key].Cantidad = value
                     }
 
-                    FindPrecioPorMayor(this.state.dataProductos.productos, item)
                     listaItems[key].Total = listaItems[key].Cantidad * listaItems[key].PrecioVenta - listaItems[key].Descuento
 
                     this.setState({detalles: listaItems})
@@ -894,90 +891,101 @@ class PreVentaAdd extends React.Component {
 
         const {value} = event.target;
 
-        if (value < listaItems[key].PrecioCosto) {
-            item.mensaje = `PRECIO INGRESADO ${item.PrecioVenta} ES MENOR AL PRECIO DE COSTO DEL PRODUCTO ${item.PrecioCosto}`
-            notificationPrecioCosto(item)
-        } else {
-            if (listaItems[key].Tributos.includes(TRIBUTO.ICBPER)) {
-                if (value >= ICBPER) {
-                    listaItems[key].PrecioVenta = value
-                    const {
-                        PrecioVenta,
-                        Tributos,
-                        TasaISC,
-                        Cantidad,
-                        Gratuito,
-                        Descuento
-                    } = item
+        listaItems[key].precioAnterior = listaItems[key].PrecioVenta
 
-                    const itemcalculo = {
-                        PrecioVenta,
-                        Tributos,
-                        TasaISC,
-                        Cantidad,
-                        Gratuito,
-                        Descuento
-                    }
+        if (listaItems[key].Tributos.includes(TRIBUTO.ICBPER)) {
+            if (value >= ICBPER) {
+                listaItems[key].PrecioVenta = value
+                const {
+                    PrecioVenta,
+                    Tributos,
+                    TasaISC,
+                    Cantidad,
+                    Gratuito,
+                    Descuento
+                } = item
 
-                    listaItems[key].ValorUnitario = setValorUnitario(itemcalculo)
-
-                    if (item.mensaje === "") {
-                        listaItems[key].Total = listaItems[key].PrecioVenta * listaItems[key].Cantidad - listaItems[key].Descuento
-
-                        this.setState({detalles: listaItems})
-                        await this.montoTotalDetalle(listaItems)
-                        await this.ActualizarPreventaMontoInDB(); //dentro de monto total detalle
-                    }
-
-                    await this.ActualizarDetallePreventa(listaItems[key])
-
-                    this.getProductos(tipoStock, this.state.buscar);
-
-                } else {
-                    notificationPrecioMenorAICBPER()
+                const itemcalculo = {
+                    PrecioVenta,
+                    Tributos,
+                    TasaISC,
+                    Cantidad,
+                    Gratuito,
+                    Descuento
                 }
-            } else {
-                if (value >= 0) {
-                    listaItems[key].PrecioVenta = value
-                    const {
-                        PrecioVenta,
-                        Tributos,
-                        TasaISC,
-                        Cantidad,
-                        Gratuito,
-                        Descuento
-                    } = item
 
-                    const itemcalculo = {
-                        PrecioVenta,
-                        Tributos,
-                        TasaISC,
-                        Cantidad,
-                        Gratuito,
-                        Descuento
-                    }
+                listaItems[key].ValorUnitario = setValorUnitario(itemcalculo)
 
-                    listaItems[key].ValorUnitario = setValorUnitario(itemcalculo)
+                if (item.mensaje === "") {
+                    listaItems[key].Total = listaItems[key].PrecioVenta * listaItems[key].Cantidad - listaItems[key].Descuento
 
-                    if (item.mensaje === "") {
-                        listaItems[key].Total = value * listaItems[key].Cantidad - listaItems[key].Descuento
-
-                        this.setState({detalles: listaItems})
-                        await this.montoTotalDetalle(listaItems)
-                        await this.ActualizarPreventaMontoInDB(); //dentro de monto total detalle
-                    }
-
-                    await this.ActualizarDetallePreventa(listaItems[key])
-
-                    this.getProductos(tipoStock, this.state.buscar);
-                } else {
-                    listaItems[key].PrecioVenta = value
                     this.setState({detalles: listaItems})
+                    await this.montoTotalDetalle(listaItems)
+                    await this.ActualizarPreventaMontoInDB(); //dentro de monto total detalle
                 }
+
+                await this.ActualizarDetallePreventa(listaItems[key])
+
+                this.getProductos(tipoStock, this.state.buscar);
+
+            } else {
+                notificationPrecioMenorAICBPER()
+            }
+        } else {
+            if (value >= 0) {
+                listaItems[key].PrecioVenta = value
+                const {
+                    PrecioVenta,
+                    Tributos,
+                    TasaISC,
+                    Cantidad,
+                    Gratuito,
+                    Descuento
+                } = item
+
+                const itemcalculo = {
+                    PrecioVenta,
+                    Tributos,
+                    TasaISC,
+                    Cantidad,
+                    Gratuito,
+                    Descuento
+                }
+
+                listaItems[key].ValorUnitario = setValorUnitario(itemcalculo)
+
+                if (item.mensaje === "") {
+                    listaItems[key].Total = value * listaItems[key].Cantidad - listaItems[key].Descuento
+
+                    this.setState({detalles: listaItems})
+                    await this.montoTotalDetalle(listaItems)
+                    await this.ActualizarPreventaMontoInDB(); //dentro de monto total detalle
+                }
+
+                await this.ActualizarDetallePreventa(listaItems[key])
+
+                this.getProductos(tipoStock, this.state.buscar);
+            } else {
+                listaItems[key].PrecioVenta = value
+                this.setState({detalles: listaItems})
             }
         }
-
         this.setState({load: false});
+    }
+
+    async onBlurInputPrecio(e, item) {
+        const {value} = e.target;
+        if (value < item.PrecioCosto) {
+            new Noty({
+                type: "warning",
+                theme: "bootstrap-v4",
+                layout: "topCenter",
+                text: `El precio ingresado es menor al precio de costo`,
+                timeout: 1500
+            }).show()
+            const tmpEvent = {target: {value: item.Precio}}
+            await this.InputPrecioVentaChange(tmpEvent, item);
+        }
     }
 
     DescuentoChange = async (event, item) => {
@@ -1586,6 +1594,7 @@ class PreVentaAdd extends React.Component {
                                 handleOpenModalDescuento={this.handleOpenModalDescuento}
                                 setActiveInput={this.setActiveInput}
                                 FindPrecioCosto={this.FindPrecioCosto}
+                                onBlurInputPrecio={this.onBlurInputPrecio}
                             />
                         </div>
 
