@@ -128,6 +128,7 @@ class PreVentaEdit extends React.Component {
         this.handleEnterKeyUp = this.handleEnterKeyUp.bind(this);
         this.onSecretKeyPress = this.onSecretKeyPress.bind(this);
         this.onBlurInputPrecio = this.onBlurInputPrecio.bind(this);
+        this.onBlurCantidad = this.onBlurCantidad.bind(this);
     }
 
     componentDidMount = async () => {
@@ -886,10 +887,25 @@ class PreVentaEdit extends React.Component {
 
             } else {
 
-                detalles.push({
+                let detsProd = detalles.map(dp => ({
+                    ...dp,
+                    Cantidad: dp.Cantidad,
+                    PrecioVenta: dp.PrecioVenta,
+                    Total: dp.Total,
+                    mensaje: dp.mensaje || "",
+                    IdDetallePreventa: dp.IdDetallePreventa,
+                    Tributos: dp.Tributos,
+                    PrecioEspecial: FindPrecioEspecial([], dp),
+                    PrecioFamiliar: FindPrecioFamiliar([], dp),
+                    PrecioCosto: GetPrecioCosto([], dp),
+                    PrecioMenor: FindPrecioMenor([], dp),
+                    precioMayor: getPrecioPorMayor([], dp),
+                    checked: _.isNumber(dp.checked) ? dp.checked : 0,
+                }))
+                detsProd.push({
                     ...item,
                     Cantidad: 1,
-                    PrecioVenta: item.PrecioVenta,
+                    PrecioVenta: item.Precio,
                     Total: item.Precio,
                     mensaje: "",
                     IdDetallePreventa: "",
@@ -899,13 +915,13 @@ class PreVentaEdit extends React.Component {
                     PrecioCosto: GetPrecioCosto([], item),
                     PrecioMenor: FindPrecioMenor([], item),
                     precioMayor: getPrecioPorMayor([], item),
-                    checked: _.isNumber(item.checked) ? item.checked : 0
+                    checked: _.isNumber(item.checked) ? item.checked : 0,
                 })
+                this.setState({detalles: detsProd})
 
-                this.setState({detalles: detalles})
-                await this.montoTotalDetalle(detalles)
-                await this.ActualizarPreventaMontoInDB(); //dentro de monto total detalle
-                await this.AddDetallePreVenta(detalles[detalles.length - 1])
+                await this.montoTotalDetalle(detsProd)
+                await this.ActualizarPreventaMontoInDB();
+                await this.AddDetallePreVenta(detsProd[detsProd.length - 1])
             }
             this.getProductos(tipoStock, this.state.buscar)
         } else {
@@ -1159,12 +1175,6 @@ class PreVentaEdit extends React.Component {
                     listaItems[key].Total = listaItems[key].Cantidad * listaItems[key].PrecioVenta - listaItems[key].Descuento
 
                     this.setState({detalles: listaItems})
-
-                    await this.montoTotalDetalle(listaItems)
-                    await this.ActualizarPreventaMontoInDB(); //dentro de monto total detalle
-
-                    await this.ActualizarDetallePreventa(listaItems[key])
-                    await this.ActualizarStockComprometidoPreventa(listaItems[key], variacionStock)
 
                     this.getProductos(tipoStock, this.state.buscar);
                 } else {
@@ -1612,6 +1622,24 @@ class PreVentaEdit extends React.Component {
             this.PrecioChange(detItem, detItem.precioMayor.Precio, "Mayor")
     }
 
+    async onBlurCantidad(e, item) {
+
+        let variacionStock;
+        const {value} = e.target;
+
+        if (item.IdUnidad === 58 || item.IdUnidad === 59) {
+            variacionStock = Math.floor(value) - item.Cantidad
+        } else {
+            variacionStock = value - item.Cantidad
+        }
+
+        await this.montoTotalDetalle(this.state.detalles)
+        await this.ActualizarPreventaMontoInDB(); //dentro de monto total detalle
+
+        await this.ActualizarDetallePreventa(item)
+        await this.ActualizarStockComprometidoPreventa(item, variacionStock)
+    }
+
     render() {
         const productos = this.state.dataProductos.productos;
 
@@ -1718,6 +1746,7 @@ class PreVentaEdit extends React.Component {
                                 setActiveInput={this.setActiveInput}
                                 FindPrecioCosto={this.FindPrecioCosto}
                                 onBlurInputPrecio={this.onBlurInputPrecio}
+                                onBlurInputCantidad={this.onBlurCantidad}
                             />
                         </div>
 

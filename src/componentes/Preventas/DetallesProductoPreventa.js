@@ -9,6 +9,9 @@ export default class DetallesProductoPreventa extends React.Component {
 
     constructor(props) {
         super(props);
+        this.state = {
+            cantidadInput: 1
+        }
     }
 
     componentDidUpdate(prevProps, prevState, snapshot) {
@@ -96,7 +99,9 @@ export default class DetallesProductoPreventa extends React.Component {
 
                                             <div className="inputDet">
                                                 <input
-                                                    onClick={(e) => {e.target.select()}}
+                                                    onClick={(e) => {
+                                                        e.target.select()
+                                                    }}
                                                     readOnly={this.props.load}
                                                     type="number"
                                                     style={{backgroundColor: "rgb(53,96,90,0.18)"}}
@@ -104,15 +109,18 @@ export default class DetallesProductoPreventa extends React.Component {
                                                     min="1"
                                                     max="999999.999999"
                                                     name="Cantidad"
-                                                    className="inputCantidadDet"
                                                     value={det.Cantidad}
+                                                    className="inputCantidadDet"
                                                     onChange={e => this.props.InputCantidadDetalleChange(e, det)}
+                                                    onBlur={e => this.props.onBlurInputCantidad(e, det)}
                                                 />
                                             </div>
 
                                             <div className="inputDet">
                                                 <input
-                                                    onClick={(e) => {e.target.select()}}
+                                                    onClick={(e) => {
+                                                        e.target.select()
+                                                    }}
                                                     readOnly={this.props.load}
                                                     type="number"
                                                     style={{backgroundColor: "#01a59c", color: "white"}}
