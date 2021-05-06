@@ -1172,6 +1172,12 @@ class PreVentaEdit extends React.Component {
                         listaItems[key].Cantidad = value
                     }
 
+                    let precioMayor = listaItems[key].precios.find(p => p.NombrePrecio === "Precio Por Mayor");
+
+                    if (value >= precioMayor.CantidadPrecio) {
+                        listaItems[key].PrecioVenta = precioMayor.Precio
+                    }
+
                     listaItems[key].Total = listaItems[key].Cantidad * listaItems[key].PrecioVenta - listaItems[key].Descuento
 
                     this.setState({detalles: listaItems})
