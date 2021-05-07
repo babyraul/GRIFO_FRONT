@@ -1374,7 +1374,7 @@ class PreVentaAdd extends React.Component {
     }
 
     tieneDetallesConCantidadCero(dets) {
-        return dets.filter(d => Number(d.Cantidad) === 0).length;
+        return dets.filter(d => Number(d.Cantidad) === 0 || Number(d.Total) === 0).length;
     }
 
     async continueSell(IdPreventa) {
