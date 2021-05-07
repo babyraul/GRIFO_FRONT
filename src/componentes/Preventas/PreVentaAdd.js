@@ -769,7 +769,7 @@ class PreVentaAdd extends React.Component {
 
                     let precioMayor = listaItems[key].precios.find(p => p.NombrePrecio === "Precio Por Mayor");
 
-                    if (value >= precioMayor.CantidadPrecio && precioMayor > 0) {
+                    if (value >= precioMayor.CantidadPrecio && precioMayor.Precio > 0) {
                         listaItems[key].PrecioVenta = precioMayor.Precio
                     }
 

@@ -63,7 +63,7 @@ export default class DetallesProductoPreventa extends React.Component {
                                                     }
 
                                                 </div>
-                                                <div className="tdDivDetallePreventaPrecios">
+                                                <div>
                                                     {this.props.venderConListaPrecios === 1 ?
                                                         (
                                                             <select
@@ -145,7 +145,7 @@ export default class DetallesProductoPreventa extends React.Component {
 
                                             <div>
 
-                                                <div className="tdDivDetallePreventa">
+                                                <div>
                                                     <BotonMenosPequeño
                                                         disabled={this.props.load}
                                                         className="ml-2"
