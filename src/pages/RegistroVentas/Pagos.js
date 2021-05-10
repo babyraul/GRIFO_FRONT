@@ -502,6 +502,7 @@ class Pagos extends Component {
 
     async registrarVenta(ventaCalculada) {
         await this.VerificarRedondeo(ventaCalculada);
+        const totales = calcularTotales([...this.state.detallePreventa]);
 
         try {
             const response = await fetch("/api/ventas/new", {
@@ -522,23 +523,23 @@ class Pagos extends Component {
                     TasaIGV: this.state.preventa.TasaIGV,
                     TasaICBPER: this.state.preventa.TasaICBPER,
                     DescuentoTotal: ventaCalculada.Descuento,
-                    Gravadas: ventaCalculada.Gravadas,
-                    Exoneradas: ventaCalculada.Exoneradas,
-                    Inafectas: ventaCalculada.Inafectas,
-                    ICBPER: ventaCalculada.ICBPER,
+                    Gravadas: totales.gravados,
+                    Exoneradas: totales.exonerados,
+                    Inafectas: totales.inafectos,
+                    ICBPER: totales.icbper,
                     Exportacion: 0.0,
-                    Total: ventaCalculada.Total,
+                    Total: totales.total,
                     Vuelto: this.state.Vuelto || 0.0,
                     Observacion: this.state.Observaciones,
                     IGV: ventaCalculada.IGV,
                     ISC: ventaCalculada.ISC,
-                    Gratuitas: ventaCalculada.Gratuitas,
+                    Gratuitas: totales.gratuitos,
                     PorcentajeDescuento: ventaCalculada.PorcentajeDescuento,
                     IVAP: ventaCalculada.IVAP,
                     TasaIVAP: ventaCalculada.TasaIVAP,
                     TasaISC: ventaCalculada.ISC,
 
-                    Redondeo: this.state.Redondeo
+                    Redondeo: totales.redondeo
                 }),
                 headers: {
                     Accept: "application/json",
