@@ -14,7 +14,7 @@ import {
     TIPO_STOCK,
     ESTADO_PREVENTA,
     RUC,
-    VALE,
+    VALE, calcularTotales,
 } from "../../Global";
 import jsPDF from "jspdf";
 import {Redirect} from "react-router-dom";
@@ -22,7 +22,7 @@ import printTicket from "./Ticket";
 import swal from "sweetalert";
 import "react-moment";
 import moment from "moment";
-import calcularVenta from "../../helpers/calcularVenta";
+import calcularVenta, {extractTwoDecimalsForNumber} from "../../helpers/calcularVenta";
 import Notify from "../../componentes/Notify";
 import {enviaremail} from "../../helpers/funcionesGlobales";
 import printA4, {crearDocPDF} from "../../helpers/A4";
@@ -212,22 +212,20 @@ class Pagos extends Component {
     }
 
     async getTotales(Descuento) {
-        const ventaCalculada = await this.calcularVenta(Descuento);
+
+        const totales = calcularTotales([...this.state.detallePreventa]);
 
         this.setState({
-            Total: round(ventaCalculada.Total, 2),
-            TotalInafectas: ventaCalculada.Inafectas,
-            TotalExoneradas: ventaCalculada.Exoneradas,
-            TotalGravadas: ventaCalculada.Gravadas,
-            TotalIGV: ventaCalculada.IGV,
-            TotalICBPER: ventaCalculada.ICBPER,
-            ISC: ventaCalculada.ISC,
-            IVAP: ventaCalculada.IVAP,
-            Gratuitas: ventaCalculada.Gratuitas,
+            Total: extractTwoDecimalsForNumber(totales.totalRedondeado - Descuento),
+            TotalInafectas: extractTwoDecimalsForNumber(totales.inafectos),
+            TotalExoneradas: extractTwoDecimalsForNumber(totales.exonerados),
+            TotalGravadas: extractTwoDecimalsForNumber(totales.gravados),
+            TotalIGV: extractTwoDecimalsForNumber(totales.gravados * 0.18),
+            TotalICBPER: extractTwoDecimalsForNumber(totales.icbper),
+            Gratuitas: extractTwoDecimalsForNumber(totales.gratuitos),
             MostrarPagina: true,
+            redondeo: totales.redondeo
         });
-
-        return;
     }
 
     async getPreventa(IdPreventa) {
