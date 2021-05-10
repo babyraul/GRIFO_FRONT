@@ -136,11 +136,7 @@ export default class DetallesProductoPreventa extends React.Component {
 
                                             <div className="itemTotal">
                                                 {det.Simbolo}
-                                                {(det.Total)
-                                                    .toLocaleString('en-GB', {
-                                                        minimumFractionDigits: 2,
-                                                        maximumFractionDigits: 2
-                                                    })}
+                                                {extractTwoDecimalsForNumber(det.Total)}
                                             </div>
 
                                             <div>

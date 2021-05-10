@@ -7,6 +7,7 @@ import Modal from "../../componentes/Modal.js";
 import ClienteNuevo from '../clientes/ClientesNuevo';
 import $ from 'jquery';
 import {
+    calcularTotales,
     ICBPER,
     IGV,
     NUMBER_KEYS,
@@ -40,7 +41,12 @@ import swal from "sweetalert";
 import PreventaAlmacenes from "./PreventaAlmacenes"
 import {BOLETA, FACTURA, RUC, VALE} from "../../Global.js";
 import PreventaModalDescuentos from "./PreventaModalDescuentos.js";
-import {calcularVenta, setPreciosYDescuento, setValorUnitario} from "../../helpers/calcularVenta.js";
+import {
+    calcularVenta,
+    extractTwoDecimalsForNumber,
+    setPreciosYDescuento,
+    setValorUnitario
+} from "../../helpers/calcularVenta.js";
 import ModalBuscarCliente from "./ModalBuscarCliente.js";
 import ListaProductosPreventa from "./ListaProductosPreventa";
 import DetallesProductoPreventa from "./DetallesProductoPreventa";
@@ -111,6 +117,7 @@ class PreVentaAdd extends React.Component {
             detalles: [],
             searchDisabled: false,
             load: false,
+            redondeo: 0
         }
         this.getProductos = this.getProductos.bind(this);
         this.handleChange = this.handleChange.bind(this);
@@ -477,14 +484,12 @@ class PreVentaAdd extends React.Component {
         const {checked} = e.target;
         item.checked = checked
         item.Gratuito = checked ? 1 : 0
+        item.oldIdAfectacionIgv = item.IdAfectacionIgv;
 
         if (checked) {
             await this.getAfectacionIdGratuita(item, detsVenta, key)
         } else {
-            const itemInicial = this.state.dataProductos.productos.find(findItem => {
-                return (findItem.IdPresentacion === item.IdPresentacion)
-            })
-            item.IdAfectacionIgv = itemInicial.IdAfectacionIgv
+            item.IdAfectacionIgv = item.oldIdAfectacionIgv
             detsVenta[key] = item;
             this.setState({detalles: detsVenta})
 
@@ -660,7 +665,7 @@ class PreVentaAdd extends React.Component {
 
             listaItems[key].Cantidad++
 
-            listaItems[key].Total = listaItems[key].Cantidad * listaItems[key].Precio
+            listaItems[key].Total = listaItems[key].Cantidad * listaItems[key].PrecioVenta
             this.setState({detalles: listaItems})
             await this.montoTotalDetalle(listaItems)
             await this.ActualizarPreventaMontoInDB(); //dentro de monto total detalle
@@ -685,7 +690,7 @@ class PreVentaAdd extends React.Component {
         if (listaItems[key].Cantidad > 1) {
             listaItems[key].Cantidad--
 
-            listaItems[key].Total = listaItems[key].Cantidad * listaItems[key].Precio
+            listaItems[key].Total = listaItems[key].Cantidad * listaItems[key].PrecioVenta
             this.setState({detalles: listaItems})
 
             await this.montoTotalDetalle(listaItems)
@@ -1131,72 +1136,19 @@ class PreVentaAdd extends React.Component {
     }
 
     montoTotalDetalle = (items) => {
-        const lista = items.map(item => {
-            const {
-                ValorUnitario,
-                PrecioVenta,
-                Tributos,
-                TasaISC,
-                Cantidad,
-                Gratuito,
-                Descuento,
-                precioIgv,
-                IdAfectacionIgv
-            } = item
-            return ({
-                ValorUnitario,
-                PrecioVenta,
-                Tributos,
-                TasaISC,
-                Cantidad,
-                Gratuito,
-                Descuento,
-                IdAfectacionIgv,
-                precioIgv,
-            })
-        })
+        const itemsTmp = [...items];
 
-        const Preventa = {
-            Items: lista
-        }
-
-        const ventaCalculada = calcularVenta(Preventa)
-
+        const totales = calcularTotales(itemsTmp);
 
         this.setState({
-            Gravado: ventaCalculada.Gravadas.toLocaleString("en", {
-                minimumFractionDigits: 2,
-                maximumFractionDigits: 2
-            }),
-            Inafecto: ventaCalculada.Inafectas.toLocaleString("en", {
-                minimumFractionDigits: 2,
-                maximumFractionDigits: 2
-            }),
-            Exonerado: ventaCalculada.Exoneradas.toLocaleString("en", {
-                minimumFractionDigits: 2,
-                maximumFractionDigits: 2
-            }),
-            IGVPreventa: ventaCalculada.IGV.toLocaleString("en", {
-                minimumFractionDigits: 2,
-                maximumFractionDigits: 2
-            }),
-            Gratuitas: ventaCalculada.Gratuitas.toLocaleString("en", {
-                minimumFractionDigits: 2,
-                maximumFractionDigits: 2
-            }),
-            totalMonto: ventaCalculada.Total,
-            ICBPERPreventa: ventaCalculada.ICBPER.toLocaleString("en", {
-                minimumFractionDigits: 2,
-                maximumFractionDigits: 2
-            }),
-            IVAP: ventaCalculada.IVAP.toLocaleString("en", {
-                minimumFractionDigits: 2,
-                maximumFractionDigits: 2
-            }),
-            ISC: ventaCalculada.ISC.toLocaleString("en", {
-                minimumFractionDigits: 2,
-                maximumFractionDigits: 2
-            })
+            Gravado: extractTwoDecimalsForNumber(totales.gravados),
+            Inafecto: extractTwoDecimalsForNumber(totales.inafectos),
+            Exonerado: extractTwoDecimalsForNumber(totales.exonerados),
+            IGVPreventa: extractTwoDecimalsForNumber(totales.gravados * 0.18),
+            Gratuitas: extractTwoDecimalsForNumber(totales.gratuitos),
+            totalMonto: totales.totalRedondeado,
+            ICBPERPreventa: extractTwoDecimalsForNumber(totales.icbper),
+            redondeo: totales.redondeo
         })
     }
 
@@ -1671,10 +1623,7 @@ class PreVentaAdd extends React.Component {
                                 <p>
                                     Gravado{" "}
                                     <strong>
-                                        {this.state.Gravado.toLocaleString("en", {
-                                            minimumFractionDigits: 2,
-                                            maximumFractionDigits: 2
-                                        })}
+                                        {this.state.Gravado}
                                     </strong>
                                 </p>
                                 : null
@@ -1683,10 +1632,7 @@ class PreVentaAdd extends React.Component {
                                 <p>
                                     Inafecto{" "}
                                     <strong>
-                                        {this.state.Inafecto.toLocaleString("en", {
-                                            minimumFractionDigits: 2,
-                                            maximumFractionDigits: 2
-                                        })}
+                                        {this.state.Inafecto}
                                     </strong>
                                 </p>
                                 : null
@@ -1695,10 +1641,7 @@ class PreVentaAdd extends React.Component {
                                 <p>
                                     Exonerado{" "}
                                     <strong>
-                                        {this.state.Exonerado.toLocaleString("en", {
-                                            minimumFractionDigits: 2,
-                                            maximumFractionDigits: 2
-                                        })}
+                                        {this.state.Exonerado}
                                     </strong>
                                 </p>
                                 : null
@@ -1707,10 +1650,7 @@ class PreVentaAdd extends React.Component {
                                 <p>
                                     Gratuitas{" "}
                                     <strong>
-                                        {this.state.Gratuitas.toLocaleString("en", {
-                                            minimumFractionDigits: 2,
-                                            maximumFractionDigits: 2
-                                        })}
+                                        {this.state.Gratuitas}
                                     </strong>
                                 </p>
                                 : null
@@ -1719,10 +1659,7 @@ class PreVentaAdd extends React.Component {
                                 <p>
                                     ICBPER{" "}
                                     <strong>
-                                        {this.state.ICBPERPreventa.toLocaleString("en", {
-                                            minimumFractionDigits: 2,
-                                            maximumFractionDigits: 2
-                                        })}
+                                        {this.state.ICBPERPreventa}
                                     </strong>
                                 </p>
                                 : null
@@ -1731,38 +1668,22 @@ class PreVentaAdd extends React.Component {
                                 <p>
                                     IGV{" "}
                                     <strong>
-                                        {this.state.IGVPreventa.toLocaleString("en", {
-                                            minimumFractionDigits: 2,
-                                            maximumFractionDigits: 2
-                                        })}
+                                        {this.state.IGVPreventa}
                                     </strong>
                                 </p>
                                 : null
                             }
-                            {parseFloat(this.state.IVAP) > 0 ?
+                            {parseFloat(this.state.redondeo) > 0 ?
                                 <p>
-                                    IVAP <strong>
-                                    {this.state.IVAP.toLocaleString("en", {
-                                        minimumFractionDigits: 2,
-                                        maximumFractionDigits: 2
-                                    })}
+                                    Redondeo <strong>
+                                    {this.state.redondeo
+                                        .toLocaleString('en-GB', {minimumFractionDigits: 2, maximumFractionDigits: 2})
+                                    }
                                 </strong>
                                 </p>
                                 : null
                             }
 
-                            {parseFloat(this.state.ISC) > 0 ?
-                                <p>
-                                    ISC{" "}
-                                    <strong>
-                                        {this.state.ISC.toLocaleString("en", {
-                                            minimumFractionDigits: 2,
-                                            maximumFractionDigits: 2
-                                        })}
-                                    </strong>
-                                </p>
-                                : null
-                            }
                         </div>
                         <div className="totals__container--item-total">
                             <span>{this.state.totalMonto
