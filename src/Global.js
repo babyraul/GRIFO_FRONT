@@ -193,6 +193,7 @@ export function getApiDniStrategies() {
     ];
 }
 
+
 export function calcularTotales(items) {
     const gravados = items.filter(i => i.IdGrupoClasificacionIgv === GRAVADA && !i.Gratuito).map(i => i.Total).reduce((a, b) => a + b, 0) / 1.18
     const exonerados = items.filter(i => i.IdGrupoClasificacionIgv === EXONERADA).map(i => i.Total).reduce((a, b) => a + b, 0);
@@ -201,7 +202,8 @@ export function calcularTotales(items) {
     const icbper = items.filter(i => String(i.IdAfectacionIgv) === AFECTACION_ICBPER_ID).map(i => i.Total * 0.3).reduce((a, b) => a + b, 0);
 
     const total = (gravados * 1.18) + exonerados + inafectos + icbper;
-    const totalRedondeado = extractTwoDecimalsForNumber((gravados * 1.18) + exonerados + inafectos + icbper);
+    const totalRedondeado = decimalAdjust('floor', (gravados * 1.18) + exonerados + inafectos + icbper, -1);
+    
     const redondeo = Math.abs(total - totalRedondeado);
 
     return {

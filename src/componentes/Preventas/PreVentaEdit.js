@@ -41,7 +41,7 @@ import {
     TRIBUTO,
     VALE,
     NUMBER_KEYS,
-    calcularTotales
+    calcularTotales, decimalAdjust
 } from "../../Global.js";
 import PreventaModalDescuentos from "./PreventaModalDescuentos.js";
 import {
@@ -1818,13 +1818,9 @@ class PreVentaEdit extends React.Component {
 
                             {parseFloat(this.state.redondeo) > 0 ?
                                 <p>
-                                    Redondeo{" "}
-                                    <strong>
-                                        {this.state.redondeo.toLocaleString('en-GB', {
-                                            minimumFractionDigits: 2,
-                                            maximumFractionDigits: 2
-                                        })}
-                                    </strong>
+                                    Redondeo <strong>
+                                    {decimalAdjust('round', this.state.redondeo, -2)}
+                                </strong>
                                 </p>
                                 : null
                             }

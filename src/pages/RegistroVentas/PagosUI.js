@@ -3,7 +3,7 @@ import DetallePago from "./DetallePago";
 import printA4 from "../../helpers/A4";
 import "./styles/Pagos.css";
 import {
-    FACTURA, BOLETA, VALE, round, EFECTIVO, MASTER, VISA, AMERICAN, OTROS, PAGO_CREDITO
+    FACTURA, BOLETA, VALE, round, EFECTIVO, MASTER, VISA, AMERICAN, OTROS, PAGO_CREDITO, decimalAdjust
 } from "../../Global";
 import LinkButton from "../../componentes/LinkButton";
 import EfectivoImg from "./images/efectivo.png";
@@ -408,10 +408,7 @@ const PagosUI = props => {
                             <strong>
                                 {props.redondeo > 0 &&
                                 "Redondeo S/ " +
-                                props.redondeo.toLocaleString("en", {
-                                    minimumFractionDigits: 2,
-                                    maximumFractionDigits: 2
-                                })}
+                                decimalAdjust('round', this.state.redondeo, -2)}
                             </strong>
                         </p>
                     </div>

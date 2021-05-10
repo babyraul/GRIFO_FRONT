@@ -7,7 +7,7 @@ import Modal from "../../componentes/Modal.js";
 import ClienteNuevo from '../clientes/ClientesNuevo';
 import $ from 'jquery';
 import {
-    calcularTotales,
+    calcularTotales, decimalAdjust,
     ICBPER,
     IGV,
     NUMBER_KEYS,
@@ -1676,9 +1676,7 @@ class PreVentaAdd extends React.Component {
                             {parseFloat(this.state.redondeo) > 0 ?
                                 <p>
                                     Redondeo <strong>
-                                    {this.state.redondeo
-                                        .toLocaleString('en', {minimumFractionDigits: 2, maximumFractionDigits: 2})
-                                    }
+                                    {decimalAdjust('round', this.state.redondeo, -2)}
                                 </strong>
                                 </p>
                                 : null
@@ -1686,8 +1684,7 @@ class PreVentaAdd extends React.Component {
 
                         </div>
                         <div className="totals__container--item-total">
-                            <span>{this.state.totalMonto
-                                .toLocaleString('en-GB', {minimumFractionDigits: 2, maximumFractionDigits: 2})}
+                            <span>{this.state.totalMonto}
                             </span>
                         </div>
                         <div className="totals__container--item">
