@@ -200,8 +200,8 @@ export function calcularTotales(items) {
     const gratuitos = items.filter(i => i.Gratuito).map(i => i.Total).reduce((a, b) => a + b, 0);
     const icbper = items.filter(i => String(i.IdAfectacionIgv) === AFECTACION_ICBPER_ID).map(i => i.Total * 0.3).reduce((a, b) => a + b, 0);
 
-    const total = extractTwoDecimalsForNumber((gravados * 1.18) + exonerados + inafectos + icbper);
-    const totalRedondeado = floor(extractTwoDecimalsForNumber((gravados * 1.18) + exonerados + inafectos + icbper), 1);
+    const total = (gravados * 1.18) + exonerados + inafectos + icbper;
+    const totalRedondeado = floor((gravados * 1.18) + exonerados + inafectos + icbper, 1);
     const redondeo = Math.abs(total - totalRedondeado);
 
     return {
