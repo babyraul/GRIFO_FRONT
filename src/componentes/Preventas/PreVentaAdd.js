@@ -1677,7 +1677,7 @@ class PreVentaAdd extends React.Component {
                                 <p>
                                     Redondeo <strong>
                                     {this.state.redondeo
-                                        .toLocaleString('en-GB', {minimumFractionDigits: 2, maximumFractionDigits: 2})
+                                        .toLocaleString('en', {minimumFractionDigits: 2, maximumFractionDigits: 2})
                                     }
                                 </strong>
                                 </p>
