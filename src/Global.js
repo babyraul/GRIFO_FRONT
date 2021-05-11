@@ -203,7 +203,7 @@ export function calcularTotales(items) {
 
     const total = (gravados * 1.18) + exonerados + inafectos + icbper;
     const totalRedondeado = decimalAdjust('floor', (gravados * 1.18) + exonerados + inafectos + icbper, -1);
-    
+
     const redondeo = Math.abs(total - totalRedondeado);
 
     return {
@@ -231,6 +231,7 @@ export const TIPO_STOCK = {
     CON_COMPROBANTE: 1,
     SIN_COMPROBANTE: 2,
     CON_COMPROBANTE_PREVENTA: 3,
+    STOCK_COMPROMETIDO_VALE: 4,
     SIN_COMPROBANTE_PREVENTA: 5,
 }
 

@@ -379,7 +379,7 @@ class PreVentaAdd extends React.Component {
         }
     }
 
-    getProductos = async (idTipoStock = TIPO_STOCK.CON_COMPROBANTE, query = '') => {
+    getProductos = async (idTipoStock = TIPO_STOCK.CON_COMPROBANTE_PREVENTA, query = '') => {
         this.setState({loading: true, error: null});
 
         try {
@@ -465,9 +465,9 @@ class PreVentaAdd extends React.Component {
         if (this.state.IdTipoDocumentoSunat === VALE) {
             this.setState({[name]: 2, checkfiltroTipoStock: checked})
             if (checked)
-                this.getProductos(TIPO_STOCK.CON_COMPROBANTE, this.state.buscar)
+                this.getProductos(TIPO_STOCK.CON_COMPROBANTE_PREVENTA, this.state.buscar)
             else
-                this.getProductos(TIPO_STOCK.SIN_COMPROBANTE, this.state.buscar)
+                this.getProductos(TIPO_STOCK.SIN_COMPROBANTE_PREVENTA, this.state.buscar)
         } else {
             this.setState({[name]: 1})
             notificationStockSinComprobante()
@@ -476,7 +476,7 @@ class PreVentaAdd extends React.Component {
 
     onChangeCheckBoxGratuito = async (e, item) => {
         this.setState({load: true});
-        const tipoStock = this.state.checkfiltroTipoStock ? TIPO_STOCK.CON_COMPROBANTE : TIPO_STOCK.SIN_COMPROBANTE;
+        const tipoStock = this.state.checkfiltroTipoStock ? TIPO_STOCK.CON_COMPROBANTE_PREVENTA : TIPO_STOCK.SIN_COMPROBANTE_PREVENTA;
 
         let detsVenta = [...this.state.detalles];
         let key = detsVenta.indexOf(item);
@@ -570,7 +570,7 @@ class PreVentaAdd extends React.Component {
     AddProductoInList = async (item) => {
         // const Stock = this.StockDisponible(item)
         this.setState({load: true});
-        const tipoStock = this.state.checkfiltroTipoStock ? TIPO_STOCK.CON_COMPROBANTE : TIPO_STOCK.SIN_COMPROBANTE;
+        const tipoStock = this.state.checkfiltroTipoStock ? TIPO_STOCK.CON_COMPROBANTE_PREVENTA : TIPO_STOCK.SIN_COMPROBANTE_PREVENTA;
 
         $("#InputBuscarProd").focus();
 
@@ -637,7 +637,7 @@ class PreVentaAdd extends React.Component {
 
     async RemoveProductoInList(item) {
         this.setState({load: true});
-        const tipoStock = this.state.checkfiltroTipoStock ? TIPO_STOCK.CON_COMPROBANTE : TIPO_STOCK.SIN_COMPROBANTE;
+        const tipoStock = this.state.checkfiltroTipoStock ? TIPO_STOCK.CON_COMPROBANTE_PREVENTA : TIPO_STOCK.SIN_COMPROBANTE_PREVENTA;
 
         let detsVenta = [...this.state.detalles];
         detsVenta.splice(detsVenta.indexOf(item), 1)
@@ -655,7 +655,7 @@ class PreVentaAdd extends React.Component {
     async AgregarCantidadDet(item) {
         // const Stock = this.StockDisponible(item)
         this.setState({load: true});
-        const tipoStock = this.state.checkfiltroTipoStock ? TIPO_STOCK.CON_COMPROBANTE : TIPO_STOCK.SIN_COMPROBANTE;
+        const tipoStock = this.state.checkfiltroTipoStock ? TIPO_STOCK.CON_COMPROBANTE_PREVENTA : TIPO_STOCK.SIN_COMPROBANTE_PREVENTA;
 
         const Stock = item.stock
 
@@ -682,7 +682,7 @@ class PreVentaAdd extends React.Component {
 
     async RestarCantidadDet(item) {
         this.setState({load: true});
-        const tipoStock = this.state.checkfiltroTipoStock ? TIPO_STOCK.CON_COMPROBANTE : TIPO_STOCK.SIN_COMPROBANTE;
+        const tipoStock = this.state.checkfiltroTipoStock ? TIPO_STOCK.CON_COMPROBANTE_PREVENTA : TIPO_STOCK.SIN_COMPROBANTE_PREVENTA;
 
         const listaItems = [...this.state.detalles]
         const key = listaItems.indexOf(item)
@@ -748,7 +748,7 @@ class PreVentaAdd extends React.Component {
     InputCantidadDetalleChange = async (event, item) => {
         // const Stock = this.StockDisponible(item)
         this.setState({load: true});
-        const tipoStock = this.state.checkfiltroTipoStock ? TIPO_STOCK.CON_COMPROBANTE : TIPO_STOCK.SIN_COMPROBANTE;
+        const tipoStock = this.state.checkfiltroTipoStock ? TIPO_STOCK.CON_COMPROBANTE_PREVENTA : TIPO_STOCK.SIN_COMPROBANTE_PREVENTA;
 
         const Stock = item.stock;
         const listaItems = [...this.state.detalles]
@@ -867,7 +867,7 @@ class PreVentaAdd extends React.Component {
 
     async findPrecioUnitario(item, value, precioSelectedText) {
         this.setState({load: true});
-        const tipoStock = this.state.checkfiltroTipoStock ? TIPO_STOCK.CON_COMPROBANTE : TIPO_STOCK.SIN_COMPROBANTE;
+        const tipoStock = this.state.checkfiltroTipoStock ? TIPO_STOCK.CON_COMPROBANTE_PREVENTA : TIPO_STOCK.SIN_COMPROBANTE_PREVENTA;
 
         let listaItems = [...this.state.detalles]
         const key = listaItems.indexOf(item)
@@ -896,7 +896,7 @@ class PreVentaAdd extends React.Component {
     }
 
     InputPrecioVentaChange = async (event, item) => {
-        const tipoStock = this.state.checkfiltroTipoStock ? TIPO_STOCK.CON_COMPROBANTE : TIPO_STOCK.SIN_COMPROBANTE;
+        const tipoStock = this.state.checkfiltroTipoStock ? TIPO_STOCK.CON_COMPROBANTE_PREVENTA : TIPO_STOCK.SIN_COMPROBANTE_PREVENTA;
         this.setState({load: true});
 
         const listaItems = [...this.state.detalles]
@@ -1003,7 +1003,7 @@ class PreVentaAdd extends React.Component {
 
     DescuentoChange = async (event, item) => {
         this.setState({load: true});
-        const tipoStock = this.state.checkfiltroTipoStock ? TIPO_STOCK.CON_COMPROBANTE : TIPO_STOCK.SIN_COMPROBANTE;
+        const tipoStock = this.state.checkfiltroTipoStock ? TIPO_STOCK.CON_COMPROBANTE_PREVENTA : TIPO_STOCK.SIN_COMPROBANTE_PREVENTA;
 
         const listaItems = [...this.state.detalles]
         const key = listaItems.indexOf(item)
@@ -1042,7 +1042,7 @@ class PreVentaAdd extends React.Component {
 
     FindPrecioCosto = async item => {
         this.setState({load: true});
-        const tipoStock = this.state.checkfiltroTipoStock ? TIPO_STOCK.CON_COMPROBANTE : TIPO_STOCK.SIN_COMPROBANTE;
+        const tipoStock = this.state.checkfiltroTipoStock ? TIPO_STOCK.CON_COMPROBANTE_PREVENTA : TIPO_STOCK.SIN_COMPROBANTE_PREVENTA;
 
         let detsVenta = [...this.state.detalles];
         let indexItem = detsVenta.indexOf(item);
@@ -1413,7 +1413,7 @@ class PreVentaAdd extends React.Component {
     }
 
     async handleEnterKeyUp(e) {
-        const tipoStock = this.state.checkfiltroTipoStock ? TIPO_STOCK.CON_COMPROBANTE : TIPO_STOCK.SIN_COMPROBANTE;
+        const tipoStock = this.state.checkfiltroTipoStock ? TIPO_STOCK.CON_COMPROBANTE_PREVENTA : TIPO_STOCK.SIN_COMPROBANTE_PREVENTA;
         if (e.key === "Enter") {
             this.setState({searchDisabled: true})
             await this.getProductos(tipoStock, this.state.buscar);

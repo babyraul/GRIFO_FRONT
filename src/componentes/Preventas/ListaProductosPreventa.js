@@ -27,7 +27,7 @@ class ListaProductosPreventa extends React.Component {
                                             title={`${p.descripcion}-${p.unidadMedida}`}
                                         >
                                             <td style={{fontSize: "14px"}}
-                                                bgcolor={p.IdTipoStock === TIPO_STOCK.CON_COMPROBANTE ? "" : "#f78b2d"}>
+                                                bgcolor={p.IdTipoStock === TIPO_STOCK.CON_COMPROBANTE_PREVENTA ? "" : "#f78b2d"}>
                                                 {p.descripcion} {p.unidadMedida}
                                             </td>
                                             <td bgcolor={"#01a59c"}
