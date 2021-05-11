@@ -764,8 +764,6 @@ class PreVentaAdd extends React.Component {
             if (Stock > variacionStock || this.state.VenderConStock === 1) {
                 if (listaItems[key].Descuento <= (value * listaItems[key].PrecioVenta - listaItems[key].Descuento)) {
 
-                    listaItems[key].oldCantidad = listaItems[key].Cantidad;
-
                     if (listaItems[key].IdUnidad === 58 || listaItems[key].IdUnidad === 59) {
                         listaItems[key].Cantidad = Math.floor(value)
                     } else {
@@ -835,9 +833,6 @@ class PreVentaAdd extends React.Component {
         const idStock = item.IdTipoStock === TIPO_STOCK.CON_COMPROBANTE ?
             item.stocks.find(i => i.IdTipoStock === TIPO_STOCK.CON_COMPROBANTE_PREVENTA).IdStock :
             item.stocks.find(i => i.IdTipoStock === TIPO_STOCK.SIN_COMPROBANTE_PREVENTA).IdStock;
-
-        console.log("item ", item)
-        console.log("variacionStock ", variacionStock)
 
         try {
             await fetch(`/api/preVentas/editStockCompromPreV/${idStock}?${setAll ? "setAll=1" : ""}`, {
