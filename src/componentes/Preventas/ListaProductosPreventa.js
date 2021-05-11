@@ -3,6 +3,7 @@ import {TIPO_STOCK} from "../../Global";
 
 class ListaProductosPreventa extends React.Component {
 
+
     render() {
         return (
             <React.Fragment>
@@ -19,6 +20,10 @@ class ListaProductosPreventa extends React.Component {
                             <tbody>
                             {
                                 this.props.productos.map(p => {
+                                    const stock = p.IdTipoStock === TIPO_STOCK.CON_COMPROBANTE ?
+                                        p.stock - p.stocks.find(s => s.IdTipoStock === TIPO_STOCK.CON_COMPROBANTE_PREVENTA).Stock :
+                                        p.stock - p.stocks.find(s => s.IdTipoStock === TIPO_STOCK.SIN_COMPROBANTE_PREVENTA).Stock;
+
                                     return (
                                         <tr onClick={() => this.props.AddProductoInList(p)}
                                             className="prodPreventaTr"
@@ -27,7 +32,7 @@ class ListaProductosPreventa extends React.Component {
                                             title={`${p.descripcion}-${p.unidadMedida}`}
                                         >
                                             <td style={{fontSize: "14px"}}
-                                                bgcolor={p.IdTipoStock === TIPO_STOCK.CON_COMPROBANTE_PREVENTA ? "" : "#f78b2d"}>
+                                                bgcolor={p.IdTipoStock === TIPO_STOCK.CON_COMPROBANTE ? "" : "#f78b2d"}>
                                                 {p.descripcion} {p.unidadMedida}
                                             </td>
                                             <td bgcolor={"#01a59c"}
@@ -48,7 +53,7 @@ class ListaProductosPreventa extends React.Component {
                                             }}>
                                                 <div style={{textAlign: "end"}}>
                                                     {
-                                                        Number(p.stock).toLocaleString("en-GB", {
+                                                        Number(stock).toLocaleString("en-GB", {
                                                             minimumFractionDigits: 2,
                                                             maximumFractionDigits: 2
                                                         })

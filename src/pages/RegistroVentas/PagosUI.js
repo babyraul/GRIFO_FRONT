@@ -408,7 +408,7 @@ const PagosUI = props => {
                             <strong>
                                 {props.redondeo > 0 &&
                                 "Redondeo S/ " +
-                                decimalAdjust('round', this.state.redondeo, -2)}
+                                decimalAdjust('round', props.redondeo, -2)}
                             </strong>
                         </p>
                     </div>
