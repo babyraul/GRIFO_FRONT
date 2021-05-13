@@ -862,7 +862,7 @@ class PreVentaAdd extends React.Component {
         if (estadoVenta === "CANCELADA")
             this.generarOtraVenta(this.state.newPreventaId);
         else
-            this.selectPrecioChange(item, value, precioSelectedText)
+            await this.selectPrecioChange(item, value, precioSelectedText)
         this.setState({load: false});
     }
 
@@ -895,13 +895,25 @@ class PreVentaAdd extends React.Component {
     }
 
     InputPrecioVentaChange = async (event, item) => {
-        const tipoStock = this.state.checkfiltroTipoStock ? TIPO_STOCK.CON_COMPROBANTE : TIPO_STOCK.SIN_COMPROBANTE;
-        this.setState({load: true});
+        this.precioChangeWrapper(event.target.value, item)
+    }
 
+    async precioChangeWrapper(val, item) {
+        this.setState({load: true});
+        let estadoVenta = await this.estadoVenta(this.state.newPreventaId);
+        if (estadoVenta === "CANCELADA")
+            this.generarOtraVenta(this.state.newPreventaId);
+        else
+            await this.precioVentaChange(val, item)
+        this.setState({load: false});
+    }
+
+    async precioVentaChange(val, item) {
+        const tipoStock = this.state.checkfiltroTipoStock ? TIPO_STOCK.CON_COMPROBANTE : TIPO_STOCK.SIN_COMPROBANTE;
         const listaItems = [...this.state.detalles]
         const key = listaItems.indexOf(item)
 
-        const {value} = event.target;
+        const value = val;
 
         listaItems[key].precioAnterior = listaItems[key].PrecioVenta
 
@@ -962,15 +974,10 @@ class PreVentaAdd extends React.Component {
                 }
 
                 listaItems[key].ValorUnitario = setValorUnitario(itemcalculo)
-
-                if (item.mensaje === "") {
-                    listaItems[key].Total = value * listaItems[key].Cantidad - listaItems[key].Descuento
-
-                    this.setState({detalles: listaItems})
-                    await this.montoTotalDetalle(listaItems)
-                    await this.ActualizarPreventaMontoInDB(); //dentro de monto total detalle
-                }
-
+                listaItems[key].Total = value * listaItems[key].Cantidad - listaItems[key].Descuento
+                this.setState({detalles: listaItems})
+                await this.montoTotalDetalle(listaItems)
+                await this.ActualizarPreventaMontoInDB();
                 await this.ActualizarDetallePreventa(listaItems[key])
 
                 this.getProductos(tipoStock, this.state.buscar);
@@ -979,7 +986,6 @@ class PreVentaAdd extends React.Component {
                 this.setState({detalles: listaItems})
             }
         }
-        this.setState({load: false});
     }
 
     DescuentoChange = async (event, item) => {
