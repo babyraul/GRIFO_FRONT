@@ -117,7 +117,8 @@ class PreVentaAdd extends React.Component {
             detalles: [],
             searchDisabled: false,
             load: false,
-            redondeo: 0
+            redondeo: 0,
+
         }
         this.getProductos = this.getProductos.bind(this);
         this.handleChange = this.handleChange.bind(this);
@@ -162,10 +163,6 @@ class PreVentaAdd extends React.Component {
             await this.TraerClientePorDoc(this.state.Documento),
         ]).then(() => this.NewPreVenta())
     };
-
-    componentWillUnmount() {
-        clearInterval(this.intervalo)
-    }
 
     verificarTurno = async () => {
         this.setState({error: null});
@@ -573,7 +570,6 @@ class PreVentaAdd extends React.Component {
         const tipoStock = this.state.checkfiltroTipoStock ? TIPO_STOCK.CON_COMPROBANTE : TIPO_STOCK.SIN_COMPROBANTE;
 
         $("#InputBuscarProd").focus();
-
         const Stock = item.stock;
         let detalles = [...this.state.detalles];
         if (Stock >= 1 || this.state.VenderConStock === 1) {
@@ -835,7 +831,7 @@ class PreVentaAdd extends React.Component {
             item.stocks.find(i => i.IdTipoStock === TIPO_STOCK.SIN_COMPROBANTE_PREVENTA).IdStock;
 
         try {
-            await fetch(`/api/preVentas/editStockCompromPreV/${idStock}?${setAll ? "setAll=1" : ""}`, {
+            await fetch(`/api/preVentas/editStockCompromPreV/${idStock}?idPreventa=${this.state.newPreventaId}&${setAll ? "setAll=1" : ""}`, {
                 method: "PUT",
                 body: JSON.stringify({
                     variacionStock: variacionStock * item.TipoCambio
@@ -1157,7 +1153,7 @@ class PreVentaAdd extends React.Component {
                 }
             })
                 .then(res => res.json())
-                .catch(err => console.log(err));
+                .catch(err => this.setState({loading: false, error: err}))
         } catch (error) {
             this.setState({loading: false, error: error});
         }
@@ -1197,7 +1193,45 @@ class PreVentaAdd extends React.Component {
 
     NewPreVenta = async () => {
         this.setState({loading: true, error: null});
+        let preventaId = window.localStorage.getItem('idPreventa')
 
+        if (preventaId) {
+            this.setState({
+                newPreventaId: preventaId
+            })
+            try {
+                const response = await fetch(`/api/gestionPreventas/detallepreventa/${preventaId}`);
+                const data = await response.json();
+                const dets = data.respuesta.map(dp => ({
+                    ...dp,
+                    mensaje: "",
+                    IdTipoStock: dp.IdTipoStock,
+                    IdPrecioPlantilla: dp.IdPrecioPlantilla,
+                    Simbolo: dp.Simbolo,
+                    Tributos: JSON.parse(dp.Tributos),
+                    TasaISC: dp.TasaISC,
+                    PrecioEspecial: FindPrecioEspecial([], dp),
+                    PrecioFamiliar: FindPrecioFamiliar([], dp),
+                    PrecioCosto: GetPrecioCosto([], dp),
+                    PrecioMenor: FindPrecioMenor([], dp),
+                    checked: dp.Gratuito === 1,
+                    IdUnidad: dp.IdUnidad
+                }));
+
+                this.setState({
+                    detalles: dets
+                });
+
+                await this.montoTotalDetalle(dets)
+            } catch (error) {
+                this.setState({loading: false, error: error});
+            }
+        } else {
+            await this.createPreventa();
+        }
+    }
+
+    async createPreventa() {
         try {
             await fetch("/api/preVentas/add", {
                 method: "POST",
@@ -1221,7 +1255,7 @@ class PreVentaAdd extends React.Component {
                 }
             }).then(res => res.json())
                 .then(data => {
-                    /**TRAE EL NUEVO IDPREVENTA, RESULTADO DEL STOREDPROCEDURE*/
+                    window.localStorage.setItem('idPreventa', data);
                     this.setState({
                         newPreventaId: data
                     })
@@ -1236,7 +1270,6 @@ class PreVentaAdd extends React.Component {
     }
 
     AddDetallePreVenta = async (item) => {
-        this.setState({loading: true, error: null});
         try {
             await fetch("/api/preVentas/addDetalle", {
                 method: "POST",
@@ -1268,7 +1301,10 @@ class PreVentaAdd extends React.Component {
                 })
                 .then(() => this.setState({buscar: ""}))
                 .then(async () => await this.ActualizarStockComprometidoPreventa(item, 1))
-                .catch(err => console.log(err));
+                .catch(err => this.setState({
+                    loading: false,
+                    error: err
+                }));
         } catch (error) {
             this.setState({
                 loading: false,
@@ -1299,6 +1335,7 @@ class PreVentaAdd extends React.Component {
         let tieneProductosNoFacturables = this.tieneProductosNoFacturables(this.state.detalles);
         let tieneDetallesConCantidadCero = this.tieneDetallesConCantidadCero(this.state.detalles);
         let tipoDoc = this.state.IdTipoDocumentoSunat;
+        let estadoVenta = await this.estadoVenta(IdPreventa);
         if (tipoDoc > 1 && tieneProductosNoFacturables) {
             swal({
                 title: "Alerta de venta",
@@ -1313,8 +1350,38 @@ class PreVentaAdd extends React.Component {
                 icon: "warning",
                 buttons: "Ok"
             });
+        } else if (estadoVenta === "CANCELADA") {
+            const generarOtra = await swal({
+                title: "Ooops!",
+                text: "Al parecer se ha eliminado la preventa, ¿Desea generar una con los mismo datos?",
+                icon: "warning",
+                buttons: true,
+                dangerMode: true,
+                closeOnClickOutside: false
+            });
+            window.localStorage.clear();
+            if (generarOtra) {
+                await this.clonePreventa(IdPreventa);
+            } else {
+                window.location.reload()
+            }
         } else
             await this.continueSell(IdPreventa);
+    }
+
+    async clonePreventa(idPreventa) {
+        this.setState({load: true});
+        let res = await fetch(`/api/preVentas/clone-preventa/?idPreventa=${idPreventa}`);
+        let json = await res.json();
+        if (json.idPreventa)
+            window.localStorage.setItem('idPreventa', json.idPreventa);
+        window.location.reload();
+    }
+
+    async estadoVenta(idPreventa) {
+        let res = await fetch(`/api/preVentas/status-preventa?idPreventa=${idPreventa}`);
+        let json = await res.json();
+        return json.Estado;
     }
 
     tieneDetallesConCantidadCero(dets) {
@@ -1382,15 +1449,17 @@ class PreVentaAdd extends React.Component {
                         })
                             .then(res => res.json())
                             .then(() => {
+                                window.localStorage.clear();
                                 if (this.state.IdTurno != null) {
                                     this.props.history.push(`/pagos/${IdPreventa}`)
                                 } else {
                                     this.props.history.push(`/gestionpreventas`)
                                 }
-
                             })
-                            .catch(err => console.log(err));
-
+                            .catch(err => this.setState({
+                                loading: false,
+                                error: err
+                            }))
                     } catch (error) {
                         this.setState({
                             loading: false,
@@ -1689,11 +1758,13 @@ class PreVentaAdd extends React.Component {
                         </div>
                         <div className="totals__container--item">
                             <button
+                                disabled={!(_.isNull(this.state.error) || _.isEmpty(this.state.error) || _.isUndefined(this.state.error))}
                                 className="generar__boton btn btn-success"
                                 type="submit"
                                 onClick={() => this.handleGenerarPreventa(this.state.newPreventaId)}
                             >
                                 Generar
+                                {_.isNull(this.state.error) || _.isEmpty(this.state.error) || _.isUndefined(this.state.error) ? "" : "Ah ocurrido un error"}
                             </button>
                         </div>
                     </div>
