@@ -1440,12 +1440,7 @@ class PreVentaAdd extends React.Component {
         const tipoStock = this.state.checkfiltroTipoStock ? TIPO_STOCK.CON_COMPROBANTE : TIPO_STOCK.SIN_COMPROBANTE;
         let variacionStock;
         const {value} = e.target;
-
-        if (item.IdUnidad === 58 || item.IdUnidad === 59) {
-            variacionStock = Math.floor(value)
-        } else {
-            variacionStock = value
-        }
+        variacionStock = item.IdUnidad === 58 || item.IdUnidad === 59 ? Math.floor(value) : value;
 
         if (value > -0.1 && (Stock > variacionStock || this.state.VenderConStock === 1)
             && (item.Descuento <= (value * item.PrecioVenta - item.Descuento))) {

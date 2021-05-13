@@ -1121,7 +1121,6 @@ class PreVentaEdit extends React.Component {
     }
 
     InputCantidadDetalleChange = async (event, item) => {
-        // const Stock = this.StockDisponible(item)
         this.setState({load: true});
         const tipoStock = this.state.checkfiltroTipoStock ? TIPO_STOCK.CON_COMPROBANTE : TIPO_STOCK.SIN_COMPROBANTE;
 
@@ -1639,21 +1638,20 @@ class PreVentaEdit extends React.Component {
         const tipoStock = this.state.checkfiltroTipoStock ? TIPO_STOCK.CON_COMPROBANTE : TIPO_STOCK.SIN_COMPROBANTE;
         let variacionStock;
         const {value} = e.target;
-
-        if (item.IdUnidad === 58 || item.IdUnidad === 59) {
-            variacionStock = Math.floor(value)
-        } else {
-            variacionStock = value
-        }
+        variacionStock = item.IdUnidad === 58 || item.IdUnidad === 59 ? Math.floor(value) : value;
 
         if (value > -0.1 && (Stock > variacionStock || this.state.VenderConStock === 1)
             && (item.Descuento <= (value * item.PrecioVenta - item.Descuento))) {
 
-            await this.ActualizarPreventaMontoInDB(); //dentro de monto total detalle
-            await this.ActualizarDetallePreventa(item)
-            await this.ActualizarStockComprometidoPreventa(item, Number(variacionStock), true)
-
-            this.getProductos(tipoStock, this.state.buscar);
+            let estadoVenta = await this.estadoVenta(this.state.IdPreventa);
+            if (estadoVenta === "CANCELADA")
+                await this.generarOtraVenta(this.state.IdPreventa);
+            else {
+                await this.ActualizarPreventaMontoInDB();
+                await this.ActualizarDetallePreventa(item)
+                await this.ActualizarStockComprometidoPreventa(item, Number(variacionStock), true)
+                this.getProductos(tipoStock, this.state.buscar);
+            }
         }
         this.setState({load: false});
     }
