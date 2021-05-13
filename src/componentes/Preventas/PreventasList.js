@@ -141,12 +141,6 @@ class PreventasList extends React.Component {
                     "Content-Type": "application/json"
                 }
             })
-                .then(() => {
-                    let localIdPreventa = window.localStorage.getItem('idPreventa')
-                    if (String(IdPreventa) === String(localIdPreventa)) {
-                        window.localStorage.clear();
-                    }
-                })
         } catch (error) {
             this.setState({
                 loading: false,

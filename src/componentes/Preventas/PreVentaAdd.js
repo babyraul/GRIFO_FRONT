@@ -565,10 +565,17 @@ class PreVentaAdd extends React.Component {
     }
 
     AddProductoInList = async (item) => {
-        // const Stock = this.StockDisponible(item)
         this.setState({load: true});
-        const tipoStock = this.state.checkfiltroTipoStock ? TIPO_STOCK.CON_COMPROBANTE : TIPO_STOCK.SIN_COMPROBANTE;
+        let estadoVenta = await this.estadoVenta(this.state.newPreventaId);
+        if (estadoVenta === "CANCELADA")
+            this.generarOtraVenta(this.state.newPreventaId);
+        else
+            await this.addProdInList(item);
+        this.setState({load: false});
+    }
 
+    async addProdInList(item) {
+        const tipoStock = this.state.checkfiltroTipoStock ? TIPO_STOCK.CON_COMPROBANTE : TIPO_STOCK.SIN_COMPROBANTE;
         $("#InputBuscarProd").focus();
         const Stock = item.stock;
         let detalles = [...this.state.detalles];
@@ -622,14 +629,12 @@ class PreVentaAdd extends React.Component {
                 await this.ActualizarPreventaMontoInDB();
                 await this.AddDetallePreVenta(detsProd[detsProd.length - 1])
             }
-
             this.getProductos(tipoStock, this.state.buscar)
         } else {
             notificationStock0(item)
         }
-
-        this.setState({load: false});
     }
+
 
     async RemoveProductoInList(item) {
         this.setState({load: true});
@@ -1350,23 +1355,27 @@ class PreVentaAdd extends React.Component {
                 icon: "warning",
                 buttons: "Ok"
             });
-        } else if (estadoVenta === "CANCELADA") {
-            const generarOtra = await swal({
-                title: "Ooops!",
-                text: "Al parecer se ha eliminado la preventa, ¿Desea generar una con los mismo datos?",
-                icon: "warning",
-                buttons: true,
-                dangerMode: true,
-                closeOnClickOutside: false
-            });
-            window.localStorage.clear();
-            if (generarOtra) {
-                await this.clonePreventa(IdPreventa);
-            } else {
-                window.location.reload()
-            }
-        } else
+        } else if (estadoVenta === "CANCELADA")
+            await this.generarOtraVenta(IdPreventa);
+        else
             await this.continueSell(IdPreventa);
+    }
+
+
+    async generarOtraVenta(IdPreventa) {
+        const generarOtra = await swal({
+            title: "Ooops!",
+            text: "Al parecer se ha eliminado la preventa, ¿Desea generar una con los mismo datos?",
+            icon: "warning",
+            buttons: true,
+            dangerMode: true,
+            closeOnClickOutside: false
+        });
+        window.localStorage.clear();
+        if (generarOtra)
+            await this.clonePreventa(IdPreventa);
+        else
+            window.location.reload()
     }
 
     async clonePreventa(idPreventa) {
