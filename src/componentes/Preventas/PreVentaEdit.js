@@ -1184,110 +1184,48 @@ class PreVentaEdit extends React.Component {
         }
     }
 
-    InputPrecioVentaChange = async (event, item) => {
-        this.precioChangeWrapper(event.target.value, item);
+    InputPrecioVentaChange = (event, item) => {
+        this.precioVentaChange(event.target.value, item);
     }
 
-    async precioChangeWrapper(val, item) {
-        this.setState({load: true});
-        let estadoVenta = await this.estadoVenta(this.state.IdPreventa);
-        if (estadoVenta === "CANCELADA")
-            await this.generarOtraVenta(this.state.IdPreventa);
-        else
-            await this.precioVentaChange(val, item)
-        this.setState({load: false});
-    }
-
-    async precioVentaChange(val, item) {
-        const tipoStock = this.state.checkfiltroTipoStock ? TIPO_STOCK.CON_COMPROBANTE : TIPO_STOCK.SIN_COMPROBANTE;
-
+    precioVentaChange(val, item) {
         const listaItems = [...this.state.detalles]
         const key = listaItems.indexOf(item)
-
         const value = val;
+        const itemcalculo = this.getItemCalculo(item);
 
-        if (value < listaItems[key].PrecioCosto) {
-            item.mensaje = `PRECIO INGRESADO ${item.PrecioVenta} ES MENOR AL PRECIO DE COSTO DEL PRODUCTO ${item.PrecioCosto}`
-            notificationPrecioCosto(item)
-        } else {
-            if (listaItems[key].Tributos.includes(TRIBUTO.ICBPER)) {
-                if (value >= ICBPER) {
-                    listaItems[key].PrecioVenta = parseFloat(value)
-                    const {
-                        PrecioVenta,
-                        Tributos,
-                        TasaISC,
-                        Cantidad,
-                        Gratuito,
-                        Descuento
-                    } = item
-
-                    const itemcalculo = {
-                        PrecioVenta,
-                        Tributos,
-                        TasaISC,
-                        Cantidad,
-                        Gratuito,
-                        Descuento
-                    }
-
-                    listaItems[key].ValorUnitario = setValorUnitario(itemcalculo)
-
-                    if (item.mensaje === "") {
-                        listaItems[key].Total = value * listaItems[key].Cantidad - listaItems[key].Descuento
-
-                        this.setState({detalles: listaItems})
-                        await this.montoTotalDetalle(listaItems)
-                        await this.ActualizarPreventaMontoInDB();
-                    }
-
-                    await this.ActualizarDetallePreventa(listaItems[key])
-
-                    this.getProductos(tipoStock, this.state.buscar);
-                } else {
-                    notificationPrecioMenorAICBPER()
-                }
+        if (listaItems[key].Tributos.includes(TRIBUTO.ICBPER)) {
+            if (value >= ICBPER) {
+                listaItems[key].PrecioVenta = value
+                listaItems[key].ValorUnitario = setValorUnitario(itemcalculo)
+                listaItems[key].Total = listaItems[key].PrecioVenta * listaItems[key].Cantidad - listaItems[key].Descuento
+                this.setState({detalles: listaItems})
             } else {
-                if (value >= 0) {
-                    listaItems[key].PrecioVenta = parseFloat(value)
-                    const {
-                        PrecioVenta,
-                        Tributos,
-                        TasaISC,
-                        Cantidad,
-                        Gratuito,
-                        Descuento
-                    } = item
-
-                    const itemcalculo = {
-                        PrecioVenta,
-                        Tributos,
-                        TasaISC,
-                        Cantidad,
-                        Gratuito,
-                        Descuento
-                    }
-
-                    listaItems[key].ValorUnitario = setValorUnitario(itemcalculo)
-
-                    if (item.mensaje === "") {
-                        listaItems[key].Total = value * listaItems[key].Cantidad - listaItems[key].Descuento
-
-                        this.setState({detalles: listaItems})
-                        await this.montoTotalDetalle(listaItems)
-                        await this.ActualizarPreventaMontoInDB(); //dentro de monto total detalle
-                    }
-
-                    await this.ActualizarDetallePreventa(listaItems[key])
-
-                    this.getProductos(tipoStock, this.state.buscar);
-                } else {
-                    listaItems[key].PrecioVenta = parseFloat(value * -1)
-                    this.setState({detalles: listaItems})
-                }
+                notificationPrecioMenorAICBPER()
+            }
+        } else {
+            if (value >= 0) {
+                listaItems[key].PrecioVenta = value
+                listaItems[key].ValorUnitario = setValorUnitario(itemcalculo)
+                listaItems[key].Total = value * listaItems[key].Cantidad - listaItems[key].Descuento
+                this.setState({detalles: listaItems})
+            } else {
+                listaItems[key].PrecioVenta = value
+                this.setState({detalles: listaItems})
             }
         }
+    }
 
+
+    getItemCalculo(item) {
+        return {
+            "PrecioVenta": item.PrecioVenta,
+            "Tributos": item.Tributos,
+            "TasaISC": item.TasaISC,
+            "Cantidad": item.Cantidad,
+            "Gratuito": item.Gratuito,
+            "Descuento": item.Descuento
+        }
     }
 
     DescuentoChange = async (event, item) => {
@@ -1773,8 +1711,8 @@ class PreVentaEdit extends React.Component {
                                 handleOpenModalDescuento={this.handleOpenModalDescuento}
                                 setActiveInput={this.setActiveInput}
                                 FindPrecioCosto={this.FindPrecioCosto}
-                                onBlurInputPrecio={this.onBlurInputPrecio}
                                 onBlurInputCantidad={this.onBlurCantidad}
+                                onBlurPrecioVenta={this.onBlurInputPrecio}
                             />
                         </div>
 
