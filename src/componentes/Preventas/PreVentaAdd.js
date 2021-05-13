@@ -860,6 +860,15 @@ class PreVentaAdd extends React.Component {
 
     async findPrecioUnitario(item, value, precioSelectedText) {
         this.setState({load: true});
+        let estadoVenta = await this.estadoVenta(this.state.newPreventaId);
+        if (estadoVenta === "CANCELADA")
+            this.generarOtraVenta(this.state.newPreventaId);
+        else
+            this.selectPrecioChange(item, value, precioSelectedText)
+        this.setState({load: false});
+    }
+
+    async selectPrecioChange(item, value, precioSelectedText) {
         const tipoStock = this.state.checkfiltroTipoStock ? TIPO_STOCK.CON_COMPROBANTE : TIPO_STOCK.SIN_COMPROBANTE;
 
         let listaItems = [...this.state.detalles]
@@ -885,7 +894,6 @@ class PreVentaAdd extends React.Component {
         await this.ActualizarDetallePreventa(listaItems[key])
 
         this.getProductos(tipoStock, this.state.buscar);
-        this.setState({load: false});
     }
 
     InputPrecioVentaChange = async (event, item) => {
