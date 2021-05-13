@@ -646,7 +646,6 @@ class PreVentaAdd extends React.Component {
         }
     }
 
-
     async RemoveProductoInList(item) {
         this.setState({load: true});
         const tipoStock = this.state.checkfiltroTipoStock ? TIPO_STOCK.CON_COMPROBANTE : TIPO_STOCK.SIN_COMPROBANTE;
