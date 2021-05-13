@@ -174,7 +174,7 @@ class MovimientoAlmacenEditar extends React.Component {
 
     TributosInProductos = async (detalle) => {
         let newDetalle = [...detalle];
-        
+
         newDetalle.sort((a, b) => {
             if (a.IdDetalleMovimientosAlmacen <= b.IdDetalleMovimientosAlmacen)
                 return 1;
@@ -191,13 +191,17 @@ class MovimientoAlmacenEditar extends React.Component {
         this.calcularTotales(newDetalle)
     }
 
-    listaProductos = async () => {
+    listaProductos = async (idTipoDoc = null) => {
         this.setState({loading: true, error: null});
+        const tipoDoc =
+            idTipoDoc ? this.state.dataTipoDocumentoSunat.find(s => String(s.IdTipoDocumentoSunat) === String(idTipoDoc)) :
+                this.state.dataTipoDocumentoSunat.find(s => s.IdTipoDocumentoSunat === this.state.form.IdTipoDocumentoSunat)
+
         try {
-            const response = await fetch(`/api/ordenescompra/listprod/382`, []);
+            const response = await fetch(`/api/ordenescompra/listprod/382?tipoDoc=${tipoDoc.Codigo}`, []);
             const data = await response.json();
             this.setState({
-                loading: this.props.accion === 'Editar' ? true : false,
+                loading: false,
                 dataListaProductos: data[0],
             });
         } catch (error) {
@@ -256,7 +260,7 @@ class MovimientoAlmacenEditar extends React.Component {
                     Total: obj[1][0].Total,
                     nroSerie: serie
                 }
-            });
+            }, () => this.listaProductos(obj[1][0].IdTipoDocumentoSunat));
 
 
         } catch (error) {
@@ -486,6 +490,8 @@ class MovimientoAlmacenEditar extends React.Component {
                 IdTipoDocumentoSunat: parseInt(e.target.value),
             }
         });
+
+        this.listaProductos(parseInt(e.target.value));
     }
 
     handleChangeProveedor = async (e) => {
