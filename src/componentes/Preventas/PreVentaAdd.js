@@ -688,19 +688,21 @@ class PreVentaAdd extends React.Component {
         const key = listaItems.indexOf(item)
 
         if (listaItems[key].Cantidad > 1) {
-            listaItems[key].Cantidad--
+            let estadoVenta = await this.estadoVenta(this.state.newPreventaId);
+            if (estadoVenta === "CANCELADA")
+                this.generarOtraVenta(this.state.newPreventaId);
+            else {
+                listaItems[key].Cantidad--
+                listaItems[key].Total = listaItems[key].Cantidad * listaItems[key].PrecioVenta
 
-            listaItems[key].Total = listaItems[key].Cantidad * listaItems[key].PrecioVenta
-            this.setState({detalles: listaItems})
-
-            await this.montoTotalDetalle(listaItems)
-            await this.ActualizarPreventaMontoInDB(); //dentro de monto total detalle
-            await this.ActualizarDetallePreventa(item)
-            await this.ActualizarStockComprometidoPreventa(item, -1)
-
-            this.getProductos(tipoStock, this.state.buscar);
+                this.setState({detalles: listaItems})
+                await this.montoTotalDetalle(listaItems)
+                await this.ActualizarPreventaMontoInDB();
+                await this.ActualizarDetallePreventa(item)
+                await this.ActualizarStockComprometidoPreventa(item, -1)
+                this.getProductos(tipoStock, this.state.buscar);
+            }
         }
-
         this.setState({load: false});
     }
 
