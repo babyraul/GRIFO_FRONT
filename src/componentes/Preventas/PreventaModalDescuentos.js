@@ -24,6 +24,7 @@ class PreventaModalDescuentos extends React.Component{
                         max="999999.999999"
                         value={this.props.ItemDescuento.Descuento}
                         onChange={e => this.props.DescuentoChange(e, this.props.ItemDescuento)}
+                        onClick={e => e.target.select()}
                         autoFocus
                     />
                 </div>
