@@ -619,6 +619,7 @@ class PreVentaAdd extends React.Component {
                     PrecioMenor: FindPrecioMenor([], dp),
                     precioMayor: getPrecioPorMayor([], dp),
                     checked: _.isNumber(dp.checked) ? dp.checked : 0,
+                    oldPrecios: dp.oldPrecios
                 }))
                 detsProd.push({
                     ...item,
@@ -634,6 +635,7 @@ class PreVentaAdd extends React.Component {
                     PrecioMenor: FindPrecioMenor([], item),
                     precioMayor: getPrecioPorMayor([], item),
                     checked: _.isNumber(item.checked) ? item.checked : 0,
+                    oldPrecios: [item.Precio]
                 })
                 this.setState({detalles: detsProd})
 
@@ -908,6 +910,8 @@ class PreVentaAdd extends React.Component {
         const value = val;
         const itemcalculo = this.getItemCalculo(item);
 
+        listaItems[key].oldPrecios.push(listaItems[key].PrecioVenta);
+
         if (listaItems[key].Tributos.includes(TRIBUTO.ICBPER)) {
             if (value >= ICBPER) {
                 listaItems[key].PrecioVenta = value
@@ -951,7 +955,8 @@ class PreVentaAdd extends React.Component {
                 text: `El precio ingresado es menor al precio de costo`,
                 timeout: 1500
             }).show()
-            this.precioVentaChange(item.PrecioCosto, item)
+            let precio = item.oldPrecios.reverse().find(g => Number(g) >= Number(item.PrecioCosto));
+            this.precioVentaChange(precio || 0, item)
         } else {
             this.setState({load: true});
             const tipoStock = this.state.checkfiltroTipoStock ? TIPO_STOCK.CON_COMPROBANTE : TIPO_STOCK.SIN_COMPROBANTE;
@@ -959,9 +964,9 @@ class PreVentaAdd extends React.Component {
             if (estadoVenta === "CANCELADA")
                 await this.generarOtraVenta(this.state.newPreventaId);
             else {
-                await this.montoTotalDetalle(this.state.detalles);
                 await this.ActualizarPreventaMontoInDB();
                 await this.ActualizarDetallePreventa(item);
+                this.montoTotalDetalle(this.state.detalles)
                 this.getProductos(tipoStock, this.state.buscar);
             }
             this.setState({load: false});
@@ -1101,7 +1106,8 @@ class PreVentaAdd extends React.Component {
                     PrecioCosto: GetPrecioCosto([], dp),
                     PrecioMenor: FindPrecioMenor([], dp),
                     checked: dp.Gratuito === 1,
-                    IdUnidad: dp.IdUnidad
+                    IdUnidad: dp.IdUnidad,
+                    oldPrecios: [dp.PrecioVenta]
                 }))
                 this.setState({detalles: detsProd})
                 await this.montoTotalDetalle(detsProd)
@@ -1408,6 +1414,7 @@ class PreVentaAdd extends React.Component {
                 await this.ActualizarPreventaMontoInDB();
                 await this.ActualizarDetallePreventa(item)
                 await this.ActualizarStockComprometidoPreventa(item, Number(variacionStock), true)
+                await this.montoTotalDetalle(this.state.detalles)
                 this.getProductos(tipoStock, this.state.buscar);
             }
         }
