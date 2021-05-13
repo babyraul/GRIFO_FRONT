@@ -1185,13 +1185,26 @@ class PreVentaEdit extends React.Component {
     }
 
     InputPrecioVentaChange = async (event, item) => {
-        const tipoStock = this.state.checkfiltroTipoStock ? TIPO_STOCK.CON_COMPROBANTE : TIPO_STOCK.SIN_COMPROBANTE;
+        this.precioChangeWrapper(event.target.value, item);
+    }
+
+    async precioChangeWrapper(val, item) {
         this.setState({load: true});
+        let estadoVenta = await this.estadoVenta(this.state.IdPreventa);
+        if (estadoVenta === "CANCELADA")
+            await this.generarOtraVenta(this.state.IdPreventa);
+        else
+            await this.precioVentaChange(val, item)
+        this.setState({load: false});
+    }
+
+    async precioVentaChange(val, item) {
+        const tipoStock = this.state.checkfiltroTipoStock ? TIPO_STOCK.CON_COMPROBANTE : TIPO_STOCK.SIN_COMPROBANTE;
 
         const listaItems = [...this.state.detalles]
         const key = listaItems.indexOf(item)
 
-        const {value} = event.target;
+        const value = val;
 
         if (value < listaItems[key].PrecioCosto) {
             item.mensaje = `PRECIO INGRESADO ${item.PrecioVenta} ES MENOR AL PRECIO DE COSTO DEL PRODUCTO ${item.PrecioCosto}`
@@ -1275,7 +1288,6 @@ class PreVentaEdit extends React.Component {
             }
         }
 
-        this.setState({load: false});
     }
 
     DescuentoChange = async (event, item) => {

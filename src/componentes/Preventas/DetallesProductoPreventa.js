@@ -130,6 +130,7 @@ export default class DetallesProductoPreventa extends React.Component {
                                                     onChange={e => this.props.InputPrecioVentaChange(e, det)}
                                                     name="PrecioVenta"
                                                     className="inputPrecioVentaDet"
+                                                    onBlur={e => this.props.onBlurPrecioVenta(e, det)}
                                                 />
                                             </div>
 

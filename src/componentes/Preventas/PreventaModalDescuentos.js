@@ -25,7 +25,7 @@ class PreventaModalDescuentos extends React.Component{
                         value={this.props.ItemDescuento.Descuento}
                         onChange={e => this.props.DescuentoChange(e, this.props.ItemDescuento)}
                         onClick={e => e.target.select()}
-                        autoFocus
+                        onBlur={e => this.props.onBlurDescuento(e, this.props.ItemDescuento)}
                     />
                 </div>
                 <div className="row form-group col-12">
