@@ -14,7 +14,7 @@ import {
     TIPO_STOCK,
     ESTADO_PREVENTA,
     RUC,
-    VALE, calcularTotales,
+    VALE, calcularTotales, decimalAdjust as cDeficalAdjust,
 } from "../../Global";
 import jsPDF from "jspdf";
 import {Redirect} from "react-router-dom";
@@ -219,7 +219,7 @@ class Pagos extends Component {
             Total: extractTwoDecimalsForNumber(totales.totalRedondeado - Descuento),
             TotalInafectas: extractTwoDecimalsForNumber(totales.inafectos),
             TotalExoneradas: extractTwoDecimalsForNumber(totales.exonerados),
-            TotalGravadas: extractTwoDecimalsForNumber(totales.gravados),
+            TotalGravadas: cDeficalAdjust('floor', totales.gravados, -3),
             TotalIGV: extractTwoDecimalsForNumber(totales.gravados * 0.18),
             TotalICBPER: extractTwoDecimalsForNumber(totales.icbper),
             Gratuitas: extractTwoDecimalsForNumber(totales.gratuitos),

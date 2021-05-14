@@ -300,7 +300,7 @@ class PreVentaEdit extends React.Component {
     montoTotalDetalle = async (items) => {
         const totales = calcularTotales([...items]);
         this.setState({
-            Gravado: decimalAdjust('floor', totales.gravados, -1),
+            Gravado: decimalAdjust('floor', totales.gravados, -3),
             Inafecto: extractTwoDecimalsForNumber(totales.inafectos),
             Exonerado: extractTwoDecimalsForNumber(totales.exonerados),
             IGVPreventa: extractTwoDecimalsForNumber(totales.gravados * 0.18),
