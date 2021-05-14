@@ -219,7 +219,7 @@ class Pagos extends Component {
             Total: extractTwoDecimalsForNumber(totales.totalRedondeado - Descuento),
             TotalInafectas: extractTwoDecimalsForNumber(totales.inafectos),
             TotalExoneradas: extractTwoDecimalsForNumber(totales.exonerados),
-            TotalGravadas: cDeficalAdjust('floor', totales.gravados, -3),
+            TotalGravadas: extractTwoDecimalsForNumber(cDeficalAdjust('floor', totales.gravados, -3)),
             TotalIGV: extractTwoDecimalsForNumber(totales.gravados * 0.18),
             TotalICBPER: extractTwoDecimalsForNumber(totales.icbper),
             Gratuitas: extractTwoDecimalsForNumber(totales.gratuitos),

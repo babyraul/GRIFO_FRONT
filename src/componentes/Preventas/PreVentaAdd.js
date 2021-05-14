@@ -1019,7 +1019,7 @@ class PreVentaAdd extends React.Component {
         const totales = calcularTotales(itemsTmp);
 
         this.setState({
-            Gravado: decimalAdjust('floor', totales.gravados, -3),
+            Gravado: extractTwoDecimalsForNumber(decimalAdjust('floor', totales.gravados, -3)),
             Inafecto: extractTwoDecimalsForNumber(totales.inafectos),
             Exonerado: extractTwoDecimalsForNumber(totales.exonerados),
             IGVPreventa: extractTwoDecimalsForNumber(totales.gravados * 0.18),
@@ -1272,6 +1272,10 @@ class PreVentaAdd extends React.Component {
 
     async estadoVenta(idPreventa) {
         let res = await fetch(`/api/preVentas/status-preventa?idPreventa=${idPreventa}`);
+        if (res.status === 404) {
+            window.localStorage.clear();
+            window.location.reload();
+        }
         let json = await res.json();
         return json.Estado;
     }

@@ -300,7 +300,7 @@ class PreVentaEdit extends React.Component {
     montoTotalDetalle = async (items) => {
         const totales = calcularTotales([...items]);
         this.setState({
-            Gravado: decimalAdjust('floor', totales.gravados, -3),
+            Gravado: extractTwoDecimalsForNumber(decimalAdjust('floor', totales.gravados, -3)),
             Inafecto: extractTwoDecimalsForNumber(totales.inafectos),
             Exonerado: extractTwoDecimalsForNumber(totales.exonerados),
             IGVPreventa: extractTwoDecimalsForNumber(totales.gravados * 0.18),
@@ -1387,6 +1387,10 @@ class PreVentaEdit extends React.Component {
     async estadoVenta(idPreventa) {
         let res = await fetch(`/api/preVentas/status-preventa?idPreventa=${idPreventa}`);
         let json = await res.json();
+        if (res.status === 404) {
+            window.localStorage.clear();
+            window.location.reload();
+        }
         return json.Estado;
     }
 
