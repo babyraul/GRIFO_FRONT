@@ -24,7 +24,6 @@ import {
     notificationDescuentoMayorTotal,
     notificationFacturaRUC,
     notificationNoHayProducto,
-    notificationPrecioCosto,
     notificationPrecioMenorAICBPER,
     notificationPreventaVacia,
     notificationProdValeInDetalle,
@@ -590,7 +589,7 @@ class PreVentaAdd extends React.Component {
     async addProdInList(item) {
         const tipoStock = this.state.checkfiltroTipoStock ? TIPO_STOCK.CON_COMPROBANTE : TIPO_STOCK.SIN_COMPROBANTE;
         $("#InputBuscarProd").focus();
-        const Stock = item.stock;
+        const Stock = item.stock ? item.stock : item.Stock;
         let detalles = [...this.state.detalles];
         if (Stock >= 1 || this.state.VenderConStock === 1) {
             let itemFounded = detalles.find(i => (i.IdPresentacion === item.IdPresentacion));
@@ -674,7 +673,7 @@ class PreVentaAdd extends React.Component {
         this.setState({load: true});
         const tipoStock = this.state.checkfiltroTipoStock ? TIPO_STOCK.CON_COMPROBANTE : TIPO_STOCK.SIN_COMPROBANTE;
 
-        const Stock = item.stock
+        const Stock = item.stock ? item.stock : item.Stock;
 
         if (Stock >= 1 || this.state.VenderConStock === 1) {
             let estadoVenta = await this.estadoVenta(this.state.newPreventaId);
@@ -767,7 +766,7 @@ class PreVentaAdd extends React.Component {
     }
 
     InputCantidadDetalleChange = async (event, item) => {
-        const Stock = item.stock;
+        const Stock = item.stock ? item.stock : item.Stock;
         const listaItems = [...this.state.detalles]
         const key = listaItems.indexOf(item)
         const {value} = event.target;
@@ -1402,7 +1401,7 @@ class PreVentaAdd extends React.Component {
 
     async onBlurCantidad(e, item) {
         this.setState({load: true});
-        const Stock = item.stock;
+        const Stock = item.stock ? item.stock : item.Stock;
         const tipoStock = this.state.checkfiltroTipoStock ? TIPO_STOCK.CON_COMPROBANTE : TIPO_STOCK.SIN_COMPROBANTE;
         let variacionStock;
         const {value} = e.target;

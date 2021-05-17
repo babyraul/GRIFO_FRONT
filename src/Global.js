@@ -214,7 +214,7 @@ export function calcularTotales(items) {
         icbper,
         total,
         totalRedondeado,
-        redondeo,
+        redondeo
     }
 }
 

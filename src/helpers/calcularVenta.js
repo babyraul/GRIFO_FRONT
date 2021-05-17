@@ -82,15 +82,12 @@ export function extractTwoDecimalsForNumber(number, cant = 2) {
 
             decimalPart = decimalPart.substr(0, cant);
 
-            if (decimalPart.endsWith("9") || decimalPart.endsWith("99"))
-                return Number(Number(normalPart + "." + decimalPart).toFixed(1));
             return Number(normalPart + "." + decimalPart);
         }
         return Number(numberStr)
     }
     return number;
 }
-
 
 
 function numbersFactory(cant, number) {

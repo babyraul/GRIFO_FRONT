@@ -1267,8 +1267,6 @@ class PreVentaEdit extends React.Component {
                 }
             }).then(res => res.json())
                 .then(data => {
-                    /*TRAE EL NUEVO IDDETALLEPREVENTA, RESULTADO DEL STOREDPROCEDURE*/
-                    //console.log("asddsa",data)
                     item.IdDetallePreventa = data
                     this.setState(this.state.detallePreventa)
                 })
@@ -1281,8 +1279,6 @@ class PreVentaEdit extends React.Component {
                 error: error
             });
         }
-
-
     }
 
     RemoveDetallePreVenta = async item => {
