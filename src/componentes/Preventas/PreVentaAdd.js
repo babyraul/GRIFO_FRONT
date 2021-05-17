@@ -623,8 +623,8 @@ class PreVentaAdd extends React.Component {
                 detsProd.push({
                     ...item,
                     Cantidad: 1,
-                    PrecioVenta: item.Precio,
-                    Total: item.Precio,
+                    PrecioVenta: item.precio ? item.precio : item.Precio,
+                    Total: item.precio ? item.precio : item.Precio,
                     mensaje: "",
                     IdDetallePreventa: "",
                     Tributos: item.Tributos,
