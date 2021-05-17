@@ -390,7 +390,7 @@ async function printTicket(DetallesVenta, Venta) {
         const FirmaStyle = new Style(6, "normal", 1);
         const FirmaSection = new Section(
             doc,
-            9,
+            9.5,
             LetrasSection.y + 50,
             FirmaStyle,
             70
