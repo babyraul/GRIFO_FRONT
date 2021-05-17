@@ -794,14 +794,14 @@ class PreVentaEdit extends React.Component {
     async addProdInList(item) {
         const tipoStock = this.state.checkfiltroTipoStock ? TIPO_STOCK.CON_COMPROBANTE : TIPO_STOCK.SIN_COMPROBANTE;
         $("#InputBuscarProd").focus();
-        const Stock = item.stock;
+        const Stock = item.stock ? item.stock : item.Stock;
         let detalles = [...this.state.detalles];
         if (Stock >= 1 || this.state.VenderConStock === 1) {
             let itemFounded = detalles.find(i => (i.IdPresentacion === item.IdPresentacion));
             if (itemFounded) {
                 itemFounded.Cantidad++
                 FindPrecioPorMayor([], itemFounded)
-                itemFounded.Total = itemFounded.Cantidad * itemFounded.PrecioVenta
+                itemFounded.Total = decimalAdjust('floor', itemFounded.Cantidad * itemFounded.PrecioVenta, -2)
                 this.setState({detalles: detalles})
 
                 await this.montoTotalDetalle(detalles)
@@ -880,7 +880,7 @@ class PreVentaEdit extends React.Component {
         this.setState({load: true});
         const tipoStock = this.state.checkfiltroTipoStock ? TIPO_STOCK.CON_COMPROBANTE : TIPO_STOCK.SIN_COMPROBANTE;
 
-        const Stock = item.stock
+        const Stock = item.stock ? item.stock : item.Stock;
         if (Stock >= 1 || this.state.VenderConStock === 1) {
             let estadoVenta = await this.estadoVenta(this.state.IdPreventa);
             if (estadoVenta === "CANCELADA")
@@ -889,7 +889,7 @@ class PreVentaEdit extends React.Component {
                 const listaItems = [...this.state.detalles]
                 const key = listaItems.indexOf(item)
                 listaItems[key].Cantidad++
-                listaItems[key].Total = listaItems[key].Cantidad * listaItems[key].PrecioVenta
+                listaItems[key].Total = decimalAdjust('floor', listaItems[key].Cantidad * listaItems[key].PrecioVenta, -2)
                 this.setState({detalles: listaItems})
 
                 await this.montoTotalDetalle(listaItems)
@@ -917,7 +917,7 @@ class PreVentaEdit extends React.Component {
                 await this.generarOtraVenta(this.state.IdPreventa);
             else {
                 listaItems[key].Cantidad--
-                listaItems[key].Total = listaItems[key].Cantidad * listaItems[key].PrecioVenta
+                listaItems[key].Total = decimalAdjust('floor', listaItems[key].Cantidad * listaItems[key].PrecioVenta, -2)
 
                 this.setState({detalles: listaItems})
                 await this.montoTotalDetalle(listaItems)
@@ -982,7 +982,7 @@ class PreVentaEdit extends React.Component {
         newItem.Precio = precio ? precio.Precio : 0
         newItem.PrecioVenta = precio ? precio.Precio : 0
         newItem.ValorUnitario = precio ? precio.ValorUnitario : 0;
-        newItem.Total = newItem.PrecioVenta * listaItems[key].Cantidad
+        newItem.Total = decimalAdjust('floor', newItem.PrecioVenta * listaItems[key].Cantidad, -2)
         newItem.PrecioReferencial = parseFloat(newItem.PrecioVenta)
 
         listaItems[key] = newItem;
@@ -1007,7 +1007,7 @@ class PreVentaEdit extends React.Component {
         if (item.PrecioVenta < item.PrecioCosto) {
             item.mensaje = `PRECIO INGRESADO ${item.PrecioVenta} ES MENOR AL PRECIO DE COSTO DEL PRODUCTO ${item.PrecioCosto}`
             item.PrecioVenta = Math.round(item.PrecioCosto * 100) / 100
-            item.Total = item.PrecioVenta * item.Cantidad - item.Descuento
+            item.Total = decimalAdjust('floor', item.PrecioVenta * item.Cantidad - item.Descuento, -2)
 
             notificationPrecioCosto(item)
             item.mensaje = ""
@@ -1035,7 +1035,7 @@ class PreVentaEdit extends React.Component {
                     item.ValorUnitario = setValorUnitario(itemcalculo)
 
                     if (item.mensaje === "") {
-                        item.Total = item.PrecioVenta * item.Cantidad - item.Descuento
+                        item.Total = decimalAdjust('floor', item.PrecioVenta * item.Cantidad - item.Descuento, -2)
 
                         detsVenta[indexItem] = item;
                         this.setState({detalles: detsVenta})
@@ -1072,7 +1072,7 @@ class PreVentaEdit extends React.Component {
                     item.ValorUnitario = setValorUnitario(itemcalculo)
 
                     if (item.mensaje === "") {
-                        item.Total = item.PrecioVenta * item.Cantidad - item.Descuento
+                        item.Total = decimalAdjust('floor', item.PrecioVenta * item.Cantidad - item.Descuento, -2)
 
                         detsVenta[indexItem] = item;
 
@@ -1094,7 +1094,7 @@ class PreVentaEdit extends React.Component {
     }
 
     InputCantidadDetalleChange = async (event, item) => {
-        const Stock = item.stock;
+        const Stock = item.stock ? item.stock : item.Stock;
         const listaItems = [...this.state.detalles]
         const key = listaItems.indexOf(item)
         const {value} = event.target;
@@ -1109,7 +1109,7 @@ class PreVentaEdit extends React.Component {
                     listaItems[key].Cantidad = listaItems[key].IdUnidad === 58 || listaItems[key].IdUnidad === 59 ?
                         Math.floor(value) : value;
 
-                    listaItems[key].Total = listaItems[key].Cantidad * listaItems[key].PrecioVenta - listaItems[key].Descuento
+                    listaItems[key].Total = decimalAdjust('floor', listaItems[key].Cantidad * listaItems[key].PrecioVenta - listaItems[key].Descuento, -2)
                     this.setState({detalles: listaItems});
                     await this.montoTotalDetalle(listaItems);
 
@@ -1168,7 +1168,7 @@ class PreVentaEdit extends React.Component {
             if (value >= ICBPER) {
                 listaItems[key].PrecioVenta = value
                 listaItems[key].ValorUnitario = setValorUnitario(itemcalculo)
-                listaItems[key].Total = listaItems[key].PrecioVenta * listaItems[key].Cantidad - listaItems[key].Descuento
+                listaItems[key].Total = decimalAdjust('floor', listaItems[key].PrecioVenta * listaItems[key].Cantidad - listaItems[key].Descuento, -2)
                 this.setState({detalles: listaItems})
             } else {
                 notificationPrecioMenorAICBPER()
@@ -1177,7 +1177,7 @@ class PreVentaEdit extends React.Component {
             if (value >= 0) {
                 listaItems[key].PrecioVenta = value
                 listaItems[key].ValorUnitario = setValorUnitario(itemcalculo)
-                listaItems[key].Total = value * listaItems[key].Cantidad - listaItems[key].Descuento
+                listaItems[key].Total = decimalAdjust('floor', value * listaItems[key].Cantidad - listaItems[key].Descuento, -2)
                 this.setState({detalles: listaItems})
             } else {
                 listaItems[key].PrecioVenta = value
@@ -1207,13 +1207,13 @@ class PreVentaEdit extends React.Component {
         if (listaItems[key].Gratuito === 0) {
             if (value < 0 || value === "") {
                 listaItems[key].Descuento = 0
-                listaItems[key].Total = listaItems[key].PrecioVenta * listaItems[key].Cantidad - listaItems[key].Descuento
+                listaItems[key].Total = decimalAdjust('floor', listaItems[key].PrecioVenta * listaItems[key].Cantidad - listaItems[key].Descuento, -2)
                 this.setState({detalles: listaItems})
                 await this.montoTotalDetalle(listaItems)
             } else {
                 if (variacionDescuento <= listaItems[key].Total) {
                     listaItems[key].Descuento = value
-                    listaItems[key].Total = listaItems[key].PrecioVenta * listaItems[key].Cantidad - value
+                    listaItems[key].Total = decimalAdjust('floor', listaItems[key].PrecioVenta * listaItems[key].Cantidad - value, -2)
                     this.setState({detalles: listaItems})
                     await this.montoTotalDetalle(listaItems)
                 } else {
@@ -1558,7 +1558,7 @@ class PreVentaEdit extends React.Component {
 
     async onBlurCantidad(e, item) {
         this.setState({load: true});
-        const Stock = item.stock;
+        const Stock = item.stock ? item.stock : item.Stock;
         const tipoStock = this.state.checkfiltroTipoStock ? TIPO_STOCK.CON_COMPROBANTE : TIPO_STOCK.SIN_COMPROBANTE;
         let variacionStock;
         const {value} = e.target;
@@ -1685,7 +1685,6 @@ class PreVentaEdit extends React.Component {
                                 RemoveProductoInList={this.RemoveProductoInList}
                                 handleOpenModalDescuento={this.handleOpenModalDescuento}
                                 setActiveInput={this.setActiveInput}
-                                FindPrecioCosto={this.FindPrecioCosto}
                                 onBlurInputCantidad={this.onBlurCantidad}
                                 onBlurPrecioVenta={this.onBlurInputPrecio}
                             />

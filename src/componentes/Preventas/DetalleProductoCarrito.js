@@ -127,7 +127,6 @@ class DetalleProductoCarrito extends React.Component {
                                                             name="PrecioVenta"
                                                             className="inputPrecioVentaDet"
                                                             onFocus={e => this.props.setActiveInput(e, DetItem, "PrecioVenta")}
-                                                            onBlur={() => this.props.FindPrecioCosto(DetItem)}
                                                         />
                                                     </div>
 
@@ -274,7 +273,7 @@ class DetalleProductoCarrito extends React.Component {
                                                             name="PrecioVenta"
                                                             className="inputPrecioVentaDet"
                                                             onFocus={e => this.props.setActiveInput(e, DetItem, "PrecioVenta")}
-                                                            onBlur={() => this.props.FindPrecioCosto(DetItem)}
+
                                                         />
                                                     </div>
 
