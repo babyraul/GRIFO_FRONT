@@ -1,4 +1,10 @@
-import {ICBPER as TasaICBPERGlobal, IGV as TasaIGVGlobal, IVAP as TasaIVAPGlobal, TRIBUTO} from "../Global";
+import {
+    decimalAdjust,
+    ICBPER as TasaICBPERGlobal,
+    IGV as TasaIGVGlobal,
+    IVAP as TasaIVAPGlobal,
+    TRIBUTO
+} from "../Global";
 
 export const setValorUnitario = (_item, TasaIGV = TasaIGVGlobal, TasaICBPER = TasaICBPERGlobal, TasaIVAP = TasaIVAPGlobal) => {
     const item = {..._item};
@@ -261,6 +267,12 @@ export const calcularVentaNormalizada = Venta => {
         ICBPER,
         Total,
     };
+}
+
+export function calcTotalDetVenta(cantidad, precio, descuento = 0, decimales = -3) {
+    let prVenta = -decimalAdjust('floor', precio, -2);
+    let total = Math.abs(decimalAdjust('floor', cantidad * prVenta, decimales));
+    return decimalAdjust('floor', total - descuento, decimales);
 }
 
 export const calcularVenta = _Venta => {
