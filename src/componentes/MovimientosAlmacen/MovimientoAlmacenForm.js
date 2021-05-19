@@ -19,6 +19,7 @@ import {
 } from '../Plantillas/Botones'
 import ProveedorNuevo from "../Proveedores/ProveedorNuevo";
 import ProveedoresListaSearch from "../Proveedores/ProveedoresListaSearch";
+import {decimalAdjust} from "../../Global";
 
 
 class MovimientoAlmacenForm extends React.Component {
@@ -325,13 +326,13 @@ class MovimientoAlmacenForm extends React.Component {
                                     handleEliminarItem={this.props.handleEliminarItem}
                                 />
                             </div>
-                            
+
                             <div className="form-row mt-1">
                                 <div className="col">
                                     <div className="card">
                                         <div className="card-body">
                                             <div className="d-flex justify-content-around p-2">
-                                                <p> {`Base: ${base.toFixed(2)}`} </p>
+                                                <p> {`Base: ${decimalAdjust('floor', base, -2)}`} </p>
                                                 <p> {`Total Exoneradas: ${totalExoneradas}`} </p>
                                                 <p> {`Total inafectas: ${totalInafectas}`} </p>
                                                 <p> {`IGV: ${igv.toFixed(2)}`} </p>
