@@ -280,6 +280,7 @@ class MovimientoAlmacenForm extends React.Component {
                                         max={10000}
                                         step={1}
                                         precision={5}
+                                        onClick={e => e.target.select()}
                                         onChange={this.props.handleChangePrecio}
                                         value={precioCosto}
                                     />
@@ -293,6 +294,7 @@ class MovimientoAlmacenForm extends React.Component {
                                         step={1}
                                         onChange={this.props.handleChangePrecioIgv}
                                         precision={5}
+                                        onClick={e => e.target.select()}
                                         value={precioCostoIgv}
                                     />
                                 </div>
@@ -306,6 +308,7 @@ class MovimientoAlmacenForm extends React.Component {
                                         step={1}
                                         precision={3}
                                         onChange={this.props.handleChangeCantidad}
+                                        onClick={e => e.target.select()}
                                         value={this.props.form.Cantidad}
                                     />
                                 </div>

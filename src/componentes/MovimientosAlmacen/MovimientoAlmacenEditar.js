@@ -655,7 +655,7 @@ class MovimientoAlmacenEditar extends React.Component {
             try {
                 const prod = this.state.dataListaProductos.find(i => String(i.IdPresentacion) === String(this.state.form.IdPresentacion));
                 const precio = prod.IdGrupoAfectacionIGV === EXONERADA || prod.IdGrupoAfectacionIGV === INAFECTA ? this.state.form.Precio : this.state.form.Precio * 1.18
-                
+
                 const config = {
                     method: 'POST',
                     headers: {
