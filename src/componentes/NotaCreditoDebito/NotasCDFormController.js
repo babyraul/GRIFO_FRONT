@@ -157,7 +157,7 @@ class NotasCDFormController extends React.Component {
 
     handleSubmit = async (e) => {
         if (this.state.form.SerieCE !== '' && this.state.form.NumeroCE !== ''
-            && this.state.form.IdRegistroVenta != null && _.isNumber(this.state.form.descuento)) {
+            && this.state.form.IdRegistroVenta != null && _.isNumber(Number(this.state.form.descuento))) {
             await this.crearNotaCD();
         } else {
             const r = this.props.accion === 'Nuevo' ? "Crear" : "Actualizar";

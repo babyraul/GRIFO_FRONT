@@ -68,6 +68,7 @@ class NotasCDListController extends React.Component {
 
             if (rpta.success) {
                 await this.getListaNotasCD(IdRegistroVentas)
+
                 if (rpta.message.envioOPER.message.codigo === '0') {
                     swal({
                         title: 'Envío Correcto',
