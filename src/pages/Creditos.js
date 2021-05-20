@@ -2,9 +2,10 @@ import React, {Component} from "react";
 import AsyncSelect from 'react-select/async';
 import moment from "moment";
 import Noty from "noty";
-import {VALE} from "../Global";
 import ReactTable from "react-table";
 import matchSorter from "match-sorter";
+import Modal from "../componentes/Modal";
+import FormPagoComprobante from "../componentes/Creditos/FormPagoComprobante";
 
 export default class Creditos extends Component {
 
@@ -15,8 +16,8 @@ export default class Creditos extends Component {
             fechaFin: moment(new Date()).format('YYYY-MM-DD'),
             cliente: {},
             isLoading: false,
-            tipoDoc: "1",
-            deudas: []
+            deudas: [],
+            isOpenPagoModal: false
         }
         this.searchClients = this.searchClients.bind(this);
         this.onChangeCliente = this.onChangeCliente.bind(this);
@@ -72,10 +73,7 @@ export default class Creditos extends Component {
     }
 
     async fetchDeudas() {
-        if (this.state.tipoDoc === "1")
-            await this.fetchDeudasBoletasYFacturas();
-        else {
-        }
+        await this.fetchDeudasBoletasYFacturas();
     }
 
     async fetchDeudasBoletasYFacturas() {
@@ -117,20 +115,7 @@ export default class Creditos extends Component {
                             loadOptions={this.searchClients}
                         />
                     </div>
-                    <div className="col-sm-auto">
-                        Tipo documento
-                    </div>
                     <div className="col-sm">
-                        <select className="form-control" value={this.state.tipoDoc}
-                                onChange={e => this.setState({tipoDoc: e.target.value})}>
-                            <option value="1">Facturas o boletas</option>
-                            <option value="0">Vales</option>
-                        </select>
-                    </div>
-                </div>
-
-                <div className="row mt-3">
-                    <div className="col-sm-12">
                         <button disabled={this.state.isLoading} onClick={this.buscarDeudas}
                                 className="btn btn-outline-primary">Buscar
                         </button>
@@ -206,14 +191,14 @@ export default class Creditos extends Component {
                                             width: "300",
                                             filterable: false,
                                             Cell: (d) => {
-                                                if (d.estado === "Anulado")
+                                                if (d.original.estado === "Anulado")
                                                     return "Sin opciones"
                                                 return (
                                                     <div>
                                                         <button className="btn btn-outline-secondary">Realizar pago
                                                         </button>
                                                         <button className="btn btn-outline-info">Detalles</button>
-                                                        <button className="btn btn-outline-info">Notas de crédito
+                                                        <button className="btn btn-outline-success">Notas de crédito
                                                         </button>
                                                     </div>
                                                 )
@@ -226,6 +211,13 @@ export default class Creditos extends Component {
                     </div>
                 </div>
 
+                <Modal
+                    isOpen={this.state.isOpenPagoModal}
+                    onClose={() => this.setState({isOpenPagoModal: false})}
+                    handleKeyUp={(e) => this.setState({isOpenPagoModal: e.key !== "Escape"})}
+                >
+                    <FormPagoComprobante/>
+                </Modal>
             </div>
         );
     }
