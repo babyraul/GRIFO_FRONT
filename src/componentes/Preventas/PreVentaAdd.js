@@ -776,8 +776,9 @@ class PreVentaAdd extends React.Component {
             Math.floor(value) - listaItems[key].Cantidad : value - listaItems[key].Cantidad;
 
         if (value > -0.1) {
-            if (Stock > variacionStock || this.state.VenderConStock === 1) {
+            if (Stock >= variacionStock || this.state.VenderConStock === 1) {
                 if (listaItems[key].Descuento <= (value * listaItems[key].PrecioVenta - listaItems[key].Descuento)) {
+
                     listaItems[key].Cantidad = listaItems[key].IdUnidad === 58 || listaItems[key].IdUnidad === 59 ?
                         Math.floor(value) : value;
                     FindPrecioPorMayor([], listaItems[key])
@@ -1243,7 +1244,6 @@ class PreVentaAdd extends React.Component {
             await this.continueSell(IdPreventa);
     }
 
-
     async generarOtraVenta(IdPreventa) {
         const generarOtra = await swal({
             title: "Ooops!",
@@ -1407,7 +1407,7 @@ class PreVentaAdd extends React.Component {
         const {value} = e.target;
         variacionStock = item.IdUnidad === 58 || item.IdUnidad === 59 ? Math.floor(value) : value;
 
-        if (value > -0.1 && (Stock > variacionStock || this.state.VenderConStock === 1)
+        if (value > -0.1 && (Stock >= variacionStock || this.state.VenderConStock === 1)
             && (item.Descuento <= (value * item.PrecioVenta - item.Descuento))) {
 
             let estadoVenta = await this.estadoVenta(this.state.newPreventaId);
@@ -1417,9 +1417,14 @@ class PreVentaAdd extends React.Component {
                 await this.ActualizarPreventaMontoInDB();
                 await this.ActualizarDetallePreventa(item)
                 await this.ActualizarStockComprometidoPreventa(item, Number(variacionStock), true)
-                await this.montoTotalDetalle(this.state.detalles)
                 this.getProductos(tipoStock, this.state.buscar);
             }
+        } else {
+            let detalles = [...this.state.detalles];
+            let tmpItem = detalles.find(d => String(d.IdPresentacion) === String(item.IdPresentacion))
+            tmpItem.Cantidad = 1
+            this.setState({detalles: detalles})
+            await this.montoTotalDetalle(detalles);
         }
         this.setState({load: false});
     }
