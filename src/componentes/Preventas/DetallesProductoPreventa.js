@@ -107,7 +107,6 @@ export default class DetallesProductoPreventa extends React.Component {
                                                     style={{backgroundColor: "rgb(53,96,90,0.18)"}}
                                                     step="1"
                                                     min="1"
-                                                    max="999999.999999"
                                                     name="Cantidad"
                                                     value={det.Cantidad}
                                                     className="inputCantidadDet"

@@ -335,7 +335,7 @@ class PreVentaAdd extends React.Component {
         try {
             const response = await fetch(`/api/preVentas/getConfEmpresa/${9}`);
             const data = await response.json();
-            this.setState({VenderConStock: data[0].Estado})
+            this.setState({VenderConStock: String(data[0].Estado) === "0"})
         } catch (error) {
             this.setState({loading: false, error: error});
         }
@@ -578,75 +578,72 @@ class PreVentaAdd extends React.Component {
     }
 
     AddProductoInList = async (item) => {
-        this.setState({load: true});
-        let estadoVenta = await this.estadoVenta(this.state.newPreventaId);
-        if (estadoVenta === "CANCELADA")
-            await this.generarOtraVenta(this.state.newPreventaId);
-        else
-            await this.addProdInList(item);
-        this.setState({load: false});
-    }
-
-    async addProdInList(item) {
         const tipoStock = this.state.checkfiltroTipoStock ? TIPO_STOCK.CON_COMPROBANTE : TIPO_STOCK.SIN_COMPROBANTE;
+        this.setState({load: true});
         $("#InputBuscarProd").focus();
-        const Stock = item.stock ? item.stock : item.Stock;
         let detalles = [...this.state.detalles];
-        if (Stock >= 1 || this.state.VenderConStock === 1) {
-            let itemFounded = detalles.find(i => (i.IdPresentacion === item.IdPresentacion));
-            if (itemFounded) {
-                itemFounded.Cantidad++
-                FindPrecioPorMayor([], itemFounded)
-                itemFounded.Total = calcTotalDetVenta(itemFounded.Cantidad, itemFounded.PrecioVenta);
-                this.setState({detalles: detalles})
+        let tmpDetails = [];
+        let itemFounded = detalles.find(i => (i.IdPresentacion === item.IdPresentacion));
+        const Stock = await this.getStock(item, itemFounded ? itemFounded.Cantidad + 1 : 1);
 
-                await this.montoTotalDetalle(detalles)
-                await this.ActualizarPreventaMontoInDB();
-                await this.ActualizarDetallePreventa(itemFounded)
-                await this.ActualizarStockComprometidoPreventa(item, 1)
-            } else {
-                let detsProd = detalles.map(dp => ({
-                    ...dp,
-                    Cantidad: dp.Cantidad,
-                    PrecioVenta: dp.PrecioVenta,
-                    Total: dp.Total,
-                    mensaje: dp.mensaje || "",
-                    IdDetallePreventa: dp.IdDetallePreventa,
-                    Tributos: dp.Tributos,
-                    PrecioEspecial: FindPrecioEspecial([], dp),
-                    PrecioFamiliar: FindPrecioFamiliar([], dp),
-                    PrecioCosto: GetPrecioCosto([], dp),
-                    PrecioMenor: FindPrecioMenor([], dp),
-                    precioMayor: getPrecioPorMayor([], dp),
-                    checked: _.isNumber(dp.checked) ? dp.checked : 0,
-                    oldPrecios: dp.oldPrecios
-                }))
-                FindPrecioPorMayor([], item)
-                detsProd.push({
-                    ...item,
-                    Cantidad: 1,
-                    PrecioVenta: item.PrecioVenta,
-                    Total: item.PrecioVenta,
-                    mensaje: "",
-                    IdDetallePreventa: "",
-                    Tributos: item.Tributos,
-                    PrecioEspecial: FindPrecioEspecial([], item),
-                    PrecioFamiliar: FindPrecioFamiliar([], item),
-                    PrecioCosto: GetPrecioCosto([], item),
-                    PrecioMenor: FindPrecioMenor([], item),
-                    precioMayor: getPrecioPorMayor([], item),
-                    checked: _.isNumber(item.checked) ? item.checked : 0,
-                    oldPrecios: [item.PrecioVenta]
-                })
-                this.setState({detalles: detsProd})
-                await this.montoTotalDetalle(detsProd)
-                await this.ActualizarPreventaMontoInDB();
-                await this.AddDetallePreVenta(detsProd[detsProd.length - 1])
-            }
-            this.getProductos(tipoStock, this.state.buscar)
-        } else {
+        if (this.state.VenderConStock && Stock < 0) {
             notificationStock0(item)
+            this.setState({load: false});
+            return;
         }
+
+        if (itemFounded) {
+            itemFounded.Cantidad++;
+            FindPrecioPorMayor([], itemFounded)
+            itemFounded.Total = calcTotalDetVenta(itemFounded.Cantidad, itemFounded.PrecioVenta);
+        } else {
+            tmpDetails = detalles.map(dp => ({
+                ...dp,
+                Cantidad: dp.Cantidad,
+                PrecioVenta: dp.PrecioVenta,
+                Total: dp.Total,
+                IdDetallePreventa: dp.IdDetallePreventa,
+                Tributos: dp.Tributos,
+                PrecioEspecial: FindPrecioEspecial([], dp),
+                PrecioFamiliar: FindPrecioFamiliar([], dp),
+                PrecioCosto: GetPrecioCosto([], dp),
+                PrecioMenor: FindPrecioMenor([], dp),
+                precioMayor: getPrecioPorMayor([], dp),
+                checked: _.isNumber(dp.checked) ? dp.checked : 0,
+                oldPrecios: dp.oldPrecios,
+            }))
+            FindPrecioPorMayor([], item)
+            tmpDetails.push({
+                ...item,
+                Cantidad: 1,
+                PrecioVenta: item.PrecioVenta,
+                Total: item.PrecioVenta,
+                IdDetallePreventa: "",
+                Tributos: item.Tributos,
+                PrecioEspecial: FindPrecioEspecial([], item),
+                PrecioFamiliar: FindPrecioFamiliar([], item),
+                PrecioCosto: GetPrecioCosto([], item),
+                PrecioMenor: FindPrecioMenor([], item),
+                precioMayor: getPrecioPorMayor([], item),
+                checked: _.isNumber(item.checked) ? item.checked : 0,
+                oldPrecios: [item.PrecioVenta],
+            })
+        }
+
+        let dets = itemFounded ? detalles : tmpDetails;
+        let targetItem = itemFounded ? itemFounded : tmpDetails[tmpDetails.length - 1];
+
+        if (itemFounded)
+            await this.ActualizarStockComprometidoPreventa(targetItem, 1)
+        else
+            await this.AddDetallePreVenta(targetItem)
+
+        await this.ActualizarPreventaMontoInDB();
+        await this.ActualizarDetallePreventa(targetItem)
+        this.setState({detalles: dets})
+        this.montoTotalDetalle(dets)
+        this.getProductos(tipoStock, this.state.buscar)
+        this.setState({load: false});
     }
 
     async RemoveProductoInList(item) {
@@ -766,39 +763,24 @@ class PreVentaAdd extends React.Component {
         }
     }
 
-    InputCantidadDetalleChange = async (event, item) => {
-        const Stock = item.stock ? item.stock : item.Stock;
-        const listaItems = [...this.state.detalles]
-        const key = listaItems.indexOf(item)
+    InputCantidadDetalleChange = (event, item) => {
+        const items = [...this.state.detalles]
+        const i = items.indexOf(item)
         const {value} = event.target;
-
-        let variacionStock = listaItems[key].IdUnidad === 58 || listaItems[key].IdUnidad === 59 ?
-            Math.floor(value) - listaItems[key].Cantidad : value - listaItems[key].Cantidad;
-
-        if (value > -0.1) {
-            if (Stock >= variacionStock || this.state.VenderConStock === 1) {
-                if (listaItems[key].Descuento <= (value * listaItems[key].PrecioVenta - listaItems[key].Descuento)) {
-
-                    listaItems[key].Cantidad = listaItems[key].IdUnidad === 58 || listaItems[key].IdUnidad === 59 ?
-                        Math.floor(value) : value;
-                    FindPrecioPorMayor([], listaItems[key])
-                    listaItems[key].Total = calcTotalDetVenta(listaItems[key].Cantidad, listaItems[key].PrecioVenta, listaItems[key].Descuento)
-                    this.setState({detalles: listaItems});
-                    await this.montoTotalDetalle(listaItems);
-
-                } else
-                    notificationDescuentoMayorTotal()
-
-            } else
-                notificationStock0(item)
-
+        if (value >= 0) {
+            items[i].Cantidad = items[i].IdUnidad === 58 || items[i].IdUnidad === 59 ? Math.floor(value) : value;
+            FindPrecioPorMayor([], items[i])
+            items[i].Total = calcTotalDetVenta(items[i].Cantidad, items[i].PrecioVenta, items[i].Descuento)
+            this.setState({detalles: items});
+            this.montoTotalDetalle(items);
         } else
             notificationCantidadNegativa()
-    };
+    }
+
 
     ActualizarDetallePreventa = async (item) => {
         try {
-            await fetch(`/api/preVentas/editDet/${item.IdDetallePreventa}`, {
+            let res = await fetch(`/api/preVentas/editDet/${item.IdDetallePreventa}`, {
                 method: "PUT",
                 body: JSON.stringify({
                     IdPreventa: this.state.newPreventaId,
@@ -818,13 +800,14 @@ class PreVentaAdd extends React.Component {
                     "Content-Type": "application/json"
                 }
             })
-                .then(res => res.json())
-                .then(() => this.setState({buscar: ""}))
-                .catch(err => {
-                    this.setState({
-                        error: err,
-                    });
-                })
+
+            if (res.status >= 400)
+                await this.generarOtraVenta(this.state.newPreventaId);
+            else {
+                let json = await res.json();
+                if (!json.status) await this.generarOtraVenta(this.state.newPreventaId);
+            }
+
         } catch (error) {
             this.setState({
                 loading: false,
@@ -839,7 +822,7 @@ class PreVentaAdd extends React.Component {
             item.stocks.find(i => i.IdTipoStock === TIPO_STOCK.SIN_COMPROBANTE_PREVENTA).IdStock;
 
         try {
-            await fetch(`/api/preVentas/editStockCompromPreV/${idStock}?idPreventa=${this.state.newPreventaId}&${setAll ? "setAll=1" : ""}`, {
+            let res = await fetch(`/api/preVentas/editStockCompromPreV/${idStock}?idPreventa=${this.state.newPreventaId}&${setAll ? "setAll=1" : ""}`, {
                 method: "PUT",
                 body: JSON.stringify({
                     variacionStock: variacionStock * item.TipoCambio
@@ -849,6 +832,12 @@ class PreVentaAdd extends React.Component {
                     "Content-Type": "application/json"
                 }
             })
+            if (res.status >= 400)
+                await this.generarOtraVenta(this.state.newPreventaId);
+            else {
+                let json = await res.json();
+                if (!json.status) await this.generarOtraVenta(this.state.newPreventaId);
+            }
         } catch (error) {
             this.setState({
                 loading: false,
@@ -1032,7 +1021,7 @@ class PreVentaAdd extends React.Component {
 
     async ActualizarPreventaMontoInDB() {
         try {
-            await fetch(`/api/preVentas/PreventaUpdateMonto/${this.state.newPreventaId}`, {
+            let res = await fetch(`/api/preVentas/PreventaUpdateMonto/${this.state.newPreventaId}`, {
                 method: "PUT",
                 body: JSON.stringify({
                     Total: this.state.totalMonto
@@ -1042,8 +1031,14 @@ class PreVentaAdd extends React.Component {
                     "Content-Type": "application/json"
                 }
             })
-                .then(res => res.json())
-                .catch(err => this.setState({loading: false, error: err}))
+
+            if (res.status >= 400)
+                await this.generarOtraVenta(this.state.newPreventaId);
+            else {
+                let json = await res.json();
+                if (!json.status) await this.generarOtraVenta(this.state.newPreventaId);
+            }
+
         } catch (error) {
             this.setState({loading: false, error: error});
         }
@@ -1107,7 +1102,8 @@ class PreVentaAdd extends React.Component {
                     PrecioMenor: FindPrecioMenor([], dp),
                     checked: dp.Gratuito === 1,
                     IdUnidad: dp.IdUnidad,
-                    oldPrecios: []
+                    oldPrecios: [],
+                    oldCants: [],
                 }))
                 await this.montoTotalDetalle(detsProd)
                 this.setState({detalles: detsProd})
@@ -1159,7 +1155,7 @@ class PreVentaAdd extends React.Component {
 
     AddDetallePreVenta = async (item) => {
         try {
-            await fetch("/api/preVentas/addDetalle", {
+            let res = await fetch("/api/preVentas/addDetalle", {
                 method: "POST",
                 body: JSON.stringify({
                     IdPreventa: this.state.newPreventaId,
@@ -1179,20 +1175,22 @@ class PreVentaAdd extends React.Component {
                     Accept: "application/json",
                     "Content-Type": "application/json"
                 }
-            }).then(res => res.json())
-                .then(data => {
-                    item.IdDetallePreventa = data
+            })
+
+            if (res.status >= 400)
+                await this.generarOtraVenta(this.state.newPreventaId);
+            else {
+                let json = await res.json();
+                if (json.status) {
+                    item.IdDetallePreventa = json.respuesta;
                     let detsItem = [...this.state.detalles];
                     let index = detsItem.indexOf(detsItem);
                     detsItem[index] = item
                     this.setState({detalles: detsItem})
-                })
-                .then(() => this.setState({buscar: ""}))
-                .then(async () => await this.ActualizarStockComprometidoPreventa(item, 1))
-                .catch(err => this.setState({
-                    loading: false,
-                    error: err
-                }));
+                    await this.ActualizarStockComprometidoPreventa(item, 1)
+                } else
+                    await this.generarOtraVenta(this.state.newPreventaId);
+            }
         } catch (error) {
             this.setState({
                 loading: false,
@@ -1401,32 +1399,33 @@ class PreVentaAdd extends React.Component {
 
     async onBlurCantidad(e, item) {
         this.setState({load: true});
-        const Stock = item.stock ? item.stock : item.Stock;
-        const tipoStock = this.state.checkfiltroTipoStock ? TIPO_STOCK.CON_COMPROBANTE : TIPO_STOCK.SIN_COMPROBANTE;
-        let variacionStock;
+        const items = [...this.state.detalles]
+        const i = items.indexOf(item)
         const {value} = e.target;
-        variacionStock = item.IdUnidad === 58 || item.IdUnidad === 59 ? Math.floor(value) : value;
+        let variacionStock = item.IdUnidad === 58 || item.IdUnidad === 59 ? Math.floor(value) : value;
+        const Stock = await this.getStock(item, variacionStock);
+        const tipoStock = this.state.checkfiltroTipoStock ? TIPO_STOCK.CON_COMPROBANTE : TIPO_STOCK.SIN_COMPROBANTE;
 
-        if (value > -0.1 && (Stock >= variacionStock || this.state.VenderConStock === 1)
-            && (item.Descuento <= (value * item.PrecioVenta - item.Descuento))) {
+        variacionStock = this.state.VenderConStock ? (Stock >= 0 ? variacionStock : 1) : variacionStock;
 
-            let estadoVenta = await this.estadoVenta(this.state.newPreventaId);
-            if (estadoVenta === "CANCELADA")
-                await this.generarOtraVenta(this.state.newPreventaId);
-            else {
-                await this.ActualizarPreventaMontoInDB();
-                await this.ActualizarDetallePreventa(item)
-                await this.ActualizarStockComprometidoPreventa(item, Number(variacionStock), true)
-                this.getProductos(tipoStock, this.state.buscar);
-            }
-        } else {
-            let detalles = [...this.state.detalles];
-            let tmpItem = detalles.find(d => String(d.IdPresentacion) === String(item.IdPresentacion))
-            tmpItem.Cantidad = 1
-            this.setState({detalles: detalles})
-            await this.montoTotalDetalle(detalles);
+        if (Stock < 0 && this.state.VenderConStock) {
+            notificationStock0(item)
+            items[i].Cantidad = 1;
+            items[i].Total = calcTotalDetVenta(items[i].Cantidad, items[i].PrecioVenta, items[i].Descuento)
+            this.montoTotalDetalle(items)
         }
+        await this.ActualizarPreventaMontoInDB();
+        await this.ActualizarDetallePreventa(item)
+        await this.ActualizarStockComprometidoPreventa(item, Number(variacionStock), true)
+        this.getProductos(tipoStock, this.state.buscar);
         this.setState({load: false});
+    }
+
+    async getStock(item, variacion) {
+        const query = `idPres=${item.IdPresentacion}&idTipoStock=${item.IdTipoStock}&variacion=${variacion}`
+        let stockRes = await fetch(`/api/preVentas/check-stock?${query}`)
+        let stock = await stockRes.json();
+        return stock.stock;
     }
 
     render() {
