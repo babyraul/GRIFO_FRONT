@@ -521,7 +521,6 @@ class PreVentaAdd extends React.Component {
     }
 
     DocChange = (e) => {
-
         this.setState({
             Documento: e.target.value
         }, () => {
@@ -549,17 +548,6 @@ class PreVentaAdd extends React.Component {
         });
     }
 
-    setActiveInput = (e, item, inputName) => {
-        e.target.select()
-        this.setState({
-            inputName: inputName,
-            item: item
-        }, () => {
-            this.state.inputTeclado.Cantidad = item.Cantidad
-            this.state.inputTeclado.PrecioVenta = item.PrecioVenta
-            this.setState(this.state.inputTeclado)
-        });
-    }
 
     setActiveInputDoc = (e, inputName) => {
         e.target.select()
@@ -633,7 +621,8 @@ class PreVentaAdd extends React.Component {
         await this.ActualizarDetallePreventa(targetItem)
         this.setState({detalles: dets})
         this.montoTotalDetalle(dets)
-        this.getProductos(tipoStock, this.state.buscar)
+        this.setState({buscar: ''})
+        this.getProductos(tipoStock)
         this.setState({load: false});
     }
 
@@ -1476,7 +1465,6 @@ class PreVentaAdd extends React.Component {
                                 AgregarCantidadDet={this.AgregarCantidadDet}
                                 RemoveProductoInList={this.RemoveProductoInList}
                                 handleOpenModalDescuento={this.handleOpenModalDescuento}
-                                setActiveInput={this.setActiveInput}
                                 onBlurInputCantidad={this.onBlurCantidad}
                                 onBlurPrecioVenta={this.onBlurPrecioVenta}
                             />
@@ -1583,7 +1571,7 @@ class PreVentaAdd extends React.Component {
                             {parseFloat(this.state.redondeo) > 0 ?
                                 <p>
                                     Redondeo <strong>
-                                    {decimalAdjust('round', this.state.redondeo, -2)}
+                                    {decimalAdjust('floor', this.state.redondeo, -2)}
                                 </strong>
                                 </p>
                                 : null
