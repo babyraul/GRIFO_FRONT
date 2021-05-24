@@ -17,12 +17,15 @@ export default class Creditos extends Component {
             cliente: {},
             isLoading: false,
             deudas: [],
-            isOpenPagoModal: false
+            isOpenPagoModal: false,
+            selectedDeuda: null
         }
         this.searchClients = this.searchClients.bind(this);
         this.onChangeCliente = this.onChangeCliente.bind(this);
         this.onChangeFecha = this.onChangeFecha.bind(this);
         this.buscarDeudas = this.buscarDeudas.bind(this);
+        this.onRealizarPagoHandler = this.onRealizarPagoHandler.bind(this);
+        this.onCloseModal = this.onCloseModal.bind(this);
     }
 
     searchClients(query) {
@@ -57,7 +60,6 @@ export default class Creditos extends Component {
     }
 
     async buscarDeudas() {
-        this.setState({isLoading: true})
         const isValid = this.state.fechaInicio.length && this.state.fechaInicio.length && this.state.cliente.value;
         if (isValid)
             await this.fetchDeudas();
@@ -69,23 +71,28 @@ export default class Creditos extends Component {
                 text: `Los datos ingresados son inválidos`,
                 timeout: 1500
             }).show();
-        this.setState({isLoading: false});
     }
 
     async fetchDeudas() {
-        await this.fetchDeudasBoletasYFacturas();
-    }
-
-    async fetchDeudasBoletasYFacturas() {
+        this.setState({isLoading: true})
         const query = `fechaInicio=${this.state.fechaInicio}&fechaFin=${this.state.fechaFin}&idCliente=${this.state.cliente.value}`;
         let resDeudas = await fetch(`/api/creditos/boletas-facturas?${query}`);
         let deudas = await resDeudas.json();
-        this.setState({deudas: deudas})
+        this.setState({deudas: deudas, isLoading: false})
+    }
+
+    onRealizarPagoHandler(deuda) {
+        this.setState({isOpenPagoModal: true, selectedDeuda: deuda})
+    }
+
+    onCloseModal() {
+        this.setState({isOpenPagoModal: false})
+        this.fetchDeudas();
     }
 
     render() {
         return (
-            <div style={{"margin-left": "50px", "margin-right": "50px"}}>
+            <div style={{"marginLeft": "50px", "marginRight": "50px"}}>
                 <div className="row mt-3">
                     <div className="col-sm-auto">
                         Fecha
@@ -195,10 +202,18 @@ export default class Creditos extends Component {
                                                     return "Sin opciones"
                                                 return (
                                                     <div>
-                                                        <button className="btn btn-outline-secondary">Realizar pago
+                                                        <button onClick={() => this.onRealizarPagoHandler(d.original)}
+                                                                className="btn btn-outline-secondary"
+                                                                disabled={this.state.isLoading}>
+                                                            Realizar pago
                                                         </button>
-                                                        <button className="btn btn-outline-info">Detalles</button>
-                                                        <button className="btn btn-outline-success">Notas de crédito
+                                                        <button className="btn btn-outline-info"
+                                                                disabled={this.state.isLoading}>
+                                                            Detalles
+                                                        </button>
+                                                        <button className="btn btn-outline-success"
+                                                                disabled={this.state.isLoading}>
+                                                            Notas de crédito
                                                         </button>
                                                     </div>
                                                 )
@@ -211,12 +226,8 @@ export default class Creditos extends Component {
                     </div>
                 </div>
 
-                <Modal
-                    isOpen={this.state.isOpenPagoModal}
-                    onClose={() => this.setState({isOpenPagoModal: false})}
-                    handleKeyUp={(e) => this.setState({isOpenPagoModal: e.key !== "Escape"})}
-                >
-                    <FormPagoComprobante/>
+                <Modal isOpen={this.state.isOpenPagoModal} onClose={this.onCloseModal}>
+                    <FormPagoComprobante deuda={this.state.selectedDeuda}/>
                 </Modal>
             </div>
         );
